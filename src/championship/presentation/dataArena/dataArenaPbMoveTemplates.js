@@ -360,11 +360,22 @@ export function createPbTemplateEngine(api, px) {
             brush.disc(g.top, ox, oy, (7 + 11 * t) * sc, pal.main, 0.92);
             brush.disc(g.add, ox, oy, (4 + 6 * t) * sc, pal.core, 0.96);
           } else if (tmpl === "MULTI_ORB_VOLLEY") {
-            const cnt = spec.orbCount ?? 5;
-            for (let i = 0; i < cnt; i++) {
-              const a = h.age * 5 + (i / cnt) * TAU;
-              brush.disc(g.top, at.x + Math.cos(a) * 28 * sc, at.y - 8 + Math.sin(a) * 14 * sc, 6 * sc, pal.main, 0.94);
-              brush.disc(g.add, at.x + Math.cos(a) * 28 * sc, at.y - 8 + Math.sin(a) * 14 * sc, 3 * sc, pal.core, 0.96);
+            if (spec.castStyle === "pits") {
+              const cnt = spec.orbCount ?? 3;
+              for (let i = 0; i < cnt; i++) {
+                const a = -0.9 + (cnt > 1 ? (i / (cnt - 1)) * 1.8 : 0);
+                const px0 = at.x + Math.cos(angle + a) * 34 * sc;
+                const py0 = fy + 2 + Math.sin(angle + a) * 14 * sc;
+                brush.ring(g.top, px0, py0, (12 + 12 * t) * sc, pal.deep, pal.main, 0.85 * (1 - t * 0.25), 4);
+                brush.puff(g.top, px0, py0 - 6 * t, (8 + 6 * t) * sc, pal.dust, 0.78 * (1 - t * 0.35));
+              }
+            } else {
+              const cnt = spec.orbCount ?? 5;
+              for (let i = 0; i < cnt; i++) {
+                const a = h.age * 5 + (i / cnt) * TAU;
+                brush.disc(g.top, at.x + Math.cos(a) * 28 * sc, at.y - 8 + Math.sin(a) * 14 * sc, 6 * sc, pal.main, 0.94);
+                brush.disc(g.add, at.x + Math.cos(a) * 28 * sc, at.y - 8 + Math.sin(a) * 14 * sc, 3 * sc, pal.core, 0.96);
+              }
             }
           } else if (tmpl === "COUNTER_STANCE") {
             brush.burst(g.add, at.x, at.y - 6, 22 * sc * t, 6, pal.main, pal.core, 0.85, h.age * 8);
@@ -418,6 +429,7 @@ export function createPbTemplateEngine(api, px) {
       },
 
       projectile({ follow, angle = 0, life = 1.0 }) {
+        const trailPts = [];
         live(life, (h, t, dt, g) => {
           const at = follow?.();
           if (!at) { h.age = h.life; return; }
@@ -429,6 +441,26 @@ export function createPbTemplateEngine(api, px) {
               const rw = (16 + k * 11) * sc;
               brush.ring(g.top, at.x + Math.sin(h.age * 16 + k) * 6, fy, rw, pal.main, pal.core, 0.82, 5);
             }
+          } else if (spec.arcHeight) {
+            const arcDur = spec.arcDur ?? 0.42;
+            const u = clamp(h.age / arcDur, 0, 1);
+            const lift = Math.sin(u * Math.PI) * spec.arcHeight;
+            const fy = at.footY ?? (at.y + 22);
+            const bx = at.x, by = at.y - 6 - lift;
+            const sr = Math.max(8, (18 - lift * 0.05) * sc);
+            g.top.ellipse(snap2(bx), snap2(fy + 4), snap2(sr), snap2(sr * 0.42)).fill({ color: 0x24201c, alpha: 0.42 });
+            trailPts.push({ x: bx, y: by, born: h.age });
+            while (trailPts.length > 0 && h.age - trailPts[0].born > 0.16) trailPts.shift();
+            for (let i = 1; i < trailPts.length; i++) {
+              const ta = Math.max(0, 1 - (h.age - trailPts[i].born) / 0.16);
+              g.top.moveTo(snap2(trailPts[i - 1].x), snap2(trailPts[i - 1].y))
+                .lineTo(snap2(trailPts[i].x), snap2(trailPts[i].y))
+                .stroke({ color: pal.dust, width: 5 * ta, alpha: 0.65 * ta });
+            }
+            brush.disc(g.top, bx, by, 18 * sc, mixHex(pal.deep, 0.52, 0), 0.98);
+            brush.disc(g.top, bx, by, 15 * sc, pal.dust, 0.98);
+            brush.disc(g.top, bx - 4 * sc, by - 4 * sc, 9 * sc, pal.main, 0.96);
+            brush.disc(g.top, bx - 5 * sc, by - 5 * sc, 4 * sc, pal.core, 0.94);
           } else {
             brush.disc(g.top, at.x, at.y, 16 * sc, pal.deep, 0.94);
             brush.disc(g.top, at.x, at.y, 12 * sc, pal.main, 0.98);
@@ -439,34 +471,46 @@ export function createPbTemplateEngine(api, px) {
 
       hit({ x, y, groundY = y, angle = 0, heavy = false }) {
         const big = heavy || tmpl === "LEAP_SLAM" || tmpl === "SKY_DROP" || tmpl === "GUARD_BREAK_SMASH" || tmpl === "RECOIL_CHARGE" || tmpl === "GROUND_ERUPT";
-        const dustPuffs = Array.from({ length: big ? 7 : 4 }, (_, i) => {
-          const a = (i / (big ? 7 : 4)) * TAU + 0.35;
+        const dustPuffs = Array.from({ length: big ? 7 : 5 }, (_, i) => {
+          const a = (i / (big ? 7 : 5)) * TAU + 0.35;
           return { ox: Math.cos(a) * (24 + (i % 2) * 16) * sc, oy: Math.sin(a) * 14 * sc - 10, r: (14 + (i % 3) * 5) * sc };
         });
-        live(big ? 0.62 : 0.4, (h, t, dt, g) => {
+        live(big ? 0.62 : 0.44, (h, t, dt, g) => {
           const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
           if (t < 0.45) {
             const bf = 1 - t / 0.45;
-            brush.burst(g.top, x, y - 4, (big ? 54 : 38) * sc * (0.8 + 0.3 * t), big ? 10 : 8, pal.main, pal.core, 0.96 * bf, h.seed);
+            brush.burst(g.top, x, y - 4, (big ? 54 : 42) * sc * (0.8 + 0.3 * t), big ? 10 : 8, pal.main, pal.core, 0.96 * bf, h.seed);
             if (tmpl === "DASH_STRIKE" || tmpl === "CRESCENT_WAVE" || tmpl === "COUNTER_STANCE" || tmpl === "MULTI_JAB_FINISHER") {
               brush.slash(g.add, x, y - 4, (big ? 52 : 38) * sc, angle, 1.2, (big ? 15 : 11) * sc, pal.main, pal.core, 0.96 * bf);
             }
           }
-          brush.ring(g.top, x, groundY + 4, (24 + (big ? 84 : 52) * t) * sc, pal.main, pal.core, 0.92 * fade, (big ? 7 : 5) * (1 - t * 0.45));
-          if (big && t >= 0.14) {
-            const ck = clamp((t - 0.14) / 0.6, 0, 1);
+          brush.ring(g.top, x, groundY + 4, (24 + (big ? 84 : 56) * t) * sc, pal.main, pal.core, 0.92 * fade, (big ? 7 : 5) * (1 - t * 0.45));
+          if ((big || spec.hitMound) && t >= 0.1) {
+            const ck = clamp((t - 0.1) / 0.62, 0, 1);
             const cf = ck < 0.25 ? ck / 0.25 : 1 - (ck - 0.25) / 0.75;
             for (const pf of dustPuffs) {
-              brush.puff(g.top, x + pf.ox * (0.6 + 0.55 * ck), groundY + pf.oy * (0.6 + 0.55 * ck), pf.r * (0.75 + 0.3 * ck), pal.dust, 0.84 * cf);
+              brush.puff(g.top, x + pf.ox * (0.6 + 0.55 * ck), groundY + pf.oy * (0.6 + 0.55 * ck), pf.r * (0.72 + 0.3 * ck), pal.dust, 0.84 * cf);
             }
           }
           if (tmpl === "GROUND_ERUPT" && t < 0.75) {
             brush.crater(g.top, x, groundY + 6, 48 * sc, pal.deep, pal.main, 0.9 * fade, h.seed);
           }
         });
-        emitDebris(x, groundY, pal.pal, big ? 12 : 7, big ? 190 : 140);
-        if (big && typeof addDecal === "function") {
-          addDecal({ x, y: groundY + 6, kind: pal.pal === "ice" ? "frost" : pal.pal === "fire" ? "scorch" : "crack", radius: 44 * sc, pal: pal.pal, life: 4.5 });
+        if (spec.hitMound) {
+          const ox = (rand() - 0.5) * 32;
+          const oy = (rand() - 0.5) * 12;
+          live(4.5, (h, t, dt, g) => {
+            const mf = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+            const mx = x + ox, my = groundY + 4 + oy;
+            brush.disc(g.top, mx - 8 * sc, my, 9 * sc, mixHex(pal.deep, 0.55, 0), 0.9 * mf);
+            brush.disc(g.top, mx + 7 * sc, my + 1, 8 * sc, mixHex(pal.deep, 0.65, 0), 0.9 * mf);
+            brush.disc(g.top, mx, my - 5 * sc, 10 * sc, pal.dust, 0.94 * mf);
+            brush.disc(g.top, mx - 2 * sc, my - 7 * sc, 4 * sc, pal.main, 0.88 * mf);
+          });
+        }
+        emitDebris(x, groundY, pal.pal, big || spec.hitMound ? 12 : 7, big ? 190 : 145);
+        if ((big || spec.hitMound) && typeof addDecal === "function") {
+          addDecal({ x, y: groundY + 6, kind: pal.pal === "ice" ? "frost" : pal.pal === "fire" ? "scorch" : "crack", radius: (spec.hitMound ? 38 : 44) * sc, pal: pal.pal, life: 4.5 });
         }
       },
 
