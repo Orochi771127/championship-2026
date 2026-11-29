@@ -2228,6 +2228,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           burst(event.x, event.y - 24, { count: 22, speed: 320, tint: 0xffe066, life: 0.55 });
           break;
         case "NOVA":
+          if (pbMoveBody(event.moveId)) { camera.addTrauma(0.45); break; }
           if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y, 0, event.radius, 0, true, true)) {
             camera.addTrauma(0.5); break;
           }

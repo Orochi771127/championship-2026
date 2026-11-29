@@ -343,7 +343,18 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Stealth Rock: stationary hop + stomp erupts rock cluster at feet, lobs 9 pointed floating stones around opponent territory.
   'pb-275': Object.freeze({ type: 'NOVA', windup: 0.26, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // Stone Edge: crouched ring of 8 rising stone pillars -> stomp sends continuous marching jagged stone palisade -> black impact + lift.
-  'pb-278': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.56, knockback: 560, noHoming: true, pierce: 0, radius: 34 })
+  'pb-278': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.56, knockback: 560, noHoming: true, pierce: 0, radius: 34 }),
+  // ---- Batch 6A: Ground (5 moves: Earthquake, Magnitude, Mud Bomb, Mud Shot, Spikes)
+  // Earthquake: stationary double ground stomp emitting 2 wide expanding brown shockwave rings (up to 6x width), hitting right when each ring sweeps target.
+  'pb-078': Object.freeze({ type: 'BOLT', speed: 410, windup: 0.16, knockback: 460, noHoming: true, pierce: 0, radius: 28, burstShots: Object.freeze({ count: 2, dt: 0.64 }) }),
+  // Magnitude: stationary squash-tremor -> black-bg impact frame -> wide 6x shockwave ring ringed with 20 orbiting brown pebbles + ground cracks.
+  'pb-173': Object.freeze({ type: 'NOVA', radius: 420, windup: 0.2, knockback: 420 }),
+  // Mud Bomb: stationary upward head-toss lobs a brown mud ball in a low parabolic arc -> black impact -> mud splatter & smear.
+  'pb-185': Object.freeze({ type: 'BOLT', speed: 520, windup: 0.14, knockback: 180, noHoming: true, pierce: 0, radius: 22 }),
+  // Mud Shot: stationary forward lean sprays an undulating beaded brown mud hose (3 hits) -> piles onto target -> spiky brown mud crown splash.
+  'pb-186': Object.freeze({ type: 'BOLT', speed: 680, windup: 0.22, knockback: 35, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 3, dt: 0.26 }) }),
+  // Spikes: stationary upright turn scatters 9 dark-grey white-rimmed caltrop spikes in a high arc onto opponent's side with landing sparks.
+  'pb-269': Object.freeze({ type: 'NOVA', windup: 0.14, selfBuff: Object.freeze({ atk: 0, spd: 0 }) })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
