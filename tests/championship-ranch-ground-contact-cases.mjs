@@ -84,7 +84,7 @@ test('below the waterline the body takes the sea colour, with a foam edge',()=>{
   material.onBeforeCompile(shader,null);
   assert.equal(shader.uniforms.uRanchWater,state.uRanchWater);
   assert.match(shader.fragmentShader,/if \(uRanchWater\.x > 0\.0 && vRanchSpriteHeight < uRanchWater\.x\)/);
-  assert.match(material.customProgramCacheKey(),/ranch-actor-light-v2$/);
+  assert.match(material.customProgramCacheKey(),/ranch-actor-light-v3$/);
 });
 
 test('a jump or a tap hop leaves a smaller, lighter shadow on the ground',()=>{
@@ -99,7 +99,7 @@ test('a jump or a tap hop leaves a smaller, lighter shadow on the ground',()=>{
 test('the ranch scene reads the ground under every partner',()=>{
   const scene=source('src/championship/presentation/ranchThreeScene.js');
   assert.match(scene,/groundGridsByField\.set\(id,\[\.\.\.ownGroundMaps\.values\(\)\]\.map\(entry=>\(\{grid:cageGroundGrid\(entry\.texture\.image,entry\.bounds\)/);
-  assert.match(scene,/syncGroundContact\(id,entry,spriteItem,pixelScale\);/);
+  assert.match(scene,/syncGroundContact\(id,entry,spriteItem,pixelScale,effectiveDeltaMS\);/);
   assert.match(scene,/groundTouch\.end\(new Set\(actors\.keys\(\)\)\);/);
   assert.match(scene,/groundTouch\.dispose\(\);/);
 });

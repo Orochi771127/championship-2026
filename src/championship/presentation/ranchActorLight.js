@@ -155,7 +155,9 @@ export function createRanchActorLightState(THREE) {
     // Standing in water (ranchGroundContact.js): x = waterline, y = foam band, both as
     // shares of the drawn quad's height from its bottom; x = 0 is dry.
     uRanchWater: { value: new THREE.Vector2(0, 0) },
-    uRanchWaterTint: { value: new THREE.Vector3(0.2, 0.5, 0.62) }
+    uRanchWaterTint: { value: new THREE.Vector3(0.2, 0.5, 0.62) },
+    // In the shade of a prop (grounding/sunShade.js): how much darker, 0 in full sun.
+    uRanchShade: { value: 0 }
   };
 }
 
@@ -207,7 +209,8 @@ export function attachRanchActorLight(material, state, sharedRimDirUniform) {
       uRanchFlipSign: state.uRanchFlipSign,
       uRanchRimDir: sharedRimDirUniform,
       uRanchWater: state.uRanchWater,
-      uRanchWaterTint: state.uRanchWaterTint
+      uRanchWaterTint: state.uRanchWaterTint,
+      uRanchShade: state.uRanchShade
     });
 
     shader.vertexShader = 'varying float vRanchSpriteHeight;\n' + shader.vertexShader.replace(
@@ -229,6 +232,7 @@ uniform float uRanchFlipSign;
 uniform vec2 uRanchRimDir;
 uniform vec2 uRanchWater;
 uniform vec3 uRanchWaterTint;
+uniform float uRanchShade;
 ` + shader.fragmentShader.replace(hook, `${hook}
 #ifdef USE_MAP
 {
@@ -248,6 +252,7 @@ uniform vec3 uRanchWaterTint;
   float a2 = in2 * texture2D(map, clamp(uv2, uRanchFrameUvBounds.xy, uRanchFrameUvBounds.zw)).a;
   float ranchEdge = step(0.5, diffuseColor.a) * step(0.5, a1) * (1.0 - step(0.5, a2));
   diffuseColor.rgb = diffuseColor.rgb * ranchLit + uRanchActorRim * (uRanchActorRimStrength * ranchEdge) * diffuseColor.rgb;
+  diffuseColor.rgb *= 1.0 - uRanchShade;
   // Below the waterline the body takes the sea's colour, with a pale foam edge on top.
   if (uRanchWater.x > 0.0 && vRanchSpriteHeight < uRanchWater.x) {
     float ranchFoam = step(uRanchWater.x - uRanchWater.y, vRanchSpriteHeight);
@@ -260,7 +265,7 @@ uniform vec3 uRanchWaterTint;
 
   material.customProgramCacheKey = function ranchActorLightKey() {
     const base = typeof previousKey === 'function' ? previousKey.call(this) : '';
-    return `${base}|ranch-actor-light-v2`;
+    return `${base}|ranch-actor-light-v3`;
   };
   material.needsUpdate = true;
   return material;

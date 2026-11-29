@@ -159620,7 +159620,7 @@
     },
     {
       "path": "src/championship/presentation/ranchActorLight.js",
-      "sha256": "600f0e3cea53462d56cf3b94a3d1d6bbf14ae093f7b918390db2e693edc3578a"
+      "sha256": "4e91798afa2baeed9de28161a42f082886cf1a68f8e44747527a1252de5f5c40"
     },
     {
       "path": "src/championship/presentation/ranchAutoCareProps.js",
@@ -159672,7 +159672,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "e9fa91847cf86518b8badaba0cbbc9c6e641ca680d23301c7ab6e6e41bdb91a5"
+      "sha256": "314bf0f49255b23f9fe07caaf52ad38bd35fa75d31f8c83972d9d3d6aa22ece3"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159968,7 +159968,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorLight.mjs",
-      "sha256": "5e80f0feb770b7c5af921e6538d40bca2d0917841cedabbc823fe7f3e616b94a"
+      "sha256": "9bd9bdda67958e39cc766fdfe03ad9f029fe443629aedde267fff04559edba6f"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorShadows.mjs",
@@ -159988,7 +159988,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "997aa2272c201b9269358715e237d392fe46836be99c713342f117b2a91d5a43"
+      "sha256": "50842283cd768d630d7133c1c5863a1b4fd34f55eb075961915af473bd51d544"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -162557,6 +162557,10 @@
     {
       "path": "src/championship/presentation/ranchGroundContact.js",
       "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
+    },
+    {
+      "path": "src/championship/presentation/grounding/sunShade.js",
+      "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
     }
   ],
   "assets": [

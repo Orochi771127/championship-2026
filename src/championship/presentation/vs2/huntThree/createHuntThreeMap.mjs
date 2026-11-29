@@ -12,6 +12,7 @@ import {hd2dLook,applyHd2dLighting,createHd2dPost} from './hd2dLook.mjs';
 import {huntActorFootprint} from './actorFootprint.mjs';
 import {huntActorLight,huntRimDirection,createHuntActorLightUniforms,installHuntActorLight} from './actorLight.mjs';
 import {createHuntGroundContact,huntGroundKind,huntWaterTint} from './groundContact.mjs';
+import {createSunShade,easeShade,SUN_SHADE} from '../../grounding/sunShade.js';
 import {createHuntAmbientLife} from './ambientLife.mjs';
 import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntWaterShimmer} from './waterShimmer.mjs';
@@ -33,7 +34,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   }else if(!hm02PilotAllowed({enabled,fieldId,manifest,renderer:app.renderer,reviewHarness}))return null;
   if (THREE.REVISION!=='185' || stage.PIXI.VERSION!=='8.19.0' || (!baked&&!authored&&typeof resolveSupport!=='function')) return null;
   const map=projectionForManifest(manifest), scene=new THREE.Scene();
-  let renderer=null, rendererLease=null, shaderGuard=null;
+  let renderer=null, rendererLease=null, shaderGuard=null, sunShade=null, sunShadeTried=false;
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,1000);
   const ambient=new THREE.HemisphereLight(0xfff4dd,0x66543b,1.6);
   const sun=new THREE.DirectionalLight(0xffe3b0,2.2);sun.position.set(-30,65,40);
@@ -72,7 +73,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);
     cleanup('context listener',()=>offLost?.());
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
-    actors.clear();cleanup('ground contact',()=>groundContact.dispose());cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
+    actors.clear();cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
     cleanup('authored shadow',()=>sun.shadow.dispose());
@@ -168,6 +169,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         external.releaseDecodedFrames?.(texture=>{const held=renderer.properties.get(texture);return Boolean(held.__webglTexture)&&held.__version===texture.version;});
       }
       if(look)hd2d=createHd2dPost({THREE,renderer,look});
+      // Shade under props (grounding/sunShade.js): authored maps only, the ones that cast live shadows.
+      if(authored)sunShade=createSunShade({THREE,renderer,scene,objects:[gltf.scene,...batches],
+        toSun:sun.position.clone().sub(sun.target.position)});
     } finally {app.renderer.resetState();}
     // Export is already Y-up; never double-rotate or rescale.
     pass=installSharedPass({app,threeRenderer:renderer,onFailure:fail,draw(){
@@ -187,6 +191,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       // Pixi owns the GL clear colour between frames; set the map's own before clearing,
       // or empty map areas (HM11 pits) clear to transparent and show the page through.
       renderer.setClearColor(look?.clearColor??external?.field.clearColor??0x0a222a,1);
+      if(sunShade&&!sunShadeTried){sunShadeTried=true;try{sunShade.build();}catch(error){console.warn('CHAMPIONSHIP_HUNT_SUN_SHADE',error?.message??error);}}
       if(hd2d?.enabled()){shaderGuard.draw(()=>hd2d.render(scene,camera,clip));return;}
       hd2d?.release();
       renderer.setScissorTest(false);renderer.clear();renderer.setScissor(clip.x,clip.y,clip.width,clip.height);
@@ -277,6 +282,13 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           if(!cast.material.map)cast.material.needsUpdate=true;cast.material.map=actor.material.map;
           cast.material.opacity=(fieldId.endsWith('_02')?HUNT_ACTOR_SHADOW.castNightOpacity:HUNT_ACTOR_SHADOW.castOpacity)*fade;
           cast.visible=shadow.visible;
+          // In a prop's shade the partner darkens too, eased in and out.
+          if(sunShade?.ready&&actor.material.userData.hmShade){
+            const [gx,gy,gz]=map.ground(wild.worldX,wild.worldY,support.groundHeight+.02),clock=globalThis.performance?.now?.()??Date.now();
+            const target=(wild.worldZ??0)>1?0:sunShade.shadeAt({x:gx,y:gy,z:gz});
+            actor.userData.shade=easeShade(actor.userData.shade??target,target,clock-(actor.userData.shadeClock??clock));actor.userData.shadeClock=clock;
+            actor.material.userData.hmShade.value=actor.userData.shade*SUN_SHADE.darken;
+          }
           groundContact.update(wild.wildId,{wild,kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
           hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);
           // The idle 2D ring floats over the 3D scene ahead of the feet and frames the partner like a sticker;

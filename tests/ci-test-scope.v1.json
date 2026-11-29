@@ -487,6 +487,7 @@
     "tests/championship-storage-guard-cases.mjs",
     "tests/championship-story-rift-cases.mjs",
     "tests/championship-story-vn-cases.mjs",
+    "tests/championship-sun-shade-cases.mjs",
     "tests/championship-supplements-cases.mjs",
     "tests/championship-sync-level-cases.mjs",
     "tests/championship-system-backgrounds-cases.mjs",

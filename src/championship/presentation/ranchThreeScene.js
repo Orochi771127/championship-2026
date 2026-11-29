@@ -24,6 +24,7 @@ import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
 import { createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
+import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
 
 const MANIFEST = 'assets/production/cage/three-20261021/manifest.json';
 const right = new THREE.Vector3(Math.SQRT1_2, 0, -Math.SQRT1_2);
@@ -109,6 +110,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   // Partners touch the ground they stand on: beach water, grass, sand, snow (ranchGroundContact.js).
   const groundTouch=createRanchGroundContact({THREE,scene,right,facing:rotY,view});
   const groundGridsByField=new Map(),placedGroundGrids=[];
+  // Shade under props (grounding/sunShade.js): built once, on the first frame with shadows on.
+  let sunShade=null,sunShadeTried=false;
   const sharedActorRimDir={value:new THREE.Vector2(-0.7071,0.7071)};
   const selectionRing=createRanchSelectionRing(scene,{view});
   const bloodlineRings=createRanchBloodlineRings(scene,{view,getBloodline:typeof getBloodline==='function'?getBloodline:()=>null});
@@ -956,10 +959,27 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }}
     return {sample:null,beach:false};
   }
-  function syncGroundContact(id,entry,item,pixelScale){
+  function buildSunShade(){
+    sunShadeTried=true;
+    // Every cage casts, not only the ones on screen now; the sun is the scene's (centre + (-15, 35, 8)).
+    const shown=instances.map(i=>i.object.visible);
+    try{
+      for(const i of instances)i.object.visible=true;
+      sunShade=createSunShade({THREE,renderer,scene,objects:instances.map(i=>i.object),toSun:{x:-15,y:35,z:8}});
+      if(!sunShade.build()){sunShade.dispose();sunShade=null;}
+    }catch(error){console.warn('CHAMPIONSHIP_RANCH_SUN_SHADE',error?.message??error);sunShade=null;}
+    finally{instances.forEach((i,k)=>{i.object.visible=shown[k];});}
+  }
+  function syncGroundContact(id,entry,item,pixelScale,deltaMS=0){
     const water=item?.lightState?.uRanchWater?.value;
     if(!item?.seen||!item.foot||!item.screenQuad){water?.set(0,0);return;}
     const root=entry.root,box=item.screenQuad,{native,world,groundHeight,screenY}=item.foot;
+    if(item.lightState){
+      // Only while shadows are drawn: under the saver tier the ground shows no shade either.
+      const shade=sunShade?.ready&&renderer.shadowMap.enabled&&!(entry.visualLift>0.75)?sunShade.shadeAt({x:world.x,y:world.y+0.03,z:world.z}):0;
+      item.shade=easeShade(item.shade??shade,shade,deltaMS);
+      item.lightState.uRanchShade.value=item.shade*SUN_SHADE.darken;
+    }
     const definitionIndex=root.threeGroundAdmission?.definitionIndex??null;
     const {sample,beach}=Number.isInteger(definitionIndex)?groundUnder(world,definitionIndex):{sample:null,beach:false};
     const kind=ranchGroundKind({themes:cageHd2dThemes(definitionIndex),sample,beach});
@@ -1036,6 +1056,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     groundShadows.reset();selectionRing.reset();bloodlineRings.reset();castShadows.reset();groundTouch.begin();
     for(const item of sprites.values())item.seen=false;
     const castEnabled=currentQualityTier()!=='saver'&&!softwareRenderer;
+    if(castEnabled&&!sunShadeTried)buildSunShade();
     for(const [id,entry] of actors){
       // Evolution is a screen-space presentation owned by the existing scene.
       if(covered||entry.evolutionActive){if(entry.sprite)entry.sprite.renderable=true;continue;}
@@ -1047,7 +1068,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       const spriteItem=sprites.get(id);
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});
-      syncGroundContact(id,entry,spriteItem,pixelScale);
+      syncGroundContact(id,entry,spriteItem,pixelScale,effectiveDeltaMS);
     }
     groundTouch.end(new Set(actors.keys()));
     for(const [id,root] of food??[])syncSprite('food:'+id,root.children?.[1],root,bounds,pixelScale);
@@ -1074,12 +1095,13 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     mark('animatedInstances',instances.filter(i=>i.mixer&&i.object.visible).length);
     mark('textureCount',renderer.info.memory.textures);
     {const g=groundTouch.diagnostics();mark('groundContact',`${g.kinds.water}/${g.kinds.grass}/${g.kinds.sand}/${g.kinds.snow}`);}
+    mark('sunShade',sunShade?.ready?shown.filter(i=>(i.shade??0)>.05).length:'off');
     mark('viewPitch',view.pitch);mark('plinthEdges',plinth?.edges??0);
     mark('passageAppearance','invisible');mark('navigationConnections',connections?.length??0);mark('passageThresholds',plinth?.thresholds??0);mark('waterfalls',plinth?.waterfalls??0);
     return true;
   }
   function dispose(){
-    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();bloodlineRings.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
+    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
     cm07Ambient?.dispose();cm07Ambient=null;
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;
     for(const material of authoredDepthMaterials)material.dispose();authoredDepthMaterials.clear();
