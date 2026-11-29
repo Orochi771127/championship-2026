@@ -9,6 +9,7 @@
     "tests/championship-accepted-four-boundary-cases.mjs",
     "tests/championship-accepted-scopes-cases.mjs",
     "tests/championship-action-portrait-cases.mjs",
+    "tests/championship-actor-motion-pace-cases.mjs",
     "tests/championship-ai-chan-onboarding-cases.mjs",
     "tests/championship-alternate-form-assets-cases.mjs",
     "tests/championship-alternate-form-browser-contract-cases.mjs",

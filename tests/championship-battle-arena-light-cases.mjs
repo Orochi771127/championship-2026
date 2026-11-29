@@ -80,7 +80,7 @@ test('the battle field casts, tints and breathes in the dynamic presentation onl
   assert.match(field,/if \(arenaTint !== 0xffffff\) sprite\.tint = multiplyTint\(sprite\.tint, arenaTint\);/);
   assert.match(field,/castShadows\?\.place\(combatant\.slot,\{x:shadowX,y,sprite\}\)/);
   assert.match(field,/const standingStill = fxLayer && !reducedMotion && !combatant\.down/);
-  assert.match(field,/sprite\.position\.set\(x - center \* scale \* mirror \* squashX/,'breathing keeps the feet in place');
+  assert.match(field,/sprite\.position\.set\(x - center \* scale \* turn \* squashX/,'breathing keeps the feet in place');
   assert.match(field,/world\.addChild\(productionArtLayer, graphic, fxBack, castShadowLayer, contactShadowLayer, shadowLayer, actorLayer, fxFront\)/);
   assert.match(field,/castShadows\?\.dispose\(\);/);
 });

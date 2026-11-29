@@ -12706,7 +12706,8 @@
     "src/championship/presentation/vs5/battleContactShadows.js",
     "src/championship/presentation/vs5/battleArenaLight.js",
     "src/championship/presentation/ranchGroundContact.js",
-    "src/championship/presentation/grounding/sunShade.js"
+    "src/championship/presentation/grounding/sunShade.js",
+    "src/championship/presentation/grounding/facingTurn.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -59310,7 +59311,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "ac6c36ac05d35e72b03e93319149e1e4dcae97fb866bd8af03b87dda8b69886c"
+        "sha256": "2903af7b9b3c79d6b213c2fb22ece6293ecfdd0e2fabfd0cd5fdf98c24cbff2d"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -59574,11 +59575,11 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-        "sha256": "6944284a40bbce201344599726d2830fb484a8c9a72cf15f005f0fcdbc443e15"
+        "sha256": "31e37a90505cb069eb2aead3dbe0099bccd0b63c4ed42a5b761f163f5cd70e79"
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "93adc9dad2314167c8bbf1b9caf2f48cd972ddb6337690c6d46d02bc4a5ed071"
+        "sha256": "c72cb720cdf4bcd5f632c48fc94b2e2049ed6e774d8c588c66bd1a85e025a69d"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",
@@ -59814,7 +59815,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "e0abeebae7127ee066580fa52dd12bbb02ffa91a54afeed106ffd40832c1aaba"
+        "sha256": "d95bd086928a3fdc9a12ec2fd0034f10faaaa61b9d937276b81fa9c00155aff8"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -59882,7 +59883,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-        "sha256": "50842283cd768d630d7133c1c5863a1b4fd34f55eb075961915af473bd51d544"
+        "sha256": "5aaef6571c2444ddc20ddf423ba1f0d87b93a4c1b453943d9d316d470c79e048"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -59974,7 +59975,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "d79a7138362aa8176f230db23632fc144d306944fdeb082daa61984183c4a5f8"
+        "sha256": "b4e4137d1fb87c4610fe33dd3259111aab269cc411eb30ae8da475c2eae08144"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -60735,6 +60736,10 @@
       {
         "path": "src/championship/presentation/grounding/sunShade.js",
         "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
+      },
+      {
+        "path": "src/championship/presentation/grounding/facingTurn.js",
+        "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

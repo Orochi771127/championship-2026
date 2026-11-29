@@ -2,6 +2,7 @@ import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
 import { getRaisingFootprintShadow } from './raisingFootprintShadow.js';
+import { stepFacingTurn } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
@@ -974,7 +975,7 @@ export async function mountRaisingFieldPixiPresentation({
       const scale = geometry ? nativeScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
       const facing = resident.facing === "left" ? -1 : 1;
       if (geometry) {
-        entry.sprite.scale.set(geometry.spriteScale*(flipX?-1:1),geometry.spriteScale);
+        entry.sprite.scale.set(geometry.spriteScale*raisingTurn(entry,flipX),geometry.spriteScale);
         entry.visualLift=entry.nativeFramePresenter?(actorFrame?.positionQ12?.[2]??0)/4096:0;
         entry.sprite.x=geometry.offset.x;entry.sprite.y=geometry.offset.y-entry.visualLift;
         decorateActor(entry,geometry);
@@ -1284,7 +1285,7 @@ export async function mountRaisingFieldPixiPresentation({
             if(entry.nativeScale!==null)entry.root.scale.x=Math.abs(entry.root.scale.x);
             entry.sprite.y=(geometry?.offset.y??0)-entry.visualLift;
             // Main is authored facing left; the original body bit mirrors it.
-            entry.sprite.scale.x=Math.abs(entry.sprite.scale.x)*(flip?-1:1);
+            entry.sprite.scale.x=Math.abs(entry.sprite.scale.x)*raisingTurn(entry,flip,visualFrame?.facingLocked===true);
           }}
       } else if (entry.characterController) {
         const snapshot = entry.characterController.update(ticker);
@@ -1636,14 +1637,19 @@ export async function mountRaisingFieldPixiPresentation({
     const sx=rect.width/Math.max(1,app.screen.width),sy=rect.height/Math.max(1,app.screen.height);
     canvas.dispatchEvent(new CustomEvent('cm-partner-find',{bubbles:true,detail:{x:rect.left+head.x*sx,y:rect.top+head.y*sy,find:event}}));
   }
+  // A partner turning round eases through edge-on (grounding/facingTurn.js); -1 .. 1.
+  function raisingTurn(entry,flip,locked=false){
+    return stepFacingTurn(entry.turn??={},flip?-1:1,performance.now(),{instant:locked||reducedMotion||prefersReducedMotion()});
+  }
   function drawPartnerEmote(entry,covered){
     const now=performance.now();
     // Squash-and-stretch hop on the native sprite (the 3D billboard follows it).
     if(entry.hopStart&&entry.sprite&&entry.baseSpriteScale){
       const t=(now-entry.hopStart)/420;
       if(t>=1||covered){entry.hopStart=null;entry.hopLift=0;}
-      else{const wave=Math.sin(t*Math.PI*2)*(1-t),sign=Math.sign(entry.sprite.scale.x)||1;
-        entry.sprite.scale.set(entry.baseSpriteScale*(1+.16*wave)*sign,entry.baseSpriteScale*(1-.14*wave));
+      else{const wave=Math.sin(t*Math.PI*2)*(1-t);
+        // Multiplies what is drawn, so a hop during a turn keeps the turn.
+        entry.sprite.scale.set(entry.sprite.scale.x*(1+.16*wave),entry.baseSpriteScale*(1-.14*wave));
         entry.hopLift=Math.sin(Math.min(1,t*1.25)*Math.PI)*10;
         entry.sprite.y-=entry.hopLift;}
     }

@@ -62,6 +62,7 @@ import {createBattleStatusAilmentFx, multiplyTint} from '../battleFx/battleStatu
 import {createBm03GroundShadows} from '../bm03GroundShadows.js';
 import {createBattleContactShadows,battleContactEllipse,drawBattleContactFallback} from './battleContactShadows.js';
 import {createBattleCastShadows,battleArenaTint,battleIdleBreath} from './battleArenaLight.js';
+import {stepFacingTurn} from '../grounding/facingTurn.js';
 import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets} from '../battleFx/battleFxCamera.js';
 import {createAutoMoveAtlas} from '../battleFx/autoMoveAtlas.js';
 import {createBattleFxEventTracker} from '../battleFx/battleFxEvents.js';
@@ -464,6 +465,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // field does with the original body flip bit. Drawing +1 unmirrored had
       // every battler facing away from its opponent (Owner report 2026-10-05).
       const mirror = -combatant.stand.facing;
+      // Turning round eases through edge-on in the dynamic presentation (grounding/facingTurn.js).
+      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, globalThis.performance?.now?.() ?? 0, {instant: reducedMotion}) : mirror;
       let center = trim.x + trim.width / 2 - texture.orig.width * sprite.anchor.x;
       let bottom = trim.y + trim.height - texture.orig.height * sprite.anchor.y;
       if (motion?.geometry) {
@@ -490,7 +493,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       entry.breathMs = (entry.breathMs ?? 0) + (standingStill ? layoutDtMs : 0);
       const breath = standingStill ? battleIdleBreath(entry.breathMs, combatant.slot * 1.9) : null;
       const squashX = (dress?.squashX ?? 1) * (breath?.x ?? 1), squashY = (dress?.squashY ?? 1) * (breath?.y ?? 1);
-      sprite.scale.set(scale * mirror * squashX, scale * squashY);
+      sprite.scale.set(scale * turn * squashX, scale * squashY);
       // Numeric rotation is written by the original reaction handler. This
       // projection changes no timing or physics and resets after its exit.
       sprite.rotation=Math.atan2(combatant.nativeMotion?.rotationSinQ12??0,
@@ -502,7 +505,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const fall=view.arenaHazards?.falls?.[combatant.slot];
       const sink=fall ? Math.min(1, fall.progress) : 0;
       const sinkDrop=sink*sink*10*nativeScale;
-      sprite.position.set(x - center * scale * mirror * squashX + (dress?.offsetX ?? 0),
+      sprite.position.set(x - center * scale * turn * squashX + (dress?.offsetX ?? 0),
         y - bottom * scale * squashY - lift + sinkDrop);
       // Juicy hit-stop: both fighters keep the frame they had at contact for
       // 60 ms. Only the drawing holds; the stand the battle owns moved on.
