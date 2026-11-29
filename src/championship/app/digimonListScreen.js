@@ -312,6 +312,34 @@ const ARCHETYPE_EMBLEMS = Object.freeze({
   BALANCED: "🌿"
 });
 
+// CORE_LOOP_CONVERGENCE_20261130: how far a partner's six stats have come between their own bounds, as one hexagon
+// (clockwise from the top: HP, attack, speed, TP, wisdom, defense). The numbers stay in the system; the list shows the
+// shape, the share and the stage bonus. The SVG namespace comes from the document's own parser (no URL literal).
+const RAISE_AXES = Object.freeze(["HP", "ATK", "SPD", "TP", "WIS", "DEF"]);
+function raiseHexagonRow(profile) {
+  const probe = document.createElement("div"); probe.innerHTML = "<svg></svg>";
+  const NS = probe.firstChild.namespaceURI;
+  const point = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return `${(32 + Math.cos(a) * r).toFixed(1)},${(32 + Math.sin(a) * r).toFixed(1)}`; };
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64"); svg.setAttribute("class", "cm-raise__hex"); svg.setAttribute("aria-hidden", "true");
+  const shape = (points, name) => { const node = document.createElementNS(NS, "polygon"); node.setAttribute("points", points); node.setAttribute("class", name); svg.appendChild(node); };
+  shape(RAISE_AXES.map((_, i) => point(i, 28)).join(" "), "cm-raise__rim");
+  shape(RAISE_AXES.map((_, i) => point(i, 14)).join(" "), "cm-raise__mid");
+  shape(RAISE_AXES.map((id, i) => point(i, 6 + 22 * (profile.completion?.[id] ?? 0))).join(" "), "cm-raise__fill");
+  const raised = Math.round((profile.raised ?? 0) * 100), stage = Math.round(((profile.stage ?? 1) - 1) * 100);
+  const group = element("div", "cm-digimon-stat cm-digimon-stat--raise");
+  group.dataset.row = "raise"; group.dataset.group = "identity"; group.dataset.raised = String(raised); group.dataset.stage = String(stage);
+  const term = element("dt", "cm-digimon-detail__label", "養成");
+  term.setAttribute("data-row", "raise");
+  const cell = element("dd", "cm-digimon-detail__value cm-raise");
+  const read = element("span", "cm-raise__read");
+  read.append(element("strong", "cm-raise__pct", `${raised}%`, false));
+  if (stage > 0) read.append(element("span", "cm-raise__stage", `+${stage}%`, false));
+  cell.append(svg, read);
+  group.append(term, cell);
+  return group;
+}
+
 function appendPartnerIdentityCard(detail, entry) {
   const card = entry?.identityCard;
   if (!card) return;
@@ -523,6 +551,7 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     if (pair && Number.isFinite(pair[0]) && Number.isFinite(pair[1]) && pair[1] > 0) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, pair[0] / pair[1]))));
     group.append(term, cell);
     detail.append(group);
+    if (row.id === "grade" && entry.arenaProfile) detail.append(raiseHexagonRow(entry.arenaProfile));
   }
   const taxonomy = speciesTaxonomy(entry.identity?.recordIndex);
   if (taxonomy) {

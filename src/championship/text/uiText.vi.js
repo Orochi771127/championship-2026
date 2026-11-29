@@ -1361,6 +1361,7 @@ export const TEXT_VI = Object.freeze({
   "闇": "tối",
   "暱稱": "Biệt hiệu",
   "資質": "Tư chất",
+  "養成": "Mức nuôi dưỡng",
   "容量": "Công suất",
   "攻擊": "tấn công",
   "防禦": "phòng thủ",

@@ -1,0 +1,94 @@
+// Arena partner profile -- OWNER_APPROVED_ADAPTATION 2026-11-30 (CORE_LOOP_CONVERGENCE_20261130,
+// docs/coordination/OWNER_DIRECTION.md).
+//
+// NOT original behaviour. The Owner asked for one set of battle numbers: 「你不是應該先把整個戰鬥的數值那些統整嗎？」.
+// The auto battle already fights with the individual's real stats. The 3v3 gave every partner 120 or 135 HP by body
+// form and counted only its Sync Level and mood. This module is the one conversion from an individual's real stats
+// to its 3v3 multipliers, so raising a partner means the same partner in both battles.
+//
+// How an individual is read:
+//
+//   The original puts every stat on one shared ladder; a species stands on its own rung and an individual grows
+//   from that rung towards three rungs higher (hunt/capture/nativeHuntIndividual.js). A 究極體 therefore has five
+//   to seven times the HP and attack of a 成長期, and a 成長期 gains far more from raising, in proportion, than a
+//   究極體 does. Neither is carried over. What is carried over is how far each stat has come between the
+//   individual's own lower and upper bound:
+//
+//     completion = clamp((value - lower) / (upper - lower), 0, 1)
+//
+//   so a fully raised partner of any stage gains the same share, and the stage is a small bonus of its own
+//   (Owner 2026-11-30: 「加成」).
+//
+// Each of the six stats has one job in the 3v3. The gains are starting numbers, to be tuned by measurement:
+//
+//   HP   058  life                        x (1 + 0.25 c)
+//   TP   05c  energy regeneration         x (1 + 0.15 c)
+//   ATK  060  damage of close-range moves x (1 + 0.25 c)
+//   DEF  064  damage taken                / (1 + 0.20 c)
+//   WIS  068  damage of ranged moves      x (1 + 0.25 c)
+//   SPD  06c  movement and cooldowns      x (1 + 0.08 c)
+//
+// The stage bonus multiplies life and both damages: 成熟期 +5 %, the fifth stage +10 %, 究極體 +15 %.
+//
+// The Sync Level keeps its own multiplier (productSyncLevel.syncArenaPower) and the mood its own; neither is
+// counted here, so nothing is counted twice. Pure: numbers in, numbers out. Nothing is saved.
+
+import { deepFreeze } from "./championshipContracts.js";
+
+export const ARENA_PROFILE_RECORD = "CORE_LOOP_CONVERGENCE_20261130";
+
+/** The six stats: the word that holds the value, the bound pair index, the job in the 3v3 and the gain when full. */
+export const ARENA_PROFILE_STATS = deepFreeze([
+  { id: "HP", value: "058", bound: 0, job: "life", gain: 0.25 },
+  { id: "TP", value: "05c", bound: 1, job: "energy", gain: 0.15 },
+  { id: "ATK", value: "060", bound: 2, job: "melee", gain: 0.25 },
+  { id: "DEF", value: "064", bound: 3, job: "guard", gain: 0.2 },
+  { id: "WIS", value: "068", bound: 4, job: "ranged", gain: 0.25 },
+  { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.08 }
+]);
+/** Generation index -> the share its stage adds to life and damage (1-3: none). */
+export const ARENA_STAGE_BONUS = deepFreeze({ 4: 0.05, 5: 0.1, 6: 0.15 });
+
+const hex = (n) => n.toString(16).padStart(3, "0");
+const word = (fields, key) => { const n = Number(fields?.[key]); return Number.isFinite(n) ? n : null; };
+const round4 = (n) => Math.round(n * 10000) / 10000;
+
+/** How far a stat has come between its own bounds, 0..1. Unknown or empty ranges read as 0. */
+export function arenaStatCompletion({ value, lower, upper } = {}) {
+  if (![value, lower, upper].every(Number.isFinite) || upper <= lower) return 0;
+  return Math.max(0, Math.min(1, (value - lower) / (upper - lower)));
+}
+
+/** The stage's multiplier on life and damage. */
+export function arenaStageBonus(generation) {
+  return 1 + (ARENA_STAGE_BONUS[generation] ?? 0);
+}
+
+/**
+ * One partner's 3v3 multipliers. `fields` are the individual's own words (null for a partner the player does not
+ * hold: it fights at its stage alone). `life`, `melee`, `ranged`, `speed` and `energy` multiply; `guard` divides
+ * the damage taken. `raised` is the mean completion, for one glance on a card.
+ */
+export function arenaPartnerProfile({ fields = null, generation = 3 } = {}) {
+  const stage = arenaStageBonus(generation);
+  const completion = {};
+  const factor = {};
+  for (const stat of ARENA_PROFILE_STATS) {
+    const c = fields ? arenaStatCompletion({
+      value: word(fields, stat.value), upper: word(fields, hex(0xa8 + stat.bound * 8)), lower: word(fields, hex(0xac + stat.bound * 8))
+    }) : 0;
+    completion[stat.id] = round4(c);
+    factor[stat.job] = 1 + stat.gain * c;
+  }
+  return deepFreeze({
+    stage: round4(stage),
+    completion,
+    raised: round4(ARENA_PROFILE_STATS.reduce((sum, stat) => sum + completion[stat.id], 0) / ARENA_PROFILE_STATS.length),
+    life: round4(stage * factor.life),
+    melee: round4(stage * factor.melee),
+    ranged: round4(stage * factor.ranged),
+    guard: round4(factor.guard),
+    speed: round4(factor.speed),
+    energy: round4(factor.energy)
+  });
+}

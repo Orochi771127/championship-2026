@@ -17,6 +17,8 @@ Decisions, in the Owner's words where given:
 
 Not decided: the form of the zone stages (a route with nodes, or puzzle stages).
 
+Later the same day: the tower is left as it is for now. Owner: 「我先用這模式好了，塔先不動」, pointing at the wild survival mode planned in another session (16 hunt maps read as one large map, one partner with the tamer on the field, extraction to keep the haul). The 超載遠征 tower above is on hold, not cancelled; the wave rule the Owner gave for it (wave 1 one foe, later waves more or stronger foes at once, extraction between waves) stays on record. The partner list's raise hexagon (batch 2) moved there from the arena squad card at the Owner's word: 「競技場只需要選角 選招」.
+
 Batch 1, CORE_LOOP_ENTRIES_20261130:
 
 - The cyber dungeon, the challenge waves and the practice series leave the Journey row; the dungeon pillar leaves the battle menu; the partner card's practice shortcut goes with it.
