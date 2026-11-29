@@ -269,6 +269,7 @@
     "tests/championship-hunt-slim-attributes-cases.mjs",
     "tests/championship-world-map-actor-layer-cases.mjs",
     "tests/championship-world-map-prototype-cases.mjs",
+    "tests/championship-world-map-trip-cases.mjs",
     "tests/championship-hunt-spawn-cases.mjs",
     "tests/championship-hunt-spawn-spread-cases.mjs",
     "tests/championship-hunt-stamina-gauge-cases.mjs",
