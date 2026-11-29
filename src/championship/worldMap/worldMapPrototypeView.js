@@ -40,7 +40,31 @@ function tamerPlaceholderTexture(PIXI) {
   return texture;
 }
 
-export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16', species = {}, minions = 4, signal }) {
+// Trial of the Owner's pick for the tamer (screensmith "Townspeople", CC0): sixteen walkers on one
+// sheet, each a 54x104 block of 18x26 cells, rows facing down / left / right / up, three frames a row.
+async function loadTamerWalker(PIXI, url, index) {
+  const image = new Image(); image.src = url; await image.decode();
+  const cellW = 18, cellH = 26, blockX = (index % 4) * cellW * 3, blockY = Math.floor(index / 4) * cellH * 4;
+  const probe = document.createElement('canvas'); probe.width = cellW * 3; probe.height = cellH * 4;
+  const probeContext = probe.getContext('2d', { willReadFrequently: true });
+  probeContext.drawImage(image, blockX, blockY, probe.width, probe.height, 0, 0, probe.width, probe.height);
+  // Feet stand on the lowest drawn row of each facing, so the body does not float above its shadow.
+  const frames = {};
+  ['D', 'L', 'R', 'U'].forEach((direction, row) => {
+    const pixels = probeContext.getImageData(0, row * cellH, probe.width, cellH).data;
+    let bottom = cellH;
+    for (let y = cellH - 1; y >= 0 && bottom === cellH; y--) for (let x = 0; x < probe.width; x++) if (pixels[(y * probe.width + x) * 4 + 3] > 0) { bottom = y + 1; break; }
+    frames[direction] = [0, 1, 2].map(column => {
+      const canvas = document.createElement('canvas'); canvas.width = cellW; canvas.height = bottom;
+      canvas.getContext('2d').drawImage(probe, column * cellW, row * cellH, cellW, bottom, 0, 0, cellW, bottom);
+      const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'nearest';
+      return texture;
+    });
+  });
+  return frames;
+}
+
+export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16', species = {}, minions = 4, tamer = null, signal }) {
   const app = stage.app, fieldId = `field_${mapKey}_01`;
   const repo = new URL('../../../', import.meta.url);
   const [expansions, layout] = await Promise.all([
@@ -107,6 +131,8 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
     bundles.set(speciesId, await loadDataArenaCharacter({ art, PIXI, signal }));
   }));
   const tamerTexture = tamerPlaceholderTexture(PIXI);
+  const tamerWalker = tamer ? await loadTamerWalker(PIXI, tamer.url, tamer.index) : null;
+  let tamerFacing = 'D';
   const snapshot = Object.freeze({ authority: 'HUNT_CHARACTER_PRESENTATION.v1', geometry: Object.freeze({ blank: false }), sequenceId: 0 });
   const views = new Map();
   function viewOf(unit) {
@@ -115,7 +141,7 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
     const speciesId = speciesOf[unit.kind] ?? null;
     const actor = speciesId ? bundles.get(speciesId).createActor({ side: 'main', animation: 0, reducedMotion: false }) : null;
     const sprite = actor?.sprite ?? new PIXI.Sprite(tamerTexture);
-    if (!actor) { sprite.anchor.set(0.5, 1); sprite.scale.set(ROLE_HEIGHT.TAMER / 44); }
+    if (!actor) { sprite.anchor.set(0.5, 1); sprite.scale.set(tamerWalker ? 2 : ROLE_HEIGHT.TAMER / 44); if (tamerWalker) sprite.texture = tamerWalker.D[1]; }
     sprite.x = 0; sprite.y = 0;
     const node = {
       characterSprite: sprite, scale: { x: 1, y: 1 }, visible: true, alpha: 1, rotation: 0,
@@ -130,6 +156,13 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
   function poseBody(view, time) {
     const { unit, actor, node, wild } = view;
     wild.worldX = unit.x; wild.worldY = unit.y;
+    if (!actor && tamerWalker) {
+      // Four facings; the middle frame stands, the outer two step.
+      const moving = Math.hypot(unit.vx, unit.vy) > 4;
+      if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
+      node.characterSprite.texture = tamerWalker[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
+      return;
+    }
     if (!actor?.reviewedArena) { if (!actor) node.characterSprite.scale.x = Math.abs(node.characterSprite.scale.x) * (unit.facing >= 0 ? 1 : -1); return; }
     if (unit.castId !== view.castSeen) {
       view.castSeen = unit.castId;
@@ -432,6 +465,7 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
       map.dispose();
       for (const text of texts) text.node.destroy();
       world.destroy({ children: true }); fogTexture.destroy(true); tamerTexture.destroy(true);
+      if (tamerWalker) for (const list of Object.values(tamerWalker)) for (const texture of list) texture.destroy(true);
       for (const bundle of bundles.values()) bundle.dispose?.();
     }
   });

@@ -58,6 +58,8 @@
       const stage = await createChampionshipPixiStage({ PIXI, canvasHost: host });
       const proto = await mountWorldMapPrototype({
         PIXI, stage, host, mapKey: params.get("map") ?? "hm16", minions: Number(params.get("minions") ?? 4),
+        // ?tamer=<0..15> tries one walker from a local, untracked trial sheet (.tmp/world-map-tamer-trial/).
+        tamer: params.has("tamer") ? { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", index: Number(params.get("tamer")) } : null,
         species: { partner: params.get("partner") ?? undefined, minion: params.get("minion") ?? undefined, elite: params.get("elite") ?? undefined, boss: params.get("boss") ?? undefined }
       });
       globalThis.__worldMapProto = proto;
