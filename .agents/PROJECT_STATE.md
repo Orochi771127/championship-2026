@@ -1,24 +1,34 @@
 # Championship 2026 — Project State Snapshot
-> 更新：2026-11-27 23:46｜最新乾淨整合分支：`feat/pb-battle-base-20261127`（基於 `origin/main @ e67e6e541`）｜舊主目錄髒樹差異已備份於 `d:\Championship2026-backups\main-dirty-backup-20261127-2328\`
+> 更新：2026-11-30｜分支 `feat/core-loop-entries-20261130`（自 `origin/main` @ `f39f24775`）｜批次 1 已完成本機驗證，尚未合併
+> 標示：【驗】已執行驗證（附出處）｜【靜】靜態接線確認（讀碼，未執行）｜【待】待查證。路徑省略前綴 `src/championship/`。本檔是索引，不是規則，也不授權任何工作。
 
 ## 當前首要目標
-- **收斂合併 PB 對戰底座升級（`feat/pb-battle-base-20261127`）**：將本輪完成的 PB 對戰公共底座 4 件套、14 套像素模板引擎、`.agents/` Harness 與 `vfx-sandbox.html` 合回 `main`。
-- **高標準續跑 PB-324 剩餘 273 招**：讓已安全停機在 Batch 5A（51/324 招）的 `405d12d9` 按 `交接_v2_底座升級後規格_20261127.md` 改採「宣告式模板＋像素筆刷＋375×812 實戰驗收」高速量產。
+- 共同玩法收斂：Owner 2026-11-30 已開工，決策見 `docs/coordination/OWNER_DIRECTION.md` 的 `CORE_LOOP_CONVERGENCE_20261130`。順序：①收模式入口（完成）②數值換算（先顯示、後接戰鬥）③塔的超載遠征樣品。
+- 並行量產：Data Arena PB 招式重建，main 已到 Batch 5A（`e67e6e541`）與底座升級（`dcca83609`）【靜：git log】；剩餘招數【待】。
 
 ## 已落地完成模組
-- **核心迴圈與系統（`origin/main @ e67e6e541`）**：牧場育成＋10 格擴充預覽、狩獵場 8-way 尋路／著地修正（#311）／全寬底欄、自動對戰（性格／方針／馴獸師 20 張技能手牌 R4）、視覺血統進化與爆裂覺醒、故事 1–3 部、三套版面＋源泉圓體、技能拓印卷、天賦樹圖標化、Supabase 離線模擬層。
-- **PB 對戰底座升級（`feat/pb-battle-base-20261127`）**：
-  - 真實擊退保底（`pb-127` 106px／`pb-256` 104px）、接觸分離 `>= 75px`、grounded 防重疊 `>= 56px`、舉盾彈反近戰 `270 px/s`；
-  - AI 敵方衝刺（`LUNGE`）預警閃避／舉盾＋收招立回拉扯（實戰均距 `262 px`）；
-  - 分離剪影衝擊格＋延後傷害數字零遮擋＋PB 白色半六角蜂巢護罩；
-  - `dataArenaPbMoveTemplates.js` 像素階梯筆刷庫＋14 套宣告式招式模板引擎＋`scripts/qa/film-duel-375.cjs` 直屏實戰驗收器＋`.agents/` 全套 Harness 納入版控。
+- 永久成長：同步等級 Lv1–50、每星上限 +10、溢出轉結晶（`contracts/productSyncLevel.js:22,63-75,246-259`）【靜】。
+- 資質 S/A/B/C 與同線融合升星，點數 6/10/16/24（`contracts/productLineFusion.js:23-76`、`productSyncLevel.js:66-68`）【靜】。
+- 狩獵：一趟約 60 秒、群體補員上限 20、歷戰 1.5%／祖靈 0.3% 各至多 1（`hunt/capture/productHuntHerds.js`、`contracts/productAwakeningOverdrive.js:106-118`）【靜】。
+- 自動對戰：方針三選一、馴獸師技能手牌、爆裂（`contracts/productTamerSkillCards.js`、`battle/battleSkillCards.js`）【靜】。
+- 征途分頁：預設只剩故事、塔、餵結晶、區域；地牢、挑戰波次、陪練已收起，`?modes=all` 可全開（`contracts/productJourney.js` `RETIRED_JOURNEY_TABS`、`app/journeyScreen.js`）【驗：`tests/championship-core-loop-entries-cases.mjs` 5 項、375×812 瀏覽器實測 2026-11-30】。
+- Data Arena：正常入口只開 RELAY 3v3，其餘三種需 `?mode=`（`app/dataArenaScreen.js:206-208`）【靜；隱藏模式現況可玩性待】。
+- 素材：chibi 像素 GR/MA/AW/UL 已整合（#323、#328）【靜：git log】；實際可玩角色數【待】；`assets/production/ART_PRODUCTION_INDEX.json` 註冊 809、shippingReady 0【靜】。
+- 測試：`docs/CURRENT_PRODUCT_STATUS.md` 最新條目停在 2026-10-29（test:ci 3,109 全過）【驗：該文件】；之後整套結果本次未重跑【待】。
 
 ## 目前待解決核心痛點
-1. **待 Owner 授權合併與主目錄同步（P0）**：`feat/pb-battle-base-20261127` 已就緒待合入 `main`；舊 `championship-2026` 工作目錄（落後 338 commits）待核准切換至乾淨 `main` 並清點封存 124 個歷史 worktree。
-2. **招式剩餘 273 招量產與既有 51 招體驗收尾（P1）**：岩石剩餘 5 招起改走宣告式模板（≤15 行/招），既有 51 招其餘少數向量圓塵雲可按需替換為 `px.puff`/`px.ring`。
-3. **商業試玩發佈門檻未閉環（P1）**：`ART_PRODUCTION_INDEX.json` 仍為 `shippingReadyBundles: 0`（已註冊 809）；AW/UL 動畫與 75 隻圖鑑缺口、Supabase 真實專案連線與實機 iPhone 長局回歸待收尾。
+1. 兩套引擎的養成來源不同：Arena 戰力只吃等級與心情，不吃資質、真實數值、補給、刻印技能（`app/dataArenaScreen.js:2624`、`modes/dataArena/dataArenaEligibility.js`）【靜】。
+2. 塔與區域仍是一關一場戰鬥：塔由樓層號碼決定對手（`contracts/productJourney.js`），區域只有對手血量隨深度放大（`contracts/productCampaign.js:52`）【靜】。Owner 已定塔改為建在 3v3 上的超載遠征；區域形式未定。
+3. 撤離沒有代價：波次戰敗政策 `KEEP_PICKED`，註記 Owner 未定（`contracts/productWaveRun.js:26`）【靜】。
+4. 沒有永久三槽裝備；現有永久欄位是 2 個刻印技能（只在自動對戰）＋1 個競技招式（只在 Arena）【靜】。
+5. 狩獵目標難取捨：資質到結算才揭曉（`app/vs3Screens.js:235-239`）【靜】。
+6. 結算去重不一致：Arena 同步經驗無持久領取紀錄（`app/championshipStandaloneApp.js:4983-4988`）；`getWaveRunBest` 不存在（`app/main.js:2041`）【靜】。
 
 ## 已否決或避開的路線
-- **另起爐灶重寫（Nexus Link 獨立實作）**：已否決；堅持原地演進、單一 PixiJS Application/Ticker 與單一 Save Authority。
-- **無上限手寫 2 萬行向量腳本**：已否決；剩餘 273 招全面改走 14 套宣告式像素模板引擎，嚴禁平塗向量圓與細線多邊形環。
-- **文字表格型系統介面與渲染紅線**：禁止文字化系統頁、禁止即時 Pixi 上疊 `backdrop-filter`、禁止 VFX 用 `setTimeout`/`rAF`、禁止動 `#cm-title`（Title Zero-Diff）、故事 4–5 部未雙部完工不上線。
+- 另起爐灶重寫、第二套 app／存檔／Pixi：根 `AGENTS.md`「Future original-product productization」。
+- 開太多模式：Owner 2026-11-09（`docs/coordination/OWNER_DIRECTION.md`，`BATTLE_MODE_PRISM_AND_JOURNEY_20261109` D5）。
+- 結晶餵拍檔：Owner 2026-11-18 R1 改餵馴獸師（`OWNER_DIRECTION.md:107`；`feedSyncCrystals` 已停用）。
+- 繩索角色加成：Owner 2026-11-11 關回原作（`hunt/capture/huntRopeTactics.js:3-6`）。
+- 升星靠機率或進轉蛋：Owner 2026-11-18 R3 定為計量條（`contracts/productSyncLevel.js:56-62`）。
+- 手動對戰多模式並存：程式註解記「Plan A（Owner 2026-11-23）」收斂為 RELAY（`app/dataArenaScreen.js:206`）；`OWNER_DIRECTION.md` 未見對應條目【待】。
+- 機制只用文字呈現、改 `#cm-title`、即時 Pixi 上疊 `backdrop-filter`：根 `AGENTS.md` 紅線、Owner 2026-11-18。
