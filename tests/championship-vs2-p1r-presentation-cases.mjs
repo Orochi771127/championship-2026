@@ -63,7 +63,7 @@ test("temporary Hunt renderer preserves the shared Pixi/runtime authority bounda
   const imports = [...field.matchAll(/^import\s+.*?from\s+(['"])(.*?)\1;/gm)].map(match => match[2]);
   assert.deepEqual(imports, [
     "./huntContactShadow.js", "./huntFactoryShutters.js", "./huntFoliageDither.js", "./huntFieldPointer.js",
-    "./huntActorMotion.js", "../presentationPreferences.js", "../nativeHuntCharacterAction.js",
+    "./huntActorMotion.js", "../grounding/facingTurn.js", "../presentationPreferences.js", "../nativeHuntCharacterAction.js",
     "../huntFeedbackArt.js", "../vfx/captureStorageVfx.js", "./huntRopeVfx.js", "./huntWireVfx.js"
   ]);
   // The motion layer (hunt four fixes) reads the published actor only.

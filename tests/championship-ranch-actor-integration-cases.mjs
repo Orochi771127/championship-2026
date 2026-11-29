@@ -73,7 +73,7 @@ test('attachRanchActorLight chains onBeforeCompile cleanly while preserving prio
   assert.ok(fakeShader.vertexShader.includes('vRanchSpriteHeight'));
   assert.ok(fakeShader.fragmentShader.includes('uRanchFrameUvBounds'));
   assert.ok(fakeShader.fragmentShader.includes('/* prior */'));
-  assert.equal(mat.customProgramCacheKey(), 'prior-depth-hook|ranch-actor-light-v1');
+  assert.equal(mat.customProgramCacheKey(), 'prior-depth-hook|ranch-actor-light-v3');
   mat.map.dispose();
   mat.dispose();
 });

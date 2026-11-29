@@ -88,9 +88,11 @@ export function installHuntActorLight(material, uniforms) {
   const previous = material.onBeforeCompile, previousKey = material.customProgramCacheKey;
   // Per-partner waterline (screen px above the feet; 0 = dry), set by groundContact.mjs.
   material.userData.hmWater ??= { value: 0 };
+  // Per-partner shade under a prop (grounding/sunShade.js): how much darker, 0 in full sun.
+  material.userData.hmShade ??= { value: 0 };
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
-    Object.assign(shader.uniforms, uniforms, { hmActorWater: material.userData.hmWater });
+    Object.assign(shader.uniforms, uniforms, { hmActorWater: material.userData.hmWater, hmActorShade: material.userData.hmShade });
     const ground = shader.vertexShader.includes('uniform float hmGroundHeight') ? 'hmGroundHeight' : '0.0';
     shader.vertexShader = 'varying float hmActorAbove;\n' + shader.vertexShader.replace('#include <project_vertex>',
       `#include <project_vertex>
@@ -101,6 +103,7 @@ export function installHuntActorLight(material, uniforms) {
 uniform float hmActorKC;
 uniform vec3 hmActorWaterTint;
 uniform float hmActorWater;
+uniform float hmActorShade;
 uniform vec3 hmActorLight;\nuniform vec3 hmActorGround;\nuniform float hmActorGroundStrength;\nuniform float hmActorBounceHeight;\nuniform vec3 hmActorRim;\nuniform float hmActorRimStrength;\nuniform vec2 hmActorRimDir;\n`
       + shader.fragmentShader.replace(hook, `${hook}
       #ifdef USE_MAP
@@ -115,6 +118,7 @@ uniform vec3 hmActorLight;\nuniform vec3 hmActorGround;\nuniform float hmActorGr
         float hmOut2 = texture2D(map, vMapUv + hmActorRimDir * hmTexel * 2.0).a;
         float hmEdge = step(0.5, diffuseColor.a) * step(0.5, hmOut1) * (1.0 - step(0.5, hmOut2));
         diffuseColor.rgb = diffuseColor.rgb * hmLit + hmActorRim * (hmActorRimStrength * hmEdge) * diffuseColor.rgb;
+        diffuseColor.rgb *= 1.0 - hmActorShade;
         // Wading (groundContact.mjs): below the waterline the body is tinted and see-through,
         // with a one-pixel foam edge at the line.
         if (hmActorWater > 0.0) {
@@ -128,7 +132,7 @@ uniform vec3 hmActorLight;\nuniform vec3 hmActorGround;\nuniform float hmActorGr
       }
       #endif`);
   };
-  material.customProgramCacheKey = () => `${previousKey ? previousKey.call(material) : ''}|hunt-actor-light-v2`;
+  material.customProgramCacheKey = () => `${previousKey ? previousKey.call(material) : ''}|hunt-actor-light-v3`;
   material.needsUpdate = true;
   return material;
 }

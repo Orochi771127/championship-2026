@@ -60,6 +60,9 @@ import {battleFocusViewport,drawBattleDigitalCurtain,BATTLE_PRELUDE_ZOOM_SHARE} 
 import {createBattleEffectSprites} from '../battleEffectSprites.js';
 import {createBattleStatusAilmentFx, multiplyTint} from '../battleFx/battleStatusAilmentFx.js';
 import {createBm03GroundShadows} from '../bm03GroundShadows.js';
+import {createBattleContactShadows,battleContactEllipse,drawBattleContactFallback} from './battleContactShadows.js';
+import {createBattleCastShadows,battleArenaTint,battleIdleBreath} from './battleArenaLight.js';
+import {stepFacingTurn} from '../grounding/facingTurn.js';
 import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets} from '../battleFx/battleFxCamera.js';
 import {createAutoMoveAtlas} from '../battleFx/autoMoveAtlas.js';
 import {createBattleFxEventTracker} from '../battleFx/battleFxEvents.js';
@@ -247,12 +250,14 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const clip = new stage.PIXI.Graphics();
   actorLayer.sortableChildren = true;
   const shadowLayer = new stage.PIXI.Container({label:"bounded BM03 ground shadows"});
+  const castShadowLayer = new stage.PIXI.Container({label:"battle cast shadows"});
+  const contactShadowLayer = new stage.PIXI.Container({label:"battle contact shadows"});
   // Dynamic presentation layers: ground dressing under the actors, glows and
   // particles over them (both in the camera's world), words and bars on screen.
   const fxBack = new stage.PIXI.Container({label:'battle fx ground'});
   const fxFront = new stage.PIXI.Container({label:'battle fx front'});
   const fxScreen = new stage.PIXI.Container({label:'battle fx screen'});
-  world.addChild(productionArtLayer, graphic, fxBack, shadowLayer, actorLayer, fxFront);
+  world.addChild(productionArtLayer, graphic, fxBack, castShadowLayer, contactShadowLayer, shadowLayer, actorLayer, fxFront);
   scene.addChild(letterbox,world,fxScreen,curtain,clip);
   world.mask=clip;
   if (fieldArt) productionArtLayer.addChild(fieldArt.displayObject);
@@ -350,6 +355,12 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   let groundShadows = null;
   try { groundShadows = await createBm03GroundShadows({PIXI:stage.PIXI,parent:shadowLayer,fieldArt}); }
   catch(error) { console.warn("CHAMPIONSHIP_BM03_SHADOW_FALLBACK",error.message); }
+  // The footprint under every fighter (battleContactShadows.js); null without sprites or a canvas.
+  const contactShadows = createBattleContactShadows({PIXI:stage.PIXI,parent:contactShadowLayer});
+  // The arena's light on the fighters (battleArenaLight.js): the dynamic presentation only, so
+  // ?battleFx=classic keeps the original look.
+  const castShadows = fxLayer ? createBattleCastShadows({PIXI:stage.PIXI,parent:castShadowLayer}) : null;
+  const arenaTint = fxLayer ? battleArenaTint(fieldArt?.field?.fieldId) : 0xffffff;
 
   let disposed = false;
   let disposal = null;
@@ -388,6 +399,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     slotInfos.clear();
     motionEvents.length = 0;
     groundShadows?.begin(rect);
+    contactShadows?.begin();
+    castShadows?.begin();
     shellSlots.clear();
     // Arena source pixels and sprite packed pixels have different enlargements.
     // Never size a creature using its atlas dimensions or a fixed circle radius.
@@ -452,6 +465,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // field does with the original body flip bit. Drawing +1 unmirrored had
       // every battler facing away from its opponent (Owner report 2026-10-05).
       const mirror = -combatant.stand.facing;
+      // Turning round eases through edge-on in the dynamic presentation (grounding/facingTurn.js).
+      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, globalThis.performance?.now?.() ?? 0, {instant: reducedMotion}) : mirror;
       let center = trim.x + trim.width / 2 - texture.orig.width * sprite.anchor.x;
       let bottom = trim.y + trim.height - texture.orig.height * sprite.anchor.y;
       if (motion?.geometry) {
@@ -471,7 +486,14 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // Dynamic presentation only: a hit squash and knock about the ground
       // anchor. The stand position the simulation owns is unchanged.
       const dress = fxLayer?.actorFx(combatant.slot) ?? null;
-      sprite.scale.set(scale * mirror * (dress?.squashX ?? 1), scale * (dress?.squashY ?? 1));
+      // A fighter standing still breathes about its feet; not in the air, down, frozen or moving.
+      const standingStill = fxLayer && !reducedMotion && !combatant.down && !(fxLayer.stasisFor?.(combatant.slot) > 0)
+        && (combatant.nativeMotion?.heightNativePx ?? 0) <= 0.25
+        && (!entry.lastStand || Math.hypot(rect.x + combatant.stand.x * rect.width - entry.lastStand.x, rect.y + combatant.stand.y * rect.height - entry.lastStand.y) < 0.3 * nativeScale);
+      entry.breathMs = (entry.breathMs ?? 0) + (standingStill ? layoutDtMs : 0);
+      const breath = standingStill ? battleIdleBreath(entry.breathMs, combatant.slot * 1.9) : null;
+      const squashX = (dress?.squashX ?? 1) * (breath?.x ?? 1), squashY = (dress?.squashY ?? 1) * (breath?.y ?? 1);
+      sprite.scale.set(scale * turn * squashX, scale * squashY);
       // Numeric rotation is written by the original reaction handler. This
       // projection changes no timing or physics and resets after its exit.
       sprite.rotation=Math.atan2(combatant.nativeMotion?.rotationSinQ12??0,
@@ -483,8 +505,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const fall=view.arenaHazards?.falls?.[combatant.slot];
       const sink=fall ? Math.min(1, fall.progress) : 0;
       const sinkDrop=sink*sink*10*nativeScale;
-      sprite.position.set(x - center * scale * mirror * (dress?.squashX ?? 1) + (dress?.offsetX ?? 0),
-        y - bottom * scale * (dress?.squashY ?? 1) - lift + sinkDrop);
+      sprite.position.set(x - center * scale * turn * squashX + (dress?.offsetX ?? 0),
+        y - bottom * scale * squashY - lift + sinkDrop);
       // Juicy hit-stop: both fighters keep the frame they had at contact for
       // 60 ms. Only the drawing holds; the stand the battle owns moved on.
       const held = fxLayer?.holdFor?.(combatant.slot) && entry.lastSprite ? (entry.frozen ??= entry.lastSprite) : (entry.frozen = null);
@@ -517,6 +539,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         : ((Math.round((nativeTint>>16&255)*brightness/255)<<16)
           |(Math.round((nativeTint>>8&255)*brightness/255)<<8)|Math.round((nativeTint&255)*brightness/255));
       if (chill > 0) sprite.tint = multiplyTint(sprite.tint, battleFxStasisTint(chill));
+      if (arenaTint !== 0xffffff) sprite.tint = multiplyTint(sprite.tint, arenaTint);
       if (fxLayer) {
         // The brief hit flash: an additive white copy of the same frame.
         const glow = dress?.flash ?? 0;
@@ -613,11 +636,24 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // pixels, unmirrored), so the shadow takes the sprite's mirror, not stand.facing.
       const grounded=groundShadows?.update({slot:combatant.slot,actor:entry.actor,motion,facing:mirror,
         rotation:sprite.rotation,x,y,nativeScale,heightNativePx:combatant.nativeMotion?.heightNativePx,alpha:sprite.alpha});
-      if(!grounded) graphic.ellipse(x, y + scale, trim.width * scale * 0.42, Math.max(1, trim.width * scale * 0.13))
-        .fill({color:0x000000,alpha:0.22});
+      if(!grounded){
+        // Sized from the standing body, so the footprint holds still through a pose; it follows
+        // the knock offset, shrinks under a lifted fighter and goes with one that sinks.
+        const based=Array.isArray(motion?.baseBounds);
+        const ellipse=battleContactEllipse({speciesId:combatant.speciesId,facing:mirror,nativeScale,lift,
+          bodyWidth:(based ? (motion.baseBounds[2]-motion.baseBounds[0])*packedScale/resolution : trim.width)*scale,
+          bodyHeight:(based ? (motion.baseBounds[3]-motion.baseBounds[1])*packedScale/resolution : trim.height)*scale});
+        const shadowX=x+(dress?.offsetX ?? 0),shadowAlpha=sprite.alpha*(1-sink);
+        if(ellipse&&!contactShadows?.place(combatant.slot,{x:shadowX,y,ellipse,alpha:shadowAlpha}))
+          drawBattleContactFallback(graphic,shadowX,y,ellipse,shadowAlpha);
+        // The cast shadow reads the frame as drawn (held, squashed, lifted) and lies along the sun.
+        castShadows?.place(combatant.slot,{x:shadowX,y,sprite});
+      }
       rendered.add(combatant.slot);
     }
     groundShadows?.end();
+    contactShadows?.end();
+    castShadows?.end();
     burstShell.retireExcept(shellSlots);
     statusFx?.retireExcept(statusShown);
     return rendered;
@@ -880,6 +916,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           director:director.getState(), insets:lastInsets, statusAilments:statusFx?.getDiagnostics() ?? null,
           world:fieldPlacement ? Object.freeze({zoom:fieldPlacement.zoom, x:fieldPlacement.x, y:fieldPlacement.y}) : null}) : null,
         groundShadows:groundShadows?.getDiagnostics() ?? null,
+        contactShadows:contactShadows?.getDiagnostics() ?? null,
+        castShadows:castShadows?.getDiagnostics() ?? null, arenaTint,
         characters: Object.freeze([...actors].map(([slot, entry]) => Object.freeze({
           slot, speciesId: entry.speciesId, entityId: entry.actor.entityId,
           rendered: entry.actor.sprite.visible,
@@ -923,6 +961,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       if (debugHook && globalThis.__championshipBattleDiagnostics) delete globalThis.__championshipBattleDiagnostics;
       if (debugHook && globalThis.__championshipBattleState) delete globalThis.__championshipBattleState;
       const shadowDisposal=groundShadows?.dispose();
+      contactShadows?.dispose();
+      castShadows?.dispose();
       scene.destroy({ children: true });
       actors.clear();
       disposal=Promise.allSettled([...(ownsInputs
