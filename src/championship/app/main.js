@@ -3491,6 +3491,8 @@ function projectRoster() {
       bloodline: app.getPartnerBloodline?.(instanceId) ?? null,
       // LINE_FUSION_20261117: S/A/B/C from the hunt; null for a partner caught before grades, hatched or from the gachapon.
       grade: app.getPartnerGrade?.(instanceId)?.grade ?? null,
+      // CORE_LOOP_CONVERGENCE_20261130: how far its six stats have come (the partner list draws it as a hexagon).
+      arenaProfile: app.getArenaPartnerProfile?.(instanceId) ?? null,
       // OWNER_APPROVED_ADAPTATION 2026-11-02: the 成熟期 partner's burst forms and their progress.
       burst: app.getPartnerBurst?.(instanceId) ?? null,
       awakening: app.getPartnerAwakening?.(instanceId) ?? null,
