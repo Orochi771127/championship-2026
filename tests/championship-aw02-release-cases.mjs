@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {assertChibiRelease} from './helpers/reviewed-chibi-release.mjs';
 import {sampleReviewedClip,createReviewedArenaPlayback} from '../src/championship/presentation/reviewedCharacterAnimation.js';
 const root=path.resolve(import.meta.dirname,'..'),read=p=>JSON.parse(fs.readFileSync(path.join(root,p)));
-const entry=read('src/data/championship/reviewed-animation-selection.v1.json').characters.find(e=>e.displayCode==='AW02');
+// Exact old drawing/event/hash assertions belong to the retained high-detail set.
+const selected=read('src/data/championship/reviewed-animation-selection.v1.json').characters.find(e=>e.displayCode==='AW02');
+const entry={...selected,...selected.detail};
 const doc=read(entry.path),source=read('tests/fixtures/aw02-source-events-r1.json');
 const frames=new Map(doc.frames.map(f=>[f.id,f]));
 test('AW02 preserves 53 General callers and 83 events with exact native tick boundaries',()=>{
@@ -40,3 +43,5 @@ test('AW02 all heading move, idle, hurt, faint and victory resolve to distinct a
  }
  const p=createReviewedArenaPlayback(doc);assert.ok(frames.has(p.sample({time:0,hp:100,victory:true,vx:0,vy:0}).assetId));
 });
+
+test('AW02 current chibi keeps native General ticks, immutable pages and eight-heading release playback',()=>assertChibiRelease(selected));

@@ -23,12 +23,12 @@ function fixture({tamper=null}={}){
 }
 const forbidden=path=>path==='src/data/championship/public-character-catalog.v1.json'||path.includes('ART_PRODUCTION_INDEX')||path.includes('/internal-')||path.endsWith('runtime.review.json')||path.endsWith('/manifest.json');
 test('public character loading renders native frames with no private index, source manifest or synthesized review registration',async()=>{
- // m201 (GR01) uses the published reviewed animation since Owner 2026-10-29; a native-only Baby stands in.
- // m529 (UL36) and m541 (UL18) moved to two-set reviewed art on 2026-11-12; m505 (UL08) moved on 2026-11-15; m504/m506 keep native art.
- // Late-stage samples are picked from species that still have no reviewed animation (the reviewed set keeps growing).
+ // MA/AW/UL now all have reviewed art. Exercise the same native-only loader path with the
+ // native Baby identities (the extra Adult records alias reviewed species through speciesBindings).
  const reviewed=new Set(JSON.parse(fs.readFileSync('src/data/championship/reviewed-animation-selection.v1.json','utf8')).characters.map(c=>c.speciesId));
- const late=catalog.characters.filter(c=>/^m5\d\d_/.test(c.entityId)&&!reviewed.has(c.speciesId)&&c.runtimePath).slice(0,3);
- assert.ok(late.length>=2,'two native-only Ultimate samples exist');
+ const late=['m001_zurumon','m002_choromon'].map(id=>catalog.characters.find(c=>c.entityId===id));
+ assert.ok(late.every(c=>c?.runtimePath&&!reviewed.has(c.speciesId)),'both samples still use native art');
+ assert.ok(late.every(c=>!catalog.speciesBindings.some(b=>b.entityId===c.entityId&&reviewed.has(b.speciesId))),'no canonical binding may replace these native pixels');
  const configs=['e000_digitama','m102_koromon'].map(id=>catalog.characters.find(c=>c.entityId===id)).concat(late);
  const f=fixture(),roster=await loadPublicCharacterRoster({...f,speciesIds:configs.map(c=>c.speciesId),initialSequences:Object.fromEntries(configs.map(c=>[c.speciesId,[0]]))},base);
  assert.deepEqual(roster.getDiagnostics().failures,[]);

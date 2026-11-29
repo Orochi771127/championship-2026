@@ -154,7 +154,9 @@ async function motionAnchors(speciesId) {
       const ahead = Math.min(...front.map(point => behind(point.x)));
       const near = front.filter(point => behind(point.x) <= ahead + frame.w * MUZZLE_TOLERANCE);
       const top = near.reduce((best, point) => (point.y < best.y ? point : best));
-      const y = Math.min(Math.round(top.y + height * 0.04), Math.round(-height * MUZZLE_BAND[0]));
+      // floor, not round: on an odd body height the band's lower edge is a half pixel; rounding toward 0 put the
+      // muzzle half a pixel below the band (ratio 0.49, five chibi roles 11-29). floor keeps it inside.
+      const y = Math.min(Math.round(top.y + height * 0.04), Math.floor(-height * MUZZLE_BAND[0]));
       const row = front.filter(point => Math.abs(point.y - y) <= 2).map(point => point.x).concat(top.x);
       const x = facesRight ? Math.max(...row) - 1 : Math.min(...row) + 1;
       muzzle = { x, y, heightRatio: round(-y / height), releaseIndex: release.index, releaseMs: release.atMs };
