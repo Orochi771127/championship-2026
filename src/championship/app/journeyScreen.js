@@ -12,6 +12,7 @@ import { uiText } from "../text/uiText.js";
 import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
+import { journeyTabShown, retiredJourneyTabs } from "../contracts/productJourney.js";
 import { cyberDungeonText } from "../text/cyberDungeonText.js";
 import { factionResonance, speciesTaxonomyForId } from "../contracts/speciesTaxonomy.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
@@ -76,6 +77,16 @@ export function createJourneyScreen(host) {
   root.setAttribute("aria-label", t("title"));
   let tab = host.prefill?.tab ?? "TOWER", candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
   let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
+  // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
+  // theirs that is still open keeps its tab until it is finished.
+  const retiredTabs = host.retiredTabs ?? retiredJourneyTabs(globalThis.location?.search ?? "");
+  const openRunTabs = () => [
+    ...(host.dungeon?.frame?.() ? ["DUNGEON"] : []),
+    // an open challenge run, or its debrief that has not been read yet
+    ...((() => { const frame = host.wave?.frame?.(); return frame?.run?.mode === "CHALLENGE" || (frame?.finished?.mode === "CHALLENGE" && frame.finished.runId !== dismissedWaveRunId); })() ? ["CHALLENGE"] : []),
+    ...(host.practice?.frame?.() ? ["PRACTICE"] : [])
+  ];
+  const tabShown = (id) => journeyTabShown(id, { retired: retiredTabs, openRuns: openRunTabs() });
 
   const head = el("header", "cm-journey__head");
   const back = button("cm-journey__back cm-arcade-key", t("close"), () => close());
@@ -154,7 +165,7 @@ export function createJourneyScreen(host) {
     if (host.wave) entries.push(["CHALLENGE", host.wave.text("mode.challenge")]);
     entries.push(["TOWER", t("tower")], ["FEED", t("feed")], ["ZONES", t("zones")]);
     if (host.practice) entries.push(["PRACTICE", host.practice.text("practice.tab")]);
-    tabs.replaceChildren(...entries.map(([id, label]) => {
+    tabs.replaceChildren(...entries.filter(([id]) => tabShown(id)).map(([id, label]) => {
       const key = button("cm-journey__tab", label, () => { tab = id; paint(); });
       key.setAttribute("role", "tab");
       key.setAttribute("aria-selected", String(tab === id));
@@ -962,6 +973,7 @@ export function createJourneyScreen(host) {
 
   function paint() {
     if (disposed) return;
+    if (!tabShown(tab)) tab = "TOWER";
     root.dataset.tab = tab;
     paintPod();
     paintTabs();

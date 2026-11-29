@@ -57805,7 +57805,7 @@
       },
       {
         "path": "src/championship/app/journeyScreen.js",
-        "sha256": "beb6b6c045c4f80aeb616fde2e941a7ab2fe4e7a2e49be3d19a72f1a2f8d2a77"
+        "sha256": "b5db177dbb8259d00ccc38e45579e8c04864386d2bca4de17833c221825b0d1a"
       },
       {
         "path": "src/championship/app/loadProgress.js",
@@ -57821,7 +57821,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "8d0f0afcbce3da251151e97ba4c33b2ca8765e9583e508365355616644a61aa6"
+        "sha256": "8482d8cf0fdbe8697963b975e55d80077ff44dc03442520e22f6d7d8063a479f"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -58173,7 +58173,7 @@
       },
       {
         "path": "src/championship/app/vs5Screens.js",
-        "sha256": "03f50b5fd058c479458020e0d03b0d273ca92870caaaee05915c8f25845f3f54"
+        "sha256": "9904198d46b813c5de9efa79c3e8d7f96fd65805d88ea16e61f9f368827e198c"
       },
       {
         "path": "src/championship/app/vs5Styles.css",
@@ -58521,7 +58521,7 @@
       },
       {
         "path": "src/championship/contracts/productJourney.js",
-        "sha256": "2b74ca1f342477ddf6594a7c6d6f0d2fcf181379990dd0ea3151e82dea8ecebb"
+        "sha256": "f276d9ebef367bfa18cf27de2ff8f329e24077b3890436c16c873ed7771b1b21"
       },
       {
         "path": "src/championship/contracts/productLineFusion.js",

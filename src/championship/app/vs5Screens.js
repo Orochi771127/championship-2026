@@ -314,7 +314,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         if (!entering) void onOpenDataArena(arenaNode ?? ev.currentTarget);
       }));
     }
-    if (typeof onOpenJourney === 'function') {
+    // CORE_LOOP_ENTRIES_20261130: the dungeon pillar is drawn only while its copy is passed in.
+    if (typeof onOpenJourney === 'function' && pCopy.dungeonTitle) {
       pillars.append(mkPillar('dungeon', pCopy.dungeonTitle, pCopy.dungeonSub, () => {
         if (!entering) onOpenJourney({ tab: 'DUNGEON' });
       }));
