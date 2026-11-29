@@ -4975,8 +4975,10 @@ export function createChampionshipStandaloneApp({
     /** CORE_LOOP_CONVERGENCE_20261130: a held partner's 3v3 multipliers from its own real stats and stage (null when it is not held). Read-only. */
     getArenaPartnerProfile(instanceId){
       const fields=raisingNativeProfile(instanceId)?.fields??null;if(!fields)return null;
-      const index=Number(fields['000']);
-      return arenaPartnerProfile({fields,generation:Number.isSafeInteger(index)&&index>=8?nativeHuntSpeciesByIndex(index)?.generation??3:3});
+      // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
+      const index=Number(fields['000']);let generation=3;
+      if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
+      return arenaPartnerProfile({fields,generation});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
