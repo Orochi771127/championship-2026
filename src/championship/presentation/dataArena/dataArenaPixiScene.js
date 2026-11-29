@@ -737,7 +737,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const sCos = Math.cos(stage.angle), sDir = sCos >= 0 ? 1 : -1;
             const low = (amount) => { sprite.scale.y *= 1 - amount; sprite.scale.x *= 1 + amount * 0.5; };
             const flatten = (amount) => { sprite.scale.y *= 1 - amount; sprite.scale.x *= 1 + amount * 0.95; };
-            stage.camLift = 0; stage.offX = 0; stage.alpha = 1;
+            stage.camLift = 0; stage.offX = 0; stage.offY = 0; stage.alpha = 1;
             const sd = cue.skyDrop ?? null;
             if (live && sa.releasedAt === null) {
               const p = clamp((state.time - sa.startedAt) / Math.max(0.01, sa.windup), 0, 1), e = p * p * (3 - 2 * p), w = cue.windup ?? {};
@@ -824,7 +824,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               } else {
                 const q = clamp((stage.startLeft - body.lunge.left) / stage.dashTotal, 0, 1);
                 if (d.tint) scriptTint = d.tint;
-                if (d.hide) actionAlphaMult = 0;
+                if (d.hide && !pending && !body.lunge.combo) actionAlphaMult = 0;
                 if (d.low) low(d.low);
                 if (d.squash) flatten(d.squash);
                 if (d.bellyFlop) {
@@ -836,7 +836,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 // Height through the dash: the windup hop carried down, a leap arc, a downward swoop, or a dive from a height.
                 stage.lift = stage.liftStart * (1 - q) + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0);
                 sprite.y -= stage.lift; actionHop += Math.max(0, stage.lift);
-                if (d.afterimage !== undefined && !d.hide && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage);
+                if (d.afterimage !== undefined && !d.hide && !body.lunge.combo && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage);
                 // Standing at the target, winding the blow up.
                 if (pending && rc) {
                   const pr = clamp(1 - pending.timer / Math.max(0.01, pending.total), 0, 1);
@@ -882,6 +882,33 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.x += stage.offX; sprite.y -= stage.lift; actionHop += stage.lift;
                   if (ph >= 0.48 && ph < 0.98) sprite.scale.x *= -1;
                   actionTilt = (ph < 0.52 ? 1 : -1) * sDir * 0.45;
+                } else if (cc.rollLoop) {
+                  const rl = cc.rollLoop;
+                  const back = (rl.back ?? 110) + (combo.i - 1) * (rl.step ?? 52);
+                  const loopY = combo.i === 1 ? -56 : combo.i === 2 ? 70 : -84;
+                  const curve = Math.sin(ph * Math.PI);
+                  stage.offX = -sCos * back * curve;
+                  stage.offY = loopY * curve;
+                  stage.lift = 14 * Math.sin(ph * Math.PI);
+                  sprite.x += stage.offX;
+                  sprite.y += stage.offY - stage.lift;
+                  actionHop += stage.lift;
+                  low(0.26);
+                  actionTilt = sDir * (ph * Math.PI * 6 + combo.i * 1.7);
+                } else if (cc.popupSpots) {
+                  const spot = cc.popupSpots[Math.min(cc.popupSpots.length - 1, Math.max(0, combo.i - 1))];
+                  if (ph < 0.22) {
+                    actionAlphaMult = 0; stage.alpha = 0;
+                  } else {
+                    const emerge = clamp((ph - 0.22) / 0.18, 0, 1);
+                    stage.offX = sCos * (spot.ox ?? 0);
+                    stage.offY = spot.oy ?? 0;
+                    sprite.x += stage.offX;
+                    sprite.y += stage.offY + (1 - emerge) * 20;
+                    if (spot.flip) sprite.scale.x *= -1;
+                    if (ph < 0.72) actionTilt = (spot.flip ? 1 : -1) * sDir * 0.22;
+                    else actionTilt = (spot.flip ? -1 : 1) * sDir * 0.28;
+                  }
                 } else {
                   const jab = Math.sin(Math.PI * Math.min(1, ph * 1.6)) * (cc.jab ?? 10) * (combo.i % 2 ? 1 : 0.7);
                   sprite.x += sCos * jab; if (cc.lean) actionTilt = sDir * cc.lean * (0.5 + 0.5 * Math.sin(Math.PI * ph)); if (cc.low) low(cc.low);
@@ -969,6 +996,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       },
       stageLift: () => stage.lift ?? 0,
       stageOffX: () => stage.offX ?? 0,
+      stageOffY: () => stage.offY ?? 0,
       stageAlpha: () => stage.alpha ?? 1,
       camLift: () => (stage.cue?.skyDrop ? 0 : Math.max(stage.lift ?? 0, stage.camLift ?? 0)),
       diagnostics: () => ({ sequenceId: sequence, frameIndex: controller?.getSnapshot().sourceFrameIndex ?? null,
@@ -1595,7 +1623,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // A scripted move that shows the ink impact frame in its reference shows it here too (on every hit, or
     // only on the first / last strike of a multi-hit blow).
     const frameCue = moveId ? pbMoveBody(moveId)?.impactFrame : null;
-    const frameNow = frameCue === true ? hitIndex == null || final !== false : frameCue === 'final' ? final === true : frameCue === 'first' ? hitIndex === 0 : false;
+    const frameNow = frameCue === true ? hitIndex == null || final !== false : frameCue === 'final' ? final === true : frameCue === 'first' ? hitIndex === 0 : typeof frameCue === 'number' ? hitIndex === frameCue : false;
     if (relayMode && !guarded && wx !== null && wy !== null && frameNow) {
       const style = pbMoveBody(moveId)?.impactStyle ?? 'white';
       triggerImpactFrame(wx, wy, 0.085, Array.isArray(style) ? style[0] : style, { angle, side });
@@ -1710,7 +1738,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
-                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { x: dasher.x + (cv?.stageOffX?.() ?? 0), y: dasher.y - 30 - (cv?.stageLift?.() ?? 0), footY: dasher.y, alpha: cv?.stageAlpha?.() ?? 1 };
+                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { x: dasher.x + (cv?.stageOffX?.() ?? 0), y: dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0), footY: dasher.y + (cv?.stageOffY?.() ?? 0), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);

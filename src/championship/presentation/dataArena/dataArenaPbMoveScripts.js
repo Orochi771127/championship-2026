@@ -136,7 +136,17 @@ export const PB_MOVE_BODY = Object.freeze({
   // Rock Tomb: stationary high vertical jump & stomp triggers dual W/B impact frame + massive conical stone tomb.
   'pb-234': { key: 'rockTomb', windup: { jump: { crouch: 0.26, height: 185, hang: 0.24, camLift: 120 } }, strike: { low: 0.28, hold: 0.24 }, impactFrame: true, impactStyle: ['white', 'black'], hideShotShadow: true },
   // Rock Wrecker: stationary rock shards converge into a giant faceted purple-grey boulder hurled with recoil.
-  'pb-235': { key: 'rockWrecker', windup: { lean: -0.14 }, strike: { lean: -0.28, hold: 0.45 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
+  'pb-235': { key: 'rockWrecker', windup: { lean: -0.14 }, strike: { lean: -0.28, hold: 0.45 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  // Rock Slide: burrows to 3 ambush spots around target (left, right, below), pops out of mounds to hoist & lob 3 boulders onto target's head.
+  'pb-232': { key: 'rockSlide', windup: { crouch: 0.32 }, dash: { hide: true }, ready: { lean: -0.22, hop: 10 }, combo: { popupSpots: [{ ox: 158, oy: -6, flip: true }, { ox: 58, oy: 66 }] }, strike: { lean: 0.24, hold: 0.14 }, after: { hop: 42, time: 0.24 } },
+  // Rollout: curled 360-degree spinning charge looping in widening 2D arcs across 4 hits, white impact on hit 3, heavy knockback on hit 4.
+  'pb-236': { key: 'rollout', windup: { crouch: 0.34 }, dash: { low: 0.26, flip: 2 }, combo: { rollLoop: { back: 112, step: 52 } }, strike: { low: 0.18, hold: 0.16 }, after: { hop: 48, time: 0.28, spin: 1 }, impactFrame: 2, impactStyle: 'white' },
+  // Sandstorm: stationary crouch conjures inverted sand funnel, 4x ground ring, sweeping sandstorm pillar and drifting streaks.
+  'pb-240': { key: 'sandstorm', windup: { crouch: 0.2 }, strike: { hop: 12, hold: 0.68 } },
+  // Stealth Rock: short hop & stomp erupts pointed stone cluster at feet and lobs 9 bobbing floating rocks around opponent's side.
+  'pb-275': { key: 'stealthRock', windup: { jump: { crouch: 0.3, height: 48, hang: 0.14 } }, strike: { low: 0.24, hold: 0.28 } },
+  // Stone Edge: crouched ring of 8 stone pillars -> stomp sends continuous marching palisade of jagged spikes -> black impact + lift.
+  'pb-278': { key: 'stoneEdge', windup: { crouch: 0.28, shake: 1.2 }, strike: { low: 0.2, lean: 0.34, hold: 0.38 }, target: { lift: { height: 115, up: 0.18, hang: 0.18, down: 0.22 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -3047,6 +3057,504 @@ export function createPbMoveScripts(api) {
         }
         pebbles(x, groundY + 6, 14, 110, [94, 90, 108], 5.5, 5);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 5.5 });
+        dizzy(x, y, 0.55);
+      }
+    },
+
+    // ------------------------------------------------------------------ Rock Slide (v2 api.px, 3-side ambush mounds)
+    rockSlide: {
+      greyBoulder(g, x, y, r, alpha = 1) {
+        if (!g || alpha <= 0.02 || r < 3) return;
+        px.disc(g.top, x, y, r + 2, 0x262422, alpha);
+        px.disc(g.top, x, y, r, 0x5c5854, alpha);
+        px.disc(g.top, x - r * 0.26, y - r * 0.28, r * 0.62, 0x8e8a84, alpha);
+        px.disc(g.top, x - r * 0.34, y - r * 0.36, r * 0.26, 0xc8c4be, alpha * 0.94);
+      },
+      rubbleMound(g, x, y, alpha = 1) {
+        if (!g || alpha <= 0.02) return;
+        px.disc(g.top, x - 12, y + 2, 10, 0x38322c, alpha);
+        px.disc(g.top, x + 12, y + 2, 9, 0x38322c, alpha);
+        px.disc(g.top, x, y - 2, 13, 0x564e46, alpha);
+        px.disc(g.top, x - 3, y - 5, 6, 0x867c72, alpha * 0.9);
+      },
+      cast({ follow, windup = 0.22 }) {
+        live(Math.max(0.16, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 3, 18 + 14 * t, 0x6c645a, 0xb8b0a6, 0.85, 4);
+          this.rubbleMound(g, at.x, fy + 2, 0.85 * t);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let baseX = null, baseY = null;
+        const mounds = [];
+        // Tracks 3 ambush spots around target (left at ~0.12s, right at ~0.64s, below at ~1.20s):
+        // each pops up a persistent rubble mound, hoists a round dark-grey boulder overhead, then short-lobs it onto target's head!
+        live(1.78, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) { h.age = h.life; return; }
+          if (h.age >= 0.12 && baseX === null) {
+            baseX = at.x;
+            baseY = at.footY ?? (at.y + 22);
+          }
+          if (baseX === null) {
+            // Brief underground burrow dust trail from start to Spot 0.
+            px.puff(g.top, at.x, (at.footY ?? (at.y + 22)) - 2, 11, 0x766c62, 0.82);
+            return;
+          }
+          const tgtX = baseX + dir * 78;
+          const tgtY = baseY - 26;
+          const spots = [
+            { x: baseX, y: baseY, t0: 0.12, hoistEnd: 0.30, hitAt: 0.48 },
+            { x: baseX + dir * 158, y: baseY - 6, t0: 0.62, hoistEnd: 0.82, hitAt: 1.04 },
+            { x: baseX + dir * 58, y: baseY + 66, t0: 1.18, hoistEnd: 1.38, hitAt: 1.60 }
+          ];
+          for (let i = 0; i < spots.length; i++) {
+            const sp = spots[i];
+            if (h.age >= sp.t0 && !mounds[i]) {
+              mounds[i] = { x: sp.x, y: sp.y, born: h.age };
+              pebbles(sp.x, sp.y + 2, 6, 44, [94, 88, 82], 4.5, 4.5);
+              addDecal({ x: sp.x, y: sp.y + 3, kind: 'crack', radius: 28, pal: 'earth', life: 4.8 });
+            }
+            if (h.age >= sp.t0 && h.age < sp.t0 + 0.16) {
+              const ek = (h.age - sp.t0) / 0.16;
+              px.puff(g.top, sp.x, sp.y - 6, 13 * (1 - ek * 0.4), 0x82786e, 0.84 * (1 - ek));
+            }
+            if (h.age >= sp.t0 && h.age < sp.hoistEnd) {
+              const hk = (h.age - sp.t0) / Math.max(0.01, sp.hoistEnd - sp.t0);
+              const bx = sp.x, by = sp.y - 38 - 18 * Math.min(1, hk * 1.4);
+              this.greyBoulder(g, bx, by, 14, 0.98);
+            } else if (h.age >= sp.hoistEnd && h.age <= sp.hitAt + 0.03) {
+              const u = Math.min(1, (h.age - sp.hoistEnd) / Math.max(0.01, sp.hitAt - sp.hoistEnd));
+              const gx = sp.x + (tgtX - sp.x) * u;
+              const gy = sp.y + (baseY - sp.y) * u;
+              const arcY = -56 * (1 - u) - 26 * u - Math.sin(u * Math.PI) * 92;
+              g.top.ellipse(gx, gy + 3, 13, 5.5).fill({ color: 0x22201e, alpha: 0.42 });
+              this.greyBoulder(g, gx, gy + arcY, 15, 0.98);
+            }
+          }
+        });
+        // All 3 surrounding rubble mounds persist for 4.8 s around target.
+        live(4.8, (h, t, dt, g) => {
+          const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+          for (const m of mounds) {
+            if (m) this.rubbleMound(g, m.x, m.y + 2, 0.92 * fade);
+          }
+        });
+      },
+      hit({ x, y, groundY, final = false }) {
+        const headY = y - 16;
+        // Crisp top-of-head white shatter burst + upward white/light-grey rock shards!
+        live(final ? 0.46 : 0.32, (h, t, dt, g) => {
+          const fade = 1 - t;
+          if (t < 0.55) {
+            const bf = 1 - t / 0.55;
+            px.burst(g.add, x, headY, (final ? 56 : 42) * (0.8 + 0.35 * t), final ? 10 : 8, 0xe8e4dc, 0xffffff, 0.98 * bf, h.seed);
+          }
+          px.ring(g.top, x, groundY + 4, (18 + (final ? 58 : 38) * t), 0x867e76, 0xe8e4dc, 0.84 * fade, 4);
+          px.puff(g.top, x - 12 * t, headY + 10, (12 + 6 * t), 0x8a827a, 0.72 * fade);
+          px.puff(g.top, x + 12 * t, headY + 10, (11 + 6 * t), 0x766e66, 0.7 * fade);
+        });
+        for (let i = 0; i < (final ? 12 : 7); i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 1.9;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 16, y: headY, vx: Math.cos(a) * (95 + rand() * 135), vy: Math.sin(a) * (110 + rand() * 90),
+            vz: 140 + rand() * 110, gravity: 460, size: 5 + rand() * 3, size1: 3, rot: a, vrot: (rand() - 0.5) * 12,
+            stops: [[0, [246, 244, 240], 0.98], [0.5, [180, 176, 170], 0.9], [1, [110, 106, 100], 0]], add: false, life: 0.48 });
+        }
+        pebbles(x, groundY + 4, final ? 9 : 4, 58, [96, 92, 86], 4.2, 4.5);
+        if (final) addDecal({ x, y: groundY + 5, kind: 'crack', radius: 42, pal: 'earth', life: 4.8 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Rollout (v2 api.px, 2D widening curved loops)
+    rollout: {
+      cast({ follow, windup = 0.2 }) {
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 3, 18 + 16 * t, 0xc8965c, 0xfff0cc, 0.86, 4);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const trackPts = [];
+        live(1.48, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const fy = at.footY ?? (at.y + 22);
+          const stage = Math.min(3, Math.floor(h.age / 0.36));
+          trackPts.push({ x: at.x, y: fy + 3 });
+          if (trackPts.length > 72) trackPts.shift();
+          // Curved white brush speed arcs wrapping right around the spinning body on Passes 3-4!
+          if (stage >= 2) {
+            const spinA = h.age * (20 + stage * 5) * dir;
+            px.slash(g.add, at.x, at.y, 34 + stage * 8, spinA, 1.45, 11 + stage * 2, 0xf0e4d0, 0xffffff, 0.95);
+            px.slash(g.top, at.x, at.y, 28 + stage * 6, spinA + Math.PI, 1.2, 8 + stage * 2, 0xc8965c, 0xfff0cc, 0.86);
+          }
+          // Drifting ground dust puffs & pebbles strictly behind rolling trajectory (never a detached static boulder!).
+          h.acc = (h.acc ?? 0) + dt;
+          while (h.acc >= 0.04) {
+            h.acc -= 0.04;
+            spawnP({ shape: 'pxpuff', x: at.x - dir * 8 + (rand() - 0.5) * 10, y: fy, vx: -dir * (35 + rand() * 40), vy: -12 - rand() * 14,
+              size: 7 + stage * 2, size1: 12 + stage * 2, stops: [[0, [166, 144, 118], 0.8], [1, [126, 108, 86], 0]], add: false, life: 0.26, drag: 0.9 });
+            pebbles(at.x, fy + 3, 2, 22, [104, 88, 70], 3.4, 4);
+          }
+        });
+        // Persistent 2D curved intersecting rolling ground tracks!
+        live(4.8, (h, t, dt, g) => {
+          const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+          for (let i = 1; i < trackPts.length; i++) {
+            const a = trackPts[i - 1], b = trackPts[i];
+            if (Math.hypot(b.x - a.x, b.y - a.y) > 95) continue;
+            if (i % 3 === 0) continue;
+            g.top.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x4c3d30, width: 4.5, alpha: 0.72 * fade });
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false }) {
+        const idx = hitIndex ?? (final ? 3 : 0);
+        const big = final || idx >= 3;
+        const sc = 0.74 + idx * 0.22;
+        const puffs = Array.from({ length: big ? 8 : 4 }, (_, i) => {
+          const a = (i / (big ? 8 : 4)) * TAU + 0.3;
+          return { ox: Math.cos(a) * (24 + (i % 2) * 18) * sc, oy: Math.sin(a) * 14 * sc - 10, r: (12 + (i % 3) * 5) * sc };
+        });
+        live(big ? 0.72 : 0.34, (h, t, dt, g) => {
+          const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
+          if (t < 0.5) {
+            const bf = 1 - t / 0.5;
+            if (big) {
+              // Massive spiky white starburst finisher!
+              px.burst(g.top, x, y - 4, 76 * (0.85 + 0.3 * t), 12, 0xf2e4cc, 0xffffff, 0.98 * bf, h.seed);
+              px.burst(g.add, x, y - 4, 58 * (0.88 + 0.25 * t), 12, 0xffffff, 0xffffff, 0.98 * bf, h.seed + 0.25);
+            } else {
+              px.burst(g.top, x, y - 4, 34 * sc * (0.82 + 0.3 * t), 8, idx >= 2 ? 0xffe49c : 0xc8965c, 0xffffff, 0.96 * bf, h.seed);
+            }
+            if (idx >= 2) {
+              px.slash(g.add, x, y - 4, (big ? 58 : 46) * sc, angle, 1.4, (big ? 15 : 12) * sc, 0xf2e4cc, 0xffffff, 0.96 * bf);
+            }
+          }
+          px.ring(g.top, x, groundY + 4, (22 + (big ? 96 : 50) * t) * sc, 0xb88652, 0xfff0cc, 0.9 * fade, (big ? 7 : 5) * (1 - t * 0.4));
+          if (big) {
+            px.ring(g.top, x, groundY + 4, (14 + 64 * t) * sc, 0x8e6c46, 0xe8dac4, 0.78 * fade, 4);
+          }
+          for (const pf of puffs) {
+            px.puff(g.top, x + pf.ox * (0.5 + 0.65 * t), groundY + pf.oy * (0.5 + 0.65 * t), pf.r * (0.7 + 0.35 * t), 0x94806a, 0.85 * fade);
+          }
+        });
+        pebbles(x, groundY + 5, big ? 14 : 5, big ? 112 : 60, [98, 84, 68], 4.2, big ? 5.5 : 4);
+        if (big) {
+          for (let i = 0; i < 12; i++) {
+            const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.5;
+            spawnP({ shape: 'shard', x, y: groundY - 4, vx: Math.cos(a) * (130 + rand() * 170), vy: Math.sin(a) * 90 - 40,
+              vz: 140 + rand() * 110, gravity: 430, size: 6 + rand() * 3, size1: 3, rot: a, vrot: (rand() - 0.5) * 12,
+              stops: [[0, [138, 114, 86], 0.96], [1, [82, 68, 52], 0]], add: false, life: 0.55 });
+          }
+          addDecal({ x, y: groundY + 6, kind: 'crack', radius: 54, pal: 'earth', life: 5.0 });
+          dizzy(x, y, 0.55);
+        }
+      }
+    },
+
+    // ------------------------------------------------------------------ Sandstorm (v2 api.px)
+    sandstorm: {
+      cast({ follow, windup = 0.16 }) {
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 3, 28 + 16 * t, 0xd4a058, 0xfff0cc, 0.88, 5);
+          px.puff(g.top, at.x - 16, fy - 12 * t, 12 + 6 * t, 0xc89a60, 0.82);
+          px.puff(g.top, at.x + 16, fy - 16 * t, 11 + 6 * t, 0xb8864c, 0.8);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const cx = at0.x, cy = at0.y, fy = (at0.footY ?? (cy + 22)) + 3;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        // Phase 1 (0..0.42s): inverted sand-brown funnel around caster + Phase 2 (0.18..0.72s): 4x expanding sand shockwave ring!
+        live(0.82, (h, t, dt, g) => {
+          if (h.age < 0.44) {
+            const fk = h.age / 0.44;
+            const ff = fk < 0.25 ? fk / 0.25 : 1 - (fk - 0.25) / 0.75;
+            for (let k = 0; k < 6; k++) {
+              const tierY = fy - 4 - k * 20;
+              const tierR = 16 + k * 12;
+              const wob = Math.sin(h.age * 24 + k * 1.1) * 7;
+              px.ring(g.top, cx + wob, tierY, tierR, k % 2 ? 0xd8a258 : 0xb87e3c, 0xfff0cc, 0.9 * ff, 6);
+              if (k % 2 === 1) px.puff(g.top, cx + wob * 1.4, tierY - 4, 14 + k * 2, 0xc89454, 0.72 * ff);
+            }
+          }
+          if (h.age >= 0.16) {
+            const rk = Math.min(1, (h.age - 0.16) / 0.62);
+            const rf = rk < 0.2 ? rk / 0.2 : 1 - (rk - 0.2) / 0.8;
+            px.ring(g.top, cx, fy, 30 + 172 * rk, 0xc88e48, 0xffe8b0, 0.92 * rf, 8 - 4 * rk);
+            px.ring(g.top, cx, fy, 18 + 120 * rk, 0x9c6c34, 0xe8c488, 0.76 * rf, 5 - 2 * rk);
+          }
+        });
+        // Phase 3 (0.32..2.5s): giant twisted sand pillar sweeping across the upper-mid arena + sandy haze + diagonal drifting streaks!
+        live(2.45, (h, t, dt, g) => {
+          if (h.age < 0.3) return;
+          const pk = (h.age - 0.3) / 2.15;
+          const pf = pk < 0.12 ? pk / 0.12 : pk < 0.8 ? 1 : 1 - (pk - 0.8) / 0.2;
+          // Warm sandy screen veil band across the arena.
+          g.top.rect(cx - 420, cy - 260, 840, 440).fill({ color: 0xd49c52, alpha: 0.14 * pf });
+          // Giant sweeping twisted sandstorm tornado moving across the arena.
+          const tx = cx - dir * 140 + dir * 480 * pk;
+          const baseY = fy - 18;
+          for (let k = 0; k < 10; k++) {
+            const frac = k / 9;
+            const sy = baseY - k * 22;
+            const sway = Math.sin(h.age * 16 + k * 0.85) * (10 + k * 2.5);
+            const rw = 24 + frac * 68;
+            px.ring(g.top, tx + sway, sy, rw, k % 2 ? 0xd69a4e : 0xb07634, 0xffebc2, 0.86 * pf, 7);
+            if (k % 2 === 0) {
+              px.puff(g.top, tx + sway + (k % 4 === 0 ? -rw * 0.45 : rw * 0.45), sy - 4, 16 + frac * 14, 0xc8904c, 0.76 * pf);
+            }
+          }
+          // Continuous diagonal drifting orange-tan sand streaks across the whole viewport.
+          h.acc = (h.acc ?? 0) + dt;
+          while (h.acc >= 0.035) {
+            h.acc -= 0.035;
+            const sx = cx + (rand() - 0.35) * 520;
+            const sy = cy - 150 + rand() * 240;
+            spawnP({ shape: 'streak', x: sx, y: sy, vx: dir * (280 + rand() * 140), vy: 45 + rand() * 40,
+              size: 6 + rand() * 4, size1: 2, stretch: 3.4, rot: dir > 0 ? 0.16 : Math.PI - 0.16,
+              stops: [[0, [238, 186, 108], 0.88], [0.6, [198, 140, 68], 0.72], [1, [160, 108, 48], 0]], add: false, life: 0.42 + rand() * 0.18 });
+            if (rand() < 0.5) {
+              spawnP({ shape: 'px', x: sx, y: sy, vx: dir * (210 + rand() * 110), vy: 28 + rand() * 32,
+                size: 4, size1: 3, stops: [[0, [224, 174, 98], 0.85], [1, [168, 120, 62], 0]], add: false, life: 0.48 });
+            }
+          }
+        });
+        pebbles(cx, fy, 10, 120, [168, 128, 78], 4.5, 4);
+        addDecal({ x: cx, y: fy, kind: 'crack', radius: 44, pal: 'earth', life: 4.5 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Stealth Rock (v2 api.px)
+    stealthRock: {
+      pointedStone(g, x, y, r, alpha = 1) {
+        if (!g || alpha <= 0.02 || r < 3) return;
+        const pts = [
+          x, y - r * 1.38, x + r * 0.74, y - r * 0.18, x + r * 0.48, y + r * 0.96,
+          x - r * 0.1, y + r * 1.15, x - r * 0.76, y + r * 0.35, x - r * 0.62, y - r * 0.52
+        ];
+        g.top.poly(pts.map((v, i) => i % 2 === 0 ? x + (v - x) * 1.14 : y + (v - y) * 1.14)).fill({ color: 0x2a2018, alpha });
+        g.top.poly(pts).fill({ color: 0x7c6854, alpha });
+        // Lit upper-left facet.
+        g.top.poly([x, y - r * 1.28, x + r * 0.12, y + r * 0.12, x - r * 0.68, y + r * 0.3, x - r * 0.56, y - r * 0.48]).fill({ color: 0xb8a084, alpha });
+        // Bright tip highlight.
+        g.top.poly([x, y - r * 1.26, x + r * 0.24, y - r * 0.45, x - r * 0.2, y - r * 0.48]).fill({ color: 0xe6d4bc, alpha: alpha * 0.92 });
+      },
+      cast({ follow, windup = 0.26 }) {
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 3, 18 + 18 * t, 0xa88662, 0xe8d4b8, 0.82 * (1 - t * 0.3), 4);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const cx = at0.x, cy = at0.y, fy = (at0.footY ?? (cy + 22)) + 3;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const dir = c >= 0 ? 1 : -1;
+        const tgtX = cx + c * 255, tgtY = fy + s * 110;
+        const stones = Array.from({ length: 9 }, (_, i) => {
+          const a = -1.6 + (i / 8) * 3.2;
+          return {
+            delay: 0.24 + i * 0.048,
+            dur: 0.44 + (i % 3) * 0.05,
+            arcH: 108 + (i % 3) * 26,
+            r: 10 + (i % 3) * 2.5,
+            sx: cx + (i - 4) * 14,
+            sy: fy - 4,
+            ex: tgtX + Math.cos(a) * (62 + (i % 2) * 26) * dir,
+            ey: tgtY + Math.sin(a) * 34,
+            hoverH: 22 + (i % 3) * 14,
+            phase: i * 0.95
+          };
+        });
+        // Stomp eruption cluster at caster's feet (0..0.46s).
+        live(0.48, (h, t, dt, g) => {
+          const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+          px.ring(g.top, cx, fy, 22 + 54 * t, 0x9c7c58, 0xe8d4b8, 0.9 * fade, 6 - 3 * t);
+          px.crater(g.top, cx, fy + 2, 34, 0x30241a, 0x9c7c58, 0.84 * fade, h.seed);
+          for (let i = 0; i < 6; i++) {
+            const ox = cx + (i - 2.5) * 22;
+            const rise = Math.sin(Math.min(1, t * 1.4) * Math.PI);
+            this.pointedStone(g, ox, fy - 8 - 18 * rise, 9 + (i % 2) * 3, 0.96 * fade);
+            px.puff(g.top, ox, fy - 4, 11 * (0.6 + 0.4 * t), 0x8e7c68, 0.72 * fade);
+          }
+        });
+        pebbles(cx, fy + 2, 8, 76, [108, 92, 74], 4.2, 4.5);
+        addDecal({ x: cx, y: fy + 2, kind: 'crack', radius: 34, pal: 'earth', life: 4.5 });
+        // 9 pointed stones lobbed in high parabolic arcs with tan trails & shadows -> bobbing floating hazard ring around opponent's side!
+        live(5.4, (h, t, dt, g) => {
+          const fade = t < 0.86 ? 1 : 1 - (t - 0.86) / 0.14;
+          for (const st of stones) {
+            if (h.age < st.delay) continue;
+            const fl = h.age - st.delay;
+            if (fl < st.dur) {
+              const u = fl / st.dur;
+              const gx = st.sx + (st.ex - st.sx) * u;
+              const gy = st.sy + (st.ey - st.sy) * u;
+              const lift = Math.sin(u * Math.PI) * st.arcH + st.hoverH * u;
+              // Dashed tan arc trail behind stone.
+              for (let k = 1; k <= 3; k++) {
+                const pu = Math.max(0, u - k * 0.08);
+                const px0 = st.sx + (st.ex - st.sx) * pu;
+                const py0 = st.sy + (st.ey - st.sy) * pu - (Math.sin(pu * Math.PI) * st.arcH + st.hoverH * pu);
+                px.disc(g.top, px0, py0, Math.max(2, 4.5 - k), 0xd8be94, 0.72 * (1 - k * 0.22));
+              }
+              g.top.ellipse(gx, gy + 3, st.r * 0.9, st.r * 0.36).fill({ color: 0x241e18, alpha: 0.38 });
+              this.pointedStone(g, gx, gy - lift, st.r, 0.98);
+            } else {
+              const bob = Math.sin((fl - st.dur) * 4.2 + st.phase) * 6;
+              const sx = st.ex, sy = st.ey - st.hoverH + bob;
+              g.top.ellipse(st.ex, st.ey + 4, st.r * 0.95, st.r * 0.38).fill({ color: 0x241e18, alpha: 0.4 * fade });
+              this.pointedStone(g, sx, sy, st.r, 0.96 * fade);
+              if (Math.sin(h.age * 7 + st.phase) > 0.72) {
+                px.disc(g.add, sx - 2, sy - st.r * 0.7, 3, 0xfff6dc, 0.9 * fade);
+              }
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Stone Edge (v2 api.px)
+    stoneEdge: {
+      stoneSpire(g, x, baseY, w, h, lean = 0, alpha = 1) {
+        if (!g || alpha <= 0.02 || h < 5) return;
+        const hw = w * 0.5;
+        const tipX = x + lean, tipY = baseY - h;
+        const pts = [x - hw, baseY, x - hw * 0.72 + lean * 0.35, baseY - h * 0.56, tipX, tipY, x + hw * 0.68 + lean * 0.42, baseY - h * 0.5, x + hw, baseY];
+        g.top.poly([x - hw - 3, baseY + 2, x - hw * 0.78 + lean * 0.35, baseY - h * 0.58, tipX, tipY - 4, x + hw * 0.74 + lean * 0.42, baseY - h * 0.52, x + hw + 3, baseY + 2])
+          .fill({ color: 0x2c2016, alpha });
+        g.top.poly(pts).fill({ color: 0xb49062, alpha });
+        // Sunlit cream-tan left facet.
+        g.top.poly([x - hw + 2, baseY, x - hw * 0.66 + lean * 0.35, baseY - h * 0.55, tipX, tipY + 2, x + lean * 0.18, baseY]).fill({ color: 0xead4b0, alpha });
+        // Deep sandstone right shadow facet.
+        g.top.poly([x + lean * 0.18, baseY, tipX, tipY + 4, x + hw * 0.64 + lean * 0.42, baseY - h * 0.5, x + hw - 1, baseY]).fill({ color: 0x765838, alpha });
+      },
+      cast({ follow, windup = 0.56 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const cx = at0.x, fy = (at0.footY ?? (at0.y + 22)) + 3;
+        const ringPillars = Array.from({ length: 8 }, (_, i) => {
+          const a = (i / 8) * TAU + 0.25;
+          return { ox: Math.cos(a) * 58, oy: Math.sin(a) * 24, h: 48 + (i % 3) * 16, w: 16 + (i % 2) * 4, lean: Math.cos(a) * 10 };
+        });
+        // Ring of 8 cream-tan pointed stone pillars rises around crouched caster and vanishes right before stomp!
+        live(Math.max(0.28, windup), (h, t, dt, g) => {
+          const at = follow?.() ?? { x: cx, footY: fy - 3 };
+          const bx = at.x, by = (at.footY ?? fy) + 3;
+          const rise = t < 0.28 ? t / 0.28 : t < 0.76 ? 1 : 1 - (t - 0.76) / 0.24;
+          px.ring(g.top, bx, by, 56 + 10 * rise, 0xc89a60, 0xfff0cc, 0.85 * rise, 5);
+          for (const p of ringPillars) {
+            this.stoneSpire(g, bx + p.ox, by + p.oy, p.w, p.h * rise, p.lean * rise, 0.96 * Math.min(1, rise * 1.4));
+            if (t < 0.35) px.puff(g.top, bx + p.ox, by + p.oy - 4, 10 * (1 - t / 0.35), 0x9c8870, 0.75);
+          }
+        });
+      },
+      release({ follow }) {
+        const at = follow?.();
+        if (!at) return;
+        const sx = at.x, sfy = (at.footY ?? (at.y + 22)) + 3;
+        live(0.32, (h, t, dt, g) => {
+          const fade = 1 - t;
+          px.ring(g.top, sx, sfy, 24 + 54 * t, 0xc4945c, 0xfff0cc, 0.9 * fade, 6 - 3 * t);
+          px.crater(g.top, sx, sfy + 2, 32, 0x30241a, 0xa8865c, 0.82 * fade, h.seed);
+        });
+      },
+      projectile({ follow, angle = 0, life = 1.0 }) {
+        const c = Math.cos(angle), dir = c >= 0 ? 1 : -1;
+        const spires = [];
+        let lastX = null, lastY = null;
+        // Continuous marching palisade of dense jagged cream-tan stone spikes erupting along ground from caster to target!
+        live(life + 1.15, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < life) {
+            const fy = (at.footY ?? (at.y + 22)) + 4;
+            if (lastX === null || Math.hypot(at.x - lastX, fy - lastY) >= 24) {
+              lastX = at.x; lastY = fy;
+              const idx = spires.length;
+              spires.push({
+                x: at.x, y: fy + ((idx % 2) ? 6 : -4), born: h.age,
+                w: 22 + (idx % 3) * 5, h: 72 + (idx % 4) * 18, lean: dir * (10 + (idx % 3) * 5)
+              });
+              spires.push({
+                x: at.x - dir * 8, y: fy + ((idx % 2) ? -8 : 8), born: h.age,
+                w: 16 + (idx % 2) * 4, h: 52 + (idx % 3) * 14, lean: dir * (6 + (idx % 2) * 4)
+              });
+              pebbles(at.x, fy + 2, 3, 28, [120, 98, 74], 4.2, 4.5);
+            }
+          }
+          for (const sp of spires) {
+            const age = h.age - sp.born;
+            if (age < 0 || age > 0.95) continue;
+            const grow = age < 0.08 ? age / 0.08 : age < 0.62 ? 1 : 1 - (age - 0.62) / 0.33;
+            this.stoneSpire(g, sp.x, sp.y, sp.w, sp.h * grow, sp.lean * grow, 0.98 * Math.min(1, grow * 1.4));
+            if (age < 0.22) {
+              px.puff(g.top, sp.x, sp.y - 4, 12 * (1 - age / 0.22), 0x9c8870, 0.78);
+            }
+          }
+        });
+        // Persistent brown rubble line left behind after the palisade subsides.
+        live(4.6, (h, t, dt, g) => {
+          const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+          for (let i = 0; i < spires.length; i += 2) {
+            const sp = spires[i];
+            if (h.age < sp.born + 0.55) continue;
+            px.disc(g.top, sp.x, sp.y + 1, 8, 0x5c4836, 0.78 * fade);
+            px.disc(g.top, sp.x - 2, sp.y - 1, 4, 0x9c8062, 0.76 * fade);
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const fy = groundY + 6;
+        const cluster = [
+          { ox: -34, oy: 4, w: 22, h: 108, lean: -14 },
+          { ox: -14, oy: -4, w: 26, h: 146, lean: -4 },
+          { ox: 6, oy: 2, w: 28, h: 158, lean: dir * 6 },
+          { ox: 26, oy: -2, w: 24, h: 126, lean: 14 },
+          { ox: 42, oy: 5, w: 20, h: 92, lean: 20 }
+        ];
+        const puffs = Array.from({ length: 8 }, (_, i) => {
+          const a = (i / 8) * TAU + 0.2;
+          return { ox: Math.cos(a) * (32 + (i % 2) * 20), oy: Math.sin(a) * 16 - 14, r: 16 + (i % 3) * 6 };
+        });
+        // Post-black-bg impact frame: towering skewering spike cluster + starburst + double rings + dust billows!
+        live(0.95, (h, t, dt, g) => {
+          const post = Math.max(0, h.age - 0.06);
+          if (post <= 0) return;
+          const grow = post < 0.1 ? post / 0.1 : post < 0.62 ? 1 : 1 - (post - 0.62) / 0.27;
+          const k = Math.min(1, post / 0.85);
+          const fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
+          for (const sp of cluster) {
+            this.stoneSpire(g, x + sp.ox, fy + sp.oy, sp.w, sp.h * Math.max(0, grow), sp.lean * Math.max(0, grow), 0.98 * Math.min(1, Math.max(0, grow) * 1.4));
+          }
+          if (post < 0.34) {
+            const bf = 1 - post / 0.34;
+            px.burst(g.add, x, y - 16, 62 * (0.85 + 0.3 * (post / 0.34)), 12, 0xffd272, 0xffffff, 0.98 * bf, h.seed);
+          }
+          px.ring(g.top, x, fy, 32 + 96 * k, 0xc4945c, 0xfff0cc, 0.92 * fade, 7 - 3.5 * k);
+          px.ring(g.top, x, fy, 18 + 64 * k, 0x866440, 0xead4b0, 0.8 * fade, 4);
+          for (const pf of puffs) {
+            px.puff(g.top, x + pf.ox * (0.55 + 0.6 * k), fy + pf.oy * (0.55 + 0.6 * k), pf.r * (0.7 + 0.35 * k), 0x94806a, 0.86 * fade);
+          }
+        });
+        for (let i = 0; i < 16; i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.4;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 44, y: fy - 18, vx: Math.cos(a) * (130 + rand() * 190), vy: Math.sin(a) * 110 - 30,
+            vz: 150 + rand() * 130, gravity: 430, size: 7 + rand() * 4, size1: 3, rot: a, vrot: (rand() - 0.5) * 12,
+            stops: [[0, [224, 198, 158], 0.96], [1, [118, 92, 62], 0]], add: false, life: 0.62 });
+        }
+        pebbles(x, fy + 2, 14, 118, [120, 98, 74], 5.0, 5.5);
+        addDecal({ x, y: fy + 2, kind: 'crack', radius: 58, pal: 'earth', life: 5.5 });
         dizzy(x, y, 0.55);
       }
     },
