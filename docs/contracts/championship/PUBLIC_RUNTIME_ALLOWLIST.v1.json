@@ -160080,7 +160080,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "452fcf75a50e42e26c72c0eafffe8bd324ea5e73b883aa694c374e8700da9845"
+      "sha256": "f19fb094a0293ec5b41657d6fe6b412e69ef71dc8b2162cdbe760369aa6514cd"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -162544,7 +162544,11 @@
     },
     {
       "path": "src/championship/presentation/grounding/actorFootprint.js",
-      "sha256": "14562477dae829af88dff09c46ba0b8e92b4da116123debb88bb42d1a44bb1a3"
+      "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
+    },
+    {
+      "path": "src/championship/presentation/vs5/battleContactShadows.js",
+      "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
     }
   ],
   "assets": [

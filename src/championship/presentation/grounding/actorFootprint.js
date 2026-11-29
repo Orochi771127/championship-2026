@@ -34,15 +34,16 @@ export function actorFootprintRow(speciesId,sequenceId){
  * `left`/`right`/`top`/`bottom`: the drawn bounds in actor-local units, ground at y = 0, y down.
  * `facing`: -1 when the drawing is mirrored. `depthRatio`: sin(elevation) x ACTOR_FOOTPRINT.depth.
  * `unitsPerNative`: local units per native pixel. `lift`: extra height off the ground, local units.
+ * `depthPerHeight`: the cap that keeps a lying body shallow, as a share of the drawn height.
  * Returns the ellipse in the same units, or null without a drawing.
  */
 export function actorFootprintEllipse({speciesId,sequenceId,left,right,top,bottom,facing=1,depthRatio,
-  front=ACTOR_FOOTPRINT.front,unitsPerNative=1,lift=0}){
+  front=ACTOR_FOOTPRINT.front,unitsPerNative=1,lift=0,depthPerHeight=ACTOR_FOOTPRINT.depthPerHeight}){
   const width=right-left,height=bottom-top;
   if(![left,top,width,height,depthRatio].every(Number.isFinite)||width<=0||height<=0||!(depthRatio>0))return null;
   const [offset,lower]=actorFootprintRow(speciesId,sequenceId);
   const hover=1/(1+(Math.max(0,-bottom)+Math.max(0,Number.isFinite(lift)?lift:0))/height);
   const radiusX=Math.min(Math.max(lower/2,.25),.46)*width*hover;
-  const radiusY=Math.max(Math.min(radiusX*depthRatio,height*ACTOR_FOOTPRINT.depthPerHeight),ACTOR_FOOTPRINT.minDepth*unitsPerNative);
+  const radiusY=Math.max(Math.min(radiusX*depthRatio,height*depthPerHeight),ACTOR_FOOTPRINT.minDepth*unitsPerNative);
   return {x:left+width/2+offset*width*(facing<0?-1:1),y:Math.max(bottom,0)-(1-front)*radiusY,radiusX,radiusY,alpha:hover,bodyWidth:width};
 }

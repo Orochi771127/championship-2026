@@ -60,6 +60,7 @@ import {battleFocusViewport,drawBattleDigitalCurtain,BATTLE_PRELUDE_ZOOM_SHARE} 
 import {createBattleEffectSprites} from '../battleEffectSprites.js';
 import {createBattleStatusAilmentFx, multiplyTint} from '../battleFx/battleStatusAilmentFx.js';
 import {createBm03GroundShadows} from '../bm03GroundShadows.js';
+import {createBattleContactShadows,battleContactEllipse,drawBattleContactFallback} from './battleContactShadows.js';
 import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets} from '../battleFx/battleFxCamera.js';
 import {createAutoMoveAtlas} from '../battleFx/autoMoveAtlas.js';
 import {createBattleFxEventTracker} from '../battleFx/battleFxEvents.js';
@@ -247,12 +248,13 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const clip = new stage.PIXI.Graphics();
   actorLayer.sortableChildren = true;
   const shadowLayer = new stage.PIXI.Container({label:"bounded BM03 ground shadows"});
+  const contactShadowLayer = new stage.PIXI.Container({label:"battle contact shadows"});
   // Dynamic presentation layers: ground dressing under the actors, glows and
   // particles over them (both in the camera's world), words and bars on screen.
   const fxBack = new stage.PIXI.Container({label:'battle fx ground'});
   const fxFront = new stage.PIXI.Container({label:'battle fx front'});
   const fxScreen = new stage.PIXI.Container({label:'battle fx screen'});
-  world.addChild(productionArtLayer, graphic, fxBack, shadowLayer, actorLayer, fxFront);
+  world.addChild(productionArtLayer, graphic, fxBack, contactShadowLayer, shadowLayer, actorLayer, fxFront);
   scene.addChild(letterbox,world,fxScreen,curtain,clip);
   world.mask=clip;
   if (fieldArt) productionArtLayer.addChild(fieldArt.displayObject);
@@ -350,6 +352,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   let groundShadows = null;
   try { groundShadows = await createBm03GroundShadows({PIXI:stage.PIXI,parent:shadowLayer,fieldArt}); }
   catch(error) { console.warn("CHAMPIONSHIP_BM03_SHADOW_FALLBACK",error.message); }
+  // The footprint under every fighter (battleContactShadows.js); null without sprites or a canvas.
+  const contactShadows = createBattleContactShadows({PIXI:stage.PIXI,parent:contactShadowLayer});
 
   let disposed = false;
   let disposal = null;
@@ -388,6 +392,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     slotInfos.clear();
     motionEvents.length = 0;
     groundShadows?.begin(rect);
+    contactShadows?.begin();
     shellSlots.clear();
     // Arena source pixels and sprite packed pixels have different enlargements.
     // Never size a creature using its atlas dimensions or a fixed circle radius.
@@ -613,11 +618,21 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // pixels, unmirrored), so the shadow takes the sprite's mirror, not stand.facing.
       const grounded=groundShadows?.update({slot:combatant.slot,actor:entry.actor,motion,facing:mirror,
         rotation:sprite.rotation,x,y,nativeScale,heightNativePx:combatant.nativeMotion?.heightNativePx,alpha:sprite.alpha});
-      if(!grounded) graphic.ellipse(x, y + scale, trim.width * scale * 0.42, Math.max(1, trim.width * scale * 0.13))
-        .fill({color:0x000000,alpha:0.22});
+      if(!grounded){
+        // Sized from the standing body, so the footprint holds still through a pose; it follows
+        // the knock offset, shrinks under a lifted fighter and goes with one that sinks.
+        const based=Array.isArray(motion?.baseBounds);
+        const ellipse=battleContactEllipse({speciesId:combatant.speciesId,facing:mirror,nativeScale,lift,
+          bodyWidth:(based ? (motion.baseBounds[2]-motion.baseBounds[0])*packedScale/resolution : trim.width)*scale,
+          bodyHeight:(based ? (motion.baseBounds[3]-motion.baseBounds[1])*packedScale/resolution : trim.height)*scale});
+        const shadowX=x+(dress?.offsetX ?? 0),shadowAlpha=sprite.alpha*(1-sink);
+        if(ellipse&&!contactShadows?.place(combatant.slot,{x:shadowX,y,ellipse,alpha:shadowAlpha}))
+          drawBattleContactFallback(graphic,shadowX,y,ellipse,shadowAlpha);
+      }
       rendered.add(combatant.slot);
     }
     groundShadows?.end();
+    contactShadows?.end();
     burstShell.retireExcept(shellSlots);
     statusFx?.retireExcept(statusShown);
     return rendered;
@@ -880,6 +895,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           director:director.getState(), insets:lastInsets, statusAilments:statusFx?.getDiagnostics() ?? null,
           world:fieldPlacement ? Object.freeze({zoom:fieldPlacement.zoom, x:fieldPlacement.x, y:fieldPlacement.y}) : null}) : null,
         groundShadows:groundShadows?.getDiagnostics() ?? null,
+        contactShadows:contactShadows?.getDiagnostics() ?? null,
         characters: Object.freeze([...actors].map(([slot, entry]) => Object.freeze({
           slot, speciesId: entry.speciesId, entityId: entry.actor.entityId,
           rendered: entry.actor.sprite.visible,
@@ -923,6 +939,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       if (debugHook && globalThis.__championshipBattleDiagnostics) delete globalThis.__championshipBattleDiagnostics;
       if (debugHook && globalThis.__championshipBattleState) delete globalThis.__championshipBattleState;
       const shadowDisposal=groundShadows?.dispose();
+      contactShadows?.dispose();
       scene.destroy({ children: true });
       actors.clear();
       disposal=Promise.allSettled([...(ownsInputs

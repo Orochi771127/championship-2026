@@ -46,6 +46,7 @@
     "tests/championship-battle-candidate-buckets-cases.mjs",
     "tests/championship-battle-canvas-cases.mjs",
     "tests/championship-battle-catalog-cases.mjs",
+    "tests/championship-battle-contact-shadow-cases.mjs",
     "tests/championship-battle-contact-targeting-cases.mjs",
     "tests/championship-battle-creature-build-cases.mjs",
     "tests/championship-battle-cube-art-cases.mjs",
