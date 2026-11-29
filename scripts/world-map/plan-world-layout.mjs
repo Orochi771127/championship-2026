@@ -5,7 +5,7 @@
 // side, warp points between the pieces of maps that cliffs split, and a boss-throne
 // candidate per zone. It writes a draft JSON for review; it never touches hunt data.
 //
-//   node scripts/world-map/plan-world-layout.mjs [--out <file>] [--check <file>]
+//   node scripts/world-map/plan-world-layout.mjs [--out <file>] [--check <file>] [--seed <n>]
 //
 // Product-authored for the new mode: zone tiers, grid size and all scoring weights.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -229,7 +229,10 @@ function unwrapLongitude(zones) {
   return zones.map(zone => (zone.lon - cut + 360) % 360);
 }
 
-export function planGrid(zones, surveys, seed = 20261130) {
+// geoWeight 1 keeps the zones near their place on the gate globe (the fixed draft).
+// geoWeight 0 lets every seed give a different world: only the joins, the way out
+// from the start and the rising difficulty are kept (a trip's random layout).
+export function planGrid(zones, surveys, { seed = 20261130, geoWeight = 1, restarts = 24, steps = 60000 } = {}) {
   const random = mulberry32(seed);
   const cells = GRID.cols * GRID.rows;
   const lon = unwrapLongitude(zones);
@@ -272,16 +275,16 @@ export function planGrid(zones, surveys, seed = 20261130) {
       if (zones[a].tier < zones[b].tier && distance[a] > distance[b] && distance[b] >= 0) inversions += distance[a] - distance[b];
     }
     const deadEnds = next.filter(list => list.length === 1).length;
-    return { cost: unreachable * 1000 + geo * 1.0 + inversions * 1.5 - links.length * 2.5 + deadEnds * 1.5, links, distance, unreachable };
+    return { cost: unreachable * 1000 + geo * geoWeight + inversions * 1.5 - links.length * 2.5 + deadEnds * 1.5, links, distance, unreachable };
   };
 
   let best = null;
-  for (let restart = 0; restart < 24; restart++) {
+  for (let restart = 0; restart < restarts; restart++) {
     const board = new Array(cells).fill(-1);
     const order = [...Array(cells).keys()].map(cell => [random(), cell]).sort((a, b) => a[0] - b[0]).map(entry => entry[1]);
     zones.forEach((_, i) => { board[order[i]] = i; });
     let current = score(board);
-    for (let step = 0, steps = 60000; step < steps; step++) {
+    for (let step = 0; step < steps; step++) {
       const a = (random() * cells) | 0, b = (random() * cells) | 0;
       if (a === b || board[a] === board[b]) continue;
       [board[a], board[b]] = [board[b], board[a]];
@@ -316,13 +319,13 @@ function pairExits(a, b, side, surveys) {
   return { a: strip(pick.ra, pick.rb), b: strip(pick.rb, pick.ra), aligned };
 }
 
-export function buildLayout(expansions) {
+export function buildLayout(expansions, options = {}) {
   const surveys = ZONES.map(zone => {
     const environment = expansions.environments[`field_${zone.mapId}_01`];
     if (!environment) throw new Error(`MISSING_ENVIRONMENT ${zone.mapId}`);
     return surveyZone(zone, environment);
   });
-  const plan = planGrid(ZONES, surveys);
+  const plan = planGrid(ZONES, surveys, options);
   const zones = ZONES.map((zone, i) => {
     const cell = plan.board.indexOf(i);
     return {
@@ -383,7 +386,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(problems.length ? `FAILED: ${problems.length} problem(s)` : 'OK: every exit and warp end is reachable ground and every exit has a return');
     process.exit(problems.length ? 1 : 0);
   }
-  const layout = buildLayout(expansions);
+  const seed = option('--seed');
+  // A seed asks for one of the random worlds a trip can get; no seed rebuilds the fixed draft.
+  const layout = buildLayout(expansions, seed === null ? {} : { seed: Number(seed), geoWeight: 0, restarts: 2, steps: 20000 });
   const out = resolve(option('--out') ?? DEFAULT_OUT);
   writeFileSync(out, `${JSON.stringify(layout, null, 2)}\n`);
   const problems = checkLayout(layout, expansions);
