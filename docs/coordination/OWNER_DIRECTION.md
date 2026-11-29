@@ -1,5 +1,31 @@
 # Championship Owner Direction
 
+<!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
+## 2026-11-30 — One shared core loop: two battle types, unified numbers, stages that are not single fights
+
+The Owner handed over 《網線拍檔：總監討論、玩法提案與整合製作總指令》 (version 2, 2026-11-28), discussed the options read-only, and then said 「開工」 to this order: hide the extra mode entries, unify the battle numbers, then build a tower sample. `OWNER_APPROVED_ADAPTATION`; nothing here changes the original auto battle's own resolution.
+
+Decisions, in the Owner's words where given:
+
+- **Two battle types stay.** 「把有手動跟自動的3V3留下來，自動戰鬥一般也留下來其他的我們先摘掉…因為有一些模式明明可以整合在一起」. The ordinary auto battle and the 3v3 (manual or auto) remain. Other entries are hidden first, not deleted.
+- **Numbers are unified before new content.** 「你不是應該先把整個戰鬥的數值那些統整嗎？」. The 3v3 reads the individual partner's real stats through one bounded conversion; raising is counted once. The Owner asked for the strengths of the three references (the original, PB Ranked, Pokémon Arena 2D): structure is taken, tables are not.
+- **The evolution stage counts in the 3v3.** Owner: 「加成」 (to "a small bonus, or none"). This replaces the relay roster rule that the stage is never a stat advantage (`src/championship/modes/dataArena/dataArenaRelayRoster.js`). Starting magnitude: 成熟期 +5 %, the fifth stage +10 %, 究極體 +15 % on HP and damage, to be tuned by measurement.
+- **The tower and the zones stay, but a stage is no longer one fight.** 「塔和區域關卡我是想留下，但改變那種一局一局打的那種模式，就不是拿對戰來當作關卡」.
+- **The tower becomes 超載遠征, built on the 3v3 rules.** Owner: 「照你的建議」, after an outside proposal put it on the hidden HARBOR cartridge. A team of three climbs, rivals arrive one after another, the player holds two keys (shield, extract), a trip offers three picks of one in three, and there is an extraction point every five floors. HARBOR is not brought back: it holds three partners and runs the older move system.
+- **A defeat loses only what the trip carries and has not banked.** Sync EXP and banked rewards stay. Adopted as the default the Owner did not object to; the outside proposal states the same rule.
+- This narrows the 2026-11-23 "Plan A" note in `src/championship/app/dataArenaScreen.js` (one real-time arena): the arena stays one ruleset, and the tower is a way to play it.
+
+Not decided: the form of the zone stages (a route with nodes, or puzzle stages).
+
+Batch 1, CORE_LOOP_ENTRIES_20261130:
+
+- The cyber dungeon, the challenge waves and the practice series leave the Journey row; the dungeon pillar leaves the battle menu; the partner card's practice shortcut goes with it.
+- Their rules, saves and tests are unchanged. A challenge run, its unread debrief or a practice series that is still open keeps its tab until the player finishes it, so nothing is settled for the player.
+- `?modes=all` shows every entry again.
+- The story still uses the wave controller for its battle nodes. The feed tab stays until the crystals have another place.
+
+Code: `src/championship/contracts/productJourney.js` (`RETIRED_JOURNEY_TABS`, `retiredJourneyTabs`, `journeyTabShown`), `src/championship/app/journeyScreen.js`, `src/championship/app/main.js`, `src/championship/app/vs5Screens.js`; test `tests/championship-core-loop-entries-cases.mjs`.
+
 <!-- record-id: HUNT_DESKTOP_NO_EDGE_MARGIN_20261125 -->
 ## 2026-11-25 — Desktop hunt: no blank page beside the map
 

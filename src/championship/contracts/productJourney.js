@@ -28,6 +28,22 @@ export const PATROL_QUICK_HOURS = 2;
 const HOUR = 3600000;
 const COUNT_MAX = 1e9;
 
+// ---- Journey tabs taken off the row (CORE_LOOP_ENTRIES_20261130, Owner 2026-11-30) ----
+// 「把有手動跟自動的3V3留下來，自動戰鬥一般也留下來其他的我們先摘掉」: the cyber dungeon, the challenge waves and the
+// practice series leave the Journey row. Their rules, saves and tests stay as they were. A run that is still open
+// keeps its tab until the player finishes it, so nothing a player holds is settled for them. `?modes=all` shows
+// every tab again (QA and a quick way back).
+export const RETIRED_JOURNEY_TABS = Object.freeze(["DUNGEON", "CHALLENGE", "PRACTICE"]);
+/** The tabs off the row for this page address. */
+export function retiredJourneyTabs(search = "") {
+  try { if (new URLSearchParams(String(search ?? "")).get("modes") === "all") return Object.freeze([]); } catch { /* not a query string */ }
+  return RETIRED_JOURNEY_TABS;
+}
+/** Whether a Journey tab is drawn: a retired tab only while its own run is still open. */
+export function journeyTabShown(id, { retired = RETIRED_JOURNEY_TABS, openRuns = [] } = {}) {
+  return !retired.includes(id) || openRuns.includes(id);
+}
+
 /** Floor bands onto the original's ten free-battle preset tiers. */
 export const TOWER_BANDS = deepFreeze([
   { from: 1, to: 5, tier: 0, stage: "BABY" },

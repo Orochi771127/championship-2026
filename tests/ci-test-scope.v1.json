@@ -146,6 +146,7 @@
     "tests/championship-contact-footprint-table-cases.mjs",
     "tests/championship-crystals-feed-tamer-cases.mjs",
     "tests/championship-currency-layout-cases.mjs",
+    "tests/championship-core-loop-entries-cases.mjs",
     "tests/championship-cyber-dungeon-cases.mjs",
     "tests/championship-cyber-gacha-cases.mjs",
     "tests/championship-data-arena-area-fire-cases.mjs",

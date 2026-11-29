@@ -127,6 +127,7 @@ import {
   resolveDungeonEvent
 } from '../contracts/productCyberDungeon.js';
 import { cyberDungeonText } from '../text/cyberDungeonText.js';
+import { retiredJourneyTabs } from '../contracts/productJourney.js';
 import { classifyBattleResultFeedback, HIGHLIGHT_DEFAULTS, highlightOverrides } from '../presentation/highlight/highlightTimeline.js';
 import { createHighlightSequence } from '../presentation/highlight/createHighlightSequence.js';
 import { configureCeremonyAudio, playCeremony, playCeremonySound } from '../presentation/ceremony/ceremonyRunner.js';
@@ -1915,8 +1916,11 @@ async function mountBattleSelect() {
         autoSub: cyberDungeonText('pillar.auto.sub'),
         arenaTitle: cyberDungeonText('pillar.arena.title'),
         arenaSub: cyberDungeonText('pillar.arena.sub'),
-        dungeonTitle: cyberDungeonText('pillar.dungeon.title'),
-        dungeonSub: cyberDungeonText('pillar.dungeon.sub')
+        // CORE_LOOP_ENTRIES_20261130: the dungeon pillar goes with the dungeon tab.
+        ...(retiredJourneyTabs(globalThis.location?.search ?? '').includes('DUNGEON') ? {} : {
+          dungeonTitle: cyberDungeonText('pillar.dungeon.title'),
+          dungeonSub: cyberDungeonText('pillar.dungeon.sub')
+        })
       }
     },
     onlineLobby: onlineLobbies(),
@@ -2958,7 +2962,8 @@ async function mountCurrentScreen() {
         if (result?.ok) autosave?.request('training-tendency');
         return result?.ok ? { ...result, entries: projectRoster() } : result;
       },
-      onOpenPracticeFor(instanceId) {
+      // CORE_LOOP_ENTRIES_20261130: the partner card's practice shortcut goes with the practice tab.
+      onOpenPracticeFor: retiredJourneyTabs(globalThis.location?.search ?? '').includes('PRACTICE') ? null : (instanceId) => {
         pendingJourney = { tab: 'PRACTICE', practiceInstanceId: instanceId };
         app.leaveScreen();
         app.openBattle();
