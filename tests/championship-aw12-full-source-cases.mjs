@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {assertChibiRelease} from './helpers/reviewed-chibi-release.mjs';
 import {sampleReviewedClip,reviewedNumericClip,reviewedArenaClip,createReviewedArenaPlayback} from '../src/championship/presentation/reviewedCharacterAnimation.js';
 const root=path.resolve(import.meta.dirname,'..'),read=p=>JSON.parse(fs.readFileSync(path.join(root,p)));
-const entry=read('src/data/championship/reviewed-animation-selection.v1.json').characters.find(e=>e.displayCode==='AW12');
+// Exact old drawing/event/hash assertions belong to the retained high-detail set.
+const selected=read('src/data/championship/reviewed-animation-selection.v1.json').characters.find(e=>e.displayCode==='AW12');
+const entry={...selected,...selected.detail};
 const doc=read(entry.path),frames=new Map(doc.frames.map(f=>[f.id,f]));
 const source=read('tests/fixtures/aw12-source-events-r6.json');
 const directions={Down:'D',DownRight:'DR',Right:'R',UpRight:'UR',Up:'U',UpLeft:'UL',Left:'L',DownLeft:'DL'};
@@ -70,3 +73,5 @@ test('AW12 authored attack pose aligns with the existing simulation release with
   assert.deepEqual(release.release.point.map((v,i)=>v+frames.get(release.assetId).origin[i]),contacts[direction]);
  }
 });
+
+test('AW12 current chibi keeps native General ticks, immutable pages and eight-heading release playback',()=>assertChibiRelease(selected));

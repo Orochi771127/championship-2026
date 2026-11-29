@@ -175,11 +175,15 @@ test('the cast silhouette follows the sun and grows with height above the ground
 test('a one-drawing reviewed weak walk plays the same character\'s animated walk in Hunt',()=>{
   const selection=JSON.parse(fs.readFileSync('src/data/championship/reviewed-animation-selection.v1.json','utf8'));
   const ma=selection.characters.find(c=>c.displayCode==='MA04');
-  const document=JSON.parse(fs.readFileSync(ma.path,'utf8'));
+  const document=JSON.parse(fs.readFileSync((ma.detail??ma).path,'utf8'));
   assert.equal(reviewedClipDrawings(reviewedNumericClip(document,'main',12).clip),1);
   const hunt=reviewedHuntMotionClip(document,'main',12);
   assert.ok(reviewedClipDrawings(hunt.clip)>1);assert.equal(hunt.clip.loop,true);
   assert.equal(reviewedHuntMotionClip(document,'main',0).clip,reviewedNumericClip(document,'main',0).clip,'idle keeps its own clip');
+  // The selected chibi weak walk has its own two drawings and must play directly, without the legacy stand-in.
+  const chibi=JSON.parse(fs.readFileSync(ma.path,'utf8')),weak=reviewedNumericClip(chibi,'main',12);
+  assert.equal(reviewedClipDrawings(weak.clip),2);
+  assert.equal(reviewedHuntMotionClip(chibi,'main',12).clip,weak.clip);
 });
 
 test('all 232 partners: every walk, run and struggle in Hunt is animated or covered by the hop/shake layer',()=>{

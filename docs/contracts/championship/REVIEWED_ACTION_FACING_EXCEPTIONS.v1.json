@@ -1,2223 +1,743 @@
 {
- "schemaVersion": 1,
- "purpose": "Facing-gate outliers reviewed by eye (2026-10-29). NOT_A_FACING_ERROR: front, back or near-symmetric views and pose changes the silhouette test cannot read. ART_ISSUE_REPORTED: a real facing problem in the delivered art, reported to the art owner and drawn as delivered until it is redrawn. Any other outlier fails tests/championship-reviewed-action-facing-cases.mjs.",
- "reviewedOn": "2026-10-29",
- "entries": [
-  {
-   "displayCode": "MA06",
-   "usage": "arena",
-   "clip": "arena/ARENA_R_UR16/R/ranged",
-   "frame": "ARENA_R_UR16/cell_00",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front three-quarter keys of the R sheet; facing is not readable."
-  },
-  {
-   "displayCode": "MA06",
-   "usage": "arena",
-   "clip": "arena/ARENA_R_UR16/R/walk",
-   "frame": "ARENA_R_UR16/cell_00",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front three-quarter keys of the R sheet; facing is not readable."
-  },
-  {
-   "displayCode": "MA09",
-   "usage": "general",
-   "clip": "general/MAIN_CARE16/R/eat",
-   "frame": "MAIN_A16/cell_00",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Eat clip opens on the front-on standing key before the side-view care keys."
-  },
-  {
-   "displayCode": "MA10",
-   "usage": "arena",
-   "clip": "arena/ARENA_L_DL16/L/melee",
-   "frame": "ARENA_L_DL16/cell_03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front-on swing windup with both arms out."
-  },
-  {
-   "displayCode": "MA10",
-   "usage": "arena",
-   "clip": "arena/ARENA_L_DL16/L/melee",
-   "frame": "ARENA_L_DL16/cell_04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front-on swing windup with both arms out."
-  },
-  {
-   "displayCode": "MA21",
-   "usage": "arena",
-   "clip": "arena/ARENA_L_DL16_v1/L/melee",
-   "frame": "ARENA_L_DL16_v1/cell_00",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack key changes silhouette sharply; it still faces left."
-  },
-  {
-   "displayCode": "MA25",
-   "usage": "general",
-   "clip": "action_08",
-   "frame": "assets/MAIN_B16/cell_05.png",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "cell_05 reads opposite to cells 03-04 of the same shot. Reported to the art owner; left as drawn."
-  },
-  {
-   "displayCode": "MA40",
-   "usage": "arena",
-   "clip": "action_30",
-   "frame": "assets/ARENA_U_UL16/cell_11.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Back view (UL); near-symmetric."
-  },
-  {
-   "displayCode": "MA44",
-   "usage": "arena",
-   "clip": "action_50",
-   "frame": "assets/ARENA_R_UR16/cell_03.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front-on windup before the lunge."
-  },
-  {
-   "displayCode": "MA46",
-   "usage": "arena",
-   "clip": "action_42",
-   "frame": "assets/ARENA_L_DL16/cell_03.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front-on windup before the strike."
-  },
-  {
-   "displayCode": "MA51",
-   "usage": "arena",
-   "clip": "action_38",
-   "frame": "assets/ARENA_U_UL16/cell_11.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Back view (UL); near-symmetric."
-  },
-  {
-   "displayCode": "MA58",
-   "usage": "arena",
-   "clip": "action_27",
-   "frame": "assets/ARENA_L_DL16/cell_05.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Rearing ranged keys; all keys face left (checked at full size)."
-  },
-  {
-   "displayCode": "MA58",
-   "usage": "arena",
-   "clip": "action_27",
-   "frame": "assets/ARENA_L_DL16/cell_06.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Rearing ranged keys; all keys face left (checked at full size)."
-  },
-  {
-   "displayCode": "MA63",
-   "usage": "arena",
-   "clip": "action_38",
-   "frame": "assets/ARENA_U_UL16/cell_08.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Back view (UL); near-symmetric."
-  },
-  {
-   "displayCode": "MA64",
-   "usage": "arena",
-   "clip": "action_51",
-   "frame": "assets/ARENA_R_UR16/cell_00.png",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Front-on neutral key closing the shot."
-  },
-  {
-   "displayCode": "AW32",
-   "usage": "arena",
-   "clip": "aw32-r10:arena:UL:idle",
-   "frame": "aw32-r10-A26_+0_+0_empty_UpLeft",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "R12 direct visual comparison of approved A26/A27: both show back armor, the magenta spine and left-pointing head crest; A27 spreads both arms while A26 folds them, biasing silhouette similarity. No image mirroring or direction substitution. Evidence docs/reports/aw32-release-20261110/UL-idle-review.png."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:attack",
-   "frame": "aw29-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:attack",
-   "frame": "aw29-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:attack",
-   "frame": "aw29-ts-A-A07",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:UL:attack",
-   "frame": "aw29-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:L:shoot",
-   "frame": "aw29-ts-A-A45",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:L:special",
-   "frame": "aw29-ts-A-A45",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:walk",
-   "frame": "aw29-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:walk",
-   "frame": "aw29-ts-A-A07",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:R:walk",
-   "frame": "aw29-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW29",
-   "usage": "arena",
-   "clip": "aw29-ts:arena:UL:walk",
-   "frame": "aw29-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW25",
-   "usage": "arena",
-   "clip": "aw25-ts:arena:L:attack",
-   "frame": "aw25-ts-A-A46",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW25",
-   "usage": "arena",
-   "clip": "aw25-ts:arena:UL:attack",
-   "frame": "aw25-ts-A-A45",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW25",
-   "usage": "arena",
-   "clip": "aw25-ts:arena:L:idle",
-   "frame": "aw25-ts-A-A37",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW25",
-   "usage": "arena",
-   "clip": "aw25-ts:arena:L:shoot",
-   "frame": "aw25-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW25",
-   "usage": "arena",
-   "clip": "aw25-ts:arena:L:special",
-   "frame": "aw25-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:R:idle",
-   "frame": "aw26-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:R:idle",
-   "frame": "aw26-ts-A-A26",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:R:shoot",
-   "frame": "aw26-ts-A-A26",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:R:shoot",
-   "frame": "aw26-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:DL:walk",
-   "frame": "aw26-ts-A-A23",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:L:walk",
-   "frame": "aw26-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:L:walk",
-   "frame": "aw26-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW26",
-   "usage": "arena",
-   "clip": "aw26-ts:arena:UL:walk",
-   "frame": "aw26-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:attack",
-   "frame": "aw31-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:attack",
-   "frame": "aw31-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:R:attack",
-   "frame": "aw31-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:shoot",
-   "frame": "aw31-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:shoot",
-   "frame": "aw31-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:R:shoot",
-   "frame": "aw31-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:special",
-   "frame": "aw31-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:special",
-   "frame": "aw31-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:R:special",
-   "frame": "aw31-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:L:walk",
-   "frame": "aw31-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW31",
-   "usage": "arena",
-   "clip": "aw31-ts:arena:R:walk",
-   "frame": "aw31-ts-A-A08",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW22",
-   "usage": "arena",
-   "clip": "aw22-ts:arena:DL:idle",
-   "frame": "aw22-ts-A-A21",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW22",
-   "usage": "arena",
-   "clip": "aw22-ts:arena:DL:idle",
-   "frame": "aw22-ts-A-A31",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW22",
-   "usage": "arena",
-   "clip": "aw22-ts:arena:L:idle",
-   "frame": "aw22-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW22",
-   "usage": "arena",
-   "clip": "aw22-ts:arena:L:idle",
-   "frame": "aw22-ts-A-A30",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW17",
-   "usage": "arena",
-   "clip": "aw17-ts:arena:R:attack",
-   "frame": "aw17-ts-A-A26",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW18",
-   "usage": "arena",
-   "clip": "aw18-ts:arena:DR:faint",
-   "frame": "aw18-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Collapse sequence: the first key still stands before falling; the delivered faint uses one down-facing collapse for every heading."
-  },
-  {
-   "displayCode": "AW18",
-   "usage": "arena",
-   "clip": "aw18-ts:arena:L:faint",
-   "frame": "aw18-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Collapse sequence: the first key still stands before falling; the delivered faint uses one down-facing collapse for every heading."
-  },
-  {
-   "displayCode": "AW18",
-   "usage": "arena",
-   "clip": "aw18-ts:arena:UR:faint",
-   "frame": "aw18-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Collapse sequence: the first key still stands before falling; the delivered faint uses one down-facing collapse for every heading."
-  },
-  {
-   "displayCode": "AW16",
-   "usage": "arena",
-   "clip": "aw16-ts:arena:UL:idle",
-   "frame": "aw16-ts-A-A15",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW16",
-   "usage": "arena",
-   "clip": "aw16-ts:arena:UL:idle",
-   "frame": "aw16-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW16",
-   "usage": "arena",
-   "clip": "aw16-ts:arena:UL:walk",
-   "frame": "aw16-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW20",
-   "usage": "arena",
-   "clip": "aw20-ts:arena:UR:attack",
-   "frame": "aw20-ts-A-A07",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW20",
-   "usage": "arena",
-   "clip": "aw20-ts:arena:UR:attack",
-   "frame": "aw20-ts-A-A11",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:L:idle",
-   "frame": "aw24-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:R:shoot",
-   "frame": "aw24-ts-A-A06",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:UR:shoot",
-   "frame": "aw24-ts-A-A09",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:R:special",
-   "frame": "aw24-ts-A-A06",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:UR:special",
-   "frame": "aw24-ts-A-A09",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW24",
-   "usage": "arena",
-   "clip": "aw24-ts:arena:L:walk",
-   "frame": "aw24-ts-A-A20",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:L:attack",
-   "frame": "aw30-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UL:attack",
-   "frame": "aw30-ts-A-A16",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UR:attack",
-   "frame": "aw30-ts-A-A11",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:L:shoot",
-   "frame": "aw30-ts-A-A20",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UL:shoot",
-   "frame": "aw30-ts-A-A17",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UR:shoot",
-   "frame": "aw30-ts-A-A11",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:L:special",
-   "frame": "aw30-ts-A-A20",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UL:special",
-   "frame": "aw30-ts-A-A17",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW30",
-   "usage": "arena",
-   "clip": "aw30-ts:arena:UR:special",
-   "frame": "aw30-ts-A-A11",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Opening key(s) of this delivered action face away from the heading before the turn; drawn as delivered and reported for redraw (two-set intake 2026-11-12)."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:R:walk",
-   "frame": "aw36-ts-A-E006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:R:walk",
-   "frame": "aw36-ts-A-E007",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:R:walk",
-   "frame": "aw36-ts-A-E008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:UL:walk",
-   "frame": "aw36-ts-A-E015",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:UL:walk",
-   "frame": "aw36-ts-A-E016",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW36",
-   "usage": "arena",
-   "clip": "aw36-ts:arena:UL:walk",
-   "frame": "aw36-ts-A-E017",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW37",
-   "usage": "arena",
-   "clip": "aw37-ts:arena:L:attack",
-   "frame": "aw37-ts-A-E061",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW37",
-   "usage": "arena",
-   "clip": "aw37-ts:arena:R:attack",
-   "frame": "aw37-ts-A-E053",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW38",
-   "usage": "arena",
-   "clip": "aw38-ts:arena:UL:special",
-   "frame": "aw38-ts-A-E166",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW39",
-   "usage": "arena",
-   "clip": "aw39-ts:arena:L:attack",
-   "frame": "aw39-ts-A-E090",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW39",
-   "usage": "arena",
-   "clip": "aw39-ts:arena:R:attack",
-   "frame": "aw39-ts-A-E078",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:R:shoot",
-   "frame": "aw42-ts-A-E044",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:UL:shoot",
-   "frame": "aw42-ts-A-E047",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:R:special",
-   "frame": "aw42-ts-A-E028",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:R:special",
-   "frame": "aw42-ts-A-E044",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:UL:special",
-   "frame": "aw42-ts-A-E035",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW42",
-   "usage": "arena",
-   "clip": "aw42-ts:arena:UL:special",
-   "frame": "aw42-ts-A-E047",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:idle",
-   "frame": "aw43-ts-A-E006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:idle",
-   "frame": "aw43-ts-A-E026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UL:idle",
-   "frame": "aw43-ts-A-E015",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UL:idle",
-   "frame": "aw43-ts-A-E029",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UR:idle",
-   "frame": "aw43-ts-A-E009",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UR:idle",
-   "frame": "aw43-ts-A-E027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted idle key toward the heading; cloak, staff or mane mass shifts the silhouette, facing unchanged on review."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:shoot",
-   "frame": "aw43-ts-A-E026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:shoot",
-   "frame": "aw43-ts-A-E006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UL:shoot",
-   "frame": "aw43-ts-A-E029",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UR:shoot",
-   "frame": "aw43-ts-A-E027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:special",
-   "frame": "aw43-ts-A-E026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:special",
-   "frame": "aw43-ts-A-E006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UL:special",
-   "frame": "aw43-ts-A-E029",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:UR:special",
-   "frame": "aw43-ts-A-E027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:DR:walk",
-   "frame": "aw43-ts-A-E005",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW43",
-   "usage": "arena",
-   "clip": "aw43-ts:arena:R:walk",
-   "frame": "aw43-ts-A-E008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Painted walk key; the head and tail stay toward the heading (contact sheet review 2026-11-12) but limb and mane mass moves the silhouette."
-  },
-  {
-   "displayCode": "AW44",
-   "usage": "arena",
-   "clip": "aw44-ts:arena:L:attack",
-   "frame": "aw44-ts-A-E063",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL19",
-   "usage": "arena",
-   "clip": "ul19-ts:arena:R:attack",
-   "frame": "ul19-ts-A-ARENA_E_03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL36",
-   "usage": "arena",
-   "clip": "ul36-ts:arena:L:shoot",
-   "frame": "ul36-ts-A-W03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL36",
-   "usage": "arena",
-   "clip": "ul36-ts:arena:L:shoot",
-   "frame": "ul36-ts-A-W04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL36",
-   "usage": "arena",
-   "clip": "ul36-ts:arena:R:shoot",
-   "frame": "ul36-ts-A-E03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL36",
-   "usage": "arena",
-   "clip": "ul36-ts:arena:R:shoot",
-   "frame": "ul36-ts-A-E04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL37",
-   "usage": "arena",
-   "clip": "ul37-ts:arena:L:shoot",
-   "frame": "ul37-ts-A-W03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL37",
-   "usage": "arena",
-   "clip": "ul37-ts:arena:L:shoot",
-   "frame": "ul37-ts-A-W04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL37",
-   "usage": "arena",
-   "clip": "ul37-ts:arena:R:shoot",
-   "frame": "ul37-ts-A-E03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "UL37",
-   "usage": "arena",
-   "clip": "ul37-ts:arena:R:shoot",
-   "frame": "ul37-ts-A-E04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Attack or cast key with a lunge, swing, turn or extended weapon; reviewed on the two-set contact sheet (2026-11-12) as part of the authored action toward its heading."
-  },
-  {
-   "displayCode": "AW02",
-   "usage": "general",
-   "clip": "main:7",
-   "frame": "aw02-r1-G-main_011",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-10: both approved poses face right in source and left with generalMirror=true. Upright coiled tail versus forward elongated lunge changes silhouette overlap, not heading. No extra frame mirror applied.",
-   "manifestSha256": "de1b5da232fa99bfd440f6edd098a6e8d01bc88beb5d6a2501587636cb09bdae",
-   "evidence": "docs/reports/aw02-release-20261110/FACING_REVIEW.json"
-  },
-  {
-   "displayCode": "AW02",
-   "usage": "general",
-   "clip": "main:7",
-   "frame": "aw02-r1-G-main_012",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-10: both approved poses face right in source and left with generalMirror=true. Upright coiled tail versus forward elongated lunge changes silhouette overlap, not heading. No extra frame mirror applied.",
-   "manifestSha256": "de1b5da232fa99bfd440f6edd098a6e8d01bc88beb5d6a2501587636cb09bdae",
-   "evidence": "docs/reports/aw02-release-20261110/FACING_REVIEW.json"
-  },
-  {
-   "displayCode": "AW02",
-   "usage": "general",
-   "clip": "main:9",
-   "frame": "aw02-r1-G-main_015",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-10: both approved poses face right in source and left with generalMirror=true. Upright coiled tail versus forward elongated lunge changes silhouette overlap, not heading. No extra frame mirror applied.",
-   "manifestSha256": "de1b5da232fa99bfd440f6edd098a6e8d01bc88beb5d6a2501587636cb09bdae",
-   "evidence": "docs/reports/aw02-release-20261110/FACING_REVIEW.json"
-  },
-  {
-   "displayCode": "AW02",
-   "usage": "general",
-   "clip": "main:9",
-   "frame": "aw02-r1-G-main_016",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-10: both approved poses face right in source and left with generalMirror=true. Upright coiled tail versus forward elongated lunge changes silhouette overlap, not heading. No extra frame mirror applied.",
-   "manifestSha256": "de1b5da232fa99bfd440f6edd098a6e8d01bc88beb5d6a2501587636cb09bdae",
-   "evidence": "docs/reports/aw02-release-20261110/FACING_REVIEW.json"
-  },
-  {
-   "displayCode": "UL14",
-   "usage": "arena",
-   "clip": "ul14-ts:arena:L:shoot",
-   "frame": "ul14-ts-A-ARENA_E_03-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL14",
-   "usage": "arena",
-   "clip": "ul14-ts:arena:L:shoot",
-   "frame": "ul14-ts-A-ARENA_E_04-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL14",
-   "usage": "arena",
-   "clip": "ul14-ts:arena:R:shoot",
-   "frame": "ul14-ts-A-ARENA_E_03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL14",
-   "usage": "arena",
-   "clip": "ul14-ts:arena:R:shoot",
-   "frame": "ul14-ts-A-ARENA_E_04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:attack",
-   "frame": "aw47-ts-A-P021",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:attack",
-   "frame": "aw47-ts-A-P022",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:attack",
-   "frame": "aw47-ts-A-P023",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:attack",
-   "frame": "aw47-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:attack",
-   "frame": "aw47-ts-A-P020",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:R:attack",
-   "frame": "aw47-ts-A-P008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:idle",
-   "frame": "aw47-ts-A-P021",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:idle",
-   "frame": "aw47-ts-A-P023",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:idle",
-   "frame": "aw47-ts-A-P022",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:idle",
-   "frame": "aw47-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:idle",
-   "frame": "aw47-ts-A-P020",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:idle",
-   "frame": "aw47-ts-A-P019",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:R:idle",
-   "frame": "aw47-ts-A-P008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:shoot",
-   "frame": "aw47-ts-A-P021",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:shoot",
-   "frame": "aw47-ts-A-P022",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:shoot",
-   "frame": "aw47-ts-A-P023",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:shoot",
-   "frame": "aw47-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:shoot",
-   "frame": "aw47-ts-A-P019",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:shoot",
-   "frame": "aw47-ts-A-P020",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:R:shoot",
-   "frame": "aw47-ts-A-P008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:special",
-   "frame": "aw47-ts-A-P021",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:special",
-   "frame": "aw47-ts-A-P022",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:special",
-   "frame": "aw47-ts-A-P023",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:special",
-   "frame": "aw47-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:special",
-   "frame": "aw47-ts-A-P019",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:special",
-   "frame": "aw47-ts-A-P020",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:R:special",
-   "frame": "aw47-ts-A-P008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:walk",
-   "frame": "aw47-ts-A-P021",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:walk",
-   "frame": "aw47-ts-A-P022",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:DL:walk",
-   "frame": "aw47-ts-A-P023",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:walk",
-   "frame": "aw47-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:walk",
-   "frame": "aw47-ts-A-P019",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:L:walk",
-   "frame": "aw47-ts-A-P020",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW47",
-   "usage": "arena",
-   "clip": "aw47-ts:arena:R:walk",
-   "frame": "aw47-ts-A-P008",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW48",
-   "usage": "arena",
-   "clip": "aw48-ts:arena:L:idle",
-   "frame": "aw48-ts-A-P018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW48",
-   "usage": "arena",
-   "clip": "aw48-ts:arena:L:idle",
-   "frame": "aw48-ts-A-P036",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW48",
-   "usage": "arena",
-   "clip": "aw48-ts:arena:L:idle",
-   "frame": "aw48-ts-A-P037",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW48",
-   "usage": "arena",
-   "clip": "aw48-ts:arena:UL:idle",
-   "frame": "aw48-ts-A-P035",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW04",
-   "usage": "arena",
-   "clip": "aw04-ts:arena:UR:attack",
-   "frame": "aw04-ts-A-P10",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW05",
-   "usage": "arena",
-   "clip": "aw05-ts:arena:R:idle",
-   "frame": "aw05-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW05",
-   "usage": "arena",
-   "clip": "aw05-ts:arena:R:idle",
-   "frame": "aw05-ts-A-A07",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW05",
-   "usage": "arena",
-   "clip": "aw05-ts:arena:R:walk",
-   "frame": "aw05-ts-A-A06",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW05",
-   "usage": "arena",
-   "clip": "aw05-ts:arena:R:walk",
-   "frame": "aw05-ts-A-A07",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW13",
-   "usage": "arena",
-   "clip": "aw13-ts:arena:L:attack",
-   "frame": "aw13-ts-A-A25",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW13",
-   "usage": "arena",
-   "clip": "aw13-ts:arena:L:attack",
-   "frame": "aw13-ts-A-A27",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW11",
-   "usage": "arena",
-   "clip": "aw11-ts:arena:DR:special",
-   "frame": "aw11-ts-A-A51",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:DL:attack",
-   "frame": "aw08-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:L:idle",
-   "frame": "aw08-ts-A-A18",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:L:idle",
-   "frame": "aw08-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:UR:shoot",
-   "frame": "aw08-ts-A-A09",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:UR:special",
-   "frame": "aw08-ts-A-A09",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW08",
-   "usage": "arena",
-   "clip": "aw08-ts:arena:L:walk",
-   "frame": "aw08-ts-A-A19",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:UL:idle",
-   "frame": "aw15-ts-A-A15",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:UL:idle",
-   "frame": "aw15-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:R:shoot",
-   "frame": "aw15-ts-A-A06",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: opening/closing keys of the R shoot/special stand turned toward the viewer before and after the paddle shot; the shot itself faces right. Kept as delivered and reported to the art owner."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:R:shoot",
-   "frame": "aw15-ts-A-A36",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: opening/closing keys of the R shoot/special stand turned toward the viewer before and after the paddle shot; the shot itself faces right. Kept as delivered and reported to the art owner."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:R:special",
-   "frame": "aw15-ts-A-A06",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: opening/closing keys of the R shoot/special stand turned toward the viewer before and after the paddle shot; the shot itself faces right. Kept as delivered and reported to the art owner."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:R:special",
-   "frame": "aw15-ts-A-A36",
-   "verdict": "ART_ISSUE_REPORTED",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: opening/closing keys of the R shoot/special stand turned toward the viewer before and after the paddle shot; the shot itself faces right. Kept as delivered and reported to the art owner."
-  },
-  {
-   "displayCode": "AW15",
-   "usage": "arena",
-   "clip": "aw15-ts:arena:UL:walk",
-   "frame": "aw15-ts-A-A17",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL13",
-   "usage": "arena",
-   "clip": "ul13-ts:arena:L:attack",
-   "frame": "ul13-ts-A-ARENA_E_04-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL13",
-   "usage": "arena",
-   "clip": "ul13-ts:arena:L:shoot",
-   "frame": "ul13-ts-A-ARENA_E_03-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL13",
-   "usage": "arena",
-   "clip": "ul13-ts:arena:L:shoot",
-   "frame": "ul13-ts-A-ARENA_E_04-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL13",
-   "usage": "arena",
-   "clip": "ul13-ts:arena:R:shoot",
-   "frame": "ul13-ts-A-ARENA_E_03",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL13",
-   "usage": "arena",
-   "clip": "ul13-ts:arena:R:shoot",
-   "frame": "ul13-ts-A-ARENA_E_04",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL15",
-   "usage": "arena",
-   "clip": "ul15-ts:arena:UR:attack",
-   "frame": "ul15-ts-A-NE_stepA",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-12 on the two-set contact sheet: the head and body read toward the heading by eye; the silhouette overlap differs because wings, weapon or tail sit on the other side, or because the reference turns the body during the action."
-  },
-  {
-   "displayCode": "UL08",
-   "usage": "arena",
-   "clip": "ul08-ts:arena:L:attack",
-   "frame": "ul08-ts-A-ARENA_E_03-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL08",
-   "usage": "arena",
-   "clip": "ul08-ts:arena:L:shoot",
-   "frame": "ul08-ts-A-ARENA_E_00-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL08",
-   "usage": "arena",
-   "clip": "ul08-ts:arena:L:shoot",
-   "frame": "ul08-ts-A-ARENA_E_03-mx",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL17",
-   "usage": "general",
-   "clip": "main:8",
-   "frame": "ul17-ts-G-M013-m013",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL17",
-   "usage": "general",
-   "clip": "main:8",
-   "frame": "ul17-ts-G-M014-m014",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL17",
-   "usage": "general",
-   "clip": "main:10",
-   "frame": "ul17-ts-G-M014-m014",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15 on the contact sheet: the head reads toward the heading (UL08 mandibles lead to the left; UL17 swings the moon blade out to the left during the attack); the silhouette overlap differs, not the heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:L:attack",
-   "frame": "ul01-ts-A-ARENA_W_TRUE_OPPOSITE_R4_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:R:attack",
-   "frame": "ul01-ts-A-ARENA_E_TRUE_OPPOSITE_R3_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:L:shoot",
-   "frame": "ul01-ts-A-ARENA_W_TRUE_OPPOSITE_R4_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:R:shoot",
-   "frame": "ul01-ts-A-ARENA_E_TRUE_OPPOSITE_R3_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:L:special",
-   "frame": "ul01-ts-A-ARENA_W_TRUE_OPPOSITE_R4_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:R:special",
-   "frame": "ul01-ts-A-ARENA_E_TRUE_OPPOSITE_R3_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:L:walk",
-   "frame": "ul01-ts-A-ARENA_W_TRUE_OPPOSITE_R4_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL01",
-   "usage": "arena",
-   "clip": "ul01-ts:arena:R:walk",
-   "frame": "ul01-ts-A-ARENA_E_TRUE_OPPOSITE_R3_CANDIDATE_ALPHA_CLEAN",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL01 left and right are drawn independently (sword raised ahead on the left, held low across the body on the right); the lion face and stride read toward each heading."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DL:shoot",
-   "frame": "ul02-ts-A-P046",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DL:shoot",
-   "frame": "ul02-ts-A-P047",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DR:shoot",
-   "frame": "ul02-ts-A-P034",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DR:shoot",
-   "frame": "ul02-ts-A-P035",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UL:shoot",
-   "frame": "ul02-ts-A-P042",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UL:shoot",
-   "frame": "ul02-ts-A-P043",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UR:shoot",
-   "frame": "ul02-ts-A-P038",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UR:shoot",
-   "frame": "ul02-ts-A-P039",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DL:special",
-   "frame": "ul02-ts-A-P046",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DL:special",
-   "frame": "ul02-ts-A-P047",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DR:special",
-   "frame": "ul02-ts-A-P034",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:DR:special",
-   "frame": "ul02-ts-A-P035",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UL:special",
-   "frame": "ul02-ts-A-P042",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UL:special",
-   "frame": "ul02-ts-A-P043",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UR:special",
-   "frame": "ul02-ts-A-P038",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL02",
-   "usage": "arena",
-   "clip": "ul02-ts:arena:UR:special",
-   "frame": "ul02-ts-A-P039",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL02 diagonal shoot/special rear-up and roar keys; the head stays on the heading side (left for DL/UL, right for DR/UR), the near-symmetric wings make the mirrored silhouette overlap almost as well."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:L:attack",
-   "frame": "ul04-ts-A-W_W0",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:L:attack",
-   "frame": "ul04-ts-A-W_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:R:attack",
-   "frame": "ul04-ts-A-E_W0",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:R:attack",
-   "frame": "ul04-ts-A-E_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:DL:idle",
-   "frame": "ul04-ts-A-SW_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:DL:idle",
-   "frame": "ul04-ts-A-SW_W1",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:L:idle",
-   "frame": "ul04-ts-A-W_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:L:idle",
-   "frame": "ul04-ts-A-W_W1",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:R:idle",
-   "frame": "ul04-ts-A-E_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:R:idle",
-   "frame": "ul04-ts-A-E_W1",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:L:walk",
-   "frame": "ul04-ts-A-W_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL04",
-   "usage": "arena",
-   "clip": "ul04-ts:arena:R:walk",
-   "frame": "ul04-ts-A-E_W3",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL04 bulky near-symmetric body; beard and face lead toward the heading (left for L/DL, right for R), the rounded back sits behind."
-  },
-  {
-   "displayCode": "UL16",
-   "usage": "arena",
-   "clip": "ul16-ts:arena:UR:shoot",
-   "frame": "ul16-ts-A-ARENA_NE_00",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-15: UL16 UR shoot recovery keys turn toward the viewer as the reference recovery does."
-  },
-  {
-   "displayCode": "AW01",
-   "usage": "arena",
-   "clip": "aw01-ts:arena:L:attack",
-   "frame": "aw01-ts-A-pose_6_6",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW01 L melee wind-up faces screen-left like its walk."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:R:attack",
-   "frame": "aw03-ts-A-pose_007",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:L:shoot",
-   "frame": "aw03-ts-A-pose_018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:R:shoot",
-   "frame": "aw03-ts-A-pose_006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:L:special",
-   "frame": "aw03-ts-A-pose_018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:R:special",
-   "frame": "aw03-ts-A-pose_006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:UR:walk",
-   "frame": "aw03-ts-A-pose_009",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:UR:walk",
-   "frame": "aw03-ts-A-pose_010",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW03",
-   "usage": "arena",
-   "clip": "aw03-ts:arena:UR:walk",
-   "frame": "aw03-ts-A-pose_011-d5.0",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW03 side headings are near-front armoured poses; R frames lead with the right-side blade, UR walk is a back view."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:idle",
-   "frame": "aw51-ts-A-master_018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:idle",
-   "frame": "aw51-ts-A-master_030",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:R:idle",
-   "frame": "aw51-ts-A-master_006",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:R:idle",
-   "frame": "aw51-ts-A-master_026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:UR:idle",
-   "frame": "aw51-ts-A-master_009",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:UR:idle",
-   "frame": "aw51-ts-A-master_027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:shoot",
-   "frame": "aw51-ts-A-master_030",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:shoot",
-   "frame": "aw51-ts-A-master_018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:R:shoot",
-   "frame": "aw51-ts-A-master_026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:UR:shoot",
-   "frame": "aw51-ts-A-master_027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:special",
-   "frame": "aw51-ts-A-master_030",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:L:special",
-   "frame": "aw51-ts-A-master_018",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:R:special",
-   "frame": "aw51-ts-A-master_026",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "AW51",
-   "usage": "arena",
-   "clip": "aw51-ts:arena:UR:special",
-   "frame": "aw51-ts-A-master_027",
-   "verdict": "NOT_A_FACING_ERROR",
-   "note": "Reviewed 2026-11-16: AW51 asymmetric patchwork bear: every L frame shows the face on the left, every R frame on the right, matching its walk."
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:L:faint",
-   "frame": "gr01-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:R:faint",
-   "frame": "gr01-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:DL:faint",
-   "frame": "gr01-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:UL:faint",
-   "frame": "gr01-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:DR:faint",
-   "frame": "gr01-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR01",
-   "usage": "arena",
-   "clip": "gr01-cp:arena:UR:faint",
-   "frame": "gr01-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:L:faint",
-   "frame": "gr11-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:R:faint",
-   "frame": "gr11-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:DL:faint",
-   "frame": "gr11-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:UL:faint",
-   "frame": "gr11-cp-faint-L-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:DR:faint",
-   "frame": "gr11-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR11",
-   "usage": "arena",
-   "clip": "gr11-cp:arena:UR:faint",
-   "frame": "gr11-cp-faint-R-00",
-   "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR05",
-   "usage": "general",
-   "clip": "main:12",
-   "frame": "gr05-cp-main_1-m00",
-   "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR05",
-   "usage": "general",
-   "clip": "main:12",
-   "frame": "gr05-cp-main_12-m00",
-   "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR28",
-   "usage": "general",
-   "clip": "main:24",
-   "frame": "gr28-cp-main_24-m00",
-   "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  },
-  {
-   "displayCode": "GR28",
-   "usage": "general",
-   "clip": "main:24",
-   "frame": "gr28-cp-main_24-m01",
-   "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
-   "verdict": "NOT_A_FACING_ERROR"
-  }
- ]
+  "schemaVersion": 1,
+  "purpose": "Facing-gate outliers reviewed by eye (2026-10-29). NOT_A_FACING_ERROR: front, back or near-symmetric views and pose changes the silhouette test cannot read. ART_ISSUE_REPORTED: a real facing problem in the delivered art, reported to the art owner and drawn as delivered until it is redrawn. Any other outlier fails tests/championship-reviewed-action-facing-cases.mjs.",
+  "reviewedOn": "2026-11-29",
+  "entries": [
+    {
+      "displayCode": "AW08",
+      "usage": "arena",
+      "clip": "aw08-cp:arena:L:hurt",
+      "frame": "aw08-cp-arena-0556",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+    },
+    {
+      "displayCode": "AW08",
+      "usage": "arena",
+      "clip": "aw08-cp:arena:L:hurt",
+      "frame": "aw08-cp-arena-0557",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+    },
+    {
+      "displayCode": "AW08",
+      "usage": "arena",
+      "clip": "aw08-cp:arena:R:hurt",
+      "frame": "aw08-cp-arena-0558-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+    },
+    {
+      "displayCode": "AW08",
+      "usage": "arena",
+      "clip": "aw08-cp:arena:R:hurt",
+      "frame": "aw08-cp-arena-0559-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "These near-frontal cylindrical hurt keys lean in opposite directions; the crown, visor and staff remain on consistent body sides within each heading."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "aw34-cp-general-0000",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "aw34-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "aw34-cp-general-0000",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "aw34-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:DL:faint",
+      "frame": "gr01-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:DR:faint",
+      "frame": "gr01-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:L:faint",
+      "frame": "gr01-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:R:faint",
+      "frame": "gr01-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:UL:faint",
+      "frame": "gr01-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR01",
+      "usage": "arena",
+      "clip": "gr01-cp:arena:UR:faint",
+      "frame": "gr01-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR05",
+      "usage": "general",
+      "clip": "main:12",
+      "frame": "gr05-cp-main_1-m00",
+      "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR05",
+      "usage": "general",
+      "clip": "main:12",
+      "frame": "gr05-cp-main_12-m00",
+      "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:DL:faint",
+      "frame": "gr11-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:DR:faint",
+      "frame": "gr11-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:L:faint",
+      "frame": "gr11-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:R:faint",
+      "frame": "gr11-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UL:faint",
+      "frame": "gr11-cp-faint-L-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR11",
+      "usage": "arena",
+      "clip": "gr11-cp:arena:UR:faint",
+      "frame": "gr11-cp-faint-R-00",
+      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR28",
+      "usage": "general",
+      "clip": "main:24",
+      "frame": "gr28-cp-main_24-m00",
+      "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "GR28",
+      "usage": "general",
+      "clip": "main:24",
+      "frame": "gr28-cp-main_24-m01",
+      "note": "Chibi-pixel General pose seen nearly front-on or lying with a large tail behind; faces left as drawn (GR review 2026-11-26).",
+      "verdict": "NOT_A_FACING_ERROR"
+    },
+    {
+      "displayCode": "MA01",
+      "usage": "arena",
+      "clip": "ma01-cp:arena:L:melee",
+      "frame": "ma01-cp-arena-0159",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The melee dive flattens the torso and spreads both wings; the horned muzzle still points along the clip heading, with no left/right reversal."
+    },
+    {
+      "displayCode": "MA01",
+      "usage": "arena",
+      "clip": "ma01-cp:arena:R:melee",
+      "frame": "ma01-cp-arena-0173-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The melee dive flattens the torso and spreads both wings; the horned muzzle still points along the clip heading, with no left/right reversal."
+    },
+    {
+      "displayCode": "MA04",
+      "usage": "general",
+      "clip": "main:24",
+      "frame": "ma04-cp-general-0031",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both General keys face left; the second lowers the head and spreads the forelegs into a crouch while the raised club tail changes the silhouette."
+    },
+    {
+      "displayCode": "MA04",
+      "usage": "general",
+      "clip": "main:24",
+      "frame": "ma04-cp-general-0032",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both General keys face left; the second lowers the head and spreads the forelegs into a crouch while the raised club tail changes the silhouette."
+    },
+    {
+      "displayCode": "MA22",
+      "usage": "general",
+      "clip": "main:30",
+      "frame": "ma22-cp-general-0006",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+    },
+    {
+      "displayCode": "MA22",
+      "usage": "general",
+      "clip": "main:30",
+      "frame": "ma22-cp-general-0038",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+    },
+    {
+      "displayCode": "MA22",
+      "usage": "general",
+      "clip": "sub:9",
+      "frame": "ma22-cp-general-0006",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+    },
+    {
+      "displayCode": "MA22",
+      "usage": "general",
+      "clip": "sub:9",
+      "frame": "ma22-cp-general-0038",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head stays left-facing while the body changes from a forward crouch to a front-three-quarter cheer jump with raised arms and a wide cape."
+    },
+    {
+      "displayCode": "MA31",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "ma31-cp-general-0008",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
+    },
+    {
+      "displayCode": "MA31",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "ma31-cp-general-0010",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
+    },
+    {
+      "displayCode": "MA31",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma31-cp-general-0008",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
+    },
+    {
+      "displayCode": "MA31",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma31-cp-general-0010",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The head remains left-facing in both keys; the orbiting blue rings and yellow satellites move across the body and dominate silhouette overlap."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "general",
+      "clip": "main:30",
+      "frame": "ma33-cp-general-0000",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon head and open muzzle remain left-facing; only the coiled tail swings to the opposite side of the upright body."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "general",
+      "clip": "main:30",
+      "frame": "ma33-cp-general-0022",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon head and open muzzle remain left-facing; only the coiled tail swings to the opposite side of the upright body."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "general",
+      "clip": "sub:9",
+      "frame": "ma33-cp-general-0000",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon head and open muzzle remain left-facing; only the coiled tail swings to the opposite side of the upright body."
+    },
+    {
+      "displayCode": "MA33",
+      "usage": "general",
+      "clip": "sub:9",
+      "frame": "ma33-cp-general-0022",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon head and open muzzle remain left-facing; only the coiled tail swings to the opposite side of the upright body."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:11",
+      "frame": "ma37-cp-general-0011",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:11",
+      "frame": "ma37-cp-general-0013",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "ma37-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:2",
+      "frame": "ma37-cp-general-0005",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma37-cp-general-0039",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma37-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "ma37-cp-general-0004",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "main:3",
+      "frame": "ma37-cp-general-0005",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma37-cp-general-0039",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA37",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma37-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak toward the left/down-left while changing wingbeat or diving pitch; the raised wings replace the horizontal flight silhouette."
+    },
+    {
+      "displayCode": "MA48",
+      "usage": "general",
+      "clip": "main:11",
+      "frame": "ma48-cp-general-0011",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird changes from level flight to a steep down-left dive or wingbeat; its beak stays on the leading side and never turns right."
+    },
+    {
+      "displayCode": "MA48",
+      "usage": "general",
+      "clip": "main:11",
+      "frame": "ma48-cp-general-0013",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird changes from level flight to a steep down-left dive or wingbeat; its beak stays on the leading side and never turns right."
+    },
+    {
+      "displayCode": "MA48",
+      "usage": "general",
+      "clip": "main:21",
+      "frame": "ma48-cp-general-0011",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird changes from level flight to a steep down-left dive or wingbeat; its beak stays on the leading side and never turns right."
+    },
+    {
+      "displayCode": "MA48",
+      "usage": "general",
+      "clip": "main:21",
+      "frame": "ma48-cp-general-0026",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird changes from level flight to a steep down-left dive or wingbeat; its beak stays on the leading side and never turns right."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "main:28",
+      "frame": "ma50-cp-general-0034",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The lion keeps its muzzle to the left; crouching, raised fists and the tail swinging outward change the silhouette without reversing the head."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "main:28",
+      "frame": "ma50-cp-general-0035",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The lion keeps its muzzle to the left; crouching, raised fists and the tail swinging outward change the silhouette without reversing the head."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:7",
+      "frame": "ma50-cp-general-0034",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The lion keeps its muzzle to the left; crouching, raised fists and the tail swinging outward change the silhouette without reversing the head."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:7",
+      "frame": "ma50-cp-general-0035",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The lion keeps its muzzle to the left; crouching, raised fists and the tail swinging outward change the silhouette without reversing the head."
+    },
+    {
+      "displayCode": "MA65",
+      "usage": "arena",
+      "clip": "ma65-cp:arena:L:melee",
+      "frame": "ma65-cp-arena-0158",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The boar is in a low airborne melee lunge with tucked forelegs; the snout remains on the leading side of its L/R heading."
+    },
+    {
+      "displayCode": "MA65",
+      "usage": "arena",
+      "clip": "ma65-cp:arena:R:melee",
+      "frame": "ma65-cp-arena-0169-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The boar is in a low airborne melee lunge with tucked forelegs; the snout remains on the leading side of its L/R heading."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "arena",
+      "clip": "ma67-cp:arena:DL:move",
+      "frame": "ma67-cp-arena-0039",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "arena",
+      "clip": "ma67-cp:arena:DR:move",
+      "frame": "ma67-cp-arena-0047-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "ma67-cp-general-0011",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "ma67-cp-general-0012",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:33",
+      "frame": "ma67-cp-general-0025",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both cheer keys keep the snout left-facing; the long tail curls upward as the finned body changes from upright to a level open-mouth pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:33",
+      "frame": "ma67-cp-general-0026",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both cheer keys keep the snout left-facing; the long tail curls upward as the finned body changes from upright to a level open-mouth pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma67-cp-general-0011",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA67",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "ma67-cp-general-0012",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The dragon keeps its snout toward the clip heading while the long tail and fins curl through an undulating swim/flight pose."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DL:melee",
+      "frame": "ma68-cp-arena-0126",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DL:melee",
+      "frame": "ma68-cp-arena-0127",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DL:melee",
+      "frame": "ma68-cp-arena-0128",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DL:melee",
+      "frame": "ma68-cp-arena-0129",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DR:melee",
+      "frame": "ma68-cp-arena-0137-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DR:melee",
+      "frame": "ma68-cp-arena-0138-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DR:melee",
+      "frame": "ma68-cp-arena-0139-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:DR:melee",
+      "frame": "ma68-cp-arena-0140-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:L:melee",
+      "frame": "ma68-cp-arena-0148",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:L:melee",
+      "frame": "ma68-cp-arena-0149",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:L:melee",
+      "frame": "ma68-cp-arena-0150",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:L:melee",
+      "frame": "ma68-cp-arena-0151",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:R:melee",
+      "frame": "ma68-cp-arena-0159-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:R:melee",
+      "frame": "ma68-cp-arena-0160-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:R:melee",
+      "frame": "ma68-cp-arena-0161-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
+    },
+    {
+      "displayCode": "MA68",
+      "usage": "arena",
+      "clip": "ma68-cp:arena:R:melee",
+      "frame": "ma68-cp-arena-0162-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DL:special",
+      "frame": "ul21-cp-arena-0323",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:DR:special",
+      "frame": "ul21-cp-arena-0338-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:L:ranged",
+      "frame": "ul21-cp-arena-0233",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:L:special",
+      "frame": "ul21-cp-arena-0353",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:R:ranged",
+      "frame": "ul21-cp-arena-0248-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL21",
+      "usage": "arena",
+      "clip": "ul21-cp:arena:R:special",
+      "frame": "ul21-cp-arena-0368-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
+    },
+    {
+      "displayCode": "UL25",
+      "usage": "arena",
+      "clip": "ul25-cp:arena:UL:melee",
+      "frame": "ul25-cp-arena-0183",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The rounded fish bobs and rolls during the upper-diagonal strike; its tiny mouth stays toward UL/UR while the large flank fin and tail change silhouette."
+    },
+    {
+      "displayCode": "UL25",
+      "usage": "arena",
+      "clip": "ul25-cp:arena:UR:melee",
+      "frame": "ul25-cp-arena-0195-mirror",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The rounded fish bobs and rolls during the upper-diagonal strike; its tiny mouth stays toward UL/UR while the large flank fin and tail change silhouette."
+    }
+  ]
 }
