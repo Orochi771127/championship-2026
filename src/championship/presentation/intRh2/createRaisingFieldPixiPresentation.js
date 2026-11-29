@@ -860,8 +860,9 @@ export async function mountRaisingFieldPixiPresentation({
       geometry.contactShadow=getRaisingEggContactShadow(entry.entityId,entry.nativeSizing,flipX);
       geometry.reviewedContactShadow=getReviewedRaisingContactShadow(entry.speciesId,
         entry.nativeFramePresenter?.getSnapshot(),entry.contactShadowArt,entry.visualLift??0,flipX);
+      // A jump or a tap hop lifts the body, not its shadow: it stays on the ground, smaller and lighter.
       geometry.footprintShadow=getRaisingFootprintShadow(entry.speciesId,
-        entry.nativeFramePresenter?.getSnapshot()?.sequenceId,geometry.visible,flipX);
+        entry.nativeFramePresenter?.getSnapshot()?.sequenceId,geometry.visible,flipX,(entry.visualLift??0)+(entry.hopLift??0));
     }
     return geometry;
   }
@@ -1640,10 +1641,11 @@ export async function mountRaisingFieldPixiPresentation({
     // Squash-and-stretch hop on the native sprite (the 3D billboard follows it).
     if(entry.hopStart&&entry.sprite&&entry.baseSpriteScale){
       const t=(now-entry.hopStart)/420;
-      if(t>=1||covered)entry.hopStart=null;
+      if(t>=1||covered){entry.hopStart=null;entry.hopLift=0;}
       else{const wave=Math.sin(t*Math.PI*2)*(1-t),sign=Math.sign(entry.sprite.scale.x)||1;
         entry.sprite.scale.set(entry.baseSpriteScale*(1+.16*wave)*sign,entry.baseSpriteScale*(1-.14*wave));
-        entry.sprite.y-=Math.sin(Math.min(1,t*1.25)*Math.PI)*10;}
+        entry.hopLift=Math.sin(Math.min(1,t*1.25)*Math.PI)*10;
+        entry.sprite.y-=entry.hopLift;}
     }
     const bubble=entry.emote;if(!bubble)return;
     const age=now-entry.emoteStart;

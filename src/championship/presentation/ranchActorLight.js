@@ -151,7 +151,11 @@ export function createRanchActorLightState(THREE) {
     uRanchActorRim: { value: new THREE.Vector3(...d.rim) },
     uRanchActorRimStrength: { value: d.rimStrength },
     uRanchFrameUvBounds: { value: new THREE.Vector4(0, 0, 1, 1) },
-    uRanchFlipSign: { value: 1 }
+    uRanchFlipSign: { value: 1 },
+    // Standing in water (ranchGroundContact.js): x = waterline, y = foam band, both as
+    // shares of the drawn quad's height from its bottom; x = 0 is dry.
+    uRanchWater: { value: new THREE.Vector2(0, 0) },
+    uRanchWaterTint: { value: new THREE.Vector3(0.2, 0.5, 0.62) }
   };
 }
 
@@ -201,7 +205,9 @@ export function attachRanchActorLight(material, state, sharedRimDirUniform) {
       uRanchActorRimStrength: state.uRanchActorRimStrength,
       uRanchFrameUvBounds: state.uRanchFrameUvBounds,
       uRanchFlipSign: state.uRanchFlipSign,
-      uRanchRimDir: sharedRimDirUniform
+      uRanchRimDir: sharedRimDirUniform,
+      uRanchWater: state.uRanchWater,
+      uRanchWaterTint: state.uRanchWaterTint
     });
 
     shader.vertexShader = 'varying float vRanchSpriteHeight;\n' + shader.vertexShader.replace(
@@ -221,6 +227,8 @@ uniform float uRanchActorRimStrength;
 uniform vec4 uRanchFrameUvBounds;
 uniform float uRanchFlipSign;
 uniform vec2 uRanchRimDir;
+uniform vec2 uRanchWater;
+uniform vec3 uRanchWaterTint;
 ` + shader.fragmentShader.replace(hook, `${hook}
 #ifdef USE_MAP
 {
@@ -240,6 +248,11 @@ uniform vec2 uRanchRimDir;
   float a2 = in2 * texture2D(map, clamp(uv2, uRanchFrameUvBounds.xy, uRanchFrameUvBounds.zw)).a;
   float ranchEdge = step(0.5, diffuseColor.a) * step(0.5, a1) * (1.0 - step(0.5, a2));
   diffuseColor.rgb = diffuseColor.rgb * ranchLit + uRanchActorRim * (uRanchActorRimStrength * ranchEdge) * diffuseColor.rgb;
+  // Below the waterline the body takes the sea's colour, with a pale foam edge on top.
+  if (uRanchWater.x > 0.0 && vRanchSpriteHeight < uRanchWater.x) {
+    float ranchFoam = step(uRanchWater.x - uRanchWater.y, vRanchSpriteHeight);
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, uRanchWaterTint, 0.62), vec3(0.92, 0.97, 1.0), 0.7 * ranchFoam);
+  }
 }
 #endif`);
     }
@@ -247,7 +260,7 @@ uniform vec2 uRanchRimDir;
 
   material.customProgramCacheKey = function ranchActorLightKey() {
     const base = typeof previousKey === 'function' ? previousKey.call(this) : '';
-    return `${base}|ranch-actor-light-v1`;
+    return `${base}|ranch-actor-light-v2`;
   };
   material.needsUpdate = true;
   return material;

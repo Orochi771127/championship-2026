@@ -10,9 +10,10 @@ export const RAISING_FOOTPRINT=Object.freeze({front:ACTOR_FOOTPRINT.front,depthP
   minDepth:ACTOR_FOOTPRINT.minDepth,ratio:Math.sin(RANCH_DEFAULT_VIEW_PITCH*Math.PI/180)*ACTOR_FOOTPRINT.depth});
 export const raisingFootprintRow=actorFootprintRow;
 // visible: drawn bounds in actor-local native px, ground at y = 0, already flipped when flipX.
-export function getRaisingFootprintShadow(speciesId,sequenceId,visible,flipX=false){
+// lift: native px the body is drawn above them (a native jump, the tap hop), not in `visible`.
+export function getRaisingFootprintShadow(speciesId,sequenceId,visible,flipX=false,lift=0){
   const {x,y,width,height}=visible??{};
   const ellipse=actorFootprintEllipse({speciesId,sequenceId,left:x,right:x+width,top:y,bottom:y+height,
-    facing:flipX?-1:1,depthRatio:RAISING_FOOTPRINT.ratio});
+    facing:flipX?-1:1,depthRatio:RAISING_FOOTPRINT.ratio,lift});
   return ellipse&&{x:ellipse.x,y:ellipse.y,radiusX:ellipse.radiusX,radiusY:ellipse.radiusY,alpha:ellipse.alpha};
 }

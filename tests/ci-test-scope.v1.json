@@ -406,6 +406,7 @@
     "tests/championship-ranch-expansion-cases.mjs",
     "tests/championship-ranch-fixed-orientation-cases.mjs",
     "tests/championship-ranch-free-pan-cases.mjs",
+    "tests/championship-ranch-ground-contact-cases.mjs",
     "tests/championship-ranch-ground-support-owner-cases.mjs",
     "tests/championship-ranch-late-species-streaming-cases.mjs",
     "tests/championship-ranch-load-repair-cases.mjs",
