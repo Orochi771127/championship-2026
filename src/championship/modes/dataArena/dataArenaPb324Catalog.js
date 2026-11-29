@@ -330,7 +330,20 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Rock Tomb: stationary high vertical jump & stomp triggers dual W/B impact frame + massive conical stone tomb shattering into 28 rocks.
   'pb-234': Object.freeze({ type: 'BOLT', speed: 2400, windup: 0.72, knockback: 10, noHoming: true, pierce: 0, radius: 34 }),
   // Rock Wrecker: stationary rock shards converge into a giant faceted purple-grey boulder hurled straight into target + 3 concentric rings.
-  'pb-235': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.72, knockback: 260, noHoming: true, pierce: 0, radius: 36 })
+  'pb-235': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.72, knockback: 260, noHoming: true, pierce: 0, radius: 36 }),
+  // ---- Batch 5B: Remaining 5 Rock moves (Rock Slide, Rollout, Sandstorm, Stealth Rock, Stone Edge)
+  // Rock Slide: burrows to 3 ambush rubble mounds around target (left, right, below), hoists & head-lobs 3 boulders.
+  'pb-232': Object.freeze({ singleDash: true, windup: 0.22, speed: 1500, distance: 340, standOff: 1.85, strikeDelay: 0.36, reboundSpeed: 180,
+    comboHits: Object.freeze([{ share: 0.33, knock: 15 }, { dt: 0.56, share: 0.33, knock: 15 }, { dt: 0.56, share: 0.34, knock: 165 }]) }),
+  // Rollout: 4-hit escalating 2D looping spinning rolling tackle, wider & faster each loop, white impact on hit 3, heavy launch on hit 4.
+  'pb-236': Object.freeze({ singleDash: true, windup: 0.2, speed: 940, distance: 340, standOff: 1.25, reboundSpeed: 220,
+    comboHits: Object.freeze([{ share: 0.14, knock: 35 }, { dt: 0.34, share: 0.20, knock: 50 }, { dt: 0.36, share: 0.28, knock: 75 }, { dt: 0.38, share: 0.38, knock: 580 }]) }),
+  // Sandstorm: stationary weather cast, inverted sand funnel -> 4x expanding sand ring -> sweeping sandstorm pillar & drifting streaks.
+  'pb-240': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Stealth Rock: stationary hop + stomp erupts rock cluster at feet, lobs 9 pointed floating stones around opponent territory.
+  'pb-275': Object.freeze({ type: 'NOVA', windup: 0.26, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Stone Edge: crouched ring of 8 rising stone pillars -> stomp sends continuous marching jagged stone palisade -> black impact + lift.
+  'pb-278': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.56, knockback: 560, noHoming: true, pierce: 0, radius: 34 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
