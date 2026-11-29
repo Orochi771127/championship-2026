@@ -1,6 +1,6 @@
 import {createPixiAssetScope} from './pixiCharacterRuntimeBundle.js';
 import {retryingFetch} from './assetRetry.js';
-import {reviewedNumericClip,sampleReviewedCharacterClip,createReviewedArenaPlayback,reviewedHuntMotionClip,HUNT_RUN_SEQUENCES,HUNT_RUN_RATE} from './reviewedCharacterAnimation.js';
+import {reviewedNumericClip,sampleReviewedCharacterClip,createReviewedArenaPlayback,reviewedHuntMotionClip,huntClipRate} from './reviewedCharacterAnimation.js';
 import {reviewedCharacterSelection,reviewedCharacterSelections,reviewedGeneralDisplayScale} from './reviewedSelection.js';
 import {reviewedDocumentRef,handoffOnlyArenaEntry} from './animationHandoff.js';
 import {characterAssetUrl,characterRelativeAssetUrl} from './characterAssetDelivery.js';
@@ -212,13 +212,13 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       // shorter than the reviewed walk, so reading only its position restarted
       // the walk every loop and left long clips on their first drawings.
       const hunt=options.presentation==='hunt';
-      let huntClock={sequenceId:null,ticks:0,last:0};
+      let huntClock={sequenceId:null,ticks:0,last:0},travelSpeed=null;
       const huntTicks=(sequence,id,ticks)=>{
         if(huntClock.sequenceId!==id){huntClock={sequenceId:id,ticks,last:ticks};return ticks;}
         const intro=sequence.frames.slice(0,sequence.loopStartFrame??0).reduce((n,f)=>n+f.ticks,0);
         const loop=sequence.frames.reduce((n,f)=>n+f.ticks,0)-intro;
         let step=ticks-huntClock.last;if(step<0)step+=loop;
-        huntClock.last=ticks;huntClock.ticks+=Math.max(0,step)*(hunt&&HUNT_RUN_SEQUENCES.includes(id)?HUNT_RUN_RATE:1);
+        huntClock.last=ticks;huntClock.ticks+=Math.max(0,step)*(hunt?huntClipRate(id,travelSpeed):1);
         return huntClock.ticks;
       };
       const nativeApply=frame=>{
@@ -282,6 +282,8 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       },getSnapshot:()=>current}:null;
       return Object.freeze({...actor,controller,
         nativeFramePresenter:actor.nativeFramePresenter?{...actor.nativeFramePresenter,apply:nativeApply,
+          // The partner's travel speed (world px per second), so a hunt walk or run keeps pace.
+          setTravelSpeed(speed){travelSpeed=Number.isFinite(speed)?speed:null;},
           getSnapshot:()=>current??actor.nativeFramePresenter.getSnapshot()}:null,
         battleAnimator,reviewedArena:{referenceHeight:[...geometry.values()][0]?.referenceHeight??null,partial:entry.partialArena===true,
           castAttachment(event){const socket=arenaPlayback.castAttachment(event);return socket?{...socket,geometry:geometry.get(socket.assetId),mirrorX:document.frames[socket.assetId]?.mirrorX===true}:null;},

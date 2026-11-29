@@ -22,6 +22,9 @@ import { enhanceCageObject } from './cageHd2dEnhancer.js';
 import { loadCageGroundMaps, installCageGroundMap, cageGroundWaterEdges } from './cageGroundMap.js';
 import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
+import { createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
+import { cageHd2dThemes } from './cageHd2dEnhancer.js';
+import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
 
 const MANIFEST = 'assets/production/cage/three-20261021/manifest.json';
 const right = new THREE.Vector3(Math.SQRT1_2, 0, -Math.SQRT1_2);
@@ -104,6 +107,11 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const decalFloorGrids=new Map(), decalFloors=[];
   const groundShadows=createRanchGroundShadows(scene);
   const castShadows=createRanchCastShadows(scene);
+  // Partners touch the ground they stand on: beach water, grass, sand, snow (ranchGroundContact.js).
+  const groundTouch=createRanchGroundContact({THREE,scene,right,facing:rotY,view});
+  const groundGridsByField=new Map(),placedGroundGrids=[];
+  // Shade under props (grounding/sunShade.js): built once, on the first frame with shadows on.
+  let sunShade=null,sunShadeTried=false;
   const sharedActorRimDir={value:new THREE.Vector2(-0.7071,0.7071)};
   const selectionRing=createRanchSelectionRing(scene,{view});
   const bloodlineRings=createRanchBloodlineRings(scene,{view,getBloodline:typeof getBloodline==='function'?getBloodline:()=>null});
@@ -169,6 +177,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       const gltf=await loader.parseAsync(bytes,new URL('.',new URL(url,location.href)).href);
       const ownGroundMaps=await loadCageGroundMaps(gltf,THREE);
       for(const [name,entry] of ownGroundMaps)groundMaps.set(name,entry);
+      // A coarse CPU copy of each ground map: what a partner stands on (colour, coast).
+      groundGridsByField.set(id,[...ownGroundMaps.values()].map(entry=>({grid:cageGroundGrid(entry.texture.image,entry.bounds),beach:Boolean(entry.water)})).filter(g=>g.grid));
       // Beach water from its ground map; lava, icy water and sand measured on this exact GLB.
       waterEdges.set(id,[...cageGroundWaterEdges(ownGroundMaps).map(edge=>({kind:'water',edge})),...ranchCageFalls(id,hash)]);
       if(supportFields.has(id)){
@@ -237,6 +247,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         object.position.set(point.x,point.y,point.z);scene.add(object);
         if(!decalFloorGrids.has(p.fieldId))decalFloorGrids.set(p.fieldId,createRanchDecalFloorGrid(models.get(p.fieldId).scene));
         decalFloors.push({grid:decalFloorGrids.get(p.fieldId),offset:object.position});
+        // Keyed by the cage's definition: a map's rectangle can reach into a neighbour.
+        if(groundGridsByField.get(p.fieldId)?.length)placedGroundGrids.push({grids:groundGridsByField.get(p.fieldId),offset:object.position,
+          definitionIndex:getCageDefinitionByModuleId(p.moduleId)?.cageDefinitionIndex??null});
         hd2dPlaced.push({object,moduleId:p.moduleId});
 
         // Direction A: Hexagonal checkerboard layering for unplaced slots (field_cm29_01)
@@ -898,7 +911,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     const box=ranchSpriteScreenQuad(sprite);item.screenQuad={...box};
     const foot=root.threeGroundScreen??root;
     const groundHeight=root.threeGroundHeight??0;
-    const ground=ranchNativeToWorld((foot.x-bounds.x)/pixelScale,(foot.y-bounds.y)/(pixelScale*groundY),groundHeight);
+    const footNative={x:(foot.x-bounds.x)/pixelScale,y:(foot.y-bounds.y)/(pixelScale*groundY)};
+    const ground=ranchNativeToWorld(footNative.x,footNative.y,groundHeight);
+    item.foot={native:footNative,world:ground,groundHeight,screenY:foot.y};
 
     const worldW=box.width/(16*pixelScale);
     const worldH=(box.height/(16*pixelScale))/view.cos;
@@ -935,6 +950,50 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     syncSpritePartition(item,values);
     sprite.renderable=false;
+  }
+
+  function groundUnder(world,definitionIndex){
+    for(const {grids,offset,definitionIndex:own} of placedGroundGrids){if(own!==definitionIndex)continue;for(const {grid,beach} of grids){
+      const sample=sampleCageGround(grid,world.x-offset.x,world.z-offset.z);
+      if(sample)return {sample,beach};
+    }}
+    return {sample:null,beach:false};
+  }
+  function buildSunShade(){
+    sunShadeTried=true;
+    // Every cage casts, not only the ones on screen now; the sun is the scene's (centre + (-15, 35, 8)).
+    const shown=instances.map(i=>i.object.visible);
+    try{
+      for(const i of instances)i.object.visible=true;
+      sunShade=createSunShade({THREE,renderer,scene,objects:instances.map(i=>i.object),toSun:{x:-15,y:35,z:8}});
+      if(!sunShade.build()){sunShade.dispose();sunShade=null;}
+    }catch(error){console.warn('CHAMPIONSHIP_RANCH_SUN_SHADE',error?.message??error);sunShade=null;}
+    finally{instances.forEach((i,k)=>{i.object.visible=shown[k];});}
+  }
+  function syncGroundContact(id,entry,item,pixelScale,deltaMS=0){
+    const water=item?.lightState?.uRanchWater?.value;
+    if(!item?.seen||!item.foot||!item.screenQuad){water?.set(0,0);return;}
+    const root=entry.root,box=item.screenQuad,{native,world,groundHeight,screenY}=item.foot;
+    if(item.lightState){
+      // Only while shadows are drawn: under the saver tier the ground shows no shade either.
+      const shade=sunShade?.ready&&renderer.shadowMap.enabled&&!(entry.visualLift>0.75)?sunShade.shadeAt({x:world.x,y:world.y+0.03,z:world.z}):0;
+      item.shade=easeShade(item.shade??shade,shade,deltaMS);
+      item.lightState.uRanchShade.value=item.shade*SUN_SHADE.darken;
+    }
+    const definitionIndex=root.threeGroundAdmission?.definitionIndex??null;
+    const {sample,beach}=Number.isInteger(definitionIndex)?groundUnder(world,definitionIndex):{sample:null,beach:false};
+    const kind=ranchGroundKind({themes:cageHd2dThemes(definitionIndex),sample,beach});
+    // Off the ground: a native hop (visualLift) or the tap hop (hopLift), in native px.
+    const airborne=(entry.visualLift??0)+(entry.hopLift??0)>0.75;
+    const ellipse=entry.groundShadowEllipses?.[0],bodyHeight=box.height/pixelScale;
+    const wet=groundTouch.update(id,{kind,foot:native,groundHeight,bodyWidth:box.width/pixelScale,
+      lowerX:Number.isFinite(ellipse?.x)?ellipse.x:0,lowerRadius:ellipse?.radiusX??null,airborne,
+      grass:kind==='grass'?sample:null,now:sceneClock*1000,still:prefersReducedMotion()});
+    if(!water)return;
+    if(!wet){water.set(0,0);return;}
+    // The quad's bottom can lie below the feet (frame padding): measure the line from the feet.
+    const below=Math.max(0,box.y+box.height-screenY);
+    water.set((below+ranchWaterlinePx(bodyHeight)*pixelScale)/box.height,RANCH_GROUND_CONTACT.foamPx*pixelScale/box.height);
   }
 
   let wasHidden=false;
@@ -994,9 +1053,10 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         s.node.rotation.y=(sceneClock*0.35+s.offset)%(Math.PI*2);
       }
     }
-    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();castShadows.reset();
+    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();castShadows.reset();groundTouch.begin();
     for(const item of sprites.values())item.seen=false;
     const castEnabled=currentQualityTier()!=='saver'&&!softwareRenderer;
+    if(castEnabled&&!sunShadeTried)buildSunShade();
     for(const [id,entry] of actors){
       // Evolution is a screen-space presentation owned by the existing scene.
       if(covered||entry.evolutionActive){if(entry.sprite)entry.sprite.renderable=true;continue;}
@@ -1008,7 +1068,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       const spriteItem=sprites.get(id);
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});
+      syncGroundContact(id,entry,spriteItem,pixelScale,effectiveDeltaMS);
     }
+    groundTouch.end(new Set(actors.keys()));
     for(const [id,root] of food??[])syncSprite('food:'+id,root.children?.[1],root,bounds,pixelScale);
     for(const [id,sprite] of waste??[])syncSprite('waste:'+id,sprite,sprite,bounds,pixelScale);
     autoCareProps.sync(autoCare,{time:prefersReducedMotion()?0:sceneClock,visible:!covered});
@@ -1032,12 +1094,14 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     mark('actorProjectionError',shown.reduce((max,i)=>Math.max(max,i.projectionError??0),0));
     mark('animatedInstances',instances.filter(i=>i.mixer&&i.object.visible).length);
     mark('textureCount',renderer.info.memory.textures);
+    {const g=groundTouch.diagnostics();mark('groundContact',`${g.kinds.water}/${g.kinds.grass}/${g.kinds.sand}/${g.kinds.snow}`);}
+    mark('sunShade',sunShade?.ready?shown.filter(i=>(i.shade??0)>.05).length:'off');
     mark('viewPitch',view.pitch);mark('plinthEdges',plinth?.edges??0);
     mark('passageAppearance','invisible');mark('navigationConnections',connections?.length??0);mark('passageThresholds',plinth?.thresholds??0);mark('waterfalls',plinth?.waterfalls??0);
     return true;
   }
   function dispose(){
-    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();bloodlineRings.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
+    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
     cm07Ambient?.dispose();cm07Ambient=null;
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;
     for(const material of authoredDepthMaterials)material.dispose();authoredDepthMaterials.clear();
@@ -1129,6 +1193,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     return {x:best.x,y:best.y};
   }
-  return {render,dispose,groundHeight,pickGroundNative,getDiagnostics:()=>({autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
+  return {render,dispose,groundHeight,pickGroundNative,getDiagnostics:()=>({groundTouch:groundTouch.diagnostics(),autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
 }
 

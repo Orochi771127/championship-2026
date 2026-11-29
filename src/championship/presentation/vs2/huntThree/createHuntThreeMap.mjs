@@ -12,6 +12,8 @@ import {hd2dLook,applyHd2dLighting,createHd2dPost} from './hd2dLook.mjs';
 import {huntActorFootprint} from './actorFootprint.mjs';
 import {huntActorLight,huntRimDirection,createHuntActorLightUniforms,installHuntActorLight} from './actorLight.mjs';
 import {createHuntGroundContact,huntGroundKind,huntWaterTint} from './groundContact.mjs';
+import {createSunShade,easeShade,SUN_SHADE} from '../../grounding/sunShade.js';
+import {HUNT_ACTOR_MOTION} from '../huntActorMotion.js';
 import {createHuntAmbientLife} from './ambientLife.mjs';
 import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntWaterShimmer} from './waterShimmer.mjs';
@@ -33,7 +35,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   }else if(!hm02PilotAllowed({enabled,fieldId,manifest,renderer:app.renderer,reviewHarness}))return null;
   if (THREE.REVISION!=='185' || stage.PIXI.VERSION!=='8.19.0' || (!baked&&!authored&&typeof resolveSupport!=='function')) return null;
   const map=projectionForManifest(manifest), scene=new THREE.Scene();
-  let renderer=null, rendererLease=null, shaderGuard=null;
+  let renderer=null, rendererLease=null, shaderGuard=null, sunShade=null, sunShadeTried=false;
+  // Run dust in the map's own space, so trees and rocks in front cover it (grounding batch 4).
+  const dustMeshes=[];let dustTexture=null;
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,1000);
   const ambient=new THREE.HemisphereLight(0xfff4dd,0x66543b,1.6);
   const sun=new THREE.DirectionalLight(0xffe3b0,2.2);sun.position.set(-30,65,40);
@@ -72,7 +76,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);
     cleanup('context listener',()=>offLost?.());
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
-    actors.clear();cleanup('ground contact',()=>groundContact.dispose());cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
+    actors.clear();cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
     cleanup('authored shadow',()=>sun.shadow.dispose());
@@ -168,6 +172,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         external.releaseDecodedFrames?.(texture=>{const held=renderer.properties.get(texture);return Boolean(held.__webglTexture)&&held.__version===texture.version;});
       }
       if(look)hd2d=createHd2dPost({THREE,renderer,look});
+      // Shade under props (grounding/sunShade.js): authored maps only, the ones that cast live shadows.
+      if(authored)sunShade=createSunShade({THREE,renderer,scene,objects:[gltf.scene,...batches],
+        toSun:sun.position.clone().sub(sun.target.position)});
     } finally {app.renderer.resetState();}
     // Export is already Y-up; never double-rotate or rescale.
     pass=installSharedPass({app,threeRenderer:renderer,onFailure:fail,draw(){
@@ -187,6 +194,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       // Pixi owns the GL clear colour between frames; set the map's own before clearing,
       // or empty map areas (HM11 pits) clear to transparent and show the page through.
       renderer.setClearColor(look?.clearColor??external?.field.clearColor??0x0a222a,1);
+      if(sunShade&&!sunShadeTried){sunShadeTried=true;try{sunShade.build();}catch(error){console.warn('CHAMPIONSHIP_HUNT_SUN_SHADE',error?.message??error);}}
       if(hd2d?.enabled()){shaderGuard.draw(()=>hd2d.render(scene,camera,clip));return;}
       hd2d?.release();
       renderer.setScissorTest(false);renderer.clear();renderer.setScissor(clip.x,clip.y,clip.width,clip.height);
@@ -194,6 +202,36 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       try{shaderGuard.draw(()=>renderer.render(scene,camera));}finally{renderer.autoClear=true;}
     }});
   } catch(error){fail(error);return null;}
+  // Dust puffs (huntActorMotion.js records: world x/y, age) as soft decals on the ground under
+  // the nearest partner's support height; the Pixi layer is hidden while this one draws them.
+  function syncDust(puffs,records){
+    if(!dustTexture){
+      const canvas=globalThis.document?.createElement?.('canvas');const ctx=canvas?.getContext?.('2d');
+      if(!ctx)return;
+      canvas.width=canvas.height=32;const g=ctx.createRadialGradient(16,16,0,16,16,16);
+      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.6,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,32,32);dustTexture=new THREE.CanvasTexture(canvas);dustTexture.colorSpace=THREE.SRGBColorSpace;
+    }
+    const life=HUNT_ACTOR_MOTION.dustLifeMs,tint=actorLight?.color??[1,1,1],shown=Math.min(puffs.length,40);
+    for(let i=0;i<shown;i++){
+      const puff=puffs[i];let mesh=dustMeshes[i];
+      if(!mesh){
+        const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);
+        geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
+        mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:dustTexture,color:0xe6dcc4,transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,
+          polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
+        mesh.renderOrder=-0.5;mesh.frustumCulled=false;dustMeshes.push(mesh);scene.add(mesh);
+      }
+      let height=manifest.flatSupport?.height??0,best=Infinity;
+      for(const {wild,support} of records){const d=Math.hypot(wild.worldX-puff.x,wild.worldY-puff.y);if(d<best){best=d;height=support.groundHeight;}}
+      const k=Math.min(1,puff.age/life),rx=2.5+k*4,ry=1.4+k*2;
+      writeAttributes(mesh,{position:[[map.ground(puff.x-rx,puff.y-ry,height+.003),map.ground(puff.x-rx,puff.y+ry,height+.003),
+        map.ground(puff.x+rx,puff.y+ry,height+.003),map.ground(puff.x+rx,puff.y-ry,height+.003)].flat(),3]});
+      mesh.material.color.setRGB(0.902*tint[0],0.863*tint[1],0.769*tint[2]);
+      mesh.material.opacity=0.38*(1-k)**2;mesh.visible=true;
+    }
+    for(let i=shown;i<dustMeshes.length;i++)dustMeshes[i].visible=false;
+  }
   // Same-length rewrites update in place; a new length gets a new buffer.
   function writeAttributes(mesh,attributes){
     for(const [name,[values,size]] of Object.entries(attributes)){
@@ -205,7 +243,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   }
   return Object.freeze({
     setFallbackRestore(callback){restoreFallback=callback;},
-    sync({view:next,wildNodes,backgroundNodes=[]}) {
+    sync({view:next,wildNodes,backgroundNodes=[],dust=null}) {
       if(!active)return false;
       try {
         restore();
@@ -277,6 +315,13 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           if(!cast.material.map)cast.material.needsUpdate=true;cast.material.map=actor.material.map;
           cast.material.opacity=(fieldId.endsWith('_02')?HUNT_ACTOR_SHADOW.castNightOpacity:HUNT_ACTOR_SHADOW.castOpacity)*fade;
           cast.visible=shadow.visible;
+          // In a prop's shade the partner darkens too, eased in and out.
+          if(sunShade?.ready&&actor.material.userData.hmShade){
+            const [gx,gy,gz]=map.ground(wild.worldX,wild.worldY,support.groundHeight+.02),clock=globalThis.performance?.now?.()??Date.now();
+            const target=(wild.worldZ??0)>1?0:sunShade.shadeAt({x:gx,y:gy,z:gz});
+            actor.userData.shade=easeShade(actor.userData.shade??target,target,clock-(actor.userData.shadeClock??clock));actor.userData.shadeClock=clock;
+            actor.material.userData.hmShade.value=actor.userData.shade*SUN_SHADE.darken;
+          }
           groundContact.update(wild.wildId,{wild,kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
           hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);
           // The idle 2D ring floats over the 3D scene ahead of the feet and frames the partner like a sticker;
@@ -285,6 +330,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         }
         for(const [id,a]of actors)if(!live.has(id)){groundContact.remove(id);scene.remove(a);for(const layer of [a.userData.shadow,a.userData.core,a.userData.cast])if(layer){scene.remove(layer);layer.geometry.dispose();layer.material.dispose();}a.geometry.dispose();a.material.dispose();actors.delete(id);}
         for(const n of backgroundNodes)hide(n);
+        if(dust?.graphic&&Array.isArray(dust.puffs)){hide(dust.graphic);syncDust(dust.puffs,records);}
         // Keep native UI/rings/stamina/tools and pointer mapping on existing Pixi.
         if(!baked&&!authored){const night=fieldId.endsWith('_02');ambient.intensity=night?.55:1.6;sun.intensity=night?.65:2.2;sun.color.set(night?0x9eb8ff:0xffe3b0);}
         return true;
