@@ -117,7 +117,7 @@ test('the battle field draws the footprint, not the flat ellipse',()=>{
   assert.doesNotMatch(field,/trim\.width \* scale \* 0\.13/);
   assert.match(field,/battleContactEllipse\(\{speciesId:combatant\.speciesId,facing:mirror,nativeScale,lift,/);
   assert.match(field,/contactShadows\?\.place\(combatant\.slot,\{x:shadowX,y,ellipse,alpha:shadowAlpha\}\)/);
-  assert.match(field,/world\.addChild\(productionArtLayer, graphic, fxBack, contactShadowLayer, shadowLayer, actorLayer, fxFront\)/,
+  assert.match(field,/world\.addChild\(productionArtLayer, graphic, fxBack, castShadowLayer, contactShadowLayer, shadowLayer, actorLayer, fxFront\)/,
     'over the ground marks, under the fighters');
   assert.match(field,/contactShadows\?\.dispose\(\);/);
 });

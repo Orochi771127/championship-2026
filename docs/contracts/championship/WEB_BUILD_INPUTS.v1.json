@@ -12703,7 +12703,8 @@
     "src/data/championship/species-taxonomy.v1.json",
     "src/data/championship/stage-body-size.v1.json",
     "src/championship/presentation/grounding/actorFootprint.js",
-    "src/championship/presentation/vs5/battleContactShadows.js"
+    "src/championship/presentation/vs5/battleContactShadows.js",
+    "src/championship/presentation/vs5/battleArenaLight.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -59971,7 +59972,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "f19fb094a0293ec5b41657d6fe6b412e69ef71dc8b2162cdbe760369aa6514cd"
+        "sha256": "d79a7138362aa8176f230db23632fc144d306944fdeb082daa61984183c4a5f8"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -60720,6 +60721,10 @@
       {
         "path": "src/championship/presentation/vs5/battleContactShadows.js",
         "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
+      },
+      {
+        "path": "src/championship/presentation/vs5/battleArenaLight.js",
+        "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
