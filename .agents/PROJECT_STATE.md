@@ -1,9 +1,9 @@
 # Championship 2026 — Project State Snapshot
-> 更新：2026-11-30｜分支 `feat/core-loop-entries-20261130`（自 `origin/main` @ `f39f24775`）｜批次 1 已完成本機驗證，尚未合併
+> 更新：2026-11-30｜批次 1 已合併（#330，`82877ef40`，正式站已上線）｜批次 2 待合併（#333，分支 `feat/core-loop-arena-profile-20261130`）
 > 標示：【驗】已執行驗證（附出處）｜【靜】靜態接線確認（讀碼，未執行）｜【待】待查證。路徑省略前綴 `src/championship/`。本檔是索引，不是規則，也不授權任何工作。
 
 ## 當前首要目標
-- 共同玩法收斂：Owner 2026-11-30 已開工，決策見 `docs/coordination/OWNER_DIRECTION.md` 的 `CORE_LOOP_CONVERGENCE_20261130`。順序：①收模式入口（完成）②數值換算（先顯示、後接戰鬥）③塔的超載遠征樣品。
+- 共同玩法收斂：決策見 `docs/coordination/OWNER_DIRECTION.md` 的 `CORE_LOOP_CONVERGENCE_20261130`。①收模式入口（已上線）②數值換算（#333：規則與夥伴名單養成六角，戰鬥尚未讀取）。塔先不動（Owner 改用另一工作階段規劃的大地圖野外生存模式）。
 - 並行量產：Data Arena PB 招式重建，main 已到 Batch 5A（`e67e6e541`）與底座升級（`dcca83609`）【靜：git log】；剩餘招數【待】。
 
 ## 已落地完成模組
@@ -18,7 +18,7 @@
 
 ## 目前待解決核心痛點
 1. 兩套引擎的養成來源不同：Arena 戰力只吃等級與心情，不吃資質、真實數值、補給、刻印技能（`app/dataArenaScreen.js:2624`、`modes/dataArena/dataArenaEligibility.js`）【靜】。
-2. 塔與區域仍是一關一場戰鬥：塔由樓層號碼決定對手（`contracts/productJourney.js`），區域只有對手血量隨深度放大（`contracts/productCampaign.js:52`）【靜】。Owner 已定塔改為建在 3v3 上的超載遠征；區域形式未定。
+2. 塔與區域仍是一關一場戰鬥：塔由樓層號碼決定對手（`contracts/productJourney.js`），區域只有對手血量隨深度放大（`contracts/productCampaign.js:52`）【靜】。塔的超載遠征暫緩；區域形式未定。
 3. 撤離沒有代價：波次戰敗政策 `KEEP_PICKED`，註記 Owner 未定（`contracts/productWaveRun.js:26`）【靜】。
 4. 沒有永久三槽裝備；現有永久欄位是 2 個刻印技能（只在自動對戰）＋1 個競技招式（只在 Arena）【靜】。
 5. 狩獵目標難取捨：資質到結算才揭曉（`app/vs3Screens.js:235-239`）【靜】。
