@@ -159432,7 +159432,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/raisingFootprintShadow.js",
-      "sha256": "177ab0aa80ab351705eae3bf1f8aeb26a3362aeaba49fdabae8a1b2d6aeb3f6a"
+      "sha256": "cbe29b1f89d1ae180ec1933bc44143530137734a3c11b88f795cf998613e66af"
     },
     {
       "path": "src/championship/presentation/intRh2/raisingNativeSizing.js",
@@ -159964,7 +159964,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorFootprint.mjs",
-      "sha256": "bcb101df2949f35b48cd0b507bca5926b544e3a903fcc39122c82575fb95fd23"
+      "sha256": "769386bc1a63ad94f2d8b5bbe45f178585d5c5ab2d5647ee9f365d9d528ab4a9"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorLight.mjs",
@@ -162441,7 +162441,7 @@
     },
     {
       "path": "src/data/championship/raising-contact-footprints.v1.json",
-      "sha256": "9bd579cd0d96886848a4de95dbec6e28c66cadf2f9be1cc903fdb9c0171c4c1a",
+      "sha256": "a6738deab038842507c0e62f33d0c31fc18559f716a4e95bd0e0ec224a58d18a",
       "jsonFields": [
         "default",
         "depth",
@@ -162449,10 +162449,14 @@
         "frames",
         "front",
         "kind",
+        "measuredFrom",
         "method",
         "minDepth",
         "rows",
-        "schemaVersion"
+        "schemaVersion",
+        "sequences",
+        "sets",
+        "sha256"
       ]
     },
     {
@@ -162537,6 +162541,10 @@
         "schemaVersion",
         "sizeClass"
       ]
+    },
+    {
+      "path": "src/championship/presentation/grounding/actorFootprint.js",
+      "sha256": "14562477dae829af88dff09c46ba0b8e92b4da116123debb88bb42d1a44bb1a3"
     }
   ],
   "assets": [
