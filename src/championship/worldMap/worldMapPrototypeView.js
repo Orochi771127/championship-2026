@@ -14,6 +14,8 @@ import { reviewedMoveRate } from '../presentation/dataArena/dataArenaReviewedMot
 import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
 import { createWorldFog, FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
 import { createWorldPrototypeSim, WORLD_STRATEGIES } from './worldPrototypeSim.js';
+import { createWorldActorLayer } from './worldActorLayer.mjs';
+import { actorLocalQuad } from '../presentation/vs2/huntThree/actorBounds.mjs';
 
 const PHONE_VIEW_WIDTH = 512;        // world px across on a phone, the hunt's own distance
 const DESKTOP_VIEW_WIDTH = 48 * WORLD_TILE;
@@ -64,7 +66,9 @@ async function loadTamerWalker(PIXI, url, index) {
   return frames;
 }
 
-export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16', species = {}, minions = 4, tamer = null, signal }) {
+// bodies: which bodies the mode's own layer draws. 'enemies' (default) leaves the tamer and the partner
+// on the hunt's full shadow path; 'all' draws everyone in the layer; 'hunt' is the batch 0 behaviour.
+export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16', species = {}, minions = 4, tamer = null, bodies = 'enemies', signal }) {
   const app = stage.app, fieldId = `field_${mapKey}_01`;
   const repo = new URL('../../../', import.meta.url);
   const [expansions, layout] = await Promise.all([
@@ -87,13 +91,29 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
   }
   const flatHeight = manifest.flatSupport?.height ?? 0;
   // Screen lift of a point standing on raised ground, in world px.
-  const liftAt = (x, y) => {
-    const h = heights ? heights.get(Math.floor(y / WORLD_TILE) * WORLD_ZONE_TILES + Math.floor(x / WORLD_TILE)) ?? 0 : flatHeight;
-    return projection.k * projection.c * h;
+  // Height of the ground under a point: its own tile, else the nearest measured tile within four.
+  const heightAt = (x, y) => {
+    if (!heights) return flatHeight;
+    const tx = clamp(Math.floor(x / WORLD_TILE), 0, WORLD_ZONE_TILES - 1), ty = clamp(Math.floor(y / WORLD_TILE), 0, WORLD_ZONE_TILES - 1);
+    const exact = heights.get(ty * WORLD_ZONE_TILES + tx);
+    if (Number.isFinite(exact)) return exact;
+    for (let ring = 1; ring <= 4; ring++) for (let dy = -ring; dy <= ring; dy++) for (let dx = -ring; dx <= ring; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+      const near = heights.get(clamp(ty + dy, 0, WORLD_ZONE_TILES - 1) * WORLD_ZONE_TILES + clamp(tx + dx, 0, WORLD_ZONE_TILES - 1));
+      if (Number.isFinite(near)) return near;
+    }
+    return 0;
   };
+  const liftAt = (x, y) => projection.k * projection.c * heightAt(x, y);
+  let layer = null;
   let mapFailure = null;
   const map = await loadHuntThreeMap({
     stage, signal,
+    // The mode's own body layer joins the hunt map's scene through the loader's extension point.
+    sceneExtension: bodies === 'hunt' ? null : ({ THREE, scene, map: fieldProjection, actorLightUniforms }) => {
+      layer = createWorldActorLayer({ THREE, scene, map: fieldProjection, light: actorLightUniforms });
+      return { dispose: () => layer.dispose() };
+    },
     fieldArt: { getDiagnostics: () => ({ fieldId, frameIndex: 0 }) },
     fieldSource: { field: { getView: () => ({ worldWidthPx: WORLD_ZONE_SIZE, worldHeightPx: WORLD_ZONE_SIZE }) } },
     onFallback: error => { mapFailure = error; console.error('[world-map prototype] map fallback', error); }
@@ -392,7 +412,7 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
 
   const stats = { frames: 0, ms: 0, worst: 0, window: [] };
   let fogClock = 0, hudClock = 0, warnUntil = 0, disposed = false;
-  const wildNodes = new Map();
+  const wildNodes = new Map(), layered = [];
   const view = { wildCreatures: [], transform: { scale: 1 }, viewRect: null, visibleMapRect: null, viewportOffset: { x: 0, y: 0 },
     terrainAt: (x, y) => terrain.valueAt(x, y), selectedWildId: null };
   function tick(ticker) {
@@ -426,8 +446,25 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
       if (unit.hp <= 0 && unit.kind !== 'PARTNER' && unit.kind !== 'TAMER' && state.time > unit.hitUntil + 0.6) continue;
       const body = viewOf(unit);
       poseBody(body, state.time);
-      body.node.visible = unit.kind === 'TAMER' || unit.kind === 'PARTNER' || fog.visibleAt(unit.x, unit.y);
+      const own = unit.kind === 'TAMER' || unit.kind === 'PARTNER';
+      body.node.visible = own || fog.visibleAt(unit.x, unit.y);
+      if (layer && (bodies === 'all' || !own)) { if (body.node.visible) layered.push(body); continue; }
       view.wildCreatures.push(body.wild); wildNodes.set(body.wild.wildId, body.node);
+    }
+    if (layer) {
+      // Far bodies first, so a nearer one is drawn over the one behind it.
+      layered.sort((a, b) => a.unit.y - b.unit.y);
+      layer.begin();
+      for (const body of layered) {
+        const { unit, node } = body, sprite = node.characterSprite;
+        if (unit.y < view.viewRect.top - 160 || unit.y > view.viewRect.bottom + 60 || unit.x < view.viewRect.left - 120 || unit.x > view.viewRect.right + 120) continue;
+        const quad = actorLocalQuad(node), width = Math.abs(quad[2][0] - quad[0][0]);
+        const glow = unit.kind === 'ELITE' ? 0xff2a10 : unit.kind === 'BOSS' ? 0x9a5cff : null;
+        layer.add({ texture: sprite.texture, quad, worldX: unit.x, worldY: unit.y, groundHeight: heightAt(unit.x, unit.y),
+          color: state.time < unit.hitUntil ? 0xffb0a0 : 0xffffff,
+          shadow: { radiusX: width * 0.42, radiusY: width * 0.42 * 0.46, color: glow ?? 0x02070a, alpha: glow ? 0.85 : 0.42 } });
+      }
+      layer.end(); layered.length = 0;
     }
     view.selectedWildId = state.focusId ? `world:${state.focusId}` : null;
     if (!map.sync({ view, wildNodes })) console.warn('[world-map prototype] map sync refused', map.getDiagnostics().cleanupErrors);
@@ -453,7 +490,7 @@ export async function mountWorldMapPrototype({ PIXI, stage, host, mapKey = 'hm16
       const sorted = [...stats.window].sort((a, b) => a - b);
       return { frames: stats.frames, averageMs: +(stats.ms / Math.max(1, stats.frames)).toFixed(2), recentMedianMs: +(sorted[sorted.length >> 1] ?? 0).toFixed(2),
         recentP95Ms: +(sorted[Math.floor(sorted.length * 0.95)] ?? 0).toFixed(2), worstMs: +stats.worst.toFixed(1), bodies: sim.state.enemies.filter(e => e.hp > 0).length + 2,
-        map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount };
+        map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount, layer: layer?.diagnostics() ?? null };
     },
     dispose() {
       if (disposed) return; disposed = true;

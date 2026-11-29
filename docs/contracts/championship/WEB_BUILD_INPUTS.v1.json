@@ -59883,7 +59883,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-        "sha256": "5aaef6571c2444ddc20ddf423ba1f0d87b93a4c1b453943d9d316d470c79e048"
+        "sha256": "32a83114fecc32315d8b0a825620cf803c4a95592b3d3f93deb4ca45c1d9dd91"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -59927,7 +59927,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/loadHuntThreeMap.mjs",
-        "sha256": "5acdd41bd1f94d306c29eba30ce12d6481b6e13fdf37b2f0d60db4414fd35958"
+        "sha256": "36d7ed816d79da50610bed1e9e1caf032d80a533e7a319724bd3d8d3c03a854f"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",

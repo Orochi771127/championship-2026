@@ -29,6 +29,8 @@ Measured on 2026-11-30 and accepted with the plan: the first version neither rem
 
 Not decided: the equipment system (options go to the Owner before batch 3), and whether the tamer sprite is recoloured or restyled away from the pack's look.
 
+Batch 1 adds one optional extension point to the hunt map loader (`createHuntThreeMap.mjs`, `loadHuntThreeMap.mjs`, parameter `sceneExtension`, absent by default) so the mode's own body layer can join that scene. The hunt passes none; its maps, data and behaviour are unchanged, and a test asserts the hunt does not use it.
+
 Batches: 0 layout sketch, tamer candidates and a one-zone prototype; 1 the walkable world; 2 combat; 2b danger level, elites and bosses; 3 items, chests, AI teams, extraction and the save contract; 4 art, motion and sound; 5 acceptance and release.
 
 <!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
