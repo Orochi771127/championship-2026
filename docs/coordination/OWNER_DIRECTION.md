@@ -1,5 +1,32 @@
 # Championship Owner Direction
 
+<!-- record-id: WORLD_MAP_SURVIVAL_20261130 -->
+## 2026-11-30 — World map survival: the sixteen hunt maps as one zone world
+
+The Owner asked whether the hunt maps could be joined into a big map for a new mode, approved the plan in `docs/planning/WORLD_MAP_SURVIVAL_PLAN_2026-11-30_ZH_TW.md`, and handed it over: 「那就交給你自主開發跟選skill來製作，如果地圖你建議重新做的話也可以」. `OWNER_APPROVED_ADAPTATION`; a new product mode, not a reconstruction of original behaviour.
+
+The Owner's one-line description: Diablo-style monster hunting and loot, the battles of PB Ranked, and the extraction battle royale of Mecha Break. Structure and feel are taken from the references; art, names and number tables are not.
+
+Decisions, in the Owner's words where given:
+
+- **The hunt maps are reused, never changed.** 「我是指拿狩獵地圖的檔案來使用，但狩獵模式的地圖不要改喔」. The new mode reads the hunt map files; the hunt mode's maps, data and behaviour stay as they are. Exits, warp points and markers belong to the new mode's own layer.
+- **A battle royale without the poison circle.** 「有點像把3v3的戰鬥做成大逃殺但沒毒霧生存，這裡有寶箱可以開，然後怪會再隨機地點群聚，會主動攻擊，可以在這裡練等然後拿金幣」. AI player teams roam the map and can be fought.
+- **The tamer is on the map.** 「玩家的代表人物也會在地圖上，如果玩家的人物被擊倒也會輸」. Movement is WASD on a computer and a virtual stick on a phone. The tamer sprite comes from free online assets with a licence that allows commercial use.
+- **One partner, AI-controlled.** 「改成一隻就好，就是玩家跟一隻搭檔」. The player gives orders (attack a target, guard the owner, a protective or an aggressive strategy) and may tap the partner's move buttons. Burst evolution is allowed.
+- **Losing costs the whole trip.** 「只要訓練家被打倒就會失去所有打到的金錢跟道具，然後結束這個模式」. Supplements and tamer card items exist in the mode. Rewards count only after an extraction point.
+- **The longer the stay, the stronger the monsters.** 「要讓玩家能夠知難而退」. Elites and bosses have weaker monsters around them that gang up on the player.
+- **Big bosses.** 「很大隻的王會用範圍招式要閃招，然後會調比較好的道具或裝備」.
+- **Entry.** A new face on the battle prism.
+- **Fog of war and a minimap.** The Owner asked for a shaded, not fully visible, unexplored area 「有點像DoTA的畫面」 and a simple minimap at the top right.
+
+Adopted as defaults the Owner did not object to: the partner's EXP is kept on a defeat; supplements brought in are only reduced by what was used; the fog resets every trip and only the visited zones are saved.
+
+Measured on 2026-11-30 and accepted with the plan: the first version neither remakes the maps nor joins them seamlessly. The maps use three camera angles (51°, 52°, 55°), hm01 and hm08 are baked pictures, the board edges are straight cuts, and one map costs 30–80 MB, so four at once would exceed what the iPhone web app survives. Zones are joined by exits with a curtain. Ten maps are walkable as they are; hm09, hm13, hm14 and hm15 are split by cliffs and get warp points from the new mode; water is walkable but slow.
+
+Not decided: the equipment system (options go to the Owner before batch 3), and which free tamer sprite is used (candidates go to the Owner in batch 0).
+
+Batches: 0 layout sketch, tamer candidates and a one-zone prototype; 1 the walkable world; 2 combat; 2b danger level, elites and bosses; 3 items, chests, AI teams, extraction and the save contract; 4 art, motion and sound; 5 acceptance and release.
+
 <!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
 ## 2026-11-30 — One shared core loop: two battle types, unified numbers, stages that are not single fights
 

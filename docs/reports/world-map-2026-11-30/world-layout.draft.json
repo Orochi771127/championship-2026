@@ -1,0 +1,1031 @@
+{
+  "schema": "WORLD_MAP_LAYOUT_DRAFT.v1",
+  "status": "DRAFT_FOR_OWNER_REVIEW",
+  "generatedBy": "scripts/world-map/plan-world-layout.mjs",
+  "source": "src/data/championship/catalogs/hunt-art-expansions-20261023.json (read-only)",
+  "grid": {
+    "cols": 4,
+    "rows": 5
+  },
+  "tileSize": 16,
+  "zoneTiles": 180,
+  "startMap": "hm01",
+  "links": 21,
+  "zones": [
+    {
+      "mapId": "hm01",
+      "fieldId": "field_hm01_01",
+      "biomeId": "Grass",
+      "name": "戴納草原",
+      "tier": 0,
+      "cell": [
+        2,
+        1
+      ],
+      "stepsFromStart": 0,
+      "walkableShare": 0.689,
+      "waterShare": 0.111,
+      "pieces": [
+        0.65,
+        0.038
+      ],
+      "reachableShare": 0.688,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": null,
+      "widestDryClearance": 14,
+      "warps": [
+        {
+          "a": [
+            39,
+            67
+          ],
+          "b": [
+            31,
+            57
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm03",
+          "from": 151,
+          "to": 158,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm16",
+          "from": 51,
+          "to": 58,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm05",
+          "from": 41,
+          "to": 48,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm02",
+      "fieldId": "field_hm02_01",
+      "biomeId": "Savanna",
+      "name": "驅動莽原",
+      "tier": 3,
+      "cell": [
+        1,
+        0
+      ],
+      "stepsFromStart": 2,
+      "walkableShare": 0.927,
+      "waterShare": 0,
+      "pieces": [
+        0.927
+      ],
+      "reachableShare": 0.927,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          126,
+          138
+        ],
+        "clearance": 22
+      },
+      "widestDryClearance": 22,
+      "warps": [],
+      "exits": [
+        {
+          "side": "W",
+          "toMap": "hm13",
+          "from": 84,
+          "to": 91,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm03",
+          "from": 33,
+          "to": 40,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm09",
+          "from": 60,
+          "to": 67,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm03",
+      "fieldId": "field_hm03_01",
+      "biomeId": "Forest",
+      "name": "模組之森",
+      "tier": 1,
+      "cell": [
+        2,
+        0
+      ],
+      "stepsFromStart": 1,
+      "walkableShare": 0.391,
+      "waterShare": 0,
+      "pieces": [
+        0.391
+      ],
+      "reachableShare": 0.391,
+      "openSides": [
+        "S",
+        "W"
+      ],
+      "bossThrone": {
+        "cell": [
+          33,
+          97
+        ],
+        "clearance": 12
+      },
+      "widestDryClearance": 12,
+      "warps": [],
+      "exits": [
+        {
+          "side": "W",
+          "toMap": "hm02",
+          "from": 33,
+          "to": 40,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm01",
+          "from": 151,
+          "to": 158,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm04",
+      "fieldId": "field_hm04_01",
+      "biomeId": "Jungle",
+      "name": "啟動叢林",
+      "tier": 2,
+      "cell": [
+        1,
+        2
+      ],
+      "stepsFromStart": 2,
+      "walkableShare": 0.698,
+      "waterShare": 0,
+      "pieces": [
+        0.672
+      ],
+      "reachableShare": 0.672,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          144,
+          49
+        ],
+        "clearance": 17
+      },
+      "widestDryClearance": 17,
+      "warps": [],
+      "exits": [
+        {
+          "side": "W",
+          "toMap": "hm14",
+          "from": 75,
+          "to": 82,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm05",
+          "from": 89,
+          "to": 96,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm06",
+          "from": 139,
+          "to": 146,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm05",
+      "fieldId": "field_hm05_01",
+      "biomeId": "Damp",
+      "name": "黏滑沼澤",
+      "tier": 1,
+      "cell": [
+        2,
+        2
+      ],
+      "stepsFromStart": 1,
+      "walkableShare": 0.889,
+      "waterShare": 0.317,
+      "pieces": [
+        0.886
+      ],
+      "reachableShare": 0.886,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          19,
+          31
+        ],
+        "clearance": 12
+      },
+      "widestDryClearance": 12,
+      "warps": [],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm01",
+          "from": 41,
+          "to": 48,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm04",
+          "from": 89,
+          "to": 96,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm08",
+          "from": 150,
+          "to": 157,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm11",
+          "from": 145,
+          "to": 152,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm06",
+      "fieldId": "field_hm06_01",
+      "biomeId": "Seaside",
+      "name": "波浪海岸",
+      "tier": 4,
+      "cell": [
+        1,
+        3
+      ],
+      "stepsFromStart": 3,
+      "walkableShare": 0.877,
+      "waterShare": 0.444,
+      "pieces": [
+        0.877
+      ],
+      "reachableShare": 0.877,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          153,
+          47
+        ],
+        "clearance": 27
+      },
+      "widestDryClearance": 27,
+      "warps": [],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm04",
+          "from": 139,
+          "to": 146,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm15",
+          "from": 23,
+          "to": 30,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm11",
+          "from": 137,
+          "to": 144,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm10",
+          "from": 94,
+          "to": 101,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm08",
+      "fieldId": "field_hm08_01",
+      "biomeId": "Canyon",
+      "name": "南橋峽谷",
+      "tier": 3,
+      "cell": [
+        3,
+        2
+      ],
+      "stepsFromStart": 2,
+      "walkableShare": 0.581,
+      "waterShare": 0,
+      "pieces": [
+        0.553,
+        0.028
+      ],
+      "reachableShare": 0.581,
+      "openSides": [
+        "N",
+        "W"
+      ],
+      "bossThrone": {
+        "cell": [
+          74,
+          62
+        ],
+        "clearance": 14
+      },
+      "widestDryClearance": 14,
+      "warps": [
+        {
+          "a": [
+            22,
+            44
+          ],
+          "b": [
+            12,
+            54
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm16",
+          "from": 146,
+          "to": 153,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm05",
+          "from": 150,
+          "to": 157,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm09",
+      "fieldId": "field_hm09_01",
+      "biomeId": "Mine",
+      "name": "克隆礦坑",
+      "tier": 4,
+      "cell": [
+        1,
+        1
+      ],
+      "stepsFromStart": 3,
+      "walkableShare": 0.429,
+      "waterShare": 0,
+      "pieces": [
+        0.2,
+        0.082,
+        0.081,
+        0.067
+      ],
+      "reachableShare": 0.429,
+      "openSides": [
+        "N",
+        "W"
+      ],
+      "bossThrone": null,
+      "widestDryClearance": 14,
+      "warps": [
+        {
+          "a": [
+            147,
+            52
+          ],
+          "b": [
+            136,
+            37
+          ]
+        },
+        {
+          "a": [
+            43,
+            0
+          ],
+          "b": [
+            29,
+            2
+          ]
+        },
+        {
+          "a": [
+            62,
+            146
+          ],
+          "b": [
+            43,
+            146
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm02",
+          "from": 60,
+          "to": 67,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm17",
+          "from": 123,
+          "to": 130,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm10",
+      "fieldId": "field_hm10_01",
+      "biomeId": "Factory",
+      "name": "杜比工廠",
+      "tier": 4,
+      "cell": [
+        1,
+        4
+      ],
+      "stepsFromStart": 4,
+      "walkableShare": 0.683,
+      "waterShare": 0,
+      "pieces": [
+        0.537,
+        0.127
+      ],
+      "reachableShare": 0.664,
+      "openSides": [
+        "N",
+        "W"
+      ],
+      "bossThrone": {
+        "cell": [
+          159,
+          68
+        ],
+        "clearance": 17
+      },
+      "widestDryClearance": 17,
+      "warps": [
+        {
+          "a": [
+            105,
+            21
+          ],
+          "b": [
+            97,
+            32
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm06",
+          "from": 94,
+          "to": 101,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm18",
+          "from": 28,
+          "to": 35,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm11",
+      "fieldId": "field_hm11_01",
+      "biomeId": "Sewer",
+      "name": "下水道路",
+      "tier": 2,
+      "cell": [
+        2,
+        3
+      ],
+      "stepsFromStart": 2,
+      "walkableShare": 0.575,
+      "waterShare": 0.208,
+      "pieces": [
+        0.575
+      ],
+      "reachableShare": 0.575,
+      "openSides": [
+        "N",
+        "W"
+      ],
+      "bossThrone": {
+        "cell": [
+          49,
+          140
+        ],
+        "clearance": 13
+      },
+      "widestDryClearance": 13,
+      "warps": [],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm05",
+          "from": 145,
+          "to": 152,
+          "aligned": true
+        },
+        {
+          "side": "W",
+          "toMap": "hm06",
+          "from": 137,
+          "to": 144,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm13",
+      "fieldId": "field_hm13_01",
+      "biomeId": "Ice",
+      "name": "雪之國度",
+      "tier": 5,
+      "cell": [
+        0,
+        0
+      ],
+      "stepsFromStart": 3,
+      "walkableShare": 0.799,
+      "waterShare": 0.005,
+      "pieces": [
+        0.38,
+        0.279,
+        0.068,
+        0.043,
+        0.023
+      ],
+      "reachableShare": 0.793,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          81,
+          59
+        ],
+        "clearance": 18
+      },
+      "widestDryClearance": 18,
+      "warps": [
+        {
+          "a": [
+            75,
+            96
+          ],
+          "b": [
+            82,
+            108
+          ]
+        },
+        {
+          "a": [
+            130,
+            48
+          ],
+          "b": [
+            128,
+            37
+          ]
+        },
+        {
+          "a": [
+            12,
+            99
+          ],
+          "b": [
+            10,
+            109
+          ]
+        },
+        {
+          "a": [
+            44,
+            11
+          ],
+          "b": [
+            55,
+            9
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "E",
+          "toMap": "hm02",
+          "from": 84,
+          "to": 91,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm17",
+          "from": 123,
+          "to": 130,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm14",
+      "fieldId": "field_hm14_01",
+      "biomeId": "Crag",
+      "name": "裂岩地帶",
+      "tier": 5,
+      "cell": [
+        0,
+        2
+      ],
+      "stepsFromStart": 3,
+      "walkableShare": 0.7,
+      "waterShare": 0,
+      "pieces": [
+        0.414,
+        0.102,
+        0.091,
+        0.047,
+        0.046
+      ],
+      "reachableShare": 0.7,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          132,
+          137
+        ],
+        "clearance": 19
+      },
+      "widestDryClearance": 19,
+      "warps": [
+        {
+          "a": [
+            44,
+            18
+          ],
+          "b": [
+            54,
+            8
+          ]
+        },
+        {
+          "a": [
+            61,
+            87
+          ],
+          "b": [
+            64,
+            100
+          ]
+        },
+        {
+          "a": [
+            0,
+            14
+          ],
+          "b": [
+            2,
+            20
+          ]
+        },
+        {
+          "a": [
+            108,
+            86
+          ],
+          "b": [
+            116,
+            77
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm17",
+          "from": 119,
+          "to": 126,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm04",
+          "from": 75,
+          "to": 82,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm15",
+          "from": 80,
+          "to": 87,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm15",
+      "fieldId": "field_hm15_01",
+      "biomeId": "Volcano",
+      "name": "岩漿山脈",
+      "tier": 6,
+      "cell": [
+        0,
+        3
+      ],
+      "stepsFromStart": 4,
+      "walkableShare": 0.488,
+      "waterShare": 0,
+      "pieces": [
+        0.307,
+        0.154,
+        0.027
+      ],
+      "reachableShare": 0.488,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          42,
+          123
+        ],
+        "clearance": 19
+      },
+      "widestDryClearance": 19,
+      "warps": [
+        {
+          "a": [
+            50,
+            16
+          ],
+          "b": [
+            75,
+            15
+          ]
+        },
+        {
+          "a": [
+            16,
+            71
+          ],
+          "b": [
+            13,
+            79
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm14",
+          "from": 80,
+          "to": 87,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm06",
+          "from": 23,
+          "to": 30,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm18",
+          "from": 119,
+          "to": 125,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm16",
+      "fieldId": "field_hm16_01",
+      "biomeId": "Desert",
+      "name": "灼熱沙漠",
+      "tier": 2,
+      "cell": [
+        3,
+        1
+      ],
+      "stepsFromStart": 1,
+      "walkableShare": 0.87,
+      "waterShare": 0,
+      "pieces": [
+        0.87
+      ],
+      "reachableShare": 0.87,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          35,
+          66
+        ],
+        "clearance": 23
+      },
+      "widestDryClearance": 23,
+      "warps": [],
+      "exits": [
+        {
+          "side": "W",
+          "toMap": "hm01",
+          "from": 51,
+          "to": 58,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm08",
+          "from": 146,
+          "to": 153,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm17",
+      "fieldId": "field_hm17_01",
+      "biomeId": "Oasis",
+      "name": "澄澈綠洲",
+      "tier": 6,
+      "cell": [
+        0,
+        1
+      ],
+      "stepsFromStart": 4,
+      "walkableShare": 0.828,
+      "waterShare": 0.072,
+      "pieces": [
+        0.821
+      ],
+      "reachableShare": 0.821,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          144,
+          56
+        ],
+        "clearance": 17
+      },
+      "widestDryClearance": 17,
+      "warps": [],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm13",
+          "from": 123,
+          "to": 130,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm09",
+          "from": 123,
+          "to": 130,
+          "aligned": true
+        },
+        {
+          "side": "S",
+          "toMap": "hm14",
+          "from": 119,
+          "to": 126,
+          "aligned": true
+        }
+      ]
+    },
+    {
+      "mapId": "hm18",
+      "fieldId": "field_hm18_01",
+      "biomeId": "Ruins",
+      "name": "臨界遺跡",
+      "tier": 7,
+      "cell": [
+        0,
+        4
+      ],
+      "stepsFromStart": 5,
+      "walkableShare": 0.686,
+      "waterShare": 0,
+      "pieces": [
+        0.651
+      ],
+      "reachableShare": 0.651,
+      "openSides": [
+        "N",
+        "S",
+        "W",
+        "E"
+      ],
+      "bossThrone": {
+        "cell": [
+          57,
+          148
+        ],
+        "clearance": 16
+      },
+      "widestDryClearance": 16,
+      "warps": [],
+      "exits": [
+        {
+          "side": "N",
+          "toMap": "hm15",
+          "from": 119,
+          "to": 126,
+          "aligned": true
+        },
+        {
+          "side": "E",
+          "toMap": "hm10",
+          "from": 28,
+          "to": 35,
+          "aligned": true
+        }
+      ]
+    }
+  ]
+}
