@@ -1371,3 +1371,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     padding: 6px 14px;
   }
 }
+
+/* A long entry tag (「親手育成 · 戰力 +10%」) wrapped past the card's right edge at 375 px: it now wraps inside the head. */
+.da-partner__head { min-width: 0; }
+.da-partner__head > .da-entry { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -39,6 +39,7 @@ import {REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} fr
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
   boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,evolutionLevelShort} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
+import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
 import {RELAY_ELEMENT_KITS} from '../modes/dataArena/dataArenaRelayKits.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
@@ -4971,6 +4972,14 @@ export function createChampionshipStandaloneApp({
     getLastSyncGains(){return lastSyncGains;},
     /** Data Arena partner power from Sync Level, by instance. */
     getSyncArenaPower(instanceId){return syncArenaPower(syncLevelOf(instanceId).level);},
+    /** CORE_LOOP_CONVERGENCE_20261130: a held partner's 3v3 multipliers from its own real stats and stage (null when it is not held). Read-only. */
+    getArenaPartnerProfile(instanceId){
+      const fields=raisingNativeProfile(instanceId)?.fields??null;if(!fields)return null;
+      // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
+      const index=Number(fields['000']);let generation=3;
+      if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
+      return arenaPartnerProfile({fields,generation});
+    },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
       const reading=partnerLife?partnerReading(instanceId):null;if(!reading)return null;

@@ -2112,3 +2112,13 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
   font-weight: 600;
   color: #2f3b5c;
 }
+
+/* CORE_LOOP_CONVERGENCE_20261130: the partner list shows how far the six stats have come, as one hexagon. */
+.cm-digimon-stat--raise .cm-raise { display: flex; align-items: center; gap: 8px; }
+.cm-raise__hex { display: block; flex: none; width: 48px; height: 48px; }
+.cm-raise__rim { fill: rgba(20, 20, 31, 0.06); stroke: var(--ax-ink, #14141f); stroke-opacity: 0.4; stroke-width: 1.5; stroke-linejoin: round; }
+.cm-raise__mid { fill: none; stroke: var(--ax-ink, #14141f); stroke-opacity: 0.18; stroke-width: 1; stroke-dasharray: 2 2; }
+.cm-raise__fill { fill: var(--ax-yellow, #ffd23f); fill-opacity: 0.85; stroke: var(--ax-ink, #14141f); stroke-width: 2; stroke-linejoin: round; }
+.cm-raise__read { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; line-height: 1; }
+.cm-raise__pct { font-weight: 800; }
+.cm-raise__stage { padding: 1px 6px; border-radius: 999px; background: var(--ax-cyan, #2ec4f1); color: var(--ax-ink, #14141f); font-size: 0.82em; font-weight: 800; }

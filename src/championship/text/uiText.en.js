@@ -1194,6 +1194,7 @@ export const TEXT_EN = Object.freeze({
   "闇": "Dark",
   "暱稱": "Nickname",
   "資質": "Grade",
+  "養成": "Raised",
   "容量": "Capacity",
   "攻擊": "Attack",
   "防禦": "Defense",
