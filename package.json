@@ -21,6 +21,7 @@
     "art:battle:cube:build": "node scripts/build-battle-cube-art.mjs",
     "test:browser:battle-cube": "node tests/championship-battle-cube-browser.cjs",
     "art:census:build": "python scripts/build-rom-art-census.py",
+    "art:footprints:build": "node scripts/build-contact-footprints.mjs",
     "art:census:validate": "python scripts/build-rom-art-census.py --check",
     "art:reconcile:build": "python scripts/build-art-registry-correction.py",
     "art:reconcile:validate": "python scripts/build-art-registry-correction.py --check",

@@ -51,7 +51,7 @@ test('the measured centre offset follows the facing',()=>{
 
 test('the scene uses the footprint where no reviewed or egg contact exists, and the 3D shadow is soft',()=>{
   const pixi=source('src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js');
-  assert.match(pixi,/geometry\.footprintShadow=getRaisingFootprintShadow\(entry\.speciesId,\s*entry\.nativeFramePresenter\?\.getSnapshot\(\)\?\.sequenceId,geometry\.visible,flipX\)/);
+  assert.match(pixi,/geometry\.footprintShadow=getRaisingFootprintShadow\(entry\.speciesId,\s*entry\.nativeFramePresenter\?\.getSnapshot\(\)\?\.sequenceId,geometry\.visible,flipX,\(entry\.visualLift\?\?0\)\+\(entry\.hopLift\?\?0\)\)/);
   assert.match(pixi,/const contact=geometry\.contactShadow\?\?geometry\.footprintShadow\?\?/);
   const three=source('src/championship/presentation/ranchGroundShadows.js');
   assert.match(three,/smoothstep\(\$\{RANCH_CONTACT_SHADOW_SOFT_CORE\.toFixed\(2\)\},1\.0\+edge,d\)/);

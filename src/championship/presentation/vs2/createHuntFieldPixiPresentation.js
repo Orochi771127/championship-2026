@@ -18,6 +18,7 @@ import { createHuntFactoryShutters } from './huntFactoryShutters.js';
 import { describeHuntActorSilhouette } from "./huntFoliageDither.js";
 import { createHuntFieldPointer } from "./huntFieldPointer.js";
 import { createHuntActorMotion, stepHuntActorMotion, stepHuntDust, HUNT_ACTOR_MOTION } from "./huntActorMotion.js";
+import { stepFacingTurn } from "../grounding/facingTurn.js";
 import { flashScale } from '../presentationPreferences.js';
 import { applyNativeCharacterCellGeometry } from '../nativeHuntCharacterAction.js';
 import {huntTrapLayers} from '../huntFeedbackArt.js';
@@ -441,6 +442,8 @@ export async function mountHuntFieldPixiPresentation({
     sprite.position.set(motion.offsetX, motion.offsetY);
     sprite.scale.set(sprite.scale.x * motion.scaleX, sprite.scale.y * motion.scaleY);
     node.motionLean = motion.lean;
+    // A reviewed walk or run keeps pace with the body (huntClipRate).
+    node.nativeFramePresenter?.setTravelSpeed?.(node.motion.speed);
     node.motionShadowScale = motion.shadowScale;
     node.contactShadow.alpha = motion.shadowAlpha;
     node.motionState = motion.hop ? "HOP" : motion.struggle ? "STRUGGLE" : motion.running ? "RUN" : "NATIVE";
@@ -541,7 +544,9 @@ export async function mountHuntFieldPixiPresentation({
       syncMotion(node, wild, nativeFrame, placed, deltaMs, now);
       // Wild instinct (AWAKENING_OVERDRIVE_20261109): an ancestral partner stands 1.15x as tall.
       const size = wild.instinct === "ANCESTOR" ? 1.15 : 1;
-      node.scale.x = (nativeFrame ? (nativeFrame.flipX ? -1 : 1) : (wild.facing === "left" ? -1 : 1)) * size;
+      // A partner turning round eases through edge-on instead of snapping (grounding/facingTurn.js).
+      const facing = nativeFrame ? (nativeFrame.flipX ? -1 : 1) : (wild.facing === "left" ? -1 : 1);
+      node.scale.x = stepFacingTurn(node.turn ??= {}, facing, now, { instant: reducedFx() || nativeFrame?.facingLocked === true }) * size;
       node.scale.y = (nativeFrame?.flipY ? -1 : 1) * size;
       drawInstinctAura(node, wild.instinct ?? null, now);
       const contact = huntContactShadow(wild.speciesId, nativeFrame, wild.worldZ ?? 0, node.contactShadowArt);
@@ -792,7 +797,7 @@ export async function mountHuntFieldPixiPresentation({
     fieldArt?.occluders?.syncView(view.visibleMapRect ?? view.viewRect ?? {left:(view.viewRect ?? view.camera).left,top:(view.viewRect ?? view.camera).top,right:(view.viewRect ?? view.camera).left+app.screen.width/view.transform.scale,bottom:(view.viewRect ?? view.camera).top+app.screen.height/view.transform.scale});
     if (threePilot) {
       const active = threePilot.sync({view, wildNodes,
-        backgroundNodes:[backdrop, productionArtLayer, terrainLayer, objectLayer]});
+        backgroundNodes:[backdrop, productionArtLayer, terrainLayer, objectLayer], dust:{puffs:dustPuffs, graphic:dustGraphic}});
       if (active && !threeActive) fieldArt?.occluders?.detach();
       if (!active && threeActive) fieldArt?.occluders?.attach(actorLayer);
       threeActive = active;

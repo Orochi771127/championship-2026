@@ -79,6 +79,20 @@ export const HUNT_STRUGGLE_SEQUENCES = Object.freeze([20, 21]);
 // Fleeing and bound-escape sequences play 1.6x faster than their walk.
 export const HUNT_RUN_SEQUENCES = Object.freeze([3, 19, 21]);
 export const HUNT_RUN_RATE = 1.6;
+// A walk or run drawing keeps pace with the body (grounding batch 4, 2026-11-30). The fixed clock
+// slid the feet of a sprinting partner and blurred a jogging one. Travel speeds measured on the
+// damp and forest gates (world px per second, median, middle half): walk (2) 58 (52-69), slow
+// walk (12) 19, flee (3) 106 (71-119). The clip clock scales with the partner's own speed,
+// limited so an odd frame never races or freezes the drawing.
+export const HUNT_STRIDE_SPEED = Object.freeze({ 2: 58, 3: 106, 12: 19 });
+export const HUNT_STRIDE_LIMITS = Object.freeze({ 2: Object.freeze([0.8, 1.25]), 3: Object.freeze([0.75, 1.35]), 12: Object.freeze([0.8, 1.25]) });
+export function huntClipRate(sequenceId, speed = null) {
+  const base = HUNT_RUN_SEQUENCES.includes(sequenceId) ? HUNT_RUN_RATE : 1;
+  const reference = HUNT_STRIDE_SPEED[sequenceId];
+  if (!reference || !Number.isFinite(speed) || speed <= 0) return base;
+  const [low, high] = HUNT_STRIDE_LIMITS[sequenceId];
+  return base * Math.min(high, Math.max(low, speed / reference));
+}
 export const reviewedClipDrawings = (clip) => new Set((clip?.frames ?? []).map((frame) => frame.assetId)).size;
 export function reviewedHuntMotionClip(document, side, id) {
   const binding = reviewedNumericClip(document, side, id);

@@ -47,8 +47,12 @@
   its depth in front), depth = half width × sin(40°) × 0.86, capped at 0.35 of
   the drawn height; hovering frames keep a smaller, lighter shadow on the
   ground. Per-species lower-body centre and width:
-  `src/data/championship/raising-contact-footprints.v1.json`; code:
-  `presentation/intRh2/raisingFootprintShadow.js`.
+  `src/data/championship/raising-contact-footprints.v1.json`; the rule, shared by
+  ranch, hunt and battle: `presentation/grounding/actorFootprint.js`.
+- That table is measured from the drawings. After adding or replacing a
+  character set run `npm run art:footprints:build` (Python with numpy and
+  Pillow) and refresh the table hash in the two build contracts;
+  `tests/championship-contact-footprint-table-cases.mjs` fails until you do.
 - Ground marks (shadows, selection or team rings) are drawn under the
   character: shadow, then ring, then sprite. A ring never covers the body.
 

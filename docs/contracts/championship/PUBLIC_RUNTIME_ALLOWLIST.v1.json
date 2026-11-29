@@ -159420,7 +159420,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "d404d336ecc125e0bc22efc0b96dad18df80c11373d0a9b363f9be9aea95a120"
+      "sha256": "2903af7b9b3c79d6b213c2fb22ece6293ecfdd0e2fabfd0cd5fdf98c24cbff2d"
     },
     {
       "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -159436,7 +159436,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/raisingFootprintShadow.js",
-      "sha256": "177ab0aa80ab351705eae3bf1f8aeb26a3362aeaba49fdabae8a1b2d6aeb3f6a"
+      "sha256": "88b8bba9d7ace21d07e241cf42a3647e480c45e890e991394e717a5fc8406974"
     },
     {
       "path": "src/championship/presentation/intRh2/raisingNativeSizing.js",
@@ -159624,7 +159624,7 @@
     },
     {
       "path": "src/championship/presentation/ranchActorLight.js",
-      "sha256": "a714082d5f4f2110142e6633c0e6b425be6565c4c48e27bd715f69e0d1da8f6e"
+      "sha256": "4e91798afa2baeed9de28161a42f082886cf1a68f8e44747527a1252de5f5c40"
     },
     {
       "path": "src/championship/presentation/ranchAutoCareProps.js",
@@ -159676,7 +159676,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "98fcee03d80c828aaf149587343dd5073a0239d4ecefe7b784e6743b535b7e80"
+      "sha256": "314bf0f49255b23f9fe07caaf52ad38bd35fa75d31f8c83972d9d3d6aa22ece3"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159684,11 +159684,11 @@
     },
     {
       "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-      "sha256": "6944284a40bbce201344599726d2830fb484a8c9a72cf15f005f0fcdbc443e15"
+      "sha256": "31e37a90505cb069eb2aead3dbe0099bccd0b63c4ed42a5b761f163f5cd70e79"
     },
     {
       "path": "src/championship/presentation/reviewedCharacterLoader.js",
-      "sha256": "93adc9dad2314167c8bbf1b9caf2f48cd972ddb6337690c6d46d02bc4a5ed071"
+      "sha256": "c72cb720cdf4bcd5f632c48fc94b2e2049ed6e774d8c588c66bd1a85e025a69d"
     },
     {
       "path": "src/championship/presentation/reviewedSelection.js",
@@ -159924,7 +159924,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-      "sha256": "e0abeebae7127ee066580fa52dd12bbb02ffa91a54afeed106ffd40832c1aaba"
+      "sha256": "d95bd086928a3fdc9a12ec2fd0034f10faaaa61b9d937276b81fa9c00155aff8"
     },
     {
       "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -159968,11 +159968,11 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorFootprint.mjs",
-      "sha256": "bcb101df2949f35b48cd0b507bca5926b544e3a903fcc39122c82575fb95fd23"
+      "sha256": "769386bc1a63ad94f2d8b5bbe45f178585d5c5ab2d5647ee9f365d9d528ab4a9"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorLight.mjs",
-      "sha256": "5e80f0feb770b7c5af921e6538d40bca2d0917841cedabbc823fe7f3e616b94a"
+      "sha256": "9bd9bdda67958e39cc766fdfe03ad9f029fe443629aedde267fff04559edba6f"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorShadows.mjs",
@@ -159992,7 +159992,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "997aa2272c201b9269358715e237d392fe46836be99c713342f117b2a91d5a43"
+      "sha256": "5aaef6571c2444ddc20ddf423ba1f0d87b93a4c1b453943d9d316d470c79e048"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -160084,7 +160084,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "452fcf75a50e42e26c72c0eafffe8bd324ea5e73b883aa694c374e8700da9845"
+      "sha256": "b4e4137d1fb87c4610fe33dd3259111aab269cc411eb30ae8da475c2eae08144"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -162445,7 +162445,7 @@
     },
     {
       "path": "src/data/championship/raising-contact-footprints.v1.json",
-      "sha256": "9bd579cd0d96886848a4de95dbec6e28c66cadf2f9be1cc903fdb9c0171c4c1a",
+      "sha256": "a6738deab038842507c0e62f33d0c31fc18559f716a4e95bd0e0ec224a58d18a",
       "jsonFields": [
         "default",
         "depth",
@@ -162453,10 +162453,14 @@
         "frames",
         "front",
         "kind",
+        "measuredFrom",
         "method",
         "minDepth",
         "rows",
-        "schemaVersion"
+        "schemaVersion",
+        "sequences",
+        "sets",
+        "sha256"
       ]
     },
     {
@@ -162541,6 +162545,30 @@
         "schemaVersion",
         "sizeClass"
       ]
+    },
+    {
+      "path": "src/championship/presentation/grounding/actorFootprint.js",
+      "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
+    },
+    {
+      "path": "src/championship/presentation/vs5/battleContactShadows.js",
+      "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
+    },
+    {
+      "path": "src/championship/presentation/vs5/battleArenaLight.js",
+      "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
+    },
+    {
+      "path": "src/championship/presentation/ranchGroundContact.js",
+      "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
+    },
+    {
+      "path": "src/championship/presentation/grounding/sunShade.js",
+      "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
+    },
+    {
+      "path": "src/championship/presentation/grounding/facingTurn.js",
+      "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
     }
   ],
   "assets": [

@@ -9,7 +9,7 @@ const base=process.argv[2]||'http://127.0.0.1:8765/';
 const engine=process.argv[3]||'chromium';
 const out=process.argv[4]||'.tmp/browser-qa/evolution';
 const baseline=process.argv.includes('--baseline');
-const TARGET=36,TARGET_ID=`species-${String(TARGET).padStart(3,'0')}`;
+const TARGET=21,TARGET_ID=`species-${String(TARGET).padStart(3,'0')}`;
 assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname));
 const exactReplace=(s,a,b)=>{assert.equal(s.split(a).length,2,`Unique test seam: ${a}`);return s.replace(a,b);};
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -66,7 +66,8 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
  const catalog=JSON.parse(await fs.readFile('src/data/championship/public-character-catalog.v1.json','utf8'));
  // The target must still draw its original streamed atlas: species drawn with reviewed art
  // (reviewed-animation-selection.v1.json, #114) retire their original pages, so they have no
- // late sequence-39 page to withhold. species-035 moved to reviewed art; GR04 (036) has none yet.
+ // late sequence-39 page to withhold. species-035 moved to reviewed art, and GR04 (036) to the chibi set
+ // (2026-11-27); Koromon (021) still streams its original pages.
  const selection=JSON.parse(await fs.readFile('src/data/championship/reviewed-animation-selection.v1.json','utf8'));
  assert.ok(!selection.characters.some(x=>x.speciesId===TARGET_ID),`${TARGET_ID} is drawn with reviewed art; pick a native streamed target`);
  const binding=catalog.speciesBindings.find(x=>x.speciesId===TARGET_ID);
