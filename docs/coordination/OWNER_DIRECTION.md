@@ -19,13 +19,15 @@ Decisions, in the Owner's words where given:
 - **Entry.** A new face on the battle prism.
 - **Every trip is random.** 「地圖連結的排放跟怪物的位置跟撤離能不能每次都隨機產生」. The zone arrangement and its links, the monster packs and the extraction points are generated per trip from a seed. The start zone and the rule that distance from the start raises difficulty stay fixed, and every generated world passes the same checks as the layout draft.
 - **Bosses move between trips and AI players hunt them too.** 「每一局的王是隨機在某些地圖出現，然後那局有Ai玩家也會去打王，所以在王那邊就會要注意打王跟被別人攻擊」. A boss's area attacks hit everyone in them, AI teams included.
+- **Three tiers of enemy.** 「盡量讓小怪佔用資源少，可以多一點小怪，然後小怪招式可以另外做可能就是那種彈幕的啊，就是小怪招式不用很華麗」. Minions are cheap to draw and to think, come in numbers and attack with plain bullet patterns. 「菁英跟王的招要有前搖 然後範圍技 並且有魄力像動作遊戲的王那樣，暗黑破壞神那種」. Elites and bosses wind up, mark an area and land with weight.
+- **The tamer sprite.** The Owner chose `screensmith.itch.io/pokemon-style-characters-townspeople` (free; the page states a CC0 release; sixteen four-direction walkers, 18x26 cells, walking only; the page says the sprites were generated with Retro Diffusion and asks users to disclose that). Hurt and knocked-down frames are ours to add. Store disclosure of AI-generated art follows each store's rule at release.
 - **Fog of war and a minimap.** The Owner asked for a shaded, not fully visible, unexplored area 「有點像DoTA的畫面」 and a simple minimap at the top right.
 
 Adopted as defaults the Owner did not object to: a boss's reward drops on the ground for whoever picks it up; three boss zones and three extraction zones per trip, one extraction within two zones of the start, shown by zone on the overview map; the partner's EXP is kept on a defeat; supplements brought in are only reduced by what was used; the fog resets every trip and only the visited zones are saved.
 
 Measured on 2026-11-30 and accepted with the plan: the first version neither remakes the maps nor joins them seamlessly. The maps use three camera angles (51°, 52°, 55°), hm01 and hm08 are baked pictures, the board edges are straight cuts, and one map costs 30–80 MB, so four at once would exceed what the iPhone web app survives. Zones are joined by exits with a curtain. Ten maps are walkable as they are; hm09, hm13, hm14 and hm15 are split by cliffs and get warp points from the new mode; water is walkable but slow.
 
-Not decided: the equipment system (options go to the Owner before batch 3), and which free tamer sprite is used (candidates go to the Owner in batch 0).
+Not decided: the equipment system (options go to the Owner before batch 3), and whether the tamer sprite is recoloured or restyled away from the pack's look.
 
 Batches: 0 layout sketch, tamer candidates and a one-zone prototype; 1 the walkable world; 2 combat; 2b danger level, elites and bosses; 3 items, chests, AI teams, extraction and the save contract; 4 art, motion and sound; 5 acceptance and release.
 
