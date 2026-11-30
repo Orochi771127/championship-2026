@@ -182,7 +182,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
   // Fitted after the cards are in the page: a box measured while detached reads 0 x 0, and the body
   // then lands too big or too small. Every partner fills its own box the same way (actionPortraitFit).
-  for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06 });
+  for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
 
   // ---- Art ----------------------------------------------------------------------------------
   async function bundleFor(speciesId) {
