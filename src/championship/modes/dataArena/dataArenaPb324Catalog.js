@@ -406,7 +406,26 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-255': Object.freeze({ singleDash: true, windup: 0.7, speed: 820, distance: 560, standOff: 1.3, lungeKnock: 120, reboundSpeed: 0 }),
   // Strength: low lunge and grab, ~0.9 s hoisted and spun (drawn), slammed down on the second beat.
   'pb-279': Object.freeze({ windup: 0.3, speed: 900, distance: 560, standOff: 0.4, reboundSpeed: 0,
-    comboHits: Object.freeze([{ share: 0.1, knock: 0 }, { dt: 0.92, share: 0.9, knock: 110 }]) })
+    comboHits: Object.freeze([{ share: 0.1, knock: 0 }, { dt: 0.92, share: 0.9, knock: 110 }]) }),
+  // ---- Batch 7C: Normal melee (Cut, Dizzy Punch, Facade, Feint, Rapid Spin, Retaliate, Rock Climb, Raging Bull)
+  // Cut: 0.2 s, darts ~4 bodies in 0.1 s straight through the target, the cut shows a beat later; not pushed.
+  'pb-048': Object.freeze({ singleDash: true, windup: 0.2, speed: 2800, distance: 560, passThrough: true, lungeKnock: 110, reboundSpeed: 0 }),
+  // Dizzy Punch: 0.1 s, a slide ~2.5 bodies in 0.25 s, one punch, pushed half a body, hops back.
+  'pb-056': Object.freeze({ singleDash: true, windup: 0.1, speed: 1000, distance: 560, standOff: 1.5, lungeKnock: 40, reboundSpeed: 150 }),
+  // Facade: 0.35 s in a ring, ~7 bodies in 0.3 s, the target slides ~1.5 bodies.
+  'pb-088': Object.freeze({ singleDash: true, windup: 0.35, speed: 1700, distance: 580, standOff: 1.4, lungeKnock: 120, reboundSpeed: 0 }),
+  // Feint: no windup, swings over and round to the far side and pounces; barely pushed.
+  'pb-090': Object.freeze({ singleDash: true, windup: 0.05, speed: 2000, distance: 560, passThrough: true, lungeKnock: 10, reboundSpeed: 0 }),
+  // Rapid Spin: 0.25 s spin, slides ~4 bodies in 0.2 s, loops back round and hits again ~1 s later.
+  'pb-222': Object.freeze({ type: 'LUNGE', width: 80, windup: 0.25, speed: 1300, distance: 560, standOff: 1.4, reboundSpeed: 900,
+    comboHits: Object.freeze([{ share: 0.5, knock: 25 }, { dt: 1.0, share: 0.5, knock: 70 }]) }),
+  // Retaliate: a ~0.1 s pounce, claws for ~0.25 s, one heavy shove.
+  'pb-229': Object.freeze({ windup: 0.3, speed: 2500, distance: 560, standOff: 1.4, reboundSpeed: 300,
+    comboHits: Object.freeze([{ share: 0.45, knock: 4 }, { dt: 0.25, share: 0.55, knock: 120 }]) }),
+  // Rock Climb: 0.6 s pillar rise, leaps off it and drops onto the target in ~0.3 s; pushed a little.
+  'pb-231': Object.freeze({ singleDash: true, windup: 0.5, speed: 900, distance: 580, standOff: 1.1, lungeKnock: 30, reboundSpeed: 0 }),
+  // Raging Bull: a long pawing windup (kept within 0.7 s), ~7 bodies in 0.3 s, tosses the target over its back.
+  'pb-220': Object.freeze({ singleDash: true, windup: 0.6, speed: 950, distance: 580, standOff: 1.4, lungeKnock: 0, reboundSpeed: 0 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
