@@ -11,7 +11,7 @@ import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/
 const TEAM = { partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard" };
 
 function fight({ rules = "pb", partnerId = TEAM.partnerId, ...cfg } = {}) {
-  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, partnerId, controlMode: "MANUAL", seed: 5, relayRules: rules, ...cfg });
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, partnerId, controlMode: "MANUAL", seed: 5, relayRules: rules, relayRivalDraft: false, ...cfg });
   for (let i = 0; i < 200; i++) sim.step({});
   const st = sim.getState();
   sim.drainEvents();
@@ -514,4 +514,35 @@ test("classic knock-outs are unchanged: no run home, the next rival comes in aft
   }
   assert.equal(pairing, false); assert.equal(runs, 0);
   assert.ok(nextAt !== null && ctx.st.player.homeRun === undefined, "the next rival is in without a run home");
+});
+
+test("trial rival draft: each match a fresh team around one style, moves from the species' own pool, strength near the player's", async () => {
+  const { draftRivalTeam, RIVAL_STYLES } = await import("../src/championship/modes/dataArena/dataArenaRivalDraft.js");
+  const { RELAY_LOADOUTS } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const team = ["frost-drake", "corona-cub", "ember-lizard"].map((id) => RELAY_ROSTER.find((p) => p.id === id));
+  const seen = new Set(), styles = new Set();
+  for (let s = 1; s <= 20; s++) {
+    let x = s * 9301 + 49297; const random = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
+    const d = draftRivalTeam({ random, difficulty: "normal", playerTeam: team });
+    styles.add(d.style.id);
+    seen.add(d.rivals.map((r) => r.speciesId).join(","));
+    assert.equal(d.rivals.length, 3);
+    for (const r of d.rivals) {
+      const p = RELAY_ROSTER.find((q) => q.speciesId === r.speciesId);
+      assert.equal(p.generationIndex, 3, "normal: the same stage as the player's team");
+      assert.ok(r.moves.length === 3 && r.moves.every((id) => RELAY_LOADOUTS[p.id].includes(id)), "three moves from its own pool");
+    }
+  }
+  assert.ok(seen.size >= 15, `teams vary from match to match (${seen.size} different of 20)`);
+  assert.ok(styles.size >= 4, `several styles come up (${[...styles].join(",")})`);
+  assert.equal(RIVAL_STYLES.length, 6);
+  // In a match: the drafted team and its moves are what the rivals bring; classic keeps its fixed rivals.
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, controlMode: "AUTO", seed: 9, relayRules: "pb" });
+  const snap = sim.getSnapshot();
+  assert.ok(snap.relay.rivalStyle?.zh, "the snapshot names the rival style");
+  const rivals = sim.getState().relay.rivals;
+  assert.ok(rivals.every((r) => r.kit.moves.length === 3 && r.style), "drafted kits and style");
+  const classic = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, seed: 9, relayRules: "classic" });
+  assert.deepEqual(classic.getState().relay.rivals.map((r) => r.speciesId), ["species-047", "species-113", "species-102"]);
+  assert.equal(classic.getSnapshot().relay.rivalStyle, null);
 });

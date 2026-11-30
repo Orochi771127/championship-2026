@@ -209,7 +209,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const campaignCast = campaign ? campaign.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
-    ?? campaignCast?.[campaign.rivals.findIndex((r) => r.id === rivalId)]?.name ?? "";
+    ?? campaignCast?.[campaign.rivals.findIndex((r) => r.id === rivalId)]?.name
+    // 3v3 trial: a drafted rival is a roster partner (its id is the partner id).
+    ?? cast.partners.find((p) => p.partnerId === rivalId)?.name ?? "";
   // Entry rights (Owner 2026-11-02): partners raised on the ranch or lit in the
   // Dex fight; a thin save is lent practice partners. Tournament and harbor share three kits.
   const roster = (list) => list.map(({ id, speciesId }) => ({ id, speciesId }));
@@ -1264,7 +1266,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUPER_CORE_WARNING': audio?.play('warn'); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
-        case 'RELAY_INTRO': banner(t('relay.ready'), 'phase', 2000); break;
+        case 'RELAY_INTRO': {
+          // 3v3 trial: name the rival's style (流派) for this match.
+          const style = sim?.getSnapshot?.()?.relay?.rivalStyle?.id ?? null;
+          banner(style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2000); break;
+        }
         case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;

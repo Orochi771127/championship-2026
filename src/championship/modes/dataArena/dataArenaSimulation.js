@@ -58,6 +58,7 @@ import { BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstFormsFor, 
 import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
 import { relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
+import { draftRivalTeam } from './dataArenaRivalDraft.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
 const TAU = Math.PI * 2;
@@ -86,7 +87,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {} } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -3890,7 +3891,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // ORIGINAL_MOVES_ARENA_20261126: a rival fights with its own original moves first, as the player's partners do.
     const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;
     // The harbour tide rival keeps its fixed pool kit, ultimate included.
-    const rivalKitObj = relayMode && definition.kit === "tide"
+    const draftedKit = relayMode && definition.kit === "draft" && Array.isArray(definition.moves) ? relayKit(definition.id, definition.moves) : null;
+    const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide"
       ? { moves: ["pb-311", "pb-285", "pb-316"], ultimate: pb324PartnerKit(rivalSpeciesIdx, rivalEl10).ultimate }
       : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, 3), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
     return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,
@@ -3903,7 +3905,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       tacticalCooldown: 2.5, counterTimer: 0, flurry: null, backstab: null, approach: null,
       slow: 0, slowTimer: 0, root: 0, burn: 0, paralyze: 0, paralyzeTick: 0, poison: 0, poisonStacks: 0, sleep: 0, wet: 0, ccImmune: 0, hitFlash: 0, facing: -1, active: false, invulnerable: 0,
       goal: null, goalTimer: 0, strafe: 1, strafeTimer: 1.2, dodge: null, dashTimer: 0, dashCooldown: 0, dashX: 0, dashY: 0,
-      threatSeen: new Set(), wantsCover: false, field: createFlowField(grid, "walker"), attackDelay: 0.8 };
+      threatSeen: new Set(), wantsCover: false, field: createFlowField(grid, "walker"), attackDelay: 0.8, style: definition.style ?? null };
   }
 
   function damageRival(rival, amount, cause, { guardBreak = false, actionId = null } = {}) {
@@ -4195,7 +4197,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const aimX = player.x + player.vx * travel * lead + (random() - 0.5) * err;
     const aimY = player.y + player.vy * travel * lead + (random() - 0.5) * err;
     if (beginCast(rival, pick.id, aimX, aimY, { ultimate: Boolean(pick.ultimate) })) {
-      rival.attackDelay = pbRules ? trialAttackWait() : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
+      rival.attackDelay = pbRules ? trialAttackWait() * (rival.style?.wait ?? 1) : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
     }
   }
 
@@ -4318,7 +4320,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const cd = body.cooldowns[id] ?? 0;
       if (!soonest || cd < soonest.cd) soonest = { id, reach, cd };
       if (cd > 0 || body.energy < (move.energy ?? 0)) continue;
-      const score = (move.damage ?? 20) * taxonomyMultiplier(attackElementOf(body, id), foe);
+      const score = (move.damage ?? 20) * taxonomyMultiplier(attackElementOf(body, id), foe) * (body.style?.kite ? 1 + reach / 800 : 1);
       if (!best || score > best.score) best = { id, reach, score };
     }
     const pick = best ?? (soonest ? { ...soonest, waiting: true } : null);
@@ -4746,9 +4748,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       members: relay.team.map((e, idx) => ({ slot: idx, partnerId: e.partnerId, speciesId: e.speciesId, element: rosterElement.get(e.speciesId) ?? 'fire' }))
     });
   }
+  let rivalDraft = null;
   function relayRival(index) {
     // Journey zones (2026-11-10) bring their own three rivals; otherwise the arena's.
-    const definition = relayRivals?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
+    const definition = (relayRivals ?? rivalDraft?.rivals)?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
     const rival = createRival({ ...definition, hp: Math.round(definition.hp * DATA_ARENA_RELAY.rivalHpScale) }, Math.min(index, 1));
     rival.basic = RELAY_ACTION_PROFILES[RELAY_ROSTER.find(p => p.speciesId === definition.speciesId)?.id]?.basic ?? 'relaySlash';
     // Trial (PB: both sides are the same kind of fighter under the same rules): a rival takes the HP and hit scale a
@@ -5245,6 +5248,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   if (relayMode) {
+    // Trial (Owner 2026-11-30): with no campaign rivals, each match drafts a fresh rival team around one style (流派).
+    rivalDraft = pbRules && relayRivalDraft !== false && !relayRivals
+      ? draftRivalTeam({ random: createArenaRandom((seed * 2654435761 + 97) >>> 0), difficulty: state.aiDifficulty ?? 'normal',
+        playerTeam: relayTeamIds(partnerId, relayReserveId, relayThirdId).map((id) => relayPartner(id)), styleId: relayRivalStyle })
+      : null;
     const allRivals = [relayRival(0), relayRival(1), relayRival(2)];
     allRivals.forEach((r, idx) => { r.active = idx === 0 ? false : false; });
     state.relay = { active: 0, switchCooldown: 0, enemyIndex: 0, defeatedCount: 0, rivalSwitchCooldown: 0, playerDownAt: null, enemyDownAt: null,
@@ -5387,6 +5395,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           tamers: state.survival.tamers.map((t) => ({ index: t.index, fate: t.fate, state: t.state, by: t.by })) } : null,
         relay: relayMode ? { active: state.relay.active, switchCooldown: state.relay.switchCooldown, enemyIndex: state.relay.enemyIndex,
           rules: pbRules ? "pb" : "classic",
+          rivalStyle: rivalDraft ? { id: rivalDraft.style.id, zh: rivalDraft.style.zh, en: rivalDraft.style.en } : null,
           choosing: state.relay.choosing ? { left: Math.round(state.relay.choosing.left * 10) / 10, slots: [...state.relay.choosing.slots], autoSlot: state.relay.choosing.autoSlot, chosen: state.relay.chosenSlot ?? null } : null,
           moveStates: pbRules ? player.kit.moves.map((id, slot) => moveHudState(id, slot)) : null,
           beams: state.beams.map((b) => ({ id: b.id, team: b.team, casterId: b.casterId, moveId: b.moveId, x0: Math.round(b.o?.x ?? b.caster.x), y0: Math.round(b.o?.y ?? b.caster.y),
