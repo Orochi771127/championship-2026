@@ -425,7 +425,24 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Rock Climb: 0.6 s pillar rise, leaps off it and drops onto the target in ~0.3 s; pushed a little.
   'pb-231': Object.freeze({ singleDash: true, windup: 0.5, speed: 900, distance: 580, standOff: 1.1, lungeKnock: 30, reboundSpeed: 0 }),
   // Raging Bull: a long pawing windup (kept within 0.7 s), ~7 bodies in 0.3 s, tosses the target over its back.
-  'pb-220': Object.freeze({ singleDash: true, windup: 0.6, speed: 950, distance: 580, standOff: 1.4, lungeKnock: 0, reboundSpeed: 0 })
+  'pb-220': Object.freeze({ singleDash: true, windup: 0.6, speed: 950, distance: 580, standOff: 1.4, lungeKnock: 0, reboundSpeed: 0 }),
+  // ---- Batch 7D: Normal ranged (Boomburst, Hyper Voice, Swift, Tri Attack, Sonic Boom, Razor Wind, Egg Bomb, Pay Day)
+  // Boomburst: 0.3 s, a ring burst round the caster out to ~6 bodies, the target is pushed half a body.
+  'pb-026': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.3, knockback: 60, noHoming: true, pierce: 0, radius: 40 }),
+  // Hyper Voice: four sound waves ~0.13 s apart, each crossing ~7 bodies in 0.4 s; the target slides about a body in all.
+  'pb-141': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 90, noHoming: true, pierce: 0, radius: 40 }),
+  // Swift: five stars ~0.07 s apart, barely pushing.
+  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.07 }) }),
+  // Tri Attack: 0.45 s to form, one spinning triangle crossing ~5 bodies in 0.35 s.
+  'pb-304': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.45, knockback: 100, noHoming: true, pierce: 0, radius: 40 }),
+  // Sonic Boom: 0.35 s, a crescent crossing ~8 bodies in 0.35 s.
+  'pb-267': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.35, knockback: 80, noHoming: true, pierce: 0, radius: 30 }),
+  // Razor Wind: 0.45 s of wind, three blades ~0.25 s apart, each crossing ~6 bodies in 0.45 s.
+  'pb-224': Object.freeze({ type: 'BOLT', speed: 960, windup: 0.45, knockback: 25, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 3, dt: 0.25 }) }),
+  // Egg Bomb: a 0.25 s lean back, one egg lobbed ~5 bodies in 0.5 s.
+  'pb-079': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.25, knockback: 120, noHoming: true, pierce: 0, radius: 24 }),
+  // Pay Day: 0.15 s star, a head flick, five coin sprays ~0.1 s apart, barely pushing.
+  'pb-196': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 6, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 5, dt: 0.1 }) })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
