@@ -51,9 +51,8 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
    check(label+' targets at least 48 except pause 44',layout.controls.every(c=>c.w>=(c.id.includes('pause')?44:48)&&c.h>=(c.id.includes('pause')?44:48)));
    check(label+' targets inside safe viewport',layout.controls.every(c=>c.x>=8&&c.y>=8&&c.right<=layout.width-8&&c.bottom<=layout.height-8));
    check(label+' no overlapping hit rectangles',layout.controls.every((a,i)=>layout.controls.slice(i+1).every(b=>a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y)));
-   // Owner 2026-11-30: portrait drops the bar numbers (the bars carry it); landscape keeps them.
-   const portrait=viewport.height>viewport.width;
-   check(label+(portrait?' TP below HP, bar numbers hidden':' TP below HP with visible numbers'),layout.tp.y>=layout.hp.bottom&&/\d+\/\d+/.test(layout.hpText)&&/\d+\/\d+/.test(layout.tpText)&&layout.numbersShown===!portrait);
+   // Owner 2026-11-30: touch drops the bar numbers in both orientations (the bars carry it); the values stay in the DOM.
+   check(label+' TP below HP, bar numbers hidden',layout.tp.y>=layout.hp.bottom&&/\d+\/\d+/.test(layout.hpText)&&/\d+\/\d+/.test(layout.tpText)&&layout.numbersShown===false);
    await page.screenshot({path:path.join(output,label+'.png')});
   }
   await page.setViewportSize({width:390,height:844});

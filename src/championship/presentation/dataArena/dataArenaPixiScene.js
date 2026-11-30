@@ -3545,8 +3545,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     setShake(enabled) { camera.setShake(enabled); },
     setAimGuide(guide) { aimGuide = guide; },
     setSpectator(enabled) { spectatorCamera = Boolean(enabled); },
-    /** { top, bottom } in screen px, or null for the default framing. */
-    setHudInsets(insets) { hudInsets = insets && (insets.top > 0 || insets.bottom > 0) ? Object.freeze({ top: Number(insets.top) || 0, bottom: Number(insets.bottom) || 0 }) : null; },
+    /** { top, bottom, left, right } in screen px, or null for the default framing. */
+    setHudInsets(insets) { hudInsets = insets && (insets.top > 0 || insets.bottom > 0 || insets.left > 0 || insets.right > 0)
+      ? Object.freeze({ top: Number(insets.top) || 0, bottom: Number(insets.bottom) || 0, left: Number(insets.left) || 0, right: Number(insets.right) || 0 }) : null; },
     /** Loopback review only (3v3 trial filming): hide every effect layer so poses, contact and knockback can be judged
      *  on their own. Floor, warnings, bodies, lights and numbers stay. */
     setEffectsVisible(on) {

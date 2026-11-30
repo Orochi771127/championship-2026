@@ -62,6 +62,7 @@ import { moveVfxChoreography } from "../presentation/vfx/moveVfxChoreography.js"
 import { moveVfxSignature } from "../presentation/vfx/moveVfxSignatures.js";
 import { loadMoveVfxPieceSprites, paintBakedPieceFrames } from "../presentation/vfx/moveVfxSetPieces.js";
 import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js";
+import { createGamepadInputMapper, GAMEPAD_PROMPTS, RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, RELAY_FOUR_MOVE_PROMPTS } from "./gamepadInputMapper.js";
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
@@ -315,6 +316,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const relayTrial = relayRulesPref === "pb";
   // The trial carries four moves a fighter (the reference's four buttons); the public rules three.
   const kitSizeUi = () => (typeof relayTrial !== "undefined" && relayTrial ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE);
+  // Gamepad (Owner 2026-11-30: 「電腦版可以支援手把」): one mapper, polled with each simulation input. The 3v3 trial uses
+  // the four-move console-MOBA layout (RT attack, X/Y/B/RB moves, LB power move, A dash, LT guard, D-pad bench, View
+  // Auto, Menu pause). While a pad is in use the key hints read as its buttons; a keyboard key switches them back.
+  const gamepad = createGamepadInputMapper(relayTrial ? { bindings: RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, dpadMove: false } : {});
+  let padFamily = null;
+  const padPrompt = (kind) => padFamily ? ((relayTrial ? RELAY_FOUR_MOVE_PROMPTS : GAMEPAD_PROMPTS)[padFamily]?.[kind] ?? "") : "";
+  const padText = (label, kind) => padFamily ? `${String(label).replace(/\s+[A-Z]$/, "")} ${padPrompt(kind)}`.trim() : label;
   let controlModePref = relayTrial ? "AUTO" : "MANUAL";
   let aiDifficultyPref = "normal";
   let tacticalArtPref = "rallyCry";
@@ -389,12 +397,38 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const manualTouch = touchActive && (pointed || (sticks.aim?.vector && Math.hypot(sticks.aim.vector.x, sticks.aim.vector.y) > 0.28));
     const autoAim = latch.castAuto || (!pointer.mouse && !manualTouch);
     const input = { moveX: mx, moveY: my, aimX, aimY, fire, dash: latch.dash, guard: latch.guard, tactical: latch.tactical, surge: latch.surge, ride: latch.ride, cast: latch.cast, ult: latch.ult, autoAim, switchPartner: latch.switchPartner, burst: latch.burst, overLimit: latch.overLimit };
+    const pad = gamepad.poll();
+    if (pad.connected && pad.active) {
+      setPadFamily(pad.family);
+      if (mx === 0 && my === 0 && (pad.moveX || pad.moveY)) { input.moveX = pad.moveX; input.moveY = pad.moveY; }
+      // Right stick aims by hand; without it a pad attack or move locks onto the nearest visible rival.
+      if (pad.hasManualAim) { input.aimX = body.x + pad.aimX * 320; input.aimY = body.y + pad.aimY * 320; input.autoAim = false; }
+      else if (pad.fire || pad.cast !== null || pad.ult) { const auto = sim.autoAimPoint(); input.aimX = auto.x; input.aimY = auto.y; input.autoAim = true; }
+      input.fire = input.fire || pad.fire; input.dash = input.dash || pad.dash; input.guard = input.guard || pad.guard;
+      input.ult = input.ult || pad.ult; input.burst = input.burst || pad.burst;
+      if (input.cast === null && pad.cast !== null && pad.cast < kitSizeUi()) input.cast = pad.cast;
+      if (pad.switchPartner) input.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
+      if (pad.switch2 && gameMode === "RELAY") input.switchPartner = relayTrial ? Number(switchButton2.dataset.targetSlot || 0) || "second" : "second";
+      if (pad.auto && gameMode === "RELAY") cycleControlMode();
+      if (pad.pause) togglePause(true);
+    }
     latch.dash = latch.guard = latch.tactical = latch.surge = latch.ride = latch.ult = latch.castAuto = false;
     latch.cast = null; latch.castAim = null; latch.switchPartner = false; latch.burst = false; latch.overLimit = false;
     return input;
   }
 
+  // Key hints follow the device in hand: a pad's buttons while it is used, the keyboard's once a key is pressed.
+  function setPadFamily(family) {
+    if (padFamily === family) return;
+    padFamily = family;
+    if (family) root.dataset.pad = family; else delete root.dataset.pad;
+    const kinds = ["skill0", "skill1", "skill2", "skill3"];
+    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : SLOT_KEYS[slot]; });
+    const ultKey = hudRefs.ult?.querySelector(".da-slot__key"); if (ultKey) ultKey.textContent = family ? padPrompt("ult") : "R";
+    hudCache.clear?.();
+  }
   window.addEventListener("keydown", (event) => {
+    if (padFamily && GAME_KEYS.has(event.code)) setPadFamily(null);
     if (!GAME_KEYS.has(event.code)) return;
     const playing = root.dataset.state === "PLAY";
     if (event.code === "Escape" || event.code === "KeyP") {
@@ -681,7 +715,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = !pointer.mouse; } }, signal);
     hudRefs.ult.append(el("span", "da-slot__key", "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
-    for (const [slot, node] of skillButtons.entries()) { node.firstChild.textContent = kitMoves[slot] ? moveName(kitMoves[slot]) : ""; node.hidden = slot >= kitMoves.length; }
+    // Touch keys show the move's icon where one exists (Owner 2026-11-30: 「招式有圖示，為什麼不直接用圖示」); the name stays
+    // as the key's accessible label and shows only for a move with no icon yet (an icon that fails to load removes
+    // itself and the name comes back).
+    for (const [slot, node] of skillButtons.entries()) {
+      const id = kitMoves[slot];
+      node.firstChild.textContent = id ? moveName(id) : "";
+      node.hidden = slot >= kitMoves.length;
+      node.querySelector(".da-tbtn__icon")?.remove();
+      node.classList.remove("has-icon");
+      if (id) node.setAttribute("aria-label", moveName(id));
+      const icon = arenaMoveIcon(id)[0];
+      if (icon) {
+        icon.className = "cm-move-icon da-tbtn__icon";
+        icon.loading = "eager";
+        icon.addEventListener("error", () => node.classList.remove("has-icon"), { once: true });
+        node.classList.add("has-icon");
+        node.insertBefore(icon, node.firstChild.nextSibling);
+      }
+    }
     root.dataset.kit = String(kitMoves.length);
     ultButton.firstChild.textContent = t(gameMode === 'RELAY' ? 'relay.touch.ult' : 'touch.ult');
     hudRefs.dash = button("da-chip da-chip--dash", t("hud.dash"), () => { if (root.dataset.state === "PLAY") latch.dash = true; }, signal);
@@ -797,7 +849,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const cm = snap.controlMode ?? controlModePref;
         if (hudRefs.controlMode) {
           put('controlMode', hudRefs.controlMode, (node, mode) => {
-            node.textContent = t(`relay.control.${mode}`);
+            node.textContent = padText(t(`relay.control.${mode}`), 'auto');
             node.dataset.controlMode = mode;
           }, cm);
         }
@@ -814,7 +866,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         put('guardBtn', hudRefs.guard, (node, val) => {
           node.classList.toggle('is-active', val === 'active');
           node.classList.toggle('is-cooling', val.startsWith('cd|'));
-          node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${t('relay.guard')} ${Number(val.slice(3)).toFixed(1)}s` : t('relay.guard');
+          node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${padText(t('relay.guard'), 'guard')} ${Number(val.slice(3)).toFixed(1)}s` : padText(t('relay.guard'), 'guard');
         }, gKey);
         if (touchActive && guardTouchButton) {
           const gCool = p.guard.cooldown > 0 ? Math.min(1, Math.round((p.guard.cooldown / 3) * 40) / 40) : 0;
@@ -918,7 +970,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const choosing = snap.relay.choosing;
       const cooldown = choosing ? 0 : snap.relay.switchCooldown;
       // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
-      const label = cooldown > 0 ? `${t('relay.switch')} ${Math.ceil(cooldown)}s` : t('relay.switch');
+      const label = cooldown > 0 ? `${padText(t('relay.switch'), 'switchPartner')} ${Math.ceil(cooldown)}s` : padText(t('relay.switch'), 'switchPartner');
       put('switch', hudRefs.switch, text, label);
       put('switchChoose', hudRefs.switch, (node, v) => node.classList.toggle('is-choose', v), Boolean(choosing));
       const reserves = snap.relay.team
@@ -992,7 +1044,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("overheat", hudRefs.heat, (node, v) => { node.classList.toggle("is-overheat", v); node.firstChild.textContent = t(v ? "hud.overheat" : "hud.heat"); }, snap.laser.overheated);
     const dashReady = p.dashCharges > 0;
     const pips = "●".repeat(p.dashCharges) + "○".repeat(Math.max(0, p.dashMax - p.dashCharges));
-    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); node.textContent = `${t("hud.dash")} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
+    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); node.textContent = `${t("hud.dash")}${padFamily ? ` ${padPrompt("dash")}` : ""} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
     const surgeShare = m.state === "DOWNED" ? 1 : m.surgeCooldown / m.surgeMax;
     put("surge", hudRefs.surge, (node, v) => { node.classList.toggle("is-cooling", v > 0); node.style.setProperty("--cool", v.toFixed(2)); }, Math.round(surgeShare * 50) / 50);
     const riding = p.state === "RIDING" || p.state === "MOUNTING";
@@ -1573,6 +1625,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!sim || !scene) return;
     // Review stage (loopback QA): the clock only moves through __dataArenaQA.review.step().
     if (reviewFrozen) return;
+    // A pad's Menu button also resumes (the input is not built while paused).
+    if (paused && root.dataset.state === "PAUSE" && gamepad.poll().pause) togglePause(false);
     const started = performance.now();
     const dtMs = Math.min(ticker.deltaMS, 250);
     if (root.dataset.state === "PLAY" && !paused && !document.hidden) {
@@ -1614,24 +1668,29 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
-    // Portrait touch (3v3): tell the camera how much of the screen the top bars and the thumb pad cover, so the
-    // fighters are framed in the band between them (art review 2026-11-30: the pad sat on the player). Measured
-    // twice a second, not every frame.
+    // Touch (3v3): tell the camera how much of the screen the top bars and the thumb pad cover, so the fighters are
+    // framed in the free window (art review 2026-11-30: the pad sat on the player). Measured twice a second.
     const insetNow = performance.now();
     if (scene.setHudInsets && !(root.__hudInsetAt > insetNow - 500)) {
       root.__hudInsetAt = insetNow;
       const canvasEl = root.querySelector(".cm-data-arena-canvas");
       const box = canvasEl?.getBoundingClientRect();
-      if (gameMode === "RELAY" && touchActive && box && box.height > box.width) {
+      if (gameMode === "RELAY" && touchActive && box) {
         const shown = (node) => node && node.getClientRects().length > 0 && getComputedStyle(node).display !== "none";
         const topNode = [hudRefs.boss, root.querySelector(".da-hud__top")].find(shown);
         const pad = [...root.querySelectorAll(".da-touch__buttons .da-tbtn")].filter((node) => shown(node) && !/da-tbtn--(switch|burst)/.test(node.className));
         const scale = (stage?.screen?.height ?? box.height) / box.height;
         const top = topNode ? Math.max(0, topNode.getBoundingClientRect().bottom - box.top) : 0;
         const padTop = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().top)) : box.bottom;
-        // The control deck panel (the touch layer's ::before) may reach higher than the keys.
-        const deck = parseFloat(getComputedStyle(touch, "::before").height) || 0;
-        scene.setHudInsets({ top: top * scale, bottom: Math.max(0, box.bottom - padTop, deck) * scale });
+        if (box.height > box.width) {
+          // Portrait: the pad sits in a bottom band; the control deck panel (the touch layer's ::before) may reach higher.
+          const deck = parseFloat(getComputedStyle(touch, "::before").height) || 0;
+          scene.setHudInsets({ top: top * scale, bottom: Math.max(0, box.bottom - padTop, deck) * scale });
+        } else {
+          // Landscape: the pad takes the right-hand side; frame the fighters left of it.
+          const padLeft = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().left)) : box.right;
+          scene.setHudInsets({ top: top * scale, right: Math.max(0, box.right - padLeft) * scale });
+        }
       } else scene.setHudInsets(null);
     }
     scene.render(dtMs, paused || replayPaused || document.hidden);

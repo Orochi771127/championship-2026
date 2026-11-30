@@ -12,8 +12,9 @@
 //  * duel framing: with an opponent given, centre between the two (biased to the
 //    player) and widen just enough that both stay on screen;
 //  * trauma shake for close impacts, off with reduced motion or "shake off";
-//  * HUD insets (screen px covered at the top and bottom, e.g. the portrait touch pad): the bodies are framed in the
-//    free band between them, and the view may run past the art by the inset so a body at a wall still clears the HUD.
+//  * HUD insets (screen px covered at the top, bottom, left and right, e.g. the touch pad): the bodies are framed in the
+//    free window between them; top and bottom the view may run past the art by the inset (a deck or bar covers it),
+//    sideways it stops at the art (nothing covers the strip beside a side pad).
 
 import { battleFxApproach, battleFxClampCentre } from "../battleFx/battleFxCamera.js";
 
@@ -46,7 +47,9 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
     update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null }) {
       const hudTop = insets && !spectator ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = insets && !spectator ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
-      const banded = hudTop + hudBottom > 0;
+      const hudLeft = insets && !spectator ? clamp(insets.left ?? 0, 0, viewport.width * 0.4) : 0;
+      const hudRight = insets && !spectator ? clamp(insets.right ?? 0, 0, viewport.width * 0.4) : 0;
+      const banded = hudTop + hudBottom + hudLeft + hudRight > 0;
       const dtSec = Math.max(0, dtMs) / 1000;
       time += Math.max(0, dtMs);
       if (boostTimer > 0) {
@@ -60,7 +63,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // HUD chrome takes ~150 px at the top and ~90 px at the bottom; leave room for both bodies.
         const dx = Math.abs(opponent.x - target.x), dy = Math.abs(opponent.y - target.y);
         const padX = spectator ? 440 : 320, padY = spectator ? 320 : 240;
-        const fit = Math.min(viewport.width / (dx + padX), (banded ? Math.max(120, viewport.height - hudTop - hudBottom - 40) : viewport.height - (spectator ? 190 : 250)) / (dy + padY));
+        const fit = Math.min((banded ? Math.max(160, viewport.width - hudLeft - hudRight) : viewport.width) / (dx + padX), (banded ? Math.max(120, viewport.height - hudTop - hudBottom - 40) : viewport.height - (spectator ? 190 : 250)) / (dy + padY));
         wanted = clamp(Math.min(wanted, fit), Math.max(0.42, base * 0.42), wanted);
         // Centre the pair in the band between the top HUD (rival bar) and the bottom kit bar.
         const z = zoom ?? wanted;
@@ -68,8 +71,8 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const yOff = spectator ? 30 : 55;
         focusX = target.x + (opponent.x - target.x) * bias; focusY = target.y + (opponent.y - target.y) * bias - yOff / z - clamp(lift, 0, 260) * 0.52; // tall sprites (the champion) clear the rival bar
         // With HUD insets the centre of the free band replaces the fixed offset.
-        if (banded) focusY += (yOff + (hudBottom - hudTop) / 2) / z;
-      } else if (banded) focusY += ((hudBottom - hudTop) / 2) / (zoom ?? wanted);
+        if (banded) { focusY += (yOff + (hudBottom - hudTop) / 2) / z; focusX += ((hudRight - hudLeft) / 2) / z; }
+      } else if (banded) { focusY += ((hudBottom - hudTop) / 2) / (zoom ?? wanted); focusX += ((hudRight - hudLeft) / 2) / (zoom ?? wanted); }
       if (boostTimer > 0 && boostScale > 1) {
         const env = Math.sin(clamp(boostTimer / boostDuration, 0, 1) * Math.PI * 0.5);
         wanted *= 1 + (boostScale - 1) * env;
