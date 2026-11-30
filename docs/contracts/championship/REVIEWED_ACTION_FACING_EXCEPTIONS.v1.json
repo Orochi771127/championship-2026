@@ -68,54 +68,6 @@
       "note": "The whale remains left-facing; head-up versus level swimming and an upright versus trailing tail create the opposite silhouette overlap."
     },
     {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:DL:faint",
-      "frame": "gr01-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:DR:faint",
-      "frame": "gr01-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:L:faint",
-      "frame": "gr01-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:R:faint",
-      "frame": "gr01-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:UL:faint",
-      "frame": "gr01-cp-faint-L-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
-      "displayCode": "GR01",
-      "usage": "arena",
-      "clip": "gr01-cp:arena:UR:faint",
-      "frame": "gr01-cp-faint-R-00",
-      "note": "Chibi-pixel faint: f0 rears up or stands front-on before falling; the silhouette test cannot read facing (GR review 2026-11-26).",
-      "verdict": "NOT_A_FACING_ERROR"
-    },
-    {
       "displayCode": "GR05",
       "usage": "general",
       "clip": "main:12",
@@ -574,14 +526,6 @@
     {
       "displayCode": "MA68",
       "usage": "arena",
-      "clip": "ma68-cp:arena:DL:melee",
-      "frame": "ma68-cp-arena-0129",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
       "clip": "ma68-cp:arena:DR:melee",
       "frame": "ma68-cp-arena-0137-mirror",
       "verdict": "NOT_A_FACING_ERROR",
@@ -606,14 +550,6 @@
     {
       "displayCode": "MA68",
       "usage": "arena",
-      "clip": "ma68-cp:arena:DR:melee",
-      "frame": "ma68-cp-arena-0140-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
       "clip": "ma68-cp:arena:L:melee",
       "frame": "ma68-cp-arena-0148",
       "verdict": "NOT_A_FACING_ERROR",
@@ -630,22 +566,6 @@
     {
       "displayCode": "MA68",
       "usage": "arena",
-      "clip": "ma68-cp:arena:L:melee",
-      "frame": "ma68-cp-arena-0150",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:L:melee",
-      "frame": "ma68-cp-arena-0151",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
       "clip": "ma68-cp:arena:R:melee",
       "frame": "ma68-cp-arena-0159-mirror",
       "verdict": "NOT_A_FACING_ERROR",
@@ -658,22 +578,6 @@
       "frame": "ma68-cp-arena-0160-mirror",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:R:melee",
-      "frame": "ma68-cp-arena-0161-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis keeps its pointed head toward the heading; lowered/raised scythes and a frontal torso during the strike alter the wing-and-arm silhouette."
-    },
-    {
-      "displayCode": "MA68",
-      "usage": "arena",
-      "clip": "ma68-cp:arena:R:melee",
-      "frame": "ma68-cp-arena-0162-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The mantis head stays toward the clip heading while its scythes change between a low thrust and a raised/front-three-quarter recovery; wings and forearms dominate the changed silhouette."
     },
     {
       "displayCode": "UL21",
@@ -702,24 +606,8 @@
     {
       "displayCode": "UL21",
       "usage": "arena",
-      "clip": "ul21-cp:arena:L:special",
-      "frame": "ul21-cp-arena-0353",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
       "clip": "ul21-cp:arena:R:ranged",
       "frame": "ul21-cp-arena-0248-mirror",
-      "verdict": "NOT_A_FACING_ERROR",
-      "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
-    },
-    {
-      "displayCode": "UL21",
-      "usage": "arena",
-      "clip": "ul21-cp:arena:R:special",
-      "frame": "ul21-cp-arena-0368-mirror",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The final recovery key keeps the mask toward the clip heading while retracting the casting arm and letting the cape hang down; DL/DR views are near-frontal."
     },
@@ -738,6 +626,118 @@
       "frame": "ul25-cp-arena-0195-mirror",
       "verdict": "NOT_A_FACING_ERROR",
       "note": "The rounded fish bobs and rolls during the upper-diagonal strike; its tiny mouth stays toward UL/UR while the large flank fin and tail change silhouette."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma50-cp-general-0036",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma50-cp-general-0037",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma50-cp-general-0036",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA50",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma50-cp-general-0037",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "Both keys face left with the muzzle to the left; one is a low crouch with fists forward, the other an upright stance with the flaming tail swung out, which flips the silhouette mass."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma53-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "main:29",
+      "frame": "ma53-cp-general-0041",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma53-cp-general-0040",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "MA53",
+      "usage": "general",
+      "clip": "sub:8",
+      "frame": "ma53-cp-general-0041",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The bird keeps its beak to the left in both keys; an upright head-raised perch versus a level forward dive with spread crest and wings changes the silhouette overlap."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "aw34-cp-general-0008",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale stays left-facing; a head-down plunge versus level swimming with the tail raised behind moves the silhouette mass without turning the head."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:8",
+      "frame": "aw34-cp-general-0010",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale stays left-facing; a head-down plunge versus level swimming with the tail raised behind moves the silhouette mass without turning the head."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "aw34-cp-general-0008",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale stays left-facing; a head-down plunge versus level swimming with the tail raised behind moves the silhouette mass without turning the head."
+    },
+    {
+      "displayCode": "AW34",
+      "usage": "general",
+      "clip": "main:10",
+      "frame": "aw34-cp-general-0010",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The whale stays left-facing; a head-down plunge versus level swimming with the tail raised behind moves the silhouette mass without turning the head."
+    },
+    {
+      "displayCode": "AW03",
+      "usage": "general",
+      "clip": "main:21",
+      "frame": "aw03-cp-general-0028",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The knight faces left in both keys; a deep forward lunge with the shield leading versus an upright guard with the shield in front changes the silhouette, not the heading."
+    },
+    {
+      "displayCode": "AW03",
+      "usage": "general",
+      "clip": "main:21",
+      "frame": "aw03-cp-general-0029",
+      "verdict": "NOT_A_FACING_ERROR",
+      "note": "The knight faces left in both keys; a deep forward lunge with the shield leading versus an upright guard with the shield in front changes the silhouette, not the heading."
     }
   ]
 }
