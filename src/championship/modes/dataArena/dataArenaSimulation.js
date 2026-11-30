@@ -56,6 +56,7 @@ import {
 import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXONOMY_RESONANCE } from '../../contracts/speciesTaxonomy.js';
 import { BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstFormsFor, burstHpRatio, burstMultiplier } from '../../contracts/productBurstEvolution.js';
 import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
+import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
 const TAU = Math.PI * 2;
@@ -84,7 +85,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {} } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {} } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -97,8 +98,30 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
   // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
   const pbRules = relayMode && relayRules === "pb";
-  // The raising profile's walk factor per team member (productArenaProfile `speed`, 1..1.08); trial only.
-  const walkScaleOf = (id) => { const v = Number(relaySpeedScale?.[id]); return pbRules && Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.08) : 1; };
+  // Each fighter's own numbers (trial; CORE_LOOP_CONVERGENCE_20261130, contracts/productArenaProfile.js): a held
+  // partner brings its raising profile (life, energy, melee, guard, ranged, speed, stage included); any other fighter,
+  // a rival too, fights at its evolution stage alone (成熟期 +5 %). Speed moves the walk only (Owner 2026-11-30).
+  const stageProfile = (speciesId) => {
+    const gen = RELAY_ROSTER.find((p) => p.speciesId === speciesId)?.generationIndex ?? 3;
+    const stage = arenaStageBonus(gen);
+    return { life: stage, melee: stage, ranged: stage, guard: 1, energy: 1, speed: 1 };
+  };
+  const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {
+    if (!pbRules) return null;
+    const own = relayProfiles?.[id];
+    if (own && typeof own === "object") {
+      const n = (k, lo, hi) => { const v = Number(own[k]); return Number.isFinite(v) ? clamp(v, lo, hi) : 1; };
+      return { life: n("life", 1, 1.5), melee: n("melee", 1, 1.5), ranged: n("ranged", 1, 1.5), guard: n("guard", 1, 1.25), energy: n("energy", 1, 1.2), speed: n("speed", 1, 1.08) };
+    }
+    return stageProfile(speciesId);
+  };
+  const walkScaleOf = (id) => {
+    if (!pbRules) return 1;
+    const v = Number(relaySpeedScale?.[id]);
+    return Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.08) : (profileOf(id)?.speed ?? 1);
+  };
+  // Melee blows use the melee factor; shots, beams, areas and everything else the ranged one.
+  const MELEE_CAUSES = new Set(["LUNGE", "FLURRY", "BACKSTAB", "GRAB_SLAM", "LEAP_SLAM", "BURROW", "COMBO"]);
   // After a knock-out the player has this long to pick who comes in; then the best matchup is sent (trial).
   const KO_CHOOSE_SECONDS = 3;
   // Pace (trial), measured on a PB Ranked practice match 2026-11-30 (Normal, 6 fighters, 154 s): fighters walk 0.7-1.6
@@ -1158,6 +1181,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode && state.weather.kind && element) amount *= weatherDamageMultiplier(state.weather.kind, element);
     // Burn weakens attacker's outgoing damage by 15%
     const attackerBody = target === player ? state.rivals[0] : (isRival(target) ? player : null);
+    if (pbRules && attackerBody) {
+      const attackerProfile = attackerBody === player ? profileOf(partner.id) : stageProfile(attackerBody.speciesId);
+      amount *= MELEE_CAUSES.has(cause) ? attackerProfile.melee : attackerProfile.ranged;
+      if (target === player) amount /= profileOf(partner.id).guard;
+    }
     if (relayMode && attackerBody && (attackerBody.burn ?? 0) > 0) amount *= AILMENT_RULES.burnAtkScale;
     // Combat Wave 5: Passive Abilities (FLASH_FIRE / WATER_ABSORB / VOLT_ABSORB / THICK_FAT / GUTS / INTIMIDATE)
     const canonicalHit = normalizeCanonicalElement(element ?? attackElement, moveId);
@@ -1402,9 +1430,19 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function kitMoveIds(caster) { return caster.kit.moves; }
 
+  // Trial (PB: a move is a performance; the next starts when it is over): the caster's shots still flying, its
+  // ground attack still pending, its slam or dive still running all keep it from starting another move.
+  function moveInPlay(caster) {
+    if (caster.flurry || caster.backstab || caster.grabSlam || caster.tkSlam || caster.leapSlam || caster.burrow || caster.approach) return true;
+    if (state.projectiles.some((p) => !p.dead && p.casterId === caster.id)) return true;
+    if (state.zones.some((z) => z.caster === caster.id && z.t < z.delay)) return true;
+    if (state.shockwaves.some((w) => w.team === caster.team && w.t < w.duration)) return true;
+    return state.groundSpikes.some((g) => g.team === caster.team);
+  }
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
     if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || caster.recovery > 0))) return false;
+    if (pbRules && moveInPlay(caster)) return false;
     if ((caster.cooldowns[moveId] ?? 0) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
@@ -4691,7 +4729,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules) {
       const kind = RELAY_ROSTER.find((p) => p.speciesId === definition.speciesId);
       const boost = 1 + Math.max(0, Number(rivalBoostPercent) || 0) / 100;
-      rival.hp = rival.maxHp = Math.round((kind?.hp ?? 120) * DATA_ARENA_RELAY.playerHpScale * boost);
+      rival.hp = rival.maxHp = Math.round((kind?.hp ?? 120) * DATA_ARENA_RELAY.playerHpScale * boost * stageProfile(definition.speciesId).life);
       rival.damageScale = boost;
     }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
@@ -5004,7 +5042,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     updatePlayer(input);
     if (player.state === "NORMAL") stepKnock(player); else player.kbx = player.kby = 0;
     playerKitInput(input);
-    tickKit(player);
+    tickKit(player, pbRules ? profileOf(partner.id).energy : 1);
     updateLaser(input);
     updateMate(input);
     updateSurges();
@@ -5125,7 +5163,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     state.relay = { active: 0, switchCooldown: 0, enemyIndex: 0, defeatedCount: 0, rivalSwitchCooldown: 0, playerDownAt: null, enemyDownAt: null,
       rivals: allRivals,
       team: relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => {
-        const p = relayPartner(id), hp = Math.round(p.hp * DATA_ARENA_RELAY.playerHpScale * powerOf(id));
+        const p = relayPartner(id), hp = Math.round(p.hp * DATA_ARENA_RELAY.playerHpScale * powerOf(id) * (profileOf(id, p.speciesId)?.life ?? 1));
         return { partnerId: id, speciesId: p.speciesId, hp, maxHp: hp, energy: DATA_ARENA_RELAY.tpMax, energySpentAt: -Infinity,
           cooldowns: Object.create(null), ult: 0, burn: 0, slow: 0, slowTimer: 0, root: 0, dashCharges: 1, dashRecharge: 0, healsUsed: 0, decoyUsed: false,
           burst: arenaBurstPlan(p.speciesId, relayBurstPlans[id] ?? null, relayManualBurst) };

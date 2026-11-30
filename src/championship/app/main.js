@@ -4509,6 +4509,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       syncPowerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
       // 3v3 rules trial (RELAY_3V3_PB_TRIAL_20261130): the raising profile's walk factor (SPD, 1..1.08).
       arenaSpeedOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId)?.speed ?? 1,
+      // ...and its whole 3v3 profile (life, energy, melee, guard, ranged, speed; stage included).
+      arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },

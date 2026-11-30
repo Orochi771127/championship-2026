@@ -362,3 +362,34 @@ test("trial hit feel: a beam is one impact (first tick), its later ticks are fol
   assert.ok(contacts.slice(1).every((c) => c.final === false && c.beam === true), "later ticks are marked as follow-ups");
   assert.ok(new Set(contacts.map((c) => c.actionId)).size === 1, "one attack, one number to count up");
 });
+
+test("trial: one move at a time - the next move waits until the last one has played out", () => {
+  const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 400);
+  ctx.st.reviewPuppetRivals = true;
+  ctx.P.kit = { ...ctx.P.kit, moves: ["own-60", "pb-100", ...ctx.P.kit.moves.slice(2)] };
+  ctx.sim.step({ cast: 0, aimX: ctx.R.x, aimY: ctx.R.y });
+  let blockedWhileFlying = false, castAgainAt = null;
+  for (let f = 0; f < 120; f++) {
+    const flying = ctx.st.projectiles.some((p) => p.casterId === ctx.P.id && !p.dead);
+    const ready = ctx.sim.getSnapshot().kit.moves[1].ready;
+    if (flying && !ready && !ctx.P.cast && (ctx.P.recovery ?? 0) <= 0) blockedWhileFlying = true;
+    if (!flying && ready && castAgainAt === null && f > 5) castAgainAt = f;
+    ctx.sim.step({});
+  }
+  assert.ok(blockedWhileFlying, "while its shot is still flying the fighter cannot start another move");
+  assert.ok(castAgainAt !== null, "once the shot has landed the next move is ready");
+});
+
+test("trial numbers: a partner's own raising profile and stage change its HP, damage and guard", () => {
+  const plain = fight();
+  const raised = fight({ relayProfiles: { "frost-drake": { life: 1.3, melee: 1.25, ranged: 1.2, guard: 1.2, energy: 1.1, speed: 1.05 } } });
+  assert.ok(Math.abs(raised.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.3) < 0.01, "life raises the fighter's HP");
+  const hitWith = (ctx) => { stage(ctx, 90); ctx.P.kit = { ...ctx.P.kit, moves: ["pb-144", ...ctx.P.kit.moves.slice(1)] }; ctx.st.reviewPuppetRivals = true; return run(ctx, 90, (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {})).rivalTook; };
+  const a = hitWith(fight()), b = hitWith(fight({ relayProfiles: { "frost-drake": { melee: 1.25 } } }));
+  assert.ok(Math.abs(b / a - 1.25) < 0.03, `the melee factor scales a claw combo (${(b / a).toFixed(3)})`);
+  const takeWith = (ctx) => { stage(ctx, 90); rivalCasts(ctx, "pb-062"); return run(ctx, 90).playerTook; };
+  const c = takeWith(fight()), d = takeWith(fight({ relayProfiles: { "frost-drake": { guard: 1.2 } } }));
+  assert.ok(Math.abs(c / d - 1.2) < 0.03, `the guard factor divides what the fighter takes (${(c / d).toFixed(3)})`);
+  const classic = fight({ rules: "classic", relayProfiles: { "frost-drake": { life: 1.3 } } });
+  assert.equal(classic.st.relay.team[0].maxHp, fight({ rules: "classic" }).st.relay.team[0].maxHp, "classic rules ignore the profile");
+});
