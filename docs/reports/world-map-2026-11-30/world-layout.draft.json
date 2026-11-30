@@ -54,8 +54,8 @@
         {
           "side": "N",
           "toMap": "hm03",
-          "from": 151,
-          "to": 158,
+          "from": 148,
+          "to": 155,
           "aligned": true
         },
         {
@@ -110,8 +110,8 @@
         {
           "side": "W",
           "toMap": "hm13",
-          "from": 84,
-          "to": 91,
+          "from": 9,
+          "to": 16,
           "aligned": true
         },
         {
@@ -124,8 +124,8 @@
         {
           "side": "S",
           "toMap": "hm09",
-          "from": 60,
-          "to": 67,
+          "from": 63,
+          "to": 70,
           "aligned": true
         }
       ]
@@ -171,8 +171,8 @@
         {
           "side": "S",
           "toMap": "hm01",
-          "from": 151,
-          "to": 158,
+          "from": 148,
+          "to": 155,
           "aligned": true
         }
       ]
@@ -220,8 +220,8 @@
         {
           "side": "E",
           "toMap": "hm05",
-          "from": 89,
-          "to": 96,
+          "from": 90,
+          "to": 97,
           "aligned": true
         },
         {
@@ -276,22 +276,22 @@
         {
           "side": "W",
           "toMap": "hm04",
-          "from": 89,
-          "to": 96,
+          "from": 90,
+          "to": 97,
           "aligned": true
         },
         {
           "side": "E",
           "toMap": "hm08",
-          "from": 150,
-          "to": 157,
+          "from": 160,
+          "to": 167,
           "aligned": true
         },
         {
           "side": "S",
           "toMap": "hm11",
-          "from": 145,
-          "to": 152,
+          "from": 148,
+          "to": 155,
           "aligned": true
         }
       ]
@@ -339,8 +339,8 @@
         {
           "side": "W",
           "toMap": "hm15",
-          "from": 23,
-          "to": 30,
+          "from": 62,
+          "to": 69,
           "aligned": true
         },
         {
@@ -405,15 +405,15 @@
         {
           "side": "N",
           "toMap": "hm16",
-          "from": 146,
-          "to": 153,
+          "from": 136,
+          "to": 143,
           "aligned": true
         },
         {
           "side": "W",
           "toMap": "hm05",
-          "from": 150,
-          "to": 157,
+          "from": 160,
+          "to": 167,
           "aligned": true
         }
       ]
@@ -480,15 +480,15 @@
         {
           "side": "N",
           "toMap": "hm02",
-          "from": 60,
-          "to": 67,
+          "from": 63,
+          "to": 70,
           "aligned": true
         },
         {
           "side": "W",
           "toMap": "hm17",
-          "from": 123,
-          "to": 130,
+          "from": 132,
+          "to": 139,
           "aligned": true
         }
       ]
@@ -546,8 +546,8 @@
         {
           "side": "W",
           "toMap": "hm18",
-          "from": 28,
-          "to": 35,
+          "from": 32,
+          "to": 39,
           "aligned": true
         }
       ]
@@ -586,8 +586,8 @@
         {
           "side": "N",
           "toMap": "hm05",
-          "from": 145,
-          "to": 152,
+          "from": 148,
+          "to": 155,
           "aligned": true
         },
         {
@@ -680,15 +680,15 @@
         {
           "side": "E",
           "toMap": "hm02",
-          "from": 84,
-          "to": 91,
+          "from": 9,
+          "to": 16,
           "aligned": true
         },
         {
           "side": "S",
           "toMap": "hm17",
-          "from": 123,
-          "to": 130,
+          "from": 153,
+          "to": 160,
           "aligned": true
         }
       ]
@@ -774,8 +774,8 @@
         {
           "side": "N",
           "toMap": "hm17",
-          "from": 119,
-          "to": 126,
+          "from": 27,
+          "to": 34,
           "aligned": true
         },
         {
@@ -788,8 +788,8 @@
         {
           "side": "S",
           "toMap": "hm15",
-          "from": 80,
-          "to": 87,
+          "from": 84,
+          "to": 91,
           "aligned": true
         }
       ]
@@ -853,23 +853,23 @@
         {
           "side": "N",
           "toMap": "hm14",
-          "from": 80,
-          "to": 87,
+          "from": 84,
+          "to": 91,
           "aligned": true
         },
         {
           "side": "E",
           "toMap": "hm06",
-          "from": 23,
-          "to": 30,
+          "from": 63,
+          "to": 68,
           "aligned": true
         },
         {
           "side": "S",
           "toMap": "hm18",
-          "from": 119,
-          "to": 125,
-          "aligned": true
+          "from": 76,
+          "to": 83,
+          "aligned": false
         }
       ]
     },
@@ -916,8 +916,8 @@
         {
           "side": "S",
           "toMap": "hm08",
-          "from": 146,
-          "to": 153,
+          "from": 136,
+          "to": 143,
           "aligned": true
         }
       ]
@@ -958,22 +958,22 @@
         {
           "side": "N",
           "toMap": "hm13",
-          "from": 123,
-          "to": 130,
+          "from": 153,
+          "to": 160,
           "aligned": true
         },
         {
           "side": "E",
           "toMap": "hm09",
-          "from": 123,
-          "to": 130,
+          "from": 132,
+          "to": 139,
           "aligned": true
         },
         {
           "side": "S",
           "toMap": "hm14",
-          "from": 119,
-          "to": 126,
+          "from": 27,
+          "to": 34,
           "aligned": true
         }
       ]
@@ -1014,15 +1014,15 @@
         {
           "side": "N",
           "toMap": "hm15",
-          "from": 119,
-          "to": 126,
-          "aligned": true
+          "from": 124,
+          "to": 131,
+          "aligned": false
         },
         {
           "side": "E",
           "toMap": "hm10",
-          "from": 28,
-          "to": 35,
+          "from": 33,
+          "to": 38,
           "aligned": true
         }
       ]

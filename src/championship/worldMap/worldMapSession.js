@@ -1,0 +1,407 @@
+// World map survival: one visit to the mode, from the partner pick to leaving (batch 1, 2026-11-30).
+//
+// It owns what lasts across zones: the trip's world and route (worldRun), the fog of every zone
+// visited this trip, the HUD, the controls (WASD or arrows, and a stick under the left thumb), the
+// overview map, and the curtain that hides a zone change. Each zone is a worldZoneScene over the
+// hunt map; its battle comes from createZoneBattle (batch 2 replaces the placeholder).
+// One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
+
+import { buildTripWorld } from './worldLayoutPlanner.js';
+import { createWorldRun } from './worldRun.js';
+import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
+import { createWorldFog } from './worldFog.js';
+import { mountZoneScene } from './worldZoneScene.js';
+import { createZoneBattle as placeholderBattle } from './worldPlaceholderBattle.js';
+import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
+import { uiText as T } from '../text/uiText.js';
+import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
+
+// Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
+// Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
+const FIGHTING_SPECIES = new Set(RELAY_ROSTER.map(entry => entry.speciesId));
+
+const STRATEGIES = Object.freeze(['BALANCED', 'GUARD', 'ATTACK']);
+const STRATEGY_LABEL = Object.freeze({ BALANCED: () => T('均衡'), GUARD: () => T('護主'), ATTACK: () => T('進攻') });
+const FALLBACK_SPECIES = Object.freeze({ PARTNER: 'species-034', MINION: 'species-061', ELITE: 'species-064', BOSS: 'species-187' });
+const CURTAIN_MS = 320;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+async function loadExpansions() {
+  return (await import('../../data/championship/catalogs/hunt-art-expansions-20261023.json', { with: { type: 'json' } })).default;
+}
+
+// A stand-in tamer until the tamer selection batch supplies the player's own (app.getTamerAvatar).
+function placeholderTamer(PIXI) {
+  const canvas = document.createElement('canvas'); canvas.width = 18; canvas.height = 26;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1c2a3a'; ctx.fillRect(5, 10, 8, 10); ctx.fillRect(5, 20, 3, 6); ctx.fillRect(10, 20, 3, 6);
+  ctx.fillStyle = '#ffd9a8'; ctx.fillRect(5, 3, 8, 7);
+  ctx.fillStyle = '#e8483a'; ctx.fillRect(4, 1, 10, 3); ctx.fillRect(12, 3, 4, 1);
+  ctx.fillStyle = '#3fd0ff'; ctx.fillRect(5, 12, 8, 2);
+  const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'nearest';
+  return { D: [texture, texture, texture], L: [texture, texture, texture], R: [texture, texture, texture], U: [texture, texture, texture], owned: [texture] };
+}
+
+/**
+ * A walking sheet: rows face down / left / right / up, three columns (the middle one stands).
+ * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px.
+ */
+async function loadTamerSheet(PIXI, avatar) {
+  const image = new Image(); image.src = avatar.url; await image.decode();
+  const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
+  const frames = { owned: [] };
+  ['D', 'L', 'R', 'U'].forEach((direction, row) => {
+    frames[direction] = [0, 1, 2].map(column => {
+      const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(image, originX + column * w, originY + row * h, w, h, 0, 0, w, h);
+      const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'nearest';
+      frames.owned.push(texture);
+      return texture;
+    });
+  });
+  return frames;
+}
+
+const ensureStyles = (() => {
+  let loaded = null;
+  return () => loaded ??= new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = new URL('./worldMap.css', import.meta.url).href;
+    link.onload = () => resolve(); link.onerror = () => reject(new Error('WORLD_MAP_STYLES'));
+    document.head.append(link);
+  });
+})();
+
+/**
+ * ensureStage(host, signal) -> the shared Pixi stage, attached to host.
+ * candidates(): [{ instanceId, speciesId, name }] the partners the player may take.
+ * tamerAvatar: a walking sheet (see loadTamerSheet) or null for the stand-in.
+ * createZoneBattle: batch 2's battle factory; the placeholder until then.
+ */
+export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
+  tamerAvatar = null, createZoneBattle = placeholderBattle, battleFx = null, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body }) {
+  await ensureStyles();
+  const lifetime = new AbortController(), { signal } = lifetime;
+  const root = document.createElement('section');
+  root.className = 'wm-root';
+  root.setAttribute('aria-label', T('大地圖'));
+  root.innerHTML = `
+    <div class="wm-stage"></div>
+    <div class="wm-hud" hidden>
+      <div class="wm-vitals">
+        <div class="wm-vital" data-role="tamer"><b>${T('馴獸師')}</b><i><s></s></i></div>
+        <div class="wm-vital" data-role="partner"><b>${T('搭檔')}</b><i><s></s></i></div>
+      </div>
+      <div class="wm-danger"><b data-danger></b><i><s></s></i></div>
+      <div class="wm-corner">
+        <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
+        <span class="wm-zone-name" data-zone></span>
+        <span class="wm-coins">◆ <span data-coins>0</span></span>
+      </div>
+      <div class="wm-actions">
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--strategy" data-action="strategy"></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--skill" data-action="skill"></button>
+      </div>
+      <button type="button" class="cm-arcade-key wm-btn wm-btn--leave" data-action="leave" aria-label="${T('離開')}">✕</button>
+      <div class="wm-stick" hidden><span></span></div>
+      <div class="wm-warn" hidden></div>
+    </div>
+    <div class="wm-pick">
+      <h2>${T('帶誰出發')}</h2>
+      <div class="wm-pick__list"></div>
+      <div class="wm-pick__foot"><button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="leave">${T('返回')}</button></div>
+    </div>
+    <div class="wm-overview" hidden>
+      <canvas class="wm-overview__map" width="640" height="800"></canvas>
+      <div class="wm-overview__legend"><i class="wm-key wm-key--here"></i>${T('這裡')} <i class="wm-key wm-key--boss"></i>${T('王')} <i class="wm-key wm-key--exit"></i>${T('撤離點')}</div>
+      <button type="button" class="cm-arcade-key wm-btn" data-action="close-overview">${T('返回')}</button>
+    </div>
+    <div class="wm-curtain" aria-hidden="true"><b></b></div>
+    <div class="wm-end" hidden><b></b><button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave">${T('返回')}</button></div>
+    <div class="wm-loading" hidden>${T('載入中…')}</div>`;
+  parent.append(root);
+  const pick = selector => root.querySelector(selector);
+  const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
+  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null;
+  const fogs = new Map(), terrains = new Map(), bundles = new Map();
+  let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
+  // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
+  const ticks = (frames, ms = 0) => new Promise(resolve => {
+    if (!stage) { resolve(); return; }
+    let count = 0, elapsed = 0;
+    const step = ticker => { count++; elapsed += ticker.deltaMS; if (count >= frames && elapsed >= ms) { stage.app.ticker.remove(step); resolve(); } };
+    stage.app.ticker.add(step);
+  });
+
+  async function close() {
+    if (closed) return; closed = true;
+    lifetime.abort();
+    if (stage) stage.app.ticker.remove(tick);
+    removeInput();
+    scene?.dispose(); scene = null;
+    for (const bundle of bundles.values()) bundle.dispose?.();
+    bundles.clear();
+    for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    root.remove();
+    onExit();
+  }
+
+  // ---- Partner pick ------------------------------------------------------------------------
+  const list = pick('.wm-pick__list');
+  const choices = candidates().filter(entry => FIGHTING_SPECIES.has(entry?.speciesId));
+  if (!choices.length) choices.push({ instanceId: null, speciesId: FALLBACK_SPECIES.PARTNER, name: T('借用搭檔') });
+  for (const entry of choices) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'wm-pick__card';
+    button.dataset.instanceId = entry.instanceId ?? '';
+    const portrait = dataArenaArtRecord(entry.speciesId)?.portraitUrl;
+    button.innerHTML = `${portrait ? `<img alt="" decoding="async" src="${portrait}">` : '<span class="wm-pick__blank"></span>'}<b></b>`;
+    button.querySelector('b').textContent = entry.name ?? entry.speciesId;
+    button.addEventListener('click', () => { if (!busy) void begin(entry); }, { signal });
+    list.append(button);
+  }
+
+  // ---- Art ----------------------------------------------------------------------------------
+  async function bundleFor(speciesId) {
+    if (bundles.has(speciesId)) return bundles.get(speciesId);
+    const art = dataArenaArtRecord(speciesId);
+    if (!art) return null;
+    const bundle = await loadDataArenaCharacter({ art, PIXI, signal });
+    bundles.set(speciesId, bundle);
+    return bundle;
+  }
+  const speciesOf = unit => unit.kind === 'PARTNER' ? partner.speciesId : unit.speciesId ?? FALLBACK_SPECIES[unit.kind] ?? null;
+  async function preloadBodies() {
+    const wanted = new Set([battle.state.partner, ...battle.state.enemies].map(speciesOf).filter(Boolean));
+    for (const speciesId of wanted) await bundleFor(speciesId);
+  }
+  const art = {
+    bodyOf(unit) {
+      if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER') return null;
+      const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
+      if (!bundle) return null;
+      const actor = bundle.createActor({ side: 'main', animation: 0, reducedMotion: false });
+      return { actor, sprite: actor.sprite };
+    },
+    tamerTexture(unit, time) {
+      const moving = Math.hypot(unit.vx ?? 0, unit.vy ?? 0) > 4;
+      if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
+      return tamer[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
+    }
+  };
+
+  // ---- Zones --------------------------------------------------------------------------------
+  const terrainOf = zone => {
+    if (!terrains.has(zone.mapId)) terrains.set(zone.mapId, createWorldZoneTerrain(expansions.environments[zone.fieldId]));
+    return terrains.get(zone.mapId);
+  };
+  const fogOf = zone => { if (!fogs.has(zone.mapId)) fogs.set(zone.mapId, createWorldFog()); return fogs.get(zone.mapId); };
+  // A roomy spot near the middle of the start zone, away from every pack.
+  function startPoint(zone) {
+    const ground = terrainOf(zone), packs = zone.spawns?.packs ?? [];
+    let best = null, score = -Infinity;
+    for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
+      const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
+      if (!ground.fits(x, y, 24)) continue;
+      const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
+      const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;
+      if (value > score) { score = value; best = { x, y }; }
+    }
+    return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
+  }
+  async function enterZone(zone, entry, carry) {
+    scene?.dispose(); scene = null;
+    // One frame for the GPU to let the old map go before the next one decodes (iPhone memory).
+    await ticks(1);
+    terrain = terrainOf(zone);
+    // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0 });
+    await preloadBodies();
+    signal.throwIfAborted();
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, signal });
+    pick('[data-zone]').textContent = zoneName(zone.mapId);
+  }
+  async function curtainOver(text, work) {
+    busy = true;
+    curtain.querySelector('b').textContent = text;
+    curtain.classList.add('wm-curtain--shut');
+    await ticks(0, CURTAIN_MS);
+    try { await work(); } finally {
+      curtain.classList.remove('wm-curtain--shut');
+      busy = false;
+    }
+  }
+
+  async function begin(entry) {
+    busy = true;
+    pick('.wm-pick').hidden = true; pick('.wm-loading').hidden = false;
+    try {
+      partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
+        profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
+        power: entry.instanceId ? powerOf(entry.instanceId) : 1, burst: entry.instanceId ? burstOf(entry.instanceId) : null };
+      stage = await ensureStage(stageHost, signal);
+      expansions = await loadExpansions();
+      tamer = tamerAvatar ? await loadTamerSheet(PIXI, tamerAvatar) : placeholderTamer(PIXI);
+      // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
+      const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+      const world = buildTripWorld(expansions, { seed: tripSeed });
+      run = createWorldRun(world, { startAt: startPoint });
+      await enterZone(run.zone, run.entry, null);
+      stage.app.ticker.add(tick);
+      hud.hidden = false;
+      bindInput();
+    } catch (error) {
+      if (signal.aborted) return;
+      console.error('WORLD_MAP_OPEN_FAILED', error);
+      pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
+      pick('.wm-end').hidden = false;
+    } finally { pick('.wm-loading').hidden = true; busy = false; }
+  }
+
+  // ---- Input --------------------------------------------------------------------------------
+  const keys = new Set(), stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+  const stickView = pick('.wm-stick');
+  const onKey = event => {
+    if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) return;
+    event.preventDefault();
+    if (event.type === 'keydown') { keys.add(key); if (key === ' ' && !event.repeat) battle?.castSkill(); } else keys.delete(key);
+  };
+  const onPointerDown = event => {
+    if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    const rect = root.getBoundingClientRect();
+    if (event.clientX - rect.left < rect.width * 0.5 && stick.id === null) {
+      stick.id = event.pointerId; stick.ox = event.clientX; stick.oy = event.clientY; stick.x = stick.y = 0;
+      stickView.hidden = false; stickView.style.left = `${event.clientX - rect.left}px`; stickView.style.top = `${event.clientY - rect.top}px`;
+      stickView.firstElementChild.style.transform = 'translate(-50%, -50%)';
+      return;
+    }
+    // A tap on an enemy makes it the partner's target; a tap on open ground clears it.
+    if (scene && battle) battle.focus(scene.enemyNear(scene.toWorld(event.clientX, event.clientY))?.id ?? null);
+  };
+  const onPointerMove = event => {
+    if (event.pointerId !== stick.id) return;
+    const dx = event.clientX - stick.ox, dy = event.clientY - stick.oy, reach = 44, length = Math.hypot(dx, dy) || 1;
+    const pull = Math.min(reach, length);
+    stick.x = dx / length * pull / reach; stick.y = dy / length * pull / reach;
+    stickView.firstElementChild.style.transform = `translate(calc(-50% + ${stick.x * reach}px), calc(-50% + ${stick.y * reach}px))`;
+  };
+  const onPointerUp = event => { if (event.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; stickView.hidden = true; };
+  function bindInput() {
+    globalThis.addEventListener('keydown', onKey, { signal }); globalThis.addEventListener('keyup', onKey, { signal });
+    root.addEventListener('pointerdown', onPointerDown, { signal });
+    globalThis.addEventListener('pointermove', onPointerMove, { signal });
+    globalThis.addEventListener('pointerup', onPointerUp, { signal }); globalThis.addEventListener('pointercancel', onPointerUp, { signal });
+  }
+  function removeInput() { keys.clear(); stick.id = null; }
+  const inputVector = () => {
+    if (busy) return { x: 0, y: 0 };
+    let x = stick.x, y = stick.y;
+    if (keys.has('a') || keys.has('ArrowLeft')) x -= 1;
+    if (keys.has('d') || keys.has('ArrowRight')) x += 1;
+    if (keys.has('w') || keys.has('ArrowUp')) y -= 1;
+    if (keys.has('s') || keys.has('ArrowDown')) y += 1;
+    return { x: clamp(x, -1, 1), y: clamp(y, -1, 1) };
+  };
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    if (action === 'leave') void close();
+    else if (action === 'skill') battle?.castSkill();
+    else if (action === 'strategy' && battle) battle.setStrategy(STRATEGIES[(STRATEGIES.indexOf(battle.state.strategy) + 1) % STRATEGIES.length]);
+    else if (action === 'overview' && run) { drawOverview(); pick('.wm-overview').hidden = false; }
+    else if (action === 'close-overview') pick('.wm-overview').hidden = true;
+  }, { signal });
+
+  // ---- Overview map (Owner's reference: a grid of areas, each with its name) -------------------
+  function drawOverview() {
+    // The sheet takes the theme's own colours (ui/tokens.css), so it follows the arcade tone the player chose.
+    const css = getComputedStyle(root), tone = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    const ink = tone('--ax-ink', '#14141f'), ink2 = tone('--ax-ink-2', '#2a2a3d'), paper = tone('--ax-paper', '#fff8e7'), paper2 = tone('--ax-paper-2', '#f3e6c4');
+    const yellow = tone('--ax-yellow', '#ffd23f'), red = tone('--ax-red', '#ff4d5e'), green = tone('--ax-green', '#3ddc84'), font = tone('--font-ui', 'system-ui');
+    const canvas = pick('.wm-overview__map'), ctx = canvas.getContext('2d'), { cols, rows } = run.world.layout.grid;
+    const cell = Math.min((canvas.width - 40) / cols, (canvas.height - 40) / rows), ox = (canvas.width - cell * cols) / 2, oy = (canvas.height - cell * rows) / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const visited = new Set(run.visited()), center = zone => [ox + (zone.cell[0] + 0.5) * cell, oy + (zone.cell[1] + 0.5) * cell];
+    // Roads between joined zones: an ink line under a yellow one.
+    for (const [width, color] of [[12, ink], [6, yellow]]) {
+      ctx.lineWidth = width; ctx.strokeStyle = color; ctx.lineCap = 'round';
+      for (const zone of run.world.zones) for (const exit of zone.exits) {
+        const other = run.zoneOf(exit.toMap); if (!other || other.mapId < zone.mapId) continue;
+        ctx.beginPath(); ctx.moveTo(...center(zone)); ctx.lineTo(...center(other)); ctx.stroke();
+      }
+    }
+    for (const zone of run.world.zones) {
+      const x = ox + zone.cell[0] * cell + 8, y = oy + zone.cell[1] * cell + 8, size = cell - 16, seen = visited.has(zone.mapId), here = zone === run.zone;
+      // A paper card with an ink outline and a hard slab; unvisited zones are dark slabs.
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x, y + 6, size, size, 16); ctx.fill();
+      ctx.fillStyle = here ? yellow : seen ? paper : ink2; ctx.strokeStyle = ink; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(x, y, size, size, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = seen || here ? ink : paper2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.round(cell * 0.15)}px ${font}`;
+      ctx.fillText(seen ? zoneName(zone.mapId) : '?', x + size / 2, y + size * 0.44);
+      ctx.font = `900 ${Math.round(cell * 0.11)}px ${font}`;
+      ctx.fillText(T('難度 {n}', { n: zone.tier }), x + size / 2, y + size * 0.74);
+      if (zone.spawns.boss) { ctx.fillStyle = red; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); const bx = x + 20, by = y + 20;
+        ctx.moveTo(bx, by - 12); ctx.lineTo(bx + 12, by); ctx.lineTo(bx, by + 12); ctx.lineTo(bx - 12, by); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      if (zone.spawns.extraction) { ctx.fillStyle = green; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + size - 20, y + 20, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      if (here) {
+        const tx = x + battle.state.tamer.x / WORLD_ZONE_SIZE * size, ty = y + battle.state.tamer.y / WORLD_ZONE_SIZE * size;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+
+  // ---- The frame ----------------------------------------------------------------------------
+  let hudClock = 0, warnUntil = 0;
+  async function crossTo(step) {
+    if (step.type === 'WARP') {
+      await curtainOver('', async () => { battle.place(step.at.x, step.at.y); run.warped(); });
+      return;
+    }
+    const carry = battle.carryOut();
+    await curtainOver(`→ ${zoneName(step.exit.toMap)}`, async () => {
+      const { zone, entry } = run.cross(step.exit);
+      await enterZone(zone, entry, carry);
+    });
+  }
+  function tick(ticker) {
+    if (closed || busy || !battle || !scene) return;
+    const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
+    if (!pick('.wm-overview').hidden) return;  // the overview pauses the trip
+    battle.step(dt, inputVector());
+    const events = battle.takeEvents();
+    for (const event of events) {
+      if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
+      else if (event.type === 'RUN_END') { pick('.wm-end b').textContent = T('馴獸師倒下 · 這一趟的收穫全失'); pick('.wm-end').hidden = false; }
+    }
+    if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
+    scene.frame(dt, events);
+    if (state.status === 'RUNNING') {
+      const step = run.check(state.tamer.x, state.tamer.y);
+      if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+    }
+    hudClock -= dt;
+    if (hudClock > 0) return;
+    hudClock = 0.1;
+    pick('[data-role="tamer"] s').style.width = `${state.tamer.hp / state.tamer.maxHp * 100}%`;
+    pick('[data-role="partner"] s').style.width = `${state.partner.hp / state.partner.maxHp * 100}%`;
+    pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
+    pick('[data-coins]').textContent = state.coins;
+    pick('[data-action="strategy"]').textContent = STRATEGY_LABEL[state.strategy]?.() ?? state.strategy;
+    const wait = Math.max(0, (state.skillReadyAt ?? 0) - state.time), skill = pick('[data-action="skill"]');
+    skill.textContent = wait > 0 ? wait.toFixed(1) : T('招式'); skill.classList.toggle('wm-btn--wait', wait > 0);
+    scene.drawMinimap(pick('.wm-minimap').getContext('2d'));
+  }
+
+  return Object.freeze({
+    close,
+    /** QA and tests: read-only views of the trip. */
+    get run() { return run; },
+    get battle() { return battle; },
+    get scene() { return scene; },
+    get busy() { return busy; },
+    start: entry => begin(entry ?? choices[0])
+  });
+}

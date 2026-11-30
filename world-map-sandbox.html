@@ -49,26 +49,33 @@
   <script type="module">
     import * as PIXI from "./node_modules/pixi.js/dist/pixi.mjs";
     import { createChampionshipPixiStage } from "./src/championship/presentation/championshipPixiStage.js";
-    import { mountWorldMapPrototype } from "./src/championship/worldMap/worldMapPrototypeView.js";
 
+    import { ZONES } from "./src/championship/worldMap/worldLayoutPlanner.js";
     const boot = document.getElementById("wm-boot"), host = document.getElementById("wm-host");
     const params = new URLSearchParams(location.search);
-    try {
+    (async () => { try {
       if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) throw new Error("本機試作頁，不對外開放");
-      const stage = await createChampionshipPixiStage({ PIXI, canvasHost: host });
-      const proto = await mountWorldMapPrototype({
-        PIXI, stage, host, mapKey: params.get("map") ?? "hm16", minions: Number(params.get("minions") ?? 4),
-        bodies: params.get("bodies") ?? "enemies",
-        // ?tamer=<0..15> tries one walker from a local, untracked trial sheet (.tmp/world-map-tamer-trial/).
-        tamer: params.has("tamer") ? { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", index: Number(params.get("tamer")) } : null,
-        species: { partner: params.get("partner") ?? undefined, minion: params.get("minion") ?? undefined, elite: params.get("elite") ?? undefined, boss: params.get("boss") ?? undefined }
-      });
-      globalThis.__worldMapProto = proto;
-      boot.remove();
+      {
+        // The whole mode (pick, zones, exits, overview) as the game opens it. ?worldSeed=N replays a world.
+        const { openWorldMap } = await import("./src/championship/worldMap/worldMapSession.js");
+        let shared = null;
+        const tamerIndex = params.has("tamer") ? Number(params.get("tamer")) : null;
+        const session = await openWorldMap({
+          PIXI, seed: params.has("worldSeed") ? Number(params.get("worldSeed")) : null,
+          ensureStage: async (canvasHost) => { shared ??= await createChampionshipPixiStage({ PIXI, canvasHost }); shared.attach(canvasHost); return shared; },
+          candidates: () => [["species-034", "火甲龍"], ["species-061", "鋼鐵獅"], ["species-064", "雪原狼"], ["species-121", "夥伴 121"]].map(([speciesId, name]) => ({ instanceId: null, speciesId, name })),
+          tamerAvatar: tamerIndex === null ? null : { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", cellWidth: 18, cellHeight: 26, originX: (tamerIndex % 4) * 54, originY: Math.floor(tamerIndex / 4) * 104 },
+          zoneName: (id) => ZONES.find((zone) => zone.mapId === id)?.name ?? id,
+          onExit: () => { boot.textContent = "已離開"; document.body.append(boot); }
+        });
+        globalThis.__worldMapSession = session;
+        boot.remove();
+        return;
+      }
     } catch (error) {
       console.error(error);
       boot.textContent = `試作載入失敗：${error?.message ?? error}`;
-    }
+    } })();
   </script>
 </body>
 </html>

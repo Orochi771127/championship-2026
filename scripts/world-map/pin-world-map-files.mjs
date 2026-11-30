@@ -1,0 +1,71 @@
+// Lists the world map mode's modules in the two publication lists and refreshes the hashes of
+// files this branch changed (WEB_BUILD_INPUTS.v1.json, PUBLIC_RUNTIME_ALLOWLIST.v1.json).
+//
+//   node scripts/world-map/pin-world-map-files.mjs [--check]
+//
+// The game reaches the mode through import() from app/main.js, which the build's closure check does
+// not follow, so every module is also a moduleEntry (see the Pages publication notes). Only files
+// this script names are touched; every other row stays as it is. Writes LF, never CRLF.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const WEB = 'docs/contracts/championship/WEB_BUILD_INPUTS.v1.json';
+const ALLOW = 'docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json';
+
+// The mode's own files. A module the game imports dynamically is also a module entry.
+export const WORLD_MAP_FILES = Object.freeze([
+  { path: 'src/championship/worldMap/worldMapSession.js', entry: true },
+  { path: 'src/championship/worldMap/worldLayoutPlanner.js', entry: true },
+  { path: 'src/championship/worldMap/worldRun.js', entry: true },
+  { path: 'src/championship/worldMap/worldZoneTerrain.js', entry: true },
+  { path: 'src/championship/worldMap/worldFog.js', entry: true },
+  { path: 'src/championship/worldMap/worldZoneScene.js', entry: true },
+  { path: 'src/championship/worldMap/worldActorLayer.mjs', entry: true },
+  { path: 'src/championship/worldMap/worldBulletLayer.mjs', entry: true },
+  { path: 'src/championship/worldMap/worldPlaceholderBattle.js', entry: true },
+  { path: 'src/championship/worldMap/worldPrototypeSim.js', entry: true },
+  { path: 'src/championship/worldMap/worldMap.css', entry: false }
+]);
+
+const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file))).digest('hex');
+const read = file => JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
+const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.stringify(value, null, 2)}\n`);
+
+export function pinWorldMapFiles({ check = false } = {}) {
+  const web = read(WEB), allow = read(ALLOW), problems = [];
+  const upsert = (list, path, hash) => {
+    const row = list.find(entry => entry.path === path);
+    if (!row) { problems.push(`missing ${path}`); list.push({ path, sha256: hash }); }
+    else if (row.sha256 !== hash) { problems.push(`stale ${path}`); row.sha256 = hash; }
+  };
+  for (const { path, entry } of WORLD_MAP_FILES) {
+    if (!existsSync(resolve(ROOT, path))) throw new Error(`WORLD_MAP_FILE_MISSING ${path}`);
+    const hash = sha(path);
+    if (!web.files.includes(path)) { problems.push(`not a build input ${path}`); web.files.push(path); }
+    if (entry && !web.moduleEntries.includes(path)) { problems.push(`not a module entry ${path}`); web.moduleEntries.push(path); }
+    upsert(web.publicPlaytest.files, path, hash);
+    upsert(allow.files, path, hash);
+  }
+  // Every other listed file whose bytes changed (main.js, the text tables, the prism) gets its new hash.
+  for (const list of [web.publicPlaytest.files, allow.files]) for (const row of list) {
+    if (!row.path?.startsWith('src/') || !existsSync(resolve(ROOT, row.path))) continue;
+    const hash = sha(row.path);
+    if (hash !== row.sha256) { problems.push(`stale ${row.path}`); row.sha256 = hash; }
+  }
+  if (!check) {
+    // The lists are not kept in any order: new rows are appended, existing rows stay where they are.
+    write(WEB, web); write(ALLOW, allow);
+  }
+  return [...new Set(problems)];
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes('--check');
+  const problems = pinWorldMapFiles({ check });
+  for (const line of problems) console.log(line);
+  console.log(check ? (problems.length ? `FAILED: ${problems.length}` : 'OK: the world map files are listed with current hashes') : `updated ${problems.length} row(s)`);
+  process.exit(check && problems.length ? 1 : 0);
+}

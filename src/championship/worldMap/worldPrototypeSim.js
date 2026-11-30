@@ -36,7 +36,7 @@ function mulberry32(seed) {
  * terrain: createWorldZoneTerrain(). start: {x, y}. packs: [{x, y, minions, elite}].
  * boss: {x, y} or null. chests: [{x, y}].
  */
-export function createWorldPrototypeSim({ terrain, start, packs = [], boss = null, chests = [], seed = 1, rules = WORLD_PROTOTYPE_RULES }) {
+export function createWorldPrototypeSim({ terrain, start, packs = [], boss = null, chests = [], seed = 1, carry = null, rules = WORLD_PROTOTYPE_RULES }) {
   const random = mulberry32(seed);
   let nextId = 1;
   const events = [];
@@ -52,9 +52,15 @@ export function createWorldPrototypeSim({ terrain, start, packs = [], boss = nul
     strategy: 'BALANCED', focusId: null, skillReadyAt: 0,
     tamer: body('TAMER', start.x, start.y, rules.tamer),
     partner: body('PARTNER', start.x + 18, start.y + 10, rules.partner),
-    enemies: [], telegraphs: [], chests: chests.map((chest, index) => ({ id: index + 1, x: chest.x, y: chest.y, progress: 0, opened: false }))
+    enemies: [], telegraphs: [], bullets: [], chests: chests.map((chest, index) => ({ id: index + 1, x: chest.x, y: chest.y, progress: 0, opened: false }))
   };
 
+  // What the tamer and partner bring from the zone before (batch 1: hp, coins, clock, kills).
+  if (carry) {
+    for (const who of ['tamer', 'partner']) if (carry[who]) Object.assign(state[who], { hp: carry[who].hp, maxHp: carry[who].maxHp });
+    state.coins = carry.coins ?? 0; state.kills = carry.kills ?? 0; state.time = carry.time ?? 0;
+    state.danger = clamp(1 + Math.floor(state.time / rules.danger.every), 1, rules.danger.max);
+  }
   const scaled = (base) => {
     const level = state.danger - 1;
     return { ...base, hp: Math.round(base.hp * (1 + rules.danger.hpPerLevel * level)), attack: (base.attack ?? 0) * (1 + rules.danger.attackPerLevel * level) };
@@ -163,6 +169,8 @@ export function createWorldPrototypeSim({ terrain, start, packs = [], boss = nul
       moveBody(enemy, enemy.homeX + Math.cos(enemy.wander) * 14, enemy.homeY + Math.sin(enemy.wander * 0.8) * 10, rule.speed * 0.35, dt, 3);
       return;
     }
+    // Every second minion keeps its distance and fires a plain pattern (Owner: 小怪招式…彈幕…不用很華麗).
+    if (enemy.kind === 'MINION' && enemy.slot % 2 === 1) { stepShooter(enemy, dt, nearest); return; }
     // Minions take a slot round their prey so they surround it instead of stacking.
     const target = enemy.kind === 'ELITE' ? nearest : (enemy.slot % 3 === 0 && alive(tamer) ? tamer : nearest);
     const reach = rule.reach + target.radius;
@@ -172,6 +180,41 @@ export function createWorldPrototypeSim({ terrain, start, packs = [], boss = nul
       if (distance(enemy, target) > reach) return;
     } else { enemy.vx = enemy.vy = 0; }
     strike(enemy, target, rule);
+  }
+
+  const SHOT = Object.freeze({ speed: 150, radius: 4, life: 2.4, damage: 3, every: 1.8, keep: 110, cap: 160 });
+  function stepShooter(enemy, dt, target) {
+    const gap = distance(enemy, target), angle = Math.atan2(target.y - enemy.y, target.x - enemy.x);
+    if (gap > SHOT.keep + 30) moveBody(enemy, target.x, target.y, enemy.rules.speed, dt, SHOT.keep);
+    else if (gap < SHOT.keep - 30) moveBody(enemy, enemy.x - Math.cos(angle) * 40, enemy.y - Math.sin(angle) * 40, enemy.rules.speed * 0.8, dt, 2);
+    else { enemy.vx = enemy.vy = 0; }
+    if (state.time < enemy.attackAt || gap > SHOT.keep * 2) return;
+    enemy.attackAt = state.time + SHOT.every * (0.85 + random() * 0.3);
+    enemy.attackUntil = state.time + 0.25; enemy.attackAngle = angle; enemy.castId++;
+    // Three patterns: a fan of three, a line of three, a ring of eight.
+    const pattern = (enemy.id + enemy.castId) % 5, shots = [];
+    if (pattern < 3) for (const turn of [-0.28, 0, 0.28]) shots.push([angle + turn, 0]);
+    else if (pattern === 3) for (const delay of [0, 0.16, 0.32]) shots.push([angle, delay]);
+    else for (let i = 0; i < 8; i++) shots.push([angle + i * Math.PI / 4, 0]);
+    for (const [heading, delay] of shots) {
+      if (state.bullets.length >= SHOT.cap) break;
+      state.bullets.push({ id: nextId++, x: enemy.x, y: enemy.y - 2, vx: Math.cos(heading) * SHOT.speed, vy: Math.sin(heading) * SHOT.speed,
+        radius: SHOT.radius, color: 0xff7a5a, kind: 'MINION_SHOT', bornAt: state.time + delay, dieAt: state.time + delay + SHOT.life, damage: SHOT.damage, sourceId: enemy.id });
+    }
+  }
+
+  function stepBullets(dt) {
+    const prey = [state.tamer, state.partner].filter(alive);
+    let kept = 0;
+    for (const shot of state.bullets) {
+      if (state.time < shot.bornAt) { state.bullets[kept++] = shot; continue; }
+      shot.x += shot.vx * dt; shot.y += shot.vy * dt;
+      if (state.time >= shot.dieAt || !terrain.walkableAt(shot.x, shot.y)) continue;
+      const hit = prey.find(unit => Math.hypot(unit.x - shot.x, unit.y - shot.y) <= unit.radius + shot.radius + 2);
+      if (hit) { damage(hit, shot.damage * (1 + rules.danger.attackPerLevel * (state.danger - 1)), { kind: 'MINION' }); continue; }
+      state.bullets[kept++] = shot;
+    }
+    state.bullets.length = kept;
   }
 
   function stepBoss(bossUnit, dt, nearest) {
@@ -240,6 +283,18 @@ export function createWorldPrototypeSim({ terrain, start, packs = [], boss = nul
 
   return Object.freeze({
     state, rules,
+    /** What the next zone receives (see WORLD_MAP_WORK_SPLIT: carry / carryOut). */
+    carryOut() {
+      const keep = unit => ({ hp: unit.hp, maxHp: unit.maxHp });
+      return { tamer: keep(state.tamer), partner: keep(state.partner), coins: state.coins, kills: state.kills, time: state.time };
+    },
+    /** Move the tamer and partner together (a warp, or a new entry point). */
+    place(x, y) {
+      state.tamer.x = x; state.tamer.y = y;
+      const spot = terrain.nearestOpen(x + 18, y + 10, state.partner.radius) ?? { x, y };
+      state.partner.x = spot.x; state.partner.y = spot.y;
+      state.bullets.length = 0;
+    },
     /** Drain the events raised since the last call. */
     takeEvents() { return events.splice(0, events.length); },
     setStrategy(strategy) { if (WORLD_STRATEGIES.includes(strategy)) state.strategy = strategy; },
@@ -281,6 +336,7 @@ export function createWorldPrototypeSim({ terrain, start, packs = [], boss = nul
       for (const enemy of state.enemies) if (alive(enemy)) { if (!packsAlive.has(enemy.packIndex)) packsAlive.set(enemy.packIndex, []); packsAlive.get(enemy.packIndex).push(enemy); }
       for (const enemy of state.enemies) if (alive(enemy)) stepEnemy(enemy, dt, packsAlive.get(enemy.packIndex));
       stepTelegraphs();
+      stepBullets(dt);
       stepChests(dt);
       return state;
     }

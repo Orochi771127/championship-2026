@@ -837,6 +837,26 @@ export const PATTERNS_VI = Object.freeze([
 ]);
 
 export const TEXT_VI = Object.freeze({
+  // World map survival (2026-11-30)
+  "大地圖": "Bản đồ lớn",
+  "馴獸師": "Huấn luyện viên",
+  "搭檔": "Cộng sự",
+  "危險 {n}": "Nguy hiểm {n}",
+  "大地圖總覽": "Toàn cảnh bản đồ",
+  "離開": "Rời đi",
+  "帶誰出發": "Mang ai theo?",
+  "這裡": "Ở đây",
+  "王": "Trùm",
+  "撤離點": "Điểm rút lui",
+  "載入中…": "Đang tải…",
+  "借用搭檔": "Cộng sự mượn",
+  "均衡": "Cân bằng",
+  "護主": "Bảo vệ",
+  "進攻": "Tấn công",
+  "招式": "Chiêu",
+  "難度 {n}": "Cấp {n}",
+  "載入失敗，請再試一次。": "Tải thất bại, thử lại.",
+  "馴獸師倒下 · 這一趟的收穫全失": "Huấn luyện viên gục · mất hết chiến lợi phẩm chuyến này",
   // DIAMOND_ECONOMY_20261102: ranch automation, diamond land, rewards and the founder box.
   "+{n}格": "+{n} ô",
   "先到「設施配置」放置並確認籠舍。": "Hãy đặt và xác nhận chuồng trong \"Cấu hình cơ sở\" trước.",

@@ -107,11 +107,18 @@ function clearanceOf(terrain, open = walkable) {
   return clear;
 }
 
+const EXIT_CORRIDOR = 8;        // tiles inward from the border that an exit's ground must reach
+const inward = (side, i, depth) => side === 'N' ? depth * SIZE + i : side === 'S' ? (SIZE - 1 - depth) * SIZE + i
+  : side === 'W' ? i * SIZE + depth : i * SIZE + SIZE - 1 - depth;
+
 function borderRuns(terrain, piece, usable, side) {
   const runs = []; let from = -1, id = -1;
   for (let i = 0; i <= SIZE; i++) {
     const cell = i < SIZE ? sideIndex(side, i) : -1;
-    const here = cell >= 0 && walkable(terrain[cell]) && usable.has(piece[cell]) ? piece[cell] : -1;
+    // A way out must be a corridor, not a one-tile rim: every cell EXIT_CORRIDOR tiles inward is ground.
+    let open = cell >= 0 && walkable(terrain[cell]) && usable.has(piece[cell]);
+    for (let depth = 1; open && depth < EXIT_CORRIDOR; depth++) open = walkable(terrain[inward(side, i, depth)]);
+    const here = open ? piece[cell] : -1;
     if (here !== id) {
       if (id >= 0 && i - from >= MIN_EXIT_RUN) runs.push({ from, to: i - 1, piece: id });
       from = i; id = here;
