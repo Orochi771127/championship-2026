@@ -81,12 +81,16 @@ export const RELAY_LOADOUTS = Object.freeze({
   'corona-cub': PILOT_PB324_KITS['corona-cub'].pool,
   'frost-drake': PILOT_PB324_KITS['frost-drake'].pool
 });
-export function relayKit(partnerId, selection) {
+// A kit holds three moves; the 3v3 trial (RELAY_3V3_PB_TRIAL_20261130, Owner 2026-11-30 「我們帶四招可以嗎」, as the
+// reference's four move buttons) holds four. Past the default moves the partner's own pool fills the slots in order.
+export const RELAY_KIT_SIZE = 3, RELAY_TRIAL_KIT_SIZE = 4;
+export function relayKit(partnerId, selection, size = RELAY_KIT_SIZE) {
   const allowed = RELAY_LOADOUTS[partnerId], base = PILOT_PB324_KITS[partnerId] ?? RELAY_SPECIES_KITS[partnerId] ?? DATA_ARENA_KITS[partnerId];
   if (!allowed || !base) throw new RangeError('RELAY_UNKNOWN_PARTNER');
   const moves = [...new Set((Array.isArray(selection) ? selection : []).filter(id => allowed.includes(id)))];
   for (const id of base.moves) if (!moves.includes(id)) moves.push(id);
-  return { moves: moves.slice(0, 3), ultimate: base.ultimate };
+  if (moves.length < size) for (const id of allowed) if (moves.length < size && !moves.includes(id)) moves.push(id);
+  return { moves: moves.slice(0, size), ultimate: base.ultimate };
 }
 // Three pilot characters have visually reviewed slots. The other anatomy-based
 // mappings remain provisional; new art does not change simulation or species IDs.
@@ -101,6 +105,37 @@ export function relaySequence(partnerId, moveId) {
   }
   const type = relayMove(moveId)?.type;
   return type === 'LUNGE' ? p.melee : ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(type) ? p.ranged : p.burst;
+}
+// 3v3 trial (RELAY_3V3_PB_TRIAL_20261130): which of a fighter's own arena attack clips a move plays. Contact moves
+// swing ('melee'), shots and beams fire ('ranged'), ground, area, self and ultimate moves use the big 'special' pose.
+// A set without the clip falls back to melee / ranged by move type (reviewedCharacterAnimation), and a fighter without
+// a reviewed set keeps its body form's slot (relaySequence). Presentation only.
+export function relayAttackPose(moveId, ultimate = false) {
+  return relayAnimPlan(moveId, ultimate)?.release ?? null;
+}
+// The 205 fighters' arena sets follow one Pokemon-Arena-2D-style body plan each: move, idle, melee, ranged, special,
+// charge, hurt, faint, win, sleep, drawn in five headings from the four-view sheets (three mirrored). A reference move
+// names its action frames in that same vocabulary (pb324 motion.anims, e.g. Charge > Shoot > Idle). This maps them onto
+// the fighter's own clips: a leading Charge holds the charge loop through the windup, the first attack frame names the
+// release clip. Own moves and basics (no frame list) fall back to the move type. A dash never plays a shooting pose.
+const PA2D_MELEE = new Set(['Attack', 'Strike', 'Swing', 'Slice', 'QuickStrike', 'MultiScratch', 'Scratch', 'Kick', 'Slam', 'Lick', 'Double', 'Bite', 'Punch']);
+const PA2D_RANGED = new Set(['Shoot', 'Emit', 'Sound', 'Sing', 'Shock']);
+const PA2D_SPECIAL = new Set(['SpAttack', 'Special0', 'Rotate', 'Hop', 'RearUp', 'Stomp', 'Twirl', 'Dance', 'Pose', 'Rumble', 'HitGround', 'Tumble', 'FlapAround', 'Hover', 'Shake', 'Withdraw']);
+export function relayAnimPlan(moveId, ultimate = false) {
+  const move = relayMove(moveId, ultimate);
+  if (!move) return null;
+  const contact = move.type === 'LUNGE' || move.type === 'BLINK';
+  const byType = contact ? 'melee' : ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(move.type) ? (ultimate ? 'special' : 'ranged') : 'special';
+  const anims = (move.pb324?.motion?.anims ?? []).filter((name) => name !== 'Idle' && name !== 'Walk' && name !== 'Hurt' && name !== 'Sleep');
+  // The release is the first striking frame (melee or ranged); a lead-in such as RearUp or Hop before it stays a
+  // lead-in, and a move with only big-body frames releases on special.
+  const strike = anims.find((name) => PA2D_MELEE.has(name) || PA2D_RANGED.has(name));
+  const body = anims.find((name) => PA2D_SPECIAL.has(name));
+  const named = strike ?? body ?? null;
+  let release = named ? (PA2D_MELEE.has(named) ? 'melee' : PA2D_RANGED.has(named) ? 'ranged' : 'special') : byType;
+  if (contact && release === 'ranged') release = 'melee';
+  const windup = anims[0] === 'Charge' && named ? 'charge' : null;
+  return { windup, release, source: named ? 'pa2d' : 'type', anims };
 }
 const styles = Object.freeze({
   storm: Object.freeze({tint:0xbfc4ff,texture:'relayLance',cue:'ray'}),

@@ -100,7 +100,8 @@ export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn) {
  * [player, rival] bodies; effects call back into the simulation so HP, TP,
  * cooldowns and dashes keep their single owner.
  */
-export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }) {
+// `superCore: false` (the 3v3 trial, which follows the reference: no field objective) keeps the super core dormant.
+export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, superCore: superCoreOn = true }) {
   const theme = RELAY_FIELD_THEMES[map.battleFieldId] ?? null;
   const R = RELAY_ARENA_RULES;
   const zones = (map.arenaZones ?? []).map(([c, r], id) => ({ id, x: (c + 0.5) * map.cell, y: (r + 0.5) * map.cell, radius: R.zoneRadius }));
@@ -132,6 +133,7 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }
     emit({ type: 'ARENA_CLAIM', kind: state.kind, team, x: zone.x, y: zone.y, amount });
   }
   function stepSuperCore(dt, roundTime) {
+    if (!superCoreOn) return;
     let activeCycle = -1, cPhase = 'DORMANT', cRem = 0;
     for (let i = 0; i < R.superCoreTimes.length; i++) {
       const t0 = R.superCoreTimes[i];

@@ -12708,7 +12708,335 @@
     "src/championship/presentation/vs5/battleArenaLight.js",
     "src/championship/presentation/ranchGroundContact.js",
     "src/championship/presentation/grounding/sunShade.js",
-    "src/championship/presentation/grounding/facingTurn.js"
+    "src/championship/presentation/grounding/facingTurn.js",
+    "src/championship/app/gamepadInputMapper.js",
+    "src/championship/modes/dataArena/dataArenaChain.js",
+    "src/championship/modes/dataArena/dataArenaRivalDraft.js",
+    "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
+    "assets/production/ui/move-icons-pb-r1/move_pb054_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb073_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb078_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb173_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb232_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb278_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb025_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb269_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb235_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb009_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb185_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb186_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb001_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb127_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb234_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb236_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb240_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb077_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb134_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb210_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb275_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb131_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb062_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb064_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb021_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb020_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb035_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb067_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb091_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb093_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb188_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb194_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb130_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb060_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb084_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb158_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb068_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb094_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb095_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb098_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb099_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb101_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb193_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb238_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb036_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb063_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb282_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb061_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb065_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb066_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb100_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb096_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb318_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb144_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb305_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb147_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb249_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb016_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb148_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb145_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb125_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb014_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb113_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb143_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb146_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb149_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb022_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb153_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb175_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb231_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb111_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb037_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb057_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb079_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb087_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb088_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb116_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb229_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb230_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb283_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb046_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb220_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb243_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb029_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb045_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb013_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb179_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb024_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb106_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb132_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb257_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb069_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb023_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb032_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb042_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb056_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb059_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb076_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb082_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb089_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb109_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb124_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb126_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb128_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb135_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb136_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb152_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb154_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb167_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb170_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb176_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb178_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb196_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb233_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb255_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb259_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb260_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb277_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb279_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb289_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb291_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb301_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb040_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb015_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb031_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb151_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb155_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb251_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb085_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb102_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb107_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb119_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb121_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb239_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb244_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb267_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb276_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb293_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb177_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb133_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb201_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb217_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb248_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb049_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb190_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb043_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb197_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb294_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb191_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb303_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb044_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb123_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb092_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb263_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb156_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb019_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb157_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb163_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb205_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb207_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb209_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb246_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb247_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb228_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb047_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb189_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb112_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb192_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb245_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb281_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb264_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb071_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb038_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb050_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb053_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb142_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb206_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb292_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb302_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb271_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb212_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb198_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb090_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb051_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb169_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb286_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb070_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb204_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb213_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb214_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb218_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb324_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb129_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb184_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb225_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb227_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb280_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb005_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb008_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb017_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb018_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb034_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb039_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb058_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb104_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb108_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb180_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb183_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb211_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb273_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb287_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb114_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb182_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb086_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb118_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb215_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb216_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb081_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb110_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb164_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb166_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb195_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb226_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb254_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb258_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb262_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb320_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb323_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb203_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb080_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb252_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb268_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb297_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb298_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb308_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb055_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb296_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb300_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb317_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb172_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb295_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb299_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb103_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb187_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb285_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb312_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb041_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb311_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb313_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb010_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb011_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb012_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb165_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb314_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb315_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb221_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb138_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb139_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb241_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb265_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb309_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb310_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb316_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb027_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb105_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb256_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb003_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb075_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb052_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb222_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb006_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb272_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb002_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb028_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb319_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb048_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb072_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb237_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb250_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb290_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb026_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb004_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb140_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb007_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb141_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb181_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb304_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb137_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb224_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb284_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb033_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb159_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb202_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb174_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb199_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb321_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb171_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb208_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb161_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb074_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb097_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb122_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb168_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb242_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb306_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb307_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb322_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb150_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb288_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb162_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb219_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb270_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb030_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb083_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb117_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb120_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb160_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb200_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb223_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb253_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb266_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb115_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb261_64.webp",
+    "assets/production/ui/move-icons-pb-r1/move_pb274_64.webp"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -57712,11 +58040,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "2af151b5237f61594575d44c02b6580e5ed6c5525c860f7b3bfd8d2b5905da0f"
+        "sha256": "113a7db26976cc6a68a19b31888ca0961ab95576e79fe6f32def5da30b76b39b"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "0762d41224bb3368fd92c7e6c8756e4c7e647525fa0f248b99a086d2350a8cbb"
+        "sha256": "fd3a8d7a2599e828c8caf0200952bff31372dc66032540d1324dc0209d1bc005"
       },
       {
         "path": "src/championship/app/daylightSkin.css",
@@ -57732,7 +58060,7 @@
       },
       {
         "path": "src/championship/app/elementChartModal.js",
-        "sha256": "261c694a27e037f7fad7cb0f6daaf48da41561238596780d5c907ff544e063df"
+        "sha256": "a86ffc80405151346fd32858abbb1f3760a0545ba0a16778d7f281287d1b63ef"
       },
       {
         "path": "src/championship/app/facilityBattleMobile.css",
@@ -57828,7 +58156,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "5fcb92afbf9f1fe8814c2baa347e4937d622afe761513e9d40981c6a44af54e6"
+        "sha256": "fe93ae5b28fd3ef692f7108499f25320594c7b6cf89fa9758548910d539ef84a"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -57852,7 +58180,7 @@
       },
       {
         "path": "src/championship/app/moveIcons.js",
-        "sha256": "1c41ba64b3c1d3c21b35f759345869c5b5a9b5ffd1cee4bba77ed05d81b20789"
+        "sha256": "bf3ec64d0aeecc8f359a016b49f42f138d67bece0ae29ad52f8dcc2158f06bbc"
       },
       {
         "path": "src/championship/app/nativeOpeningState.js",
@@ -58948,7 +59276,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "ad1317e5ae7ba589dab0808b90016f4f2d1356e5ba53f5fa56206ca23186eda7"
+        "sha256": "dcfdd8f2a3ef37b5479b1f590f2468db1d8fa97647797d0a4547fb3789205c9a"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -58956,11 +59284,11 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-        "sha256": "cefdcb96caa1d4ce98ce4863adb05bbd50cf8e212559606551837b6bfcc0c52f"
+        "sha256": "97f56b58a45a4b657b6fea17a7ab9fed52a4a27d1fa3c0a9581c496ccf871add"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
-        "sha256": "b0a5e40910abf79a7ce81aa089839f08aecaa039afe5998707443b4a8c9d5a62"
+        "sha256": "311428031e0f53a226d2c86b0f22c4ab04f61c5b5e349ea69d3c5a799ff532be"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayElements.js",
@@ -58972,7 +59300,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
-        "sha256": "2b30b5c1b141249541b13fc644d756411805b4c479c07efb91a41fdb33754558"
+        "sha256": "8476d5e3591304a7fcd416a282b31782020c777299398237eca9e18e12c9db98"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayRoster.js",
@@ -58984,11 +59312,11 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSave.js",
-        "sha256": "6704c6fa221d4c7d1c2c73d2527cdaf16acd09a9b7b3b58ebf9034008fe37ea2"
+        "sha256": "d6e9e432c1dc4e8ec7a0b16a8b94a315c4ed42f139304529a4e1ac44e8e48d54"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "d21b98cd268d61a0e14104dec2bab8e65a8ebcf49b680355dfa2d935cb6fa15b"
+        "sha256": "d7511e94a7782430918c9e54ce44ef4f6af6e0a5c298fca6799350adcce0fb0d"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -59192,7 +59520,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
-        "sha256": "570e31dd8fa5d97ee908e88694082c6a682b826969ba7c7909407949b6cb4a6c"
+        "sha256": "c4fbe5835a0b59dd7e3a9f25cb343d7db60a3c2e35dc44463f51debc4bcd4798"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
@@ -59236,11 +59564,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "ea316b226df36a4a3c871cc0e50d02607c9c01e32e54efab87cbc149facacad3"
+        "sha256": "b772b0b98397bbfeed0757a6cc4da0cb45f39ce599a9ddf3daebbfc16f8d60ce"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "223c1429f7f022814c6660d7057f91ccfae781e2300ea0a407e243317f173a5b"
+        "sha256": "73ec85709f6e39d59d5c14c28a095a45a4e0f608931fae12af20d60e41bf3f15"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -59580,11 +59908,11 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-        "sha256": "31e37a90505cb069eb2aead3dbe0099bccd0b63c4ed42a5b761f163f5cd70e79"
+        "sha256": "2728a1d79b8dcd6e120985c9d27b39d44d27c615aa6bc980f2716a08c2cb5414"
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "c72cb720cdf4bcd5f632c48fc94b2e2049ed6e774d8c588c66bd1a85e025a69d"
+        "sha256": "735dfcad3af891a41baa546f376d33a6265af5526ae91058538b11114da971a5"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",
@@ -60224,7 +60552,7 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "0e537ea2d88cd2c9e66e7b6f4b1528dd7e9e4f0510fb4e6d5fd3f959074682bb"
+        "sha256": "31a99b64c1345c468f4e1cb4651d7c27edc30fc048e78eb711d03c9ede0d2d08"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -60745,6 +61073,1318 @@
       {
         "path": "src/championship/presentation/grounding/facingTurn.js",
         "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
+      },
+      {
+        "path": "src/championship/app/gamepadInputMapper.js",
+        "sha256": "a867f44150fdd81425c5b9aebbde4f32d538841e419309dff9768ff515105d2a"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaChain.js",
+        "sha256": "3b75d9e3e84ef13913a896c09dd08f94dbb146c23290a5a372d611a4617ff23b"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaRivalDraft.js",
+        "sha256": "ce9547e5eac4141703c142aea96b961ae6793ece302d98e2cc656a74d190fcdc"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
+        "sha256": "e0f92a36629f18bded6649947291c6b8e56bfb468d7fa17bbf2cc30d730f71d1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb054_64.webp",
+        "sha256": "2320f458af63e29a75cd302469ac1ad54fccefa4f76f459a78b56890906d47f2"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb073_64.webp",
+        "sha256": "b0da0ebd6da9fc2b5c86dbe59af3bfbb43d140435f32fab0957b637b5fa0893d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb078_64.webp",
+        "sha256": "29e03cf5128d77436ffbe97de43b4467f023fae6797317222844a83f07f79c45"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb173_64.webp",
+        "sha256": "33554393f4d638625161774c20d537a0cefd879a31866e9f4f56be773d553b40"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb232_64.webp",
+        "sha256": "310fe2d99a033af7f637c30ee7119e9a1e1f57a77a7afbe6459ab56ae46580b5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb278_64.webp",
+        "sha256": "94bc754afa6ec1c11f44d55bf3b4404e80a1e00df50d3a00c99780aa20c15203"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb025_64.webp",
+        "sha256": "a0a4876d5cefa2bc24f4d8cf3ce5b3db40def47acb6ca00f5c4593279f38a60f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb269_64.webp",
+        "sha256": "89a705f2c17df829e8647e53e32114fce9f5eb2eda597c35413ef147c4438f46"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb235_64.webp",
+        "sha256": "89843d50dc543565a6b6651683d0b9fcf95ab4aa93263057dd3643c03d5a50cf"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb009_64.webp",
+        "sha256": "a10f7cf62714d16fa920ca76f7ebc5e817263818d0f05d20b881152093a99df9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb185_64.webp",
+        "sha256": "8cee70d1494d02fcabf20360e2dcf7e641a2b7690926c13c8188cd5abc4cea34"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb186_64.webp",
+        "sha256": "192838c146f177b06c48eeba0e328d55d665e416f3f87844fdf2299938c74da7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb001_64.webp",
+        "sha256": "21c9e47da794606606b1354cf72be05214ed0f0211266b3f0cde6cf6a949f917"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb127_64.webp",
+        "sha256": "46c49c180736dbd4c6706b2c21987bd37532fd0e02ae6a4b15737334ed75c1ee"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb234_64.webp",
+        "sha256": "cf4f1e4d82be105e4243ad7aa2a35fb73c591022f672cc39f1ee06cb75155edb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb236_64.webp",
+        "sha256": "7dc6fd97f90dcccef1cd7095e2918c870787381f90f9cd03560a7fb058a1a3db"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb240_64.webp",
+        "sha256": "d9a6728b8dc463636cbc930a210ecfe91ec7de4b989c849671a3cd585d8ee2e2"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb077_64.webp",
+        "sha256": "8884764629e96179b02f7e16b83b6f94ec85d64d13be0c8cc34b84036e4af861"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb134_64.webp",
+        "sha256": "6af9721c8610ced804d4c78c2672bf0c597c96c617f93b8848ebb3cfe70420e5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb210_64.webp",
+        "sha256": "6d4d898bc48824efba0c4b0924cf1432ea7be29aa35d1fa17c2b2e4f9866ccda"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb275_64.webp",
+        "sha256": "446246c8c1a6f8b8afbcec1089d2b9d37d77c10a39507a1315b219683f6ecde1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb131_64.webp",
+        "sha256": "8a29222d34395597ff260eec13c47d929718248c8e8fe6d333b876bb68414b93"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb062_64.webp",
+        "sha256": "17538a46550e9f196db3d697640557a4aefee8a3fe2448b4d0e8a4c9f00c3052"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb064_64.webp",
+        "sha256": "4d5a9732dc034410ba07be9755953288dda82c2ee9486869490b740d6c31eac3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb021_64.webp",
+        "sha256": "0aefa15e8b111189abce05f7010062cb6e4a38ab866ccf5ebff46877cff56d9a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb020_64.webp",
+        "sha256": "c88a21d485c9da18aca33a52f3ae834c94004ff58072668a518f926bbb1aa82b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb035_64.webp",
+        "sha256": "659d15f937532ff7deb32e72650e98a91e10f698b4008653d05b454a0112c2b3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb067_64.webp",
+        "sha256": "02373ef4fb82e84cf6536d83eeeb07c4cd2f946111ce235119fa6a6f40edc796"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb091_64.webp",
+        "sha256": "bc206fc359306a467a394eb8c81cce2567798b2174a29e7f73f45998f78a7f96"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb093_64.webp",
+        "sha256": "65e14e763ca1335b1ff5186be3de41ef6fb88338c7c3afcc11c67d99286def59"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb188_64.webp",
+        "sha256": "ab703d1f5bd96c56a0d7b534bcd246f8bc478f1b7f0d2bc002c263659546d95f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb194_64.webp",
+        "sha256": "cef9a5e1f484deda5596eadfde6da3c99c76cb89feb76ee3f185206e196a7054"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb130_64.webp",
+        "sha256": "3dd4cac570dd8bb79dbb836d5ab0c9d80876f08669d5e5d5f6b55d28e15aac0a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb060_64.webp",
+        "sha256": "85ea157140240329145dbf2589e001778cb0f4eceead33126e353f7f6ca328d4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb084_64.webp",
+        "sha256": "1ce2ced629cec1bf3eded6969266a4ec4a455846da25f1858bb58c6ce4bb301f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb158_64.webp",
+        "sha256": "6eaf847ded672e61c6969b450f3420e51f3e907fb623981c80b8ecb9960739be"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb068_64.webp",
+        "sha256": "79fcb121ad6c5ae12ae18f59eade6552ce1fbe883357ad6e5c108edffbd72321"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb094_64.webp",
+        "sha256": "28afb1f4b16a42baa59fb7c6ae38c88e909721df504550c846ee9faeabb0ef24"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb095_64.webp",
+        "sha256": "a2d6469a7f48ea187415394cf08336e31915d44202bd4d57e1aea95fabccf0f9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb098_64.webp",
+        "sha256": "89572ad664f497198648d9fc619540ec34c4b13b0d2d0fb739e38a8cfebe3148"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb099_64.webp",
+        "sha256": "5a460e8c5bf4cdec86a3a0bd98dd7f9bfee2e40cd6d70eb508c388afca37d255"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb101_64.webp",
+        "sha256": "5be54c74a4cf07858f2c12907cc9b0aee3ff24461bf0330ff789bb3041f3c1b4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb193_64.webp",
+        "sha256": "276e183ac417a6850c8fe62aca82f01388eef0d6f44764660d8fc92767c1bddb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb238_64.webp",
+        "sha256": "a821712a7c5210245e084c69f250976c983ceae3a9f1e3b4beb1368e31393425"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb036_64.webp",
+        "sha256": "36c41cc81a99b03421afae378815bda9626532f2f901bf26aad09724bee56c9a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb063_64.webp",
+        "sha256": "54a351dfc64a8c4603b6891de8b3dc92ed5a8bacb3737064420e572e9c3683c0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb282_64.webp",
+        "sha256": "a5a229817f5a900bd30e575cd193909469e15bc4b9b67b888f337eed76c832bd"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb061_64.webp",
+        "sha256": "dbf5d013636c3f9069ab0a3152b41137113b99bff909856bbac4c4c9233b141f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb065_64.webp",
+        "sha256": "a6af72511647eacb217fac098b48d571845db4b04552878132f59dc54e94ca26"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb066_64.webp",
+        "sha256": "6c4f38d8f2fb3ce1bf23c5bffe568eb4035e99f54bf274a03ef2f6cd333b1172"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb100_64.webp",
+        "sha256": "a90165cd13bb0c2ffcef3ce393ac7d403af709ee556d4748ddce398608c12812"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb096_64.webp",
+        "sha256": "fd7515da3c0f72f74c62bc3bc15d1a9f35f35b969f0b458d0895f77a8cd05261"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb318_64.webp",
+        "sha256": "51035f6487968d8df787106b9974fb4734ddabedfcedf43d530950583cb751d1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb144_64.webp",
+        "sha256": "844d005abcd48ae784e2ed7440ce1606f7e0caa204b2afd77f384397d4873bc8"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb305_64.webp",
+        "sha256": "73ee1a0e96188c34c0f97539f10ad4250e20dbabef466c5ecd3917a526c87508"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb147_64.webp",
+        "sha256": "188cbb724658d5e5b88e2743f4a7cff38f165a9b05f7ea293a2c8290efd5b414"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb249_64.webp",
+        "sha256": "e5942bf69223456b779b2a5145cee5c7d0d46f04c40f70805975836c76365058"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb016_64.webp",
+        "sha256": "dc86a16bbcaf866a051ec7ef80a8db58f2f562bfc3a95c53d5e90261219fcb37"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb148_64.webp",
+        "sha256": "8ee60dc425a6672f41de46ea6c2a907842861b8853f74382619d0701355a0890"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb145_64.webp",
+        "sha256": "d8a0d5a83cd7b04e05e770ee010f5c077c5411d7972a52114f6baa35b0dacd71"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb125_64.webp",
+        "sha256": "f771a0a06b6b52e7b02b79eb5f80920bc4c961969ca06d4b549905a4a16b25f7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb014_64.webp",
+        "sha256": "bd88878e6ffbbb4307344aacc1acb1d2563d066245a8355fbf28b4ecdf51356f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb113_64.webp",
+        "sha256": "0523204ab006275d7ed03776ff104938c1b3d9a21ee7018c5b26701e66b245d5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb143_64.webp",
+        "sha256": "fd3735b192e537b8975610a666b7de7c3bbd2d8894f872124a2f67a788050478"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb146_64.webp",
+        "sha256": "496e23dd882b6034aa1c57302f840b4645ad2799c07ccd72ff8624dd1595e9b9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb149_64.webp",
+        "sha256": "9e9ab83b2d5c1f570fe0673e579d0e42c14751a285f0602746ae2a68e60585f6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb022_64.webp",
+        "sha256": "6a74c36fc195a132d73fed0f10e78fb44a954cbe99be740fe8424997c6eb4a89"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb153_64.webp",
+        "sha256": "c1594c3fc0e3762314eadcdfb405b04ebd3342c2a362f97591ebc101a7926564"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb175_64.webp",
+        "sha256": "182e37aba8ed50aa161ca7f14501fcfd28fecdfa0fb78bc9dda795ee2d381540"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb231_64.webp",
+        "sha256": "4d3b6372b0b3f3478514f0bc00424d9a2a2e25c4a74fec453249aefd7ddfb328"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb111_64.webp",
+        "sha256": "1faf160ec40752ff156fa4b28a04bb0d52888a9644bafefd23943671ddb6d857"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb037_64.webp",
+        "sha256": "e125642f2c9df8d4aad2e2ea351c80c9a901516966669ef263ff0190eba21b3f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb057_64.webp",
+        "sha256": "a04ece3070d28355a0eea50b9ef034ccc7cf0a2f337bc44dbd1861a633896bc4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb079_64.webp",
+        "sha256": "8b1a7bfb19132ebd26eb705f5ffd91a890b166f2540b1200a1204dea65d24c7f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb087_64.webp",
+        "sha256": "257ed8570211c3745e8e90ba60bb152517ac9dd1aed8361181d157f7f957b567"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb088_64.webp",
+        "sha256": "985857e41c596e9b74b5667b12c6ece20b1b549f274cbc1af0d9c364e05ea8cc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb116_64.webp",
+        "sha256": "8511d1b7da2637ab68b207b5ff8a996bf0e83ed2a53647064e5f39259caa9d47"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb229_64.webp",
+        "sha256": "8dcc18e05245abb339d5c640166bd1a459e73c47deff19e5416e6ca29ac64cc4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb230_64.webp",
+        "sha256": "623edce1d3ea19943f7f67ba4c5e2f18a715bd203491256dbcaff583f24f10b4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb283_64.webp",
+        "sha256": "a71d1ec4945b68757455e114f0b1bef51934998d98d2876ea52c7ea9055b71a1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb046_64.webp",
+        "sha256": "80fc40eedb492a2e79010645596a9a895c4508d4a50ad855c1ef68f39ddc0e25"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb220_64.webp",
+        "sha256": "876af77b6f4b2f3744cda811cb2f2a476436a1aa424ad9ee7032bb1d6e24be20"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb243_64.webp",
+        "sha256": "9513dd5e47160d1dcfee6aa2241464e0c12ca602fa0343da673ffb04224d6b03"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb029_64.webp",
+        "sha256": "17e6568b607a75a1f6ad4296cb6bcf8358fb2db8e3c2be95f3d6fdf912ef4aa9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb045_64.webp",
+        "sha256": "c9e2d7f3208a3ad08e91f3347ced14339086f7e664cdb9cdf50091be83bd81b5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb013_64.webp",
+        "sha256": "0a382ed04f84e83f1275fe7e8d61c257d3c396198846b1e1c261daae19da9ade"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb179_64.webp",
+        "sha256": "cb3b937686bcd46e4c38d1bd8bace40dc8c13c5cfd01ef12d57b01d597824234"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb024_64.webp",
+        "sha256": "a3df9cf0ea04d1b25d2c2f45746eaa69d96c960d027c6e7d2b01c2c4e278dd7d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb106_64.webp",
+        "sha256": "522a7bd4d8b27caa021399d7fc9b2815e41494a42cd716042c555fd07c4649ee"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb132_64.webp",
+        "sha256": "64ba69f0ed8eaf45875429a50b6446580dcc788c865af49d6e4eededbfde8872"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb257_64.webp",
+        "sha256": "871e828156c3ed344105aebdc801d17ac2409746ff75dcac01d9b0106a080357"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb069_64.webp",
+        "sha256": "02d1f56ce522296aceec5ccce7caf8c227df10eeb898d0dc8325956fefa747da"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb023_64.webp",
+        "sha256": "64f559c042ab085ce37f6c6c186b0d2e7d34cad4d5b0516ccca86b3d308a7bc0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb032_64.webp",
+        "sha256": "f763274369c53a496125b3efeef9470a1a14c3434997c5639d590ae1f678679b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb042_64.webp",
+        "sha256": "c2f3fc890ecd46f60093c79422d24a4ce8e693458457b59668d74a81ab5f44b1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb056_64.webp",
+        "sha256": "dfff0c81c78934e7e486b457754ab3a820f65749136068a58c9e6b4ae8d9c294"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb059_64.webp",
+        "sha256": "cd7eeb19234e03c777f011e694bdd6f4d45ba1858b3bab985f9995af9ceb077a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb076_64.webp",
+        "sha256": "8d7414ffe132e0ed9132da2b82baf49990885cfa5f5b16b830f8738ac4f08aab"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb082_64.webp",
+        "sha256": "96d6ea18e0254edd7ddd7ba0569c5d40ad94d1f5c069ee68cc06b00aceade2cf"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb089_64.webp",
+        "sha256": "2737cfd217aed042489fbe2cee2de2440b9f5d0728baef541a897d6e5e45795d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb109_64.webp",
+        "sha256": "29104c623254af3a8e5d2a20ca362d45c96dab88e8b9e58158fa42c7ab8e9210"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb124_64.webp",
+        "sha256": "14a63c245c6aa90a9b1626d149a3954f475600db2c69b5212023ccf543192fad"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb126_64.webp",
+        "sha256": "e43fe76bbc798c780ce0c065b8a851d6490d4a818f298e65d6728504b8664403"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb128_64.webp",
+        "sha256": "268a783042d4337e907969367a9c8ac14472fb4411418d92547c2a67aae08bdb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb135_64.webp",
+        "sha256": "8c204908a0c344415f3c8dce68fe45eb6896e8b8359df7e87270912e88d57eb1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb136_64.webp",
+        "sha256": "c53119d791b983a17d545fae9af02740bb2dfae136c01e688a6649d940c60a33"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb152_64.webp",
+        "sha256": "c41fa893d73ca5dbb83cbc950448d7c4cd723990af1acf316d40300d9fa139d4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb154_64.webp",
+        "sha256": "d12eec3ce4385f0fb5f48422939307d6223dc2299ccac49537ce45279939d39f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb167_64.webp",
+        "sha256": "1fcd015eda5f68fec4022adcea960f181700c93052d5d9376cb09d3240269dfd"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb170_64.webp",
+        "sha256": "0f3e304420f8f9585f15ffba894131a0e4d0770ef1017854186ceaadc54e81a3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb176_64.webp",
+        "sha256": "450c9b3cdbc514596cf3d61f3ca40df6d0f61092391f3759b41e58b2736f72e7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb178_64.webp",
+        "sha256": "03341997f344c28abd9e8ea61fc7ebfcd396f2e8a220d8e0cce5d10efb654317"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb196_64.webp",
+        "sha256": "2d48bcc0e2686f2e324a1f2997943d967c088cd259c9b7646955c2dadfc1a093"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb233_64.webp",
+        "sha256": "8741f9f71c7c4d54f577c2ce01baea92cbbf82bc8175261de0417e138c7689b4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb255_64.webp",
+        "sha256": "b7476d392c89b6bd2788367bbead1151b997faeca575fbb009057008d17335bf"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb259_64.webp",
+        "sha256": "441ffcf4c78ab4763017bc6a3639f1b41d7d1cb110fab1ab81cde2714886e3d9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb260_64.webp",
+        "sha256": "eb6958c80099e63e4da3f3709011b883f9773f676ddb1e5ca08ce06299570335"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb277_64.webp",
+        "sha256": "014134bdbb2ba4bd85e37c9c0a5a28812af0f12f2e139f0fad737123bfe82658"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb279_64.webp",
+        "sha256": "cd29f946d9ef90c513fb82fa08574cc9b481c299c921b66fa4d082cef8c53bd8"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb289_64.webp",
+        "sha256": "fbdefed9dd5c3557c32f7596a5612010b566207eebd9f941349dc7a0b53602cd"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb291_64.webp",
+        "sha256": "929c4adfb70bbc5163bb8aeb187935aae246cf8d8bc7109a934d242902df0c0a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb301_64.webp",
+        "sha256": "d1bd4196eeb59efd38625079cbbdcfc7dff2794d8d8d4762b4d163a1ea9c0b6a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb040_64.webp",
+        "sha256": "4a8c2236c2a80572008e6a0b38aefbe06638ceeaf447f96feb308ad19add55f6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb015_64.webp",
+        "sha256": "e2df99d95a7d012993fc8d0883f3794a304a2647bdc0bf015ff84677aadbc9ef"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb031_64.webp",
+        "sha256": "c65019dacbc9e7fe9cae9fe74ee2c53f993c5cef822ff77dcf145b66429cd4e0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb151_64.webp",
+        "sha256": "b9df747df94d53194ff22babd02fe8482aaa7873ffe27face6f7d6f1339bd59d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb155_64.webp",
+        "sha256": "b7dac62fb77191733f9364fff2259a98353ea1fc3978b80f6befebbe30c725b1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb251_64.webp",
+        "sha256": "35ebcce75c78a5273aeefca347426635670d982720309014b5578287ec738a33"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb085_64.webp",
+        "sha256": "4dd5ae6277fa3d85e6e5eaadcadaf4b9822aa912fc0f3357db08d01392342fec"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb102_64.webp",
+        "sha256": "2dce9c3d6977a1ee3c02c0f38d512be2faba84a8a8e2a29dba61122d2dffff2a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb107_64.webp",
+        "sha256": "b3b90d24c4fc370892d4fc527c6470bcb8e11a84c897bd035b44aaef183a0a5b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb119_64.webp",
+        "sha256": "f99732377a680339a6911b0308bbece8664e92a566c137cf8eb4ebcdcd2fddaa"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb121_64.webp",
+        "sha256": "7f1c85d89994fa02ba8d5b138939ccc2dcf1c80464a9b92dddcd41600348a6e2"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb239_64.webp",
+        "sha256": "ceeb72578f004941b84b14a5e8ad4ff2c631e738c0a3e499288bc0628f085132"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb244_64.webp",
+        "sha256": "d0c69068ace6c383cb82b558710594679cd8a9be3d00f4f2ac6abfc6e1550c10"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb267_64.webp",
+        "sha256": "b0fe1824b3c4a105f454e41ea945c9452f12cb462607606346d0afee9d08c7c9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb276_64.webp",
+        "sha256": "b00bd004fa3b324c9ff2106aaeb657dd0c3a0b8dae21689d915b801ea6f4d104"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb293_64.webp",
+        "sha256": "6e57beba7d24d40e5013a61c1fd1db8ee8054281a621748c1e0dd2c60e6e7a47"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb177_64.webp",
+        "sha256": "48ed87f24e3fc8ad7d5406ce0064db821759b5f9ca395c795ed0eea97cd9c7b3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb133_64.webp",
+        "sha256": "614663f25495b37bdcc616310854f8671ba788c44021b260a3ea18f31c28eb17"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb201_64.webp",
+        "sha256": "df12d1039eed0e07937d02450e4429b939fb81633e9f2a9f0545de8d54e1be34"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb217_64.webp",
+        "sha256": "6f3939963b97f83c1e1a55f660df6f5acfae1cdb3a90702446f68d1cc3fe245a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb248_64.webp",
+        "sha256": "706f96e46d587172f2708c0a0fedf08b1b1d38f02cabaa5d54cb8c91d0601f7d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb049_64.webp",
+        "sha256": "6196158b67975c0accfa34e83d5b82bc68462f1cef4c129fd205f9a5747bad39"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb190_64.webp",
+        "sha256": "88152f9683029547f02b867869f374c876dea8034930a5424d0d6caa66f90e4b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb043_64.webp",
+        "sha256": "07d6648c54e7ce8dc3d7fcd70593311831e5655dfe953ad804c43e420378ea61"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb197_64.webp",
+        "sha256": "2e95bf397719d10aa3e6667e03fff86f163a8f8cf924fc53dc41ef855a9f9781"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb294_64.webp",
+        "sha256": "99bf46c71780f875cdca261e1bf46fa7bad036bc6873a05e731728b31ff75f2e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb191_64.webp",
+        "sha256": "f430543f6414184aa2518bbea4582157cd0d96b7be8c3983cc44d3290575dfb7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb303_64.webp",
+        "sha256": "15e0d9a7d8e3763d30f1983646a48d6b998622798ff5dffe2fce5cf4e4dcf534"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb044_64.webp",
+        "sha256": "b3f4e500601e206d6b66016438fda6d06eb2446eeeabb393f124c801137b917f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb123_64.webp",
+        "sha256": "b303dacf7e65a180e90cf04bef67e7414af6459a8a461d69335aff525e481c4d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb092_64.webp",
+        "sha256": "27c5e161e7d36c1a534bf5dcd71b1d4967eaf0fbff8e1580dee2662ada661273"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb263_64.webp",
+        "sha256": "b41edfba6dce85f5f254c9a7e86875da296a9867a3c106f99c0b5338b92c51bb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb156_64.webp",
+        "sha256": "0a40decbecb455ab0561eac6b969a8c60e21848f0a82e415c32e473a86d716d9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb019_64.webp",
+        "sha256": "cf370e5a0644b264f56d6c01ba79113fc968b3fd984644d87472795aebc00f8f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb157_64.webp",
+        "sha256": "66478559f91fc96714e872e4b21d3588e32186f06e38365b34eb78c9e5c78a29"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb163_64.webp",
+        "sha256": "9400a46be2a8cdd8778f8ac2212eda6d74f87968ebd4614249a646944178d803"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb205_64.webp",
+        "sha256": "36a42432a2908c1dc8e4b56dc6a2dc03d5fab8dacc602b0b31bc939fe3670db4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb207_64.webp",
+        "sha256": "1dd1fcb2928591027a513533f84d604872fbabd654ec5c3ed0daf4f1a635b5f1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb209_64.webp",
+        "sha256": "10e4b7a67d49549e88eb99c99aeacef3b4969792149892f77597059d214326d5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb246_64.webp",
+        "sha256": "62fc805154684056fc165258f8e67513d786b36acc9bd4b0fe7c0c28dd46b35b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb247_64.webp",
+        "sha256": "742fb2523b1103729026885ccfa4ab9d8f6175b8145987bc67bd8c2fba364952"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb228_64.webp",
+        "sha256": "476a38b259104a47cf55f829d231c26f7ab0c7922174f32f176b596046ea9524"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb047_64.webp",
+        "sha256": "d9f468da7ee2b018bf16e0d95cd584be595237efbbd27e222ed230eb6af87fac"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb189_64.webp",
+        "sha256": "67d0ca221bf4f82d4ab672df43130dd4c524fec85fd4feba66e91f166b2d4528"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb112_64.webp",
+        "sha256": "67319849ef47866c4ab9b74f2f3430d97a9528efc6bcc8b4680963d4baee774d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb192_64.webp",
+        "sha256": "d62a5ec5fe85ac13f6a7043a427eee72150dd40212ec52f66422ff8a1a5b066d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb245_64.webp",
+        "sha256": "1d80a3c1d73144866eeff6af4c21ec09128c3b829d405baa7f84c2c0de34c585"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb281_64.webp",
+        "sha256": "ac48a77048bac783b4ec9b3413aefb13d5d0b4bc3e24515ba9588a83f5b39361"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb264_64.webp",
+        "sha256": "0b09d1bcfe21fb5f7b44df0aa16f16725b227895532fc320f57154bcb36e000f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb071_64.webp",
+        "sha256": "5455b3f74e584b6853e0eb7fd9619d230325340ee472fad7980a64d68baa3b67"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb038_64.webp",
+        "sha256": "be609e347786ce330f77f5b81a0de8f68c79d08e34569d7286e4bb5c47991bea"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb050_64.webp",
+        "sha256": "58f780645b868c72c8b16436d34bf8f7f351ae0176953e3f9e923f090b7efc93"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb053_64.webp",
+        "sha256": "63042cd9d23ba87e73000afaefd78a967ab910f23fedff87b9657a3446b2aece"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb142_64.webp",
+        "sha256": "28bfe81e9a6c28e88d38a55299affc5148dc9811a897a68426f65a3e57cce59b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb206_64.webp",
+        "sha256": "aa78c57a3e947d7163c4e3434a71bcf3e50c0cef5e4af4b4aebab395cb6ef066"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb292_64.webp",
+        "sha256": "bbfe06582eee306339ae55ac2f6880a650d86fd4ba82034277b0b405bb86c060"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb302_64.webp",
+        "sha256": "c7bccbe07242813fccdaeb0c322c9d8eaecf99a81438ee7847ae2eb11913673c"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb271_64.webp",
+        "sha256": "02a80cb1fe1c9ece067203dfafeafcfa901c11b86fa3810412ae8717f39f8f81"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb212_64.webp",
+        "sha256": "cb8c7421cef91e724c88a9c5d44c43ae139428d15057b88ab6c2b8a26c3d2151"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb198_64.webp",
+        "sha256": "0461c8394cfabc17a9ebd69ed0be8bdf19ee6fa3d7e76128202438f3c583f3a9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb090_64.webp",
+        "sha256": "7c3d6dd4de68e2c465300f1d91cfbb38585ebff2380473e857140dca3c94b7a9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb051_64.webp",
+        "sha256": "71cc554bbce9321247f6fe357f35b5f7783fb884909ef8c09cdd77d7d68f8e97"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb169_64.webp",
+        "sha256": "4781fbcf09121030702c0211f7c156264c36da4c8acb347eeaab904d16baa959"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb286_64.webp",
+        "sha256": "c17f6f1a1310a05ff2888ceacad6c132c23b4fd4d724d50d130ae200745d4548"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb070_64.webp",
+        "sha256": "a136d70ccca4bb5ff0a9667fa8ebe871260cfd25d6fb5f72bea9cdf5a180e4f0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb204_64.webp",
+        "sha256": "0988b71fe94fcc80d777bc99209c9c8542f2afa44459904e96f9550fb7fde0b0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb213_64.webp",
+        "sha256": "54026e48ee3676b28f7bdbfb1310768eaf4678f184abdcdb11d015cc4a4c9ecd"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb214_64.webp",
+        "sha256": "3c31ba0eb267fd75defa92a3cf43409950102b752ded60d78e99ecb3ecaa00a3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb218_64.webp",
+        "sha256": "066ff25f9754b90b323444691f297982b3c6e79bc2ab4ad33fa6403254f02608"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb324_64.webp",
+        "sha256": "5e66582b220b989f6b3fe62583a0ac2156998f8d5b65992cc84139eecaf88274"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb129_64.webp",
+        "sha256": "55f5819a525ab47d9f7f42866627cf5853af85adaa8619f7b4591a694ba86df0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb184_64.webp",
+        "sha256": "6de9d5b5926daf3a19d94f10ae4797e41ddd0dab723a00dfcf30d15ba5a6bce9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb225_64.webp",
+        "sha256": "e93e994073d967f087577c4fc9ce5ce842eacadd837db14a241352d9d7fe03bc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb227_64.webp",
+        "sha256": "3a1e97fa33502ce37093ab1adb60e5a4cc615e6793260c72bddec8efac827129"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb280_64.webp",
+        "sha256": "aded7f902d4125d60214ef856f2a52db2236bb354d29b4830c9c195a07c68b3c"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb005_64.webp",
+        "sha256": "14f5ff14d248330c55ad125ca05e09fb8d9a9a7b1384700c1b8ebe62291c9af9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb008_64.webp",
+        "sha256": "391e4de6482829d218ecbd19e518ec3472d4c3b6711fa7b763dcc35df8eba3ae"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb017_64.webp",
+        "sha256": "5703abc23c2e63ced00210da2a849712f877706cf138d6d9c9b5c1228cb17d0d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb018_64.webp",
+        "sha256": "5ace2fe3fab6405c1a8b0569f8806e81d685a7dc0a24a18bb91f09026e9dd103"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb034_64.webp",
+        "sha256": "6e3a2010cfea062feb77c2cecfb5955201ef94cb7b2f2ed4810cb05e76c2aac6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb039_64.webp",
+        "sha256": "99920416ecc0b3789580e4fe76eb619d0b79aadbef7c6e8002b201c9bb578824"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb058_64.webp",
+        "sha256": "3864687c6feaddd69eeb9b8ebf3868da635b7427287d53b73e27244ca4c1add6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb104_64.webp",
+        "sha256": "f3f01633eda5235d7e7a5328510876555fce5dc5b1721495282d860d7cb6fd89"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb108_64.webp",
+        "sha256": "df6771aaa0120bc430081d8a053a8a5fb354d2a20a09e0ef44744f5b0ab005d7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb180_64.webp",
+        "sha256": "e77ad9c46273e6d622f43f52faceda1d1bcc6a32dfb4686c8c61d6f2670e392c"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb183_64.webp",
+        "sha256": "761dac8dc55aac597e7329b733d47781033673360dc5822d28246781f6762ebd"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb211_64.webp",
+        "sha256": "5c775485f8ece7487725a6678567815708de1cc59e38691014e8e1364d845077"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb273_64.webp",
+        "sha256": "0f7f1549c7106390f5533a368feab3109f5ff20a59ceedb3f0f9c39b25e0fda1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb287_64.webp",
+        "sha256": "7ed6f7ab1ce5dca59e343a330488f0aa8e241df290e1a494c223e37e71f93ba2"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb114_64.webp",
+        "sha256": "dbaffdb446c235901d9364f30034760618a05e57c64e1159d21b0f6070b11494"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb182_64.webp",
+        "sha256": "d2210fe69ae4e831320e2208cf552de0abb2ae94c301a612373d6f3330ebdcd0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb086_64.webp",
+        "sha256": "2870c54c6d8bab6f98fac99ae664a45aa405ca4e1446bdd1a059a30bf453d81e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb118_64.webp",
+        "sha256": "170b82795dcf9bc609252d48a8afa14026b6a549c9c0dad8d91838925ea0e7e5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb215_64.webp",
+        "sha256": "7830ef1890208636d7c0118f37e695268d26ccb81a192d938d1fe95d02ae7f14"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb216_64.webp",
+        "sha256": "b113c2164cfd15a2bdb73ba2e77021ac65f84988b4681441f8b2a46d734e9adb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb081_64.webp",
+        "sha256": "4e3b175a5cef066cf9d22e2139c32b448a1ebb5ed9325f12f2353cda5e425606"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb110_64.webp",
+        "sha256": "ade92139a935bdc190a16baf74a6dd2f29d6259f4facc7a671a9dc7e47a6abf9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb164_64.webp",
+        "sha256": "b73c9a45d05807669d736f4d1f099bbffe4459dc584727a0065dfb8adaea5da5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb166_64.webp",
+        "sha256": "6d59c4c4a88026e057ecb856c81adf3190cf08125f3d2877ba01f516b896ec1d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb195_64.webp",
+        "sha256": "c1b307d3ded2ffc7bc27a0074ee40afe2ed1c7d229f7d9ffd7af4567137a616f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb226_64.webp",
+        "sha256": "688b8f7595c072a3a85ea40d1ce76c6ef942de37efb348ddaa5b77889e63d972"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb254_64.webp",
+        "sha256": "f8ee435bbf467fb67d7ad19e21ee021f49e3bccbad499cbe9d2fdd5303a7ff17"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb258_64.webp",
+        "sha256": "e55b08e1679b46aaa72a780093edd6a107b2f42ef76efe1e5c6562ad9862f7bc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb262_64.webp",
+        "sha256": "ea87d1aa2a73edb8b690d7b47b2910ca2bda15b707f0da9218a78aaea853b4e0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb320_64.webp",
+        "sha256": "f64a18c532b454bb532d2cf24c8b79846faae7b76c0fc0be4de59f4c336d359e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb323_64.webp",
+        "sha256": "8c791a1bae4c265bc0a158231d2f0a1dffb9c866eec5f502580234c67160b7fe"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb203_64.webp",
+        "sha256": "91278e5e8ba758a0ab38f9679f4ee83cb744922f4989ef078a7cc810632e6c1a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb080_64.webp",
+        "sha256": "f7efce3770fdd1e11f5e650b24035aa602f64d0d66d7154357283411c68713f3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb252_64.webp",
+        "sha256": "f0fbb2056daa25bcbccbf0224013efff6f7c353f4e545b4e94c08ca92b1e0509"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb268_64.webp",
+        "sha256": "2a8b8ba2c6223cc60a3494569d7532f32c944f35a587f49716e90239fd9e0941"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb297_64.webp",
+        "sha256": "b5f587b8e47b3afd4716b91a08c75d12c5bc604a8b696c8546a7f55969ea70fb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb298_64.webp",
+        "sha256": "c859ad6f948417afad12e3367b16ec263a81d11dd4a7c6d0d01b5f56e596e21d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb308_64.webp",
+        "sha256": "dba49908ee17d1502b41a74c0c22128785bf29bd66e96534c997a9c5ec478de6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb055_64.webp",
+        "sha256": "db6ba7245c6184aa344d296775038748d4b29ac3ef2746653941816c67c08343"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb296_64.webp",
+        "sha256": "739feae11c49c4f4400e91cd605306e0f6fae8ba47dcb3bc7af4ee6e729544a6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb300_64.webp",
+        "sha256": "3c3444c9f578c0b3810e7fe62b89f757dc3cc511d8ab24e715f65c511f480f7e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb317_64.webp",
+        "sha256": "f8ec1948e37d649c295d78272a4ad6987101788239994bc37e973fb4af1f73a1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb172_64.webp",
+        "sha256": "345b1e63ad08dd662db2a00d8a6b98f884f240004b2a052df208f17354910586"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb295_64.webp",
+        "sha256": "6dad08339a63b0b87f68d4e7099c5c3bfd08e062349a329aee1ab99ccee65e25"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb299_64.webp",
+        "sha256": "814f875d3cee5abc1abe78081608cf72c3bd119e4ffdff78ec3a0f1b407778fb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb103_64.webp",
+        "sha256": "0b2e1709d5c614dff8381835d437f5b745b33915e0b142b5ee2e80319aab90c7"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb187_64.webp",
+        "sha256": "f008c5c1c91276bc941df9df81ab9eb6a4b6375d2bf020cd4a4619c677f6905b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb285_64.webp",
+        "sha256": "990e7626606cfa9822cc8bcade8463b2feb1563a93d08fcca0565975f9e66df0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb312_64.webp",
+        "sha256": "9a18a78158fb756df475556265964ba9d45c14bb88ca588893720fdc0159a227"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb041_64.webp",
+        "sha256": "37933cc09865799f95c4f0dfaa3c2e0f2b430125e312879671567779bc590ef0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb311_64.webp",
+        "sha256": "13151c841978b780025bb6097e11a548197310e58a107598ec16b7ebb81bab88"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb313_64.webp",
+        "sha256": "e619239cfdfc207affbd67c3a53eb7d29cea1a534d9453590f88e94061d41931"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb010_64.webp",
+        "sha256": "72312951b3438f5c190eb54c3e0b0ebb29a33c1dbdaed30f1a4f0aef6adb78ce"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb011_64.webp",
+        "sha256": "292449aec2c48814592554782126ae6747b63b10f1ac4d7a114f51645f28bee4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb012_64.webp",
+        "sha256": "0d3cb943fe6a85d7e48372351c8c029fcbaa18afd343f3f0710bc5662670841c"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb165_64.webp",
+        "sha256": "ca5aed7c245c77899c607d1f0b28fc46059119ae97ac5c06c1bad09dbe66e2a1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb314_64.webp",
+        "sha256": "d4b5b79c9f0d1f401c053e394f2d84a7d1d39079261b205a14720cb88c4669ac"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb315_64.webp",
+        "sha256": "344027742e260e548debdad31e5fdd6c2104d14302d8ee72bb36cd6cd869e076"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb221_64.webp",
+        "sha256": "ca87aa69b7354b38915a79e14aa5a0b3ccfed95ebfdd06671cd6a5a5e529106d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb138_64.webp",
+        "sha256": "ef8266131680d1ee7bce4d3e150c1c0e7547118ee5a8dae47e96c01b15312e2e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb139_64.webp",
+        "sha256": "c55b06ff0788399b462796dd5b53f5ccf13bdd25be7147d251dae5ff456531a6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb241_64.webp",
+        "sha256": "0a73bb067e415b8e565234f90b8491d29181ffaf5d5e9166204825fe5febb32d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb265_64.webp",
+        "sha256": "7f07ce9ac911aca84524593c75f3248c5046511cb6236ef648bc7a5ea525fcd3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb309_64.webp",
+        "sha256": "4b35f99e6bc5325c4ff520be488dc79e14d867a57cbe1821ee08af84f7747e9e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb310_64.webp",
+        "sha256": "ae2291ba0e9a1a5c68ba87be99bef869e85c38983cfd1e9a5c4914cc29e7b12a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb316_64.webp",
+        "sha256": "e2fb2549b9c3a17dc9055488a57c0f8688d2d1a26c679c15efbbc56998f14010"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb027_64.webp",
+        "sha256": "ead5fb09fcaac0512e540955d06c0939dc352a5ed6db59b163209649e3e6ac1e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb105_64.webp",
+        "sha256": "011365468edfb47d07cfb73cf5ed5500b1c489b9fa0655ee78019250b13d1658"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb256_64.webp",
+        "sha256": "44bce26daed5abe9c6cc04bca1fefbeb6b3fba8a121d5e315510fac06c8ad82a"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb003_64.webp",
+        "sha256": "6c343e40ce87736c130316488930fd26e8f08d429ed6cecf6fcf5013e1af2af5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb075_64.webp",
+        "sha256": "0db22eb65d1027d8087533bb1de0ebe3e54a8e4d12912f790b884d3981c271eb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb052_64.webp",
+        "sha256": "3bb08245fdf1836745df7166a7e8bc0b064d504172d97e2d7c600ad085dde65d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb222_64.webp",
+        "sha256": "234744f5c54b54ce67623a01d44c4ac13f8fb167f37a46f785519bfbb4f24ced"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb006_64.webp",
+        "sha256": "f3a1c2a682ede018dcd04cbdc7240176fc03313a2ecdf1bce7abfd35fc632bb1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb272_64.webp",
+        "sha256": "86f33a734783bd9db2ffefe16b3a3b72d27641ca5d459c8a40d66cfe28705b0c"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb002_64.webp",
+        "sha256": "13b50f6f11e73aa6b14e7f03b289ca68874f9278e4c6f81c90237f70029882b1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb028_64.webp",
+        "sha256": "70edce38c90cc97ae4f147ea6e69757e10a2ce22aabe249861e87c0322343a38"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb319_64.webp",
+        "sha256": "97cf76a0873431f248f2475c26cf5bf225b1b9bc04a716d6d457dd94d0eae717"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb048_64.webp",
+        "sha256": "9d3311630daddef5f202e3ce620de069d9547d7012b4cdb1878cd745e6ae22ca"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb072_64.webp",
+        "sha256": "20483ed01a3e2fedf35f24510deb06413cbac2e53294285deb760164fc898df0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb237_64.webp",
+        "sha256": "f312832077b6bf063d53a683d3e20a1bb5efd0730df3231e36a8043531b8c680"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb250_64.webp",
+        "sha256": "5241a517ac654201884b141637ebbb71633e56b56c24d876864fa79dc840f20d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb290_64.webp",
+        "sha256": "4efee6e10109878e74af0461e3170c6335f0d25a456a613daa4bddacbb69e0dc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb026_64.webp",
+        "sha256": "609beeab8541cafa6ac9036954094fbd2698340016442767dbfcdb4d0cce57fb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb004_64.webp",
+        "sha256": "19a6f95130697749bf21e74bd4e682f7bc7dc391285cbfb13077837335d5e6d9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb140_64.webp",
+        "sha256": "1c40ea41a3936740658436b2e5cc05eec2a91df5c27525111cb65d3520bcd7a8"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb007_64.webp",
+        "sha256": "45aba99797015eb562e8ed75e9a7d759efd4b0ffd0173b917031c79a32a6a8e0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb141_64.webp",
+        "sha256": "5c316e07b388c739c7630713837477ca15a58f1e593f86756d9ee1dc2c0fe64d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb181_64.webp",
+        "sha256": "e60afc84e5427631aef437ed513b6aaad6e713bcea0a0547bbba319bc212ef3e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb304_64.webp",
+        "sha256": "eee0d5ac1d24a625421365561dc1eca61d9175e7b937e31d50f3f64e2b666835"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb137_64.webp",
+        "sha256": "0cf0776d7932f8c97282eca89ba66164cbb4087b933f15d82814e3f8a5a2c256"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb224_64.webp",
+        "sha256": "35e995fad60f30b83f12f78e2efd8f4e9dcdfbf702445229fce3f6029dd9621b"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb284_64.webp",
+        "sha256": "aa11f4d21b0d0853c8a42e3eddaad0c3d445bd739724e37e4a4ca66f35367383"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb033_64.webp",
+        "sha256": "450533d59b2e5441152bfd8e531eb6cd7c62e5dde9bd6f96e3c48bc1038662f3"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb159_64.webp",
+        "sha256": "6e8a16711b5f8cd89c68d0326a4bdde13b34d695e45be433e0a430d1b8079653"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb202_64.webp",
+        "sha256": "774f484486113f7fe0e5da76d14676121f8ddd758ef03776e1e1e5fd79ec6ca0"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb174_64.webp",
+        "sha256": "84f6182fc9b4a958e89d7efd5577818ef2d4ac27dca0579c21faa28df63976f1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb199_64.webp",
+        "sha256": "40c7f226f3fb8a2740886af091f11f25bba35360ccad7c05afe27e4274925141"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb321_64.webp",
+        "sha256": "bbef5d5adef786d0cb70cf5a70208af9d5a2f958e8d4a9dd00f6fa87f0c93b6f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb171_64.webp",
+        "sha256": "06e04266f05359db3367eb89d6237198c107f678d6be5f251c4aac147aafc828"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb208_64.webp",
+        "sha256": "4b1684fed7e2c84a1463862a5b2194b68640facd65f471e037b14bd892d7e010"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb161_64.webp",
+        "sha256": "b978e6004d8785313c83d867286d633ab0379ac288a5ec95d29d9d8bf13bf963"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb074_64.webp",
+        "sha256": "3172e1460e58e90e6c26937a7ee76fe5f3fe6cbda8caa4ed34104bfd3eb7772d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb097_64.webp",
+        "sha256": "c8de995dd3c2f45be470098aac95b299918ea5baf5cb08b820853d0446a47070"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb122_64.webp",
+        "sha256": "d2c96355b5399dc5ed4b03af9da16aff37ad7c39acd46f15640f59a9ab7330d1"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb168_64.webp",
+        "sha256": "ef830d205fd6f3ba7273a4c021069f77a6183d960f88124c8acd69ec2ab5e571"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb242_64.webp",
+        "sha256": "cc5120bbdfd44613fa94f9779d693fa4e862d5d88fdb17b0ecb3447c067f78cb"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb306_64.webp",
+        "sha256": "855d1295077a03f87dd4da14f25c1b16f365c9649f41d74040b70083c1c75277"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb307_64.webp",
+        "sha256": "3fa4c225811ab8b8fb82f40c5dc5548609a9bcb18fb8c05f79378bdb5da8abdc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb322_64.webp",
+        "sha256": "ca302b7c3a9849595829f9c7d69641a1bb118f2f1279b31c0671625050c4a034"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb150_64.webp",
+        "sha256": "93c1e08bdd7fc8a82ac09cea38648d16f4d9b2c1bfd8dd35c8ebd55826fb683f"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb288_64.webp",
+        "sha256": "a98de82911d9cf990a6eeaf7b863a4af7d05a31810e50b50297ad7ad0e0b9323"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb162_64.webp",
+        "sha256": "da50d0f236061e67950fbb7313afc1d738289b2232f1a0cd2484964a74fcfea9"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb219_64.webp",
+        "sha256": "2fae772487e49aa53123bbbad0347aeacdec1a0c1c8103b4c688c82dd15df56e"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb270_64.webp",
+        "sha256": "543731655449fd3013cc165aa2cf28102ff670ce95973afb81257c6b1d8f28a6"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb030_64.webp",
+        "sha256": "b6ad4a44e52a38ce28802353cd252da7e7d4bcbbe6f907a13832c52bf354dac5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb083_64.webp",
+        "sha256": "9e97d111a5d056f20238058489a9c0f039e5c854d917f7d75fb058c28845301d"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb117_64.webp",
+        "sha256": "35019c4a36df28af727ea319cc82a17919c09e73b8df7a4613bd7c4e3594f8da"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb120_64.webp",
+        "sha256": "3033f2c46334a7b8c49b20df8e337ba63058b503548a51250c09b1cc802fbf48"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb160_64.webp",
+        "sha256": "3187510ad1d20f0c31d6ea8241de46ec4b22236140a5a014c1bb6d8917b3ab64"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb200_64.webp",
+        "sha256": "cfe437e6b30ea624e5f03f53bfcf32df8e923ab36ea334435d4279455c24eeb4"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb223_64.webp",
+        "sha256": "a773d6f9ffa6bd6d073cb47560e1480cae2745c15f3a0e849209e92f3e7a0f38"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb253_64.webp",
+        "sha256": "bb46c575189ac9b3e90986c08899fdf1e477ec8e6d7131801503fefa6b442fdc"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb266_64.webp",
+        "sha256": "3e6a84196c00f27f350ac90b352f2eb0cfd1271e169db0daa593d7477b600963"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb115_64.webp",
+        "sha256": "80cd86ee78f1d995c6c839e242bb4c31dfa9f9a5f0a93a6428ba0bef98e098a5"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb261_64.webp",
+        "sha256": "839e3c44118ef86baf7a1ff05394242a2912374e85ba8177af972765dfd19792"
+      },
+      {
+        "path": "assets/production/ui/move-icons-pb-r1/move_pb274_64.webp",
+        "sha256": "374c8122f20fd04441049202b12a9af915c5a7e61899b3feccd220f3fbbe55bc"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
