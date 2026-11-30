@@ -12,6 +12,7 @@ import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZone
 import { createWorldFog } from './worldFog.js';
 import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
+import { worldMoveName } from './worldBattleMoves.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { uiText as T } from '../text/uiText.js';
@@ -95,14 +96,23 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
         <span class="wm-zone-name" data-zone></span>
         <span class="wm-coins">◆ <span data-coins>0</span></span>
+        <span class="wm-banked" hidden>${T('已存入')} ◆ <span data-banked>0</span></span>
       </div>
       <div class="wm-actions">
         <button type="button" class="cm-arcade-key wm-btn wm-btn--strategy" data-action="strategy"></button>
-        <button type="button" class="cm-arcade-key wm-btn wm-btn--skill" data-action="skill"></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
+        <div class="wm-moves"></div>
       </div>
       <button type="button" class="cm-arcade-key wm-btn wm-btn--leave" data-action="leave" aria-label="${T('離開')}">✕</button>
       <div class="wm-stick" hidden><span></span></div>
       <div class="wm-warn" hidden></div>
+      <div class="wm-extract" hidden>
+        <b data-extract-text></b>
+        <div class="wm-extract__keys">
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--bank" data-action="bank">${T('存入')}</button>
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="extract">${T('撤離')}</button>
+        </div>
+      </div>
     </div>
     <div class="wm-pick">
       <h2>${T('帶誰出發')}</h2>
@@ -181,12 +191,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     bundles.set(speciesId, bundle);
     return bundle;
   }
-  const speciesOf = unit => unit.kind === 'PARTNER' ? partner.speciesId : unit.speciesId ?? FALLBACK_SPECIES[unit.kind] ?? null;
+  // The battle's own species wins (a burst form changes it); the pick is the fallback for the partner.
+  const speciesOf = unit => unit.speciesId ?? (unit.kind === 'PARTNER' ? partner.speciesId : FALLBACK_SPECIES[unit.kind] ?? null);
   async function preloadBodies() {
     const wanted = new Set([battle.state.partner, ...battle.state.enemies].map(speciesOf).filter(Boolean));
     for (const speciesId of wanted) await bundleFor(speciesId);
   }
   const art = {
+    speciesOf,
+    ready: unit => bundles.has(speciesOf(unit)),
     bodyOf(unit) {
       if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER') return null;
       const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
@@ -276,9 +289,12 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const onKey = event => {
     if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    // 1-4: the partner's moves (4 = the ultimate when it has one); E: burst evolution.
+    if (event.type === 'keydown' && !event.repeat && /^[1-4]$/.test(key)) { battle?.castSkill(Number(key) - 1); return; }
+    if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) return;
     event.preventDefault();
-    if (event.type === 'keydown') { keys.add(key); if (key === ' ' && !event.repeat) battle?.castSkill(); } else keys.delete(key);
+    if (event.type === 'keydown') { keys.add(key); if (key === ' ' && !event.repeat) battle?.castSkill(0); } else keys.delete(key);
   };
   const onPointerDown = event => {
     if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
@@ -320,7 +336,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     if (action === 'leave') void close();
-    else if (action === 'skill') battle?.castSkill();
+    else if (action === 'skill') battle?.castSkill(Number(event.target.closest('[data-slot]')?.dataset.slot ?? 0));
+    else if (action === 'burst') battle?.burst?.();
+    else if (action === 'bank') battle?.bank?.();
+    else if (action === 'extract') battle?.leave?.();
     else if (action === 'strategy' && battle) battle.setStrategy(STRATEGIES[(STRATEGIES.indexOf(battle.state.strategy) + 1) % STRATEGIES.length]);
     else if (action === 'overview' && run) { drawOverview(); pick('.wm-overview').hidden = false; }
     else if (action === 'close-overview') pick('.wm-overview').hidden = true;
@@ -377,6 +396,29 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     try { counter.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'purchase' } })); } catch { /* sound is optional */ }
   }
 
+  // Move keys: one per slot of the partner's kit, the last the ultimate. A key shows its move's name,
+  // and its cooldown as a sweep that empties round the key (the arcade key's own face underneath).
+  const movesBox = pick('.wm-moves'), moveKeys = [];
+  function paintMoves(state) {
+    const rows = state.moves ?? [];
+    while (moveKeys.length < rows.length) {
+      const key = document.createElement('button');
+      key.type = 'button'; key.className = 'cm-arcade-key wm-btn wm-btn--move'; key.dataset.action = 'skill'; key.dataset.slot = String(moveKeys.length);
+      key.innerHTML = '<span class="wm-move__name"></span><span class="wm-move__wait"></span>';
+      movesBox.append(key); moveKeys.push(key);
+    }
+    moveKeys.forEach((key, slot) => {
+      const row = rows[slot]; key.hidden = !row;
+      if (!row) return;
+      if (key.dataset.moveId !== row.id) { key.dataset.moveId = row.id; key.querySelector('.wm-move__name').textContent = worldMoveName(row.id) ?? T('招式'); }
+      const wait = Math.max(0, (row.readyAt ?? 0) - state.time);
+      key.classList.toggle('wm-btn--ultimate', Boolean(row.ultimate));
+      key.classList.toggle('wm-btn--wait', !row.ready);
+      key.style.setProperty('--cd', String(row.cooldown > 0 ? Math.min(1, wait / row.cooldown) : 0));
+      key.querySelector('.wm-move__wait').textContent = wait > 0 ? wait.toFixed(1) : '';
+    });
+  }
+
   // ---- The frame ----------------------------------------------------------------------------
   let hudClock = 0, warnUntil = 0;
   async function crossTo(step) {
@@ -398,7 +440,14 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const events = battle.takeEvents();
     for (const event of events) {
       if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
-      else if (event.type === 'RUN_END') { settleTrip(event.result, event.summary); pick('.wm-end b').textContent = T('馴獸師倒下 · 這一趟的收穫全失'); pick('.wm-end').hidden = false; }
+      else if (event.type === 'RUN_END') {
+        settleTrip(event.result, event.summary);
+        // What the player takes home, or what the fall cost (the battle's own summary).
+        const home = event.summary?.banked?.coins ?? 0, lost = event.summary?.carried?.coins ?? 0;
+        pick('.wm-end b').textContent = event.result === 'EXTRACTED' ? T('撤離成功 · 帶回 ◆{n}', { n: home }) : T('馴獸師倒下 · 失去 ◆{n}', { n: lost });
+        pick('.wm-end').classList.toggle('wm-end--home', event.result === 'EXTRACTED');
+        pick('.wm-end').hidden = false;
+      } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') void preloadBodies();
     }
     if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
     scene.frame(dt, events);
@@ -412,8 +461,18 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
     pick('[data-coins]').textContent = state.coins;
     pick('[data-action="strategy"]').textContent = STRATEGY_LABEL[state.strategy]?.() ?? state.strategy;
-    const wait = Math.max(0, (state.skillReadyAt ?? 0) - state.time), skill = pick('[data-action="skill"]');
-    skill.textContent = wait > 0 ? wait.toFixed(1) : T('招式'); skill.classList.toggle('wm-btn--wait', wait > 0);
+    paintMoves(state);
+    const burst = state.burst, burstKey = pick('[data-action="burst"]');
+    burstKey.hidden = !burst?.available;
+    if (burst?.available) {
+      burstKey.style.setProperty('--fill', String(Math.min(1, (burst.gauge ?? 0) / (burst.max || 1))));
+      burstKey.dataset.phase = burst.phase ?? 'NONE'; burstKey.disabled = burst.phase !== 'READY';
+    }
+    const out = state.extraction, panel = pick('.wm-extract');
+    panel.hidden = !out?.open;
+    if (out?.open) pick('[data-extract-text]').textContent = T('帶在身上 ◆{n}', { n: state.coins });
+    pick('[data-banked]').textContent = state.banked?.coins ?? 0;
+    pick('.wm-banked').hidden = !(state.banked?.coins > 0);
     scene.drawMinimap(pick('.wm-minimap').getContext('2d'));
   }
 

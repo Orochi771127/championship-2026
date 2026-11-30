@@ -206,11 +206,12 @@ export function createWorldLootFx({ PIXI, renderer, layer, battle, liftAt, visib
     frame(dt, events) {
       if (disposed) return;
       time += dt;
-      const usesDrops = Array.isArray(battle.state.drops);
+      const usesDrops = Array.isArray(battle.state.drops), dropped = events.some(event => event.type === 'DROP');
       for (const event of events) {
         if (event.type === 'CHEST_OPEN') {
-          // The spray is the show; with real drops (batch 2) the coins on the ground are the state's own.
-          if (!usesDrops) spray(event.x, event.y, 4 + Math.round((event.coins ?? 0) / 25), { items: event.items ?? [], power: 1.2 });
+          // The spray is the show. When the battle puts the chest's loot on the ground (DROP), those
+          // drops are the coins to watch; when it pays straight into the purse, the spray plays it out.
+          if (!dropped) spray(event.x, event.y, 4 + Math.round((event.coins ?? 0) / 25), { items: event.items ?? [], power: 1.2 });
           for (let i = 0; i < 6; i++) sparkle(event.x + (Math.random() - 0.5) * 30, event.y - liftAt(event.x, event.y) - 10 - Math.random() * 30, 0xfff2b0, 0.6, 1.2);
         } else if (event.type === 'LOOT' && !usesDrops) {
           spray(event.x, event.y, 2 + Math.round((event.coins ?? 0) / 15), { power: event.from === 'BOSS' ? 1.6 : 0.8 });

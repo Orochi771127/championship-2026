@@ -676,6 +676,13 @@ export const PATTERNS_EN = Object.freeze([
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
   // World map survival (2026-11-30)
+  "爆裂": "Burst",
+  "存入": "Bank",
+  "撤離": "Extract",
+  "已存入": "Banked",
+  "帶在身上 ◆{n}": "Carrying ◆{n}",
+  "撤離成功 · 帶回 ◆{n}": "Extracted · took home ◆{n}",
+  "馴獸師倒下 · 失去 ◆{n}": "Tamer down · lost ◆{n}",
   "大地圖": "World Map",
   "馴獸師": "Tamer",
   "搭檔": "Partner",

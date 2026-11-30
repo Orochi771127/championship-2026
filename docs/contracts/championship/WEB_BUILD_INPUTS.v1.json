@@ -60429,11 +60429,11 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "83d11016dd90742a5444c7f922db2e0ca633f0d55cc86d18182d958f3f90acc9"
+        "sha256": "7f38be75fc7901a38e361faa922e2b85052da6f3ad2928b33ec3e018b0f21af8"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "a86afd3933bd168e137929a874f30957b59b5de097fd3a81bc0938f5522e9169"
+        "sha256": "add9ca77dbb556542f52e98e9dd0c4a5cdcd367638f3db0359e9b8704d31d422"
       },
       {
         "path": "src/championship/text/uiText.js",
@@ -60441,11 +60441,11 @@
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "211513db6d48436533425f716cd3598295a5eb0be5b509f189de5493cc942abe"
+        "sha256": "612c0543e00b0c3f4bec7a714ba16988d502d66bc76a01694891844e7ea8127c"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "e050c4a9cc4fcfcc22fab74ef943ff05105c7df811b29c34daeb8e72570a6f9a"
+        "sha256": "b6a1c0b0e87365ae925fd4f13aa36f08fb5fc5227f850637969ba15cb71b225e"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -60797,7 +60797,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMapSession.js",
-        "sha256": "e7bc041dc0558fbd648a36c38b05f47b213c0ad46275f3f29e64af9c37cb99a3"
+        "sha256": "84779eb0c37f4acc4a50c37f41931aa5ace018a0bff803a3c7ab0f009e710c64"
       },
       {
         "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -60817,7 +60817,7 @@
       },
       {
         "path": "src/championship/worldMap/worldZoneScene.js",
-        "sha256": "332b86bd34e95df558b920df7cbcd3fa2439cab303ca70dde5d3a33fc0537a7c"
+        "sha256": "fef337de55278d17bc28eccbb049f0b255a51ad1bccf39a8bffa411c0d748ce5"
       },
       {
         "path": "src/championship/worldMap/worldActorLayer.mjs",
@@ -60829,7 +60829,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMap.css",
-        "sha256": "9e9afd58839d931294adcfb61b7871bc331f490545b1e50ef42794e1e07d68a8"
+        "sha256": "788c5fc71d9a4f88a1fd76ebcc1d83dbe9ba9cb5eee323274b2cf74bdcb922f6"
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
@@ -60881,7 +60881,7 @@
       },
       {
         "path": "src/championship/worldMap/worldLootFx.js",
-        "sha256": "58194f2d5a360e51850e0cc38cc2a020ebcca5abb9054b38776f7c7c2e994ace"
+        "sha256": "cfae300bfb278df57da3bb876929b383b40dd3615c3b42d27a16f2e1168c28b1"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

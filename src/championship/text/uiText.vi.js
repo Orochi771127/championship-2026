@@ -838,6 +838,13 @@ export const PATTERNS_VI = Object.freeze([
 
 export const TEXT_VI = Object.freeze({
   // World map survival (2026-11-30)
+  "爆裂": "Bùng nổ",
+  "存入": "Cất",
+  "撤離": "Rút lui",
+  "已存入": "Đã cất",
+  "帶在身上 ◆{n}": "Đang mang ◆{n}",
+  "撤離成功 · 帶回 ◆{n}": "Rút lui thành công · mang về ◆{n}",
+  "馴獸師倒下 · 失去 ◆{n}": "Huấn luyện viên gục · mất ◆{n}",
   "大地圖": "Bản đồ lớn",
   "馴獸師": "Huấn luyện viên",
   "搭檔": "Cộng sự",

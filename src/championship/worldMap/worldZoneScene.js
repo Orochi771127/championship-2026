@@ -97,6 +97,11 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const views = new Map();
   function viewOf(unit) {
     let view = views.get(unit.id);
+    // Burst evolution swaps the partner's species: rebuild its body once the new art is loaded.
+    if (view && view.speciesKey !== (art.speciesOf?.(unit) ?? null) && art.ready?.(unit)) {
+      if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
+      views.delete(unit.id); view = null;
+    }
     if (view) return view;
     const body = art.bodyOf(unit);
     const sprite = body?.sprite ?? new PIXI.Sprite(art.tamerTexture(unit, 0) ?? PIXI.Texture.WHITE);
@@ -107,7 +112,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       contactShadow: { x: 0, y: 0, scale: { x: 1, y: 1 }, alpha: 1, visible: true, rotation: 0 },
       threeContactEllipses: [], nativeFramePresenter: { getSnapshot: () => snapshot }
     };
-    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: ROLE_HEIGHT[unit.kind] ?? 40, owned: !body,
+    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.speciesOf?.(unit) ?? null,
       wild: { wildId: `world:${unit.id}`, worldX: unit.x, worldY: unit.y, worldZ: 0, speciesId: unit.speciesId ?? null,
         instinct: unit.kind === 'ELITE' ? 'ELITE' : unit.kind === 'BOSS' ? 'ANCESTOR' : undefined } };
     views.set(unit.id, view);
@@ -232,7 +237,9 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       marks.circle(out.x, y, 30 * (0.4 + 0.6 * ((time * 0.8) % 1))).stroke({ color: 0xc8ffe0, width: 2, alpha: 1 - ((time * 0.8) % 1) });
       marks.rect(out.x - 2, y - 46, 4, 46).fill({ color: 0x7dffb0, alpha: 0.55 + 0.3 * pulse });
     }
+    // The partner's own zone moves (friendly) are batch 2's effects to draw; a cancelled mark is gone.
     for (const mark of state.telegraphs ?? []) {
+      if (mark.friendly || mark.cancelled) continue;
       const lift = liftAt(mark.x, mark.y), y = mark.y - lift;
       const progress = clamp((time - mark.startedAt) / (mark.hitsAt - mark.startedAt), 0, 1), struck = time >= mark.hitsAt;
       const fill = struck ? { color: 0xfff1c0, alpha: 0.5 } : { color: 0xff2a1a, alpha: 0.22 }, edge = { color: struck ? 0xffffff : 0xff5a3c, width: 2, alpha: 0.95 };
