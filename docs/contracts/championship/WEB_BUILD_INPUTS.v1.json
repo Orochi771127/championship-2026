@@ -719,7 +719,8 @@
     "src/championship/worldMap/worldHud.js",
     "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
     "src/championship/worldMap/worldWindupPose.js",
-    "src/championship/worldMap/worldFodderArt.js"
+    "src/championship/worldMap/worldFodderArt.js",
+    "src/championship/worldMap/worldBoons.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -13093,7 +13094,8 @@
     "assets/production/characters/field-minions-cc0-r1/mole.png",
     "assets/production/characters/field-minions-cc0-r1/racoon.png",
     "assets/production/characters/field-minions-cc0-r1/snake.png",
-    "assets/production/characters/field-minions-cc0-r1/beast.png"
+    "assets/production/characters/field-minions-cc0-r1/beast.png",
+    "src/championship/worldMap/worldBoons.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -61169,7 +61171,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "0ce6b9e77f4c3ad1c2d96ad03b285533aac8a30ee67b81414196ea8945fc4370"
+        "sha256": "4b96f89b268510a46d693a424ee2d9bc21c038128c050cfb46a0992c075f883c"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
@@ -61201,11 +61203,11 @@
       },
       {
         "path": "src/championship/worldMap/worldExtraction.js",
-        "sha256": "d03a8b622ec4a361feff028b260783fa5526a5ccb83e003370fdfbbd5661c632"
+        "sha256": "15bdf1a6954757959e240077dc4a90d96c8aebced37e2b5f5a09cf025733335a"
       },
       {
         "path": "src/championship/worldMap/worldItems.js",
-        "sha256": "39a5ba9cd991b82f1a0d93bfe4171d7f1ecd6e87e89b7c25a63d4fec3273c74d"
+        "sha256": "fe7ac592e63461d45524122baa857264b00b201fb3d8a770648d5e199b6d9398"
       },
       {
         "path": "src/championship/worldMap/worldRandom.js",
@@ -62570,6 +62572,10 @@
       {
         "path": "assets/production/characters/field-minions-cc0-r1/beast.png",
         "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60"
+      },
+      {
+        "path": "src/championship/worldMap/worldBoons.js",
+        "sha256": "e18818eb27ded2f9309027c6bfe3c20652b9e042014b05f555fd7a4aef474475"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

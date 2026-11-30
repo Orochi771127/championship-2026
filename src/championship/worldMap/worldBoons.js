@@ -32,7 +32,7 @@ export const WORLD_BOONS = Object.freeze([
   { id: 'partner.swift', family: 'PARTNER', rarity: 1, max: 3, mods: { basicHaste: 0.2, cooldown: 0.08 } },
   // Measured: a trip ends when the TAMER falls, so a boon that only keeps the partner alive is worth nothing.
   // The partner's defensive boons therefore shelter the tamer too.
-  { id: 'partner.vital', family: 'PARTNER', rarity: 1, max: 5, mods: { partnerHp: 0.18, guardAura: 0.06 } },
+  { id: 'partner.vital', family: 'PARTNER', rarity: 1, max: 5, mods: { partnerHp: 0.18, guardAura: 0.08 } },
   { id: 'partner.ultimate', family: 'PARTNER', rarity: 2, max: 3, mods: { ultimateDamage: 0.35, energyRegen: 0.15 } },
   { id: 'partner.leech', family: 'PARTNER', rarity: 2, max: 2, mods: { killHeal: 0.04, killHealTamer: 0.02 } },
   { id: 'partner.secondWind', family: 'PARTNER', rarity: 3, max: 1, mods: { secondWind: 1 } },
@@ -41,7 +41,7 @@ export const WORLD_BOONS = Object.freeze([
   // The player's own skill: walk out of an announced hit in its last half second.
   { id: 'tamer.nearMiss', family: 'TAMER', rarity: 2, max: 2, mods: { nearMissEnergy: 25 } },
   { id: 'card.deck', family: 'CARD', rarity: 1, max: 3, mods: { cardCharge: 1 } },
-  { id: 'supply.strong', family: 'CARD', rarity: 1, max: 2, mods: { itemPower: 0.4 } },
+  { id: 'supply.strong', family: 'CARD', rarity: 1, max: 2, mods: { itemPower: 0.5 } },
   { id: 'trip.magnet', family: 'TRIP', rarity: 1, max: 2, mods: { magnet: 0.25 } },
   { id: 'trip.greed', family: 'TRIP', rarity: 2, max: 3, mods: { coin: 0.25 } },
   // Costs as well as gains.

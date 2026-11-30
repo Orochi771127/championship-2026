@@ -144,7 +144,7 @@ test('each boon does what its row says', () => {
     return s.tamer.maxHp - s.tamer.hp;
   };
   assert.equal(struck(null, 40), 100);
-  assert.equal(struck({ 'partner.vital': 2 }, 40), 88, 'two stacks: 12% off beside the partner');
+  assert.equal(struck({ 'partner.vital': 2 }, 40), 84, 'two stacks: 16% off beside the partner');
   assert.equal(struck({ 'partner.vital': 2 }, 300), 100, 'and nothing off away from it');
   // Supplies heal more.
   const sip = boons => { const battle = createZoneBattle({ terrain: openField(), zone: zoneOf(), entry: HOME, partner: { speciesId: 'species-035' }, seed: 5, rules: EXACT, bring: { 'field:medkit': 1 }, carry: null });
@@ -155,7 +155,7 @@ test('each boon does what its row says', () => {
   const weak = sip(null);
   for (const battle of [strong, weak]) { battle.state.tamer.hp = 1; assert.equal(battle.useItem('field:medkit'), true); }
   assert.equal(weak.state.tamer.hp, 1 + Math.round(weak.state.tamer.maxHp * 0.5));
-  assert.equal(strong.state.tamer.hp, 1 + Math.round(strong.state.tamer.maxHp * 0.7));
+  assert.equal(strong.state.tamer.hp, 1 + Math.round(strong.state.tamer.maxHp * 0.75));
 });
 
 test('a second wind gets the partner up once; walking out of a hit at the last moment is a near miss', () => {

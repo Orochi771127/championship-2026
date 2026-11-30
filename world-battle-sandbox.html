@@ -50,6 +50,7 @@
     <div class="row2"><button data-act="strategy">均衡</button><button data-act="burst">爆裂</button><span data-cards style="display:flex;gap:6px"></span></div>
     <div class="pad" data-moves></div>
     <div class="ask" hidden data-ask><b>撤離點已開啟</b><span data-askinfo></span><div><button data-act="bank">存入並繼續</button> <button data-act="leave" class="on">存入並撤離</button></div></div>
+    <div class="ask" hidden data-boons style="top:30%"><b>選一個強化</b><div data-boonlist style="display:grid;gap:6px"></div></div>
     <div class="end" hidden data-end><b data-endtitle></b><span data-endinfo></span><button data-act="again">再來一趟</button></div>
   </div>
   <script type="module">
@@ -70,7 +71,7 @@
     const near = zone.spawns.packs[0], entry = terrain.nearestOpen(near.x + 230, near.y + 40, 6, 24) ?? near;
     const burstForm = q.has("burst") ? Number(q.get("burst")) : 176;
     const battle = createZoneBattle({ terrain, zone, entry, world, seed: seed * 7 + 1, bring: { "supply:vigor": 3, "field:medkit": 2, "field:revive": 1 },
-      hand: ["basic.firstAid", "hunter.snare", "basic.cover"],
+      hand: ["basic.firstAid", "hunter.snare", "basic.cover"], boonChoice: q.get("boons") === "timed" ? "TIMED" : "PAUSE",
       partner: { speciesId: q.get("partner") ?? "species-100", burst: burstForm ? { form: burstForm, tier: 1 } : null } });
     const s = battle.state;
     globalThis.__battle = battle; globalThis.__zone = zone;
@@ -101,6 +102,9 @@
     addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
     const STRATEGY = { BALANCED: "均衡", GUARD: "護主", ATTACK: "進攻" }, ORDER = ["BALANCED", "GUARD", "ATTACK"];
     const ITEM = { "supply:vigor": "元氣飲", "field:medkit": "急救包", "field:revive": "喚醒針", "shop:wound": "傷藥", "shop:medicine": "藥品" };
+    const BOON = { "partner.might": "搭檔傷害 +12%", "partner.swift": "普攻加快 20%", "partner.vital": "搭檔生命 +18%・身旁減傷 8%", "partner.ultimate": "大招 +35%・能量 +15%",
+      "partner.leech": "擊倒回復", "partner.secondWind": "搭檔倒下自動站起（一次）", "tamer.vital": "馴獸師生命 +20%", "tamer.ward": "子彈傷害 -25%", "tamer.nearMiss": "驚險閃避：能量 +25",
+      "card.deck": "每張卡 +1 次", "supply.strong": "補品效果 +50%", "trip.magnet": "撿取範圍 +25%", "trip.greed": "金幣 +25%", "trip.curse": "詛咒：金幣 +45%・敵人生命 +25%", "trip.glass": "玻璃大砲：傷害 +40%・馴獸師生命 -20%" };
     const CARD = { HEAL_LOWEST: "急救", FOES_DELAY: "絆索", GUARD: "掩護" };
     document.querySelector(".hud").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -110,6 +114,7 @@
       else if (act === "bank") battle.bank();
       else if (act === "leave") battle.leave();
       else if (act === "again") location.reload();
+      else if (b.dataset.boon) battle.chooseBoon(Number(b.dataset.boon));
       else if (b.dataset.move) battle.castSkill(Number(b.dataset.move));
       else if (b.dataset.item) battle.useItem(b.dataset.item);
       else if (b.dataset.card) armedCard = armedCard === Number(b.dataset.card) ? -1 : Number(b.dataset.card);
@@ -234,6 +239,12 @@
       $("[data-items]").innerHTML = s.items.map(item => `<button data-item="${item.id}" ${item.usable ? "" : "disabled"}>${ITEM[item.id]}<br>×${item.count}</button>`).join("");
       $("[data-cards]").innerHTML = s.hand.map((card, i) => `<button data-card="${i}" class="${armedCard === i ? "on" : ""}" ${card.charges > 0 && s.time >= card.readyAt ? "" : "disabled"}>${CARD[card.kind] ?? card.kind}<br>×${card.charges}</button>`).join("");
       $("[data-ask]").hidden = !(s.extraction?.open && s.status === "RUNNING");
+      $("[data-boons]").hidden = !s.offer;
+      if (s.offer && $("[data-boonlist]").dataset.id !== String(s.offer.id)) {
+        $("[data-boonlist]").dataset.id = String(s.offer.id);
+        $("[data-boonlist]").innerHTML = s.offer.options.map((id, i) => `<button data-boon="${i}">${BOON[id] ?? id}</button>`).join("");
+      }
+      if (auto && s.offer) battle.chooseBoon(Math.floor(Math.random() * s.offer.options.length));
       $("[data-askinfo]").textContent = `身上 ◆${s.carried.coins}`;
     }
 
