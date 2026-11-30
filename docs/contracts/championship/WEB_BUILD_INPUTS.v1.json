@@ -59820,7 +59820,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "d95bd086928a3fdc9a12ec2fd0034f10faaaa61b9d937276b81fa9c00155aff8"
+        "sha256": "b9cec64dd1c44db67c80d17a48a6342dd9857d22d95a48baade3588c3d01ae13"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
