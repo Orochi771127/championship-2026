@@ -1696,7 +1696,8 @@ test("phase 17 / Combat Wave 6: CPU vs CPU Spectator Mode (wide neutral camera, 
 
   // 3) Screen, Scene, CSS & bilingual text contracts for Spectator mode
   assert.ok(sceneSrc.includes("setSpectator(enabled)") && sceneSrc.includes("spectator: spectatorCamera"), "scene exposes setSpectator camera wiring");
-  assert.ok(screenSrc.includes('da-btn--spectate') && screenSrc.includes('da-spectator-bar'), "lobby spectate button and floating spectator pill bar exist");
+  // Owner 2026-12-01: the lobby spectate button is removed; the spectator engine and its bar remain in the source.
+  assert.ok(!screenSrc.includes('"da-btn da-btn--spectate"') && screenSrc.includes('da-spectator-bar'), "no lobby spectate button; the spectator bar code remains");
   assert.ok(screenSrc.includes('root.appendChild(spectatorBar)'), "spectator bar mounts on root so partner-switch buildHud() never wipes it");
   assert.ok(screenSrc.includes('const skipScoring = fromReplay || wasSpectator;'), "spectator matches skip PB-Rank RP, ranch rewards & sponsor settlement");
   assert.ok(screenSrc.includes('!(typeof spectatorMode !== "undefined" && spectatorMode)'), "spectator matches never stake sponsor contracts");
