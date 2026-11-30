@@ -4,7 +4,12 @@
 // partner and same-line fusion has nothing to catch twice. After the native encounter (and the rare lure) is
 // built, the product adds more partners of species that are ALREADY out:
 //
-//   added = clamp(round(native count x 0.4), 2, 6), and never past 20 partners in all
+//   added = clamp(round(native count x 2), 12, 20), and never past 32 partners in all
+//
+// HUNT_SPAWN_CLUSTERS_20261130 (Owner 2026-11-30, 最多 32 隻): the 11-17 rule added 40 % (2 to 6) up to 20. Since
+// the maps doubled in area (2026-11-25) that left too few partners to find, so the herd now brings a native 6-12
+// to 18-32. 32 is the native spatial slot count (nativeWildSpatial.js reads 32 actors); the native draw and its
+// RNG order are unchanged, the herd still comes after every native draw.
 //
 // The species with the fewest partners is filled first (so each tends to reach two); a tie goes to the more
 // common species of the table (rare ones stay rare), then to the earlier one. A species only the rare lure
@@ -19,12 +24,12 @@ import { createNativeHuntIndividual, updateNativeHuntIndividual, validateNativeS
 import { initializeNativeHuntAi, nativeHuntInitialSpeed } from "./nativeHuntActorInitialization.js";
 import { initializeNativeHuntPosition } from "./nativeHuntSpawn.js";
 
-export const HUNT_HERD_RULES = Object.freeze({ share: 0.4, min: 2, max: 6, total: 20 });
+export const HUNT_HERD_RULES = Object.freeze({ share: 2, min: 12, max: 20, total: 32 });
 
 /** How many partners a herd adds to `nativeCount` native ones when `present` are already out. */
 export function huntHerdCount(nativeCount, present = nativeCount, extra = 0) {
   if (!Number.isSafeInteger(nativeCount) || nativeCount < 1) return 0;
-  // `extra` is the hunter talent 群聚嗅覺: more partners in the herd, still never past twenty in all.
+  // `extra` is the hunter talent 群聚嗅覺: more partners in the herd, still never past 32 in all.
   const wanted = Math.max(HUNT_HERD_RULES.min, Math.min(HUNT_HERD_RULES.max, Math.round(nativeCount * HUNT_HERD_RULES.share)))
     + (Number.isSafeInteger(extra) && extra > 0 ? extra : 0);
   return Math.max(0, Math.min(wanted, HUNT_HERD_RULES.total - present));
