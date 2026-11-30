@@ -84,10 +84,11 @@ test("trial: a claw combo dashes in first and only swings on contact; a sidestep
   assert.ok(gapAtHit >= 90, `the claw stands a body off the target instead of inside it (${gapAtHit.toFixed(0)} px)`);
   assert.equal(events.filter((e) => e.type === "FLURRY_HIT").length, events.filter((e) => e.type === "RIVAL_HIT").length, "every landed swing is drawn, none in the air");
 
+  // At the reference walking pace a sidestep is a dash (a walk is too slow to leave a 0.33 s windup's line).
   const miss = fight(); stage(miss, 200);
   rivalCasts(miss, "pb-144");
-  const rm = run(miss, 90, (f) => (f >= 6 ? { moveY: -1 } : {}));
-  assert.equal(rm.playerTook, 0, "walking out of the dash line takes no claw");
+  const rm = run(miss, 90, (f) => (f === 6 ? { moveY: -1, dash: true } : {}));
+  assert.equal(rm.playerTook, 0, "dashing out of the dash line takes no claw");
   assert.ok(rm.count("MOVE_WHIFF") >= 1, "a missed combo is reported as a whiff");
 });
 
@@ -99,11 +100,12 @@ test("trial: four answers to a delayed dash attack - stand, walk, dash, guard", 
     return run(ctx, 90, input);
   };
   const stand = answer(() => ({}));
-  const walk = answer((f) => (f >= 6 ? { moveY: -1 } : {}));
+  // Walking is informational at the reference pace (about 90 px/s): it only clears a long windup started early.
+  const walk = answer((f) => (f >= 0 ? { moveY: -1 } : {}));
   const dash = answer((f) => (f === 6 ? { moveY: -1, dash: true } : {}));
   const guard = answer((f) => (f === 10 ? { guard: true } : {}));
   assert.ok(stand.playerTook > 0, "standing still is hit");
-  assert.equal(walk.playerTook, 0, "walking off the line dodges");
+  assert.ok(walk.playerTook <= stand.playerTook, "walking never makes it worse");
   assert.equal(dash.playerTook, 0, "dashing off the line dodges");
   assert.ok(guard.playerTook > 0 && guard.playerTook < stand.playerTook * 0.5, `a guard takes much less (${guard.playerTook} vs ${stand.playerTook})`);
   assert.ok(guard.count("GUARD_BLOCK") >= 1);
@@ -117,9 +119,11 @@ test("trial: a ground attack hits only inside the circle it drew, where it drew 
   assert.equal(tele.radius, zoneRadius, "the warning circle and the damage circle are one size");
   const stay = run(inside, 90);
   assert.ok(stay.playerTook > 0, "standing in the circle is hit");
+  // Aimed 110 px beside the player: the player starts inside the circle near its edge and walks out of it.
   const out = fight(); stage(out, 250);
-  rivalCasts(out, "pb-016");
-  const left = run(out, 90, (f) => (f >= 4 ? { moveY: -1 } : {}));
+  out.st.reviewPuppetRivals = true;
+  assert.ok(out.sim.internals.beginCast(out.R, "pb-016", out.P.x, out.P.y + 110));
+  const left = run(out, 90, () => ({ moveY: -1 }));
   assert.equal(left.playerTook, 0, "walking out of the circle takes nothing (no hit from a distance)");
 });
 
@@ -243,7 +247,10 @@ test("speed: species walk at their own pace; raising (trial) speeds the walk onl
   const raised = walk("corona-cub", { relaySpeedScale: { "corona-cub": 1.08 } });
   assert.ok(Math.abs(raised / slow - 1.08) < 0.02, `fully raised speed walks 8 % further (${(raised / slow).toFixed(3)})`);
   const classicRaised = walk("corona-cub", { rules: "classic", relaySpeedScale: { "corona-cub": 1.08 } });
-  assert.ok(Math.abs(classicRaised - slow) < 1, "the classic rules ignore the raising factor");
+  const classicPlain = walk("corona-cub", { rules: "classic" });
+  assert.ok(Math.abs(classicRaised - classicPlain) < 1, "the classic rules ignore the raising factor");
+  // Trial pace: the reference's walking speed (0.36 of the classic walk), every species keeping its ratio.
+  assert.ok(Math.abs(slow / classicPlain - 0.36) < 0.02, `trial walk is 0.36 of classic (${(slow / classicPlain).toFixed(3)})`);
   // Dash, cooldown and windup are not touched by the walk factor.
   const a = fight({ partnerId: "corona-cub" }), b = fight({ partnerId: "corona-cub", relaySpeedScale: { "corona-cub": 1.08 } });
   assert.equal(a.sim.moveInfo("pb-169").windup, b.sim.moveInfo("pb-169").windup);

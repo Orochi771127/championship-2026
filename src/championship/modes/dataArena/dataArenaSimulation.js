@@ -101,6 +101,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const walkScaleOf = (id) => { const v = Number(relaySpeedScale?.[id]); return pbRules && Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.08) : 1; };
   // After a knock-out the player has this long to pick who comes in; then the best matchup is sent (trial).
   const KO_CHOOSE_SECONDS = 3;
+  // Pace (trial), measured on a PB Ranked practice match 2026-11-30 (Normal, 6 fighters, 154 s): fighters walk 0.7-1.6
+  // body widths a second (median 1.2) and are walking only 3-37 % of the time; they close to about two body widths and
+  // strike. Ours walked about 3.3 drawn widths a second (75 px bodies) for 80 % of the fight. The walk is scaled to the
+  // reference pace; each species keeps its own speed relative to the others. Dashes, lunges and shots are unchanged.
+  const TRIAL_WALK_SCALE = 0.36;
+  const trialWalk = pbRules ? TRIAL_WALK_SCALE : 1;
   const survivalMode = mode === "SURVIVAL";
   const tournamentMode = mode === "TOURNAMENT" || relayMode;
   const moveFor = (id, ultimate = false) => {
@@ -506,7 +512,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (ap.kind === "TACTICAL") tryStartTacticalArt(body, target, { allowApproach: false });
           else if (ap.kind === "CAST") beginCast(body, ap.moveId, target.x, target.y, { ultimate: Boolean(ap.ultimate) });
         } else {
-          const spd = (body === player ? stat.speed : body.speed) * moveScale(body) * 1.18;
+          const spd = (body === player ? stat.speed : body.speed) * moveScale(body) * 1.18 * trialWalk;
           const dx = (target.x - body.x) / d, dy = (target.y - body.y) / d;
           body.vx = dx * spd; body.vy = dy * spd;
           body.facing = dx >= 0 ? 1 : -1;
@@ -1009,7 +1015,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (Math.hypot(input.moveX, input.moveY) > 0.25 && state.controlMode === "MANUAL") player.approach = null;
           else break;
         }
-        const speed = stat.speed * moveScale(player) * walkScaleOf(partner.id);
+        const speed = stat.speed * moveScale(player) * walkScaleOf(partner.id) * trialWalk;
         const tx = input.moveX * speed, ty = input.moveY * speed;
         const k = Math.min(1, DT * 14);
         player.vx += (tx - player.vx) * k; player.vy += (ty - player.vy) * k;
@@ -3968,7 +3974,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       canCast,
       moveFor,
       kitMoveIds: kitMoveIds(rival),
-      basicId: rival.basic ?? null,
+      basicId: basicAllowed(rival) ? rival.basic ?? null : null,
       ultimateId: rival.kit.ultimate,
       ultimateReady,
       taxonomyMult: relayMode ? (id) => taxonomyMultiplier(attackElementOf(rival, id), player) : null,
@@ -4070,7 +4076,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const meleeCount = kitMoves.filter((m) => m.type === "LUNGE").length;
         const novaCount = kitMoves.filter((m) => m.type === "NOVA").length;
         const idealDist = meleeCount >= 2 ? 115 : novaCount >= 2 ? 170 : 245;
-        const sp = pbRankSpacingVector({
+        const intent = !objectiveGoal ? trialIntent(rival, player) : null;
+        const sp = intent ? trialIntentStep(rival, player, intent) : pbRankSpacingVector({
           body: rival, target: targetPt, idealDist,
           strafeDir: rival.strafe, strafeWeight: diff.strafe, hasObjective: Boolean(objectiveGoal),
           retreating: Boolean((rival.recovery ?? 0) > 0)
@@ -4096,7 +4103,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (grid.burningAt(rival.x, rival.y)) { ax += (rival.x - player.x) / d; ay += (rival.y - player.y) / d; }
     const length = Math.hypot(ax, ay);
     if (length > 1) { ax /= length; ay /= length; }
-    const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1);
+    const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1) * trialWalk;
     const k = Math.min(1, DT * 7);
     rival.vx += (ax * speed - rival.vx) * k; rival.vy += (ay * speed - rival.vy) * k;
     if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
@@ -4230,6 +4237,37 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     return "READY";
   }
+  // Trial AI intent (PB pace): pick the move to use next among those that are ready (range ignored), then walk until
+  // the foe is inside that move's reach and stand there. With nothing ready the fighter holds its ground at the reach
+  // of the move that comes back first instead of circling. The choice is kept for 0.6 s so it does not flicker.
+  function trialIntent(body, foe) {
+    if (!pbRules || !foe) return null;
+    if (body.intent && state.time < body.intent.until && (body.cooldowns[body.intent.id] ?? 0) <= 0) return body.intent;
+    let best = null, soonest = null;
+    for (const id of kitMoveIds(body)) {
+      const move = moveFor(id);
+      if (!move || (move.damage ?? 0) <= 0 || move.type === "BARRIER") continue;
+      const reach = Math.max(70, computeMoveReach(move) * 0.8);
+      const cd = body.cooldowns[id] ?? 0;
+      if (!soonest || cd < soonest.cd) soonest = { id, reach, cd };
+      if (cd > 0 || body.energy < (move.energy ?? 0)) continue;
+      const score = (move.damage ?? 20) * taxonomyMultiplier(attackElementOf(body, id), foe);
+      if (!best || score > best.score) best = { id, reach, score };
+    }
+    const pick = best ?? (soonest ? { ...soonest, waiting: true } : null);
+    body.intent = pick ? { ...pick, until: state.time + 0.6 } : null;
+    return body.intent;
+  }
+  // Walk vector for a trial intent: close in past the reach, hold inside it (no circling), back off when crowded.
+  function trialIntentStep(body, foe, intent) {
+    const dx = foe.x - body.x, dy = foe.y - body.y, d = Math.hypot(dx, dy) || 1;
+    const crowd = (body.radius ?? 20) + (foe.radius ?? 20) + 30;
+    if (d > intent.reach) return { x: dx / d, y: dy / d };
+    if (d < crowd) return { x: -dx / d, y: -dy / d };
+    return { x: 0, y: 0 };
+  }
+  // A basic attack only fills time: the trial AI uses it when no move will be ready within a second.
+  const basicAllowed = (body) => !pbRules || !kitMoveIds(body).some((id) => (body.cooldowns[id] ?? 0) < 1 && body.energy >= (moveFor(id)?.energy ?? 0));
   function computePlayerAutoInput(rawInput) {
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;
@@ -4339,7 +4377,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const cd = distance(player.x, player.y, corner.x, corner.y) || 1;
           ax = (corner.x - player.x) / cd; ay = (corner.y - player.y) / cd;
         } else {
-          const sp = pbRankSpacingVector({
+          const intent = !objectiveGoal ? trialIntent(player, rival) : null;
+          const sp = intent ? trialIntentStep(player, rival, intent) : pbRankSpacingVector({
             body: player, target: targetPt, idealDist: prefRange,
             strafeDir: ai.strafe, strafeWeight: 0.36, hasObjective: Boolean(objectiveGoal),
             retreating: Boolean((player.recovery ?? 0) > 0)
@@ -4400,7 +4439,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           canCast,
           moveFor,
           kitMoveIds: kitMoveIds(player),
-          basicId,
+          basicId: basicAllowed(player) ? basicId : null,
           ultimateId: player.kit.ultimate,
           ultimateReady,
           taxonomyMult: (id) => taxonomyMultiplier(attackElementOf(player, id), rival),
@@ -4422,7 +4461,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             const slotIdx = kitMoveIds(player).indexOf(pick.id);
             if (slotIdx >= 0) out.cast = slotIdx;
           }
-          ai.attackDelay = 0.24 + random() * 0.28;
+          const pace = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
+          ai.attackDelay = pbRules ? pace.attackDelay + random() * pace.attackJitter : 0.24 + random() * 0.28;
         }
       }
     }
@@ -4644,6 +4684,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const definition = relayRivals?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
     const rival = createRival({ ...definition, hp: Math.round(definition.hp * DATA_ARENA_RELAY.rivalHpScale) }, Math.min(index, 1));
     rival.basic = RELAY_ACTION_PROFILES[RELAY_ROSTER.find(p => p.speciesId === definition.speciesId)?.id]?.basic ?? 'relaySlash';
+    // Trial (PB: both sides are the same kind of fighter under the same rules): a rival takes the HP and hit scale a
+    // partner of its species would have (roster HP x playerHpScale, damage x1), so the difficulty changes only how the
+    // AI plays (reaction, dodge, aim, pace). Classic rivals stay boss-like (HP x0.55 of their definition, damage x0.62,
+    // x1.45 from the second on) - which only balanced because the auto player used to attack 2.5 times as often.
+    if (pbRules) {
+      const kind = RELAY_ROSTER.find((p) => p.speciesId === definition.speciesId);
+      const boost = 1 + Math.max(0, Number(rivalBoostPercent) || 0) / 100;
+      rival.hp = rival.maxHp = Math.round((kind?.hp ?? 120) * DATA_ARENA_RELAY.playerHpScale * boost);
+      rival.damageScale = boost;
+    }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
   }
   function updateRelay() {
