@@ -53,7 +53,7 @@ import {
   inferMoveSurfacePatch, resolveSurfaceReaction,
   resolveVortexTransform, resolveWallElementReaction, buildWallShatterShards
 } from './dataArenaCombos.js';
-import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXONOMY_RESONANCE } from '../../contracts/speciesTaxonomy.js';
+import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXONOMY_RESONANCE, TAXONOMY_EFFECTIVE_PERCENT, TAXONOMY_RESISTED_PERCENT } from '../../contracts/speciesTaxonomy.js';
 import { BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstFormsFor, burstHpRatio, burstMultiplier } from '../../contracts/productBurstEvolution.js';
 import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
@@ -1989,7 +1989,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const playerDealtScale = ultimate => (resonant('TRI') ? TAXONOMY_RESONANCE.TRI.attackPercent / 100 : 1) * (ultimate && resonant('RIFT') ? TAXONOMY_RESONANCE.RIFT.signaturePercent / 100 : 1);
   // The taxonomy element an elemental hit from this caster carries; physical hits carry none.
   const attackElementOf = (caster, moveId) => { const cover = coverElement(caster, moveId); return cover && cover !== 'physical' ? speciesTaxonomyForId(caster.speciesId)?.element ?? null : null; };
-  const taxonomyMultiplier = (attackElement, target) => attackElement ? elementMultiplierPercent(attackElement, speciesTaxonomyForId(target.speciesId)?.element) / 100 : 1;
+  // Trial (Owner 2026-11-30, chose the reference's strength): an effective hit x2 and a resisted one x0.5, as in the
+  // reference's type chart, so the fighter that counters the foe ends it clearly faster and switching matters. No
+  // immunity and no same-type bonus. The approved ring (x1.5 / x0.75, 2026-10-29) stays in the classic rules.
+  const TRIAL_ELEMENT_PERCENT = Object.freeze({ [TAXONOMY_EFFECTIVE_PERCENT]: 200, [TAXONOMY_RESISTED_PERCENT]: 50 });
+  const taxonomyMultiplier = (attackElement, target) => {
+    if (!attackElement) return 1;
+    const percent = elementMultiplierPercent(attackElement, speciesTaxonomyForId(target.speciesId)?.element);
+    return (pbRules ? TRIAL_ELEMENT_PERCENT[percent] ?? percent : percent) / 100;
+  };
 
   function nova(caster, move, damageScale, moveId, isBasic, actionId) {
     const team = caster.team;

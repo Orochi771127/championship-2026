@@ -455,3 +455,25 @@ test("trial species numbers: a burst keeps the species it burst from (the approv
   for (let i = 0; i < 60 * 21 && sim.getSnapshot().relay?.burst?.phase === "BURST"; i++) sim.step({});
   assert.equal(sim.getState().player.statSpeciesId, null, "back to its own species after the burst");
 });
+
+test("trial element matchups: effective x2, resisted x0.5 (the reference's strength); classic keeps x1.5 / x0.75", async () => {
+  const { elementMatchup, speciesTaxonomyForId } = await import("../src/championship/contracts/speciesTaxonomy.js");
+  // The rival's elemental beam into the player, the player's element swapped; its numbers stay those of 061.
+  const takenAs = (rules, playerSpecies) => {
+    const ctx = fight({ rules }); stage(ctx, 90);
+    ctx.P.speciesId = playerSpecies; ctx.P.statSpeciesId = "species-061";
+    rivalCasts(ctx, "pb-062");
+    return run(ctx, 90).playerTook;
+  };
+  const rivalElement = speciesTaxonomyForId(fight().R.speciesId).element, m = elementMatchup(rivalElement);
+  const ids = RELAY_ROSTER.map((p) => p.speciesId);
+  const of = (test) => ids.find((id) => test(speciesTaxonomyForId(id)?.element));
+  const neutral = of((e) => e && e !== m.beats && e !== m.beatenBy), weak = of((e) => e === m.beats), tough = of((e) => e === m.beatenBy);
+  assert.ok(neutral && weak && tough, "the roster has a species of each matchup");
+  for (const [rules, up, down] of [["pb", 2, 0.5], ["classic", 1.5, 0.75]]) {
+    const n = takenAs(rules, neutral), w = takenAs(rules, weak), t = takenAs(rules, tough);
+    assert.ok(n > 0, `${rules}: the beam lands`);
+    assert.ok(Math.abs(w / n - up) < 0.06 * up, `${rules}: effective x${up} (${(w / n).toFixed(2)})`);
+    assert.ok(Math.abs(t / n - down) < 0.06, `${rules}: resisted x${down} (${(t / n).toFixed(2)})`);
+  }
+});
