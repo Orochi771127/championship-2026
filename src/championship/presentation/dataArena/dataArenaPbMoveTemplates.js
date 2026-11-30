@@ -57,8 +57,10 @@ export function createPixelBrushKit(api = {}) {
       const span = Math.sqrt(Math.max(0, r * r - dy * dy));
       if (span < 1) continue;
       const w = Math.max(step, snap2(span * 2));
-      g.rect(snap2(sx - span), sy + dy, w, step).fill({ color, alpha });
+      g.rect(snap2(sx - span), sy + dy, w, step);
     }
+    // One fill for all rows: the same pixels, one drawing instruction instead of one per row.
+    g.fill({ color, alpha });
   }
 
   /** 3-tone pixel-snapped cloud puff (dark underside -> mid body -> sunlit top highlight). */
@@ -78,18 +80,23 @@ export function createPixelBrushKit(api = {}) {
     const segs = radius > 56 ? 20 : 14;
     const band = Math.max(3, thickness);
     const darkHex = mixHex(mainHex, 0.52, 0);
+    // Three passes (shadow, body, highlight), each one fill for every segment: few drawing instructions.
+    const cells = [];
     for (let i = 0; i < segs; i++) {
       const a = (i / segs) * TAU;
       const ox = snap2(cx + Math.cos(a) * radius);
       const oy = snap2(cy + Math.sin(a) * radius * 0.44);
       const w = snap2(Math.max(4, (TAU * radius / segs) * 0.95));
       const h = snap2(Math.max(3, band * (0.65 + 0.35 * Math.abs(Math.sin(a)))));
-      g.rect(ox - w * 0.5, oy - h * 0.5 + 2, w, h).fill({ color: darkHex, alpha: alpha * 0.72 });
-      g.rect(ox - w * 0.5, oy - h * 0.5, w, h).fill({ color: mainHex, alpha });
-      if (h >= 4) {
-        g.rect(ox - w * 0.35, oy - h * 0.5, Math.max(2, snap2(w * 0.7)), 2).fill({ color: coreHex, alpha: alpha * 0.9 });
-      }
+      cells.push([ox, oy, w, h]);
     }
+    for (const [ox, oy, w, h] of cells) g.rect(ox - w * 0.5, oy - h * 0.5 + 2, w, h);
+    g.fill({ color: darkHex, alpha: alpha * 0.72 });
+    for (const [ox, oy, w, h] of cells) g.rect(ox - w * 0.5, oy - h * 0.5, w, h);
+    g.fill({ color: mainHex, alpha });
+    let core = false;
+    for (const [ox, oy, w, h] of cells) if (h >= 4) { g.rect(ox - w * 0.35, oy - h * 0.5, Math.max(2, snap2(w * 0.7)), 2); core = true; }
+    if (core) g.fill({ color: coreHex, alpha: alpha * 0.9 });
   }
 
   /** Stepped pixel starburst (spiky outer rays + hot white pixel core). */
@@ -133,7 +140,7 @@ export function createPixelBrushKit(api = {}) {
   /** Stepped pixel crater cracks radiating on the ground plane. */
   function pxCrater(g, cx, cy, radius, darkHex = 0x30261e, rimHex = 0x8e7a64, alpha = 0.88, seed = 1) {
     if (!g || alpha <= 0.02 || radius < 6) return;
-    const spokes = 7;
+    const spokes = 7, spokesPts = [];
     for (let i = 0; i < spokes; i++) {
       const a = seed + (i / spokes) * TAU + Math.sin(i * 4.7) * 0.25;
       const len = radius * (0.65 + 0.35 * ((i * 37) % 10) / 10);
@@ -141,9 +148,13 @@ export function createPixelBrushKit(api = {}) {
       const my = snap2(cy + Math.sin(a + 0.14) * len * 0.52 * 0.45);
       const ex = snap2(cx + Math.cos(a) * len);
       const ey = snap2(cy + Math.sin(a) * len * 0.45);
-      g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey).stroke({ color: rimHex, width: 4, alpha: alpha * 0.65 });
-      g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey).stroke({ color: darkHex, width: 2, alpha });
+      spokesPts.push([mx, my, ex, ey]);
     }
+    // Two strokes for all spokes (rim, then dark core) instead of two per spoke.
+    for (const [mx, my, ex, ey] of spokesPts) g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey);
+    g.stroke({ color: rimHex, width: 4, alpha: alpha * 0.65 });
+    for (const [mx, my, ex, ey] of spokesPts) g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey);
+    g.stroke({ color: darkHex, width: 2, alpha });
   }
 
   /** PB-style white half-hex honeycomb guard dome facing incoming attack angle. */
