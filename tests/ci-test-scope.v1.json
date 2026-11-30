@@ -115,6 +115,7 @@
     "tests/championship-battle-turn-states-cases.mjs",
     "tests/championship-bind-reward-recovery-cases.mjs",
     "tests/championship-build-manifest-codec-cases.mjs",
+    "tests/championship-burst-tier2-halo-cases.mjs",
     "tests/championship-cage-attachments-cases.mjs",
     "tests/championship-cage-authoring-contract-cases.mjs",
     "tests/championship-cage-faithful-hd40-cases.mjs",
