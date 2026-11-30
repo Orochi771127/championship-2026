@@ -59,6 +59,7 @@ import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
 import { relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
+import { CHAIN_RULES, chainStarterTag, chainLinkTag } from './dataArenaChain.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
 const TAU = Math.PI * 2;
@@ -87,7 +88,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -1025,6 +1026,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function updatePlayer(input) {
     player.stateTime += DT;
     if (pbRules && stepHomeRun(player)) return;
+    if (pbRules && player.air) { player.vx = player.vy = 0; return; }
     player.invulnerable = Math.max(0, player.invulnerable - DT);
     player.dashGrace = Math.max(0, player.dashGrace - DT);
     player.hitFlash = Math.max(0, player.hitFlash - DT);
@@ -1200,6 +1202,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (attackerBody === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
       if (target === player) amount /= profileOf(partner.id).guard;
     }
+    if (pbRules && attackerBody?.chain && actionId != null && (attackerBody.chain.linkActionId === actionId || (attackerBody.chain.count > 1 && attackerBody.chain.actionId === actionId)))
+      amount *= CHAIN_RULES.proration[Math.min(CHAIN_RULES.proration.length, attackerBody.chain.count) - 1];
     if (relayMode && attackerBody && (attackerBody.burn ?? 0) > 0) amount *= AILMENT_RULES.burnAtkScale;
     // Combat Wave 5: Passive Abilities (FLASH_FIRE / WATER_ABSORB / VOLT_ABSORB / THICK_FAT / GUTS / INTIMIDATE)
     const canonicalHit = normalizeCanonicalElement(element ?? attackElement, moveId);
@@ -1303,11 +1307,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       if (applied && effectiveOnHit) applyStatus(player, effectiveOnHit);
+      if (applied && (player.guardTimer ?? 0) <= 0) chainOnHit(attackerBody, player, actionId);
       return applied;
     }
     if (isRival(target)) {
       const applied=damageRival(target, amount, cause, { guardBreak, actionId });
       if(relayMode&&!applied)return false;
+      if (applied && (target.guardTimer ?? 0) <= 0) chainOnHit(attackerBody, target, actionId);
       if (relayMode) {
         if (isBasic) player.energy = Math.min(DATA_ARENA_RELAY.tpMax, player.energy + (DATA_ARENA_RELAY.basicTpGain ?? 5));
         relayAfterHit(target, amount, element, mult, x, y);
@@ -1459,10 +1465,114 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[state.aiDifficulty] ?? 1);
     return ticks / 60;
   }
+  // Trial move chains (連段, dataArenaChain.js). The attacker holds `chain` {count, tag, actionId, until, targetId,
+  // linkActionId}; a launched body holds `air` {t, dur} and is drawn `airZ` px up; `chainImmuneUntil` stops a fresh
+  // chain on a body that has just been through one.
+  const chainActionMoves = new Map();
+  const chainFoeOf = (body) => (body === player ? state.rivals[0] : player);
+  function chainCanLink(caster, moveId) {
+    const c = caster?.chain;
+    if (!pbRules || !c || state.time > c.until || c.count >= CHAIN_RULES.maxMoves || c.linkActionId != null) return false;
+    const foe = chainFoeOf(caster);
+    return Boolean(foe && foe.hp > 0 && foe.id === c.targetId && chainLinkTag(c.tag, moveId));
+  }
+  function chainStagger(target, tag) {
+    target.hitstun = Math.max(target.hitstun ?? 0, CHAIN_RULES.stun);
+    if (tag === 'LAUNCH' && !target.air) {
+      target.air = { t: 0, dur: CHAIN_RULES.air, extended: false };
+      target.cast = null; target.lunge = null; removeTelegraph(`cast:${target.id}`);
+      emit({ type: 'AIR_LAUNCH', side: target === player ? 'player' : 'rival', x: target.x, y: target.y });
+    } else if (tag === 'LAUNCH' && target.air && !target.air.relaunched) { target.air.t = Math.min(target.air.t, target.air.dur * 0.3); target.air.relaunched = true; } // a multi-hit launcher's later hit keeps it up
+    else if (tag === 'AIR' && target.air && !target.air.extended) { target.air.dur += CHAIN_RULES.juggle; target.air.extended = true; }
+    if (target.air) target.hitstun = Math.max(target.hitstun, target.air.dur - target.air.t);
+  }
+  /** A landed, unguarded hit of `actionId` from `attacker` on `target`: start, carry on or link a chain. */
+  function chainOnHit(attacker, target, actionId) {
+    if (!pbRules || !attacker || !target || target.hp <= 0 || actionId == null) return;
+    const moveId = chainActionMoves.get(actionId);
+    if (!moveId) return;
+    const c = attacker.chain;
+    const airLeft = () => (target.air ? target.air.dur - target.air.t : 0);
+    if (c && c.actionId === actionId) {
+      chainStagger(target, c.tag);
+      c.until = Math.max(c.until, state.time + CHAIN_RULES.window, state.time + airLeft());
+      return;
+    }
+    if (c && c.linkActionId === actionId) {
+      // A link that launches carries on as a launcher (its next link is an air chaser), whatever route it came by.
+      const tag = chainStarterTag(moveId) === 'LAUNCH' ? 'LAUNCH' : chainLinkTag(c.tag, moveId) ?? c.tag;
+      Object.assign(c, { tag, actionId, linkActionId: null, until: state.time + CHAIN_RULES.window });
+      chainStagger(target, tag);
+      c.until = Math.max(c.until, state.time + airLeft());
+      return;
+    }
+    if (c || (target.chainImmuneUntil ?? 0) > state.time) return;
+    const tag = chainStarterTag(moveId);
+    if (!tag) return;
+    attacker.chain = { count: 1, tag, actionId, linkActionId: null, until: state.time + CHAIN_RULES.window, targetId: target.id };
+    // A landed starter halves what is left of the follow-ups' cooldowns, less half a second (a fighting-game cancel).
+    for (const id of kitMoveIds(attacker)) if (id !== moveId && chainLinkTag(tag, id) && attacker.cooldowns[id] > 0)
+      attacker.cooldowns[id] = Math.max(0, attacker.cooldowns[id] * CHAIN_RULES.cooldownKeep - CHAIN_RULES.cooldownCut);
+    chainStagger(target, tag);
+    attacker.chain.until = Math.max(attacker.chain.until, state.time + airLeft());
+  }
+  function endChain(body) {
+    const c = body?.chain;
+    if (!c) return;
+    body.chain = null;
+    const foe = chainFoeOf(body);
+    if (foe && foe.id === c.targetId) foe.chainImmuneUntil = state.time + CHAIN_RULES.immune;
+    if (c.count >= 2) emit({ type: 'CHAIN_END', side: body === player ? 'player' : 'rival', count: c.count });
+  }
+  /** Once per step: chains time out, launched bodies fall and land. */
+  function tickChains() {
+    for (const body of [player, state.rivals[0]]) {
+      if (!body) continue;
+      // A chain lasts while its current move is still being performed (a multi-hit's later hits), then its window.
+      const performing = body.chain && [body.cast?.actionId, body.lunge?.actionId, body.beam?.actionId].includes(body.chain.actionId);
+      if (body.chain && performing && state.time > body.chain.until) body.chain.until = state.time + DT;
+      if (body.chain && (state.time > body.chain.until || body.hp <= 0 || (chainFoeOf(body)?.hp ?? 0) <= 0)) endChain(body);
+      if (body.air) {
+        body.air.t += DT;
+        const k = Math.min(1, body.air.t / body.air.dur);
+        body.airZ = 4 * 78 * k * (1 - k);
+        if (k >= 1 || body.hp <= 0) {
+          body.air = null; body.airZ = 0; body.hitstun = Math.max(body.hitstun ?? 0, 0.12);
+          emit({ type: 'AIR_LAND', side: body === player ? 'player' : 'rival', x: body.x, y: body.y });
+        }
+      }
+    }
+  }
+  /** AI: the next move on the chain route that is ready and reaches the foe, or null. */
+  function chainLinkChoice(body) {
+    const c = body?.chain, foe = chainFoeOf(body);
+    if (!c || !foe || body.cast || body.lunge || body.beam) return null;
+    const d = distance(body.x, body.y, foe.x, foe.y);
+    let best = null;
+    kitMoveIds(body).forEach((id, slot) => {
+      if (!chainCanLink(body, id) || !canCast(body, id)) return;
+      const move = moveFor(id);
+      if (!move || d > Math.max(90, computeMoveReach(move))) return;
+      if (!best || (move.damage ?? 0) > best.damage) best = { id, slot, damage: move.damage ?? 0 };
+    });
+    return best;
+  }
+  // AI plan (trial): a chain starter whose follow-up on the route is ready (or nearly) is worth more; a follow-up is
+  // worth less on its own while its starter is ready, so it is kept for the chain.
+  function chainPlanBonus(body, moveId) {
+    if (!pbRules) return 1;
+    const ids = kitMoveIds(body);
+    const ready = (id) => (body.cooldowns[id] ?? 0) < 1.2 && body.energy >= (moveFor(id)?.energy ?? 0);
+    const tag = chainStarterTag(moveId);
+    if (tag && ids.some((other) => other !== moveId && chainLinkTag(tag, other) && ready(other))) return 1.6;
+    const soon = (id) => (body.cooldowns[id] ?? 0) < 1.5 && body.energy >= (moveFor(id)?.energy ?? 0);
+    if (ids.some((other) => other !== moveId && soon(other) && chainLinkTag(chainStarterTag(other), moveId))) return 0.6;
+    return 1;
+  }
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
-    if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || caster.recovery > 0))) return false;
-    if (pbRules && (moveInPlay(caster) || caster.homeRun)) return false;
+    if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || (caster.recovery > 0 && !chainCanLink(caster, moveId))))) return false;
+    if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air)) return false;
     if ((caster.cooldowns[moveId] ?? 0) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
@@ -1490,7 +1600,19 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (relayMode && move.type === "BARRIER") caster.barrierStreak = Math.min(GUARD_RULES.maxBarrierEscalate, (caster.barrierStreak ?? 0) + 1);
       caster.cooldowns[moveId] = (move.cooldown ?? 0) * scale + barrierPenalty;
     }
+    const linking = pbRules && !ultimate && chainCanLink(caster, moveId);
     caster.cast = { actionId: nextActionId++, moveId, move, t: 0, windup: move.windup ?? 0, angle, aimX: targetX, aimY: targetY, ultimate };
+    if (pbRules) {
+      chainActionMoves.set(caster.cast.actionId, moveId);
+      if (chainActionMoves.size > 256) chainActionMoves.delete(chainActionMoves.keys().next().value);
+      if (linking) {
+        const c = caster.chain;
+        c.count++; c.linkActionId = caster.cast.actionId; caster.recovery = 0;
+        // The link has until its own hit lands (windup plus travel) to keep the chain going.
+        c.until = Math.max(c.until, state.time + (move.windup ?? 0) + 0.7);
+        emit({ type: 'CHAIN', side: caster === player ? 'player' : 'rival', count: c.count, moveId, x: caster.x, y: caster.y });
+      }
+    }
     if (relayMode && move.counterGuard) caster.counterTimer = Math.max(caster.counterTimer ?? 0, move.counterGuard);
     caster.facing = Math.cos(angle) >= 0 ? 1 : -1;
     if (relayMode) {
@@ -4045,7 +4167,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       basicId: basicAllowed(rival) ? rival.basic ?? null : null,
       ultimateId: rival.kit.ultimate,
       ultimateReady,
-      taxonomyMult: relayMode ? (id) => taxonomyMultiplier(attackElementOf(rival, id), player) : null,
+      taxonomyMult: relayMode ? (id) => taxonomyMultiplier(attackElementOf(rival, id), player) * chainPlanBonus(rival, id) : null,
       isStab: relayMode && rivalTaxEl ? (id) => attackElementOf(rival, id) === rivalTaxEl : null,
       moveArchetype: relayMode && v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
       incomingThreat,
@@ -4068,6 +4190,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival));
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     if (pbRules && stepHomeRun(rival)) return;
+    if (pbRules && rival.air) { rival.vx = rival.vy = 0; rival.dodge = null; rival.dashTimer = 0; return; }
+    // Trial chain: inside a link window the rival takes the next move on the route at once (no attack wait).
+    if (pbRules && rival.chain) {
+      const link = chainLinkChoice(rival);
+      if (link && beginCast(rival, link.id, player.x, player.y)) return;
+    }
     const d = distance(rival.x, rival.y, player.x, player.y) || 1;
     if (Math.abs(player.x - rival.x) > 6 && !rival.cast) rival.facing = player.x > rival.x ? 1 : -1;
     // Dodge: react to a shot or zone heading our way using PbRank projectile-intercept math.
@@ -4481,6 +4609,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     out.aimY = rival.y + rival.vy * 0.16;
     out.autoAim = true;
     // Casting: in AUTO mode, execute priority Trainer Callout first, else pick unified move using PbRank contextual scoring.
+    // Trial chain: the fighter takes the next move on the route at once (a manual player presses it in the window).
+    if (pbRules && state.controlMode !== "MANUAL" && player.chain && (player.hitstun ?? 0) <= 0) {
+      const link = chainLinkChoice(player);
+      if (link) { out.cast = link.slot; out.aimX = rival.x; out.aimY = rival.y; out.autoAim = false; return out; }
+    }
     if (state.controlMode === "AUTO") {
       const free = !player.cast && !player.lunge && player.recovery <= 0 && player.guardTimer <= 0 && (player.hitstun ?? 0) <= 0;
       if (free && ai.calledMove) {
@@ -4511,7 +4644,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           basicId: basicAllowed(player) ? basicId : null,
           ultimateId: player.kit.ultimate,
           ultimateReady,
-          taxonomyMult: (id) => taxonomyMultiplier(attackElementOf(player, id), rival),
+          taxonomyMult: (id) => taxonomyMultiplier(attackElementOf(player, id), rival) * chainPlanBonus(player, id),
           isStab: playerTaxEl ? (id) => attackElementOf(player, id) === playerTaxEl : null,
           moveArchetype: v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
           incomingThreat: playerThreat,
@@ -4751,7 +4884,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   let rivalDraft = null;
   function relayRival(index) {
     // Journey zones (2026-11-10) bring their own three rivals; otherwise the arena's.
-    const definition = (relayRivals ?? rivalDraft?.rivals)?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
+    const definition = (rivalDraft?.rivals ?? relayRivals)?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
     const rival = createRival({ ...definition, hp: Math.round(definition.hp * DATA_ARENA_RELAY.rivalHpScale) }, Math.min(index, 1));
     rival.basic = RELAY_ACTION_PROFILES[RELAY_ROSTER.find(p => p.speciesId === definition.speciesId)?.id]?.basic ?? 'relaySlash';
     // Trial (PB: both sides are the same kind of fighter under the same rules): a rival takes the HP and hit scale a
@@ -4813,7 +4946,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     state.projectiles.length = 0; state.zones.length = 0; state.telegraphs.length = 0; state.shockwaves.length = 0; state.groundSpikes.length = 0;
     const spot = homeSpot(newcomer);
     Object.assign(newcomer, { x: spot.x, y: spot.y, vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, action: null, approach: null, intent: null });
-    for (const body of [player, rival]) if (body) Object.assign(body, { homeRun: null, recovery: 0, hitstun: 0, approach: null, intent: null });
+    for (const body of [player, rival]) if (body) Object.assign(body, { homeRun: null, recovery: 0, hitstun: 0, approach: null, intent: null, chain: null, air: null, airZ: 0 });
     const stayer = newcomer === player ? rival : player;
     const hold = (body, seconds) => { if (!body) return; if (body === player) { if (player.ai) player.ai.attackDelay = Math.max(player.ai.attackDelay ?? 0, seconds); } else body.attackDelay = Math.max(body.attackDelay ?? 0, seconds); };
     hold(newcomer, NEWCOMER_HOLD); hold(stayer, STAYER_HOLD);
@@ -5133,6 +5266,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (player.state === "NORMAL") stepKnock(player); else player.kbx = player.kby = 0;
     playerKitInput(input);
     tickKit(player, pbRules ? profileOf(partner.id).energy * speciesOf(player).tp : 1);
+    if (pbRules) tickChains();
     updateLaser(input);
     updateMate(input);
     updateSurges();
@@ -5249,7 +5383,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   if (relayMode) {
     // Trial (Owner 2026-11-30): with no campaign rivals, each match drafts a fresh rival team around one style (流派).
-    rivalDraft = pbRules && relayRivalDraft !== false && !relayRivals
+    // The screen drafts before the match so the rivals' art can load first; it hands the same draft in.
+    rivalDraft = pbRules && relayRivalDraftResult?.rivals?.length === 3 ? relayRivalDraftResult
+      : pbRules && relayRivalDraft !== false && !relayRivals
       ? draftRivalTeam({ random: createArenaRandom((seed * 2654435761 + 97) >>> 0), difficulty: state.aiDifficulty ?? 'normal',
         playerTeam: relayTeamIds(partnerId, relayReserveId, relayThirdId).map((id) => relayPartner(id)), styleId: relayRivalStyle })
       : null;

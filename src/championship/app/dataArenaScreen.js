@@ -14,7 +14,8 @@ import { moveIcon, moveIconSrc } from './moveIcons.js';
 import { createDataArenaSimulation } from "../modes/dataArena/dataArenaSimulation.js";
 import { DATA_ARENA_KITS, DATA_ARENA_MATE, DATA_ARENA_MAX_STEPS_PER_FRAME, DATA_ARENA_PARTNERS, DATA_ARENA_STEP_SECONDS, DATA_ARENA_TIMELINE,
   DATA_ARENA_TOURNAMENT } from "../modes/dataArena/dataArenaConfig.js";
-import { dataArenaUpgrade, previewDataArenaUpgrade } from "../modes/dataArena/dataArenaUpgrades.js";
+import { dataArenaUpgrade, previewDataArenaUpgrade, createArenaRandom } from "../modes/dataArena/dataArenaUpgrades.js";
+import { draftRivalTeam } from "../modes/dataArena/dataArenaRivalDraft.js";
 import { loadStylesheet } from './loadStylesheet.js';
 import { createLoadAttempt, LOAD_MAX_MS } from './loadWatchdog.js';
 import { gachaTicketImage } from "./cyberGachaIcons.js";
@@ -1271,6 +1272,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const style = sim?.getSnapshot?.()?.relay?.rivalStyle?.id ?? null;
           banner(style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2000); break;
         }
+        // 3v3 trial move chains: the count over the caster, numbers first.
+        case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
+          audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 }); break;
         case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
@@ -1606,12 +1610,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   // ------------------------------------------------------------------ assets
+  let pendingRivalDraft = null;
   async function loadCast(selectedPartnerId, owner) {
     owner.signal.throwIfAborted();
     const partner = cast.partners.find((p) => p.partnerId === selectedPartnerId);
     // A relay fighter's burst form (and each rival's) is drawn mid-match, so its art loads up front.
     const relayTeam = gameMode === 'RELAY' ? relayTeamIds(selectedPartnerId, relayReserveId, relayThirdId) : [];
-    const rivalCast = campaignCast ? campaignCast.filter(Boolean) : cast.rivals.slice(0, 3);
+    // 3v3 trial: the rival team is drafted here, before loading, so its art loads with the rest; the match gets the
+    // same draft (makeConfig, relayRivalDraftResult).
+    pendingRivalDraft = gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign
+      ? draftRivalTeam({ random: createArenaRandom((((seed ?? Date.now()) * 2654435761) + 97) >>> 0),
+        difficulty: typeof aiDifficultyPref !== 'undefined' ? aiDifficultyPref : 'normal', playerTeam: relayTeam.map((id) => relayPartner(id)) })
+      : null;
+    const draftCast = pendingRivalDraft ? pendingRivalDraft.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId)).filter(Boolean) : null;
+    const rivalCast = campaignCast ? campaignCast.filter(Boolean) : draftCast ?? cast.rivals.slice(0, 3);
     const rivalForms = gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
       return form === undefined ? null : cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null; }) : [];
     const candidates = (gameMode === 'RELAY' ? [...cast.partners.filter(p => relayTeam.includes(p.partnerId)), ...relayTeam.flatMap(relayBurstMembers), ...rivalCast, ...rivalForms] : gameMode === "TOURNAMENT" ? [partner, ...cast.rivals] : [partner, cast.mate, cast.boss]).filter((member) => member?.art);
@@ -1776,7 +1788,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ...(gameMode==="RELAY"?{relayRules: typeof relayRulesPref !== "undefined" ? relayRulesPref : "classic",
       relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
       relayProfiles: typeof relayTrial !== "undefined" && relayTrial && typeof relayProfilesOf === "function" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
-      relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign)}:{}) });
+      relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
+      relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;

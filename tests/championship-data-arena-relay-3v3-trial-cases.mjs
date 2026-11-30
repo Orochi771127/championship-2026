@@ -546,3 +546,64 @@ test("trial rival draft: each match a fresh team around one style, moves from th
   assert.deepEqual(classic.getState().relay.rivals.map((r) => r.speciesId), ["species-047", "species-113", "species-102"]);
   assert.equal(classic.getSnapshot().relay.rivalStyle, null);
 });
+
+// ------------------------------------------------------------------ move chains (連段)
+function chainRun(kit, { rules = "pb", control = "AUTO", gap = 150, frames = 240, press = null } = {}) {
+  const ctx = fight({ rules, controlMode: control }); stage(ctx, gap);
+  ctx.st.reviewPuppetRivals = true;
+  ctx.P.kit = { ...ctx.P.kit, moves: kit }; ctx.P.ai.attackDelay = 0;
+  const events = [];
+  for (let f = 0; f < frames; f++) {
+    ctx.sim.step(press ? press(f, ctx) : {});
+    for (const e of ctx.sim.drainEvents()) events.push({ ...e, t: ctx.st.time, z: ctx.R.airZ ?? 0 });
+  }
+  return { ctx, events };
+}
+
+test("chain tags: every move family has its route; launch moves come from the reference's launch numbers", async () => {
+  const C = await import("../src/championship/modes/dataArena/dataArenaChain.js");
+  assert.deepEqual([...C.chainTags("pb-001")], ["RUSH"]);
+  assert.ok(C.chainTags("pb-002").includes("LAUNCH") && C.chainTags("pb-002").includes("HEAVY"));
+  assert.equal(C.chainStarterTag("pb-144"), "ROOT");
+  assert.equal(C.chainLinkTag("RUSH", "pb-021"), "HEAVY");
+  assert.equal(C.chainLinkTag("LAUNCH", "pb-006"), "AIR");
+  assert.equal(C.chainLinkTag("RUSH", "pb-006"), "AIR", "a shot may follow a dash (the reference: claw into a shot)");
+  assert.equal(C.chainLinkTag("AIR", "pb-001"), null, "a shot opens nothing");
+  assert.deepEqual([...C.chainTags("own-132")], ["RUSH"], "an original dash reads as RUSH");
+  assert.deepEqual(C.CHAIN_RULES.proration, [1, 0.9, 0.8]);
+});
+
+test("trial chain: root claw -> leap slam (launch) -> air shot is a three-move chain, the last two hit for less", () => {
+  const { ctx, events } = chainRun(["pb-144", "pb-002", "pb-006"]);
+  const chains = events.filter((e) => e.type === "CHAIN");
+  assert.deepEqual(chains.map((e) => e.count), [2, 3], "two links");
+  assert.ok(events.some((e) => e.type === "AIR_LAUNCH"), "the slam launches");
+  const airHit = events.find((e) => e.type === "RIVAL_HIT" && e.t > chains[1].t);
+  assert.ok(airHit && airHit.z > 10, "the air shot lands on a body still in the air");
+  assert.ok(events.some((e) => e.type === "CHAIN_END" && e.count === 3));
+  // A link starts at once: no attack wait between the hit that opened the window and the link.
+  const firstLinkHit = events.filter((e) => e.type === "RIVAL_HIT" && e.t <= chains[0].t).at(-1);
+  assert.ok(chains[0].t - firstLinkHit.t < 0.1, `linked at once (${(chains[0].t - firstLinkHit.t).toFixed(2)} s)`);
+  assert.ok((ctx.R.chainImmuneUntil ?? 0) > 0, "the target is safe from a fresh chain for a moment");
+});
+
+test("trial chain: a manual player links by pressing the next move inside the window", () => {
+  let opened = null;
+  const { events } = chainRun(["pb-001", "pb-021", "pb-006"], { control: "MANUAL", gap: 150, press: (f, ctx) => {
+    if (f === 0) return { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y };
+    if (ctx.P.chain && opened === null) opened = f;
+    return opened !== null && f >= opened + 3 && f <= opened + 12 ? { cast: 1, aimX: ctx.R.x, aimY: ctx.R.y } : {};
+  } });
+  assert.ok(opened !== null, "the dash opens a window");
+  assert.ok(events.some((e) => e.type === "CHAIN" && e.count === 2 && e.moveId === "pb-021"), "the press links the slam");
+});
+
+test("trial chain: a launched body cannot act until it lands; classic rules have no chains", () => {
+  const ctx = fight(); stage(ctx, 150);
+  ctx.R.air = { t: 0, dur: 0.7 };
+  assert.equal(ctx.sim.internals.beginCast(ctx.R, "pb-006", ctx.P.x, ctx.P.y), false, "no move in the air");
+  for (let f = 0; f < 50; f++) ctx.sim.step({});
+  assert.equal(ctx.R.air, null, "it lands");
+  const classic = chainRun(["pb-144", "pb-002", "pb-006"], { rules: "classic" });
+  assert.equal(classic.events.filter((e) => /^(CHAIN|AIR_LAUNCH)$/.test(e.type)).length, 0);
+});

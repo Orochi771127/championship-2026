@@ -20,6 +20,7 @@ import { RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { RELAY_LOADOUTS, relayMove } from './dataArenaRelay.js';
 import { relaySpeciesStats } from './dataArenaSpeciesStats.js';
 import { speciesTaxonomyForId, elementMatchup } from '../../contracts/speciesTaxonomy.js';
+import { chainStarterTag, chainLinkTag } from './dataArenaChain.js';
 
 const MELEE = new Set(['MULTI_DASH', 'FLURRY_COMBO', 'GRAB_SLAM', 'LEAP_SLAM', 'GUARD_BREAK_SLAM', 'SHADOW_BACKSTAB', 'BURROW_AMBUSH']);
 const SUPPORT = new Set(['SELF_BUFF', 'RECOVERY_SUPPORT', 'PROTECT_COUNTER']);
@@ -85,7 +86,9 @@ export function draftRivalMoves(rosterId, style, random) {
     const needDamage = stillNeeded >= 3 - chosen.length;
     const options = needDamage ? left.filter((x) => damaging(x.m)) : left;
     if (!options.length) break;
-    const pick = softPick(options, (x) => style.move(x.m), random);
+    // A move that chains with one already chosen (either way) is worth more: kits come out able to combo.
+    const chains = (x) => chosen.some((c) => chainLinkTag(chainStarterTag(c.id), x.id) || chainLinkTag(chainStarterTag(x.id), c.id));
+    const pick = softPick(options, (x) => style.move(x.m) + (chains(x) ? 0.3 : 0), random);
     chosen.push(pick); left.splice(left.indexOf(pick), 1);
     // One support move is enough for any style.
     if (SUPPORT.has(mechanicOf(pick.m))) for (let i = left.length - 1; i >= 0; i--) if (SUPPORT.has(mechanicOf(left[i].m))) left.splice(i, 1);

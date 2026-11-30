@@ -2309,6 +2309,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.telegraph?.({ x: event.x, y: event.y, angle: event.angle ?? 0, shape: event.shape, radius: event.radius, range: event.range, team: event.team, moveId: event.moveId });
           }
           break;
+        // 3v3 trial move chains: a link lands with a short freeze and a ring at the caster; a launch rings the feet;
+        // a landing raises a dust ring where the body comes down.
+        case "CHAIN":
+          if (!reducedMotion) hitStop = Math.max(hitStop, 0.06);
+          camera.addTrauma(0.14 + 0.06 * Math.min(3, event.count ?? 2));
+          ring(event.x, event.y - 20, 46 + 10 * (event.count ?? 2), 0xffcf8a, 0.35);
+          break;
+        case "AIR_LAUNCH": ring(event.x, event.y, 40, 0xeaf6ff, 0.3); break;
+        case "AIR_LAND": ring(event.x, event.y, 54, 0xd8c8a0, 0.35); camera.addTrauma(0.1); break;
         case "DEPLOY_SHIELD":
           if (purePixelFx) {
             elementFx.deployShield?.({ x: event.x, y: event.y, team: event.team });
