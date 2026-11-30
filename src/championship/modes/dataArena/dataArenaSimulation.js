@@ -1202,7 +1202,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const melee = MELEE_CAUSES.has(cause);
       amount *= relayHitRatio(statSpeciesOf(attackerBody), statSpeciesOf(target), melee);
       if (attackerBody === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
+      else if (rivalMirror) amount *= melee ? rivalMirror.melee : rivalMirror.ranged;
       if (target === player) amount /= profileOf(partner.id).guard;
+      else if (rivalMirror && isRival(target)) amount /= rivalMirror.guard;
     }
     if (pbRules && attackerBody?.chain && actionId != null && (attackerBody.chain.linkActionId === actionId || (attackerBody.chain.count > 1 && attackerBody.chain.actionId === actionId)))
       amount *= CHAIN_RULES.proration[Math.min(CHAIN_RULES.proration.length, attackerBody.chain.count) - 1];
@@ -4206,9 +4208,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // stands still and still takes knockback. Never set in play.
     if (state.reviewHoldRivals === true) { rival.vx = rival.vy = 0; stepKnock(rival); return; }
     // Review and tests only: a puppet rival makes no decisions but finishes the moves it is given (cast, dash, beam).
-    if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival)); if (!rival.lunge) stepKnock(rival); return; }
+    if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, (pbRules ? rivalMirror.energy : rival.tier.energyRegen) * trialSpeciesTp(rival)); if (!rival.lunge) stepKnock(rival); return; }
     const diff = rivalDifficulty();
-    tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival));
+    tickKit(rival, (pbRules ? rivalMirror.energy : rival.tier.energyRegen) * trialSpeciesTp(rival));
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     if (pbRules && stepHomeRun(rival)) return;
     if (pbRules && rival.air) { rival.vx = rival.vy = 0; rival.dodge = null; rival.dashTimer = 0; return; }
@@ -4801,6 +4803,38 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     return best;
   }
+  // Trial: the rival bench member that fares best against the player's fighter (mirror of relayAutoPickSlot).
+  function rivalAutoPickIndex() {
+    const relay = state.relay;
+    const bench = relay.rivals.map((r, i) => ({ r, i })).filter(({ r, i }) => i !== relay.enemyIndex && r.hp > 0);
+    if (!bench.length) return -1;
+    const playerEl = attackElementOf(player, RELAY_ACTION_PROFILES[partner.id]?.basic ?? 'relaySlash');
+    let best = bench[0].i, bestScore = -Infinity;
+    for (const { r, i } of bench) {
+      const out = taxonomyMultiplier(attackElementOf(r, r.basic ?? 'relaySlash'), player), inc = taxonomyMultiplier(playerEl, r);
+      const score = (out / Math.max(0.25, inc)) * (0.5 + 0.5 * r.hp / r.maxHp);
+      if (score > bestScore + 1e-9) { best = i; bestScore = score; }
+    }
+    return best;
+  }
+  // Trial: a rival's own switch-in gets the player's tag-in shockwave (and the perfect switch on an incoming attack).
+  function rivalTagBurst(incoming) {
+    const threatened = (player.cast && (player.cast.windup - player.cast.t) <= (DATA_ARENA_RELAY.perfectSwitchWindow ?? 0.45))
+      || state.projectiles.some((p) => !p.dead && p.owner === 'player' && distance(p.x, p.y, incoming.x, incoming.y) <= (p.radius ?? 10) + incoming.radius + 95);
+    if (threatened) {
+      incoming.energy = Math.min(DATA_ARENA_RELAY.tpMax, incoming.energy + (DATA_ARENA_RELAY.perfectSwitchTp ?? 25));
+      emit({ type: 'RELAY_PERFECT_SWITCH', side: 'rival', speciesId: incoming.speciesId, tpGain: DATA_ARENA_RELAY.perfectSwitchTp ?? 25, x: incoming.x, y: incoming.y });
+    }
+    const radius = (DATA_ARENA_RELAY.tagShockwaveRadius ?? 135) + (threatened ? 35 : 0);
+    const damage = (DATA_ARENA_RELAY.tagShockwaveDamage ?? 28) * (threatened ? 2 : 1) * (incoming.damageScale ?? 1);
+    const d = distance(player.x, player.y, incoming.x, incoming.y) || 1;
+    if (player.hp > 0 && (d <= radius + player.radius || (threatened && d <= 280)) && hasSight(incoming.x, incoming.y, player.x, player.y)) {
+      const basicId = incoming.basic ?? 'relaySlash';
+      strike(player, damage, 'TAG_BURST', { slow: 0.35, slowSeconds: 0.9 }, player.x, player.y, coverElement(incoming, basicId), attackElementOf(incoming, basicId), false);
+      launch(player, (player.x - incoming.x) / d, (player.y - incoming.y) / d, threatened ? 380 : 300);
+    }
+    emit({ type: 'RELAY_TAG_BURST', side: 'rival', speciesId: incoming.speciesId, element: casterElement(incoming), x: incoming.x, y: incoming.y, radius, perfect: threatened, damage: Math.round(damage) });
+  }
   function switchRelayPlayer(forced = false, targetSlot = null) {
     const relay = state.relay;
     if (!relay || (!forced && (relay.switchCooldown > 0 || player.state !== 'NORMAL' || player.cast || player.lunge || player.beam || player.recovery > 0))) return false;
@@ -4903,6 +4937,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     });
   }
   let rivalDraft = null;
+  // Trial (Owner 2026-11-30: 「電腦方就是假裝成另一個玩家」 - the rival is an AI player until online play exists): it is
+  // matched at the player's own level, the average raising profile and Sync Level power of the player's three.
+  const rivalMirror = (() => {
+    if (!pbRules) return null;
+    const ids = relayTeamIds(partnerId, relayReserveId, relayThirdId);
+    const avg = (f) => ids.reduce((sum, id) => sum + f(id), 0) / Math.max(1, ids.length);
+    const prof = (id) => profileOf(id) ?? NO_RAISING;
+    return Object.freeze({ life: avg((id) => prof(id).life), melee: avg((id) => prof(id).melee), ranged: avg((id) => prof(id).ranged),
+      guard: avg((id) => prof(id).guard), energy: avg((id) => prof(id).energy), power: avg((id) => powerOf(id)) });
+  })();
   function relayRival(index) {
     // Journey zones (2026-11-10) bring their own three rivals; otherwise the arena's.
     const definition = (rivalDraft?.rivals ?? relayRivals)?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
@@ -4915,8 +4959,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules) {
       const kind = RELAY_ROSTER.find((p) => p.speciesId === definition.speciesId);
       const boost = 1 + Math.max(0, Number(rivalBoostPercent) || 0) / 100;
-      rival.hp = rival.maxHp = Math.round(trialHp(definition.speciesId) * boost);
-      rival.damageScale = boost;
+      rival.hp = rival.maxHp = Math.round(trialHp(definition.speciesId) * boost * rivalMirror.life * rivalMirror.power);
+      rival.damageScale = boost * rivalMirror.power;
     }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
   }
@@ -5101,7 +5145,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (relay.enemyDownAt === null && pbRules && player.hp > 0) beginHomeRun(player, 'player');
       relay.enemyDownAt ??= state.time;
       rival.cast = rival.lunge = rival.action = null; removeTelegraph(`cast:${rival.id}`);
-      const nextRivalIdx = relay.rivals.findIndex((r, idx) => idx !== relay.enemyIndex && r.hp > 0);
+      const nextRivalIdx = pbRules ? rivalAutoPickIndex() : relay.rivals.findIndex((r, idx) => idx !== relay.enemyIndex && r.hp > 0);
       if (nextRivalIdx >= 0 && state.time - relay.enemyDownAt >= (pbRules ? PAIRING_MIN : DATA_ARENA_RELAY.knockoutSeconds) && (!pbRules || runnerHome(player))) {
         relay.enemyIndex = nextRivalIdx; relay.enemyDownAt = null;
         const nextRival = relay.rivals[nextRivalIdx];
@@ -5137,8 +5181,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         incoming.atkStage = 0; incoming.defStage = 0; incoming.spdStage = 0; incoming.buffsUsed = 0;
         incoming.counterTimer = 0; incoming.flurry = null; incoming.backstab = null; incoming.approach = null;
         triggerSwitchHazard(incoming, 'rival');
-        relay.enemyIndex = benchIdx; relay.rivalSwitchCooldown = state.aiDifficulty === "hard" ? 16 : 22;
+        relay.enemyIndex = benchIdx; relay.rivalSwitchCooldown = pbRules ? DATA_ARENA_RELAY.switchCooldown : state.aiDifficulty === "hard" ? 16 : 22;
         state.rivals = [incoming];
+        if (pbRules) rivalTagBurst(incoming);
         emit({ type: 'RELAY_RIVAL_SWITCH', rivalId: incoming.definitionId, speciesId: incoming.speciesId, enemyIndex: benchIdx, x: incoming.x, y: incoming.y });
         emit({ type: 'DEPLOY_SHIELD', casterId: incoming.id, team: 'rival', x: incoming.x, y: incoming.y, duration: incoming.invulnerable });
       }

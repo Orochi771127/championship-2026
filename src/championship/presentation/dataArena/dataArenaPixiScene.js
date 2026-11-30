@@ -2225,15 +2225,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           break;
         case "RELAY_TAG_BURST": {
-          const fx = relayLook(state.player.kit?.moves?.[0] ?? 'waterShot', 'player');
+          // 3v3 trial: the rival (an AI player) has the same tag-in shockwave, drawn from its own fighter.
+          const tagger = event.side === 'rival' ? (state.rivals ?? []).find((r) => r.active && r.hp > 0) ?? state.rivals?.[0] : state.player;
+          const tagView = event.side === 'rival' ? rivalViews.get(tagger?.id) : playerView;
+          const fx = relayLook(tagger?.kit?.moves?.[0] ?? 'waterShot', event.side === 'rival' ? 'rival' : 'player');
           const tint = event.perfect ? 0xffe066 : fx.tint;
-          afterimage(event.x - (state.player.facing || 1) * 44, event.y, state.player.facing, playerView.sprite, tint);
-          afterimage(event.x - (state.player.facing || 1) * 22, event.y, state.player.facing, playerView.sprite, tint);
+          if (tagView?.sprite) {
+            afterimage(event.x - (tagger.facing || 1) * 44, event.y, tagger.facing, tagView.sprite, tint);
+            afterimage(event.x - (tagger.facing || 1) * 22, event.y, tagger.facing, tagView.sprite, tint);
+          }
           if (!purePixelFx) {
             for (let i = 0; i < 3; i++) ring(event.x, event.y - 12, (event.radius ?? 135) * (0.55 + i * 0.22), tint, 0.36 + i * 0.08);
             burst(event.x, event.y - 16, { count: event.perfect ? 22 : 14, speed: event.perfect ? 340 : 250, tint, life: 0.48 });
           }
-          elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: state.player.kit?.moves?.[0] ?? 'waterShot', speciesId: state.player.speciesId, heavy: true });
+          elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
           camera.focusBoost?.(event.perfect ? 1.22 : 1.14, 0.38);
           camera.addTrauma(event.perfect ? 0.42 : 0.25);
           hitStop = Math.max(hitStop, reducedMotion ? 0 : event.perfect ? 0.075 : 0.045);

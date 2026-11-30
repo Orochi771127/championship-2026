@@ -618,3 +618,21 @@ test("trial kits carry four moves (the reference's four buttons); classic keeps 
   assert.deepEqual(pick, ["pb-016", "pb-144", "pb-146", "pb-113"]);
   assert.deepEqual(relayKit("frost-drake", pick).moves, pick.slice(0, 3), "the public rules read the first three of the same pick");
 });
+
+test("trial rival is an AI player: matched at the player's raising, own resonance, same switch rules", () => {
+  const plain = fight(), raised = fight({ relayProfiles: { "frost-drake": { life: 1.2 }, "corona-cub": { life: 1.2 }, "ember-lizard": { life: 1.2 } } });
+  assert.ok(Math.abs(raised.st.relay.rivals[0].maxHp / plain.st.relay.rivals[0].maxHp - 1.2) < 0.02, "the rival team is matched at the player's raising");
+  const powered = fight({ partnerPower: { "frost-drake": 1.3, "corona-cub": 1.3, "ember-lizard": 1.3 } });
+  assert.ok(Math.abs(powered.st.relay.rivals[0].damageScale / plain.st.relay.rivals[0].damageScale - 1.3) < 0.02, "...and at its Sync Level power");
+  assert.ok(Array.isArray(plain.st.relay.rivalResonance), "the rival team has its own resonance list");
+  // After a knock-out the rival sends in its best matchup, not simply the next in line.
+  const ko = fight(); stage(ko, 300);
+  ko.st.reviewPuppetRivals = false;
+  ko.st.relay.rivals.forEach((r, i) => { if (i > 0) r.hp = r.maxHp; });
+  ko.R.hp = 0;
+  let sent = null;
+  for (let f = 0; f < 60 * 6 && sent === null; f++) { ko.sim.step({}); for (const e of ko.sim.drainEvents()) if (e.type === "RELAY_RIVAL") sent = e.enemyIndex; }
+  assert.ok(sent === 1 || sent === 2, "a bench rival comes in");
+  // Classic keeps the fixed order and no rival resonance.
+  assert.deepEqual(fight({ rules: "classic" }).st.relay.rivalResonance, []);
+});
