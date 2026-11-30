@@ -692,3 +692,16 @@ test("trial parity: the same move between two fighters of the same species hurts
     assert.ok(out > 0 && Math.abs(out - back) < 0.05 * out, `${moveId}: ${out.toFixed(1)} vs ${back.toFixed(1)}`);
   }
 });
+
+test('every 3v3 pool move has its icon on disk (own moves r1, reference-style moves pb-r1)', async () => {
+  const { RELAY_LOADOUTS } = await import('../src/championship/modes/dataArena/dataArenaRelay.js');
+  const { moveIconSrc } = await import('../src/championship/app/moveIcons.js');
+  const { existsSync } = await import('node:fs');
+  const ids = new Set(Object.values(RELAY_LOADOUTS).flat());
+  assert.ok(ids.size > 300);
+  for (const id of ids) {
+    const src = moveIconSrc(id);
+    assert.ok(src && existsSync(new URL(`../${src}`, import.meta.url)), `${id} has no icon`);
+  }
+  assert.equal(moveIconSrc('pb-001'), 'assets/production/ui/move-icons-pb-r1/move_pb001_64.webp');
+});

@@ -7,10 +7,13 @@
 import { arenaMoveIdOfRecord } from '../contracts/productArenaMoves.js';
 
 export const MOVE_ICON_BASE = 'assets/production/ui/move-icons-r1/';
+// The 324 3v3 reference-style moves (pb-001..pb-324) have their own set (2026-11-30): key pb001..pb324.
+export const PB_MOVE_ICON_BASE = 'assets/production/ui/move-icons-pb-r1/';
 
 /** The icon key of a move id: a record index, an `own-<record>` arena id, or an arena move id. */
 export function moveIconKey(id) {
   if (typeof id === 'string' && /^own-\d+$/.test(id)) return Number(id.slice(4));
+  if (typeof id === 'string' && /^pb-\d{3}$/.test(id)) return `pb${id.slice(3)}`;
   // a learned arena move's auto-battle record (623+) shows that arena move's icon
   const arena = Number.isSafeInteger(id) ? arenaMoveIdOfRecord(id) : null;
   if (arena) return arena;
@@ -20,7 +23,8 @@ export function moveIconKey(id) {
 
 export const moveIconSrc = (id) => {
   const key = moveIconKey(id);
-  return key === null ? null : `${MOVE_ICON_BASE}move_${key}_64.webp`;
+  if (key === null) return null;
+  return `${typeof key === 'string' && /^pb\d{3}$/.test(key) ? PB_MOVE_ICON_BASE : MOVE_ICON_BASE}move_${key}_64.webp`;
 };
 
 /** A decorative <img> for one move (the caller shows its name), or null for an unknown id. */

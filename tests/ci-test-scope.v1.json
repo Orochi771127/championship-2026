@@ -160,6 +160,7 @@
     "tests/championship-data-arena-relay-arena-cases.mjs",
     "tests/championship-data-arena-relay-cases.mjs",
     "tests/championship-data-arena-relay-clash-cases.mjs",
+    "tests/championship-data-arena-relay-3v3-trial-cases.mjs",
     "tests/championship-data-arena-relay-kits-cases.mjs",
     "tests/championship-data-arena-reviewed-motion-cases.mjs",
     "tests/championship-data-arena-stick-style-cases.mjs",
