@@ -15,6 +15,7 @@ import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrai
 import { FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
 import { createWorldActorLayer } from './worldActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
+import { createWorldLootFx } from './worldLootFx.js';
 
 const PHONE_VIEW_WIDTH = 512;              // world px across on a phone: the hunt's own distance
 const DESKTOP_VIEW_WIDTH = 48 * WORLD_TILE; // desktop sees 48 tiles across, not the hunt's ~89
@@ -45,7 +46,7 @@ function exitBand(exit) {
  * The context gives { PIXI, world, ground, front, liftAt, heightAt, camera, battle, freeze, shake }:
  * `ground` draws under the fog with the telegraphs, `front` over the bodies' bars; both are in world px.
  */
-export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, signal }) {
+export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, onCollect = () => {}, signal }) {
   const app = stage.app, fieldId = zone.fieldId;
   const request = huntThreeProductionRequest(globalThis.location, fieldId);
   if (!request) throw new Error('WORLD_ZONE_MAP_NOT_ALLOWED_HERE');
@@ -136,8 +137,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const fogContext = fogCanvas.getContext('2d'), fogPixels = fogContext.createImageData(WORLD_ZONE_TILES, WORLD_ZONE_TILES);
   const fogTexture = PIXI.Texture.from(fogCanvas); fogTexture.source.scaleMode = 'linear';
   const fogSprite = new PIXI.Sprite(fogTexture); fogSprite.width = fogSprite.height = WORLD_ZONE_SIZE;
-  const fxGround = new PIXI.Container(), fxFront = new PIXI.Container();
-  world.addChild(marks, fxGround, bars, fogSprite, labels, fxFront, floaters);
+  const fxGround = new PIXI.Container(), fxFront = new PIXI.Container(), lootLayer = new PIXI.Container();
+  world.addChild(marks, fxGround, lootLayer, bars, fogSprite, labels, fxFront, floaters);
   app.stage.addChild(world);
   const textStyle = (size, fill) => ({ fontFamily: 'system-ui, "Microsoft JhengHei", sans-serif', fontSize: size, fontWeight: '800', fill, stroke: { color: 0x10141c, width: 3 } });
   // Each exit names the zone it leads to.
@@ -255,13 +256,6 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (!struck) bar(mark.length * progress).fill(inner);
       }
     }
-    for (const chest of state.chests ?? []) {
-      if (fog.stateAt(chest.x, chest.y) === FOG_UNSEEN) continue;
-      const y = chest.y - liftAt(chest.x, chest.y);
-      marks.roundRect(chest.x - 9, y - 12, 18, 13, 3).fill({ color: chest.opened ? 0x6b5a3a : 0xd9a441 }).stroke({ color: 0x3a2a12, width: 1.5 });
-      if (!chest.opened) marks.rect(chest.x - 2, y - 8, 4, 4).fill({ color: 0xfff2b0 });
-      if (chest.progress > 0 && !chest.opened) marks.arc(chest.x, y - 6, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * chest.progress).stroke({ color: 0xffffff, width: 3 });
-    }
     for (const ring of rings) {
       const age = (time - ring.at) / ring.life;
       marks.circle(ring.x, ring.y, ring.radius * (0.25 + 0.75 * age)).stroke({ color: ring.color, width: 4 * (1 - age) + 1, alpha: 1 - age });
@@ -313,6 +307,9 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const view = { wildCreatures: [], transform: { scale: 1 }, viewRect: null, visibleMapRect: null, viewportOffset: { x: 0, y: 0 },
     terrainAt: (x, y) => terrain.valueAt(x, y), selectedWildId: null };
 
+  // Chests, coins and drops move (worldLootFx.js); the fog hides the ones out of sight.
+  const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion,
+    visible: (x, y) => fog.visibleAt(x, y), seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN, onCollect });
   if (typeof fx === 'function') effects = fx({ PIXI, world, ground: fxGround, front: fxFront, liftAt, heightAt, camera, battle, freeze, shake });
   return Object.freeze({
     map, camera, heightAt, liftAt, freeze, shake,
@@ -367,6 +364,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       view.selectedWildId = state.focusId ? `world:${state.focusId}` : null;
       map.sync({ view, wildNodes });
       drawMarks(state.time); drawBars();
+      loot.frame(dt, events);
       effects?.frame?.(events, dt * 1000);
     },
     drawMinimap,
@@ -387,10 +385,11 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       return best;
     },
     diagnostics: () => ({ map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount,
-      layer: layer.diagnostics(), bullets: bullets.diagnostics() }),
+      layer: layer.diagnostics(), bullets: bullets.diagnostics(), loot: loot.diagnostics() }),
     dispose() {
       if (disposed) return; disposed = true;
       try { effects?.dispose?.(); } catch (error) { console.warn('WORLD_ZONE_FX_DISPOSE', error); }
+      loot.dispose();
       map.dispose();
       for (const text of texts) text.node.destroy();
       world.destroy({ children: true }); fogTexture.destroy(true);

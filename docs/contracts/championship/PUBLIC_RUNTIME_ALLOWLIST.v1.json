@@ -162572,7 +162572,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "f669fc1735c37aa41bd2791824930e7ce1f2953a935bef4ea2457029faea7bcf"
+      "sha256": "a6d1425ed9b46239011f119e3a2877fbed03f6c4cb4427c60a2f74fe1d26afa0"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162592,7 +162592,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "b310ace24e335f2ae584480fc6f741e883db29b9fcfc02aeea2361419dd87985"
+      "sha256": "332b86bd34e95df558b920df7cbcd3fa2439cab303ca70dde5d3a33fc0537a7c"
     },
     {
       "path": "src/championship/worldMap/worldActorLayer.mjs",
@@ -162612,7 +162612,11 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "82bf32be977c39b2016c4c4fc2fa3d567b53770d7c7444be8e2d1ee21e6fff29"
+      "sha256": "9e9afd58839d931294adcfb61b7871bc331f490545b1e50ef42794e1e07d68a8"
+    },
+    {
+      "path": "src/championship/worldMap/worldLootFx.js",
+      "sha256": "58194f2d5a360e51850e0cc38cc2a020ebcca5abb9054b38776f7c7c2e994ace"
     }
   ],
   "assets": [

@@ -15,6 +15,7 @@ import { createZoneBattle as placeholderBattle } from './worldPlaceholderBattle.
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
+import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
 // Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
@@ -88,10 +89,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   root.innerHTML = `
     <div class="wm-stage"></div>
     <div class="wm-hud" hidden>
-      <div class="wm-vitals">
-        <div class="wm-vital" data-role="tamer"><b>${T('馴獸師')}</b><i><s></s></i></div>
-        <div class="wm-vital" data-role="partner"><b>${T('搭檔')}</b><i><s></s></i></div>
-      </div>
       <div class="wm-danger"><b data-danger></b><i><s></s></i></div>
       <div class="wm-corner">
         <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
@@ -142,21 +139,24 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     for (const bundle of bundles.values()) bundle.dispose?.();
     bundles.clear();
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    for (const slot of portraitSlots) clearActionPortrait(slot);
     root.remove();
     onExit();
   }
 
   // ---- Partner pick ------------------------------------------------------------------------
-  const list = pick('.wm-pick__list');
+  const list = pick('.wm-pick__list'), portraitSlots = [];
   const choices = candidates().filter(entry => FIGHTING_SPECIES.has(entry?.speciesId));
   if (!choices.length) choices.push({ instanceId: null, speciesId: FALLBACK_SPECIES.PARTNER, name: T('借用搭檔') });
   for (const entry of choices) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'wm-pick__card';
     button.dataset.instanceId = entry.instanceId ?? '';
-    const portrait = dataArenaArtRecord(entry.speciesId)?.portraitUrl;
-    button.innerHTML = `${portrait ? `<img alt="" decoding="async" src="${portrait}">` : '<span class="wm-pick__blank"></span>'}<b></b>`;
+    // The partner stands in its own action animation, never the Dex illustration (Owner 2026-11-12).
+    button.innerHTML = '<span class="wm-pick__body"></span><b></b>';
     button.querySelector('b').textContent = entry.name ?? entry.speciesId;
+    setActionPortrait(button.querySelector('.wm-pick__body'), entry.speciesId, { lazy: false, floor: 0.04 });
+    portraitSlots.push(button.querySelector('.wm-pick__body'));
     button.addEventListener('click', () => { if (!busy) void begin(entry); }, { signal });
     list.append(button);
   }
@@ -218,7 +218,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0 });
     await preloadBodies();
     signal.throwIfAborted();
-    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, signal });
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal });
     pick('[data-zone]').textContent = zoneName(zone.mapId);
   }
   async function curtainOver(text, work) {
@@ -353,6 +353,18 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     }
   }
 
+  // A coin or item reaching the tamer: the counter jumps and chimes (the game's own cm-fx sound),
+  // at most a few times a second however many coins arrive together.
+  let chimeAt = 0;
+  function collected() {
+    const counter = pick('.wm-coins');
+    counter.classList.remove('wm-coins--pop'); void counter.offsetWidth; counter.classList.add('wm-coins--pop');
+    const now = performance.now();
+    if (now - chimeAt < 140) return;
+    chimeAt = now;
+    try { counter.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'purchase' } })); } catch { /* sound is optional */ }
+  }
+
   // ---- The frame ----------------------------------------------------------------------------
   let hudClock = 0, warnUntil = 0;
   async function crossTo(step) {
@@ -385,8 +397,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     hudClock -= dt;
     if (hudClock > 0) return;
     hudClock = 0.1;
-    pick('[data-role="tamer"] s').style.width = `${state.tamer.hp / state.tamer.maxHp * 100}%`;
-    pick('[data-role="partner"] s').style.width = `${state.partner.hp / state.partner.maxHp * 100}%`;
     pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
     pick('[data-coins]').textContent = state.coins;
     pick('[data-action="strategy"]').textContent = STRATEGY_LABEL[state.strategy]?.() ?? state.strategy;

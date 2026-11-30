@@ -25,6 +25,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldZoneScene.js', entry: true },
   { path: 'src/championship/worldMap/worldActorLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldBulletLayer.mjs', entry: true },
+  { path: 'src/championship/worldMap/worldLootFx.js', entry: true },
   { path: 'src/championship/worldMap/worldPlaceholderBattle.js', entry: true },
   { path: 'src/championship/worldMap/worldPrototypeSim.js', entry: true },
   { path: 'src/championship/worldMap/worldMap.css', entry: false }
