@@ -5709,7 +5709,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           tamers: state.survival.tamers.map((t) => ({ index: t.index, fate: t.fate, state: t.state, by: t.by })) } : null,
         relay: relayMode ? { active: state.relay.active, switchCooldown: state.relay.switchCooldown, enemyIndex: state.relay.enemyIndex,
           rules: pbRules ? "pb" : "classic",
-          rivalStyle: rivalDraft ? { id: rivalDraft.style.id, zh: rivalDraft.style.zh, en: rivalDraft.style.en } : null,
+          rivalStyle: rivalDraft ? { id: rivalDraft.style.id, zh: rivalDraft.style.zh, en: rivalDraft.style.en, persona: rivalDraft.persona ?? null, stages: rivalDraft.stages ?? null } : null,
           choosing: state.relay.choosing ? { left: Math.round(state.relay.choosing.left * 10) / 10, slots: [...state.relay.choosing.slots], autoSlot: state.relay.choosing.autoSlot, chosen: state.relay.chosenSlot ?? null } : null,
           moveStates: pbRules ? player.kit.moves.map((id, slot) => moveHudState(id, slot)) : null,
           beams: state.beams.map((b) => ({ id: b.id, team: b.team, casterId: b.casterId, moveId: b.moveId, x0: Math.round(b.o?.x ?? b.caster.x), y0: Math.round(b.o?.y ?? b.caster.y),

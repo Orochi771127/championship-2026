@@ -1274,8 +1274,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'RIVAL_KO': audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           // 3v3 trial: name the rival's style (流派) for this match.
-          const style = sim?.getSnapshot?.()?.relay?.rivalStyle?.id ?? null;
-          banner(style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2000); break;
+          // ...and the AI player who brings it (its name in the reader's language: Chinese, or English otherwise).
+          const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
+          const who = rs?.persona ? (String(typeof getLocale === 'function' ? getLocale() : 'zh-Hant').startsWith('zh') ? rs.persona.zh : rs.persona.en) : null;
+          banner(style ? (who ? t('relay.rivalIntro', { name: who, style: t(`relay.styleName.${style}`) }) : t(`relay.style.${style}`)) : t('relay.ready'), 'phase', 2200); break;
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
         case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });

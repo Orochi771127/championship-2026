@@ -653,3 +653,23 @@ test("trial shared dodge and guard: a fighter winding up its own move commits (n
   }
   assert.equal(cancelled, 0, "no dash or guard while its own windup runs");
 });
+
+test("trial AI player: a named persona with its own team of mixed stages around the player's level", async () => {
+  const { draftRivalTeam } = await import("../src/championship/modes/dataArena/dataArenaRivalDraft.js");
+  const ids = ["species-061", "species-113", "species-187"];
+  const team = ids.map((id) => RELAY_ROSTER.find((p) => p.speciesId === id));
+  const total = team.reduce((a, p) => a + p.generationIndex, 0);
+  const names = new Set();
+  for (let s = 1; s <= 30; s++) {
+    for (const [difficulty, shift] of [["easy", -1], ["normal", 0], ["hard", 1]]) {
+      let x = s * 7919 + shift + 11; const random = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
+      const d = draftRivalTeam({ random, difficulty, playerTeam: team });
+      assert.ok(d.persona?.zh && d.persona?.en, "a named AI player");
+      names.add(d.persona.zh);
+      const sum = d.stages.reduce((a, b) => a + b, 0);
+      assert.ok(Math.abs(sum - (total + shift)) <= 1, `${difficulty}: stage total near the player's ${total}${shift >= 0 ? "+" : ""}${shift} (${sum})`);
+      d.rivals.forEach((r, i) => assert.equal(RELAY_ROSTER.find((p) => p.speciesId === r.speciesId).generationIndex, d.stages[i], "each rival stands at its drafted stage"));
+    }
+  }
+  assert.ok(names.size >= 10, "names vary");
+});

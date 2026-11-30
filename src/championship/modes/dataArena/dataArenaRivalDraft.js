@@ -96,21 +96,41 @@ export function draftRivalMoves(rosterId, style, random, count = 4) {
   return chosen.map((x) => x.id);
 }
 
+// The AI player's name: an epithet and a given name, the same pair in Chinese and English.
+const EPITHETS = Object.freeze([['疾風的', 'Gale '], ['鐵壁的', 'Ironwall '], ['夜行的', 'Nightwalk '], ['烈焰的', 'Blaze '], ['霜月的', 'Frostmoon '],
+  ['雷鳴的', 'Thunder '], ['深海的', 'Deepsea '], ['流星的', 'Meteor '], ['荒野的', 'Wildland '], ['星塵的', 'Stardust ']]);
+const GIVEN = Object.freeze([['阿翔', 'Sho'], ['小葵', 'Aoi'], ['凱', 'Kai'], ['美羽', 'Miu'], ['大河', 'Taiga'], ['琉璃', 'Ruri'], ['蓮', 'Ren'],
+  ['小町', 'Komachi'], ['迅', 'Jin'], ['雪奈', 'Yukina'], ['剛', 'Go'], ['星', 'Sei']]);
+export function draftPersona(random) {
+  const [ez, ee] = EPITHETS[Math.floor(random() * EPITHETS.length)], [gz, ge] = GIVEN[Math.floor(random() * GIVEN.length)];
+  return Object.freeze({ zh: `${ez}${gz}`, en: `${ee}${ge}` });
+}
+
 /**
  * The rival team for one match. `playerTeam` is the player's three partners (roster entries, as shown before the
- * match). Returns { style: { id, zh, en, ai }, band: [lo, hi], rivals: [definition x3] } in the shape createRival reads.
+ * match). Returns { style, persona: { zh, en }, stages: [3 stages], band: [lo, hi], rivals: [definition x3] } in the shape
+ * createRival reads.
  */
 export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [], styleId = null } = {}) {
   if (typeof random !== 'function') throw new TypeError('RIVAL_DRAFT_RANDOM');
   const style = (styleId && STYLE_BY_ID.get(styleId)) || pickStyle(difficulty, random);
+  // The AI player's own team (Owner 2026-11-30: 「隨機創造出一個 AI 角色玩家，帶著他隨機配出來的角色跟進化型態」): each
+  // of its three stands at a stage of its own. It starts from the player's three stages, then one random member goes a
+  // stage up and another a stage down (a team of mixed stages, the same total), and difficulty shifts the total: easy one
+  // stage lower, hard one higher. Stages stay between 成長期 and 究極體.
   const gens = playerTeam.map((p) => p?.generationIndex).filter(Number.isFinite).sort((a, b) => a - b);
   const g = gens.length ? gens[gens.length >> 1] : 3;
-  // The rival is another player at the player's own level (Owner 2026-11-30): the same stage band on every difficulty;
-  // difficulty is the AI's skill, not stronger species.
-  const [lo, hi] = [g, g];
-  const band = [Math.max(3, lo), Math.min(6, hi)];
-  let candidates = RELAY_ROSTER.filter((p) => p.generationIndex >= band[0] && p.generationIndex <= band[1] && (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);
-  if (candidates.length < 6) candidates = RELAY_ROSTER.filter((p) => Math.abs(p.generationIndex - g) <= 1 && (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);
+  const stages = [0, 1, 2].map((i) => gens[i] ?? g);
+  if (random() < 0.6) {
+    const up = Math.floor(random() * 3), down = (up + 1 + Math.floor(random() * 2)) % 3;
+    if (stages[up] < 6 && stages[down] > 3) { stages[up]++; stages[down]--; } // only when both can move: the total stays
+  }
+  const shift = difficulty === 'easy' ? -1 : difficulty === 'hard' ? 1 : 0;
+  if (shift) stages[Math.floor(random() * 3)] += shift;
+  for (let i = 0; i < 3; i++) stages[i] = Math.max(3, Math.min(6, stages[i]));
+  const band = [Math.min(...stages), Math.max(...stages)];
+  const usableAt = (stage) => RELAY_ROSTER.filter((p) => p.generationIndex === stage && (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);
+  let candidates = RELAY_ROSTER.filter((p) => (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);
   const playerElements = playerTeam.map((p) => elementOf(p?.speciesId)).filter(Boolean);
   const ctx = {
     // Share of the player's team this element beats, minus the share that beats it, mapped to 0..1.
@@ -123,8 +143,10 @@ export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [],
   };
   const picked = [];
   for (let slot = 0; slot < 3 && candidates.length; slot++) {
-    const pool = candidates.filter((p) => !picked.includes(p) && !playerTeam.some((q) => q?.speciesId === p.speciesId));
-    const usable = pool.length ? pool : candidates.filter((p) => !picked.includes(p));
+    const atStage = usableAt(stages[slot]);
+    const base = atStage.length >= 3 ? atStage : candidates;
+    const pool = base.filter((p) => !picked.includes(p) && !playerTeam.some((q) => q?.speciesId === p.speciesId));
+    const usable = pool.length ? pool : base.filter((p) => !picked.includes(p));
     // Variety: a second fighter of an element already in the team counts a little less (not for a counter plan).
     const scoreOf = (p) => style.team(relaySpeciesStats(p.speciesId), p.speciesId, ctx)
       - (style.id !== 'COUNTER' && picked.some((q) => elementOf(q.speciesId) === elementOf(p.speciesId)) ? 0.25 : 0);
@@ -135,5 +157,7 @@ export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [],
     hp: 720, speed: p.speed, radius: 26, preferredRange: style.ai.kite ? 420 : 340, canSwim: p.canSwim === true, champion: i === 2,
     style: style.ai
   }));
-  return Object.freeze({ style: Object.freeze({ id: style.id, zh: style.zh, en: style.en, ai: style.ai }), band, rivals: Object.freeze(rivals) });
+  const persona = draftPersona(random);
+  return Object.freeze({ style: Object.freeze({ id: style.id, zh: style.zh, en: style.en, ai: style.ai }), band, stages: Object.freeze(stages),
+    persona, rivals: Object.freeze(rivals) });
 }
