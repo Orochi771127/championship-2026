@@ -37,13 +37,15 @@ test('every pool holds only its own element or element-neutral body moves', () =
   }
 });
 
-// Owner 2026-11-26 (「原作對應每一隻的招式加回去」): a partner opens with its own
-// original moves; only the slots left are filled from its element's PB-324 pool.
-test('each roster partner opens with its own original moves, then its own element PB-324 pool', () => {
+// Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): the 3v3 kits are its
+// element's PB-324 pool only; the original moves stay in the auto battle.
+test('each roster partner 3v3 kit comes from its own element PB-324 pool, no original moves', () => {
   assert.equal(kits.species.length, RELAY_ROSTER.length);
   let withOwn = 0;
   for (const partner of rosterPartners) {
-    const options = RELAY_LOADOUTS[partner.id], own = relayOwnMoves(partner.speciesIndex);
+    const options = RELAY_LOADOUTS[partner.id], own = { skills: [], ultimate: null };
+    { const kept = relayOwnMoves(partner.speciesIndex); if (kept.skills.length || kept.ultimate) withOwn++; }
+    assert.ok(options.every(id => !relayOwnMoveInfo(id)), `${partner.id} pool carries no original move`);
     const expectedEl = pb324CanonicalElement(partner.element, partner.speciesIndex);
     assert.deepEqual(options.slice(0, own.skills.length), own.skills, `${partner.id} lists its own moves first`);
     assert.ok(options.length >= 12, `${partner.id} has a full skill pool (${options.length})`);
@@ -60,9 +62,8 @@ test('each roster partner opens with its own original moves, then its own elemen
     const ult = relayMove(kit.ultimate, true);
     assert.ok(ult?.type && ult.damage !== 0, `${partner.id} ultimate ${kit.ultimate} resolves`);
     if (relayOwnMoveInfo(kit.ultimate)) assert.equal(ult.type, relayMove(kit.ultimate).type, `${partner.id} own ultimate keeps its own shape`);
-    if (own.skills.length || own.ultimate) withOwn++;
   }
-  assert.ok(withOwn >= rosterPartners.length - 5, `${withOwn}/${rosterPartners.length} partners carry own moves`);
+  assert.ok(withOwn >= rosterPartners.length - 5, `${withOwn}/${rosterPartners.length} partners still own moves for the auto battle`);
 });
 
 test('plant partners never fire ordnance and no pool lends a missile to another element', () => {

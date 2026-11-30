@@ -698,7 +698,7 @@ test('every 3v3 pool move has its icon on disk (own moves r1, reference-style mo
   const { moveIconSrc } = await import('../src/championship/app/moveIcons.js');
   const { existsSync } = await import('node:fs');
   const ids = new Set(Object.values(RELAY_LOADOUTS).flat());
-  assert.ok(ids.size > 300);
+  assert.ok(ids.size > 250);
   for (const id of ids) {
     const src = moveIconSrc(id);
     assert.ok(src && existsSync(new URL(`../${src}`, import.meta.url)), `${id} has no icon`);
