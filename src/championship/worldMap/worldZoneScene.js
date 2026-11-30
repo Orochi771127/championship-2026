@@ -17,6 +17,7 @@ import { FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
 import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
 import { createWorldLootFx } from './worldLootFx.js';
+import { uiText as T } from '../text/uiText.js';
 import { createWindupPoses, poseQuad, markDashes } from './worldWindupPose.js';
 
 const PHONE_VIEW_WIDTH = 512;              // world px across on a phone: the hunt's own distance
@@ -289,6 +290,16 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (!struck) marks.poly(corners(mark.length * progress).flat()).fill(inner);
       }
     }
+    // The tamer's dodge: a short streak behind it while it dashes; recall: a ring round the tamer.
+    const tamer = state.tamer, roll = tamer.dodge;
+    if (roll && time < roll.until) {
+      const ty = tamer.y - liftAt(tamer.x, tamer.y) - 14, speed = Math.hypot(roll.vx, roll.vy) || 1, ux = roll.vx / speed, uy = roll.vy / speed;
+      for (let i = 1; i <= 3; i++) marks.circle(tamer.x - ux * i * 9, ty - uy * i * 9, 9 - i * 2).fill({ color: 0xc8f4ff, alpha: 0.5 - i * 0.12 });
+    }
+    if (state.recallUntil > time && tamer.hp > 0) {
+      const ty = tamer.y - liftAt(tamer.x, tamer.y);
+      marks.circle(tamer.x, ty, 40 + 4 * Math.sin(time * 6)).stroke({ color: 0xffe066, width: 2, alpha: 0.7 });
+    }
     // An elite or boss spent after its attack (batch 2's SPENT): a pulsing gold ring at its feet and
     // three stars round its head say "hit it now"; its body slumps and pants (in the body pass).
     for (const unit of state.enemies) {
@@ -324,6 +335,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       bars.rect(x - 1, y - 1, width + 2, 5).fill({ color: 0x10141c, alpha: 0.85 });
       bars.rect(x, y, width * unit.hp / unit.maxHp, 3).fill({ color: unit.kind === 'TAMER' ? 0x6fe58a : unit.kind === 'PARTNER' ? 0x59c7ff : unit.kind === 'ELITE' ? 0xff7a3c : 0xff4d4d });
       if (state.focusId === unit.id) bars.poly([unit.x - 5, y - 9, unit.x + 5, y - 9, unit.x, y - 3]).fill({ color: 0xffe066 });
+      // A hunter (batch 2) goes for the tamer, not the partner: a small red mark over its head.
+      else if (unit.hunter && unit.kind === 'MINION') bars.rect(unit.x - 1.5, y - 10, 3, 5).fill({ color: 0xff4d4d }).rect(unit.x - 1.5, y - 4, 3, 2).fill({ color: 0xff4d4d });
       // The partner fights on its own (no move keys, Owner 2026-12-01): its energy under its life,
       // a notch at what the ultimate costs, pink and pulsing once the ultimate can go.
       if (unit.kind === 'PARTNER') {
@@ -385,6 +398,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         const at = (x, y, up) => [x, y - liftAt(x, y) - up];
         windups.event(event, state.time);
         if (event.type === 'SPENT') spentUntil.set(event.sourceId, event.until);
+        else if (event.type === 'NEAR_MISS') floatText(...at(event.x, event.y, 52), T('好險！'), 0x9fffd0);
         else if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
         else if (event.type === 'SKILL') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: event.radius, color: 0x7fe9ff, at: state.time, life: 0.45 });
         else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `◆+${event.coins}`, 0xffe066);

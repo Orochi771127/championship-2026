@@ -4,7 +4,7 @@
 //  - Supplies: over the card hand, one round arcade key per supply the tamer holds, its count on a badge and the
 //    1.5 s gap between two uses as a sweep. A key that would do nothing (a full bar, a partner
 //    still standing for the wake-up shot) refuses with a shake; the wake-up shot pulses while
-//    the partner is down. Keys Q, R, F.
+//    the partner is down. Keys 1, 2, 3 (Q is recall, Space dodge).
 //  - Cards: the tamer's hand of three at the bottom, the auto battle's cards and art
 //    (skill-cards-r1, skillCardText). A card is thrown at a point of the ground, as the
 //    Owner asked for the hand (2026-11-18: lift it and throw it): drag it up onto the field
@@ -26,9 +26,9 @@ const CARD_ART_BASE = 'assets/production/ui/skill-cards-r1/';
 // The game's own battle glyphs: the green cross heals the partner, the red heart the tamer,
 // the haloed heart wakes the partner up.
 const SUPPLY_VIEW = Object.freeze({
-  'supply:vigor': Object.freeze({ glyph: 'skill_heal', key: 'q', name: () => T('元氣飲') }),
-  'field:medkit': Object.freeze({ glyph: 'skill_courage', key: 'r', name: () => T('急救包') }),
-  'field:revive': Object.freeze({ glyph: 'skill_revive', key: 'f', name: () => T('喚醒針') })
+  'supply:vigor': Object.freeze({ glyph: 'skill_heal', key: '1', name: () => T('元氣飲') }),
+  'field:medkit': Object.freeze({ glyph: 'skill_courage', key: '2', name: () => T('急救包') }),
+  'field:revive': Object.freeze({ glyph: 'skill_revive', key: '3', name: () => T('喚醒針') })
 });
 const LOOT_NAME = Object.freeze({ ...Object.fromEntries(Object.entries(SUPPLY_VIEW).map(([id, view]) => [id, view.name])),
   'shop:wound': () => T('傷藥'), 'shop:medicine': () => T('藥品') });
@@ -308,7 +308,7 @@ export function mountWorldHud({ hud, battle, scene, signal, reducedMotion = fals
     },
     /** The mouse over the field (desktop aim), or null when it leaves. */
     pointAt(point) { mouse = point; },
-    /** A key: Q R F use a supply, Z X C throw a card at the mouse (or at its own target). */
+    /** A key: 1 2 3 use a supply, Z X C throw a card at the mouse (or at its own target). */
     key(key) {
       const supply = Object.entries(SUPPLY_VIEW).find(([, view]) => view.key === key)?.[0];
       if (supply) { if (supplyKeys.has(supply)) useSupply(supply); else nudge(supplies); return true; }

@@ -18,14 +18,17 @@ import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
+import { mountWorldBoonPick } from './worldBoonPick.js';
 import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
 // Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
 const FIGHTING_SPECIES = new Set(RELAY_ROSTER.map(entry => entry.speciesId));
 
-const STRATEGIES = Object.freeze(['BALANCED', 'GUARD', 'ATTACK']);
-const STRATEGY_LABEL = Object.freeze({ BALANCED: () => T('均衡'), GUARD: () => T('護主'), ATTACK: () => T('進攻') });
+// Controls (Owner 2026-12-01, through batch 2): the player walks, dodges and picks the fight; the partner
+// fights by itself. 「手機版先做兩個指令＋一個閃避鍵」: tap an enemy (focus), recall, dodge. No strategy key
+// (「不要讓玩家站著發號施令」); the battle keeps its default.
+const DODGE_GLYPH = 'assets/production/ui/battle-glyphs-r1/skill_haste_64.webp', RECALL_GLYPH = 'assets/production/ui/battle-glyphs-r1/skill_guard_64.webp';
 const FALLBACK_SPECIES = Object.freeze({ PARTNER: 'species-034', MINION: 'species-061', ELITE: 'species-064', BOSS: 'species-187' });
 const CURTAIN_MS = 320;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -100,8 +103,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         <span class="wm-banked" hidden>${T('已存入')} ◆ <span data-banked>0</span></span>
       </div>
       <div class="wm-actions">
-        <button type="button" class="cm-arcade-key wm-btn wm-btn--strategy" data-action="strategy"></button>
         <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--recall" data-action="recall" title="Q"><img alt="" src="${RECALL_GLYPH}"><span>${T('召回')}</span></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--dodge" data-action="dodge" title="Space"><img alt="" src="${DODGE_GLYPH}"><span>${T('閃避')}</span></button>
       </div>
       <button type="button" class="cm-arcade-key wm-btn wm-btn--leave" data-action="leave" aria-label="${T('離開')}">✕</button>
       <div class="wm-stick" hidden><span></span></div>
@@ -132,6 +136,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
   // Supplies, the card hand, the trip level and the news lines (worldHud.js).
   const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+  // Pick one boon of three (batch 3's roguelike rules); the fight waits while the player chooses.
+  const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
@@ -281,7 +288,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
   }
   async function enterZone(zone, entry, carry) {
-    fieldHud.reset();
+    fieldHud.reset(); boonPick.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
     // The zone's own signal: the map loader, its decoder and its fetches hang listeners on it, and
@@ -291,7 +298,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, ...(carry ? null : loadout) });
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', ...(carry ? null : loadout) });
     await preloadBodies();
     signal.throwIfAborted();
     releaseUnusedBundles();
@@ -345,6 +352,11 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
+    // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
+    if (event.type === 'keydown' && !event.repeat && boonPick.key(key)) return;
+    // Space: dodge the way the keys point (or the last way walked); Q: recall the partner.
+    if (event.type === 'keydown' && key === ' ') { event.preventDefault(); if (!event.repeat) dodge(); return; }
+    if (event.type === 'keydown' && !event.repeat && key === 'q') { recall(); return; }
     // Q R F: supplies; Z X C: cards, thrown at the mouse.
     if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
     if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
@@ -353,6 +365,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   };
   const onPointerDown = event => {
     if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    if (boonPick.open) return;
     // A lifted card goes where the field is tapped.
     if (fieldHud.tapField(event)) return;
     const rect = root.getBoundingClientRect();
@@ -400,7 +413,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
     else if (action === 'extract') battle?.leave?.();
-    else if (action === 'strategy' && battle) battle.setStrategy(STRATEGIES[(STRATEGIES.indexOf(battle.state.strategy) + 1) % STRATEGIES.length]);
+    else if (action === 'dodge') dodge();
+    else if (action === 'recall') recall();
     else if (action === 'overview' && run) { drawOverview(); pick('.wm-overview').hidden = false; }
     else if (action === 'close-overview') pick('.wm-overview').hidden = true;
   }, { signal });
@@ -456,6 +470,24 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     try { counter.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'purchase' } })); } catch { /* sound is optional */ }
   }
 
+  // ---- Dodge and recall ----------------------------------------------------------------------
+  const RECALL_SECONDS = 8;
+  let dodgeTotal = 2.2;
+  const shakeKey = key => { key.classList.remove('wm-shake'); void key.offsetWidth; key.classList.add('wm-shake'); };
+  const cueKey = (key, kind) => { try { key.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } })); } catch { /* sound is optional */ } };
+  function dodge() {
+    if (!battle || busy) return;
+    const way = inputVector(), key = pick('[data-action="dodge"]');
+    if (battle.dodge(way.x, way.y)) cueKey(key, 'snap');
+    // Cooling down: say so here. A wall in the way says so through DODGE_BLOCKED in the frame.
+    else if (battle.state.time < (battle.state.dodgeReadyAt ?? 0)) { shakeKey(key); cueKey(key, 'denied'); }
+  }
+  function recall() {
+    if (!battle || busy) return;
+    const key = pick('[data-action="recall"]');
+    if (battle.recall()) cueKey(key, 'toggle'); else { shakeKey(key); cueKey(key, 'denied'); }
+  }
+
   // ---- The frame ----------------------------------------------------------------------------
   let hudClock = 0, warnUntil = 0;
   async function crossTo(step) {
@@ -485,10 +517,13 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         pick('.wm-end').classList.toggle('wm-end--home', event.result === 'EXTRACTED');
         pick('.wm-end').hidden = false;
       } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') void preloadBodies();
+      else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
+      else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
     }
     if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
     scene.frame(dt, events);
     fieldHud.frame(state, events, dt);
+    boonPick.frame(state);
     if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
       if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
@@ -498,7 +533,14 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     hudClock = 0.1;
     pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
     pick('[data-coins]').textContent = state.coins;
-    pick('[data-action="strategy"]').textContent = STRATEGY_LABEL[state.strategy]?.() ?? state.strategy;
+    // Dodge: a sweep empties as the key cools down. Recall: a ring runs down while the partner is called back.
+    const dodgeKey = pick('[data-action="dodge"]'), dodgeLeft = Math.max(0, (state.dodgeReadyAt ?? 0) - state.time);
+    dodgeKey.style.setProperty('--cd', String(dodgeTotal > 0 ? Math.min(1, dodgeLeft / dodgeTotal) : 0));
+    dodgeKey.classList.toggle('wm-btn--wait', dodgeLeft > 0);
+    const recallKey = pick('[data-action="recall"]'), recallLeft = Math.max(0, (state.recallUntil ?? 0) - state.time);
+    recallKey.style.setProperty('--fill', String(Math.min(1, recallLeft / RECALL_SECONDS)));
+    recallKey.dataset.on = String(recallLeft > 0);
+    recallKey.disabled = !(state.partner.hp > 0);
     const burst = state.burst, burstKey = pick('[data-action="burst"]');
     burstKey.hidden = !burst?.available;
     if (burst?.available) {
