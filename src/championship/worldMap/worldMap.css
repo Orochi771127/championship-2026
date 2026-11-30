@@ -17,13 +17,9 @@
 /* ---- Top visor ------------------------------------------------------------------------- */
 .wm-hud { position: absolute; inset: 0; pointer-events: none; }
 .wm-hud > * { position: absolute; }
-.wm-vitals { left: max(16px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: grid; gap: 6px; width: clamp(112px, 28vw, 200px);
-  padding: 8px 10px; border: var(--ax-border); border-radius: var(--r-card); background: var(--ax-paper); box-shadow: var(--ax-hl), 0 5px 0 var(--ax-ink); }
-.wm-vital { display: grid; gap: 3px; font-size: clamp(11px, 1.3vw, 13px); line-height: 1; color: var(--ax-ink); }
-.wm-vital i, .wm-danger i { display: block; height: clamp(9px, 1vw, 12px); border: 2px solid var(--ax-ink); border-radius: 6px; background: var(--ax-ink-2); overflow: hidden; }
-.wm-vital s, .wm-danger s { display: block; height: 100%; width: 100%; background: var(--ax-green); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45);
-  transition: width 160ms var(--ax-spring); }
-.wm-vital[data-role="partner"] s { background: var(--ax-cyan); }
+/* Tamer and partner health sit over their heads in the field (Owner 2026-11-30): no panel for them here. */
+.wm-danger i { display: block; height: clamp(9px, 1vw, 12px); border: 2px solid var(--ax-ink); border-radius: 6px; background: var(--ax-ink-2); overflow: hidden; }
+.wm-danger s { display: block; height: 100%; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); transition: width 160ms var(--ax-spring); }
 .wm-danger { left: 50%; top: max(10px, env(safe-area-inset-top)); translate: -50% 0; display: grid; gap: 4px; justify-items: center; width: clamp(104px, 22vw, 200px); }
 .wm-danger b { padding: 3px 12px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-ink); color: var(--ax-yellow);
   font-size: clamp(12px, 1.4vw, 14px); letter-spacing: .08em; }
@@ -37,6 +33,8 @@
 .wm-minimap { display: block; width: clamp(100px, 13vw, 164px); height: clamp(100px, 13vw, 164px); image-rendering: pixelated; }
 .wm-zone-name { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink);
   font-size: clamp(12px, 1.4vw, 14px); box-shadow: 0 3px 0 var(--ax-ink); white-space: nowrap; }
+.wm-coins--pop { animation: wm-coin-pop 260ms var(--ax-spring); }
+@keyframes wm-coin-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-4deg); } 100% { transform: scale(1); } }
 .wm-coins { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-ink); color: var(--ax-yellow);
   font-size: clamp(12px, 1.4vw, 14px); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -70,8 +68,8 @@
   box-shadow: var(--ax-hl), 0 5px 0 var(--ax-ink); transition: transform var(--ax-t-hover) var(--ax-spring), box-shadow var(--ax-t-hover) var(--ax-spring); }
 .wm-pick__card:active { transform: translateY(4px); box-shadow: var(--ax-hl), 0 1px 0 var(--ax-ink); transition-duration: var(--ax-t-press); }
 @media (hover: hover) and (pointer: fine) { .wm-pick__card:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: var(--ax-hl), 0 8px 0 var(--ax-ink); } }
-.wm-pick__card img, .wm-pick__blank { width: 68px; height: 68px; object-fit: contain; image-rendering: pixelated;
-  border: 2px solid var(--ax-ink); border-radius: 12px; background: #e9f6ff; }
+.wm-pick__body { display: block; width: 84px; height: 84px; border: 2px solid var(--ax-ink); border-radius: 12px; background: #e9f6ff var(--ax-dots); overflow: hidden; }
+.wm-pick__body .cm-action-portrait { width: 100%; height: 100%; }
 .wm-pick__card b { font-size: 13px; }
 .wm-pick__foot { display: flex; justify-content: center; }
 
@@ -107,7 +105,8 @@
 .wm-loading:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ax-stage); color: #fff; font-size: 16px; text-shadow: 0 2px 0 var(--ax-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .wm-curtain::before, .wm-curtain::after, .wm-vital s, .wm-danger s { transition: none; }
+  .wm-curtain::before, .wm-curtain::after, .wm-danger s { transition: none; }
+  .wm-coins--pop { animation: none; }
   .wm-warn, .wm-overview__map, .wm-end b { animation: none; }
   .wm-pick__card, .wm-minimap-key { transition: none; }
 }

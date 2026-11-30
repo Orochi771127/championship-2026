@@ -25,6 +25,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldZoneScene.js', entry: true },
   { path: 'src/championship/worldMap/worldActorLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldBulletLayer.mjs', entry: true },
+  { path: 'src/championship/worldMap/worldLootFx.js', entry: true },
   // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
   { path: 'src/championship/worldMap/worldBattle.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },

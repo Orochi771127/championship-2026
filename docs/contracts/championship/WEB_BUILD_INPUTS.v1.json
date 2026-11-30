@@ -715,7 +715,8 @@
     "src/championship/worldMap/worldExtraction.js",
     "src/championship/worldMap/worldItems.js",
     "src/championship/worldMap/worldRandom.js",
-    "src/championship/worldMap/worldTeams.js"
+    "src/championship/worldMap/worldTeams.js",
+    "src/championship/worldMap/worldLootFx.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -12751,7 +12752,8 @@
     "src/championship/worldMap/worldExtraction.js",
     "src/championship/worldMap/worldItems.js",
     "src/championship/worldMap/worldRandom.js",
-    "src/championship/worldMap/worldTeams.js"
+    "src/championship/worldMap/worldTeams.js",
+    "src/championship/worldMap/worldLootFx.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -60795,7 +60797,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMapSession.js",
-        "sha256": "71924986e82bc767e7cf04b6bfb4bddf02856314dfa9155c51e34bde4c0656af"
+        "sha256": "e7bc041dc0558fbd648a36c38b05f47b213c0ad46275f3f29e64af9c37cb99a3"
       },
       {
         "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -60815,7 +60817,7 @@
       },
       {
         "path": "src/championship/worldMap/worldZoneScene.js",
-        "sha256": "b310ace24e335f2ae584480fc6f741e883db29b9fcfc02aeea2361419dd87985"
+        "sha256": "332b86bd34e95df558b920df7cbcd3fa2439cab303ca70dde5d3a33fc0537a7c"
       },
       {
         "path": "src/championship/worldMap/worldActorLayer.mjs",
@@ -60827,7 +60829,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMap.css",
-        "sha256": "82bf32be977c39b2016c4c4fc2fa3d567b53770d7c7444be8e2d1ee21e6fff29"
+        "sha256": "9e9afd58839d931294adcfb61b7871bc331f490545b1e50ef42794e1e07d68a8"
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
@@ -60876,6 +60878,10 @@
       {
         "path": "src/championship/worldMap/worldTeams.js",
         "sha256": "35cb1edebd15052b9ccfcf943797dc514a5ad9fe167196149630ab4412594be1"
+      },
+      {
+        "path": "src/championship/worldMap/worldLootFx.js",
+        "sha256": "58194f2d5a360e51850e0cc38cc2a020ebcca5abb9054b38776f7c7c2e994ace"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
