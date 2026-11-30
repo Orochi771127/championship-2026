@@ -23,7 +23,8 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldZoneTerrain.js', entry: true },
   { path: 'src/championship/worldMap/worldFog.js', entry: true },
   { path: 'src/championship/worldMap/worldZoneScene.js', entry: true },
-  { path: 'src/championship/worldMap/worldActorLayer.mjs', entry: true },
+  // The body layer moved to the hunt's folder unchanged (PR #342); the world map is its first runtime user.
+  { path: 'src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldBulletLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldLootFx.js', entry: true },
   { path: 'src/championship/worldMap/worldHud.js', entry: true },

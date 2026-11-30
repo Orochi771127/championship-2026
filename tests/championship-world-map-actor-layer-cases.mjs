@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 
-import { createWorldActorLayer } from '../src/championship/worldMap/worldActorLayer.mjs';
+import { createWorldActorLayer } from '../src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createMapProjection } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
 
 const source = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');

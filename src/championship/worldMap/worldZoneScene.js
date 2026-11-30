@@ -13,7 +13,8 @@ import { actorLocalQuad } from '../presentation/vs2/huntThree/actorBounds.mjs';
 import { reviewedMoveRate } from '../presentation/dataArena/dataArenaReviewedMotion.js';
 import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
 import { FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
-import { createWorldActorLayer } from './worldActorLayer.mjs';
+// The batched body layer, shared with the hunt since 2026-11-30 (it began here as worldActorLayer.mjs).
+import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
 import { createWorldLootFx } from './worldLootFx.js';
 
