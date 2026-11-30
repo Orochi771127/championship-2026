@@ -29,7 +29,7 @@ import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js'
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
-import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle } from '../../modes/dataArena/dataArenaRelay.js';
+import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
 import { createBattleBurstShell } from '../vs5/battleBurstShell.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
@@ -218,6 +218,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let elapsed = 0;
   let ambientElapsed = 0;
   let view = null;
+  // Screen px the DOM HUD covers at the top and bottom (portrait touch pad); the camera frames the bodies between them.
+  let hudInsets = null;
   const floorOffset=(x,y)=>(environment?dataArenaEnvironmentFloorOffset(grid,x,y,environment.manifest):0)
     +(interactionArt&&grid.surfaceAt(x,y).startsWith("ICE")?(interactionArt.manifest.ice.floorOffsetPx??2.94):0);
 
@@ -436,6 +438,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     shadow.anchor.set(0.5); shadow.alpha = 0.8;
     const bundle = member?.art ? bundles.get(member.speciesId) : null;
     let sprite, controller = null, scale = 1, sequence = null, reviewedArena=null, nativeScale = 1, partial = false, onReviewed = false, reviewedSample = null;
+    let lastStrike = 0; // 3v3 trial: the claw combo strike last drawn as a swing
     if (bundle) {
       const actor = bundle.createActor({ side: "main", animation: DATA_ARENA_SEQUENCES.STAND, reducedMotion: false });
       sprite = actor.sprite; controller = actor.controller;
@@ -490,7 +493,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (shown === healthShown) return;
         healthShown = shown;
         healthGfx.clear();
-        if (shown > 0) healthGfx.rect(-25, 10, 50, 7).fill({ color: 0x05060d, alpha: 0.78 }).rect(-24, 11, 48 * shown, 5).fill(0xff4a6a);
+        // 3v3 trial (Owner 2026-11-30: the long rival bar at the top goes, the bar on the body carries the HP): a
+        // larger ink-rimmed gauge under the feet, red with a light top edge.
+        if (shown > 0 && state.relayRules === 'pb') healthGfx.roundRect(-36, 8, 72, 13, 6.5).fill({ color: 0x14141f, alpha: 0.94 })
+          .roundRect(-33, 11, 66 * shown, 7, 3.5).fill(0xff4d5e).rect(-31, 11, Math.max(0, 62 * shown), 2).fill({ color: 0xffffff, alpha: 0.35 });
+        else if (shown > 0) healthGfx.rect(-25, 10, 50, 7).fill({ color: 0x05060d, alpha: 0.78 }).rect(-24, 11, 48 * shown, 5).fill(0xff4a6a);
       },
       // Where this body's move is drawn leaving it; null keeps the default hand offset.
       releasePoint(angle,event=null){
@@ -557,12 +564,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         this.setSequence(motion?.sequenceId ?? seq, motion?.id ?? null);
         let nativeDraw = !reviewedArena;
         if(reviewedArena){
-          if(event)reviewedArena.observe(event);
+          // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
+          if(event){
+            // A move already staged one at a time (PB_MOVE_BY_MOVE: its own body cues and VFX script) keeps that
+            // choreography untouched; the reference-frame plan only fills moves the move-by-move work has not reached.
+            const plan=state.relayRules==='pb'&&event.moveId&&!pbMoveBody(event.moveId)?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
+            // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
+            reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
+          }
+          // 3v3 trial: every landed strike of a claw combo swings again from the release key.
+          if(state.relayRules==='pb'&&body.lunge?.flurry){const ci=body.lunge.combo?body.lunge.combo.i:0;if(ci!==lastStrike){if(ci>0)reviewedArena.restrike?.(state.time);lastStrike=ci;}}else lastStrike=0;
           const vx=body.vx??0,vy=body.vy??0;
           const sample=reviewedArena.sample({time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
               attack:seq===DATA_ARENA_SEQUENCES.ATTACK,castId:body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
-            moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN});
+            moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,hold:state.relayRules==='pb'&&Boolean(body.beam)});
           reviewedSample=sample;
           if(partial&&!sample?.geometry){
             // Not covered by the partial set (missing clip or a native fallback): the native sequence, restarted cleanly.
@@ -1324,9 +1340,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     numberLayer.addChild(text);
     return text;
   }
-  function damageNumber(x, y, amount, tint) {
+  function damageNumber(x, y, amount, tint, key = null) {
     if (!(amount >= 1)) return;
     const rounded = Math.round(amount);
+    // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
+    // has floated or the body has been pushed; it re-pops over the body on each hit.
+    const same = key ? numbers.find((n) => !n.word && n.key === key && n.age < 0.9) : null;
+    if (same) {
+      same.total += rounded; same.text.text = String(same.total); same.text.style.fill = tint;
+      same.age = 0; same.bump = 0.14; same.x = x; same.y = y; same.vx = 0; same.vy = reducedMotion ? -24 : -135;
+      return;
+    }
     // PB-Rank Rapid Multi-Hit / Stream Damage Merging: merge hits within 48px & 0.62s into one bumped total!
     const recent = numbers.find((n) => !n.word && n.age < 0.62 && Math.hypot(n.x - x, n.y - y) < 48);
     if (recent) {
@@ -1342,9 +1366,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const text = numberPool.pop() ?? makeText(false);
     text.text = String(rounded); text.style.fill = tint; text.visible = true; text.alpha = 1;
     const offset = stackOffset(x, y), side = offset.x > 0 ? 1 : offset.x < 0 ? -1 : (numbers.length % 2 ? 1 : -1);
-    numbers.push({ text, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
+    numbers.push({ text, key, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
   }
   /** A short word beside a body: a dodge is an icy italic with one trailing afterimage, gone in 450 ms. */
+  // 3v3 trial: the screen shakes as much as the move itself does (its reference shake: 89 of 324 moves do not shake
+  // at all, 41 shake hard). A move staged one at a time keeps its own reviewed feel; an own move keeps the type's shake.
+  function ownShakeOf(moveId) {
+    if (state.relayRules !== 'pb' || !moveId || pbMoveBody(moveId)) return null;
+    const pb = elementFx?.look?.(moveId)?.pb324?.hitFeel ?? null;
+    return pb ? Math.min(0.65, (pb.shake ?? 0) * 0.36) : null;
+  }
+  function moveTrauma(base, moveId) { const own = ownShakeOf(moveId); return own === null ? base : own; }
+  // 3v3 trial: a move that follows its target is called out over the body it will follow (CAST.lockOn).
+  function lockOnCallout(event) {
+    if (!event.lockOn) return;
+    const target = event.team === 'player' ? state.rivals[0] : state.player;
+    if (target) floatText(target.x, target.y - 74, event.lockOn === 'homing' ? 'Homing' : 'Lock-on', 'warn');
+  }
   function floatText(x, y, message, tone = "info") {
     if (!message) return;
     if (numbers.length >= 10) recycle(numbers.shift());
@@ -1660,30 +1698,31 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (Array.isArray(style) && style[1]) impactQueued = { style: style[1], at: elapsed + 0.085, wx, wy, angle, side };
     }
     // The quick strikes of a multi-hit blow keep the fight moving: a small shake, no freeze.
-    if (hitIndex != null && final === false && !(frameCue === 'first' && hitIndex === 0)) { camera.addTrauma(0.1); return; }
+    const ownShake = ownShakeOf(moveId);
+    if (hitIndex != null && final === false && !(frameCue === 'first' && hitIndex === 0)) { camera.addTrauma(ownShake === null ? 0.1 : ownShake * 0.5); return; }
     const heavy = (amount >= 28 || Boolean(pbFeel?.impact)) && !guarded;
     const medium = amount >= 16 && !guarded;
     const light = amount >= 6 && !guarded;
     if (critical || finisher) {
       hitStop = Math.max(hitStop, Math.max(0.3, pbStop));
-      camera.addTrauma(Math.max(0.5, pbShake));
+      camera.addTrauma(ownShake ?? Math.max(0.5, pbShake));
       camera.focusBoost(Math.max(1.055, pbPunch), 0.2);
       if (relayMode && wx !== null && wy !== null) triggerImpactFrame(wx, wy, 0.1, null, { angle, side });
       fightingHitSparks(wx, wy, angle, 8, true);
     } else if (heavy) {
       hitStop = Math.max(hitStop, Math.max(0.22, pbStop));
-      camera.addTrauma(Math.max(0.42, pbShake));
+      camera.addTrauma(ownShake ?? Math.max(0.42, pbShake));
       camera.focusBoost(Math.max(1.045, pbPunch), 0.16);
       if (relayMode && wx !== null && wy !== null && pbFeel?.impact) triggerImpactFrame(wx, wy, 0.075, null, { angle, side });
       fightingHitSparks(wx, wy, angle, 7, true);
     } else if (medium) {
       hitStop = Math.max(hitStop, Math.max(0.15, pbStop));
-      camera.addTrauma(Math.max(0.26, pbShake));
+      camera.addTrauma(ownShake ?? Math.max(0.26, pbShake));
       camera.focusBoost(Math.max(1.024, pbPunch), 0.12);
       fightingHitSparks(wx, wy, angle, 5, false);
     } else if (light) {
       hitStop = Math.max(hitStop, Math.max(0.1, Math.min(pbStop, 0.15)));
-      camera.addTrauma(Math.max(0.14, pbShake * 0.6));
+      camera.addTrauma(ownShake ?? Math.max(0.14, pbShake * 0.6));
       fightingHitSparks(wx, wy, angle, 3, false);
     }
     if (relayMode && side && !guarded && wx !== null && wy !== null) {
@@ -1696,6 +1735,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const casterSpecies = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player.speciesId
     : (state.rivals ?? []).find(r => r.id === event.casterId)?.speciesId ?? null;
   const lastRelease = { player: null, rival: null };
+  // 3v3 trial: a hit is dressed as the move that made it (its contact names the attack), not as whatever the striker
+  // released last - a missed power move used to turn the next small hit into a power-move freeze (review 2026-11-30).
+  // Hits with no attack behind them (burns, weather, terrain) get the plain dressing.
+  const releasedActions = new Map();
+  const hitSource = (event, side) => {
+    if (state.relayRules !== 'pb') return lastRelease[side];
+    const id = event.contact?.actionId;
+    return id != null ? releasedActions.get(id) ?? null : null;
+  };
   const bodyCenter = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y - 30 } : null;
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
@@ -1767,6 +1815,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody),
+                beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
@@ -1790,6 +1839,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.coneStorm?.({ x: at.x, y: at.y + 12, angle: event.angle ?? 0, spread: 0.62, range: 280, moveId: event.moveId, speciesId: casterSpecies(event) });
           }
           lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
+          if (event.actionId != null) { releasedActions.set(event.actionId, lastRelease[event.team === 'player' ? 'player' : 'rival']); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
         } else if (event.type === 'ZONE_PLACED') {
           if (event.vortexLift) {
             if (event.moveId === 'iceCage' || event.moveId === 'vineSnare') {
@@ -1799,7 +1849,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             }
           } else {
             // Delayed sky-drop / meteor / thunder pillar zone -> mount Move #7 3D Falling Meteor / Storm-Cloud Thunder!
-            if (!originalLobbed) elementFx.meteorDrop?.({ x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 });
+            // 3v3 trial: the rocks land when the zone strikes (ZONE_BURST, `delay` after this event), not 0.3 s before it.
+            // The drawn fall takes METEOR_FALL_LEAD, so the drop starts that much before the strike.
+            const meteor = { x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 };
+            if (state.relayRules === 'pb' && !originalLobbed) later(Math.max(0, (event.delay ?? 0.6) - METEOR_FALL_LEAD), () => elementFx.meteorDrop?.(meteor));
+            else if (!originalLobbed) elementFx.meteorDrop?.({ x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 });
           }
         } else if (event.type === 'SKILL_HIT') {
           if (purePixelFx) {
@@ -1812,20 +1866,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
         } else if (event.type === 'RIVAL_HIT' || event.type === 'PLAYER_HIT') {
           if (purePixelFx) {
-            if (event.type === 'RIVAL_HIT' && event.cause !== 'LASER' && lastRelease.player) {
+            const hitBy = hitSource(event, event.type === 'RIVAL_HIT' ? 'player' : 'rival');
+            if (event.type === 'RIVAL_HIT' && event.cause !== 'LASER' && hitBy) {
               // A lunge's contact point is not always the struck body's own position: fall back to the nearest live rival.
               const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
                 ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...lastRelease.player, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival), caster: bodyCenter(state.player),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival), caster: bodyCenter(state.player),
                 hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
-              stageTargetReaction(lastRelease.player.moveId, rival?.id, hitAng, event.contact);
-            } else if (event.type === 'PLAYER_HIT' && lastRelease.rival) {
+              stageTargetReaction(hitBy.moveId, rival?.id, hitAng, event.contact);
+            } else if (event.type === 'PLAYER_HIT' && hitBy) {
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
-              const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (lastRelease.rival.angle ?? 0);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...lastRelease.rival, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player), caster: bodyCenter(foe),
+              const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player), caster: bodyCenter(foe),
                 hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
-              stageTargetReaction(lastRelease.rival.moveId, state.player.id, hitAng, event.contact);
+              stageTargetReaction(hitBy.moveId, state.player.id, hitAng, event.contact);
             }
           } else if (confirmed && !atlasContact && event.cause !== 'SKILL') {
             elementFx.hit({ x: confirmed.x, y: confirmed.y - BEAM_ELEVATION, groundY: confirmed.y, moveId: confirmed.moveId, speciesId: casterSpecies(confirmed), angle: confirmed.angle,
@@ -1845,10 +1900,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "PLAYER_HIT": {
           const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
           const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : 0;
-          camera.addTrauma(event.guarded ? 0.14 : 0.34);
+          // 3v3 trial: being hit shakes as much as the move that hit (the heavy-hit tier below adds its own beat).
+          camera.addTrauma(state.relayRules === 'pb' && ownShakeOf(hitSource(event, 'rival')?.moveId) !== null ? 0 : (event.guarded ? 0.14 : 0.34));
           if (!purePixelFx && !atlasContact) burst(event.x, event.y - 30, { count: event.guarded ? 4 : 8, speed: 200, tint: event.guarded ? 0xffd166 : 0xff4a4a });
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8);
-          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: lastRelease.rival?.moveId ?? null, ultimate: lastRelease.rival?.ultimate });
+          const trialKey = state.relayRules === 'pb' && event.contact?.actionId != null ? `P:${event.contact.actionId}` : null;
+          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
+          // 3v3 trial: hits on the player read their place in a multi-hit attack too (one freeze per attack, as on rivals).
+          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: hitSource(event, 'rival')?.moveId ?? null, ultimate: hitSource(event, 'rival')?.ultimate,
+            ...(state.relayRules === 'pb' ? { hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
           break;
         }
         case "GUARD_START": if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: false }); else ring(event.x, event.y - 18, 48, 0xffbe3b, 0.28); break;
@@ -1893,6 +1952,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             else { ring(event.x, event.y, 84, 0x5aff9c, 0.48); burst(event.x, event.y - 18, { count: 16, speed: 180, tint: 0x8dffb0, gravity: -180, life: 0.55 }); }
           }
           floatText(event.x, event.y - 72, `+${event.amount}`, "dodge");
+          break;
+        case "BEAM_START": {
+          // 3v3 trial beams use the house pixel conduit (the same one the old stream shots drew), from the caster's
+          // release point to the simulated tip; the plain sprite beam stays as the fallback when the kit cannot draw it.
+          const beam = (state.beams ?? []).find((b) => b.id === event.beamId);
+          if (beam && typeof elementFx?.beamStream === "function") {
+            const alive = () => !beam.dead && (state.beams ?? []).includes(beam);
+            const tip = () => (alive() && beam.o ? { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION } : null);
+            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
+              followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
+              followEnd: tip }) !== false;
+          }
+          break;
+        }
+        case "MOVE_WHIFF":
+          // Trial rules: a dash or lift that found nobody swings at the air - dust where it ended, a small "Miss".
+          puff(event.x, event.y, 0xcfc6b4, event.ground ? 5 : 3, event.ground ? 1.1 : 0.8);
+          floatText(event.x, event.y - 46, "Miss", "info");
           break;
         case "FLURRY_START":
           puff(event.x, event.y, 0xd8d0c0, 3, 0.85);
@@ -2001,7 +2078,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx?.psychicCage?.({ x: event.x, y: event.y, moveId: "arcField", mode: "cage", durationSec: 0.72, radius: 120 });
           }
           floatText(event.x, event.y - 68, t("fct.shockwave"), "dodge");
-          camera.addTrauma(0.32);
+          camera.addTrauma(moveTrauma(0.32, event.moveId));
           camera.focusBoost(1.032, 0.15);
           break;
         case "GRAB_LIFT":
@@ -2010,7 +2087,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "GRAB_SLAM_HIT":
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "impactNova", radius: 128 });
           floatText(event.x, event.y - 74, t("fct.grabSlam"), "crit");
-          camera.addTrauma(0.46);
+          camera.addTrauma(moveTrauma(0.46, event.moveId));
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
@@ -2022,7 +2099,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "TK_SLAM_HIT":
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "nightPulse", radius: 132 });
           floatText(event.x, event.y - 76, t("fct.tkSlam"), "crit");
-          camera.addTrauma(0.45);
+          camera.addTrauma(moveTrauma(0.45, event.moveId));
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
@@ -2030,19 +2107,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const digger = casterBody(event);
           elementFx?.burrowMound?.({ follow: bodyFoot(digger), angle: event.angle ?? 0, moveId: event.moveId ?? "own-63", durationSec: event.duration ?? 0.56 });
           puff(event.x, event.y, 0xc29b68, 5, 1.25);
-          camera.addTrauma(0.16);
+          camera.addTrauma(moveTrauma(0.16, event.moveId));
           break;
         }
         case "BURROW_ERUPT":
           elementFx?.groundSpike?.({ x: event.x, y: event.y, angle: event.angle ?? 0, moveId: event.moveId ?? "own-63", durationSec: 0.72, scale: 1.72 });
           puff(event.x, event.y, 0xd4b07e, 6, 1.45);
-          camera.addTrauma(0.45);
+          camera.addTrauma(moveTrauma(0.45, event.moveId));
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 16, 0.068);
           break;
         case "GROUND_SPIKE_ERUPT":
           elementFx?.groundSpike?.({ x: event.x, y: event.y, angle: event.angle ?? 0, moveId: event.moveId ?? "shardVolley", durationSec: 0.65, scale: 1.48 });
-          camera.addTrauma(0.14);
+          camera.addTrauma(moveTrauma(0.14, event.moveId));
           break;
         case "HAZARD_PLACED":
           ring(event.x, event.y, 64, 0xd8a6ff, 0.38);
@@ -2176,7 +2253,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "MOUNTED": ring(event.x, event.y, 70, 0x7fe9ff, 0.35); break;
         case "OVERHEAT": puff(state.player.x, state.player.y - 40, 0xdddddd, 6, 1.2); break;
         case "BRIDGE_LIFTED": bridgeLift = 0; camera.addTrauma(0.25); break;
-        case "CAST": if(state.gameMode==='RELAY'&&!kitShots){const fx=relayLook(event.moveId,event.team);spawn({x:event.x,y:event.y-BEAM_ELEVATION,texture:textures.ring,tint:fx.tint,scale:.7,scaleTo:.12,life:event.windup,alpha:.65});
+        case "CAST": lockOnCallout(event); if(state.gameMode==='RELAY'&&!kitShots){const fx=relayLook(event.moveId,event.team);spawn({x:event.x,y:event.y-BEAM_ELEVATION,texture:textures.ring,tint:fx.tint,scale:.7,scaleTo:.12,life:event.windup,alpha:.65});
             // Charge orb at the hand: grows through the windup, so the release reads before it lands.
             if(event.moveType!=='LUNGE'&&!elementFx){const at=releaseAt(event);spawn({x:at.x,y:at.y,texture:textures.glow,tint:fx.tint,scale:.12,scaleTo:.5,life:Math.max(.12,event.windup),alpha:.9});}}break;
         case "CAST_RELEASE": {
@@ -2190,22 +2267,27 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             burst(x,y,{count:5,speed:150,angle:event.angle,spread:1.2,tint:fx.tint,texture:fx.texture==='relayCrystal'?textures.shard:textures.spark,life:.22});
           } else if(event.team==='player')spawn({x:event.x+Math.cos(event.angle)*26,y:event.y-BEAM_ELEVATION+Math.sin(event.angle)*26,texture:textures.glow,tint:0x6ff7ff,scale:.45,scaleTo:.1,life:.14});break;
         }
-        case "ULT_CAST": camera.addTrauma(0.25); camera.focusBoost?.(1.22, 0.5); crowdReact("CHEER", event.x, 1.2);
+        case "ULT_CAST": lockOnCallout(event); camera.addTrauma(0.25); camera.focusBoost?.(1.22, 0.5); crowdReact("CHEER", event.x, 1.2);
           if (!purePixelFx) {
             ring(event.x, event.y, 160, event.team === "player" ? 0xffe066 : 0xff3b5c, 0.5);
             spawn({ x: event.x, y: event.y, texture: textures.ring, tint: event.team === "player" ? 0x5ff3ff : 0xb18cff, scale: 1.6, scaleTo: 0.15, life: 0.42, alpha: 0.9 });
           }
           break;
         case "RELAY_TAG_BURST": {
-          const fx = relayLook(state.player.kit?.moves?.[0] ?? 'waterShot', 'player');
+          // 3v3 trial: the rival (an AI player) has the same tag-in shockwave, drawn from its own fighter.
+          const tagger = event.side === 'rival' ? (state.rivals ?? []).find((r) => r.active && r.hp > 0) ?? state.rivals?.[0] : state.player;
+          const tagView = event.side === 'rival' ? rivalViews.get(tagger?.id) : playerView;
+          const fx = relayLook(tagger?.kit?.moves?.[0] ?? 'waterShot', event.side === 'rival' ? 'rival' : 'player');
           const tint = event.perfect ? 0xffe066 : fx.tint;
-          afterimage(event.x - (state.player.facing || 1) * 44, event.y, state.player.facing, playerView.sprite, tint);
-          afterimage(event.x - (state.player.facing || 1) * 22, event.y, state.player.facing, playerView.sprite, tint);
+          if (tagView?.sprite) {
+            afterimage(event.x - (tagger.facing || 1) * 44, event.y, tagger.facing, tagView.sprite, tint);
+            afterimage(event.x - (tagger.facing || 1) * 22, event.y, tagger.facing, tagView.sprite, tint);
+          }
           if (!purePixelFx) {
             for (let i = 0; i < 3; i++) ring(event.x, event.y - 12, (event.radius ?? 135) * (0.55 + i * 0.22), tint, 0.36 + i * 0.08);
             burst(event.x, event.y - 16, { count: event.perfect ? 22 : 14, speed: event.perfect ? 340 : 250, tint, life: 0.48 });
           }
-          elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: state.player.kit?.moves?.[0] ?? 'waterShot', speciesId: state.player.speciesId, heavy: true });
+          elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
           camera.focusBoost?.(event.perfect ? 1.22 : 1.14, 0.38);
           camera.addTrauma(event.perfect ? 0.42 : 0.25);
           hitStop = Math.max(hitStop, reducedMotion ? 0 : event.perfect ? 0.075 : 0.045);
@@ -2282,6 +2364,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.telegraph?.({ x: event.x, y: event.y, angle: event.angle ?? 0, shape: event.shape, radius: event.radius, range: event.range, team: event.team, moveId: event.moveId });
           }
           break;
+        // 3v3 trial move chains: a link lands with a short freeze and a ring at the caster; a launch rings the feet;
+        // a landing raises a dust ring where the body comes down.
+        case "CHAIN":
+          if (!reducedMotion) hitStop = Math.max(hitStop, 0.06);
+          camera.addTrauma(0.14 + 0.06 * Math.min(3, event.count ?? 2));
+          ring(event.x, event.y - 20, 46 + 10 * (event.count ?? 2), 0xffcf8a, 0.35);
+          break;
+        case "AIR_LAUNCH":
+          // A launch reads as one: a ring at the feet, a word over the body and a short freeze.
+          ring(event.x, event.y, 40, 0xeaf6ff, 0.3);
+          floatText(event.x, event.y - 92, "Launch!", "crit");
+          if (!reducedMotion) hitStop = Math.max(hitStop, 0.06);
+          camera.addTrauma(0.18);
+          break;
+        case "AIR_LAND": ring(event.x, event.y, 54, 0xd8c8a0, 0.35); camera.addTrauma(0.1); break;
         case "DEPLOY_SHIELD":
           if (purePixelFx) {
             elementFx.deployShield?.({ x: event.x, y: event.y, team: event.team });
@@ -2357,8 +2454,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RIVAL_HIT": {
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff);
-          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "player", moveId: lastRelease.player?.moveId ?? null, ultimate: lastRelease.player?.ultimate,
+          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff, state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null);
+          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "player", moveId: hitSource(event, 'player')?.moveId ?? null, ultimate: hitSource(event, 'player')?.ultimate,
             hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
           break;
         }
@@ -2616,6 +2713,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     elapsed += dt; frameCount++;
     if (!ambientPaused) ambientElapsed += dt;
     if(!ambientPaused)fpsWindow.push(observedFrameMs); if (fpsWindow.length > 120) fpsWindow.shift();
+    // 3v3 trial: one freeze lasts at most 0.13 s, the reference's impact frames (0.10-0.13 s measured); ours ran
+    // 0.15-0.37 s, about 8 % of a match frozen (review 2026-11-30).
+    if (state.relayRules === 'pb' && hitStop > 0.13) hitStop = 0.13;
     if (hitStop > 0) hitStop = Math.max(0, hitStop - realDt);
     if (impactFlashTimer > 0) impactFlashTimer = Math.max(0, impactFlashTimer - realDt);
     if (tetherTimer > 0) tetherTimer = Math.max(0, tetherTimer - dt);
@@ -2654,7 +2754,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const stageCamLift = Math.max(playerView.camLift?.() ?? 0, ...[...rivalViews.values()].filter((v) => v.container.visible).map((v) => v.camLift?.() ?? 0));
     view = camera.update({ dtMs: Math.min(100, dtMs), viewport, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
-      opponent: state.rivals.find((rival) => rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift });
+      opponent: state.rivals.find((rival) => rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets });
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     const left = view.centerX - view.halfW - 80, right = view.centerX + view.halfW + 80;
     const top = view.centerY - view.halfH - 120, bottom = view.centerY + view.halfH + 80;
@@ -2959,7 +3059,65 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     core.scale.set(length / 4, (width * 1.3) / 32); core.tint = coreTint;
   }
 
+  // RELAY_3V3_PB_TRIAL_20261130: sustained relay beams (trial rules). Drawn from the caster's own release point (mouth
+  // or hand) to the simulated tip, at the same height above the floor, so the beam leaves the body where the pose fires
+  // it. Contact flickers a hot spot on the body; a clash shows one white knot where the two beams push.
+  const RELAY_BEAM_TINT = { FIRE: [0xff7a2a, 0xffe7b0], ICE: [0x7fd8ff, 0xf2fdff], WATER: [0x4fa8ff, 0xe4f5ff], THUNDER: [0xffd23a, 0xfffbe0],
+    WOOD: [0x6fdc5a, 0xeaffd8], SUN: [0xffc44a, 0xfff6d0], MOON: [0xa47cff, 0xf0e6ff], METAL: [0xc9d2e4, 0xffffff], EARTH: [0xd09a5a, 0xfff0d8], WIND: [0x9fe8cf, 0xf4fffa] };
+  const relayBeamViews = new Map();
+  // Trial presentation timing on the scene clock (no timers): run `fn` after `seconds` of drawn time.
+  const METEOR_FALL_LEAD = 0.4;
+  const laterQueue = [];
+  function later(seconds, fn) { laterQueue.push({ at: elapsed + seconds, fn }); }
+  function runLater() {
+    for (let i = laterQueue.length - 1; i >= 0; i--) if (elapsed >= laterQueue[i].at) { const { fn } = laterQueue[i]; laterQueue.splice(i, 1); fn(); }
+  }
+  function relayBeamView(id) {
+    let view = relayBeamViews.get(id);
+    if (view) return view;
+    view = { glow: new PIXI.Sprite(textures.beamGlow), core: new PIXI.Sprite(textures.beamCore), muzzle: new PIXI.Sprite(textures.glow), tip: new PIXI.Sprite(textures.glow) };
+    view.glow.anchor.set(0, 0.5); view.core.anchor.set(0, 0.5); view.muzzle.anchor.set(0.5); view.tip.anchor.set(0.5);
+    for (const part of Object.values(view)) { part.blendMode = "add"; part.visible = false; beams.addChild(part); }
+    relayBeamViews.set(id, view);
+    return view;
+  }
+  function drawRelayBeams() {
+    const live = new Set();
+    for (const b of state.beams ?? []) {
+      if (b.dead || !b.o) continue;
+      live.add(b.id);
+      const view = relayBeamView(b.id);
+      if (b.kitDrawn) { for (const part of Object.values(view)) part.visible = false; continue; }
+      const element = sim.moveInfo?.(b.moveId)?.pb324?.element ?? "FIRE";
+      const [tint, coreTint] = RELAY_BEAM_TINT[element] ?? RELAY_BEAM_TINT.FIRE;
+      const body = b.caster;
+      const from = releaseAt({ casterId: b.casterId, x: body.x, y: body.y, angle: b.angle, moveId: b.moveId });
+      const rise = clamp(body.y - from.y, 8, 70);
+      const tx = b.o.x + b.dirX * b.len, ty = b.o.y + b.dirY * b.len - rise;
+      // Grows in over 60 ms and thins out over the last 120 ms; a light flicker, none in reduced motion.
+      const left = b.duration - b.t, fade = clamp(left / 0.12, 0, 1) * clamp(b.t / 0.06, 0, 1);
+      const width = b.width * 0.62 * (0.35 + 0.65 * fade) * (reducedMotion ? 1 : 1 + 0.1 * Math.sin(elapsed * 46 + b.id));
+      placeBeam(view.glow, view.core, from.x, from.y, tx, ty, width, tint, coreTint);
+      view.glow.alpha *= 0.55 + 0.45 * fade;
+      view.muzzle.visible = true; view.muzzle.position.set(from.x, from.y); view.muzzle.tint = coreTint; view.muzzle.scale.set(0.55 + 0.1 * fade);
+      view.tip.visible = Boolean(b.contact || b.clash);
+      if (view.tip.visible) {
+        view.tip.position.set(tx, ty);
+        view.tip.tint = b.clash ? 0xffffff : coreTint;
+        view.tip.scale.set((b.clash ? 1.05 : 0.7) + (reducedMotion ? 0 : 0.12 * Math.sin(elapsed * 52)));
+        if (b.clash && rich && !reducedMotion && frameCount % 2 === 0) burst(tx, ty, { count: 2, speed: 260, tint, life: 0.22 });
+      }
+    }
+    for (const [id, view] of relayBeamViews) {
+      if (live.has(id)) continue;
+      for (const part of Object.values(view)) { beams.removeChild(part); part.destroy(); }
+      relayBeamViews.delete(id);
+    }
+  }
+
   function drawBeams() {
+    runLater();
+    drawRelayBeams();
     const laser = state.laser;
     if (laser.firing) {
       const heat = clamp(laser.heat / sim.stats.heatCapacity, 0, 1);
@@ -3419,12 +3577,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     setShake(enabled) { camera.setShake(enabled); },
     setAimGuide(guide) { aimGuide = guide; },
     setSpectator(enabled) { spectatorCamera = Boolean(enabled); },
+    /** { top, bottom, left, right } in screen px, or null for the default framing. */
+    setHudInsets(insets) { hudInsets = insets && (insets.top > 0 || insets.bottom > 0 || insets.left > 0 || insets.right > 0)
+      ? Object.freeze({ top: Number(insets.top) || 0, bottom: Number(insets.bottom) || 0, left: Number(insets.left) || 0, right: Number(insets.right) || 0 }) : null; },
+    /** Loopback review only (3v3 trial filming): hide every effect layer so poses, contact and knockback can be judged
+     *  on their own. Floor, warnings, bodies, lights and numbers stay. */
+    setEffectsVisible(on) {
+      const keep = new Set([groundChunks, tactical, water, bridge, marks, objects, lights, numberLayer]);
+      for (const child of world.children) if (!keep.has(child)) child.visible = Boolean(on);
+      return Boolean(on);
+    },
     // Hit-stop stops the whole field (PB timing): the simulation waits while the struck body
     // flashes and the hit effects keep playing on the real clock.
     getTimeScale() { return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; },
     getDiagnostics() {
       const sorted = [...fpsWindow].sort((a, b) => a - b);
-      return {
+      const trauma = camera.getTrauma?.() ?? null;
+      return { trauma,
         renderer: "CHAMPIONSHIP_SINGLE_PIXI_STAGE", scene: "DATA_ARENA", quality, reducedMotion, hasCreatureArt: playerView.hasArt,
         environment: environmentView?.diagnostics() ?? null,
         storm: state.survival ? { drawn: stormDrawn, arrow: stormArrow.visible } : null,

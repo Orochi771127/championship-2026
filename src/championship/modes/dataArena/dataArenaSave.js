@@ -11,7 +11,7 @@ import { DATA_ARENA_PARTNERS, DATA_ARENA_VERSION } from "./dataArenaConfig.js";
 
 import { RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { RELAY_MAP_IDS } from './dataArenaRelayMaps.js';
-import { relayKit } from './dataArenaRelay.js';
+import { relayKit, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 
 export const DATA_ARENA_RECORD_SCHEMA = DATA_ARENA_VERSION;
 export const DATA_ARENA_TOUCH_LAYOUTS = Object.freeze(["standard", "compact", "wide", "leftHand"]);
@@ -89,7 +89,7 @@ export function sanitizeDataArenaRecords(raw) {
   const relayLoadouts = {};
   // Loadouts picked before the partners' own original moves came back (rev 1, pool-only)
   // are dropped once, so every partner opens with its own moves (2026-11-26).
-  if (raw.relayLoadoutsRev === RELAY_LOADOUTS_REV) for(const id of PARTNER_IDS)if(Array.isArray(raw.relayLoadouts?.[id]))relayLoadouts[id]=relayKit(id,raw.relayLoadouts[id]).moves;
+  if (raw.relayLoadoutsRev === RELAY_LOADOUTS_REV) for(const id of PARTNER_IDS)if(Array.isArray(raw.relayLoadouts?.[id]))relayLoadouts[id]=relayKit(id,raw.relayLoadouts[id],RELAY_TRIAL_KIT_SIZE).moves;
   const best = raw.bestVictorySeconds;
   const rawRank = raw.rank && typeof raw.rank === "object" ? raw.rank : {};
   const rp = count(rawRank.rp);
@@ -137,7 +137,7 @@ export function createDataArenaRecordStore({ port = null } = {}) {
       return write();
     },
     setRelayTeam(reserveId,arenaId,thirdId=null) { records.relayReserveId=PARTNER_IDS.has(reserveId)?reserveId:null;records.relayThirdId=PARTNER_IDS.has(thirdId)?thirdId:records.relayThirdId;records.relayArenaId=RELAY_MAP_IDS.includes(arenaId)?arenaId:RELAY_MAP_IDS[0];return write(); },
-    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; records.relayLoadouts[id] = relayKit(id,moves).moves; return write(); },
+    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; records.relayLoadouts[id] = relayKit(id,moves,RELAY_TRIAL_KIT_SIZE).moves; return write(); },
     markBriefingSeen() { if (!records.briefingSeen) { records.briefingSeen = true; return write(); } return true; },
     setLastPartner(id) { if (PARTNER_IDS.has(id)) { records.lastPartnerId = id; return write(); } return false; },
     setLastMode(mode) { if (MODES.includes(mode)) { records.lastMode = mode; return write(); } return false; },
