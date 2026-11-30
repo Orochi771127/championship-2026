@@ -57,6 +57,7 @@ import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXON
 import { BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstFormsFor, burstHpRatio, burstMultiplier } from '../../contracts/productBurstEvolution.js';
 import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
+import { relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
 const TAU = Math.PI * 2;
@@ -98,23 +99,32 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
   // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
   const pbRules = relayMode && relayRules === "pb";
-  // Each fighter's own numbers (trial; CORE_LOOP_CONVERGENCE_20261130, contracts/productArenaProfile.js): a held
-  // partner brings its raising profile (life, energy, melee, guard, ranged, speed, stage included); any other fighter,
-  // a rival too, fights at its evolution stage alone (成熟期 +5 %). Speed moves the walk only (Owner 2026-11-30).
-  const stageProfile = (speciesId) => {
-    const gen = RELAY_ROSTER.find((p) => p.speciesId === speciesId)?.generationIndex ?? 3;
-    const stage = arenaStageBonus(gen);
-    return { life: stage, melee: stage, ranged: stage, guard: 1, energy: 1, speed: 1 };
-  };
+  // Each fighter's own numbers (trial). Two layers, both sides alike:
+  //  - the species (dataArenaSpeciesStats.js, Owner 2026-11-30 "PB 每一隻的強弱都不一樣"): its own HP, attack,
+  //    defence, wisdom, speed and TP read like the reference's level-50 stats, as ratios to the roster median
+  //    (HP about 1.8x strongest to weakest, a hit's attack / defence held to 0.5-2x, walk and TP +-15 %);
+  //  - a held partner's raising on top (CORE_LOOP_CONVERGENCE_20261130, contracts/productArenaProfile.js): how far
+  //    each stat has come, up to +25 % (guard +20 %, energy +15 %, speed +8 %). The profile's stage bonus is taken out:
+  //    the species layer already carries the stage, so it is not counted twice.
+  const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1 });
   const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {
     if (!pbRules) return null;
     const own = relayProfiles?.[id];
-    if (own && typeof own === "object") {
-      const n = (k, lo, hi) => { const v = Number(own[k]); return Number.isFinite(v) ? clamp(v, lo, hi) : 1; };
-      return { life: n("life", 1, 1.5), melee: n("melee", 1, 1.5), ranged: n("ranged", 1, 1.5), guard: n("guard", 1, 1.25), energy: n("energy", 1, 1.2), speed: n("speed", 1, 1.08) };
-    }
-    return stageProfile(speciesId);
+    if (!own || typeof own !== "object") return NO_RAISING;
+    const gen = RELAY_ROSTER.find((p) => p.speciesId === speciesId)?.generationIndex ?? 3;
+    const given = Number(own.stage), stage = Number.isFinite(given) && given > 0 ? given : arenaStageBonus(gen);
+    const n = (k, lo, hi, per = 1) => { const v = Number(own[k]) / per; return Number.isFinite(v) ? clamp(v, lo, hi) : 1; };
+    return { life: n("life", 1, 1.25, stage), melee: n("melee", 1, 1.25, stage), ranged: n("ranged", 1, 1.25, stage), guard: n("guard", 1, 1.2), energy: n("energy", 1, 1.15), speed: n("speed", 1, 1.08) };
   };
+  // The species layer of one body. A burst keeps the species it burst from: the approved burst rules already add its
+  // power (damage x1.4 / x1.7 by tier, HP by the form's own curve), so the form's species numbers are not stacked on.
+  const statSpeciesOf = (body) => body?.statSpeciesId ?? body?.speciesId;
+  const speciesOf = (body) => relaySpeciesStats(statSpeciesOf(body));
+  const trialSpeciesWalk = (body) => pbRules ? speciesOf(body).spd : 1;
+  const trialSpeciesTp = (body) => pbRules ? speciesOf(body).tp : 1;
+  // Trial HP: one base for every species (the roster's usual 135), times the species' own HP ratio.
+  const TRIAL_BASE_HP = 135;
+  const trialHp = (speciesId) => TRIAL_BASE_HP * relaySpeciesStats(speciesId).hp * DATA_ARENA_RELAY.playerHpScale;
   const walkScaleOf = (id) => {
     if (!pbRules) return 1;
     const v = Number(relaySpeedScale?.[id]);
@@ -535,7 +545,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (ap.kind === "TACTICAL") tryStartTacticalArt(body, target, { allowApproach: false });
           else if (ap.kind === "CAST") beginCast(body, ap.moveId, target.x, target.y, { ultimate: Boolean(ap.ultimate) });
         } else {
-          const spd = (body === player ? stat.speed : body.speed) * moveScale(body) * 1.18 * trialWalk;
+          const spd = (body === player ? stat.speed : body.speed) * moveScale(body) * 1.18 * trialWalk * trialSpeciesWalk(body);
           const dx = (target.x - body.x) / d, dy = (target.y - body.y) / d;
           body.vx = dx * spd; body.vy = dy * spd;
           body.facing = dx >= 0 ? 1 : -1;
@@ -1038,7 +1048,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (Math.hypot(input.moveX, input.moveY) > 0.25 && state.controlMode === "MANUAL") player.approach = null;
           else break;
         }
-        const speed = stat.speed * moveScale(player) * walkScaleOf(partner.id) * trialWalk;
+        const speed = stat.speed * moveScale(player) * walkScaleOf(partner.id) * trialWalk * trialSpeciesWalk(player);
         const tx = input.moveX * speed, ty = input.moveY * speed;
         const k = Math.min(1, DT * 14);
         player.vx += (tx - player.vx) * k; player.vy += (ty - player.vy) * k;
@@ -1182,8 +1192,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Burn weakens attacker's outgoing damage by 15%
     const attackerBody = target === player ? state.rivals[0] : (isRival(target) ? player : null);
     if (pbRules && attackerBody) {
-      const attackerProfile = attackerBody === player ? profileOf(partner.id) : stageProfile(attackerBody.speciesId);
-      amount *= MELEE_CAUSES.has(cause) ? attackerProfile.melee : attackerProfile.ranged;
+      const melee = MELEE_CAUSES.has(cause);
+      amount *= relayHitRatio(statSpeciesOf(attackerBody), statSpeciesOf(target), melee);
+      if (attackerBody === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
       if (target === player) amount /= profileOf(partner.id).guard;
     }
     if (relayMode && attackerBody && (attackerBody.burn ?? 0) > 0) amount *= AILMENT_RULES.burnAtkScale;
@@ -1934,6 +1945,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       player.formPartnerId = form.id; player.kit = relayKit(form.id, relayLoadouts[form.id]);
     }
     resizeBody(body, Math.round(b.saved.maxHp * burstHpRatio(speciesIndexOf(body.speciesId), b.form)));
+    body.statSpeciesId = body.speciesId;
     body.speciesId = `species-${String(b.form).padStart(3, '0')}`;
   }
   function revertArenaForm(body, b) {
@@ -1941,7 +1953,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!saved || !body) return;
     b.saved = null;
     if (saved.partner) { partner = saved.partner; player.kit = saved.kit; player.formPartnerId = null; }
-    body.speciesId = saved.speciesId; resizeBody(body, saved.maxHp);
+    body.speciesId = saved.speciesId; body.statSpeciesId = null; resizeBody(body, saved.maxHp);
   }
   function stepArenaBurst(body, b, side, silent = false) {
     if (!b) return;
@@ -4039,9 +4051,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // stands still and still takes knockback. Never set in play.
     if (state.reviewHoldRivals === true) { rival.vx = rival.vy = 0; stepKnock(rival); return; }
     // Review and tests only: a puppet rival makes no decisions but finishes the moves it is given (cast, dash, beam).
-    if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, rival.tier.energyRegen); if (!rival.lunge) stepKnock(rival); return; }
+    if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival)); if (!rival.lunge) stepKnock(rival); return; }
     const diff = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-    tickKit(rival, rival.tier.energyRegen);
+    tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival));
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     const d = distance(rival.x, rival.y, player.x, player.y) || 1;
     if (Math.abs(player.x - rival.x) > 6 && !rival.cast) rival.facing = player.x > rival.x ? 1 : -1;
@@ -4147,7 +4159,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (grid.burningAt(rival.x, rival.y)) { ax += (rival.x - player.x) / d; ay += (rival.y - player.y) / d; }
     const length = Math.hypot(ax, ay);
     if (length > 1) { ax /= length; ay /= length; }
-    const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1) * trialWalk;
+    const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1) * trialWalk * trialSpeciesWalk(rival);
     const k = Math.min(1, DT * 7);
     rival.vx += (ax * speed - rival.vx) * k; rival.vy += (ay * speed - rival.vy) * k;
     if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
@@ -4735,7 +4747,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules) {
       const kind = RELAY_ROSTER.find((p) => p.speciesId === definition.speciesId);
       const boost = 1 + Math.max(0, Number(rivalBoostPercent) || 0) / 100;
-      rival.hp = rival.maxHp = Math.round((kind?.hp ?? 120) * DATA_ARENA_RELAY.playerHpScale * boost * stageProfile(definition.speciesId).life);
+      rival.hp = rival.maxHp = Math.round(trialHp(definition.speciesId) * boost);
       rival.damageScale = boost;
     }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
@@ -5048,7 +5060,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     updatePlayer(input);
     if (player.state === "NORMAL") stepKnock(player); else player.kbx = player.kby = 0;
     playerKitInput(input);
-    tickKit(player, pbRules ? profileOf(partner.id).energy : 1);
+    tickKit(player, pbRules ? profileOf(partner.id).energy * speciesOf(player).tp : 1);
     updateLaser(input);
     updateMate(input);
     updateSurges();
@@ -5169,7 +5181,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     state.relay = { active: 0, switchCooldown: 0, enemyIndex: 0, defeatedCount: 0, rivalSwitchCooldown: 0, playerDownAt: null, enemyDownAt: null,
       rivals: allRivals,
       team: relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => {
-        const p = relayPartner(id), hp = Math.round(p.hp * DATA_ARENA_RELAY.playerHpScale * powerOf(id) * (profileOf(id, p.speciesId)?.life ?? 1));
+        const p = relayPartner(id), hp = Math.round((pbRules ? trialHp(p.speciesId) * profileOf(id, p.speciesId).life : p.hp * DATA_ARENA_RELAY.playerHpScale) * powerOf(id));
         return { partnerId: id, speciesId: p.speciesId, hp, maxHp: hp, energy: DATA_ARENA_RELAY.tpMax, energySpentAt: -Infinity,
           cooldowns: Object.create(null), ult: 0, burn: 0, slow: 0, slowTimer: 0, root: 0, dashCharges: 1, dashRecharge: 0, healsUsed: 0, decoyUsed: false,
           burst: arenaBurstPlan(p.speciesId, relayBurstPlans[id] ?? null, relayManualBurst) };

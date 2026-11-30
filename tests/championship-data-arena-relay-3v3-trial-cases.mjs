@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
+import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
+import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 
 const TEAM = { partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard" };
 
@@ -249,8 +251,9 @@ test("speed: species walk at their own pace; raising (trial) speeds the walk onl
   const classicRaised = walk("corona-cub", { rules: "classic", relaySpeedScale: { "corona-cub": 1.08 } });
   const classicPlain = walk("corona-cub", { rules: "classic" });
   assert.ok(Math.abs(classicRaised - classicPlain) < 1, "the classic rules ignore the raising factor");
-  // Trial pace: the reference's walking speed (0.36 of the classic walk), every species keeping its ratio.
-  assert.ok(Math.abs(slow / classicPlain - 0.36) < 0.02, `trial walk is 0.36 of classic (${(slow / classicPlain).toFixed(3)})`);
+  // Trial pace: the reference's walking speed (0.36 of the classic walk) times the species' own speed (+-15 %).
+  const own = relaySpeciesStats("species-064").spd;
+  assert.ok(Math.abs(slow / classicPlain - 0.36 * own) < 0.02, `trial walk is 0.36 x ${own.toFixed(2)} of classic (${(slow / classicPlain).toFixed(3)})`);
   // Dash, cooldown and windup are not touched by the walk factor.
   const a = fight({ partnerId: "corona-cub" }), b = fight({ partnerId: "corona-cub", relaySpeedScale: { "corona-cub": 1.08 } });
   assert.equal(a.sim.moveInfo("pb-169").windup, b.sim.moveInfo("pb-169").windup);
@@ -384,10 +387,13 @@ test("trial: one action at a time - a performance blocks the next move, a shot t
   for (let f = 0; f < 60; f++) { if (combo.P.lunge?.combo && !combo.sim.getSnapshot().kit.moves[1].ready) blockedMidCombo = true; combo.sim.step({}); }
   assert.ok(blockedMidCombo, "while the claw combo is still being performed nothing else starts");
 });
-test("trial numbers: a partner's own raising profile and stage change its HP, damage and guard", () => {
+test("trial numbers: a partner's own raising profile changes its HP, damage and guard (stage taken out)", () => {
   const plain = fight();
-  const raised = fight({ relayProfiles: { "frost-drake": { life: 1.3, melee: 1.25, ranged: 1.2, guard: 1.2, energy: 1.1, speed: 1.05 } } });
-  assert.ok(Math.abs(raised.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.3) < 0.01, "life raises the fighter's HP");
+  const raised = fight({ relayProfiles: { "frost-drake": { life: 1.2, melee: 1.25, ranged: 1.2, guard: 1.2, energy: 1.1, speed: 1.05 } } });
+  assert.ok(Math.abs(raised.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.2) < 0.01, "life raises the fighter's HP");
+  // A profile carries its stage bonus (成熟期 x1.05); the species layer already holds the stage, so it is divided out.
+  const staged = fight({ relayProfiles: { "frost-drake": { life: 1.05 * 1.2, stage: 1.05 } } });
+  assert.ok(Math.abs(staged.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.2) < 0.01, "the stage share is not counted twice");
   const hitWith = (ctx) => { stage(ctx, 90); ctx.P.kit = { ...ctx.P.kit, moves: ["pb-144", ...ctx.P.kit.moves.slice(1)] }; ctx.st.reviewPuppetRivals = true; return run(ctx, 90, (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {})).rivalTook; };
   const a = hitWith(fight()), b = hitWith(fight({ relayProfiles: { "frost-drake": { melee: 1.25 } } }));
   assert.ok(Math.abs(b / a - 1.25) < 0.03, `the melee factor scales a claw combo (${(b / a).toFixed(3)})`);
@@ -396,4 +402,54 @@ test("trial numbers: a partner's own raising profile and stage change its HP, da
   assert.ok(Math.abs(c / d - 1.2) < 0.03, `the guard factor divides what the fighter takes (${(c / d).toFixed(3)})`);
   const classic = fight({ rules: "classic", relayProfiles: { "frost-drake": { life: 1.3 } } });
   assert.equal(classic.st.relay.team[0].maxHp, fight({ rules: "classic" }).st.relay.team[0].maxHp, "classic rules ignore the profile");
+});
+
+test("trial species numbers: every species has its own strength, HP held to a PB-like spread", () => {
+  const rows = RELAY_ROSTER.map((p) => relaySpeciesStats(p.speciesId));
+  assert.ok(rows.every((r) => r.raw), "every 3v3 species has its own stat rungs");
+  const span = (k) => { const v = rows.map((r) => r[k]); return Math.max(...v) / Math.min(...v); };
+  assert.ok(span("hp") < 1.9, `HP strongest / weakest stays under the reference's ~1.9x (${span("hp").toFixed(2)})`);
+  assert.ok(span("hp") > 1.4, "but species really differ");
+  for (const k of ["atk", "def", "wis"]) assert.ok(span(k) > 1.8 && span(k) < 2.8, `${k} spread ${span(k).toFixed(2)}`);
+  assert.ok(rows.every((r) => r.spd >= 0.85 && r.spd <= 1.15 && r.tp >= 0.85 && r.tp <= 1.15), "walk and TP within +-15 %");
+  assert.ok(Object.values(RELAY_STAT_MEDIANS).every((m) => m > 50), "medians from the roster");
+  const byStage = (g) => { const v = RELAY_ROSTER.filter((p) => p.generationIndex === g).map((p) => relaySpeciesStats(p.speciesId).hp).sort((a, b) => a - b); return v[v.length >> 1]; };
+  assert.ok(byStage(3) < byStage(4) && byStage(4) < byStage(5) && byStage(5) < byStage(6), "later stages stand on higher rungs");
+  assert.ok(relayHitRatio("species-187", "species-034", true) <= 2 && relayHitRatio("species-034", "species-187", true) >= 0.5, "a hit's attack / defence ratio is held to 0.5-2x");
+  assert.deepEqual(relaySpeciesStats("species-999").hp, 1, "an unknown species reads as a median fighter");
+});
+
+test("trial species numbers: HP and damage follow the species, both sides alike; classic does not move", () => {
+  const strong = fight({ partnerId: "frost-drake", relayRivals: null });
+  const hpOf = (ctx, i) => ctx.st.relay.team[i].maxHp;
+  const ratio = (a, b) => relaySpeciesStats(a).hp / relaySpeciesStats(b).hp;
+  const ids = strong.st.relay.team.map((e) => e.speciesId);
+  assert.ok(Math.abs(hpOf(strong, 0) / hpOf(strong, 1) - ratio(ids[0], ids[1])) < 0.02, "team HP follows the species ratio");
+  const rival = strong.st.relay.rivals[0];
+  const sameKind = RELAY_ROSTER.find((p) => p.speciesId === rival.speciesId);
+  assert.ok(sameKind, "rival species is a roster species");
+  assert.ok(Math.abs(rival.maxHp / (135 * relaySpeciesStats(rival.speciesId).hp) - hpOf(strong, 0) / (135 * relaySpeciesStats(ids[0]).hp)) < 0.02, "a rival gets the HP a partner of its species would");
+  // The same claw combo hurts a tough species less.
+  const hitInto = (speciesId) => { const ctx = fight(); stage(ctx, 90); ctx.R.speciesId = speciesId; ctx.P.kit = { ...ctx.P.kit, moves: ["pb-144", ...ctx.P.kit.moves.slice(1)] }; ctx.st.reviewPuppetRivals = true; return run(ctx, 90, (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {})).rivalTook; };
+  const soft = hitInto("species-034"), tough = hitInto("species-187");
+  const expect = relayHitRatio(ids[0], "species-034", true) / relayHitRatio(ids[0], "species-187", true);
+  assert.ok(Math.abs(soft / tough - expect) < 0.05 * expect, `defence divides the hit (${(soft / tough).toFixed(2)} vs ${expect.toFixed(2)})`);
+  const classic = fight({ rules: "classic" });
+  const team = classic.st.relay.team.map((e) => [e.maxHp, relayPartner(e.partnerId).hp]);
+  assert.ok(team.every(([hp, base]) => Math.abs(hp / base - team[0][0] / team[0][1]) < 0.01), "classic HP is still the roster HP, one scale for all");
+});
+
+test("trial species numbers: a burst keeps the species it burst from (the approved burst multipliers carry the form)", async () => {
+  const { burstFormsFor } = await import("../src/championship/contracts/productBurstEvolution.js");
+  const form = burstFormsFor(87).find((f) => f.tier === 1).form;
+  const sim = createDataArenaSimulation({ mode: "RELAY", partnerId: "relay-species-087", relayReserveId: "relay-species-096", relayArenaId: "field_bm02_01", seed: 5,
+    relayBurstPlans: { "relay-species-087": { form, tier: 1 } }, relayRules: "pb" });
+  let burst = false;
+  for (let i = 0; i < 60 * 150 && !burst; i++) { sim.step({}); burst = sim.drainEvents().some((e) => e.type === "BURST" && e.side === "player"); }
+  assert.ok(burst, "the partner bursts");
+  const P = sim.getState().player;
+  assert.equal(P.speciesId, `species-${String(form).padStart(3, "0")}`, "drawn and typed as the form");
+  assert.equal(P.statSpeciesId, "species-087", "numbers read from the species it burst from");
+  for (let i = 0; i < 60 * 21 && sim.getSnapshot().relay?.burst?.phase === "BURST"; i++) sim.step({});
+  assert.equal(sim.getState().player.statSpeciesId, null, "back to its own species after the burst");
 });

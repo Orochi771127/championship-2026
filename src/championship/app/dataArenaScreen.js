@@ -243,7 +243,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const relayProfilesOf = () => {
     if (typeof arenaProfileOf !== "function") return {};
     const out = {};
-    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed }; }
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, stage: prof.stage }; }
     return Object.freeze(out);
   };
   // Sync Level (Owner 2026-11-09): a ranch partner's level multiplies its entry power.
