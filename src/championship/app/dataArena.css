@@ -1644,3 +1644,103 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--boss { border: 2px solid var(--ax-ink); border-radius: 999px; height: 12px; }
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--boss .da-bar__fill { background: var(--ax-red); }
 }
+
+/* ==== 3v3 desktop command bar (art review 2026-11-30; Owner 2026-12-01 「重新設計」) ====
+   The same arcade language as the touch pad, laid out left to right by weight: small utility keys (switch, Auto,
+   guard), the move keys (keycap tag, icon, name; a cooling key sinks grey, an out-of-reach key shows a red sill), the
+   power move, then dash and the biggest key, the red attack. The bar is an ink deck with dots and a hard slab.
+   Information (resonance, team strip, buffs, rival bar) loses its frames. Hover only on a fine pointer. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom {
+  gap: 10px; padding: 10px 14px 13px; align-items: flex-end; border: 3px solid var(--ax-ink); border-radius: 22px;
+  background: var(--ax-dots-light), linear-gradient(180deg, rgba(20, 20, 31, .9), rgba(20, 20, 31, .96)); box-shadow: 0 6px 0 var(--ax-ink);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom :where(.da-relay-switch, .da-chip--mode, .da-chip--guard, .da-chip--dash, .da-chip--attack, .da-slot) {
+  --face: var(--ax-white); --shade: var(--ax-white-sh);
+  position: relative; border: 3px solid var(--ax-ink); border-radius: 14px; background: var(--face); color: var(--ax-ink);
+  font-family: var(--font-ui); font-weight: 800; text-shadow: none; opacity: 1; filter: none; cursor: pointer;
+  box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink);
+  transition: transform var(--ax-t-press, 45ms) var(--ax-snap), box-shadow var(--ax-t-press, 45ms) var(--ax-snap);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom :is(.da-relay-switch, .da-chip--mode, .da-chip--guard, .da-chip--dash, .da-chip--attack, .da-slot):active {
+  transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .12), 0 1px 0 var(--shade), 0 1px 0 3px var(--ax-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom :is(.da-relay-switch, .da-chip--mode, .da-chip--guard, .da-chip--dash, .da-chip--attack, .da-slot):hover:not(:active) {
+    transform: translateY(-2px); box-shadow: var(--ax-hl), 0 7px 0 var(--shade), 0 7px 0 3px var(--ax-ink);
+  }
+}
+/* Utility keys: smaller, grouped on the left. Auto lights a lamp instead of turning the whole key cyan. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom :is(.da-relay-switch, .da-chip--mode, .da-chip--guard) {
+  min-width: 0; height: 44px; min-height: 44px; padding: 0 12px; align-self: center; font-size: calc(13px * var(--text-scale-hud, 1)); white-space: nowrap;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--guard { margin-right: 8px; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--mode[data-control-mode] { --face: var(--ax-white); --shade: var(--ax-white-sh); background: var(--ax-white); color: var(--ax-ink); padding-left: 22px; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--mode::before {
+  content: ""; position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #9aa0ad; box-shadow: inset 0 0 0 2px var(--ax-ink);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--mode[data-control-mode="AUTO"]::before { background: var(--ax-cyan); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 0 8px var(--ax-cyan); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--mode[data-control-mode="COMMANDER"]::before { background: var(--ax-purple); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--guard.is-active { --face: var(--ax-yellow); --shade: var(--ax-yellow-sh); background: var(--ax-yellow); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom :is(.da-chip--guard, .da-chip--dash).is-cooling { background: #5d6170; color: #e6e3da; transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink); }
+/* Move keys: keycap tag top-left, icon in the middle, name under it; element colour as a sill. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-kit { gap: 10px; align-items: flex-end; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot {
+  width: 80px; height: 80px; min-height: 80px; padding: 47px 4px 12px !important; justify-content: flex-start; overflow: hidden;
+  background: linear-gradient(0deg, var(--el, var(--ax-cyan)) 0 9px, var(--ax-ink) 9px 11px, var(--ax-white) 11px);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot__key {
+  top: 4px !important; left: 4px; z-index: 3; padding: 1px 5px; border-radius: 6px; background: var(--ax-ink); color: var(--ax-white);
+  font-size: calc(10px * var(--text-scale-hud, 1)); line-height: 1.4; letter-spacing: .02em;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot > .da-move-icon {
+  top: 14px; right: auto; left: 50%; width: 30px; height: 30px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 2px 0 rgba(20, 20, 31, .45));
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot__name { margin-top: 0; color: var(--ax-ink); font-size: calc(11px * var(--text-scale-hud, 1)); z-index: 2; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot__cool { background: rgba(20, 20, 31, .5); z-index: 1; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-cooling:not(.da-slot--ult) {
+  background: #5d6170; transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-cooling .da-slot__name { color: #e6e3da; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-cooling > .da-move-icon { filter: grayscale(.9) brightness(.6); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-noenergy:not(.is-cooling) { background: linear-gradient(0deg, #9aa0ad 0 9px, var(--ax-ink) 9px 11px, #d9d6cc 11px); color: #6b6f7a; }
+/* Out of reach: a red sill along the bottom instead of a 9px label. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot__range { display: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-out-of-range { opacity: 1; filter: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-out-of-range::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: var(--ax-red); z-index: 2; pointer-events: none;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot.is-inrange-ready { box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink), 0 0 0 6px rgba(255, 210, 63, .35); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot__eff { position: absolute; top: 4px; right: 4px; z-index: 3; color: var(--ax-ink); }
+/* Power move: purple key filling gold with TP, gold when ready; its name shows. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult {
+  --shade: var(--ax-purple-sh); height: 80px; background: linear-gradient(0deg, var(--ax-yellow) calc(var(--charge, 0) * 100%), var(--ax-purple) 0); animation: none;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult .da-slot__charge { display: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult .da-slot__name { display: block; height: auto; color: var(--ax-white); -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult .da-slot__meta { position: absolute; left: 0; right: 0; top: 26px; z-index: 3; text-align: center; color: var(--ax-white); -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; font-size: calc(15px * var(--text-scale-hud, 1)); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult.is-ready { --shade: var(--ax-yellow-sh); background: var(--ax-yellow); }
+/* A power move on its cooldown is grey and sunk like any cooling key, even with a full TP bar. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult.is-cooling {
+  background: #5d6170; transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink);
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-slot--ult.is-cooling > .da-move-icon { filter: grayscale(.9) brightness(.6); }
+/* Dash and the attack: the right-hand pair; the attack is the bar's biggest, brightest key. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--dash {
+  --face: var(--ax-cyan); --shade: var(--ax-cyan-sh); background: var(--ax-cyan); height: 60px; min-width: 64px; padding: 0 10px; font-size: calc(13px * var(--text-scale-hud, 1)); margin-left: 8px;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--attack {
+  --face: var(--ax-red); --shade: var(--ax-red-sh); background: var(--ax-red); width: 104px; height: 80px; border-width: 4px; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: auto;
+}
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--attack .da-attack__name { color: var(--ax-white); -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; font-size: calc(22px * var(--text-scale-hud, 1)); letter-spacing: .05em; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom .da-chip--attack .da-attack__key { padding: 1px 6px; border-radius: 6px; background: var(--ax-ink); color: var(--ax-white); font-size: calc(10px * var(--text-scale-hud, 1)); }
+.da-root:not([data-mode="RELAY"]) .da-chip--attack, .da-root[data-input="touch"] .da-chip--attack { display: none; }
+/* Information is not a key: no frames or slabs. TP reads in ink on its yellow bar. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip { border: 0; box-shadow: none; background: rgba(20, 20, 31, .55); color: var(--ax-white); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip * { color: inherit; }
+/* Same trimmed top as touch: the rival's 1/2/3 pips already say how many are left. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] :is(.da-hud__phase, .da-hud__objective) { display: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-relay-team > .da-mini { border: 0; box-shadow: none; background: rgba(20, 20, 31, .55); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__stages { border: 0; box-shadow: none; background: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-bar--energy :is(.da-bar__label, .da-bar__value) { color: var(--ax-ink); text-shadow: none; }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-boss { box-shadow: none; }
