@@ -1430,14 +1430,20 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function kitMoveIds(caster) { return caster.kit.moves; }
 
-  // Trial (PB: a move is a performance; the next starts when it is over): the caster's shots still flying, its
-  // ground attack still pending, its slam or dive still running all keep it from starting another move.
+  // Trial (read from the reference's public engine 2026-11-30): a fighter picks its next move only while it has no
+  // action of its own. The action is the whole performance (a dash, a combo, a slam, a dive, a held beam); a shot
+  // that has left the body or a ground attack already set down does not hold it back.
   function moveInPlay(caster) {
-    if (caster.flurry || caster.backstab || caster.grabSlam || caster.tkSlam || caster.leapSlam || caster.burrow || caster.approach) return true;
-    if (state.projectiles.some((p) => !p.dead && p.casterId === caster.id)) return true;
-    if (state.zones.some((z) => z.caster === caster.id && z.t < z.delay)) return true;
-    if (state.shockwaves.some((w) => w.team === caster.team && w.t < w.duration)) return true;
-    return state.groundSpikes.some((g) => g.team === caster.team);
+    return Boolean(caster.flurry || caster.backstab || caster.grabSlam || caster.tkSlam || caster.leapSlam || caster.burrow || caster.approach);
+  }
+  // Trial wait before the AI's next attack (same source): 22-70 ticks at 60 Hz scaled by aggression (1.3 - 0.5 here,
+  // no per-fighter aggression yet), 1.45x slower in the fight's first 6 s, never under 14 ticks; the difficulty only
+  // stretches or shortens it. Counted from the cast, so a long performance is its own wait.
+  const TRIAL_WAIT_BY_DIFFICULTY = Object.freeze({ easy: 1.35, normal: 1, hard: 0.75 });
+  function trialAttackWait() {
+    const early = (state.tournament?.roundTime ?? 99) < 6 ? 1.45 : 1;
+    const ticks = Math.max(14, (22 + random() * 48) * 0.8 * early) * (TRIAL_WAIT_BY_DIFFICULTY[state.aiDifficulty] ?? 1);
+    return ticks / 60;
   }
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
@@ -4166,7 +4172,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const aimX = player.x + player.vx * travel * lead + (random() - 0.5) * err;
     const aimY = player.y + player.vy * travel * lead + (random() - 0.5) * err;
     if (beginCast(rival, pick.id, aimX, aimY, { ultimate: Boolean(pick.ultimate) })) {
-      rival.attackDelay = pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
+      rival.attackDelay = pbRules ? trialAttackWait() : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
     }
   }
 
@@ -4500,7 +4506,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (slotIdx >= 0) out.cast = slotIdx;
           }
           const pace = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-          ai.attackDelay = pbRules ? pace.attackDelay + random() * pace.attackJitter : 0.24 + random() * 0.28;
+          ai.attackDelay = pbRules ? trialAttackWait() : 0.24 + random() * 0.28;
         }
       }
     }

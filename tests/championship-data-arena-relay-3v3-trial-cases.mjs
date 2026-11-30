@@ -363,23 +363,27 @@ test("trial hit feel: a beam is one impact (first tick), its later ticks are fol
   assert.ok(new Set(contacts.map((c) => c.actionId)).size === 1, "one attack, one number to count up");
 });
 
-test("trial: one move at a time - the next move waits until the last one has played out", () => {
+test("trial: one action at a time - a performance blocks the next move, a shot that has left the body does not", () => {
+  // Read from the reference engine: a fighter picks its next move only while it has no action of its own.
   const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 400);
   ctx.st.reviewPuppetRivals = true;
   ctx.P.kit = { ...ctx.P.kit, moves: ["own-60", "pb-100", ...ctx.P.kit.moves.slice(2)] };
   ctx.sim.step({ cast: 0, aimX: ctx.R.x, aimY: ctx.R.y });
-  let blockedWhileFlying = false, castAgainAt = null;
-  for (let f = 0; f < 120; f++) {
+  let readyWhileFlying = false;
+  for (let f = 0; f < 60; f++) {
     const flying = ctx.st.projectiles.some((p) => p.casterId === ctx.P.id && !p.dead);
-    const ready = ctx.sim.getSnapshot().kit.moves[1].ready;
-    if (flying && !ready && !ctx.P.cast && (ctx.P.recovery ?? 0) <= 0) blockedWhileFlying = true;
-    if (!flying && ready && castAgainAt === null && f > 5) castAgainAt = f;
+    if (flying && !ctx.P.cast && (ctx.P.recovery ?? 0) <= 0 && ctx.sim.getSnapshot().kit.moves[1].ready) readyWhileFlying = true;
     ctx.sim.step({});
   }
-  assert.ok(blockedWhileFlying, "while its shot is still flying the fighter cannot start another move");
-  assert.ok(castAgainAt !== null, "once the shot has landed the next move is ready");
+  assert.ok(readyWhileFlying, "once the shot has left and the recovery is over, the next move is ready");
+  const combo = fight(); stage(combo, 90);
+  combo.st.reviewPuppetRivals = true;
+  combo.P.kit = { ...combo.P.kit, moves: ["pb-144", ...combo.P.kit.moves.slice(1)] };
+  combo.sim.step({ cast: 0, aimX: combo.R.x, aimY: combo.R.y });
+  let blockedMidCombo = false;
+  for (let f = 0; f < 60; f++) { if (combo.P.lunge?.combo && !combo.sim.getSnapshot().kit.moves[1].ready) blockedMidCombo = true; combo.sim.step({}); }
+  assert.ok(blockedMidCombo, "while the claw combo is still being performed nothing else starts");
 });
-
 test("trial numbers: a partner's own raising profile and stage change its HP, damage and guard", () => {
   const plain = fight();
   const raised = fight({ relayProfiles: { "frost-drake": { life: 1.3, melee: 1.25, ranged: 1.2, guard: 1.2, energy: 1.1, speed: 1.05 } } });
