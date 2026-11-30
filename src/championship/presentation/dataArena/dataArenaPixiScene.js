@@ -218,6 +218,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let elapsed = 0;
   let ambientElapsed = 0;
   let view = null;
+  // Screen px the DOM HUD covers at the top and bottom (portrait touch pad); the camera frames the bodies between them.
+  let hudInsets = null;
   const floorOffset=(x,y)=>(environment?dataArenaEnvironmentFloorOffset(grid,x,y,environment.manifest):0)
     +(interactionArt&&grid.surfaceAt(x,y).startsWith("ICE")?(interactionArt.manifest.ice.floorOffsetPx??2.94):0);
 
@@ -491,7 +493,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (shown === healthShown) return;
         healthShown = shown;
         healthGfx.clear();
-        if (shown > 0) healthGfx.rect(-25, 10, 50, 7).fill({ color: 0x05060d, alpha: 0.78 }).rect(-24, 11, 48 * shown, 5).fill(0xff4a6a);
+        // 3v3 trial (Owner 2026-11-30: the long rival bar at the top goes, the bar on the body carries the HP): a
+        // larger ink-rimmed gauge under the feet, red with a light top edge.
+        if (shown > 0 && state.relayRules === 'pb') healthGfx.roundRect(-36, 8, 72, 13, 6.5).fill({ color: 0x14141f, alpha: 0.94 })
+          .roundRect(-33, 11, 66 * shown, 7, 3.5).fill(0xff4d5e).rect(-31, 11, Math.max(0, 62 * shown), 2).fill({ color: 0xffffff, alpha: 0.35 });
+        else if (shown > 0) healthGfx.rect(-25, 10, 50, 7).fill({ color: 0x05060d, alpha: 0.78 }).rect(-24, 11, 48 * shown, 5).fill(0xff4a6a);
       },
       // Where this body's move is drawn leaving it; null keeps the default hand offset.
       releasePoint(angle,event=null){
@@ -2716,7 +2722,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const stageCamLift = Math.max(playerView.camLift?.() ?? 0, ...[...rivalViews.values()].filter((v) => v.container.visible).map((v) => v.camLift?.() ?? 0));
     view = camera.update({ dtMs: Math.min(100, dtMs), viewport, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
-      opponent: state.rivals.find((rival) => rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift });
+      opponent: state.rivals.find((rival) => rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets });
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     const left = view.centerX - view.halfW - 80, right = view.centerX + view.halfW + 80;
     const top = view.centerY - view.halfH - 120, bottom = view.centerY + view.halfH + 80;
@@ -3539,6 +3545,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     setShake(enabled) { camera.setShake(enabled); },
     setAimGuide(guide) { aimGuide = guide; },
     setSpectator(enabled) { spectatorCamera = Boolean(enabled); },
+    /** { top, bottom } in screen px, or null for the default framing. */
+    setHudInsets(insets) { hudInsets = insets && (insets.top > 0 || insets.bottom > 0) ? Object.freeze({ top: Number(insets.top) || 0, bottom: Number(insets.bottom) || 0 }) : null; },
     /** Loopback review only (3v3 trial filming): hide every effect layer so poses, contact and knockback can be judged
      *  on their own. Floor, warnings, bodies, lights and numbers stay. */
     setEffectsVisible(on) {

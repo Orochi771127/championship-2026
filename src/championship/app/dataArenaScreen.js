@@ -463,7 +463,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const moveHint = el('div', 'da-move-hint', t('relay.touch.move'));
   moveHint.setAttribute('aria-hidden', 'true');
   const basicButton = button('da-tbtn da-tbtn--basic', '', () => {}, signal);
-  basicButton.append(el('span', 'da-tbtn__label', t('relay.touch.basic')), el('span', 'da-tbtn__meta', '0 TP'));
+  basicButton.append(el('span', 'da-tbtn__label', t('relay.touch.basic')), el('span', 'da-tbtn__meta', ''));
   basicButton.setAttribute('aria-label', t('relay.touch.attack'));
   basicButton.addEventListener('pointerdown', event => {
     event.preventDefault(); event.stopPropagation();
@@ -550,6 +550,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rect = root.getBoundingClientRect();
     const left = event.clientX - rect.left < rect.width * 0.5;
     const isMove = touchLayout === "leftHand" ? !left : left;
+    // The "drag to move" ring is a first-time hint: it goes once the player has moved.
+    if (isMove && root.dataset.moved !== "1") root.dataset.moved = "1";
     const slot = isMove ? "move" : "aim";
     if (sticks[slot]) return;
     const visual = isMove ? moveStick : aimStick;
@@ -823,7 +825,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             node.classList.toggle('is-cooling', st === 'cd');
             node.classList.toggle('is-ready', st === 'ready');
             const metaEl = node.querySelector('.da-tbtn__meta');
-            if (metaEl) metaEl.textContent = st === 'cd' ? `${Number(cdStr).toFixed(1)}s` : '';
+            if (metaEl) metaEl.textContent = st === 'cd' ? `${Math.ceil(Number(cdStr))}s` : '';
           }, `${p.guard.active ? 'active' : p.guard.cooldown > 0 ? 'cd' : 'ready'}|${p.guard.cooldown}|${gCool}`);
         }
       }
@@ -940,7 +942,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const hpShare = Math.round(Math.max(0, member.hp) / Math.max(1, member.maxHp) * 20) / 20;
         const down = member.hp <= 0;
         const counters = !down && Boolean(rivalElement && ((memberTaxElement && elementMultiplierPercent(memberTaxElement, rivalElement) > 100) || (elKey === 'nature' && rivalElement === 'WATER')));
-        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : `${Math.round(member.tp)}TP`;
+        // Owner 2026-11-30 (portrait declutter): a bench key shows only what stops a switch - KO or the wait.
+        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : '';
         const coolShare = down ? 1 : Math.round(cooldown / DATA_ARENA_RELAY.switchCooldown * 40) / 40;
         put(`tswitch_${btnIdx}`, btn, (node, value) => {
           const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl, chooseStr] = value.split('|');
@@ -1035,7 +1038,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
-      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? `${(Math.ceil(move.cooldown * 10) / 10).toFixed(1)}s` : `${move.energy} TP`);
+      // Touch discs: whole seconds while cooling, nothing when ready (TP shortage dims the disc instead of a number).
+      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? `${Math.ceil(move.cooldown)}s` : '');
     });
     const ultReady = gameMode === 'RELAY' ? kit.energy >= DATA_ARENA_RELAY.ultimateTp && kit.ultimateCooldown <= 0 : kit.ult >= kit.ultMax;
     const ultMu = gameMode === 'RELAY' ? snap.relay?.matchups?.ultimate ?? null : null;
@@ -1045,7 +1049,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === 'RELAY') {
       const meta = kit.ultimateCooldown > 0 ? `${Math.ceil(kit.ultimateCooldown)}s` : '80 TP';
       put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, meta);
-      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, meta);
+      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? meta : '');
       put('tultLabel', ultButton.firstChild, text, t('relay.touch.ult'));
       put('tultCooldown', ultButton, (node, value) => { setCool(node, value); node.classList.toggle('is-cooling', value > 0); }, Math.round(kit.ultimateCooldown / 12 * 50) / 50);
     }
@@ -1610,6 +1614,26 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
+    // Portrait touch (3v3): tell the camera how much of the screen the top bars and the thumb pad cover, so the
+    // fighters are framed in the band between them (art review 2026-11-30: the pad sat on the player). Measured
+    // twice a second, not every frame.
+    const insetNow = performance.now();
+    if (scene.setHudInsets && !(root.__hudInsetAt > insetNow - 500)) {
+      root.__hudInsetAt = insetNow;
+      const canvasEl = root.querySelector(".cm-data-arena-canvas");
+      const box = canvasEl?.getBoundingClientRect();
+      if (gameMode === "RELAY" && touchActive && box && box.height > box.width) {
+        const shown = (node) => node && node.getClientRects().length > 0 && getComputedStyle(node).display !== "none";
+        const topNode = [hudRefs.boss, root.querySelector(".da-hud__top")].find(shown);
+        const pad = [...root.querySelectorAll(".da-touch__buttons .da-tbtn")].filter((node) => shown(node) && !/da-tbtn--(switch|burst)/.test(node.className));
+        const scale = (stage?.screen?.height ?? box.height) / box.height;
+        const top = topNode ? Math.max(0, topNode.getBoundingClientRect().bottom - box.top) : 0;
+        const padTop = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().top)) : box.bottom;
+        // The control deck panel (the touch layer's ::before) may reach higher than the keys.
+        const deck = parseFloat(getComputedStyle(touch, "::before").height) || 0;
+        scene.setHudInsets({ top: top * scale, bottom: Math.max(0, box.bottom - padTop, deck) * scale });
+      } else scene.setHudInsets(null);
+    }
     scene.render(dtMs, paused || replayPaused || document.hidden);
     if (root.dataset.state !== "SELECT") updateHud();
     frameCost.push(performance.now() - started);

@@ -1152,8 +1152,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root[data-mode="RELAY"] .da-tbtn--s1 { right: calc(var(--da-control-right) + 100px); bottom: calc(var(--da-control-bottom) + 8px); }
   .da-root[data-mode="RELAY"] .da-tbtn--s2 { right: calc(var(--da-control-right) + 73px); bottom: calc(var(--da-control-bottom) + 73px); }
   .da-root[data-mode="RELAY"] .da-tbtn--s3 { right: calc(var(--da-control-right) + 8px); bottom: calc(var(--da-control-bottom) + 100px); }
-  .da-root[data-mode="RELAY"] .da-tbtn--guard { right: calc(var(--da-control-right) + 165px); bottom: calc(var(--da-control-bottom) + 11px); width: 46px; height: 46px; }
-  .da-root[data-mode="RELAY"] .da-tbtn--dash { right: calc(var(--da-control-right) + 145px); bottom: calc(var(--da-control-bottom) + 88px); width: 46px; height: 46px; }
+  /* 48px (the touch minimum), same centres as the earlier 46px keys */
+  .da-root[data-mode="RELAY"] .da-tbtn--guard { right: calc(var(--da-control-right) + 164px); bottom: calc(var(--da-control-bottom) + 10px); width: 48px; height: 48px; }
+  .da-root[data-mode="RELAY"] .da-tbtn--dash { right: calc(var(--da-control-right) + 144px); bottom: calc(var(--da-control-bottom) + 87px); width: 48px; height: 48px; }
   .da-root[data-mode="RELAY"] .da-tbtn--tactical { right: calc(var(--da-control-right) + 88px); bottom: calc(var(--da-control-bottom) + 145px); width: 46px; height: 46px; }
   .da-root[data-mode="RELAY"] .da-tbtn--ult { right: calc(var(--da-control-right) + 7px); bottom: calc(var(--da-control-bottom) + 163px); width: 54px; height: 54px; }
   .da-root[data-mode="RELAY"] .da-move-hint { width: 92px; height: 92px; }
@@ -1186,8 +1187,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--s2 { right: calc(var(--da-control-right) + 101px); bottom: calc(var(--da-control-bottom) + 63px); }
   .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--s3 { right: calc(var(--da-control-right) + 63px); bottom: calc(var(--da-control-bottom) + 101px); }
   .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--s4 { right: calc(var(--da-control-right) + 11px); bottom: calc(var(--da-control-bottom) + 115px); }
-  .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--guard { right: calc(var(--da-control-right) + 171px); }
-  .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--dash { right: calc(var(--da-control-right) + 151px); }
+  .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--guard { right: calc(var(--da-control-right) + 170px); }
+  .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--dash { right: calc(var(--da-control-right) + 150px); }
   .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--ult { bottom: calc(var(--da-control-bottom) + 171px); }
 }
 
@@ -1411,3 +1412,198 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* A long entry tag (「親手育成 · 戰力 +10%」) wrapped past the card's right edge at 375 px: it now wraps inside the head. */
 .da-partner__head { min-width: 0; }
 .da-partner__head > .da-entry { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* ==== 3v3 portrait touch, one-thumb pad (Owner 2026-11-30: 「很不好按、換隻的常常擋到畫面、很多不必要的數字」) ====
+   Right thumb: the basic disc (76) in the corner; guard and dash (48) on an inner arc r=80 at 186/264 deg; the skills
+   (52) on an outer arc r=142 (three at 180/225/270 deg, four at 180/210/240/270); the power move (58) on the diagonal
+   at r=220. The whole pad stays inside 223px of the corner (bottom ~27% of a 375x812 screen), every pair keeps >= 12px
+   of air and no two hit rectangles overlap (scratch pad-layout2.mjs). Positions are each disc's centre measured from
+   the control corner (--cx leftward, --cy upward) and scale with the touch preset (--pad). The camera frames the
+   fighters above the pad (setHudInsets). Left: the two bench keys are 48px portraits in one row just above the move
+   ring, the bench HP a ring round each. Top: bars without numbers, no team strip, no mode/objective lines; the AI key
+   joins pause. A cooling disc greys out and shows only its whole seconds. */
+@media (orientation: portrait) {
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] { --pad: 1; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="compact"] { --pad: .94; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="wide"] { --pad: 1.06; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--basic { --cx: 38; --cy: 38; --d: 76; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--guard { --cx: 118; --cy: 46; --d: 48; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--dash { --cx: 46; --cy: 118; --d: 48; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--s1 { --cx: 180; --cy: 38; --d: 52; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--s2 { --cx: 138; --cy: 138; --d: 52; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--s3 { --cx: 38; --cy: 180; --d: 52; }
+  .da-root[data-mode="RELAY"][data-input="touch"][data-kit="4"] .da-tbtn--s2 { --cx: 161; --cy: 109; }
+  .da-root[data-mode="RELAY"][data-input="touch"][data-kit="4"] .da-tbtn--s3 { --cx: 109; --cy: 161; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--s4 { --cx: 38; --cy: 180; --d: 52; }
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--ult { --cx: 194; --cy: 194; --d: 58; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--basic, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--ult, .da-tbtn--s1, .da-tbtn--s2, .da-tbtn--s3, .da-tbtn--s4) {
+    --size: max(48px, calc(var(--pad) * var(--d) * 1px));
+    width: var(--size); height: var(--size); left: auto; padding: 4px;
+    right: calc(var(--da-control-right) + var(--pad) * var(--cx) * 1px - var(--size) / 2);
+    bottom: calc(var(--da-control-bottom) + var(--pad) * var(--cy) * 1px - var(--size) / 2);
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn:is(.da-tbtn--basic, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--ult, .da-tbtn--s1, .da-tbtn--s2, .da-tbtn--s3, .da-tbtn--s4) {
+    right: auto; left: calc(var(--da-control-left) + var(--pad) * var(--cx) * 1px - var(--size) / 2);
+  }
+  /* Disc words: the move's name on up to two lines (no "曙導…" cut), the wait in whole seconds under it. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill .da-tbtn__label {
+    white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    max-width: 48px; font-size: calc(10.5px * var(--text-scale-hud, 1)); letter-spacing: -0.03em; line-height: 1.12; text-align: center;
+    word-break: break-all; text-wrap: balance;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn__meta { font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn__meta:empty { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--basic .da-tbtn__label { font-size: calc(18px * var(--text-scale-hud, 1)); }
+  /* Cooling: grey, pressed-down look, the name gives way to big whole seconds; ready discs keep colour and name. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard).is-cooling {
+    filter: saturate(.15) brightness(.72); box-shadow: 0 1px 0 var(--base, #0a121c), 0 0 0 1px rgba(0, 0, 0, .55); transform: translateY(3px);
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard).is-cooling .da-tbtn__label { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard).is-cooling .da-tbtn__meta {
+    font-size: calc(18px * var(--text-scale-hud, 1)); color: #fff; text-shadow: 0 1px 2px #000;
+  }
+
+  /* Bench keys: a round portrait in the middle, the bench HP a ring round it, gold rim when it counters the rival; no
+     name, no TP. One row just above the move ring (the burst call above them). */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst) {
+    width: 48px; height: 48px; padding: 0; border-radius: 50%; right: auto; bottom: calc(var(--da-control-bottom) + 118px); align-items: center; justify-content: center;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch { left: calc(var(--da-control-left) + 6px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 70px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--burst { left: calc(var(--da-control-left) + 6px); bottom: calc(var(--da-control-bottom) + 182px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch { left: auto; right: calc(var(--da-control-right) + 6px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch2 { left: auto; right: calc(var(--da-control-right) + 70px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--burst { left: auto; right: calc(var(--da-control-right) + 6px); }
+  /* Under 360px wide the row would reach the pad: the second bench key (and the burst call) go above the first. */
+  @media (max-width: 359px) {
+    .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 6px); bottom: calc(var(--da-control-bottom) + 180px); }
+    .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--burst { bottom: calc(var(--da-control-bottom) + 242px); }
+    .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch2 { left: auto; right: calc(var(--da-control-right) + 6px); }
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) :is(.da-tbtn__label, .da-tbtn__adv) { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__avatar {
+    /* break-out framing: the portrait is larger than the key and its head clears the rim */
+    left: 50%; top: 50%; width: 58px; height: 58px; transform: translate(-50%, -66%); border-width: 0; background: none; pointer-events: none;
+  }
+  /* The bench HP is a ring round the portrait (green arc = HP left), so the portrait sits in the middle of the disc. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__reserve {
+    left: -6px; right: -6px; top: -6px; bottom: -6px; height: auto; border-radius: 50%; overflow: visible; z-index: 2;
+    background: conic-gradient(#39ff9e calc(var(--reserve-hp, 1) * 360deg), rgba(6, 14, 26, .7) 0);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__reserve::after { content: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__meta {
+    position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; border-radius: 50%; color: #fff; background: rgba(6, 14, 26, .55);
+    font-size: calc(13px * var(--text-scale-hud, 1)); text-shadow: 0 1px 2px #000;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__meta:empty { display: none; }
+
+  /* The move ring is a first-time hint only. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-moved="1"] .da-move-hint { display: none; }
+
+  /* Top: one row (bars | clock | AI key | pause), the rival bar right under it. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-bar__value, .da-relay-team, .da-hud__phase, .da-hud__objective, .da-hud__resonance, .da-bar--hp .da-bar__label) { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__top { grid-template-columns: minmax(0, 1fr) auto 44px 44px; align-items: start; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__vitals { max-width: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__center { position: static; transform: none; align-self: center; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode {
+    position: relative; top: auto; right: auto; width: 44px; height: 44px; padding: 2px; border-radius: 14px;
+    white-space: normal; text-align: center; line-height: 1.05; font-size: calc(10px * var(--text-scale-hud, 1));
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss { top: calc(max(8px, env(safe-area-inset-top)) + 54px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tactical { top: calc(max(8px, env(safe-area-inset-top)) + 86px); }
+  /* Information is not a key: the rival bar drops its hard drop shadow. The AI key reads as a switch with a lit rim,
+     not a solid cyan block that outshines the attack disc. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss { box-shadow: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode[data-control-mode] { background: rgba(15, 23, 42, .86); color: #e2e8f0; border-color: rgba(148, 163, 184, .65); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode[data-control-mode="AUTO"] { color: #67e8f9; border-color: #22d3ee; box-shadow: inset 0 0 0 2px rgba(34, 211, 238, .35); }
+
+  /* ---- Skin: Cyber Pop arcade keys (game-ui-cyber-pop: ink rim + hard slab only on what you can press) ----
+     Every pad key is a physical key: 3px ink rim, a light top edge, a hard slab under it that the press squashes
+     (45ms). One colour per job, from the arcade tokens: attack red, skills white keys with the partner's element as
+     a key cap band, power move purple (gold when full), guard yellow, dash cyan, bench keys white. A cooling key
+     is pressed in and grey with its whole seconds; ready keys stand up in colour. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:where(.da-tbtn--basic, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--ult, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst) {
+    --face: var(--ax-white); --shade: var(--ax-white-sh); --ink: var(--ax-ink);
+    border: 3px solid var(--ax-ink); background: var(--face); color: var(--ink); font-family: var(--font-ui); font-weight: var(--fw-heavy, 800);
+    text-shadow: none; box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink);
+    transition: transform var(--ax-t-press, 45ms) var(--ax-snap), box-shadow var(--ax-t-press, 45ms) var(--ax-snap), filter 160ms ease;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--basic, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--ult, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst)::before { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--basic, .da-tbtn--guard, .da-tbtn--dash, .da-tbtn--ult, .da-tbtn--skill, .da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst):is(.is-pressed, :active) {
+    transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .12), 0 1px 0 var(--shade), 0 1px 0 3px var(--ax-ink);
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--basic { --face: var(--ax-red); --shade: var(--ax-red-sh); --ink: var(--ax-white); border-width: 4px;
+    background: radial-gradient(circle at 50% 50%, transparent 0 27px, rgba(255, 255, 255, .22) 27px 29px, transparent 29px), var(--ax-red); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--basic .da-tbtn__label { color: var(--ax-white); -webkit-text-stroke: 4px var(--ax-ink); paint-order: stroke fill; letter-spacing: .04em; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill {
+    background: linear-gradient(0deg, var(--el, var(--ax-cyan)) 0 22%, var(--ax-ink) 22% calc(22% + 2px), var(--ax-white) calc(22% + 2px)); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill .da-tbtn__label { color: var(--ax-ink); margin-bottom: 7px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill.is-noenergy { filter: none; background: linear-gradient(0deg, #9aa0ad 0 22%, var(--ax-ink) 22% calc(22% + 2px), #d9d6cc calc(22% + 2px)); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill.is-noenergy .da-tbtn__label { color: #6b6f7a; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--guard { --face: var(--ax-yellow); --shade: var(--ax-yellow-sh); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--dash { --face: var(--ax-cyan); --shade: var(--ax-cyan-sh); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--dash .da-tbtn__meta { color: var(--ax-ink); font-size: calc(9px * var(--text-scale-hud, 1)); letter-spacing: 1px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--ult { --face: var(--ax-purple); --shade: var(--ax-purple-sh); --ink: var(--ax-white);
+    background: linear-gradient(0deg, var(--ax-yellow) calc(var(--charge, 0) * 100%), var(--ax-purple) 0); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--ult .da-tbtn__label { color: var(--ax-white); -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--ult.is-ready { --shade: var(--ax-yellow-sh); background: var(--ax-yellow);
+    box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink), 0 0 0 6px rgba(255, 210, 63, .35); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--ult.is-ready::after { border-color: var(--ax-white); }
+  /* The pie stays the cooldown clock; on a light key it reads as ink. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn__cooldown::before,
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn__cooldown::after { background: rgba(20, 20, 31, .55); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard, .da-tbtn--dash).is-cooling {
+    filter: none; background: #5d6170; transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .2), 0 1px 0 #2c2f3a, 0 1px 0 3px var(--ax-ink);
+  }
+  /* A cooling key keeps its name (one small line) over big whole seconds, so two "12s" keys still say which move. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard, .da-tbtn--dash).is-cooling .da-tbtn__label {
+    display: block; -webkit-line-clamp: 1; line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 44px; margin: 0;
+    color: #e6e3da; -webkit-text-stroke: 0; font-size: calc(9.5px * var(--text-scale-hud, 1)); line-height: 1;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--skill, .da-tbtn--ult, .da-tbtn--guard, .da-tbtn--dash).is-cooling .da-tbtn__meta {
+    color: var(--ax-white); -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; text-shadow: none; font-variant-numeric: tabular-nums;
+    font-size: calc(18px * var(--text-scale-hud, 1)); line-height: 1;
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--dash.is-cooling .da-tbtn__cooldown { background: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--dash.is-cooling .da-tbtn__meta { font-size: calc(10px * var(--text-scale-hud, 1)); -webkit-text-stroke: 0; }
+
+  /* The control deck: a dotted panel with an ink top edge behind the pad, the bench keys and the move ring (the
+     camera already frames the fighters above it). It reads as the handheld's lower shell; it takes no input. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-touch::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none;
+    height: calc(var(--da-control-bottom) + var(--pad) * 223px + 14px);
+    background: var(--ax-dots-light), linear-gradient(180deg, rgba(20, 20, 31, .94), rgba(20, 20, 31, .97));
+    border-top: 3px solid var(--ax-ink); box-shadow: 0 -4px 0 rgba(255, 255, 255, .12);
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-touch__buttons { z-index: 1; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn--skill.is-ready:not(.is-cooling):not(.is-noenergy)::after { opacity: 0; }
+  /* Bench keys: white key, portrait in the middle, gold rim when it counters the rival. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2)[data-advantage="1"] { --face: var(--ax-yellow); --shade: var(--ax-yellow-sh); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2).is-choose { --face: var(--ax-yellow); --shade: var(--ax-yellow-sh); }
+
+  /* Top bars: chunky ink-rimmed gauges (information, so no slab). */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__vitals .da-bar { border: 3px solid var(--ax-ink); background: rgba(20, 20, 31, .82); border-radius: 999px; box-shadow: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--hp { height: 22px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--hp .da-bar__fill { background: var(--ax-green); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--energy { height: 16px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--energy .da-bar__fill { background: var(--ax-yellow); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--energy .da-bar__label { color: var(--ax-ink); text-shadow: none; font-size: calc(10px * var(--text-scale-hud, 1)); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__timer { color: var(--ax-white); -webkit-text-stroke: 5px var(--ax-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ax-ink); }
+  /* Pause and Auto are keys: white key face, ink rim, slab; Auto lights a lamp when on. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-hud__pause, .da-hud__mode) {
+    background: var(--ax-white); color: var(--ax-ink); border: 3px solid var(--ax-ink); border-radius: 14px; font-family: var(--font-ui); font-weight: var(--fw-heavy, 800);
+    box-shadow: var(--ax-hl), 0 4px 0 var(--ax-white-sh), 0 4px 0 3px var(--ax-ink);
+  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode[data-control-mode] { background: var(--ax-white); color: var(--ax-ink); border-color: var(--ax-ink); font-size: calc(12px * var(--text-scale-hud, 1)); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode[data-control-mode="AUTO"] { background: var(--ax-cyan); color: var(--ax-ink);
+    box-shadow: var(--ax-hl), 0 4px 0 var(--ax-cyan-sh), 0 4px 0 3px var(--ax-ink); }
+  /* Rival strip is information: a flat ink tag, no rim, no slab. Owner 2026-11-30: the rival's HP is the bar on its
+     body, so the long bar up here goes; the tag keeps who it is and how many are left. */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss { background: rgba(20, 20, 31, .72); border: 0; border-radius: 12px;
+    width: max-content; max-width: calc(100% - 24px); padding-inline: 10px; gap: 8px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss .da-bar--boss { display: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--boss { border: 2px solid var(--ax-ink); border-radius: 999px; height: 12px; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-bar--boss .da-bar__fill { background: var(--ax-red); }
+}

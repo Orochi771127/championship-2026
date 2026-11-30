@@ -11,7 +11,9 @@
 //  * gentle dynamic zoom: wider while threats crowd in or the guardian is up;
 //  * duel framing: with an opponent given, centre between the two (biased to the
 //    player) and widen just enough that both stay on screen;
-//  * trauma shake for close impacts, off with reduced motion or "shake off".
+//  * trauma shake for close impacts, off with reduced motion or "shake off";
+//  * HUD insets (screen px covered at the top and bottom, e.g. the portrait touch pad): the bodies are framed in the
+//    free band between them, and the view may run past the art by the inset so a body at a wall still clears the HUD.
 
 import { battleFxApproach, battleFxClampCentre } from "../battleFx/battleFxCamera.js";
 
@@ -41,7 +43,10 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0 }) {
+    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null }) {
+      const hudTop = insets && !spectator ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
+      const hudBottom = insets && !spectator ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
+      const banded = hudTop + hudBottom > 0;
       const dtSec = Math.max(0, dtMs) / 1000;
       time += Math.max(0, dtMs);
       if (boostTimer > 0) {
@@ -55,14 +60,16 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // HUD chrome takes ~150 px at the top and ~90 px at the bottom; leave room for both bodies.
         const dx = Math.abs(opponent.x - target.x), dy = Math.abs(opponent.y - target.y);
         const padX = spectator ? 440 : 320, padY = spectator ? 320 : 240;
-        const fit = Math.min(viewport.width / (dx + padX), (viewport.height - (spectator ? 190 : 250)) / (dy + padY));
+        const fit = Math.min(viewport.width / (dx + padX), (banded ? Math.max(120, viewport.height - hudTop - hudBottom - 40) : viewport.height - (spectator ? 190 : 250)) / (dy + padY));
         wanted = clamp(Math.min(wanted, fit), Math.max(0.42, base * 0.42), wanted);
         // Centre the pair in the band between the top HUD (rival bar) and the bottom kit bar.
         const z = zoom ?? wanted;
         const bias = spectator ? 0.5 : 0.42;
         const yOff = spectator ? 30 : 55;
         focusX = target.x + (opponent.x - target.x) * bias; focusY = target.y + (opponent.y - target.y) * bias - yOff / z - clamp(lift, 0, 260) * 0.52; // tall sprites (the champion) clear the rival bar
-      }
+        // With HUD insets the centre of the free band replaces the fixed offset.
+        if (banded) focusY += (yOff + (hudBottom - hudTop) / 2) / z;
+      } else if (banded) focusY += ((hudBottom - hudTop) / 2) / (zoom ?? wanted);
       if (boostTimer > 0 && boostScale > 1) {
         const env = Math.sin(clamp(boostTimer / boostDuration, 0, 1) * Math.PI * 0.5);
         wanted *= 1 + (boostScale - 1) * env;
@@ -86,11 +93,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const boxW = halfW * 0.62, boxH = halfH * 0.58;
         x = clamp(x, target.x - boxW, target.x + boxW); y = clamp(y, target.y - boxH, target.y + boxH);
       }
-      const placed = battleFxClampCentre({ cx: x, cy: y, halfW, halfH, art: artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight } });
+      const placed = battleFxClampCentre({ cx: x, cy: y, halfW, halfH, art: artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight },
+        ...(banded ? { over: { left: 0, right: 0, top: hudTop / zoom, bottom: hudBottom / zoom } } : {}) });
       x = placed.x; y = placed.y;
       // In a duel the bottom kit bar must never cover the player at the arena's south
       // edge: past the floor clamp, nudge the view down just enough (at most the bar).
-      if (opponent && !cover && !spectator) y = Math.min(placed.y + 110 / zoom, Math.max(y, target.y - (halfH - 110 / zoom)));
+      if (opponent && !cover && !spectator && !banded) y = Math.min(placed.y + 110 / zoom, Math.max(y, target.y - (halfH - 110 / zoom)));
       trauma = Math.max(0, trauma - (dtMs / 1000) * 1.6);
       const amplitude = shakeEnabled ? Math.min(viewport.width, viewport.height) * 0.018 * trauma * trauma : 0;
       const sx = amplitude * Math.sin(time * 0.047 + 1.3), sy = amplitude * Math.sin(time * 0.071 + 4.1);
