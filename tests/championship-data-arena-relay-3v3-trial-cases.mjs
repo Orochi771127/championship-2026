@@ -345,3 +345,13 @@ test("trial poses: reference action frames map onto each fighter's own clips; ch
   c.observe({ type: "CAST_RELEASE", actionId: 3, t: 0.3, angle: 0, moveType: "ZONE" });
   assert.equal(c.sample({ time: 0.3, hp: 100, sourceCastId: 3 }).action, "ranged");
 });
+
+test("trial hit feel: a beam is one impact (first tick), its later ticks are follow-ups the scene does not freeze on", () => {
+  const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 150);
+  rivalCasts(ctx, "pb-100");
+  const contacts = run(ctx, 60).events.filter((e) => e.type === "MOVE_CONTACT").map((e) => e.contact);
+  assert.ok(contacts.length >= 3);
+  assert.equal(contacts[0].final, undefined, "the first tick is the impact");
+  assert.ok(contacts.slice(1).every((c) => c.final === false && c.beam === true), "later ticks are marked as follow-ups");
+  assert.ok(new Set(contacts.map((c) => c.actionId)).size === 1, "one attack, one number to count up");
+});

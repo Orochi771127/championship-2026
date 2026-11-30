@@ -1305,9 +1305,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     numberLayer.addChild(text);
     return text;
   }
-  function damageNumber(x, y, amount, tint) {
+  function damageNumber(x, y, amount, tint, key = null) {
     if (!(amount >= 1)) return;
     const rounded = Math.round(amount);
+    // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
+    // has floated or the body has been pushed; it re-pops over the body on each hit.
+    const same = key ? numbers.find((n) => !n.word && n.key === key && n.age < 0.9) : null;
+    if (same) {
+      same.total += rounded; same.text.text = String(same.total); same.text.style.fill = tint;
+      same.age = 0; same.bump = 0.14; same.x = x; same.y = y; same.vx = 0; same.vy = reducedMotion ? -24 : -135;
+      return;
+    }
     // PB-Rank Rapid Multi-Hit / Stream Damage Merging: merge hits within 48px & 0.62s into one bumped total!
     const recent = numbers.find((n) => !n.word && n.age < 0.62 && Math.hypot(n.x - x, n.y - y) < 48);
     if (recent) {
@@ -1323,7 +1331,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const text = numberPool.pop() ?? makeText(false);
     text.text = String(rounded); text.style.fill = tint; text.visible = true; text.alpha = 1;
     const offset = stackOffset(x, y), side = offset.x > 0 ? 1 : offset.x < 0 ? -1 : (numbers.length % 2 ? 1 : -1);
-    numbers.push({ text, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
+    numbers.push({ text, key, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
   }
   /** A short word beside a body: a dodge is an icy italic with one trailing afterimage, gone in 450 ms. */
   // 3v3 trial: a move that follows its target is called out over the body it will follow (CAST.lockOn).
@@ -1836,8 +1844,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : 0;
           camera.addTrauma(event.guarded ? 0.14 : 0.34);
           if (!purePixelFx && !atlasContact) burst(event.x, event.y - 30, { count: event.guarded ? 4 : 8, speed: 200, tint: event.guarded ? 0xffd166 : 0xff4a4a });
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8);
-          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: lastRelease.rival?.moveId ?? null, ultimate: lastRelease.rival?.ultimate });
+          const trialKey = state.relayRules === 'pb' && event.contact?.actionId != null ? `P:${event.contact.actionId}` : null;
+          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
+          // 3v3 trial: hits on the player read their place in a multi-hit attack too (one freeze per attack, as on rivals).
+          heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: lastRelease.rival?.moveId ?? null, ultimate: lastRelease.rival?.ultimate,
+            ...(state.relayRules === 'pb' ? { hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
           break;
         }
         case "GUARD_START": if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: false }); else ring(event.x, event.y - 18, 48, 0xffbe3b, 0.28); break;
@@ -2363,7 +2374,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RIVAL_HIT": {
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff);
+          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff, state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null);
           heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "player", moveId: lastRelease.player?.moveId ?? null, ultimate: lastRelease.player?.ultimate,
             hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
           break;

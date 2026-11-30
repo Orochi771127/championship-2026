@@ -3170,7 +3170,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const landed = strike(target, beam.tickDamage, "BEAM", null, beam.contact.x, beam.contact.y, beam.arenaElement, beam.attackElement, false,
         { guardBreak: beam.guardBreak, moveId: beam.moveId, actionId: beam.actionId });
       if (landed) {
-        confirmMoveContact(before, oldHp, target, { moveId: beam.moveId, actionId: beam.actionId, id: beam.id }, beam.casterId, beam.contact.x, beam.contact.y, beam.angle, { hitIndex: beam.ticks, beam: true });
+        confirmMoveContact(before, oldHp, target, { moveId: beam.moveId, actionId: beam.actionId, id: beam.id }, beam.casterId, beam.contact.x, beam.contact.y, beam.angle,
+          // One impact per beam (game feel: a held attack freezes once): the first tick is the hit, the rest are follow-ups.
+          { hitIndex: beam.ticks, beam: true, ...(beam.ticks > 0 ? { final: false } : {}) });
         launch(target, beam.dirX, beam.dirY, beam.knock);
         beam.ticks++;
       }
