@@ -31,6 +31,8 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
     setShake(enabled) { shakeEnabled = Boolean(enabled) && !reducedMotion; if (!shakeEnabled) trauma = 0; },
     /** Trauma in 0..1; displacement grows with its square. */
     addTrauma(amount) { if (shakeEnabled) trauma = Math.min(1, trauma + amount); },
+    /** QA observation: current shake strength (0..1). */
+    getTrauma() { return trauma; },
     /** Smooth spring-like zoom focus for Ultimates, Burst Evolution, Perfect Switch and K.O. */
     focusBoost(scale = 1.22, seconds = 0.45) {
       if (reducedMotion) return;
