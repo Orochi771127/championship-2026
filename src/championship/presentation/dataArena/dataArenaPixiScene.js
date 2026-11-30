@@ -36,6 +36,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
+import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
 // its form stands in; then the plates scatter. The match itself never pauses.
 const ARENA_BURST_REVEAL_SECONDS = 0.6, ARENA_BURST_SCATTER_SECONDS = 0.5, ARENA_BURST_SHATTER_SECONDS = 0.4;
@@ -67,7 +68,7 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
  return scale;
 }
 
-export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null }) {
+export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, gradeOf = () => null }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
   const rollback = [];
@@ -477,6 +478,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     flashSprite.tint = 0xffffff;
     flashSprite.visible = false;
     container.addChild(shadow, sprite, flashSprite);
+    // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
+    let auraGrade = null;
+    if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
+    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: stage.app?.renderer}) : null;
+    // The ring goes under the body, the foil (an additive copy of the frame) over it.
+    if (gradeAura) container.setChildIndex(gradeAura.ring, container.getChildIndex(sprite));
     // A slim follow bar under a rival's feet; its named bar lives in the HUD strip (Owner 2026-11-02).
     const healthGfx = role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
@@ -520,6 +527,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       update(dtMs, { x, y, facing, flash = 0, alpha = 1, lift = 0, seq = DATA_ARENA_SEQUENCES.STAND, sink = 0 }) {
         container.position.set(x, y - floorOffset(x,y));
         container.zIndex = y;
+        if (gradeAura) {
+          const look = body.burrowed || body.hp <= 0 ? null : gradeAuraLook(auraGrade, elapsed * 1000, {reducedMotion});
+          const b = sprite.getLocalBounds(), width = Math.abs((b.maxX - b.minX) * sprite.scale.x);
+          gradeAura.sync(look, sprite, {x: sprite.x, y: 0, width}, {zIndex: 0, alpha, texel: 2});
+        }
         if (body.burrowed) {
           sprite.visible = false;
           flashSprite.visible = false;
@@ -1033,7 +1045,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
         sprite.alpha = alpha * actionAlphaMult;
         const blinkBright = hurtLeft > 0 && Math.floor(hurtLeft / 0.055) % 2 === 0;
-        sprite.tint = (flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : scriptTint ?? 0xffffff;
+        // Slowed (Owner 2026-12-01: the frozen-gauge icon read as nothing): the body itself turns frost blue.
+        const restTint = scriptTint ?? ((body.slow ?? 0) > 0 ? 0xbfe6ff : 0xffffff);
+        sprite.tint = (flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
         syncFlash((flash > 0.10 || blinkBright) && !reducedMotion, clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92));
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
         const totalLift = lift + actionHop + knockHop;
@@ -1643,7 +1657,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
     }
   }
-  let hitStop = 0, statusTick = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false;
+  let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false;
   let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10, tetherTimer = 0;
   let tamerCalloutLeft = 0, tamerCalloutRight = 0, wallFlashLeft = 0, wallFlashRight = 0;
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
@@ -2736,13 +2750,27 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     elementFx?.update(dt * 1000);
     originalFx?.update(dt * 1000);
     statusFx?.update(dt * 1000);
+    // Slowed: a ring of frost mist hugs the feet and a few snow motes drift down round the body (with the blue body
+    // tint above, it replaces the frozen-gauge status icon).
+    if (relayMode && dt > 0 && (frostTick += dt) >= 0.12) {
+      frostTick = 0; frostPulse = (frostPulse + 1) % 4;
+      for (const body of [state.player, ...state.rivals.filter(r => r.active && r.hp > 0)]) {
+        if (!((body.slow ?? 0) > 0) || (body.root ?? 0) > 0) continue;
+        if (frostPulse === 0) ring(body.x, body.y + 2, 34, 0xbff0ff, 0.5, 0.75); // a cold ring pulses at the feet
+        if (reducedMotion) continue;
+        for (let k = 0; k < 2; k++) {
+          const a = Math.random() * Math.PI * 2;
+          spawn({ x: body.x + Math.cos(a) * 26, y: body.y + Math.sin(a) * 10, vx: -Math.cos(a) * 12, vy: -6, texture: textures.glow, tint: 0xe2f7ff, scale: 0.5, scaleTo: 0.16, life: 0.6, alpha: 0.75 });
+        }
+        spawn({ x: body.x + (Math.random() - 0.5) * 36, y: body.y - 48 - Math.random() * 18, vy: 30, texture: textures.spark, tint: 0xffffff, scale: 0.9, scaleTo: 0.25, life: 0.6, alpha: 0.9 });
+      }
+    }
     if (relayMode && !statusFx && dt > 0 && (statusTick += dt) >= 0.14) {
       statusTick = 0;
       // Status reads on the body: burn embers rise, a root rings the feet, slow trails mist.
       for (const body of [state.player, ...state.rivals.filter(r => r.active && r.hp > 0)]) {
         if (body.burn > 0) spawn({ x: body.x + (Math.random() - 0.5) * 22, y: body.y - 24, vy: -70, texture: textures.spark, tint: 0xff8a3c, scale: 1.2, scaleTo: 0.4, life: 0.4 });
         if (body.root > 0) ring(body.x, body.y, 28, 0xc8f4ff, 0.22, 0.6);
-        else if (body.slow > 0) spawn({ x: body.x + (Math.random() - 0.5) * 26, y: body.y - 8, texture: textures.glow, tint: 0x7fc8ff, scale: 0.22, scaleTo: 0.08, life: 0.35, alpha: 0.6 });
       }
     }
     const viewport = { width: stage.screen.width, height: stage.screen.height };

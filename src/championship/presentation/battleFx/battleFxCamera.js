@@ -40,6 +40,23 @@ export const BATTLE_FX_WIDE_RETURN = 0.9;
 /** The resting shot: it stays put while its wanted centre is within this many screen px and its wanted zoom within this share. */
 export const BATTLE_FX_REST_PX = 14;
 export const BATTLE_FX_REST_ZOOM = 0.05;
+/**
+ * Body-size-neutral framing (Owner 2026-11-30): every mode shows partners in one size ratio
+ * (species canon size), so the shot must not zoom in on small fighters or out on large ones.
+ * The camera frames each fighter as at least this reference body (native px, about a
+ * "giant" partner), so its zoom follows where the fighters stand, not how big they are.
+ */
+export const BATTLE_FX_REFERENCE_BODY = Object.freeze({width: 30, height: 34});
+export function battleFxReferenceSubject(subject, nativeScale) {
+  if (!subject || !(nativeScale > 0)) return subject;
+  const w = BATTLE_FX_REFERENCE_BODY.width * nativeScale, h = BATTLE_FX_REFERENCE_BODY.height * nativeScale;
+  const grow = box => {
+    const cx = (box.left + box.right) / 2;
+    return {left: Math.min(box.left, cx - w / 2), right: Math.max(box.right, cx + w / 2),
+      top: Math.min(box.top, box.bottom - h), bottom: box.bottom};
+  };
+  return {...subject, ...grow(subject), ...(subject.framingBounds ? {framingBounds: grow(subject.framingBounds)} : {})};
+}
 /** A rival pair replaces the held pair only when it is this much nearer. */
 export const BATTLE_FX_PAIR_SWITCH = 0.75;
 

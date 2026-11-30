@@ -2419,7 +2419,7 @@
    "motion": {
     "entityId": "m201_agumon",
     "art": "reviewed",
-    "density": 3.90625,
+    "density": 4.78857421875,
     "bounds": {
      "left": -39.4,
      "top": -91,
@@ -2511,7 +2511,7 @@
    "motion": {
     "entityId": "m202_armadimon",
     "art": "reviewed",
-    "density": 3.992015968063872,
+    "density": 4.772564870259481,
     "bounds": {
      "left": -47.5,
      "top": -73,
@@ -2603,7 +2603,7 @@
    "motion": {
     "entityId": "m242_alraumon",
     "art": "reviewed",
-    "density": 3.7878787878787876,
+    "density": 4.358200757575758,
     "bounds": {
      "left": -50.7,
      "top": -88,
@@ -2695,7 +2695,7 @@
    "motion": {
     "entityId": "m203_elecmon",
     "art": "reviewed",
-    "density": 3.8350910834132312,
+    "density": 4.779878235858102,
     "bounds": {
      "left": -43.9,
      "top": -83,
@@ -2787,7 +2787,7 @@
    "motion": {
     "entityId": "m204_otamamon",
     "art": "reviewed",
-    "density": 3.4217279726261762,
+    "density": 4.973828058169375,
     "bounds": {
      "left": -47.6,
      "top": -77,
@@ -2879,7 +2879,7 @@
    "motion": {
     "entityId": "m205_gaomon",
     "art": "reviewed",
-    "density": 4.201680672268908,
+    "density": 4.392209033613446,
     "bounds": {
      "left": -59.2,
      "top": -84,
@@ -2971,7 +2971,7 @@
    "motion": {
     "entityId": "m206_gazimon",
     "art": "reviewed",
-    "density": 4.932182490752157,
+    "density": 5.513685573366215,
     "bounds": {
      "left": -48.4,
      "top": -103,
@@ -3063,7 +3063,7 @@
    "motion": {
     "entityId": "m208_gabumon",
     "art": "reviewed",
-    "density": 3.64963503649635,
+    "density": 4.562541970802919,
     "bounds": {
      "left": -47.9,
      "top": -95,
@@ -3155,7 +3155,7 @@
    "motion": {
     "entityId": "m209_kamemon",
     "art": "reviewed",
-    "density": 4.1710114702815435,
+    "density": 4.4415599582898855,
     "bounds": {
      "left": -45.4,
      "top": -83,
@@ -3247,7 +3247,7 @@
    "motion": {
     "entityId": "m210_gizamon",
     "art": "reviewed",
-    "density": 3.7488284910965324,
+    "density": 5.5204629803186505,
     "bounds": {
      "left": -47.7,
      "top": -88,
@@ -3339,7 +3339,7 @@
    "motion": {
     "entityId": "m211_candmon",
     "art": "reviewed",
-    "density": 3.846153846153846,
+    "density": 4.60938076923077,
     "bounds": {
      "left": -38,
      "top": -93,
@@ -3431,7 +3431,7 @@
    "motion": {
     "entityId": "m255_guilmon",
     "art": "reviewed",
-    "density": 3.7914691943127963,
+    "density": 4.981187677725119,
     "bounds": {
      "left": -47,
      "top": -86,
@@ -3523,7 +3523,7 @@
    "motion": {
     "entityId": "m214_kunemon",
     "art": "reviewed",
-    "density": 5.082592121982211,
+    "density": 6.203340533672173,
     "bounds": {
      "left": -53.5,
      "top": -96,
@@ -3615,7 +3615,7 @@
    "motion": {
     "entityId": "m240_kuroagumon",
     "art": "reviewed",
-    "density": 3.0769230769230766,
+    "density": 5.432023846153846,
     "bounds": {
      "left": -52.4,
      "top": -89,
@@ -3707,7 +3707,7 @@
    "motion": {
     "entityId": "m217_gottumon",
     "art": "reviewed",
-    "density": 3.53356890459364,
+    "density": 3.4051978798586577,
     "bounds": {
      "left": -39,
      "top": -69,
@@ -3799,7 +3799,7 @@
    "motion": {
     "entityId": "m218_goburimon",
     "art": "reviewed",
-    "density": 3.3898305084745766,
+    "density": 3.796471186440678,
     "bounds": {
      "left": -42.2,
      "top": -81,
@@ -3891,7 +3891,7 @@
    "motion": {
     "entityId": "m219_gomamon",
     "art": "reviewed",
-    "density": 3.9331366764995086,
+    "density": 4.918522123893806,
     "bounds": {
      "left": -57.6,
      "top": -84,
@@ -3983,7 +3983,7 @@
    "motion": {
     "entityId": "m238_coronamon",
     "art": "reviewed",
-    "density": 4.842615012106537,
+    "density": 5.619641646489104,
     "bounds": {
      "left": -59.6,
      "top": -94,
@@ -4075,7 +4075,7 @@
    "motion": {
     "entityId": "m241_psychemon",
     "art": "reviewed",
-    "density": 4.250797024442083,
+    "density": 4.78253560042508,
     "bounds": {
      "left": -45,
      "top": -89,
@@ -4167,7 +4167,7 @@
    "motion": {
     "entityId": "m243_tsukaimon",
     "art": "reviewed",
-    "density": 3.5650623885918,
+    "density": 4.5929803921568615,
     "bounds": {
      "left": -37.9,
      "top": -80,
@@ -4259,7 +4259,7 @@
    "motion": {
     "entityId": "m221_terriermon",
     "art": "reviewed",
-    "density": 3.7523452157598496,
+    "density": 4.238437148217636,
     "bounds": {
      "left": -47.3,
      "top": -86,
@@ -4351,7 +4351,7 @@
    "motion": {
     "entityId": "m222_tentomon",
     "art": "reviewed",
-    "density": 4.1710114702815435,
+    "density": 4.72135662148071,
     "bounds": {
      "left": -67.5,
      "top": -80,
@@ -4443,7 +4443,7 @@
    "motion": {
     "entityId": "m223_toyagumon",
     "art": "reviewed",
-    "density": 3.7986704653371324,
+    "density": 5.0411215574548915,
     "bounds": {
      "left": -42.9,
      "top": -83,
@@ -4535,7 +4535,7 @@
    "motion": {
     "entityId": "m224_dracomon",
     "art": "reviewed",
-    "density": 3.9024390243902443,
+    "density": 4.771160975609757,
     "bounds": {
      "left": -43.6,
      "top": -91,
@@ -4627,7 +4627,7 @@
    "motion": {
     "entityId": "m225_bakumon",
     "art": "reviewed",
-    "density": 4.11946446961895,
+    "density": 4.7600432543769315,
     "bounds": {
      "left": -44.9,
      "top": -79,
@@ -4719,7 +4719,7 @@
    "motion": {
     "entityId": "m226_hagurumon",
     "art": "reviewed",
-    "density": 3.369839932603201,
+    "density": 3.8377152485256945,
     "bounds": {
      "left": -42.7,
      "top": -78,
@@ -4811,7 +4811,7 @@
    "motion": {
     "entityId": "m227_patamon",
     "art": "reviewed",
-    "density": 4.264392324093817,
+    "density": 4.888330490405117,
     "bounds": {
      "left": -37.4,
      "top": -81,
@@ -4903,7 +4903,7 @@
    "motion": {
     "entityId": "m228_palmon",
     "art": "reviewed",
-    "density": 4.938271604938271,
+    "density": 3.727211111111111,
     "bounds": {
      "left": -46.2,
      "top": -81,
@@ -4995,7 +4995,7 @@
    "motion": {
     "entityId": "m229_picodevimon",
     "art": "reviewed",
-    "density": 3.469210754553339,
+    "density": 4.556256721595837,
     "bounds": {
      "left": -52.3,
      "top": -81,
@@ -5087,7 +5087,7 @@
    "motion": {
     "entityId": "m230_piyomon",
     "art": "reviewed",
-    "density": 4.761904761904762,
+    "density": 4.455242857142857,
     "bounds": {
      "left": -65.6,
      "top": -81,
@@ -5179,7 +5179,7 @@
    "motion": {
     "entityId": "m231_falcomon",
     "art": "reviewed",
-    "density": 3.9603960396039604,
+    "density": 4.18221089108911,
     "bounds": {
      "left": -53.5,
      "top": -83,
@@ -5271,7 +5271,7 @@
    "motion": {
     "entityId": "m244_vmon",
     "art": "reviewed",
-    "density": 3.894839337877313,
+    "density": 5.719851022395327,
     "bounds": {
      "left": -53.7,
      "top": -100,
@@ -5363,7 +5363,7 @@
    "motion": {
     "entityId": "m232_plotmon",
     "art": "reviewed",
-    "density": 4.716981132075472,
+    "density": 4.971466981132076,
     "bounds": {
      "left": -50.2,
      "top": -92,
@@ -5455,7 +5455,7 @@
    "motion": {
     "entityId": "m233_floramon",
     "art": "reviewed",
-    "density": 4.008016032064128,
+    "density": 3.945680360721443,
     "bounds": {
      "left": -32.6,
      "top": -85,
@@ -5547,7 +5547,7 @@
    "motion": {
     "entityId": "m235_mushmon",
     "art": "reviewed",
-    "density": 4.750593824228028,
+    "density": 4.5445178147268415,
     "bounds": {
      "left": -36.9,
      "top": -84,
@@ -5639,7 +5639,7 @@
    "motion": {
     "entityId": "m236_yukiagumon",
     "art": "reviewed",
-    "density": 4.085801838610827,
+    "density": 5.826707865168539,
     "bounds": {
      "left": -54.8,
      "top": -98,
@@ -5731,7 +5731,7 @@
    "motion": {
     "entityId": "m239_lunamon",
     "art": "reviewed",
-    "density": 5.997001499250374,
+    "density": 4.529499250374813,
     "bounds": {
      "left": -44.4,
      "top": -84,
@@ -5823,7 +5823,7 @@
    "motion": {
     "entityId": "m237_renamon",
     "art": "reviewed",
-    "density": 3.8350910834132312,
+    "density": 3.9560719079578144,
     "bounds": {
      "left": -45.3,
      "top": -82,
@@ -5915,7 +5915,7 @@
    "motion": {
     "entityId": "m370_icedevimon",
     "art": "reviewed",
-    "density": 4.907621079046423,
+    "density": 3.5213826850690086,
     "bounds": {
      "left": -53.85420240137222,
      "top": -90,
@@ -6007,7 +6007,7 @@
    "motion": {
     "entityId": "m377_icemon",
     "art": "reviewed",
-    "density": 4.106776357827476,
+    "density": 3.483075612353568,
     "bounds": {
      "left": -38.604278074866315,
      "top": -82,
@@ -6099,7 +6099,7 @@
    "motion": {
     "entityId": "m375_akatorimon",
     "art": "reviewed",
-    "density": 4.213197906755472,
+    "density": 4.1682483349191255,
     "bounds": {
      "left": -60.84238178633976,
      "top": -94,
@@ -6191,7 +6191,7 @@
    "motion": {
     "entityId": "m301_ankylomon",
     "art": "reviewed",
-    "density": 4.0305475255302445,
+    "density": 4.814172034564022,
     "bounds": {
      "left": -94.85007496251873,
      "top": -103,
@@ -6283,7 +6283,7 @@
    "motion": {
     "entityId": "m303_ikkakumon",
     "art": "reviewed",
-    "density": 3.424036283185841,
+    "density": 4.162064601769912,
     "bounds": {
      "left": -68.76219512195122,
      "top": -113,
@@ -6375,7 +6375,7 @@
    "motion": {
     "entityId": "m304_wizarmon",
     "art": "reviewed",
-    "density": 5.326268867924528,
+    "density": 4.708396226415094,
     "bounds": {
      "left": -58.25641025641025,
      "top": -109,
@@ -6467,7 +6467,7 @@
    "motion": {
     "entityId": "m305_woodmon",
     "art": "reviewed",
-    "density": 4.459861013986014,
+    "density": 3.9057849650349654,
     "bounds": {
      "left": -54.14652567975831,
      "top": -92,
@@ -6559,7 +6559,7 @@
    "motion": {
     "entityId": "m306_airdramon",
     "art": "reviewed",
-    "density": 3.9709646365422397,
+    "density": 4.216746561886051,
     "bounds": {
      "left": -70.40021344717184,
      "top": -111,
@@ -6651,7 +6651,7 @@
    "motion": {
     "entityId": "m308_angemon",
     "art": "reviewed",
-    "density": 4.386484558040469,
+    "density": 3.612695420660277,
     "bounds": {
      "left": -52.18398268398269,
      "top": -88,
@@ -6743,7 +6743,7 @@
    "motion": {
     "entityId": "m310_orgemon",
     "art": "reviewed",
-    "density": 4.807691817215728,
+    "density": 4.248500531349628,
     "bounds": {
      "left": -50.001953125,
      "top": -94,
@@ -6835,7 +6835,7 @@
    "motion": {
     "entityId": "m311_gaogamon",
     "art": "reviewed",
-    "density": 4.213198420533071,
+    "density": 4.071390918065153,
     "bounds": {
      "left": -65.3731105807478,
      "top": -91,
@@ -6927,7 +6927,7 @@
    "motion": {
     "entityId": "m312_kabuterimon",
     "art": "reviewed",
-    "density": 3.5730236406619387,
+    "density": 4.2620449172576835,
     "bounds": {
      "left": -72.92545598731166,
      "top": -125,
@@ -7019,7 +7019,7 @@
    "motion": {
     "entityId": "m316_guardromon",
     "art": "reviewed",
-    "density": 4.47576673040153,
+    "density": 3.496823135755258,
     "bounds": {
      "left": -57.172514619883046,
      "top": -92,
@@ -7111,7 +7111,7 @@
    "motion": {
     "entityId": "m313_gargomon",
     "art": "reviewed",
-    "density": 5.088118544600939,
+    "density": 4.692776995305165,
     "bounds": {
      "left": -55.579781962338956,
      "top": -116,
@@ -7203,7 +7203,7 @@
    "motion": {
     "entityId": "m314_garurumon_va",
     "art": "reviewed",
-    "density": 4.54545493107105,
+    "density": 5.056887592788972,
     "bounds": {
      "left": -71.47154471544715,
      "top": -103,
@@ -7295,7 +7295,7 @@
    "motion": {
     "entityId": "m315_garurumon_vi",
     "art": "reviewed",
-    "density": 4.475766958424507,
+    "density": 4.762556892778993,
     "bounds": {
      "left": -60.812630117973626,
      "top": -97,
@@ -7387,7 +7387,7 @@
    "motion": {
     "entityId": "m317_kiwimon",
     "art": "reviewed",
-    "density": 5.21472427184466,
+    "density": 5.4867747572815535,
     "bounds": {
      "left": -78.74912587412587,
      "top": -113,
@@ -7479,7 +7479,7 @@
    "motion": {
     "entityId": "m318_kyubimon",
     "art": "reviewed",
-    "density": 4.1772793354101765,
+    "density": 4.166678089304257,
     "bounds": {
      "left": -60.128113879003564,
      "top": -86,
@@ -7571,7 +7571,7 @@
    "motion": {
     "entityId": "m379_growmon",
     "art": "reviewed",
-    "density": 3.956373368146214,
+    "density": 4.275395126196693,
     "bounds": {
      "left": -66.93819530284301,
      "top": -101,
@@ -7755,7 +7755,7 @@
    "motion": {
     "entityId": "m320_graymon",
     "art": "reviewed",
-    "density": 4,
+    "density": 4.388903726708075,
     "bounds": {
      "left": -74.0454076367389,
      "top": -96,
@@ -7847,7 +7847,7 @@
    "motion": {
     "entityId": "m321_clockmon",
     "art": "reviewed",
-    "density": 5.208333333333333,
+    "density": 5.231909465020576,
     "bounds": {
      "left": -58.7133655394525,
      "top": -96,
@@ -7939,7 +7939,7 @@
    "motion": {
     "entityId": "m322_kuwagamon",
     "art": "reviewed",
-    "density": 3.604806537102474,
+    "density": 3.933970848056538,
     "bounds": {
      "left": -61.099999999999994,
      "top": -105,
@@ -8031,7 +8031,7 @@
    "motion": {
     "entityId": "m323_gekomon",
     "art": "reviewed",
-    "density": 5.8124171348314615,
+    "density": 4.88061095505618,
     "bounds": {
      "left": -56.02756244616711,
      "top": -94,
@@ -8123,7 +8123,7 @@
    "motion": {
     "entityId": "m324_gesomon",
     "art": "reviewed",
-    "density": 3.789198212835093,
+    "density": 4.250481722177091,
     "bounds": {
      "left": -60.39113530326594,
      "top": -106,
@@ -8215,7 +8215,7 @@
    "motion": {
     "entityId": "m372_geremon",
     "art": "reviewed",
-    "density": 3.9979228543876566,
+    "density": 4.67412343297975,
     "bounds": {
      "left": -51.205492424242436,
      "top": -97,
@@ -8307,7 +8307,7 @@
    "motion": {
     "entityId": "m325_centalmon",
     "art": "reviewed",
-    "density": 5.710240853658537,
+    "density": 4.970587398373984,
     "bounds": {
      "left": -72.29220779220779,
      "top": -129,
@@ -8399,7 +8399,7 @@
    "motion": {
     "entityId": "m366_coredramon_ten",
     "art": "reviewed",
-    "density": 3.681657534246575,
+    "density": 4.19481202435312,
     "bounds": {
      "left": -58.204326923076934,
      "top": -90,
@@ -8491,7 +8491,7 @@
    "motion": {
     "entityId": "m367_coredramon_ti",
     "art": "reviewed",
-    "density": 3.7126540673788,
+    "density": 3.883741166803615,
     "bounds": {
      "left": -59.55960591133005,
      "top": -90,
@@ -8583,7 +8583,7 @@
    "motion": {
     "entityId": "m326_cockatrimon",
     "art": "reviewed",
-    "density": 5.521472620050548,
+    "density": 5.220550126368997,
     "bounds": {
      "left": -56.49770009199632,
      "top": -121,
@@ -8675,7 +8675,7 @@
    "motion": {
     "entityId": "m328_thanderballmon",
     "art": "reviewed",
-    "density": 4.389027848101266,
+    "density": 4.652891139240507,
     "bounds": {
      "left": -71.35196374622356,
      "top": -92,
@@ -8767,7 +8767,7 @@
    "motion": {
     "entityId": "m329_shellmon",
     "art": "reviewed",
-    "density": 4.060913807531381,
+    "density": 4.7000803347280335,
     "bounds": {
      "left": -75.58536585365854,
      "top": -100,
@@ -8859,7 +8859,7 @@
    "motion": {
     "entityId": "m331_seadramon",
     "art": "reviewed",
-    "density": 4.251348043297252,
+    "density": 4.979164029975021,
     "bounds": {
      "left": -86.58395061728396,
      "top": -126,
@@ -8951,7 +8951,7 @@
    "motion": {
     "entityId": "m330_geograymon",
     "art": "reviewed",
-    "density": 4.2065806666666665,
+    "density": 4.5212200000000005,
     "bounds": {
      "left": -80.78434782608696,
      "top": -116,
@@ -9043,7 +9043,7 @@
    "motion": {
     "entityId": "m333_scumon",
     "art": "reviewed",
-    "density": 4.319437236731255,
+    "density": 5.302005054759898,
     "bounds": {
      "left": -53.876308277830645,
      "top": -94,
@@ -9135,7 +9135,7 @@
    "motion": {
     "entityId": "m334_starmon",
     "art": "reviewed",
-    "density": 5.6910570570570576,
+    "density": 4.436763763763763,
     "bounds": {
      "left": -52.32710280373831,
      "top": -108,
@@ -9227,7 +9227,7 @@
    "motion": {
     "entityId": "m376_saverdramon",
     "art": "reviewed",
-    "density": 4.596577327327327,
+    "density": 4.004518768768769,
     "bounds": {
      "left": -73.26719576719577,
      "top": -112,
@@ -9319,7 +9319,7 @@
    "motion": {
     "entityId": "m374_sorcerimon",
     "art": "reviewed",
-    "density": 5.285235348837209,
+    "density": 4.364496744186047,
     "bounds": {
      "left": -47.49040511727078,
      "top": -105,
@@ -9411,7 +9411,7 @@
    "motion": {
     "entityId": "m338_darktyranomon",
     "art": "reviewed",
-    "density": 4.089376390076989,
+    "density": 4.640201881950385,
     "bounds": {
      "left": -85.90640394088669,
      "top": -128,
@@ -9503,7 +9503,7 @@
    "motion": {
     "entityId": "m337_darcmon",
     "art": "reviewed",
-    "density": 5.188945333333334,
+    "density": 4.768710666666666,
     "bounds": {
      "left": -53.78952991452991,
      "top": -98,
@@ -9595,7 +9595,7 @@
    "motion": {
     "entityId": "m339_tyranomon",
     "art": "reviewed",
-    "density": 4.192741025641026,
+    "density": 5.059111965811966,
     "bounds": {
      "left": -93.94701986754967,
      "top": -119,
@@ -9687,7 +9687,7 @@
    "motion": {
     "entityId": "m340_tailmon",
     "art": "reviewed",
-    "density": 6.380952569169961,
+    "density": 6.810936758893281,
     "bounds": {
      "left": -72.14543524416135,
      "top": -127,
@@ -9779,7 +9779,7 @@
    "motion": {
     "entityId": "m341_devidramon",
     "art": "reviewed",
-    "density": 3.819444528301887,
+    "density": 4.275375094339623,
     "bounds": {
      "left": -67.37656529516994,
      "top": -105,
@@ -9871,7 +9871,7 @@
    "motion": {
     "entityId": "m342_devimon",
     "art": "reviewed",
-    "density": 5.208332982086406,
+    "density": 3.9855922023182297,
     "bounds": {
      "left": -91.6,
      "top": -94,
@@ -9963,7 +9963,7 @@
    "motion": {
     "entityId": "m345_tortamon",
     "art": "reviewed",
-    "density": 4.016149333333334,
+    "density": 4.462736888888888,
     "bounds": {
      "left": -58.91430757459831,
      "top": -102,
@@ -10055,7 +10055,7 @@
    "motion": {
     "entityId": "m343_togemon",
     "art": "reviewed",
-    "density": 4.596577114427861,
+    "density": 3.3444776119402984,
     "bounds": {
      "left": -41.57076923076923,
      "top": -96,
@@ -10147,7 +10147,7 @@
    "motion": {
     "entityId": "m346_numemon",
     "art": "reviewed",
-    "density": 5.8124168797953955,
+    "density": 5.07886189258312,
     "bounds": {
      "left": -75.69514106583071,
      "top": -105,
@@ -10239,7 +10239,7 @@
    "motion": {
     "entityId": "m349_bardramon",
     "art": "reviewed",
-    "density": 4.338013754045308,
+    "density": 3.643455501618123,
     "bounds": {
      "left": -70.40359477124184,
      "top": -104,
@@ -10331,7 +10331,7 @@
    "motion": {
     "entityId": "m347_bakemon",
     "art": "reviewed",
-    "density": 5.729730019493177,
+    "density": 4.536072124756336,
     "bounds": {
      "left": -70.72813238770686,
      "top": -107,
@@ -10423,7 +10423,7 @@
    "motion": {
     "entityId": "m368_firamon",
     "art": "reviewed",
-    "density": 4.338014251781473,
+    "density": 4.270197149643706,
     "bounds": {
      "left": -55.08524590163934,
      "top": -95,
@@ -10515,7 +10515,7 @@
    "motion": {
     "entityId": "m378_vdramon",
     "art": "reviewed",
-    "density": 3.495714890613973,
+    "density": 4.162221594918843,
     "bounds": {
      "left": -57.378773125608575,
      "top": -102,
@@ -10607,7 +10607,7 @@
    "motion": {
     "entityId": "m351_vagimon",
     "art": "reviewed",
-    "density": 4.319437450199203,
+    "density": 4.301461354581674,
     "bounds": {
      "left": -43.34529914529915,
      "top": -92,
@@ -10699,7 +10699,7 @@
    "motion": {
     "entityId": "m352_peckmon",
     "art": "reviewed",
-    "density": 4.372813507290868,
+    "density": 4.704360706062932,
     "bounds": {
      "left": -67.12770411723656,
      "top": -103,
@@ -10791,7 +10791,7 @@
    "motion": {
     "entityId": "m353_meramon",
     "art": "reviewed",
-    "density": 5.537280952380952,
+    "density": 4.461859523809523,
     "bounds": {
      "left": -80.32295719844358,
      "top": -104,
@@ -10883,7 +10883,7 @@
    "motion": {
     "entityId": "m354_mojyamon",
     "art": "reviewed",
-    "density": 5.130386021505376,
+    "density": 4.739545161290323,
     "bounds": {
      "left": -59.78200253485424,
      "top": -94,
@@ -10975,7 +10975,7 @@
    "motion": {
     "entityId": "m355_monochromon",
     "art": "reviewed",
-    "density": 3.5103510861948144,
+    "density": 4.522993693062368,
     "bounds": {
      "left": -57.85086042065009,
      "top": -100,
@@ -11067,7 +11067,7 @@
    "motion": {
     "entityId": "m356_yukidarumon",
     "art": "reviewed",
-    "density": 4.966887159533074,
+    "density": 4.0985350194552534,
     "bounds": {
      "left": -37.26897470039947,
      "top": -107,
@@ -11159,7 +11159,7 @@
    "motion": {
     "entityId": "m357_unimon",
     "art": "reviewed",
-    "density": 3.7434326666666666,
+    "density": 4.107832,
     "bounds": {
      "left": -61.31925675675676,
      "top": -113,
@@ -11251,7 +11251,7 @@
    "motion": {
     "entityId": "m358_youkomon",
     "art": "reviewed",
-    "density": 4.389027531083482,
+    "density": 4.276302841918295,
     "bounds": {
      "left": -53.48866855524079,
      "top": -92,
@@ -11343,7 +11343,7 @@
    "motion": {
     "entityId": "m359_rynxmon",
     "art": "reviewed",
-    "density": 4.800768240343348,
+    "density": 5.021388841201716,
     "bounds": {
      "left": -71.01256983240222,
      "top": -116,
@@ -11435,7 +11435,7 @@
    "motion": {
     "entityId": "m362_raremon",
     "art": "reviewed",
-    "density": 4.0700666666666665,
+    "density": 3.968472727272727,
     "bounds": {
      "left": -51.518518518518505,
      "top": -82,
@@ -11527,7 +11527,7 @@
    "motion": {
     "entityId": "m363_leomon",
     "art": "reviewed",
-    "density": 5.208333698030635,
+    "density": 4.2331334792122535,
     "bounds": {
      "left": -78.73746701846966,
      "top": -102,
@@ -11619,7 +11619,7 @@
    "motion": {
     "entityId": "m369_lekismon",
     "art": "reviewed",
-    "density": 5.747436227224009,
+    "density": 4.77293783494105,
     "bounds": {
      "left": -62.62604540023895,
      "top": -110,
@@ -11711,7 +11711,7 @@
    "motion": {
     "entityId": "m364_redvagimon",
     "art": "reviewed",
-    "density": 4.8178331595411885,
+    "density": 4.665796663190823,
     "bounds": {
      "left": -62.77675033025099,
      "top": -115,
@@ -11803,7 +11803,7 @@
    "motion": {
     "entityId": "m401_atlurkabuterimon",
     "art": "reviewed",
-    "density": 3.0429,
+    "density": 4.503209333333333,
     "bounds": {
      "left": -74,
      "top": -106,
@@ -11895,7 +11895,7 @@
    "motion": {
     "entityId": "m402_anomalocarimon",
     "art": "reviewed",
-    "density": 4.14728669527897,
+    "density": 5.585065236051502,
     "bounds": {
      "left": -98,
      "top": -132,
@@ -11987,7 +11987,7 @@
    "motion": {
     "entityId": "m403_andromon",
     "art": "reviewed",
-    "density": 5.794534126984127,
+    "density": 4.978198412698412,
     "bounds": {
      "left": -93,
      "top": -165,
@@ -12079,7 +12079,7 @@
    "motion": {
     "entityId": "m453_wingdramon",
     "art": "reviewed",
-    "density": 3.8167936507936506,
+    "density": 4.408344193817878,
     "bounds": {
      "left": -79,
      "top": -126,
@@ -12171,7 +12171,7 @@
    "motion": {
     "entityId": "m404_etemon",
     "art": "reviewed",
-    "density": 5.289474173553719,
+    "density": 5.7765309917355365,
     "bounds": {
      "left": -93,
      "top": -117,
@@ -12263,7 +12263,7 @@
    "motion": {
     "entityId": "m405_angewomon",
     "art": "reviewed",
-    "density": 5.6719472743521,
+    "density": 5.411202859696157,
     "bounds": {
      "left": -77,
      "top": -130,
@@ -12355,7 +12355,7 @@
    "motion": {
     "entityId": "m406_oukuwamon",
     "art": "reviewed",
-    "density": 3.68936,
+    "density": 4.698421333333333,
     "bounds": {
      "left": -70,
      "top": -124,
@@ -12447,7 +12447,7 @@
    "motion": {
     "entityId": "m408_gerbemon",
     "art": "reviewed",
-    "density": 4.819014136904761,
+    "density": 4.814681547619047,
     "bounds": {
      "left": -52,
      "top": -125,
@@ -12539,7 +12539,7 @@
    "motion": {
     "entityId": "m407_gurudamon",
     "art": "reviewed",
-    "density": 3.886010666666667,
+    "density": 4.516128666666667,
     "bounds": {
      "left": -60,
      "top": -112,
@@ -12631,7 +12631,7 @@
    "motion": {
     "entityId": "m454_grondramon",
     "art": "reviewed",
-    "density": 3.2042940000000004,
+    "density": 4.8520286666666665,
     "bounds": {
      "left": -64,
      "top": -123,
@@ -12723,7 +12723,7 @@
    "motion": {
     "entityId": "m456_crescemon",
     "art": "reviewed",
-    "density": 6.110836215666327,
+    "density": 5.887503560528994,
     "bounds": {
      "left": -63,
      "top": -133,
@@ -12815,7 +12815,7 @@
    "motion": {
     "entityId": "m410_cyberdramon",
     "art": "reviewed",
-    "density": 5.159574468085106,
+    "density": 5.6244852700491,
     "bounds": {
      "left": -64,
      "top": -113,
@@ -12907,7 +12907,7 @@
    "motion": {
     "entityId": "m412_jyureimon",
     "art": "reviewed",
-    "density": 3.328,
+    "density": 3.910190666666667,
     "bounds": {
      "left": -63,
      "top": -118,
@@ -12999,7 +12999,7 @@
    "motion": {
     "entityId": "m413_skullgreymon",
     "art": "reviewed",
-    "density": 3.689360226468507,
+    "density": 3.9530644019815995,
     "bounds": {
      "left": -49,
      "top": -104,
@@ -13091,7 +13091,7 @@
    "motion": {
     "entityId": "m414_zudomon",
     "art": "reviewed",
-    "density": 4.12130637254902,
+    "density": 4.2375163398692814,
     "bounds": {
      "left": -73,
      "top": -124,
@@ -13183,7 +13183,7 @@
    "motion": {
     "entityId": "m457_superstarmon",
     "art": "reviewed",
-    "density": 6.283618377483444,
+    "density": 5.9154081125827815,
     "bounds": {
      "left": -65,
      "top": -133,
@@ -13275,7 +13275,7 @@
    "motion": {
     "entityId": "m415_dagomon",
     "art": "reviewed",
-    "density": 4.189188940092166,
+    "density": 4.74739708141321,
     "bounds": {
      "left": -72,
      "top": -115,
@@ -13367,7 +13367,7 @@
    "motion": {
     "entityId": "m416_deathmeramon",
     "art": "reviewed",
-    "density": 6.608357333333334,
+    "density": 6.056321777777778,
     "bounds": {
      "left": -68,
      "top": -141,
@@ -13459,7 +13459,7 @@
    "motion": {
     "entityId": "m417_delumon",
     "art": "reviewed",
-    "density": 4.3990931574608405,
+    "density": 4.426043693322341,
     "bounds": {
      "left": -60,
      "top": -104,
@@ -13551,7 +13551,7 @@
    "motion": {
     "entityId": "m418_tonosamagekomon",
     "art": "reviewed",
-    "density": 3.92857108042242,
+    "density": 4.060612510154345,
     "bounds": {
      "left": -54,
      "top": -108,
@@ -13643,7 +13643,7 @@
    "motion": {
     "entityId": "m419_toriceramon",
     "art": "reviewed",
-    "density": 3.0429,
+    "density": 4.961891333333333,
     "bounds": {
      "left": -69,
      "top": -138,
@@ -13735,7 +13735,7 @@
    "motion": {
     "entityId": "m420_knightmon",
     "art": "reviewed",
-    "density": 6.213163051084674,
+    "density": 5.227944016794961,
     "bounds": {
      "left": -56,
      "top": -129,
@@ -13827,7 +13827,7 @@
    "motion": {
     "entityId": "m422_parrotmon",
     "art": "reviewed",
-    "density": 3.03131237458194,
+    "density": 3.7215023411371235,
     "bounds": {
      "left": -64,
      "top": -104,
@@ -13919,7 +13919,7 @@
    "motion": {
     "entityId": "m423_hangyomon",
     "art": "reviewed",
-    "density": 5.564142144638404,
+    "density": 5.506162926018288,
     "bounds": {
      "left": -68,
      "top": -123,
@@ -14011,7 +14011,7 @@
    "motion": {
     "entityId": "m424_pandamon",
     "art": "reviewed",
-    "density": 5.813953601953602,
+    "density": 5.116531135531135,
     "bounds": {
      "left": -65,
      "top": -129,
@@ -14103,7 +14103,7 @@
    "motion": {
     "entityId": "m426_bigmamemon",
     "art": "reviewed",
-    "density": 4.254829698857736,
+    "density": 4.886654205607476,
     "bounds": {
      "left": -75,
      "top": -113,
@@ -14195,7 +14195,7 @@
    "motion": {
     "entityId": "m427_picklemon",
     "art": "reviewed",
-    "density": 6.521739002932551,
+    "density": 9.449181818181817,
     "bounds": {
      "left": -67,
      "top": -122,
@@ -14287,7 +14287,7 @@
    "motion": {
     "entityId": "m428_fantomon",
     "art": "reviewed",
-    "density": 6.24693758668516,
+    "density": 5.489051317614424,
     "bounds": {
      "left": -89,
      "top": -133,
@@ -14379,7 +14379,7 @@
    "motion": {
     "entityId": "m458_blackrapidmon",
     "art": "reviewed",
-    "density": 4.994629889669007,
+    "density": 6.170208625877633,
     "bounds": {
      "left": -78,
      "top": -136,
@@ -14471,7 +14471,7 @@
    "motion": {
     "entityId": "m373_bluemeramon",
     "art": "reviewed",
-    "density": 5.778002613240418,
+    "density": 5.342709930313589,
     "bounds": {
      "left": -68,
      "top": -129,
@@ -14563,7 +14563,7 @@
    "motion": {
     "entityId": "m455_flaremon",
     "art": "reviewed",
-    "density": 7.264334705075446,
+    "density": 6.11239780521262,
     "bounds": {
      "left": -75,
      "top": -166,
@@ -14655,7 +14655,7 @@
    "motion": {
     "entityId": "m430_vademon",
     "art": "reviewed",
-    "density": 6.79525302283923,
+    "density": 5.381566278549037,
     "bounds": {
      "left": -61,
      "top": -121,
@@ -14747,7 +14747,7 @@
    "motion": {
     "entityId": "m432_holyangemon",
     "art": "reviewed",
-    "density": 5.598356111645813,
+    "density": 5.250985563041386,
     "bounds": {
      "left": -64,
      "top": -134,
@@ -14839,7 +14839,7 @@
    "motion": {
     "entityId": "m431_whamon",
     "art": "reviewed",
-    "density": 2.8547005430566332,
+    "density": 4.030089992242048,
     "bounds": {
      "left": -67,
      "top": -115,
@@ -14931,7 +14931,7 @@
    "motion": {
     "entityId": "m433_machgaogamon",
     "art": "reviewed",
-    "density": 5.95297672552167,
+    "density": 5.45692455858748,
     "bounds": {
      "left": -84,
      "top": -127,
@@ -15023,7 +15023,7 @@
    "motion": {
     "entityId": "m435_mamemon",
     "art": "reviewed",
-    "density": 6.180469560614081,
+    "density": 8.70059290629963,
     "bounds": {
      "left": -59,
      "top": -103,
@@ -15115,7 +15115,7 @@
    "motion": {
     "entityId": "m437_mammon",
     "art": "reviewed",
-    "density": 3.515996,
+    "density": 4.627491333333333,
     "bounds": {
      "left": -98,
      "top": -123,
@@ -15207,7 +15207,7 @@
    "motion": {
     "entityId": "m438_megaseadramon",
     "art": "reviewed",
-    "density": 4.494382292381606,
+    "density": 4.4961530542210015,
     "bounds": {
      "left": -70,
      "top": -126,
@@ -15299,7 +15299,7 @@
    "motion": {
     "entityId": "m439_megadramon",
     "art": "reviewed",
-    "density": 4.080437047756875,
+    "density": 4.422698986975398,
     "bounds": {
      "left": -86,
      "top": -114,
@@ -15391,7 +15391,7 @@
    "motion": {
     "entityId": "m440_metalgreymon_vi",
     "art": "reviewed",
-    "density": 4.17472,
+    "density": 4.685684,
     "bounds": {
      "left": -60,
      "top": -138,
@@ -15483,7 +15483,7 @@
    "motion": {
     "entityId": "m441_metalgreymon_va",
     "art": "reviewed",
-    "density": 3.8997213333333334,
+    "density": 4.5366686666666665,
     "bounds": {
      "left": -55,
      "top": -135,
@@ -15575,7 +15575,7 @@
    "motion": {
     "entityId": "m442_metaltyranomon",
     "art": "reviewed",
-    "density": 4.441098666666666,
+    "density": 5.150197333333334,
     "bounds": {
      "left": -86,
      "top": -138,
@@ -15667,7 +15667,7 @@
    "motion": {
     "entityId": "m444_monzaemon",
     "art": "reviewed",
-    "density": 4.309687289845326,
+    "density": 4.8749643577673165,
     "bounds": {
      "left": -64,
      "top": -116,
@@ -15759,7 +15759,7 @@
    "motion": {
     "entityId": "m445_yatagaramon",
     "art": "reviewed",
-    "density": 4.444946,
+    "density": 4.522566666666667,
     "bounds": {
      "left": -84,
      "top": -120,
@@ -15851,7 +15851,7 @@
    "motion": {
     "entityId": "m446_rizegreymon",
     "art": "reviewed",
-    "density": 5.509570446735395,
+    "density": 4.679310996563574,
     "bounds": {
      "left": -62,
      "top": -110,
@@ -15943,7 +15943,7 @@
    "motion": {
     "entityId": "m447_rapidmon",
     "art": "reviewed",
-    "density": 5.217160967472894,
+    "density": 6.04731609674729,
     "bounds": {
      "left": -76,
      "top": -126,
@@ -16035,7 +16035,7 @@
    "motion": {
     "entityId": "m448_lilimon",
     "art": "reviewed",
-    "density": 7.0426649746192895,
+    "density": 6.2087522842639595,
     "bounds": {
      "left": -58,
      "top": -137,
@@ -16127,7 +16127,7 @@
    "motion": {
     "entityId": "m449_ladydevimon",
     "art": "reviewed",
-    "density": 5.509570909090909,
+    "density": 4.850644363636364,
     "bounds": {
      "left": -52,
      "top": -123,
@@ -16219,7 +16219,7 @@
    "motion": {
     "entityId": "m451_weregarurumon_va",
     "art": "reviewed",
-    "density": 5.688775261324042,
+    "density": 5.281716898954705,
     "bounds": {
      "left": -70,
      "top": -126,
@@ -16311,7 +16311,7 @@
    "motion": {
     "entityId": "m452_weregarurumon_vi",
     "art": "reviewed",
-    "density": 5.235325266214908,
+    "density": 5.404003872216844,
     "bounds": {
      "left": -64,
      "top": -115,
@@ -16403,7 +16403,7 @@
    "motion": {
     "entityId": "m450_warumonzaemon",
     "art": "reviewed",
-    "density": 4.0110106666666665,
+    "density": 4.017284666666667,
     "bounds": {
      "left": -68,
      "top": -118,
@@ -16495,7 +16495,7 @@
    "motion": {
     "entityId": "m538_apollomon",
     "art": "reviewed",
-    "density": 6.342332720588235,
+    "density": 6.11328125,
     "bounds": {
      "left": -66,
      "top": -130,
@@ -16587,7 +16587,7 @@
    "motion": {
     "entityId": "m540_imperialdramon_fm",
     "art": "reviewed",
-    "density": 5.148381,
+    "density": 5.665169,
     "bounds": {
      "left": -75,
      "top": -134,
@@ -16679,7 +16679,7 @@
    "motion": {
     "entityId": "m501_vikemon",
     "art": "reviewed",
-    "density": 3.535182666666667,
+    "density": 3.959754,
     "bounds": {
      "left": -78,
      "top": -123,
@@ -16771,7 +16771,7 @@
    "motion": {
     "entityId": "m502_valkyrimon",
     "art": "reviewed",
-    "density": 5.647752124645892,
+    "density": 5.318634560906516,
     "bounds": {
      "left": -74,
      "top": -122,
@@ -16863,7 +16863,7 @@
    "motion": {
     "entityId": "m503_warglaymon",
     "art": "reviewed",
-    "density": 5.8342128,
+    "density": 5.5976672,
     "bounds": {
      "left": -75,
      "top": -119,
@@ -16955,7 +16955,7 @@
    "motion": {
     "entityId": "m504_gigaseadramon",
     "art": "reviewed",
-    "density": 3.871177601809955,
+    "density": 4.5099796380090496,
     "bounds": {
      "left": -85,
      "top": -120,
@@ -17047,7 +17047,7 @@
    "motion": {
     "entityId": "m505_grankuwagamon",
     "art": "reviewed",
-    "density": 3.757415894039735,
+    "density": 5.602071523178807,
     "bounds": {
      "left": -82,
      "top": -154,
@@ -17139,7 +17139,7 @@
    "motion": {
     "entityId": "m506_griffomon",
     "art": "reviewed",
-    "density": 3.618090717299578,
+    "density": 5.429649789029536,
     "bounds": {
      "left": -90,
      "top": -128,
@@ -17231,7 +17231,7 @@
    "motion": {
     "entityId": "m507_crossmon",
     "art": "reviewed",
-    "density": 4.247181578947369,
+    "density": 5.106086842105263,
     "bounds": {
      "left": -75,
      "top": -116,
@@ -17323,7 +17323,7 @@
    "motion": {
     "entityId": "m508_saberleomon",
     "art": "reviewed",
-    "density": 4.974897338403041,
+    "density": 5.4952927756653995,
     "bounds": {
      "left": -85,
      "top": -119,
@@ -17415,7 +17415,7 @@
    "motion": {
     "entityId": "m509_shinegraymon",
     "art": "reviewed",
-    "density": 4.579111011638317,
+    "density": 5.960541629364369,
     "bounds": {
      "left": -85,
      "top": -129,
@@ -17507,7 +17507,7 @@
    "motion": {
     "entityId": "m533_zeedgarurumon",
     "art": "reviewed",
-    "density": 5.007501623376623,
+    "density": 6.243125,
     "bounds": {
      "left": -108,
      "top": -178,
@@ -17599,7 +17599,7 @@
    "motion": {
     "entityId": "m510_skullmammon",
     "art": "reviewed",
-    "density": 3.6642240000000004,
+    "density": 4.78433,
     "bounds": {
      "left": -78,
      "top": -152,
@@ -17691,7 +17691,7 @@
    "motion": {
     "entityId": "m535_slayerdramon",
     "art": "reviewed",
-    "density": 5.776363636363636,
+    "density": 6.348815656565656,
     "bounds": {
      "left": -80,
      "top": -131,
@@ -17783,7 +17783,7 @@
    "motion": {
     "entityId": "m511_saintgargomon",
     "art": "reviewed",
-    "density": 5.007501984126984,
+    "density": 4.399876984126983,
     "bounds": {
      "left": -58,
      "top": -138,
@@ -17875,7 +17875,7 @@
    "motion": {
     "entityId": "m539_dianamon",
     "art": "reviewed",
-    "density": 6.304237051792829,
+    "density": 6.0452749003984065,
     "bounds": {
      "left": -83,
      "top": -127,
@@ -17967,7 +17967,7 @@
    "motion": {
     "entityId": "m541_dukemon",
     "art": "reviewed",
-    "density": 6.071612658227847,
+    "density": 6.90733164556962,
     "bounds": {
      "left": -86,
      "top": -126,
@@ -18059,7 +18059,7 @@
    "motion": {
     "entityId": "m512_hiandromon",
     "art": "reviewed",
-    "density": 6.8651579634464746,
+    "density": 5.486708877284595,
     "bounds": {
      "left": -88,
      "top": -142,
@@ -18151,7 +18151,7 @@
    "motion": {
     "entityId": "m513_bantyoliomon",
     "art": "reviewed",
-    "density": 6.676630952380953,
+    "density": 6.298886904761905,
     "bounds": {
      "left": -67,
      "top": -136,
@@ -18243,7 +18243,7 @@
    "motion": {
     "entityId": "m514_piemon",
     "art": "reviewed",
-    "density": 6.814814216478191,
+    "density": 6.163071082390953,
     "bounds": {
      "left": -60,
      "top": -140,
@@ -18335,7 +18335,7 @@
    "motion": {
     "entityId": "m534_victorygreymon",
     "art": "reviewed",
-    "density": 6.5359482758620695,
+    "density": 6.389608753315649,
     "bounds": {
      "left": -70,
      "top": -133,
@@ -18427,7 +18427,7 @@
    "motion": {
     "entityId": "m515_pinochimon",
     "art": "reviewed",
-    "density": 6.124031400966184,
+    "density": 6.226570048309179,
     "bounds": {
      "left": -72,
      "top": -125,
@@ -18519,7 +18519,7 @@
    "motion": {
     "entityId": "m516_pharaohmon",
     "art": "reviewed",
-    "density": 4.836252161383285,
+    "density": 5.035387608069165,
     "bounds": {
      "left": -83,
      "top": -136,
@@ -18611,7 +18611,7 @@
    "motion": {
     "entityId": "m517_pukumon",
     "art": "reviewed",
-    "density": 4.564963562753036,
+    "density": 4.655386639676114,
     "bounds": {
      "left": -86,
      "top": -127,
@@ -18703,7 +18703,7 @@
    "motion": {
     "entityId": "m518_blackwargreymon",
     "art": "reviewed",
-    "density": 6.342333333333333,
+    "density": 6.655385135135135,
     "bounds": {
      "left": -77,
      "top": -128,
@@ -18795,7 +18795,7 @@
    "motion": {
     "entityId": "m519_princemamemon",
     "art": "reviewed",
-    "density": 7.531379603399435,
+    "density": 10.980546742209631,
     "bounds": {
      "left": -71,
      "top": -128,
@@ -18887,7 +18887,7 @@
    "motion": {
     "entityId": "m536_brakedramon",
     "art": "reviewed",
-    "density": 3.5702259615384615,
+    "density": 4.541414423076923,
     "bounds": {
      "left": -107,
      "top": -146,
@@ -18979,7 +18979,7 @@
    "motion": {
     "entityId": "m520_pilesiomon",
     "art": "reviewed",
-    "density": 3.962628571428571,
+    "density": 5.2244079999999995,
     "bounds": {
      "left": -103,
      "top": -140,
@@ -19071,7 +19071,7 @@
    "motion": {
     "entityId": "m521_heraklekabuterimon",
     "art": "reviewed",
-    "density": 3.6287621696801113,
+    "density": 4.820411682892908,
     "bounds": {
      "left": -85,
      "top": -146,
@@ -19163,7 +19163,7 @@
    "motion": {
     "entityId": "m522_hououmon",
     "art": "reviewed",
-    "density": 4.538340486409156,
+    "density": 4.922105865522175,
     "bounds": {
      "left": -76,
      "top": -116,
@@ -19255,7 +19255,7 @@
    "motion": {
     "entityId": "m526_miragegaogamon",
     "art": "reviewed",
-    "density": 6.464646153846153,
+    "density": 6.2698205128205124,
     "bounds": {
      "left": -76,
      "top": -128,
@@ -19347,7 +19347,7 @@
    "motion": {
     "entityId": "m527_mugendramon",
     "art": "reviewed",
-    "density": 3.7226998722860793,
+    "density": 4.417964240102171,
     "bounds": {
      "left": -86,
      "top": -128,
@@ -19439,7 +19439,7 @@
    "motion": {
     "entityId": "m528_metaletemon",
     "art": "reviewed",
-    "density": 5.273698,
+    "density": 6.341321,
     "bounds": {
      "left": -73,
      "top": -132,
@@ -19531,7 +19531,7 @@
    "motion": {
     "entityId": "m529_metalgarurumon_va",
     "art": "reviewed",
-    "density": 5.14105330882353,
+    "density": 6.111639705882353,
     "bounds": {
      "left": -91,
      "top": -165,
@@ -19623,7 +19623,7 @@
    "motion": {
     "entityId": "m530_metalgarurumon_vi",
     "art": "reviewed",
-    "density": 4.359076923076922,
+    "density": 5.249597495527727,
     "bounds": {
      "left": -81,
      "top": -132,
@@ -19715,7 +19715,7 @@
    "motion": {
     "entityId": "m531_metalseadramon",
     "art": "reviewed",
-    "density": 3.9516134185303518,
+    "density": 4.752573482428115,
     "bounds": {
      "left": -102,
      "top": -127,
@@ -19807,7 +19807,7 @@
    "motion": {
     "entityId": "m532_rosemon",
     "art": "reviewed",
-    "density": 6.358087209302325,
+    "density": 6.559453488372093,
     "bounds": {
      "left": -76,
      "top": -127,
@@ -19899,7 +19899,7 @@
    "motion": {
     "entityId": "oc_crownbrass_mandrill",
     "art": "reviewed",
-    "density": 4.981203208556149,
+    "density": 5.612051693404634,
     "bounds": {
      "left": -68,
      "top": -135,
@@ -19991,7 +19991,7 @@
    "motion": {
     "entityId": "oc_celestyrant_battle_r10",
     "art": "reviewed",
-    "density": 4.428628040057225,
+    "density": 5.771432045779686,
     "bounds": {
      "left": -62,
      "top": -123,
@@ -20083,7 +20083,7 @@
    "motion": {
     "entityId": "oc_star_boar_growth",
     "art": "reviewed",
-    "density": 4.3383947939262475,
+    "density": 5.22004229934924,
     "bounds": {
      "left": -49.5,
      "top": -90,
@@ -20175,7 +20175,7 @@
    "motion": {
     "entityId": "oc_star_boar_mature",
     "art": "reviewed",
-    "density": 3.9709652777777777,
+    "density": 4.643685956790123,
     "bounds": {
      "left": -68.03476245654693,
      "top": -122,
@@ -20267,7 +20267,7 @@
    "motion": {
     "entityId": "oc_astral_jelly",
     "art": "reviewed",
-    "density": 4.493827524575514,
+    "density": 4.131209115281502,
     "bounds": {
      "left": -56.35019455252919,
      "top": -95,
@@ -20359,7 +20359,7 @@
    "motion": {
     "entityId": "oc_aurora_shark",
     "art": "reviewed",
-    "density": 3.758741333333333,
+    "density": 4.407417333333333,
     "bounds": {
      "left": -127.92605633802816,
      "top": -126,
@@ -20451,7 +20451,7 @@
    "motion": {
     "entityId": "oc_celestial_mantis",
     "art": "reviewed",
-    "density": 4.4073707025411055,
+    "density": 4.076704783258594,
     "bounds": {
      "left": -62.56257744733581,
      "top": -111,
@@ -20543,7 +20543,7 @@
    "motion": {
     "entityId": "oc_star_core_bean",
     "art": "reviewed",
-    "density": 3.8204393505253105,
+    "density": 5.514668576886342,
     "bounds": {
      "left": -58.6,
      "top": -98,
@@ -20727,7 +20727,7 @@
    "motion": {
     "entityId": "oc_thunder_catwolf",
     "art": "reviewed",
-    "density": 4.102564102564103,
+    "density": 5.412545641025641,
     "bounds": {
      "left": -53.3,
      "top": -96,
@@ -20819,7 +20819,7 @@
    "motion": {
     "entityId": "oc_thunder_warwolf",
     "art": "reviewed",
-    "density": 4.545454545454546,
+    "density": 4.404813036020584,
     "bounds": {
      "left": -59.97266993693063,
      "top": -101,

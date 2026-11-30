@@ -111,10 +111,10 @@ test('title matches count only the first 6 + 3 x rank commander points, in the t
 });
 
 test('the wired effects change what the rules work out, inside their caps', () => {
-  // 識貨: S and A each up by a tenth of themselves a rank, taken from C.
-  const share = percent => { const out = {S: 0, A: 0, B: 0, C: 0}; for (let i = 0; i < 10000; i++) out[gradeFromNoise((i + 0.5) / 10000, percent)]++; return out; };
-  assert.deepEqual(share(0), {S: 500, A: 2000, B: 3500, C: 4000});
-  assert.deepEqual(share(30), {S: 650, A: 2600, B: 3500, C: 3250});
+  // 識貨: UR, S and A each up by a tenth of themselves a rank, taken from C.
+  const share = percent => { const out = {UR: 0, S: 0, A: 0, B: 0, C: 0}; for (let i = 0; i < 10000; i++) out[gradeFromNoise((i + 0.5) / 10000, percent)]++; return out; };
+  assert.deepEqual(share(0), {UR: 100, S: 400, A: 2000, B: 3500, C: 4000});
+  assert.deepEqual(share(30), {UR: 130, S: 520, A: 2600, B: 3500, C: 3250});
   // 同線親和: the lower-stage share 0.6 -> 0.9 and no further; the same species stays 1.
   const ancestors = index => ({5: [4], 4: []})[index] ?? [];
   assert.deepEqual([0, 0.1, 0.3, 0.9].map(bonus => fusionLineMultiplier(5, 4, ancestors, bonus)), [0.6, 0.7, 0.9, 0.9]);

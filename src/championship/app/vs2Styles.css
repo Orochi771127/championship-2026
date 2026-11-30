@@ -1637,6 +1637,11 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 /* Wild instinct on a hunt result row (AWAKENING_OVERDRIVE_20261109). */
 .cm-vs2-result__grade { flex: 0 0 auto; min-width: 22px; margin-left: 6px; padding: 1px 5px; border-radius: 6px; text-align: center; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; color: #cbd5e1; background: rgba(148, 163, 184, .22); }
 .cm-vs2-result__grade[data-grade="S"] { color: #2a1800; background: linear-gradient(90deg, #ffd34d, #fb7185); box-shadow: 0 0 8px rgba(255, 211, 77, .65); }
+/* UR (Owner 2026-12-01): the gacha UR rainbow, slowly turning; still under reduced motion. */
+.cm-vs2-result__grade[data-grade="UR"] { color: #1a0a24; background: linear-gradient(90deg, #ff5fd2, #ffd23f, #3ddc84, #38f0ff, #a259ff, #ff5fd2); background-size: 200% 100%;
+  box-shadow: 0 0 8px rgba(255, 95, 210, .6), 0 0 14px rgba(56, 240, 255, .35); animation: cm-grade-ur-sheen 3.2s linear infinite; }
+@keyframes cm-grade-ur-sheen { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-vs2-result__grade[data-grade="UR"] { animation: none; } }
 .cm-vs2-result__grade[data-grade="A"] { color: #0c1a2a; background: linear-gradient(90deg, #7dd3fc, #a78bfa); }
 .cm-vs2-result__grade[data-grade="B"] { color: #052e1a; background: #86efac; }
 .cm-vs2-result__grade[data-grade="C"] { color: #e2e8f0; background: #64748b; }
