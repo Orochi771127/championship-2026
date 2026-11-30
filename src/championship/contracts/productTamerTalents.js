@@ -36,7 +36,7 @@ export function tamerExpRequired(level) {
 export const TAMER_EXP = deepFreeze({
   CAPTURE: 20, FUSION: 8, CARE: 2, CARE_DAILY_CAP: 60, JOURNEY_STAR: 15, TOWER_FIRST_CLEAR: 40, DAILY_FIRST: 100,
   BATTLE: { TITLE: 60, CHAMPIONSHIP: 60, FREE: 30, ARENA: 30, PRACTICE: 5 }, LOSS_SHARE: 0.4,
-  GRADE: { S: 1.6, A: 1.25, B: 1, C: 0.8 }
+  GRADE: { UR: 2, S: 1.6, A: 1.25, B: 1, C: 0.8 }
 });
 export function tamerCaptureExp(grade) { return Math.round(TAMER_EXP.CAPTURE * (TAMER_EXP.GRADE[grade] ?? 1)); }
 export function tamerBattleExp(kind, won) {

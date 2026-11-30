@@ -267,6 +267,8 @@ const loadBattleRuntime = async () => {
   const team = list => { const plans = (list ?? []).map(planOf); while (plans.length < 3) plans.push(null); return plans; };
   // Cyber Gachapon: an owned partner's metal bloodline badge rides its battle plate.
   return options => create({ aiPolicy: BATTLE_AI_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
+    // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
+    getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -1124,7 +1126,7 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const field=ranchThreeField(manifest,plan,{pitch:RANCH_VIEW_PITCH});
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
-          getBloodline:id=>app.getPartnerBloodline?.(id)??null});
+          getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
           getDiagnostics:()=>({assetId:'art:cage:three-20261021',three:threeScene.getDiagnostics()}),
@@ -4504,6 +4506,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       progress: app.getDataArenaProgress?.() ?? null,
       // Awakening raising (2026-11-02): a relay entry from the ranch bursts into the form its partner learned.
       burstPlanOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
+      // Grade aura (Owner 2026-12-01): S gold, UR rainbow on the player's own partner.
+      gradeOf: (instanceId) => app.getPartnerGrade?.(instanceId)?.grade ?? null,
       // Sync Level (Owner 2026-11-09): ranch partners fight at their level and earn Sync EXP.
       // Mood (Owner 2026-11-16) rides on the same multiplier: +-4 % at most.
       syncPowerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),

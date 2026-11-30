@@ -20,8 +20,11 @@
 
 import { deepFreeze } from "./championshipContracts.js";
 
+// UR (Owner 2026-12-01): one grade above S, about 1 in 100 catches, taken out of S. Its quality
+// runs past 100, so its head start reaches further than any S; a faint rainbow aura marks it.
 export const PARTNER_GRADES = deepFreeze([
-  { id: "S", weight: 5, q: [85, 100] },
+  { id: "UR", weight: 1, q: [100, 120] },
+  { id: "S", weight: 4, q: [85, 100] },
   { id: "A", weight: 20, q: [65, 84] },
   { id: "B", weight: 35, q: [35, 64] },
   { id: "C", weight: 40, q: [0, 34] }
@@ -47,15 +50,15 @@ const unitNoise = (n) => (Number.isFinite(n) && n >= 0 && n < 1 ? n : 0);
 const gradeRule = (id) => PARTNER_GRADES.find((entry) => entry.id === id) ?? null;
 
 /**
- * The grade `noise` in [0, 1) lands on (S first). `highPercent` (the hunter talent 識貨) raises the S and A
+ * The grade `noise` in [0, 1) lands on (UR first). `highPercent` (the hunter talent 識貨) raises the UR, S and A
  * chances by that much of themselves; the share comes out of C first, then B.
  */
 export function gradeFromNoise(noise, highPercent = 0) {
   const weights = PARTNER_GRADES.map((entry) => entry.weight);
   if (highPercent > 0) {
     let moved = 0;
-    for (const i of [0, 1]) { const add = weights[i] * highPercent / 100; weights[i] += add; moved += add; }
-    for (const i of [3, 2]) { const take = Math.min(weights[i], moved); weights[i] -= take; moved -= take; }
+    for (const i of [0, 1, 2]) { const add = weights[i] * highPercent / 100; weights[i] += add; moved += add; }
+    for (const i of [4, 3]) { const take = Math.min(weights[i], moved); weights[i] -= take; moved -= take; }
   }
   let at = unitNoise(noise) * 100;
   for (const [i, entry] of PARTNER_GRADES.entries()) { if (at < weights[i]) return entry.id; at -= weights[i]; }
@@ -152,7 +155,7 @@ export const FUSION_BASE_SHARE = 0.25;
 export const FUSION_CARRIED_EXP_SHARE = 0.5;
 export const FUSION_MAX_FODDER = 5;
 export const FUSION_LINE = deepFreeze({ SAME_SPECIES: 1, LOWER_STAGE: 0.6, LOWER_STAGE_MAX: 0.9 });
-export const FUSION_GRADE_MULTIPLIER = deepFreeze({ S: 1.6, A: 1.25, B: 1, C: 0.8 });
+export const FUSION_GRADE_MULTIPLIER = deepFreeze({ UR: 2, S: 1.6, A: 1.25, B: 1, C: 0.8 });
 /** A fodder at or above this Sync Level asks for a second confirmation. */
 export const FUSION_WARN_LEVEL = 10;
 

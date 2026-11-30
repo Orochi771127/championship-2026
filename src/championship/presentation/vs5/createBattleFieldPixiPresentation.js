@@ -71,6 +71,7 @@ import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
+import {createPixiGradeAura,gradeAuraLook,gradeAuraRect} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
   letterbox: 0x072f5e,
@@ -340,6 +341,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const slotInfos = new Map();
   let pendingDtMs = 0;
   let layoutDtMs = 0;
+  // Grade aura clock (S gold / UR rainbow breathe and turn on it).
+  let gradeAuraMs = 0;
   const motionEvents = [];
   let lastStandProjection = null;
   let lastCamera = null;
@@ -420,6 +423,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
+        entry.gradeAura?.destroy();
         statusFx?.retire(combatant.slot);
         actors.delete(combatant.slot);
         entry = null;
@@ -443,7 +447,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
         specialPrelude:Boolean(focus)});
       if (motion?.geometry.blank) {
-        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;
+        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();
         if(statusFx&&(statusQa[combatant.slot]||combatant.status?.code)){statusFx.hide(combatant.slot);statusShown.add(combatant.slot);}
         rendered.add(combatant.slot);continue;
       }
@@ -582,6 +586,13 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
+        // Grade aura (Owner 2026-12-01): a faint glow behind an owned S (gold) or UR (rainbow) partner.
+        const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
+        if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, 'battle grade aura');
+        if (entry.gradeAura) {
+          entry.gradeAura.sync(auraLook, gradeAuraRect({left:x-bodyWidth/2, right:x+bodyWidth/2, top:y-lift-bodyHeight, bottom:y-lift}), sprite.zIndex-0.01);
+          entry.gradeAura.sprite.alpha *= sprite.alpha;
+        }
         // Status ailment: the loop round the body, then the body's own tint and glow.
         const statusCode = statusQa[combatant.slot] || (combatant.status?.code ?? 0);
         if (statusFx && statusCode && !held) {
@@ -695,6 +706,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     const dtMs = pendingDtMs;
     pendingDtMs = 0;
     layoutDtMs = dtMs;
+    gradeAuraMs += dtMs;
 
     letterbox.clear();
     graphic.clear();
@@ -880,6 +892,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
+        entry.gradeAura?.destroy();
         statusFx?.retire(slot);
       }
       actors.clear();
