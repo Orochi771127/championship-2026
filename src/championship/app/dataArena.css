@@ -877,7 +877,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 @media (orientation:landscape) and (max-height:520px) { .da-tactical { top:calc(max(8px, env(safe-area-inset-top)) + 40px); } }
 
 /* round flow lines (intro / fight / won / lost): big outlined words, no box */
-.da-banner { background:none; border:0; padding:0 8px; color:#fff3d6; font-size:clamp(20px, calc(6 * var(--cm-vw, 1vw)), 32px); letter-spacing:1px;
+/* width follows the words (up to the 86% cap): a box placed at left:50% would otherwise shrink to half the arena and
+   break short lines into three; a line break in the message (rival name / style) starts a new line */
+.da-banner { width:max-content; white-space:pre-line; line-height:1.25; background:none; border:0; padding:0 8px; color:#fff3d6; font-size:clamp(20px, calc(6 * var(--cm-vw, 1vw)), 32px); letter-spacing:1px;
   -webkit-text-stroke:5px #05060d; paint-order:stroke fill; text-shadow:0 3px 0 #05060d; }
 .da-banner[data-tone="phase"] { color:#bff6ff; background:none; } .da-banner[data-tone="boss"] { color:#ffb0c0; background:none; }
 .da-banner[data-tone="good"], .da-banner[data-tone="cheer"] { color:#ffe08a; background:none; }
