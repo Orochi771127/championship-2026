@@ -23,6 +23,7 @@ function stage({ sim, st, P, R }, gap, { y = 480 } = {}) {
   P.x = 520; P.y = y; R.x = 520 + gap; R.y = y;
   for (const b of [P, R]) {
     Object.assign(b, { vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, cooldowns: {}, energy: 100, invulnerable: 0, hitstun: 0, guardTimer: 0, guardCooldown: 0 });
+    if (b === P) Object.assign(P, { state: "NORMAL", stateTime: 0, dashTimer: 0 }); // no dash left over from the warm-up
     b.hp = b.maxHp = 5000;
   }
   sim.drainEvents();
@@ -292,6 +293,7 @@ test("trial controls: a mode switch drops stale calls; a press on the switch fra
 test("trial HUD: each kit move reports cooldown, TP, range, busy, queued or ready", () => {
   const ctx = fight({ controlMode: "AUTO" }); stage(ctx, 900);
   ctx.st.reviewPuppetRivals = true;
+  ctx.st.projectiles.length = 0; ctx.st.zones.length = 0; ctx.st.telegraphs.length = 0; // nothing left to dodge
   ctx.P.cooldowns[ctx.P.kit.moves[1]] = 3;
   ctx.sim.step({});
   const states = ctx.sim.getSnapshot().relay.moveStates;
@@ -635,4 +637,19 @@ test("trial rival is an AI player: matched at the player's raising, own resonanc
   assert.ok(sent === 1 || sent === 2, "a bench rival comes in");
   // Classic keeps the fixed order and no rival resonance.
   assert.deepEqual(fight({ rules: "classic" }).st.relay.rivalResonance, []);
+});
+
+test("trial shared dodge and guard: a fighter winding up its own move commits (no self-cancel), both sides", () => {
+  const src = fs.readFileSync(new URL("../src/championship/modes/dataArena/dataArenaSimulation.js", import.meta.url), "utf8");
+  assert.equal(src.split("winding up its own move: it commits").length - 1, 2);
+  const ctx = fight({ controlMode: "AUTO" }); stage(ctx, 300);
+  ctx.st.reviewPuppetRivals = true;
+  let cancelled = 0;
+  for (let i = 0; i < 20; i++) {
+    ctx.P.cast = null; ctx.P.recovery = 0; ctx.P.cooldowns = {}; ctx.P.energy = 100; ctx.P.dashCharges = 1; ctx.P.guardCooldown = 0;
+    ctx.sim.internals.beginCast(ctx.P, ctx.P.kit.moves[0], ctx.R.x, ctx.R.y);
+    ctx.sim.internals.beginCast(ctx.R, ctx.R.kit.moves[0], ctx.P.x, ctx.P.y);
+    for (let f = 0; f < 6; f++) { ctx.sim.step({}); if (ctx.P.state === "DASH" || ctx.P.guardTimer > 0) cancelled++; }
+  }
+  assert.equal(cancelled, 0, "no dash or guard while its own windup runs");
 });
