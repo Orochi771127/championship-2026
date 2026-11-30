@@ -18,6 +18,7 @@ import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/data
 import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
+import { mountWorldHud } from './worldHud.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
 // Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
@@ -130,6 +131,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   parent.append(root);
   const pick = selector => root.querySelector(selector);
   const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
+  // Supplies, the card hand, the trip level and the news lines (worldHud.js).
+  const fieldHud = mountWorldHud({ hud, actions: pick('.wm-actions'), battle: () => battle, scene: () => scene, signal,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
   let loadout = {}, tripId = null, settled = false;
@@ -236,6 +240,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
   }
   async function enterZone(zone, entry, carry) {
+    fieldHud.reset();
     scene?.dispose(); scene = null;
     // One frame for the GPU to let the old map go before the next one decodes (iPhone memory).
     await ticks(1);
@@ -294,12 +299,16 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     // 1-4: the partner's moves (4 = the ultimate when it has one); E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && /^[1-4]$/.test(key)) { battle?.castSkill(Number(key) - 1); return; }
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
+    // Q R F: supplies; Z X C: cards, thrown at the mouse.
+    if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
     if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) return;
     event.preventDefault();
     if (event.type === 'keydown') { keys.add(key); if (key === ' ' && !event.repeat) battle?.castSkill(0); } else keys.delete(key);
   };
   const onPointerDown = event => {
     if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    // A lifted card goes where the field is tapped.
+    if (fieldHud.tapField(event)) return;
     const rect = root.getBoundingClientRect();
     if (event.clientX - rect.left < rect.width * 0.5 && stick.id === null) {
       stick.id = event.pointerId; stick.ox = event.clientX; stick.oy = event.clientY; stick.x = stick.y = 0;
@@ -311,6 +320,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (scene && battle) battle.focus(scene.enemyNear(scene.toWorld(event.clientX, event.clientY))?.id ?? null);
   };
   const onPointerMove = event => {
+    if (event.pointerType === 'mouse') fieldHud.pointAt(event.target === root || stageHost.contains(event.target) ? { x: event.clientX, y: event.clientY } : null);
     if (event.pointerId !== stick.id) return;
     const dx = event.clientX - stick.ox, dy = event.clientY - stick.oy, reach = 44, length = Math.hypot(dx, dy) || 1;
     const pull = Math.min(reach, length);
@@ -453,6 +463,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     }
     if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
     scene.frame(dt, events);
+    fieldHud.frame(state, events, dt);
     if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
       if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });

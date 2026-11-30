@@ -198,6 +198,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   }
 
   const rings = [], texts = [];
+  // A card being aimed (the HUD's hand): the tamer's reach and where it would land, in ground px.
+  let aim = null;
   // Hit-stop is drawing only (juicy-monster-ui): bodies hold their drawn frame while the battle runs on.
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let frozenLeft = 0, shakeLeft = 0, shakeTotal = 1, shakePower = 0;
@@ -262,6 +264,14 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         bar(mark.length).fill(fill).stroke(edge);
         if (!struck) bar(mark.length * progress).fill(inner);
       }
+    }
+    if (aim) {
+      const tamer = state.tamer, ty = tamer.y - liftAt(tamer.x, tamer.y), y = aim.y - liftAt(aim.x, aim.y);
+      const edge = aim.foe ? 0xff8a5c : 0x9fd8ff;
+      marks.circle(tamer.x, ty, aim.reach).stroke({ color: 0xfdf6e3, width: 2, alpha: 0.35 });
+      marks.moveTo(tamer.x, ty - 14).lineTo(aim.x, y).stroke({ color: 0xfdf6e3, width: 2, alpha: 0.5 });
+      marks.circle(aim.x, y, aim.radius).fill({ color: edge, alpha: 0.16 + 0.08 * pulse }).stroke({ color: edge, width: 3, alpha: 0.95 });
+      marks.circle(aim.x, y, 5).fill({ color: 0xffffff, alpha: 0.95 });
     }
     for (const ring of rings) {
       const age = (time - ring.at) / ring.life;
@@ -381,6 +391,15 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       return { x: camera.left + (clientX - rect.left) / rect.width * app.screen.width / camera.scale,
         y: camera.top + (clientY - rect.top) / rect.height * app.screen.height / camera.scale };
     },
+    /** The ground point (battle coordinates) under a client point: the drawn point lifted back onto the ground. */
+    groundAt(clientX, clientY) {
+      const drawn = this.toWorld(clientX, clientY);
+      let y = drawn.y;
+      for (let i = 0; i < 3; i++) y = drawn.y + liftAt(drawn.x, y);
+      return { x: drawn.x, y };
+    },
+    /** A card's aim ring, or null: { x, y, radius, reach, foe }. Drawn with the marks until cleared. */
+    setAim(next) { aim = next ?? null; },
     /** The visible enemy drawn nearest a world point, within reach. */
     enemyNear(point, reach = 34) {
       let best = null, gap = reach;

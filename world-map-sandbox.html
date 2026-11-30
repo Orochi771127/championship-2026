@@ -70,6 +70,8 @@
           candidates: () => [["species-034", "火甲龍"], ["species-061", "鋼鐵獅"], ["species-064", "雪原狼"], ["species-121", "夥伴 121"]].map(([speciesId, name]) => ({ instanceId: null, speciesId, name })),
           tamerAvatar: tamerIndex === null ? null : { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", cellWidth: 18, cellHeight: 26, originX: (tamerIndex % 4) * 54, originY: Math.floor(tamerIndex / 4) * 104 },
           zoneName: (id) => ZONES.find((zone) => zone.mapId === id)?.name ?? id,
+          // ?bring=1: a trip that brings supplies, so the HUD's supply keys show.
+          tripLoadout: () => (params.has("bring") ? { bring: { "supply:vigor": 3, "field:medkit": 2, "field:revive": 1 } } : null),
           onExit: () => { boot.textContent = "已離開"; document.body.append(boot); }
         });
         globalThis.__worldMapSession = session;

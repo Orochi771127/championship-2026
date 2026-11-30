@@ -39,6 +39,13 @@ export const WORLD_ITEM_RULES = Object.freeze({
   bossLoot: Object.freeze(['field:revive', 'supply:vigor', 'CHARGE', 'CHARGE'])
 });
 
+/** The radius (ground px) a card of this kind lands with; the HUD's aim ring uses the same. */
+export function worldCardRadius(kind, rules = WORLD_ITEM_RULES) {
+  return kind === 'FOES_DELAY' ? 104 : kind === 'FOE_DELAY' ? 54 : rules.cards.radius;
+}
+/** Kinds thrown at foes; the others land on the tamer's side. */
+export const WORLD_FOE_CARDS = Object.freeze(['FOE_DELAY', 'FOES_DELAY', 'MARK', 'FOE_TP']);
+
 export const worldCardUsable = id => { const card = getSkillCard(id); return Boolean(card) && WORLD_ITEM_RULES.cardKinds.includes(card.kind); };
 
 export function createWorldItems(ctx, { bring = null, hand = null, rules = WORLD_ITEM_RULES } = {}) {
@@ -104,7 +111,7 @@ export function createWorldItems(ctx, { bring = null, hand = null, rules = WORLD
   }
   const allies = [tamer, mate], foes = [];
   function landCard(card, x, y) {
-    const amount = card.amount, seconds = card.seconds, radius = card.kind === 'FOES_DELAY' ? 104 : card.kind === 'FOE_DELAY' ? 54 : cardRule.radius;
+    const amount = card.amount, seconds = card.seconds, radius = worldCardRadius(card.kind, rules);
     const inside = body => alive(body) && Math.hypot(body.x - x, body.y - y) <= radius + body.radius;
     const until = state.time + seconds;
     emit({ type: 'CARD_LAND', id: card.id, kind: card.kind, x, y, radius });

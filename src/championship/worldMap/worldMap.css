@@ -83,6 +83,70 @@
   font-size: 26px; letter-spacing: .06em; text-shadow: 0 2px 0 var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
 .wm-hud--alarm { box-shadow: inset 0 0 0 6px var(--ax-red); }
 
+/* ---- Trip level and news, top left (worldHud.js) ------------------------------------------- */
+.wm-level { left: max(16px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: grid; gap: 4px; justify-items: start; width: clamp(84px, 14vw, 140px); }
+.wm-level b { padding: 3px 12px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-cyan); color: var(--ax-ink);
+  font-size: clamp(12px, 1.4vw, 14px); box-shadow: 0 3px 0 var(--ax-ink); font-variant-numeric: tabular-nums; }
+.wm-level i { display: block; width: 100%; height: 8px; border: 2px solid var(--ax-ink); border-radius: 6px; background: var(--ax-ink-2); overflow: hidden; }
+.wm-level s { display: block; height: 100%; width: 0; background: var(--ax-cyan); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); transition: width 200ms var(--ax-spring); }
+.wm-level--up b { animation: wm-level-up 520ms var(--ax-spring); }
+@keyframes wm-level-up { 0% { transform: scale(1); } 30% { transform: scale(1.4) rotate(-5deg); background: var(--ax-yellow); } 100% { transform: scale(1); } }
+.wm-feed { left: max(16px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 46px); margin: 0; padding: 0; list-style: none; display: grid; gap: 4px;
+  max-width: min(46vw, 260px); }
+.wm-feed__line { color: #fff; font-size: clamp(12px, 1.3vw, 14px); line-height: 1.2; text-shadow: 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); animation: wm-feed-in 260ms var(--ax-spring) both; }
+.wm-feed__line--good { color: var(--ax-yellow); }
+.wm-feed__line--bad { color: #ffb1a3; }
+@keyframes wm-feed-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+/* ---- Supplies: a row of round keys over the dock, the game's battle glyphs on them ----------- */
+.wm-items { display: flex; gap: 10px; justify-content: flex-end; }
+.wm-items:empty { display: none; }
+.wm-root .wm-item.cm-arcade-key { --key-face: var(--ax-paper); --key-shade: var(--ax-paper-2); position: relative; width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.wm-item img { width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
+.wm-item::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: conic-gradient(rgba(20, 20, 31, .6) calc(var(--cd, 0) * 360deg), transparent 0); }
+.wm-item__count { position: absolute; z-index: 2; right: -6px; bottom: -4px; min-width: 20px; padding: 0 5px; border: 2px solid var(--ax-ink); border-radius: 999px;
+  background: var(--ax-ink); color: #fff; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.wm-root .wm-item--idle { filter: saturate(.45) brightness(.92); }
+.wm-root .wm-item--urgent { animation: wm-item-urgent 760ms var(--ax-spring) infinite; }
+@keyframes wm-item-urgent { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3) drop-shadow(0 0 7px var(--ax-yellow)); } }
+.wm-root .wm-item--used { animation: wm-item-used 360ms var(--ax-spring); }
+@keyframes wm-item-used { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.wm-root .wm-item--new { animation: ax-pop 380ms var(--ax-spring) both; }
+.wm-root .wm-shake, .wm-items.wm-shake { animation: wm-shake 300ms ease-in-out; }
+@keyframes wm-shake { 0%, 100% { translate: 0 0; } 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
+
+/* ---- Card hand: three cards fanned at the bottom, half in the hand -------------------------- */
+/* Between the leave key and the move keys, so a card never covers either. */
+.wm-hand { left: calc(max(16px, env(safe-area-inset-left)) + 74px); right: calc(max(16px, env(safe-area-inset-right)) + 158px); bottom: 0; height: 0; pointer-events: none; }
+.wm-card { --fan: 0; --dx: 0px; --dy: 0px; --wait: 1; position: absolute; left: calc(50% - 32px + var(--fan) * 40px); bottom: calc(-10px + env(safe-area-inset-bottom, 0px));
+  width: 64px; height: 92px; padding: 0; border: 3px solid var(--ax-ink); border-radius: 12px; background: linear-gradient(180deg, var(--ax-paper), var(--ax-paper-2));
+  color: var(--ax-ink); font: inherit; box-shadow: 0 5px 0 var(--ax-ink); transform-origin: 50% 120%;
+  transform: translate(var(--dx), var(--dy)) rotate(calc(var(--fan) * 6deg)); pointer-events: auto; cursor: grab; touch-action: none;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; transition: transform 180ms var(--ax-spring), filter 160ms ease; }
+.wm-card__art { position: absolute; left: 6px; right: 6px; top: 6px; height: 50px; display: grid; place-items: center; }
+.wm-card__art img { width: 46px; height: 46px; object-fit: contain; pointer-events: none; }
+.wm-card__art[data-drawn="true"]::before { content: ""; width: 38px; height: 38px; border: 3px solid var(--ax-ink); border-radius: 50%; background: var(--ax-cyan); }
+.wm-card__name { position: absolute; left: 2px; right: 2px; top: 56px; font-size: 11px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.wm-card__pips { position: absolute; left: 0; right: 0; top: -9px; display: flex; gap: 3px; justify-content: center; }
+.wm-pip { width: 9px; height: 9px; border: 2px solid var(--ax-ink); border-radius: 50%; background: var(--ax-ink-2); }
+.wm-pip--on { background: var(--ax-yellow); }
+.wm-card__wait { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: #fff; font-size: 18px; text-shadow: 0 0 3px var(--ax-ink), 0 2px 0 var(--ax-ink); pointer-events: none; }
+.wm-card__ring { position: absolute; inset: -3px; border-radius: 12px; pointer-events: none; opacity: 0; padding: 4px;
+  background: conic-gradient(var(--ax-yellow) calc(var(--wait) * 360deg), rgba(20, 20, 31, .55) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; }
+.wm-card__tip { position: absolute; left: 50%; bottom: calc(100% + 16px); width: max-content; max-width: 180px; translate: -50% 0; padding: 4px 10px; border: 2px solid var(--ax-ink);
+  border-radius: 10px; background: var(--ax-ink); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+.wm-card[data-state="WAIT"], .wm-card[data-state="EMPTY"] { filter: grayscale(.85) brightness(.66); cursor: default; }
+.wm-card[data-state="WAIT"] .wm-card__ring { opacity: 1; }
+.wm-card[data-state="READY"] { animation: wm-card-ready 1100ms ease-in-out infinite alternate; }
+@keyframes wm-card-ready { from { box-shadow: 0 5px 0 var(--ax-ink); } to { box-shadow: 0 5px 0 var(--ax-ink), 0 0 0 3px var(--ax-yellow), 0 0 14px rgba(255, 214, 64, .8); } }
+.wm-card[data-lifted="true"] { z-index: 2; transform: translateY(-46px) rotate(0deg) scale(1.16); }
+.wm-card[data-lifted="true"] .wm-card__tip, .wm-card[data-dragging="true"] .wm-card__tip { opacity: 1; }
+.wm-card[data-dragging="true"] { z-index: 3; transition: none; cursor: grabbing; transform: translate(var(--dx), var(--dy)) rotate(0deg) scale(1.1); }
+.wm-card[data-armed="true"] { box-shadow: 0 5px 0 var(--ax-ink), 0 0 0 4px var(--ax-yellow), 0 0 22px rgba(255, 214, 64, .9); }
+
 /* ---- Partner pick: the dotted stage, paper cards ------------------------------------------- */
 .wm-pick:not([hidden]) { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 14px;
   padding: max(24px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); background: var(--ax-stage); }
@@ -136,4 +200,6 @@
   .wm-root .wm-btn--burst[data-phase="READY"], .wm-extract { animation: none; }
   .wm-warn, .wm-overview__map, .wm-end b { animation: none; }
   .wm-pick__card, .wm-minimap-key { transition: none; }
+  .wm-level s, .wm-card { transition: none; }
+  .wm-level--up b, .wm-feed__line, .wm-root .wm-item--urgent, .wm-root .wm-item--used, .wm-root .wm-item--new, .wm-root .wm-shake, .wm-items.wm-shake, .wm-card[data-state="READY"] { animation: none; }
 }
