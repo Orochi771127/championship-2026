@@ -1332,9 +1332,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, melee = false, follow = null }) {
+    release({ x, y, angle = 0, moveId, melee = false, follow = null, foe = null }) {
       const script = scriptFor(moveId);
-      if (script) { script.release?.({ x, y, follow, angle }); stats.releases++; return; }
+      if (script) { script.release?.({ x, y, follow, angle, foe }); stats.releases++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1917,6 +1917,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
         drawHeroEffect(h, stepDt);
       }
+      // QA cost probe: drawing instructions issued by the hero layers this frame (read through getDiagnostics).
+      stats.topInstr = (topGfx?.context?.instructions?.length ?? 0) + (topAddGfx?.context?.instructions?.length ?? 0);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];

@@ -632,6 +632,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // chop); only its squash and lean are halved so the drawn pose keeps its shape.
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
         const staged = body.action?.moveId ? pbMoveBody(body.action.moveId) : null;
+        if (body._clones) for (const c of body._clones) c.visible = false;
         if (motion && !reducedMotion && !staged) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
           const poseGain = authoredPose ? 0.5 : 1;
@@ -943,6 +944,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     const ph = (t % st.beat.every) / st.beat.every, amt = st.beat.amount ?? 0.2;
                     if (ph < 0.45) { const k = Math.sin((ph / 0.45) * Math.PI); sprite.scale.y *= 1 + amt * k; sprite.scale.x *= 1 - amt * 0.4 * k; }
                     else flatten(amt * Math.sin(((ph - 0.45) / 0.55) * Math.PI));
+                  }
+                  // Copies of the body spread into a turning ring round it, then fold back in (Double Team).
+                  if (st.clones && sprite.texture) {
+                    const C = st.clones, n = C.count ?? 6, k = clamp(t / Math.max(0.01, hold), 0, 1);
+                    const spread = k < 0.12 ? k / 0.12 : k > 0.86 ? (1 - k) / 0.14 : 1, R = (C.radius ?? 62) * spread;
+                    body._clones ??= [];
+                    for (let i = 0; i < n; i++) {
+                      let cs = body._clones[i];
+                      if (!cs) { cs = new PIXI.Sprite(sprite.texture); particles.addChild(cs); body._clones[i] = cs; }
+                      cs.texture = sprite.texture; cs.anchor.copyFrom(sprite.anchor); cs.scale.copyFrom(sprite.scale);
+                      const ang = (i / n) * Math.PI * 2 + t * (C.spin ?? 6);
+                      cs.position.set(container.position.x + sprite.x + Math.cos(ang) * R, container.position.y + sprite.y + Math.sin(ang) * R * 0.45);
+                      cs.alpha = 0.92; cs.tint = 0xffffff; cs.visible = true;
+                    }
                   }
                   if (st.tint) scriptTint = st.tint;
                 } else {
@@ -1747,7 +1762,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
               const hopCue = pbMoveBody(event.moveId)?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+              // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
+              const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
@@ -1864,7 +1881,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (purePixelFx) elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: "light", piece: "buff-atk" });
             else { ring(event.x, event.y, 92, 0xffe066, 0.46); ring(event.x, event.y - 12, 62, 0xffffff, 0.32); burst(event.x, event.y - 18, { count: 16, speed: 200, tint: 0xffe066, gravity: -220, life: 0.55 }); }
           }
-          floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
+          // Only when a stat really rose (a staged move with no stat change shows no rise text).
+          if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
           if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
         case "TACTICAL_HEAL":

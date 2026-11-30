@@ -457,7 +457,20 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Shell Smash: attack and speed up (the reference also lowers its defences).
   'pb-250': Object.freeze({ type: 'NOVA', windup: 0.2, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
   // Wish: restore own HP (the reference heals after a delay; the star hangs overhead for it).
-  'pb-320': Object.freeze({ type: 'NOVA', windup: 0.45, selfHeal: true })
+  'pb-320': Object.freeze({ type: 'NOVA', windup: 0.45, selfHeal: true }),
+  // ---- Batch 7F: Normal (Explosion, Self-Destruct, Endeavor, Spit Up, Protect, Substitute, Double Team, Sing)
+  // Explosion / Self-Destruct: a blast round the caster (the reference also knocks the caster out; the rules here do not).
+  'pb-085': Object.freeze({ type: 'NOVA', radius: 230, windup: 0.6, knockback: 320 }),
+  'pb-244': Object.freeze({ type: 'NOVA', radius: 260, windup: 0.7, knockback: 360 }),
+  // Endeavor: a 0.6 s crouch, a run ~3 bodies, rears back ~0.3 s, slams the target into the ground (no push).
+  'pb-082': Object.freeze({ singleDash: true, windup: 0.4, speed: 760, distance: 580, standOff: 0.8, strikeDelay: 0.25, lungeKnock: 0, reboundSpeed: 0 }),
+  // Spit Up: three swallows in the windup, one fast orb.
+  'pb-272': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.7, knockback: 120, noHoming: true, pierce: 0, radius: 26 }),
+  // Protect / Substitute / Double Team / Sing: staged on the caster only; Double Team raises speed (evasion), the rest change no stat here.
+  'pb-211': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-058': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 1 }) }),
+  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

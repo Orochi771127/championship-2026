@@ -1664,11 +1664,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // PB_MOVE_BY_MOVE_20261127: staged self-buff, self-heal, or hazard-clear moves execute cleanly without generic damage.
     if (move.selfBuff) {
       const side = caster === player ? "player" : "rival";
+      const delta = typeof move.selfBuff === "object" ? move.selfBuff : { atk: 1, spd: 0 };
+      let gain = { atk: 0, spd: 0 };
       if ((caster.buffsUsed ?? 0) < TACTICAL_CAPS.buffsPerStay) {
         caster.buffsUsed = (caster.buffsUsed ?? 0) + 1;
-        applyStatDelta(caster, typeof move.selfBuff === "object" ? move.selfBuff : { atk: 1, spd: 0 });
+        applyStatDelta(caster, delta);
+        gain = { atk: delta.atk ?? 0, spd: delta.spd ?? 0 };
       }
-      emit({ type: "STAT_BUFF", side, artId: moveId, moveId, atkStage: caster.atkStage, spdStage: caster.spdStage, buffsUsed: caster.buffsUsed, x: caster.x, y: caster.y });
+      emit({ type: "STAT_BUFF", side, artId: moveId, moveId, atkStage: caster.atkStage, spdStage: caster.spdStage, buffsUsed: caster.buffsUsed, gain, x: caster.x, y: caster.y });
       return;
     }
     if (move.selfHeal) {
