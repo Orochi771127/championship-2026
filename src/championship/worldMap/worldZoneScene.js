@@ -187,8 +187,10 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     camera.aheadX += (clamp(tamer.vx, -120, 120) * 0.35 - camera.aheadX) * ease;
     camera.aheadY += (clamp(tamer.vy, -120, 120) * 0.35 - camera.aheadY) * ease;
     const spanX = width / camera.scale, spanY = height / camera.scale;
-    camera.cx = clamp(tamer.x + camera.aheadX, spanX / 2, WORLD_ZONE_SIZE - spanX / 2);
-    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY, spanY / 2, WORLD_ZONE_SIZE - spanY / 2);
+    // Upright phone: the command dock covers the lower right, so the tamer sits up and left of centre.
+    const upright = width < 700 && height > width, biasX = upright ? spanX * 0.08 : 0, biasY = upright ? spanY * 0.1 : 0;
+    camera.cx = clamp(tamer.x + camera.aheadX + biasX, spanX / 2, WORLD_ZONE_SIZE - spanX / 2);
+    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2, WORLD_ZONE_SIZE - spanY / 2);
     camera.left = camera.cx - spanX / 2; camera.top = camera.cy - spanY / 2;
     // Shake (drawing only): a decaying offset on the world layer; the map, the battle and the HUD stay still.
     shakeLeft = Math.max(0, shakeLeft - dt);
@@ -199,6 +201,32 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   }
 
   const rings = [], texts = [];
+  // SPENT bodies (batch 2): id -> the time they stand open until.
+  const spentUntil = new Map();
+  function arcPoints(x, y, radius, from, to) {
+    const steps = Math.max(8, Math.ceil(Math.abs(to - from) * radius / 14)), points = [];
+    for (let i = 0; i <= steps; i++) { const a = from + (to - from) * i / steps; points.push([x + Math.cos(a) * radius, y + Math.sin(a) * radius]); }
+    return points;
+  }
+  // A closed outline drawn as dashes that crawl along it (12 px on, 8 off): the mark is still moving.
+  function dashed(points, edge) {
+    const on = 12, off = 8, period = on + off, ring = [...points, points[0]];
+    let walked = -((battle.state.time * 40) % period);
+    for (let i = 0; i + 1 < ring.length; i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[i + 1], length = Math.hypot(bx - ax, by - ay);
+      if (!length) continue;
+      let at = 0;
+      while (at < length) {
+        const phase = ((walked + at) % period + period) % period;
+        const run = phase < on ? Math.min(on - phase, length - at) : Math.min(period - phase, length - at);
+        if (phase < on) marks.moveTo(ax + (bx - ax) * at / length, ay + (by - ay) * at / length)
+          .lineTo(ax + (bx - ax) * (at + run) / length, ay + (by - ay) * (at + run) / length);
+        at += run;
+      }
+      walked += length;
+    }
+    marks.stroke(edge);
+  }
   // A card being aimed (the HUD's hand): the tamer's reach and where it would land, in ground px.
   let aim = null;
   // Hit-stop is drawing only (juicy-monster-ui): bodies hold their drawn frame while the battle runs on.
@@ -245,25 +273,43 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       if (mark.friendly || mark.cancelled) continue;
       const lift = liftAt(mark.x, mark.y), y = mark.y - lift;
       const progress = clamp((time - mark.startedAt) / (mark.hitsAt - mark.startedAt), 0, 1), struck = time >= mark.hitsAt;
-      const fill = struck ? { color: 0xfff1c0, alpha: 0.5 } : { color: 0xff2a1a, alpha: 0.22 }, edge = { color: struck ? 0xffffff : 0xff5a3c, width: 2, alpha: 0.95 };
+      // A tracking mark (it creeps after its foe or turns) is dashed until it commits at lockAt, solid after.
+      const tracking = !struck && time < (mark.lockAt ?? -Infinity);
+      const fill = struck ? { color: 0xfff1c0, alpha: 0.5 } : { color: 0xff2a1a, alpha: tracking ? 0.14 : 0.22 }, edge = { color: struck ? 0xffffff : 0xff5a3c, width: tracking ? 3 : 2, alpha: 0.95 };
       const inner = { color: 0xff3b24, alpha: 0.42 };
+      const outline = points => (tracking ? dashed(points, edge) : marks.poly(points.flat()).stroke(edge));
       if (mark.shape === 'CIRCLE') {
-        marks.circle(mark.x, y, mark.radius).fill(fill).stroke(edge);
+        marks.circle(mark.x, y, mark.radius).fill(fill);
+        outline(arcPoints(mark.x, y, mark.radius, 0, Math.PI * 2));
         if (!struck) marks.circle(mark.x, y, mark.radius * progress).fill(inner);
       } else if (mark.shape === 'RING') {
-        marks.circle(mark.x, y, mark.radius).fill(fill).stroke(edge).circle(mark.x, y, mark.inner).cut();
-        marks.circle(mark.x, y, mark.inner).stroke(edge);
+        marks.circle(mark.x, y, mark.radius).fill(fill).circle(mark.x, y, mark.inner).cut();
+        outline(arcPoints(mark.x, y, mark.radius, 0, Math.PI * 2)); outline(arcPoints(mark.x, y, mark.inner, 0, Math.PI * 2));
         if (!struck) marks.circle(mark.x, y, mark.inner + (mark.radius - mark.inner) * progress).stroke({ color: 0xffd0c0, width: 3, alpha: 0.9 });
       } else if (mark.shape === 'CONE') {
         const sector = radius => marks.moveTo(mark.x, y).arc(mark.x, y, radius, mark.angle - mark.spread, mark.angle + mark.spread).closePath();
-        sector(mark.radius).fill(fill).stroke(edge);
+        sector(mark.radius).fill(fill);
+        outline([[mark.x, y], ...arcPoints(mark.x, y, mark.radius, mark.angle - mark.spread, mark.angle + mark.spread)]);
         if (!struck) sector(mark.radius * progress).fill(inner);
       } else {
         const cos = Math.cos(mark.angle), sin = Math.sin(mark.angle), w = mark.halfWidth;
-        const bar = length => marks.poly([mark.x - sin * w, y + cos * w, mark.x + sin * w, y - cos * w,
-          mark.x + cos * length + sin * w, y + sin * length - cos * w, mark.x + cos * length - sin * w, y + sin * length + cos * w]);
-        bar(mark.length).fill(fill).stroke(edge);
-        if (!struck) bar(mark.length * progress).fill(inner);
+        const corners = length => [[mark.x - sin * w, y + cos * w], [mark.x + sin * w, y - cos * w],
+          [mark.x + cos * length + sin * w, y + sin * length - cos * w], [mark.x + cos * length - sin * w, y + sin * length + cos * w]];
+        marks.poly(corners(mark.length).flat()).fill(fill);
+        outline(corners(mark.length));
+        if (!struck) marks.poly(corners(mark.length * progress).flat()).fill(inner);
+      }
+    }
+    // An elite or boss spent after its attack (batch 2's SPENT): a pulsing gold ring at its feet and
+    // three stars round its head say "hit it now"; its body slumps and pants (in the body pass).
+    for (const unit of state.enemies) {
+      if (!(spentUntil.get(unit.id) > time) || unit.hp <= 0 || !fog.visibleAt(unit.x, unit.y)) continue;
+      const y = unit.y - liftAt(unit.x, unit.y), head = y - (views.get(unit.id)?.height ?? 40) * 0.9, beat = 0.5 + 0.5 * Math.sin(time * 9);
+      const r = (unit.radius ?? 16) + 10;
+      marks.ellipse(unit.x, y, r * (1 + 0.12 * beat), r * 0.46 * (1 + 0.12 * beat)).stroke({ color: 0xffd34d, width: 3, alpha: 0.6 + 0.35 * beat });
+      for (let i = 0; i < 3; i++) {
+        const a = time * 4 + i * Math.PI * 2 / 3, sx = unit.x + Math.cos(a) * r * 0.8, sy = head + Math.sin(a) * r * 0.25;
+        marks.star(sx, sy, 4, 9, 4, a).fill({ color: 0xffe680, alpha: 0.95 }).stroke({ color: 0x5a3c00, width: 1.5 });
       }
     }
     if (aim) {
@@ -338,7 +384,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       const state = battle.state;
       for (const event of events) {
         const at = (x, y, up) => [x, y - liftAt(x, y) - up];
-        if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
+        if (event.type === 'SPENT') spentUntil.set(event.sourceId, event.until);
+        else if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
         else if (event.type === 'SKILL') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: event.radius, color: 0x7fe9ff, at: state.time, life: 0.45 });
         else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `◆+${event.coins}`, 0xffe066);
         else if (event.type === 'BOSS_ENRAGE') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: 120, color: 0xc58bff, at: state.time, life: 0.7 });
@@ -371,7 +418,10 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       for (const body of layered) {
         const { unit, node } = body, sprite = node.characterSprite;
         if (unit.y < view.viewRect.top - 160 || unit.y > view.viewRect.bottom + 60 || unit.x < view.viewRect.left - 120 || unit.x > view.viewRect.right + 120) continue;
-        const quad = actorLocalQuad(node), width = Math.abs(quad[2][0] - quad[0][0]);
+        let quad = actorLocalQuad(node);
+        const width = Math.abs(quad[2][0] - quad[0][0]);
+        // Spent: wider and lower, panting, until it recovers.
+        if (spentUntil.get(unit.id) > state.time) { const pant = 0.86 + 0.04 * Math.sin(state.time * 7); quad = quad.map(([x, y]) => [x * 1.07, y * pant]); }
         const glow = unit.kind === 'ELITE' ? 0xff2a10 : unit.kind === 'BOSS' ? 0x9a5cff : null;
         layer.add({ texture: sprite.texture, quad, worldX: unit.x, worldY: unit.y, groundHeight: heightAt(unit.x, unit.y),
           color: state.time < unit.hitUntil ? 0xffb0a0 : 0xffffff,

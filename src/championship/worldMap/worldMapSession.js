@@ -132,7 +132,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const pick = selector => root.querySelector(selector);
   const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
   // Supplies, the card hand, the trip level and the news lines (worldHud.js).
-  const fieldHud = mountWorldHud({ hud, actions: pick('.wm-actions'), battle: () => battle, scene: () => scene, signal,
+  const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.

@@ -1,7 +1,7 @@
 // World map: the HUD's supplies, card hand, trip level and news (batch 1, 2026-12-01).
 //
 // Batches 2-3 made the rules (worldItems.js, worldTeams.js); this is how a player reaches them.
-//  - Supplies: one round arcade key per supply the tamer holds, its count on a badge and the
+//  - Supplies: over the card hand, one round arcade key per supply the tamer holds, its count on a badge and the
 //    1.5 s gap between two uses as a sweep. A key that would do nothing (a full bar, a partner
 //    still standing for the wake-up shot) refuses with a shake; the wake-up shot pulses while
 //    the partner is down. Keys Q, R, F.
@@ -99,10 +99,10 @@ const cue = (node, kind) => { try { node.dispatchEvent(new CustomEvent('cm-fx', 
 const nudge = node => { node.classList.remove('wm-shake'); void node.offsetWidth; node.classList.add('wm-shake'); };
 
 /**
- * hud: the session's HUD; actions: its command dock. battle() / scene(): the current zone's.
+ * hud: the session's HUD. battle() / scene(): the current zone's.
  * reducedMotion: keep the state changes, drop the flight.
  */
-export function mountWorldHud({ hud, actions, battle, scene, signal, reducedMotion = false }) {
+export function mountWorldHud({ hud, battle, scene, signal, reducedMotion = false }) {
   const doc = hud.ownerDocument;
   const make = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
 
@@ -123,8 +123,9 @@ export function mountWorldHud({ hud, actions, battle, scene, signal, reducedMoti
   }
 
   // ---- Supplies -----------------------------------------------------------------------------
+  // Over the card hand, bottom centre: the right side of the field stays clear for the fight.
   const supplies = make('div', 'wm-items');
-  actions.prepend(supplies);
+  hud.append(supplies);
   const supplyKeys = new Map();
   function useSupply(id) {
     const fight = battle(), key = supplyKeys.get(id);
