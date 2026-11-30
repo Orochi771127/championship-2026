@@ -318,10 +318,8 @@ export async function mountRaisingFieldPixiPresentation({
           :{phase:'BURST',tier:c.tier,phaseFrame:c.frame-c.wrapFrames};
         // The far half of the tier-2 rings sits just behind the partner (actorLayer shares fxLayer's coordinates).
         awakeningShell.update(id,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),zIndex:1e6,backZIndex:entry.root.zIndex-0.5,burst,color:c.color});
-        const holo=awakeningShell.bodyTint(id);
-        if(entry.sprite&&(Number.isInteger(holo)||c.holoTinted)){entry.sprite.tint=Number.isInteger(holo)?holo:0xffffff;c.holoTinted=Number.isInteger(holo);}
       }
-      if(c.frame>c.wrapFrames+40){if(c.holoTinted&&entry?.sprite)entry.sprite.tint=0xffffff;awakeningShell.retire(id);ceremonies.delete(id);}
+      if(c.frame>c.wrapFrames+40){awakeningShell.retire(id);ceremonies.delete(id);}
     }
   }
   let partnerEventSeq=null;

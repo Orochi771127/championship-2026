@@ -21,7 +21,7 @@ test('the chain runs as long as the battle holds it', () => {
   assert.equal(BATTLE_BURST_SHELL_CHAIN_FRAMES, 78);
 });
 
-test('three ring units land one after another, then the halo lifts, then the form bursts out', () => {
+test('five rings land one after another, then the pillar rises, then the form bursts out', () => {
   for (const reducedMotion of [false, true]) {
     const {PIXI, layer, calls} = fakePixi();
     const shell = createBattleBurstShell({PIXI, layer, reducedMotion});
@@ -31,7 +31,7 @@ test('three ring units land one after another, then the halo lifts, then the for
       const cue = shell.update(0, {x: 100, y: 100, width: 60, height: 80, zIndex: 1, burst});
       if (cue) cues.push(cue);
     }
-    assert.deepEqual(cues, ['RING:0', 'RING:2', 'RING:4', 'PILLAR', 'BURST'], `reducedMotion ${reducedMotion}`);
+    assert.deepEqual(cues, ['RING:0', 'RING:1', 'RING:2', 'RING:3', 'RING:4', 'PILLAR', 'BURST'], `reducedMotion ${reducedMotion}`);
     assert.ok(calls.count > 0);
     shell.dispose();
   }
@@ -44,10 +44,10 @@ test('a shorter chain (the arena clock) is stretched, not cut', () => {
     const cue = shell.update(0, {x: 0, y: 0, width: 40, height: 40, zIndex: 0, burst: {phase: 'WRAP', tier: 2, wrapFrame: f, wrapFrames}});
     if (cue) cues.push(cue);
   }
-  assert.deepEqual(cues, ['RING:0', 'RING:2', 'RING:4', 'PILLAR']);
+  assert.deepEqual(cues, ['RING:0', 'RING:1', 'RING:2', 'RING:3', 'RING:4', 'PILLAR']);
 });
 
-test('the rings wrap the fighter: their far half is drawn behind it, and the fighter turns into a hologram', () => {
+test('the rings wrap the fighter: their far half is drawn behind it', () => {
   const front = [], back = [];
   class Graphics {
     constructor() { this.ops = 0; this.zIndex = 0; this.visible = true; }
@@ -62,12 +62,4 @@ test('the rings wrap the fighter: their far half is drawn behind it, and the fig
   assert.equal(back[0].zIndex, 9.5, 'one step behind the fighter by default');
   assert.ok(back[0].ops > 0, 'the far half of the rings is drawn behind');
   assert.ok(front[0].ops > 0, 'the near half in front');
-  const tint = shell.bodyTint(0);
-  assert.ok(Number.isInteger(tint) && tint !== 0xffffff, 'a hologram tint mid-chain');
-  assert.ok((tint & 0xff) > (tint >> 16 & 0xff), 'blue');
-  shell.update(0, {x: 0, y: 0, width: 50, height: 80, zIndex: 10.5, burst: {phase: 'WRAP', tier: 1, wrapFrame: 20, wrapFrames: 72}});
-  assert.equal(shell.bodyTint(0), null, 'no tint outside the chain');
-  const calm = createBattleBurstShell({PIXI: {Graphics}, layer: {addChild() {}}, reducedMotion: true});
-  calm.update(0, {x: 0, y: 0, width: 50, height: 80, zIndex: 1, burst: {phase: 'WRAP', tier: 2, wrapFrame: 72 + 30, wrapFrames}});
-  assert.equal(calm.bodyTint(0), null, 'reduced motion keeps the fighter as it is');
 });

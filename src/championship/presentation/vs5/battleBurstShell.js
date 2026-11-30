@@ -11,6 +11,7 @@ const WRAP_END = 42, CRACK_END = 63;            // wrapFrame 0..41 wrap, 42..62 
 const CHAIN_START = 72;
 // The tier-2 chain's own length (product-burst-evolution battle.chainFrames must match).
 export const BATTLE_BURST_SHELL_CHAIN_FRAMES = 78;
+const DATA_CYAN = 0x7fe9ff;
 const SCATTER_FRAMES = 30, SHATTER_FRAMES = 24;
 const PALETTE = Object.freeze({
   1: {plate: 0x5b9cf0, edge: 0x1e3a8a, seam: 0xbfe3ff, flash: 0xffffff},
@@ -77,7 +78,7 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
   function graphicFor(slot) {
     let entry = shells.get(slot);
     if (!entry) {
-      entry = {g: new PIXI.Graphics(), back: new PIXI.Graphics(), lastPhase: null, lastWrap: null, tint: null};
+      entry = {g: new PIXI.Graphics(), back: new PIXI.Graphics(), lastPhase: null, lastWrap: null};
       entry.g.label = `burst shell ${slot}`;
       entry.back.label = `burst shell back ${slot}`;
       layer.addChild(entry.g);
@@ -224,120 +225,149 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
     }
   }
 
-  // The chain's middle (BURST_TIER2_HALO_20261130). Owner: 「覺醒體一到覺醒體二的爆裂動畫…一圈一圈套下來，然後再往上」,
-  // pointing at the stacked gold rings of a modern ultimate-evolution sequence, and 「動畫要3D環繞著角色，不能是平面的」.
-  // An original take in the game's own colours: the tier-1 form turns into a blue data hologram, three stepped
-  // gold rings -- solid bands with a top face and a wall, their far half drawn BEHIND the fighter and their near
-  // half in front -- materialise over the head and slide down round the body one after another, spinning, and
-  // stack into a stepped dais at the feet. Then the top ring lifts off, rises and turns upright into a halo behind
-  // the head while a light column climbs out of the dais, and a white-gold flash hides the swap to the tier-2
-  // form. Poses are on a 78-frame scale, stretched to whatever chain length the caller has.
-  const CHAIN_UNITS = 3, UNIT_FIRST = 8, UNIT_GAP = 9, UNIT_FALL = 20, HALO_RISE = 50, TAU = Math.PI * 2, TILT = 0.3;
-  const unitLand = k => UNIT_FIRST + k * UNIT_GAP + UNIT_FALL;
+  // The chain's middle (BURST_TIER2_HALO_20261130, Owner: 「覺醒體一到覺醒體二的爆裂動畫…一圈一圈套下來，然後再往上」,
+  // then 「動畫要3D環繞著角色，不能是平面的」). An original take on the stacked-ring grammar of a modern
+  // ultimate-evolution sequence, drawn in the game's own hex motif and wrapped round the fighter in depth: every
+  // ring is a hoop with a wall, its far half drawn on the back graphic (behind the fighter) and its near half in
+  // front. A ticked halo crowns the tier-1 form, five hoops drop over it one after another (each lights a scan
+  // band across the body as it passes and leaves the passed part glowing), every hoop lands as one circle of a
+  // ground sigil, two gyroscope orbits spin round the core (passing behind and in front of it), a light pillar
+  // shoots upward from the sigil and a white-gold flash grows over it before the tier-2 form stands in. Poses are
+  // on a 78-frame scale, stretched to whatever chain length the caller has.
+  const CHAIN_RINGS = 5, RING_FIRST = 6, RING_GAP = 7, RING_FALL = 13, TAU = Math.PI * 2;
+  const ringLand = k => RING_FIRST + k * RING_GAP + RING_FALL;
   const chainScale = wrapFrames => BATTLE_BURST_SHELL_CHAIN_FRAMES / Math.max(1, wrapFrames - CHAIN_START);
-  const chainU = (wrapFrame, wrapFrames) => (wrapFrame - CHAIN_START) * chainScale(wrapFrames);
   const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-  const RING = Object.freeze({top: 0xffe14a, lit: 0xfff6b8, wall: 0xf29a12, deep: 0xb8600a, notch: 0xff7a12, inner: 0x9a4f08});
-  const HOLO = 0x3d66ff, HOLO_PULSE = 0xc4ecff;
-  const shade = (c, k) => mix(0x000000, c, k);
-  // One solid ring band: outer radius R, radial width w, wall height h, tilted by TILT (seen from above).
-  // Back graphic: the far half (inner wall, then top face). Front graphic: the near half (outer wall, then top
-  // face, a highlight and a glow edge). Six notch panels ride the band as it spins. `flat` 0..1 turns the band
-  // face-on (the rising halo); `alpha` fades it.
-  function ring3d(front, back, cx, cy, R, w, h, spin, alpha, seam, flat = 0) {
-    if (alpha <= 0.01 || R <= 1) return;
-    const k = TILT + (1 - TILT) * flat, Ri = Math.max(1, R - w), hh = h * (1 - flat), N = 20, step = Math.PI / N;
-    const P = (a, rad, dy = 0) => [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * k + dy];
-    const notched = a => ((((a - spin) / TAU) * 6) % 1 + 1) % 1 < 0.24;
-    // As the band turns upright its near half moves behind the fighter too (an upright halo is all behind).
-    for (const [g, from, isBack, bandAlpha] of [[back, Math.PI, true, alpha], [front, 0, false, alpha * (1 - flat)], [back, 0, false, alpha * flat]]) {
-      if (bandAlpha <= 0.01) continue;
+  // One hoop: a gold wall with a white top rim and twelve data ticks on its face (every third a small hex). The far
+  // half (sin < 0, seen from above) goes on `back`, darker; the near half on `front`.
+  function drawHalo(front, back, cx, cy, rx, ry, spin, colors, alpha, weight) {
+    if (alpha <= 0.01 || rx <= 0) return;
+    const thick = Math.max(2, weight * 2.2), N = 16, step = Math.PI / N;
+    const P = (a, dy = 0) => [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry + dy];
+    for (const [g, from, far] of [[back, Math.PI, true], [front, 0, false]]) {
       for (let i = 0; i < N; i++) {
-        const a0 = from + i * step, a1 = a0 + step, mid = a0 + step / 2, light = 0.62 + 0.38 * Math.abs(Math.sin(mid));
-        if (hh > 0.5) {
-          // The wall: the far half shows the inner face, the near half the outer face.
-          const rad = isBack ? Ri : R;
-          g.poly([...P(a0, rad), ...P(a1, rad), ...P(a1, rad, hh), ...P(a0, rad, hh)]);
-          g.fill({color: shade(isBack ? RING.inner : notched(mid) ? RING.notch : RING.wall, isBack ? 0.75 + 0.25 * light : light), alpha: bandAlpha});
-        }
-        g.poly([...P(a0, R), ...P(a1, R), ...P(a1, Ri), ...P(a0, Ri)]);
-        g.fill({color: shade(notched(mid) ? RING.notch : RING.top, isBack ? 0.86 : 0.92 + 0.08 * light), alpha: bandAlpha});
+        const a0 = from + i * step, a1 = a0 + step, light = 0.55 + 0.45 * Math.abs(Math.sin(a0 + step / 2));
+        g.poly([...P(a0), ...P(a1), ...P(a1, thick), ...P(a0, thick)]);
+        g.fill({color: mix(colors.edge, colors.seam, far ? 0.45 + 0.25 * light : 0.6 + 0.4 * light), alpha: (far ? 0.75 : 0.92) * alpha});
       }
-      // A soft glow along the outer edge and a light stripe across the near top face.
-      const edge = [];
-      for (let i = 0; i <= N; i++) edge.push(...P(from + i * step, R));
-      g.poly(edge, false);
-      g.stroke({width: Math.max(1.5, w * 0.22), color: seam, alpha: 0.45 * bandAlpha});
-      if (!isBack) {
-        const lit = [];
-        for (let i = 3; i <= N - 3; i++) lit.push(...P(i * step, (R + Ri) / 2));
-        g.poly(lit, false);
-        g.stroke({width: Math.max(1, w * 0.18), color: RING.lit, alpha: 0.8 * bandAlpha, cap: 'round'});
+      const rim = [], foot = [];
+      for (let i = 0; i <= N; i++) { rim.push(...P(from + i * step)); foot.push(...P(from + i * step, thick)); }
+      g.poly(rim, false);
+      g.stroke({width: Math.max(1.5, weight), color: colors.seam, alpha: (far ? 0.45 : 0.6) * alpha});
+      g.poly(rim, false);
+      g.stroke({width: Math.max(0.8, weight * 0.35), color: 0xffffff, alpha: (far ? 0.6 : 1) * alpha});
+      g.poly(foot, false);
+      g.stroke({width: Math.max(0.8, weight * 0.3), color: mix(colors.edge, colors.seam, 0.4), alpha: 0.8 * alpha});
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = spin + i * TAU / 12, ca = Math.cos(a), sa = Math.sin(a), far = sa < 0, g = far ? back : front;
+      const px = cx + ca * rx, py = cy + sa * ry + thick / 2, fade = far ? 0.45 : 1;
+      if (i % 3 === 0) {
+        hexPath(g, px, py, Math.max(2, weight * 1.3), 0, 0.55 + 0.45 * Math.abs(sa));
+        g.fill({color: DATA_CYAN, alpha: 0.95 * alpha * fade});
+      } else {
+        g.moveTo(px, py - thick * 0.45).lineTo(px, py + thick * 0.45);
+        g.stroke({width: Math.max(1, weight * 0.45), color: DATA_CYAN, alpha: 0.85 * alpha * fade, cap: 'round'});
       }
     }
   }
-  // A stepped unit: the main band with a narrower band tucked under it (drawn first, so the main band covers it).
-  function ringUnit(front, back, cx, cy, R, spin, alpha, seam, size = 1) {
-    const h = R * 0.17 * size;
-    ring3d(front, back, cx, cy + h * 1.05, R * 0.8, R * 0.24, R * 0.12 * size, -spin * 1.3, alpha, seam);
-    ring3d(front, back, cx, cy, R, R * 0.3, h, spin, alpha, seam);
+  // A tilted orbit (gyroscope ring) round the body centre: the part of it on the far side goes behind the fighter.
+  // One bright mote rides it.
+  function drawOrbit(front, back, cx, cy, rx, ry, tilt, phase, color, alpha, weight) {
+    const ct = Math.cos(tilt), st = Math.sin(tilt), N = 28;
+    const at = a => { const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; return [cx + ex * ct - ey * st, cy + ex * st + ey * ct]; };
+    for (let i = 0; i < N; i++) {
+      const a0 = i / N * TAU, a1 = (i + 1) / N * TAU, far = Math.sin((a0 + a1) / 2) < 0, g = far ? back : front;
+      g.moveTo(...at(a0)).lineTo(...at(a1));
+      g.stroke({width: Math.max(1, weight), color, alpha: alpha * (far ? 0.55 : 1), cap: 'round'});
+    }
+    const mote = at(phase), far = Math.sin(phase) < 0, g = far ? back : front;
+    g.circle(mote[0], mote[1], Math.max(2, weight * 1.8));
+    g.fill({color: 0xffffff, alpha: Math.min(1, alpha * (far ? 0.8 : 1.3))});
   }
-  const landedRadius = (r, k) => r * (1.22 - 0.17 * k);
-  const landedLevel = (r, feet, k) => feet - r * 0.02 - k * r * 0.11;
-  function drawChain(g, back, {x, y, radius: r, tier, color}, wrapFrame, wrapFrames) {
-    const colors = paletteFor(tier, color), u = chainU(wrapFrame, wrapFrames);
-    const feet = y + r * 0.8, crown = y - r * 1.2, still = reducedMotion;
+  function drawChain(g, back, {x, y, radius: r, tier, slot, color}, wrapFrame, wrapFrames) {
+    const colors = paletteFor(tier, color), u = (wrapFrame - CHAIN_START) * chainScale(wrapFrames);
+    const feet = y + r * 0.8, head = y - r * 0.92, crown = head - r * 0.42, weight = r * 0.05;
     // The first flash fades off the tier-1 form.
     const fade = clamp01(1 - u / 6);
     if (fade > 0) { g.circle(x, y, r * 1.9); g.fill({color: colors.flash, alpha: 0.5 * fade}); }
-    // The light column climbs out of the dais behind the fighter (a thin sheen of it in front).
-    const rise = still ? 0 : clamp01((u - HALO_RISE - 2) / 10), columnFade = 1 - clamp01((u - 70) / 8);
-    if (rise > 0 && columnFade > 0) {
-      const top = feet - (feet - (y - r * 2.8)) * easeOutCubic(rise), w = r * 1.0;
-      for (const [k, hue, a] of [[1, 0xffc94a, 0.24], [0.6, 0xfff1b8, 0.42], [0.22, 0xffffff, 0.9]]) {
-        back.rect(x - w * k / 2, top, w * k, feet - top);
-        back.fill({color: hue, alpha: a * columnFade});
+    const groundRadius = k => r * (0.48 + 0.19 * k);
+    const sigil = reducedMotion ? 1 : clamp01((u - ringLand(0)) / 4);
+    // Ground sigil: every landed hoop stays as one circle, neighbours spinning opposite ways; a hex at its heart.
+    if (sigil > 0) {
+      hexPath(back, x, feet, r * 0.34, reducedMotion ? 0 : u * 0.02, 0.32);
+      back.fill({color: colors.seam, alpha: 0.28 * sigil});
+      for (let k = 0; k < CHAIN_RINGS; k++) {
+        const landed = reducedMotion ? 1 : clamp01((u - ringLand(k)) / 5);
+        if (landed <= 0) continue;
+        const swell = reducedMotion ? 1 : 1 + 0.25 * (1 - easeOutCubic(landed));
+        const rx = groundRadius(k) * swell, spin = reducedMotion ? 0 : (k % 2 ? 1 : -1) * u * 0.035 + k;
+        drawHalo(g, back, x, feet, rx, rx * 0.3, spin, colors, 0.85 * landed, weight * (1 - k * 0.08));
       }
-      g.rect(x - w * 0.11, top, w * 0.22, feet - top);
-      g.fill({color: 0xffffff, alpha: 0.3 * columnFade});
     }
-    // The stepped dais: every unit that has landed, smaller ones higher, neighbours counter-spinning.
-    const top = CHAIN_UNITS - 1;
-    for (let k = 0; k < CHAIN_UNITS; k++) {
-      const landed = still ? 1 : clamp01((u - unitLand(k)) / 4);
-      if (landed <= 0) continue;
-      // The top unit leaves the dais to become the halo.
-      if (k === top && (still || u >= HALO_RISE)) continue;
-      const bump = still ? 0 : Math.sin(Math.min(1, landed) * Math.PI) * 0.08;
-      ringUnit(g, back, x, landedLevel(r, feet, k), landedRadius(r, k) * (1 + bump), still ? k : (k % 2 ? 1 : -1) * u * 0.05 + k, 1, colors.seam, 0.7);
-    }
-    if (!still) {
-      // The falling units: they appear over the head, slide down round the body spinning, and settle on the dais.
-      for (let k = 0; k < CHAIN_UNITS; k++) {
-        const t = clamp01((u - UNIT_FIRST - k * UNIT_GAP) / UNIT_FALL);
+    if (!reducedMotion) {
+      // The crown halo hangs over the head until the last hoop has left it.
+      const crownIn = clamp01((u - 2) / 6) * (1 - clamp01((u - (RING_FIRST + (CHAIN_RINGS - 1) * RING_GAP)) / 8));
+      if (crownIn > 0) {
+        const grow = easeOutCubic(crownIn);
+        drawHalo(g, back, x, crown, r * 0.95 * grow, r * 0.26 * grow, u * 0.06, colors, crownIn, weight * 1.1);
+      }
+      // Light rain falls inside the hoops' column while they drop, some streaks behind the fighter, some in front.
+      const rain = clamp01((u - 4) / 6) * (1 - clamp01((u - 46) / 8));
+      if (rain > 0) {
+        for (let i = 0; i < 14; i++) {
+          const fall = (u * 0.045 + hash(i, slot * 7 + 41)) % 1, sx = x + (hash(i, 17) * 2 - 1) * r * 0.85;
+          const sy = crown + fall * (feet - crown), len = r * (0.18 + 0.14 * hash(i, 23)), rg = i % 2 ? back : g;
+          rg.moveTo(sx, sy - len).lineTo(sx, sy);
+          rg.stroke({width: Math.max(1, r * 0.018), color: i % 3 ? colors.seam : DATA_CYAN, alpha: 0.55 * rain * Math.sin(fall * Math.PI), cap: 'round'});
+        }
+      }
+      // The falling hoops: each drops from the crown round the body to the feet; where it is, a scan disc crosses
+      // the body (behind it, with its near rim in front); everything it has passed keeps a soft glow.
+      for (let k = 0; k < CHAIN_RINGS; k++) {
+        const t = clamp01((u - RING_FIRST - k * RING_GAP) / RING_FALL);
         if (t <= 0 || t >= 1) continue;
-        const e = easeInOutCubic(t), appear = clamp01(t * 6), settle = clamp01((t - 0.82) / 0.18);
-        const cy = crown + (landedLevel(r, feet, k) - crown) * e;
-        const R = (r * 1.02 + (landedRadius(r, k) - r * 1.02) * settle) * (0.55 + 0.45 * easeOutCubic(appear));
-        ringUnit(g, back, x, cy, R, u * 0.16 + k * 1.1, appear, colors.seam, 1 - 0.3 * settle);
-        // A thin streak of light at the band's height, as in a speed line across the frame.
-        g.moveTo(x - r * 1.9, cy).lineTo(x + r * 1.9, cy);
-        g.stroke({width: Math.max(1, r * 0.02), color: 0xffffff, alpha: 0.5 * appear * (1 - settle)});
+        const e = easeInOutCubic(t), cy = crown + (feet - crown) * e;
+        const rx = r * (0.98 - 0.1 * e) + (groundRadius(k) - r * 0.88) * clamp01((t - 0.8) / 0.2);
+        if (feet > cy) { back.rect(x - rx * 0.78, cy, rx * 1.56, feet - cy); back.fill({color: colors.seam, alpha: 0.1}); }
+        back.ellipse(x, cy, rx * 0.92, rx * 0.28);
+        back.fill({color: DATA_CYAN, alpha: 0.3});
+        drawHalo(g, back, x, cy, rx, rx * 0.3, u * 0.08 + k * 0.7, colors, 1, weight * 1.15);
       }
-    }
-    // The halo: the top unit lifts off the dais, rises behind the head and turns upright.
-    const lift = still ? 1 : clamp01((u - HALO_RISE) / 10);
-    if (lift > 0) {
-      const e = easeOutCubic(lift), from = landedLevel(r, feet, CHAIN_UNITS - 1), to = y - r * 0.35;
-      const R = landedRadius(r, CHAIN_UNITS - 1) + (r * 1.15 - landedRadius(r, CHAIN_UNITS - 1)) * e;
-      ring3d(g, back, x, from + (to - from) * e, R, R * 0.16, r * 0.1, still ? 0 : u * 0.12, 1, colors.seam, e);
+      // Gyroscope orbits spin round the core once the sigil is complete.
+      const gyro = clamp01((u - 42) / 6) * (1 - clamp01((u - 68) / 6));
+      if (gyro > 0) {
+        drawOrbit(g, back, x, y, r * 1.05 * gyro, r * 0.3 * gyro, 0.55, u * 0.22, colors.seam, 0.8 * gyro, weight * 0.8);
+        drawOrbit(g, back, x, y, r * 1.05 * gyro, r * 0.3 * gyro, -0.55, 2 - u * 0.22, DATA_CYAN, 0.8 * gyro, weight * 0.8);
+      }
+      // The light pillar shoots upward from the sigil behind the fighter, a thin sheen of it in front, streaks racing up.
+      const rise = clamp01((u - 50) / 10), pillarFade = 1 - clamp01((u - 70) / 8);
+      if (rise > 0 && pillarFade > 0) {
+        const top = feet - (feet - (y - r * 2.7)) * easeOutCubic(rise), w = r * 0.95;
+        // Three warm layers (soft edge, gold body, white-hot core) and a glowing cap where it is rising.
+        for (const [k, hue, alpha] of [[1, colors.seam, 0.2], [0.62, 0xfff1b8, 0.38], [0.24, 0xffffff, 0.85]]) {
+          back.rect(x - w * k / 2, top, w * k, feet - top);
+          back.fill({color: hue, alpha: alpha * pillarFade});
+        }
+        g.rect(x - w * 0.1, top, w * 0.2, feet - top);
+        g.fill({color: 0xffffff, alpha: 0.3 * pillarFade});
+        g.ellipse(x, top, w * 0.6, w * 0.22);
+        g.fill({color: 0xfff1b8, alpha: 0.7 * pillarFade * (1 - clamp01((u - 60) / 6))});
+        for (let i = 0; i < 10; i++) {
+          const up = (u * 0.07 + hash(i, slot + 63)) % 1, sx = x + (hash(i, 29) - 0.5) * w * 0.9;
+          const sy = feet - up * (feet - top), len = r * 0.3, sg = i % 2 ? back : g;
+          if (sy - len < top) continue;
+          sg.moveTo(sx, sy).lineTo(sx, sy - len);
+          sg.stroke({width: Math.max(1, r * 0.022), color: 0xffffff, alpha: 0.7 * pillarFade, cap: 'round'});
+        }
+      }
     }
     // The second flash grows over the core and hides the swap to the tier-2 form.
     const second = clamp01((u - 64) / 14);
     if (second > 0) {
       g.circle(x, y, r * (0.5 + second * 1.4));
       g.fill({color: colors.flash, alpha: 0.92 * second});
-      if (!still) for (let i = 0; i < 4; i++) {
+      if (!reducedMotion) for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2 + Math.PI / 4 * second, len = r * (0.8 + 1.6 * second), w = r * 0.12;
         g.poly([x + Math.cos(a) * len, y + Math.sin(a) * len, x + Math.cos(a + 1.45) * w, y + Math.sin(a + 1.45) * w,
           x + Math.cos(a - 1.45) * w, y + Math.sin(a - 1.45) * w]);
@@ -345,22 +375,12 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
       }
     }
   }
-  // The fighter's own tint during the chain: a blue data hologram, lit up for a moment as each unit lands.
-  function chainBodyTint(wrapFrame, wrapFrames) {
-    const u = chainU(wrapFrame, wrapFrames);
-    if (reducedMotion) return null;
-    const holo = clamp01((u - 3) / 8) * (1 - clamp01((u - 66) / 8));
-    if (holo <= 0.01) return null;
-    let pulse = 0;
-    for (let k = 0; k < CHAIN_UNITS; k++) { const d = u - unitLand(k); if (d >= 0 && d < 6) pulse = Math.max(pulse, 1 - d / 6); }
-    return mix(0xffffff, mix(HOLO, HOLO_PULSE, pulse * 0.8), holo * 0.88);
-  }
-  // Sound cues of the chain on the 78-frame scale: each unit landing, then the halo lifting off.
+  // Sound cues of the chain on the 78-frame scale: each hoop landing, then the pillar.
   function chainCue(lastWrap, wrapFrame, wrapFrames) {
     if (!Number.isFinite(lastWrap) || wrapFrame <= lastWrap) return null;
-    const was = chainU(lastWrap, wrapFrames), now = chainU(wrapFrame, wrapFrames);
-    for (let k = CHAIN_UNITS - 1; k >= 0; k--) if (was < unitLand(k) && now >= unitLand(k)) return `RING:${k * 2}`;
-    return was < HALO_RISE && now >= HALO_RISE ? 'PILLAR' : null;
+    const scale = chainScale(wrapFrames), was = (lastWrap - CHAIN_START) * scale, now = (wrapFrame - CHAIN_START) * scale;
+    for (let k = CHAIN_RINGS - 1; k >= 0; k--) if (was < ringLand(k) && now >= ringLand(k)) return `RING:${k}`;
+    return was < 50 && now >= 50 ? 'PILLAR' : null;
   }
 
   function drawScatter(g, {x, y, radius, tier, slot, color}, frame, total, scale = 1) {
@@ -431,12 +451,10 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
       const entry = graphicFor(slot), g = entry.g, back = entry.back;
       g.clear(); back.clear();
       g.zIndex = zIndex; back.zIndex = backZIndex;
-      entry.tint = null;
       const radius = Math.max(18, Math.max(width, height) * 0.62), shape = {x, y, radius, tier: burst.tier, slot, color};
       let cue = null;
       if (burst.phase === 'WRAP' && Number.isFinite(burst.wrapFrame) && burst.wrapFrames > CHAIN_START && burst.wrapFrame >= CHAIN_START) {
         drawChain(g, back, shape, burst.wrapFrame, burst.wrapFrames);
-        entry.tint = chainBodyTint(burst.wrapFrame, burst.wrapFrames);
         cue = chainCue(entry.lastWrap, burst.wrapFrame, burst.wrapFrames);
       }
       else if (burst.phase === 'WRAP' && Number.isFinite(burst.wrapFrame)) drawWrap(g, shape, burst.wrapFrame);
@@ -452,8 +470,6 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
       g.visible = !g.destroyed;
       return cue;
     },
-    /** The fighter's tint for this frame (the tier-2 data hologram) or null: callers multiply it into the sprite. */
-    bodyTint(slot) { return shells.get(slot)?.tint ?? null; },
     retire(slot) {
       const entry = shells.get(slot);
       if (!entry) return;
