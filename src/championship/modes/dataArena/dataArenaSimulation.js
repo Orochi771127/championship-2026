@@ -2263,6 +2263,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     emit({ type: 'MOVE_CONTACT', contact });
   }
 
+  // Trial claw combos: each landed swing is drawn where claw meets body (the near edge of the struck body).
+  function emitClawHit(caster, target, lunge, hitIndex, final) {
+    const d = distance(caster.x, caster.y, target.x, target.y) || 1, edge = (target.radius ?? 20) * 0.6;
+    emit({ type: "FLURRY_HIT", side: caster === player ? "player" : "rival", actionId: lunge.actionId, moveId: lunge.moveId, hitIndex, final,
+      x: target.x - (target.x - caster.x) / d * edge, y: target.y - (target.y - caster.y) / d * edge, angle: Math.atan2(target.y - caster.y, target.x - caster.x) });
+  }
   /** The later strikes of a multi-hit blow (PB_MOVE_BY_MOVE_20261127): the caster stays on the target and hits on a beat. */
   function tickLungeCombo(caster, lunge) {
     const combo = lunge.combo, hits = lunge.comboHits, target = combo.target;
@@ -2276,6 +2282,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const landed = strike(target, lunge.damage * h.share, "LUNGE", null, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { moveId: lunge.moveId, actionId: lunge.actionId });
       if (landed) {
         confirmMoveContact(before, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), { hitIndex: combo.i, final: last });
+        if (lunge.flurry) emitClawHit(caster, target, lunge, combo.i, last);
         const finalKnock = last && relayMode && !lunge.pinTarget ? Math.max(h.knock ?? 0, 420) : (h.knock ?? 0);
         if (finalKnock) launch(target, lunge.dirX, lunge.dirY, finalKnock);
       }
@@ -2339,6 +2346,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const comboHits = relayMode ? lunge.comboHits : null;
         const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { actionId: lunge.actionId, guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId });
         if (hit) confirmMoveContact(beforeContact, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), comboHits ? { hitIndex: 0, final: false } : null);
+        if (hit && lunge.flurry) emitClawHit(caster, target, lunge, 0, false);
         if(relayMode&&!hit)continue;
         if (wasGuarded) {
           // PB-Rank Guard Deflect: guarded melee bounces attacker back cleanly instead of sticking on top.

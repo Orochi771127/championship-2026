@@ -1033,6 +1033,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-slot__range { color: #fca5a5; }
 .da-slot.is-out-of-range { opacity: .72; filter: saturate(.75); }
 .da-slot.is-inrange-ready { box-shadow: 0 0 0 2px rgba(250, 204, 21, .75), 0 0 14px rgba(56, 189, 248, .45); }
+/* RELAY_3V3_PB_TRIAL_20261130: a called move waits for the current attack to end; a target behind cover reads blocked;
+   after a knock-out the bench keys glow until the automatic pick. Touch and desktop keys share the classes. */
+.da-slot.is-queued, .da-tbtn.is-queued { box-shadow: 0 0 0 3px rgba(74, 222, 128, .9), 0 0 16px rgba(74, 222, 128, .5); }
+.da-slot.is-blocked, .da-tbtn.is-blocked { filter: saturate(.55) brightness(.9); }
+.da-tbtn.is-choose { box-shadow: 0 0 0 3px rgba(250, 204, 21, .95), 0 0 18px rgba(250, 204, 21, .55); filter: none; }
 
 .da-skill__preview { margin-left: auto; padding: 2px 7px; border-radius: 999px; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 800; cursor: pointer;
   background: rgba(14, 165, 233, .22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .55); }

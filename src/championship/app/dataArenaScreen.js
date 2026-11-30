@@ -158,7 +158,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, sponsor = null, syncPowerOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -232,6 +232,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const entriesFor = (mode) => entryLists[mode] ?? entryLists.TOURNAMENT;
   const entryOf = (mode, id) => entriesFor(mode).find((row) => row.id === id) ?? null;
   let partnerPower = {};
+  // Trial: each held team member walks up to 8 % faster for its raised speed (once; nothing else reads it).
+  const relaySpeedScaleOf = () => {
+    if (typeof arenaSpeedOf !== "function") return {};
+    const scale = {};
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const v = Number(arenaSpeedOf(row.instanceId)); if (Number.isFinite(v) && v > 1) scale[row.id] = v; }
+    return Object.freeze(scale);
+  };
   // Sync Level (Owner 2026-11-09): a ranch partner's level multiplies its entry power.
   const withSyncPower = (power) => {
     if (typeof syncPowerOf !== "function") return power;
@@ -278,7 +285,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let bundleScope = null;
   let tickerCallback = null;
   let accumulator = 0;
-  let reviewFrozen = false, reviewCast = null;
+  let reviewFrozen = false, reviewCast = null, reviewInput = null;
   let paused = false;
   let qualityReloading = false;
   let matchId = 0;
@@ -287,7 +294,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // ------------------------------------------------------------------ input
   const keys = new Set();
   const latch = { dash: false, guard: false, tactical: false, surge: false, ride: false, cast: null, ult: false, castAuto: false, castAim: null, switchPartner: false, burst: false, overLimit: false };
-  let controlModePref = "MANUAL";
+  // RELAY_3V3_PB_TRIAL_20261130: `?relay3v3=pb` plays the 3v3 rules trial (fighters start on Auto, Auto ->
+  // Commander -> Manual, the player picks who comes in after a knock-out). Without it nothing changes.
+  const relayRulesPref = (() => {
+    try {
+      const search = href ? (href.includes("?") ? href.slice(href.indexOf("?")) : "") : (globalThis.location?.search ?? "");
+      return new URLSearchParams(search).get("relay3v3") === "pb" ? "pb" : "classic";
+    } catch { return "classic"; }
+  })();
+  const relayTrial = relayRulesPref === "pb";
+  let controlModePref = relayTrial ? "AUTO" : "MANUAL";
   let aiDifficultyPref = "normal";
   let tacticalArtPref = "rallyCry";
   let aiSettingsPref = { ...DEFAULT_AI_SETTINGS };
@@ -301,7 +317,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function cycleControlMode() {
     // Plan A (PbRank): crisp 1-tap toggle between Manual control and AI Auto/Spectator mode.
     const current = sim?.getControlMode?.() ?? controlModePref;
-    controlModePref = current === "MANUAL" ? "AUTO" : "MANUAL";
+    // Trial: Auto (it fights alone) -> Commander (it moves, you call) -> Manual (you move and call) -> Auto.
+    controlModePref = relayTrial ? (current === "AUTO" ? "COMMANDER" : current === "COMMANDER" ? "MANUAL" : "AUTO")
+      : current === "MANUAL" ? "AUTO" : "MANUAL";
     sim?.setControlMode?.(controlModePref);
     tactical(t(`relay.control.${controlModePref}`), { tone: "good", key: "control-mode", ms: 1600 });
   }
@@ -386,11 +404,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "KeyT" && gameMode === "RELAY") cycleControlMode();
     if (event.code in SKILL_KEYS) latch.cast = SKILL_KEYS[event.code];
     if (event.code === "KeyR") latch.ult = true;
-    if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? "first" : true;
+    if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
     // B taps the burst; holding it for the over-limit time calls the over-limit burst (AWAKENING_OVERDRIVE_20261109).
     if (event.code === "KeyB") { clearTimeout(burstKeyTimer); burstKeyTimer = setTimeout(() => { burstKeyTimer = null; latch.overLimit = true; }, OVER_LIMIT_RULES.holdMs); }
     if (event.code === "KeyF") { if (gameMode === "RELAY") latch.tactical = true; else latch.surge = true; }
-    if (event.code === "KeyC") { if (gameMode === "RELAY") latch.switchPartner = "second"; else latch.ride = true; }
+    if (event.code === "KeyC") { if (gameMode === "RELAY") latch.switchPartner = relayTrial ? Number(switchButton2.dataset.targetSlot || 0) || "second" : "second"; else latch.ride = true; }
   }, { signal, capture: true });
   let burstKeyTimer = null;
   window.addEventListener("keyup", (event) => {
@@ -880,7 +898,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         n.textContent = state === 'none' ? '' : uiText(state === 'exhausted' ? 'BATTLE_EXHAUSTED' : 'BATTLE_OVER_LIMIT_LEFT', { name: '', seconds: Number(left) }); }, `${overState}|${overLeft}`);
       if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.play('warn'); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
       if (!snap.relay.rivalBurst?.warn) rivalBurstWarned = false;
-      const cooldown = snap.relay.switchCooldown;
+      const choosing = snap.relay.choosing;
+      const cooldown = choosing ? 0 : snap.relay.switchCooldown;
+      // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
       const label = cooldown > 0 ? `${t('relay.switch')} ${Math.ceil(cooldown)}s` : t('relay.switch');
       put('switch', hudRefs.switch, text, label);
       const reserves = snap.relay.team
@@ -913,6 +933,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           node.dataset.advantage = advStr;
           node.classList.toggle('is-down', downStr === '1');
           node.classList.toggle('is-cooling', cooldown > 0 || downStr === '1');
+          node.classList.toggle('is-choose', Boolean(choosing) && downStr !== '1');
           node.firstChild.textContent = nameStr;
           node.querySelector('.da-tbtn__meta').textContent = metaStr;
           node.querySelector('.da-tbtn__reserve')?.style.setProperty('--reserve-hp', hpStr);
@@ -972,9 +993,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const mu = gameMode === 'RELAY' ? snap.relay?.matchups?.moves?.[slot] ?? null : null;
       const effCode = mu?.effectiveness ?? 'NEUTRAL';
       const inRange = mu ? mu.inRange : true;
-      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}`;
+      const hudState = snap.relay?.moveStates?.[slot] ?? "";
+      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${hudState}`;
       const apply = (node, v) => {
-        const [c, ready, energy, casting, eff, rng] = v.split("|");
+        const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
+        // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
+        node.classList.toggle("is-queued", hs === "QUEUED");
+        node.classList.toggle("is-blocked", hs === "SIGHT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
         node.classList.toggle("is-noenergy", energy === "0");
@@ -988,8 +1013,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           effEl.textContent = eff === "SUPER" ? t("relay.eff.SUPER") : eff === "RESIST" ? t("relay.eff.RESIST") : "";
         }
         const rangeEl = node.querySelector(".da-slot__range");
-        if (rangeEl) rangeEl.textContent = gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
-        if (effEl && rangeEl && rng === "0") effEl.textContent = ""; // show one clean bottom badge (OOR beats matchup to prevent crowding)
+        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT")
+          : gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
+        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
@@ -1223,6 +1249,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_SPAWN': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
+        case 'RELAY_CHOOSE': audio?.play('warn'); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
         case 'TRAINER_CALLOUT': tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
         case 'RELAY_PERFECT_SWITCH': audio?.play('perfect'); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
         case 'TRI_LINK_RUSH': audio?.play('roar'); banner(t('relay.triLink'), 'good', 1800); break;
@@ -1732,7 +1759,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tacticalArt: gameMode === "RELAY" && typeof tacticalArtPref !== "undefined" ? tacticalArtPref : null,
       moveSystem: gameMode === "RELAY" && typeof moveSystemPref !== "undefined" ? moveSystemPref : "legacy",
       partnerPower, rivalBoostPercent,
-      ...(gameMode==="RELAY"?{relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
+      ...(gameMode==="RELAY"?{relayRules: relayRulesPref, relaySpeedScale: relayTrial ? relaySpeedScaleOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
       relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign)}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
@@ -2943,6 +2970,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const state = sim?.getState(); if (!state?.relay || !state.rivals[0]) return false; state.rivals[0].hp = 0; return true; },
         // Move filming (combat-skill polish workflow): stage caster and dummy, freeze the clock,
         // cast one move, then step the world a fixed slice at a time and shoot each frame.
+        setControlMode: (mode) => sim?.setControlMode?.(mode) ?? null,
         review: Object.freeze({
           stage({ moveId = null, ultimate = false, px = null, py = null, rx = null, ry = null } = {}) {
             const st = sim?.getState(); if (!st || !st.player || !st.rivals?.[0]) return false;
@@ -2957,6 +2985,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             return { player: { x: st.player.x, y: st.player.y }, rival: { x: rival.x, y: rival.y }, kit: st.player.kit };
           },
           freeze(on) { reviewFrozen = Boolean(on); accumulator = 0; return reviewFrozen; },
+          // 3v3 trial filming: a puppet rival plays only the moves it is handed; effects can be switched off.
+          puppet(on) { const st = sim?.getState(); if (!st) return false; sim.reviewHoldRivals?.(false); return sim.reviewPuppetRivals?.(Boolean(on)) ?? false; },
+          rivalCast(moveId, ultimate = false) {
+            const st = sim?.getState(); const rival = st?.rivals.find((r) => r.active && r.hp > 0); if (!rival) return false;
+            rival.energy = 100; rival.cooldowns = {}; rival.cast = null; rival.recovery = 0;
+            return sim.internals.beginCast(rival, moveId, st.player.x, st.player.y, { ultimate: Boolean(ultimate) });
+          },
+          fx(on) { return scene?.setEffectsVisible?.(Boolean(on)) ?? false; },
+          /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */
+          input(next) { reviewInput = next && typeof next === "object" ? { ...next } : null; return true; },
           cast(slot = 0) { reviewCast = slot; return true; },
           /** Advance the world `seconds` in fixed steps (the cast, if queued, goes in on the first). */
           step(seconds = 0.05) {
@@ -2966,6 +3004,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               const st = sim.getState(), rival = st.rivals.find((r) => r.active && r.hp > 0) ?? st.rivals[0];
               const inp = { aimX: rival?.x ?? null, aimY: rival?.y ?? null, autoAim: true };
               if (reviewCast !== null) { if (reviewCast === "ult") inp.ult = true; else inp.cast = reviewCast; reviewCast = null; }
+              if (reviewInput) { const { once = false, ...held } = reviewInput; Object.assign(inp, held); if (once) reviewInput = null; }
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
               const events = sim.drainEvents(); if (events.length) handleEvents(events);

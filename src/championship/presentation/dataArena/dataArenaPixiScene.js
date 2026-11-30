@@ -1862,6 +1862,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           floatText(event.x, event.y - 72, `+${event.amount}`, "dodge");
           break;
+        case "MOVE_WHIFF":
+          // Trial rules: a dash or lift that found nobody swings at the air - dust where it ended, a small "Miss".
+          puff(event.x, event.y, 0xcfc6b4, event.ground ? 5 : 3, event.ground ? 1.1 : 0.8);
+          floatText(event.x, event.y - 46, "Miss", "info");
+          break;
         case "FLURRY_START":
           puff(event.x, event.y, 0xd8d0c0, 3, 0.85);
           if (event.side === "player") tamerCalloutLeft = 1.0; else tamerCalloutRight = 1.0;
@@ -2927,7 +2932,56 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     core.scale.set(length / 4, (width * 1.3) / 32); core.tint = coreTint;
   }
 
+  // RELAY_3V3_PB_TRIAL_20261130: sustained relay beams (trial rules). Drawn from the caster's own release point (mouth
+  // or hand) to the simulated tip, at the same height above the floor, so the beam leaves the body where the pose fires
+  // it. Contact flickers a hot spot on the body; a clash shows one white knot where the two beams push.
+  const RELAY_BEAM_TINT = { FIRE: [0xff7a2a, 0xffe7b0], ICE: [0x7fd8ff, 0xf2fdff], WATER: [0x4fa8ff, 0xe4f5ff], THUNDER: [0xffd23a, 0xfffbe0],
+    WOOD: [0x6fdc5a, 0xeaffd8], SUN: [0xffc44a, 0xfff6d0], MOON: [0xa47cff, 0xf0e6ff], METAL: [0xc9d2e4, 0xffffff], EARTH: [0xd09a5a, 0xfff0d8], WIND: [0x9fe8cf, 0xf4fffa] };
+  const relayBeamViews = new Map();
+  function relayBeamView(id) {
+    let view = relayBeamViews.get(id);
+    if (view) return view;
+    view = { glow: new PIXI.Sprite(textures.beamGlow), core: new PIXI.Sprite(textures.beamCore), muzzle: new PIXI.Sprite(textures.glow), tip: new PIXI.Sprite(textures.glow) };
+    view.glow.anchor.set(0, 0.5); view.core.anchor.set(0, 0.5); view.muzzle.anchor.set(0.5); view.tip.anchor.set(0.5);
+    for (const part of Object.values(view)) { part.blendMode = "add"; part.visible = false; beams.addChild(part); }
+    relayBeamViews.set(id, view);
+    return view;
+  }
+  function drawRelayBeams() {
+    const live = new Set();
+    for (const b of state.beams ?? []) {
+      if (b.dead || !b.o) continue;
+      live.add(b.id);
+      const view = relayBeamView(b.id);
+      const element = sim.moveInfo?.(b.moveId)?.pb324?.element ?? "FIRE";
+      const [tint, coreTint] = RELAY_BEAM_TINT[element] ?? RELAY_BEAM_TINT.FIRE;
+      const body = b.caster;
+      const from = releaseAt({ casterId: b.casterId, x: body.x, y: body.y, angle: b.angle, moveId: b.moveId });
+      const rise = clamp(body.y - from.y, 8, 70);
+      const tx = b.o.x + b.dirX * b.len, ty = b.o.y + b.dirY * b.len - rise;
+      // Grows in over 60 ms and thins out over the last 120 ms; a light flicker, none in reduced motion.
+      const left = b.duration - b.t, fade = clamp(left / 0.12, 0, 1) * clamp(b.t / 0.06, 0, 1);
+      const width = b.width * 0.62 * (0.35 + 0.65 * fade) * (reducedMotion ? 1 : 1 + 0.1 * Math.sin(elapsed * 46 + b.id));
+      placeBeam(view.glow, view.core, from.x, from.y, tx, ty, width, tint, coreTint);
+      view.glow.alpha *= 0.55 + 0.45 * fade;
+      view.muzzle.visible = true; view.muzzle.position.set(from.x, from.y); view.muzzle.tint = coreTint; view.muzzle.scale.set(0.55 + 0.1 * fade);
+      view.tip.visible = Boolean(b.contact || b.clash);
+      if (view.tip.visible) {
+        view.tip.position.set(tx, ty);
+        view.tip.tint = b.clash ? 0xffffff : coreTint;
+        view.tip.scale.set((b.clash ? 1.05 : 0.7) + (reducedMotion ? 0 : 0.12 * Math.sin(elapsed * 52)));
+        if (b.clash && rich && !reducedMotion && frameCount % 2 === 0) burst(tx, ty, { count: 2, speed: 260, tint, life: 0.22 });
+      }
+    }
+    for (const [id, view] of relayBeamViews) {
+      if (live.has(id)) continue;
+      for (const part of Object.values(view)) { beams.removeChild(part); part.destroy(); }
+      relayBeamViews.delete(id);
+    }
+  }
+
   function drawBeams() {
+    drawRelayBeams();
     const laser = state.laser;
     if (laser.firing) {
       const heat = clamp(laser.heat / sim.stats.heatCapacity, 0, 1);
@@ -3387,6 +3441,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     setShake(enabled) { camera.setShake(enabled); },
     setAimGuide(guide) { aimGuide = guide; },
     setSpectator(enabled) { spectatorCamera = Boolean(enabled); },
+    /** Loopback review only (3v3 trial filming): hide every effect layer so poses, contact and knockback can be judged
+     *  on their own. Floor, warnings, bodies, lights and numbers stay. */
+    setEffectsVisible(on) {
+      const keep = new Set([groundChunks, tactical, water, bridge, marks, objects, lights, numberLayer]);
+      for (const child of world.children) if (!keep.has(child)) child.visible = Boolean(on);
+      return Boolean(on);
+    },
     // Hit-stop stops the whole field (PB timing): the simulation waits while the struck body
     // flashes and the hit effects keep playing on the real clock.
     getTimeScale() { return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; },
