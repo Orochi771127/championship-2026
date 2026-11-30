@@ -48,7 +48,12 @@ function ringSvg(ring, focus, onPick) {
 }
 
 /** Open the chart, focused on `focusElement` when given. Returns {dialog, close}. */
-export function openElementChart({focusElement = null, root = document.body} = {}) {
+// The chart names the ring's multipliers; a mode with its own strength (the 3v3 trial: x2 / x0.5) swaps the numbers.
+export const ELEMENT_TRIAL_STRENGTH = Object.freeze({ effective: '×2', resisted: '×0.5' });
+export function withElementStrength(text, strength = null) {
+  return strength ? String(text).replaceAll('×1.5', strength.effective).replaceAll('×0.75', strength.resisted) : text;
+}
+export function openElementChart({focusElement = null, root = document.body, strength = null} = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'cm-element-chart';
   dialog.setAttribute('aria-labelledby', 'cm-element-chart-title');
@@ -62,7 +67,7 @@ export function openElementChart({focusElement = null, root = document.body} = {
     head.append(title, close);
     const banner = document.createElement('p'); banner.className = 'cm-element-chart__banner';
     const m = focus ? elementMatchup(focus) : null;
-    banner.textContent = m ? taxonomyText('chart.focus', {element: taxonomyText(`element.${focus}`), beats: taxonomyText(`element.${m.beats}`), beatenBy: taxonomyText(`element.${m.beatenBy}`)}) : taxonomyText('chart.pick');
+    banner.textContent = withElementStrength(m ? taxonomyText('chart.focus', {element: taxonomyText(`element.${focus}`), beats: taxonomyText(`element.${m.beats}`), beatenBy: taxonomyText(`element.${m.beatenBy}`)}) : taxonomyText('chart.pick'), strength);
     banner.dataset.focus = focus ?? '';
     const rings = document.createElement('div'); rings.className = 'cm-element-chart__rings';
     for (const ring of Object.keys(TAXONOMY_RINGS)) {
@@ -72,8 +77,8 @@ export function openElementChart({focusElement = null, root = document.body} = {
       rings.append(figure);
     }
     const rules = document.createElement('p'); rules.className = 'cm-element-chart__rules';
-    const strong = document.createElement('span'); strong.className = 'cm-element-chart__rule is-beats'; strong.textContent = taxonomyText('chart.effective');
-    const weak = document.createElement('span'); weak.className = 'cm-element-chart__rule is-beaten'; weak.textContent = taxonomyText('chart.resisted');
+    const strong = document.createElement('span'); strong.className = 'cm-element-chart__rule is-beats'; strong.textContent = withElementStrength(taxonomyText('chart.effective'), strength);
+    const weak = document.createElement('span'); weak.className = 'cm-element-chart__rule is-beaten'; weak.textContent = withElementStrength(taxonomyText('chart.resisted'), strength);
     const physical = document.createElement('span'); physical.className = 'cm-element-chart__rule'; physical.textContent = taxonomyText('chart.physical');
     rules.append(strong, weak, physical);
     const legend = document.createElement('dl'); legend.className = 'cm-element-chart__axes';
@@ -96,13 +101,13 @@ export function openElementChart({focusElement = null, root = document.body} = {
 }
 
 /** The "element chart" button placed next to an element badge. */
-export function elementChartButton(focusElement = null, {root} = {}) {
+export function elementChartButton(focusElement = null, {root, strength = null} = {}) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'cm-element-chart-button';
   button.dataset.focus = focusElement ?? '';
   const label = document.createElement('span'); label.textContent = taxonomyText('chart.open');
   button.append(taxonomyGlyph('mark.CHART', 16), label);
-  button.addEventListener('click', event => { event.stopPropagation(); openElementChart({focusElement, root: root ?? button.ownerDocument.body}); });
+  button.addEventListener('click', event => { event.stopPropagation(); openElementChart({focusElement, root: root ?? button.ownerDocument.body, strength}); });
   return button;
 }
