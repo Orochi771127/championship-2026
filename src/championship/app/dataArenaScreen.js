@@ -72,6 +72,8 @@ const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space",
 const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2, Digit5: 3, KeyV: 3 });
 const BEAM_KEYS = new Set(["Digit1", "KeyJ"]);
 const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4", "V·5"]);
+// The last few 3v3 opponents, kept across arena visits so the next match meets someone else.
+const RIVAL_DRAFT_MEMORY = { recent: [] };
 // Keyboard and mouse names only where a mouse plays; touch names the wheel's discs (Owner 2026-11-02).
 const KIT_KEYS = Object.freeze({ basic: "LMB·1", ult: "R" });
 const kitKey = (touch, slot) => touch ? (slot === "basic" ? t("kit.basic") : slot === "ult" ? t("kit.ult") : t("kit.slot", { n: slot + 1 }))
@@ -1711,10 +1713,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const relayTeam = gameMode === 'RELAY' ? relayTeamIds(selectedPartnerId, relayReserveId, relayThirdId) : [];
     // 3v3 trial: the rival team is drafted here, before loading, so its art loads with the rest; the match gets the
     // same draft (makeConfig, relayRivalDraftResult).
-    pendingRivalDraft = gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign
-      ? draftRivalTeam({ random: createArenaRandom((((seed ?? Date.now()) * 2654435761) + 97) >>> 0),
-        difficulty: typeof aiDifficultyPref !== 'undefined' ? aiDifficultyPref : 'normal', playerTeam: relayTeam.map((id) => relayPartner(id)) })
-      : null;
+    // Every match meets a different opponent (Owner 2026-11-30: 「每一局進去都可以有不一樣的對手」): a draft whose name or
+    // three fighters match the previous match's is drawn again (up to six tries).
+    const draftMemory = typeof RIVAL_DRAFT_MEMORY !== 'undefined' ? RIVAL_DRAFT_MEMORY : { recent: [] };
+    const teamKey = (d) => d?.rivals?.map((r) => r.speciesId).join(',') ?? '';
+    const seen = (d) => draftMemory.recent.some((p) => p.persona?.given === d.persona?.given || teamKey(p) === teamKey(d));
+    let nextDraft = null;
+    if (gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign) {
+      const base = (seed ?? Date.now()) >>> 0;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        nextDraft = draftRivalTeam({ random: createArenaRandom(((base * 2654435761) + 97 + attempt * 7919) >>> 0),
+          difficulty: typeof aiDifficultyPref !== 'undefined' ? aiDifficultyPref : 'normal', playerTeam: relayTeam.map((id) => relayPartner(id)) });
+        if (!seen(nextDraft)) break;
+      }
+      if (nextDraft) draftMemory.recent = [nextDraft, ...draftMemory.recent].slice(0, 4);
+    }
+    pendingRivalDraft = nextDraft;
     const draftCast = pendingRivalDraft ? pendingRivalDraft.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId)).filter(Boolean) : null;
     const rivalCast = campaignCast ? campaignCast.filter(Boolean) : draftCast ?? cast.rivals.slice(0, 3);
     const rivalForms = gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
