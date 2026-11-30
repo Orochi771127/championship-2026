@@ -162576,7 +162576,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "38bbe0092334bd88164ff4f5f7f59577bd0df8312cfb793bd0f2cfe35bafa73a"
+      "sha256": "a9d640bf53edb51f945da2699d747e13c04e6411efecb646a24f8a32e5a16844"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162596,7 +162596,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "9dbb25d243c7decc1a4d66a8c1195533dfeda9a84324fb6d2f9dd60c5e297947"
+      "sha256": "f8e3a8651a8bf4657ce7e7d80e593b99ac7be876ab3c11e82ffcdf3083b33c17"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -163984,7 +163984,7 @@
     },
     {
       "path": "src/championship/worldMap/worldFodderArt.js",
-      "sha256": "64cc3ae24691644a56c901da443fbce437001ea85c37807bbcf864d60c32278c"
+      "sha256": "e47b51674dd7f2994e4e35e0471f6fe51372e604d5389d6c07759071e4efa82f"
     },
     {
       "path": "assets/production/characters/field-minions-cc0-r1/slime.png",

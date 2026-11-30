@@ -420,6 +420,11 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (unit.y < view.viewRect.top - 160 || unit.y > view.viewRect.bottom + 60 || unit.x < view.viewRect.left - 120 || unit.x > view.viewRect.right + 120) continue;
         let quad = actorLocalQuad(node);
         const width = Math.abs(quad[2][0] - quad[0][0]);
+        // A fodder minion's bite or shot (worldFodderArt.js): rear back and lunge, or puff and recoil.
+        if (view.owned && unit.kind === 'MINION') {
+          const move = art.sheetPose?.(unit, state.time);
+          if (move && (move.dx || move.dy || move.sx !== 1 || move.sy !== 1)) quad = quad.map(([x, y]) => [x * move.sx + move.dx, y * move.sy + move.dy]);
+        }
         // Winding up: the body tells what is coming (stretch, crouch, lean, swell, hop, flip).
         if (unit.kind === 'ELITE' || unit.kind === 'BOSS') quad = poseQuad(quad, windups.poseOf(unit, state.time));
         // Spent: wider and lower, panting, until it recovers.

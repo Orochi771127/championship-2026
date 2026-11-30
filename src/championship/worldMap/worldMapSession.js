@@ -18,7 +18,7 @@ import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
-import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet } from './worldFodderArt.js';
+import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
 // Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
@@ -223,6 +223,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       return { actor, sprite: actor.sprite };
     },
     sheetHeight: unit => (fodderOf(unit) ? 30 : null),
+    sheetPose: (unit, time) => (fodderOf(unit) ? fodderAttackPose(unit, time) : null),
     sheetTexture(unit, time) {
       const skin = fodderOf(unit), sheet = skin ? fodderSheets.get(skin) : null;
       if (sheet) {
