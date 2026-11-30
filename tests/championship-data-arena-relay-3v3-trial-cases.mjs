@@ -299,7 +299,7 @@ test("trial HUD: each kit move reports cooldown, TP, range, busy, queued or read
   assert.ok(states.includes("RANGE"), `a far target reads RANGE: ${states}`);
   ctx.P.energy = 0; ctx.sim.step({});
   assert.ok(ctx.sim.getSnapshot().relay.moveStates.some((s) => s === "TP"));
-  assert.equal(ctx.sim.getSnapshot().relay.moveStates.length, 3);
+  assert.equal(ctx.sim.getSnapshot().relay.moveStates.length, 4, "trial: four moves");
 });
 
 test("AI: rival and auto decisions read only what is on the field, never the player's pending input", () => {
@@ -530,7 +530,7 @@ test("trial rival draft: each match a fresh team around one style, moves from th
     for (const r of d.rivals) {
       const p = RELAY_ROSTER.find((q) => q.speciesId === r.speciesId);
       assert.equal(p.generationIndex, 3, "normal: the same stage as the player's team");
-      assert.ok(r.moves.length === 3 && r.moves.every((id) => RELAY_LOADOUTS[p.id].includes(id)), "three moves from its own pool");
+      assert.ok(r.moves.length === 4 && r.moves.every((id) => RELAY_LOADOUTS[p.id].includes(id)), "four moves from its own pool");
     }
   }
   assert.ok(seen.size >= 15, `teams vary from match to match (${seen.size} different of 20)`);
@@ -541,7 +541,7 @@ test("trial rival draft: each match a fresh team around one style, moves from th
   const snap = sim.getSnapshot();
   assert.ok(snap.relay.rivalStyle?.zh, "the snapshot names the rival style");
   const rivals = sim.getState().relay.rivals;
-  assert.ok(rivals.every((r) => r.kit.moves.length === 3 && r.style), "drafted kits and style");
+  assert.ok(rivals.every((r) => r.kit.moves.length === 4 && r.style), "drafted four-move kits and style");
   const classic = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, seed: 9, relayRules: "classic" });
   assert.deepEqual(classic.getState().relay.rivals.map((r) => r.speciesId), ["species-047", "species-113", "species-102"]);
   assert.equal(classic.getSnapshot().relay.rivalStyle, null);
@@ -552,6 +552,7 @@ function chainRun(kit, { rules = "pb", control = "AUTO", gap = 150, frames = 240
   const ctx = fight({ rules, controlMode: control }); stage(ctx, gap);
   ctx.st.reviewPuppetRivals = true;
   ctx.P.kit = { ...ctx.P.kit, moves: kit }; ctx.P.ai.attackDelay = 0;
+  ctx.P.cooldowns[ctx.P.kit.ultimate] = 99; // the power move stays out of it (its TP cost would starve the chain)
   const events = [];
   for (let f = 0; f < frames; f++) {
     ctx.sim.step(press ? press(f, ctx) : {});
@@ -606,4 +607,14 @@ test("trial chain: a launched body cannot act until it lands; classic rules have
   assert.equal(ctx.R.air, null, "it lands");
   const classic = chainRun(["pb-144", "pb-002", "pb-006"], { rules: "classic" });
   assert.equal(classic.events.filter((e) => /^(CHAIN|AIR_LAUNCH)$/.test(e.type)).length, 0);
+});
+
+test("trial kits carry four moves (the reference's four buttons); classic keeps three; a saved pick of four survives", async () => {
+  const { relayKit } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  assert.equal(fight().P.kit.moves.length, 4);
+  assert.equal(fight({ rules: "classic" }).P.kit.moves.length, 3);
+  assert.equal(new Set(fight().P.kit.moves).size, 4, "four different moves");
+  const pick = relayKit("frost-drake", ["pb-016", "pb-144", "pb-146", "pb-113"], 4).moves;
+  assert.deepEqual(pick, ["pb-016", "pb-144", "pb-146", "pb-113"]);
+  assert.deepEqual(relayKit("frost-drake", pick).moves, pick.slice(0, 3), "the public rules read the first three of the same pick");
 });

@@ -81,12 +81,16 @@ export const RELAY_LOADOUTS = Object.freeze({
   'corona-cub': PILOT_PB324_KITS['corona-cub'].pool,
   'frost-drake': PILOT_PB324_KITS['frost-drake'].pool
 });
-export function relayKit(partnerId, selection) {
+// A kit holds three moves; the 3v3 trial (RELAY_3V3_PB_TRIAL_20261130, Owner 2026-11-30 「我們帶四招可以嗎」, as the
+// reference's four move buttons) holds four. Past the default moves the partner's own pool fills the slots in order.
+export const RELAY_KIT_SIZE = 3, RELAY_TRIAL_KIT_SIZE = 4;
+export function relayKit(partnerId, selection, size = RELAY_KIT_SIZE) {
   const allowed = RELAY_LOADOUTS[partnerId], base = PILOT_PB324_KITS[partnerId] ?? RELAY_SPECIES_KITS[partnerId] ?? DATA_ARENA_KITS[partnerId];
   if (!allowed || !base) throw new RangeError('RELAY_UNKNOWN_PARTNER');
   const moves = [...new Set((Array.isArray(selection) ? selection : []).filter(id => allowed.includes(id)))];
   for (const id of base.moves) if (!moves.includes(id)) moves.push(id);
-  return { moves: moves.slice(0, 3), ultimate: base.ultimate };
+  if (moves.length < size) for (const id of allowed) if (moves.length < size && !moves.includes(id)) moves.push(id);
+  return { moves: moves.slice(0, size), ultimate: base.ultimate };
 }
 // Three pilot characters have visually reviewed slots. The other anatomy-based
 // mappings remain provisional; new art does not change simulation or species IDs.

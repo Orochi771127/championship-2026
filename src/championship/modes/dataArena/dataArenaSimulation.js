@@ -33,7 +33,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor } from './dataArenaRelay.js';
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { pb324PartnerKit } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents } from './dataArenaRelayArena.js';
@@ -101,6 +101,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
   // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
   const pbRules = relayMode && relayRules === "pb";
+  // Trial: four moves a fighter, as the reference's four move buttons (Owner 2026-11-30).
+  const kitSize = pbRules ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE;
   // Each fighter's own numbers (trial). Two layers, both sides alike:
   //  - the species (dataArenaSpeciesStats.js, Owner 2026-11-30 "PB 每一隻的強弱都不一樣"): its own HP, attack,
   //    defence, wisdom, speed and TP read like the reference's level-50 stats, as ratios to the roster median
@@ -184,7 +186,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     perfectThisDash: false, dashHits: new Set(), revives: tournamentMode ? 0 : DATA_ARENA_PLAYER.revives, hitFlash: 0, hurtTimer: 0, hitDirX: 0, hitDirY: 0,
     fallFromX: 0, fallFromY: 0,
     // Kit: slots 2-4 spend energy and have cooldowns; the ultimate charges.
-    team: "player", kit: relayMode ? relayKit(partnerId, relayLoadouts[partnerId]) : DATA_ARENA_KITS[partnerId], energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity,
+    team: "player", kit: relayMode ? relayKit(partnerId, relayLoadouts[partnerId], kitSize) : DATA_ARENA_KITS[partnerId], energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity,
     cooldowns: Object.create(null), ult: 0, cast: null, lunge: null, barrier: 0, barrierAngle: 0,
     guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
     atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: 0,
@@ -1553,7 +1555,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (!chainCanLink(body, id) || !canCast(body, id)) return;
       const move = moveFor(id);
       if (!move || d > Math.max(90, computeMoveReach(move))) return;
-      if (!best || (move.damage ?? 0) > best.damage) best = { id, slot, damage: move.damage ?? 0 };
+      // Prefer a link that can be linked again (a third move is still to come) over one that ends the chain.
+      const nextTag = chainStarterTag(id) === 'LAUNCH' ? 'LAUNCH' : chainLinkTag(c.tag, id);
+      const goesOn = c.count + 1 < CHAIN_RULES.maxMoves && kitMoveIds(body).some((other) => other !== id && chainLinkTag(nextTag, other));
+      const value = (move.damage ?? 0) * (goesOn ? 1.6 : 1);
+      if (!best || value > best.value) best = { id, slot, value };
     });
     return best;
   }
@@ -2067,7 +2073,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // burst never strands a swimmer mid-channel.
       b.saved.partner = partner; b.saved.kit = player.kit;
       partner = Object.freeze({ ...form, powerId: partner.powerId ?? partner.id });
-      player.formPartnerId = form.id; player.kit = relayKit(form.id, relayLoadouts[form.id]);
+      player.formPartnerId = form.id; player.kit = relayKit(form.id, relayLoadouts[form.id], kitSize);
     }
     resizeBody(body, Math.round(b.saved.maxHp * burstHpRatio(speciesIndexOf(body.speciesId), b.form)));
     body.statSpeciesId = body.speciesId;
@@ -4013,10 +4019,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // ORIGINAL_MOVES_ARENA_20261126: a rival fights with its own original moves first, as the player's partners do.
     const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;
     // The harbour tide rival keeps its fixed pool kit, ultimate included.
-    const draftedKit = relayMode && definition.kit === "draft" && Array.isArray(definition.moves) ? relayKit(definition.id, definition.moves) : null;
+    const draftedKit = relayMode && definition.kit === "draft" && Array.isArray(definition.moves) ? relayKit(definition.id, definition.moves, kitSize) : null;
     const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide"
       ? { moves: ["pb-311", "pb-285", "pb-316"], ultimate: pb324PartnerKit(rivalSpeciesIdx, rivalEl10).ultimate }
-      : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, 3), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
+      : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, kitSize), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
     return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,
       x: spawn.x, y: spawn.y, vx: 0, vy: 0, kbx: 0, kby: 0, radius: definition.radius, hp: Math.round(definition.hp * rivalBoost), maxHp: Math.round(definition.hp * rivalBoost),
       speed: definition.speed, preferredRange: definition.preferredRange, tier: tierRule, damageScale: tierRule.damage * rivalBoost * (relayMode ? 0.62 : 1),
@@ -4809,7 +4815,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     partner = relayPartner(entry.partnerId);
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
     for (const key of relayFields) player[key] = entry[key];
-    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id]),
+    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
       state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, barrier: 0, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,

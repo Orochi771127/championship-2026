@@ -34,7 +34,7 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
@@ -47,7 +47,7 @@ import { bindOverLimitPress } from './ui/overLimitPress.js';
 import { OVER_LIMIT_RULES } from '../contracts/productAwakeningOverdrive.js';
 import { taxonomyText } from '../text/taxonomyText.js';
 import { taxonomyBadgeRow, resonanceStrip, taxonomyGlyph, TAXONOMY_COLORS, svgElement } from '../presentation/taxonomyBadgeArt.js';
-import { elementChartButton } from './elementChartModal.js';
+import { elementChartButton, withElementStrength, ELEMENT_TRIAL_STRENGTH } from './elementChartModal.js';
 import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.js';
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
@@ -65,12 +65,12 @@ import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
-const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
+const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
 // Skill keys -> kit slot (moves 2-4). Slot 1 (the beam) is held: left mouse, 1 or J.
-const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2 });
+const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2, Digit5: 3, KeyV: 3 });
 const BEAM_KEYS = new Set(["Digit1", "KeyJ"]);
-const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4"]);
+const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4", "V·5"]);
 // Keyboard and mouse names only where a mouse plays; touch names the wheel's discs (Owner 2026-11-02).
 const KIT_KEYS = Object.freeze({ basic: "LMB·1", ult: "R" });
 const kitKey = (touch, slot) => touch ? (slot === "basic" ? t("kit.basic") : slot === "ult" ? t("kit.ult") : t("kit.slot", { n: slot + 1 }))
@@ -313,6 +313,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     } catch { return "classic"; }
   })();
   const relayTrial = relayRulesPref === "pb";
+  // The trial carries four moves a fighter (the reference's four buttons); the public rules three.
+  const kitSizeUi = () => (typeof relayTrial !== "undefined" && relayTrial ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE);
   let controlModePref = relayTrial ? "AUTO" : "MANUAL";
   let aiDifficultyPref = "normal";
   let tacticalArtPref = "rallyCry";
@@ -486,7 +488,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The player's call for a full burst gauge, beside the switch (awakening raising, 2026-11-02).
   const burstButton = button("da-tbtn da-tbtn--burst", t("relay.touch.burst"), () => {}, signal);
   const ultButton = button("da-tbtn da-tbtn--ult", t("touch.ult"), () => {}, signal);
-  const skillButtons = [0, 1, 2].map((slot) => button(`da-tbtn da-tbtn--skill da-tbtn--s${slot + 1}`, String(slot + 2), () => {}, signal));
+  const skillButtons = [0, 1, 2, 3].map((slot) => button(`da-tbtn da-tbtn--skill da-tbtn--s${slot + 1}`, String(slot + 2), () => {}, signal));
   // A tapped skill auto-aims at the nearest visible rival; a held one is pointed by hand (see aimGuide).
   const press = (key) => () => {
     if (key === "ult") latch.ult = true;
@@ -662,7 +664,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A burst fighter uses its form's relay role (Owner 2026-11-08, BURST_TRUE_FORM_20261108).
     const currentPartner = sim?.getState().player.formPartnerId ?? sim?.getState().player.partnerId ?? partnerId;
     root.dataset.element = partnerElement(currentPartner);
-    const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner]) : DATA_ARENA_KITS[currentPartner];
+    const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
     const kitMoves = activeKit?.moves ?? [];
     kitMoves.forEach((id, slot) => {
       const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = !pointer.mouse; } }, signal);
@@ -677,7 +679,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = !pointer.mouse; } }, signal);
     hudRefs.ult.append(el("span", "da-slot__key", "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
-    for (const [slot, node] of skillButtons.entries()) node.firstChild.textContent = kitMoves[slot] ? moveName(kitMoves[slot]) : "";
+    for (const [slot, node] of skillButtons.entries()) { node.firstChild.textContent = kitMoves[slot] ? moveName(kitMoves[slot]) : ""; node.hidden = slot >= kitMoves.length; }
+    root.dataset.kit = String(kitMoves.length);
     ultButton.firstChild.textContent = t(gameMode === 'RELAY' ? 'relay.touch.ult' : 'touch.ult');
     hudRefs.dash = button("da-chip da-chip--dash", t("hud.dash"), () => { if (root.dataset.state === "PLAY") latch.dash = true; }, signal);
     hudRefs.guard = button("da-chip da-chip--guard", t("relay.guard"), () => { if (root.dataset.state === "PLAY") latch.guard = true; }, signal);
@@ -2320,7 +2323,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       title.append(el("span", "da-seat__stage", t(`relay.stage.${stageOf(id)}`)), el("strong", "da-seat__name", partnerName(id)));
       if (row) title.appendChild(entryTag(row.entry));
       const tags = el("div", "da-taxonomy");
-      tags.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy?.element ?? null));
+      // 3v3 trial: the chart and the matchup line give the trial's x2 / x0.5.
+      const strength = gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial ? ELEMENT_TRIAL_STRENGTH : null;
+      tags.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy?.element ?? null, { strength }));
       if (gameMode === "RELAY") {
         const ab = partnerAbilityFor(id);
         tags.appendChild(el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })));
@@ -2333,8 +2338,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Badges, the matchup and the skill chips run the card's full width under the portrait row.
       card.append(art, body, change, tags);
       const matchup = taxonomy ? elementMatchup(taxonomy.element) : null;
-      if (matchup) card.append(el("p", "da-matchup", taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
-        beats: taxonomyText(`element.${matchup.beats}`), beatenBy: taxonomyText(`element.${matchup.beatenBy}`) })));
+      if (matchup) card.append(el("p", "da-matchup", withElementStrength(taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
+        beats: taxonomyText(`element.${matchup.beats}`), beatenBy: taxonomyText(`element.${matchup.beatenBy}`) }), strength)));
       if (gameMode === "RELAY") card.appendChild(skillChips(id));
       return card;
     }
@@ -2346,7 +2351,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     /** Relay loadout: three tappable skill slots and the power move; a slot opens its choices as chips. */
     function skillChips(id) {
-      const selected = relayKit(id, relayLoadouts[id]);
+      const selected = relayKit(id, relayLoadouts[id], kitSizeUi());
       const wrap = el("div", "da-chips");
       const slots = el("div", "da-chips__slots");
       selected.moves.forEach((moveId, slot) => {
@@ -2384,7 +2389,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const moves = [...selected.moves], other = moves.indexOf(moveId);
             if (other >= 0) moves[other] = moves[slot];
             moves[slot] = moveId;
-            relayLoadouts[id] = relayKit(id, moves).moves; records.setRelayLoadout(id, relayLoadouts[id]);
+            relayLoadouts[id] = relayKit(id, moves, kitSizeUi()).moves; records.setRelayLoadout(id, relayLoadouts[id]);
             openChips = null; tick(); refresh();
           };
           // Wave 8.1: Non-nested choice card (<div role="option">) so ▶ 預覽 button is 100% independently clickable & never clipped!
@@ -2472,7 +2477,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const stats = el("span", "da-partner__stats");
       const meter = (label, value, max) => { const line = el("span", "da-meter"); line.append(el("span", "", label)); const bar = el("span", "da-meter__bar"); bar.style.setProperty("--v", Math.min(1, value / max).toFixed(2)); line.append(bar); return line; };
       stats.append(meter(t("stat.hp"), partner.hp, 140), meter(t("stat.laser"), partner.laserDps, 60), meter(t("stat.speed"), partner.speed, 280));
-      const own = gameMode === "RELAY" ? relayKit(id, relayLoadouts[id]) : DATA_ARENA_KITS[id];
+      const own = gameMode === "RELAY" ? relayKit(id, relayLoadouts[id], kitSizeUi()) : DATA_ARENA_KITS[id];
       const pills = el("span", "da-partner__skills");
       pills.setAttribute("aria-hidden", "true");
       pills.append(...(own?.moves ?? []).map((move) => el("span", "da-pill", moveName(move))),

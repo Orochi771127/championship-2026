@@ -76,14 +76,14 @@ function pickStyle(difficulty, random) {
   return STYLE_BY_ID.get(ids.at(-1));
 }
 
-/** Three moves from the species' own pool for the style; at least two of them do damage. */
-export function draftRivalMoves(rosterId, style, random) {
+/** `count` moves (the trial's four) from the species' own pool for the style; at least two of them do damage. */
+export function draftRivalMoves(rosterId, style, random, count = 4) {
   const pool = (RELAY_LOADOUTS[rosterId] ?? []).map((id) => ({ id, m: relayMove(id, false) })).filter((x) => x.m);
   const chosen = [];
   const left = [...pool];
-  while (chosen.length < 3 && left.length) {
+  while (chosen.length < count && left.length) {
     const stillNeeded = Math.max(0, 2 - chosen.filter((x) => damaging(x.m)).length);
-    const needDamage = stillNeeded >= 3 - chosen.length;
+    const needDamage = stillNeeded >= count - chosen.length;
     const options = needDamage ? left.filter((x) => damaging(x.m)) : left;
     if (!options.length) break;
     // A move that chains with one already chosen (either way) is worth more: kits come out able to combo.
