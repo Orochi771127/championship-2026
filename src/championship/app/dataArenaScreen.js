@@ -162,7 +162,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -1773,7 +1773,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   function mountScene() {
     scene?.dispose();
-    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt });
+    // Grade aura: the grade of the owned partner behind a roster id (a Dex-only or rental entry has none).
+    const partnerGradeOf = id => { const instanceId = entryOf(gameMode, id)?.instanceId ?? entryOf('RELAY', id)?.instanceId ?? null;
+      try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
+    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf });
     scene.setSpectator?.(spectatorMode);
     root.dataset.quality = quality;
     stage.setResolutionCap(quality === "low" ? 1 : Math.min(2, resolutionCap));

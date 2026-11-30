@@ -157716,7 +157716,7 @@
     },
     {
       "path": "src/championship/app/battlePresentationSource.js",
-      "sha256": "563f1db6ab8d24e7cdcfa7f23f10dacb320458d4a222626b2ec767c63656ad18"
+      "sha256": "65f7e5769d7d59d8f693961e8e9a86697a8507348173963ad498ec65645cbf64"
     },
     {
       "path": "src/championship/app/battleResultDiagnosis.js",
@@ -157728,7 +157728,7 @@
     },
     {
       "path": "src/championship/app/battleRuntime.js",
-      "sha256": "3a2e452f023483328c7c45d4fabe7899c7d7a3adefd44b076930f56567016623"
+      "sha256": "5e2c535760c6da68c83fdbbccb011f1bb38ebeb454d6fdfc28b9758f8c7e64c6"
     },
     {
       "path": "src/championship/app/battleSkillHand.js",
@@ -157820,7 +157820,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "73827697a66c97ab3d154b73e15fbebf0d44fb0ad3402102db5171583d214284"
+      "sha256": "4441b8ac4ff129c576b918f271d2506406397dc4da562a51b2e9493f10cd73a9"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -157932,7 +157932,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "fe93ae5b28fd3ef692f7108499f25320594c7b6cf89fa9758548910d539ef84a"
+      "sha256": "8eeea1e6d25b2d985de53b0d29babc693f5866d1360e59e66c52e52f8c1dc468"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158272,7 +158272,7 @@
     },
     {
       "path": "src/championship/app/vs2Styles.css",
-      "sha256": "615ded445e4428f036aaf5752715cec7127461cc2112b120e57fd4be2ec4b925"
+      "sha256": "db9014a31e5d55e0068a4d9f822656d4e0cf05579490caf267afc15fd8784f8b"
     },
     {
       "path": "src/championship/app/vs3Screens.js",
@@ -158640,7 +158640,7 @@
     },
     {
       "path": "src/championship/contracts/productLineFusion.js",
-      "sha256": "4e95e90b7e426c11ce5bd2ab3f1161e4a7103e172bd64921673d2a8529227903"
+      "sha256": "6c004d75c7b4f293a957a3f971421b661ce1f76040e9930fbf20ce877d707515"
     },
     {
       "path": "src/championship/contracts/productOriginalSpecies.js",
@@ -158668,7 +158668,7 @@
     },
     {
       "path": "src/championship/contracts/productSyncLevel.js",
-      "sha256": "c3c43674ad287eaf08141c01982490e552ea421a3972e4ddb6cfdd3b6ca6fdf8"
+      "sha256": "022e85b0971e68dd86e779c4906010ba9754371160876ac7ae9764a332cf3809"
     },
     {
       "path": "src/championship/contracts/productTacticPractice.js",
@@ -158680,7 +158680,7 @@
     },
     {
       "path": "src/championship/contracts/productTamerTalents.js",
-      "sha256": "90e577eb44589f44c2ca1e771259f14dd8a7ac56f21d8a0c047a132a6d1d48ea"
+      "sha256": "b976b059084339f2e30fbc8ab3e34b7ccb40e0c7d02e2430254f0c8dc73ca15a"
     },
     {
       "path": "src/championship/contracts/productWaveRun.js",
@@ -159344,7 +159344,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "765dc17311c6967e0f27fddd93a8f34fb33877a8f72030a132e61a616f6d81a4"
+      "sha256": "485f1f673068438aeaa381cee0c346862daafacb662ecad814190d5318ee8aee"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -159692,7 +159692,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "314bf0f49255b23f9fe07caaf52ad38bd35fa75d31f8c83972d9d3d6aa22ece3"
+      "sha256": "11a762539c4d48345afb749d0fd9d478a179431fb5235c49e0a8618c63a57ba0"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -160108,7 +160108,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "47c59fc49b9ae0e769c79c34abfa9952c6cd8cad2b7fafd764872d68069718f3"
+      "sha256": "3e958d6384d4d73c0cfac57a0b498444e8e1f06d49643443a48cb97da8be8b70"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -163881,6 +163881,14 @@
     {
       "path": "assets/production/ui/move-icons-pb-r1/move_pb274_64.webp",
       "sha256": "374c8122f20fd04441049202b12a9af915c5a7e61899b3feccd220f3fbbe55bc"
+    },
+    {
+      "path": "src/championship/presentation/gradeAura.js",
+      "sha256": "aef995ab27618085d30e355de61df63dc9e795dc19867fa23c88dcf32e7f9034"
+    },
+    {
+      "path": "src/championship/presentation/ranchGradeAura.js",
+      "sha256": "365d020c0cd907b27c2495ebf1de646c644399ff76d7f01b2668028731fa7db5"
     }
   ],
   "assets": [
