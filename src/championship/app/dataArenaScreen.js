@@ -428,6 +428,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const kinds = ["skill0", "skill1", "skill2", "skill3"];
     hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : SLOT_KEYS[slot]; });
     const ultKey = hudRefs.ult?.querySelector(".da-slot__key"); if (ultKey) ultKey.textContent = family ? padPrompt("ult") : "R";
+    const attackKey = hudRefs.attack?.querySelector(".da-attack__key"); if (attackKey) attackKey.textContent = family ? padPrompt("fire") : "LMB";
     hudCache.clear?.();
   }
   window.addEventListener("keydown", (event) => {
@@ -740,6 +741,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.kit = String(kitMoves.length);
     ultButton.firstChild.textContent = t(gameMode === 'RELAY' ? 'relay.touch.ult' : 'touch.ult');
     hudRefs.dash = button("da-chip da-chip--dash", t("hud.dash"), () => { if (root.dataset.state === "PLAY") latch.dash = true; }, signal);
+    // Desktop 3v3: the attack is the bar's biggest key (art review 2026-11-30: the bar had no attack key). Held, it
+    // attacks the nearest rival like the touch attack key; the left mouse button on the field still aims by hand.
+    hudRefs.attack = button("da-chip da-chip--attack", "", () => {}, signal);
+    hudRefs.attack.append(el("span", "da-attack__name", t("relay.touch.basic")), el("span", "da-attack__key", padFamily ? padPrompt("fire") : "LMB"));
+    hudRefs.attack.hidden = gameMode !== "RELAY";
+    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; }, { signal });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) hudRefs.attack.addEventListener(type, () => { pointer.fire = false; }, { signal });
     hudRefs.guard = button("da-chip da-chip--guard", t("relay.guard"), () => { if (root.dataset.state === "PLAY") latch.guard = true; }, signal);
     hudRefs.guard.hidden = gameMode !== "RELAY";
     hudRefs.tacticalArt = button("da-chip da-chip--tactical", "", () => { if (root.dataset.state === "PLAY") latch.tactical = true; }, signal);
@@ -771,7 +779,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const resonance = sim?.getState().relay?.resonance ?? [];
     if (resonance.length) { hudRefs.resonance = resonanceStrip(resonance, {hint: false}); hudRefs.resonance.classList.add('da-hud__resonance'); hudRefs.team.appendChild(hudRefs.resonance); }
     left.appendChild(hudRefs.team);
-    bottom.append(hudRefs.switch, hudRefs.burst, hudRefs.controlMode, hudRefs.guard, hudRefs.tacticalArt, gauges, kit, hudRefs.dash, hudRefs.surge, hudRefs.ride);
+    bottom.append(hudRefs.switch, hudRefs.burst, hudRefs.controlMode, hudRefs.guard, hudRefs.tacticalArt, gauges, kit, hudRefs.dash, hudRefs.attack, hudRefs.surge, hudRefs.ride);
     hudRefs.banner = el("div", "da-banner");
     hudRefs.banner.hidden = true;
     // Track three: one tactical line under the rival strip (see tactical()).
@@ -1104,6 +1112,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === 'RELAY') {
       const meta = kit.ultimateCooldown > 0 ? `${Math.ceil(kit.ultimateCooldown)}s` : '80 TP';
       put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, meta);
+      put('ultCooling', hudRefs.ult, (node, v) => node.classList.toggle('is-cooling', v), kit.ultimateCooldown > 0);
       put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? meta : '');
       put('tultLabel', ultButton.firstChild, text, t('relay.touch.ult'));
       put('tultCooldown', ultButton, (node, value) => { setCool(node, value); node.classList.toggle('is-cooling', value > 0); }, Math.round(kit.ultimateCooldown / 12 * 50) / 50);
@@ -2781,8 +2790,6 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       best.textContent = t(gameMode === "TOURNAMENT" ? "select.best.T" : "select.best", { score: entry.bestScore.toLocaleString(), wins: entry.wins, runs: entry.runs });
       goal.textContent = t(entry.runs === 0 ? `goal.first.${gameMode}` : entry.wins === 0 ? `goal.win.${gameMode}` : 'goal.best', {score:entry.bestScore.toLocaleString()});
       start.disabled = gameMode === "RELAY" ? team.length < 3 : !partnerId;
-      spectate.hidden = Boolean(campaign) || gameMode !== "RELAY";
-      spectate.disabled = start.disabled;
       if (!drawer.hidden) renderDrawer();
     }
     const actions = el("div", "da-actions");
@@ -2797,11 +2804,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       else showBriefing();
     }, signal);
     start.dataset.autofocus = "1";
-    const spectate = button("da-btn da-btn--spectate", t("select.spectate"), () => {
-      commitSquadChoice();
-      void startMatch({ spectator: true });
-    }, signal);
-    actions.append(start, spectate, button("da-btn", t("select.back"), () => close(), signal));
+    // Owner 2026-12-01 (「AI觀戰拿掉」): the lobby no longer offers the AI-vs-AI spectate match; the in-match Auto key
+    // stays. The spectator engine is kept but unreachable from the lobby.
+    actions.append(start, button("da-btn", t("select.back"), () => close(), signal));
     // The head and the action bar stay put; only the body scrolls, with room
     // under its last card so the bar never covers it.
     const body = el("div", "da-panel__body");
