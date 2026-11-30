@@ -391,6 +391,7 @@ test("trial numbers: a partner's own raising profile changes its HP, damage and 
   const plain = fight();
   const raised = fight({ relayProfiles: { "frost-drake": { life: 1.2, melee: 1.25, ranged: 1.2, guard: 1.2, energy: 1.1, speed: 1.05 } } });
   assert.ok(Math.abs(raised.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.2) < 0.01, "life raises the fighter's HP");
+  assert.equal(raised.P.maxHp, raised.st.relay.team[0].maxHp, "including the one that starts on the floor");
   // A profile carries its stage bonus (成熟期 x1.05); the species layer already holds the stage, so it is divided out.
   const staged = fight({ relayProfiles: { "frost-drake": { life: 1.05 * 1.2, stage: 1.05 } } });
   assert.ok(Math.abs(staged.st.relay.team[0].maxHp / plain.st.relay.team[0].maxHp - 1.2) < 0.01, "the stage share is not counted twice");
@@ -425,6 +426,7 @@ test("trial species numbers: HP and damage follow the species, both sides alike;
   const ratio = (a, b) => relaySpeciesStats(a).hp / relaySpeciesStats(b).hp;
   const ids = strong.st.relay.team.map((e) => e.speciesId);
   assert.ok(Math.abs(hpOf(strong, 0) / hpOf(strong, 1) - ratio(ids[0], ids[1])) < 0.02, "team HP follows the species ratio");
+  assert.equal(strong.P.maxHp, hpOf(strong, 0), "the fighter on the floor starts with its own team entry's HP");
   const rival = strong.st.relay.rivals[0];
   const sameKind = RELAY_ROSTER.find((p) => p.speciesId === rival.speciesId);
   assert.ok(sameKind, "rival species is a roster species");

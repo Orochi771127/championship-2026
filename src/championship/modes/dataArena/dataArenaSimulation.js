@@ -5190,6 +5190,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const resonanceTeam = relayThirdId ? state.relay.team : state.relay.team.slice(0, 2);
     state.relay.resonance = factionResonance([...resonanceTeam.map(e => e.speciesId), ...relayCompanionSpecies].map(id => speciesTaxonomyForId(id)?.faction));
     state.relay.regenAt = 0;
+    // Trial: the fighter on the floor starts with its own team entry's HP (species and raising), not the body default.
+    if (pbRules) { const lead = state.relay.team[state.relay.active]; player.maxHp = player.hp = lead.maxHp; }
     state.tournament = { round: 0, status: 'INTRO', timer: 2, roundTime: 0, results: [], order: ['tide', 'flame', 'storm'] };
     state.rivals = [allRivals[0]];
     relayArena = createRelayArenaEvents({ map, grid, emit, now: () => state.time, bodies: () => [player, state.rivals[0]],
