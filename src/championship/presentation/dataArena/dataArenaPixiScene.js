@@ -1769,6 +1769,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const dasher = casterBody(event); let dashGrace = 3;
               const hopCue = pbMoveBody(event.moveId)?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+                beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);

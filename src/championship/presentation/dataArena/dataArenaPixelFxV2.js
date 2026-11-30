@@ -1332,8 +1332,16 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, melee = false, follow = null }) {
+    release({ x, y, angle = 0, moveId, melee = false, follow = null, beamHeld = false }) {
       const script = scriptFor(moveId);
+      // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
+      // travels along it, so a held beam gets the muzzle flash only.
+      if (beamHeld) {
+        const pk = normalizePalKey(resolveMoveSpecV2(moveId).paletteKey);
+        spawnP({ shape: "glow", x, y, size: 20, size1: 36, pal: pk, add: true, life: 0.26 });
+        spawnP({ shape: "star", x, y, size: 22, size1: 4, rot: angle, pal: "white", add: true, life: 0.24 });
+        stats.releases++; return;
+      }
       if (script) { script.release?.({ x, y, follow, angle }); stats.releases++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);

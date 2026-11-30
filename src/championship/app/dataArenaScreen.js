@@ -2338,7 +2338,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Badges, the matchup and the skill chips run the card's full width under the portrait row.
       card.append(art, body, change, tags);
       const matchup = taxonomy ? elementMatchup(taxonomy.element) : null;
-      if (matchup) card.append(el("p", "da-matchup", withElementStrength(taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
+      // Owner 2026-11-30: the 3v3 card shows the moves; the matchups live in the element chart (its button stays).
+      if (matchup && gameMode !== "RELAY") card.append(el("p", "da-matchup", withElementStrength(taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
         beats: taxonomyText(`element.${matchup.beats}`), beatenBy: taxonomyText(`element.${matchup.beatenBy}`) }), strength)));
       if (gameMode === "RELAY") card.appendChild(skillChips(id));
       return card;

@@ -1294,6 +1294,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     // Rift resonance: a player hit on a rival may land critical (x1.5) one time in ten.
     if (relayMode && isRival(target) && resonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', x, y }); }
+    if (target === player && attackerBody && rivalResonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', side: 'rival', x, y }); }
+    if (pbRules && attackerBody && attackerBody !== player) amount *= rivalDealtScale(false);
     const effectiveOnHit = onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
       ? inferMoveAilment(moveId, element, attackElement, move, { isBasic })
       : null);
@@ -1601,7 +1603,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       // A burst 時輪 bloodline shortens its cooldowns (awakening raising, 2026-11-02).
       const castBurst = relayMode && caster === player ? burstOfBody(player) : null;
       const scale = caster === player ? stat.cooldownScale * (resonant('IRON') ? TAXONOMY_RESONANCE.IRON.cooldownPercent / 100 : 1)
-        * (castBurst?.phase === 'BURST' ? castBurst.cooldownScale / (castBurst.overLimit ? 1 + OVER_LIMIT_RULES.speedBonus : 1) : 1) : 1;
+        * (castBurst?.phase === 'BURST' ? castBurst.cooldownScale / (castBurst.overLimit ? 1 + OVER_LIMIT_RULES.speedBonus : 1) : 1)
+        : rivalResonant('IRON') ? TAXONOMY_RESONANCE.IRON.cooldownPercent / 100 : 1;
       const barrierPenalty = relayMode && move.type === "BARRIER" ? (caster.barrierStreak ?? 0) * GUARD_RULES.barrierEscalateStep : 0;
       if (relayMode && move.type === "BARRIER") caster.barrierStreak = Math.min(GUARD_RULES.maxBarrierEscalate, (caster.barrierStreak ?? 0) + 1);
       caster.cooldowns[moveId] = (move.cooldown ?? 0) * scale + barrierPenalty;
@@ -2116,6 +2119,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const burstSnapshot = b => b ? { phase: b.phase, gauge: Math.round(b.gauge), tier: b.tier, form: b.form, startedAt: b.startedAt, via: b.via,
     bloodline: b.bloodline, manual: b.manual, warn: b.phase === 'CHARGING' && b.gauge >= BURST_BATTLE_RULES.warnGauge,
     overLimit: b.overLimit, until: b.phase === 'BURST' || b.phase === 'EXHAUSTED' ? b.until : null } : null;
+  const rivalResonant = (key) => pbRules && (state.relay?.rivalResonance?.includes(key) ?? false);
+  const rivalTakenScale = () => (rivalResonant('LUMEN') ? TAXONOMY_RESONANCE.LUMEN.damageTakenPercent / 100 : 1) * (rivalResonant('TRI') ? 100 / TAXONOMY_RESONANCE.TRI.defensePercent : 1);
+  const rivalDealtScale = (ultimate) => (rivalResonant('TRI') ? TAXONOMY_RESONANCE.TRI.attackPercent / 100 : 1) * (ultimate && rivalResonant('RIFT') ? TAXONOMY_RESONANCE.RIFT.signaturePercent / 100 : 1);
   const playerTakenScale = () => (resonant('LUMEN') ? TAXONOMY_RESONANCE.LUMEN.damageTakenPercent / 100 : 1) * (resonant('TRI') ? 100 / TAXONOMY_RESONANCE.TRI.defensePercent : 1);
   const playerDealtScale = ultimate => (resonant('TRI') ? TAXONOMY_RESONANCE.TRI.attackPercent / 100 : 1) * (ultimate && resonant('RIFT') ? TAXONOMY_RESONANCE.RIFT.signaturePercent / 100 : 1);
   // The taxonomy element an elemental hit from this caster carries; physical hits carry none.
@@ -4038,6 +4044,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function damageRival(rival, amount, cause, { guardBreak = false, actionId = null } = {}) {
     if (rival.hp <= 0 || !rival.active) return false;
+    if (pbRules) amount *= rivalTakenScale();
     if (rival.invulnerable > 0 && cause !== "BURN") return false;
     if (relayMode && rival.decoy && rival.decoy.hp > 0 && cause !== "BURN" && cause !== "WATER" && cause !== "WEATHER") {
       rival.decoy.hp -= amount;
@@ -4156,8 +4163,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     rival.goal = plan.goal;
   }
 
+  // Trial: the rival walks at full speed and aims nearer the player's auto mode on normal and hard (the player's
+  // auto fighter leads its shots with no spread; normal used to miss by 58 px and walk at 0.9 and lost almost every
+  // match). Easy keeps its handicaps. The public rules keep the shared table.
+  const TRIAL_AI_OVERRIDES = Object.freeze({ easy: {}, normal: { aimError: 22, lead: 0.62, movement: 1, dodgeChance: 0.46, decision: 0.22, choiceNoise: 0.3 }, hard: { aimError: 14, lead: 0.7, movement: 1 } });
+  function rivalDifficulty() {
+    const base = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
+    return pbRules ? { ...base, ...(TRIAL_AI_OVERRIDES[state.aiDifficulty] ?? TRIAL_AI_OVERRIDES.normal) } : base;
+  }
   function rivalPickMove(rival, d, incomingThreat = false) {
-    const diff = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
+    const diff = rivalDifficulty();
     const ultimateReady = relayMode
       ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[rival.kit.ultimate] > 0)
       : rival.ult >= DATA_ARENA_ENERGY.ultMax;
@@ -4192,7 +4207,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (state.reviewHoldRivals === true) { rival.vx = rival.vy = 0; stepKnock(rival); return; }
     // Review and tests only: a puppet rival makes no decisions but finishes the moves it is given (cast, dash, beam).
     if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival)); if (!rival.lunge) stepKnock(rival); return; }
-    const diff = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
+    const diff = rivalDifficulty();
     tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival));
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     if (pbRules && stepHomeRun(rival)) return;
@@ -4999,6 +5014,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       relay.regenAt = t.roundTime;
       if (player.hp < player.maxHp) { player.hp = Math.min(player.maxHp, player.hp + player.maxHp * TAXONOMY_RESONANCE.LUMEN.regenPercent / 100); emit({ type: 'RESONANCE_REGEN', x: player.x, y: player.y }); }
     }
+    const activeRival = state.rivals[0];
+    if (rivalResonant('LUMEN') && activeRival?.hp > 0 && t.roundTime - (relay.rivalRegenAt ?? 0) >= TAXONOMY_RESONANCE.LUMEN.regenSeconds) {
+      relay.rivalRegenAt = t.roundTime;
+      if (activeRival.hp < activeRival.maxHp) { activeRival.hp = Math.min(activeRival.maxHp, activeRival.hp + activeRival.maxHp * TAXONOMY_RESONANCE.LUMEN.regenPercent / 100); emit({ type: 'RESONANCE_REGEN', side: 'rival', x: activeRival.x, y: activeRival.y }); }
+    }
     // Cooldowns tick on the bench; PbRank 6s Bench Cleanse purifies lingering ailments off-field!
     relay.team.forEach((entry, i) => {
       if (i !== relay.active) {
@@ -5408,6 +5428,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Faction resonance (Owner 2026-10-29) from the 3-partner relay squad plus any companions the caller names.
     const resonanceTeam = relayThirdId ? state.relay.team : state.relay.team.slice(0, 2);
     state.relay.resonance = factionResonance([...resonanceTeam.map(e => e.speciesId), ...relayCompanionSpecies].map(id => speciesTaxonomyForId(id)?.faction));
+    // Trial (the reference's rules are the same for both sides): the rival team lights its own resonance from its factions.
+    state.relay.rivalResonance = pbRules ? factionResonance(state.relay.rivals.map((r) => speciesTaxonomyForId(r.speciesId)?.faction)) : [];
+    state.relay.rivalRegenAt = 0;
     state.relay.regenAt = 0;
     // Trial: the fighter on the floor starts with its own team entry's HP (species and raising), not the body default.
     if (pbRules) { const lead = state.relay.team[state.relay.active]; player.maxHp = player.hp = lead.maxHp; }
