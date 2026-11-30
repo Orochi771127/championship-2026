@@ -189,7 +189,7 @@ test("trial: after a knock-out the player picks who comes in, else the best matc
   pick.P.hp = 0;
   pick.sim.step({});
   assert.ok(pick.sim.getSnapshot().relay.choosing, "a choose window opens");
-  for (let f = 0; f < 50; f++) pick.sim.step(f === 10 ? { switchPartner: 3 } : {});
+  for (let f = 0; f < 60 * 4 && pick.st.relay.active === 0; f++) pick.sim.step(f === 10 ? { switchPartner: 3 } : {});
   assert.equal(pick.st.relay.active, 2, "the picked bench slot comes in");
 
   const auto = fight(); stage(auto, 300);
@@ -476,4 +476,42 @@ test("trial element matchups: effective x2, resisted x0.5 (the reference's stren
     assert.ok(Math.abs(w / n - up) < 0.06 * up, `${rules}: effective x${up} (${(w / n).toFixed(2)})`);
     assert.ok(Math.abs(t / n - down) < 0.06, `${rules}: resisted x${down} (${(t / n).toFixed(2)})`);
   }
+});
+
+test("trial knock-out sequence (PB): the one still standing runs home, the next is sent in at its own end, both start apart", () => {
+  const ctx = fight(); stage(ctx, 120);
+  ctx.st.reviewPuppetRivals = false;
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-062", ...ctx.P.kit.moves.slice(1)] };
+  ctx.R.hp = 0;
+  const koAt = ctx.st.time, events = [];
+  let pairingAt = null, runningCast = false;
+  for (let f = 0; f < 60 * 6 && pairingAt === null; f++) {
+    const running = Boolean(ctx.st.player.homeRun);
+    ctx.sim.step(f % 20 === 0 ? { cast: 0, aimX: 900, aimY: 300 } : {});
+    const evs = ctx.sim.drainEvents(); events.push(...evs);
+    if (running && evs.some((e) => e.type === "CAST" && e.casterId === ctx.P.id)) runningCast = true;
+    if (evs.some((e) => e.type === "RELAY_PAIRING")) pairingAt = ctx.st.time;
+  }
+  const run = events.find((e) => e.type === "RELAY_HOME_RUN");
+  assert.ok(run && run.side === "player", "the player's fighter runs home");
+  assert.equal(runningCast, false, "no move while running home");
+  assert.ok(pairingAt !== null, "the next rival is sent in");
+  assert.ok(pairingAt - koAt >= 2.5, `no sooner than 2.5 s after the knock-out (${(pairingAt - koAt).toFixed(2)})`);
+  const P = ctx.st.player, R = ctx.st.rivals[0];
+  assert.ok(Math.hypot(P.x - run.x, P.y - run.y) < 12, "the player stands on its own end");
+  assert.ok(Math.hypot(P.x - R.x, P.y - R.y) > 500, "the two start far apart");
+  assert.equal(ctx.st.projectiles.length + ctx.st.zones.length, 0, "the field is cleared");
+  assert.ok(P.ai.attackDelay >= 0.8 && R.attackDelay >= 0.45, "the newcomer may attack after 0.5 s, the one that stayed after 0.83 s");
+});
+
+test("classic knock-outs are unchanged: no run home, the next rival comes in after 1.1 s where it spawns", () => {
+  const ctx = fight({ rules: "classic" }); stage(ctx, 120);
+  ctx.R.hp = 0;
+  let pairing = false, runs = 0, nextAt = null;
+  for (let f = 0; f < 60 * 3 && nextAt === null; f++) {
+    ctx.sim.step({});
+    for (const e of ctx.sim.drainEvents()) { if (e.type === "RELAY_PAIRING") pairing = true; if (e.type === "RELAY_HOME_RUN") runs++; if (e.type === "RELAY_RIVAL") nextAt = ctx.st.time; }
+  }
+  assert.equal(pairing, false); assert.equal(runs, 0);
+  assert.ok(nextAt !== null && ctx.st.player.homeRun === undefined, "the next rival is in without a run home");
 });

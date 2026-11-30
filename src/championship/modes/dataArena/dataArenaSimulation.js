@@ -122,8 +122,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const speciesOf = (body) => relaySpeciesStats(statSpeciesOf(body));
   const trialSpeciesWalk = (body) => pbRules ? speciesOf(body).spd : 1;
   const trialSpeciesTp = (body) => pbRules ? speciesOf(body).tp : 1;
-  // Trial HP: one base for every species (the roster's usual 135), times the species' own HP ratio.
-  const TRIAL_BASE_HP = 135;
+  // Trial HP: one base for every species, times the species' own HP ratio. The base is set to the reference's pace:
+  // a PB practice 3v3 measured 2026-11-30 lost about 2.0 HP bars a minute a side, ours 2.7 at 135 (Owner 「照pb」).
+  const TRIAL_BASE_HP = 180;
   const trialHp = (speciesId) => TRIAL_BASE_HP * relaySpeciesStats(speciesId).hp * DATA_ARENA_RELAY.playerHpScale;
   const walkScaleOf = (id) => {
     if (!pbRules) return 1;
@@ -1022,6 +1023,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function updatePlayer(input) {
     player.stateTime += DT;
+    if (pbRules && stepHomeRun(player)) return;
     player.invulnerable = Math.max(0, player.invulnerable - DT);
     player.dashGrace = Math.max(0, player.dashGrace - DT);
     player.hitFlash = Math.max(0, player.hitFlash - DT);
@@ -1459,7 +1461,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
     if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || caster.recovery > 0))) return false;
-    if (pbRules && moveInPlay(caster)) return false;
+    if (pbRules && (moveInPlay(caster) || caster.homeRun)) return false;
     if ((caster.cooldowns[moveId] ?? 0) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
@@ -4063,6 +4065,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const diff = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
     tickKit(rival, rival.tier.energyRegen * trialSpeciesTp(rival));
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
+    if (pbRules && stepHomeRun(rival)) return;
     const d = distance(rival.x, rival.y, player.x, player.y) || 1;
     if (Math.abs(player.x - rival.x) > 6 && !rival.cast) rival.facing = player.x > rival.x ? 1 : -1;
     // Dodge: react to a shot or zone heading our way using PbRank projectile-intercept math.
@@ -4760,6 +4763,61 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
   }
+  // Trial (PB, Owner 2026-11-30 「照pb」; read from the reference's send-in code): every new pairing after a
+  // knock-out starts from the two ends. The fighter still standing runs back to its own end (the reference's
+  // "scurry") and cannot act; the next one is sent in at the other end once the runner is home; then the newcomer may
+  // attack after 0.5 s and the one that stayed after 0.83 s (30 / 50 ticks), and both walk in again. Measured on the
+  // reference: 4.8-6.3 s from a knock-out to the next hit. The camera's duel framing widens to show both ends.
+  // The next one is sent in no sooner than PAIRING_MIN after the knock-out (the reference: knock-out caption and
+  // recall, then the camera pulls out; its next fighter showed 2.7-5.3 s after the knock-out).
+  const HOME_RUN_SPEED = 300, HOME_RUN_MAX = 3, NEWCOMER_HOLD = 0.5, STAYER_HOLD = 0.83, PAIRING_MIN = 2.5;
+  const homeSpot = (body) => (body === player ? at(map.playerSpawn) : at(map.rivalSpawn ?? map.bossSpawn));
+  function beginHomeRun(body, side) {
+    if (!body || body.hp <= 0) return;
+    const spot = homeSpot(body);
+    Object.assign(body, { cast: null, lunge: null, action: null, approach: null, flurry: null, backstab: null, grabSlam: null, tkSlam: null,
+      leapSlam: null, burrow: null, intent: null, homeRun: { x: spot.x, y: spot.y, t: 0, arrived: false } });
+    if (body.beam) endBeam(body.beam, "HOME_RUN");
+    removeTelegraph(`cast:${body.id}`);
+    emit({ type: 'RELAY_HOME_RUN', side, fromX: body.x, fromY: body.y, x: spot.x, y: spot.y });
+  }
+  /** Runs the body home; true while the run owns it (also once home, until the next pairing begins). */
+  function stepHomeRun(body) {
+    const run = body?.homeRun;
+    if (!run) return false;
+    if (run.arrived) { body.vx = body.vy = 0; return true; }
+    run.t += DT;
+    const dx = run.x - body.x, dy = run.y - body.y, d = Math.hypot(dx, dy);
+    if (d < 10 || run.t > HOME_RUN_MAX) {
+      if (d >= 10) { body.x = run.x; body.y = run.y; } // held up behind cover: it gets there
+      body.vx = body.vy = 0; run.arrived = true; return true;
+    }
+    const field = body === player ? player.ai?.field : body.field;
+    let dir = { x: dx / d, y: dy / d };
+    if (field && !hasSight(body.x, body.y, run.x, run.y)) { field.update(run.x, run.y, DT, 0.5); dir = field.direction(body.x, body.y) ?? dir; }
+    const step = Math.min(d, HOME_RUN_SPEED * DT);
+    body.vx = dir.x * HOME_RUN_SPEED; body.vy = dir.y * HOME_RUN_SPEED; body.kbx = body.kby = 0;
+    moveBody(body, dir.x * step, dir.y * step, movementKind(body));
+    if (Math.abs(dir.x) > 0.1) body.facing = dir.x >= 0 ? 1 : -1;
+    return true;
+  }
+  const runnerHome = (body) => !body?.homeRun || body.homeRun.arrived;
+  /** The next pairing: the newcomer stands on its own end, the field is cleared, both are held a moment. */
+  function trialBeginPairing(newcomer) {
+    const rival = state.rivals[0];
+    for (const beam of state.beams) { beam.dead = true; if (beam.caster.beam === beam) beam.caster.beam = null; }
+    state.beams.length = 0;
+    state.projectiles.length = 0; state.zones.length = 0; state.telegraphs.length = 0; state.shockwaves.length = 0; state.groundSpikes.length = 0;
+    const spot = homeSpot(newcomer);
+    Object.assign(newcomer, { x: spot.x, y: spot.y, vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, action: null, approach: null, intent: null });
+    for (const body of [player, rival]) if (body) Object.assign(body, { homeRun: null, recovery: 0, hitstun: 0, approach: null, intent: null });
+    const stayer = newcomer === player ? rival : player;
+    const hold = (body, seconds) => { if (!body) return; if (body === player) { if (player.ai) player.ai.attackDelay = Math.max(player.ai.attackDelay ?? 0, seconds); } else body.attackDelay = Math.max(body.attackDelay ?? 0, seconds); };
+    hold(newcomer, NEWCOMER_HOLD); hold(stayer, STAYER_HOLD);
+    if (player.ai) player.ai.calledMove = null;
+    kitBuffer = null;
+    emit({ type: 'RELAY_PAIRING', newcomer: newcomer === player ? 'player' : 'rival', x: spot.x, y: spot.y });
+  }
   function updateRelay() {
     const relay = state.relay, t = state.tournament;
     if (t.status === 'INTRO') { t.timer -= DT; if (t.timer <= 0) { t.status = 'FIGHT'; state.rivals[0].active = true; emit({ type: 'ROUND_START', round: 0 }); } return; }
@@ -4856,7 +4914,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const rival = state.rivals[0];
     stepArenaBurst(player, burstOfBody(player), 'player'); stepArenaBurst(rival, rival.burst, 'rival');
     if (player.hp <= 0) {
-      if (relay.playerDownAt === null) relay.fainted = (relay.fainted ?? 0) + 1;
+      if (relay.playerDownAt === null) { relay.fainted = (relay.fainted ?? 0) + 1; if (pbRules && rival.hp > 0) beginHomeRun(rival, 'rival'); }
       relay.playerDownAt ??= state.time;
       player.cast = player.lunge = player.action = null; removeTelegraph(`cast:${player.id}`);
       if (pbRules) {
@@ -4868,19 +4926,21 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           relay.choosing = { left: Math.max(0, KO_CHOOSE_SECONDS - wait), slots: bench.map(({ i }) => i), autoSlot: relayAutoPickSlot(bench) };
         }
         const picked = relay.chosenSlot ?? null;
-        const ready = bench.length <= 1 ? wait >= DATA_ARENA_RELAY.knockoutSeconds : (picked !== null && wait >= 0.6) || wait >= KO_CHOOSE_SECONDS;
+        const ready = runnerHome(rival) && wait >= PAIRING_MIN && (bench.length <= 1 || picked !== null || wait >= KO_CHOOSE_SECONDS);
         if (ready && bench.length) {
           const slot = picked ?? relay.choosing?.autoSlot ?? bench[0].i;
           relay.choosing = null; relay.chosenSlot = null;
           switchRelayPlayer(true, slot);
+          trialBeginPairing(player);
         }
       } else if (state.time - relay.playerDownAt >= DATA_ARENA_RELAY.knockoutSeconds) switchRelayPlayer(true);
     }
     if (rival.hp <= 0) {
+      if (relay.enemyDownAt === null && pbRules && player.hp > 0) beginHomeRun(player, 'player');
       relay.enemyDownAt ??= state.time;
       rival.cast = rival.lunge = rival.action = null; removeTelegraph(`cast:${rival.id}`);
       const nextRivalIdx = relay.rivals.findIndex((r, idx) => idx !== relay.enemyIndex && r.hp > 0);
-      if (nextRivalIdx >= 0 && state.time - relay.enemyDownAt >= DATA_ARENA_RELAY.knockoutSeconds) {
+      if (nextRivalIdx >= 0 && state.time - relay.enemyDownAt >= (pbRules ? PAIRING_MIN : DATA_ARENA_RELAY.knockoutSeconds) && (!pbRules || runnerHome(player))) {
         relay.enemyIndex = nextRivalIdx; relay.enemyDownAt = null;
         const nextRival = relay.rivals[nextRivalIdx];
         nextRival.active = true; nextRival.invulnerable = 0.5;
@@ -4888,6 +4948,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         nextRival.counterTimer = 0; nextRival.flurry = null; nextRival.backstab = null; nextRival.approach = null;
         triggerSwitchHazard(nextRival, 'rival');
         state.rivals = [nextRival];
+        if (pbRules) trialBeginPairing(nextRival);
         state.score += 1000; emit({ type: 'RELAY_RIVAL', rivalId: nextRival.definitionId, speciesId: nextRival.speciesId, enemyIndex: nextRivalIdx, x: nextRival.x, y: nextRival.y });
         emit({ type: 'DEPLOY_SHIELD', casterId: nextRival.id, team: 'rival', x: nextRival.x, y: nextRival.y, duration: nextRival.invulnerable });
         // A Journey zone stage offers a three-choice buff between waves; the relay pauses on it.
