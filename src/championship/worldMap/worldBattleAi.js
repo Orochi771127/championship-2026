@@ -64,7 +64,9 @@ export function createWorldBrains(ctx) {
     b.danger = null;
     for (const mark of state.telegraphs) {
       if (mark.resolved || mark.team === self.team || (mark.team !== 'W' && !ctx.hostile(self, { team: mark.team }))) continue;
-      if (mark.hitsAt - b.now > rules.partner.dodgeLead + 0.4 || !insideMark(mark, self, 6)) continue;
+      // A wide mark takes longer to walk out of, so it is left earlier.
+      const lead = Math.max(rules.partner.dodgeLead + 0.4, (mark.radius || mark.halfWidth * 2 || 60) / (self.speed * 1.3) + 0.45);
+      if (mark.hitsAt - b.now > lead || !insideMark(mark, self, 6)) continue;
       if (!b.danger || mark.hitsAt < b.danger.hitsAt) b.danger = mark;
     }
     return b.danger !== null;

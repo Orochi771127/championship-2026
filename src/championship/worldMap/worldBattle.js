@@ -400,7 +400,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     }
     const cast = body.cast;
     if (!cast) return;
-    if (!cast.move) stepAttack(body);
+    if (!cast.move) stepAttack(body, dt);
     else if (!cast.released && state.time >= cast.releaseAt) { cast.released = true; releaseMove(body); }
     if (body.cast === cast && state.time >= cast.endAt) body.cast = null;
   }
@@ -429,7 +429,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const pace = paceOf(body), now = state.time, angle = Math.atan2(target.y - body.y, target.x - body.x);
     const beats = spec.beats.map(beat => {
       const hitsAt = now + beat.at * pace;
-      return { spec: beat, hitsAt, showAt: hitsAt - Math.min(beat.at, beat.lead ?? 1.25) * pace, lockAt: beat.lock === undefined ? -Infinity : hitsAt - beat.lock * pace, mark: null, done: false, leapt: false };
+      return { spec: beat, hitsAt, showAt: hitsAt - Math.min(beat.at, beat.lead ?? beat.at) * pace, lockAt: beat.lock === undefined ? -Infinity : hitsAt - beat.lock * pace, mark: null, done: false, leapt: false };
     });
     const strikeEnd = beats[beats.length - 1].hitsAt + 0.4;
     const gapRule = body.kind === 'BOSS' ? rules.boss.attackGap : rules.elite.attackGap;
@@ -446,7 +446,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     emit({ type: 'WINDUP', sourceId: body.id, kind: body.kind, attackId: id, tell: spec.tell, x: body.x, y: body.y, angle, warn: beats[0].hitsAt - now, total: strikeEnd - now, beats: beats.length, weight: spec.weight });
     return true;
   }
-  function stepAttack(body) {
+  function stepAttack(body, dt) {
     const cast = body.cast, spec = rules.attacks[cast.attackId], foe = bodyById(cast.targetId);
     if (alive(foe)) { cast.tx = foe.x; cast.ty = foe.y; }
     for (let index = 0; index < cast.beats.length; index++) {
@@ -459,9 +459,13 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
         body.attackAngle = spot.angle;
         if (Math.abs(Math.cos(spot.angle)) > 0.2 && b.shape !== 'RING') body.facing = Math.sign(Math.cos(spot.angle));
       } else if (beat.mark && !beat.mark.resolved && state.time < beat.lockAt) {
-        // Still following: the mark commits only at its lock time.
+        // Still following, at a creep: the mark commits only at its lock time.
         placeBeat(body, cast, b, spot);
-        beat.mark.x = spot.x; beat.mark.y = spot.y; beat.mark.angle = spot.angle; body.attackAngle = spot.angle;
+        const mark = beat.mark, dx = spot.x - mark.x, dy = spot.y - mark.y, far = Math.hypot(dx, dy), step = rules.tracking.chase * dt;
+        if (far <= step) { mark.x = spot.x; mark.y = spot.y; } else { mark.x += dx / far * step; mark.y += dy / far * step; }
+        const turn = Math.atan2(Math.sin(spot.angle - mark.angle), Math.cos(spot.angle - mark.angle)), swing = rules.tracking.swing * dt;
+        mark.angle += Math.abs(turn) <= swing ? turn : Math.sign(turn) * swing;
+        body.attackAngle = mark.angle;
       }
       // A leap leaves the ground just before its circle lands and comes down on it.
       if (b.leap && beat.mark && !beat.leapt && state.time >= beat.hitsAt - 0.32) {

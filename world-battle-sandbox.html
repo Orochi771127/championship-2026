@@ -190,7 +190,7 @@
         const shape = grow => {
           ctx.beginPath();
           if (mark.shape === "CIRCLE") ctx.arc(px, py, mark.radius * grow * scale, 0, 7);
-          else if (mark.shape === "RING") { ctx.arc(px, py, mark.radius * scale, 0, 7); ctx.arc(px, py, mark.inner * scale, 0, 7, true); }
+          else if (mark.shape === "RING") { ctx.arc(px, py, mark.radius * scale, 0, Math.PI * 2); ctx.moveTo(px + mark.inner * scale, py); ctx.arc(px, py, mark.inner * scale, 0, Math.PI * 2, true); }
           else if (mark.shape === "CONE") { ctx.moveTo(px, py); ctx.arc(px, py, mark.radius * grow * scale, mark.angle - mark.spread, mark.angle + mark.spread); ctx.closePath(); }
           else { const c = Math.cos(mark.angle), n = Math.sin(mark.angle), w = mark.halfWidth * scale, l = mark.length * grow * scale; ctx.moveTo(px - n * w, py + c * w); ctx.lineTo(px + n * w, py - c * w); ctx.lineTo(px + c * l + n * w, py + n * l - c * w); ctx.lineTo(px + c * l - n * w, py + n * l + c * w); ctx.closePath(); }
         };

@@ -162608,11 +162608,11 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "176c2b3e1354cd48c30525d05b88a513f485c411fee59c025b6ec4adeab8ecbd"
+      "sha256": "0ce6b9e77f4c3ad1c2d96ad03b285533aac8a30ee67b81414196ea8945fc4370"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",
-      "sha256": "486fa1e3d76dcbb52ac6c456e1a8306545ad3e60b42ed2a751848b048e3e9462"
+      "sha256": "8db828ec627aac45952afc20c6008572ac355fe1c4d553f0587db3265706396d"
     },
     {
       "path": "src/championship/worldMap/worldBattleFx.js",
@@ -162632,7 +162632,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattleRules.js",
-      "sha256": "1d030fe7366d8256ca8f5490496e27868c54a9a66f858cc3d90b6daf79796531"
+      "sha256": "cf87347910d0897a3a764b9034590f256791ca114eae126ed584b690173c99ab"
     },
     {
       "path": "src/championship/worldMap/worldBehavior.js",

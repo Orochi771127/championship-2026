@@ -58,7 +58,9 @@ export const WORLD_BATTLE_RULES = Object.freeze({
   //   aim     TARGET (under the foe), SELF, AIM (from the body toward the foe), MARCH
   //           (a circle `ahead` px down the aim line)
   //   lead    seconds before it lands that its mark appears (default: the whole wait)
-  //   lock    the mark FOLLOWS the foe until this long before it lands, then commits.
+  //   lock    the mark creeps after the foe (tracking.chase px/s, or turns tracking.swing
+  //           rad/s) until this long before it lands, then commits. A foe who keeps
+  //           walking gets out; one who steps aside and stops is caught up.
   //           No `lock`: the mark is placed once and never moves.
   //   turn    radians off the aim line (mirrored at random per attack)
   //   fixed   keep the aim the attack started with (sweeps, crosses)
@@ -93,7 +95,7 @@ export const WORLD_BATTLE_RULES = Object.freeze({
     // Two slams that follow the foe, then a long hold before the big one round itself.
     TRIPLE_SLAM: { tell: 'RAISE', range: [0, 300], spent: 1.6, weight: 3, beats: [
       { shape: 'CIRCLE', at: 1.15, radius: 84, lock: 0.35, damage: 36 },
-      { shape: 'CIRCLE', at: 1.95, lead: 0.7, radius: 96, lock: 0.3, damage: 40 },
+      { shape: 'CIRCLE', at: 1.95, lead: 0.8, radius: 80, damage: 40 },
       { shape: 'CIRCLE', aim: 'SELF', at: 3.05, lead: 1.0, radius: 190, damage: 58 }] },
     // It holds the swing and keeps turning with the foe until the last third of a second.
     DELAYED_CLEAVE: { tell: 'HOLD', range: [0, 240], spent: 1.3, weight: 3, beats: [{ shape: 'CONE', at: 2.1, radius: 280, spread: 0.95, lock: 0.32, damage: 62 }] },
@@ -133,6 +135,8 @@ export const WORLD_BATTLE_RULES = Object.freeze({
   // How many of its kind's attacks one body knows; a boss learns one more at each phase.
   attackKit: Object.freeze({ ELITE: 3, BOSS: 5, bossPerPhase: 1 }),
   spentBonus: 1.25,
+  // How fast a tracking mark follows: slower than a tamer walks (118 px/s), so walking away works.
+  tracking: Object.freeze({ chase: 40, swing: 0.7 }),
 
   // Staying longer makes the zone harder (Owner: 「要讓玩家懂得知難而退」).
   danger: Object.freeze({ every: 120, max: 10, packGrowth: 3, ambushSize: [3, 5], ambushRange: [230, 320], eliteAmbushFrom: 4 }),
