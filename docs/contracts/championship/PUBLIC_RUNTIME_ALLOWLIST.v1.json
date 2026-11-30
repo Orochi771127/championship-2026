@@ -163984,7 +163984,7 @@
     },
     {
       "path": "src/championship/worldMap/worldFodderArt.js",
-      "sha256": "e47b51674dd7f2994e4e35e0471f6fe51372e604d5389d6c07759071e4efa82f"
+      "sha256": "8181700bed8ff2fb07d12a612f9d453a5230074e56e16e5af638a19789a6e707"
     },
     {
       "path": "assets/production/characters/field-minions-cc0-r1/slime.png",
@@ -164009,6 +164009,242 @@
     {
       "path": "assets/production/characters/field-minions-cc0-r1/beast.png",
       "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/axolotl.png",
+      "sha256": "8286f472bf46e2b9e3fea4bf15a368dc30b15ef0d780b095e5df023a2b6bd26c"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/axolotl-blue.png",
+      "sha256": "cb36fe161b395be510d2844011ead66b20868a931d0df60bedafdd4ff267d47b"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/bamboo.png",
+      "sha256": "89563b60160c261861b445cd93803beea5e68df21fd032b68c89622421fe7e9b"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/bamboo-yellow.png",
+      "sha256": "801a87dbc1c33ea154383f9fd78112e99d5ac3e417601316a61666f190aff4f3"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/bat-blue.png",
+      "sha256": "e08c320590ca7b2052d15b76159740f99f2d929e3444e81eeeebacf6ea5ade4c"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/bat-yellow.png",
+      "sha256": "849e18c465ca93d146e94793f490fea7596831a0abbdcc53015a2124b906e6a2"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/bear.png",
+      "sha256": "f4da7b71149dbf9ad90b17106692c9747f1a332704514aee17bd0563db41c686"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/beast-grey.png",
+      "sha256": "ceb63bbcbed353c7326f4c79e59b4a992062186a51a37ee6fe6805a5b5b986cd"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/butterfly.png",
+      "sha256": "2bce0109569bb24454c78636e93cf97dbae40bbef645af0bc175e62ded0e818c"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/butterfly-blue.png",
+      "sha256": "35855c05086fa6ff5f161ed8ed6ac640cfc6d0234bbc418fafda329d0cf23a1e"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/cyclops.png",
+      "sha256": "1f72bfeb41ed428faafe25aa6326185cd97874455a913f8849cefcfae5c0fd94"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/cyclops-green.png",
+      "sha256": "0c19d96910e89f264b4c2b48dd2fee5ff995eaedea12494dd808dd22b920cbbb"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/dragon.png",
+      "sha256": "ce4b37aedb75fc928d5847b2863974165b13cdafea721b5def1c932d00300222"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/dragon-yellow.png",
+      "sha256": "4c64533f4b3b339876700b650bb0dcd745bdaf676db36234678e1ca93f8b1a60"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/eye.png",
+      "sha256": "21c7de8b33acd7817f2994530baed80e5ef7db632f2bfb7790295a4c3ef1b603"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/eye-red.png",
+      "sha256": "f9951eee54e220064860653626170ee1752a7df4e631f21004f67a267f0d723b"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/fish.png",
+      "sha256": "3e15a411964666746113bc245f9dfd9a5b34c0c8f6f5ef20588bf98c5f7f178e"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/fish-red.png",
+      "sha256": "7c0b7f575eb65d50ac0ee03cab3fc52ce5a40e55cf09a6cd12341307018f0232"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/flame.png",
+      "sha256": "5c1a5e3fd4d42df6f18c81efb55bfa35e11d7958b604a70073e43ab92a1621b0"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/flame-blue.png",
+      "sha256": "d6cc9b3211972f1191501993147570cfa34f24ebf36425040b33f44785c12df3"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/heart-green.png",
+      "sha256": "73e41abf5dcea6d2e2e235a712976a77a438ea145483ae5f940571d01ca0c5a4"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/heart-red.png",
+      "sha256": "45abe604b4ecf84a3255fa60178d0f1db0a0ac7b22c66a95727660d33cf282eb"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/kappa-green.png",
+      "sha256": "fefcd6bb32dd6e310318cc37afc40fad6d0ea7af7502a8ec013598daa7e462c6"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/kappa-red.png",
+      "sha256": "f655c14259e8783f1e308c6de624b80f53611c1f8ccfbffa0b3a274b9a55da22"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/lantern-green.png",
+      "sha256": "12f24ada89ffcb72aeac97237bb5e2986659c6d9246f16aea62af5dd64a069b2"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/lantern-red.png",
+      "sha256": "835ba536895ac67d0a008f6266840d698ed3a428f5ab47c0330a5820bc0061e8"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/larva.png",
+      "sha256": "d5b48434cc16031ce42e69bb7ff5206906d8973bdacf43376deb42f26f92afbe"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/larva-blue.png",
+      "sha256": "ec5375594e7cfbacd586f6621e9f64dd68ddb1a12e630a12e87737f6fd060bff"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/lizard.png",
+      "sha256": "1fb229e99e2d102995e5ab69499637589a275530905e2fe56d83181643de4f30"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/lizard-dark.png",
+      "sha256": "d469ac50a92500e1e1511fa6fa0abaf9a6c00acae1b66159d29dcd9ec4d40dd2"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mole-grey.png",
+      "sha256": "e7410854dbb44e3d443facbe0107c00e03274905327e7fb5379ce72a82479b20"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mollusc.png",
+      "sha256": "6f51dfc125cbe67bc7dfe5e19f55a8cbd15d0520b1e899ff7ca428040b901521"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mollusc-green.png",
+      "sha256": "431509938937828d039ed3f094840bb217261269fcb6106a68e0729a1c45568d"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mouse.png",
+      "sha256": "66fcd638348dc32c5944a277f99e9d41cad6dccac2196fd9a066f33580b65d38"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mouse-black.png",
+      "sha256": "028fd1abf873e7dbafc4bdafa12a13bda7f2a5c92307fafdb4e660264c7e53e4"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mushroom-blue.png",
+      "sha256": "66a3fe294eb5272a26b20ed4d893988eba0f09f654aa13eed442b9844df4ebc3"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/octopus.png",
+      "sha256": "f005e6113e548edcdb5d85fbbaa1f58ad18d33942acfa13fa6af46635e51c926"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/octopus-blue.png",
+      "sha256": "66145251d4f75f98b19d3c6a9ab1474c849b4c3c36c0f09dedb905fe3071eb06"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/octopus-green.png",
+      "sha256": "0e1595e5f389fe5506ad5a7d9473f9742e358965b86bd3b28cfbefebc7c70a19"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/owl.png",
+      "sha256": "aa0f2a30768f8c1ca24a4597c9ac62c23f4b4466d08019a12385b2a89002c41e"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/owl-dark.png",
+      "sha256": "d94dc8b6edf6ba7d74169b3c59b5aa638d8149556a91d11fcc646008bb528cbd"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/panda.png",
+      "sha256": "a371c22f647baf7a2b844ab247a2ae9fa6694fde86e781d2ced690f7b039f8a2"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/racoon-gold.png",
+      "sha256": "0f6230f4acf188baaa73b1f35b9b0f91b2d739939ad13d33bdd2b72c58efe38a"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/reptile.png",
+      "sha256": "2840f2dc5d0232154649ecf157919b69ef7ec0adfd1a5c622ab3d599b64f7746"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/reptile-green.png",
+      "sha256": "6f93b54dc5ba99a0f16a8bd6ba5d3c0d0eae633b399a64d4764c5d312a61f65e"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/rex.png",
+      "sha256": "d2daade44603df77c499182c2d300babe405dbe4738dbb5ae383bb2a5d341bc7"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/rex-grey.png",
+      "sha256": "c4ce8309a8f50abc1fdc92ad841180059c9d5ebbe357e4b4b0103a049a18c7b5"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/skull.png",
+      "sha256": "6d2e9470a95303610de245e172c39d039aca53c74dbea56f4075fe8d8e92857f"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/skull-blue.png",
+      "sha256": "96de65faae2f8ab07d2b1c2485849d676d5535e48178cb31b09ff07536079404"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/slime-blue.png",
+      "sha256": "b8d94ab5357a546d4a5a9e546c3123ddc40d11bc85b5ffcd43d3321b2b9f8375"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/slime-bog.png",
+      "sha256": "9cc692f8d34dceb8bf3b6b661eab8f113d85e19320400cd96198111a11ff671f"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/slime-green.png",
+      "sha256": "56ebbd12194b042e0813de880074de3d8600173e9c4f9a63a11615c8b632a69e"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/snake-green.png",
+      "sha256": "b6fcef2a60b1b79005f59962d4f5c25928fc902cfbc430be4ed0bf4232d0e2f0"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/snake-lime.png",
+      "sha256": "d1bad1ccc7ead780ab8e6e6d931afa4431feeca4fc24a6f8c9e8ca626fe3b089"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/snake-red.png",
+      "sha256": "e61b74a27ec754779aefa96af1b5c2ec92556438555e1f5baae7790b695ee7f1"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/spider-red.png",
+      "sha256": "0cebb91df803f6a75466c7c5fd2bc2a1163c9ac4be555953012dad61c5ba9be4"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/spider-yellow.png",
+      "sha256": "1df9ac720adfec896c9affcaf5a0b9ffa4ca20ba27612e47a0f0e13a3f2c56e2"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/spirit.png",
+      "sha256": "044a4ca59820177ebe827f69af3f094efbeaab586d1044507d7ba0e652b2a0d9"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/spirit-red.png",
+      "sha256": "3f6990200d52c1a4e9312ea66d742ec1e21c543e81c91d2ff3b2db30c9b994e4"
     }
   ],
   "assets": [

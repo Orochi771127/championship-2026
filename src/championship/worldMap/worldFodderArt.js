@@ -1,4 +1,4 @@
-// World map: plain fodder monsters as the minions' bodies (2026-12-01).
+// World map: plain fodder monsters as the minions' bodies, every zone (2026-12-01).
 //
 // Owner 2026-12-01: minions should be ordinary small monsters (「有沒有那種很平凡的小怪能拿來用…拿來當小怪」);
 // after a side-by-side trial in the field the Owner chose these (「好照這樣做」). Third-party pixel art under
@@ -15,11 +15,27 @@ export const FODDER_CELL = 16;
 const DIRECTIONS = Object.freeze(['D', 'U', 'L', 'R']);
 const WALK_FPS = 7;
 
-// The trial zone first (the start meadow); other zones follow once the Owner has seen it move.
+// Every zone, three looks for each way of fighting, chosen to suit the zone (Owner 2026-12-01: 「兩個都做」).
 // The look follows how the species fights (batch 2's worldMinionStyle): RUSH closes in and bites, so it
-// wears a charging beast; KITE keeps away and shoots, so it wears something that spits or spores.
+// wears something that charges; KITE keeps away and shoots, so it wears something that spits, spores or glows.
+const zone = (rush, kite) => Object.freeze({ RUSH: Object.freeze(rush), KITE: Object.freeze(kite) });
 export const FODDER_ZONES = Object.freeze({
-  hm01: Object.freeze({ RUSH: Object.freeze(['beast', 'mole', 'racoon']), KITE: Object.freeze(['mushroom', 'snake', 'slime']) })
+  hm01: zone(['beast', 'mole', 'racoon'], ['mushroom', 'snake', 'slime']),   // meadow
+  hm02: zone(['lizard', 'racoon-gold', 'mouse'], ['snake-green', 'owl', 'slime-green']),   // savanna
+  hm03: zone(['bear', 'bamboo', 'mole-grey'], ['mushroom-blue', 'butterfly', 'larva']),   // forest
+  hm04: zone(['reptile-green', 'lizard-dark', 'bamboo-yellow'], ['kappa-green', 'snake-lime', 'butterfly-blue']),   // jungle
+  hm05: zone(['reptile', 'mollusc-green', 'axolotl'], ['octopus-green', 'larva-blue', 'slime-bog']),   // swamp
+  hm06: zone(['fish-red', 'mollusc', 'axolotl-blue'], ['octopus-blue', 'fish', 'slime-blue']),   // coast
+  hm08: zone(['beast-grey', 'bat-yellow', 'snake-red'], ['eye', 'spider-yellow', 'owl-dark']),   // canyon
+  hm09: zone(['mouse-black', 'bat-blue', 'mole'], ['lantern-green', 'eye-red', 'spider-red']),   // mine
+  hm10: zone(['rex-grey', 'panda', 'mouse-black'], ['lantern-red', 'cyclops-green', 'skull-blue']),   // factory
+  hm11: zone(['mouse', 'mouse-black', 'mollusc'], ['slime-green', 'larva', 'heart-green']),   // sewer
+  hm13: zone(['axolotl-blue', 'bat-blue', 'larva-blue'], ['flame-blue', 'octopus-blue', 'slime-blue']),   // snow
+  hm14: zone(['rex-grey', 'beast-grey', 'lizard-dark'], ['skull-blue', 'spider-red', 'eye-red']),   // crags
+  hm15: zone(['rex', 'dragon-yellow', 'snake-red'], ['flame', 'spirit-red', 'heart-red']),   // volcano
+  hm16: zone(['rex', 'bat-yellow', 'racoon-gold'], ['spider-yellow', 'snake', 'cyclops']),   // desert
+  hm17: zone(['axolotl', 'reptile-green', 'fish-red'], ['octopus', 'dragon', 'butterfly-blue']),   // oasis
+  hm18: zone(['skull', 'beast-grey', 'panda'], ['spirit', 'lantern-green', 'kappa-red']),   // ruins
 });
 export const fodderKeys = mapId => [...new Set(Object.values(FODDER_ZONES[mapId] ?? {}).flat())];
 

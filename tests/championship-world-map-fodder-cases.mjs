@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 import { FODDER_ZONES, FODDER_BASE, createFodderSkins, fodderFacing, fodderRow, fodderKeys, fodderAttackPose } from '../src/championship/worldMap/worldFodderArt.js';
-import { START_MAP } from '../src/championship/worldMap/worldLayoutPlanner.js';
+import { START_MAP, ZONES } from '../src/championship/worldMap/worldLayoutPlanner.js';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url));
 const minion = (speciesId, id = 1) => ({ kind: 'MINION', speciesId, id });
@@ -39,6 +39,15 @@ test('a biter rears back then lunges at its prey; a shooter puffs and recoils; r
   assert.ok(shooter.dx > 0 && shooter.sx > 1, 'recoils away from a shot to the left');
   assert.deepEqual(fodderAttackPose(biter, 11), { dx: 0, dy: 0, sx: 1, sy: 1 });
   assert.deepEqual(fodderAttackPose({ ...biter, hp: 0 }, 10.34), { dx: 0, dy: 0, sx: 1, sy: 1 });
+});
+
+test('every zone of the world has three biter looks and three shooter looks, none shared inside a zone', () => {
+  for (const zone of ZONES) {
+    const lists = FODDER_ZONES[zone.mapId];
+    assert.ok(lists, `${zone.mapId} has fodder`);
+    assert.equal(lists.RUSH.length, 3, zone.mapId); assert.equal(lists.KITE.length, 3, zone.mapId);
+    assert.equal(new Set([...lists.RUSH, ...lists.KITE]).size, 6, `${zone.mapId}: a biter never looks like a shooter`);
+  }
 });
 
 test('only minions change, and only in zones that have fodder', () => {
