@@ -33,22 +33,22 @@ const elementOf = (speciesId) => speciesTaxonomyForId(speciesId)?.element ?? nul
 
 /** Each style: who it wants (0..1), which moves (0..1), and how its AI leans. */
 export const RIVAL_STYLES = Object.freeze([
-  { id: 'RUSH', zh: '速攻突擊', en: 'Rush', ai: { wait: 0.85 },
+  { id: 'RUSH', en: 'Rush', ai: { wait: 0.85 },
     team: (s) => clamp01((s.atk - 0.6) / 1.1) * 0.6 + clamp01((s.spd - 0.85) / 0.3) * 0.4,
     move: (m) => damaging(m) ? (isMelee(m) ? 0.7 : 0.15) + clamp01(m.damage / 45) * 0.3 : 0 },
-  { id: 'KITE', zh: '遠程消耗', en: 'Ranged', ai: { wait: 1, kite: true },
+  { id: 'KITE', en: 'Ranged', ai: { wait: 1, kite: true },
     team: (s) => clamp01((s.wis - 0.6) / 1.1),
     move: (m) => damaging(m) && !isMelee(m) ? clamp01(reachOf(m) / 700) * 0.75 + clamp01(m.damage / 45) * 0.25 : 0 },
-  { id: 'COUNTER', zh: '屬性反制', en: 'Counter', ai: { wait: 1 },
+  { id: 'COUNTER', en: 'Counter', ai: { wait: 1 },
     team: (s, speciesId, ctx) => ctx.counter(speciesId),
     move: (m) => damaging(m) ? 0.3 + clamp01(m.damage / 45) * 0.7 : 0 },
-  { id: 'STATUS', zh: '狀態干擾', en: 'Status', ai: { wait: 1 },
+  { id: 'STATUS', en: 'Status', ai: { wait: 1 },
     team: (s) => clamp01((s.wis - 0.6) / 1.1) * 0.5 + 0.25,
     move: (m) => damaging(m) ? (['IGNITE', 'SLOW', 'ROOT'].includes(m.effect) ? 0.85 : 0.2) + clamp01(m.damage / 45) * 0.15 : 0 },
-  { id: 'TANK', zh: '鐵壁持久', en: 'Tank', ai: { wait: 1.1 },
+  { id: 'TANK', en: 'Tank', ai: { wait: 1.1 },
     team: (s) => clamp01((s.hp - 0.75) / 0.7) * 0.5 + clamp01((s.def - 0.6) / 1.1) * 0.5,
     move: (m) => SUPPORT.has(mechanicOf(m)) ? 0.8 : damaging(m) ? 0.3 + clamp01(m.damage / 45) * 0.4 : 0 },
-  { id: 'MIXED', zh: '隨機混搭', en: 'Mixed', ai: { wait: 1 },
+  { id: 'MIXED', en: 'Mixed', ai: { wait: 1 },
     team: () => 0.5, move: (m) => damaging(m) ? 0.5 : 0.25 }
 ]);
 const STYLE_BY_ID = new Map(RIVAL_STYLES.map((s) => [s.id, s]));
@@ -97,18 +97,18 @@ export function draftRivalMoves(rosterId, style, random, count = 4) {
 }
 
 // The AI player's name: an epithet and a given name, the same pair in Chinese and English.
-const EPITHETS = Object.freeze([['疾風的', 'Gale '], ['鐵壁的', 'Ironwall '], ['夜行的', 'Nightwalk '], ['烈焰的', 'Blaze '], ['霜月的', 'Frostmoon '],
-  ['雷鳴的', 'Thunder '], ['深海的', 'Deepsea '], ['流星的', 'Meteor '], ['荒野的', 'Wildland '], ['星塵的', 'Stardust ']]);
-const GIVEN = Object.freeze([['阿翔', 'Sho'], ['小葵', 'Aoi'], ['凱', 'Kai'], ['美羽', 'Miu'], ['大河', 'Taiga'], ['琉璃', 'Ruri'], ['蓮', 'Ren'],
-  ['小町', 'Komachi'], ['迅', 'Jin'], ['雪奈', 'Yukina'], ['剛', 'Go'], ['星', 'Sei']]);
+// The AI player's name: an epithet and a given name, picked by index. The words live in the text dictionary
+// (relay.persona.epithet.N / relay.persona.given.N, every locale); `en` is kept for logs and tests.
+const EPITHETS_EN = Object.freeze(['Gale', 'Ironwall', 'Nightwalk', 'Blaze', 'Frostmoon', 'Thunder', 'Deepsea', 'Meteor', 'Wildland', 'Stardust']);
+const GIVEN_EN = Object.freeze(['Sho', 'Aoi', 'Kai', 'Miu', 'Taiga', 'Ruri', 'Ren', 'Komachi', 'Jin', 'Yukina', 'Go', 'Sei']);
 export function draftPersona(random) {
-  const [ez, ee] = EPITHETS[Math.floor(random() * EPITHETS.length)], [gz, ge] = GIVEN[Math.floor(random() * GIVEN.length)];
-  return Object.freeze({ zh: `${ez}${gz}`, en: `${ee}${ge}` });
+  const epithet = Math.floor(random() * EPITHETS_EN.length), given = Math.floor(random() * GIVEN_EN.length);
+  return Object.freeze({ epithet, given, en: `${EPITHETS_EN[epithet]} ${GIVEN_EN[given]}` });
 }
 
 /**
  * The rival team for one match. `playerTeam` is the player's three partners (roster entries, as shown before the
- * match). Returns { style, persona: { zh, en }, stages: [3 stages], band: [lo, hi], rivals: [definition x3] } in the shape
+ * match). Returns { style, persona: { epithet, given, en }, stages: [3 stages], band: [lo, hi], rivals: [definition x3] } in the shape
  * createRival reads.
  */
 export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [], styleId = null } = {}) {
@@ -158,6 +158,6 @@ export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [],
     style: style.ai
   }));
   const persona = draftPersona(random);
-  return Object.freeze({ style: Object.freeze({ id: style.id, zh: style.zh, en: style.en, ai: style.ai }), band, stages: Object.freeze(stages),
+  return Object.freeze({ style: Object.freeze({ id: style.id, en: style.en, ai: style.ai }), band, stages: Object.freeze(stages),
     persona, rivals: Object.freeze(rivals) });
 }

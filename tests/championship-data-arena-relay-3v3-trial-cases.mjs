@@ -542,7 +542,7 @@ test("trial rival draft: each match a fresh team around one style, moves from th
   // In a match: the drafted team and its moves are what the rivals bring; classic keeps its fixed rivals.
   const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, controlMode: "AUTO", seed: 9, relayRules: "pb" });
   const snap = sim.getSnapshot();
-  assert.ok(snap.relay.rivalStyle?.zh, "the snapshot names the rival style");
+  assert.ok(snap.relay.rivalStyle?.id && snap.relay.rivalStyle?.en, "the snapshot names the rival style");
   const rivals = sim.getState().relay.rivals;
   assert.ok(rivals.every((r) => r.kit.moves.length === 4 && r.style), "drafted four-move kits and style");
   const classic = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...TEAM, seed: 9, relayRules: "classic" });
@@ -665,8 +665,8 @@ test("trial AI player: a named persona with its own team of mixed stages around 
     for (const [difficulty, shift] of [["easy", -1], ["normal", 0], ["hard", 1]]) {
       let x = s * 7919 + shift + 11; const random = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
       const d = draftRivalTeam({ random, difficulty, playerTeam: team });
-      assert.ok(d.persona?.zh && d.persona?.en, "a named AI player");
-      names.add(d.persona.zh);
+      assert.ok(Number.isInteger(d.persona?.epithet) && Number.isInteger(d.persona?.given) && d.persona?.en, "a named AI player");
+      names.add(d.persona.en);
       const sum = d.stages.reduce((a, b) => a + b, 0);
       assert.ok(Math.abs(sum - (total + shift)) <= 1, `${difficulty}: stage total near the player's ${total}${shift >= 0 ? "+" : ""}${shift} (${sum})`);
       d.rivals.forEach((r, i) => assert.equal(RELAY_ROSTER.find((p) => p.speciesId === r.speciesId).generationIndex, d.stages[i], "each rival stands at its drafted stage"));

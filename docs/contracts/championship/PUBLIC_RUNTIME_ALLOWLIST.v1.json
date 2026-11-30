@@ -157820,7 +157820,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "f92545c3095e6ce959d99023ed43fea923b4031524446b2783a25337c946eee1"
+      "sha256": "9a1c509f75c817342895515592d17a60183e6e9ce8c55df0851afe8b57518b35"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -159092,7 +159092,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "3d35615ef69cae15f4b61e6933885e4912de30340bde60e10aad80bebf50ec3f"
+      "sha256": "d7511e94a7782430918c9e54ce44ef4f6af6e0a5c298fca6799350adcce0fb0d"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -160328,7 +160328,7 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "767bda585f3d846787701c95fef9e82068fa198b8e737b5d914f4629a1ee29f8"
+      "sha256": "60e1033f7f4a0a8cf29d75d44f92593579e30d3931af6c02a3175b2484e09742"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -162580,7 +162580,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRivalDraft.js",
-      "sha256": "5182680c25ce692275d91c6b4af3ba417987c8badab55ae343819cbf15357645"
+      "sha256": "7a1410bdfa6e2ee118e245ed9c5091ecdd57eceb3a8a937fc87476844e7aef97"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
