@@ -63,7 +63,7 @@ import {createBm03GroundShadows} from '../bm03GroundShadows.js';
 import {createBattleContactShadows,battleContactEllipse,drawBattleContactFallback} from './battleContactShadows.js';
 import {createBattleCastShadows,battleArenaTint,battleIdleBreath} from './battleArenaLight.js';
 import {stepFacingTurn} from '../grounding/facingTurn.js';
-import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets} from '../battleFx/battleFxCamera.js';
+import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets,battleFxReferenceSubject} from '../battleFx/battleFxCamera.js';
 import {createAutoMoveAtlas} from '../battleFx/autoMoveAtlas.js';
 import {createBattleFxEventTracker} from '../battleFx/battleFxEvents.js';
 import {createBattleFxLayer, battleFxStasisTint} from '../battleFx/battleFxLayer.js';
@@ -739,7 +739,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     if (fxLayer && fieldArt) {
       const events = [...tracker.consume(view), ...motionEvents, ...moveQaEvents(view, dtMs)];
       camera = director.update({dtMs, viewport:{width:rect.width, height:rect.height}, art:artRect,
-        subjects:[...slotInfos.values()], points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
+        subjects:[...slotInfos.values()].map(s => battleFxReferenceSubject(s, nativeScale)), points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
       autoMoveAtlas.update(view, artRect, nativeScale, dtMs, events, slotInfos);
       fxContext = {autoMoveAtlas, artRect, canvasRect, nativeScale, localTeam, opening:view.opening, viewport:{width:rect.width, height:rect.height}, insets,
         slotInfo:slot => slotInfos.get(slot) ?? null,
