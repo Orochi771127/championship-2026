@@ -9,7 +9,16 @@
 export const WORLD_BATTLE_RULES = Object.freeze({
   // A 3v3 arena is wider than what a phone shows of a zone, so reaches shrink.
   arenaDistance: 0.42,
-  tamer: Object.freeze({ hp: 200, speed: 118, radius: 5, hurtPause: 0.45, pickup: 24, magnet: 64 }),
+  tamer: Object.freeze({ hp: 200, speed: 118, radius: 5, hurtPause: 0.45, pickup: 24, magnet: 64,
+    // The player's own dodge (Owner 2026-12-01): a short dash the way they are walking, on a cooldown.
+    // Nothing touches the tamer while it lasts, so it can go THROUGH a hit, not only away from one.
+    dodge: Object.freeze({ distance: 64, seconds: 0.16, cooldown: 2.2 }) }),
+  // Recall (Owner 2026-12-01): the partner drops what it chases, runs back (no teleport, no shield) and
+  // deals with whoever is near its tamer, for this long or until the player points at an enemy again.
+  recall: Object.freeze({ seconds: 8, pace: 1.3, arrive: 46 }),
+  // One minion in this many goes for the tamer instead of whoever is nearest: the pack gets behind you
+  // while your partner is busy. Every other minion a boss calls does too.
+  hunterEvery: 3,
   partner: Object.freeze({
     hpScale: 3.0, speedScale: 0.62, radius: 6, think: 0.18,
     energyMax: 100, energyRegen: 14, energyDelay: 0.6, basicEnergy: 5,

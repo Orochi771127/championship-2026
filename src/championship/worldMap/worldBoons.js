@@ -19,7 +19,7 @@
 /** Every modifier a boon may add to. The fight reads these and nothing else. */
 export const WORLD_MOD_KEYS = Object.freeze([
   'partnerDamage', 'ultimateDamage', 'cooldown', 'partnerHp', 'energyRegen', 'killHeal', 'secondWind',
-  'tamerHp', 'bulletWard', 'nearMissEnergy', 'magnet', 'coin', 'enemyHp', 'itemPower', 'cardCharge', 'guardAura', 'killHealTamer', 'basicHaste'
+  'tamerHp', 'bulletWard', 'nearMissEnergy', 'magnet', 'coin', 'enemyHp', 'itemPower', 'cardCharge', 'guardAura', 'killHealTamer', 'basicHaste', 'tamerSpeed', 'dodgeCooldown'
 ]);
 export const emptyWorldMods = () => Object.fromEntries(WORLD_MOD_KEYS.map(key => [key, 0]));
 
@@ -37,6 +37,10 @@ export const WORLD_BOONS = Object.freeze([
   { id: 'partner.leech', family: 'PARTNER', rarity: 2, max: 2, mods: { killHeal: 0.04, killHealTamer: 0.02 } },
   { id: 'partner.secondWind', family: 'PARTNER', rarity: 3, max: 1, mods: { secondWind: 1 } },
   { id: 'tamer.vital', family: 'TAMER', rarity: 1, max: 4, mods: { tamerHp: 0.2 } },
+  // Walking is all the player does, so walking faster is the boon they feel most (Owner 2026-12-01).
+  // Three stacks make 146 px/s: just under the fastest shot (148), so shots must still be read, not outrun.
+  { id: 'tamer.swift', family: 'TAMER', rarity: 1, max: 3, mods: { tamerSpeed: 0.08 } },
+  { id: 'tamer.roll', family: 'TAMER', rarity: 2, max: 2, mods: { dodgeCooldown: 0.2 } },
   { id: 'tamer.ward', family: 'TAMER', rarity: 2, max: 3, mods: { bulletWard: 0.25 } },
   // The player's own skill: walk out of an announced hit in its last half second.
   { id: 'tamer.nearMiss', family: 'TAMER', rarity: 2, max: 2, mods: { nearMissEnergy: 25 } },
@@ -62,7 +66,7 @@ export const WORLD_BOON_RULES = Object.freeze({
   // 'TIMED': the fight goes on and the first option is taken after this long (nothing can hang).
   // 'PAUSE': the fight waits for the choice.
   seconds: 8,
-  caps: Object.freeze({ cooldown: 0.5, bulletWard: 0.6, guardAura: 0.3, basicHaste: 0.5 }),
+  caps: Object.freeze({ cooldown: 0.5, bulletWard: 0.6, guardAura: 0.3, basicHaste: 0.5, tamerSpeed: 0.24, dodgeCooldown: 0.5 }),
   guardRange: 90        // how near its partner a tamer must stand to be sheltered
 });
 

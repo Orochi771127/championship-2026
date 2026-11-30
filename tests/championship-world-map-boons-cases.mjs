@@ -212,3 +212,18 @@ test('boons go with the trip from zone to zone and are gone when a new trip star
   assert.deepEqual(battleOf({}).state.boons, [], 'a new trip starts with none');
   assert.equal('boons' in (battleOf({}).summary().banked), false, 'boons are never part of what a trip pays');
 });
+
+test('walking faster and dodging sooner: the two boons for the tamer\'s own feet', () => {
+  const walked = boons => { const battle = battleOf({ boons }); for (let i = 0; i < 30; i++) battle.step(1 / 30, { x: 1, y: 0 }); return battle.state.tamer.x - HOME.x; };
+  const plain = walked(null), one = walked({ 'tamer.swift': 1 }), three = walked({ 'tamer.swift': 3 });
+  assert.ok(Math.abs(plain - R.tamer.speed) < 1);
+  assert.ok(Math.abs(one / plain - 1.08) < 0.005);
+  assert.ok(Math.abs(three / plain - 1.24) < 0.005);
+  // Even at the limit the fastest shot is still faster than the tamer.
+  const fastest = Math.max(...Object.values(R.patterns).map(pattern => pattern.speed));
+  assert.ok(R.tamer.speed * (1 + WORLD_BOON_RULES.caps.tamerSpeed) < fastest, 'shots are to be read, not outrun');
+  const keen = battleOf({ boons: { 'tamer.roll': 2 } }), plainRoll = battleOf({});
+  assert.equal(keen.dodge(1, 0), true); assert.equal(plainRoll.dodge(1, 0), true);
+  assert.ok(Math.abs(keen.state.dodgeReadyAt - R.tamer.dodge.cooldown * 0.6) < 1e-6);
+  assert.ok(Math.abs(plainRoll.state.dodgeReadyAt - R.tamer.dodge.cooldown) < 1e-6);
+});

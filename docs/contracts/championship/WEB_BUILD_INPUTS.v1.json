@@ -61171,11 +61171,11 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "4b96f89b268510a46d693a424ee2d9bc21c038128c050cfb46a0992c075f883c"
+        "sha256": "4a9db30a8bb5565c75a9088ed765697dc60dea576bc26a142d6050507963ce39"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
-        "sha256": "ddd6acbfa6fc05be330a038d5f9ef97f622815f91d2c6a9b22eac29281f04a3a"
+        "sha256": "5730bb8408874945d34b48afafd0f67a46fb3d50c52edb42ae118ad1bd2d578c"
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
@@ -61195,7 +61195,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleRules.js",
-        "sha256": "cf87347910d0897a3a764b9034590f256791ca114eae126ed584b690173c99ab"
+        "sha256": "428d53376b9f2994c58c70244cf107944a9d69d26a8c9e7b9b75527838b9b080"
       },
       {
         "path": "src/championship/worldMap/worldBehavior.js",
@@ -62575,7 +62575,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBoons.js",
-        "sha256": "e18818eb27ded2f9309027c6bfe3c20652b9e042014b05f555fd7a4aef474475"
+        "sha256": "468edfa35130ce9011a247fce523e0d3a0f7c8ffc610d331ebaee9c323a6a528"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

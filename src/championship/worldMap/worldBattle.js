@@ -83,7 +83,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     coins: 0, strategy: carry?.strategy ?? 'BALANCED', focusId: null, skillReadyAt: 0,
     tamer: null, partner: null, enemies: [], telegraphs: [], bullets: [], chests: [], drops: [], zones: [],
     moves: [], burst: { gauge: carry?.burst?.gauge ?? 0, max: kitBase.burst?.gaugeMax ?? 100, phase: 'NONE', until: 0, available: Boolean(kitBase.burst) },
-    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed)
+    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed), recallUntil: 0, dodgeReadyAt: 0
   };
   state.xpToNext = worldXpToNext(state.level, rules);
   if (kitBase.burst) state.burst.phase = state.burst.gauge >= state.burst.max ? 'READY' : 'CHARGING';
@@ -96,7 +96,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     energyAt: 0, readyAt: {}, kit: kitBase, order: null, downs: carry?.partner?.downs ?? 0, weakUntil: 0
   });
   // The player's side as one record; AI teams (worldTeams.js) use the same shape.
-  const playerTeam = { id: 'P', tamer, partner: mate, strategy: state.strategy, focusId: null, player: true };
+  const playerTeam = { id: 'P', tamer, partner: mate, strategy: state.strategy, focusId: null, player: true, recallUntil: 0, recallArrived: false };
   const teams = new Map([['P', playerTeam]]);
   const feuds = new Set();          // AI team ids at war with the player
 
@@ -204,6 +204,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   function hurt(target, raw, source = null, opts = {}) {
     if (!alive(target) || state.status !== 'RUNNING' || !(raw > 0)) return 0;
     if (opts.bullet && state.time < target.invulnUntil) return 0;
+    // Mid-dodge nothing lands on the tamer.
+    if (target === tamer && tamer.dodge && state.time < tamer.dodge.until) { if (!opts.silent) emit({ type: 'DODGED', x: tamer.x, y: tamer.y, bullet: Boolean(opts.bullet) }); return 0; }
     let amount = raw / target.guard, weak = 0, crit = false;
     if (opts.element && target.element) {
       const percent = elementMultiplierPercent(opts.element, target.element);
@@ -310,8 +312,10 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       if (mark.resolved || state.time < mark.hitsAt) continue;
       mark.resolved = true;
       const source = bodyById(mark.sourceId);
-      if (mark.grazed && alive(tamer) && !insideWorldMark(mark, tamer)) {
-        emit({ type: 'NEAR_MISS', x: tamer.x, y: tamer.y, weight: mark.weight, boon: mods.nearMissEnergy > 0 });
+      // Out of it at the last moment, or dodging straight through it: both are a near miss.
+      const through = Boolean(tamer.dodge) && insideWorldMark(mark, tamer);
+      if (alive(tamer) && ((mark.grazed && !insideWorldMark(mark, tamer)) || (mark.team === 'W' && through))) {
+        emit({ type: 'NEAR_MISS', x: tamer.x, y: tamer.y, weight: mark.weight, boon: mods.nearMissEnergy > 0, through });
         // With the boon it also fires the partner up: energy now, and its next move hits harder.
         if (mods.nearMissEnergy > 0 && alive(mate)) { mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + mods.nearMissEnergy); mate.focusBonus = Math.max(mate.focusBonus, 0.25); }
       }
@@ -579,6 +583,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       body.style = worldMinionStyle(speciesId, rules.rushShare);
       body.pattern = patternsHere[(slot + packIndex * 3 + Math.floor(random.next() * 2)) % patternsHere.length];
       body.fireAt = state.time + random.range(0.6, 1.8); body.fire = null; body.mode = 'IDLE';
+      body.hunter = slot % rules.hunterEvery === 0;
     } else {
       const pool = kind === 'BOSS' ? rules.bossAttacks : rules.eliteAttacks, picked = random.shuffle(pool);
       const known = kind === 'BOSS' ? rules.attackKit.BOSS : rules.attackKit.ELITE;
@@ -626,7 +631,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     for (let i = 0; i < count && wildAlive() < rules.aliveCap; i++) {
       const angle = i / count * TAU + random.next();
       const minion = spawnWild('MINION', guardSpecies, body.x + Math.cos(angle) * 60, body.y + Math.sin(angle) * 48, body.pack, 20 + i);
-      minion.alert = true; minion.sleep = false;
+      minion.alert = true; minion.sleep = false; minion.hunter = i % 2 === 0;
     }
     emit({ type: 'SUMMON', sourceId: body.id, x: body.x, y: body.y, count });
   }
@@ -647,6 +652,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const rule = rules.minion, foes = foesOf(body, preyOut);
     let prey = null, best = body.alert ? rule.aggro * 1.7 : rule.aggro;
     for (const foe of foes) { const far = gap(foe, body); if (far < best) { best = far; prey = foe; } }
+    // A hunter goes round the partner for the tamer once its pack is in the fight.
+    if (body.hunter && prey && alive(tamer) && gap(tamer, body) < rule.aggro * 1.7) { prey = tamer; best = gap(tamer, body); }
     const fromHome = Math.hypot(body.x - body.homeX, body.y - body.homeY);
     if (prey && !body.alert) wake(body);
     if (!prey || (fromHome > rule.leash && best > rule.aggro)) {
@@ -809,10 +816,15 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     state.time += dt; state.zoneTime += dt;
     stepDanger();
 
-    // The tamer: the player's stick or keys.
+    // The tamer: the player's stick or keys, or the dash of a dodge.
     const push = Math.hypot(input.x, input.y);
-    if (push > 0.08 && !held(tamer)) {
-      const scale = Math.min(1, push) / push, speed = pace(tamer);
+    if (push > 0.08) { tamer.aimX = input.x / push; tamer.aimY = input.y / push; }
+    if (tamer.dodge) {
+      const roll = tamer.dodge, left = Math.min(dt, Math.max(0, roll.until - (state.time - dt)));
+      stepTo(tamer, roll.vx * left, roll.vy * left, dt);
+      if (state.time >= roll.until) tamer.dodge = null;
+    } else if (push > 0.08 && !held(tamer)) {
+      const scale = Math.min(1, push) / push, speed = pace(tamer) * (1 + mods.tamerSpeed);
       stepTo(tamer, input.x * scale * speed * dt, input.y * scale * speed * dt, dt);
     } else { tamer.vx = 0; tamer.vy = 0; }
     stepStatuses(tamer, dt);
@@ -822,7 +834,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       if (state.time >= mate.energyAt) mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + kitBase.stats.energyRegen * (1 + mods.energyRegen) * dt);
       if (state.burst.phase === 'ACTIVE' && state.time >= state.burst.until) endBurst();
       stepCaster(mate, dt);
-      if (state.time >= mate.thinkAt) { mate.thinkAt = state.time + rules.partner.think; playerTeam.strategy = state.strategy; playerTeam.focusId = state.focusId; brains.partner(mate, playerTeam); }
+      if (state.time >= mate.thinkAt) { mate.thinkAt = state.time + rules.partner.think; playerTeam.strategy = state.strategy; playerTeam.focusId = state.focusId;
+        if (playerTeam.recallUntil && state.time >= playerTeam.recallUntil) { playerTeam.recallUntil = 0; state.recallUntil = 0; emit({ type: 'RECALL_END', reason: 'TIME' }); }
+        brains.partner(mate, playerTeam); }
       if (!mate.cast && !mate.dash) runIntent(mate, dt);
       else if (!mate.dash) { mate.vx = 0; mate.vy = 0; }
       stepStatuses(mate, dt);
@@ -870,8 +884,41 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     focus(enemyId) {
       const target = enemyId ? state.enemies.find(body => body.id === enemyId && alive(body)) : null;
       state.focusId = target ? target.id : null;
+      // Pointing at an enemy is a new order: a recall still running is over.
+      if (target && state.recallUntil > state.time) { state.recallUntil = 0; playerTeam.recallUntil = 0; emit({ type: 'RECALL_END', reason: 'FOCUS' }); }
       if (target && target.team !== 'W' && !feuds.has(target.team)) systems.teams.startFeud(target.team, 'CHALLENGED');
       return state.focusId;
+    },
+    /**
+     * Recall: the partner gives up what it chases, runs back to the tamer and deals with whoever is near them.
+     * It does not teleport and nothing is shielded. Lasts rules.recall.seconds; pressing again starts it anew.
+     */
+    recall() {
+      if (state.status !== 'RUNNING' || !alive(mate)) return false;
+      state.focusId = null; playerTeam.focusId = null; mate.order = null;
+      state.recallUntil = playerTeam.recallUntil = state.time + rules.recall.seconds; playerTeam.recallArrived = false;
+      mate.thinkAt = 0;
+      emit({ type: 'RECALL', until: state.recallUntil, x: tamer.x, y: tamer.y });
+      return true;
+    },
+    /**
+     * Dodge: the tamer dashes a short way along (x, y), or the way it last walked. On a cooldown
+     * (state.dodgeReadyAt). Returns false while it cools down or the tamer is held.
+     */
+    dodge(x = 0, y = 0) {
+      const rule = rules.tamer.dodge;
+      if (state.status !== 'RUNNING' || !alive(tamer) || state.time < state.dodgeReadyAt || held(tamer) || tamer.dodge) return false;
+      let dx = x, dy = y, far = Math.hypot(dx, dy);
+      if (far < 0.08) { dx = tamer.aimX ?? tamer.facing; dy = tamer.aimY ?? 0; far = Math.hypot(dx, dy) || 1; }
+      // A dash that a wall would stop at once does not start, and costs nothing.
+      const reach = terrain.slide(tamer.x, tamer.y, dx / far * rule.distance, dy / far * rule.distance, tamer.radius);
+      if (Math.hypot(reach.x - tamer.x, reach.y - tamer.y) < rule.distance * 0.3) { emit({ type: 'DODGE_BLOCKED', x: tamer.x, y: tamer.y }); return false; }
+      const speed = rule.distance / rule.seconds;
+      tamer.dodge = { vx: dx / far * speed, vy: dy / far * speed, until: state.time + rule.seconds };
+      state.dodgeReadyAt = state.time + rule.cooldown * (1 - mods.dodgeCooldown);
+      systems.extraction.interrupt();
+      emit({ type: 'DODGE', x: tamer.x, y: tamer.y, dx: dx / far, dy: dy / far, seconds: rule.seconds, readyAt: state.dodgeReadyAt });
+      return true;
     },
     /** A move button: slot 0..2 are the kit's moves, the last slot the ultimate. The partner uses it at once if it can. */
     castSkill(slot = 0) {

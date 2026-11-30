@@ -274,6 +274,7 @@
     "tests/championship-world-map-fodder-cases.mjs",
     "tests/championship-world-map-battle-boss-cases.mjs",
     "tests/championship-world-map-battle-cases.mjs",
+    "tests/championship-world-map-battle-command-cases.mjs",
     "tests/championship-world-map-boons-cases.mjs",
     "tests/championship-world-map-entry-cases.mjs",
     "tests/championship-world-map-items-cases.mjs",

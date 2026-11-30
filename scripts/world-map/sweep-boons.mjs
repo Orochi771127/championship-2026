@@ -35,7 +35,7 @@ const zone = world.zones.find(entry => entry.mapId === MAP);
 const terrain = createWorldZoneTerrain(expansions.environments[zone.fieldId]), nav = createWorldNav(terrain);
 // What each boon is FOR: the number it should move.
 const PURPOSE = { 'partner.might': 'dealt', 'partner.swift': 'dealt', 'partner.ultimate': 'dealt', 'trip.glass': 'dealt', 'partner.vital': 'safety', 'partner.leech': 'safety',
-  'partner.secondWind': 'insurance', 'tamer.vital': 'safety', 'tamer.ward': 'safety', 'tamer.nearMiss': 'skill', 'card.deck': 'skill', 'supply.strong': 'safety',
+  'partner.secondWind': 'insurance', 'tamer.vital': 'safety', 'tamer.ward': 'safety', 'tamer.nearMiss': 'skill', 'tamer.swift': 'skill', 'tamer.roll': 'skill',   // the scripted tamer neither kites nor dodges, so it cannot show what feet are worth 'card.deck': 'skill', 'supply.strong': 'safety',
   'trip.magnet': 'coins', 'trip.greed': 'coins', 'trip.curse': 'coins' };
 
 // hard: the trip is already twelve minutes old (danger 7), where staying alive is the question.
