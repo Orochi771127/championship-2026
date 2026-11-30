@@ -720,7 +720,8 @@
     "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
     "src/championship/worldMap/worldWindupPose.js",
     "src/championship/worldMap/worldFodderArt.js",
-    "src/championship/worldMap/worldSoak.js"
+    "src/championship/worldMap/worldSoak.js",
+    "src/championship/worldMap/worldBoons.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -13154,7 +13155,8 @@
     "assets/production/characters/field-minions-cc0-r1/spider-yellow.png",
     "assets/production/characters/field-minions-cc0-r1/spirit.png",
     "assets/production/characters/field-minions-cc0-r1/spirit-red.png",
-    "src/championship/worldMap/worldSoak.js"
+    "src/championship/worldMap/worldSoak.js",
+    "src/championship/worldMap/worldBoons.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -61230,11 +61232,11 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "0ce6b9e77f4c3ad1c2d96ad03b285533aac8a30ee67b81414196ea8945fc4370"
+        "sha256": "4a9db30a8bb5565c75a9088ed765697dc60dea576bc26a142d6050507963ce39"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
-        "sha256": "ddd6acbfa6fc05be330a038d5f9ef97f622815f91d2c6a9b22eac29281f04a3a"
+        "sha256": "5730bb8408874945d34b48afafd0f67a46fb3d50c52edb42ae118ad1bd2d578c"
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
@@ -61254,7 +61256,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleRules.js",
-        "sha256": "cf87347910d0897a3a764b9034590f256791ca114eae126ed584b690173c99ab"
+        "sha256": "428d53376b9f2994c58c70244cf107944a9d69d26a8c9e7b9b75527838b9b080"
       },
       {
         "path": "src/championship/worldMap/worldBehavior.js",
@@ -61262,11 +61264,11 @@
       },
       {
         "path": "src/championship/worldMap/worldExtraction.js",
-        "sha256": "d03a8b622ec4a361feff028b260783fa5526a5ccb83e003370fdfbbd5661c632"
+        "sha256": "15bdf1a6954757959e240077dc4a90d96c8aebced37e2b5f5a09cf025733335a"
       },
       {
         "path": "src/championship/worldMap/worldItems.js",
-        "sha256": "39a5ba9cd991b82f1a0d93bfe4171d7f1ecd6e87e89b7c25a63d4fec3273c74d"
+        "sha256": "fe7ac592e63461d45524122baa857264b00b201fb3d8a770648d5e199b6d9398"
       },
       {
         "path": "src/championship/worldMap/worldRandom.js",
@@ -62871,6 +62873,10 @@
       {
         "path": "src/championship/worldMap/worldSoak.js",
         "sha256": "3e61d1f4e3210b8ba18b7b5fa61dfc839c921fef33fbd9ceca128615f25ca7f5"
+      },
+      {
+        "path": "src/championship/worldMap/worldBoons.js",
+        "sha256": "468edfa35130ce9011a247fce523e0d3a0f7c8ffc610d331ebaee9c323a6a528"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

@@ -84,8 +84,9 @@ export function createWorldItems(ctx, { bring = null, hand = null, rules = WORLD
     piles[from][id]--;
     if (from === 'brought') piles.spent[id] = (piles.spent[id] ?? 0) + 1;
     useAt = state.time + rules.useGap;
-    if (item.use === 'HEAL_PARTNER') { heal(mate, mate.maxHp * item.share, 'ITEM'); mate.burnUntil = mate.poisonUntil = mate.slowUntil = mate.rootUntil = 0; }
-    else if (item.use === 'HEAL_TAMER') heal(tamer, tamer.maxHp * item.share, 'ITEM');
+    const power = 1 + (ctx.mods?.itemPower ?? 0);
+    if (item.use === 'HEAL_PARTNER') { heal(mate, mate.maxHp * item.share * power, 'ITEM'); mate.burnUntil = mate.poisonUntil = mate.slowUntil = mate.rootUntil = 0; }
+    else if (item.use === 'HEAL_TAMER') heal(tamer, tamer.maxHp * item.share * power, 'ITEM');
     else {
       const spot = terrain.nearestOpen(tamer.x + 14, tamer.y + 8, mate.radius, 5) ?? tamer;
       mate.x = spot.x; mate.y = spot.y; mate.hp = Math.max(1, Math.round(mate.maxHp * item.share)); mate.cast = null; mate.order = null; mate.invulnUntil = state.time + 1;
@@ -225,7 +226,7 @@ export function createWorldItems(ctx, { bring = null, hand = null, rules = WORLD
     return true;
   }
   function stepDrops(dt) {
-    const list = state.drops, reach = battleRules.tamer.pickup, magnet = battleRules.tamer.magnet;
+    const wide = 1 + (ctx.mods?.magnet ?? 0), list = state.drops, reach = battleRules.tamer.pickup * wide, magnet = battleRules.tamer.magnet * wide;
     for (let i = list.length - 1; i >= 0; i--) {
       const entry = list[i];
       let gone = state.time - entry.bornAt > dropRule.lifetime;

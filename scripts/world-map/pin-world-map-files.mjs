@@ -105,6 +105,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldBattleRoster.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleRules.js', entry: true },
   { path: 'src/championship/worldMap/worldBehavior.js', entry: true },
+  { path: 'src/championship/worldMap/worldBoons.js', entry: true },
   { path: 'src/championship/worldMap/worldExtraction.js', entry: true },
   { path: 'src/championship/worldMap/worldItems.js', entry: true },
   { path: 'src/championship/worldMap/worldRandom.js', entry: true },

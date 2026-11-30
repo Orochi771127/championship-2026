@@ -110,10 +110,21 @@ export function createWorldBrains(ctx) {
     setIntent(self, 'TO', spot.x, spot.y, 1.3, 2, false);
     return BT_SUCCESS;
   }
+  // Recalled: until it has reached its tamer it only runs; after that it guards.
+  const recalled = b => b.team.recallUntil > b.now;
+  const runningBack = b => recalled(b) && !b.team.recallArrived && alive(b.team.tamer);
+  function runBack(b) {
+    const self = b.self, owner = b.team.tamer;
+    self.targetId = 0;
+    if (gap(self, owner) <= rules.recall.arrive) { b.team.recallArrived = true; return BT_FAILURE; }
+    setIntent(self, 'TO', owner.x, owner.y, rules.recall.pace, rules.recall.arrive - 8, true);
+    return BT_SUCCESS;
+  }
+  const stanceOf = b => (recalled(b) ? 'GUARD' : b.team.strategy);
   const leashOf = strategy => (strategy === 'GUARD' ? rules.partner.guardRing * 1.7 : strategy === 'ATTACK' ? rules.partner.attackLeash : rules.partner.leash + 30);
   function strayed(b) {
     const owner = b.team.tamer;
-    return alive(owner) && !b.team.focusId && gap(b.self, owner) > leashOf(b.team.strategy);
+    return alive(owner) && !b.team.focusId && gap(b.self, owner) > leashOf(stanceOf(b));
   }
   function comeBack(b) {
     const owner = b.team.tamer;
@@ -121,7 +132,7 @@ export function createWorldBrains(ctx) {
     return BT_SUCCESS;
   }
   function scoreFoe(foe, b) {
-    const self = b.self, owner = b.team.tamer, strategy = b.team.strategy, rule = rules.partner;
+    const self = b.self, owner = b.team.tamer, strategy = stanceOf(b), rule = rules.partner;
     const toOwner = alive(owner) ? gap(foe, owner) : gap(foe, self), toSelf = gap(foe, self), afterOwner = foe.targetId === owner.id ? 1 : 0.65;
     const hurtShare = 1 - 0.4 * (foe.hp / foe.maxHp);
     if (strategy === 'GUARD') {
@@ -204,8 +215,9 @@ export function createWorldBrains(ctx) {
   }
   const partnerTree = () => selector(
     condition(b => b.self.cast !== null || b.self.dash !== null),
-    sequence(condition(hasOrder), action(runOrder)),
     sequence(condition(inDanger), action(dodge)),
+    sequence(condition(runningBack), action(runBack)),
+    sequence(condition(hasOrder), action(runOrder)),
     sequence(condition(strayed), action(comeBack)),
     sequence(condition(findTarget), selector(sequence(condition(pickMove), action(castPicked)), action(approach))),
     action(follow)
