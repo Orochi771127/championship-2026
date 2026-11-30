@@ -386,7 +386,27 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Slam: a flash, a long low leap from far away, smashes down, the target bounces ~1.5 bodies.
   'pb-259': Object.freeze({ singleDash: true, windup: 0.14, speed: 680, distance: 580, standOff: 0.6, lungeKnock: 90, reboundSpeed: 0 }),
   // Horn Attack: 0.25 s, short charge ~3.5 bodies in 0.15 s, presses, horn toss up (drawn) ~1.5 bodies.
-  'pb-136': Object.freeze({ singleDash: true, windup: 0.25, speed: 1700, distance: 560, standOff: 1.6, lungeKnock: 50, reboundSpeed: 0 })
+  'pb-136': Object.freeze({ singleDash: true, windup: 0.25, speed: 1700, distance: 560, standOff: 1.6, lungeKnock: 50, reboundSpeed: 0 }),
+  // ---- Batch 7B: Normal melee (Giga Impact, Extreme Speed, Fake Out, Fury Attack, Crush Claw, Slash, Skull Bash, Strength)
+  // Giga Impact: a 0.7 s charge, ~7 bodies in 0.3 s, blasts the target up, stands spent on the spot.
+  'pb-121': Object.freeze({ type: 'LUNGE', width: 90, singleDash: true, windup: 0.7, speed: 1700, distance: 580, standOff: 1.0, lungeKnock: 60, reboundSpeed: 0 }),
+  // Extreme Speed: unseen at once, five cuts ~0.11 s apart, the target barely moves.
+  'pb-087': Object.freeze({ windup: 0.05, speed: 1000, distance: 560, standOff: 1.4, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 120 }]) }),
+  // Fake Out: a quick run, pulls up 1.5 bodies short, the hands clap ~0.2 s later, the target only flinches.
+  'pb-089': Object.freeze({ singleDash: true, windup: 0.12, speed: 1800, distance: 560, standOff: 2.8, strikeDelay: 0.2, lungeKnock: 10, reboundSpeed: 0 }),
+  // Fury Attack: a short low dash, five jabs (a slight pause after the second), the last pushes it off.
+  'pb-116': Object.freeze({ windup: 0.1, speed: 900, distance: 560, standOff: 1.7, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.44, knock: 220 }]) }),
+  // Crush Claw: steps in, 0.3 s claw raised, brings it down and pins (no push), hops back a body.
+  'pb-045': Object.freeze({ singleDash: true, windup: 0.3, speed: 900, distance: 560, standOff: 1.6, lungeKnock: 0, reboundSpeed: 220 }),
+  // Slash: 0.25 s, a ~0.1 s dash, one swipe, stays over the target.
+  'pb-260': Object.freeze({ singleDash: true, windup: 0.25, speed: 1500, distance: 560, standOff: 1.2, lungeKnock: 80, reboundSpeed: 0 }),
+  // Skull Bash: 0.7 s spinning charge, a ~0.55 s arc onto the target, pushed ~1 body.
+  'pb-255': Object.freeze({ singleDash: true, windup: 0.7, speed: 820, distance: 560, standOff: 1.3, lungeKnock: 120, reboundSpeed: 0 }),
+  // Strength: low lunge and grab, ~0.9 s hoisted and spun (drawn), slammed down on the second beat.
+  'pb-279': Object.freeze({ windup: 0.3, speed: 900, distance: 560, standOff: 0.4, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.1, knock: 0 }, { dt: 0.92, share: 0.9, knock: 110 }]) })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

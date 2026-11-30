@@ -851,6 +851,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const combo = body.lunge.combo, cc = cue.combo;
               if (combo && cc) {
                 const beat = body.lunge.comboHits?.[combo.i]?.dt ?? 0.15, ph = clamp(1 - combo.timer / Math.max(0.01, beat), 0, 1);
+                // A body that strikes unseen (only its blows are drawn) through the whole flurry.
+                if (cc.hide) { actionAlphaMult = 0; stage.alpha = 0; }
                 if (cc.lift) {
                   const L = cc.lift, tt = ph * beat;
                   const h = tt < L.up ? L.height * (1 - Math.pow(1 - tt / Math.max(0.01, L.up), 2))
@@ -931,6 +933,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
                 if (st.offX) { stage.offX = sCos * st.offX * (1 - ke); sprite.x += stage.offX; }
+                if (st.offY) { stage.offY = st.offY * (1 - ke); sprite.y += stage.offY; }
                 if (t < hold) {
                   if (st.lean) actionTilt = sDir * st.lean;
                   if (st.low) low(st.low);
@@ -963,6 +966,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const t = state.time - reaction.from, L = reaction.lift;
             const h = t < L.up ? L.height * (1 - Math.pow(1 - t / L.up, 2)) : t < L.up + L.hang ? L.height : L.height * (1 - Math.pow((t - L.up - L.hang) / Math.max(0.01, L.down), 2));
             sprite.y -= Math.max(0, h); actionHop += Math.max(0, h);
+            // Carried back over the caster's head while it is up (shiftX world px toward the caster).
+            if (L.shiftX) sprite.x -= reaction.dir * L.shiftX * clamp(h / Math.max(1, L.height), 0, 1);
             if (L.orbit && t >= (L.orbit.delay ?? 0) && t < L.up + L.hang) {
               const ot = (t - (L.orbit.delay ?? 0)) / Math.max(0.05, L.up + L.hang - (L.orbit.delay ?? 0));
               const ang = ot * Math.PI * 2 * (L.orbit.turns ?? 2);
@@ -1021,7 +1026,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const targetPoses = new Map();
   function stageTargetReaction(moveId, bodyId, angle, contact) {
     const cue = pbMoveBody(moveId)?.target;
-    if (!cue || bodyId == null || (contact?.hitIndex ?? 0) !== 0) return;
+    // A reaction plays on the first strike, or (onFinal) on the last strike of a multi-hit blow.
+    if (!cue || bodyId == null || (cue.onFinal ? !contact?.final : (contact?.hitIndex ?? 0) !== 0)) return;
     const dir = Math.cos(angle ?? 0) >= 0 ? 1 : -1;
     if (cue.lift) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.lift.up + cue.lift.hang + cue.lift.down, dir, lift: cue.lift });
     else if (cue.topple) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.topple, dir });
