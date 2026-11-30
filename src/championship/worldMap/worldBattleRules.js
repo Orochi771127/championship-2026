@@ -13,7 +13,9 @@ export const WORLD_BATTLE_RULES = Object.freeze({
   partner: Object.freeze({
     hpScale: 3.0, speedScale: 0.62, radius: 6, think: 0.18,
     energyMax: 100, energyRegen: 14, energyDelay: 0.6, basicEnergy: 5,
-    aggro: 190, leash: 170, guardRing: 96, attackLeash: 380, followGap: 30,
+    // How far from its tamer a partner goes: a phone shows about 250 px to each side, and a
+    // balanced partner should stay in the picture. Only an attacking one may leave it.
+    aggro: 190, leash: 230, guardRing: 96, attackLeash: 380, followGap: 30,
     dodgeLead: 0.9, downSeconds: 0, reviveShare: 0.5
   }),
   // Trip level: earned in the trip, gone when it ends. A modifier on top of the profile.

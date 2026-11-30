@@ -108,7 +108,7 @@ export function createWorldBrains(ctx) {
     setIntent(self, 'TO', spot.x, spot.y, 1.3, 2, false);
     return BT_SUCCESS;
   }
-  const leashOf = strategy => (strategy === 'GUARD' ? rules.partner.guardRing * 1.7 : strategy === 'ATTACK' ? rules.partner.attackLeash : rules.partner.leash + rules.partner.aggro);
+  const leashOf = strategy => (strategy === 'GUARD' ? rules.partner.guardRing * 1.7 : strategy === 'ATTACK' ? rules.partner.attackLeash : rules.partner.leash + 30);
   function strayed(b) {
     const owner = b.team.tamer;
     return alive(owner) && !b.team.focusId && gap(b.self, owner) > leashOf(b.team.strategy);
@@ -132,7 +132,7 @@ export function createWorldBrains(ctx) {
       pair[0] = curves.linear(toSelf, rule.attackLeash, 20); pair[1] = foe.kind === 'MINION' ? 0.8 : 1; pair[2] = hurtShare;
       return combine(pair, 3);
     }
-    if ((!foe.alert && foe.team === 'W' && toSelf > rule.aggro * 0.6) || toOwner > rule.leash + rule.aggro) return 0;
+    if ((!foe.alert && foe.team === 'W' && toSelf > rule.aggro * 0.6) || toOwner > rule.leash) return 0;
     pair[0] = curves.linear(toSelf, rule.aggro * 1.6, 20); pair[1] = afterOwner; pair[2] = hurtShare;
     return combine(pair, 3);
   }

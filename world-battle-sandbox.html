@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>大地圖戰鬥規則檢視（僅本機）</title>
+  <!-- QA view of the world map battle rules (batches 2 and 3). Loopback only; not part of the product build.
+       Bodies are dots on purpose: the real zone scene is batch 1's worldZoneScene.js. This page only shows that
+       the rules in src/championship/worldMap/worldBattle.js behave as written.
+       ?seed=11 &map=hm05 &partner=species-100 &burst=176 &auto=1 (a scripted tamer plays) &speed=2 -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1016; overflow: hidden; touch-action: none; overscroll-behavior: none;
+      font-family: system-ui, "Microsoft JhengHei", sans-serif; color: #fff; -webkit-user-select: none; user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    .hud { position: fixed; inset: 0; pointer-events: none; font-size: 11px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+    .hud > * { position: absolute; }
+    .bars { left: 8px; top: 8px; width: 118px; display: grid; gap: 4px; }
+    .bar { display: grid; gap: 1px; }
+    .bar i { display: block; height: 7px; border-radius: 4px; background: rgba(8, 12, 18, .8); overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+    .bar s { display: block; height: 100%; background: #6fe58a; }
+    .top { left: 50%; top: 8px; translate: -50% 0; text-align: center; width: 120px; }
+    .top s { background: linear-gradient(90deg, #ffb13c, #ff3c2a); }
+    .purse { right: 8px; top: 8px; text-align: right; line-height: 1.5; }
+    .feed { right: 8px; top: 62px; text-align: right; max-width: 170px; font-weight: 600; opacity: .9; line-height: 1.45; }
+    .pad { right: 8px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 50px); gap: 6px; pointer-events: auto; }
+    .row2 { right: 8px; bottom: 70px; display: flex; gap: 6px; pointer-events: auto; }
+    .row3 { left: 8px; bottom: 12px; display: flex; gap: 6px; pointer-events: auto; }
+    button { font: inherit; color: #fff; border: 0; border-radius: 10px; min-height: 44px; min-width: 44px; padding: 2px 6px; background: #2b3f63;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(255, 255, 255, .35); }
+    button:disabled { background: #37424f; color: #9ab; }
+    button.on { background: #c4472f; }
+    .ask, .end { left: 50%; top: 40%; translate: -50% -50%; display: grid; gap: 10px; justify-items: center; padding: 14px 18px; border-radius: 14px;
+      background: rgba(6, 10, 16, .88); pointer-events: auto; font-size: 14px; text-align: center; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div class="hud">
+    <div class="bars">
+      <div class="bar"><span>馴獸師 <b data-t></b></span><i><s data-tamer></s></i></div>
+      <div class="bar"><span>搭檔 <b data-p></b></span><i><s data-partner style="background:#59c7ff"></s></i></div>
+      <div class="bar"><span>能量</span><i><s data-energy style="background:#ffd34d"></s></i></div>
+      <div class="bar"><span>爆裂 <b data-burst></b></span><i><s data-gauge style="background:#c58bff"></s></i></div>
+    </div>
+    <div class="top bar"><span>危險 <b data-danger>1</b> · 等級 <b data-level>1</b></span><i><s data-dangerbar></s></i><i><s data-xp style="background:#7fe9ff"></s></i></div>
+    <div class="purse">身上 ◆<b data-carried>0</b><br>已存 ◆<b data-banked>0</b><br>擊倒 <b data-kills>0</b> · <b data-time>0:00</b></div>
+    <div class="feed" data-feed></div>
+    <div class="row3" data-items></div>
+    <div class="row2"><button data-act="strategy">均衡</button><button data-act="burst">爆裂</button><span data-cards style="display:flex;gap:6px"></span></div>
+    <div class="pad" data-moves></div>
+    <div class="ask" hidden data-ask><b>撤離點已開啟</b><span data-askinfo></span><div><button data-act="bank">存入並繼續</button> <button data-act="leave" class="on">存入並撤離</button></div></div>
+    <div class="end" hidden data-end><b data-endtitle></b><span data-endinfo></span><button data-act="again">再來一趟</button></div>
+  </div>
+  <script type="module">
+    import { buildTripWorld } from "./src/championship/worldMap/worldLayoutPlanner.js";
+    import { createWorldZoneTerrain, WORLD_TILE } from "./src/championship/worldMap/worldZoneTerrain.js";
+    import { createZoneBattle } from "./src/championship/worldMap/worldBattle.js";
+    import { createWorldNav } from "./src/championship/worldMap/worldBattleNav.js";
+    import { worldMoveName } from "./src/championship/worldMap/worldBattleMoves.js";
+    import { worldTripPayout } from "./src/championship/worldMap/worldExtraction.js";
+
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) throw new Error("本機檢視頁，不對外開放");
+    const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+    const seed = Number(q.get("seed") ?? 11), auto = q.get("auto") === "1", speed = Number(q.get("speed") ?? 1);
+    const expansions = await (await fetch("./src/data/championship/catalogs/hunt-art-expansions-20261023.json")).json();
+    const world = buildTripWorld(expansions, { seed });
+    const zone = world.zones.find(z => z.mapId === (q.get("map") ?? "")) ?? world.zones.find(z => z.spawns.boss && z.spawns.extraction) ?? world.zones.find(z => z.spawns.boss);
+    const terrain = createWorldZoneTerrain(expansions.environments[zone.fieldId]), nav = createWorldNav(terrain);
+    const near = zone.spawns.packs[0], entry = terrain.nearestOpen(near.x + 230, near.y + 40, 6, 24) ?? near;
+    const burstForm = q.has("burst") ? Number(q.get("burst")) : 176;
+    const battle = createZoneBattle({ terrain, zone, entry, world, seed: seed * 7 + 1, bring: { "supply:vigor": 3, "field:medkit": 2, "field:revive": 1 },
+      hand: ["basic.firstAid", "hunter.snare", "basic.cover"],
+      partner: { speciesId: q.get("partner") ?? "species-100", burst: burstForm ? { form: burstForm, tier: 1 } : null } });
+    const s = battle.state;
+    globalThis.__battle = battle; globalThis.__zone = zone;
+
+    const canvas = $("#view"), ctx = canvas.getContext("2d");
+    let dpr = 1, W = 0, H = 0, scale = 1;
+    const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; scale = W / (W < 700 ? 512 : 768); };
+    addEventListener("resize", fit); fit();
+    const cam = { x: s.tamer.x, y: s.tamer.y, shake: 0 };
+    const toScreen = (x, y) => [(x - cam.x) * scale + W / 2, (y - cam.y) * scale + H / 2];
+    const toWorld = (px, py) => ({ x: (px - W / 2) / scale + cam.x, y: (py - H / 2) / scale + cam.y });
+
+    // Input: keys, a stick under the left thumb, a tap on an enemy to focus it, a card then a tap to throw it.
+    const keys = new Set(), stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    let armedCard = -1;
+    addEventListener("keydown", e => { keys.add(e.key.toLowerCase()); if (e.key >= "1" && e.key <= "4") battle.castSkill(Number(e.key) - 1); if (e.key === " ") battle.burst(); });
+    addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+    canvas.addEventListener("pointerdown", e => {
+      const at = toWorld(e.clientX, e.clientY);
+      if (armedCard >= 0) { battle.throwCard(armedCard, at.x, at.y); armedCard = -1; return; }
+      if (e.clientX < W * 0.45 && stick.id === null) { stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; return; }
+      let best = null, far = 30;
+      for (const body of s.enemies) { const d = Math.hypot(body.x - at.x, body.y - at.y); if (body.hp > 0 && d < far) { far = d; best = body; } }
+      battle.focus(best?.id ?? null);
+    });
+    addEventListener("pointermove", e => { if (e.pointerId !== stick.id) return; const dx = e.clientX - stick.ox, dy = e.clientY - stick.oy, d = Math.hypot(dx, dy) || 1, pull = Math.min(44, d) / 44; stick.x = dx / d * pull; stick.y = dy / d * pull; });
+    const lift = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; } };
+    addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+    const STRATEGY = { BALANCED: "均衡", GUARD: "護主", ATTACK: "進攻" }, ORDER = ["BALANCED", "GUARD", "ATTACK"];
+    const ITEM = { "supply:vigor": "元氣飲", "field:medkit": "急救包", "field:revive": "喚醒針", "shop:wound": "傷藥", "shop:medicine": "藥品" };
+    const CARD = { HEAL_LOWEST: "急救", FOES_DELAY: "絆索", GUARD: "掩護" };
+    document.querySelector(".hud").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const act = b.dataset.act;
+      if (act === "strategy") battle.setStrategy(ORDER[(ORDER.indexOf(s.strategy) + 1) % 3]);
+      else if (act === "burst") battle.burst();
+      else if (act === "bank") battle.bank();
+      else if (act === "leave") battle.leave();
+      else if (act === "again") location.reload();
+      else if (b.dataset.move) battle.castSkill(Number(b.dataset.move));
+      else if (b.dataset.item) battle.useItem(b.dataset.item);
+      else if (b.dataset.card) armedCard = armedCard === Number(b.dataset.card) ? -1 : Number(b.dataset.card);
+    });
+
+    // A scripted tamer for unattended runs: walk to the nearest foe, keep a distance, step out of marks, use what it has.
+    const dir = { x: 0, y: 0 };
+    function autoInput() {
+      for (const mark of s.telegraphs) if (!mark.resolved && mark.team === "W") {
+        const dx = s.tamer.x - mark.x, dy = s.tamer.y - mark.y, d = Math.hypot(dx, dy) || 1;
+        if (mark.shape === "CIRCLE" && d < mark.radius + 14) return { x: dx / d, y: dy / d };
+        if (mark.shape !== "CIRCLE" && d < (mark.radius || mark.length) + 14) { const nx = -Math.sin(mark.angle), ny = Math.cos(mark.angle), side = dx * nx + dy * ny >= 0 ? 1 : -1; return { x: nx * side, y: ny * side }; }
+      }
+      if (s.tamer.hp < s.tamer.maxHp * 0.5) battle.useItem("field:medkit");
+      if (s.partner.hp > 0 && s.partner.hp < s.partner.maxHp * 0.4) battle.useItem("supply:vigor");
+      if (s.partner.hp <= 0) battle.useItem("field:revive");
+      if (s.burst.phase === "READY") battle.burst();
+      if (s.extraction?.open) { battle.leave(); return { x: 0, y: 0 }; }
+      const wantOut = s.danger >= 3 || s.tamer.hp < s.tamer.maxHp * 0.35;
+      let goal = wantOut && s.extraction ? s.extraction : null, hold = 6;
+      if (!goal) { let far = Infinity; hold = 130; for (const body of s.enemies) { if (body.hp <= 0 || body.team !== "W") continue; const d = Math.hypot(body.x - s.tamer.x, body.y - s.tamer.y); if (d < far) { far = d; goal = body; } } }
+      if (!goal) { const drop = s.drops[0]; if (drop) { goal = drop; hold = 4; } }
+      if (!goal) return { x: 0, y: 0 };
+      const d = Math.hypot(goal.x - s.tamer.x, goal.y - s.tamer.y);
+      if (d > hold) return nav.steer(nav.fieldTo(goal.x, goal.y), s.tamer.x, s.tamer.y, dir) >= 0 ? { x: dir.x, y: dir.y } : { x: 0, y: 0 };
+      if (d < hold - 40) return { x: (s.tamer.x - goal.x) / (d || 1), y: (s.tamer.y - goal.y) / (d || 1) };
+      const drop = s.drops.find(entry => Math.hypot(entry.x - s.tamer.x, entry.y - s.tamer.y) < 120);
+      return drop ? { x: Math.sign(drop.x - s.tamer.x), y: Math.sign(drop.y - s.tamer.y) } : { x: 0, y: 0 };
+    }
+    function input() {
+      if (auto) return autoInput();
+      let x = stick.x, y = stick.y;
+      if (keys.has("a") || keys.has("arrowleft")) x -= 1; if (keys.has("d") || keys.has("arrowright")) x += 1;
+      if (keys.has("w") || keys.has("arrowup")) y -= 1; if (keys.has("s") || keys.has("arrowdown")) y += 1;
+      return { x, y };
+    }
+
+    const floats = [], rays = [], feed = [];
+    const KIND = { TAMER: "#ffffff", PARTNER: "#59c7ff", MINION: "#ff6a5a", ELITE: "#ff9a3c", BOSS: "#c58bff", RIVAL_TAMER: "#ffe066", RIVAL_PARTNER: "#9cf06a" };
+    const FEED = { RIVAL_ENTER: "隊伍進入這一區", RIVAL_HOSTILE: "隊伍向你開戰！", RIVAL_CALM: "隊伍收手了", RIVAL_LEFT: "隊伍離開", RIVAL_FLED: "隊伍逃走了", RIVAL_EXTRACTED: "隊伍已撤離",
+      RIVAL_DEFEATED: "隊伍被擊敗，掉出物資", BOSS_PHASE: "王進入下一階段", BOSS_DOWN: "王倒下了", DANGER_UP: "危險度上升", LEVEL_UP: "升級", PARTNER_DOWN: "搭檔倒下",
+      PARTNER_UP: "搭檔回來了", BURST_START: "爆裂進化", BURST_END: "爆裂結束", PACK_SPAWN: "怪群出現", BANKED: "已存入", EXTRACT_READY: "撤離點開啟", CHEST_OPEN: "打開寶箱" };
+    function handle(event) {
+      if (event.type === "HIT") floats.push({ x: event.x, y: event.y - 12, text: `${event.crit ? "!" : ""}${event.amount}`, color: event.kind === "TAMER" || event.kind === "PARTNER" ? "#ff8a7a" : event.weak > 0 ? "#ffe066" : "#fff", at: s.time });
+      else if (event.type === "HEAL") floats.push({ x: event.x, y: event.y - 12, text: `+${event.amount}`, color: "#7dffa0", at: s.time });
+      else if (event.type === "LOOT" || event.type === "CHEST_OPEN") floats.push({ x: event.x, y: event.y - 16, text: `◆+${event.coins}${event.item ? " " + (ITEM[event.item] ?? "卡片能量") : ""}`, color: "#ffe066", at: s.time });
+      else if (event.type === "PICKUP") floats.push({ x: event.x, y: event.y - 16, text: event.itemId ? ITEM[event.itemId] : "卡片能量", color: "#bfe3ff", at: s.time });
+      else if (event.type === "MOVE_RELEASE") rays.push({ x: event.x, y: event.y, tx: event.tx, ty: event.ty, at: s.time, color: event.kind === "PARTNER" ? "#7fe9ff" : "#c8ff8a", name: event.kind === "PARTNER" ? worldMoveName(event.moveId) : null });
+      else if (event.type === "IMPACT" || event.type === "TELEGRAPH_HIT") cam.shake = Math.max(cam.shake, (event.weight ?? 1) * 2.5);
+      if (FEED[event.type]) { feed.push(`${FEED[event.type]}${event.type === "DANGER_UP" || event.type === "LEVEL_UP" ? " " + event.level : ""}`); if (feed.length > 5) feed.shift(); $("[data-feed]").innerHTML = feed.join("<br>"); }
+      if (event.type === "RUN_END") {
+        const pay = worldTripPayout(event.summary);
+        $("[data-endtitle]").textContent = event.result === "EXTRACTED" ? "撤離成功" : "馴獸師倒下 · 身上的全失";
+        $("[data-endinfo]").textContent = `帶回 ◆${pay.bits} · 擊倒 ${pay.battle.kills} · 等級 ${pay.battle.level}`;
+        $("[data-end]").hidden = false;
+      }
+    }
+
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#0b1016"; ctx.fillRect(0, 0, W, H);
+      cam.x += (s.tamer.x - cam.x) * 0.15; cam.y += (s.tamer.y - cam.y) * 0.15;
+      const jx = (Math.random() - 0.5) * cam.shake, jy = (Math.random() - 0.5) * cam.shake; cam.shake *= 0.85;
+      ctx.translate(jx, jy);
+      const t0 = toWorld(0, 0), t1 = toWorld(W, H), size = WORLD_TILE * scale;
+      for (let ty = Math.floor(t0.y / WORLD_TILE); ty <= Math.floor(t1.y / WORLD_TILE); ty++) for (let tx = Math.floor(t0.x / WORLD_TILE); tx <= Math.floor(t1.x / WORLD_TILE); tx++) {
+        const value = terrain.valueAtTile(tx, ty), [px, py] = toScreen(tx * WORLD_TILE, ty * WORLD_TILE);
+        ctx.fillStyle = value === 1 ? "#1d232b" : value === 2 ? "#2c5f86" : (tx + ty) % 2 ? "#6f6a4d" : "#746f51";
+        ctx.fillRect(px, py, size + 0.6, size + 0.6);
+      }
+      const circle = (x, y, r, fill, stroke, width = 2) => { const [px, py] = toScreen(x, y); ctx.beginPath(); ctx.arc(px, py, r * scale, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } };
+      for (const area of s.zones) circle(area.x, area.y, area.radius, area.kind === "SMOKE" ? "rgba(190,200,210,.35)" : "rgba(90,180,255,.22)", area.kind === "SMOKE" ? "#cfd8e0" : "#7fc4ff");
+      if (s.extraction) { const e = s.extraction; circle(e.x, e.y, e.radius, e.open ? "rgba(120,255,160,.3)" : "rgba(120,255,160,.12)", "#7dffa0", 3); circle(e.x, e.y, e.radius * e.progress, "rgba(120,255,160,.35)"); }
+      for (const mark of s.telegraphs) {
+        const [px, py] = toScreen(mark.x, mark.y), k = Math.min(1, (s.time - mark.startedAt) / Math.max(0.01, mark.hitsAt - mark.startedAt)), hit = s.time >= mark.hitsAt;
+        const tone = mark.friendly ? "80,170,255" : "255,50,30";
+        ctx.fillStyle = hit ? "rgba(255,240,200,.55)" : `rgba(${tone},.2)`; ctx.strokeStyle = `rgba(${tone},.95)`; ctx.lineWidth = 2;
+        const shape = grow => {
+          ctx.beginPath();
+          if (mark.shape === "CIRCLE") ctx.arc(px, py, mark.radius * grow * scale, 0, 7);
+          else if (mark.shape === "RING") { ctx.arc(px, py, mark.radius * scale, 0, 7); ctx.arc(px, py, mark.inner * scale, 0, 7, true); }
+          else if (mark.shape === "CONE") { ctx.moveTo(px, py); ctx.arc(px, py, mark.radius * grow * scale, mark.angle - mark.spread, mark.angle + mark.spread); ctx.closePath(); }
+          else { const c = Math.cos(mark.angle), n = Math.sin(mark.angle), w = mark.halfWidth * scale, l = mark.length * grow * scale; ctx.moveTo(px - n * w, py + c * w); ctx.lineTo(px + n * w, py - c * w); ctx.lineTo(px + c * l + n * w, py + n * l - c * w); ctx.lineTo(px + c * l - n * w, py + n * l + c * w); ctx.closePath(); }
+        };
+        shape(1); ctx.fill("evenodd"); ctx.stroke();
+        if (!hit && mark.shape !== "RING") { shape(k); ctx.fillStyle = `rgba(${tone},.4)`; ctx.fill(); }
+      }
+      for (const chest of s.chests) { const [px, py] = toScreen(chest.x, chest.y); ctx.fillStyle = chest.opened ? "#6b5a3a" : "#d9a441"; ctx.fillRect(px - 7, py - 6, 14, 11); if (chest.progress > 0 && !chest.opened) circle(chest.x, chest.y, 12 * chest.progress, null, "#fff", 3); }
+      for (const drop of s.drops) circle(drop.x, drop.y, 3.5, drop.kind === "COINS" ? "#ffd34d" : drop.kind === "CHARGE" ? "#bfe3ff" : "#7dffa0", "#10141c", 1);
+      for (const ray of rays) { const [a, b] = toScreen(ray.x, ray.y), [c, d] = toScreen(ray.tx, ray.ty), age = (s.time - ray.at) / 0.25; ctx.globalAlpha = Math.max(0, 1 - age); ctx.strokeStyle = ray.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); if (ray.name) { ctx.fillStyle = "#dff6ff"; ctx.font = "800 11px system-ui"; ctx.textAlign = "center"; ctx.fillText(ray.name, a, b - 20); } ctx.globalAlpha = 1; }
+      const bodies = [...s.enemies, s.partner, s.tamer].sort((a, b) => a.y - b.y);
+      for (const body of bodies) {
+        if (body.hp <= 0 && body.kind !== "PARTNER") continue;
+        const [px, py] = toScreen(body.x, body.y), r = Math.max(4, body.radius * (body.kind === "BOSS" ? 1.6 : 1.2));
+        ctx.globalAlpha = body.hp > 0 ? 1 : 0.35;
+        circle(body.x, body.y, r, s.time < body.hitUntil ? "#fff" : KIND[body.kind], s.focusId === body.id ? "#ffe066" : body.alert && body.team === "W" ? "#3a0d0a" : "#10141c", s.focusId === body.id ? 3 : 1.5);
+        if (s.time < body.attackUntil) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(body.attackAngle) * (r + 7) * scale, py + Math.sin(body.attackAngle) * (r + 7) * scale); ctx.stroke(); }
+        if (body.hp > 0 && (body.alert || body.kind === "TAMER" || body.kind === "PARTNER")) { const w = body.kind === "BOSS" ? 46 : 20; ctx.fillStyle = "rgba(16,20,28,.85)"; ctx.fillRect(px - w / 2 - 1, py - r * scale - 9, w + 2, 5); ctx.fillStyle = KIND[body.kind]; ctx.fillRect(px - w / 2, py - r * scale - 8, w * body.hp / body.maxHp, 3); }
+        if (body.kind === "RIVAL_TAMER") { ctx.fillStyle = "#ffe066"; ctx.font = "800 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(`隊伍 ${body.teamNameId + 1}`, px, py - r * scale - 12); }
+        ctx.globalAlpha = 1;
+      }
+      for (const bullet of s.bullets) circle(bullet.x, bullet.y, bullet.radius, `#${bullet.color.toString(16).padStart(6, "0")}`, "#10141c", 1);
+      ctx.font = "800 12px system-ui"; ctx.textAlign = "center";
+      for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i], age = (s.time - f.at) / 0.8; if (age >= 1) { floats.splice(i, 1); continue; } const [px, py] = toScreen(f.x, f.y); ctx.globalAlpha = 1 - age * age; ctx.fillStyle = f.color; ctx.strokeStyle = "#10141c"; ctx.lineWidth = 3; ctx.strokeText(f.text, px, py - age * 20); ctx.fillText(f.text, px, py - age * 20); }
+      ctx.globalAlpha = 1;
+      for (let i = rays.length - 1; i >= 0; i--) if (s.time - rays[i].at > 0.25) rays.splice(i, 1);
+      if (armedCard >= 0) { ctx.fillStyle = "#bfe3ff"; ctx.fillText("點地圖丟出卡片", W / 2, H * 0.3); }
+    }
+
+    function hud() {
+      const pct = (a, b) => `${Math.max(0, Math.min(100, a / b * 100))}%`;
+      $("[data-tamer]").style.width = pct(s.tamer.hp, s.tamer.maxHp); $("[data-t]").textContent = `${s.tamer.hp}/${s.tamer.maxHp}`;
+      $("[data-partner]").style.width = pct(s.partner.hp, s.partner.maxHp); $("[data-p]").textContent = `${s.partner.hp}/${s.partner.maxHp}`;
+      $("[data-energy]").style.width = pct(s.partner.energy, battle.kit.stats.energyMax);
+      $("[data-gauge]").style.width = pct(s.burst.gauge, s.burst.max); $("[data-burst]").textContent = { NONE: "無", CHARGING: "", READY: "可按", ACTIVE: "進行中" }[s.burst.phase];
+      $("[data-danger]").textContent = s.danger; $("[data-level]").textContent = s.level; $("[data-dangerbar]").style.width = pct(s.dangerProgress, 1); $("[data-xp]").style.width = pct(s.xp, s.xpToNext);
+      $("[data-carried]").textContent = s.carried.coins; $("[data-banked]").textContent = s.banked.coins; $("[data-kills]").textContent = s.kills;
+      $("[data-time]").textContent = `${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, "0")}`;
+      document.querySelector('[data-act="strategy"]').textContent = STRATEGY[s.strategy];
+      document.querySelector('[data-act="burst"]').disabled = s.burst.phase !== "READY";
+      $("[data-moves]").innerHTML = s.moves.map(move => `<button data-move="${move.slot}" ${move.ready ? "" : "disabled"} class="${move.ultimate ? "on" : ""}">${move.readyAt > s.time ? (move.readyAt - s.time).toFixed(1) : (worldMoveName(move.id) ?? "招式").slice(0, 3)}</button>`).join("");
+      $("[data-items]").innerHTML = s.items.map(item => `<button data-item="${item.id}" ${item.usable ? "" : "disabled"}>${ITEM[item.id]}<br>×${item.count}</button>`).join("");
+      $("[data-cards]").innerHTML = s.hand.map((card, i) => `<button data-card="${i}" class="${armedCard === i ? "on" : ""}" ${card.charges > 0 && s.time >= card.readyAt ? "" : "disabled"}>${CARD[card.kind] ?? card.kind}<br>×${card.charges}</button>`).join("");
+      $("[data-ask]").hidden = !(s.extraction?.open && s.status === "RUNNING");
+      $("[data-askinfo]").textContent = `身上 ◆${s.carried.coins}`;
+    }
+
+    let last = performance.now(), hudAt = 0;
+    const stats = { frames: 0, stepMs: 0, worstStepMs: 0 };
+    globalThis.__stats = stats;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const begun = performance.now();
+      for (let i = 0; i < speed; i++) { battle.step(dt, input()); for (const event of battle.takeEvents()) handle(event); }
+      const spent = performance.now() - begun; stats.frames++; stats.stepMs += spent; stats.worstStepMs = Math.max(stats.worstStepMs, spent);
+      draw();
+      if (now - hudAt > 120) { hudAt = now; hud(); }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    // For unattended checks: run the fight ahead by `seconds` at once, then redraw. Stops early when `until(state)` is true.
+    globalThis.__advance = (seconds, until = null) => {
+      for (let t = 0; t < seconds && s.status === "RUNNING"; t += 1 / 30) {
+        battle.step(1 / 30, input());
+        for (const event of battle.takeEvents()) handle(event);
+        if (until?.(s)) break;
+      }
+      cam.x = s.tamer.x; cam.y = s.tamer.y; cam.shake = 0;
+      draw(); hud();
+      return { time: +s.time.toFixed(1), status: s.status, level: s.level, kills: s.kills, carried: s.carried.coins, banked: s.banked.coins, danger: s.danger,
+        tamer: `${s.tamer.hp}/${s.tamer.maxHp}`, partner: `${s.partner.hp}/${s.partner.maxHp}`, bullets: s.bullets.length, marks: s.telegraphs.length, ...battle.diagnostics() };
+    };
+  </script>
+</body>
+</html>
