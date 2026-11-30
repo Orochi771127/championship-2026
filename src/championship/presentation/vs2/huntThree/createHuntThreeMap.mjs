@@ -255,10 +255,19 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     const footprint=huntActorFootprint({speciesId:wild.speciesId,sequenceId:frame?.sequenceId,quad,elevationSin:map.s??Math.sin(52*Math.PI/180),worldZ:wild.worldZ??0});
     const motionScale=Number.isFinite(node.motionShadowScale)&&node.motionShadowScale>0?node.motionShadowScale:1;
     const fade=(node.alpha??wild.passageAlpha??1)*(node.contactShadow?.alpha??1);
-    const rx=(footprint?.radiusX??11)*HUNT_ACTOR_SHADOW.contactFeather*motionScale,ry=(footprint?.radiusY??4)*HUNT_ACTOR_SHADOW.contactFeather*motionScale;
-    wildBatch.add({texture:sprite.texture,quad:quad.map(([dx,dy])=>[dx-dy*lean,dy]),worldX:wild.worldX,worldY:wild.worldY,worldZ:wild.worldZ??0,
-      groundHeight:support.groundHeight,alpha:opacity,color:sprite.tint??0xffffff,
-      shadow:node.contactShadow?.visible===false?null:{radiusX:rx,radiusY:ry,color:0x02070a,alpha:HUNT_ACTOR_SHADOW.contactOpacity*fade*(footprint?.alpha??1)}});
+    const base={worldX:wild.worldX,worldZ:wild.worldZ??0,groundHeight:support.groundHeight};
+    // The same two ground layers as the full path: the feathered contact on the measured footprint, then the dark
+    // core where the feet meet the ground. (The sun-cast silhouette stays on the full path only.)
+    if(node.contactShadow?.visible!==false){
+      const fx=footprint?.x??0,fy=footprint?.y??4,frx=footprint?.radiusX??11,fry=footprint?.radiusY??4,alpha=footprint?.alpha??1;
+      wildBatch.add({...base,worldX:wild.worldX+fx,worldY:wild.worldY+fy,shadow:{radiusX:frx*HUNT_ACTOR_SHADOW.contactFeather*motionScale,
+        radiusY:fry*HUNT_ACTOR_SHADOW.contactFeather*motionScale,color:0x02070a,alpha:HUNT_ACTOR_SHADOW.contactOpacity*fade*alpha}});
+      if(footprint){
+        const feet=Math.max(...quad.map(q=>q[1]),0),cx=frx*HUNT_ACTOR_SHADOW.coreScaleX*motionScale,cy=fry*HUNT_ACTOR_SHADOW.coreScaleY*motionScale;
+        wildBatch.add({...base,worldX:wild.worldX+fx,worldY:wild.worldY+feet-cy*0.55,shadow:{radiusX:cx,radiusY:cy,color:0x02070a,alpha:HUNT_ACTOR_SHADOW.coreOpacity*fade*alpha}});
+      }
+    }
+    wildBatch.add({...base,texture:sprite.texture,quad:quad.map(([dx,dy])=>[dx-dy*lean,dy]),worldY:wild.worldY,alpha:opacity,color:sprite.tint??0xffffff});
   }
   // Same-length rewrites update in place; a new length gets a new buffer.
   function writeAttributes(mesh,attributes){
