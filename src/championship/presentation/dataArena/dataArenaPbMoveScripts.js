@@ -165,7 +165,24 @@ export const PB_MOVE_BODY = Object.freeze({
   // Earth Power: one press into the ground; a stone cluster slides under the earth; a rock pillar erupts under the target and crumbles.
   'pb-077': { key: 'earthPower', windup: { squash: 0.46 }, strike: { hold: 0.3 }, target: { lift: { height: 170, up: 0.12, hang: 0.62, down: 0.5 } }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // High Horsepower: leans back, six heavy stomping strides leaving cracked footprints, belly-flops into the target, ground heaves up.
-  'pb-134': { key: 'highHorsepower', windup: { crouch: 0.3, lean: -0.26 }, dash: { lean: 0.18, bob: { count: 6, height: 16 } }, strike: { lean: 0.7, low: 0.3, hold: 0.3 }, target: { lift: { height: 72, up: 0.18, hang: 0.08, down: 0.24 } }, impactFrame: true, impactStyle: 'black' }
+  'pb-134': { key: 'highHorsepower', windup: { crouch: 0.3, lean: -0.26 }, dash: { lean: 0.18, bob: { count: 6, height: 16 } }, strike: { lean: 0.7, low: 0.3, hold: 0.3 }, target: { lift: { height: 72, up: 0.18, hang: 0.08, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
+  // ---- normal (batch 7A)
+  // Tackle: stands, low straight charge with a sky-blue cone wake, white-blue starburst, bounces back up and away.
+  'pb-289': { key: 'tackle', dash: { low: 0.12, lean: 0.42 }, strike: { lean: 0.2, hold: 0.15 }, after: { hop: 24, time: 0.22 } },
+  // Quick Attack: blinks onto the target along a white line, then pops round it (right, upper left) for three quick hits.
+  'pb-218': { key: 'quickAttack', dash: { hide: true }, combo: { popupSpots: [{ ox: 58, oy: -74 }, { ox: 46, oy: -62 }] }, strike: { hold: 0.2 }, after: { hop: 30, time: 0.4 } },
+  // Headbutt: hops up a body high, floats across, curls head first and dives onto the target, bounces up and lands beside it.
+  'pb-128': { key: 'headbutt', windup: { crouch: 0.1, hop: 60 }, dash: { lean: 0.3, bob: { count: 3, height: 12 }, flip: 1 }, strike: { lean: 0.85, low: 0.08, hold: 0.55 }, impactFrame: true, impactStyle: 'white' },
+  // Take Down: low reckless charge with a cream bat-shaped wake and scratches along the ground, rebounds off the target.
+  'pb-291': { key: 'takeDown', dash: { low: 0.12, lean: 0.5 }, strike: { lean: 0.22, hold: 0.2 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
+  // Double-Edge: glows white inside concentric rings, charges, a huge white blast, then is thrown back by the recoil.
+  'pb-059': { key: 'doubleEdge', windup: { crouch: 0.2, tint: 0xffffff }, dash: { tint: 0xffffff, low: 0.08, lean: 0.42 }, strike: { tint: 0xffffff, hold: 0.3 }, after: { hop: 36, time: 0.24 }, impactFrame: true, impactStyle: 'white' },
+  // Body Slam: squats, stretches up, leaps a high arc turning belly down, flattens onto the target and lies there.
+  'pb-024': { key: 'bodySlam', windup: { squash: 0.42 }, dash: { arc: 170, bellyFlop: true, lean: 1.2 }, strike: { squash: 0.45, low: 0.3, hold: 0.7 }, target: { lift: { height: 90, up: 0.24, hang: 0.6, down: 0.3 } }, impactFrame: true, impactStyle: 'black' },
+  // Slam: a purple-white flash, a long low leap from far away, smashes flat onto the target, a grey rock-wave ring.
+  'pb-259': { key: 'slam', windup: { tint: 0xc890ff, crouch: 0.16 }, dash: { lean: 0.4, bob: { count: 5, height: 24 } }, strike: { squash: 0.46, low: 0.32, hold: 0.6 }, target: { lift: { height: 58, up: 0.18, hang: 0.32, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
+  // Horn Attack: head down, short low charge, presses the target, then flicks the horn up and tosses it.
+  'pb-136': { key: 'hornAttack', windup: { crouch: 0.22, lean: -0.24 }, dash: { low: 0.22, lean: 0.6 }, strike: { lean: -0.4, low: 0.1, hold: 0.5 }, target: { lift: { height: 74, up: 0.22, hang: 0.26, down: 0.26 } } }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -4343,6 +4360,275 @@ export function createPbMoveScripts(api) {
         }
         addDecal({ x, y: fy, kind: 'crack', radius: 52, pal: 'earth', life: 4.0 });
         dizzy(x, y, 0.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ Tackle (v2 api.px)
+    tackle: {
+      release({ follow, angle = 0 }) {
+        const c = Math.cos(angle), s = Math.sin(angle), nx = -s, ny = c;
+        const at0 = follow?.();
+        if (at0) dust(at0.x, at0.footY ?? (at0.y + 22), 3, [156, 124, 88], 50);
+        // A sky-blue cone wake behind the low charge: wide at the body, tapering to a point behind it.
+        live(0.5, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) { h.age = h.life; return; }
+          const bx = at.x - c * 10, by = at.y + 6, tx = bx - c * 160, ty = by - s * 160, half = 26;
+          g.top.poly([bx + nx * (half + 3), by + ny * (half + 3), tx - c * 6, ty, bx - nx * (half + 3), by - ny * (half + 3)]).fill({ color: 0x2c6cb0, alpha: 0.9 });
+          g.top.poly([bx + nx * half, by + ny * half, tx, ty, bx - nx * half, by - ny * half]).fill({ color: 0x8ed0ff, alpha: 0.9 });
+          g.add.poly([bx + nx * 2.5, by + ny * 2.5, tx + c * 30, ty + s * 30, bx - nx * 2.5, by - ny * 2.5]).fill({ color: 0xffffff, alpha: 0.95 });
+        });
+      },
+      hit({ x, y, groundY, angle = 0, caster = null }) {
+        // A target-sized jagged blue-white star, flickering ~0.2 s, then a blue arc round the front.
+        live(0.34, (h, t, dt, g) => {
+          if (h.age < 0.2) px.burst(g.top, x, y, 34 + (Math.floor(h.age / 0.04) % 2) * 8, 9, 0x6cb8f0, 0xffffff, 0.98, h.seed + Math.floor(h.age / 0.04));
+          else px.slash(g.add, x - Math.cos(angle) * 14, y, 40, angle, 1.4, 8, 0x8ec8f0, 0xffffff, 0.9 * (1 - (h.age - 0.2) / 0.14));
+        });
+        live(0.5, (h) => {
+          if (h.age < 0.24) return;
+          const c = caster?.(); if (c && !h.dusted) { h.dusted = true; dust(c.x, c.y + 30, 4, [156, 124, 88], 50); }
+        });
+        dizzy(x, y, 0.6);
+      }
+    },
+
+    // ------------------------------------------------------------------ Quick Attack (v2 api.px)
+    quickAttack: {
+      release({ follow }) {
+        // One straight white line from where it stood to the target, shrinking from the start end over ~0.2 s.
+        live(0.3, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) { h.last = at; h.start ??= at; } else if (h.endedAt === undefined) h.endedAt = h.age;
+          if (!h.start || !h.last) return;
+          const k = h.endedAt === undefined ? 0 : Math.min(1, (h.age - h.endedAt) / 0.2);
+          if (k >= 1) { h.age = h.life; return; }
+          const sx = h.start.x + (h.last.x - h.start.x) * k, sy = h.start.y + (h.last.y - h.start.y) * k;
+          const dx = h.last.x - sx, dy = h.last.y - sy, d = Math.hypot(dx, dy) || 1, nx = -dy / d * 3.5, ny = dx / d * 3.5;
+          g.add.poly([sx + nx, sy + ny, h.last.x + nx, h.last.y + ny, h.last.x - nx, h.last.y - ny, sx - nx, sy - ny]).fill({ color: 0xffffff, alpha: 0.98 });
+        });
+      },
+      hit({ x, y, groundY, caster = null }) {
+        live(0.12, (h, t, dt, g) => {
+          px.puff(g.top, x - 8, groundY - 10, 14 * (1 - t * 0.4), 0xf4f4f4, 0.95 * (1 - t));
+          px.puff(g.top, x + 10, groundY - 16, 11 * (1 - t * 0.4), 0xffffff, 0.95 * (1 - t));
+        });
+        // A pale yellow halo and a couple of yellow glints on the body as it pops to its next spot.
+        live(0.16, (h, t, dt, g) => {
+          const c = caster?.(); if (!c) return;
+          px.puff(g.add, c.x, c.y, 24, 0xfff0a0, 0.4 * (1 - t));
+          star4(g.add, c.x + 18, c.y - 22, 6 * (1 - t), 0xffe060, 1 - t);
+          star4(g.add, c.x - 14, c.y + 4, 4 * (1 - t), 0xffe060, 1 - t);
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Headbutt (v2 api.px)
+    headbutt: {
+      release({ follow }) {
+        // A low glide: small green sparkles and brown dust smudges under it.
+        live(0.7, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          h.acc = (h.acc ?? 0) + dt;
+          if (h.acc > 0.08) { h.acc = 0; dust(at.x, at.footY ?? (at.y + 22), 1, [156, 124, 88], 20); }
+          star4(g.add, at.x - 20 + Math.sin(h.age * 30) * 6, at.y + 10, 4, 0x9cf07c, 0.9);
+        });
+      },
+      hit({ x, y }) {
+        // A run of five orange stars, each larger than the last, over ~0.3 s; green chips knocked up.
+        live(0.42, (h, t, dt, g) => {
+          for (let k = 0; k < 5; k++) {
+            const a = h.age - k * 0.06;
+            if (a < 0 || a > 0.14) continue;
+            const r = 18 + k * 13;
+            px.burst(g.top, x + ((k * 13) % 17) - 8, y - 10 - ((k * 7) % 11), r, 8, 0xff9a2a, 0xfff2b0, 0.98 * (1 - a / 0.14 * 0.5), h.seed + k);
+          }
+        });
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 1.8;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 16, y: y - 16, vx: Math.cos(a) * (60 + rand() * 80), vy: Math.sin(a) * 40, vz: 130 + rand() * 80, gravity: 420,
+            size: 5, size1: 3, rot: a, vrot: (rand() - 0.5) * 12, stops: [[0, [120, 200, 96], 0.98], [1, [60, 130, 60], 0]], add: false, life: 0.5 });
+        }
+      }
+    },
+
+    // ------------------------------------------------------------------ Take Down (v2 api.px)
+    takeDown: {
+      release({ follow, angle = 0 }) {
+        const c = Math.cos(angle), s = Math.sin(angle), nx = -s, ny = c;
+        const marks = [];
+        // A cream wake from the start point to the body, thick and round at the start, thin at the body (a bat laid flat).
+        live(4.4, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            h.last = { x: at.x, y: at.y + 8 }; h.start ??= h.last;
+            const fy = (at.footY ?? (at.y + 22)) + 2, lm = marks[marks.length - 1];
+            if (!lm || Math.hypot(at.x - lm.x, fy - lm.y) >= 36) marks.push({ x: at.x, y: fy });
+            if (h.age < 0.02) dust(at.x, fy, 3, [156, 124, 88], 50);
+          } else if (h.endAt === undefined && h.start) h.endAt = h.age;
+          if (h.start && h.last) {
+            const k = h.endAt === undefined ? 0 : Math.min(1, (h.age - h.endAt - 0.1) / 0.3);
+            if (k < 1) {
+              const a = 1 - Math.max(0, k), S = h.start, L = h.last;
+              g.top.poly([S.x + nx * 24, S.y + ny * 24, L.x + nx * 6, L.y + ny * 6, L.x - nx * 6, L.y - ny * 6, S.x - nx * 24, S.y - ny * 24]).fill({ color: 0xb89c64, alpha: 0.9 * a });
+              g.top.poly([S.x + nx * 20, S.y + ny * 20, L.x + nx * 4, L.y + ny * 4, L.x - nx * 4, L.y - ny * 4, S.x - nx * 20, S.y - ny * 20]).fill({ color: 0xf0dca8, alpha: 0.92 * a });
+              px.disc(g.top, S.x, S.y, 22, 0xf0dca8, 0.92 * a);
+            }
+          }
+          const fade = t < 0.9 ? 1 : 1 - (t - 0.9) / 0.1;
+          for (const m of marks) g.top.rect(Math.round(m.x) - 5, Math.round(m.y), 10, 3).fill({ color: 0x3a2818, alpha: 0.85 * fade });
+        });
+      },
+      hit({ x, y, groundY }) {
+        live(0.5, (h, t, dt, g) => {
+          if (t < 0.4) px.burst(g.top, x, y - 6, 54 + 14 * t, 9, 0xd8bc7c, 0xfff6dc, 0.98 * (1 - t / 0.4), h.seed);
+          px.ring(g.top, x, groundY + 4, 18 + 30 * t, 0xe8e0d0, 0xffffff, 0.85 * (1 - t), 4);
+          if (t > 0.3) px.puff(g.top, x, groundY - 4, 16, 0x9c7c58, 0.8 * (1 - t));
+        });
+        dizzy(x, y, 0.6);
+      }
+    },
+
+    // ------------------------------------------------------------------ Double-Edge (v2 api.px)
+    doubleEdge: {
+      cast({ follow, windup = 0.15 }) {
+        live(Math.max(0.12, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          for (let k = 0; k < 3; k++) px.ring(g.top, at.x, at.y + 8, (18 + k * 14) * (0.6 + 0.4 * t), 0xd8e8ff, 0xffffff, 0.9, 3);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const ghosts = [];
+        // Three concentric white rings ride with the body; a hollow ring is left behind every ~1.5 bodies, with speed lines.
+        live(0.9, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            const lg = ghosts[ghosts.length - 1];
+            if (!lg || Math.hypot(at.x - lg.x, at.y - lg.y) >= 100) ghosts.push({ x: at.x, y: at.y + 8, born: h.age });
+            for (let k = 0; k < 3; k++) px.ring(g.top, at.x, at.y + 8, 22 + k * 15, 0xd8e8ff, 0xffffff, 0.92, 3);
+            for (let k = 0; k < 4; k++) g.add.rect(Math.round(at.x - c * (40 + k * 22)) - 14, Math.round(at.y - 18 + k * 12 - s * 30), 28, 2).fill({ color: 0xffffff, alpha: 0.8 });
+          } else if (h.endAt === undefined) h.endAt = h.age;
+          for (const gh of ghosts) {
+            const a = h.age - gh.born;
+            if (a < 0.4) px.ring(g.top, gh.x, gh.y, 34, 0xd8e8ff, 0xffffff, 0.8 * (1 - a / 0.4), 3);
+          }
+        });
+      },
+      hit({ x, y, groundY }) {
+        spawnP({ shape: 'glow', x, y, size: 120, size1: 260, stops: [[0, [255, 255, 255], 0.95], [1, [230, 240, 255], 0]], add: true, life: 0.3 });
+        live(0.62, (h, t, dt, g) => {
+          if (h.age > 0.12 && h.age < 0.24) px.burst(g.add, x, y, 150, 13, 0xe8f0ff, 0xffffff, 0.95 * (1 - (h.age - 0.12) / 0.12), h.seed);
+          if (h.age < 0.34) px.ring(g.top, x, groundY + 4, 30 + 100 * (h.age / 0.34), 0xe8eef8, 0xffffff, 0.9 * (1 - h.age / 0.34), 5);
+          if (h.age > 0.1) for (const [ox, oy] of [[-34, 6], [28, 10], [4, -2]]) px.puff(g.top, x + ox, groundY + oy, 11, 0x9c7c58, 0.8 * (1 - t));
+        });
+        dizzy(x, y, 0.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ Body Slam (v2 api.px)
+    bodySlam: {
+      release({ follow }) {
+        const at = follow?.(); if (!at) return;
+        const fy = (at.footY ?? (at.y + 22)) + 2;
+        addDecal({ x: at.x, y: fy, kind: 'crack', radius: 16, pal: 'earth', life: 4.0 });
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 1.6;
+          spawnP({ shape: 'shard', x: at.x, y: fy - 4, vx: Math.cos(a) * 70, vy: Math.sin(a) * 30, vz: 110 + rand() * 60, gravity: 420, size: 4, size1: 3, rot: a, vrot: 8,
+            stops: [[0, [150, 146, 140], 0.95], [1, [100, 96, 90], 0]], add: false, life: 0.45 });
+        }
+      },
+      hit({ x, y, groundY }) {
+        live(0.42, (h, t, dt, g) => {
+          if (t < 0.5) px.burst(g.add, x, y - 4, 40, 8, 0xffe070, 0xffffff, 0.98 * (1 - t * 2), h.seed);
+          // A blue-white rippling ground ring spreading from one to three and a half bodies.
+          const k = Math.min(1, h.age / 0.3), r = 36 + 92 * k;
+          px.ring(g.top, x, groundY + 4, r, 0x6cb0e8, 0xf0faff, 0.95 * (1 - k * 0.8), 11);
+        });
+        live(4.0, (h, t, dt, g) => px.crater(g.top, x, groundY + 4, 46, 0x1e1a16, 0x6e645a, 0.9 * (t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15), 3.3));
+        pebbles(x, groundY + 4, 14, 130, [140, 136, 130], 1.4, 4);
+        addDecal({ x, y: groundY + 4, kind: 'crack', radius: 80, pal: 'earth', life: 4.0 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Slam (v2 api.px)
+    slam: {
+      cast({ follow, windup = 0.05 }) {
+        live(Math.max(0.16, windup + 0.05), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          star4(g.top, at.x, at.y - 6, 46 * (1 - t * 0.5), 0xa860f0, 1 - t * 0.6);
+          star4(g.add, at.x, at.y - 6, 20, 0xf0dcff, 1 - t * 0.6);
+          if (h.age < 0.02) dust(at.x, at.footY ?? (at.y + 22), 4, [156, 124, 88], 50);
+        });
+      },
+      release({ follow }) {
+        // A run of small hops: a dust puff left on the ground at every landing.
+        live(1.2, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          h.acc = (h.acc ?? 0.12) + dt;
+          if (h.acc >= 0.12) { h.acc = 0; dust(at.x, at.footY ?? (at.y + 22), 3, [168, 140, 104], 40); }
+        });
+      },
+      hit({ x, y, groundY }) {
+        const fy = groundY + 4;
+        live(0.95, (h, t, dt, g) => {
+          const a = h.age;
+          // A flat grey-beige dust cloud about four bodies wide, a white star in the middle.
+          // A wide flat slab of grey-beige dust under the target, a white star in the middle.
+          if (a < 0.65) {
+            const sk = Math.min(1, a / 0.15), sf = a < 0.4 ? 1 : 1 - (a - 0.4) / 0.25;
+            for (let i = -5; i <= 5; i++) px.puff(g.top, x + i * 22 * (0.6 + 0.4 * sk), fy - 4 + Math.abs(i) * 1.5, 26 - Math.abs(i) * 1.5, 0xc4b498, 0.9 * sf);
+          }
+          if (a < 0.35) px.burst(g.add, x, y, 52, 10, 0xffffff, 0xffffff, 0.98 * (1 - a / 0.35), h.seed);
+          // A thick grey shockwave ring rolls out to about three bodies and fades.
+          if (a > 0.1 && a < 0.42) {
+            const k = (a - 0.1) / 0.32;
+            px.ring(g.top, x, fy, 50 + 110 * k, 0x5c5854, 0xb8b2aa, 0.95 * (1 - k * 0.7), 12 - 5 * k);
+          }
+        });
+        for (let i = 0; i < 16; i++) {
+          const ang = -Math.PI * 0.5 + (rand() - 0.5) * 2.6;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 30, y: fy - 6, vx: Math.cos(ang) * (100 + rand() * 140), vy: Math.sin(ang) * 60, vz: 180 + rand() * 120, gravity: 440,
+            size: 7, size1: 4, rot: ang, vrot: 10, stops: [[0, [96, 92, 88], 0.98], [1, [60, 58, 56], 0]], add: false, life: 0.8 });
+        }
+        live(4.2, (h, t, dt, g) => px.crater(g.top, x, fy, 48, 0x1a1816, 0x5c5650, 0.92 * (t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15), 2.7));
+        addDecal({ x, y: fy, kind: 'crack', radius: 70, pal: 'earth', life: 4.2 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Horn Attack (v2 api.px)
+    hornAttack: {
+      cast({ follow, angle = 0, windup = 0.25 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          if (t > 0.5 && !h.kick) { h.kick = true; dust(at.x - dir * 20, at.footY ?? (at.y + 22), 5, [156, 124, 88], 70); }
+        });
+      },
+      release({ follow }) {
+        const stars = [];
+        // Orange four-point sparks left on the ground about every body length behind the charge.
+        live(0.9, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            const fy = (at.footY ?? (at.y + 22)) - 4, ls = stars[stars.length - 1];
+            if (!ls || Math.hypot(at.x - ls.x, fy - ls.y) >= 64) { stars.push({ x: at.x, y: fy, born: h.age }); dust(at.x, fy + 4, 1, [156, 124, 88], 30); }
+          } else if (h.endAt === undefined) h.endAt = h.age;
+          for (const st of stars) {
+            const a = h.age - st.born;
+            if (a < 0.3) star4(g.add, st.x, st.y, 12 * (1 - a / 0.3 * 0.5), 0xffa040, 1 - a / 0.3);
+          }
+        });
+      },
+      hit({ x, y, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(0.15, (h, t, dt, g) => px.burst(g.top, x - dir * 10, y, 26, 8, 0xe8f0ff, 0xffffff, 0.98 * (1 - t), h.seed));
+        // The horn flicks up: a white crescent swept from below to above in front of the target.
+        live(0.32, (h, t, dt, g) => {
+          if (h.age < 0.14) return;
+          const k = (h.age - 0.14) / 0.18;
+          px.slash(g.add, x - dir * 18, y - 10, 46, -Math.PI * 0.5 + dir * 0.6, 1.5, 10, 0xe8f2ff, 0xffffff, 0.95 * (1 - k));
+        });
       }
     },
 

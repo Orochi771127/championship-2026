@@ -368,7 +368,25 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Earth Power: a stone cluster slides under the ground to the target, a rock pillar erupts and carries it up (no sideways push).
   'pb-077': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.26, knockback: 60, noHoming: true, pierce: 0, radius: 30 }),
   // High Horsepower: six stomping strides into a belly-flop tackle; the heaved ground throws the target up and one body on.
-  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 })
+  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 }),
+  // ---- Batch 7A: Normal melee (Tackle, Quick Attack, Headbutt, Take Down, Double-Edge, Body Slam, Slam, Horn Attack)
+  // Tackle: 0.15 s stand, low charge ~5.5 bodies in 0.25 s, pushed ~1 body, bounces back ~1.5 bodies.
+  'pb-289': Object.freeze({ singleDash: true, windup: 0.15, speed: 1600, distance: 560, lungeKnock: 40, reboundSpeed: 260 }),
+  // Quick Attack: blinks onto the target, three hits (0.3 s, then 0.15 s), barely pushed.
+  'pb-218': Object.freeze({ windup: 0.2, speed: 6000, distance: 560, standOff: 1.7, reboundSpeed: 380,
+    comboHits: Object.freeze([{ share: 0.34, knock: 6 }, { dt: 0.3, share: 0.33, knock: 6 }, { dt: 0.15, share: 0.33, knock: 30 }]) }),
+  // Headbutt: a body-high hop floated ~0.45 s across, head-first dive, pressed back half a body.
+  'pb-128': Object.freeze({ singleDash: true, windup: 0.15, speed: 650, distance: 560, standOff: 1.5, lungeKnock: 40, reboundSpeed: 0 }),
+  // Take Down: low charge ~6 bodies in 0.3 s, pushed ~1 body, the recoil throws the caster back ~1.5 bodies.
+  'pb-291': Object.freeze({ singleDash: true, windup: 0.15, speed: 1500, distance: 560, lungeKnock: 130, reboundSpeed: 620 }),
+  // Double-Edge: 0.15 s glow, charge ~5 bodies in 0.3 s, pushed ~1 body, recoil throws the caster back ~2 bodies.
+  'pb-059': Object.freeze({ singleDash: true, windup: 0.15, speed: 1250, distance: 560, lungeKnock: 120, reboundSpeed: 760 }),
+  // Body Slam: 0.2 s squat, ~0.45 s high leap, lands on the target (it is squeezed out ~1 body).
+  'pb-024': Object.freeze({ singleDash: true, windup: 0.2, speed: 640, distance: 560, standOff: 0.08, lungeKnock: 110, reboundSpeed: 0 }),
+  // Slam: a flash, a long low leap from far away, smashes down, the target bounces ~1.5 bodies.
+  'pb-259': Object.freeze({ singleDash: true, windup: 0.14, speed: 680, distance: 580, standOff: 0.6, lungeKnock: 90, reboundSpeed: 0 }),
+  // Horn Attack: 0.25 s, short charge ~3.5 bodies in 0.15 s, presses, horn toss up (drawn) ~1.5 bodies.
+  'pb-136': Object.freeze({ singleDash: true, windup: 0.25, speed: 1700, distance: 560, standOff: 1.6, lungeKnock: 50, reboundSpeed: 0 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
