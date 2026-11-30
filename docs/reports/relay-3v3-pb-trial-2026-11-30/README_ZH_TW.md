@@ -1,6 +1,6 @@
 # Data Arena 3v3 接力對戰試作（RELAY_3V3_PB_TRIAL_20261130）
 
-分支 `feat/relay-3v3-pb-20261130`（本機，未推送），基底 `origin/main @ 072d40d1b`。
+分支 `feat/relay-3v3-pb-20261130`，PR #338。Owner 2026-11-30「這個任務的所有都要上去」：新規則已改為 3v3 正式預設。
 參考 PB Ranked 的公開規則與觀察到的行為，全部用我方原有引擎實作；沒有複製對方程式、圖、數值表。
 
 ## 怎麼玩、怎麼切回原版
@@ -8,8 +8,8 @@
 | 項目 | 方式 |
 |---|---|
 | 本機啟動 | 工作區 `.claude/launch.json` 的 `relay-3v3-pb-qa`（埠 8993，獨立存檔，不碰 8732） |
-| 試作入口 | `http://127.0.0.1:8993/championship.html?relay3v3=pb` → 系統 → 對戰 → 數據競技場 → 立即出戰 |
-| 切回原版 | 網址拿掉 `relay3v3=pb`（預設就是原版，公開版不變） |
+| 入口 | 系統 → 對戰 → 數據競技場 → 立即出戰（預設即新規則） |
+| 切回舊規則 | 網址加 `?relay3v3=classic` |
 | 程式開關 | 模擬 `createDataArenaSimulation({ relayRules: "pb" })`；預設 `"classic"` |
 
 ## 試作改了什麼

@@ -14,7 +14,9 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
  const save=fs.readFileSync(path.join(__dirname,'../qa/championship-full-qa-save.json'),'utf8');
  await context.addInitScript(({origin,save})=>{if(location.origin===origin&&!localStorage.getItem('relayQaSeeded')){localStorage.setItem('championshipModernSave:v1',save);localStorage.setItem('relayQaSeeded','1');}},{origin,save});
  try {
-  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19');
+  // The touch mechanics are checked on the earlier 3v3 rules (three moves, manual control at start); the default rules
+  // (four moves, Auto at start) are covered by the trial cases and the trial HUD checks.
+  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19&relay3v3=classic');
   await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false,null,{timeout:60000});
   await page.locator('#cm-opening-film video').evaluateAll(vs=>vs.forEach(v=>v.playbackRate=8));
   await page.click('#cm-login');await page.click('#cm-continue');

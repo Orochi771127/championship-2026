@@ -305,13 +305,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // ------------------------------------------------------------------ input
   const keys = new Set();
   const latch = { dash: false, guard: false, tactical: false, surge: false, ride: false, cast: null, ult: false, castAuto: false, castAim: null, switchPartner: false, burst: false, overLimit: false };
-  // RELAY_3V3_PB_TRIAL_20261130: `?relay3v3=pb` plays the 3v3 rules trial (fighters start on Auto, Auto ->
-  // Commander -> Manual, the player picks who comes in after a knock-out). Without it nothing changes.
+  // RELAY_3V3_PB_TRIAL_20261130: the 3v3 plays the reference-style rules (fighters start on Auto, Auto -> Commander ->
+  // Manual, four moves, the player picks who comes in after a knock-out). Owner 2026-11-30 (「這個任務的所有都要上去」):
+  // they are the default; `?relay3v3=classic` still plays the earlier rules for comparison.
   const relayRulesPref = (() => {
     try {
       const search = href ? (href.includes("?") ? href.slice(href.indexOf("?")) : "") : (globalThis.location?.search ?? "");
-      return new URLSearchParams(search).get("relay3v3") === "pb" ? "pb" : "classic";
-    } catch { return "classic"; }
+      return new URLSearchParams(search).get("relay3v3") === "classic" ? "classic" : "pb";
+    } catch { return "pb"; }
   })();
   const relayTrial = relayRulesPref === "pb";
   // The trial carries four moves a fighter (the reference's four buttons); the public rules three.
