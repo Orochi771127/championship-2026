@@ -938,6 +938,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (st.lean) actionTilt = sDir * st.lean;
                   if (st.low) low(st.low);
                   if (st.squash) flatten(st.squash);
+                  // A held beat (drumming): stretch up, then squash down, every `beat.every` seconds.
+                  if (st.beat) {
+                    const ph = (t % st.beat.every) / st.beat.every, amt = st.beat.amount ?? 0.2;
+                    if (ph < 0.45) { const k = Math.sin((ph / 0.45) * Math.PI); sprite.scale.y *= 1 + amt * k; sprite.scale.x *= 1 - amt * 0.4 * k; }
+                    else flatten(amt * Math.sin(((ph - 0.45) / 0.55) * Math.PI));
+                  }
                   if (st.tint) scriptTint = st.tint;
                 } else {
                   if (af.hop) { const h = Math.sin(Math.PI * k) * af.hop; sprite.y -= h; actionHop += h; }

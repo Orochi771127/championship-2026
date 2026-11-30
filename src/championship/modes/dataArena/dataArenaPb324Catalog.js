@@ -442,7 +442,22 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Egg Bomb: a 0.25 s lean back, one egg lobbed ~5 bodies in 0.5 s.
   'pb-079': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.25, knockback: 120, noHoming: true, pierce: 0, radius: 24 }),
   // Pay Day: 0.15 s star, a head flick, five coin sprays ~0.1 s apart, barely pushing.
-  'pb-196': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 6, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 5, dt: 0.1 }) })
+  'pb-196': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 6, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 5, dt: 0.1 }) }),
+  // ---- Batch 7E: Normal self moves (raise own stats or restore own HP; never hit the foe)
+  // Swords Dance: attack sharply up.
+  'pb-287': Object.freeze({ type: 'NOVA', windup: 0.6, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
+  // Belly Drum: attack sharply up (the reference also pays HP; the rules here do not).
+  'pb-018': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
+  // Focus Energy: a one-step attack rise stands in for the reference's critical-hit focus.
+  'pb-108': Object.freeze({ type: 'NOVA', windup: 0.5, selfBuff: Object.freeze({ atk: 1, spd: 0 }) }),
+  // Recover / Morning Sun / Slack Off: restore own HP.
+  'pb-225': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
+  'pb-184': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
+  'pb-258': Object.freeze({ type: 'NOVA', windup: 0.05, selfHeal: true }),
+  // Shell Smash: attack and speed up (the reference also lowers its defences).
+  'pb-250': Object.freeze({ type: 'NOVA', windup: 0.2, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
+  // Wish: restore own HP (the reference heals after a delay; the star hangs overhead for it).
+  'pb-320': Object.freeze({ type: 'NOVA', windup: 0.45, selfHeal: true })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
