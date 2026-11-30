@@ -29,6 +29,13 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldLootFx.js', entry: true },
   { path: 'src/championship/worldMap/worldHud.js', entry: true },
   { path: 'src/championship/worldMap/worldWindupPose.js', entry: true },
+  { path: 'src/championship/worldMap/worldFodderArt.js', entry: true },
+  { path: 'assets/production/characters/field-minions-cc0-r1/slime.png', entry: false },
+  { path: 'assets/production/characters/field-minions-cc0-r1/mushroom.png', entry: false },
+  { path: 'assets/production/characters/field-minions-cc0-r1/mole.png', entry: false },
+  { path: 'assets/production/characters/field-minions-cc0-r1/racoon.png', entry: false },
+  { path: 'assets/production/characters/field-minions-cc0-r1/snake.png', entry: false },
+  { path: 'assets/production/characters/field-minions-cc0-r1/beast.png', entry: false },
   // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
   { path: 'src/championship/worldMap/worldBattle.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },

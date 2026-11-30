@@ -18,6 +18,7 @@ import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
+import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
 // Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
@@ -162,6 +163,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     for (const bundle of bundles.values()) bundle.dispose?.();
     bundles.clear();
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
+    fodderSheets.clear();
     for (const [slot] of portraitSlots) clearActionPortrait(slot);
     root.remove();
     onExit();
@@ -197,21 +200,37 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
   // The battle's own species wins (a burst form changes it); the pick is the fallback for the partner.
   const speciesOf = unit => unit.speciesId ?? (unit.kind === 'PARTNER' ? partner.speciesId : FALLBACK_SPECIES[unit.kind] ?? null);
+  // Fodder minions (worldFodderArt.js): plain CC0 sheets instead of a partner's bundle, per zone.
+  const fodderSheets = new Map(), fodderFacings = new Map(), fodderSkins = new Map();
+  let zoneMapId = null;
+  // One skin per minion species, per zone, kept for the whole trip (worldFodderArt.js).
+  const fodderOf = unit => { if (!fodderSkins.has(zoneMapId)) fodderSkins.set(zoneMapId, createFodderSkins(zoneMapId, run?.world.seed ?? 1)); return fodderSkins.get(zoneMapId).of(unit); };
   async function preloadBodies() {
-    const wanted = new Set([battle.state.partner, ...battle.state.enemies].map(speciesOf).filter(Boolean));
+    const units = [battle.state.partner, ...battle.state.enemies];
+    const skins = new Set(units.map(fodderOf).filter(Boolean));
+    for (const key of skins) if (!fodderSheets.has(key)) fodderSheets.set(key, await loadFodderSheet(PIXI, key));
+    const wanted = new Set(units.filter(unit => !fodderOf(unit)).map(speciesOf).filter(Boolean));
     for (const speciesId of wanted) await bundleFor(speciesId);
   }
   const art = {
     speciesOf,
     ready: unit => bundles.has(speciesOf(unit)),
     bodyOf(unit) {
-      if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER') return null;
+      if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER' || fodderSheets.has(fodderOf(unit))) return null;
       const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
       if (!bundle) return null;
       const actor = bundle.createActor({ side: 'main', animation: 0, reducedMotion: false });
       return { actor, sprite: actor.sprite };
     },
-    tamerTexture(unit, time) {
+    sheetHeight: unit => (fodderOf(unit) ? 30 : null),
+    sheetPose: (unit, time) => (fodderOf(unit) ? fodderAttackPose(unit, time) : null),
+    sheetTexture(unit, time) {
+      const skin = fodderOf(unit), sheet = skin ? fodderSheets.get(skin) : null;
+      if (sheet) {
+        const facing = fodderFacing(unit, fodderFacings.get(unit.id) ?? 'D');
+        fodderFacings.set(unit.id, facing);
+        return sheet[facing][fodderRow(unit, time)];
+      }
       const moving = Math.hypot(unit.vx ?? 0, unit.vy ?? 0) > 4;
       if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
       return tamer[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
@@ -239,6 +258,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
   async function enterZone(zone, entry, carry) {
     fieldHud.reset();
+    zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
     // One frame for the GPU to let the old map go before the next one decodes (iPhone memory).
     await ticks(1);
@@ -276,6 +296,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       const world = buildTripWorld(expansions, { seed: tripSeed });
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
       run = createWorldRun(world, { startAt: startPoint });
+      fodderSkins.clear();
       await enterZone(run.zone, run.entry, null);
       stage.app.ticker.add(tick);
       hud.hidden = false;

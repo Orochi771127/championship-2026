@@ -40,7 +40,8 @@ function exitBand(exit) {
 }
 
 /**
- * art: { bodyOf(unit) -> {actor, sprite} | null, tamerTexture(unit, time) -> texture | null }.
+ * art: { bodyOf(unit) -> {actor, sprite} | null, sheetTexture(unit, time) -> texture | null, sheetHeight?(unit) }.
+ *   A unit with no body is drawn from a plain sheet at 2 world px per art px (the tamer, fodder minions).
  * zoneName(mapId) -> text shown on exits. fog: this zone's createWorldFog() for the trip.
  */
 /**
@@ -106,7 +107,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     }
     if (view) return view;
     const body = art.bodyOf(unit);
-    const sprite = body?.sprite ?? new PIXI.Sprite(art.tamerTexture(unit, 0) ?? PIXI.Texture.WHITE);
+    const sprite = body?.sprite ?? new PIXI.Sprite(art.sheetTexture(unit, 0) ?? PIXI.Texture.WHITE);
     if (!body) { sprite.anchor.set(0.5, 1); sprite.scale.set(2); }
     sprite.x = 0; sprite.y = 0;
     const node = {
@@ -114,7 +115,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       contactShadow: { x: 0, y: 0, scale: { x: 1, y: 1 }, alpha: 1, visible: true, rotation: 0 },
       threeContactEllipses: [], nativeFramePresenter: { getSnapshot: () => snapshot }
     };
-    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.speciesOf?.(unit) ?? null,
+    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.speciesOf?.(unit) ?? null,
       wild: { wildId: `world:${unit.id}`, worldX: unit.x, worldY: unit.y, worldZ: 0, speciesId: unit.speciesId ?? null,
         instinct: unit.kind === 'ELITE' ? 'ELITE' : unit.kind === 'BOSS' ? 'ANCESTOR' : undefined } };
     views.set(unit.id, view);
@@ -124,7 +125,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     const { unit, actor, node, wild } = view;
     wild.worldX = unit.x; wild.worldY = unit.y;
     if (frozenLeft > 0) return;
-    if (!actor) { const texture = art.tamerTexture(unit, time); if (texture) node.characterSprite.texture = texture; return; }
+    if (!actor) { const texture = art.sheetTexture(unit, time); if (texture) node.characterSprite.texture = texture; return; }
     if (!actor.reviewedArena) return;
     if (unit.castId !== view.castSeen) {
       view.castSeen = unit.castId;
@@ -419,6 +420,11 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (unit.y < view.viewRect.top - 160 || unit.y > view.viewRect.bottom + 60 || unit.x < view.viewRect.left - 120 || unit.x > view.viewRect.right + 120) continue;
         let quad = actorLocalQuad(node);
         const width = Math.abs(quad[2][0] - quad[0][0]);
+        // A fodder minion's bite or shot (worldFodderArt.js): rear back and lunge, or puff and recoil.
+        if (view.owned && unit.kind === 'MINION') {
+          const move = art.sheetPose?.(unit, state.time);
+          if (move && (move.dx || move.dy || move.sx !== 1 || move.sy !== 1)) quad = quad.map(([x, y]) => [x * move.sx + move.dx, y * move.sy + move.dy]);
+        }
         // Winding up: the body tells what is coming (stretch, crouch, lean, swell, hop, flip).
         if (unit.kind === 'ELITE' || unit.kind === 'BOSS') quad = poseQuad(quad, windups.poseOf(unit, state.time));
         // Spent: wider and lower, panting, until it recovers.

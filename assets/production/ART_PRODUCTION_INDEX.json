@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 810,
+    "registeredRuntimeBundles": 811,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8605,6 +8605,16 @@
       "productionStatus": "LOCAL_PLAYABLE_PILOT",
       "shippingStatus": "NOT_SHIPPING_READY",
       "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:characters:field-minions-cc0:r1",
+      "manifestPath": "assets/production/characters/field-minions-cc0-r1/manifest.json",
+      "rightsStatus": "LICENSED",
+      "productionStatus": "OWNER_APPROVED_TRIAL",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
       "runtimeEligible": true,
       "shippingReady": false
     }

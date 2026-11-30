@@ -162576,7 +162576,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "05b4f3f7a20bcb573003c063f656660209708f3debcdc862b770a2a6bdf541ab"
+      "sha256": "a9d640bf53edb51f945da2699d747e13c04e6411efecb646a24f8a32e5a16844"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162596,7 +162596,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "ed814221682e3fe3e3dd3a32b7aabe22d7dfa4400a1cf520c5895f50e51652b3"
+      "sha256": "f8e3a8651a8bf4657ce7e7d80e593b99ac7be876ab3c11e82ffcdf3083b33c17"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -163981,6 +163981,34 @@
     {
       "path": "src/championship/worldMap/worldWindupPose.js",
       "sha256": "981c1248a360984eff4b2fda5a089f449cd17e4d7bbc7dd99b0fd3d2d500ef03"
+    },
+    {
+      "path": "src/championship/worldMap/worldFodderArt.js",
+      "sha256": "e47b51674dd7f2994e4e35e0471f6fe51372e604d5389d6c07759071e4efa82f"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/slime.png",
+      "sha256": "ed2f8eba4550cf54476ab3eb9d36eaf4feb2462e5dc01c7223567c40a261b971"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mushroom.png",
+      "sha256": "21e40fad5ef2a0ddff9ef3f131341697a1bc6858741e7e4d72a713bf33ff3921"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mole.png",
+      "sha256": "368cb529700b3aa2a0f429d031fa7e6863ea22cf49c1711f8cd59169eca83819"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/racoon.png",
+      "sha256": "5773470304490e06b65f96fc86209ef08195b063a90fae9c6aca6df80cba3390"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/snake.png",
+      "sha256": "ae74cfa2a1ad659c3fd5b602fa6a10a3b845c2dea33b96c0dd9990c8f88c0f9a"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/beast.png",
+      "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60"
     }
   ],
   "assets": [
