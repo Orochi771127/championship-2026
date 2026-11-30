@@ -117,7 +117,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const selectionRing=createRanchSelectionRing(scene,{view});
   const bloodlineRings=createRanchBloodlineRings(scene,{view,getBloodline:typeof getBloodline==='function'?getBloodline:()=>null});
   // Grade aura (Owner 2026-12-01): S gold / UR rainbow glow behind an owned partner.
-  const gradeAuras=createRanchGradeAuras(scene,{getGrade:typeof getGrade==='function'?getGrade:()=>null,reducedMotion:()=>prefersReducedMotion()});
+  const gradeAuras=createRanchGradeAuras(scene,{view,getGrade:typeof getGrade==='function'?getGrade:()=>null,reducedMotion:()=>prefersReducedMotion()});
   const modelBitmaps=new Set();
   const lavaMaterials=new Set(), dynamicShaders=new Set(), smokeNodes=[];
   // HD-2D enhancer (Owner 2026-10-27): one shared clock for every themed cage material.
@@ -1068,7 +1068,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       groundShadows.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
       selectionRing.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
       bloodlineRings.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
-      gradeAuras.sync(id,sprites.get(id)?.seen===true?sprites.get(id):null,entry);
+      gradeAuras.sync(id,sprites.get(id)?.seen===true?sprites.get(id):null,entry,bounds,pixelScale,view);
       const spriteItem=sprites.get(id);
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});

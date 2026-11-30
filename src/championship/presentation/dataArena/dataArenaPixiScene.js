@@ -36,7 +36,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
-import {createPixiGradeAura,gradeAuraId,gradeAuraLook,gradeAuraRect} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
 // its form stands in; then the plates scatter. The match itself never pauses.
 const ARENA_BURST_REVEAL_SECONDS = 0.6, ARENA_BURST_SCATTER_SECONDS = 0.5, ARENA_BURST_SHATTER_SECONDS = 0.4;
@@ -481,8 +481,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
     let auraGrade = null;
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
-    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, 'arena grade aura') : null;
-    if (gradeAura) container.setChildIndex(gradeAura.sprite, container.getChildIndex(sprite));
+    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: stage.app?.renderer}) : null;
+    // The ring goes under the body, the foil (an additive copy of the frame) over it.
+    if (gradeAura) container.setChildIndex(gradeAura.ring, container.getChildIndex(sprite));
     // A slim follow bar under a rival's feet; its named bar lives in the HUD strip (Owner 2026-11-02).
     const healthGfx = role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
@@ -527,11 +528,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         container.position.set(x, y - floorOffset(x,y));
         container.zIndex = y;
         if (gradeAura) {
-          const b = sprite.getLocalBounds(), sx = sprite.scale.x, sy = sprite.scale.y;
-          const xs = [sprite.x + b.minX * sx, sprite.x + b.maxX * sx], ys = [sprite.y + b.minY * sy, sprite.y + b.maxY * sy];
           const look = body.burrowed || body.hp <= 0 ? null : gradeAuraLook(auraGrade, elapsed * 1000, {reducedMotion});
-          gradeAura.sync(look, gradeAuraRect({left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys)}), 0);
-          if (look) gradeAura.sprite.alpha *= alpha;
+          const b = sprite.getLocalBounds(), width = Math.abs((b.maxX - b.minX) * sprite.scale.x);
+          gradeAura.sync(look, sprite, {x: sprite.x, y: 0, width}, {zIndex: 0, alpha, texel: 2});
         }
         if (body.burrowed) {
           sprite.visible = false;

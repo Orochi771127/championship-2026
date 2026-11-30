@@ -58167,7 +58167,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "a64c5376b15797f453da0fe9a63a6680b3cc065306557cd37876903dc09f705d"
+        "sha256": "8eeea1e6d25b2d985de53b0d29babc693f5866d1360e59e66c52e52f8c1dc468"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -59579,7 +59579,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "0f2df799838f6c597a87add14b2a88cd95225f451339dbff0d0b32f6bb8acfb3"
+        "sha256": "aea3f7624cd755e33da62de10ead6263433c9ca198db6392aa9b8575a118db92"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -59927,7 +59927,7 @@
       },
       {
         "path": "src/championship/presentation/ranchThreeScene.js",
-        "sha256": "e598a1ab3fedb50f7429b770cb7f70f60dd9fb33bf91bc5412af2195aa9e12cb"
+        "sha256": "11a762539c4d48345afb749d0fd9d478a179431fb5235c49e0a8618c63a57ba0"
       },
       {
         "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -60343,7 +60343,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "0372090d9808a623b8e65edbaeee2d74e85cb2904c01358a906ba14ae32d904e"
+        "sha256": "3e958d6384d4d73c0cfac57a0b498444e8e1f06d49643443a48cb97da8be8b70"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -62399,11 +62399,11 @@
       },
       {
         "path": "src/championship/presentation/gradeAura.js",
-        "sha256": "c6cffaff8b2cfd91f2e3b7f4d87f3dfee2c90fb167e2e2596e5c2a99dc7c8ed5"
+        "sha256": "aef995ab27618085d30e355de61df63dc9e795dc19867fa23c88dcf32e7f9034"
       },
       {
         "path": "src/championship/presentation/ranchGradeAura.js",
-        "sha256": "3f968ac882df0ca0cdedd9b73689bdb0d530670ffb0903f691907b3dbfe2497d"
+        "sha256": "365d020c0cd907b27c2495ebf1de646c644399ff76d7f01b2668028731fa7db5"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

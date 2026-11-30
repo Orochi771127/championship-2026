@@ -1,100 +1,139 @@
-// Grade aura (Owner 2026-12-01): a partner's grade shows on its body in every mode as a faint
-// glow behind it -- S a soft gold, UR a soft rainbow that slowly turns. A, B and C show nothing.
-// "一點點": the glow stays behind the body, low alpha, and only breathes slowly.
-// Pure colour/alpha maths here; each renderer draws its own glow quad from these numbers.
+// Grade look (Owner 2026-12-01, approved mock "Slotbound"-style): an owned S partner wears a gold
+// foil sheen, a UR partner a prism (holographic rainbow) foil. Each has a bright band sweeping
+// over the body, a few pixel twinkles, a thin outline in the foil colour and a light ring at the
+// feet. A, B and C show nothing. The foil only ADDS light (an additive copy of the body frame), so
+// the body's own pixels, tints and status looks stay underneath.
+// Shared here: the colours, the GLSL foil (Pixi filter and the ranch's Three material both use
+// it) and the Pixi pieces. Each renderer places its own copy and ring.
 
 export const GRADE_AURA_RAINBOW = Object.freeze([0xff5fd2, 0xffd23f, 0x3ddc84, 0x38f0ff, 0xa259ff]);
 export const GRADE_AURA = Object.freeze({
-  S: Object.freeze({colors: Object.freeze([0xffd34d]), alpha: 0.34, breathMs: 2600, cycleMs: 0}),
-  UR: Object.freeze({colors: GRADE_AURA_RAINBOW, alpha: 0.42, breathMs: 2200, cycleMs: 4200})
+  S: Object.freeze({kind: 1, ring: 0xffd66e, colors: Object.freeze([0xffd66e]), cycleMs: 0}),
+  UR: Object.freeze({kind: 2, ring: 0xff5fd2, colors: GRADE_AURA_RAINBOW, cycleMs: 3600})
 });
-/** The glow quad around the body: width/height as a share of the body box, its centre up the body. */
-export const GRADE_AURA_SHAPE = Object.freeze({width: 1.5, height: 1.35, centerUp: 0.48});
 
 const lerp = (a, b, k) => {
   const ch = s => Math.round(((a >> s) & 255) + ((((b >> s) & 255) - ((a >> s) & 255)) * k));
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 };
-/** Grade id from a grade record or id; null when it carries no aura. */
+/** Grade id from a grade record or id; null when it carries no look. */
 export function gradeAuraId(grade) {
   const id = typeof grade === 'string' ? grade : grade?.grade;
   return id && GRADE_AURA[id] ? id : null;
 }
-/** The aura colour (0xRRGGBB) and alpha at time `ms`, or null for no aura. Reduced motion holds still. */
+/** The look at time `ms`: shader kind (1 S, 2 UR), shader time (s) and the ring colour. Reduced motion holds still. */
 export function gradeAuraLook(grade, ms = 0, {reducedMotion = false} = {}) {
   const id = gradeAuraId(grade);
   if (!id) return null;
   const rule = GRADE_AURA[id], t = reducedMotion ? 0 : Math.max(0, Number(ms) || 0);
-  let color = rule.colors[0];
+  let ring = rule.ring;
   if (rule.colors.length > 1 && rule.cycleMs > 0) {
     const pos = (t % rule.cycleMs) / rule.cycleMs * rule.colors.length, i = Math.floor(pos);
-    color = lerp(rule.colors[i % rule.colors.length], rule.colors[(i + 1) % rule.colors.length], pos - i);
+    ring = lerp(rule.colors[i % rule.colors.length], rule.colors[(i + 1) % rule.colors.length], pos - i);
   }
-  const breath = reducedMotion ? 1 : 0.8 + 0.2 * Math.sin(t / rule.breathMs * Math.PI * 2);
-  return Object.freeze({grade: id, color, alpha: rule.alpha * breath, rainbow: rule.colors.length > 1});
-}
-/** The glow quad for a body box {left, top, right, bottom} (any units, y down). */
-export function gradeAuraRect(box) {
-  const w = box.right - box.left, h = box.bottom - box.top;
-  if (!(w > 0 && h > 0)) return null;
-  const cx = (box.left + box.right) / 2, cy = box.bottom - h * GRADE_AURA_SHAPE.centerUp;
-  const width = w * GRADE_AURA_SHAPE.width, height = h * GRADE_AURA_SHAPE.height;
-  return Object.freeze({x: cx, y: cy, width, height});
-}
-
-let glowCanvas = null;
-/**
- * A soft round glow (white, alpha falling off to the edge), drawn once on a 2D canvas for Pixi.
- * Returns null without a DOM (tests).
- */
-export function gradeAuraGlowCanvas(size = 128) {
-  if (glowCanvas) return glowCanvas;
-  const doc = globalThis.document;
-  if (!doc?.createElement) return null;
-  const canvas = doc.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const g = canvas.getContext('2d');
-  if (!g) return null;
-  const r = size / 2, grad = g.createRadialGradient(r, r, 0, r, r, r);
-  grad.addColorStop(0, 'rgba(255,255,255,0.85)');
-  grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  glowCanvas = canvas;
-  return canvas;
+  return Object.freeze({grade: id, kind: rule.kind, time: t / 1000, ring, rainbow: rule.colors.length > 1, still: reducedMotion});
 }
 
 /**
- * One Pixi glow behind a body. `sync(look, rect, zIndex)` places it (rect in the layer's units);
- * `hide()`; `destroy()` frees the sprite (the shared texture stays for the next one).
+ * GLSL (ES 3.0) helpers. `gradeFoilAdd(sampler, uv, pos, texel, time, kind)` returns the light to ADD
+ * (premultiplied rgb, alpha 0): `uv` the texture coordinate, `pos` 0..1 across the body frame,
+ * `texel` one source pixel in uv units (for the outline and the twinkle grid).
  */
-let glowTexture = null;
-export function createPixiGradeAura(PIXI, layer, label = 'grade aura') {
-  if (!glowTexture) {
-    const canvas = gradeAuraGlowCanvas();
-    glowTexture = canvas ? PIXI.Texture.from(canvas) : PIXI.Texture.WHITE;
+export const GRADE_FOIL_GLSL = `
+vec3 gradeHsv(float h){vec3 k=clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0);return mix(vec3(1.0),k,0.5);}
+float gradeHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec4 gradeFoilAdd(sampler2D tex,vec2 uv,vec2 pos,vec2 texel,float time,float kind){
+  vec4 c=texture(tex,uv);
+  float t=(pos.x+pos.y)*0.5;
+  vec3 foil=kind>1.5?gradeHsv(fract(t*1.4-time*0.22)):mix(vec3(1.0,0.78,0.35),vec3(1.0,0.95,0.7),0.5+0.5*sin((t-time*0.22)*6.2831853));
+  float sweep=fract(time*0.32)*1.6-0.3;
+  float band=max(0.0,1.0-abs(t-sweep)*9.0);
+  if(c.a>0.1){
+    vec3 base=c.rgb/c.a;
+    vec3 scr=1.0-(1.0-base)*(1.0-foil*0.75);
+    vec3 target=kind>1.5?mix(base,scr,0.62):mix(base,scr,0.36);
+    vec3 add=max(target-base,0.0)+vec3(band*0.45);
+    vec2 cell=floor(uv/(texel*3.0));
+    float tw=step(0.992,gradeHash(cell+floor(time*5.0)));
+    add+=vec3(tw*0.9);
+    return vec4(add*c.a,0.0);
   }
-  const sprite = new PIXI.Sprite(glowTexture);
-  sprite.anchor.set(0.5);
-  sprite.blendMode = 'add';
-  sprite.eventMode = 'none';
-  sprite.label = label;
-  sprite.visible = false;
-  layer.addChild(sprite);
+  float n=max(max(texture(tex,uv+vec2(texel.x*1.5,0.0)).a,texture(tex,uv-vec2(texel.x*1.5,0.0)).a),
+              max(texture(tex,uv+vec2(0.0,texel.y*1.5)).a,texture(tex,uv-vec2(0.0,texel.y*1.5)).a));
+  return n>0.5?vec4(foil*0.8,0.0):vec4(0.0);
+}`;
+
+const PIXI_FILTER_VERTEX = `in vec2 aPosition;
+out vec2 vTextureCoord;
+uniform vec4 uInputSize;
+uniform vec4 uOutputFrame;
+uniform vec4 uOutputTexture;
+vec4 filterVertexPosition(void){
+  vec2 position=aPosition*uOutputFrame.zw+uOutputFrame.xy;
+  position.x=position.x*(2.0/uOutputTexture.x)-1.0;
+  position.y=position.y*(2.0*uOutputTexture.z/uOutputTexture.y)-uOutputTexture.z;
+  return vec4(position,0.0,1.0);
+}
+vec2 filterTextureCoord(void){return aPosition*(uOutputFrame.zw*uInputSize.zw);}
+void main(void){gl_Position=filterVertexPosition();vTextureCoord=filterTextureCoord();}`;
+const PIXI_FILTER_FRAGMENT = `in vec2 vTextureCoord;
+out vec4 finalColor;
+uniform sampler2D uTexture;
+uniform vec4 uInputSize;
+uniform vec4 uOutputFrame;
+uniform float uGradeTime;
+uniform float uGradeKind;
+uniform float uGradeTexel;
+${GRADE_FOIL_GLSL}
+void main(void){
+  vec2 pos=vTextureCoord*uInputSize.xy/uOutputFrame.zw;
+  finalColor=gradeFoilAdd(uTexture,vTextureCoord,pos,uInputSize.zw*uGradeTexel,uGradeTime,uGradeKind);
+}`;
+
+/**
+ * One Pixi grade look on a body sprite: an additive foil copy of the frame (WebGL only; elsewhere the
+ * ring alone) and a light ring at the feet. `sync(look, sprite, feet)`; `hide()`; `destroy()`.
+ * `feet` = {x, y, width} in the layer's units. `texel` = screen px of one art pixel (outline width).
+ */
+export function createPixiGradeAura(PIXI, layer, {label = 'grade look', renderer = null} = {}) {
+  const webgl = renderer?.type === PIXI.RendererType?.WEBGL && PIXI.Filter && PIXI.GlProgram;
+  let filter = null;
+  if (webgl) {
+    try {
+      filter = new PIXI.Filter({
+        glProgram: PIXI.GlProgram.from({vertex: PIXI_FILTER_VERTEX, fragment: PIXI_FILTER_FRAGMENT, name: 'grade-foil'}),
+        resources: {gradeFoil: {uGradeTime: {value: 0, type: 'f32'}, uGradeKind: {value: 1, type: 'f32'}, uGradeTexel: {value: 2, type: 'f32'}}}
+      });
+      filter.padding = 4;
+      filter.blendMode = 'add';
+    } catch { filter = null; }
+  }
+  const foil = filter ? new PIXI.Sprite() : null;
+  if (foil) { foil.filters = [filter]; foil.eventMode = 'none'; foil.label = `${label} foil`; foil.visible = false; layer.addChild(foil); }
+  const ring = new PIXI.Graphics();
+  ring.eventMode = 'none'; ring.label = `${label} ring`; ring.visible = false;
+  layer.addChild(ring);
   return {
-    sprite,
-    sync(look, rect, zIndex) {
-      if (!look || !rect) { sprite.visible = false; return; }
-      sprite.visible = true;
-      sprite.tint = look.color;
-      sprite.alpha = look.alpha;
-      sprite.position.set(rect.x, rect.y);
-      sprite.width = rect.width;
-      sprite.height = rect.height;
-      sprite.zIndex = zIndex;
+    foil, ring,
+    sync(look, sprite, feet, {zIndex = sprite?.zIndex ?? 0, alpha = 1, texel = 2} = {}) {
+      if (!look || !sprite || sprite.visible === false || !feet) { this.hide(); return; }
+      if (foil) {
+        foil.visible = true; foil.texture = sprite.texture; foil.anchor.copyFrom(sprite.anchor);
+        foil.scale.copyFrom(sprite.scale); foil.position.copyFrom(sprite.position); foil.rotation = sprite.rotation;
+        foil.zIndex = zIndex + 0.006; foil.alpha = alpha;
+        const u = filter.resources.gradeFoil.uniforms;
+        u.uGradeTime = look.time; u.uGradeKind = look.kind; u.uGradeTexel = Math.max(1, texel);
+      }
+      const w = Math.max(8, feet.width), h = w * 0.26;
+      ring.clear()
+        .ellipse(feet.x, feet.y, w * 0.62, h * 0.62 + 2).stroke({width: 4, color: look.ring, alpha: 0.18 * alpha})
+        .ellipse(feet.x, feet.y, w * 0.55, h * 0.55).stroke({width: 2, color: look.ring, alpha: 0.85 * alpha});
+      ring.zIndex = zIndex - 0.02; ring.visible = true;
     },
-    hide() { sprite.visible = false; },
-    destroy() { sprite.parent?.removeChild(sprite); sprite.destroy(); }
+    hide() { if (foil) foil.visible = false; ring.visible = false; },
+    destroy() {
+      for (const node of [foil, ring]) if (node) { node.parent?.removeChild(node); node.destroy(); }
+      filter?.destroy?.();
+    }
   };
 }

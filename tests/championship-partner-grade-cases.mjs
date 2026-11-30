@@ -92,10 +92,11 @@ test('UR (Owner 2026-12-01): above S, its quality past 100, kept by a save, and 
   assert.equal(gradeAuraLook('A'), null);
   assert.equal(gradeAuraLook({grade: 'C'}), null);
   const s = gradeAuraLook('S', 0, {reducedMotion: true});
-  assert.equal(s.color, 0xffd34d);
-  assert.ok(s.alpha > 0 && s.alpha < 0.5, 'a faint glow');
+  assert.equal(s.kind, 1);
+  assert.equal(s.ring, 0xffd66e);
   const seen = new Set();
-  for (let ms = 0; ms < 4200; ms += 840) seen.add(gradeAuraLook('UR', ms).color);
-  assert.ok([...seen].every(c => GRADE_AURA_RAINBOW.includes(c)) && seen.size === 5, 'UR turns through the rainbow');
-  assert.equal(gradeAuraLook('UR', 1234, {reducedMotion: true}).color, GRADE_AURA_RAINBOW[0]);
+  for (let ms = 0; ms < 3600; ms += 720) seen.add(gradeAuraLook('UR', ms).ring);
+  assert.ok([...seen].every(c => GRADE_AURA_RAINBOW.includes(c)) && seen.size === 5, 'the UR ring turns through the rainbow');
+  assert.equal(gradeAuraLook('UR', 1234).kind, 2);
+  assert.equal(gradeAuraLook('UR', 1234, {reducedMotion: true}).time, 0, 'reduced motion holds the foil still');
 });

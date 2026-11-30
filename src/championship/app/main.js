@@ -359,6 +359,8 @@ const ARENA_HAZARDS_REVIEW = ["localhost", "127.0.0.1", "[::1]", "::1"].includes
 // Loopback review QA for arena hazards: heat/water/place at a slot and read the
 // hazard snapshot. Bound where a Free/Practice runtime is prepared.
 // The hazard layer loads only for that review, so public builds never carry it.
+// Loopback grade review (?gradeQa): the last ranch Three scene, for its grade-aura readout.
+let gradeQaRanchScene=null;
 const loadArenaHazards = async () => ARENA_HAZARDS_REVIEW
   ? (await importLocalReviewModule("../battle/battleArenaHazards.js")).createBattleArenaHazards : null;
 function exposeArenaHazardsQa(runtime) {
@@ -1127,6 +1129,7 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
           getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
+        gradeQaRanchScene=threeScene;
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
           getDiagnostics:()=>({assetId:'art:cage:three-20261021',three:threeScene.getDiagnostics()}),
@@ -3215,6 +3218,9 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
     globalThis.__championshipGachaQa = { grantTickets: (amount) => app.grantGachaTickets(amount, 'QA'), frame: () => app.getCyberGachaFrame() };
+  // Loopback review only (?gradeQa): read a partner's grade, so the S/UR aura can be checked.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gradeQa"))
+    globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
   // Loopback review only (?syncQa): crystal points and feeding, so the level-up panel can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("syncQa"))
     globalThis.__championshipSyncQa = { grant: (n) => app.grantSyncCrystals(n), feed: (id, n) => app.feedSyncCrystals(id, n), level: (id) => app.getSyncLevel(id), partners: () => app.getBattlePartyCandidates(null),

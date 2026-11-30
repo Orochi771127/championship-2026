@@ -71,7 +71,7 @@ import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
-import {createPixiGradeAura,gradeAuraLook,gradeAuraRect} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
   letterbox: 0x072f5e,
@@ -586,13 +586,10 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
-        // Grade aura (Owner 2026-12-01): a faint glow behind an owned S (gold) or UR (rainbow) partner.
+        // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
         const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
-        if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, 'battle grade aura');
-        if (entry.gradeAura) {
-          entry.gradeAura.sync(auraLook, gradeAuraRect({left:x-bodyWidth/2, right:x+bodyWidth/2, top:y-lift-bodyHeight, bottom:y-lift}), sprite.zIndex-0.01);
-          entry.gradeAura.sprite.alpha *= sprite.alpha;
-        }
+        if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, {label:'battle grade look', renderer:stage.app.renderer});
+        entry.gradeAura?.sync(auraLook, sprite, {x, y, width:bodyWidth}, {zIndex:sprite.zIndex, alpha:sprite.alpha, texel:2});
         // Status ailment: the loop round the body, then the body's own tint and glow.
         const statusCode = statusQa[combatant.slot] || (combatant.status?.code ?? 0);
         if (statusFx && statusCode && !held) {
