@@ -105,6 +105,7 @@
     "tests/championship-battle-script-natives-cases.mjs",
     "tests/championship-battle-script-vm-cases.mjs",
     "tests/championship-battle-session-cases.mjs",
+    "tests/championship-battle-size-neutral-camera-cases.mjs",
     "tests/championship-battle-sprite-cell-box-cases.mjs",
     "tests/championship-battle-state-graph-cases.mjs",
     "tests/championship-battle-state-machine-cases.mjs",
