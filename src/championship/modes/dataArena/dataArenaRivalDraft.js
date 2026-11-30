@@ -96,19 +96,18 @@ export function draftRivalMoves(rosterId, style, random, count = 4) {
   return chosen.map((x) => x.id);
 }
 
-// The AI player's name: an epithet and a given name, the same pair in Chinese and English.
-// The AI player's name: an epithet and a given name, picked by index. The words live in the text dictionary
-// (relay.persona.epithet.N / relay.persona.given.N, every locale); `en` is kept for logs and tests.
-const EPITHETS_EN = Object.freeze(['Gale', 'Ironwall', 'Nightwalk', 'Blaze', 'Frostmoon', 'Thunder', 'Deepsea', 'Meteor', 'Wildland', 'Stardust']);
-const GIVEN_EN = Object.freeze(['Sho', 'Aoi', 'Kai', 'Miu', 'Taiga', 'Ruri', 'Ren', 'Komachi', 'Jin', 'Yukina', 'Go', 'Sei']);
+// The AI player is just another player (Owner 2026-11-30: 「就是一個隨機的名字」): a random player name, picked by
+// index; the words live in the text dictionary (relay.persona.given.N), `en` is kept for logs and tests.
+const NAMES_EN = Object.freeze(['Sho', 'Aoi', 'Kai', 'Miu', 'Taiga', 'Ruri', 'Ren', 'Komachi', 'Jin', 'Yukina', 'Go', 'Sei',
+  'Hikaru', 'Tetsu', 'Ame', 'Ryuji', 'Chinatsu', 'Hiro', 'Haru', 'Taku']);
 export function draftPersona(random) {
-  const epithet = Math.floor(random() * EPITHETS_EN.length), given = Math.floor(random() * GIVEN_EN.length);
-  return Object.freeze({ epithet, given, en: `${EPITHETS_EN[epithet]} ${GIVEN_EN[given]}` });
+  const given = Math.floor(random() * NAMES_EN.length);
+  return Object.freeze({ given, en: NAMES_EN[given] });
 }
 
 /**
  * The rival team for one match. `playerTeam` is the player's three partners (roster entries, as shown before the
- * match). Returns { style, persona: { epithet, given, en }, stages: [3 stages], band: [lo, hi], rivals: [definition x3] } in the shape
+ * match). Returns { style, persona: { given, en }, stages: [3 stages], band: [lo, hi], rivals: [definition x3] } in the shape
  * createRival reads.
  */
 export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [], styleId = null } = {}) {

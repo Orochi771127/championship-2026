@@ -1333,8 +1333,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           // 3v3 trial: name the rival's style (流派) for this match.
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
-          const who = rs?.persona ? t('relay.persona.name', { epithet: t(`relay.persona.epithet.${rs.persona.epithet}`), given: t(`relay.persona.given.${rs.persona.given}`) }) : null;
-          banner(style ? (who ? t('relay.rivalIntro', { name: who, style: t(`relay.styleName.${style}`) }) : t(`relay.style.${style}`)) : t('relay.ready'), 'phase', 2200); break;
+          // The AI player is just another player: its name only (its style stays inside its play).
+          const who = rs?.persona ? t(`relay.persona.given.${rs.persona.given}`) : null;
+          banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); break;
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
         case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });

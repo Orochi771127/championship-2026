@@ -665,7 +665,7 @@ test("trial AI player: a named persona with its own team of mixed stages around 
     for (const [difficulty, shift] of [["easy", -1], ["normal", 0], ["hard", 1]]) {
       let x = s * 7919 + shift + 11; const random = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
       const d = draftRivalTeam({ random, difficulty, playerTeam: team });
-      assert.ok(Number.isInteger(d.persona?.epithet) && Number.isInteger(d.persona?.given) && d.persona?.en, "a named AI player");
+      assert.ok(Number.isInteger(d.persona?.given) && d.persona?.en, "a named AI player");
       names.add(d.persona.en);
       const sum = d.stages.reduce((a, b) => a + b, 0);
       assert.ok(Math.abs(sum - (total + shift)) <= 1, `${difficulty}: stage total near the player's ${total}${shift >= 0 ? "+" : ""}${shift} (${sum})`);
