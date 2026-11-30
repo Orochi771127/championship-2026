@@ -11,7 +11,8 @@ import { createWorldRun } from './worldRun.js';
 import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
 import { createWorldFog } from './worldFog.js';
 import { mountZoneScene } from './worldZoneScene.js';
-import { createZoneBattle as placeholderBattle } from './worldPlaceholderBattle.js';
+import { createZoneBattle as fieldBattle } from './worldBattle.js';
+import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
@@ -79,7 +80,7 @@ const ensureStyles = (() => {
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, createZoneBattle = placeholderBattle, battleFx = null, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body }) {
+  tamerAvatar = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -123,6 +124,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const pick = selector => root.querySelector(selector);
   const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null;
+  // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
+  let loadout = {}, tripId = null, settled = false;
+  // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
+  function settleTrip(result, summary = null) {
+    if (settled || !battle || !run) return;
+    settled = true;
+    try { onTripEnd({ result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId }); }
+    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); }
+  }
   const fogs = new Map(), terrains = new Map(), bundles = new Map();
   let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
   // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
@@ -135,6 +145,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
 
   async function close() {
     if (closed) return; closed = true;
+    settleTrip('ABANDONED');
     lifetime.abort();
     if (stage) stage.app.ticker.remove(tick);
     removeInput();
@@ -215,7 +226,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0 });
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, ...(carry ? null : loadout) });
     await preloadBodies();
     signal.throwIfAborted();
     scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, signal });
@@ -245,6 +256,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
       const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
       const world = buildTripWorld(expansions, { seed: tripSeed });
+      loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
       run = createWorldRun(world, { startAt: startPoint });
       await enterZone(run.zone, run.entry, null);
       stage.app.ticker.add(tick);
@@ -374,7 +386,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const events = battle.takeEvents();
     for (const event of events) {
       if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
-      else if (event.type === 'RUN_END') { pick('.wm-end b').textContent = T('馴獸師倒下 · 這一趟的收穫全失'); pick('.wm-end').hidden = false; }
+      else if (event.type === 'RUN_END') { settleTrip(event.result, event.summary); pick('.wm-end b').textContent = T('馴獸師倒下 · 這一趟的收穫全失'); pick('.wm-end').hidden = false; }
     }
     if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
     scene.frame(dt, events);

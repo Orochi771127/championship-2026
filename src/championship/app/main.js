@@ -4486,7 +4486,7 @@ async function enterWorldMap() {
     syncMusic();
   };
   try {
-    const [{ openWorldMap }, PIXI, names] = await Promise.all([import("../worldMap/worldMapSession.js"), loadPixiModule(),
+    const [{ openWorldMap }, { worldTripPayout }, PIXI, names] = await Promise.all([import("../worldMap/worldMapSession.js"), import("../worldMap/worldExtraction.js"), loadPixiModule(),
       import("../worldMap/worldLayoutPlanner.js").then(module => new Map(module.ZONES.map(zone => [zone.mapId, zone.name])))]);
     const speciesKey = id => String(id ?? "").replace(/^championship:creature:/, "");
     worldMapSession = await openWorldMap({
@@ -4500,6 +4500,14 @@ async function enterWorldMap() {
       burstOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
       tamerAvatar: app.getTamerAvatar?.()?.walk ?? null,
       zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
+      // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
+      // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
+      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null }),
+      onTripEnd: ({ summary, visited, danger, instanceId, tripId }) => {
+        const paid = app.settleWorldSurvivalTrip({ instanceId, payout: worldTripPayout(summary), visited, danger, tripId });
+        if (paid.ok) autosave.request(); else console.warn('WORLD_MAP_SETTLE_FAILED', paid.reason);
+        return paid;
+      },
       onExit: restore
     });
     root.hidden = true;

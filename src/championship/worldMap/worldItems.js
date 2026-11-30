@@ -91,7 +91,9 @@ export function createWorldItems(ctx, { bring = null, hand = null, rules = WORLD
 
   // ---- tamer cards -----------------------------------------------------------------
   const cardRule = rules.cards;
-  state.hand = (carry?.hand ?? (hand ?? rules.defaultHand).filter(worldCardUsable).slice(0, cardRule.hand).map(id => ({ id, charges: cardRule.startCharges })))
+  // The hand the game drew, less the cards that mean nothing in a field, topped up with the basic ones.
+  const drawn = [...new Set([...(hand ?? []), ...rules.defaultHand])].filter(worldCardUsable).slice(0, cardRule.hand);
+  state.hand = (carry?.hand ?? drawn.map(id => ({ id, charges: cardRule.startCharges })))
     .map(entry => { const card = getSkillCard(entry.id); return { id: entry.id, kind: card.kind, amount: card.amount ?? 0, seconds: card.seconds ?? 0, charges: entry.charges, max: cardRule.maxCharges, readyAt: 0 }; });
   const flying = [];
   function addCharge() {
