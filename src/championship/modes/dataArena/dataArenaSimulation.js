@@ -491,7 +491,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             const scale = body === player ? stat.skillDamage * playerDealtScale(false) : (body.damageScale ?? 1);
             const finalHit = body.flurry.hitsLeft <= 0;
             const dmg = body.flurry.damagePerHit * scale * (finalHit ? 1.35 : 1);
-            strike(target, dmg, "FLURRY", null, target.x, target.y, body.flurry.arenaElement ?? "physical", body.flurry.attackElement ?? null, false, { moveId: body.flurry.moveId ?? body.flurry.artId });
+            strikeMove(body.flurry, body.id, Math.atan2(body.flurry.dirY, body.flurry.dirX), target, dmg, "FLURRY", null, target.x, target.y, body.flurry.arenaElement ?? "physical", body.flurry.attackElement ?? null, false, { moveId: body.flurry.moveId ?? body.flurry.artId });
             if (finalHit) launch(target, body.flurry.dirX, body.flurry.dirY, 260);
             emit({ type: "FLURRY_HIT", side, hitIndex: TACTICAL_CAPS.flurryHits - body.flurry.hitsLeft, final: finalHit, x: target.x, y: target.y, angle: Math.atan2(body.flurry.dirY, body.flurry.dirX) });
           }
@@ -517,7 +517,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       else {
         body.backstab.timer -= DT;
         if (body.backstab.timer <= 0) {
-          const { target, damage, artId } = body.backstab;
+          const stab = body.backstab, { target, damage, artId } = stab;
           body.backstab = null;
           if (target && target.hp > 0) {
             const behindDir = -(target.facing || 1);
@@ -529,7 +529,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             body.facing8 = relayFacing8(ang);
             const scale = body === player ? stat.skillDamage * playerDealtScale(false) : (body.damageScale ?? 1);
             const dmg = damage * scale * TACTICAL_CAPS.backstabCritMultiplier;
-            strike(target, dmg, "BACKSTAB", { slow: 0.35, slowSeconds: 0.9 }, target.x, target.y, "shadow", null, false);
+            strikeMove(stab, body.id, ang, target, dmg, "BACKSTAB", { slow: 0.35, slowSeconds: 0.9 }, target.x, target.y, "shadow", null, false);
             launch(target, Math.cos(ang), Math.sin(ang), 220);
             emit({ type: "BACKSTAB_HIT", side, artId, x: target.x, y: target.y, fromX: body.x, fromY: body.y, angle: ang });
           }
@@ -577,7 +577,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const radius = ls.radius ?? 112;
           for (const target of targetsFor(body.team)) {
             if (distance(target.x, target.y, body.x, body.y) > radius + (target.radius ?? 20)) continue;
-            strike(target, ls.damage * scale, "LEAP_SLAM", { slow: 0.3, slowSeconds: 0.9 }, body.x, body.y, ls.arenaElement, ls.attackElement, false, { guardBreak: true });
+            strikeMove(ls, body.id, 0, target, ls.damage * scale, "LEAP_SLAM", { slow: 0.3, slowSeconds: 0.9 }, body.x, body.y, ls.arenaElement, ls.attackElement, false, { guardBreak: true });
             const d = distance(target.x, target.y, body.x, body.y) || 1;
             launch(target, (target.x - body.x) / d, (target.y - body.y) / d, 300);
           }
@@ -591,7 +591,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           }
           triggerSurfaceReactionAt(body.x, body.y, ls.attackElement ?? ls.arenaElement, ls.moveId, body.team, Math.atan2(ls.destY - ls.startY, ls.destX - ls.startX));
           maybeSpawnMoveSurface(body.x, body.y, ls.moveId, ls.arenaElement, ls.attackElement, { v2Archetype: "LEAP_SLAM" }, body.team, false);
-          spawnShockwave({ team: body.team, x: body.x, y: body.y, moveId: ls.moveId, maxRadius: radius * 1.45, duration: 0.36, damage: ls.damage * 0.42 * scale, arenaElement: ls.arenaElement, attackElement: ls.attackElement });
+          spawnShockwave({ team: body.team, x: body.x, y: body.y, moveId: ls.moveId, actionId: ls.actionId, casterId: body.id, maxRadius: radius * 1.45, duration: 0.36, damage: ls.damage * 0.42 * scale, arenaElement: ls.arenaElement, attackElement: ls.attackElement });
           emit({ type: "LEAP_SLAM_HIT", side, moveId: ls.moveId, x: body.x, y: body.y, radius });
         }
       }
@@ -628,9 +628,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (p >= 1) {
           target.airZ = 0;
           const scale = body === player ? stat.skillDamage * playerDealtScale(false) : (body.damageScale ?? 1);
-          strike(target, gs.damage * scale, "GRAB_SLAM", { slow: 0.35, slowSeconds: 1.0 }, body.x, body.y, gs.arenaElement, gs.attackElement, false, { guardBreak: true });
+          strikeMove(gs, body.id, 0, target, gs.damage * scale, "GRAB_SLAM", { slow: 0.35, slowSeconds: 1.0 }, body.x, body.y, gs.arenaElement, gs.attackElement, false, { guardBreak: true });
           launch(target, body.facing || 1, 0.15, 340);
-          spawnShockwave({ team: body.team, x: target.x, y: target.y, moveId: gs.moveId, maxRadius: 120, duration: 0.32, damage: gs.damage * 0.3 * scale, arenaElement: gs.arenaElement, attackElement: gs.attackElement });
+          spawnShockwave({ team: body.team, x: target.x, y: target.y, moveId: gs.moveId, actionId: gs.actionId, casterId: body.id, maxRadius: 120, duration: 0.32, damage: gs.damage * 0.3 * scale, arenaElement: gs.arenaElement, attackElement: gs.attackElement });
           emit({ type: "GRAB_SLAM_HIT", side, moveId: gs.moveId, x: target.x, y: target.y });
           body.grabSlam = null;
         }
@@ -658,8 +658,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           target.airZ = 0;
           target.tkHeld = 0;
           const scale = body === player ? stat.skillDamage * playerDealtScale(false) : (body.damageScale ?? 1);
-          strike(target, tk.damage * scale, "TK_SLAM", { slow: 0.4, slowSeconds: 1.1 }, body.x, body.y, tk.arenaElement, tk.attackElement, false, { guardBreak: true });
-          spawnShockwave({ team: body.team, x: target.x, y: target.y, moveId: tk.moveId, maxRadius: 135, duration: 0.34, damage: tk.damage * 0.32 * scale, arenaElement: tk.arenaElement, attackElement: tk.attackElement });
+          strikeMove(tk, body.id, 0, target, tk.damage * scale, "TK_SLAM", { slow: 0.4, slowSeconds: 1.1 }, body.x, body.y, tk.arenaElement, tk.attackElement, false, { guardBreak: true });
+          spawnShockwave({ team: body.team, x: target.x, y: target.y, moveId: tk.moveId, actionId: tk.actionId, casterId: body.id, maxRadius: 135, duration: 0.34, damage: tk.damage * 0.32 * scale, arenaElement: tk.arenaElement, attackElement: tk.attackElement });
           emit({ type: "TK_SLAM_HIT", side, moveId: tk.moveId, x: target.x, y: target.y });
           body.tkSlam = null;
         }
@@ -689,7 +689,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const scale = body === player ? stat.skillDamage * playerDealtScale(false) : (body.damageScale ?? 1);
           for (const target of targetsFor(body.team)) {
             if (distance(body.x, body.y, target.x, target.y) <= bw.radius + (target.radius ?? 20)) {
-              strike(target, bw.damage * scale, "BURROW_ERUPT", { slow: 0.3, slowSeconds: 0.9 }, body.x, body.y, bw.arenaElement, bw.attackElement, false, { guardBreak: true });
+              strikeMove(bw, body.id, bw.angle ?? 0, target, bw.damage * scale, "BURROW_ERUPT", { slow: 0.3, slowSeconds: 0.9 }, body.x, body.y, bw.arenaElement, bw.attackElement, false, { guardBreak: true });
               target.airZ = Math.max(target.airZ ?? 0, 76);
               const dx = target.x - body.x, dy = target.y - body.y, d = Math.hypot(dx, dy) || 1;
               launch(target, dx / d, dy / d, 280);
@@ -1190,6 +1190,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return { x: caster.x + Math.cos(angle) * 200, y: caster.y + Math.sin(angle) * 200, target: null };
   }
 
+  /** A hit from a move performed over time (flurry, backstab, slams, burrow, shockwave, spikes): in the trial it carries
+   *  the cast's action - chains, the whole-attack guard, chain proration and one damage number per attack key on it. */
+  function strikeMove(source, casterId, angle, target, amount, cause, onHit, x, y, element, attackElement, isBasic, opts = {}) {
+    if (!pbRules) return strike(target, amount, cause, onHit, x, y, element, attackElement, isBasic, opts);
+    const start = events.length, oldHp = target.hp;
+    const applied = strike(target, amount, cause, onHit, x, y, element, attackElement, isBasic, { ...opts, moveId: opts.moveId ?? source?.moveId ?? null, actionId: source?.actionId ?? null });
+    if (source?.actionId != null && casterId != null) confirmMoveContact(start, oldHp, target, source, casterId, x, y, angle ?? 0);
+    return applied;
+  }
   /** Apply damage from a kit attack to whatever body it struck. */
   function strike(target, amount, cause, onHit, x = target.x, y = target.y, element = null, attackElement = null, isBasic = false, { guardBreak = false, moveId = null, move = null, actionId = null } = {}) {
     // Owner 2026-10-29: an elemental hit uses the caster's taxonomy element on the dual ring (x1.5 / x0.75).
@@ -1249,7 +1258,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     // Cross-ring physical-chemistry combatant status reactions (6 ailments + wet): follow the move's element first!
     const reactions = [];
-    if (relayMode && target && target.hp > 0) {
+    // Trial: one attack (actionId) sets off a status reaction and lays its own ailment on a body once, however many
+    // times it hits - a beam's every tick used to burst the poison it had just laid (review 2026-11-30).
+    const repeatHit = pbRules && actionId != null && target?.lastStatusAction === actionId;
+    if (pbRules && actionId != null && target) target.lastStatusAction = actionId;
+    if (relayMode && target && target.hp > 0 && !repeatHit) {
       if ((target.sleep ?? 0) > 0 && amount > 0) {
         target.sleep = 0;
         target.ccImmune = Math.max(target.ccImmune ?? 0, AILMENT_RULES.ccImmunitySeconds);
@@ -1298,7 +1311,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode && isRival(target) && resonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', x, y }); }
     if (target === player && attackerBody && rivalResonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', side: 'rival', x, y }); }
     if (pbRules && attackerBody && attackerBody !== player) amount *= rivalDealtScale(false);
-    const effectiveOnHit = onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
+    const effectiveOnHit = repeatHit ? null : onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
       ? inferMoveAilment(moveId, element, attackElement, move, { isBasic })
       : null);
     if (target === player) {
@@ -1530,10 +1543,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (foe && foe.id === c.targetId) foe.chainImmuneUntil = state.time + CHAIN_RULES.immune;
     if (c.count >= 2) emit({ type: 'CHAIN_END', side: body === player ? 'player' : 'rival', count: c.count });
   }
-  /** Once per step: chains time out, launched bodies fall and land. */
+  /** Once per step: chains time out, launched bodies fall and land; a body driven into a wall is put back out. */
   function tickChains() {
     for (const body of [player, state.rivals[0]]) {
       if (!body) continue;
+      // A dash or claw combo could carry a fighter into a pillar, where it could neither walk out nor see out
+      // (two fighters then stood still until the clock ran out; review 2026-11-30). Put it on the nearest open cell.
+      if (!body.lunge && grid.blocksMoveAt(grid.cellOf(body.x), grid.cellOf(body.y), movementKind(body))) {
+        const safe = grid.nearestSafeCell(body.x, body.y);
+        if (safe) { body.x = safe.x; body.y = safe.y; body.kbx = body.kby = 0; }
+      }
       // A chain lasts while its current move is still being performed (a multi-hit's later hits), then its window.
       const performing = body.chain && [body.cast?.actionId, body.lunge?.actionId, body.beam?.actionId].includes(body.chain.actionId);
       if (body.chain && performing && state.time > body.chain.until) body.chain.until = state.time + DT;
@@ -1612,6 +1631,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       caster.cooldowns[moveId] = (move.cooldown ?? 0) * scale + barrierPenalty;
     }
     const linking = pbRules && !ultimate && chainCanLink(caster, moveId);
+    caster.lastCastAt = state.time;
     caster.cast = { actionId: nextActionId++, moveId, move, t: 0, windup: move.windup ?? 0, angle, aimX: targetX, aimY: targetY, ultimate };
     if (pbRules) {
       chainActionMoves.set(caster.cast.actionId, moveId);
@@ -1804,13 +1824,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (archetype === "FLURRY_COMBO" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= (move.distance ?? 220) + 80) {
         const hits = v2.flurryHits || 3;
         const dmgPerHit = Math.max(8, ((move.damage ?? 24) * 1.15) / hits);
-        caster.flurry = { artId: moveId, moveId, hitsLeft: hits, timer: 0, interval: 0.11, damagePerHit: dmgPerHit, dirX: Math.cos(angle), dirY: Math.sin(angle), target: foe, arenaElement, attackElement };
+        caster.flurry = { actionId, artId: moveId, moveId, hitsLeft: hits, timer: 0, interval: 0.11, damagePerHit: dmgPerHit, dirX: Math.cos(angle), dirY: Math.sin(angle), target: foe, arenaElement, attackElement };
         emit({ type: "FLURRY_START", side, artId: moveId, moveId, x: caster.x, y: caster.y, angle });
         return;
       }
       if (archetype === "SHADOW_BACKSTAB" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= 360) {
         caster.invulnerable = Math.max(caster.invulnerable ?? 0, 0.26);
-        caster.backstab = { artId: moveId, moveId, timer: 0.2, damage: Math.max(26, (move.damage ?? 28) * 1.05), target: foe, arenaElement, attackElement };
+        caster.backstab = { actionId, artId: moveId, moveId, timer: 0.2, damage: Math.max(26, (move.damage ?? 28) * 1.05), target: foe, arenaElement, attackElement };
         emit({ type: "BACKSTAB_VANISH", side, artId: moveId, moveId, x: caster.x, y: caster.y });
         return;
       }
@@ -1834,18 +1854,18 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const leapDist = Math.min(240, foe && foe.hp > 0 ? distance(caster.x, caster.y, foe.x, foe.y) : 180);
         const destX = clamp(caster.x + Math.cos(angle) * leapDist, 48, worldWidth - 48);
         const destY = clamp(caster.y + Math.sin(angle) * leapDist, 48, worldHeight - 48);
-        caster.leapSlam = { moveId, t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 112, damage: Math.max(26, (move.damage ?? 28) * 1.1), arenaElement, attackElement };
+        caster.leapSlam = { actionId, moveId, t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 112, damage: Math.max(26, (move.damage ?? 28) * 1.1), arenaElement, attackElement };
         emit({ type: "LEAP_START", side, moveId, x: caster.x, y: caster.y, destX, destY });
         return;
       }
       if (archetype === "SHOCKWAVE_RING") {
         const maxR = Math.max(185, (move.radius ?? 140) * 1.4);
-        spawnShockwave({ team: caster.team, x: caster.x, y: caster.y, moveId, maxRadius: maxR, duration: 0.46, damage: Math.max(22, (move.damage ?? 26) * damageScale), arenaElement, attackElement, guardBreak: false });
+        spawnShockwave({ team: caster.team, x: caster.x, y: caster.y, moveId, actionId, casterId: caster.id, maxRadius: maxR, duration: 0.46, damage: Math.max(22, (move.damage ?? 26) * damageScale), arenaElement, attackElement, guardBreak: false });
         emit({ type: "SHOCKWAVE_START", side, moveId, x: caster.x, y: caster.y, maxRadius: maxR });
         return;
       }
       if (archetype === "GRAB_SLAM" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= Math.max(280, move.distance ?? 280)) {
-        caster.grabSlam = { moveId, phase: "RUSH", t: 0, damage: Math.max(30, (move.damage ?? 30) * 1.15), target: foe, arenaElement, attackElement };
+        caster.grabSlam = { actionId, moveId, phase: "RUSH", t: 0, damage: Math.max(30, (move.damage ?? 30) * 1.15), target: foe, arenaElement, attackElement };
         return;
       }
       // Trial: the lift takes only a body still standing in the circle drawn at the windup (a dash or a walk out of it
@@ -1859,7 +1879,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       if (archetype === "TELEKINESIS_SLAM" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= 390) {
-        caster.tkSlam = { moveId, phase: "LIFT", t: 0, damage: Math.max(28, (move.damage ?? 28) * 1.12), target: foe, arenaElement, attackElement };
+        caster.tkSlam = { actionId, moveId, phase: "LIFT", t: 0, damage: Math.max(28, (move.damage ?? 28) * 1.12), target: foe, arenaElement, attackElement };
         emit({ type: "TK_LIFT", side, moveId, x: foe.x, y: foe.y, fromX: caster.x, fromY: caster.y });
         return;
       }
@@ -1869,13 +1889,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const destY = clamp(caster.y + Math.sin(angle) * dist, 56, worldHeight - 56);
         caster.burrowed = true;
         caster.invulnerable = Math.max(caster.invulnerable ?? 0, 0.65);
-        caster.burrow = { moveId, phase: "DIVE", t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 108, damage: Math.max(28, (move.damage ?? 28) * 1.15), angle, arenaElement, attackElement };
+        caster.burrow = { actionId, moveId, phase: "DIVE", t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 108, damage: Math.max(28, (move.damage ?? 28) * 1.15), angle, arenaElement, attackElement };
         emit({ type: "BURROW_START", side, casterId: caster.id, moveId, x: caster.x, y: caster.y, angle, duration: 0.56 });
         return;
       }
       if (archetype === "GROUND_SPIKES") {
         state.groundSpikes.push({
-          id: nextId++, team: caster.team, moveId,
+          id: nextId++, team: caster.team, moveId, actionId, casterId: caster.id,
           startX: caster.x + Math.cos(angle) * 56, startY: caster.y + Math.sin(angle) * 56,
           angle, stepIndex: 0, count: 4, spacing: 64, interval: 0.085, timer: 0,
           damage: Math.max(16, ((move.damage ?? 24) * 0.82) * damageScale),
@@ -2260,6 +2280,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const d = distance(target.x, target.y, patch.x, patch.y);
           if (d > rxRadius + (target.radius ?? 20)) continue;
           const dmg = (rx.burstDamage ?? 0) * (isHostile ? 1 : 0.4);
+          // Trial: a body takes a surface reaction's damage at most once in 0.5 s - a spreading fire fan used to hit
+          // once per patch it lit, 14 times in 0.2 s (review 2026-11-30).
+          if (pbRules && dmg > 0 && (target.surfaceReactUntil ?? 0) > state.time) continue;
+          if (pbRules && dmg > 0) target.surfaceReactUntil = state.time + 0.5;
           if (dmg > 0) {
             strike(target, dmg, "SURFACE_REACT", rx.status ?? null, patch.x, patch.y, rx.paletteKey, null, false);
           } else if (rx.status) {
@@ -2687,9 +2711,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (state.zones.some((zone) => zone.done)) state.zones = state.zones.filter((zone) => !zone.done);
   }
 
-  function spawnShockwave({ team, x, y, moveId, maxRadius = 200, duration = 0.45, damage = 24, arenaElement = null, attackElement = null, guardBreak = false }) {
+  function spawnShockwave({ team, x, y, moveId, maxRadius = 200, duration = 0.45, damage = 24, arenaElement = null, attackElement = null, guardBreak = false, actionId = null, casterId = null }) {
     state.shockwaves.push({
-      id: nextId++, team, x, y, moveId,
+      id: nextId++, team, x, y, moveId, actionId, casterId,
       radius: 26, maxRadius, t: 0, duration,
       damage, arenaElement, attackElement, guardBreak,
       hits: new Set()
@@ -2713,7 +2737,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           // Authentic Dig vs Earthquake counterplay: ground shockwave hits burrowed foes for 2x damage & pops them out!
           const burrowedMult = target.burrowed ? 2.0 : 1.0;
           if (target.burrowed) { target.burrowed = false; target.burrow = null; target.invulnerable = 0; target.airZ = 52; }
-          strike(target, sw.damage * burrowedMult, "SHOCKWAVE", { slow: 0.25, slowSeconds: 0.7 }, sw.x, sw.y, sw.arenaElement, sw.attackElement, false, { guardBreak: sw.guardBreak || burrowedMult > 1, moveId: sw.moveId });
+          strikeMove(sw, sw.casterId, 0, target, sw.damage * burrowedMult, "SHOCKWAVE", { slow: 0.25, slowSeconds: 0.7 }, sw.x, sw.y, sw.arenaElement, sw.attackElement, false, { guardBreak: sw.guardBreak || burrowedMult > 1, moveId: sw.moveId });
           const nx = d > 1 ? (target.x - sw.x) / d : 1, ny = d > 1 ? (target.y - sw.y) / d : 0;
           launch(target, nx, ny, 240);
         }
@@ -2761,7 +2785,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (target === player && player.dashGrace > 0) { perfectDodge(sx, sy); continue; }
             const hitMult = gs.hits.has(target.id) ? 0.45 : 1.0;
             gs.hits.add(target.id);
-            strike(target, gs.damage * hitMult, "GROUND_SPIKE", { slow: 0.25, slowSeconds: 0.65 }, sx, sy, gs.arenaElement, gs.attackElement, false, { guardBreak: gs.stepIndex === gs.count, moveId: gs.moveId });
+            strikeMove(gs, gs.casterId, gs.angle ?? 0, target, gs.damage * hitMult, "GROUND_SPIKE", { slow: 0.25, slowSeconds: 0.65 }, sx, sy, gs.arenaElement, gs.attackElement, false, { guardBreak: gs.stepIndex === gs.count, moveId: gs.moveId });
             target.airZ = Math.max(target.airZ ?? 0, 36);
             launch(target, Math.cos(gs.angle), Math.sin(gs.angle), 185);
           }
@@ -4161,7 +4185,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       hasSight,
       random
     });
-    rival.wantsCover = plan.wantsCover;
+    rival.wantsCover = plan.wantsCover && !trialStale(rival); // trial: no hiding behind cover once idle 5 s
     rival.goal = plan.goal;
   }
 
@@ -4283,7 +4307,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const objectiveGoal = pbRankAi ? (nearestEnergyOrb(rival) ?? relayArena?.rivalTarget(rival) ?? null) : null;
     if (pbRankAi && !rival.wantsCover) {
       const targetPt = objectiveGoal ?? player;
-      const corner = pbRankCornerWaypoint({
+      // Trial: idle 5 s, the corner waypoint is dropped for the intent path (it could pin a fighter to a wall).
+      const corner = pbRules && trialStale(rival) ? null : pbRankCornerWaypoint({
         body: rival, target: targetPt, props: grid.props, cell, pad: 45,
         blocked: (x, y) => blocked(x, y, rival.radius * 0.85, movementKind(rival)),
         hasSight
@@ -4296,7 +4321,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const meleeCount = kitMoves.filter((m) => m.type === "LUNGE").length;
         const novaCount = kitMoves.filter((m) => m.type === "NOVA").length;
         const idealDist = meleeCount >= 2 ? 115 : novaCount >= 2 ? 170 : 245;
-        const intent = !objectiveGoal ? trialIntent(rival, player) : null;
+        // Trial: five seconds without a move and the fighter drops any field objective and closes in (no stand-offs).
+        const intent = !objectiveGoal || trialStale(rival) ? trialIntent(rival, player) : null;
         const sp = intent ? trialIntentStep(rival, player, intent) : pbRankSpacingVector({
           body: rival, target: targetPt, idealDist,
           strafeDir: rival.strafe, strafeWeight: diff.strafe, hasObjective: Boolean(objectiveGoal),
@@ -4462,7 +4488,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // of the move that comes back first instead of circling. The choice is kept for 0.6 s so it does not flicker.
   function trialIntent(body, foe) {
     if (!pbRules || !foe) return null;
-    if (body.intent && state.time < body.intent.until && (body.cooldowns[body.intent.id] ?? 0) <= 0) return body.intent;
+    if (body.intent && state.time < body.intent.until && kitMoveIds(body).includes(body.intent.id) && (body.cooldowns[body.intent.id] ?? 0) <= 0) return body.intent;
     let best = null, soonest = null;
     for (const id of kitMoveIds(body)) {
       const move = moveFor(id);
@@ -4479,10 +4505,30 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return body.intent;
   }
   // Walk vector for a trial intent: close in past the reach, hold inside it (no circling), back off when crowded.
+  const trialStale = (body) => pbRules && state.time - (body.lastCastAt ?? 0) > 5;
   function trialIntentStep(body, foe, intent) {
     const dx = foe.x - body.x, dy = foe.y - body.y, d = Math.hypot(dx, dy) || 1;
+    const reach = trialStale(body) ? intent.reach * 0.6 : intent.reach;
     const crowd = (body.radius ?? 20) + (foe.radius ?? 20) + 30;
-    if (d > intent.reach) return { x: dx / d, y: dy / d };
+    // In reach but behind cover: a move needs a clear line, so walk round the cover (the flow field) instead of
+    // standing still - two fighters used to hold either side of a pillar until the clock ran out (review 2026-11-30).
+    if (d > crowd && !hasSight(body.x, body.y, foe.x, foe.y)) {
+      const field = body === player ? player.ai?.field : body.field;
+      let dir = null;
+      if (field) { field.update(foe.x, foe.y, DT, 0.5); dir = field.direction(body.x, body.y); }
+      // Side-step as well, so a fighter pressed against the pillar between them slides round it instead of pushing.
+      // Pressed into a corner (hardly moved for 0.8 s): go round the other way.
+      const mark = body.trialMark ?? (body.trialMark = { x: body.x, y: body.y, t: state.time });
+      if (state.time - mark.t >= 0.8) {
+        if (Math.hypot(body.x - mark.x, body.y - mark.y) < 14) { if (body === player && player.ai) player.ai.strafe = -(player.ai.strafe ?? 1); else body.strafe = -(body.strafe ?? 1); }
+        Object.assign(mark, { x: body.x, y: body.y, t: state.time });
+      }
+      const side = (body === player ? player.ai?.strafe : body.strafe) ?? 1;
+      const px = -dy / d * side, py = dx / d * side;
+      const bx = (dir?.x ?? dx / d) * 0.6 + px * 0.8, by = (dir?.y ?? dy / d) * 0.6 + py * 0.8, bl = Math.hypot(bx, by) || 1;
+      return { x: bx / bl, y: by / bl };
+    }
+    if (d > reach) return { x: dx / d, y: dy / d };
     if (d < crowd) return { x: -dx / d, y: -dy / d };
     return { x: 0, y: 0 };
   }
@@ -4579,7 +4625,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           hasSight,
           random
         });
-        ai.wantsCover = plan.wantsCover;
+        ai.wantsCover = plan.wantsCover && !trialStale(player); // trial: no hiding behind cover once idle 5 s
         ai.goal = plan.goal;
         ai.goalTimer = 0.28 + random() * 0.14;
       }
@@ -4588,7 +4634,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       let ax = 0, ay = 0;
       if (!ai.wantsCover) {
         const targetPt = objectiveGoal ?? rival;
-        const corner = pbRankCornerWaypoint({
+        const corner = pbRules && trialStale(player) ? null : pbRankCornerWaypoint({
           body: player, target: targetPt, props: grid.props, cell, pad: 45,
           blocked: (x, y) => blocked(x, y, player.radius * 0.85, movementKind(player)),
           hasSight
@@ -4597,7 +4643,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const cd = distance(player.x, player.y, corner.x, corner.y) || 1;
           ax = (corner.x - player.x) / cd; ay = (corner.y - player.y) / cd;
         } else {
-          const intent = !objectiveGoal ? trialIntent(player, rival) : null;
+          const intent = !objectiveGoal || trialStale(player) ? trialIntent(player, rival) : null;
           const sp = intent ? trialIntentStep(player, rival, intent) : pbRankSpacingVector({
             body: player, target: targetPt, idealDist: prefRange,
             strafeDir: ai.strafe, strafeWeight: 0.36, hasObjective: Boolean(objectiveGoal),
