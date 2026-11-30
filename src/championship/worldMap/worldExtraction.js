@@ -70,7 +70,7 @@ export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
     carried, banked, hint, summary, bank,
     /** Coins picked up. Returns what was added (a tamer card can raise it). */
     addCoins(amount) {
-      const gained = Math.round(amount * (1 + coinBonus));
+      const gained = Math.round(amount * (1 + coinBonus + (ctx.mods?.coin ?? 0)));
       carried.coins += gained; state.coins = carried.coins;
       return gained;
     },

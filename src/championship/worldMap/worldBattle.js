@@ -21,6 +21,7 @@ import { createWorldBrains } from './worldBattleAi.js';
 import { createWorldItems } from './worldItems.js';
 import { createWorldTeams } from './worldTeams.js';
 import { createWorldExtraction } from './worldExtraction.js';
+import { createWorldBoons, emptyWorldMods, fillWorldMods, WORLD_BOON_RULES } from './worldBoons.js';
 
 const TAU = Math.PI * 2;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -49,7 +50,9 @@ export function insideWorldMark(mark, body, margin = 0) {
  * Optional: world (buildTripWorld(), lets AI teams travel between zones), bring
  * (supplements taken into the trip), hand (tamer card ids), roster (species override).
  */
-export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, rules = WORLD_BATTLE_RULES }) {
+export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES }) {
+  // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
+  const mods = fillWorldMods(emptyWorldMods(), carry?.boons);
   const random = createWorldRandom(seed);
   const nav = createWorldNav(terrain);
   const species = roster ?? worldZoneRoster(zone.mapId);
@@ -80,7 +83,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     coins: 0, strategy: carry?.strategy ?? 'BALANCED', focusId: null, skillReadyAt: 0,
     tamer: null, partner: null, enemies: [], telegraphs: [], bullets: [], chests: [], drops: [], zones: [],
     moves: [], burst: { gauge: carry?.burst?.gauge ?? 0, max: kitBase.burst?.gaugeMax ?? 100, phase: 'NONE', until: 0, available: Boolean(kitBase.burst) },
-    extraction: null, rivals: [], feed: []
+    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed)
   };
   state.xpToNext = worldXpToNext(state.level, rules);
   if (kitBase.burst) state.burst.phase = state.burst.gauge >= state.burst.max ? 'READY' : 'CHARGING';
@@ -100,9 +103,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   // Life is always derived: base, trip level and burst form. Hit points keep their share.
   function refreshStats({ keepShare = true } = {}) {
     const tamerShare = tamer.hp / tamer.maxHp, mateShare = mate.hp / mate.maxHp;
-    tamer.maxHp = Math.round(tamer.baseHp * levelBonus(rules.level.tamerPerLevel));
+    tamer.maxHp = Math.round(tamer.baseHp * levelBonus(rules.level.tamerPerLevel) * Math.max(0.3, 1 + mods.tamerHp));
     const bursting = state.burst.phase === 'ACTIVE';
-    mate.maxHp = Math.round(kitBase.stats.maxHp * levelBonus(rules.level.partnerPerLevel) * (bursting ? kitBase.burst.hpRatio : 1));
+    mate.maxHp = Math.round(kitBase.stats.maxHp * levelBonus(rules.level.partnerPerLevel) * (bursting ? kitBase.burst.hpRatio : 1) * Math.max(0.3, 1 + mods.partnerHp));
     mate.speed = kitBase.stats.speed; mate.guard = kitBase.stats.guard;
     if (keepShare) { tamer.hp = Math.max(tamer.hp > 0 ? 1 : 0, Math.round(tamer.maxHp * tamerShare)); mate.hp = mate.hp > 0 ? Math.max(1, Math.round(mate.maxHp * mateShare)) : 0; }
   }
@@ -210,6 +213,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     // A body standing open after its own attack takes more: the reward for having dodged it.
     if (target.cast && state.time >= target.cast.spentFrom) amount *= rules.spentBonus;
     if (state.time < target.coverUntil) amount *= 1 - target.cover;
+    if (opts.bullet && target.team === 'P') amount *= 1 - mods.bulletWard;
+    // A tamer standing by its partner is sheltered (a boon).
+    if (target === tamer && mods.guardAura > 0 && alive(mate) && gap(tamer, mate) <= WORLD_BOON_RULES.guardRange) amount *= 1 - mods.guardAura;
     if (!opts.bullet) {
       amount *= 1 + (random.next() * 2 - 1) * rules.damage.variance;
       if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.mightUntil ? source.critBonus ?? 0 : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
@@ -245,6 +251,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       refreshStats();
       heal(tamer, tamer.maxHp * rules.level.healShare, 'LEVEL'); heal(mate, mate.maxHp * rules.level.healShare, 'LEVEL');
       emit({ type: 'LEVEL_UP', level: state.level, x: tamer.x, y: tamer.y });
+      systems.boons.earn('LEVEL');
     }
   }
   function down(target, source) {
@@ -254,6 +261,12 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     if (state.focusId === target.id) { state.focusId = null; playerTeam.focusId = null; }
     if (target === tamer) { systems.extraction.lose(); state.status = 'DEFEATED'; emit({ type: 'RUN_END', result: 'DEFEATED', summary: systems.extraction.summary() }); return; }
     if (target === mate) {
+      // A second wind (a boon): once a trip the partner gets straight back up.
+      if (mods.secondWind > 0 && !state.secondWindUsed) {
+        state.secondWindUsed = true; mate.hp = Math.max(1, Math.round(mate.maxHp * 0.4)); mate.invulnUntil = state.time + 1;
+        emit({ type: 'PARTNER_UP', x: mate.x, y: mate.y, reason: 'SECOND_WIND' });
+        return;
+      }
       mate.downs++;
       if (state.burst.phase === 'ACTIVE') endBurst(true);
       emit({ type: 'PARTNER_DOWN', x: mate.x, y: mate.y });
@@ -261,7 +274,14 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     }
     if (target.team !== 'W') { systems.teams.onDown(target, source); return; }
     const byPlayer = source?.team === 'P';
-    if (byPlayer) { state.kills++; if (target.kind === 'BOSS') state.bossKills++; grantXp(rules.xp[target.kind] ?? 0); }
+    if (byPlayer) {
+      state.kills++; if (target.kind === 'BOSS') state.bossKills++;
+      // The prize for the elite or the boss is offered before the level its experience brings.
+      if (target.kind === 'ELITE' || target.kind === 'BOSS') systems.boons.earn(target.kind);
+      grantXp(rules.xp[target.kind] ?? 0);
+      if (mods.killHeal > 0) heal(mate, mate.maxHp * mods.killHeal, 'BOON');
+      if (mods.killHealTamer > 0) heal(tamer, tamer.maxHp * mods.killHealTamer, 'BOON');
+    }
     systems.items.dropFrom(target, byPlayer ? 'P' : source?.team ?? null);
     if (target.kind === 'BOSS') { memory.bossDead = true; emit({ type: 'BOSS_DOWN', x: target.x, y: target.y, speciesId: target.speciesId, by: source?.team ?? null }); }
     const pack = packs[target.pack];
@@ -285,9 +305,16 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   const scratch = [];
   function stepMarks() {
     for (const mark of state.telegraphs) {
+      // Was the tamer standing in it during its last half second? Then walking out is a near miss.
+      if (!mark.resolved && mark.team === 'W' && !mark.grazed && state.time >= mark.hitsAt - 0.5 && alive(tamer) && insideWorldMark(mark, tamer)) mark.grazed = true;
       if (mark.resolved || state.time < mark.hitsAt) continue;
       mark.resolved = true;
       const source = bodyById(mark.sourceId);
+      if (mark.grazed && alive(tamer) && !insideWorldMark(mark, tamer)) {
+        emit({ type: 'NEAR_MISS', x: tamer.x, y: tamer.y, weight: mark.weight, boon: mods.nearMissEnergy > 0 });
+        // With the boon it also fires the partner up: energy now, and its next move hits harder.
+        if (mods.nearMissEnergy > 0 && alive(mate)) { mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + mods.nearMissEnergy); mate.focusBonus = Math.max(mate.focusBonus, 0.25); }
+      }
       emit({ type: 'TELEGRAPH_HIT', mark, weight: mark.weight, moveId: mark.moveId, friendly: mark.friendly });
       const victims = mark.team === 'W' ? outsiders : foesOf(source ?? mate, scratch);
       for (const body of victims.slice()) {
@@ -319,7 +346,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const kit = kitOf(body), own = body === mate;
     let scale = (move.melee ? body.statMelee ?? kitBase.stats.melee : body.statRanged ?? kitBase.stats.ranged);
     if (own) {
-      scale = (move.melee ? kitBase.stats.melee : kitBase.stats.ranged) * levelBonus(rules.level.partnerPerLevel);
+      scale = (move.melee ? kitBase.stats.melee : kitBase.stats.ranged) * levelBonus(rules.level.partnerPerLevel) * (1 + mods.partnerDamage);
+      if (move.slot === 'ULTIMATE') scale *= 1 + mods.ultimateDamage;
       if (state.burst.phase === 'ACTIVE') scale *= kit.multiplier;
       if (state.time < mate.weakUntil) scale *= kitBase.burst?.weakMultiplier ?? 1;
     }
@@ -334,7 +362,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   function startMove(body, move, target) {
     if (!moveReady(body, move) || !target) return false;
     const angle = Math.atan2(target.y - body.y, target.x - body.x), haste = state.time < body.hasteUntil ? body.haste : 1;
-    body.readyAt[move.id] = state.time + move.cooldown / haste;
+    body.readyAt[move.id] = state.time + move.cooldown / haste * (body !== mate ? 1 : move.slot === 'BASIC' ? 1 - mods.basicHaste : 1 - mods.cooldown);
     body.energy -= move.energy; body.energyAt = state.time + rules.partner.energyDelay;
     if (move.slot === 'BASIC') body.energy = Math.min(kitOf(body).stats?.energyMax ?? kitBase.stats.energyMax, body.energy + rules.partner.basicEnergy);
     body.cast = { move, startedAt: state.time, releaseAt: state.time + move.windup / haste, endAt: state.time + (move.windup + move.recovery) / haste,
@@ -545,7 +573,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       pack: packIndex, slot, homeX: spot.x, homeY: spot.y, wander: random.next() * TAU, sleep: true,
       bulletColor: ELEMENT_COLOR[element] ?? 0xff5a4a, attackAt: {}, nextAttackAt: 0, lastAttack: null, phase: 0, combo: 0
     });
-    body.maxHp = body.hp = Math.round(base.hp * scale.hp);
+    body.maxHp = body.hp = Math.round(base.hp * scale.hp * (1 + mods.enemyHp));
     body.thinkAt = state.time + random.next() * base.think;
     if (kind === 'MINION') {
       body.style = worldMinionStyle(speciesId, rules.rushShare);
@@ -730,11 +758,12 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   // ---- systems that join the fight ---------------------------------------------------------
   const ctx = {
     rules, state, random, terrain, nav, zone, tier, world, carry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
-    outsiders, tamers, makeBody, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
+    outsiders, tamers, makeBody, mods, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
     moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, refreshStats, packs, zoneSpecies,
     player: playerTeam, kitBase, nextId: () => nextId++
   };
   const systems = {};
+  systems.boons = createWorldBoons(ctx, mods, { choice: boonChoice });
   systems.extraction = createWorldExtraction(ctx);
   systems.items = createWorldItems(ctx, { bring, hand });
   systems.teams = createWorldTeams(ctx);
@@ -742,6 +771,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   const brains = createWorldBrains(ctx);
   ctx.brains = brains;
   systems.teams.enter();
+  // Boons carried into this zone count from the first frame.
+  refreshStats();
+  systems.boons.resume();
 
   function refreshMoves() {
     const kit = kitOf(mate), list = [...kit.moves, ...(kit.ultimate ? [kit.ultimate] : [])];
@@ -771,6 +803,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
 
   function step(dt, input = { x: 0, y: 0 }) {
     if (state.status !== 'RUNNING' || !(dt > 0)) return state;
+    // A choice of boons the fight waits for (boonChoice 'PAUSE').
+    if (systems.boons.waiting()) return state;
     dt = Math.min(dt, 0.1);
     state.time += dt; state.zoneTime += dt;
     stepDanger();
@@ -785,7 +819,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
 
     // The partner.
     if (alive(mate)) {
-      if (state.time >= mate.energyAt) mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + kitBase.stats.energyRegen * dt);
+      if (state.time >= mate.energyAt) mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + kitBase.stats.energyRegen * (1 + mods.energyRegen) * dt);
       if (state.burst.phase === 'ACTIVE' && state.time >= state.burst.until) endBurst();
       stepCaster(mate, dt);
       if (state.time >= mate.thinkAt) { mate.thinkAt = state.time + rules.partner.think; playerTeam.strategy = state.strategy; playerTeam.focusId = state.focusId; brains.partner(mate, playerTeam); }
@@ -820,6 +854,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     stepBullets(dt);
     systems.items.step(dt);
     systems.extraction.step(dt);
+    systems.boons.step();
     stepRespawn();
     refreshMoves();
     return state;
@@ -858,6 +893,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       emit({ type: 'WARPED', x: spot.x, y: spot.y });
     },
     useItem: id => systems.items.use(id),
+    /** Take one of the boons on offer (state.offer.options), by its index. */
+    chooseBoon: index => systems.boons.choose(index),
     throwCard: (index, x, y) => systems.items.throwCard(index, x, y),
     bank: () => systems.extraction.bank(),
     leave: () => systems.extraction.leave(),
@@ -871,7 +908,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
         partner: { share: mate.hp / mate.maxHp, hp: mate.hp, maxHp: mate.maxHp, energy: mate.energy, downs: mate.downs },
         burst: { gauge: state.burst.gauge },
         zones: { ...(carry?.zones ?? {}), [zone.mapId]: memory },
-        ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut()
+        secondWindUsed: Boolean(state.secondWindUsed),
+        ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut(), ...systems.boons.carryOut()
       };
     },
     /** The trip's result so far (banked and carried loot, level, kills, time). */
