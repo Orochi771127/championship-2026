@@ -354,7 +354,21 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Mud Shot: stationary forward lean sprays an undulating beaded brown mud hose (3 hits) -> piles onto target -> spiky brown mud crown splash.
   'pb-186': Object.freeze({ type: 'BOLT', speed: 680, windup: 0.22, knockback: 35, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 3, dt: 0.26 }) }),
   // Spikes: stationary upright turn scatters 9 dark-grey white-rimmed caltrop spikes in a high arc onto opponent's side with landing sparks.
-  'pb-269': Object.freeze({ type: 'NOVA', windup: 0.14, selfBuff: Object.freeze({ atk: 0, spd: 0 }) })
+  'pb-269': Object.freeze({ type: 'NOVA', windup: 0.14, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // ---- Batch 6B: Ground (Bone Rush, Dig, Drill Run, Earth Power, High Horsepower)
+  // Bone Rush: fast low dash, five bone strikes ~0.23 s apart with the target pinned, overhead spin, one heavy smash (pushed ~1 body).
+  'pb-025': Object.freeze({ windup: 0.1, speed: 1500, distance: 560, standOff: 1.95, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 },
+      { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.42, share: 0.5, knock: 150 }]) }),
+  // Dig: squash and dive, travels under the ground ~5 bodies/s, bursts up right under the target (lifted straight up, not pushed).
+  'pb-054': Object.freeze({ singleDash: true, windup: 0.22, speed: 360, distance: 580, standOff: 0.12, lungeKnock: 0, reboundSpeed: 0 }),
+  // Drill Run: grows a drill, ploughs straight in, bores three times (the third the heaviest), stays pressed against the target.
+  'pb-073': Object.freeze({ singleDash: true, windup: 0.34, speed: 680, distance: 560, standOff: 1.3, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.22, knock: 16 }, { dt: 0.22, share: 0.22, knock: 16 }, { dt: 0.22, share: 0.56, knock: 140 }]) }),
+  // Earth Power: a stone cluster slides under the ground to the target, a rock pillar erupts and carries it up (no sideways push).
+  'pb-077': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.26, knockback: 60, noHoming: true, pierce: 0, radius: 30 }),
+  // High Horsepower: six stomping strides into a belly-flop tackle; the heaved ground throws the target up and one body on.
+  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

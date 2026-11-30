@@ -155,7 +155,17 @@ export const PB_MOVE_BODY = Object.freeze({
   // Mud Shot: stationary forward lean spraying a continuous undulating beaded brown mud hose -> piles & explodes into brown mud crown.
   'pb-186': { key: 'mudShot', windup: { lean: 0.18, crouch: 0.1 }, strike: { lean: 0.24, hold: 0.85 }, hideShotShadow: true },
   // Spikes: stationary upright turn scattering 9 dark-grey white-edged caltrop spikes in a high arc onto opponent's ground.
-  'pb-269': { key: 'spikes', windup: { hop: 6 }, strike: { hold: 0.32 } }
+  'pb-269': { key: 'spikes', windup: { hop: 6 }, strike: { hold: 0.32 } },
+  // Bone Rush: low dash with a blue-white streak, feet planted, five glowing-bone strikes, overhead spin, one heavy smash.
+  'pb-025': { key: 'boneRush', windup: { crouch: 0.06, tint: 0xbfe4ff }, dash: { low: 0.14, lean: 0.2, tint: 0xbfe4ff }, combo: { jab: 15, lean: 0.24 }, strike: { lean: 0.3, low: 0.1, hold: 0.24 } },
+  // Dig: squash, small hop, dives head first and vanishes; a braided ridge runs under the ground; bursts up under the target.
+  'pb-054': { key: 'dig', windup: { crouch: 0.32 }, dash: { hide: true }, strike: { low: 0.36, hold: 0.7 }, target: { lift: { height: 140, up: 0.22, hang: 0.5, down: 0.26 } }, impactFrame: true, impactStyle: 'white' },
+  // Drill Run: pulls back, grows a spiral drill, ploughs a straight furrow along the ground, bores into the target three times.
+  'pb-073': { key: 'drillRun', windup: { crouch: 0.22, lean: -0.24 }, dash: { low: 0.1, lean: 0.16 }, combo: { jab: 9, lean: 0.2 }, strike: { lean: 0.22, hold: 0.24 }, impactFrame: 'final', impactStyle: 'black' },
+  // Earth Power: one press into the ground; a stone cluster slides under the earth; a rock pillar erupts under the target and crumbles.
+  'pb-077': { key: 'earthPower', windup: { squash: 0.46 }, strike: { hold: 0.3 }, target: { lift: { height: 170, up: 0.12, hang: 0.62, down: 0.5 } }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  // High Horsepower: leans back, six heavy stomping strides leaving cracked footprints, belly-flops into the target, ground heaves up.
+  'pb-134': { key: 'highHorsepower', windup: { crouch: 0.3, lean: -0.26 }, dash: { lean: 0.18, bob: { count: 6, height: 16 } }, strike: { lean: 0.7, low: 0.3, hold: 0.3 }, target: { lift: { height: 72, up: 0.18, hang: 0.08, down: 0.24 } }, impactFrame: true, impactStyle: 'black' }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -3892,6 +3902,447 @@ export function createPbMoveScripts(api) {
             }
           }
         });
+      }
+    },
+
+    // ------------------------------------------------------------------ Bone Rush (v2 api.px)
+    boneRush: {
+      // A thin white bone in a bright blue glow, thicker knobs at both ends.
+      bone(g, x1, y1, x2, y2, alpha = 1) {
+        if (!g || alpha <= 0.02) return;
+        const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        const band = (gg, half, color, a) => gg.poly([x1 + nx * half, y1 + ny * half, x2 + nx * half, y2 + ny * half, x2 - nx * half, y2 - ny * half, x1 - nx * half, y1 - ny * half]).fill({ color, alpha: a });
+        band(g.top, 6, 0x3c8ce8, 0.85 * alpha);
+        band(g.top, 3, 0x9ed4ff, alpha);
+        band(g.top, 1.5, 0xffffff, alpha);
+        for (const [ex, ey] of [[x1, y1], [x2, y2]]) {
+          px.disc(g.top, ex, ey, 7, 0x3c8ce8, 0.85 * alpha);
+          px.disc(g.top, ex, ey, 4.5, 0xffffff, alpha);
+        }
+      },
+      release({ follow, angle = 0 }) {
+        const s = Math.sin(angle), c = Math.cos(angle), nx = -s, ny = c;
+        // A blue-white horizontal streak about two bodies long behind the low dash.
+        live(0.42, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) { h.last = at; h.start ??= at; } else if (h.endedAt === undefined) h.endedAt = h.age;
+          if (!h.start || !h.last) return;
+          const fade = h.endedAt === undefined ? 1 : 1 - (h.age - h.endedAt) / 0.14;
+          if (fade <= 0) { h.age = h.life; return; }
+          const len = Math.min(150, Math.hypot(h.last.x - h.start.x, h.last.y - h.start.y));
+          const bx = h.last.x - c * len, by = h.last.y + 8 - s * len;
+          const band = (gg, half, color, alpha) => gg.poly([bx + nx * half, by + ny * half, h.last.x + nx * half, h.last.y + 8 + ny * half,
+            h.last.x - nx * half, h.last.y + 8 - ny * half, bx - nx * half, by - ny * half]).fill({ color, alpha });
+          band(g.top, 7, 0x6cb4f0, 0.75 * fade); band(g.add, 2.5, 0xffffff, 0.95 * fade);
+        });
+      },
+      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false, caster = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const hand = () => { const c = caster?.(); return c ? { x: c.x + dir * 14, y: c.y - 2 } : { x: x - dir * 62, y: y + 6 }; };
+        if (!final) {
+          const pose = (hitIndex ?? 0) % 3;
+          live(0.2, (h, t, dt, g) => {
+            const p = hand(), fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+            if (pose === 0) {
+              // Straight thrust: the bone level, pushed at the target.
+              const reach = 30 + 26 * Math.min(1, t * 3);
+              this.bone(g, p.x - dir * 18, p.y, p.x + dir * reach, p.y - 2, fade);
+            } else if (pose === 1) {
+              // Downward slash at 45 degrees with a white arc left behind.
+              const a = -1.1 + 1.9 * Math.min(1, t * 3);
+              const ex = p.x + dir * Math.cos(a) * 52, ey = p.y + Math.sin(a) * 52;
+              this.bone(g, p.x - dir * Math.cos(a) * 12, p.y - Math.sin(a) * 12, ex, ey, fade);
+              px.slash(g.add, p.x, p.y, 50, dir > 0 ? 0.2 : Math.PI - 0.2, 1.6, 7, 0x9ed4ff, 0xffffff, 0.8 * fade);
+            } else {
+              // Spun once in front of the body: the bone turns and leaves a full white circle.
+              const a = h.age * 26;
+              for (let k = 0; k < 6; k++) {
+                const ak = a - k * 0.5, r = 26;
+                this.bone(g, p.x + dir * 22 - Math.cos(ak) * r, p.y - Math.sin(ak) * r, p.x + dir * 22 + Math.cos(ak) * r, p.y + Math.sin(ak) * r, (k === 0 ? 1 : 0.32 - k * 0.04) * fade);
+              }
+            }
+            // Small white flash on the target.
+            if (t < 0.5) px.burst(g.add, x, y, 16 + 6 * t, 6, 0x9ed4ff, 0xffffff, 0.95 * (1 - t * 2), h.seed);
+          });
+          if (hitIndex === 4) {
+            // After the fifth strike: the bone raised over the head and spun once to gather the last blow.
+            live(0.42, (h, t, dt, g) => {
+              if (h.age < 0.18) return;
+              const p = hand(), a = (h.age - 0.18) * 24;
+              const cx = p.x - dir * 6, cy = p.y - 52;
+              this.bone(g, cx - Math.cos(a) * 30, cy - Math.sin(a) * 10, cx + Math.cos(a) * 30, cy + Math.sin(a) * 10, 1);
+              px.puff(g.add, cx, cy, 10, 0x9ed4ff, 0.45);
+            });
+          }
+          return;
+        }
+        // Final: the bone hammered down at the target's feet, a big white light ball, a white ground ring and brown dust.
+        live(0.62, (h, t, dt, g) => {
+          const p = hand();
+          if (h.age < 0.1) {
+            const k = h.age / 0.1, a = -1.4 + 1.5 * k;
+            this.bone(g, p.x, p.y - 30 * (1 - k), p.x + dir * Math.cos(a) * 64, p.y + Math.sin(a) * 64, 1);
+          } else if (h.age < 0.4) this.bone(g, p.x, p.y, p.x + dir * 58, p.y + 22, 1 - (h.age - 0.1) / 0.3);
+          if (h.age < 0.1) px.disc(g.top, x, y + 6, 30, 0xffffff, 0.95 * (1 - h.age / 0.1));
+          const rk = Math.min(1, h.age / 0.4), rf = 1 - t;
+          px.ring(g.top, x, groundY + 4, 24 + 50 * rk, 0xd8ecff, 0xffffff, 0.9 * rf, 5 - 2 * rk);
+          if (h.age > 0.08) {
+            px.puff(g.top, x - 22 - 18 * rk, groundY - 4, 14, 0x9a7c5c, 0.82 * rf);
+            px.puff(g.top, x + 22 + 18 * rk, groundY - 4, 13, 0x8a6e52, 0.82 * rf);
+          }
+        });
+        // A soft white glare about three bodies wide, washing over the target and the ground round it (~0.25 s).
+        spawnP({ shape: 'glow', x, y: y + 10, size: 120, size1: 300, stops: [[0, [255, 255, 255], 0.95], [0.5, [214, 236, 255], 0.75], [1, [190, 226, 255], 0]], add: true, life: 0.3 });
+        whiteBloom(x, y + 6, 90, 190, 0.24);
+        pebbles(x, groundY + 4, 6, 60, [118, 94, 70], 0.8, 4);
+        addDecal({ x, y: groundY + 4, kind: 'crack', radius: 30, pal: 'earth', life: 0.9 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Dig (v2 api.px)
+    dig: {
+      rubble(g, x, y, w, alpha = 1) {
+        if (!g || alpha <= 0.02) return;
+        px.disc(g.top, x - w * 0.32, y + 2, w * 0.28, 0x2c323a, alpha);
+        px.disc(g.top, x + w * 0.3, y + 2, w * 0.26, 0x2c323a, alpha);
+        px.disc(g.top, x, y - 1, w * 0.36, 0x4a5462, alpha);
+        px.disc(g.top, x - w * 0.08, y - 4, w * 0.16, 0x7e8a98, alpha * 0.9);
+      },
+      cast({ follow, windup = 0.22 }) {
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          if (t > 0.6) this.rubble(g, at.x, fy + 2, 40 * (t - 0.6) / 0.4, 0.95);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const c = Math.cos(angle), s = Math.sin(angle), nx = -s, ny = c;
+        const pts = [];
+        let entry = null;
+        // The burrow: entrance spray, then a braided dark blue-grey ridge pushed along the ground to the target.
+        live(7.5, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            const fy = (at.footY ?? (at.y + 22)) + 2;
+            if (!entry) {
+              entry = { x: at.x, y: fy };
+              for (let i = 0; i < 16; i++) {
+                const a = -Math.PI * 0.5 + (rand() - 0.5) * 3.0;
+                spawnP({ shape: 'shard', x: at.x + (rand() - 0.5) * 16, y: fy - 6, vx: Math.cos(a) * (90 + rand() * 130), vy: Math.sin(a) * 50, vz: 120 + rand() * 110, gravity: 420,
+                  size: 5 + rand() * 3, size1: 4, rot: a, vrot: (rand() - 0.5) * 10, stops: [[0, [76, 86, 100], 0.98], [1, [44, 50, 58], 0]], add: false, life: 0.55 });
+              }
+            }
+            const last = pts[pts.length - 1];
+            if (!last || Math.hypot(at.x - last.x, fy - last.y) >= 9) {
+              pts.push({ x: at.x, y: fy, born: h.age });
+              if (pts.length % 5 === 0) pebbles(at.x, fy, 1, 18, [70, 80, 92], 0.6, 3);
+            }
+          } else if (h.endAt === undefined && entry) h.endAt = h.age;
+          if (!entry) return;
+          const fade = t < 0.9 ? 1 : 1 - (t - 0.9) / 0.1;
+          this.rubble(g, entry.x, entry.y, 44, 0.96 * fade);
+          const collapse = h.endAt === undefined ? 0 : Math.min(1, (h.age - h.endAt) / 1.0);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (collapse < 1) {
+              // Two strands twisted round each other: the one in front swaps every half turn.
+              const r = 7.5 * (1 - collapse * 0.7), ph = i * 0.75, w = Math.sin(ph) * 8, front = Math.cos(ph) > 0;
+              g.top.ellipse(p.x, p.y + 5, 12, 4).fill({ color: 0x1c2026, alpha: 0.3 * (1 - collapse) });
+              const a1 = [p.x + nx * w * 0.5, p.y - 5 + w, 0x34404e], a2 = [p.x - nx * w * 0.5, p.y - 5 - w, 0x5e6a7a];
+              for (const [sx, sy, col] of front ? [a2, a1] : [a1, a2]) {
+                px.disc(g.top, sx, sy, r + 1.5, 0x1e242c, 0.96);
+                px.disc(g.top, sx, sy, r, col, 0.96);
+                px.disc(g.top, sx - 2, sy - 2, r * 0.36, 0x9aa6b4, 0.85);
+              }
+            }
+            if (collapse > 0 && i % 2 === 0) px.disc(g.top, p.x, p.y + 1, 3, 0x2e343c, 0.85 * fade);
+          }
+          if (h.endAt === undefined && pts.length) {
+            const f = pts[pts.length - 1];
+            for (let k = 0; k < 3; k++) px.disc(g.top, f.x + c * 10 + nx * (k - 1) * 6, f.y - 8 + ny * (k - 1) * 3, 2.5, 0xff9a3a, 1);
+          }
+        });
+      },
+      hit({ x, y, groundY }) {
+        const fy = groundY + 4;
+        // Breaks out right under the target: dark rubble burst, a grey-white smoke column, stones flung round.
+        live(0.9, (h, t, dt, g) => {
+          const k = Math.min(1, h.age / 0.6), fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
+          for (let i = 0; i < 6; i++) {
+            const rise = (12 + i * 24) * (0.45 + 0.8 * k);
+            px.puff(g.top, x + Math.sin(i * 2.1 + h.age * 4) * 7, fy - rise, 18 - i * 1.5 + 6 * k, 0xc4c8ce, 0.86 * fade);
+          }
+          px.ring(g.top, x, fy, 22 + 40 * k, 0x5a6676, 0xc4ccd6, 0.85 * fade, 4);
+        });
+        for (let i = 0; i < 14; i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.8;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 20, y: fy - 8, vx: Math.cos(a) * (90 + rand() * 140), vy: Math.sin(a) * 70, vz: 150 + rand() * 130, gravity: 430,
+            size: 5 + rand() * 3, size1: 4, rot: a, vrot: (rand() - 0.5) * 12, stops: [[0, [70, 80, 94], 0.98], [1, [40, 46, 54], 0]], add: false, life: 0.6 });
+        }
+        live(6.5, (h, t, dt, g) => {
+          const fade = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          px.crater(g.top, x, fy, 34, 0x262a30, 0x7c848e, 0.9 * fade, 2.3);
+          this.rubble(g, x, fy, 46, 0.9 * fade);
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Drill Run (v2 api.px)
+    drillRun: {
+      // A brown and tan spiral cone, base at (x, y), tip pointing along dir; phase turns the stripes.
+      drill(g, x, y, dir, len, wid, phase, alpha = 1) {
+        if (!g || alpha <= 0.02 || len < 4) return;
+        const tipX = x + dir * len, hw = wid * 0.5;
+        g.top.poly([x - dir * 2, y - hw - 3, tipX + dir * 4, y, x - dir * 2, y + hw + 3]).fill({ color: 0x2e1e10, alpha });
+        g.top.poly([x, y - hw, tipX, y, x, y + hw]).fill({ color: 0xb4844e, alpha });
+        const n = 5;
+        for (let i = 0; i < n; i++) {
+          const f0 = ((i + phase) % n) / n, f1 = f0 + 0.5 / n;
+          if (f1 > 1) continue;
+          const w0 = hw * (1 - f0), w1 = hw * (1 - f1), x0 = x + dir * len * f0, x1 = x + dir * len * f1, slant = dir * 5;
+          g.top.poly([x0, y - w0, x1, y - w1, x1 + slant, y + w1, x0 + slant, y + w0]).fill({ color: 0x6e4a28, alpha });
+        }
+        g.top.poly([x, y - hw, tipX, y, x + dir * len * 0.3, y - hw * 0.5]).fill({ color: 0xe2c08c, alpha: alpha * 0.85 });
+      },
+      cast({ follow, angle = 0, windup = 0.34 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.16, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const grow = t < 0.2 ? 0 : (t - 0.2) / 0.8;
+          if (grow > 0) this.drill(g, at.x + dir * 20, at.y - 2, dir, 100 * grow, 66 * grow, h.age * 18, 0.98);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const furrow = [];
+        // Drill held at the head through the dash; a ragged dark-brown furrow is ploughed behind and stays.
+        live(6.5, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            const fy = (at.footY ?? (at.y + 22)) + 2;
+            const last = furrow[furrow.length - 1];
+            if (!last || Math.abs(at.x - last.x) + Math.abs(fy - last.y) >= 6) {
+              furrow.push({ x: at.x, y: fy, j: (furrow.length * 37) % 5 });
+              if (furrow.length % 4 === 0) pebbles(at.x, fy - 4, 2, 24, [120, 88, 56], 0.5, 3);
+            }
+            this.drill(g, at.x + dir * 20, at.y - 2, dir, 100, 66, h.age * 22, 1);
+          } else if (h.endAt === undefined && furrow.length) h.endAt = h.age;
+          const fade = t < 0.9 ? 1 : 1 - (t - 0.9) / 0.1;
+          // A solid trench: a ragged brown lip of turned earth round a dark groove, one band from start to end.
+          for (let i = 1; i < furrow.length; i++) {
+            const a = furrow[i - 1], b = furrow[i], lip = 18 + b.j * 1.2;
+            g.top.poly([a.x, a.y - lip * 0.5, b.x, b.y - lip * 0.5, b.x, b.y + lip * 0.5 + 2, a.x, a.y + lip * 0.5 + 2]).fill({ color: 0x8a6440, alpha: 0.92 * fade });
+            g.top.poly([a.x, a.y - 4, b.x, b.y - 4, b.x, b.y + 5, a.x, a.y + 5]).fill({ color: 0x3a2614, alpha: 0.95 * fade });
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, final = false, caster = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        // The drill stays pressed into the target, spinning, until the last bore; it is gone 0.3 s after.
+        live(final ? 0.62 : 0.24, (h, t, dt, g) => {
+          const c = caster?.();
+          const bx = c ? c.x + dir * 20 : x - dir * 80, by = c ? c.y - 2 : y;
+          // After the last bore the drill stays pressed and grinding for ~0.45 s, then shrinks away.
+          const keep = final ? (h.age < 0.45 ? 1 : 1 - (h.age - 0.45) / 0.17) : 1;
+          this.drill(g, bx, by, dir, 100 * (0.6 + 0.4 * keep), 66 * (0.6 + 0.4 * keep), h.age * 30, keep);
+          if (final && h.age < 0.45 && Math.floor(h.age / 0.08) !== h.spray) {
+            h.spray = Math.floor(h.age / 0.08);
+            dust(bx + dir * 90, by + 20, 2, [150, 118, 84], 70);
+            pebbles(bx + dir * 90, by + 22, 2, 30, [120, 88, 56], 0.6, 3);
+          }
+          if (t < 0.5) {
+            for (let k = 0; k < 3; k++) px.disc(g.add, x - dir * 14 + (k - 1) * 6, y + (k - 1) * 9, 3, 0xffffff, 1 - t * 2);
+          }
+        });
+        if (final) {
+          dust(x, groundY, 6, [150, 118, 84], 80);
+          pebbles(x, groundY + 2, 6, 50, [120, 88, 56], 1.2, 4);
+        }
+      }
+    },
+
+    // ------------------------------------------------------------------ Earth Power (v2 api.px)
+    earthPower: {
+      block(g, x, y, s, alpha = 1) {
+        if (!g || alpha <= 0.02) return;
+        g.top.rect(Math.round(x - s / 2) - 2, Math.round(y - s) - 2, s + 4, s + 4).fill({ color: 0x3a2a18, alpha });
+        g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, s).fill({ color: 0xc89c5c, alpha });
+        g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, Math.round(s * 0.3)).fill({ color: 0xead09a, alpha });
+        g.top.rect(Math.round(x + s / 2) - Math.round(s * 0.28), Math.round(y - s * 0.7), Math.round(s * 0.28), Math.round(s * 0.7)).fill({ color: 0x8a6438, alpha });
+      },
+      // One rock segment of the pillar: a lumpy block, lit on the left.
+      segment(g, x, yTop, w, h, seed, alpha = 1) {
+        // A lumpy band of rubble: overlapping rock lumps, outlined dark, lit on the left, shaded on the right.
+        const lumps = [-0.34, -0.08, 0.18, 0.38].map((f, k) => ({ ox: f * w + Math.sin(seed * 5.1 + k * 1.9) * 5, oy: h * 0.5 + Math.sin(seed * 3.7 + k * 2.3) * 5, r: h * 0.62 + ((seed + k) % 3) * 3 }));
+        for (const L of lumps) px.disc(g.top, x + L.ox, yTop + L.oy, L.r + 3, 0x2c1e12, alpha);
+        for (const L of lumps) px.disc(g.top, x + L.ox, yTop + L.oy, L.r, L.ox < 0 ? 0x9c7248 : 0x7a5434, alpha);
+        for (const L of lumps) px.disc(g.top, x + L.ox - L.r * 0.3, yTop + L.oy - L.r * 0.3, L.r * 0.42, 0xc49a68, alpha * 0.9);
+      },
+      cast({ follow, angle = 0, windup = 0.16 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.12, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          if (t > 0.4) px.puff(g.top, at.x + dir * 22, fy - 4, 9 + 6 * t, 0x9c7c58, 0.85);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at = follow?.(); if (!at) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        dust(at.x + dir * 24, (at.footY ?? (at.y + 22)) + 2, 4, [156, 124, 88], 60);
+      },
+      projectile({ follow, angle = 0, life = 1.0 }) {
+        const path = [];
+        // A cluster of square tan stones sliding along the ground, a dirt trail and a thin black crack behind it.
+        live(life + 3.6, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            const fy = (at.footY ?? (at.y + 22)) + 4;
+            const last = path[path.length - 1];
+            if (!last || Math.abs(at.x - last.x) + Math.abs(fy - last.y) >= 7) {
+              path.push({ x: at.x, y: fy, jy: ((path.length * 53) % 7) - 3 });
+              if (path.length % 3 === 0) spawnP({ shape: 'pxpuff', x: at.x, y: fy - 6, vx: 0, vy: -12, size: 8, size1: 14, stops: [[0, [150, 120, 86], 0.8], [1, [150, 120, 86], 0]], add: false, life: 0.45 });
+            }
+            const wob = Math.sin(h.age * 30) * 1.5;
+            this.block(g, at.x - 10, fy + wob, 18, 1);
+            this.block(g, at.x + 9, fy - wob, 15, 1);
+            this.block(g, at.x, fy - 14 + wob, 16, 1);
+            this.block(g, at.x + 16, fy - 10, 11, 1);
+          } else if (h.endAt === undefined && path.length) h.endAt = h.age;
+          const fade = t < 0.9 ? 1 : 1 - (t - 0.9) / 0.1;
+          for (const p of path) g.top.rect(Math.round(p.x) - 2, Math.round(p.y + p.jy * 0.6) - 1, 5, 3).fill({ color: 0x1a120a, alpha: 0.9 * fade });
+        });
+      },
+      hit({ x, y, groundY }) {
+        const fy = groundY + 6;
+        const segH = 29, segs = 6, w = 84;
+        const chunks = [];
+        // Omen rings, then a fat rock pillar three bodies tall erupts and carries the target; it crumbles from the top down.
+        live(1.75, (h, t, dt, g) => {
+          const a = h.age;
+          if (a < 0.12) {
+            px.ring(g.top, x, fy, 46, 0x4a3420, 0x8c6a44, 0.9, 5);
+            px.ring(g.top, x, fy, 30, 0x4a3420, 0x8c6a44, 0.9, 4);
+          }
+          const rise = Math.min(1, a / 0.12);
+          const crumble = a < 0.78 ? 0 : Math.min(1, (a - 0.78) / 0.5);
+          const standing = Math.max(0, Math.ceil(segs * rise * (1 - crumble)));
+          for (let i = 0; i < standing; i++) {
+            const yTop = fy - (i + 1) * segH * rise;
+            this.segment(g, x + Math.sin(i * 1.7) * 3, yTop, w + (i === standing - 1 ? 14 : 0) - i * 1.5, segH * rise, i + 1, 1);
+          }
+          // Each segment that breaks off throws stones.
+          const broken = segs - standing;
+          while (chunks.length < broken && rise >= 1) {
+            const i = segs - 1 - chunks.length, cy = fy - (i + 0.5) * segH;
+            chunks.push(i);
+            for (let k = 0; k < 5; k++) {
+              const ang = -Math.PI * 0.5 + (rand() - 0.5) * 3;
+              spawnP({ shape: 'shard', x: x + (rand() - 0.5) * w, y: cy, vx: Math.cos(ang) * (120 + rand() * 170), vy: Math.sin(ang) * 60, vz: 80 + rand() * 100, gravity: 480,
+                size: 7 + rand() * 5, size1: 5, rot: ang, vrot: (rand() - 0.5) * 9, stops: [[0, [176, 136, 92], 0.98], [0.7, [120, 88, 56], 0.9], [1, [90, 64, 40], 0]], add: false, life: 1.1 });
+            }
+          }
+          // Brown spikes at the foot, then a ring of dirt balls rolling out.
+          if (a < 0.32) {
+            const sf = 1 - a / 0.32;
+            for (let k = 0; k < 10; k++) {
+              const ang = (k / 10) * TAU, r0 = 40, r1 = 40 + 50 * rise;
+              const ax = x + Math.cos(ang) * r0, ay = fy + Math.sin(ang) * r0 * 0.42, bx = x + Math.cos(ang) * r1, by = fy + Math.sin(ang) * r1 * 0.42 - 10;
+              g.top.poly([ax - 6, ay, bx, by, ax + 6, ay]).fill({ color: 0x7a5434, alpha: sf });
+            }
+          } else if (a < 0.95) {
+            // A double ring of dirt puffs rolling out from the pillar's foot.
+            const k2 = (a - 0.32) / 0.63;
+            for (const [rr, n, pr] of [[80 + 70 * k2, 14, 17], [52 + 44 * k2, 10, 14]]) {
+              for (let k = 0; k < n; k++) {
+                const ang = (k / n) * TAU + 0.2;
+                px.puff(g.top, x + Math.cos(ang) * rr, fy + Math.sin(ang) * rr * 0.42 - 6, pr, 0x9a7650, 0.88 * (1 - k2 * 0.6));
+              }
+            }
+          }
+          if (crumble > 0.3 && a < 2.05) {
+            // The crumbling column leaves a big lingering brown dust cloud.
+            const df = a < 1.45 ? 1 : 1 - (a - 1.45) / 0.6, gk = Math.min(1, (a - 0.93) / 0.4);
+            for (const [ox, oy, r] of [[-40, -10, 26], [38, -14, 24], [0, -34, 28], [-22, -60, 22], [24, -58, 20], [0, -6, 26], [-62, 2, 18], [60, 0, 18]]) {
+              px.puff(g.top, x + ox * (0.7 + 0.4 * gk), fy + oy * (0.6 + 0.5 * gk), r * (0.7 + 0.35 * gk), 0x9a8466, 0.86 * df);
+            }
+          }
+        });
+        // A crater under the target and a fine black crack back toward the caster stay for over three seconds.
+        live(3.6, (h, t, dt, g) => {
+          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          px.crater(g.top, x, fy, 38, 0x241810, 0x7a5a3a, 0.9 * fade, 1.7);
+        });
+        addDecal({ x, y: fy, kind: 'crack', radius: 46, pal: 'earth', life: 3.6 });
+        dizzy(x, y - 150, 0.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ High Horsepower (v2 api.px)
+    highHorsepower: {
+      footprint(g, x, y, alpha) {
+        px.disc(g.top, x, y, 7, 0x2a1c12, alpha);
+        px.disc(g.top, x + 1, y - 1, 4, 0x4a3422, alpha);
+        g.top.rect(Math.round(x) - 11, Math.round(y) - 1, 5, 2).fill({ color: 0x1a120a, alpha });
+        g.top.rect(Math.round(x) + 7, Math.round(y) + 1, 5, 2).fill({ color: 0x1a120a, alpha });
+        g.top.rect(Math.round(x) - 1, Math.round(y) + 6, 2, 4).fill({ color: 0x1a120a, alpha });
+      },
+      heapBlock(g, x, y, s, alpha, dark = 0) {
+        const top = dark ? 0x6c7a5c : 0x6cae48, side = dark ? 0x5c4a3a : 0x7a5434;
+        g.top.rect(Math.round(x - s / 2) - 2, Math.round(y - s) - 2, s + 4, s + 4).fill({ color: 0x24180e, alpha });
+        g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, s).fill({ color: side, alpha });
+        g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, Math.round(s * 0.36)).fill({ color: top, alpha });
+      },
+      cast({ follow, windup = 0.2 }) {
+        live(Math.max(0.12, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          px.puff(g.top, at.x, (at.footY ?? (at.y + 22)) - 2, 8 + 6 * t, 0x9c7c58, 0.7);
+        });
+      },
+      release({ follow }) {
+        const prints = [];
+        // Heavy strides: each step a brown ground ring, a dirt puff and a cracked footprint that stays.
+        live(4.4, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.endAt === undefined) {
+            h.acc = (h.acc ?? 0.1) + dt;
+            if (h.acc >= 0.1) {
+              h.acc = 0;
+              const fy = (at.footY ?? (at.y + 22)) + 2;
+              prints.push({ x: at.x, y: fy + (prints.length % 2 ? 4 : -3), born: h.age });
+              dust(at.x, fy, 2, [156, 124, 88], 50);
+            }
+          } else if (h.endAt === undefined && prints.length) h.endAt = h.age;
+          const fade = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          for (const p of prints) {
+            const age = h.age - p.born;
+            if (age < 0.15) px.ring(g.top, p.x, p.y, 16 + 22 * (age / 0.15), 0x9a7448, 0xe0c494, 0.85 * (1 - age / 0.15), 4);
+            this.footprint(g, p.x, p.y, 0.9 * fade);
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const fy = groundY + 6;
+        const heap = Array.from({ length: 9 }, (_, i) => ({ ox: ((i * 29) % 72) - 36 + dir * 10, oy: ((i * 17) % 18) - 8, s: 14 + (i % 3) * 5, d: 0.08 + (i % 4) * 0.03 }));
+        // The ground heaves: black radial cracks, a pile of green-topped earth blocks, a wide brown ring, dirt thrown up.
+        live(4.0, (h, t, dt, g) => {
+          const a = h.age, fade = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
+          const sorted = heap.slice().sort((p, q) => p.oy - q.oy);
+          for (const b of sorted) {
+            const k = Math.min(1, Math.max(0, (a - b.d) / 0.18));
+            if (k <= 0) continue;
+            this.heapBlock(g, x + b.ox, fy + b.oy - 10 * Math.sin(Math.PI * k) * (1 - k), b.s * (0.5 + 0.5 * k), 0.98 * fade, a > 1.2 ? 1 : 0);
+          }
+          if (a < 0.5) px.ring(g.top, x, fy, 30 + 70 * (a / 0.5), 0x9a7448, 0xe0c494, 0.9 * (1 - a / 0.5), 6);
+        });
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI * 0.5 + (rand() - 0.5) * 2.2;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 40, y: fy - 8, vx: Math.cos(ang) * (70 + rand() * 100), vy: Math.sin(ang) * 50, vz: 140 + rand() * 110, gravity: 450,
+            size: 4 + rand() * 3, size1: 3, rot: ang, vrot: (rand() - 0.5) * 10, stops: [[0, [140, 104, 66], 0.98], [1, [96, 70, 44], 0]], add: false, life: 0.6 });
+        }
+        addDecal({ x, y: fy, kind: 'crack', radius: 52, pal: 'earth', life: 4.0 });
+        dizzy(x, y, 0.5);
       }
     },
 

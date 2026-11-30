@@ -834,7 +834,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 } else if (d.lean) actionTilt = sDir * d.lean;
                 if (d.flip) actionTilt = sDir * Math.PI * 2 * d.flip * q;
                 // Height through the dash: the windup hop carried down, a leap arc, a downward swoop, or a dive from a height.
-                stage.lift = stage.liftStart * (1 - q) + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0);
+                stage.lift = stage.liftStart * (1 - q) + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0)
+                  + (d.bob ? Math.abs(Math.sin(Math.PI * d.bob.count * q)) * d.bob.height : 0);
                 sprite.y -= stage.lift; actionHop += Math.max(0, stage.lift);
                 if (d.afterimage !== undefined && !d.hide && !body.lunge.combo && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage);
                 // Standing at the target, winding the blow up.
@@ -1781,7 +1782,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         } else if (event.type === 'RIVAL_HIT' || event.type === 'PLAYER_HIT') {
           if (purePixelFx) {
             if (event.type === 'RIVAL_HIT' && event.cause !== 'LASER' && lastRelease.player) {
-              const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2);
+              // A lunge's contact point is not always the struck body's own position: fall back to the nearest live rival.
+              const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
+                ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
               elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...lastRelease.player, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival), caster: bodyCenter(state.player),
                 hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
