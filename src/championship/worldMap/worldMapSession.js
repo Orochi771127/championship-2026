@@ -160,7 +160,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     for (const bundle of bundles.values()) bundle.dispose?.();
     bundles.clear();
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
-    for (const slot of portraitSlots) clearActionPortrait(slot);
+    for (const [slot] of portraitSlots) clearActionPortrait(slot);
     root.remove();
     onExit();
   }
@@ -176,11 +176,13 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     // The partner stands in its own action animation, never the Dex illustration (Owner 2026-11-12).
     button.innerHTML = '<span class="wm-pick__body"></span><b></b>';
     button.querySelector('b').textContent = entry.name ?? entry.speciesId;
-    setActionPortrait(button.querySelector('.wm-pick__body'), entry.speciesId, { lazy: false, floor: 0.04 });
-    portraitSlots.push(button.querySelector('.wm-pick__body'));
+    portraitSlots.push([button.querySelector('.wm-pick__body'), entry.speciesId]);
     button.addEventListener('click', () => { if (!busy) void begin(entry); }, { signal });
     list.append(button);
   }
+  // Fitted after the cards are in the page: a box measured while detached reads 0 x 0, and the body
+  // then lands too big or too small. Every partner fills its own box the same way (actionPortraitFit).
+  for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06 });
 
   // ---- Art ----------------------------------------------------------------------------------
   async function bundleFor(speciesId) {
