@@ -18,9 +18,9 @@
 export const HUNT_SPAWN_CLUSTERS = Object.freeze({
   minClusters: 4, maxClusters: 6, minSize: 4, maxSize: 8,
   perCluster: 6,          // partners per cluster the count aims at (32 -> 5 clusters)
-  radius: 52,             // a cluster fits in about 40 % of the 256 px wide view, so it reads as one spot
-  radiusFar: 72,          // members that do not fit the first ring may go this far out
-  memberGap: 18,          // between two partners of one cluster (bodies overlap a little, never stack)
+  radius: 58,             // a cluster fits in under half of the 256 px wide view, so it reads as one spot
+  radiusFar: 76,          // members that do not fit the first ring may go this far out
+  memberGap: 24,          // between two partners of one cluster (about one body width: bodies touch, never stack)
   centerGap: 192,         // between cluster centres: three quarters of a screen
   openWindow: 4, openShare: 0.7,   // a centre tile has >= 70 % standing tiles within 4 tiles around it
   minRegionTiles: 300,    // never in a small walled pocket: the standing region holds at least this many tiles
