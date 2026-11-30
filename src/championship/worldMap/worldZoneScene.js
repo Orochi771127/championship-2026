@@ -323,6 +323,16 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       bars.rect(x - 1, y - 1, width + 2, 5).fill({ color: 0x10141c, alpha: 0.85 });
       bars.rect(x, y, width * unit.hp / unit.maxHp, 3).fill({ color: unit.kind === 'TAMER' ? 0x6fe58a : unit.kind === 'PARTNER' ? 0x59c7ff : unit.kind === 'ELITE' ? 0xff7a3c : 0xff4d4d });
       if (state.focusId === unit.id) bars.poly([unit.x - 5, y - 9, unit.x + 5, y - 9, unit.x, y - 3]).fill({ color: 0xffe066 });
+      // The partner fights on its own (no move keys, Owner 2026-12-01): its energy under its life,
+      // a notch at what the ultimate costs, pink and pulsing once the ultimate can go.
+      if (unit.kind === 'PARTNER') {
+        const max = unit.kit?.stats?.energyMax ?? battle.kit?.stats?.energyMax ?? 100, ultimate = (state.moves ?? []).find(row => row.ultimate);
+        const share = clamp((unit.energy ?? 0) / max, 0, 1), cost = ultimate ? clamp(ultimate.energy / max, 0, 1) : null;
+        const ready = ultimate && unit.energy >= ultimate.energy && state.time >= (ultimate.readyAt ?? 0);
+        bars.rect(x - 1, y + 4, width + 2, 4).fill({ color: 0x10141c, alpha: 0.85 });
+        bars.rect(x, y + 5, width * share, 2).fill({ color: ready ? 0xff6fb5 : 0xc9a7ff, alpha: ready ? 0.75 + 0.25 * Math.sin(state.time * 10) : 1 });
+        if (cost !== null) bars.rect(x + width * cost - 0.5, y + 3, 1, 6).fill({ color: 0xfdf6e3 });
+      }
     }
   }
 
