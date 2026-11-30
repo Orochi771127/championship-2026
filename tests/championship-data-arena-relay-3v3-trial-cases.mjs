@@ -434,7 +434,8 @@ test("trial species numbers: HP and damage follow the species, both sides alike;
   assert.ok(sameKind, "rival species is a roster species");
   assert.ok(Math.abs(rival.maxHp / (135 * relaySpeciesStats(rival.speciesId).hp) - hpOf(strong, 0) / (135 * relaySpeciesStats(ids[0]).hp)) < 0.02, "a rival gets the HP a partner of its species would");
   // The same claw combo hurts a tough species less.
-  const hitInto = (speciesId) => { const ctx = fight(); stage(ctx, 90); ctx.R.speciesId = speciesId; ctx.P.kit = { ...ctx.P.kit, moves: ["pb-144", ...ctx.P.kit.moves.slice(1)] }; ctx.st.reviewPuppetRivals = true; return run(ctx, 90, (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {})).rivalTook; };
+  // Only the numbers' species changes (statSpeciesId): element and ability stay those of the rival on the field.
+  const hitInto = (speciesId) => { const ctx = fight(); stage(ctx, 90); ctx.R.statSpeciesId = speciesId; ctx.P.kit = { ...ctx.P.kit, moves: ["pb-144", ...ctx.P.kit.moves.slice(1)] }; ctx.st.reviewPuppetRivals = true; return run(ctx, 90, (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {})).rivalTook; };
   const soft = hitInto("species-034"), tough = hitInto("species-187");
   const expect = relayHitRatio(ids[0], "species-034", true) / relayHitRatio(ids[0], "species-187", true);
   assert.ok(Math.abs(soft / tough - expect) < 0.05 * expect, `defence divides the hit (${(soft / tough).toFixed(2)} vs ${expect.toFixed(2)})`);
@@ -672,4 +673,22 @@ test("trial AI player: a named persona with its own team of mixed stages around 
     }
   }
   assert.ok(names.size >= 10, "names vary");
+});
+
+test("trial parity: the same move between two fighters of the same species hurts the same both ways", async () => {
+  const { relayKit } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const ids = ["ember-lizard", "corona-cub", "frost-drake"];
+  const relayRivals = ids.map((id, i) => { const p = RELAY_ROSTER.find((q) => q.id === id); return { id, speciesId: p.speciesId, kit: "draft", moves: relayKit(id, [], 4).moves, hp: 720, speed: p.speed, radius: 26, preferredRange: 340, champion: i === 2 }; });
+  for (const moveId of ["own-60", "pb-035", "pb-144"]) {
+    const ctx = fight({ partnerId: ids[0], relayReserveId: ids[1], relayThirdId: ids[2], relayRivals });
+    const once = (caster, target, hitType) => {
+      stage(ctx, 180); ctx.st.reviewPuppetRivals = true; ctx.st.projectiles.length = 0; ctx.st.zones.length = 0;
+      for (const b of [ctx.P, ctx.R]) Object.assign(b, { atkStage: 0, defStage: 0, burn: 0, intimidateTimer: 0, tagShield: 0, flashFireBoosted: false });
+      ctx.sim.internals.beginCast(caster, moveId, target.x, target.y);
+      let sum = 0; for (let f = 0; f < 120; f++) { ctx.sim.step({}); for (const e of ctx.sim.drainEvents()) if (e.type === hitType) sum += e.amount; }
+      return sum;
+    };
+    const out = once(ctx.P, ctx.R, "RIVAL_HIT"), back = once(ctx.R, ctx.P, "PLAYER_HIT");
+    assert.ok(out > 0 && Math.abs(out - back) < 0.05 * out, `${moveId}: ${out.toFixed(1)} vs ${back.toFixed(1)}`);
+  }
 });

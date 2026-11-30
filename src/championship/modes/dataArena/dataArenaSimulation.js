@@ -111,6 +111,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   //  - a held partner's raising on top (CORE_LOOP_CONVERGENCE_20261130, contracts/productArenaProfile.js): how far
   //    each stat has come, up to +25 % (guard +20 %, energy +15 %, speed +8 %). The profile's stage bonus is taken out:
   //    the species layer already carries the stage, so it is not counted twice.
+  // A fighter's passive ability. Trial: a rival body is looked up as the roster partner of its species, like the
+  // player's (it used to read no element and fall back to one ability for every rival; review follow-up 2026-11-30).
+  const abilityOf = (body) => partnerAbilityFor(body === player ? partner
+    : pbRules ? (RELAY_ROSTER.find((p) => p.speciesId === body?.speciesId) ?? body) : body);
   const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1 });
   const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {
     if (!pbRules) return null;
@@ -1234,13 +1238,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const canonicalHit = normalizeCanonicalElement(element ?? attackElement, moveId);
     if (relayMode && attackerBody) {
       if ((attackerBody.intimidateTimer ?? 0) > 0) amount *= 0.85;
-      const atkAb = partnerAbilityFor(attackerBody === player ? partner : attackerBody);
+      const atkAb = abilityOf(attackerBody);
       if (atkAb?.id === "GUTS" && ((attackerBody.burn ?? 0) > 0 || (attackerBody.poison ?? 0) > 0 || (attackerBody.slow ?? 0) > 0 || (attackerBody.paralyze ?? 0) > 0)) {
         amount *= 1.22;
       }
     }
     if (relayMode && target && target.hp > 0 && amount > 0 && cause !== "BURN" && cause !== "WEATHER") {
-      const defAb = partnerAbilityFor(target === player ? partner : target);
+      const defAb = abilityOf(target);
       const defSide = target === player ? "player" : "rival";
       const cdReady = (target.abilityCooldown ?? 0) <= 0;
       if (defAb?.id === "WATER_ABSORB" && canonicalHit === "WATER" && cdReady) {
@@ -2819,7 +2823,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if ((caster.abilityCooldown ?? 0) > 0) caster.abilityCooldown = Math.max(0, caster.abilityCooldown - DT);
       if ((caster.intimidateTimer ?? 0) > 0) caster.intimidateTimer = Math.max(0, caster.intimidateTimer - DT);
       if (state.tournament?.status === "FIGHT" && caster.hp > 0) {
-        const ab = partnerAbilityFor(caster === player ? partner : caster);
+        const ab = abilityOf(caster);
         if (ab?.id === "SPEED_BOOST" && (caster.spdStage ?? 0) < 2) {
           caster.speedBoostTimer = (caster.speedBoostTimer ?? 0) + DT;
           if (caster.speedBoostTimer >= 6.0) {
@@ -4138,7 +4142,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       emit({ type: "GUARD_BLOCK", side: "rival", amount: Math.round(amount), angle: gAng, x: rival.x, y: rival.y });
     }
     if (relayMode) { amount = scaleArenaBurst(rival, amount); chargeArenaBurst(rival, amount); }
-    const rivalAb = relayMode ? partnerAbilityFor(rival) : null;
+    const rivalAb = relayMode ? abilityOf(rival) : null;
     if (relayMode && rivalAb?.id === "STURDY" && !rival.sturdyUsed && rival.hp > rival.maxHp * 0.5 && rival.hp - amount <= 0) {
       rival.sturdyUsed = true;
       amount = Math.max(0, rival.hp - 1);
@@ -4236,7 +4240,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       isStab: relayMode && rivalTaxEl ? (id) => attackElementOf(rival, id) === rivalTaxEl : null,
       moveArchetype: relayMode && v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
       incomingThreat,
-      choiceNoise: relayMode ? diff.choiceNoise : 0.35,
+      choiceNoise: pbRules ? 0.25 + 0.4 * (1 - trialSkill(rival)) : relayMode ? diff.choiceNoise : 0.35, // trial: the player's auto noise at full skill
       random
     });
   }
@@ -4307,7 +4311,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const dodgeProb = pbRules ? speedScaledDodgeChance(rival.speed) * trialSkill(rival) : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
         if (pbRules && rival.cast) { /* winding up its own move: it commits */ }
         else if (rival.dashCooldown <= 0 && random() < dodgeProb) {
-          rival.dodge = { wait: pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
+          rival.dodge = { wait: pbRules ? 0.08 * (1 - trialSkill(rival)) / 0.45 : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
         } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < (pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
           tryStartGuard(rival);
         }
@@ -5253,7 +5257,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         // Trial: the AI player's switch carries the player's switch abilities (review 2026-11-30): the one leaving
         // regenerates or is cured by its ability, the one coming in intimidates and is covered by the tag shield.
         if (pbRules) {
-          const outAb = partnerAbilityFor(rival);
+          const outAb = abilityOf(rival);
           if (rival.hp > 0 && outAb?.id === "REGENERATOR") {
             const regenAmt = Math.max(1, Math.round(rival.maxHp * 0.18));
             rival.hp = Math.min(rival.maxHp, rival.hp + regenAmt);
@@ -5274,7 +5278,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         state.rivals = [incoming];
         if (pbRules) {
           incoming.tagShield = DATA_ARENA_RELAY.tagShieldSeconds ?? 1.2;
-          if (partnerAbilityFor(incoming)?.id === "INTIMIDATE" && player.hp > 0) {
+          if (abilityOf(incoming)?.id === "INTIMIDATE" && player.hp > 0) {
             player.intimidateTimer = Math.max(player.intimidateTimer ?? 0, 6.0);
             emit({ type: "ABILITY_PROC", side: "rival", abilityId: "INTIMIDATE", x: incoming.x, y: incoming.y });
           }
