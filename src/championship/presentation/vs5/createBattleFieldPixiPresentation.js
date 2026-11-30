@@ -542,6 +542,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           |(Math.round((nativeTint>>8&255)*brightness/255)<<8)|Math.round((nativeTint&255)*brightness/255));
       if (chill > 0) sprite.tint = multiplyTint(sprite.tint, battleFxStasisTint(chill));
       if (arenaTint !== 0xffffff) sprite.tint = multiplyTint(sprite.tint, arenaTint);
+      // Tier-2 burst chain (BURST_TIER2_HALO_20261130): the fighter turns into a blue data hologram inside the rings.
+      const holoTint = combatant.burst ? burstShell.bodyTint?.(combatant.slot) : null;
+      if (Number.isInteger(holoTint)) sprite.tint = multiplyTint(sprite.tint, holoTint);
       if (fxLayer) {
         // The brief hit flash: an additive white copy of the same frame.
         const glow = dress?.flash ?? 0;

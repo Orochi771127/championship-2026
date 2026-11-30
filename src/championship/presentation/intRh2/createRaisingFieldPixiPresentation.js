@@ -230,7 +230,7 @@ export async function mountRaisingFieldPixiPresentation({
   // Tactile cocoon (AWAKENING_OVERDRIVE_20261109): the closed shell waits for the player's three taps (the DOM key
   // sends cm-cocoon-tap; each crack is announced as cm-cocoon), and finishes by itself after 4 s without a tap.
   const crestLayer=new PIXI.Container({label:'awakening crests'});crestLayer.eventMode='passive';fxLayer.addChild(crestLayer);
-  const awakeningShell=createBattleBurstShell({PIXI:stage.PIXI,layer:fxLayer,reducedMotion});
+  const awakeningShell=createBattleBurstShell({PIXI:stage.PIXI,layer:fxLayer,backLayer:actorLayer,reducedMotion});
   const crests=new Map(),ceremonies=new Map();
   const awakeningSpecies=index=>`championship:creature:species-${String(index).padStart(3,'0')}`;
   // While its ceremony runs, a partner keeps the 成熟期 (then its tier-1 form) on screen until the form is revealed.
@@ -316,9 +316,12 @@ export async function mountRaisingFieldPixiPresentation({
         const burst=cocoon&&cocoon.crack<COCOON_RULES.taps?{phase:'COCOON',tier:c.tier,crack:cocoon.crack,crackFrame:cocoon.frame}
           :c.frame<c.wrapFrames?{phase:'WRAP',tier:c.tier,wrapFrame:c.frame,wrapFrames:c.wrapFrames}
           :{phase:'BURST',tier:c.tier,phaseFrame:c.frame-c.wrapFrames};
-        awakeningShell.update(id,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),zIndex:1e6,burst,color:c.color});
+        // The far half of the tier-2 rings sits just behind the partner (actorLayer shares fxLayer's coordinates).
+        awakeningShell.update(id,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),zIndex:1e6,backZIndex:entry.root.zIndex-0.5,burst,color:c.color});
+        const holo=awakeningShell.bodyTint(id);
+        if(entry.sprite&&(Number.isInteger(holo)||c.holoTinted)){entry.sprite.tint=Number.isInteger(holo)?holo:0xffffff;c.holoTinted=Number.isInteger(holo);}
       }
-      if(c.frame>c.wrapFrames+40){awakeningShell.retire(id);ceremonies.delete(id);}
+      if(c.frame>c.wrapFrames+40){if(c.holoTinted&&entry?.sprite)entry.sprite.tint=0xffffff;awakeningShell.retire(id);ceremonies.delete(id);}
     }
   }
   let partnerEventSeq=null;

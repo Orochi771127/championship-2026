@@ -59316,7 +59316,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "2903af7b9b3c79d6b213c2fb22ece6293ecfdd0e2fabfd0cd5fdf98c24cbff2d"
+        "sha256": "b349f8484d20b6f75728c92eee4daac1cfacd522bc6f849ed7f2d994029f4dd8"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -59968,7 +59968,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/battleBurstShell.js",
-        "sha256": "acf46bf09cb7f13db0c06e318feea40bdc39e343aa88bb0408613389a0fbc587"
+        "sha256": "8e8fafed0e697796c4e2e278dcf5dd68dc5e7978c065f70cc5aacf82c8f1b043"
       },
       {
         "path": "src/championship/presentation/vs5/battleCubeArt.js",
@@ -59980,7 +59980,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "0e9af67ea9eac669ff345d9d14ce02421a4fe5842ce3516611001b2c927af4b5"
+        "sha256": "749bf1b1bc52428a8c11c0f03983a553465e614885ee8ad7e2bca8f500c6ca47"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
