@@ -159216,7 +159216,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleImpactAudio.js",
-      "sha256": "d730974e4df4591d16a937332fb998e448e61311d41a3195087b4e169e811ba2"
+      "sha256": "6a882a807c6c63ca2220dcf3a30df188735e8cc2c37bfa21e2abe8f263ce02c9"
     },
     {
       "path": "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
@@ -159284,7 +159284,7 @@
     },
     {
       "path": "src/championship/presentation/combatMoveAudioEngine.js",
-      "sha256": "1c7f25db8e0c679902c9616a1965272043b5108fa6cc7da393474a3789395ee7"
+      "sha256": "b3b7d61c5452d16c70301dee06f4b2ea3aab9078596773f9238a2a3dc5d3f9eb"
     },
     {
       "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -159344,7 +159344,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "223c1429f7f022814c6660d7057f91ccfae781e2300ea0a407e243317f173a5b"
+      "sha256": "7e9b83d797c72a13330dfe5a7e366ce35ed210564a0d0f481a2f5b9ab0b66d0a"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -160072,7 +160072,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/battleBurstShell.js",
-      "sha256": "4ed237a5b5c417e48baf93a71cd69f0be37b88dcaa638f2bc801f4550bf79004"
+      "sha256": "acf46bf09cb7f13db0c06e318feea40bdc39e343aa88bb0408613389a0fbc587"
     },
     {
       "path": "src/championship/presentation/vs5/battleCubeArt.js",
@@ -160084,7 +160084,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "b4e4137d1fb87c4610fe33dd3259111aab269cc411eb30ae8da475c2eae08144"
+      "sha256": "0e9af67ea9eac669ff345d9d14ce02421a4fe5842ce3516611001b2c927af4b5"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -162142,7 +162142,7 @@
     },
     {
       "path": "src/data/championship/product-burst-evolution.r1.json",
-      "sha256": "aa1bea3ca6592fb8f3a336ac4fed2cef3897d553e6d073a612904fbba33bd354",
+      "sha256": "542019dfe676b0135eea0a5072deedd343c00cf6e9b967357f05976a7bfffaf6",
       "jsonFields": [
         "1",
         "2",

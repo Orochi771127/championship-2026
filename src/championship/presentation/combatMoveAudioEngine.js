@@ -798,6 +798,17 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     refused: (g, t, d, p) => Math.max(tone(g, { type: "triangle", f0: 230, f1: 170, at: t, a: 0.003, h: 0.025, r: 0.08, peak: 0.1 * d, pan: p }), tone(g, { type: "triangle", f0: 170, f1: 128, at: t + 0.055, a: 0.003, h: 0.025, r: 0.09, peak: 0.09 * d, pan: p }))
   };
 
+  // Tier-2 burst halo descent (BURST_TIER2_HALO_20261130): five ring chimes climbing a pentatonic step each, and
+  // a rising whoosh with a bright chord for the light pillar.
+  [587.3, 659.3, 784, 880, 1046.5].forEach((hz, k) => {
+    CUES[`haloRing${k}`] = (g, t, d, p) => Math.max(
+      fmTone(g, { f0: hz * 2, f1: hz * 2, modRatio: 3.0, modIndex: 160, endModIndex: 8, at: t, a: 0.002, h: 0.02, r: 0.22, peak: 0.09 * d, pan: p }),
+      tone(g, { type: "sine", f0: hz, f1: hz, at: t, a: 0.002, h: 0.03, r: 0.26, peak: 0.08 * d, pan: p }));
+  });
+  CUES.haloPillar = (g, t, d, p) => Math.max(
+    noise(g, { bank: "pink", at: t, a: 0.03, h: 0.12, r: 0.3, peak: 0.18 * d, type: "bandpass", f0: 420, f1: 3600, q: 1.1, pan: p }),
+    chord(g, { freqs: [784, 1046.5, 1318.5, 1568], type: "triangle", at: t + 0.06, step: 0.035, r: 0.3, peak: 0.085 * d, pan: p }));
+
   function playCue(kind, { pan = 0 } = {}) {
     const fn = CUES[kind];
     if (!fn) return false;
