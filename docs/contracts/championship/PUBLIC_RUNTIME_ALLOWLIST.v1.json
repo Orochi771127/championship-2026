@@ -162571,30 +162571,6 @@
       ]
     },
     {
-      "path": "src/championship/presentation/grounding/actorFootprint.js",
-      "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
-    },
-    {
-      "path": "src/championship/presentation/vs5/battleContactShadows.js",
-      "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
-    },
-    {
-      "path": "src/championship/presentation/vs5/battleArenaLight.js",
-      "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
-    },
-    {
-      "path": "src/championship/presentation/ranchGroundContact.js",
-      "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
-    },
-    {
-      "path": "src/championship/presentation/grounding/sunShade.js",
-      "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
-    },
-    {
-      "path": "src/championship/presentation/grounding/facingTurn.js",
-      "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
-    },
-    {
       "path": "src/championship/app/gamepadInputMapper.js",
       "sha256": "a867f44150fdd81425c5b9aebbde4f32d538841e419309dff9768ff515105d2a"
     },
