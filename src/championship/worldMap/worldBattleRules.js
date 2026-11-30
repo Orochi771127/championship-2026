@@ -51,23 +51,88 @@ export const WORLD_BATTLE_RULES = Object.freeze({
   patternsByTier: Object.freeze([['AIMED', 'FAN'], ['AIMED', 'FAN', 'BURST'], ['FAN', 'BURST', 'WIDE'], ['FAN', 'BURST', 'WIDE', 'RING']]),
   rushShare: 0.3,
 
-  // Elite and boss attacks. `warn` is the wind-up the player gets to walk out; `weight`
-  // tells the scene how hard it lands (hit-stop, shake, ground mark, sound).
+  // Elite and boss attacks (Owner 2026-11-30: bigger areas, more variety, wind-ups like a
+  // hunting-action or souls-like boss). An attack is a string of BEATS. Each beat is one
+  // area announced on the ground that lands `at` seconds after the attack starts:
+  //   shape   CIRCLE, CONE, LINE, RING, or VOLLEY (rings of plain shots, no ground mark)
+  //   aim     TARGET (under the foe), SELF, AIM (from the body toward the foe), MARCH
+  //           (a circle `ahead` px down the aim line)
+  //   lead    seconds before it lands that its mark appears (default: the whole wait)
+  //   lock    the mark FOLLOWS the foe until this long before it lands, then commits.
+  //           No `lock`: the mark is placed once and never moves.
+  //   turn    radians off the aim line (mirrored at random per attack)
+  //   fixed   keep the aim the attack started with (sweeps, crosses)
+  //   dash    the body runs down its own line as it lands; leap: it lands on its circle
+  // `range` is the distance band at which the body chooses the attack; `spent` is how
+  // long it stands open afterwards (it takes more damage then: the reward for dodging);
+  // `tell` names the wind-up pose for the scene; `weight` is how hard it lands.
   attacks: Object.freeze({
-    SLAM: Object.freeze({ shape: 'CIRCLE', at: 'TARGET', radius: 46, warn: 0.9, damage: 34, range: 170, weight: 2 }),
-    SWEEP: Object.freeze({ shape: 'CONE', radius: 120, spread: 0.6, warn: 0.85, damage: 32, range: 105, weight: 2 }),
-    CHARGE: Object.freeze({ shape: 'LINE', length: 210, halfWidth: 18, warn: 0.95, damage: 38, range: 200, dash: true, weight: 2 }),
-    BURSTING: Object.freeze({ shape: 'CIRCLE', at: 'SELF', radius: 84, warn: 1.0, damage: 36, range: 74, weight: 2 }),
-    QUAKE: Object.freeze({ shape: 'CIRCLE', at: 'TARGET', radius: 66, warn: 1.1, damage: 52, range: 260, weight: 3 }),
-    CLEAVE: Object.freeze({ shape: 'CONE', radius: 190, spread: 0.66, warn: 1.05, damage: 50, range: 170, weight: 3 }),
-    RAIL: Object.freeze({ shape: 'LINE', length: 300, halfWidth: 24, warn: 1.1, damage: 54, range: 280, weight: 3 }),
-    RINGWAVE: Object.freeze({ shape: 'RING', inner: 60, radius: 160, warn: 1.15, damage: 46, range: 170, weight: 3 }),
-    CRATER: Object.freeze({ shape: 'CIRCLE', at: 'SELF', radius: 118, warn: 1.2, damage: 58, range: 110, weight: 3 }),
-    // Three marks at once: one under each foe it can see, landing a beat apart.
-    BARRAGE: Object.freeze({ shape: 'CIRCLE', at: 'EACH', radius: 44, warn: 0.95, stagger: 0.28, marks: 3, damage: 40, range: 300, weight: 2 })
+    // ---- elites ----
+    SLAM: { tell: 'RAISE', range: [0, 190], spent: 0.7, weight: 2, beats: [{ shape: 'CIRCLE', at: 1.05, radius: 72, lock: 0.4, damage: 34 }] },
+    SWEEP: { tell: 'TWIST', range: [0, 130], spent: 0.7, weight: 2, beats: [{ shape: 'CONE', at: 1.0, radius: 155, spread: 0.8, lock: 0.35, damage: 32 }] },
+    CHARGE: { tell: 'CROUCH', range: [90, 280], spent: 1.0, weight: 2, beats: [{ shape: 'LINE', at: 1.15, length: 310, halfWidth: 24, lock: 0.4, dash: true, damage: 38 }] },
+    BURSTING: { tell: 'SWELL', range: [0, 100], spent: 0.9, weight: 2, beats: [{ shape: 'CIRCLE', aim: 'SELF', at: 1.2, radius: 125, damage: 36 }] },
+    DOUBLE_SWIPE: { tell: 'TWIST', range: [0, 130], spent: 0.9, weight: 2, beats: [
+      { shape: 'CONE', at: 0.95, turn: -0.45, radius: 145, spread: 0.6, lock: 0.3, damage: 24 },
+      { shape: 'CONE', at: 1.6, lead: 0.55, turn: 0.45, radius: 145, spread: 0.6, lock: 0.25, damage: 26 }] },
+    POUNCE: { tell: 'CROUCH', range: [100, 260], spent: 1.0, weight: 2, beats: [{ shape: 'CIRCLE', at: 1.1, radius: 66, lock: 0.35, leap: true, damage: 36 }] },
+    ERUPT: { tell: 'STOMP', range: [80, 300], spent: 0.8, weight: 2, beats: [
+      { shape: 'CIRCLE', aim: 'MARCH', ahead: 80, at: 1.0, radius: 46, damage: 26 },
+      { shape: 'CIRCLE', aim: 'MARCH', ahead: 160, at: 1.25, lead: 0.8, radius: 46, fixed: true, damage: 26 },
+      { shape: 'CIRCLE', aim: 'MARCH', ahead: 240, at: 1.5, lead: 0.8, radius: 46, fixed: true, damage: 26 }] },
+    RINGPULSE: { tell: 'SWELL', range: [0, 140], spent: 0.9, weight: 2, beats: [{ shape: 'RING', at: 1.15, inner: 52, radius: 165, damage: 32 }] },
+
+    // ---- bosses ----
+    QUAKE: { tell: 'RAISE', range: [0, 320], spent: 0.8, weight: 3, beats: [{ shape: 'CIRCLE', at: 1.35, radius: 110, lock: 0.45, damage: 54 }] },
+    CLEAVE: { tell: 'TWIST', range: [0, 220], spent: 0.9, weight: 3, beats: [{ shape: 'CONE', at: 1.3, radius: 270, spread: 0.85, lock: 0.4, damage: 52 }] },
+    RAIL: { tell: 'BREATH', range: [120, 460], spent: 1.0, weight: 3, beats: [{ shape: 'LINE', at: 1.4, length: 440, halfWidth: 34, lock: 0.45, damage: 56 }] },
+    // Stand close: the eye of the ring is safe.
+    RINGWAVE: { tell: 'SWELL', range: [0, 200], spent: 1.0, weight: 3, beats: [{ shape: 'RING', at: 1.35, inner: 74, radius: 240, damage: 48 }] },
+    // Get away from it.
+    CRATER: { tell: 'RAISE', range: [0, 150], spent: 1.1, weight: 3, beats: [{ shape: 'CIRCLE', aim: 'SELF', at: 1.45, radius: 175, damage: 60 }] },
+    // Two slams that follow the foe, then a long hold before the big one round itself.
+    TRIPLE_SLAM: { tell: 'RAISE', range: [0, 300], spent: 1.6, weight: 3, beats: [
+      { shape: 'CIRCLE', at: 1.15, radius: 84, lock: 0.35, damage: 36 },
+      { shape: 'CIRCLE', at: 1.95, lead: 0.7, radius: 96, lock: 0.3, damage: 40 },
+      { shape: 'CIRCLE', aim: 'SELF', at: 3.05, lead: 1.0, radius: 190, damage: 58 }] },
+    // It holds the swing and keeps turning with the foe until the last third of a second.
+    DELAYED_CLEAVE: { tell: 'HOLD', range: [0, 240], spent: 1.3, weight: 3, beats: [{ shape: 'CONE', at: 2.1, radius: 280, spread: 0.95, lock: 0.32, damage: 62 }] },
+    // A spin close in, then the shock runs outward: stay near after the first.
+    TAIL_SPIN: { tell: 'SPIN', range: [0, 170], spent: 1.2, weight: 3, beats: [
+      { shape: 'CIRCLE', aim: 'SELF', at: 1.0, radius: 150, damage: 44 },
+      { shape: 'RING', at: 1.75, lead: 0.7, inner: 150, radius: 285, damage: 44 }] },
+    // Come in, then get out.
+    IN_AND_OUT: { tell: 'SWELL', range: [0, 260], spent: 1.2, weight: 3, beats: [
+      { shape: 'RING', at: 1.35, inner: 84, radius: 260, damage: 46 },
+      { shape: 'CIRCLE', aim: 'SELF', at: 2.15, lead: 0.75, radius: 120, damage: 50 }] },
+    LEAP: { tell: 'CROUCH', range: [140, 460], spent: 1.4, weight: 3, beats: [
+      { shape: 'CIRCLE', at: 1.55, radius: 125, lock: 0.5, leap: true, damage: 58 },
+      { shape: 'RING', at: 2.15, lead: 0.6, inner: 120, radius: 235, damage: 40 }] },
+    DOUBLE_CHARGE: { tell: 'CROUCH', range: [120, 420], spent: 1.5, weight: 3, beats: [
+      { shape: 'LINE', at: 1.25, length: 400, halfWidth: 30, lock: 0.4, dash: true, damage: 50 },
+      { shape: 'LINE', at: 2.55, lead: 1.0, length: 400, halfWidth: 30, lock: 0.4, dash: true, damage: 50 }] },
+    // A breath swept across: five narrow cones, one after another.
+    BREATH: { tell: 'BREATH', range: [0, 340], spent: 1.3, weight: 3, beats: [-0.8, -0.4, 0, 0.4, 0.8].map((turn, index) => (
+      { shape: 'CONE', at: 1.25 + index * 0.24, lead: 0.75, turn, fixed: true, radius: 320, spread: 0.24, damage: 30 })) },
+    // The ground bursts in a row toward the foe.
+    ERUPTIONS: { tell: 'STOMP', range: [100, 440], spent: 1.0, weight: 3, beats: [70, 140, 210, 280, 350, 420].map((ahead, index) => (
+      { shape: 'CIRCLE', aim: 'MARCH', ahead, at: 1.15 + index * 0.2, lead: 0.75, fixed: true, radius: 58, damage: 34 })) },
+    // A plus, then a saltire: the gaps of the first are the lines of the second.
+    CROSS: { tell: 'RAISE', range: [0, 300], spent: 1.2, weight: 3, beats: [
+      ...[0, 1, 2, 3].map(k => ({ shape: 'LINE', at: 1.4, turn: k * Math.PI / 2, fixed: true, length: 330, halfWidth: 28, damage: 46 })),
+      ...[0, 1, 2, 3].map(k => ({ shape: 'LINE', at: 2.3, lead: 0.9, turn: Math.PI / 4 + k * Math.PI / 2, fixed: true, length: 330, halfWidth: 28, damage: 46 }))] },
+    // Three rings of plain shots after a roar: nothing on the ground, read the gaps.
+    STARFALL: { tell: 'ROAR', range: [0, 420], spent: 1.0, weight: 3, beats: [
+      { shape: 'VOLLEY', at: 1.0, shots: 16, speed: 92, damage: 7 },
+      { shape: 'VOLLEY', at: 1.45, shots: 16, speed: 92, damage: 7, turn: 0.196 },
+      { shape: 'VOLLEY', at: 1.9, shots: 16, speed: 92, damage: 7 }] }
   }),
-  eliteAttacks: Object.freeze(['SLAM', 'SWEEP', 'CHARGE', 'BURSTING']),
-  bossAttacks: Object.freeze(['QUAKE', 'CLEAVE', 'RAIL', 'RINGWAVE', 'CRATER', 'BARRAGE']),
+  eliteAttacks: Object.freeze(['SLAM', 'SWEEP', 'CHARGE', 'BURSTING', 'DOUBLE_SWIPE', 'POUNCE', 'ERUPT', 'RINGPULSE']),
+  bossAttacks: Object.freeze(['QUAKE', 'CLEAVE', 'RAIL', 'RINGWAVE', 'CRATER', 'TRIPLE_SLAM', 'DELAYED_CLEAVE', 'TAIL_SPIN', 'IN_AND_OUT', 'LEAP',
+    'DOUBLE_CHARGE', 'BREATH', 'ERUPTIONS', 'CROSS', 'STARFALL']),
+  // How many of its kind's attacks one body knows; a boss learns one more at each phase.
+  attackKit: Object.freeze({ ELITE: 3, BOSS: 5, bossPerPhase: 1 }),
+  spentBonus: 1.25,
 
   // Staying longer makes the zone harder (Owner: 「要讓玩家懂得知難而退」).
   danger: Object.freeze({ every: 120, max: 10, packGrowth: 3, ambushSize: [3, 5], ambushRange: [230, 320], eliteAmbushFrom: 4 }),

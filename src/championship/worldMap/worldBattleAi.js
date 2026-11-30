@@ -218,22 +218,16 @@ export function createWorldBrains(ctx) {
     if (!b.prey && self.alert) self.alert = false;
     return b.prey !== null;
   }
-  function attackCatch(self, spec, prey, foes) {
-    const angle = Math.atan2(prey.y - self.y, prey.x - self.x);
-    const mark = spec.shape === 'CIRCLE' ? { shape: 'CIRCLE', x: spec.at === 'SELF' ? self.x : prey.x, y: spec.at === 'SELF' ? self.y : prey.y, radius: spec.radius }
-      : spec.shape === 'RING' ? { shape: 'RING', x: self.x, y: self.y, inner: spec.inner, radius: spec.radius }
-        : spec.shape === 'CONE' ? { shape: 'CONE', x: self.x, y: self.y, angle, spread: spec.spread, radius: spec.radius }
-          : { shape: 'LINE', x: self.x, y: self.y, angle, length: spec.length, halfWidth: spec.halfWidth };
-    let count = 0;
-    for (const foe of foes) if (insideMark(mark, foe)) count++;
-    return spec.at === 'EACH' ? Math.min(spec.marks, foes.length) : count;
-  }
+  // An attack suits a distance band: gap closers for a foe far off, sweeps and bursts for one close in.
   function scoreAttack(id, b) {
     const self = b.self, spec = rules.attacks[id];
     if (!attackReady(self, id)) return 0;
-    pair[0] = curves.linear(gap(self, b.prey), spec.range * 1.35, spec.range);
-    pair[1] = Math.max(0.4, curves.linear(attackCatch(self, spec, b.prey, b.foes), 0, 2));
-    pair[2] = self.lastAttack === id ? 0.5 : 1;
+    const far = gap(self, b.prey), [least, most] = spec.range;
+    let crowd = 0;
+    for (const foe of b.foes) if (gap(foe, self) <= most * 1.1) crowd++;
+    pair[0] = far > most ? curves.linear(far, most * 1.3, most) : far < least ? 0.35 : 1;
+    pair[1] = crowd >= 2 ? 1 : 0.8;
+    pair[2] = self.lastAttack === id ? 0.35 : 1;
     return combine(pair, 3);
   }
   function pickAttack(b) {
@@ -244,7 +238,7 @@ export function createWorldBrains(ctx) {
   function close(b) {
     const self = b.self, prey = b.prey;
     let want = Infinity;
-    for (const id of self.attacks) want = Math.min(want, rules.attacks[id].range);
+    for (const id of self.attacks) want = Math.min(want, rules.attacks[id].range[1]);
     want = Math.max(20, want * 0.75);
     if (gap(self, prey) > want) setIntent(self, 'TO', prey.x, prey.y, 1, want - 4, true);
     else setIntent(self, 'HOLD');
