@@ -380,7 +380,155 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Earth Power: a stone cluster slides under the ground to the target, a rock pillar erupts and carries it up (no sideways push).
   'pb-077': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.26, knockback: 60, noHoming: true, pierce: 0, radius: 30 }),
   // High Horsepower: six stomping strides into a belly-flop tackle; the heaved ground throws the target up and one body on.
-  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 })
+  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 }),
+  // ---- Batch 7A: Normal melee (Tackle, Quick Attack, Headbutt, Take Down, Double-Edge, Body Slam, Slam, Horn Attack)
+  // Tackle: 0.15 s stand, low charge ~5.5 bodies in 0.25 s, pushed ~1 body, bounces back ~1.5 bodies.
+  'pb-289': Object.freeze({ singleDash: true, windup: 0.15, speed: 1600, distance: 560, lungeKnock: 40, reboundSpeed: 260 }),
+  // Quick Attack: blinks onto the target, three hits (0.3 s, then 0.15 s), barely pushed.
+  'pb-218': Object.freeze({ windup: 0.2, speed: 6000, distance: 560, standOff: 1.7, reboundSpeed: 380,
+    comboHits: Object.freeze([{ share: 0.34, knock: 6 }, { dt: 0.3, share: 0.33, knock: 6 }, { dt: 0.15, share: 0.33, knock: 30 }]) }),
+  // Headbutt: a body-high hop floated ~0.45 s across, head-first dive, pressed back half a body.
+  'pb-128': Object.freeze({ singleDash: true, windup: 0.15, speed: 650, distance: 560, standOff: 1.5, lungeKnock: 40, reboundSpeed: 0 }),
+  // Take Down: low charge ~6 bodies in 0.3 s, pushed ~1 body, the recoil throws the caster back ~1.5 bodies.
+  'pb-291': Object.freeze({ singleDash: true, windup: 0.15, speed: 1500, distance: 560, lungeKnock: 130, reboundSpeed: 620 }),
+  // Double-Edge: 0.15 s glow, charge ~5 bodies in 0.3 s, pushed ~1 body, recoil throws the caster back ~2 bodies.
+  'pb-059': Object.freeze({ singleDash: true, windup: 0.15, speed: 1250, distance: 560, lungeKnock: 120, reboundSpeed: 760 }),
+  // Body Slam: 0.2 s squat, ~0.45 s high leap, lands on the target (it is squeezed out ~1 body).
+  'pb-024': Object.freeze({ singleDash: true, windup: 0.2, speed: 640, distance: 560, standOff: 0.08, lungeKnock: 110, reboundSpeed: 0 }),
+  // Slam: a flash, a long low leap from far away, smashes down, the target bounces ~1.5 bodies.
+  'pb-259': Object.freeze({ singleDash: true, windup: 0.14, speed: 680, distance: 580, standOff: 0.6, lungeKnock: 90, reboundSpeed: 0 }),
+  // Horn Attack: 0.25 s, short charge ~3.5 bodies in 0.15 s, presses, horn toss up (drawn) ~1.5 bodies.
+  'pb-136': Object.freeze({ singleDash: true, windup: 0.25, speed: 1700, distance: 560, standOff: 1.6, lungeKnock: 50, reboundSpeed: 0 }),
+  // ---- Batch 7B: Normal melee (Giga Impact, Extreme Speed, Fake Out, Fury Attack, Crush Claw, Slash, Skull Bash, Strength)
+  // Giga Impact: a 0.7 s charge, ~7 bodies in 0.3 s, blasts the target up, stands spent on the spot.
+  'pb-121': Object.freeze({ type: 'LUNGE', width: 90, singleDash: true, windup: 0.7, speed: 1700, distance: 580, standOff: 1.0, lungeKnock: 60, reboundSpeed: 0 }),
+  // Extreme Speed: unseen at once, five cuts ~0.11 s apart, the target barely moves.
+  'pb-087': Object.freeze({ windup: 0.05, speed: 1000, distance: 560, standOff: 1.4, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 120 }]) }),
+  // Fake Out: a quick run, pulls up 1.5 bodies short, the hands clap ~0.2 s later, the target only flinches.
+  'pb-089': Object.freeze({ singleDash: true, windup: 0.12, speed: 1800, distance: 560, standOff: 2.8, strikeDelay: 0.2, lungeKnock: 10, reboundSpeed: 0 }),
+  // Fury Attack: a short low dash, five jabs (a slight pause after the second), the last pushes it off.
+  'pb-116': Object.freeze({ windup: 0.1, speed: 900, distance: 560, standOff: 1.7, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.44, knock: 220 }]) }),
+  // Crush Claw: steps in, 0.3 s claw raised, brings it down and pins (no push), hops back a body.
+  'pb-045': Object.freeze({ singleDash: true, windup: 0.3, speed: 900, distance: 560, standOff: 1.6, lungeKnock: 0, reboundSpeed: 220 }),
+  // Slash: 0.25 s, a ~0.1 s dash, one swipe, stays over the target.
+  'pb-260': Object.freeze({ singleDash: true, windup: 0.25, speed: 1500, distance: 560, standOff: 1.2, lungeKnock: 80, reboundSpeed: 0 }),
+  // Skull Bash: 0.7 s spinning charge, a ~0.55 s arc onto the target, pushed ~1 body.
+  'pb-255': Object.freeze({ singleDash: true, windup: 0.7, speed: 820, distance: 560, standOff: 1.3, lungeKnock: 120, reboundSpeed: 0 }),
+  // Strength: low lunge and grab, ~0.9 s hoisted and spun (drawn), slammed down on the second beat.
+  'pb-279': Object.freeze({ windup: 0.3, speed: 900, distance: 560, standOff: 0.4, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.1, knock: 0 }, { dt: 0.92, share: 0.9, knock: 110 }]) }),
+  // ---- Batch 7C: Normal melee (Cut, Dizzy Punch, Facade, Feint, Rapid Spin, Retaliate, Rock Climb, Raging Bull)
+  // Cut: 0.2 s, darts ~4 bodies in 0.1 s straight through the target, the cut shows a beat later; not pushed.
+  'pb-048': Object.freeze({ singleDash: true, windup: 0.2, speed: 2800, distance: 560, passThrough: true, lungeKnock: 110, reboundSpeed: 0 }),
+  // Dizzy Punch: 0.1 s, a slide ~2.5 bodies in 0.25 s, one punch, pushed half a body, hops back.
+  'pb-056': Object.freeze({ singleDash: true, windup: 0.1, speed: 1000, distance: 560, standOff: 1.5, lungeKnock: 40, reboundSpeed: 150 }),
+  // Facade: 0.35 s in a ring, ~7 bodies in 0.3 s, the target slides ~1.5 bodies.
+  'pb-088': Object.freeze({ singleDash: true, windup: 0.35, speed: 1700, distance: 580, standOff: 1.4, lungeKnock: 120, reboundSpeed: 0 }),
+  // Feint: no windup, swings over and round to the far side and pounces; barely pushed.
+  'pb-090': Object.freeze({ singleDash: true, windup: 0.05, speed: 2000, distance: 560, passThrough: true, lungeKnock: 10, reboundSpeed: 0 }),
+  // Rapid Spin: 0.25 s spin, slides ~4 bodies in 0.2 s, loops back round and hits again ~1 s later.
+  'pb-222': Object.freeze({ type: 'LUNGE', width: 80, windup: 0.25, speed: 1300, distance: 560, standOff: 1.4, reboundSpeed: 900,
+    comboHits: Object.freeze([{ share: 0.5, knock: 25 }, { dt: 1.0, share: 0.5, knock: 70 }]) }),
+  // Retaliate: a ~0.1 s pounce, claws for ~0.25 s, one heavy shove.
+  'pb-229': Object.freeze({ windup: 0.3, speed: 2500, distance: 560, standOff: 1.4, reboundSpeed: 300,
+    comboHits: Object.freeze([{ share: 0.45, knock: 4 }, { dt: 0.25, share: 0.55, knock: 120 }]) }),
+  // Rock Climb: 0.6 s pillar rise, leaps off it and drops onto the target in ~0.3 s; pushed a little.
+  'pb-231': Object.freeze({ singleDash: true, windup: 0.5, speed: 900, distance: 580, standOff: 1.1, lungeKnock: 30, reboundSpeed: 0 }),
+  // Raging Bull: a long pawing windup (kept within 0.7 s), ~7 bodies in 0.3 s, tosses the target over its back.
+  'pb-220': Object.freeze({ singleDash: true, windup: 0.6, speed: 950, distance: 580, standOff: 1.4, lungeKnock: 0, reboundSpeed: 0 }),
+  // ---- Batch 7D: Normal ranged (Boomburst, Hyper Voice, Swift, Tri Attack, Sonic Boom, Razor Wind, Egg Bomb, Pay Day)
+  // Boomburst: 0.3 s, a ring burst round the caster out to ~6 bodies, the target is pushed half a body.
+  'pb-026': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.3, knockback: 60, noHoming: true, pierce: 0, radius: 40 }),
+  // Hyper Voice: four sound waves ~0.13 s apart, each crossing ~7 bodies in 0.4 s; the target slides about a body in all.
+  'pb-141': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 90, noHoming: true, pierce: 0, radius: 40 }),
+  // Swift: five stars ~0.07 s apart, barely pushing.
+  'pb-286': Object.freeze({ type: 'BOLT', speed: 1100, windup: 0.1, knockback: 8, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 5, dt: 0.07 }) }),
+  // Tri Attack: 0.45 s to form, one spinning triangle crossing ~5 bodies in 0.35 s.
+  'pb-304': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.45, knockback: 100, noHoming: true, pierce: 0, radius: 40 }),
+  // Sonic Boom: 0.35 s, a crescent crossing ~8 bodies in 0.35 s.
+  'pb-267': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.35, knockback: 80, noHoming: true, pierce: 0, radius: 30 }),
+  // Razor Wind: 0.45 s of wind, three blades ~0.25 s apart, each crossing ~6 bodies in 0.45 s.
+  'pb-224': Object.freeze({ type: 'BOLT', speed: 960, windup: 0.45, knockback: 25, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 3, dt: 0.25 }) }),
+  // Egg Bomb: a 0.25 s lean back, one egg lobbed ~5 bodies in 0.5 s.
+  'pb-079': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.25, knockback: 120, noHoming: true, pierce: 0, radius: 24 }),
+  // Pay Day: 0.15 s star, a head flick, five coin sprays ~0.1 s apart, barely pushing.
+  'pb-196': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 6, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 5, dt: 0.1 }) }),
+  // ---- Batch 7E: Normal self moves (raise own stats or restore own HP; never hit the foe)
+  // Swords Dance: attack sharply up.
+  'pb-287': Object.freeze({ type: 'NOVA', windup: 0.6, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
+  // Belly Drum: attack sharply up (the reference also pays HP; the rules here do not).
+  'pb-018': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
+  // Focus Energy: a one-step attack rise stands in for the reference's critical-hit focus.
+  'pb-108': Object.freeze({ type: 'NOVA', windup: 0.5, selfBuff: Object.freeze({ atk: 1, spd: 0 }) }),
+  // Recover / Morning Sun / Slack Off: restore own HP.
+  'pb-225': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
+  'pb-184': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
+  'pb-258': Object.freeze({ type: 'NOVA', windup: 0.05, selfHeal: true }),
+  // Shell Smash: attack and speed up (the reference also lowers its defences).
+  'pb-250': Object.freeze({ type: 'NOVA', windup: 0.2, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
+  // Wish: restore own HP (the reference heals after a delay; the star hangs overhead for it).
+  'pb-320': Object.freeze({ type: 'NOVA', windup: 0.45, selfHeal: true }),
+  // ---- Batch 7F: Normal (Explosion, Self-Destruct, Endeavor, Spit Up, Protect, Substitute, Double Team, Sing)
+  // Explosion / Self-Destruct: a blast round the caster (the reference also knocks the caster out; the rules here do not).
+  'pb-085': Object.freeze({ type: 'NOVA', radius: 230, windup: 0.6, knockback: 320 }),
+  'pb-244': Object.freeze({ type: 'NOVA', radius: 260, windup: 0.7, knockback: 360 }),
+  // Endeavor: a 0.6 s crouch, a run ~3 bodies, rears back ~0.3 s, slams the target into the ground (no push).
+  'pb-082': Object.freeze({ singleDash: true, windup: 0.4, speed: 760, distance: 580, standOff: 0.8, strikeDelay: 0.25, lungeKnock: 0, reboundSpeed: 0 }),
+  // Spit Up: three swallows in the windup, one fast orb.
+  'pb-272': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.7, knockback: 120, noHoming: true, pierce: 0, radius: 26 }),
+  // Protect / Substitute / Double Team / Sing: staged on the caster only; Double Team raises speed (evasion), the rest change no stat here.
+  'pb-211': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-058': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 1 }) }),
+  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // ---- Batch 7G: Normal status moves aimed at the foe (no damage; staged on the caster, drawn at the foe's live position)
+  'pb-110': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-166': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Metronome keeps its shot (the reference plays a random other move).
+  'pb-179': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.6, knockback: 60, noHoming: true, pierce: 0, radius: 20 }),
+  'pb-195': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-198': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-273': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Yawn: one hidden carrier shot (a zone re-fires the staged release on every pulse); it keeps the move's own sleep on hit.
+  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
+  // ---- Batch 8A: Grass (Bullet Seed, Drum Beating, Energy Ball, Frenzy Plant, Giga Drain, Grassy Glide, Ingrain, Leaf Blade)
+  // Bullet Seed: five fast seeds 0.17 s apart from where it stands.
+  'pb-033': Object.freeze({ type: 'BOLT', speed: 1700, windup: 0.1, knockback: 25, noHoming: true, pierce: 0, radius: 16, burstShots: Object.freeze({ count: 5, dt: 0.17 }) }),
+  // Drum Beating: a hidden carrier that the roots chase along the ground (~0.6 s to the foe); keeps the move's slow on hit.
+  'pb-074': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
+  // Energy Ball: a slow straight ball (~0.6 s across).
+  'pb-083': Object.freeze({ type: 'BOLT', speed: 320, windup: 0.5, knockback: 40, noHoming: true, pierce: 0, radius: 22 }),
+  // Frenzy Plant: five near-instant hidden hits 0.5 s apart under the foe (roots burst out of the ground there).
+  'pb-115': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.4, knockback: 10, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 5, dt: 0.5, marks: true }) }),
+  // Giga Drain: four near-instant hidden hits ~0.27 s apart while the light stream flows back.
+  'pb-120': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.2, knockback: 0, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 4, dt: 0.27 }) }),
+  // Grassy Glide: no windup, a 0.5 s skate right up to the foe, a 0.2 s pause, the swipe.
+  'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 620, distance: 580, standOff: 0.6, strikeDelay: 0.2, lungeKnock: 70, reboundSpeed: 120 }),
+  // Ingrain: staged on the caster only; changes no stat here.
+  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Leaf Blade: a 0.1 s dash straight through the foe, stopping just past it.
+  'pb-159': Object.freeze({ singleDash: true, windup: 0.35, speed: 2600, distance: 560, passThrough: true, lungeKnock: 0, reboundSpeed: 0 }),
+  // ---- Batch 8B: Grass (Leaf Storm, Leech Seed, Magical Leaf, Petal Blizzard, Petal Dance, Razor Leaf, Seed Bomb, Solar Beam)
+  // Leaf Storm: six slow hidden shots 0.15 s apart ride under the funnel (~0.6 s across); the last one lifts the foe.
+  'pb-160': Object.freeze({ type: 'BOLT', speed: 400, windup: 0.7, knockback: 20, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 6, dt: 0.15, marks: true }) }),
+  // Leech Seed: one lobbed seed (~0.3 s), no push.
+  'pb-162': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.1, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
+  // Magical Leaf: six homing-looking leaves 0.1 s apart (~0.3 s across); the last carries the impact frame.
+  'pb-171': Object.freeze({ type: 'BOLT', speed: 1200, windup: 0.7, knockback: 14, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 8, dt: 0.07, marks: true }) }),
+  // Petal Blizzard: the tornado is a hidden shot train (~0.25 s across), four grinds and a burst.
+  'pb-199': Object.freeze({ type: 'BOLT', speed: 1000, windup: 0.45, knockback: 18, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 5, dt: 0.18, marks: true }) }),
+  // Petal Dance: a 0.65 s dance into the foe, four grinds 0.25 s apart and a burst that shoves the foe.
+  'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.5, speed: 420, distance: 580, standOff: 0.1, strikeDelay: 0.05, lungeKnock: 0, reboundSpeed: 0, width: 40,
+    comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.3, share: 0.28, knock: 320 }]) }),
+  // Razor Leaf: about nine leaves 0.1 s apart (~0.2 s across).
+  'pb-223': Object.freeze({ type: 'BOLT', speed: 750, windup: 0.45, knockback: 9, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 12, dt: 0.08, marks: true }) }),
+  // Seed Bomb: four low lobs 0.27 s apart (~0.2 s across); the fourth is the big one.
+  'pb-242': Object.freeze({ type: 'BOLT', speed: 700, windup: 0.3, knockback: 45, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 4, dt: 0.27, marks: true }) }),
+  // Solar Beam: a hidden carrier timed to the sweep crossing the foe (~0.3 s after firing).
+  'pb-266': Object.freeze({ type: 'BOLT', speed: 800, windup: 0.72, knockback: 60, noHoming: true, pierce: 0, radius: 40 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

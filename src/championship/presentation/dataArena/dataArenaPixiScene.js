@@ -648,6 +648,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // chop); only its squash and lean are halved so the drawn pose keeps its shape.
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
         const staged = body.action?.moveId ? pbMoveBody(body.action.moveId) : null;
+        if (body._clones) for (const c of body._clones) c.visible = false;
         if (motion && !reducedMotion && !staged) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
           const poseGain = authoredPose ? 0.5 : 1;
@@ -867,6 +868,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const combo = body.lunge.combo, cc = cue.combo;
               if (combo && cc) {
                 const beat = body.lunge.comboHits?.[combo.i]?.dt ?? 0.15, ph = clamp(1 - combo.timer / Math.max(0.01, beat), 0, 1);
+                // A body that strikes unseen (only its blows are drawn) through the whole flurry.
+                if (cc.hide) { actionAlphaMult = 0; stage.alpha = 0; }
                 if (cc.lift) {
                   const L = cc.lift, tt = ph * beat;
                   const h = tt < L.up ? L.height * (1 - Math.pow(1 - tt / Math.max(0.01, L.up), 2))
@@ -947,10 +950,33 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
                 if (st.offX) { stage.offX = sCos * st.offX * (1 - ke); sprite.x += stage.offX; }
+                if (st.offY) { stage.offY = st.offY * (1 - ke); sprite.y += stage.offY; }
                 if (t < hold) {
                   if (st.lean) actionTilt = sDir * st.lean;
                   if (st.low) low(st.low);
                   if (st.squash) flatten(st.squash);
+                  // A held beat (drumming): stretch up, then squash down, every `beat.every` seconds.
+                  if (st.beat) {
+                    const ph = (t % st.beat.every) / st.beat.every, amt = st.beat.amount ?? 0.2;
+                    if (ph < 0.45) { const k = Math.sin((ph / 0.45) * Math.PI); sprite.scale.y *= 1 + amt * k; sprite.scale.x *= 1 - amt * 0.4 * k; }
+                    else flatten(amt * Math.sin(((ph - 0.45) / 0.55) * Math.PI));
+                  }
+                  // Bounces straight up on the spot `hops.count` times through the hold (Splash).
+                  if (st.hops) { const ph = (t / Math.max(0.01, hold)) * st.hops.count, k = ph % 1; const hh = Math.sin(Math.PI * k) * (st.hops.height ?? 60); sprite.y -= hh; actionHop += hh; if (k < 0.08 || k > 0.92) flatten(0.25); else actionTilt = Math.sin(ph * 9) * 0.3; }
+                  // Copies of the body spread into a turning ring round it, then fold back in (Double Team).
+                  if (st.clones && sprite.texture) {
+                    const C = st.clones, n = C.count ?? 6, k = clamp(t / Math.max(0.01, hold), 0, 1);
+                    const spread = k < 0.12 ? k / 0.12 : k > 0.86 ? (1 - k) / 0.14 : 1, R = (C.radius ?? 62) * spread;
+                    body._clones ??= [];
+                    for (let i = 0; i < n; i++) {
+                      let cs = body._clones[i];
+                      if (!cs) { cs = new PIXI.Sprite(sprite.texture); particles.addChild(cs); body._clones[i] = cs; }
+                      cs.texture = sprite.texture; cs.anchor.copyFrom(sprite.anchor); cs.scale.copyFrom(sprite.scale);
+                      const ang = (i / n) * Math.PI * 2 + t * (C.spin ?? 6);
+                      cs.position.set(container.position.x + sprite.x + Math.cos(ang) * R, container.position.y + sprite.y + Math.sin(ang) * R * 0.45);
+                      cs.alpha = 0.92; cs.tint = 0xffffff; cs.visible = true;
+                    }
+                  }
                   if (st.tint) scriptTint = st.tint;
                 } else {
                   if (af.hop) { const h = Math.sin(Math.PI * k) * af.hop; sprite.y -= h; actionHop += h; }
@@ -979,6 +1005,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const t = state.time - reaction.from, L = reaction.lift;
             const h = t < L.up ? L.height * (1 - Math.pow(1 - t / L.up, 2)) : t < L.up + L.hang ? L.height : L.height * (1 - Math.pow((t - L.up - L.hang) / Math.max(0.01, L.down), 2));
             sprite.y -= Math.max(0, h); actionHop += Math.max(0, h);
+            // Carried back over the caster's head while it is up (shiftX world px toward the caster).
+            if (L.shiftX) sprite.x -= reaction.dir * L.shiftX * clamp(h / Math.max(1, L.height), 0, 1);
             if (L.orbit && t >= (L.orbit.delay ?? 0) && t < L.up + L.hang) {
               const ot = (t - (L.orbit.delay ?? 0)) / Math.max(0.05, L.up + L.hang - (L.orbit.delay ?? 0));
               const ang = ot * Math.PI * 2 * (L.orbit.turns ?? 2);
@@ -1037,7 +1065,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const targetPoses = new Map();
   function stageTargetReaction(moveId, bodyId, angle, contact) {
     const cue = pbMoveBody(moveId)?.target;
-    if (!cue || bodyId == null || (contact?.hitIndex ?? 0) !== 0) return;
+    // A reaction plays on the first strike, or (onFinal) on the last strike of a multi-hit blow.
+    if (!cue || bodyId == null || (cue.onFinal ? !contact?.final : (contact?.hitIndex ?? 0) !== 0)) return;
     const dir = Math.cos(angle ?? 0) >= 0 ? 1 : -1;
     if (cue.lift) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.lift.up + cue.lift.hang + cue.lift.down, dir, lift: cue.lift });
     else if (cue.topple) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.topple, dir });
@@ -1783,7 +1812,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
               const hopCue = pbMoveBody(event.moveId)?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+              // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
+              const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody),
                 beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
@@ -1911,7 +1942,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (purePixelFx) elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: "light", piece: "buff-atk" });
             else { ring(event.x, event.y, 92, 0xffe066, 0.46); ring(event.x, event.y - 12, 62, 0xffffff, 0.32); burst(event.x, event.y - 18, { count: 16, speed: 200, tint: 0xffe066, gravity: -220, life: 0.55 }); }
           }
-          floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
+          // Only when a stat really rose (a staged move with no stat change shows no rise text).
+          if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
           if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
         case "TACTICAL_HEAL":
