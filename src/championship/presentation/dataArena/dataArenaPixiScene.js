@@ -945,6 +945,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     if (ph < 0.45) { const k = Math.sin((ph / 0.45) * Math.PI); sprite.scale.y *= 1 + amt * k; sprite.scale.x *= 1 - amt * 0.4 * k; }
                     else flatten(amt * Math.sin(((ph - 0.45) / 0.55) * Math.PI));
                   }
+                  // Bounces straight up on the spot `hops.count` times through the hold (Splash).
+                  if (st.hops) { const ph = (t / Math.max(0.01, hold)) * st.hops.count, k = ph % 1; const hh = Math.sin(Math.PI * k) * (st.hops.height ?? 60); sprite.y -= hh; actionHop += hh; if (k < 0.08 || k > 0.92) flatten(0.25); else actionTilt = Math.sin(ph * 9) * 0.3; }
                   // Copies of the body spread into a turning ring round it, then fold back in (Double Team).
                   if (st.clones && sprite.texture) {
                     const C = st.clones, n = C.count ?? 6, k = clamp(t / Math.max(0.01, hold), 0, 1);

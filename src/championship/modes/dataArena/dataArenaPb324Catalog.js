@@ -470,7 +470,18 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-211': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   'pb-058': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 1 }) }),
-  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) })
+  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // ---- Batch 7G: Normal status moves aimed at the foe (no damage; staged on the caster, drawn at the foe's live position)
+  'pb-110': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-166': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Metronome keeps its shot (the reference plays a random other move).
+  'pb-179': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.6, knockback: 60, noHoming: true, pierce: 0, radius: 20 }),
+  'pb-195': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-198': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-273': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Yawn: one hidden carrier shot (a zone re-fires the staged release on every pulse); it keeps the move's own sleep on hit.
+  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

@@ -267,7 +267,24 @@ export const PB_MOVE_BODY = Object.freeze({
   // Double Team: a dark flash, a white ring at the feet, copies of the body spread into a turning ring and fold back in.
   'pb-058': { key: 'doubleTeam', windup: { tint: 0x303848 }, strike: { hold: 1.0, clones: { count: 6, radius: 64, spin: 6 } } },
   // Sing: sways in place while pink and blue notes drift toward the foe, white rings pulse at the feet.
-  'pb-254': { key: 'sing', windup: { lean: -0.06 }, strike: { hold: 1.4 } }
+  'pb-254': { key: 'sing', windup: { lean: -0.06 }, strike: { hold: 1.4 } },
+  // ---- normal (batch 7G, status moves aimed at the foe)
+  // Follow Me: a spotlight from above, a white glove wags a finger then beckons, a row of yellow arrows points from the foe to the user.
+  'pb-110': { key: 'followMe', strike: { hold: 1.5 } },
+  // Lock-On: a blue ring, the body turns red, thin red lasers reach the foe, grey arrows close in, a red triangle sight locks on.
+  'pb-166': { key: 'lockOn', strike: { tint: 0xff6a6a, hold: 1.0 } },
+  // Metronome: sways like a metronome, a starburst pops over the head, then a shot of a random-looking colour flies.
+  'pb-179': { key: 'metronome', windup: { lean: -0.1 }, strike: { lean: 0.2, hold: 0.3 }, hideShotShadow: true },
+  // Pain Split: a purple spike aura, two purple bands reach the foe and twist with green blocks flowing, then snap in the middle.
+  'pb-195': { key: 'painSplit', strike: { hold: 1.2 } },
+  // Perish Song: a blue staff ribbon with notes waves to the foe, coils over the head into a disc with a countdown card.
+  'pb-198': { key: 'perishSong', windup: { lean: -0.2 }, strike: { lean: -0.16, hold: 1.3 } },
+  // Splash: squashes, then two big flailing hops on the spot, a puddle and a splash on each landing.
+  'pb-273': { key: 'splash', windup: { crouch: 0.3 }, strike: { hold: 1.6, hops: { count: 4, height: 52 } } },
+  // Supersonic: the body glows teal and pours out a horn-shaped train of teal ")" sound arcs that grow toward the foe.
+  'pb-284': { key: 'supersonic', strike: { tint: 0x40e8d8, hold: 0.9 } },
+  // Yawn: a lavender puff at the mouth, four growing crescent waves each carrying a purple Z roll over the foe.
+  'pb-323': { key: 'yawn', windup: { lean: -0.12 }, strike: { lean: -0.08, hold: 0.9 }, hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -6279,6 +6296,304 @@ export function createPbMoveScripts(api) {
             px.puff(g.add, x, y, 12, 0xf8c8e8, 0.25 * (1 - a / 1.4));
             this.note(g, x, y, n.col, 0.95 * (a < 1.0 ? 1 : 1 - (a - 1.0) / 0.4), n.beamed);
           }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Follow Me (v2 api.px)
+    followMe: {
+      glove(g, x, y, sc, pose, alpha) {
+        // A big white cartoon glove (about a body tall): pose 0 = finger up, 1 = finger curled in (beckon).
+        const R = (rx, ry, rw, rh, c) => g.top.rect(Math.round(x + rx * sc), Math.round(y + ry * sc), Math.round(rw * sc), Math.round(rh * sc)).fill({ color: c, alpha });
+        R(-13, -6, 26, 24, 0x5a6478); R(-11, -4, 22, 20, 0xffffff); R(-11, 12, 22, 4, 0xd8dce8);
+        R(-15, 14, 30, 8, 0x5a6478); R(-13, 15, 26, 6, 0xf0f2f8);
+        if (pose < 0.5) { R(-4, -26, 9, 22, 0x5a6478); R(-2, -24, 5, 20, 0xffffff); }
+        else { R(-4, -14, 9, 10, 0x5a6478); R(-2, -12, 5, 8, 0xffffff); R(-10, -16, 9, 5, 0x5a6478); R(-8, -15, 6, 3, 0xffffff); }
+      },
+      release({ follow, foe }) {
+        live(1.75, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const a = h.age, fy = (at.footY ?? (at.y + 22)) + 2, f = a < 1.45 ? 1 : 1 - (a - 1.45) / 0.3;
+          // The spotlight from above.
+          g.top.poly([at.x - 36, at.y - 360, at.x + 36, at.y - 360, at.x + 58, fy, at.x - 58, fy]).fill({ color: 0xfffbe8, alpha: 0.3 * f });
+          // A big glove over the head: finger wags 0-0.55 s, then curls in and out (beckon) with motion lines; shrinks away at the end.
+          const sc = 2.1 * (a < 1.45 ? 1 : Math.max(0.1, 1 - (a - 1.45) / 0.25));
+          const gx = at.x + (a < 0.55 ? Math.sin(a * 22) * 10 : 0), gy = at.y - 92;
+          const pose = a < 0.55 ? 0 : (Math.floor((a - 0.55) / 0.16) % 2);
+          this.glove(g, gx, gy, sc, pose, f);
+          if (a > 0.55 && a < 1.45) { const ph = ((a - 0.55) / 0.32) % 1; px.slash(g.top, gx, gy - 6, 40 + 6 * ph, -Math.PI / 2 + (Math.floor((a - 0.55) / 0.16) % 2 ? 0.5 : -0.5), 0.7, 7, 0xd8e4ff, 0xffffff, 0.85 * (1 - ph * 0.5)); }
+          // Small white and red sparkles flicking beside the user.
+          for (let k = 0; k < 4; k++) { const ph = (a * 3 + k * 0.25) % 1; star4(g.add, at.x + (k % 2 ? 34 : -34) + Math.sin(k * 7) * 8, at.y - 20 - ph * 30, 5 * (1 - ph), k % 2 ? 0xff5a5a : 0xffffff, 0.95 * f); }
+          // Yellow "<" arrows pointing from the foe back to the user, marching toward the user.
+          const fo = foe?.();
+          if (fo && a > 0.6 && a < 1.5) {
+            const d = Math.sign(at.x - fo.x) || -1;
+            for (let k = 0; k < 10; k++) {
+              const u = ((k + 0.5) / 10 + ((a * 1.2) % (1 / 10))) % 1, x = fo.x + (at.x - fo.x) * u, y = fo.y + (at.y - fo.y) * u;
+              g.top.poly([x - d * 14, y - 17, x + d * 9, y, x - d * 14, y + 17, x - d * 5, y]).fill({ color: 0x6a4400, alpha: f });
+              g.top.poly([x - d * 11, y - 13, x + d * 6, y, x - d * 11, y + 13, x - d * 5, y]).fill({ color: 0xfff6a0, alpha: f });
+              g.top.poly([x - d * 8, y - 9, x + d * 3, y, x - d * 8, y + 9, x - d * 5, y]).fill({ color: 0xffd020, alpha: f });
+            }
+          }
+          // A short full-screen white brightening as the glove leaves.
+          if (a > 1.5 && a < 1.7) g.top.rect(Math.round(at.x - 900), Math.round(at.y - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.35 * Math.sin((a - 1.5) / 0.2 * Math.PI) });
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Lock-On (v2 api.px)
+    lockOn: {
+      release({ follow, foe }) {
+        live(1.5, (h, t, dt, g) => {
+          const at = follow?.(), fo = foe?.(); if (!at) return;
+          const a = h.age;
+          if (a > 0.05 && a < 0.35) bandRing(g.top, at.x, at.y + 10, 50, 8, 0x4a9af0, 0.7);
+          if (!fo) return;
+          // Thin red lasers, a little apart at the user, meeting on the foe, trembling.
+          if (a > 0.3 && a < 0.85) for (let k = -1; k <= 1; k++) {
+            const sy = at.y + k * 10 + Math.sin(a * 40 + k) * 2;
+            g.top.poly([at.x, sy - 1.5, fo.x, fo.y - 1, fo.x, fo.y + 1, at.x, sy + 1.5]).fill({ color: 0xff3a3a, alpha: 0.9 });
+            g.top.poly([at.x, sy - 0.6, fo.x, fo.y - 0.4, fo.x, fo.y + 0.4, at.x, sy + 0.6]).fill({ color: 0xffffff, alpha: 0.95 });
+          }
+          // Grey arrows closing in, then the red triangle sight that stays.
+          if (a > 0.9 && a < 1.15) {
+            const k = (a - 0.9) / 0.25, R = 100 - 50 * k;
+            for (let i = 0; i < 4; i++) { const ang = i * Math.PI / 2 + Math.PI / 4, x = fo.x + Math.cos(ang) * R, y = fo.y + Math.sin(ang) * R, ix = -Math.cos(ang), iy = -Math.sin(ang);
+              g.top.poly([x + ix * 10, y + iy * 10, x - iy * 7, y + ix * 7, x + iy * 7, y - ix * 7]).fill({ color: 0x9a9aa2, alpha: 0.95 }); }
+          }
+          if (a >= 1.15) {
+            const f = a < 1.35 ? 1 : 1 - (a - 1.35) / 0.15, R = 52;
+            if (a < 1.2) px.puff(g.top, fo.x, fo.y, 30, 0xffffff, 0.8);
+            const v = [0, 1, 2].map((i) => [fo.x + Math.cos(-Math.PI / 2 + i * TAU / 3) * R, fo.y + Math.sin(-Math.PI / 2 + i * TAU / 3) * R]);
+            for (let i = 0; i < 3; i++) { const [ax, ay] = v[i], [bx, by] = v[(i + 1) % 3]; const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, nx = -dy / d * 2.5, ny = dx / d * 2.5; g.top.poly([ax + nx, ay + ny, bx + nx, by + ny, bx - nx, by - ny, ax - nx, ay - ny]).fill({ color: 0xe8282a, alpha: f }); }
+            g.top.rect(Math.round(fo.x - 20), Math.round(fo.y - 1), 40, 2).fill({ color: 0xe8282a, alpha: f });
+            g.top.rect(Math.round(fo.x - 1), Math.round(fo.y - 20), 2, 40).fill({ color: 0xe8282a, alpha: f });
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Metronome (v2 api.px)
+    metronome: {
+      cast({ follow, windup = 0.6 }) {
+        // The finger wag: a raised finger rocking left-right over the head; then a big yellow starburst on the hand.
+        live(Math.max(0.3, windup + 0.25), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const a = h.age, hx = at.x + Math.sin(a * 16) * 12, hy = at.y - 52;
+          if (a < windup) {
+            g.top.rect(Math.round(hx - 7), Math.round(hy - 2), 14, 12).fill({ color: 0x5a3a20, alpha: 0.95 });
+            g.top.rect(Math.round(hx - 5), Math.round(hy), 10, 8).fill({ color: 0xf8e0b0, alpha: 0.95 });
+            g.top.rect(Math.round(hx - 2), Math.round(hy - 16), 5, 16).fill({ color: 0x5a3a20, alpha: 0.95 });
+            g.top.rect(Math.round(hx - 1), Math.round(hy - 15), 3, 14).fill({ color: 0xf8e0b0, alpha: 0.95 });
+          }
+          const b = a - (windup - 0.12);
+          if (b > 0 && b < 0.37) {
+            const k = Math.min(1, b / 0.08), fade = b < 0.12 ? 1 : 1 - (b - 0.12) / 0.25;
+            spiky(g.top, at.x, at.y - 40, 50 * k, 12, b < 0.12 ? 0xffd030 : 0xc8a070, 0.95 * fade, 0.3);
+            spiky(g.top, at.x, at.y - 40, 28 * k, 12, b < 0.12 ? 0xfffbe0 : 0xe8d0a0, 0.95 * fade, 0.5);
+          }
+        });
+      },
+      projectile({ follow, angle = 0, life = 0.6 }) {
+        // The picked move fires big: a large fireball with a flame tail.
+        comet(follow, 0xff5a1a, 0xffe060, { life, long: 120, wide: 26 });
+        live(life, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          spiky(g.top, at.x, at.y, 30, 9, 0xff6a1a, 0.95, h.age * 9);
+          px.disc(g.top, at.x, at.y, 18, 0xffb030, 0.95);
+          px.disc(g.top, at.x - 3, at.y - 3, 9, 0xfff6c0, 0.95);
+        });
+      },
+      hit({ x, y }) {
+        live(0.45, (h, t, dt, g) => {
+          if (h.age < 0.08) g.top.rect(Math.round(x - 900), Math.round(y - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.5 });
+          spiky(g.top, x, y, 60 * Math.min(1, h.age / 0.08), 11, 0xff5a1a, 0.95 * (1 - t), 0.2);
+          spiky(g.top, x, y, 34 * Math.min(1, h.age / 0.08), 11, 0xffe070, 0.95 * (1 - t), 0.6);
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Pain Split (v2 api.px)
+    painSplit: {
+      tube(g, ax, ay, bx, by, alpha) {
+        const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        const band = (w, c, o = 0) => g.top.poly([ax + nx * (w + o), ay + ny * (w + o), bx + nx * (w + o), by + ny * (w + o), bx - nx * (w - o), by - ny * (w - o), ax - nx * (w - o), ay - ny * (w - o)]).fill({ color: c, alpha });
+        band(11, 0x3a0e60); band(9, 0x9a3ae0); band(3, 0xe0a8ff, -4);
+      },
+      release({ follow, foe }) {
+        live(2.0, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const a = h.age, fo = foe?.();
+          // Purple spikes out of the user's head while the tubes are out.
+          if (a < 1.05) { spiky(g.top, at.x, at.y - 40, 30, 7, 0x6a1ab0, 0.95, 1.4); spiky(g.top, at.x, at.y - 40, 18, 7, 0xc070ff, 0.95, 1.6); }
+          if (!fo || a < 0.25) return;
+          const reach = Math.min(1, (a - 0.25) / 0.15), mx = (at.x + fo.x) / 2;
+          if (a < 1.05) {
+            // Two thick shaded purple pipes twisting round each other from the user to the foe, green blocks flowing along.
+            for (const side of [-1, 1]) {
+              let px0 = at.x, py0 = at.y;
+              for (let i = 1; i <= 12; i++) {
+                const u = i / 12 * reach, x = at.x + (fo.x - at.x) * u, y = at.y + (fo.y - at.y) * u + Math.sin(u * Math.PI) * 26 * side * Math.cos((a - 0.4) * 5);
+                this.tube(g, px0, py0, x, y, 0.95); px0 = x; py0 = y;
+              }
+              if (reach >= 1) for (let k = 0; k < 3; k++) {
+                const u = ((a * (side > 0 ? 0.8 : -0.8) + k / 3) % 1 + 1) % 1;
+                const x = at.x + (fo.x - at.x) * u, y = at.y + (fo.y - at.y) * u + Math.sin(u * Math.PI) * 26 * side * Math.cos((a - 0.4) * 5);
+                g.top.rect(Math.round(x - 5), Math.round(y - 5), 10, 10).fill({ color: 0x5ae06a, alpha: 0.95 });
+              }
+            }
+          } else if (a < 1.3) {
+            // The split: each half snaps back as a fat curled tube lying on its creature.
+            const k = (a - 1.05) / 0.25;
+            for (const [cx, cy, d] of [[at.x, at.y, Math.sign(mx - at.x) || 1], [fo.x, fo.y, Math.sign(mx - fo.x) || -1]]) {
+              const len = 60 * (1 - k) + 20;
+              let px0 = cx, py0 = cy - 10;
+              for (let i = 1; i <= 6; i++) { const ang = i / 6 * Math.PI * 1.4, x = cx + d * Math.sin(ang) * len * 0.5, y = cy - 10 - Math.cos(ang) * 18 + i * 3; this.tube(g, px0, py0, x, y, 0.95 * (1 - k * 0.3)); px0 = x; py0 = y; }
+            }
+          }
+          // Aftermath: both creatures tinted purple with a purple pool under each, held ~0.6 s then faded.
+          if (a > 1.05) {
+            const f = a < 1.7 ? 1 : 1 - (a - 1.7) / 0.3;
+            for (const b of [at, fo]) {
+              const fy = (b.footY ?? (b.y + 22)) + 2;
+              g.top.ellipse(Math.round(b.x), Math.round(fy), 40, 13).fill({ color: 0x5a1a90, alpha: 0.75 * f });
+              g.top.ellipse(Math.round(b.x), Math.round(fy - 1), 30, 8).fill({ color: 0x9a4ae0, alpha: 0.75 * f });
+              g.add.ellipse(Math.round(b.x), Math.round(b.y - 6), 26, 30).fill({ color: 0x9a40e0, alpha: 0.4 * f });
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Perish Song (v2 api.px)
+    perishSong: {
+      digit(g, x, y, n, alpha) {
+        // A count card: 3, 2 or 1 in white on a dark purple plate.
+        g.top.rect(Math.round(x - 11), Math.round(y - 13), 22, 26).fill({ color: 0x4a2a6a, alpha });
+        const seg = { a: [-5, -9, 10, 3], b: [3, -9, 3, 9], c: [3, -1, 3, 9], d: [-5, 7, 10, 3], e: [-5, -1, 3, 9], g: [-5, -1, 10, 3], v: [-1, -9, 3, 19] };
+        const on = n === 3 ? 'abcdg' : n === 2 ? 'abged' : 'v';
+        for (const k of on) { const [rx, ry, rw, rh] = seg[k]; g.top.rect(Math.round(x + rx), Math.round(y + ry), rw, rh).fill({ color: 0xffffff, alpha }); }
+      },
+      noteGlyph(g, x, y, alpha) {
+        px.disc(g.top, x, y, 5, 0xffffff, alpha); px.disc(g.top, x, y, 3.5, 0x2a6ad0, alpha);
+        g.top.rect(Math.round(x + 2), Math.round(y - 14), 2, 14).fill({ color: 0xffffff, alpha }); g.top.rect(Math.round(x + 2), Math.round(y - 14), 7, 3).fill({ color: 0xffffff, alpha });
+      },
+      release({ follow, foe }) {
+        const notes = Array.from({ length: 10 }, (_, i) => ({ t0: 0.1 + i * 0.09, u: 0.15 + (i % 5) * 0.17, vx: (rand() - 0.5) * 70, vy: -30 - rand() * 40, w: rand() * 6 }));
+        live(6.5, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const a = h.age, fo = foe?.();
+          const band = (x1, y1, x2, y2, f) => {
+            const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+            g.top.poly([x1 + nx * 14, y1 + ny * 14, x2 + nx * 14, y2 + ny * 14, x2 - nx * 14, y2 - ny * 14, x1 - nx * 14, y1 - ny * 14]).fill({ color: 0x1a4ab0, alpha: 0.95 * f });
+            for (const l of [-7, 0, 7]) g.top.poly([x1 + nx * (l + 1), y1 + ny * (l + 1), x2 + nx * (l + 1), y2 + ny * (l + 1), x2 + nx * (l - 1), y2 + ny * (l - 1), x1 + nx * (l - 1), y1 + ny * (l - 1)]).fill({ color: 0xbfe0ff, alpha: 0.95 * f });
+          };
+          // 0-0.8 s: a wide striped blue staff ribbon waves from the mouth out to the foe.
+          if (fo && a < 0.9) {
+            // Out to the foe (0-0.3 s), held, then from 0.55 s the far end whips back over the head and the tail pulls into the ring.
+            const reach = a < 0.55 ? Math.min(1, a / 0.3) : Math.max(0.05, 1 - (a - 0.55) / 0.3), lift = a < 0.55 ? 0 : Math.min(1, (a - 0.55) / 0.3);
+            let x0 = at.x + 10, y0 = at.y - 20;
+            for (let i = 1; i <= 14; i++) {
+              const u = i / 14 * reach, x = at.x + 10 + (fo.x - at.x - 10) * u, y = at.y - 20 + (fo.y - at.y) * u + Math.sin(u * 10 - a * 10) * 14 - Math.sin(u * Math.PI * 0.5) * 90 * lift;
+              band(x0, y0, x, y, 1); x0 = x; y0 = y;
+            }
+          }
+          // 0.8-1.45 s: the tail whips back and coils as a striped swirl ring round the head; 1.45-1.75 s it slides down and wraps the body.
+          if (a > 0.75 && a < 1.85) {
+            const k = a < 1.45 ? 0 : Math.min(1, (a - 1.45) / 0.3), cy = at.y - 66 + 52 * k, rx = 34 - 6 * k, f = a < 1.75 ? 1 : 1 - (a - 1.75) / 0.1;
+            const sp = a * 8, part = Math.min(1, (a - 0.75) / 0.2), n = Math.max(2, Math.round(18 * part)); let x0, y0;
+            for (let i = 0; i <= n; i++) { const ang = sp + i / 18 * TAU, x = at.x + Math.cos(ang) * rx, y = cy + Math.sin(ang) * rx * 0.36; if (i) band(x0, y0, x, y, f); x0 = x; y0 = y; }
+          }
+          // Notes keep floating round the user's head through the aftermath.
+          if (a > 0.9) for (let k = 0; k < 4; k++) { const ang = a * 1.6 + k * TAU / 4, f = a < 6.2 ? 1 : 1 - (a - 6.2) / 0.3; this.noteGlyph(g, at.x + Math.cos(ang) * 42, at.y - 50 + Math.sin(ang) * 12 + Math.sin(a * 3 + k) * 4, 0.9 * f); }
+          // Notes scatter off the ribbon and drift round the field for over a second.
+          if (fo) for (const n of notes) {
+            const b = a - n.t0; if (b < 0 || b > 1.4) continue;
+            const x = at.x + (fo.x - at.x) * n.u + n.vx * b + Math.sin(b * 4 + n.w) * 8, y = at.y - 20 + (fo.y - at.y) * n.u + n.vy * b;
+            this.noteGlyph(g, x, y, 0.95 * (b < 1.0 ? 1 : 1 - (b - 1.0) / 0.4));
+          }
+          // The count cards over both heads tick 3, 2, 1 and stay up.
+          if (a > 0.8) {
+            const n = a < 2.6 ? 3 : a < 4.6 ? 2 : 1, f = a < 6.2 ? 1 : 1 - (a - 6.2) / 0.3;
+            this.digit(g, at.x, at.y - 66, n, f); if (fo) this.digit(g, fo.x, fo.y - 66, n, f);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Splash (v2 api.px)
+    splash: {
+      release({ follow }) {
+        // Three flopping hops (scene cue); each apex and landing throws a ring of blue droplets round the body,
+        // and a blue puddle under the user grows with every landing and stays to the end.
+        const hold = 1.6, lands = [1, 2, 3, 4].map((i) => hold * i / 4);
+        live(3.2, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = (at.footY ?? (at.y + 22)) + 2, a = h.age, f = a < 2.9 ? 1 : 1 - (a - 2.9) / 0.3;
+          // A modest puddle about a body wide with a darker edge, there from the first landing to the end.
+          if (a >= lands[0]) { const k = Math.min(1, (a - lands[0]) / 0.12), pr = 34 * k; g.top.ellipse(Math.round(at.x), Math.round(fy), pr + 4, (pr + 4) * 0.36).fill({ color: 0x1a4a98, alpha: 0.85 * f }); g.top.ellipse(Math.round(at.x), Math.round(fy - 1), pr, pr * 0.3).fill({ color: 0x4aa0f0, alpha: 0.8 * f }); }
+          for (const land of lands) {
+            const b = a - land; if (b < 0 || b > 0.32) continue;
+            // A splash ring and a dense spray of 12 big droplets out and up round the body.
+            bandRing(g.top, at.x, fy, 30 + 50 * (b / 0.32), 6, 0x9ad8ff, 0.85 * (1 - b / 0.32));
+            for (let k = 0; k < 12; k++) { const ang = -Math.PI * 1.05 + (k / 11) * Math.PI * 1.1, sp = 150 + (k % 3) * 50; px.disc(g.top, at.x + Math.cos(ang) * (16 + b * sp), fy - 14 + Math.sin(ang) * (16 + b * sp) * 0.9 + b * b * 520, 5, k % 2 ? 0x3a8ae8 : 0x9ad8ff, 0.95 * (1 - b / 0.32)); }
+          }
+          // Droplets flicking off the body at each rise.
+          for (const rise of [0, ...lands.slice(0, 3)]) {
+            const b = a - rise - 0.04; if (b < 0 || b > 0.24) continue;
+            for (let k = 0; k < 8; k++) { const ang = k / 8 * TAU, d = 22 + b * 110; px.disc(g.top, at.x + Math.cos(ang) * d, at.y - 30 + Math.sin(ang) * d * 0.7 + b * b * 300, 4, 0x6ab8f8, 0.95 * (1 - b / 0.24)); }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Supersonic (v2 api.px)
+    supersonic: {
+      release({ follow, foe, angle = 0 }) {
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        live(1.55, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fo = foe?.(), dist = fo ? Math.hypot(fo.x - at.x, fo.y - at.y) : 300;
+          // A train of teal ")" arcs: one every 0.1 s for 0.8 s, each growing as it pushes out; they fade from the back.
+          for (let k = 0; k < 9; k++) {
+            const a = h.age - k * 0.1; if (a < 0) continue;
+            const d = 20 + a * (dist / 0.9), grow = Math.min(1, d / dist), fade = h.age < 1.0 ? 1 : 1 - (h.age - 1.0) / 0.55 - (8 - k) * 0.06;
+            if (fade <= 0 || d > dist + 40) continue;
+            px.slash(g.top, at.x + c * d, at.y + s2 * d, 18 + 90 * grow, angle, 1.0, 6 + 4 * grow, 0x1ab8b0, 0xa8fff4, 0.95 * fade);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Yawn (v2 api.px)
+    yawn: {
+      zee(g, x, y, sz, alpha) {
+        g.top.rect(Math.round(x - sz), Math.round(y - sz), Math.round(sz * 2), Math.round(sz * 0.5)).fill({ color: 0x5a1a8a, alpha });
+        g.top.poly([x + sz, y - sz * 0.5, x + sz * 0.5, y - sz * 0.5, x - sz, y + sz * 0.5, x - sz * 0.5, y + sz * 0.5]).fill({ color: 0x5a1a8a, alpha });
+        g.top.rect(Math.round(x - sz), Math.round(y + sz * 0.5), Math.round(sz * 2), Math.round(sz * 0.5)).fill({ color: 0x5a1a8a, alpha });
+      },
+      cast({ follow, angle = 0, windup = 0.5 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.2, windup), (h, t, dt, g) => { const at = follow?.(); if (at && t > 0.4) px.puff(g.top, at.x + dir * 20, at.y - 14, 10 + 10 * t, 0xc8a8f0, 0.85); });
+      },
+      // A hidden carrier shot takes the hit to the foe; the waves are drawn once from the release.
+      projectile() {},
+      release({ follow, foe, angle = 0 }) {
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        live(4.2, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fo = foe?.(), dist = fo ? Math.hypot(fo.x - at.x, fo.y - at.y) : 300;
+          // Four lavender crescent waves 0.14 s apart grow from body size to several bodies tall, carrying big Zs, and sweep over and past the foe.
+          for (let k = 0; k < 4; k++) {
+            const b = h.age - k * 0.14; if (b < 0 || b > 1.4) continue;
+            const d = 24 + b * (dist / 0.75), grow = Math.min(1.6, d / dist), fade = d < dist + 90 ? 1 : Math.max(0, 1 - (d - dist - 90) / 110);
+            if (fade <= 0) continue;
+            const x = at.x + c * d, y = at.y - 16 + s2 * d;
+            px.slash(g.top, x, y, 34 + 190 * grow, angle, 1.05, 12 + 18 * grow, 0x9a70e0, 0xe8d8ff, 0.85 * fade);
+            this.zee(g, x - c * 20, y - 20 - 30 * grow, 6 + 10 * grow, fade);
+          }
+          // Aftermath: one small Z bobbing over the foe's head for a few seconds.
+          if (fo && h.age > 1.0) { const f = h.age < 3.9 ? Math.min(1, (h.age - 1.0) / 0.15) : 1 - (h.age - 3.9) / 0.3; this.zee(g, fo.x + 12, fo.y - 58 + Math.sin(h.age * 4) * 5, 7, f); }
         });
       }
     },
