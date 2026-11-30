@@ -234,7 +234,9 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
       if(event.actionId>lastId) {lastId=event.actionId;cast={id:lastId,startedAt:event.t,releasedAt:null,angle:event.angle,moveId:event.moveId,moveType:event.moveType,
         // 3v3 trial (RELAY_3V3_PB_TRIAL_20261130): the scene may name the pose ('melee' | 'ranged' | 'special'); a set that
         // lacks it falls back to the melee/ranged choice by move type. Absent, playback is exactly as before.
-        pose:['melee','ranged','special'].includes(event.pose)?event.pose:null};}
+        pose:['melee','ranged','special'].includes(event.pose)?event.pose:null,
+        // ...and may hold the fighter's own charge loop through the windup (a reference move that opens on Charge).
+        windupPose:event.windupPose==='charge'?'charge':null};}
       if(event.type==='CAST_RELEASE'&&cast?.releasedAt===null) cast.releasedAt=event.t;
     },
     // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
@@ -278,6 +280,12 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         const castAction=cast.pose&&sourceBoundary(reviewedArenaClip(document,cast.pose,direction))?cast.pose:typeAction;
         // A sustained move (a beam) holds its release key while it lasts: the clip resumes from release when it ends.
         if(hold&&cast.releasedAt!==null)cast.releasedAt=time;
+        const windupClip=cast.releasedAt===null&&cast.windupPose?reviewedArenaClip(document,cast.windupPose,direction):null;
+        if(windupClip){
+          const key='windup/'+cast.id+'/'+direction;if(stateKey!==key){stateKey=key;start=time;movePhaseMs=0;}
+          const sample=sampleReviewedClip(windupClip,reducedMotion?0:Math.max(0,(time-cast.startedAt)*1000));
+          return {...sample,release:null,direction,action:cast.windupPose,actionId:cast.id,phase:'WINDUP'};
+        }
         const sourceCast=sourceBoundary(reviewedArenaClip(document,castAction,direction));
         if(cast.releasedAt===null && castId!==cast.id && !(sourceCast&&sourceCastId===cast.id)){cast=null;}
         else {

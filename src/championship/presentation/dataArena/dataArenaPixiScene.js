@@ -29,7 +29,7 @@ import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js'
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
-import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAttackPose } from '../../modes/dataArena/dataArenaRelay.js';
+import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
 import { createBattleBurstShell } from '../vs5/battleBurstShell.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
@@ -559,7 +559,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         let nativeDraw = !reviewedArena;
         if(reviewedArena){
           // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
-          if(event)reviewedArena.observe(state.relayRules==='pb'&&event.moveId?{...event,pose:relayAttackPose(event.moveId,event.type==='ULT_CAST'||event.ultimate===true)}:event);
+          if(event){
+            const plan=state.relayRules==='pb'&&event.moveId?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
+            // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
+            reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
+          }
           // 3v3 trial: every landed strike of a claw combo swings again from the release key.
           if(state.relayRules==='pb'&&body.lunge?.flurry){const ci=body.lunge.combo?body.lunge.combo.i:0;if(ci!==lastStrike){if(ci>0)reviewedArena.restrike?.(state.time);lastStrike=ci;}}else lastStrike=0;
           const vx=body.vx??0,vy=body.vy??0;

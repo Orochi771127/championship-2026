@@ -314,3 +314,34 @@ test("trial: full 3v3 matches run to a result on several seeds, with knock-outs,
   }
   assert.ok(outcomes.size >= 1);
 });
+
+// The 205 fighters' arena sets follow the Pokemon-Arena-2D-style clip vocabulary; a reference move's action frames
+// (Charge > Shoot ...) pick the fighter's own windup and release clips. Presentation only.
+test("trial poses: reference action frames map onto each fighter's own clips; charge loops through the windup", async () => {
+  const { relayAnimPlan } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const { createReviewedArenaPlayback } = await import("../src/championship/presentation/reviewedCharacterAnimation.js");
+  assert.deepEqual([relayAnimPlan("pb-113").windup, relayAnimPlan("pb-113").release], ["charge", "ranged"], "Charge > Shoot");
+  assert.equal(relayAnimPlan("pb-114").release, "ranged", "RearUp > Shoot releases on the shot, the rear-up is the lead-in");
+  assert.equal(relayAnimPlan("pb-144").release, "melee");
+  assert.equal(relayAnimPlan("pb-064").release, "melee", "a dash never plays a shooting pose");
+  assert.equal(relayAnimPlan("pb-016").release, "special", "a ground move without frames falls back to its type");
+  const doc = (code) => JSON.parse(fs.readFileSync(new URL(`../assets/production/characters/chibi-pixel-20261123/${code}/animation.public-v1.json`, import.meta.url), "utf8"));
+  const clip = (d, action) => d.clips.find((c) => c.mode === "arena" && c.action === action && c.direction === "R");
+  const ma42 = doc("MA42"), p = createReviewedArenaPlayback(ma42);
+  p.observe({ type: "CAST", actionId: 5, t: 0, angle: 0, moveType: "BOLT", pose: "ranged", windupPose: "charge" });
+  assert.equal(p.sample({ time: 0.3, hp: 100, castId: 5, sourceCastId: 5 }).action, "charge", "the charge loop plays while it winds up");
+  p.observe({ type: "CAST_RELEASE", actionId: 5, t: 0.48, angle: 0, moveType: "BOLT" });
+  const release = p.sample({ time: 0.48, hp: 100, castId: null, sourceCastId: 5 });
+  assert.equal(release.action, "ranged");
+  assert.equal(release.frameIndex, clip(ma42, "ranged").release.frameIndex, "the release event shows the clip's release key");
+  // GR01's special clip declares no release key: the move type's clip keeps release and hit together.
+  const gr01 = doc("GR01"), g = createReviewedArenaPlayback(gr01);
+  g.observe({ type: "CAST", actionId: 9, t: 0, angle: 0, moveType: "ZONE", pose: "special" });
+  g.observe({ type: "CAST_RELEASE", actionId: 9, t: 0.3, angle: 0, moveType: "ZONE" });
+  assert.equal(g.sample({ time: 0.3, hp: 100, sourceCastId: 9 }).action, "ranged");
+  // Classic (no pose in the event): exactly the old melee / ranged choice.
+  const c = createReviewedArenaPlayback(ma42);
+  c.observe({ type: "CAST", actionId: 3, t: 0, angle: 0, moveType: "ZONE" });
+  c.observe({ type: "CAST_RELEASE", actionId: 3, t: 0.3, angle: 0, moveType: "ZONE" });
+  assert.equal(c.sample({ time: 0.3, hp: 100, sourceCastId: 3 }).action, "ranged");
+});
