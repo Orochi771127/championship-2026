@@ -151,6 +151,8 @@ export function createWorldBrains(ctx) {
     const self = b.self, target = b.target;
     if (!moveReady(self, move)) return 0;
     if (move.shape === 'SHIELD') return self.hp < self.maxHp * 0.5 ? 0.9 : 0;
+    // While it saves for the ultimate it spends nothing on ordinary moves: basic attacks only (they refill it).
+    if (b.saving && move.slot === 'MOVE') return 0;
     const hits = Math.max(1, catchCount(self, move, target, b.foes));
     let slot = 1;
     if (move.slot === 'BASIC') slot = 0.5;
@@ -161,8 +163,20 @@ export function createWorldBrains(ctx) {
     pair[2] = move.slot === 'MOVE' && self.energy - move.energy < 10 ? 0.7 : 1;
     return combine(pair, 3);
   }
+  // Nobody taps the ultimate in this mode (Owner 2026-12-01: the player only walks the tamer), so the
+  // partner saves for it itself: when the ultimate is worth casting and will be off cooldown by the time
+  // basic attacks have refilled the energy, it stops spending on ordinary moves until it can cast it.
+  function savingUp(b, kit) {
+    const self = b.self, ult = kit.ultimate, target = b.target;
+    if (!ult || self.energy >= ult.energy) return false;
+    // The same bar the ultimate itself must pass: not on a lone minion, unless it would catch three.
+    if (!(b.team.strategy === 'ATTACK' || target.kind !== 'MINION' || catchCount(self, ult, target, b.foes) >= 3)) return false;
+    const refill = (self.kit?.stats?.energyRegen ?? rules.partner.energyRegen) + rules.partner.basicEnergy / Math.max(0.3, kit.basic.cooldown);
+    return Math.max(0, (self.readyAt[ult.id] ?? 0) - b.now) <= (ult.energy - self.energy) / refill;
+  }
   function pickMove(b) {
     const kit = kitOf(b.self), options = b.options;
+    b.saving = savingUp(b, kit);
     options.length = 0;
     options.push(kit.basic);
     for (const move of kit.moves) options.push(move);

@@ -193,3 +193,19 @@ test('a boss picks by distance: a gap closer for a foe far off, a close attack f
   assert.equal(pick(60), 'CRATER');
   assert.equal(pick(330), 'RAIL');
 });
+
+test('with nobody tapping moves, the partner saves its energy and casts its ultimate by itself', () => {
+  const casts = (spawns, seconds) => {
+    const battle = createZoneBattle({ terrain: openField(), entry: HOME, partner: { speciesId: 'species-034' }, seed: 5, rules: QUIET,
+      zone: { mapId: 'hm02', fieldId: 'field_hm02_01', tier: 0, exits: [], warps: [], spawns: { packs: [], chests: [], boss: null, extraction: null, ...spawns } } });
+    battle.state.tamer.maxHp = battle.state.tamer.hp = 1e6; battle.state.partner.maxHp = battle.state.partner.hp = 1e6;
+    const count = { BASIC: 0, MOVE: 0, ULTIMATE: 0 };
+    for (const event of run(battle, seconds)) if (event.type === 'CAST' && event.kind === 'PARTNER') count[event.slot]++;
+    return count;
+  };
+  const boss = casts({ boss: { x: HOME.x + 160, y: HOME.y } }, 60);
+  assert.ok(boss.ULTIMATE >= 3, `${boss.ULTIMATE} ultimates in a minute against a boss`);
+  assert.ok(boss.MOVE >= 10 && boss.BASIC >= 10, 'and it still uses its ordinary moves between them');
+  // Two minions are not worth one: it keeps the ultimate for something bigger.
+  assert.equal(casts({ packs: [{ x: HOME.x + 120, y: HOME.y, size: 2, elite: false }] }, 15).ULTIMATE, 0);
+});

@@ -61165,7 +61165,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
-        "sha256": "8db828ec627aac45952afc20c6008572ac355fe1c4d553f0587db3265706396d"
+        "sha256": "ddd6acbfa6fc05be330a038d5f9ef97f622815f91d2c6a9b22eac29281f04a3a"
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
