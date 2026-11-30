@@ -157348,7 +157348,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "a43f61566bb3b4c5bb2e22595618557189bb0ddd28551b86c96e5416d1ec01b1"
+      "sha256": "d7711e677c229dffd0642f8ac79eae69c05b502628729e68e4529ae870f31e5f"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157756,7 +157756,7 @@
     },
     {
       "path": "src/championship/app/ChampionshipPersistentSavePort.js",
-      "sha256": "23b2c7f8a10d3b9b7e0505b2321e4d32da76597736b3d2158537f56a67709d96"
+      "sha256": "9563f07d9b5783855e7c74d43e74876d96d709f016ecea3347b3362c1ab387a8"
     },
     {
       "path": "src/championship/app/championshipRaisingProduction.js",
@@ -157772,7 +157772,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "4157a1354e7879483d0fbc4949e9a4a056c4092fe875521c078b2939a4740fa7"
+      "sha256": "a82c5e582b5644f38fd5ddb2f0a9a378a021086a8c18adaf5a83062fe25f7318"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157780,7 +157780,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneSave.js",
-      "sha256": "8108888fd1ed2dd5f2aecb84838b101aecf99bd158fd53c27981b9bfa1b3fe28"
+      "sha256": "a07d3b32dc629ab7abb284101bde449fa98ff4c4f63fa67bdb80d1ab962bea9d"
     },
     {
       "path": "src/championship/app/championshipStatusBar.js",
@@ -158649,6 +158649,10 @@
     {
       "path": "src/championship/contracts/productPartnerTendency.js",
       "sha256": "57e57e225863c701b36bef83639afaf6ccd3055838a6895adee1a78d855c25f8"
+    },
+    {
+      "path": "src/championship/contracts/productWorldSurvival.js",
+      "sha256": "20412b35b1a71dd25a0beda98d45fb5828edccbf8c2751ab2693dd644e561809"
     },
     {
       "path": "src/championship/contracts/productPasswordTransport.js",

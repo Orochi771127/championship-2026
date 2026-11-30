@@ -1,0 +1,38 @@
+{
+  "id": "WORLD_SURVIVAL_20261130",
+  "classification": "OWNER_APPROVED_ADAPTATION: the world map survival mode's record between trips (Owner 2026-11-30). A product mode built on the hunt maps (read-only) and the 3v3's own kits; it adds no stat conversion and changes no original gameplay",
+  "supersedes": {
+    "contract": "docs/contracts/championship/PARTNER_TENDENCY_20261121.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "saveField": {
+    "path": "progression.worldSurvival = { version: 1, trips, extractions, defeats, bossKills, bestBits, bestDanger, bestLevel, kit: { 'field:medkit'?: 1..9, 'field:revive'?: 1..9 }, visited: [mapId], lastTrip: string|null } (omitted until the first trip is settled)",
+    "migration": "none: saves without worldSurvival load unchanged (productWorldSurvival.normalizeWorldSurvival returns null); the save key and schemaVersion are unchanged"
+  },
+  "rules": {
+    "tripNotSaved": "a trip in progress is never written: its world, fog, carried loot, trip level and AI teams exist only while it runs",
+    "payout": "one finished trip is paid once (lastTrip): banked Bits through the wallet cap, raising medicines through each item's cap, vigor drinks into the supplement bag (and those of the player's own that the trip used are taken from it), one battle's Sync EXP and tamer EXP for the partner that went; all written with this record in a single save, and nothing changes when that save fails",
+    "defeat": "a tamer knocked out keeps only what was banked at an extraction point; experience is kept either way",
+    "kit": "the mode's two field items live only in this record: a trip takes up to 3 first-aid kits and 2 wake-up shots along and is charged for what it used"
+  },
+  "notChanged": [
+    "the hunt mode, its maps, catalogs and behaviour",
+    "the 3v3 Data Arena simulation and eligibility",
+    "partner stats, species, moves and the arena profile",
+    "the save key and schemaVersion"
+  ],
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "a07d3b32dc629ab7abb284101bde449fa98ff4c4f63fa67bdb80d1ab962bea9d"
+  },
+  "historicalSourceLocks": {
+    "PARTNER_TENDENCY_20261121": {
+      "src/championship/app/championshipStandaloneSave.js": "8108888fd1ed2dd5f2aecb84838b101aecf99bd158fd53c27981b9bfa1b3fe28"
+    }
+  },
+  "authorization": "Owner 2026-11-30: world map survival mode handed over for autonomous development in batches (plan docs/planning/WORLD_MAP_SURVIVAL_PLAN_2026-11-30_ZH_TW.md, batch 3: save contract)",
+  "tests": [
+    "tests/championship-world-map-save-cases.mjs",
+    "tests/championship-world-map-items-cases.mjs"
+  ],
+  "physicalDeviceAccepted": false
+}
