@@ -1880,6 +1880,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           floatText(event.x, event.y - 72, `+${event.amount}`, "dodge");
           break;
+        case "BEAM_START": {
+          // 3v3 trial beams use the house pixel conduit (the same one the old stream shots drew), from the caster's
+          // release point to the simulated tip; the plain sprite beam stays as the fallback when the kit cannot draw it.
+          const beam = (state.beams ?? []).find((b) => b.id === event.beamId);
+          if (beam && typeof elementFx?.beamStream === "function") {
+            const alive = () => !beam.dead && (state.beams ?? []).includes(beam);
+            const tip = () => (alive() && beam.o ? { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION } : null);
+            beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
+              followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
+              followEnd: tip }) !== false;
+          }
+          break;
+        }
         case "MOVE_WHIFF":
           // Trial rules: a dash or lift that found nobody swings at the air - dust where it ended, a small "Miss".
           puff(event.x, event.y, 0xcfc6b4, event.ground ? 5 : 3, event.ground ? 1.1 : 0.8);
@@ -2978,6 +2991,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (b.dead || !b.o) continue;
       live.add(b.id);
       const view = relayBeamView(b.id);
+      if (b.kitDrawn) { for (const part of Object.values(view)) part.visible = false; continue; }
       const element = sim.moveInfo?.(b.moveId)?.pb324?.element ?? "FIRE";
       const [tint, coreTint] = RELAY_BEAM_TINT[element] ?? RELAY_BEAM_TINT.FIRE;
       const body = b.caster;
