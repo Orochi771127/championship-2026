@@ -48,7 +48,8 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
    // dash, guard, two reserve tag buttons = 10 controls (11 with the burst call).
    const burstCall=await page.evaluate(()=>Boolean(__dataArenaQA.snapshot().relay?.burst));
    check(label+(burstCall?' eleven visible controls (dual reserve + guard + burst call)':' ten visible controls (dual reserve + guard)'),layout.controls.length===(burstCall?11:10));
-   check(label+' targets at least 48 except pause 44',layout.controls.every(c=>c.w>=(c.id.includes('pause')?44:48)&&c.h>=(c.id.includes('pause')?44:48)));
+   // Every touch target meets the house minimum (--target, 44px); the bench keys are 44px since 2026-11-30.
+   check(label+' targets at least 44',layout.controls.every(c=>c.w>=44&&c.h>=44));
    check(label+' targets inside safe viewport',layout.controls.every(c=>c.x>=8&&c.y>=8&&c.right<=layout.width-8&&c.bottom<=layout.height-8));
    check(label+' no overlapping hit rectangles',layout.controls.every((a,i)=>layout.controls.slice(i+1).every(b=>a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y)));
    // Owner 2026-11-30: touch drops the bar numbers in both orientations (the bars carry it); the values stay in the DOM.

@@ -12,6 +12,24 @@ const legend={'.':T.GROUND,'~':T.SHALLOW,'w':T.WATER,'=':T.WATER,'#':T.SOLID,'L'
 export function relayRotateCell([c,r],rows=34) { return [rows-1-r,c]; }
 export function relayRotateRect([c,r,w,h,...tail],rows=34) { return [rows-r-h,c,h,w,...tail]; }
 
+/** Turn walkable cells that no fully walkable 3x3 block covers into SOLID (in place); returns how many changed. */
+export function relayClearSlivers(cells,naturalIce) {
+  const rows=cells.length,cols=cells[0].length;
+  const ice=new Set(naturalIce.map(([c,r])=>`${c},${r}`));
+  const dry=(c,r)=>r>=0&&r<rows&&c>=0&&c<cols&&(cells[r][c]===T.GROUND||cells[r][c]===T.SHALLOW||ice.has(`${c},${r}`));
+  const keep=new Set();
+  for(let r=0;r+2<rows;r++)for(let c=0;c+2<cols;c++) {
+    let all=true;for(let y=r;y<r+3&&all;y++)for(let x=c;x<c+3;x++)if(!dry(x,y)){all=false;break;}
+    if(all)for(let y=r;y<r+3;y++)for(let x=c;x<c+3;x++)keep.add(`${x},${y}`);
+  }
+  let changed=0;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(dry(c,r)&&!keep.has(`${c},${r}`)) {
+    cells[r][c]=T.SOLID;changed++;
+    const i=naturalIce.findIndex(([x,y])=>x===c&&y===r);if(i>=0)naturalIce.splice(i,1);
+  }
+  return changed;
+}
+
 export function relayBattleMap(fieldId,portrait=false) {
   if(!fieldId)return DATA_ARENA_DUEL_MAP;
   if(!RELAY_MAP_IDS.includes(fieldId))throw new RangeError('RELAY_UNKNOWN_FIELD');
@@ -26,8 +44,14 @@ export function relayBattleMap(fieldId,portrait=false) {
       if(symbol==='='&&kind===T.WATER)naturalIce.push([c,r,1,1]);
     }
     cells.push(row);
-    for(let c=0;c<52;) { const first=c,kind=row[c++];while(c<52&&row[c]===kind)c++;if(kind!==T.GROUND)rects.push([first,r,c-first,1,kind]); }
   }
+  // Edge slivers (Owner 2026-11-30: fighters got stuck by the pitch-side fences). A walkable cell that no fully
+  // walkable 3x3 block covers is a one- or two-cell notch along the boundary or a lava bank, where a body can walk in
+  // but not turn round. Such cells become SOLID. On the current fields this only closes four cells beside bm03's lava;
+  // the fence corners themselves are handled in the simulation (routeAround, rescueFromWalls).
+  relayClearSlivers(cells,naturalIce);
+  for(let r=0;r<34;r++) { const row=cells[r];
+    for(let c=0;c<52;) { const first=c,kind=row[c++];while(c<52&&row[c]===kind)c++;if(kind!==T.GROUND)rects.push([first,r,c-first,1,kind]); } }
   // Both spawns are on dry ground in the same traversable connected component.
   const dry=(c,r)=>cells[r]?.[c]===T.GROUND||cells[r]?.[c]===T.SHALLOW||naturalIce.some(a=>a[0]===c&&a[1]===r);
   const candidates=[];for(let r=10;r<30;r++)for(let c=6;c<46;c++)if(dry(c,r)&&dry(c-1,r)&&dry(c+1,r)&&dry(c,r-1)&&dry(c,r+1))candidates.push([c,r]);

@@ -707,13 +707,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
-      node.append(el("span", "da-slot__key", SLOT_KEYS[slot]), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
+      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : SLOT_KEYS[slot]), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
       node.title = `${moveName(id)} — ${moveEffect(id)}`;
       hudRefs.slots.push(node);
       kit.appendChild(node);
     });
     hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = !pointer.mouse; } }, signal);
-    hudRefs.ult.append(el("span", "da-slot__key", "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
+    hudRefs.ult.append(el("span", "da-slot__key", padFamily ? padPrompt("ult") : "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
     // Touch keys show the move's icon where one exists (Owner 2026-11-30: 「招式有圖示，為什麼不直接用圖示」); the name stays
     // as the key's accessible label and shows only for a move with no icon yet (an icon that fails to load removes
@@ -725,7 +725,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       node.querySelector(".da-tbtn__icon")?.remove();
       node.classList.remove("has-icon");
       if (id) node.setAttribute("aria-label", moveName(id));
-      const icon = arenaMoveIcon(id)[0];
+      const icon = gameMode === "RELAY" ? arenaMoveIcon(id)[0] : null;
       if (icon) {
         icon.className = "cm-move-icon da-tbtn__icon";
         icon.loading = "eager";
@@ -1641,6 +1641,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         sim.step(inp);
         accumulator -= STEP_MS;
         steps++;
+        if (paused) { accumulator = 0; break; } // a pad's Menu paused inside this frame: no further steps
         if (sim.getState().mode === "LEVEL_UP" || sim.getState().mode === "ENDED") { accumulator = 0; break; }
       }
       if (steps >= maxSteps) accumulator = 0; // drop time instead of spiralling
@@ -1677,10 +1678,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const box = canvasEl?.getBoundingClientRect();
       if (gameMode === "RELAY" && touchActive && box) {
         const shown = (node) => node && node.getClientRects().length > 0 && getComputedStyle(node).display !== "none";
-        const topNode = [hudRefs.boss, root.querySelector(".da-hud__top")].find(shown);
+        const topNodes = [hudRefs.boss, root.querySelector(".da-hud__top"), ...root.querySelectorAll(".da-tbtn--switch, .da-tbtn--switch2")].filter(shown);
         const pad = [...root.querySelectorAll(".da-touch__buttons .da-tbtn")].filter((node) => shown(node) && !/da-tbtn--(switch|burst)/.test(node.className));
         const scale = (stage?.screen?.height ?? box.height) / box.height;
-        const top = topNode ? Math.max(0, topNode.getBoundingClientRect().bottom - box.top) : 0;
+        const top = topNodes.length ? Math.max(0, ...topNodes.map((node) => node.getBoundingClientRect().bottom - box.top)) : 0;
         const padTop = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().top)) : box.bottom;
         if (box.height > box.width) {
           // Portrait: the pad sits in a bottom band; the control deck panel (the touch layer's ::before) may reach higher.

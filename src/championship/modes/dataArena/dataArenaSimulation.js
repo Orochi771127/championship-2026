@@ -740,6 +740,33 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const decay = Math.exp(-(relayMode ? 5.5 : 8) * DT);
     body.kbx *= decay; body.kby *= decay;
   }
+  // Route around (Owner 2026-11-30: fighters got stuck by the pitch-side fences). The chase and spacing steer in a
+  // straight line; when that line runs into a wall or open water (melted ice on bm05 closes a snow lane into a dead
+  // end) the body follows the walker flow field to its target instead, and a body that has not moved 6 px in 0.8 s
+  // while steering does the same for the next 1.2 s. Returns the field direction, or null to keep the straight steer.
+  function routeAround(body, field, tx, ty, ax, ay) {
+    if (!field || (!ax && !ay) || !Number.isFinite(tx) || !Number.isFinite(ty)) return null;
+    const w = body.routeWatch ?? (body.routeWatch = { x: body.x, y: body.y, t: state.time, until: 0, seen: state.time });
+    // Steps where the body was not steering (a cast, a dash, hitstun, a cover run) do not count as standing still.
+    if (state.time - w.seen > DT * 1.5) { w.x = body.x; w.y = body.y; w.t = state.time; }
+    w.seen = state.time;
+    const len = Math.hypot(ax, ay) || 1, kind = movementKind(body), r = body.radius * 0.85;
+    const ahead = blocked(body.x + ax / len * 14, body.y + ay / len * 14, r, kind);
+    if (Math.hypot(body.x - w.x, body.y - w.y) > 6) { w.x = body.x; w.y = body.y; w.t = state.time; }
+    else if (state.time - w.t > 0.8) { w.until = state.time + 1.2; w.t = state.time; }
+    if (ahead) w.until = Math.max(w.until, state.time + 0.3); // hold the detour a moment so it does not flip every step
+    if (state.time >= w.until) return null;
+    // A retreat (backing off, kiting) that meets a wall or pillar side-steps along it, away from the target when both
+    // sides are open; it is not turned into a charge. Only when both sides are shut does it follow the field.
+    if (ax * (tx - body.x) + ay * (ty - body.y) <= 0) {
+      const sides = [{ x: -ay / len, y: ax / len }, { x: ay / len, y: -ax / len }]
+        .filter((o) => !blocked(body.x + o.x * 14, body.y + o.y * 14, r, kind))
+        .sort((p, q) => Math.hypot(body.x + q.x - tx, body.y + q.y - ty) - Math.hypot(body.x + p.x - tx, body.y + p.y - ty));
+      if (sides.length) return sides[0];
+    }
+    field.update(tx, ty, DT, 0.5);
+    return field.direction(body.x, body.y);
+  }
   function moveBody(body, dx, dy, kind) {
     const radius = body.radius * 0.8;
     if (dx && !blocked(body.x + dx, body.y, radius, kind)) body.x += dx;
@@ -1559,16 +1586,33 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (foe && foe.id === c.targetId) foe.chainImmuneUntil = state.time + CHAIN_RULES.immune;
     if (c.count >= 2) emit({ type: 'CHAIN_END', side: body === player ? 'player' : 'rival', count: c.count });
   }
-  /** Once per step: chains time out, launched bodies fall and land; a body driven into a wall is put back out. */
+  /** Once per relay step (every rule set): a body that ends up inside a wall or open water is put back out.
+   *  A dash, a claw combo or a push could carry a fighter into a pillar or the arena edge, where it could neither walk
+   *  out nor see out (review 2026-11-30; Owner 2026-11-30: fighters stuck by the pitch-side fences). Put it on the
+   *  nearest open cell. */
+  function rescueFromWalls() {
+    for (const body of [player, state.rivals[0]]) {
+      if (!body || body.lunge) continue;
+      const kind = movementKind(body), r = body.radius * 0.8;
+      if (grid.blocksMoveAt(grid.cellOf(body.x), grid.cellOf(body.y), kind)) {
+        const safe = grid.nearestSafeCell(body.x, body.y);
+        if (safe) { body.x = safe.x; body.y = safe.y; body.kbx = body.kby = 0; }
+        continue;
+      }
+      // The centre is on open ground but the body overlaps a wall (squeezed there by the other fighter or a push):
+      // walking refuses every step that still overlaps, so it could not move at all. Slide it out by the shortest
+      // clear offset (2 px steps, 16 directions, up to one cell).
+      if (!blocked(body.x, body.y, r, kind)) continue;
+      out: for (let d = 2; d <= cell; d += 2) for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8, nx = body.x + Math.cos(a) * d, ny = body.y + Math.sin(a) * d;
+        if (!blocked(nx, ny, r, kind)) { body.x = nx; body.y = ny; break out; }
+      }
+    }
+  }
+  /** Once per step: chains time out, launched bodies fall and land. */
   function tickChains() {
     for (const body of [player, state.rivals[0]]) {
       if (!body) continue;
-      // A dash or claw combo could carry a fighter into a pillar, where it could neither walk out nor see out
-      // (two fighters then stood still until the clock ran out; review 2026-11-30). Put it on the nearest open cell.
-      if (!body.lunge && grid.blocksMoveAt(grid.cellOf(body.x), grid.cellOf(body.y), movementKind(body))) {
-        const safe = grid.nearestSafeCell(body.x, body.y);
-        if (safe) { body.x = safe.x; body.y = safe.y; body.kbx = body.kby = 0; }
-      }
       // A chain lasts while its current move is still being performed (a multi-hit's later hits), then its window.
       const performing = body.chain && [body.cast?.actionId, body.lunge?.actionId, body.beam?.actionId].includes(body.chain.actionId);
       if (body.chain && performing && state.time > body.chain.until) body.chain.until = state.time + DT;
@@ -4353,6 +4397,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         });
         ax = sp.x; ay = sp.y;
       }
+      const around = routeAround(rival, rival.field, targetPt.x, targetPt.y, ax, ay);
+      if (around) { ax = around.x; ay = around.y; }
     } else {
       const gap = distance(rival.goal.x, rival.goal.y, rival.x, rival.y);
       if (gap > 40) {
@@ -4682,6 +4728,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           });
           ax = sp.x; ay = sp.y;
         }
+        const around = routeAround(player, ai.field, targetPt.x, targetPt.y, ax, ay);
+        if (around) { ax = around.x; ay = around.y; }
       } else {
         const gap = distance(ai.goal.x, ai.goal.y, player.x, player.y);
         if (gap > 38) {
@@ -5437,6 +5485,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (player.state === "NORMAL") stepKnock(player); else player.kbx = player.kby = 0;
     playerKitInput(input);
     tickKit(player, pbRules ? profileOf(partner.id).energy * speciesOf(player).tp : 1);
+    if (relayMode) rescueFromWalls();
     if (pbRules) tickChains();
     updateLaser(input);
     updateMate(input);

@@ -1423,8 +1423,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
    ring, the bench HP a ring round each. Top: bars without numbers, no team strip, no mode/objective lines; the AI key
    joins pause. A cooling disc greys out and shows only its whole seconds.
    Owner 2026-11-30 (「橫的按鈕改成同款式，HUD 項目精簡」): the key skin, the cooling look, the bench portraits and the
-   trimmed HUD apply to touch in both orientations; the pad positions, the control deck and the top row stay portrait
-   only (landscape keeps its own button places). */
+   trimmed HUD apply to touch in both orientations, and so do the MOBA-sized pad positions below; the control deck and
+   the one-row top layout stay portrait only. */
 @media all {
   /* Sizes as a phone MOBA (Owner 2026-11-30: 「參考手機 dota 遊戲的按鈕大小跟排法」): attack 84, skills 60 on an arc
      r=164, power move 66 on the diagonal, guard/dash 52 like summoner spells on the inner arc r=84. >= 16px between
@@ -1477,29 +1477,20 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   }
 
   /* Bench keys: a round portrait in the middle, the bench HP a ring round it, gold rim when it counters the rival; no
-     name, no TP. One row just above the move ring (the burst call above them). */
+     name, no TP. Owner 2026-11-30 (「換隻那兩個按鈕很擋視線很佔位置」): 44px keys (the touch minimum) in one row in the
+     top-left corner right under the HP and TP bars, in both orientations and either hand - the HUD band, not the field
+     or the thumb pad. The burst call sits after them in the same row. */
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst) {
-    width: 48px; height: 48px; padding: 0; border-radius: 50%; align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0; border-radius: 50%; align-items: center; justify-content: center;
+    top: calc(max(8px, env(safe-area-inset-top)) + 58px); bottom: auto; right: auto;
   }
-  @media (orientation: portrait) {
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn:is(.da-tbtn--switch, .da-tbtn--switch2, .da-tbtn--burst) { right: auto; bottom: calc(var(--da-control-bottom) + 118px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch { left: calc(var(--da-control-left) + 6px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 70px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--burst { left: calc(var(--da-control-left) + 6px); bottom: calc(var(--da-control-bottom) + 182px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch { left: auto; right: calc(var(--da-control-right) + 6px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch2 { left: auto; right: calc(var(--da-control-right) + 70px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--burst { left: auto; right: calc(var(--da-control-right) + 6px); }
-  /* Under 360px wide the row would reach the pad: the second bench key (and the burst call) go above the first. */
-  @media (max-width: 359px) {
-    .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 6px); bottom: calc(var(--da-control-bottom) + 180px); }
-    .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--burst { bottom: calc(var(--da-control-bottom) + 242px); }
-    .da-root.da-root[data-mode="RELAY"][data-input="touch"][data-touch-layout="leftHand"] .da-tbtn.da-tbtn--switch2 { left: auto; right: calc(var(--da-control-right) + 6px); }
-  }
-  }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch { left: calc(var(--da-control-left) + 4px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--switch2 { left: calc(var(--da-control-left) + 60px); }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tbtn.da-tbtn--burst { left: calc(var(--da-control-left) + 116px); }
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) :is(.da-tbtn__label, .da-tbtn__adv) { display: none; }
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__avatar {
     /* break-out framing: the portrait is larger than the key and its head clears the rim */
-    left: 50%; top: 50%; width: 58px; height: 58px; transform: translate(-50%, -66%); border-width: 0; background: none; pointer-events: none;
+    left: 50%; top: 50%; width: 50px; height: 50px; transform: translate(-50%, -62%); border-width: 0; background: none; pointer-events: none;
   }
   /* The bench HP is a ring round the portrait (green arc = HP left), so the portrait sits in the middle of the disc. */
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__reserve {
@@ -1530,8 +1521,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     position: relative; top: auto; right: auto; width: 44px; height: 44px; padding: 2px; border-radius: 14px;
     white-space: normal; text-align: center; line-height: 1.05; font-size: calc(10px * var(--text-scale-hud, 1));
   }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss { top: calc(max(8px, env(safe-area-inset-top)) + 54px); }
-  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tactical { top: calc(max(8px, env(safe-area-inset-top)) + 86px); }
+  /* the rival tag sits right, leaving the top-left corner to the bench keys */
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-boss { top: calc(max(8px, env(safe-area-inset-top)) + 60px); left: auto; right: max(8px, env(safe-area-inset-right)); transform: none; }
+  .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-tactical { top: calc(max(8px, env(safe-area-inset-top)) + 112px); }
   }
   @media (orientation: landscape) {
   .da-root.da-root[data-mode="RELAY"][data-input="touch"] .da-hud__mode { min-height: 44px; min-width: 56px; padding: 2px 10px; }
