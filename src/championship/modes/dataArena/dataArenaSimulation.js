@@ -1441,7 +1441,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       else {
         bs.timer -= DT;
         if (bs.timer <= 0) {
-          shootBolt(caster, bs.move, bs.angle, bs.extra);
+          // burstShots.marks: each shot carries its index so its contact reads as hit N of a multi-hit blow (last = final).
+          shootBolt(caster, bs.move, bs.angle, bs.move.burstShots?.marks ? { ...bs.extra, burstIndex: bs.sent, burstCount: bs.sent + bs.left } : bs.extra);
           caster.burstPulse = { at: state.time, dur: 0.22 };
           if (relayMode) caster.recovery = Math.max(caster.recovery ?? 0, 0.22);
           emit({ type: "CAST_RELEASE", actionId: bs.extra.actionId, casterId: caster.id, team: caster.team, moveId: bs.extra.moveId, moveType: bs.move.type, x: caster.x, y: caster.y, angle: bs.angle, burstIndex: bs.sent });
@@ -1695,7 +1696,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const count = Math.max(2, move.burstShots.count ?? 3);
       const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: damageBonus / count, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
-      shootBolt(caster, move, angle, extra);
+      shootBolt(caster, move, angle, move.burstShots.marks ? { ...extra, burstIndex: 0, burstCount: count } : extra);
       caster.burstShots = { left: count - 1, timer: dt, dt, move, angle, extra, sent: 1 };
       return;
     }
@@ -2959,7 +2960,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         launch(target, projectile.vx / v, projectile.vy / v, projectile.knockback || (projectile.isBasic ? 60 : 110));
       }
       emit({ type: "SKILL_HIT", actionId: projectile.actionId, x: projectile.x, y: projectile.y, moveId: projectile.moveId });
-      if (applied) confirmMoveContact(beforeContact, oldHp, target, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx));
+      if (applied) confirmMoveContact(beforeContact, oldHp, target, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx),
+        projectile.burstCount ? { hitIndex: projectile.burstIndex, final: projectile.burstIndex === projectile.burstCount - 1 } : null);
       if (projectile.pierce <= 0) { projectile.dead = true; terrainEffect(projectile); return; }
       projectile.pierce--;
     }
@@ -3142,7 +3144,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           const mult = relayMode && projectile.arenaElement ? taxonomyMultiplier(projectile.attackElement, player) : 1;
           const beforeContact = events.length, oldHp = player.hp;
           if (hurtPlayer(projectile.damage * mult, projectile.kind, projectile.x, projectile.y, { guardBreak: Boolean(projectile.guardBreak) })) {
-            confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx));
+            confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx),
+              projectile.burstCount ? { hitIndex: projectile.burstIndex, final: projectile.burstIndex === projectile.burstCount - 1 } : null);
             if (relayMode) relayAfterHit(player, projectile.damage * mult, projectile.arenaElement, mult, projectile.x, projectile.y);
             const hostileAilment = projectile.onHit ?? (relayMode && v2Mode && !projectile.isBasic ? inferMoveAilment(projectile.moveId, projectile.arenaElement, projectile.attackElement, null, { isBasic: false }) : null);
             if (hostileAilment) applyStatus(player, hostileAilment);

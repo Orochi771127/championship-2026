@@ -284,7 +284,24 @@ export const PB_MOVE_BODY = Object.freeze({
   // Supersonic: the body glows teal and pours out a horn-shaped train of teal ")" sound arcs that grow toward the foe.
   'pb-284': { key: 'supersonic', strike: { tint: 0x40e8d8, hold: 0.9 } },
   // Yawn: a lavender puff at the mouth, four growing crescent waves each carrying a purple Z roll over the foe.
-  'pb-323': { key: 'yawn', windup: { lean: -0.12 }, strike: { lean: -0.08, hold: 0.9 }, hideShotShadow: true }
+  'pb-323': { key: 'yawn', windup: { lean: -0.12 }, strike: { lean: -0.08, hold: 0.9 }, hideShotShadow: true },
+  // ---- grass (batch 8A)
+  // Bullet Seed: no approach, five seeds ~0.17 s apart, the upper body jolting back on each.
+  'pb-033': { key: 'bulletSeed', windup: { lean: 0.05 }, strike: { hold: 0.85, beat: { every: 0.17, amount: 0.09 } }, hideShotShadow: true },
+  // Drum Beating: drums on the spot (beat sway), roots run along the ground to the foe and whip down.
+  'pb-074': { key: 'drumBeating', windup: { crouch: 0.08 }, strike: { hold: 1.0, beat: { every: 0.27, amount: 0.07 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  // Energy Ball: hovers, a green ball gathers in front, a slow straight shot; small recoil.
+  'pb-083': { key: 'energyBall', windup: { lean: -0.05 }, strike: { lean: -0.22, hold: 0.3 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  // Frenzy Plant: squashes low, then stands still while roots burst out under the foe one after another.
+  'pb-115': { key: 'frenzyPlant', windup: { crouch: 0.33 }, strike: { hold: 2.6 }, target: { lift: { height: 120, up: 0.15, hang: 0.6, down: 0.3 }, onFinal: true }, impactFrame: 'final', impactStyle: 'white', hideShotShadow: true },
+  // Giga Drain: stands still; a wavy stream of light flows from the foe back into the user.
+  'pb-120': { key: 'gigaDrain', strike: { hold: 1.3 }, hideShotShadow: true },
+  // Grassy Glide: no windup, skates on a growing grass carpet to the foe, a short pause, then a lunging swipe.
+  'pb-122': { key: 'grassyGlide', dash: { lean: 0.18 }, ready: { lean: 0.1 }, strike: { lean: 0.6, hold: 0.3 }, impactFrame: true, impactStyle: 'black' },
+  // Ingrain: stands still while roots spread at its feet.
+  'pb-150': { key: 'ingrain', strike: { hold: 1.1 } },
+  // Leaf Blade: a light blade at the hand, a 0.1 s dash straight through the foe, stops just past it.
+  'pb-159': { key: 'leafBlade', windup: { lean: 0.08 }, dash: { lean: 0.1 }, strike: { lean: 0.3, hold: 0.4 }, impactFrame: true, impactStyle: 'white' }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -6594,6 +6611,310 @@ export function createPbMoveScripts(api) {
           }
           // Aftermath: one small Z bobbing over the foe's head for a few seconds.
           if (fo && h.age > 1.0) { const f = h.age < 3.9 ? Math.min(1, (h.age - 1.0) / 0.15) : 1 - (h.age - 3.9) / 0.3; this.zee(g, fo.x + 12, fo.y - 58 + Math.sin(h.age * 4) * 5, 7, f); }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Bullet Seed (v2 api.px)
+    bulletSeed: {
+      cast() { this._n = 0; },
+      projectile({ follow, angle = 0, life = 0.2 }) {
+        // A brown acorn seed (the fifth is bigger) trailing a bright green cone back to the mouth; a green spiky star at the mouth.
+        const k = (this._n = (this._n ?? 0) + 1), big = k >= 5, r = big ? 15 : 10, c = Math.cos(angle), s2 = Math.sin(angle);
+        live(life + 0.06, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) { h.start ??= { x: at.x - c * 6, y: at.y }; h.head = at; } else { h.age = h.life; return; }
+          const st = h.start, hd = h.head, nx = -s2, ny = c;
+          if (h.age < 0.05) { spiky(g.top, st.x + c * 10, st.y, 30, 9, 0x6af03a, 0.95, 0.4); spiky(g.top, st.x + c * 10, st.y, 14, 9, 0xeaffd8, 0.95, 0.6); }
+          g.top.poly([hd.x + nx * r * 0.8, hd.y + ny * r * 0.8, hd.x - nx * r * 0.8, hd.y - ny * r * 0.8, st.x, st.y]).fill({ color: 0x7af040, alpha: 0.85 });
+          g.top.poly([hd.x + c * r * 1.5, hd.y + s2 * r * 1.5, hd.x + nx * r * 0.75, hd.y + ny * r * 0.75, hd.x - c * r * 0.9, hd.y - s2 * r * 0.9, hd.x - nx * r * 0.75, hd.y - ny * r * 0.75]).fill({ color: 0x5a3414, alpha: 1 });
+          g.top.poly([hd.x + c * r * 1.2, hd.y + s2 * r * 1.2, hd.x + nx * r * 0.5, hd.y + ny * r * 0.5, hd.x - c * r * 0.6, hd.y - s2 * r * 0.6, hd.x - nx * r * 0.5, hd.y - ny * r * 0.5]).fill({ color: 0xa8682a, alpha: 1 });
+          g.top.rect(Math.round(hd.x - 2), Math.round(hd.y - r * 0.5), Math.round(r * 0.6), 3).fill({ color: 0xf0d090, alpha: 1 });
+        });
+      },
+      hit({ x, y, groundY }) {
+        const k = this._hit = ((this._hit ?? 0) % 5) + 1, last = k === 5, R = last ? 58 : 42;
+        live(last ? 0.16 : 0.1, (h, t, dt, g) => { spiky(g.top, x, y, R, 10, 0x6af03a, 0.95 * (1 - t * 0.5), k); spiky(g.top, x, y, R * 0.45, 10, 0xeaffd8, 0.95, k + 0.5); });
+        // Crescent seed husks bounce off to the foe's near side and lie there ~0.8 s.
+        const fy = groundY + 4;
+        for (let i = 0; i < 2; i++) {
+          const ox = -20 - rand() * 50, oy = (rand() - 0.5) * 34, rot = rand() * TAU;
+          live(0.95, (h, t, dt, g) => {
+            const u = Math.min(1, h.age / 0.18), hx = x + ox * u, hy = fy + oy - Math.sin(u * Math.PI) * 30, f = h.age < 0.75 ? 1 : 1 - (h.age - 0.75) / 0.2;
+            const c = Math.cos(rot), sn = Math.sin(rot);
+            g.top.poly([hx - c * 7, hy - sn * 7, hx + sn * 4, hy - c * 4, hx + c * 7, hy + sn * 7, hx + sn * 1.5, hy - c * 1.5]).fill({ color: 0xc8a050, alpha: f });
+          });
+        }
+        if (last) live(0.3, (h, t, dt, g) => px.puff(g.top, x, fy - 6, 18, 0x9a8a72, 0.8 * (1 - t)));
+      }
+    },
+
+    // ------------------------------------------------------------------ Drum Beating (v2 api.px)
+    drumBeating: {
+      rootBand(g, pts, w, alpha) {
+        for (let i = 1; i < pts.length; i++) {
+          const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+          g.top.poly([ax + nx * w, ay + ny * w, bx + nx * w, by + ny * w, bx - nx * w, by - ny * w, ax - nx * w, ay - ny * w]).fill({ color: 0x3a220e, alpha });
+          g.top.poly([ax + nx * (w - 2), ay + ny * (w - 2), bx + nx * (w - 2), by + ny * (w - 2), bx - nx * (w - 3), by - ny * (w - 3), ax - nx * (w - 3), ay - ny * (w - 3)]).fill({ color: 0x8a5a2a, alpha });
+          if (i % 3 === 0) g.top.poly([bx, by - w, bx + 5, by - w - 7, bx + 8, by - w - 2]).fill({ color: 0x5ad03a, alpha });
+        }
+      },
+      cast({ follow, windup = 0.5 }) {
+        // Drum waves: a thin pale green ring at the feet on every beat, each wider than the last; a light green flash on the body.
+        live(windup + 0.75, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = (at.footY ?? (at.y + 22)) + 2, beat = Math.floor(h.age / 0.27), ph = (h.age % 0.27) / 0.27;
+          if (beat < 4) { bandRing(g.top, at.x, fy, 40 + beat * 26 + 16 * ph, 3, 0xb8f0a0, 0.9 * (1 - ph)); if (ph < 0.35) g.add.ellipse(Math.round(at.x), Math.round(at.y - 4), 26, 30).fill({ color: 0xc8ffb0, alpha: 0.35 }); }
+        });
+      },
+      projectile({ follow, angle = 0, life = 0.6 }) {
+        // Three braided roots burst from the ground at the user's feet and run along the ground behind the hidden shot,
+        // dirt flecks at the front; on arrival the tips rear up and whip down.
+        const c = Math.cos(angle), s2 = Math.sin(angle), self = this;
+        live(life + 0.25, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) { h.start ??= { x: at.x + c * 26, y: at.y + 18 }; h.head = { x: at.x, y: at.y + 18 }; h.end = undefined; } else { if (!h.head) { h.age = h.life; return; } h.end ??= h.age; }
+          const st = h.start, hd = h.head; self._start = st;
+          const L = Math.hypot(hd.x - st.x, hd.y - st.y), rear = h.end === undefined ? 0 : Math.min(1, (h.age - h.end) / 0.1);
+          for (let r = 0; r < 3; r++) {
+            const pts = [];
+            for (let i = 0; i <= 12; i++) { const u = i / 12, d = L * u; pts.push([st.x + c * d, st.y + s2 * d + Math.sin(u * 14 + r * 2.1) * 6 - (u > 0.8 ? rear * (u - 0.8) * 5 * 90 : 0)]); }
+            this.rootBand(g, pts, 6, 0.98);
+          }
+          if (h.end === undefined && Math.floor(h.age / 0.05) !== h.b) { h.b = Math.floor(h.age / 0.05); pebbles(hd.x, hd.y, 2, 22, [120, 84, 50], 0.4, 3); }
+        });
+      },
+      hit({ x, y, groundY }) {
+        const st = this._start ?? { x: x - 280, y: groundY }, fy = groundY + 4;
+        // One straight root holds the foe in a coil ~0.4 s, then pulls back into the user in ~0.2 s;
+        // a row of turned-up dirt clumps stays along the path.
+        live(0.65, (h, t, dt, g) => {
+          const back = h.age < 0.45 ? 0 : Math.min(1, (h.age - 0.45) / 0.2), ex = x + (st.x - x) * back, ey = fy + (st.y - fy) * back;
+          this.rootBand(g, [[st.x, st.y], [ex, ey]], 7, 1);
+          if (back === 0) { bandRing(g.top, x, y, 30, 9, 0x5a3a18, 0.98, 0.9); bandRing(g.top, x, y, 28, 5, 0x8a5a2a, 0.98, 0.9); g.top.rect(Math.round(x + 16), Math.round(y - 18), 8, 5).fill({ color: 0x5ad03a, alpha: 0.98 }); }
+        });
+        const n = 8;
+        live(3.8, (h, t, dt, g) => {
+          if (h.age < 0.55) return;
+          const f = h.age < 3.5 ? 1 : 1 - (h.age - 3.5) / 0.3;
+          for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, cx = st.x + (x - st.x) * u, cy = st.y + (fy - st.y) * u; g.top.ellipse(Math.round(cx), Math.round(cy), 10, 5).fill({ color: 0x3a2e24, alpha: 0.95 * f }); g.top.rect(Math.round(cx - 6), Math.round(cy - 6), 5, 4).fill({ color: 0x5a4a3a, alpha: 0.95 * f }); g.top.rect(Math.round(cx + 2), Math.round(cy - 5), 4, 3).fill({ color: 0x6a5a48, alpha: 0.95 * f }); }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Energy Ball (v2 api.px)
+    energyBall: {
+      ball(g, x, y, r, spin, alpha) {
+        // Solid saturated green with a darker rim, a dark swirl stripe and a white shine.
+        px.disc(g.top, x, y, r + 1, 0x145a14, alpha);
+        px.disc(g.top, x, y, r - 1, 0x34b83a, alpha);
+        const a0 = spin;
+        g.top.poly([x + Math.cos(a0) * r * 0.8, y + Math.sin(a0) * r * 0.8, x + Math.cos(a0 + 0.6) * r * 0.3, y + Math.sin(a0 + 0.6) * r * 0.3, x + Math.cos(a0 + 2.4) * r * 0.8, y + Math.sin(a0 + 2.4) * r * 0.8, x + Math.cos(a0 + 1.4) * r * 0.55, y + Math.sin(a0 + 1.4) * r * 0.55]).fill({ color: 0x1a6a1a, alpha });
+        px.disc(g.top, x - r * 0.35, y - r * 0.4, r * 0.25, 0xffffff, alpha);
+      },
+      cast({ follow, angle = 0, windup = 0.5 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.2, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const bx = at.x + dir * 34, by = at.y - 4, r = 10 + 10 * t;
+          g.top.ellipse(Math.round(at.x), Math.round(at.y - 4), 24, 28).fill({ color: 0xe0ffe0, alpha: 0.3 });
+          px.disc(g.top, bx, by, r * 1.9 * (0.9 + 0.1 * Math.sin(h.age * 40)), 0xa8f0a0, 0.28);
+          this.ball(g, bx, by, r, h.age * 6, 0.98);
+        });
+      },
+      projectile({ follow, angle = 0, life = 0.9 }) {
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        live(life, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          g.top.ellipse(Math.round(at.x), Math.round(at.y + 34), 12, 4).fill({ color: 0x1c2a20, alpha: 0.4 });
+          g.top.poly([at.x - s2 * 6, at.y + c * 6, at.x + s2 * 6, at.y - c * 6, at.x - c * 34, at.y - s2 * 34]).fill({ color: 0x8ae07a, alpha: 0.55 });
+          px.disc(g.top, at.x, at.y, 27, 0x8ae07a, 0.22);
+          for (let k = 0; k < 3; k++) star4(g.top, at.x - c * (16 + k * 12) + Math.sin(h.age * 20 + k) * 5, at.y - s2 * (16 + k * 12) + Math.cos(h.age * 17 + k) * 6, 3, 0xd8ffd0, 0.9);
+          this.ball(g, at.x, at.y, 20, h.age * 9, 1);
+        });
+      },
+      hit({ x, y }) {
+        // A crackling cluster of green and white shard sparkles with radiating lines over the foe for ~0.5 s.
+        live(0.55, (h, t, dt, g) => {
+          const a = h.age, f = a < 0.35 ? 1 : 1 - (a - 0.35) / 0.2, fl = Math.floor(a / 0.05);
+          if (a < 0.1) px.disc(g.top, x, y, 24, 0xe8ffe0, 0.9);
+          for (let i = 0; i < 9; i++) { const ang = i / 9 * TAU + fl * 0.7, d = 10 + ((i * 13 + fl * 7) % 30); spiky(g.top, x + Math.cos(ang) * d, y + Math.sin(ang) * d * 0.8, 7 + (i % 3) * 3, 4, i % 2 ? 0x5ae04a : 0xffffff, 0.95 * f, fl + i); }
+          for (let i = 0; i < 10; i++) { const ang = i / 10 * TAU + 0.15, r0 = 30 + 34 * t; g.top.poly([x + Math.cos(ang) * r0, y + Math.sin(ang) * r0 - 1, x + Math.cos(ang) * (r0 + 14), y + Math.sin(ang) * (r0 + 14) - 1, x + Math.cos(ang) * (r0 + 14), y + Math.sin(ang) * (r0 + 14) + 1, x + Math.cos(ang) * r0, y + Math.sin(ang) * r0 + 1]).fill({ color: 0x9af07a, alpha: 0.95 * f }); }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Frenzy Plant (v2 api.px)
+    frenzyPlant: {
+      trunk(g, x, baseY, height, bend, whip, alpha) {
+        // A huge gnarled root: a thick curving trunk (wide at the ground, tapering), dark outline, knots, a curled tip.
+        const L = [], R = [], n = 9;
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, w = 20 * (1 - u) + 3, cx = x + bend * Math.sin(u * 2.2) * 34 * u + whip * u * u * 30, cy = baseY - height * u;
+          L.push(cx - w, cy); R.unshift(cx + w, cy);
+        }
+        g.top.poly([...L, ...R]).fill({ color: 0x2a1808, alpha });
+        const L2 = [], R2 = [];
+        for (let i = 0; i <= n; i++) { const u = i / n, w = 16 * (1 - u) + 1.5, cx = x + bend * Math.sin(u * 2.2) * 34 * u + whip * u * u * 30, cy = baseY - height * u; L2.push(cx - w, cy); R2.unshift(cx + w * 0.4, cy); }
+        g.top.poly([...L2, ...R2]).fill({ color: 0x8a5428, alpha });
+        for (let k = 1; k < 4; k++) { const u = k * 0.22, cx = x + bend * Math.sin(u * 2.2) * 34 * u + whip * u * u * 30, cy = baseY - height * u; g.top.ellipse(Math.round(cx + bend * 8), Math.round(cy), 6, 4).fill({ color: 0x4a2c12, alpha }); }
+        const tx = x + bend * Math.sin(2.2) * 34 + whip * 30, ty = baseY - height;
+        g.top.poly([tx, ty, tx + bend * 16, ty - 10, tx + bend * 22, ty + 2, tx + bend * 12, ty - 2]).fill({ color: 0x5a3414, alpha });
+      },
+      cast({ follow, windup = 0.4 }) {
+        live(Math.max(0.2, windup), (h, t, dt, g) => { const at = follow?.(); if (at && h.age < 0.32) bandRing(g.top, at.x, (at.footY ?? (at.y + 22)) + 2, 40 + 8 * t, 7, 0x3a2e40, 0.85 * (1 - h.age / 0.32)); });
+      },
+      release({ follow, foe }) {
+        if (this._busy) return;
+        this._busy = true; this._roots = []; this._clock = 0; this._final = null;
+        const at0 = follow?.(), fo0 = foe?.(); if (!at0 || !fo0) { this._busy = false; return; }
+        const sx = at0.x, sy = (at0.footY ?? (at0.y + 22)) + 2, ex = fo0.x, ey = (fo0.footY ?? (fo0.y + 22)) + 2;
+        live(5.8, (h, t, dt, g) => {
+          this._clock = h.age;
+          if (h.age > h.life - 0.05) this._busy = false;
+          const fade = h.age < 5.4 ? 1 : 1 - (h.age - 5.4) / 0.4;
+          for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10; if (h.age < u * 0.2) continue; g.top.rect(Math.round(sx + (ex - sx) * u - 3), Math.round(sy + (ey - sy) * u - 3), 6, 5).fill({ color: 0x3a3430, alpha: 0.9 * fade }); }
+          const fin = this._final, retract = fin == null ? 0 : Math.max(0, Math.min(1, (h.age - fin - 0.75) / 0.4));
+          // Dark toothed ground and soil heaps under the cluster; after the roots sink they stay as dark cracked patches that dim.
+          for (const r of this._roots) {
+            const f = retract < 1 ? 1 : Math.max(0.3, 1 - (h.age - fin - 1.15) / 2.6) * fade;
+            g.top.poly([r.x - 30, r.y, r.x - 18, r.y - 7, r.x - 8, r.y - 2, r.x + 4, r.y - 9, r.x + 16, r.y - 2, r.x + 30, r.y, r.x + 16, r.y + 8, r.x - 14, r.y + 8]).fill({ color: 0x1c1814, alpha: 0.92 * f });
+          }
+          for (const r of this._roots) {
+            const a = h.age - r.born; if (a < 0) continue;
+            const up = Math.min(1, a / 0.15), shoot = r.mid && fin != null ? Math.min(1, Math.max(0, (h.age - fin) / 0.12)) : 0;
+            const ht = (r.h + shoot * 70) * up * (1 - retract), whip = Math.sin(a * 7 + r.bend) * 0.5 + (a < 0.3 ? Math.sin(a / 0.3 * Math.PI) * 1.2 : 0);
+            if (ht > 4) this.trunk(g, r.x, r.y, ht, r.bend, whip * r.bend, 1);
+            if (a < 0.35) px.puff(g.top, r.x, r.y - 8, 20, 0x8a8494, 0.8 * (1 - a / 0.35));
+          }
+          if (fin != null && h.age - fin < 0.3) { const k = Math.min(1, (h.age - fin) / 0.1); spiky(g.top, ex, ey - 70 - k * 60, 40, 10, 0x6af03a, 0.95 * (1 - (h.age - fin) / 0.3), 1); spiky(g.top, ex, ey - 70 - k * 60, 18, 10, 0xeaffd8, 0.95 * (1 - (h.age - fin) / 0.3), 1.3); }
+          if (fin != null && h.age - fin > 0.75 && h.age - fin < 1.25) for (const r of this._roots) px.puff(g.top, r.x, r.y - 10, 26, 0x8a8494, 0.75 * (1 - (h.age - fin - 0.75) / 0.5));
+        });
+      },
+      projectile() {},
+      hit({ x, groundY, final }) {
+        const k = (this._roots ?? (this._roots = [])).length, fy = groundY + 4;
+        const offs = [[0, 0, 1], [-30, 6, -1], [28, -6, 1], [-10, 10, -1]];
+        if (final) { if (this._final == null) this._final = this._clock ?? 0; return; }
+        if (k < 4) this._roots.push({ x: x + offs[k][0], y: fy + offs[k][1], h: 118 + (k % 2) * 26, bend: offs[k][2], born: this._clock ?? 0, mid: k === 0 });
+      }
+    },
+
+    // ------------------------------------------------------------------ Giga Drain (v2 api.px)
+    gigaDrain: {
+      release({ follow, foe }) {
+        // Once per cast: a loose, wide cloud of pale green-white motes of mixed sizes drifts from the foe back into the user
+        // for ~1.3 s (fresh motes bubbling up round the foe); the user's chest flashes as they arrive and a green "+" pops at the end.
+        if (this._busy) return;
+        this._busy = true;
+        const motes = Array.from({ length: 24 }, (_, i) => ({ t0: (i / 24) * 0.95, off: (rand() - 0.5) * 80, wob: rand() * 6, r: 2 + rand() * 4, sp: 0.4 + rand() * 0.25, c: i % 3 ? 0xd8ffc8 : 0xffffff }));
+        live(1.75, (h, t, dt, g) => {
+          if (h.age > h.life - 0.05) this._busy = false;
+          const at = follow?.(), fo = foe?.(); if (!at || !fo) return;
+          for (const m of motes) {
+            const u = (h.age - m.t0) / m.sp; if (u < 0 || u > 1) continue;
+            const x = fo.x + (at.x - fo.x) * u + Math.sin(u * 6 + m.wob) * 10, y = fo.y + (at.y - fo.y) * u + m.off * Math.sin(u * Math.PI) + Math.cos(u * 7 + m.wob) * 8;
+            px.disc(g.top, x, y, m.r * 1.8, 0x9ae88a, 0.3); px.disc(g.top, x, y, m.r, m.c, 0.95);
+            if (u > 0.9) g.top.ellipse(Math.round(at.x), Math.round(at.y - 6), 14, 14).fill({ color: 0xe8ffe0, alpha: 0.5 });
+          }
+          if (h.age < 1.0) for (let k = 0; k < 3; k++) { const a = h.age * 5 + k * 2.1; px.disc(g.top, fo.x + Math.cos(a) * 26, fo.y + Math.sin(a) * 20, 2.5, 0xd8ffc8, 0.9); }
+          if (h.age > 1.15) {
+            const k = (h.age - 1.15) / 0.6, f = 1 - k, px0 = at.x, py0 = at.y - 50 - 14 * k;
+            g.top.rect(Math.round(px0 - 9), Math.round(py0 - 3), 18, 6).fill({ color: 0x1a8a2a, alpha: f }); g.top.rect(Math.round(px0 - 3), Math.round(py0 - 9), 6, 18).fill({ color: 0x1a8a2a, alpha: f });
+            g.top.rect(Math.round(px0 - 7), Math.round(py0 - 1), 14, 2).fill({ color: 0x8af07a, alpha: f }); g.top.rect(Math.round(px0 - 1), Math.round(py0 - 7), 2, 14).fill({ color: 0x8af07a, alpha: f });
+            for (let i = 0; i < 4; i++) star4(g.top, at.x + Math.cos(i * 1.57 + k * 3) * 26, at.y - 10 + Math.sin(i * 1.57 + k * 3) * 16, 4, 0xc8ffb0, 0.9 * f);
+          }
+          if (Math.floor(h.age / 0.2) !== h.b && h.age < 1.1) { h.b = Math.floor(h.age / 0.2); pebbles(fo.x, (fo.footY ?? (fo.y + 22)) - 4, 1, 26, [40, 110, 40], 0.5, 2); }
+        });
+      },
+      projectile() {},
+      hit({ x, y }) {
+        live(0.1, (h, t, dt, g) => g.top.ellipse(Math.round(x), Math.round(y), 28, 32).fill({ color: 0xd8ffc8, alpha: 0.45 }));
+      }
+    },
+
+    // ------------------------------------------------------------------ Grassy Glide (v2 api.px)
+    grassyGlide: {
+      release({ follow, foe, angle = 0 }) {
+        // A bright green grass carpet always about a body ahead of the user, laid from its feet to the foe; it stays ~6 s.
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        live(6.6, (h, t, dt, g) => {
+          const at = follow?.(), fo = foe?.();
+          if (at) { h.sx ??= at.x - c * 20; h.sy ??= (at.footY ?? (at.y + 22)) + 2; const lim = fo ? Math.hypot(fo.x - h.sx, fo.y - h.sy) + 10 : 9999; h.len = Math.max(h.len ?? 0, Math.min(lim, Math.hypot(at.x - h.sx, at.y - h.sy) + 60)); }
+          if (h.sx === undefined) return;
+          const f = h.age < 6.2 ? 1 : 1 - (h.age - 6.2) / 0.4, L = h.len, sx = h.sx, sy = h.sy, ex = sx + c * L, ey = sy + s2 * L;
+          g.top.poly([sx, sy - 9, ex, ey - 9, ex, ey + 9, sx, sy + 9]).fill({ color: 0x2a8a2a, alpha: 0.95 * f });
+          const n = Math.max(1, Math.floor(L / 14)), dark = [], lite = [];
+          for (let i = 0; i < n; i++) { const x = sx + c * (i * 14 + 7), y = sy + s2 * (i * 14 + 7) + ((i * 7) % 3 - 1) * 5; (i % 2 ? dark : lite).push(x - 6, y + 6, x + 7, y - 18 + (i % 3) * 3, x + 2, y + 6); }
+          for (let i = 0; i < dark.length; i += 6) g.top.poly(dark.slice(i, i + 6)).fill({ color: 0x1a6a1a, alpha: f });
+          for (let i = 0; i < lite.length; i += 6) g.top.poly(lite.slice(i, i + 6)).fill({ color: 0x6ad84a, alpha: f });
+          if (fo && L > 40) g.top.poly([ex - 4, ey + 4, ex + 4, ey + 4, ex + 1, ey + 16]).fill({ color: 0x3a9a2a, alpha: f });
+        });
+      },
+      hit({ x, y, angle = 0 }) {
+        // A bright green crescent with a white edge swept top to bottom in front of the user, ~0.15 s.
+        live(0.16, (h, t, dt, g) => px.slash(g.top, x - Math.cos(angle) * 18, y, 46, angle, 1.2, 14, 0x4ae04a, 0xffffff, 0.98 * (1 - t * 0.6)));
+      }
+    },
+
+    // ------------------------------------------------------------------ Ingrain (v2 api.px)
+    ingrain: {
+      roots(g, x, y, scale, color, alpha, wig = 0) {
+        // Thick dark-brown jagged roots fanning out 6-8 ways, each about a body long.
+        const spokes = [[-1, 0.05, 1], [1, -0.05, 1], [-0.8, 0.55, 0.85], [0.85, 0.5, 0.85], [-0.65, -0.5, 0.7], [0.6, -0.55, 0.7], [0.05, 0.7, 0.6], [-0.1, -0.7, 0.5]];
+        for (let i = 0; i < spokes.length; i++) {
+          const [dx, dy, l] = spokes[i], L = 62 * l * scale * (1 + wig * Math.sin(i * 2.3)), mx = x + dx * L * 0.5 + dy * 7, my = y + dy * L * 0.24 - dx * 3, ex = x + dx * L, ey = y + dy * L * 0.42;
+          g.top.poly([x, y - 4, mx, my - 3, ex, ey - 1, ex, ey + 1, mx, my + 3, x, y + 4]).fill({ color, alpha });
+          g.top.poly([mx, my - 2, mx + dx * 13, my - 9, mx + dx * 14, my - 6, mx, my + 1]).fill({ color, alpha });
+        }
+      },
+      release({ follow }) {
+        // Thick roots dig in at the feet with a short wiggle and move with the user; the spot where they grew keeps a faint
+        // grey crack-and-scratch pattern for the rest of the clip.
+        live(8, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.x === undefined) { h.x = at.x; h.y = (at.footY ?? (at.y + 22)) + 2; }
+          if (h.x === undefined) return;
+          const k = Math.min(1, h.age / 0.1), f = h.age < 7.6 ? 1 : 1 - (h.age - 7.6) / 0.4, wig = h.age < 0.6 ? 0.12 * Math.sin(h.age * 30) * (1 - h.age / 0.6) : 0;
+          if (h.age > 0.3) this.roots(g, h.x, h.y, 1.05, 0x9a9082, 0.55 * f);
+          if (at) this.roots(g, at.x, (at.footY ?? (at.y + 22)) + 2, k, 0x3a200a, 0.98 * f, wig);
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Leaf Blade (v2 api.px)
+    leafBlade: {
+      cast({ follow, angle = 0, windup = 0.35 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        // A long white light blade at the hand slanting down-forward; the whole body glows pale green for the last 0.1 s.
+        live(Math.max(0.2, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const hx = at.x + dir * 14, hy = at.y - 2;
+          g.top.poly([hx, hy - 3, hx + dir * 44, hy + 22, hx + dir * 46, hy + 26, hx - dir * 2, hy + 3]).fill({ color: 0x9af0a0, alpha: 0.95 });
+          g.top.poly([hx, hy - 1, hx + dir * 44, hy + 23, hx - dir * 1, hy + 2]).fill({ color: 0xffffff, alpha: 0.98 });
+          if (h.age > windup - 0.1) g.add.ellipse(Math.round(at.x), Math.round(at.y - 4), 26, 30).fill({ color: 0xb8ffb0, alpha: 0.4 });
+        });
+      },
+      release({ follow, angle = 0 }) {
+        // The dash leaves a translucent pale green band along its path, fading left to right over ~0.4 s.
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        live(0.75, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) { h.sx ??= at.x; h.sy ??= at.y; if (h.age < 0.3) { h.ex = at.x; h.ey = at.y; } }
+          if (h.sx === undefined || h.ex === undefined) return;
+          const k = Math.max(0, (h.age - 0.15) / 0.5), mx = h.sx + (h.ex - h.sx) * Math.min(1, k), my = h.sy + (h.ey - h.sy) * Math.min(1, k);
+          if (k >= 1) return;
+          g.top.poly([mx, my - 26, h.ex, h.ey - 26, h.ex, h.ey + 26, mx, my + 26]).fill({ color: 0x9af0a0, alpha: 0.28 });
+          g.top.poly([h.ex - c * 60, h.ey - 26, h.ex, h.ey - 26, h.ex, h.ey + 26, h.ex - c * 60, h.ey + 26]).fill({ color: 0xc8ffc0, alpha: 0.3 });
+        });
+      },
+      hit({ x, y }) {
+        // A white-green round flash (~0.2 s), then a thin white ring of light (~0.15 s), then green leaf bits scattering ~0.3 s.
+        live(0.68, (h, t, dt, g) => {
+          const a = h.age;
+          if (a < 0.2) { px.disc(g.top, x, y, 40, 0xb8ffb0, 0.9); px.disc(g.top, x, y, 24, 0xffffff, 0.98); }
+          else if (a < 0.35) bandRing(g.top, x, y, 42, 4, 0xffffff, 0.95 * (1 - (a - 0.2) / 0.15), 0.9);
+          if (a > 0.3) { const k = (a - 0.3) / 0.38; for (let i = 0; i < 12; i++) { const ang = i / 12 * TAU + 0.3, d = 30 + 46 * k; g.top.rect(Math.round(x + Math.cos(ang) * d), Math.round(y + Math.sin(ang) * d * 0.8 + k * 10), 6, 3).fill({ color: i % 2 ? 0x5ad83a : 0x9af07a, alpha: 0.95 * (1 - k) }); } }
         });
       }
     },
