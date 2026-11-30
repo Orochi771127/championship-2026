@@ -40,7 +40,7 @@ import { createRelayArenaEvents } from './dataArenaRelayArena.js';
 import {
   CONTROL_MODES, normalizeControlMode, AI_DIFFICULTIES, normalizeAiDifficulty, DEFAULT_AI_SETTINGS, normalizeAiSettings, GUARD_RULES, suddenDeathMultiplier,
   threatOfShot, detectIncomingThreat, pbRankInterceptDodge, pbRankCornerWaypoint, pbRankSpacingVector,
-  chooseUnifiedGoal, pickUnifiedMove, evaluateMoveMatchups, shouldUseTacticalArt, evaluateSmartSwitch
+  chooseUnifiedGoal, pickUnifiedMove, evaluateMoveMatchups, shouldUseTacticalArt, evaluateSmartSwitch, computeMoveReach
 } from './dataArenaUnifiedAI.js';
 import {
   statStageMultiplier, speedStageMultiplier, TACTICAL_CAPS, WEATHER_RULES, desiredWeatherForElement, weatherDamageMultiplier, weatherImmune,
@@ -84,7 +84,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {} } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -92,6 +92,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const rivalBoost = 1 + (Number.isSafeInteger(rivalBoostPercent) && rivalBoostPercent > 0 && rivalBoostPercent <= 100 ? rivalBoostPercent : 0) / 100;
   if (!DATA_ARENA_MODES.includes(mode)) throw new RangeError(`DATA_ARENA_UNKNOWN_MODE:${mode}`);
   const relayMode = mode === "RELAY";
+  // RELAY_3V3_PB_TRIAL_20261130 (opt-in, `?relay3v3=pb`): the 3v3 rules trial. "classic" keeps every rule as it was.
+  // Trial rules: a hit gives no blanket invulnerability (each move counts its own hits, both sides alike); a caught
+  // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
+  // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
+  const pbRules = relayMode && relayRules === "pb";
+  // The raising profile's walk factor per team member (productArenaProfile `speed`, 1..1.08); trial only.
+  const walkScaleOf = (id) => { const v = Number(relaySpeedScale?.[id]); return pbRules && Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.08) : 1; };
+  // After a knock-out the player has this long to pick who comes in; then the best matchup is sent (trial).
+  const KO_CHOOSE_SECONDS = 3;
   const survivalMode = mode === "SURVIVAL";
   const tournamentMode = mode === "TOURNAMENT" || relayMode;
   const moveFor = (id, ultimate = false) => {
@@ -164,7 +173,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     weather: { kind: null, remaining: 0, tickTimer: 0 },
     suddenDeath: { active: false, multiplier: 1 }, lastHit: null,
     time: 0, mode: "PLAY", phaseIndex: 0, phaseId: tournamentMode ? "DUEL" : survivalMode ? "SURVIVAL" : "WARMUP", warnedPhase: 0,
-    rivals: [], zones: [], puddles: [], shockwaves: [], groundSpikes: [], energyOrbs: [], energyOrbTimer: 10.5, tournament: null, relay: null,
+    rivals: [], zones: [], puddles: [], shockwaves: [], groundSpikes: [], beams: [], energyOrbs: [], energyOrbTimer: 10.5, tournament: null, relay: null,
     player, laser, mate, boss: null, enemies: [], projectiles: [], pickups: [], telegraphs: [], scans: [],
     pods: map.pods.map(([c, r]) => ({ id: nextId++, ...at([c, r]), hp: DATA_ARENA_GRID_RULES.podHp, respawn: 0, radius: 20 })),
     beacons: map.beacons.map(([c, r]) => ({ id: nextId++, ...at([c, r]), active: false, progress: 0, captured: false })),
@@ -232,12 +241,21 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function launch(body, dirX, dirY, speed) {
     if (!speed || (body === player && player.state !== "NORMAL")) return;
     if ((body.guardTimer ?? 0) > 0) return; // active Guard braces against knockback
+    if (pbRules && body.guardHold && state.time < body.guardHold.until) return; // ...and keeps bracing for the attack it caught
     body.kbx = (body.kbx ?? 0) + dirX * speed; body.kby = (body.kby ?? 0) + dirY * speed;
+  }
+
+  /** Trial guard hold: true when `actionId` is the attack this body's guard already caught. */
+  function guardHeld(body, actionId, dotSource = false) {
+    return pbRules && !dotSource && actionId != null && body.guardHold?.actionId === actionId && state.time < body.guardHold.until;
+  }
+  function holdGuard(body, actionId) {
+    if (pbRules && actionId != null) body.guardHold = { actionId, until: state.time + 0.6 };
   }
 
   /** Precision Active Guard (0.5 s brace, -65 % dmg, no knockback; 3.0 s miss CD; blocked in hitstun). */
   function tryStartGuard(body) {
-    if (!body || body.hp <= 0 || body.lunge) return false;
+    if (!body || body.hp <= 0 || body.lunge || body.beam) return false;
     if (body === player && player.state !== "NORMAL") return false;
     if ((body.guardTimer ?? 0) > 0 || (body.guardCooldown ?? 0) > 0 || (body.hitstun ?? 0) > 0) return false;
     if (body.cast) { removeTelegraph(`cast:${body.id}`); body.cast = null; }
@@ -703,7 +721,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   // ------------------------------------------------------------------ damage
-  function hurtPlayer(amount, source, x, y, { guardBreak = false } = {}) {
+  function hurtPlayer(amount, source, x, y, { guardBreak = false, actionId = null } = {}) {
     if (state.mode !== "PLAY" && state.mode !== "VICTORY_POSE") return false;
     if (player.state === "DOWNED" || player.state === "DEFEATED" || player.state === "FALLING") return false;
     if (player.state === "RIDING") { hurtMate(amount * DATA_ARENA_MATE.ride.damageShare, source, x, y); return true; }
@@ -749,7 +767,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         launch(foe, (foe.x - player.x) / d, (foe.y - player.y) / d, 300);
       }
     }
-    let guarded = player.guardTimer > 0 && source !== "BURN" && source !== "FIRE" && source !== "WATER";
+    const dotSource = source === "BURN" || source === "FIRE" || source === "WATER";
+    let guarded = player.guardTimer > 0 && !dotSource;
+    // Trial: a hit caught by the guard keeps it up for every later hit of the same attack (a whole combo or beam).
+    if (!guarded && guardHeld(player, actionId, dotSource)) guarded = true;
     if (guarded && guardBreak) {
       guarded = false;
       player.guardTimer = 0;
@@ -758,6 +779,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     } else if (guarded) {
       amount *= GUARD_RULES.damageScale;
       player.guardBlocked = true;
+      holdGuard(player, actionId);
       const gAng = Number.isFinite(x) && Number.isFinite(y) ? Math.atan2(player.y - y, player.x - x) : (player.facing > 0 ? Math.PI : 0);
       emit({ type: "GUARD_BLOCK", side: "player", amount: Math.round(amount), angle: gAng, x: player.x, y: player.y });
     }
@@ -774,7 +796,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     player.hp -= amount;
     chargeUlt(amount * DATA_ARENA_ENERGY.ultPerDamageTaken);
     state.stats.damageTaken += amount;
-    player.invulnerable = guarded ? Math.min(DATA_ARENA_PLAYER.hitInvulnerable, 0.12) : DATA_ARENA_PLAYER.hitInvulnerable;
+    // Trial: no blanket invulnerability after a hit; each move counts its own hits on each body (rivals never had it).
+    if (!pbRules) player.invulnerable = guarded ? Math.min(DATA_ARENA_PLAYER.hitInvulnerable, 0.12) : DATA_ARENA_PLAYER.hitInvulnerable;
     player.hitFlash = 0.2;
     player.hurtTimer = guarded ? 0.1 : 0.23;
     const hdx = player.x - (Number.isFinite(x) ? x : player.x - player.facing);
@@ -985,7 +1008,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (Math.hypot(input.moveX, input.moveY) > 0.25 && state.controlMode === "MANUAL") player.approach = null;
           else break;
         }
-        const speed = stat.speed * moveScale(player);
+        const speed = stat.speed * moveScale(player) * walkScaleOf(partner.id);
         const tx = input.moveX * speed, ty = input.moveY * speed;
         const k = Math.min(1, DT * 14);
         player.vx += (tx - player.vx) * k; player.vy += (ty - player.vy) * k;
@@ -1121,7 +1144,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   /** Apply damage from a kit attack to whatever body it struck. */
-  function strike(target, amount, cause, onHit, x = target.x, y = target.y, element = null, attackElement = null, isBasic = false, { guardBreak = false, moveId = null, move = null } = {}) {
+  function strike(target, amount, cause, onHit, x = target.x, y = target.y, element = null, attackElement = null, isBasic = false, { guardBreak = false, moveId = null, move = null, actionId = null } = {}) {
     // Owner 2026-10-29: an elemental hit uses the caster's taxonomy element on the dual ring (x1.5 / x0.75).
     const mult = relayMode && element ? taxonomyMultiplier(attackElement, target) : 1;
     amount *= mult;
@@ -1220,7 +1243,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       ? inferMoveAilment(moveId, element, attackElement, move, { isBasic })
       : null);
     if (target === player) {
-      const applied=hurtPlayer(amount, cause, x, y, { guardBreak });
+      const applied=hurtPlayer(amount, cause, x, y, { guardBreak, actionId });
       if (applied && relayMode) {
         relayAfterHit(player, amount, element, mult, x, y);
         for (const rx of reactions) {
@@ -1234,7 +1257,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return applied;
     }
     if (isRival(target)) {
-      const applied=damageRival(target, amount, cause, { guardBreak });
+      const applied=damageRival(target, amount, cause, { guardBreak, actionId });
       if(relayMode&&!applied)return false;
       if (relayMode) {
         if (isBasic) player.energy = Math.min(DATA_ARENA_RELAY.tpMax, player.energy + (DATA_ARENA_RELAY.basicTpGain ?? 5));
@@ -1365,7 +1388,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       else if (body !== state.boss) damageEnemy(body, dps, "FIRE");
     }
   }
-  const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0) ? 0 : 1 - (body.slow ?? 0))
+  const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0 || body.beam) ? 0 : 1 - (body.slow ?? 0))
     * ((body.paralyze ?? 0) > 0 ? AILMENT_RULES.paralyzeMoveScale : 1)
     * (body.cast ? (body === player ? DATA_ARENA_ENERGY.playerCastMove : DATA_ARENA_ENERGY.rivalCastMove) : 1)
     * (relayArena?.speedScale(body) ?? 1) * (body.hitstun > 0 ? 0 : 1) * (relayMode ? speedStageMultiplier(body.spdStage ?? 0) : 1);
@@ -1374,7 +1397,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
-    if (!move || caster.cast || caster.lunge || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || caster.recovery > 0))) return false;
+    if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || caster.recovery > 0))) return false;
     if ((caster.cooldowns[moveId] ?? 0) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
@@ -1553,6 +1576,20 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           emit({ type: "WEATHER_START", side, kind: wKind, duration: WEATHER_RULES.duration, x: caster.x, y: caster.y });
         }
       }
+      // Trial: a claw combo is a dash that swings only once it reaches the body; every swing lands where the claw is.
+      // A dash that misses swings at the air (MOVE_WHIFF) instead of landing hits from a distance.
+      if (pbRules && archetype === "FLURRY_COMBO" && move.type === "LUNGE") {
+        const n = Math.max(2, Math.min(5, v2.flurryHits || 3));
+        const share = 0.6 / (n - 1);
+        const comboHits = Array.from({ length: n }, (_, i) => i === 0 ? { share }
+          : i === n - 1 ? { dt: 0.14, share: 0.4, knock: 260 } : { dt: 0.11, share });
+        caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic: false, guardBreak: Boolean(traits?.guardBreak || v2?.guardBreak),
+          rebound: false, secondDash: false, knock: 0, passThrough: false, comboHits, standOff: 1.8, strikeDelay: 0,
+          dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance ?? 200, speed: move.speed ?? 920, width: move.width ?? 72,
+          damage: (move.damage ?? 24) * 1.25 * damageScale, hits: new Set(), flurry: true };
+        emit({ type: "FLURRY_START", side, artId: moveId, moveId, actionId, x: caster.x, y: caster.y, angle, approach: true });
+        return;
+      }
       if (archetype === "FLURRY_COMBO" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= (move.distance ?? 220) + 80) {
         const hits = v2.flurryHits || 3;
         const dmgPerHit = Math.max(8, ((move.damage ?? 24) * 1.15) / hits);
@@ -1599,6 +1636,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (archetype === "GRAB_SLAM" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= Math.max(280, move.distance ?? 280)) {
         caster.grabSlam = { moveId, phase: "RUSH", t: 0, damage: Math.max(30, (move.damage ?? 30) * 1.15), target: foe, arenaElement, attackElement };
         return;
+      }
+      // Trial: the lift takes only a body still standing in the circle drawn at the windup (a dash or a walk out of it
+      // escapes); the slam then lands on empty ground. Before, it lifted the foe wherever it had gone.
+      if (pbRules && archetype === "TELEKINESIS_SLAM" && foe && foe.hp > 0) {
+        const ring = (v2?.combatRadius ?? move.radius ?? 125) + (foe.radius ?? 20);
+        const escaped = distance(foe.x, foe.y, aimX, aimY) > ring || (foe.dashGrace ?? 0) > 0 || (foe.invulnerable ?? 0) > 0;
+        if (escaped) {
+          emit({ type: "MOVE_WHIFF", actionId, casterId: caster.id, team: caster.team, moveId, x: aimX, y: aimY, angle, ground: true });
+          return;
+        }
       }
       if (archetype === "TELEKINESIS_SLAM" && foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) <= 390) {
         caster.tkSlam = { moveId, phase: "LIFT", t: 0, damage: Math.max(28, (move.damage ?? 28) * 1.12), target: foe, arenaElement, attackElement };
@@ -1686,6 +1733,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const side = caster === player ? "player" : "rival";
       if (state.hazards) { state.hazards.player = 0; state.hazards.rival = 0; }
       emit({ type: "HAZARD_CLEARED", side, moveId, x: caster.x, y: caster.y });
+      return;
+    }
+    if (pbRules && !isBasic && isTrialBeam(moveId, move, v2)) {
+      startBeam(caster, move, moveId, angle, { actionId, arenaElement, attackElement, damageScale, guardBreak: v2GuardBreak });
       return;
     }
     if (move.burstShots && move.type === "BOLT") {
@@ -2222,7 +2273,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * 2.6;
     if (distance(target.x, target.y, caster.x, caster.y) <= reach) {
       const before = events.length, oldHp = target.hp;
-      const landed = strike(target, lunge.damage * h.share, "LUNGE", null, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { moveId: lunge.moveId });
+      const landed = strike(target, lunge.damage * h.share, "LUNGE", null, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { moveId: lunge.moveId, actionId: lunge.actionId });
       if (landed) {
         confirmMoveContact(before, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), { hitIndex: combo.i, final: last });
         const finalKnock = last && relayMode && !lunge.pinTarget ? Math.max(h.knock ?? 0, 420) : (h.knock ?? 0);
@@ -2286,7 +2337,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const beforeContact = events.length, oldHp = target.hp;
         const wasGuarded = relayMode && (target.guardTimer ?? 0) > 0 && !lunge.guardBreak;
         const comboHits = relayMode ? lunge.comboHits : null;
-        const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId });
+        const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { actionId: lunge.actionId, guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId });
         if (hit) confirmMoveContact(beforeContact, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), comboHits ? { hitIndex: 0, final: false } : null);
         if(relayMode&&!hit)continue;
         if (wasGuarded) {
@@ -2341,6 +2392,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           return;
         }
       }
+      if (pbRules && !lunge.isBasic && !targetsFor(caster.team).some((t) => lunge.hits.has(t.id)))
+        emit({ type: "MOVE_WHIFF", actionId: lunge.actionId, casterId: caster.id, team: caster.team, moveId: lunge.moveId, x: caster.x, y: caster.y, angle: Math.atan2(lunge.dirY, lunge.dirX) });
       caster.lunge = null;
       if (caster === player && grid.surfaceAt(player.x, player.y) === "WATER") startFall();
     }
@@ -2383,7 +2436,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (d > zone.radius + (target.radius ?? 20) * 0.5) continue;
         if (target === player && player.dashGrace > 0) { perfectDodge(zone.x, zone.y); continue; }
         if(relayMode&&!hasSight(zone.x,zone.y,target.x,target.y))continue;
-        strike(target, zone.damage, "ZONE", zone.evolvedStatus ?? zoneStatus(zone.move), zone.x, zone.y, zone.arenaElement, zone.canonicalElement ?? zone.attackElement, false, { guardBreak: Boolean(zone.guardBreak), moveId: zone.moveId, move: zone.move });
+        strike(target, zone.damage, "ZONE", zone.evolvedStatus ?? zoneStatus(zone.move), zone.x, zone.y, zone.arenaElement, zone.canonicalElement ?? zone.attackElement, false, { actionId: zone.actionId ?? null, guardBreak: Boolean(zone.guardBreak), moveId: zone.moveId, move: zone.move });
         if (zone.vortexLift) {
           target.vortexHeld = 0;
           const ox = d > 1 ? (target.x - zone.x) / d : Math.cos(zone.angle ?? 0);
@@ -2947,7 +3000,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (distance(target.x, target.y, projectile.x, projectile.y) > (target.radius ?? 20) + projectile.radius) continue;
       projectile.hits.add(target.id);
       const beforeContact = events.length, oldHp = target.hp;
-      const applied=strike(target, projectile.damage, "SKILL", projectile.onHit, projectile.x, projectile.y, projectile.arenaElement, projectile.attackElement, projectile.isBasic, { guardBreak: Boolean(projectile.guardBreak), moveId: projectile.moveId });
+      const applied=strike(target, projectile.damage, "SKILL", projectile.onHit, projectile.x, projectile.y, projectile.arenaElement, projectile.attackElement, projectile.isBasic, { actionId: projectile.actionId ?? null, guardBreak: Boolean(projectile.guardBreak), moveId: projectile.moveId });
       if(relayMode&&!applied)return;
       // A shot pushes what it hits along its flight (PB: nearly every hit slides the body back;
       // 2026-11-26 blind review: "the promised knockback never happens"). Basics give a small shove.
@@ -2975,6 +3028,129 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   //  - a wave swallows ordinary shots;
   //  - otherwise the larger shot survives (a piercing one spends a pierce);
   //    equal shots trade and both vanish.
+  // ------------------------------------------------------------------ beams (trial)
+  // RELAY_3V3_PB_TRIAL_20261130: a sustained beam. It grows from the caster at the move's speed to its range, stops on
+  // the first body or cover it meets, and hits that body every 0.1 s, pushing it along the beam. The caster stands
+  // while it fires. Two opposing beams that meet stop at the meeting point and push it towards the weaker caster
+  // (more damage wins ground); while they clash neither reaches a body. A beam pushed back onto its own caster ends.
+  const BEAM_TICK = 0.1;
+  const TRIAL_BEAM_MOVES = new Set(["pb-100", "pb-113"]);
+  function isTrialBeam(moveId, move, v2) {
+    return move?.type === "BOLT" && v2?.v2Archetype === "STREAM_BEAM" && TRIAL_BEAM_MOVES.has(moveId);
+  }
+  function beamOrigin(beam) {
+    const c = beam.caster;
+    return { x: c.x + beam.dirX * ((c.radius ?? 20) + 8), y: c.y + beam.dirY * ((c.radius ?? 20) + 8) };
+  }
+  function startBeam(caster, move, moveId, angle, { actionId, arenaElement, attackElement, damageScale, guardBreak }) {
+    const duration = move.beamSeconds ?? 0.8;
+    const ticks = Math.max(1, Math.round(duration / BEAM_TICK));
+    const beam = { id: nextId++, actionId, moveId, team: caster.team, casterId: caster.id, caster, angle,
+      dirX: Math.cos(angle), dirY: Math.sin(angle), len: 0, maxLen: move.range ?? 420, speed: Math.max(900, move.speed ?? 1180),
+      width: clamp((move.radius ?? 11) * 2.2, 18, 34), t: 0, duration, tickTimer: 0, ticks: 0,
+      tickDamage: (move.damage ?? 24) * damageScale * 1.15 / ticks, power: move.damage ?? 24, knock: 110,
+      arenaElement, attackElement, guardBreak: Boolean(guardBreak), clash: null, contact: null, recovery: move.recovery ?? 0.22 };
+    beam.o = beamOrigin(beam);
+    caster.beam = beam; caster.vx = caster.vy = 0;
+    state.beams.push(beam);
+    emit({ type: "BEAM_START", beamId: beam.id, actionId, casterId: caster.id, team: caster.team, moveId, x: caster.x, y: caster.y, angle, range: beam.maxLen, width: beam.width, duration });
+  }
+  function endBeam(beam, reason) {
+    beam.dead = true;
+    if (beam.caster.beam === beam) { beam.caster.beam = null; if (beam.caster.hp > 0) beam.caster.recovery = Math.max(beam.caster.recovery ?? 0, beam.recovery); }
+    if (beam.clash) {
+      const other = beam.clash.other;
+      other.clash = null;
+      emit({ type: "BEAM_CLASH_END", beamId: beam.id, winnerTeam: reason === "OVERPOWERED" ? other.team : null, x: beam.clash.x, y: beam.clash.y });
+      beam.clash = null;
+    }
+    emit({ type: "BEAM_END", beamId: beam.id, actionId: beam.actionId, casterId: beam.casterId, team: beam.team, moveId: beam.moveId, reason });
+  }
+  // Distance along the beam to the first cover in its way.
+  function beamCoverLimit(o, beam, len) {
+    if (hasSight(o.x, o.y, o.x + beam.dirX * len, o.y + beam.dirY * len)) return len;
+    let lo = 0, hi = len;
+    for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (hasSight(o.x, o.y, o.x + beam.dirX * mid, o.y + beam.dirY * mid)) lo = mid; else hi = mid; }
+    return lo;
+  }
+  function beamFirstBody(beam, o, len) {
+    let best = null, bestAlong = Infinity;
+    for (const target of targetsFor(beam.team)) {
+      if (!target || target.hp <= 0) continue;
+      const r = target.radius ?? 20, rx = target.x - o.x, ry = target.y - o.y, along = rx * beam.dirX + ry * beam.dirY;
+      if (along < -r || along > len + r) continue;
+      if (Math.abs(rx * beam.dirY - ry * beam.dirX) > beam.width / 2 + r) continue;
+      if (along < bestAlong) { best = target; bestAlong = along; }
+    }
+    return best ? { target: best, along: Math.max(0, bestAlong - (best.radius ?? 20) * 0.6) } : null;
+  }
+  function updateBeams() {
+    if (!state.beams.length) return;
+    for (const beam of state.beams) {
+      const c = beam.caster;
+      if (beam.dead) continue;
+      if (c.hp <= 0 || (isRival(c) && !c.active) || state.tournament?.status !== "FIGHT") { endBeam(beam, "CASTER_DOWN"); continue; }
+      beam.t += DT;
+      if (beam.t >= beam.duration) { endBeam(beam, "DONE"); continue; }
+      beam.o = beamOrigin(beam);
+      if (!beam.clash) beam.len = Math.min(beam.maxLen, beam.len + beam.speed * DT);
+      beam.len = beamCoverLimit(beam.o, beam, beam.len);
+    }
+    // Clash: opposing beams that meet hold at the meeting point, which drifts towards the weaker caster.
+    const live = state.beams.filter((b) => !b.dead);
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j];
+      if (a.team === b.team || a.clash || b.clash || a.dirX * b.dirX + a.dirY * b.dirY > -0.3) continue;
+      const aTip = { x: a.o.x + a.dirX * a.len, y: a.o.y + a.dirY * a.len }, bTip = { x: b.o.x + b.dirX * b.len, y: b.o.y + b.dirY * b.len };
+      const reach = (a.width + b.width) / 2;
+      const meet = pointSegmentDistance(aTip.x, aTip.y, b.o.x, b.o.y, bTip.x, bTip.y) <= reach
+        || pointSegmentDistance(bTip.x, bTip.y, a.o.x, a.o.y, aTip.x, aTip.y) <= reach;
+      if (!meet) continue;
+      const x = (aTip.x + bTip.x) / 2, y = (aTip.y + bTip.y) / 2;
+      a.clash = { other: b, x, y }; b.clash = { other: a, x, y };
+      emit({ type: "CLASH", rule: "BEAM_CLASH", x, y, beams: [a.id, b.id], teams: [a.team, b.team] });
+    }
+    for (const beam of live) {
+      if (beam.dead || !beam.clash) continue;
+      const other = beam.clash.other;
+      if (other.dead) { beam.clash = null; continue; }
+      if (beam.id > other.id) continue; // each pair once
+      const k = beam.clash;
+      const diff = beam.power - other.power;
+      const weaker = diff > 0 ? other : diff < 0 ? beam : null;
+      if (weaker) {
+        const push = (50 + 5 * Math.abs(diff)) * DT, wo = weaker.o;
+        const d = distance(k.x, k.y, wo.x, wo.y) || 1;
+        k.x += (wo.x - k.x) / d * Math.min(push, d); k.y += (wo.y - k.y) / d * Math.min(push, d);
+      }
+      other.clash.x = k.x; other.clash.y = k.y;
+      for (const b of [beam, other]) b.len = Math.max(0, (k.x - b.o.x) * b.dirX + (k.y - b.o.y) * b.dirY);
+      if (weaker && weaker.len <= 24) endBeam(weaker, "OVERPOWERED");
+    }
+    // Damage: a beam that is not clashing strikes the first body on it every 0.1 s and stops there.
+    for (const beam of live) {
+      if (beam.dead || beam.clash) { beam.contact = null; continue; }
+      const first = beamFirstBody(beam, beam.o, beam.len);
+      if (!first) { beam.contact = null; continue; }
+      const { target } = first;
+      beam.len = Math.min(beam.len, first.along);
+      beam.contact = { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len, targetId: target.id };
+      beam.tickTimer -= DT;
+      if (beam.tickTimer > 0) continue;
+      beam.tickTimer += BEAM_TICK;
+      if (target === player && (player.dashGrace > 0 || player.invulnerable > 0)) continue; // a dash goes through the beam
+      const before = events.length, oldHp = target.hp;
+      const landed = strike(target, beam.tickDamage, "BEAM", null, beam.contact.x, beam.contact.y, beam.arenaElement, beam.attackElement, false,
+        { guardBreak: beam.guardBreak, moveId: beam.moveId, actionId: beam.actionId });
+      if (landed) {
+        confirmMoveContact(before, oldHp, target, { moveId: beam.moveId, actionId: beam.actionId, id: beam.id }, beam.casterId, beam.contact.x, beam.contact.y, beam.angle, { hitIndex: beam.ticks, beam: true });
+        launch(target, beam.dirX, beam.dirY, beam.knock);
+        beam.ticks++;
+      }
+    }
+    state.beams = state.beams.filter((b) => !b.dead);
+  }
+
   function relayClash() {
     const shots = state.projectiles;
     for (let i = 0; i < shots.length; i++) {
@@ -3136,6 +3312,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (near && player.dashGrace > 0) perfectDodge(projectile.x, projectile.y);
         if (hitsPlayerBody(projectile.x, projectile.y, projectile.radius)) {
           if (player.dashGrace > 0 && player.state !== "RIDING") continue; // passes through the dash
+          if (pbRules) {
+            // Trial: a shot strikes each body once (a wave keeps rolling through) and goes through the same
+            // strike rules as the player's own shots (element ring, weather, abilities, guard hold).
+            projectile.hits ??= new Set();
+            if (projectile.hits.has(player.id)) continue;
+            const beforeContact = events.length, oldHp = player.hp;
+            const ailment = projectile.onHit ?? null;
+            const landed = strike(player, projectile.damage, projectile.kind, ailment, projectile.x, projectile.y, projectile.arenaElement ?? null, projectile.attackElement ?? null, Boolean(projectile.isBasic),
+              { guardBreak: Boolean(projectile.guardBreak), moveId: projectile.moveId ?? null, actionId: projectile.actionId ?? null });
+            projectile.hits.add(player.id);
+            if (landed) {
+              confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx));
+              if (projectile.knockback) { const v = Math.hypot(projectile.vx, projectile.vy) || 1; launch(player, projectile.vx / v, projectile.vy / v, projectile.kind === "WAVE" ? DATA_ARENA_ENERGY.launch.WAVE : projectile.knockback); }
+            }
+            if (projectile.kind !== "WAVE" && (projectile.pierce ?? 0) <= 0) { projectile.dead = true; if (landed) terrainEffect(projectile); }
+            break;
+          }
           const mult = relayMode && projectile.arenaElement ? taxonomyMultiplier(projectile.attackElement, player) : 1;
           const beforeContact = events.length, oldHp = player.hp;
           if (hurtPlayer(projectile.damage * mult, projectile.kind, projectile.x, projectile.y, { guardBreak: Boolean(projectile.guardBreak) })) {
@@ -3612,7 +3805,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       threatSeen: new Set(), wantsCover: false, field: createFlowField(grid, "walker"), attackDelay: 0.8 };
   }
 
-  function damageRival(rival, amount, cause, { guardBreak = false } = {}) {
+  function damageRival(rival, amount, cause, { guardBreak = false, actionId = null } = {}) {
     if (rival.hp <= 0 || !rival.active) return false;
     if (rival.invulnerable > 0 && cause !== "BURN") return false;
     if (relayMode && rival.decoy && rival.decoy.hp > 0 && cause !== "BURN" && cause !== "WATER" && cause !== "WEATHER") {
@@ -3649,6 +3842,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
     }
     let guarded = (rival.guardTimer ?? 0) > 0 && cause !== "BURN" && cause !== "WATER";
+    if (!guarded && guardHeld(rival, actionId, cause === "BURN" || cause === "WATER" || cause === "FIRE")) guarded = true;
     if (guarded && guardBreak) {
       guarded = false;
       rival.guardTimer = 0;
@@ -3657,6 +3851,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     } else if (guarded) {
       amount *= GUARD_RULES.damageScale;
       rival.guardBlocked = true;
+      holdGuard(rival, actionId);
       const gAng = Math.atan2(rival.y - player.y, rival.x - player.x);
       emit({ type: "GUARD_BLOCK", side: "rival", amount: Math.round(amount), angle: gAng, x: rival.x, y: rival.y });
     }
@@ -3764,6 +3959,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Review stage (loopback move filming only): a held rival is a training dummy that
     // stands still and still takes knockback. Never set in play.
     if (state.reviewHoldRivals === true) { rival.vx = rival.vy = 0; stepKnock(rival); return; }
+    // Review and tests only: a puppet rival makes no decisions but finishes the moves it is given (cast, dash, beam).
+    if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, rival.tier.energyRegen); if (!rival.lunge) stepKnock(rival); return; }
     const diff = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
     tickKit(rival, rival.tier.energyRegen);
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
@@ -3818,7 +4015,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
     }
-    if (rival.lunge || rival.flurry || rival.backstab || rival.approach) return;
+    if (rival.lunge || rival.flurry || rival.backstab || rival.approach || rival.beam) return;
     // Position: PbRank decision cadence + objective/orb priority + corner-waypoint obstacle pathing + spacing/strafing!
     rival.goalTimer -= DT;
     if (rival.goalTimer <= 0 || !rival.goal) {
@@ -3979,6 +4176,31 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
    *    a priority Trainer Callout (`CALLED_MOVE`) that fires as soon as the fighter is free.
    *  - COMMANDER: AI handles movement, dodging, and guarding; only the player casts moves.
    */
+  // Why a called move cannot go once the current attack ends: cooldown or TP (busy, range and sight do not refuse a call).
+  function callRefusal(moveId) {
+    const move = moveFor(moveId);
+    if (!move) return "UNKNOWN";
+    if ((player.cooldowns[moveId] ?? 0) > 0) return "COOLDOWN";
+    if (player.energy < (move.energy ?? 0)) return "TP";
+    return null;
+  }
+  /** HUD state of one kit move: READY, QUEUED, BUSY (another attack is on), COOLDOWN, TP, RANGE or SIGHT. */
+  function moveHudState(moveId, slot) {
+    const move = moveFor(moveId);
+    if (!move) return "UNKNOWN";
+    const called = player.ai?.calledMove;
+    if ((called && called.kind === "SLOT" && called.slot === slot) || (kitBuffer && kitBuffer.cast === slot)) return "QUEUED";
+    if ((player.cooldowns[moveId] ?? 0) > 0) return "COOLDOWN";
+    if (player.energy < (move.energy ?? 0)) return "TP";
+    if (player.cast || player.lunge || player.beam || (player.recovery ?? 0) > 0 || player.state !== "NORMAL") return "BUSY";
+    const foe = state.rivals[0];
+    if (foe && foe.hp > 0) {
+      const d = distance(player.x, player.y, foe.x, foe.y);
+      if (d > computeMoveReach(move) + (foe.radius ?? 20)) return "RANGE";
+      if (!hasSight(player.x, player.y, foe.x, foe.y) && move.type !== "NOVA" && move.type !== "BARRIER") return "SIGHT";
+    }
+    return "READY";
+  }
   function computePlayerAutoInput(rawInput) {
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;
@@ -3992,8 +4214,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         emit({ type: "TRAINER_CALLOUT", moveId: player.kit.ultimate, ultimate: true, x: player.x, y: player.y });
       } else if (Number.isInteger(rawInput.cast) && rawInput.cast >= 0 && rawInput.cast < kitMoveIds(player).length) {
         const mid = kitMoveIds(player)[rawInput.cast];
-        ai.calledMove = { kind: "SLOT", slot: rawInput.cast, moveId: mid, left: 1.6 };
-        emit({ type: "TRAINER_CALLOUT", moveId: mid, ultimate: false, x: player.x, y: player.y });
+        const why = pbRules ? callRefusal(mid) : null;
+        if (why) emit({ type: "CAST_REFUSED", moveId: mid, slot: rawInput.cast, reason: why, x: player.x, y: player.y });
+        else {
+          ai.calledMove = { kind: "SLOT", slot: rawInput.cast, moveId: mid, left: 1.6 };
+          emit({ type: "TRAINER_CALLOUT", moveId: mid, ultimate: false, x: player.x, y: player.y });
+        }
       } else if (rawInput.fire) {
         const basicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? null;
         if (basicId) {
@@ -4269,9 +4495,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     return false;
   }
+  // The bench member that fares best against the active rival: its hits on the rival over the rival's hits on it, by HP.
+  function relayAutoPickSlot(bench) {
+    const rival = state.rivals[0];
+    if (!rival) return bench[0]?.i ?? null;
+    const rivalEl = attackElementOf(rival, rival.basic ?? 'relaySlash');
+    let best = null, bestScore = -Infinity;
+    for (const { entry, i } of bench) {
+      const basicId = RELAY_ACTION_PROFILES[entry.partnerId]?.basic ?? 'relaySlash';
+      const out = taxonomyMultiplier(attackElementOf(entry, basicId), rival), inc = taxonomyMultiplier(rivalEl, entry);
+      const score = (out / Math.max(0.25, inc)) * (0.5 + 0.5 * entry.hp / entry.maxHp);
+      if (score > bestScore + 1e-9) { best = i; bestScore = score; }
+    }
+    return best;
+  }
   function switchRelayPlayer(forced = false, targetSlot = null) {
     const relay = state.relay;
-    if (!relay || (!forced && (relay.switchCooldown > 0 || player.state !== 'NORMAL' || player.cast || player.lunge || player.recovery > 0))) return false;
+    if (!relay || (!forced && (relay.switchCooldown > 0 || player.state !== 'NORMAL' || player.cast || player.lunge || player.beam || player.recovery > 0))) return false;
     let index = -1;
     if (Number.isInteger(targetSlot) && targetSlot >= 0 && targetSlot < relay.team.length && targetSlot !== relay.active && relay.team[targetSlot].hp > 0) {
       index = targetSlot;
@@ -4476,7 +4716,22 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (relay.playerDownAt === null) relay.fainted = (relay.fainted ?? 0) + 1;
       relay.playerDownAt ??= state.time;
       player.cast = player.lunge = player.action = null; removeTelegraph(`cast:${player.id}`);
-      if (state.time - relay.playerDownAt >= DATA_ARENA_RELAY.knockoutSeconds) switchRelayPlayer(true);
+      if (pbRules) {
+        // Trial: the player picks who comes in (the bench keys); after KO_CHOOSE_SECONDS the best matchup goes in.
+        const bench = relay.team.map((entry, i) => ({ entry, i })).filter(({ entry, i }) => i !== relay.active && entry.hp > 0);
+        const wait = state.time - relay.playerDownAt;
+        if (bench.length > 1) {
+          if (!relay.choosing) emit({ type: 'RELAY_CHOOSE', slots: bench.map(({ i }) => i), seconds: KO_CHOOSE_SECONDS });
+          relay.choosing = { left: Math.max(0, KO_CHOOSE_SECONDS - wait), slots: bench.map(({ i }) => i), autoSlot: relayAutoPickSlot(bench) };
+        }
+        const picked = relay.chosenSlot ?? null;
+        const ready = bench.length <= 1 ? wait >= DATA_ARENA_RELAY.knockoutSeconds : (picked !== null && wait >= 0.6) || wait >= KO_CHOOSE_SECONDS;
+        if (ready && bench.length) {
+          const slot = picked ?? relay.choosing?.autoSlot ?? bench[0].i;
+          relay.choosing = null; relay.chosenSlot = null;
+          switchRelayPlayer(true, slot);
+        }
+      } else if (state.time - relay.playerDownAt >= DATA_ARENA_RELAY.knockoutSeconds) switchRelayPlayer(true);
     }
     if (rival.hp <= 0) {
       relay.enemyDownAt ??= state.time;
@@ -4553,6 +4808,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     t.status = 'KO'; t.timer = 1.3;
     player.cast = player.lunge = player.action = null; state.rivals[0].active = false;
     state.projectiles.length = state.zones.length = state.telegraphs.length = 0;
+    for (const beam of state.beams) beam.caster.beam = null;
+    state.beams.length = 0;
     if (t.winner === 'player') state.score += 1500;
     emit({ type: 'RELAY_END', winner: t.winner, reason: timedOut ? 'TIME' : 'KO' });
   }
@@ -4633,7 +4890,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (input.controlMode) state.controlMode = input.controlMode;
     if (relayMode && state.tournament.status === 'FIGHT' && input.switchPartner) {
       const targetSlot = Number.isInteger(input.switchPartner) ? input.switchPartner - 1 : null;
-      switchRelayPlayer(false, targetSlot);
+      if (pbRules && state.relay.choosing) {
+        const pick = Number.isInteger(targetSlot) ? state.relay.team[targetSlot] : null;
+        if (pick && pick.hp > 0 && targetSlot !== state.relay.active) state.relay.chosenSlot = targetSlot;
+      } else switchRelayPlayer(false, targetSlot);
     }
     // The player's call for a READY burst.
     if (relayMode && (input.burst || input.overLimit)) { const ready = burstOfBody(player); if (ready?.phase === 'READY') { ready.requested = true; ready.overLimit = input.overLimit; } }
@@ -4685,6 +4945,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     updateGroundSpikes();
     updateSurfacePatches();
     updateProjectiles();
+    if (pbRules) updateBeams();
     if (relayMode) relayClash();
     updateTelegraphs();
     const gridEvents = [];
@@ -4818,7 +5079,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       spawnSurfacePatch, triggerSurfaceReactionAt, tryTransformVortexAt, reactAndShatterWall }),
     choose,
     setControlMode(nextMode) {
-      state.controlMode = normalizeControlMode(nextMode);
+      const next = normalizeControlMode(nextMode);
+      if (pbRules && next !== state.controlMode) { if (player.ai) player.ai.calledMove = null; kitBuffer = null; }
+      state.controlMode = next;
       emit({ type: "CONTROL_MODE", controlMode: state.controlMode });
       return state.controlMode;
     },
@@ -4831,6 +5094,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     getAiDifficulty: () => state.aiDifficulty,
     /** Review stage only (loopback move filming): hold every rival still as a training dummy. */
     reviewHoldRivals(on) { state.reviewHoldRivals = Boolean(on); return state.reviewHoldRivals; },
+    /** Review and tests only: rivals stop deciding but still play out the moves they are handed (internals.beginCast). */
+    reviewPuppetRivals(on) { state.reviewPuppetRivals = Boolean(on); return state.reviewPuppetRivals; },
     setAiSettings(partial) {
       state.aiSettings = normalizeAiSettings({ ...state.aiSettings, ...(partial ?? {}) });
       emit({ type: "AI_SETTINGS", aiSettings: { ...state.aiSettings } });
@@ -4915,6 +5180,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           circle: { cx: Math.round(state.survival.circle.cx), cy: Math.round(state.survival.circle.cy), radius: Math.round(state.survival.circle.radius) },
           tamers: state.survival.tamers.map((t) => ({ index: t.index, fate: t.fate, state: t.state, by: t.by })) } : null,
         relay: relayMode ? { active: state.relay.active, switchCooldown: state.relay.switchCooldown, enemyIndex: state.relay.enemyIndex,
+          rules: pbRules ? "pb" : "classic",
+          choosing: state.relay.choosing ? { left: Math.round(state.relay.choosing.left * 10) / 10, slots: [...state.relay.choosing.slots], autoSlot: state.relay.choosing.autoSlot, chosen: state.relay.chosenSlot ?? null } : null,
+          moveStates: pbRules ? player.kit.moves.map((id, slot) => moveHudState(id, slot)) : null,
+          beams: state.beams.map((b) => ({ id: b.id, team: b.team, casterId: b.casterId, moveId: b.moveId, x0: Math.round(b.o?.x ?? b.caster.x), y0: Math.round(b.o?.y ?? b.caster.y),
+            x1: Math.round((b.o?.x ?? b.caster.x) + b.dirX * b.len), y1: Math.round((b.o?.y ?? b.caster.y) + b.dirY * b.len), width: b.width, clash: Boolean(b.clash), contact: Boolean(b.contact), age: Math.round(b.t * 100) / 100, duration: b.duration })),
           controlMode: state.controlMode,
           suddenDeath: { active: state.suddenDeath.active, multiplier: state.suddenDeath.multiplier },
           matchups: evaluateMoveMatchups({
