@@ -11,6 +11,8 @@
 //  * gentle dynamic zoom: wider while threats crowd in or the guardian is up;
 //  * duel framing: with an opponent given, centre between the two (biased to the
 //    player) and widen just enough that both stay on screen;
+//  * overview (Owner 2026-12-01, PB: 「一開始是全景」): while the round intro runs the whole arena is shown, then
+//    the view eases in to the fighters over ~1.4 s instead of snapping;
 //  * trauma shake for close impacts, off with reduced motion or "shake off";
 //  * HUD insets (screen px covered at the top, bottom, left and right, e.g. the touch pad): the bodies are framed in the
 //    free window between them; top and bottom the view may run past the art by the inset (a deck or bar covers it),
@@ -28,7 +30,8 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
 
 export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null } = {}) {
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
-  let boostScale = 1, boostTimer = 0, boostDuration = 0.45;
+  let boostScale = 1, boostTimer = 0, boostDuration = 0.45, settle = 0;
+  const SETTLE_SECONDS = 1.4;
   let shakeEnabled = Boolean(shake) && !reducedMotion;
   return Object.freeze({
     setShake(enabled) { shakeEnabled = Boolean(enabled) && !reducedMotion; if (!shakeEnabled) trauma = 0; },
@@ -44,7 +47,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null }) {
+    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false }) {
       const hudTop = insets && !spectator ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = insets && !spectator ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
       const hudLeft = insets && !spectator ? clamp(insets.left ?? 0, 0, viewport.width * 0.4) : 0;
@@ -77,9 +80,19 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const env = Math.sin(clamp(boostTimer / boostDuration, 0, 1) * Math.PI * 0.5);
         wanted *= 1 + (boostScale - 1) * env;
       }
+      if (overview) {
+        // The whole arena in the free band (no wider than the art can fill when the view must be covered).
+        const art = artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight };
+        const bandW = Math.max(160, viewport.width - hudLeft - hudRight), bandH = Math.max(120, viewport.height - hudTop - hudBottom);
+        wanted = Math.min(bandW / art.width, bandH / art.height);
+        focusX = art.x + art.width / 2 + ((hudRight - hudLeft) / 2) / wanted;
+        focusY = art.y + art.height / 2 + ((hudBottom - hudTop) / 2) / wanted;
+        settle = SETTLE_SECONDS;
+      } else if (settle > 0) settle = Math.max(0, settle - dtSec);
+      const easing = settle > 0 && !overview;
       if(cover)wanted=Math.max(wanted,viewport.width/worldWidth,viewport.height/worldHeight);
       if (zoom === null) zoom = wanted;
-      else zoom += (wanted - zoom) * battleFxApproach(dtMs, reducedMotion ? 1400 : (boostTimer > 0 ? 220 : 520));
+      else zoom += (wanted - zoom) * battleFxApproach(dtMs, reducedMotion ? 1400 : easing ? 900 : (boostTimer > 0 ? 220 : 520));
       if(cover)zoom=Math.max(zoom,viewport.width/worldWidth,viewport.height/worldHeight);
       const look = (reducedMotion ? 0.18 : 0.34) * (spectator ? 0.2 : opponent ? 0.45 : 1);
       let lx = clamp(velocity.x * look, -170, 170), ly = clamp(velocity.y * look, -130, 130);
@@ -88,11 +101,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         lx += clamp((aim.x - target.x) * aimWeight, -110, 110);
         ly += clamp((aim.y - target.y) * aimWeight, -90, 90);
       }
-      const k = battleFxApproach(dtMs, reducedMotion ? 260 : 140);
+      const k = battleFxApproach(dtMs, reducedMotion ? 260 : overview || easing ? 420 : 140);
+      if (overview) { lx = ly = 0; }
       x += (focusX + lx - x) * k; y += (focusY + ly - y) * k;
       const halfW = viewport.width / (2 * zoom), halfH = viewport.height / (2 * zoom);
       // Keep the player well inside the frame even when the follow lags a dash (spectator frames both sides neutrally).
-      if (!spectator || !opponent) {
+      if ((!spectator || !opponent) && !overview && !easing) {
         const boxW = halfW * 0.62, boxH = halfH * 0.58;
         x = clamp(x, target.x - boxW, target.x + boxW); y = clamp(y, target.y - boxH, target.y + boxH);
       }
