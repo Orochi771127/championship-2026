@@ -1,0 +1,91 @@
+{
+  "id": "art:characters:field-minions-cc0:r1",
+  "rightsStatus": "LICENSED",
+  "license": "CC0-1.0",
+  "licenseFile": "assets/production/characters/field-minions-cc0-r1/LICENSE.txt",
+  "provenance": "Third-party pixel art released under CC0 1.0 by pixel-boy (itch.io page https://pixel-boy.itch.io/ninja-adventure-asset-pack, asset pack v2, downloaded 2026-12-01 through the free download). Copied unchanged: no recolour, no edit. Attribution is not required; the source is recorded here.",
+  "sourceArchive": {
+    "file": "Ninja Adventure - Asset Pack.zip",
+    "bytes": 94022790,
+    "sha256": "95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15"
+  },
+  "ownerApproval": "Owner 2026-12-01: asked for plain fodder monsters in a style near ours (「有沒有那種很平凡的小怪能拿來用」), approved downloading for a trial and then 「好照這樣做」 for the recommendation: these as the world map's minions, elites and bosses stay the game's own partners.",
+  "aiGenerated": false,
+  "scope": "World map survival mode minions only (field fodder). Not partners, not capturable, not shown in the Dex.",
+  "layout": {
+    "cell": [
+      16,
+      16
+    ],
+    "columns": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "rows": "four walking frames, the first also stands",
+    "worldPxPerArtPx": 2
+  },
+  "files": [
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/slime.png",
+      "key": "slime",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ed2f8eba4550cf54476ab3eb9d36eaf4feb2462e5dc01c7223567c40a261b971",
+      "source": "Actor/Monster/Slime/Slime.png"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mushroom.png",
+      "key": "mushroom",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "21e40fad5ef2a0ddff9ef3f131341697a1bc6858741e7e4d72a713bf33ff3921",
+      "source": "Actor/Monster/Mushroom/mushroom.png"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/mole.png",
+      "key": "mole",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "368cb529700b3aa2a0f429d031fa7e6863ea22cf49c1711f8cd59169eca83819",
+      "source": "Actor/Monster/Mole/Mole.png"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/racoon.png",
+      "key": "racoon",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "5773470304490e06b65f96fc86209ef08195b063a90fae9c6aca6df80cba3390",
+      "source": "Actor/Monster/Racoon/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/snake.png",
+      "key": "snake",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ae74cfa2a1ad659c3fd5b602fa6a10a3b845c2dea33b96c0dd9990c8f88c0f9a",
+      "source": "Actor/Monster/Snake/Snake.png"
+    },
+    {
+      "path": "assets/production/characters/field-minions-cc0-r1/beast.png",
+      "key": "beast",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60",
+      "source": "Actor/Monster/Beast/Beast.png"
+    }
+  ]
+}
