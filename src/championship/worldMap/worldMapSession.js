@@ -133,7 +133,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   // Supplies, the card hand, the trip level and the news lines (worldHud.js).
   const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
-  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null;
+  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
   let loadout = {}, tripId = null, settled = false;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
@@ -160,8 +160,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (stage) stage.app.ticker.remove(tick);
     removeInput();
     scene?.dispose(); scene = null;
-    for (const bundle of bundles.values()) bundle.dispose?.();
-    bundles.clear();
+    zoneLife?.end(); zoneLife = null;
+    for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
     fodderSheets.clear();
@@ -190,13 +190,36 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
 
   // ---- Art ----------------------------------------------------------------------------------
+  // Each character's art has its own lifetime: released when no zone needs it any more (a trip of
+  // sixteen zones would otherwise keep every species it ever met: batch 2's soak, 166 files). Aborting
+  // its signal also unloads its scoped textures; the trip's own signal ends them all.
+  const bundleLives = new Map(), partnerSpecies = new Set();
+  function linkedLife() {
+    const life = new AbortController(), stop = () => life.abort();
+    signal.addEventListener('abort', stop, { once: true });
+    return { life, end() { signal.removeEventListener('abort', stop); life.abort(); } };
+  }
   async function bundleFor(speciesId) {
     if (bundles.has(speciesId)) return bundles.get(speciesId);
     const art = dataArenaArtRecord(speciesId);
     if (!art) return null;
-    const bundle = await loadDataArenaCharacter({ art, PIXI, signal });
-    bundles.set(speciesId, bundle);
-    return bundle;
+    const owner = linkedLife();
+    try {
+      const bundle = await loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal });
+      bundles.set(speciesId, bundle); bundleLives.set(speciesId, owner);
+      return bundle;
+    } catch (error) { owner.end(); throw error; }
+  }
+  function releaseBundle(speciesId) {
+    try { bundles.get(speciesId)?.dispose?.(); } catch (error) { console.warn('WORLD_MAP_BUNDLE_RELEASE', error); }
+    bundles.delete(speciesId);
+    bundleLives.get(speciesId)?.end(); bundleLives.delete(speciesId);
+  }
+  /** Keep the partner (every form it has taken), the stand-ins, and what this zone's bodies wear. */
+  function releaseUnusedBundles() {
+    const keep = new Set([...partnerSpecies, ...Object.values(FALLBACK_SPECIES)]);
+    for (const unit of [battle.state.partner, ...battle.state.enemies]) if (!fodderOf(unit)) keep.add(speciesOf(unit));
+    for (const speciesId of [...bundles.keys()]) if (!keep.has(speciesId)) releaseBundle(speciesId);
   }
   // The battle's own species wins (a burst form changes it); the pick is the fallback for the partner.
   const speciesOf = unit => unit.speciesId ?? (unit.kind === 'PARTNER' ? partner.speciesId : FALLBACK_SPECIES[unit.kind] ?? null);
@@ -209,6 +232,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const units = [battle.state.partner, ...battle.state.enemies];
     const skins = new Set(units.map(fodderOf).filter(Boolean));
     for (const key of skins) if (!fodderSheets.has(key)) fodderSheets.set(key, await loadFodderSheet(PIXI, key));
+    partnerSpecies.add(speciesOf(battle.state.partner));
     const wanted = new Set(units.filter(unit => !fodderOf(unit)).map(speciesOf).filter(Boolean));
     for (const speciesId of wanted) await bundleFor(speciesId);
   }
@@ -260,6 +284,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     fieldHud.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
+    // The zone's own signal: the map loader, its decoder and its fetches hang listeners on it, and
+    // ending it here takes them off (on the trip's signal they piled up, 2-5 a zone).
+    zoneLife?.end(); zoneLife = linkedLife();
     // One frame for the GPU to let the old map go before the next one decodes (iPhone memory).
     await ticks(1);
     terrain = terrainOf(zone);
@@ -267,7 +294,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, ...(carry ? null : loadout) });
     await preloadBodies();
     signal.throwIfAborted();
-    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal });
+    releaseUnusedBundles();
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal: zoneLife.life.signal });
     pick('[data-zone]').textContent = zoneName(zone.mapId);
   }
   async function curtainOver(text, work) {
