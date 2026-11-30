@@ -160072,7 +160072,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/battleBurstShell.js",
-      "sha256": "e04f702adeef07bc01a6424a6a455958f47805a2cce634bbd8f4724b3ecf3544"
+      "sha256": "df687a2b97db2bc15b9f3bde9b84c7d207656a5a85c63e9b6129e376220575c7"
     },
     {
       "path": "src/championship/presentation/vs5/battleCubeArt.js",
@@ -160084,7 +160084,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "0e9af67ea9eac669ff345d9d14ce02421a4fe5842ce3516611001b2c927af4b5"
+      "sha256": "9bcac8f793bd4c7143c2caf014ae8ee0253a782d5d8a3f11c752dd4dbcb35247"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",

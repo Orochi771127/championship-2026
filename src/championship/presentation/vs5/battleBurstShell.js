@@ -78,10 +78,14 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
   function graphicFor(slot) {
     let entry = shells.get(slot);
     if (!entry) {
-      entry = {g: new PIXI.Graphics(), back: new PIXI.Graphics(), lastPhase: null, lastWrap: null};
+      entry = {g: new PIXI.Graphics(), back: new PIXI.Graphics(), glow: new PIXI.Graphics(), lastPhase: null, lastWrap: null};
       entry.g.label = `burst shell ${slot}`;
       entry.back.label = `burst shell back ${slot}`;
+      // Light behind the fighter (glow column, pillar) adds onto the scene instead of greying it.
+      entry.glow.label = `burst shell glow ${slot}`;
+      entry.glow.blendMode = 'add';
       layer.addChild(entry.g);
+      backLayer.addChild(entry.glow);
       backLayer.addChild(entry.back);
       shells.set(slot, entry);
     }
@@ -285,7 +289,7 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
     g.circle(mote[0], mote[1], Math.max(2, weight * 1.8));
     g.fill({color: 0xffffff, alpha: Math.min(1, alpha * (far ? 0.8 : 1.3))});
   }
-  function drawChain(g, back, {x, y, radius: r, tier, slot, color}, wrapFrame, wrapFrames) {
+  function drawChain(g, back, glow, {x, y, radius: r, tier, slot, color}, wrapFrame, wrapFrames) {
     const colors = paletteFor(tier, color), u = (wrapFrame - CHAIN_START) * chainScale(wrapFrames);
     const feet = y + r * 0.8, head = y - r * 0.92, crown = head - r * 0.42, weight = r * 0.05;
     // The first flash fades off the tier-1 form.
@@ -303,6 +307,17 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
         const swell = reducedMotion ? 1 : 1 + 0.25 * (1 - easeOutCubic(landed));
         const rx = groundRadius(k) * swell, spin = reducedMotion ? 0 : (k % 2 ? 1 : -1) * u * 0.035 + k;
         drawHalo(g, back, x, feet, rx, rx * 0.3, spin, colors, 0.85 * landed, weight * (1 - k * 0.08));
+        // Sparks kick out round the hoop as it lands (six frames), in front of or behind the fighter by side.
+        const kick = reducedMotion ? 0 : u - ringLand(k);
+        if (kick >= 0 && kick < 6) {
+          const t = kick / 6;
+          for (let i = 0; i < 8; i++) {
+            const a = i * TAU / 8 + k * 0.4, sg = Math.sin(a) < 0 ? back : g, ca = Math.cos(a), sa = Math.sin(a);
+            const r0 = rx * (1 + 0.15 * t), r1 = rx * (1.12 + 0.35 * t);
+            sg.moveTo(x + ca * r0, feet + sa * r0 * 0.3).lineTo(x + ca * r1, feet + sa * r1 * 0.3 - r * 0.12 * t);
+            sg.stroke({width: Math.max(1, weight * 0.7), color: i % 2 ? 0xffffff : colors.seam, alpha: (1 - t) * (Math.sin(a) < 0 ? 0.6 : 1), cap: 'round'});
+          }
+        }
       }
     }
     if (!reducedMotion) {
@@ -329,9 +344,13 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
         if (t <= 0 || t >= 1) continue;
         const e = easeInOutCubic(t), cy = crown + (feet - crown) * e;
         const rx = r * (0.98 - 0.1 * e) + (groundRadius(k) - r * 0.88) * clamp01((t - 0.8) / 0.2);
-        if (feet > cy) { back.rect(x - rx * 0.78, cy, rx * 1.56, feet - cy); back.fill({color: colors.seam, alpha: 0.1}); }
-        back.ellipse(x, cy, rx * 0.92, rx * 0.28);
-        back.fill({color: DATA_CYAN, alpha: 0.3});
+        // The passed part glows: a soft gold column built from a few narrowing layers (no hard edge).
+        if (feet > cy) for (const k of [0.78, 0.6, 0.4]) { glow.rect(x - rx * k, cy, rx * k * 2, feet - cy); glow.fill({color: 0xffc860, alpha: 0.07}); }
+        // The scan: a faint disc and a bright cyan line just inside the hoop.
+        back.ellipse(x, cy, rx * 0.9, rx * 0.27);
+        back.fill({color: DATA_CYAN, alpha: 0.1});
+        back.ellipse(x, cy, rx * 0.84, rx * 0.25);
+        back.stroke({width: Math.max(1, weight * 0.6), color: DATA_CYAN, alpha: 0.55});
         drawHalo(g, back, x, cy, rx, rx * 0.3, u * 0.08 + k * 0.7, colors, 1, weight * 1.15);
       }
       // Gyroscope orbits spin round the core once the sigil is complete.
@@ -345,14 +364,17 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
       if (rise > 0 && pillarFade > 0) {
         const top = feet - (feet - (y - r * 2.7)) * easeOutCubic(rise), w = r * 0.95;
         // Three warm layers (soft edge, gold body, white-hot core) and a glowing cap where it is rising.
-        for (const [k, hue, alpha] of [[1, colors.seam, 0.2], [0.62, 0xfff1b8, 0.38], [0.24, 0xffffff, 0.85]]) {
-          back.rect(x - w * k / 2, top, w * k, feet - top);
-          back.fill({color: hue, alpha: alpha * pillarFade});
+        for (const [k, hue, alpha] of [[1, 0xffb840, 0.22], [0.74, 0xffcf60, 0.28], [0.48, 0xffe8a0, 0.42], [0.22, 0xffffff, 0.9]]) {
+          glow.rect(x - w * k / 2, top, w * k, feet - top);
+          glow.fill({color: hue, alpha: alpha * pillarFade});
         }
         g.rect(x - w * 0.1, top, w * 0.2, feet - top);
         g.fill({color: 0xffffff, alpha: 0.3 * pillarFade});
-        g.ellipse(x, top, w * 0.6, w * 0.22);
-        g.fill({color: 0xfff1b8, alpha: 0.7 * pillarFade * (1 - clamp01((u - 60) / 6))});
+        const cap = pillarFade * (1 - clamp01((u - 60) / 6));
+        if (cap > 0) {
+          glow.ellipse(x, top, w * 0.55, w * 0.16); glow.fill({color: 0xffd070, alpha: 0.5 * cap});
+          g.ellipse(x, top, w * 0.26, w * 0.08); g.fill({color: 0xffffff, alpha: 0.9 * cap});
+        }
         for (let i = 0; i < 10; i++) {
           const up = (u * 0.07 + hash(i, slot + 63)) % 1, sx = x + (hash(i, 29) - 0.5) * w * 0.9;
           const sy = feet - up * (feet - top), len = r * 0.3, sg = i % 2 ? back : g;
@@ -448,13 +470,13 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
      */
     update(slot, {x, y, width, height, zIndex, backZIndex = zIndex - 1, burst, color = null}) {
       if (!burst) { this.retire(slot); return null; }
-      const entry = graphicFor(slot), g = entry.g, back = entry.back;
-      g.clear(); back.clear();
-      g.zIndex = zIndex; back.zIndex = backZIndex;
+      const entry = graphicFor(slot), g = entry.g, back = entry.back, glow = entry.glow;
+      g.clear(); back.clear(); glow.clear();
+      g.zIndex = zIndex; back.zIndex = backZIndex; glow.zIndex = backZIndex - 0.01;
       const radius = Math.max(18, Math.max(width, height) * 0.62), shape = {x, y, radius, tier: burst.tier, slot, color};
       let cue = null;
       if (burst.phase === 'WRAP' && Number.isFinite(burst.wrapFrame) && burst.wrapFrames > CHAIN_START && burst.wrapFrame >= CHAIN_START) {
-        drawChain(g, back, shape, burst.wrapFrame, burst.wrapFrames);
+        drawChain(g, back, glow, shape, burst.wrapFrame, burst.wrapFrames);
         cue = chainCue(entry.lastWrap, burst.wrapFrame, burst.wrapFrames);
       }
       else if (burst.phase === 'WRAP' && Number.isFinite(burst.wrapFrame)) drawWrap(g, shape, burst.wrapFrame);
@@ -475,6 +497,7 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
       if (!entry) return;
       entry.g.destroy();
       entry.back.destroy();
+      entry.glow.destroy();
       shells.delete(slot);
     },
     retireExcept(slots) { for (const slot of [...shells.keys()]) if (!slots.has(slot)) this.retire(slot); },

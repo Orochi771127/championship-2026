@@ -58,8 +58,11 @@ test('the rings wrap the fighter: their far half is drawn behind it', () => {
   const shell = createBattleBurstShell({PIXI: {Graphics}, layer: {addChild: g => front.push(g)}, backLayer: {addChild: g => back.push(g)}});
   const wrapFrames = BATTLE_BURST_WRAP_FRAMES + BATTLE_BURST_CHAIN_FRAMES;
   shell.update(0, {x: 0, y: 0, width: 50, height: 80, zIndex: 10.5, burst: {phase: 'WRAP', tier: 2, wrapFrame: 72 + 30, wrapFrames}});
-  assert.equal(front.length, 1); assert.equal(back.length, 1);
-  assert.equal(back[0].zIndex, 9.5, 'one step behind the fighter by default');
-  assert.ok(back[0].ops > 0, 'the far half of the rings is drawn behind');
+  assert.equal(front.length, 1); assert.equal(back.length, 2, 'the far half of the rings and an additive glow behind');
+  const far = back.find(g => g.label.startsWith('burst shell back')), glow = back.find(g => g.label.startsWith('burst shell glow'));
+  assert.equal(far.zIndex, 9.5, 'one step behind the fighter by default');
+  assert.equal(glow.blendMode, 'add');
+  assert.ok(glow.zIndex < far.zIndex);
+  assert.ok(far.ops > 0, 'the far half of the rings is drawn behind');
   assert.ok(front[0].ops > 0, 'the near half in front');
 });
