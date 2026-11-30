@@ -560,7 +560,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if(reviewedArena){
           // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
           if(event){
-            const plan=state.relayRules==='pb'&&event.moveId?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
+            // A move already staged one at a time (PB_MOVE_BY_MOVE: its own body cues and VFX script) keeps that
+            // choreography untouched; the reference-frame plan only fills moves the move-by-move work has not reached.
+            const plan=state.relayRules==='pb'&&event.moveId&&!pbMoveBody(event.moveId)?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
             reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
