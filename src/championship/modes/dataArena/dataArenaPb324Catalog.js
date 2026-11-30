@@ -481,7 +481,42 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-273': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // Yawn: one hidden carrier shot (a zone re-fires the staged release on every pulse); it keeps the move's own sleep on hit.
-  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 })
+  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
+  // ---- Batch 8A: Grass (Bullet Seed, Drum Beating, Energy Ball, Frenzy Plant, Giga Drain, Grassy Glide, Ingrain, Leaf Blade)
+  // Bullet Seed: five fast seeds 0.17 s apart from where it stands.
+  'pb-033': Object.freeze({ type: 'BOLT', speed: 1700, windup: 0.1, knockback: 25, noHoming: true, pierce: 0, radius: 16, burstShots: Object.freeze({ count: 5, dt: 0.17 }) }),
+  // Drum Beating: a hidden carrier that the roots chase along the ground (~0.6 s to the foe); keeps the move's slow on hit.
+  'pb-074': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
+  // Energy Ball: a slow straight ball (~0.6 s across).
+  'pb-083': Object.freeze({ type: 'BOLT', speed: 320, windup: 0.5, knockback: 40, noHoming: true, pierce: 0, radius: 22 }),
+  // Frenzy Plant: five near-instant hidden hits 0.5 s apart under the foe (roots burst out of the ground there).
+  'pb-115': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.4, knockback: 10, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 5, dt: 0.5, marks: true }) }),
+  // Giga Drain: four near-instant hidden hits ~0.27 s apart while the light stream flows back.
+  'pb-120': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.2, knockback: 0, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 4, dt: 0.27 }) }),
+  // Grassy Glide: no windup, a 0.5 s skate right up to the foe, a 0.2 s pause, the swipe.
+  'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 620, distance: 580, standOff: 0.6, strikeDelay: 0.2, lungeKnock: 70, reboundSpeed: 120 }),
+  // Ingrain: staged on the caster only; changes no stat here.
+  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Leaf Blade: a 0.1 s dash straight through the foe, stopping just past it.
+  'pb-159': Object.freeze({ singleDash: true, windup: 0.35, speed: 2600, distance: 560, passThrough: true, lungeKnock: 0, reboundSpeed: 0 }),
+  // ---- Batch 8B: Grass (Leaf Storm, Leech Seed, Magical Leaf, Petal Blizzard, Petal Dance, Razor Leaf, Seed Bomb, Solar Beam)
+  // Leaf Storm: six slow hidden shots 0.15 s apart ride under the funnel (~0.6 s across); the last one lifts the foe.
+  'pb-160': Object.freeze({ type: 'BOLT', speed: 400, windup: 0.7, knockback: 20, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 6, dt: 0.15, marks: true }) }),
+  // Leech Seed: one lobbed seed (~0.3 s), no push.
+  'pb-162': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.1, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
+  // Magical Leaf: six homing-looking leaves 0.1 s apart (~0.3 s across); the last carries the impact frame.
+  'pb-171': Object.freeze({ type: 'BOLT', speed: 1200, windup: 0.7, knockback: 14, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 8, dt: 0.07, marks: true }) }),
+  // Petal Blizzard: the tornado is a hidden shot train (~0.25 s across), four grinds and a burst.
+  'pb-199': Object.freeze({ type: 'BOLT', speed: 1000, windup: 0.45, knockback: 18, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 5, dt: 0.18, marks: true }) }),
+  // Petal Dance: a 0.65 s dance into the foe, four grinds 0.25 s apart and a burst that shoves the foe.
+  'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.5, speed: 420, distance: 580, standOff: 0.1, strikeDelay: 0.05, lungeKnock: 0, reboundSpeed: 0, width: 40,
+    comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.3, share: 0.28, knock: 320 }]) }),
+  // Razor Leaf: about nine leaves 0.1 s apart (~0.2 s across).
+  'pb-223': Object.freeze({ type: 'BOLT', speed: 750, windup: 0.45, knockback: 9, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 12, dt: 0.08, marks: true }) }),
+  // Seed Bomb: four low lobs 0.27 s apart (~0.2 s across); the fourth is the big one.
+  'pb-242': Object.freeze({ type: 'BOLT', speed: 700, windup: 0.3, knockback: 45, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 4, dt: 0.27, marks: true }) }),
+  // Solar Beam: a hidden carrier timed to the sweep crossing the foe (~0.3 s after firing).
+  'pb-266': Object.freeze({ type: 'BOLT', speed: 800, windup: 0.72, knockback: 60, noHoming: true, pierce: 0, radius: 40 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
