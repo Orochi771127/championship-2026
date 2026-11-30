@@ -1171,6 +1171,13 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--s4 { right: calc(var(--da-control-right) + 11px); bottom: calc(var(--da-control-bottom) + 121px); }
 .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--ult { bottom: calc(var(--da-control-bottom) + 181px); }
 .da-root:not([data-kit="4"]) .da-tbtn--s4 { display: none; }
+/* Bench keys: the partner's name fits (three characters at 10.5px in the 38px beside the avatar); before it showed
+   one character and an ellipsis, so two bench keys could read the same (review 2026-11-30). */
+.da-root[data-mode="RELAY"] :is(.da-tbtn--switch, .da-tbtn--switch2) .da-tbtn__label { font-size: calc(10.5px * var(--text-scale-hud, 1)); letter-spacing: -0.02em; }
+/* Narrow screens: the stat-stage pill pushed the team row under the rival bar; the buff already shows on the body. */
+@media (max-width: 600px) {
+  .da-root[data-mode="RELAY"] .da-hud__stages { display: none; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .da-root[data-mode="RELAY"][data-kit="4"] :is(.da-tbtn--s1, .da-tbtn--s2, .da-tbtn--s3, .da-tbtn--s4) { width: 46px; height: 46px; }
   .da-root[data-mode="RELAY"][data-kit="4"] .da-tbtn--s1 { right: calc(var(--da-control-right) + 115px); bottom: calc(var(--da-control-bottom) + 11px); }

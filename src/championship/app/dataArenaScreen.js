@@ -750,7 +750,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("mateDown", hudRefs.mateFill.parentElement, (node, v) => node.classList.toggle("is-down", v), m.state === "DOWNED");
     put("revives", hudRefs.revives, text, t("hud.revives", { count: p.revives }));
     const objective = snap.objective;
-    const comboCount = snap.combo?.active && snap.combo.count >= 2 ? snap.combo.count : 0;
+    // 3v3 trial: the hit count rides on the body and the chain count over the caster; the corner capsule was a third
+    // number (and covered the AI button at 375 px), so it stays off (review 2026-11-30).
+    const comboCount = snap.relay?.rules === "pb" ? 0 : snap.combo?.active && snap.combo.count >= 2 ? snap.combo.count : 0;
     put("combo", hudRefs.combo, (node, count) => {
       node.hidden = count < 2;
       if (count >= 2) {

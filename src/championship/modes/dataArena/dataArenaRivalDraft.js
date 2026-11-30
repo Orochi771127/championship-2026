@@ -13,8 +13,8 @@
 //   TANK     鐵壁持久  high HP and defence; a self-buff or recovery move, then solid damage; attacks a little later
 //   MIXED    隨機混搭  anything from the band, any moves
 //
-// Strength follows the player's team: the rivals come from the stage band of the player's three (easy: up to one stage
-// lower, normal: the same, hard: up to one higher), so a team of 成長期 does not meet three 究極體. Pure: numbers in,
+// Strength follows the player's team: the rivals come from the stage of the player's three on every difficulty (the AI
+// player is matched at the player's level; difficulty is its skill), so a team of 成長期 does not meet three 究極體. Pure: numbers in,
 // numbers out; the caller passes a seeded random.
 import { RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { RELAY_LOADOUTS, relayMove } from './dataArenaRelay.js';
@@ -105,7 +105,9 @@ export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [],
   const style = (styleId && STYLE_BY_ID.get(styleId)) || pickStyle(difficulty, random);
   const gens = playerTeam.map((p) => p?.generationIndex).filter(Number.isFinite).sort((a, b) => a - b);
   const g = gens.length ? gens[gens.length >> 1] : 3;
-  const [lo, hi] = difficulty === 'easy' ? [g - 1, g] : difficulty === 'hard' ? [g, g + 1] : [g, g];
+  // The rival is another player at the player's own level (Owner 2026-11-30): the same stage band on every difficulty;
+  // difficulty is the AI's skill, not stronger species.
+  const [lo, hi] = [g, g];
   const band = [Math.max(3, lo), Math.min(6, hi)];
   let candidates = RELAY_ROSTER.filter((p) => p.generationIndex >= band[0] && p.generationIndex <= band[1] && (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);
   if (candidates.length < 6) candidates = RELAY_ROSTER.filter((p) => Math.abs(p.generationIndex - g) <= 1 && (RELAY_LOADOUTS[p.id]?.length ?? 0) >= 3);

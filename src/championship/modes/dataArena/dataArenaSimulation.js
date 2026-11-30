@@ -59,6 +59,7 @@ import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
 import { arenaStageBonus } from '../../contracts/productArenaProfile.js';
 import { relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
+import { PB324_BY_ID } from './dataArenaPb324Catalog.js';
 import { CHAIN_RULES, chainStarterTag, chainLinkTag } from './dataArenaChain.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
@@ -147,9 +148,20 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const trialWalk = pbRules ? TRIAL_WALK_SCALE : 1;
   const survivalMode = mode === "SURVIVAL";
   const tournamentMode = mode === "TOURNAMENT" || relayMode;
+  // Trial (reference: a strike is read before it lands; review 2026-11-30 found 13 moves landing under 0.2 s): a move
+  // that hits for 30 or more, or launches, winds up for at least 0.25 s. Moves the per-move staging task has tuned
+  // (stagedTuning) keep their own timing.
+  const TRIAL_MIN_WINDUP = 0.25;
+  const trialWindupCache = new Map();
   const moveFor = (id, ultimate = false) => {
     const base = relayMode ? relayMove(id, ultimate) : DATA_ARENA_MOVES[id];
-    return v2Mode && base ? calibrateV2Move(id, base, { ultimate }) : base;
+    const move = v2Mode && base ? calibrateV2Move(id, base, { ultimate }) : base;
+    if (!pbRules || !move || move.stagedTuning || (move.windup ?? 0) >= TRIAL_MIN_WINDUP) return move;
+    const heavy = (move.damage ?? 0) * (move.count ?? 1) >= 30 || (PB324_BY_ID[id]?.hitFeel?.launch ?? 0) > 0;
+    if (!heavy) return move;
+    const key = `${id}:${ultimate ? 1 : 0}`;
+    if (!trialWindupCache.has(key)) trialWindupCache.set(key, { ...move, windup: TRIAL_MIN_WINDUP });
+    return trialWindupCache.get(key);
   };
   const dashCooldown = tournamentMode ? DATA_ARENA_TOURNAMENT.dashCooldown : DATA_ARENA_PLAYER.dash.cooldown;
   const hasMate = !tournamentMode;
@@ -1767,7 +1779,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     emit({ type: 'CAST_RELEASE' , actionId, casterId: caster.id, team: caster.team, moveId, moveType: move.type,
       x: caster.x, y: caster.y, angle, ultimate, windup: move.windup, recovery: move.recovery });
     const damageBonus = caster === player ? playerDealtScale(ultimate) : 1;
-    const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * damageBonus;
+    // Trial: a power move hits for at most about twice an ordinary move (its total was 3.3x the median, up to 90 % of a
+    // bar in one go; review 2026-11-30). The reference has no power moves; this keeps ours a highlight, not a KO.
+    const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * damageBonus * (pbRules && ultimate ? TRIAL_ULT_DAMAGE : 1);
     const arenaElement = relayMode ? coverElement(caster, moveId) : null, attackElement = relayMode ? attackElementOf(caster, moveId) : null;
     // Trial: a basic attack is a basic whoever throws it (before, a rival's basic ran the skill archetypes: a claw basic
     // became a three-hit combo for the rival but stayed one swipe for the player).
@@ -5030,7 +5044,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // reference: 4.8-6.3 s from a knock-out to the next hit. The camera's duel framing widens to show both ends.
   // The next one is sent in no sooner than PAIRING_MIN after the knock-out (the reference: knock-out caption and
   // recall, then the camera pulls out; its next fighter showed 2.7-5.3 s after the knock-out).
-  const TRIAL_OPENING_ULT_HOLD = 20;
+  const TRIAL_OPENING_ULT_HOLD = 20, TRIAL_ULT_DAMAGE = 0.55;
   const HOME_RUN_SPEED = 300, HOME_RUN_MAX = 3, NEWCOMER_HOLD = 0.5, STAYER_HOLD = 0.83, PAIRING_MIN = 2.5;
   const homeSpot = (body) => (body === player ? at(map.playerSpawn) : at(map.rivalSpawn ?? map.bossSpawn));
   function beginHomeRun(body, side) {
@@ -5571,7 +5585,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     state.tournament = { round: 0, status: 'INTRO', timer: 2, roundTime: 0, results: [], order: ['tide', 'flame', 'storm'] };
     state.rivals = [allRivals[0]];
-    relayArena = createRelayArenaEvents({ map, grid, emit, now: () => state.time, bodies: () => [player, state.rivals[0]],
+    relayArena = createRelayArenaEvents({ map, grid, emit, now: () => state.time, bodies: () => [player, state.rivals[0]], superCore: !pbRules,
       effects: { tpMax: DATA_ARENA_RELAY.tpMax,
         heal: (body, team, amount) => { if (team === 0) healPlayer(amount); else body.hp = Math.min(body.maxHp, body.hp + amount); },
         dashMissing: (body, team) => team === 0 && player.dashCharges < stat.dashCharges,
