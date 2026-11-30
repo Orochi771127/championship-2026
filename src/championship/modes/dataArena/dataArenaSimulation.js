@@ -3119,7 +3119,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const diff = beam.power - other.power;
       const weaker = diff > 0 ? other : diff < 0 ? beam : null;
       if (weaker) {
-        const push = (50 + 5 * Math.abs(diff)) * DT, wo = weaker.o;
+        const push = (60 + 12 * Math.abs(diff)) * DT, wo = weaker.o;
         const d = distance(k.x, k.y, wo.x, wo.y) || 1;
         k.x += (wo.x - k.x) / d * Math.min(push, d); k.y += (wo.y - k.y) / d * Math.min(push, d);
       }
