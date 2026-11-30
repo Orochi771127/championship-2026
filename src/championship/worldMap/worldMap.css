@@ -41,19 +41,7 @@
 /* ---- Command dock: arcade keys (structure from .cm-arcade-key in ui/arcade.css) ------------- */
 .wm-root .wm-btn { pointer-events: auto; padding: 0 16px; font-family: var(--font-ui); font-size: clamp(14px, 1.5vw, 16px); }
 .wm-actions { right: max(16px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; justify-items: end; pointer-events: auto; }
-.wm-root .wm-btn--skill.cm-arcade-key { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); width: clamp(84px, 8vw, 100px); height: clamp(84px, 8vw, 100px);
-  padding: 0; border-radius: 50%; font-size: clamp(18px, 1.9vw, 21px); }
-.wm-root .wm-btn--skill.wm-btn--wait { --key-face: var(--ax-ink-2); --key-shade: var(--ax-ink); --key-ink: var(--ax-paper); font-variant-numeric: tabular-nums; }
-/* Move keys: a fan of round keys; the ultimate is the big one. The cooldown is a dark sweep (--cd 1 -> 0). */
-.wm-moves { display: grid; grid-template-columns: repeat(2, auto); gap: 10px; justify-items: end; align-items: end; }
-.wm-root .wm-btn--move.cm-arcade-key { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); position: relative; width: clamp(64px, 6.6vw, 80px); height: clamp(64px, 6.6vw, 80px);
-  padding: 4px; border-radius: 50%; font-size: clamp(11px, 1.15vw, 13px); line-height: 1.05; display: grid; place-items: center; text-align: center; }
-.wm-root .wm-btn--move.wm-btn--ultimate { --key-face: var(--ax-pink); --key-shade: var(--ax-pink-sh); --key-ink: #fff; grid-column: 1 / -1; width: clamp(84px, 8vw, 100px); height: clamp(84px, 8vw, 100px); text-shadow: 0 2px 0 rgba(20, 20, 31, .55); }
-.wm-root .wm-btn--move::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
-  background: conic-gradient(rgba(20, 20, 31, .62) calc(var(--cd, 0) * 360deg), transparent 0); }
-.wm-root .wm-btn--move.wm-btn--wait { filter: saturate(.55); }
-.wm-move__name { position: relative; z-index: 2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.wm-move__wait { position: absolute; z-index: 2; bottom: 6px; left: 0; right: 0; font-size: 11px; color: #fff; text-shadow: 0 1px 0 var(--ax-ink); font-variant-numeric: tabular-nums; }
+/* No move keys: the partner fights on its own in this mode (Owner 2026-12-01). */
 /* Burst: a purple key whose rim fills with the gauge, and pulses when it is ready. */
 .wm-root .wm-btn--burst.cm-arcade-key { --key-face: var(--ax-purple); --key-shade: var(--ax-purple-sh); --key-ink: #fff; position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%;
   text-shadow: 0 2px 0 rgba(20, 20, 31, .55); }
@@ -86,9 +74,6 @@
 /* Upright phones: a tighter dock, so less of the field's right side sits under it (big boss marks). */
 @media (max-width: 480px) and (orientation: portrait) {
   .wm-actions { gap: 10px; }
-  .wm-moves { gap: 8px; }
-  .wm-root .wm-btn--move.cm-arcade-key { width: 58px; height: 58px; font-size: 11px; }
-  .wm-root .wm-btn--move.wm-btn--ultimate { width: 76px; height: 76px; }
   .wm-root .wm-item.cm-arcade-key { width: 46px; height: 46px; }
   .wm-items { gap: 8px; }
   .wm-item img { width: 30px; height: 30px; }
@@ -110,8 +95,8 @@
 @keyframes wm-feed-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
 
 /* ---- Supplies: a row of round keys over the card hand, the game's battle glyphs on them ------ */
-/* Same band as the hand (between the leave key and the move keys), so the fight's right side stays clear. */
-.wm-items { left: calc(max(16px, env(safe-area-inset-left)) + 74px); right: calc(max(16px, env(safe-area-inset-right)) + 158px);
+/* Same band as the hand (between the leave key and the command dock), so the fight's right side stays clear. */
+.wm-items { left: calc(max(16px, env(safe-area-inset-left)) + 74px); right: calc(max(16px, env(safe-area-inset-right)) + 104px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); display: flex; gap: 10px; justify-content: center; pointer-events: auto; }
 .wm-items:empty { display: none; }
 .wm-root .wm-item.cm-arcade-key { --key-face: var(--ax-paper); --key-shade: var(--ax-paper-2); position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
@@ -130,8 +115,8 @@
 @keyframes wm-shake { 0%, 100% { translate: 0 0; } 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
 
 /* ---- Card hand: three cards fanned at the bottom, half in the hand -------------------------- */
-/* Between the leave key and the move keys, so a card never covers either. */
-.wm-hand { left: calc(max(16px, env(safe-area-inset-left)) + 74px); right: calc(max(16px, env(safe-area-inset-right)) + 158px); bottom: 0; height: 0; pointer-events: none; }
+/* Between the leave key and the command dock, so a card never covers either. */
+.wm-hand { left: calc(max(16px, env(safe-area-inset-left)) + 74px); right: calc(max(16px, env(safe-area-inset-right)) + 104px); bottom: 0; height: 0; pointer-events: none; }
 .wm-card { --fan: 0; --dx: 0px; --dy: 0px; --wait: 1; position: absolute; left: calc(50% - 32px + var(--fan) * 40px); bottom: calc(-10px + env(safe-area-inset-bottom, 0px));
   width: 64px; height: 92px; padding: 0; border: 3px solid var(--ax-ink); border-radius: 12px; background: linear-gradient(180deg, var(--ax-paper), var(--ax-paper-2));
   color: var(--ax-ink); font: inherit; box-shadow: 0 5px 0 var(--ax-ink); transform-origin: 50% 120%;

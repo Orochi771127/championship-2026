@@ -270,6 +270,7 @@
     "tests/championship-hunt-slim-attributes-cases.mjs",
     "tests/championship-world-map-actor-layer-cases.mjs",
     "tests/championship-world-map-hud-cases.mjs",
+    "tests/championship-world-map-windup-cases.mjs",
     "tests/championship-world-map-battle-boss-cases.mjs",
     "tests/championship-world-map-battle-cases.mjs",
     "tests/championship-world-map-entry-cases.mjs",

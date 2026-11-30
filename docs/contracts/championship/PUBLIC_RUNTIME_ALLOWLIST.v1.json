@@ -162576,7 +162576,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "0c5d3c53768916196917af3ef8ee07cad10972897a21e85bdb290f93c1523852"
+      "sha256": "05b4f3f7a20bcb573003c063f656660209708f3debcdc862b770a2a6bdf541ab"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162596,7 +162596,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "59506b6aa1c6616d5d2625e2d9f2e2ac9e2fcf927655906e7ee7bb1646a6824b"
+      "sha256": "f8776743b3d6a1e7c98abe3526e22c7831b3ff4245e68fa4e758b20b613caf8a"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -162604,7 +162604,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "8ec51f1135cb0f405b18f71538281dcfc28bfaed03da144e3a8cf36541b392ee"
+      "sha256": "9a6228f3ab782260e89a696930915df5a1627a5f0f827241b12909e185ff9e8f"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -163977,6 +163977,10 @@
     {
       "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
       "sha256": "56eac6a11b402f64ca1f93372b47b10bdad2beb6e8fc282905d8c8defec65d7f"
+    },
+    {
+      "path": "src/championship/worldMap/worldWindupPose.js",
+      "sha256": "981c1248a360984eff4b2fda5a089f449cd17e4d7bbc7dd99b0fd3d2d500ef03"
     }
   ],
   "assets": [

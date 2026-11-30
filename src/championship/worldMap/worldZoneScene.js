@@ -17,6 +17,7 @@ import { FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
 import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
 import { createWorldLootFx } from './worldLootFx.js';
+import { createWindupPoses, poseQuad, markDashes } from './worldWindupPose.js';
 
 const PHONE_VIEW_WIDTH = 512;              // world px across on a phone: the hunt's own distance
 const DESKTOP_VIEW_WIDTH = 48 * WORLD_TILE; // desktop sees 48 tiles across, not the hunt's ~89
@@ -187,8 +188,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     camera.aheadX += (clamp(tamer.vx, -120, 120) * 0.35 - camera.aheadX) * ease;
     camera.aheadY += (clamp(tamer.vy, -120, 120) * 0.35 - camera.aheadY) * ease;
     const spanX = width / camera.scale, spanY = height / camera.scale;
-    // Upright phone: the command dock covers the lower right, so the tamer sits up and left of centre.
-    const upright = width < 700 && height > width, biasX = upright ? spanX * 0.08 : 0, biasY = upright ? spanY * 0.1 : 0;
+    // Upright phone: the card hand and supplies fill the bottom, so the tamer sits a little above centre.
+    const upright = width < 700 && height > width, biasX = 0, biasY = upright ? spanY * 0.1 : 0;
     camera.cx = clamp(tamer.x + camera.aheadX + biasX, spanX / 2, WORLD_ZONE_SIZE - spanX / 2);
     camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2, WORLD_ZONE_SIZE - spanY / 2);
     camera.left = camera.cx - spanX / 2; camera.top = camera.cy - spanY / 2;
@@ -201,8 +202,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   }
 
   const rings = [], texts = [];
-  // SPENT bodies (batch 2): id -> the time they stand open until.
-  const spentUntil = new Map();
+  // SPENT bodies (batch 2): id -> the time they stand open until. Wind-up poses: worldWindupPose.js.
+  const spentUntil = new Map(), windups = createWindupPoses();
   function arcPoints(x, y, radius, from, to) {
     const steps = Math.max(8, Math.ceil(Math.abs(to - from) * radius / 14)), points = [];
     for (let i = 0; i <= steps; i++) { const a = from + (to - from) * i / steps; points.push([x + Math.cos(a) * radius, y + Math.sin(a) * radius]); }
@@ -210,21 +211,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   }
   // A closed outline drawn as dashes that crawl along it (12 px on, 8 off): the mark is still moving.
   function dashed(points, edge) {
-    const on = 12, off = 8, period = on + off, ring = [...points, points[0]];
-    let walked = -((battle.state.time * 40) % period);
-    for (let i = 0; i + 1 < ring.length; i++) {
-      const [ax, ay] = ring[i], [bx, by] = ring[i + 1], length = Math.hypot(bx - ax, by - ay);
-      if (!length) continue;
-      let at = 0;
-      while (at < length) {
-        const phase = ((walked + at) % period + period) % period;
-        const run = phase < on ? Math.min(on - phase, length - at) : Math.min(period - phase, length - at);
-        if (phase < on) marks.moveTo(ax + (bx - ax) * at / length, ay + (by - ay) * at / length)
-          .lineTo(ax + (bx - ax) * (at + run) / length, ay + (by - ay) * (at + run) / length);
-        at += run;
-      }
-      walked += length;
-    }
+    const runs = markDashes(points, battle.state.time * 40);
+    for (let i = 0; i < runs.length; i += 4) marks.moveTo(runs[i], runs[i + 1]).lineTo(runs[i + 2], runs[i + 3]);
     marks.stroke(edge);
   }
   // A card being aimed (the HUD's hand): the tamer's reach and where it would land, in ground px.
@@ -384,6 +372,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       const state = battle.state;
       for (const event of events) {
         const at = (x, y, up) => [x, y - liftAt(x, y) - up];
+        windups.event(event, state.time);
         if (event.type === 'SPENT') spentUntil.set(event.sourceId, event.until);
         else if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
         else if (event.type === 'SKILL') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: event.radius, color: 0x7fe9ff, at: state.time, life: 0.45 });
@@ -420,6 +409,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (unit.y < view.viewRect.top - 160 || unit.y > view.viewRect.bottom + 60 || unit.x < view.viewRect.left - 120 || unit.x > view.viewRect.right + 120) continue;
         let quad = actorLocalQuad(node);
         const width = Math.abs(quad[2][0] - quad[0][0]);
+        // Winding up: the body tells what is coming (stretch, crouch, lean, swell, hop, flip).
+        if (unit.kind === 'ELITE' || unit.kind === 'BOSS') quad = poseQuad(quad, windups.poseOf(unit, state.time));
         // Spent: wider and lower, panting, until it recovers.
         if (spentUntil.get(unit.id) > state.time) { const pant = 0.86 + 0.04 * Math.sin(state.time * 7); quad = quad.map(([x, y]) => [x * 1.07, y * pant]); }
         const glow = unit.kind === 'ELITE' ? 0xff2a10 : unit.kind === 'BOSS' ? 0x9a5cff : null;

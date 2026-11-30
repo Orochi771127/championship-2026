@@ -12,7 +12,6 @@ import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZone
 import { createWorldFog } from './worldFog.js';
 import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
-import { worldMoveName } from './worldBattleMoves.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { uiText as T } from '../text/uiText.js';
@@ -102,7 +101,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-actions">
         <button type="button" class="cm-arcade-key wm-btn wm-btn--strategy" data-action="strategy"></button>
         <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
-        <div class="wm-moves"></div>
       </div>
       <button type="button" class="cm-arcade-key wm-btn wm-btn--leave" data-action="leave" aria-label="${T('離開')}">✕</button>
       <div class="wm-stick" hidden><span></span></div>
@@ -296,14 +294,13 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const onKey = event => {
     if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    // 1-4: the partner's moves (4 = the ultimate when it has one); E: burst evolution.
-    if (event.type === 'keydown' && !event.repeat && /^[1-4]$/.test(key)) { battle?.castSkill(Number(key) - 1); return; }
+    // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     // Q R F: supplies; Z X C: cards, thrown at the mouse.
     if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
-    if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) return;
+    if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
     event.preventDefault();
-    if (event.type === 'keydown') { keys.add(key); if (key === ' ' && !event.repeat) battle?.castSkill(0); } else keys.delete(key);
+    if (event.type === 'keydown') keys.add(key); else keys.delete(key);
   };
   const onPointerDown = event => {
     if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
@@ -348,7 +345,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     if (action === 'leave') void close();
-    else if (action === 'skill') battle?.castSkill(Number(event.target.closest('[data-slot]')?.dataset.slot ?? 0));
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
     else if (action === 'extract') battle?.leave?.();
@@ -408,29 +404,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     try { counter.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'purchase' } })); } catch { /* sound is optional */ }
   }
 
-  // Move keys: one per slot of the partner's kit, the last the ultimate. A key shows its move's name,
-  // and its cooldown as a sweep that empties round the key (the arcade key's own face underneath).
-  const movesBox = pick('.wm-moves'), moveKeys = [];
-  function paintMoves(state) {
-    const rows = state.moves ?? [];
-    while (moveKeys.length < rows.length) {
-      const key = document.createElement('button');
-      key.type = 'button'; key.className = 'cm-arcade-key wm-btn wm-btn--move'; key.dataset.action = 'skill'; key.dataset.slot = String(moveKeys.length);
-      key.innerHTML = '<span class="wm-move__name"></span><span class="wm-move__wait"></span>';
-      movesBox.append(key); moveKeys.push(key);
-    }
-    moveKeys.forEach((key, slot) => {
-      const row = rows[slot]; key.hidden = !row;
-      if (!row) return;
-      if (key.dataset.moveId !== row.id) { key.dataset.moveId = row.id; key.querySelector('.wm-move__name').textContent = worldMoveName(row.id) ?? T('招式'); }
-      const wait = Math.max(0, (row.readyAt ?? 0) - state.time);
-      key.classList.toggle('wm-btn--ultimate', Boolean(row.ultimate));
-      key.classList.toggle('wm-btn--wait', !row.ready);
-      key.style.setProperty('--cd', String(row.cooldown > 0 ? Math.min(1, wait / row.cooldown) : 0));
-      key.querySelector('.wm-move__wait').textContent = wait > 0 ? wait.toFixed(1) : '';
-    });
-  }
-
   // ---- The frame ----------------------------------------------------------------------------
   let hudClock = 0, warnUntil = 0;
   async function crossTo(step) {
@@ -474,7 +447,6 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
     pick('[data-coins]').textContent = state.coins;
     pick('[data-action="strategy"]').textContent = STRATEGY_LABEL[state.strategy]?.() ?? state.strategy;
-    paintMoves(state);
     const burst = state.burst, burstKey = pick('[data-action="burst"]');
     burstKey.hidden = !burst?.available;
     if (burst?.available) {

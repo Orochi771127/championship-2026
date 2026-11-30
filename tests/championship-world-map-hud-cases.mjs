@@ -74,6 +74,8 @@ test('the session hands the HUD its keys, taps and frames; the HUD has no clock 
   assert.match(session, /fieldHud\.key\(key\)/);
   assert.match(session, /fieldHud\.reset\(\)/);
   assert.doesNotMatch(hud, /requestAnimationFrame|setTimeout|setInterval/);
+  // Owner 2026-12-01: the player controls only the tamer; the partner casts every move itself.
+  assert.doesNotMatch(session, /castSkill|wm-moves|wm-btn--move/);
   assert.deepEqual([...WORLD_CARD_KEYS], ['z', 'x', 'c']);
   // The game's own published art: battle glyphs on the supplies, the auto battle's card faces.
   const inputs = source('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
