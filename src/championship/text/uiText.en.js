@@ -675,6 +675,26 @@ export const PATTERNS_EN = Object.freeze([
 // zh-Hant source string -> English. Grouped by where the string is shown.
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
+  // World map survival (2026-11-30)
+  "大地圖": "World Map",
+  "馴獸師": "Tamer",
+  "搭檔": "Partner",
+  "危險 {n}": "Danger {n}",
+  "大地圖總覽": "World overview",
+  "離開": "Leave",
+  "帶誰出發": "Who comes along?",
+  "這裡": "Here",
+  "王": "Boss",
+  "撤離點": "Extraction",
+  "載入中…": "Loading…",
+  "借用搭檔": "Loan partner",
+  "均衡": "Balanced",
+  "護主": "Guard",
+  "進攻": "Attack",
+  "招式": "Move",
+  "難度 {n}": "Tier {n}",
+  "載入失敗，請再試一次。": "Couldn't load. Try again.",
+  "馴獸師倒下 · 這一趟的收穫全失": "Tamer down · this trip's haul is lost",
   // DIAMOND_ECONOMY_20261102: ranch automation, diamond land, rewards and the founder box.
   "+{n}格": "+{n} cells",
   "先到「設施配置」放置並確認籠舍。": "Place and confirm a cage in Cage layout first.",
