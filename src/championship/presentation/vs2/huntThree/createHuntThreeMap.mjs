@@ -18,6 +18,7 @@ import {createHuntAmbientLife} from './ambientLife.mjs';
 import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntWaterShimmer} from './waterShimmer.mjs';
 import {releaseGeometryCopiesOnUpload} from './geometryRelease.mjs';
+import {createBatchedActorLayer} from './batchedActorLayer.mjs';
 import {HUNT_INSTINCT_GLOW,HUNT_ACTOR_SHADOW,huntContactEnvelope,huntSoftContactVertices,huntCastShadowReach,huntCastShadowVertices,createHuntCastShadowMaterial} from './actorShadows.mjs';
 
 // Caller provides a hash-verified manifest and an explicit appearance approval,
@@ -60,6 +61,11 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   signal?.addEventListener('abort',onAbort,{once:true});
   let offLost=null;
   const actors=new Map(),hidden=new Map();
+  // HUNT_SPAWN_CLUSTERS_20261130: up to 32 wild partners. Partners the player is not touching are drawn as one quad
+  // each in the shared batched layer (one draw call per atlas page, one for all their ground shadows); the partner
+  // being roped, bound, carried or selected, the elite and ancestral ones (their footprint glow) and partners in
+  // water (waterline tint) keep the full per-actor path below with its rope, ring and ground contact.
+  let wildBatch=null;
   const textures=createActorTextureCache({create:cropTexture,...manifest.actorTextureBudget});
   const hide=(node)=>{if(node&&!hidden.has(node)){hidden.set(node,node.renderable);node.renderable=false;}};
   const restore=()=>{for(const [n,v]of hidden)if(!n.destroyed)n.renderable=v;hidden.clear();};
@@ -76,7 +82,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);
     cleanup('context listener',()=>offLost?.());
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
-    actors.clear();cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
+    actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
     cleanup('authored shadow',()=>sun.shadow.dispose());
@@ -232,6 +238,28 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     }
     for(let i=shown;i<dustMeshes.length;i++)dustMeshes[i].visible=false;
   }
+  function hideActor(actor){
+    actor.visible=false;actor.material.map=null;if(actor.userData.shadow)actor.userData.shadow.visible=false;if(actor.userData.core)actor.userData.core.visible=false;
+    if(actor.userData.cast){actor.userData.cast.visible=false;actor.userData.cast.material.map=null;}
+    const aura=actor.userData.instinct;if(aura)for(const o of [aura.halo,aura.sigil,aura.sparks])o.visible=false;
+  }
+  // A partner the player is not interacting with, on dry ground, with no instinct glow, and drawable from its atlas page.
+  function batchable({wild,node,sprite},next,touched){
+    if(touched.has(wild.wildId)||wild.bound||HUNT_INSTINCT_GLOW[wild.instinct])return false;
+    if(!sprite?.visible||!node?.visible)return false;
+    const t=sprite.texture;if(!t?.frame||!t.source?.resource||(t.rotate&&t.rotate!==12))return false;
+    return huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY)!=='water';
+  }
+  function drawBatched({wild,node,sprite,frame,support,quad,opacity}){
+    const lean=Number.isFinite(node.motionLean)?node.motionLean:0;
+    const footprint=huntActorFootprint({speciesId:wild.speciesId,sequenceId:frame?.sequenceId,quad,elevationSin:map.s??Math.sin(52*Math.PI/180),worldZ:wild.worldZ??0});
+    const motionScale=Number.isFinite(node.motionShadowScale)&&node.motionShadowScale>0?node.motionShadowScale:1;
+    const fade=(node.alpha??wild.passageAlpha??1)*(node.contactShadow?.alpha??1);
+    const rx=(footprint?.radiusX??11)*HUNT_ACTOR_SHADOW.contactFeather*motionScale,ry=(footprint?.radiusY??4)*HUNT_ACTOR_SHADOW.contactFeather*motionScale;
+    wildBatch.add({texture:sprite.texture,quad:quad.map(([dx,dy])=>[dx-dy*lean,dy]),worldX:wild.worldX,worldY:wild.worldY,worldZ:wild.worldZ??0,
+      groundHeight:support.groundHeight,alpha:opacity,color:sprite.tint??0xffffff,
+      shadow:node.contactShadow?.visible===false?null:{radiusX:rx,radiusY:ry,color:0x02070a,alpha:HUNT_ACTOR_SHADOW.contactOpacity*fade*(footprint?.alpha??1)}});
+  }
   // Same-length rewrites update in place; a new length gets a new buffer.
   function writeAttributes(mesh,attributes){
     for(const [name,[values,size]] of Object.entries(attributes)){
@@ -256,11 +284,17 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           if(!support?.verifiedSourceId||!Number.isFinite(support.groundHeight))throw new Error('HM02_VERIFIED_ACTOR_SUPPORT_MISSING');
           return {...record,support};
         });
-        textures.beginFrame(records.filter(r=>!r.support.offscreen).map(r=>r.sprite.texture));
+        const touched=new Set([next.selectedWildId,next.tools?.rope?.wildId].filter(Boolean));
+        for(const r of records)r.batched=!r.support.offscreen&&batchable(r,next,touched);
+        textures.beginFrame(records.filter(r=>!r.support.offscreen&&!r.batched).map(r=>r.sprite.texture));
         view=next;const live=new Set();
-        for(const {wild,node,sprite,frame,support,quad,opacity} of records){
+        if(!wildBatch&&records.some(r=>r.batched))wildBatch=createBatchedActorLayer({THREE,scene,map,light:actorLightUniforms,capacity:40});
+        wildBatch?.begin();
+        for(const r of [...records].filter(r=>r.batched).sort((a,b)=>a.wild.worldY-b.wild.worldY))drawBatched(r);
+        wildBatch?.end();
+        for(const {wild,node,sprite,frame,support,quad,opacity,batched} of records){
           live.add(wild.wildId);let actor=actors.get(wild.wildId);
-          if(support.offscreen){if(actor){actor.visible=false;actor.material.map=null;if(actor.userData.shadow)actor.userData.shadow.visible=false;if(actor.userData.core)actor.userData.core.visible=false;if(actor.userData.cast){actor.userData.cast.visible=false;actor.userData.cast.material.map=null;}const aura=actor.userData.instinct;if(aura)for(const o of [aura.halo,aura.sigil,aura.sparks])o.visible=false;}groundContact.hide(wild.wildId);hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);continue;}
+          if(support.offscreen||batched){if(actor)hideActor(actor);groundContact.hide(wild.wildId);hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);if(batched&&next.selectedWildId!==wild.wildId)hide(node.ring);continue;}
           if(!actor){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
             const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
             actor=new THREE.Mesh(geometry,material);actor.userData.supportHeight=support.groundHeight;actors.set(wild.wildId,actor);scene.add(actor);}
@@ -340,7 +374,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!reviewHarness)throw new Error('HUNT_REVIEW_ONLY');suspended=Boolean(value);
       if(suspended){restore();restoreFallback?.();}
     },
-    getDiagnostics(){return {active,groundContact:groundContact.diagnostics(),ambient:ambientLife.diagnostics(),drainFlow:drainFlow.diagnostics(),water:waterShimmer?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
+    getDiagnostics(){return {active,wildBatch:wildBatch?.diagnostics()??null,groundContact:groundContact.diagnostics(),ambient:ambientLife.diagnostics(),drainFlow:drainFlow.diagnostics(),water:waterShimmer?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
     dispose
   });
 }

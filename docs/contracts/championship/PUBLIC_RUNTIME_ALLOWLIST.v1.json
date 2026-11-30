@@ -159991,8 +159991,12 @@
       "sha256": "2df9de39a4074c09ff1ff312ff6e39184723a6b8a2445b35e402c576e10adf65"
     },
     {
+      "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
+      "sha256": "56eac6a11b402f64ca1f93372b47b10bdad2beb6e8fc282905d8c8defec65d7f"
+    },
+    {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "5aaef6571c2444ddc20ddf423ba1f0d87b93a4c1b453943d9d316d470c79e048"
+      "sha256": "9bf4f3251aa477e970b15908c00316265fd0b1a79f204295304e1ccd10a3fd08"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
