@@ -37,4 +37,8 @@ test('the meter counts uploads minus frees on WebGL2, and the soak writes no sto
   assert.equal(installWorldGlMeter(scope), meter, 'installed once');
   const source = readFileSync(new URL('../src/championship/worldMap/worldSoak.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /setItem|localStorage|sessionStorage/);
+  // The soak plays a trip with a tamer that cannot fall: it must never settle into the player's save.
+  const session = readFileSync(new URL('../src/championship/worldMap/worldMapSession.js', import.meta.url), 'utf8');
+  const settle = session.slice(session.indexOf('function settleTrip('), session.indexOf('function settleTrip(') + 260);
+  assert.match(settle, /if \(soak\) return;/);
 });

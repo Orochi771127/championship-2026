@@ -162576,7 +162576,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "465dc908265a325eb2e51cd699c8c3b7123070cab2b37dc40dcfb02b75781661"
+      "sha256": "05bd16c5666b414547af546837e01779d7daeda6767060ad7d994068fb2f69b8"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",

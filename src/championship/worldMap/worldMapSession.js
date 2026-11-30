@@ -145,6 +145,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   let loadout = {}, tripId = null, settled = false;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
   function settleTrip(result, summary = null) {
+    // A soak (?worldSoak=1) is a measurement with a tamer that cannot fall: it never pays into the save.
+    if (soak) return;
     if (settled || !battle || !run) return;
     settled = true;
     try { onTripEnd({ result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId }); }
