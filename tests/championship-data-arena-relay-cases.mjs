@@ -95,7 +95,8 @@ test('equipped moves are validated per body and every selectable move releases',
     if (testedMoveIds.has(id)) continue;
     testedMoveIds.add(id);
     const sim=createDataArenaSimulation({mode:'RELAY',partnerId,relayLoadouts:{[partnerId]:[id]},seed:19});
-    run(sim,2.1);sim.drainEvents();sim.step({cast:0,autoAim:true});run(sim,.85);
+    // 1.3 s: the six former ultimates (PB324_PROMOTED_SKILLS) walk in and wind up to 0.62 s before they release.
+    run(sim,2.1);sim.drainEvents();sim.step({cast:0,autoAim:true});run(sim,1.3);
     assert.ok(sim.drainEvents().some(e=>e.type==='CAST_RELEASE'&&e.moveId===id),id);
     assert.equal(sim.getSnapshot().kit.moves[0].id,id);
   }

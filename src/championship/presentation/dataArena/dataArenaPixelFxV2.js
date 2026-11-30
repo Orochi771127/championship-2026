@@ -1332,9 +1332,17 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, melee = false, follow = null }) {
+    release({ x, y, angle = 0, moveId, melee = false, follow = null, foe = null, beamHeld = false }) {
       const script = scriptFor(moveId);
-      if (script) { script.release?.({ x, y, follow, angle }); stats.releases++; return; }
+      // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
+      // travels along it, so a held beam gets the muzzle flash only.
+      if (beamHeld) {
+        const pk = normalizePalKey(resolveMoveSpecV2(moveId).paletteKey);
+        spawnP({ shape: "glow", x, y, size: 20, size1: 36, pal: pk, add: true, life: 0.26 });
+        spawnP({ shape: "star", x, y, size: 22, size1: 4, rot: angle, pal: "white", add: true, life: 0.24 });
+        stats.releases++; return;
+      }
+      if (script) { script.release?.({ x, y, follow, angle, foe }); stats.releases++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1917,6 +1925,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
         drawHeroEffect(h, stepDt);
       }
+      // QA cost probe: drawing instructions issued by the hero layers this frame (read through getDiagnostics).
+      stats.topInstr = (topGfx?.context?.instructions?.length ?? 0) + (topAddGfx?.context?.instructions?.length ?? 0);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];

@@ -57,8 +57,10 @@ export function createPixelBrushKit(api = {}) {
       const span = Math.sqrt(Math.max(0, r * r - dy * dy));
       if (span < 1) continue;
       const w = Math.max(step, snap2(span * 2));
-      g.rect(snap2(sx - span), sy + dy, w, step).fill({ color, alpha });
+      g.rect(snap2(sx - span), sy + dy, w, step);
     }
+    // One fill for all rows: the same pixels, one drawing instruction instead of one per row.
+    g.fill({ color, alpha });
   }
 
   /** 3-tone pixel-snapped cloud puff (dark underside -> mid body -> sunlit top highlight). */
@@ -78,18 +80,23 @@ export function createPixelBrushKit(api = {}) {
     const segs = radius > 56 ? 20 : 14;
     const band = Math.max(3, thickness);
     const darkHex = mixHex(mainHex, 0.52, 0);
+    // Three passes (shadow, body, highlight), each one fill for every segment: few drawing instructions.
+    const cells = [];
     for (let i = 0; i < segs; i++) {
       const a = (i / segs) * TAU;
       const ox = snap2(cx + Math.cos(a) * radius);
       const oy = snap2(cy + Math.sin(a) * radius * 0.44);
       const w = snap2(Math.max(4, (TAU * radius / segs) * 0.95));
       const h = snap2(Math.max(3, band * (0.65 + 0.35 * Math.abs(Math.sin(a)))));
-      g.rect(ox - w * 0.5, oy - h * 0.5 + 2, w, h).fill({ color: darkHex, alpha: alpha * 0.72 });
-      g.rect(ox - w * 0.5, oy - h * 0.5, w, h).fill({ color: mainHex, alpha });
-      if (h >= 4) {
-        g.rect(ox - w * 0.35, oy - h * 0.5, Math.max(2, snap2(w * 0.7)), 2).fill({ color: coreHex, alpha: alpha * 0.9 });
-      }
+      cells.push([ox, oy, w, h]);
     }
+    for (const [ox, oy, w, h] of cells) g.rect(ox - w * 0.5, oy - h * 0.5 + 2, w, h);
+    g.fill({ color: darkHex, alpha: alpha * 0.72 });
+    for (const [ox, oy, w, h] of cells) g.rect(ox - w * 0.5, oy - h * 0.5, w, h);
+    g.fill({ color: mainHex, alpha });
+    let core = false;
+    for (const [ox, oy, w, h] of cells) if (h >= 4) { g.rect(ox - w * 0.35, oy - h * 0.5, Math.max(2, snap2(w * 0.7)), 2); core = true; }
+    if (core) g.fill({ color: coreHex, alpha: alpha * 0.9 });
   }
 
   /** Stepped pixel starburst (spiky outer rays + hot white pixel core). */
@@ -133,7 +140,7 @@ export function createPixelBrushKit(api = {}) {
   /** Stepped pixel crater cracks radiating on the ground plane. */
   function pxCrater(g, cx, cy, radius, darkHex = 0x30261e, rimHex = 0x8e7a64, alpha = 0.88, seed = 1) {
     if (!g || alpha <= 0.02 || radius < 6) return;
-    const spokes = 7;
+    const spokes = 7, spokesPts = [];
     for (let i = 0; i < spokes; i++) {
       const a = seed + (i / spokes) * TAU + Math.sin(i * 4.7) * 0.25;
       const len = radius * (0.65 + 0.35 * ((i * 37) % 10) / 10);
@@ -141,9 +148,13 @@ export function createPixelBrushKit(api = {}) {
       const my = snap2(cy + Math.sin(a + 0.14) * len * 0.52 * 0.45);
       const ex = snap2(cx + Math.cos(a) * len);
       const ey = snap2(cy + Math.sin(a) * len * 0.45);
-      g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey).stroke({ color: rimHex, width: 4, alpha: alpha * 0.65 });
-      g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey).stroke({ color: darkHex, width: 2, alpha });
+      spokesPts.push([mx, my, ex, ey]);
     }
+    // Two strokes for all spokes (rim, then dark core) instead of two per spoke.
+    for (const [mx, my, ex, ey] of spokesPts) g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey);
+    g.stroke({ color: rimHex, width: 4, alpha: alpha * 0.65 });
+    for (const [mx, my, ex, ey] of spokesPts) g.moveTo(snap2(cx), snap2(cy)).lineTo(mx, my).lineTo(ex, ey);
+    g.stroke({ color: darkHex, width: 2, alpha });
   }
 
   /** PB-style white half-hex honeycomb guard dome facing incoming attack angle. */
@@ -450,17 +461,29 @@ export function createPbTemplateEngine(api, px) {
             const sr = Math.max(8, (18 - lift * 0.05) * sc);
             g.top.ellipse(snap2(bx), snap2(fy + 4), snap2(sr), snap2(sr * 0.42)).fill({ color: 0x24201c, alpha: 0.42 });
             trailPts.push({ x: bx, y: by, born: h.age });
-            while (trailPts.length > 0 && h.age - trailPts[0].born > 0.16) trailPts.shift();
-            for (let i = 1; i < trailPts.length; i++) {
-              const ta = Math.max(0, 1 - (h.age - trailPts[i].born) / 0.16);
-              g.top.moveTo(snap2(trailPts[i - 1].x), snap2(trailPts[i - 1].y))
-                .lineTo(snap2(trailPts[i].x), snap2(trailPts[i].y))
-                .stroke({ color: pal.dust, width: 5 * ta, alpha: 0.65 * ta });
+            while (trailPts.length > 0 && h.age - trailPts[0].born > 0.2) trailPts.shift();
+            if (spec.blobDrops) {
+              for (let i = 0; i < trailPts.length; i += 2) {
+                const ta = Math.max(0, 1 - (h.age - trailPts[i].born) / 0.2);
+                brush.disc(g.top, trailPts[i].x, trailPts[i].y, Math.max(2, 4.5 * ta * sc), pal.deep, 0.85 * ta);
+              }
+              brush.disc(g.top, bx, by, 17 * sc, mixHex(pal.deep, 0.48, 0), 0.98);
+              brush.disc(g.top, bx, by, 14 * sc, pal.deep, 0.98);
+              brush.disc(g.top, bx + 4 * sc, by + 2 * sc, 9 * sc, pal.deep, 0.96);
+              brush.disc(g.top, bx - 4 * sc, by - 4 * sc, 8 * sc, pal.main, 0.96);
+              brush.disc(g.top, bx - 5 * sc, by - 5 * sc, 3.5 * sc, pal.core, 0.92);
+            } else {
+              for (let i = 1; i < trailPts.length; i++) {
+                const ta = Math.max(0, 1 - (h.age - trailPts[i].born) / 0.16);
+                g.top.moveTo(snap2(trailPts[i - 1].x), snap2(trailPts[i - 1].y))
+                  .lineTo(snap2(trailPts[i].x), snap2(trailPts[i].y))
+                  .stroke({ color: pal.dust, width: 5 * ta, alpha: 0.65 * ta });
+              }
+              brush.disc(g.top, bx, by, 18 * sc, mixHex(pal.deep, 0.52, 0), 0.98);
+              brush.disc(g.top, bx, by, 15 * sc, pal.dust, 0.98);
+              brush.disc(g.top, bx - 4 * sc, by - 4 * sc, 9 * sc, pal.main, 0.96);
+              brush.disc(g.top, bx - 5 * sc, by - 5 * sc, 4 * sc, pal.core, 0.94);
             }
-            brush.disc(g.top, bx, by, 18 * sc, mixHex(pal.deep, 0.52, 0), 0.98);
-            brush.disc(g.top, bx, by, 15 * sc, pal.dust, 0.98);
-            brush.disc(g.top, bx - 4 * sc, by - 4 * sc, 9 * sc, pal.main, 0.96);
-            brush.disc(g.top, bx - 5 * sc, by - 5 * sc, 4 * sc, pal.core, 0.94);
           } else {
             brush.disc(g.top, at.x, at.y, 16 * sc, pal.deep, 0.94);
             brush.disc(g.top, at.x, at.y, 12 * sc, pal.main, 0.98);
@@ -508,8 +531,41 @@ export function createPbTemplateEngine(api, px) {
             brush.disc(g.top, mx - 2 * sc, my - 7 * sc, 4 * sc, pal.main, 0.88 * mf);
           });
         }
+        if (spec.hitSplatter) {
+          // Spray 20 mud/sludge droplets outward + linger a splattered glob on target & ground smear!
+          for (let i = 0; i < 20; i++) {
+            const a = -Math.PI * 0.5 + (rand() - 0.5) * TAU;
+            const spd = 95 + rand() * 175;
+            spawnP({
+              shape: "px",
+              x: x + (rand() - 0.5) * 14,
+              y: y - 6 + (rand() - 0.5) * 10,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd * 0.7 - 30,
+              vz: 110 + rand() * 120,
+              gravity: 440,
+              size: 5 + rand() * 3.5,
+              size1: 3,
+              stops: [[0, splitRgb(pal.deep), 0.98], [0.7, splitRgb(pal.main), 0.9], [1, splitRgb(pal.deep), 0]],
+              add: false,
+              life: 0.42 + rand() * 0.14
+            });
+          }
+          live(1.45, (h, t, dt, g) => {
+            const gf = t < 0.78 ? 1 : 1 - (t - 0.78) / 0.22;
+            brush.disc(g.top, x, y - 6, 15 * sc, mixHex(pal.deep, 0.5, 0), 0.92 * gf);
+            brush.disc(g.top, x - 3, y - 8, 11 * sc, pal.deep, 0.96 * gf);
+            brush.disc(g.top, x + 7, y - 3, 7 * sc, pal.deep, 0.92 * gf);
+            brush.disc(g.top, x - 5, y - 10, 5 * sc, pal.main, 0.9 * gf);
+          });
+          live(4.2, (h, t, dt, g) => {
+            const mf = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
+            g.top.ellipse(snap2(x - 10), snap2(groundY + 5), snap2(28 * sc), snap2(11 * sc)).fill({ color: mixHex(pal.deep, 0.65, 0), alpha: 0.78 * mf });
+            g.top.ellipse(snap2(x + 8), snap2(groundY + 7), snap2(16 * sc), snap2(7 * sc)).fill({ color: pal.deep, alpha: 0.72 * mf });
+          });
+        }
         emitDebris(x, groundY, pal.pal, big || spec.hitMound ? 12 : 7, big ? 190 : 145);
-        if ((big || spec.hitMound) && typeof addDecal === "function") {
+        if ((big || spec.hitMound || spec.hitSplatter) && typeof addDecal === "function") {
           addDecal({ x, y: groundY + 6, kind: pal.pal === "ice" ? "frost" : pal.pal === "fire" ? "scorch" : "crack", radius: (spec.hitMound ? 38 : 44) * sc, pal: pal.pal, life: 4.5 });
         }
       },
@@ -531,4 +587,20 @@ export function createPbTemplateEngine(api, px) {
 }
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
-export const PB_DECLARATIVE_MOVES = Object.freeze({});
+export const PB_DECLARATIVE_MOVES = Object.freeze({
+  // ---- Batch 6A: Ground (declarative lobbed mud glob)
+  // Mud Bomb: stationary head-toss lobs a shaded brown mud ball in a low arc with droplet trail -> black impact -> 20+ mud droplets + lingering mud glob & ground smear.
+  "pb-185": Object.freeze({
+    key: "mudBomb",
+    template: "ORB_SHOT",
+    palette: "earth",
+    scale: 1.04,
+    arcHeight: 72,
+    arcDur: 0.48,
+    blobDrops: true,
+    hitSplatter: true,
+    impactFrame: true,
+    impactStyle: "black",
+    body: Object.freeze({ windup: Object.freeze({ hop: 10, lean: -0.12 }), strike: Object.freeze({ lean: 0.14, hold: 0.2 }) })
+  })
+});

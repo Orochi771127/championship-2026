@@ -14,15 +14,22 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
  const save=fs.readFileSync(path.join(__dirname,'../qa/championship-full-qa-save.json'),'utf8');
  await context.addInitScript(({origin,save})=>{if(location.origin===origin&&!localStorage.getItem('relayQaSeeded')){localStorage.setItem('championshipModernSave:v1',save);localStorage.setItem('relayQaSeeded','1');}},{origin,save});
  try {
-  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19');
+  // The touch mechanics are checked on the earlier 3v3 rules (three moves, manual control at start); the default rules
+  // (four moves, Auto at start) are covered by the trial cases and the trial HUD checks.
+  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19&relay3v3=classic');
   await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false,null,{timeout:60000});
   await page.locator('#cm-opening-film video').evaluateAll(vs=>vs.forEach(v=>v.playbackRate=8));
   await page.click('#cm-login');await page.click('#cm-continue');
   await page.waitForSelector('#cm-root[data-active-screen="RAISING_HOME"]');
   await page.click('button[data-menu-id="SYSTEM"]');await page.click('[data-entry-id="battle"]');
   const before=await page.evaluate(()=>localStorage.getItem('championshipModernSave:v1'));
-  await page.click('#cm-data-arena');await page.click('.da-mode[data-mode="RELAY"]');
-  await page.click('.da-panel--select .da-btn--primary');await page.click('.da-panel--brief .da-btn--primary');
+  await page.click('#cm-data-arena');
+  // The mode picker is hidden when 3v3 is the only mode on offer; the brief shows only on a first visit.
+  await page.waitForSelector('.da-panel--select');
+  if(await page.locator('.da-mode[data-mode="RELAY"]').isVisible())await page.click('.da-mode[data-mode="RELAY"]');
+  await page.click('.da-panel--select .da-btn--primary');
+  await page.waitForFunction(()=>document.querySelector('.da-panel--brief')||window.__dataArenaQA?.state()==='PLAY',null,{timeout:60000});
+  if(await page.locator('.da-panel--brief .da-btn--primary').isVisible())await page.click('.da-panel--brief .da-btn--primary');
   await page.waitForFunction(()=>window.__dataArenaQA?.state()==='PLAY',null,{timeout:60000});
   await page.waitForFunction(()=>__dataArenaQA.snapshot().time>2.1);
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
@@ -34,17 +41,21 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
       overflow:[...document.querySelectorAll('.da-root *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1).map(n=>({tag:n.tagName,id:n.id,classes:n.className,style:n.getAttribute('style'),...rect(n)})),
       controls:[...document.querySelectorAll('.da-tbtn,.da-hud__pause')].filter(n=>n.getBoundingClientRect().width>0).map(n=>({id:n.className,...rect(n)})),
       hp:rect(document.querySelector('.da-bar--hp')),tp:rect(document.querySelector('.da-bar--energy')),
-      hpText:document.querySelector('.da-bar--hp .da-bar__value').textContent,tpText:document.querySelector('.da-bar--energy .da-bar__value').textContent};
+      hpText:document.querySelector('.da-bar--hp .da-bar__value').textContent,tpText:document.querySelector('.da-bar--energy .da-bar__value').textContent,
+      numbersShown:getComputedStyle(document.querySelector('.da-bar--hp .da-bar__value')).display!=='none'};
    });
    report.layouts.push(layout);const label=`${viewport.width}x${viewport.height}`;
    check(label+' no overflow',layout.scroll===viewport.width);
-   // Awakening raising + 3v3 dual reserve tag buttons: 2 reserve tag buttons + burst call = 10 controls (9 without burst).
+   // Awakening raising + 3v3 dual reserve tag buttons + the guard key (2026-11-22): pause, basic, three skills, power move,
+   // dash, guard, two reserve tag buttons = 10 controls (11 with the burst call).
    const burstCall=await page.evaluate(()=>Boolean(__dataArenaQA.snapshot().relay?.burst));
-   check(label+(burstCall?' ten visible controls (dual reserve + burst call)':' nine visible controls'),layout.controls.length===(burstCall?10:9));
-   check(label+' targets at least 48 except pause 44',layout.controls.every(c=>c.w>=(c.id.includes('pause')?44:48)&&c.h>=(c.id.includes('pause')?44:48)));
+   check(label+(burstCall?' eleven visible controls (dual reserve + guard + burst call)':' ten visible controls (dual reserve + guard)'),layout.controls.length===(burstCall?11:10));
+   // Every touch target meets the house minimum (--target, 44px); the bench keys are 44px since 2026-11-30.
+   check(label+' targets at least 44',layout.controls.every(c=>c.w>=44&&c.h>=44));
    check(label+' targets inside safe viewport',layout.controls.every(c=>c.x>=8&&c.y>=8&&c.right<=layout.width-8&&c.bottom<=layout.height-8));
    check(label+' no overlapping hit rectangles',layout.controls.every((a,i)=>layout.controls.slice(i+1).every(b=>a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y)));
-   check(label+' TP below HP with visible numbers',layout.tp.y>=layout.hp.bottom&&/\d+\/\d+/.test(layout.hpText)&&/\d+\/\d+/.test(layout.tpText));
+   // Owner 2026-11-30: touch drops the bar numbers in both orientations (the bars carry it); the values stay in the DOM.
+   check(label+' TP below HP, bar numbers hidden',layout.tp.y>=layout.hp.bottom&&/\d+\/\d+/.test(layout.hpText)&&/\d+\/\d+/.test(layout.tpText)&&layout.numbersShown===false);
    await page.screenshot({path:path.join(output,label+'.png')});
   }
   await page.setViewportSize({width:390,height:844});

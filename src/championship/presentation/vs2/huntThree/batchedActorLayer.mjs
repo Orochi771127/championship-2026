@@ -1,8 +1,9 @@
-// World map: the mode's own body layer inside a hunt map's Three scene (batch 1, 2026-11-30).
+// Batched body layer for a hunt map's Three scene (2026-11-30). Shared by the hunt and the
+// world map mode; it began as the world map's own layer and moved here unchanged.
 //
 // Why it exists: the hunt draws each partner with its own material, meshes and a texture
-// cropped per animation frame. That suits a few slow wild partners. Measured on this mode's
-// prototype, 23 bodies cost about three times the frame budget at a 4x CPU slowdown, and
+// cropped per animation frame. That suits a few slow wild partners. Measured on the world
+// map prototype, 23 bodies cost about three times the frame budget at a 4x CPU slowdown, and
 // the time went to that per-body bookkeeping, not to the map.
 //
 // What it does instead: every body is one quad in a shared buffer, textured straight from
@@ -12,6 +13,7 @@
 // in front of it still hide it and the ground behind it never cuts it.
 //
 // Presentation only. Textures and their images are borrowed from Pixi and never closed here.
+// Nothing in the hunt uses it until a caller creates one; the hunt's own actor path is unchanged.
 
 const QUAD_INDEX = [0, 1, 2, 0, 2, 3];
 
@@ -29,7 +31,7 @@ function shadowBlob(THREE) {
  * map: the hunt projection of this field (ground, actorVertex, eye). light: the hunt's actor
  * light uniforms for this map, or null. capacity: bodies per atlas page.
  */
-export function createWorldActorLayer({ THREE, scene, map, light = null, capacity = 96 }) {
+export function createBatchedActorLayer({ THREE, scene, map, light = null, capacity = 96 }) {
   const shared = {
     wmEye: { value: new THREE.Vector3(...map.eye) },
     wmDepthBias: { value: 1e-6 },
@@ -169,3 +171,6 @@ export function createWorldActorLayer({ THREE, scene, map, light = null, capacit
     }
   });
 }
+
+// The world map's original name for the same layer.
+export const createWorldActorLayer = createBatchedActorLayer;
