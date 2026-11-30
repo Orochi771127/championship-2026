@@ -83,7 +83,7 @@ const ensureStyles = (() => {
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body }) {
+  tamerAvatar = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -353,8 +353,11 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     globalThis.addEventListener('pointerup', onPointerUp, { signal }); globalThis.addEventListener('pointercancel', onPointerUp, { signal });
   }
   function removeInput() { keys.clear(); stick.id = null; }
+  // QA soak (worldSoak.js) walks the tamer by itself.
+  let drive = null;
   const inputVector = () => {
     if (busy) return { x: 0, y: 0 };
+    if (drive) return drive;
     let x = stick.x, y = stick.y;
     if (keys.has('a') || keys.has('ArrowLeft')) x -= 1;
     if (keys.has('d') || keys.has('ArrowRight')) x += 1;
@@ -482,13 +485,23 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     scene.drawMinimap(pick('.wm-minimap').getContext('2d'));
   }
 
-  return Object.freeze({
+  const session = Object.freeze({
     close,
     /** QA and tests: read-only views of the trip. */
     get run() { return run; },
     get battle() { return battle; },
     get scene() { return scene; },
     get busy() { return busy; },
+    get stage() { return stage; },
+    /** QA soak only: a steady move instead of the keys and stick, or null. */
+    setDrive(vector) { drive = vector ? { x: clamp(vector.x, -1, 1), y: clamp(vector.y, -1, 1) } : null; },
     start: entry => begin(entry ?? choices[0])
   });
+  // ?worldSoak=1: the phone check runs by itself (worldSoak.js, loaded only then).
+  if (soak) void import('./worldSoak.js').then(async ({ runWorldSoak, worldSoakInterrupted, showWorldSoakReport }) => {
+    const cut = worldSoakInterrupted();
+    if (cut) showWorldSoakReport({ rows: [], verdict: { flat: null }, interrupted: cut });
+    await runWorldSoak({ session });
+  }).catch(error => { if (!signal.aborted) console.error('WORLD_SOAK_FAILED', error); });
+  return session;
 }

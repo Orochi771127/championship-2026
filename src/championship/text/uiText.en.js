@@ -676,6 +676,10 @@ export const PATTERNS_EN = Object.freeze([
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
   // World map survival (2026-11-30)
+  "上次測到第 {n} 區時頁面被關掉": "Last run: page killed at zone {n}",
+  "測試未完成": "Test not finished",
+  "測試完成 · 記憶體穩定": "Done · memory steady",
+  "測試完成 · 記憶體一直增加": "Done · memory keeps growing",
   "元氣飲": "Vigor drink",
   "急救包": "First-aid kit",
   "喚醒針": "Wake-up shot",

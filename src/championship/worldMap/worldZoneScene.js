@@ -468,7 +468,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       }
       return best;
     },
-    diagnostics: () => ({ map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount,
+    diagnostics: () => ({ threeMemory: map.getDiagnostics().three?.memory ?? null, map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount,
       layer: layer.diagnostics(), bullets: bullets.diagnostics(), loot: loot.diagnostics() }),
     dispose() {
       if (disposed) return; disposed = true;

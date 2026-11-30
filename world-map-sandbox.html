@@ -61,6 +61,8 @@
       if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) throw new Error("本機試作頁，不對外開放");
       {
         // The whole mode (pick, zones, exits, overview) as the game opens it. ?worldSeed=N replays a world.
+        // ?soak=1 counts GPU bytes from the first upload, so the meter goes in before any stage exists.
+        if (params.has("soak")) (await import("./src/championship/worldMap/worldSoak.js")).installWorldGlMeter();
         const { openWorldMap } = await import("./src/championship/worldMap/worldMapSession.js");
         let shared = null;
         const tamerIndex = params.has("tamer") ? Number(params.get("tamer")) : null;
@@ -71,6 +73,8 @@
           tamerAvatar: tamerIndex === null ? null : { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", cellWidth: 18, cellHeight: 26, originX: (tamerIndex % 4) * 54, originY: Math.floor(tamerIndex / 4) * 104 },
           zoneName: (id) => ZONES.find((zone) => zone.mapId === id)?.name ?? id,
           // ?bring=1: a trip that brings supplies, so the HUD's supply keys show.
+          // ?soak=1: the phone check (worldSoak.js) runs by itself.
+          soak: params.has("soak"),
           tripLoadout: () => (params.has("bring") ? { bring: { "supply:vigor": 3, "field:medkit": 2, "field:revive": 1 } } : null),
           onExit: () => { boot.textContent = "已離開"; document.body.append(boot); }
         });

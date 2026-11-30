@@ -272,6 +272,7 @@
     "tests/championship-world-map-hud-cases.mjs",
     "tests/championship-world-map-windup-cases.mjs",
     "tests/championship-world-map-fodder-cases.mjs",
+    "tests/championship-world-map-soak-cases.mjs",
     "tests/championship-world-map-battle-boss-cases.mjs",
     "tests/championship-world-map-battle-cases.mjs",
     "tests/championship-world-map-entry-cases.mjs",

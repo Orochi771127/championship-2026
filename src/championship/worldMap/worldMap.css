@@ -192,6 +192,14 @@
   box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
 .wm-loading:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ax-stage); color: #fff; font-size: 16px; text-shadow: 0 2px 0 var(--ax-ink); }
 
+/* QA soak report (?worldSoak=1): numbers for a screenshot. */
+.wm-soak { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; width: min(96vw, 640px); max-height: 90vh; overflow: auto;
+  padding: 12px; border: var(--ax-border); border-radius: var(--r-card); background: var(--ax-paper); color: var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); }
+.wm-soak b { display: block; margin-bottom: 8px; font-size: 16px; }
+.wm-soak table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.wm-soak th, .wm-soak td { padding: 3px 4px; border-bottom: 1px solid rgba(20, 20, 31, .2); text-align: right; }
+.wm-soak .wm-btn { margin-top: 10px; width: 48px; }
+
 @media (prefers-reduced-motion: reduce) {
   .wm-curtain::before, .wm-curtain::after, .wm-danger s { transition: none; }
   .wm-coins--pop { animation: none; }

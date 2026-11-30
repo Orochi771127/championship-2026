@@ -30,6 +30,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldHud.js', entry: true },
   { path: 'src/championship/worldMap/worldWindupPose.js', entry: true },
   { path: 'src/championship/worldMap/worldFodderArt.js', entry: true },
+  { path: 'src/championship/worldMap/worldSoak.js', entry: true },
   { path: 'assets/production/characters/field-minions-cc0-r1/axolotl.png', entry: false },
   { path: 'assets/production/characters/field-minions-cc0-r1/axolotl-blue.png', entry: false },
   { path: 'assets/production/characters/field-minions-cc0-r1/bamboo.png', entry: false },

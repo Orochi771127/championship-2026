@@ -838,6 +838,10 @@ export const PATTERNS_VI = Object.freeze([
 
 export const TEXT_VI = Object.freeze({
   // World map survival (2026-11-30)
+  "上次測到第 {n} 區時頁面被關掉": "Lần trước: trang bị đóng ở khu {n}",
+  "測試未完成": "Chưa kiểm tra xong",
+  "測試完成 · 記憶體穩定": "Xong · bộ nhớ ổn định",
+  "測試完成 · 記憶體一直增加": "Xong · bộ nhớ tăng mãi",
   "元氣飲": "Nước tăng lực",
   "急救包": "Hộp cứu thương",
   "喚醒針": "Kim đánh thức",

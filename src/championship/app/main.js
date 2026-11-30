@@ -4491,6 +4491,8 @@ async function enterWorldMap() {
     const speciesKey = id => String(id ?? "").replace(/^championship:creature:/, "");
     worldMapSession = await openWorldMap({
       PIXI,
+      // ?worldSoak=1 (QA): the phone check runs ten zones by itself and shows a table (worldSoak.js).
+      soak: (() => { try { return new URLSearchParams(location.search).get("worldSoak") === "1"; } catch { return false; } })(),
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
       candidates: () => app.getRaisingInstances().map(entry => ({ instanceId: entry.instanceId, speciesId: speciesKey(entry.speciesId),
         name: entry.displayName || (juicySpeciesIndex(entry.speciesId) === null ? speciesKey(entry.speciesId) : speciesName(juicySpeciesIndex(entry.speciesId))) })),
