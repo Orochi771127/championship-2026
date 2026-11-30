@@ -1743,7 +1743,9 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const coveredMoveIds = new Set();
   for (const pid of allPartnerIds) {
     const pool = RELAY_LOADOUTS[pid];
-    const own = relayOwnMoves(PILOT_SPECIES[pid] ?? RELAY_ROSTER.find((p) => p.id === pid).speciesIndex);
+    const own = { skills: [] }; // Owner 2026-12-01: 3v3 kits carry no original moves.
+    assert.ok(pool.every((mid) => !relayOwnMoveInfo(mid)), `${pid} 3v3 pool has no original move`);
+    void relayOwnMoves;
     assert.ok(Array.isArray(pool) && pool.length >= 12, `${pid} has a selectable skill pool (${pool?.length})`);
     assert.deepEqual(pool.slice(0, own.skills.length), [...own.skills], `${pid} lists its own original moves first`);
     for (const mid of pool.slice(own.skills.length)) {
@@ -1908,10 +1910,10 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   const { readFileSync } = await import("node:fs");
 
   // 1) Kits: the lion pilot opens with its own palm, fireball and blow; a rival carries its own ultimate.
+  // Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): 3v3 kits are pool moves only.
   const lion = relayKit("corona-cub");
-  assert.deepEqual(lion.moves.slice(0, 2), ["own-132", "own-133"], "fire-mane lion opens with its own moves");
-  assert.equal(lion.ultimate, "own-134", "fire-mane lion keeps its own ultimate");
-  assert.equal(relaySpeciesKit(113, "FIRE").ultimate, "own-255", "a rival species fights with its own ultimate");
+  assert.ok(lion.moves.every((id) => !relayOwnMoveInfo(id)) && !relayOwnMoveInfo(lion.ultimate), "fire-mane lion fights with pool moves in 3v3");
+  assert.ok(!relayOwnMoveInfo(relaySpeciesKit(113, "FIRE").ultimate), "a rival species fights with a pool ultimate in 3v3");
   const simSrc = readFileSync(new URL("../src/championship/modes/dataArena/dataArenaSimulation.js", import.meta.url), "utf8");
   assert.ok(simSrc.includes("const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;"), "rivals build their kit own-moves-first");
 

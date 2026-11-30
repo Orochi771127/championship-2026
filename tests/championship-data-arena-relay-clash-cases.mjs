@@ -49,8 +49,8 @@ test('a skill hit is scaled by the dual-ring matchup and announced', () => {
 });
 
 test('hitstun pauses the staggered fighter\'s windup and walking, then lets it finish', () => {
-  // Slot 0 is its own ranged fireball (its own melee palm would walk in first).
-  const sim = createDataArenaSimulation({ mode: 'RELAY', partnerId: 'corona-cub', relayArenaId: 'field_bm01_01', seed: 7, relayLoadouts: { 'corona-cub': ['own-133'] } });
+  // Slot 0 is a ranged bolt from its pool (a melee lunge would walk in first).
+  const sim = createDataArenaSimulation({ mode: 'RELAY', partnerId: 'corona-cub', relayArenaId: 'field_bm01_01', seed: 7, relayLoadouts: { 'corona-cub': ['pb-051'] } });
   run(sim, 2.1); sim.drainEvents();
   const state = sim.getState();
   sim.step({ cast: 0, autoAim: true });
