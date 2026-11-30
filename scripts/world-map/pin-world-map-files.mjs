@@ -26,8 +26,19 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldActorLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldBulletLayer.mjs', entry: true },
   { path: 'src/championship/worldMap/worldLootFx.js', entry: true },
-  { path: 'src/championship/worldMap/worldPlaceholderBattle.js', entry: true },
-  { path: 'src/championship/worldMap/worldPrototypeSim.js', entry: true },
+  // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
+  { path: 'src/championship/worldMap/worldBattle.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleFx.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleMoves.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleNav.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleRoster.js', entry: true },
+  { path: 'src/championship/worldMap/worldBattleRules.js', entry: true },
+  { path: 'src/championship/worldMap/worldBehavior.js', entry: true },
+  { path: 'src/championship/worldMap/worldExtraction.js', entry: true },
+  { path: 'src/championship/worldMap/worldItems.js', entry: true },
+  { path: 'src/championship/worldMap/worldRandom.js', entry: true },
+  { path: 'src/championship/worldMap/worldTeams.js', entry: true },
   { path: 'src/championship/worldMap/worldMap.css', entry: false }
 ]);
 
