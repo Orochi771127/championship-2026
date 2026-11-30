@@ -102,6 +102,17 @@ export function relaySequence(partnerId, moveId) {
   const type = relayMove(moveId)?.type;
   return type === 'LUNGE' ? p.melee : ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(type) ? p.ranged : p.burst;
 }
+// 3v3 trial (RELAY_3V3_PB_TRIAL_20261130): which of a fighter's own arena attack clips a move plays. Contact moves
+// swing ('melee'), shots and beams fire ('ranged'), ground, area, self and ultimate moves use the big 'special' pose.
+// A set without the clip falls back to melee / ranged by move type (reviewedCharacterAnimation), and a fighter without
+// a reviewed set keeps its body form's slot (relaySequence). Presentation only.
+export function relayAttackPose(moveId, ultimate = false) {
+  const move = relayMove(moveId, ultimate);
+  if (!move) return null;
+  if (move.type === 'LUNGE' || move.type === 'BLINK') return 'melee';
+  if (['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(move.type)) return ultimate ? 'special' : 'ranged';
+  return 'special';
+}
 const styles = Object.freeze({
   storm: Object.freeze({tint:0xbfc4ff,texture:'relayLance',cue:'ray'}),
   nature: Object.freeze({tint:0x98e694,texture:'relayCrystal',cue:'frost'}),

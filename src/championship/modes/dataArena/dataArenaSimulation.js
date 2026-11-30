@@ -167,6 +167,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   const state = {
     seed, partnerId, quality, gameMode: mode, moveSystem: v2Mode ? "v2" : "legacy", controlMode: normalizeControlMode(controlMode),
+    relayRules: pbRules ? "pb" : "classic",
     aiDifficulty: initialAiDifficulty,
     aiSettings: normalizeAiSettings(aiSettings),
     hazards: { player: 0, rival: 0 },
@@ -1439,7 +1440,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     else if (move.type === "LUNGE") addTelegraph({ ...telegraph, kind: "LINE", x: caster.x, y: caster.y, angle, length: move.distance, width: move.width });
     else if (move.type === "ZONE") addTelegraph({ ...telegraph, kind: "CIRCLE", x: targetX, y: targetY, radius: move.radius, danger: caster.team !== "player" });
     else if (move.type === "NOVA") addTelegraph({ ...telegraph, kind: "CIRCLE", x: caster.x, y: caster.y, radius: move.radius, danger: caster.team !== "player" });
-    emit({ type: ultimate ? "ULT_CAST" : "CAST", actionId: caster.cast.actionId, casterId: caster.id, team: caster.team, moveId, moveType: move.type, windup: move.windup, recovery: move.recovery, x: caster.x, y: caster.y, angle });
+    emit({ type: ultimate ? "ULT_CAST" : "CAST", actionId: caster.cast.actionId, casterId: caster.id, team: caster.team, moveId, moveType: move.type, windup: move.windup, recovery: move.recovery, x: caster.x, y: caster.y, angle,
+      ...(pbRules ? { lockOn: lockOnKind(moveId, move) } : {}) });
     // PB-Rank Wave 1: emit structured ground telegraph event for baked 00GameDevs circle/sector/rect indicators!
     if (v2Mode && (move.energy ?? 0) > 0 && (move.windup ?? 0) >= 0.14) {
       const v2Spec = resolveMoveSpecV2(moveId, move);
@@ -1481,6 +1483,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (caster.cast.t >= caster.cast.windup) finishCast(caster);
   }
 
+  // Trial: moves that follow their target say so at the windup. "teleport" (vanish and strike from behind; a guard
+  // still blocks it), "homing" (a shot that turns after you; a dash goes through it), "rush" (runs at you, then grabs).
+  function lockOnKind(moveId, move) {
+    if (!v2Mode || !move) return null;
+    const a = resolveMoveSpecV2(moveId, move).v2Archetype;
+    if (a === "SHADOW_BACKSTAB") return "teleport";
+    if (a === "GRAB_SLAM") return "rush";
+    if (a === "HOMING_ORB" && move.type === "BOLT" && !move.noHoming) return "homing";
+    return null;
+  }
   function shootBolt(caster, move, angle, extra = {}) {
     const team = caster.team;
     const hostileKind = move.shard ? "SHARD" : move.type === "WAVE" ? "WAVE" : move.onTerrain === "IGNITE" ? "EMBER" : "RBOLT";
@@ -1537,7 +1549,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const damageBonus = caster === player ? playerDealtScale(ultimate) : 1;
     const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * damageBonus;
     const arenaElement = relayMode ? coverElement(caster, moveId) : null, attackElement = relayMode ? attackElementOf(caster, moveId) : null;
-    const isBasic = relayMode && caster === player && !ultimate && (move.energy ?? 0) === 0;
+    // Trial: a basic attack is a basic whoever throws it (before, a rival's basic ran the skill archetypes: a claw basic
+    // became a three-hit combo for the rival but stayed one swipe for the player).
+    const isBasic = relayMode && (caster === player || pbRules) && !ultimate && (move.energy ?? 0) === 0;
     const traits = relayMode ? moveCombatTraits(moveId, move) : null;
     const v2 = v2Mode ? resolveMoveSpecV2(moveId, move) : null;
     if (relayMode && traits?.clearsHazards) {
@@ -1584,7 +1598,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const comboHits = Array.from({ length: n }, (_, i) => i === 0 ? { share }
           : i === n - 1 ? { dt: 0.14, share: 0.4, knock: 260 } : { dt: 0.11, share });
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic: false, guardBreak: Boolean(traits?.guardBreak || v2?.guardBreak),
-          rebound: false, secondDash: false, knock: 0, passThrough: false, comboHits, standOff: 1.8, strikeDelay: 0,
+          rebound: false, secondDash: false, knock: 0, passThrough: false, comboHits, standOff: 2.4, reboundSpeed: 200, strikeDelay: 0,
           dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance ?? 200, speed: move.speed ?? 920, width: move.width ?? 72,
           damage: (move.damage ?? 24) * 1.25 * damageScale, hits: new Set(), flurry: true };
         emit({ type: "FLURRY_START", side, artId: moveId, moveId, actionId, x: caster.x, y: caster.y, angle, approach: true });
@@ -1752,7 +1766,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     switch (move.type) {
       case "BOLT": case "WAVE": shootBolt(caster, move, angle, { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: move.type === "BOLT" ? v2Homing : 0, knockback: v2?.v2Archetype === "DRAG_WAVE" ? Math.max(move.knockback ?? 0, 340) : (move.knockback ?? 0) }); break;
       case "SPREAD": case "LANCE":
-        for (let i = 0; i < move.count; i++) shootBolt(caster, move, angle - move.spread / 2 + (move.spread * i) / (move.count - 1), { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak });
+        // Trial: a one-shot lance flies straight (classic divides by count - 1 = 0, and the shot is born NaN and vanishes).
+        for (let i = 0; i < move.count; i++) shootBolt(caster, move, pbRules && move.count <= 1 ? angle : angle - move.spread / 2 + (move.spread * i) / (move.count - 1), { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak });
         break;
       case "LUNGE":
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic, guardBreak: v2GuardBreak, rebound: v2Rebound, secondDash: v2SecondDash,
@@ -3042,9 +3057,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // while it fires. Two opposing beams that meet stop at the meeting point and push it towards the weaker caster
   // (more damage wins ground); while they clash neither reaches a body. A beam pushed back onto its own caster ends.
   const BEAM_TICK = 0.1;
-  const TRIAL_BEAM_MOVES = new Set(["pb-100", "pb-113"]);
+  // Round 1 filmed the pair Draco Fire Ray (pb-100) and Rime Stream (pb-113); round 2 gives the same beam to every
+  // stream move of the 324 pool the reference draws as a pure beam (flag "beam" without "projectile", or a stream hit),
+  // except a move staged one at a time (it keeps its own script). Energy shots, lances and own moves stay shots.
   function isTrialBeam(moveId, move, v2) {
-    return move?.type === "BOLT" && v2?.v2Archetype === "STREAM_BEAM" && TRIAL_BEAM_MOVES.has(moveId);
+    if (move?.type !== "BOLT" || v2?.v2Archetype !== "STREAM_BEAM" || move.stagedTuning || !move.pb324) return false;
+    const flags = move.pb324.motion?.flags ?? [];
+    return (flags.includes("beam") && !flags.includes("projectile")) || move.pb324.hitFeel?.stream === true;
   }
   function beamOrigin(beam) {
     const c = beam.caster;

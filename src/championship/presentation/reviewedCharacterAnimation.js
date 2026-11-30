@@ -231,11 +231,16 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
     observe(event) {
       if (!['CAST','ULT_CAST','CAST_RELEASE'].includes(event?.type)||!Number.isSafeInteger(event.actionId)||!Number.isFinite(event.t)) return;
       if (event.actionId<lastId) return;
-      if(event.actionId>lastId) {lastId=event.actionId;cast={id:lastId,startedAt:event.t,releasedAt:null,angle:event.angle,moveId:event.moveId,moveType:event.moveType};}
+      if(event.actionId>lastId) {lastId=event.actionId;cast={id:lastId,startedAt:event.t,releasedAt:null,angle:event.angle,moveId:event.moveId,moveType:event.moveType,
+        // 3v3 trial (RELAY_3V3_PB_TRIAL_20261130): the scene may name the pose ('melee' | 'ranged' | 'special'); a set that
+        // lacks it falls back to the melee/ranged choice by move type. Absent, playback is exactly as before.
+        pose:['melee','ranged','special'].includes(event.pose)?event.pose:null};}
       if(event.type==='CAST_RELEASE'&&cast?.releasedAt===null) cast.releasedAt=event.t;
     },
+    // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
+    restrike(time) {if(cast&&cast.releasedAt!==null&&Number.isFinite(time))cast.releasedAt=time;},
     reset() {cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
-    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false}) {
+    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false}) {
       if(!Number.isFinite(time))throw Error('REVIEWED_ARENA_TIME');
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
       if(hp<=0){if(!ko)koStarted=time;ko=true;cast=null;}
@@ -267,10 +272,16 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
       if(hurtStarted!==null && ((time-hurtStarted)*1000<hurtDuration||hit&&hurt?.neutralReturn)){
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
       } else if(cast) {
-        const sourceCast=sourceBoundary(reviewedArenaClip(document,['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged',direction));
+        const typeAction=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
+        // The named pose is used only when its clip declares its release key; otherwise the type's clip keeps the
+        // release key on the release event (alignment beats variety).
+        const castAction=cast.pose&&sourceBoundary(reviewedArenaClip(document,cast.pose,direction))?cast.pose:typeAction;
+        // A sustained move (a beam) holds its release key while it lasts: the clip resumes from release when it ends.
+        if(hold&&cast.releasedAt!==null)cast.releasedAt=time;
+        const sourceCast=sourceBoundary(reviewedArenaClip(document,castAction,direction));
         if(cast.releasedAt===null && castId!==cast.id && !(sourceCast&&sourceCastId===cast.id)){cast=null;}
         else {
-          action=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
+          action=castAction;
           const clip=reviewedArenaClip(document,action,direction);
           const aligned=sourceBoundary(clip);
           const releaseStart=aligned?clip.frames.slice(0,clip.release.frameIndex).reduce((n,f)=>n+f.durationMs,0):clip?.frames[0]?.durationMs??0;

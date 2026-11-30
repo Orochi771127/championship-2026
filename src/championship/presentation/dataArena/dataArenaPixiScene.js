@@ -29,7 +29,7 @@ import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js'
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
-import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle } from '../../modes/dataArena/dataArenaRelay.js';
+import { RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAttackPose } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
 import { createBattleBurstShell } from '../vs5/battleBurstShell.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
@@ -436,6 +436,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     shadow.anchor.set(0.5); shadow.alpha = 0.8;
     const bundle = member?.art ? bundles.get(member.speciesId) : null;
     let sprite, controller = null, scale = 1, sequence = null, reviewedArena=null, nativeScale = 1, partial = false, onReviewed = false, reviewedSample = null;
+    let lastStrike = 0; // 3v3 trial: the claw combo strike last drawn as a swing
     if (bundle) {
       const actor = bundle.createActor({ side: "main", animation: DATA_ARENA_SEQUENCES.STAND, reducedMotion: false });
       sprite = actor.sprite; controller = actor.controller;
@@ -557,12 +558,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         this.setSequence(motion?.sequenceId ?? seq, motion?.id ?? null);
         let nativeDraw = !reviewedArena;
         if(reviewedArena){
-          if(event)reviewedArena.observe(event);
+          // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
+          if(event)reviewedArena.observe(state.relayRules==='pb'&&event.moveId?{...event,pose:relayAttackPose(event.moveId,event.type==='ULT_CAST'||event.ultimate===true)}:event);
+          // 3v3 trial: every landed strike of a claw combo swings again from the release key.
+          if(state.relayRules==='pb'&&body.lunge?.flurry){const ci=body.lunge.combo?body.lunge.combo.i:0;if(ci!==lastStrike){if(ci>0)reviewedArena.restrike?.(state.time);lastStrike=ci;}}else lastStrike=0;
           const vx=body.vx??0,vy=body.vy??0;
           const sample=reviewedArena.sample({time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
               attack:seq===DATA_ARENA_SEQUENCES.ATTACK,castId:body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
-            moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN});
+            moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,hold:state.relayRules==='pb'&&Boolean(body.beam)});
           reviewedSample=sample;
           if(partial&&!sample?.geometry){
             // Not covered by the partial set (missing clip or a native fallback): the native sequence, restarted cleanly.
@@ -1316,6 +1320,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     numbers.push({ text, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
   }
   /** A short word beside a body: a dodge is an icy italic with one trailing afterimage, gone in 450 ms. */
+  // 3v3 trial: a move that follows its target is called out over the body it will follow (CAST.lockOn).
+  function lockOnCallout(event) {
+    if (!event.lockOn) return;
+    const target = event.team === 'player' ? state.rivals[0] : state.player;
+    if (target) floatText(target.x, target.y - 74, event.lockOn === 'homing' ? 'Homing' : 'Lock-on', 'warn');
+  }
   function floatText(x, y, message, tone = "info") {
     if (!message) return;
     if (numbers.length >= 10) recycle(numbers.shift());
@@ -1768,7 +1778,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             }
           } else {
             // Delayed sky-drop / meteor / thunder pillar zone -> mount Move #7 3D Falling Meteor / Storm-Cloud Thunder!
-            if (!originalLobbed) elementFx.meteorDrop?.({ x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 });
+            // 3v3 trial: the rocks land when the zone strikes (ZONE_BURST, `delay` after this event), not 0.3 s before it.
+            // The drawn fall takes METEOR_FALL_LEAD, so the drop starts that much before the strike.
+            const meteor = { x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 };
+            if (state.relayRules === 'pb' && !originalLobbed) later(Math.max(0, (event.delay ?? 0.6) - METEOR_FALL_LEAD), () => elementFx.meteorDrop?.(meteor));
+            else if (!originalLobbed) elementFx.meteorDrop?.({ x: event.x, y: event.y, moveId: event.moveId, durationSec: Math.max(0.75, (event.delay ?? 0.6) * 1.45), radius: event.radius ?? 108 });
           }
         } else if (event.type === 'SKILL_HIT') {
           if (purePixelFx) {
@@ -2149,7 +2163,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "MOUNTED": ring(event.x, event.y, 70, 0x7fe9ff, 0.35); break;
         case "OVERHEAT": puff(state.player.x, state.player.y - 40, 0xdddddd, 6, 1.2); break;
         case "BRIDGE_LIFTED": bridgeLift = 0; camera.addTrauma(0.25); break;
-        case "CAST": if(state.gameMode==='RELAY'&&!kitShots){const fx=relayLook(event.moveId,event.team);spawn({x:event.x,y:event.y-BEAM_ELEVATION,texture:textures.ring,tint:fx.tint,scale:.7,scaleTo:.12,life:event.windup,alpha:.65});
+        case "CAST": lockOnCallout(event); if(state.gameMode==='RELAY'&&!kitShots){const fx=relayLook(event.moveId,event.team);spawn({x:event.x,y:event.y-BEAM_ELEVATION,texture:textures.ring,tint:fx.tint,scale:.7,scaleTo:.12,life:event.windup,alpha:.65});
             // Charge orb at the hand: grows through the windup, so the release reads before it lands.
             if(event.moveType!=='LUNGE'&&!elementFx){const at=releaseAt(event);spawn({x:at.x,y:at.y,texture:textures.glow,tint:fx.tint,scale:.12,scaleTo:.5,life:Math.max(.12,event.windup),alpha:.9});}}break;
         case "CAST_RELEASE": {
@@ -2163,7 +2177,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             burst(x,y,{count:5,speed:150,angle:event.angle,spread:1.2,tint:fx.tint,texture:fx.texture==='relayCrystal'?textures.shard:textures.spark,life:.22});
           } else if(event.team==='player')spawn({x:event.x+Math.cos(event.angle)*26,y:event.y-BEAM_ELEVATION+Math.sin(event.angle)*26,texture:textures.glow,tint:0x6ff7ff,scale:.45,scaleTo:.1,life:.14});break;
         }
-        case "ULT_CAST": camera.addTrauma(0.25); camera.focusBoost?.(1.22, 0.5); crowdReact("CHEER", event.x, 1.2);
+        case "ULT_CAST": lockOnCallout(event); camera.addTrauma(0.25); camera.focusBoost?.(1.22, 0.5); crowdReact("CHEER", event.x, 1.2);
           if (!purePixelFx) {
             ring(event.x, event.y, 160, event.team === "player" ? 0xffe066 : 0xff3b5c, 0.5);
             spawn({ x: event.x, y: event.y, texture: textures.ring, tint: event.team === "player" ? 0x5ff3ff : 0xb18cff, scale: 1.6, scaleTo: 0.15, life: 0.42, alpha: 0.9 });
@@ -2938,6 +2952,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const RELAY_BEAM_TINT = { FIRE: [0xff7a2a, 0xffe7b0], ICE: [0x7fd8ff, 0xf2fdff], WATER: [0x4fa8ff, 0xe4f5ff], THUNDER: [0xffd23a, 0xfffbe0],
     WOOD: [0x6fdc5a, 0xeaffd8], SUN: [0xffc44a, 0xfff6d0], MOON: [0xa47cff, 0xf0e6ff], METAL: [0xc9d2e4, 0xffffff], EARTH: [0xd09a5a, 0xfff0d8], WIND: [0x9fe8cf, 0xf4fffa] };
   const relayBeamViews = new Map();
+  // Trial presentation timing on the scene clock (no timers): run `fn` after `seconds` of drawn time.
+  const METEOR_FALL_LEAD = 0.4;
+  const laterQueue = [];
+  function later(seconds, fn) { laterQueue.push({ at: elapsed + seconds, fn }); }
+  function runLater() {
+    for (let i = laterQueue.length - 1; i >= 0; i--) if (elapsed >= laterQueue[i].at) { const { fn } = laterQueue[i]; laterQueue.splice(i, 1); fn(); }
+  }
   function relayBeamView(id) {
     let view = relayBeamViews.get(id);
     if (view) return view;
@@ -2981,6 +3002,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
 
   function drawBeams() {
+    runLater();
     drawRelayBeams();
     const laser = state.laser;
     if (laser.firing) {

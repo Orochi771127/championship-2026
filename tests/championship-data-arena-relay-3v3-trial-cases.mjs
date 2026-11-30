@@ -70,10 +70,19 @@ test("trial: a claw combo lands the same number of hits whichever side throws it
 
 test("trial: a claw combo dashes in first and only swings on contact; a sidestep makes it whiff", () => {
   const ctx = fight(); stage(ctx, 200);
-  const r = run(ctx, 90, playerCasts(ctx, "pb-144"));
-  const firstHit = r.events.find((e) => e.type === "RIVAL_HIT");
-  assert.ok(firstHit, "the combo connects after the dash");
-  assert.ok(Math.hypot(ctx.P.x - 520, ctx.P.y - 480) > 80, "the caster travelled to the target");
+  const input = playerCasts(ctx, "pb-144");
+  let farthest = 0, gapAtHit = null;
+  const events = [];
+  for (let f = 0; f < 90; f++) {
+    ctx.sim.step(input(f));
+    const ev = ctx.sim.drainEvents(); events.push(...ev);
+    farthest = Math.max(farthest, ctx.P.x - 520);
+    if (gapAtHit === null && ev.some((e) => e.type === "RIVAL_HIT")) gapAtHit = Math.hypot(ctx.R.x - ctx.P.x, ctx.R.y - ctx.P.y);
+  }
+  assert.ok(gapAtHit !== null, "the combo connects after the dash");
+  assert.ok(farthest > 80, `the caster travelled to the target (${farthest.toFixed(0)} px)`);
+  assert.ok(gapAtHit >= 90, `the claw stands a body off the target instead of inside it (${gapAtHit.toFixed(0)} px)`);
+  assert.equal(events.filter((e) => e.type === "FLURRY_HIT").length, events.filter((e) => e.type === "RIVAL_HIT").length, "every landed swing is drawn, none in the air");
 
   const miss = fight(); stage(miss, 200);
   rivalCasts(miss, "pb-144");

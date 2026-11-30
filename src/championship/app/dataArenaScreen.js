@@ -318,8 +318,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Plan A (PbRank): crisp 1-tap toggle between Manual control and AI Auto/Spectator mode.
     const current = sim?.getControlMode?.() ?? controlModePref;
     // Trial: Auto (it fights alone) -> Commander (it moves, you call) -> Manual (you move and call) -> Auto.
-    controlModePref = relayTrial ? (current === "AUTO" ? "COMMANDER" : current === "COMMANDER" ? "MANUAL" : "AUTO")
-      : current === "MANUAL" ? "AUTO" : "MANUAL";
+    if (relayTrial) controlModePref = current === "AUTO" ? "COMMANDER" : current === "COMMANDER" ? "MANUAL" : "AUTO";
+    else controlModePref = current === "MANUAL" ? "AUTO" : "MANUAL";
     sim?.setControlMode?.(controlModePref);
     tactical(t(`relay.control.${controlModePref}`), { tone: "good", key: "control-mode", ms: 1600 });
   }
@@ -903,6 +903,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
       const label = cooldown > 0 ? `${t('relay.switch')} ${Math.ceil(cooldown)}s` : t('relay.switch');
       put('switch', hudRefs.switch, text, label);
+      put('switchChoose', hudRefs.switch, (node, v) => node.classList.toggle('is-choose', v), Boolean(choosing));
       const reserves = snap.relay.team
         .map((member, index) => ({ member, index }))
         .filter((entry) => entry.index !== snap.relay.active);
@@ -927,20 +928,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : `${Math.round(member.tp)}TP`;
         const coolShare = down ? 1 : Math.round(cooldown / DATA_ARENA_RELAY.switchCooldown * 40) / 40;
         put(`tswitch_${btnIdx}`, btn, (node, value) => {
-          const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl] = value.split('|');
+          const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl, chooseStr] = value.split('|');
           node.dataset.targetSlot = slotStr;
           node.dataset.element = elStr;
           node.dataset.advantage = advStr;
           node.classList.toggle('is-down', downStr === '1');
           node.classList.toggle('is-cooling', cooldown > 0 || downStr === '1');
-          node.classList.toggle('is-choose', Boolean(choosing) && downStr !== '1');
+          node.classList.toggle('is-choose', chooseStr === '1' && downStr !== '1');
           node.firstChild.textContent = nameStr;
           node.querySelector('.da-tbtn__meta').textContent = metaStr;
           node.querySelector('.da-tbtn__reserve')?.style.setProperty('--reserve-hp', hpStr);
           // The switch key's round avatar: the partner's own body (artUrl carries its species).
           const avatar = node.querySelector('.da-tbtn__avatar');
           if (avatar && artUrl) setActionPortrait(avatar, artUrl, { still: true, lazy: false, floor: 0 });
-        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}`);
+        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}|${choosing ? 1 : 0}`);
         put(`tswitchCool_${btnIdx}`, btn, (node, value) => setCool(node, value), coolShare);
       });
     } else if (objective.id === "SURVIVAL") {
@@ -1759,7 +1760,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tacticalArt: gameMode === "RELAY" && typeof tacticalArtPref !== "undefined" ? tacticalArtPref : null,
       moveSystem: gameMode === "RELAY" && typeof moveSystemPref !== "undefined" ? moveSystemPref : "legacy",
       partnerPower, rivalBoostPercent,
-      ...(gameMode==="RELAY"?{relayRules: relayRulesPref, relaySpeedScale: relayTrial ? relaySpeedScaleOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
+      ...(gameMode==="RELAY"?{relayRules: typeof relayRulesPref !== "undefined" ? relayRulesPref : "classic",
+      relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
       relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign)}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
@@ -2974,14 +2976,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         review: Object.freeze({
           stage({ moveId = null, ultimate = false, px = null, py = null, rx = null, ry = null } = {}) {
             const st = sim?.getState(); if (!st || !st.player || !st.rivals?.[0]) return false;
-            sim.reviewHoldRivals?.(true);
+            if (!st.reviewPuppetRivals) sim.reviewHoldRivals?.(true);
             const rival = st.rivals.find((r) => r.active && r.hp > 0) ?? st.rivals[0];
             if (Number.isFinite(px)) { st.player.x = px; st.player.y = py; }
             if (Number.isFinite(rx)) { rival.x = rx; rival.y = ry; }
             st.player.vx = st.player.vy = st.player.kbx = st.player.kby = 0; rival.vx = rival.vy = rival.kbx = rival.kby = 0;
             rival.hp = rival.maxHp = 99999; st.player.cast = null; st.player.recovery = 0;
+            // A clean stage: no shot, zone, beam or warning left over from the live match.
+            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0; }
+            st.projectiles.length = 0; st.zones.length = 0; st.telegraphs.length = 0; if (st.beams) st.beams.length = 0;
             if (moveId) st.player.kit = ultimate ? { ...st.player.kit, ultimate: moveId } : { ...st.player.kit, moves: [moveId, ...st.player.kit.moves.slice(1)] };
-            st.player.energy = 100; st.player.cooldowns = {};
+            st.player.energy = 100; st.player.cooldowns = {}; st.player.dashCharges = Math.max(1, st.player.dashCharges ?? 1); st.player.dashRecharge = 0; st.player.guardCooldown = 0;
             return { player: { x: st.player.x, y: st.player.y }, rival: { x: rival.x, y: rival.y }, kit: st.player.kit };
           },
           freeze(on) { reviewFrozen = Boolean(on); accumulator = 0; return reviewFrozen; },
@@ -2993,6 +2998,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             return sim.internals.beginCast(rival, moveId, st.player.x, st.player.y, { ultimate: Boolean(ultimate) });
           },
           fx(on) { return scene?.setEffectsVisible?.(Boolean(on)) ?? false; },
+          /** 3v3 trial check: knock the active fighter out (the choose window and bench keys can be looked at). */
+          faint() { const st = sim?.getState(); if (!st?.player) return false; st.player.hp = 0; return true; },
           /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */
           input(next) { reviewInput = next && typeof next === "object" ? { ...next } : null; return true; },
           cast(slot = 0) { reviewCast = slot; return true; },
