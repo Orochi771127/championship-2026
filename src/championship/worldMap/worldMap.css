@@ -233,6 +233,10 @@
   box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
 .wm-loading:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ax-stage); color: #fff; font-size: 16px; text-shadow: 0 2px 0 var(--ax-ink); }
 
+/* The hunt's way in (worldGateFx.js): its viewport class brings the hunt's dashboard and portal rules;
+   here it only has to sit over this mode's stage, under nothing. */
+.wm-root .wm-portal { z-index: 6; background: var(--c-scene-backdrop, #14141f); }
+
 /* QA soak report (?worldSoak=1): numbers for a screenshot. */
 .wm-soak { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; width: min(96vw, 640px); max-height: 90vh; overflow: auto;
   padding: 12px; border: var(--ax-border); border-radius: var(--r-card); background: var(--ax-paper); color: var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); }

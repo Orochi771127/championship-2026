@@ -6,7 +6,8 @@
 // hunt map; its battle comes from createZoneBattle (batch 2 replaces the placeholder).
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
-import { buildTripWorld } from './worldLayoutPlanner.js';
+import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
+import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldRun } from './worldRun.js';
 import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
 import { createWorldFog } from './worldFog.js';
@@ -320,30 +321,39 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
 
   async function begin(entry) {
     busy = true;
-    pick('.wm-pick').hidden = true; pick('.wm-loading').hidden = false;
+    pick('.wm-pick').hidden = true;
+    // The hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
+    // the loading, split open onto the first zone (worldGateFx.js).
+    const portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
     try {
       partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
         profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
         power: entry.instanceId ? powerOf(entry.instanceId) : 1, burst: entry.instanceId ? burstOf(entry.instanceId) : null };
       stage = await ensureStage(stageHost, signal);
+      portal.progress(0.25);
       expansions = await loadExpansions();
+      portal.progress(0.45);
       tamer = tamerAvatar ? await loadTamerSheet(PIXI, tamerAvatar) : placeholderTamer(PIXI);
+      portal.progress(0.55);
       // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
       const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
       const world = buildTripWorld(expansions, { seed: tripSeed });
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
       run = createWorldRun(world, { startAt: startPoint });
       fodderSkins.clear();
+      portal.progress(0.65);
       await enterZone(run.zone, run.entry, null);
       stage.app.ticker.add(tick);
       hud.hidden = false;
       bindInput();
+      void portal.open();
     } catch (error) {
+      portal.dispose();
       if (signal.aborted) return;
       console.error('WORLD_MAP_OPEN_FAILED', error);
       pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
       pick('.wm-end').hidden = false;
-    } finally { pick('.wm-loading').hidden = true; busy = false; }
+    } finally { busy = false; }
   }
 
   // ---- Input --------------------------------------------------------------------------------
@@ -411,7 +421,11 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   root.addEventListener('click', event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
-    if (action === 'leave') void close();
+    // Walking away mid-trip ends it like the hunt does: behind the gate, on a result (what is carried is lost).
+    if (action === 'leave') {
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
+      else if (!ending) void close();
+    }
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
     else if (action === 'extract') battle?.leave?.();
@@ -498,10 +512,21 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       return;
     }
     const carry = battle.carryOut();
-    await curtainOver(`→ ${zoneName(step.exit.toMap)}`, async () => {
-      const { zone, entry } = run.cross(step.exit);
-      await enterZone(zone, entry, carry);
-    });
+    // Between zones: the hunt's gate closes on the next zone's name and opens onto it.
+    busy = true;
+    try {
+      await crossWorldGate(`→ ${zoneName(step.exit.toMap)}`, async () => {
+        const { zone, entry } = run.cross(step.exit);
+        await enterZone(zone, entry, carry);
+      });
+    } finally { busy = false; }
+  }
+  // The way out (the hunt's end gate): it closes, its plate is the trip's result, and the mode leaves behind it.
+  let ending = false;
+  function endTrip(result, summary) {
+    if (ending) return;
+    ending = true; busy = true;
+    void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
   }
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
@@ -513,11 +538,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
       else if (event.type === 'RUN_END') {
         settleTrip(event.result, event.summary);
-        // What the player takes home, or what the fall cost (the battle's own summary).
-        const home = event.summary?.banked?.coins ?? 0, lost = event.summary?.carried?.coins ?? 0;
-        pick('.wm-end b').textContent = event.result === 'EXTRACTED' ? T('撤離成功 · 帶回 ◆{n}', { n: home }) : T('馴獸師倒下 · 失去 ◆{n}', { n: lost });
-        pick('.wm-end').classList.toggle('wm-end--home', event.result === 'EXTRACTED');
-        pick('.wm-end').hidden = false;
+        // What the player takes home, or what the fall cost, on the hunt's closed gate.
+        endTrip(event.result, event.summary);
       } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') void preloadBodies();
       else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
       else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
