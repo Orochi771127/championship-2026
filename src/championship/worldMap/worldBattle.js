@@ -207,6 +207,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       weak = percent > 100 ? 1 : percent < 100 ? -1 : 0; amount *= percent / 100;
     }
     if (state.time < target.markUntil) amount *= 1.15;
+    // A body standing open after its own attack takes more: the reward for having dodged it.
+    if (target.cast && state.time >= target.cast.spentFrom) amount *= rules.spentBonus;
     if (state.time < target.coverUntil) amount *= 1 - target.cover;
     if (!opts.bullet) {
       amount *= 1 + (random.next() * 2 - 1) * rules.damage.variance;
@@ -398,49 +400,92 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     }
     const cast = body.cast;
     if (!cast) return;
-    if (!cast.released && state.time >= cast.releaseAt) { cast.released = true; if (cast.move) releaseMove(body); else releaseAttack(body); }
+    if (!cast.move) stepAttack(body);
+    else if (!cast.released && state.time >= cast.releaseAt) { cast.released = true; releaseMove(body); }
     if (body.cast === cast && state.time >= cast.endAt) body.cast = null;
   }
 
-  // ---- elite and boss attacks -------------------------------------------------------
+  // ---- elite and boss attacks: a string of announced beats ----------------------------
+  const paceOf = body => (body.kind === 'BOSS' ? Math.pow(rules.boss.phaseHaste, body.phase ?? 0) : 1);
   function attackReady(body, id) { return alive(body) && !body.cast && state.time >= (body.attackAt[id] ?? 0) && state.time >= body.nextAttackAt; }
+  // Where one beat's mark lies now: under the foe, round the body, or down the aim line.
+  function placeBeat(body, cast, beat, out) {
+    const foe = bodyById(cast.targetId), aimX = alive(foe) ? foe.x : cast.tx, aimY = alive(foe) ? foe.y : cast.ty;
+    const base = beat.fixed ? cast.angle : Math.atan2(aimY - body.y, aimX - body.x), angle = base + (beat.turn ?? 0) * cast.flip;
+    const aim = beat.aim ?? (beat.shape === 'CIRCLE' ? 'TARGET' : beat.shape === 'RING' ? 'SELF' : 'AIM');
+    out.angle = angle;
+    if (aim === 'TARGET') {
+      // It reaches a little past its range, never across the map.
+      const far = Math.hypot(aimX - body.x, aimY - body.y), reach = Math.min(1, cast.reach / (far || 1));
+      out.x = body.x + (aimX - body.x) * reach; out.y = body.y + (aimY - body.y) * reach;
+    } else if (aim === 'MARCH') { out.x = body.x + Math.cos(angle) * beat.ahead; out.y = body.y + Math.sin(angle) * beat.ahead; }
+    else { out.x = body.x; out.y = body.y; }
+    return out;
+  }
+  const spot = { x: 0, y: 0, angle: 0 };
   function startAttack(body, id, target) {
     const spec = rules.attacks[id];
     if (!spec || !attackReady(body, id) || !alive(target)) return false;
-    const haste = body.kind === 'BOSS' ? Math.pow(rules.boss.phaseHaste, body.phase ?? 0) : 1, warn = spec.warn * haste;
-    const angle = Math.atan2(target.y - body.y, target.x - body.x), damage = spec.damage * body.attackScale;
-    const common = { team: 'W', sourceId: body.id, damage, weight: spec.weight, element: body.element, hitsAt: state.time + warn, attackId: id };
-    let lastHit = state.time + warn;
-    if (spec.shape === 'CIRCLE' && spec.at === 'EACH') {
-      const foes = foesOf(body, scratch).filter(foe => gap(foe, body) <= spec.range * 1.2).sort((a, b) => gap(a, body) - gap(b, body)).slice(0, spec.marks);
-      foes.forEach((foe, index) => { lastHit = state.time + warn + index * spec.stagger; addMark({ ...common, shape: 'CIRCLE', x: foe.x, y: foe.y, radius: spec.radius, hitsAt: lastHit }); });
-    } else if (spec.shape === 'CIRCLE') {
-      const at = spec.at === 'SELF' ? body : target;
-      addMark({ ...common, shape: 'CIRCLE', x: at.x, y: at.y, radius: spec.radius });
-    } else if (spec.shape === 'CONE') addMark({ ...common, shape: 'CONE', x: body.x, y: body.y, angle, spread: spec.spread, radius: spec.radius });
-    else if (spec.shape === 'LINE') addMark({ ...common, shape: 'LINE', x: body.x, y: body.y, angle, length: spec.length, halfWidth: spec.halfWidth });
-    else if (spec.shape === 'RING') addMark({ ...common, shape: 'RING', x: body.x, y: body.y, inner: spec.inner, radius: spec.radius });
+    const pace = paceOf(body), now = state.time, angle = Math.atan2(target.y - body.y, target.x - body.x);
+    const beats = spec.beats.map(beat => {
+      const hitsAt = now + beat.at * pace;
+      return { spec: beat, hitsAt, showAt: hitsAt - Math.min(beat.at, beat.lead ?? 1.25) * pace, lockAt: beat.lock === undefined ? -Infinity : hitsAt - beat.lock * pace, mark: null, done: false, leapt: false };
+    });
+    const strikeEnd = beats[beats.length - 1].hitsAt + 0.4;
     const gapRule = body.kind === 'BOSS' ? rules.boss.attackGap : rules.elite.attackGap;
-    body.attackAt[id] = lastHit + random.range(gapRule[0], gapRule[1]) * 1.6;
-    body.cast = { move: null, attackId: id, startedAt: state.time, releaseAt: lastHit, endAt: lastHit + 0.45, tx: target.x, ty: target.y, angle, targetId: target.id, released: false };
-    body.nextAttackAt = body.cast.endAt + random.range(gapRule[0], gapRule[1]) * haste;
-    // A boss strings attacks together, more often the lower its life.
-    if (body.kind === 'BOSS' && body.combo < 2 && random.chance(rules.boss.comboChance[body.phase] ?? 0)) { body.combo++; body.nextAttackAt = body.cast.endAt + rules.boss.comboGap; }
-    else body.combo = 0;
-    body.lastAttack = id; body.attackUntil = body.cast.endAt; body.attackAngle = angle; body.castId++;
+    // A boss strings attacks together, more often the lower its life; a chained attack skips the rest after it.
+    const chained = body.kind === 'BOSS' && body.combo < 2 && random.chance(rules.boss.comboChance[body.phase] ?? 0);
+    const spent = chained ? 0 : spec.spent;
+    body.combo = chained ? body.combo + 1 : 0;
+    body.cast = { move: null, attackId: id, startedAt: now, releaseAt: strikeEnd, strikeEnd, spentFrom: spent > 0 ? strikeEnd : Infinity, endAt: strikeEnd + spent, beats,
+      tx: target.x, ty: target.y, angle, flip: random.chance(0.5) ? 1 : -1, reach: spec.range[1] * 1.15, targetId: target.id, released: true, spentSaid: false };
+    body.attackAt[id] = body.cast.endAt + random.range(gapRule[0], gapRule[1]) * 1.6;
+    body.nextAttackAt = chained ? strikeEnd + rules.boss.comboGap : body.cast.endAt + random.range(gapRule[0], gapRule[1]) * pace;
+    body.lastAttack = id; body.attackUntil = strikeEnd; body.attackAngle = angle; body.castId++;
     if (Math.abs(Math.cos(angle)) > 0.2) body.facing = Math.sign(Math.cos(angle));
-    emit({ type: 'WINDUP', sourceId: body.id, kind: body.kind, attackId: id, shape: spec.shape, x: body.x, y: body.y, angle, warn, weight: spec.weight });
+    emit({ type: 'WINDUP', sourceId: body.id, kind: body.kind, attackId: id, tell: spec.tell, x: body.x, y: body.y, angle, warn: beats[0].hitsAt - now, total: strikeEnd - now, beats: beats.length, weight: spec.weight });
     return true;
   }
-  function releaseAttack(body) {
-    const cast = body.cast, spec = rules.attacks[cast.attackId];
-    emit({ type: 'IMPACT', sourceId: body.id, kind: body.kind, attackId: cast.attackId, x: body.x, y: body.y, weight: spec.weight });
-    if (!spec.dash) return;
-    // The charge carries the body down its own line.
-    const steps = Math.ceil(spec.length / 8), sx = Math.cos(cast.angle) * spec.length / steps, sy = Math.sin(cast.angle) * spec.length / steps;
-    let x = body.x, y = body.y;
-    for (let i = 0; i < steps; i++) { if (!terrain.fits(x + sx, y + sy, body.radius)) break; x += sx; y += sy; }
-    body.dash = { fromX: body.x, fromY: body.y, toX: x, toY: y, startedAt: state.time, until: state.time + 0.2 };
+  function stepAttack(body) {
+    const cast = body.cast, spec = rules.attacks[cast.attackId], foe = bodyById(cast.targetId);
+    if (alive(foe)) { cast.tx = foe.x; cast.ty = foe.y; }
+    for (let index = 0; index < cast.beats.length; index++) {
+      const beat = cast.beats[index], b = beat.spec;
+      if (beat.done) continue;
+      if (!beat.mark && b.shape !== 'VOLLEY' && state.time >= beat.showAt) {
+        placeBeat(body, cast, b, spot);
+        beat.mark = addMark({ shape: b.shape, x: spot.x, y: spot.y, angle: spot.angle, radius: b.radius ?? 0, inner: b.inner ?? 0, spread: b.spread ?? 0, length: b.length ?? 0, halfWidth: b.halfWidth ?? 0,
+          hitsAt: beat.hitsAt, lockAt: beat.lockAt, team: 'W', sourceId: body.id, damage: b.damage * body.attackScale, weight: spec.weight, element: body.element, attackId: cast.attackId, beat: index });
+        body.attackAngle = spot.angle;
+        if (Math.abs(Math.cos(spot.angle)) > 0.2 && b.shape !== 'RING') body.facing = Math.sign(Math.cos(spot.angle));
+      } else if (beat.mark && !beat.mark.resolved && state.time < beat.lockAt) {
+        // Still following: the mark commits only at its lock time.
+        placeBeat(body, cast, b, spot);
+        beat.mark.x = spot.x; beat.mark.y = spot.y; beat.mark.angle = spot.angle; body.attackAngle = spot.angle;
+      }
+      // A leap leaves the ground just before its circle lands and comes down on it.
+      if (b.leap && beat.mark && !beat.leapt && state.time >= beat.hitsAt - 0.32) {
+        beat.leapt = true;
+        const land = terrain.nearestOpen(beat.mark.x, beat.mark.y, body.radius, 4) ?? body;
+        body.dash = { fromX: body.x, fromY: body.y, toX: land.x, toY: land.y, startedAt: state.time, until: beat.hitsAt };
+      }
+      if (state.time < beat.hitsAt) continue;
+      beat.done = true;
+      if (b.shape === 'VOLLEY') {
+        const shots = { speed: b.speed, damage: b.damage }, turn = (b.turn ?? 0) + cast.angle;
+        body.pattern = 'VOLLEY';
+        for (let i = 0; i < b.shots; i++) fireBullet(body, turn + i / b.shots * TAU, shots);
+        emit({ type: 'BULLET_FIRE', sourceId: body.id, x: body.x, y: body.y, angle: turn, pattern: 'VOLLEY' });
+      } else if (b.dash && beat.mark) {
+        // The charge carries the body down its own line.
+        const angle = beat.mark.angle, steps = Math.ceil(b.length / 8), sx = Math.cos(angle) * b.length / steps, sy = Math.sin(angle) * b.length / steps;
+        let x = body.x, y = body.y;
+        for (let i = 0; i < steps; i++) { if (!terrain.fits(x + sx, y + sy, body.radius)) break; x += sx; y += sy; }
+        body.dash = { fromX: body.x, fromY: body.y, toX: x, toY: y, startedAt: state.time, until: state.time + 0.22 };
+      }
+      emit({ type: 'IMPACT', sourceId: body.id, kind: body.kind, attackId: cast.attackId, beat: index, last: index === cast.beats.length - 1, x: body.x, y: body.y, weight: spec.weight });
+    }
+    if (!cast.spentSaid && state.time >= cast.spentFrom) { cast.spentSaid = true; emit({ type: 'SPENT', sourceId: body.id, kind: body.kind, x: body.x, y: body.y, until: cast.endAt }); }
   }
 
   // ---- bullets: minion fire ------------------------------------------------------------
@@ -504,8 +549,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       body.fireAt = state.time + random.range(0.6, 1.8); body.fire = null; body.mode = 'IDLE';
     } else {
       const pool = kind === 'BOSS' ? rules.bossAttacks : rules.eliteAttacks, picked = random.shuffle(pool);
-      body.attacks = kind === 'BOSS' ? picked.slice(0, 3) : picked.slice(0, 2);
-      body.lockedAttack = kind === 'BOSS' ? picked[3] : null;
+      const known = kind === 'BOSS' ? rules.attackKit.BOSS : rules.attackKit.ELITE;
+      body.attacks = picked.slice(0, known);
+      body.lockedAttacks = kind === 'BOSS' ? picked.slice(known, known + rules.boss.phases.length * rules.attackKit.bossPerPhase) : [];
       body.scale = kind === 'BOSS' ? 2 : 1.25;
     }
     state.enemies.push(body);
@@ -556,7 +602,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const next = rules.boss.phases[body.phase];
     if (next === undefined || body.hp > body.maxHp * next) return;
     body.phase++;
-    if (body.phase === 2 && body.lockedAttack) { body.attacks = [...body.attacks, body.lockedAttack]; body.lockedAttack = null; }
+    if (body.lockedAttacks.length) body.attacks = [...body.attacks, ...body.lockedAttacks.splice(0, rules.attackKit.bossPerPhase)];
     emit({ type: 'BOSS_PHASE', sourceId: body.id, phase: body.phase, x: body.x, y: body.y });
     if (body.phase === 1) emit({ type: 'BOSS_ENRAGE', x: body.x, y: body.y });
     summonRound(body, random.int(rules.boss.phaseSummon[0], rules.boss.phaseSummon[1]));

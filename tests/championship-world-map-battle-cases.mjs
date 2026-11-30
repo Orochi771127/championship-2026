@@ -109,7 +109,8 @@ test('an elite announces its attack on the ground; walking out avoids it, standi
       else if (!mark.resolved) {
         // Stand in the middle of the mark, or well away from every reach of it.
         const elite = state.enemies[0];
-        if (stay) { state.tamer.x = mark.shape === 'CIRCLE' ? mark.x : mark.x + Math.cos(mark.angle) * 30; state.tamer.y = mark.shape === 'CIRCLE' ? mark.y : mark.y + Math.sin(mark.angle) * 30; }
+        const in_ = mark.shape === 'CIRCLE' ? 0 : mark.shape === 'RING' ? mark.inner + 30 : 30;
+        if (stay) { state.tamer.x = mark.x + Math.cos(mark.angle) * in_; state.tamer.y = mark.y + Math.sin(mark.angle) * in_; }
         else { state.tamer.x = elite.x - Math.cos(mark.angle) * 400; state.tamer.y = elite.y - Math.sin(mark.angle) * 400 - 400; }
       }
       // Only this first attack is under test: once it has landed, the tamer is out of the fight.
@@ -182,7 +183,7 @@ test('a boss changes phase as its life falls: more minions, one more attack, fas
   const battle = battleOf({ tier: 2, spawns: { boss: { x: 1400 + 200, y: 1400 } } });
   const boss = battle.state.enemies.find(body => body.kind === 'BOSS');
   assert.ok(boss && boss.maxHp === Math.round(R.boss.hp * worldEnemyScale(2, 1).hp));
-  assert.equal(boss.attacks.length, 3);
+  assert.equal(boss.attacks.length, 5);
   const before = battle.state.enemies.length;
   boss.alert = true; boss.hp = Math.round(boss.maxHp * 0.6);
   const first = run(battle, 0.5);
@@ -192,7 +193,7 @@ test('a boss changes phase as its life falls: more minions, one more attack, fas
   boss.hp = Math.round(boss.maxHp * 0.3);
   const second = run(battle, 0.5);
   assert.equal(count(second, 'BOSS_PHASE', event => event.phase === 2), 1);
-  assert.equal(boss.attacks.length, 4);
+  assert.equal(boss.attacks.length, 7, 'one more attack learned at each phase');
   // Its marks land on the announced time and weigh more than an elite's.
   const marks = run(battle, 12).filter(event => event.type === 'TELEGRAPH' && event.sourceId === boss.id);
   assert.ok(marks.length >= 2);
