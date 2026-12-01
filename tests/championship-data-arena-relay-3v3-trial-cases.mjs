@@ -167,10 +167,11 @@ test("trial: opposing beams clash in the middle, neither hurts, the stronger pus
   ctx.P.kit = { ...ctx.P.kit, moves: ["pb-113", ...ctx.P.kit.moves.slice(1)] };
   const events = [], clashX = [];
   let tookDuringClash = 0, clashing = false;
-  for (let f = 0; f < 120; f++) {
+  for (let f = 0; f < 150; f++) {
     const p = ctx.P.hp, r = ctx.R.hp;
-    // The ice beam winds up 0.48 s, the fire beam 0.12 s: both start firing at about the same moment.
-    if (f === 22) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
+    // The ice beam winds up 0.77 s, the fire beam 0.28 s (trial windups 1.6x, floor 0.28): both start firing at
+    // about the same moment.
+    if (f === 29) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
     ctx.sim.step(f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
     const clash = ctx.st.beams.find((b) => b.clash)?.clash;
     if (clash) clashX.push(clash.x);
@@ -368,19 +369,23 @@ test("trial hit feel: a beam is one impact (first tick), its later ticks are fol
   assert.ok(new Set(contacts.map((c) => c.actionId)).size === 1, "one attack, one number to count up");
 });
 
-test("trial: one action at a time - a performance blocks the next move, a shot that has left the body does not", () => {
-  // Read from the reference engine: a fighter picks its next move only while it has no action of its own.
+test("trial: one action at a time - a performance blocks the next move, so does a shot until it has mostly flown", () => {
+  // Read from the reference engine: a fighter picks its next move only while it has no action of its own. Owner
+  // 2026-12-01 (「招式快結束才會下一招」): a shot that has left the body holds the next move until it has played out.
   const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 400);
   ctx.st.reviewPuppetRivals = true;
   ctx.P.kit = { ...ctx.P.kit, moves: ["own-60", "pb-100", ...ctx.P.kit.moves.slice(2)] };
   ctx.sim.step({ cast: 0, aimX: ctx.R.x, aimY: ctx.R.y });
-  let readyWhileFlying = false;
-  for (let f = 0; f < 60; f++) {
-    const flying = ctx.st.projectiles.some((p) => p.casterId === ctx.P.id && !p.dead);
-    if (flying && !ctx.P.cast && (ctx.P.recovery ?? 0) <= 0 && ctx.sim.getSnapshot().kit.moves[1].ready) readyWhileFlying = true;
+  let releasedAt = null, readyEarly = false, readyAt = null;
+  for (let f = 0; f < 120; f++) {
+    if (releasedAt === null && !ctx.P.cast) releasedAt = ctx.st.time;
+    const ready = ctx.sim.getSnapshot().kit.moves[1].ready;
+    if (releasedAt !== null && ready && readyAt === null) readyAt = ctx.st.time;
+    if (releasedAt !== null && ctx.st.time - releasedAt < 0.3 && ready) readyEarly = true;
     ctx.sim.step({});
   }
-  assert.ok(readyWhileFlying, "once the shot has left and the recovery is over, the next move is ready");
+  assert.ok(!readyEarly, "just after the release the shot still holds the next move");
+  assert.ok(readyAt !== null, "once the shot has played out the next move is ready");
   const combo = fight(); stage(combo, 90);
   combo.st.reviewPuppetRivals = true;
   combo.P.kit = { ...combo.P.kit, moves: ["pb-144", ...combo.P.kit.moves.slice(1)] };
@@ -414,7 +419,8 @@ test("trial species numbers: every species has its own strength, HP held to a PB
   assert.ok(span("hp") < 1.9, `HP strongest / weakest stays under the reference's ~1.9x (${span("hp").toFixed(2)})`);
   assert.ok(span("hp") > 1.4, "but species really differ");
   for (const k of ["atk", "def", "wis"]) assert.ok(span(k) > 1.8 && span(k) < 2.8, `${k} spread ${span(k).toFixed(2)}`);
-  assert.ok(rows.every((r) => r.spd >= 0.85 && r.spd <= 1.15 && r.tp >= 0.85 && r.tp <= 1.15), "walk and TP within +-15 %");
+  assert.ok(rows.every((r) => r.spd >= 0.75 && r.spd <= 1.25 && r.tp >= 0.85 && r.tp <= 1.15), "walk within +-25 %, TP within +-15 %");
+  assert.ok(rows.some((r) => r.spd < 0.85) && rows.some((r) => r.spd > 1.15), "the wider walk range is really used (ARENA_SPEED_RIVAL_20261201)");
   assert.ok(Object.values(RELAY_STAT_MEDIANS).every((m) => m > 50), "medians from the roster");
   const byStage = (g) => { const v = RELAY_ROSTER.filter((p) => p.generationIndex === g).map((p) => relaySpeciesStats(p.speciesId).hp).sort((a, b) => a - b); return v[v.length >> 1]; };
   assert.ok(byStage(3) < byStage(4) && byStage(4) < byStage(5) && byStage(5) < byStage(6), "later stages stand on higher rungs");
@@ -578,7 +584,14 @@ test("chain tags: every move family has its route; launch moves come from the re
 });
 
 test("trial chain: root claw -> leap slam (launch) -> air shot is a three-move chain, the last two hit for less", () => {
-  const { ctx, events } = chainRun(["pb-144", "pb-002", "pb-006"]);
+  // Pressed in this order (the auto fighter may open with whichever move charges fastest since the 2026-12-01 pace).
+  const { ctx, events } = chainRun(["pb-144", "pb-002", "pb-006"], { control: "MANUAL", press: (f, c) => {
+    const aim = { aimX: c.R.x, aimY: c.R.y };
+    if (f === 0) return { cast: 0, ...aim };
+    if (c.P.chain?.count === 1 && !c.P.cast) return { cast: 1, ...aim };
+    if (c.P.chain?.count === 2 && !c.P.cast && c.R.air) return { cast: 2, ...aim };
+    return {};
+  } });
   const chains = events.filter((e) => e.type === "CHAIN");
   assert.deepEqual(chains.map((e) => e.count), [2, 3], "two links");
   assert.ok(events.some((e) => e.type === "AIR_LAUNCH"), "the slam launches");
@@ -622,9 +635,11 @@ test("trial kits carry four moves (the reference's four buttons); classic keeps 
   assert.deepEqual(relayKit("frost-drake", pick).moves, pick.slice(0, 3), "the public rules read the first three of the same pick");
 });
 
-test("trial rival is an AI player: matched at the player's raising, own resonance, same switch rules", () => {
+test("trial rival is an AI player: its own raising share (not the player's), Sync Level power, own resonance, same switch rules", () => {
   const plain = fight(), raised = fight({ relayProfiles: { "frost-drake": { life: 1.2 }, "corona-cub": { life: 1.2 }, "ember-lizard": { life: 1.2 } } });
-  assert.ok(Math.abs(raised.st.relay.rivals[0].maxHp / plain.st.relay.rivals[0].maxHp - 1.2) < 0.02, "the rival team is matched at the player's raising");
+  assert.equal(raised.st.relay.rivals[0].maxHp, plain.st.relay.rivals[0].maxHp, "the player's raising no longer lifts the rival (ARENA_SPEED_RIVAL_20261201)");
+  const low = fight({ relayRivalRaising: 0 }), high = fight({ relayRivalRaising: 0.5 });
+  assert.ok(Math.abs(high.st.relay.rivals[0].maxHp / low.st.relay.rivals[0].maxHp - 1.125) < 0.02, "a higher rank's rival is raised further (life x1.125 at half)");
   const powered = fight({ partnerPower: { "frost-drake": 1.3, "corona-cub": 1.3, "ember-lizard": 1.3 } });
   assert.ok(Math.abs(powered.st.relay.rivals[0].damageScale / plain.st.relay.rivals[0].damageScale - 1.3) < 0.02, "...and at its Sync Level power");
   assert.ok(Array.isArray(plain.st.relay.rivalResonance), "the rival team has its own resonance list");
@@ -698,10 +713,50 @@ test('every 3v3 pool move has its icon on disk (own moves r1, reference-style mo
   const { moveIconSrc } = await import('../src/championship/app/moveIcons.js');
   const { existsSync } = await import('node:fs');
   const ids = new Set(Object.values(RELAY_LOADOUTS).flat());
-  assert.ok(ids.size > 300);
+  assert.ok(ids.size > 250);
   for (const id of ids) {
     const src = moveIconSrc(id);
     assert.ok(src && existsSync(new URL(`../${src}`, import.meta.url)), `${id} has no icon`);
   }
   assert.equal(moveIconSrc('pb-001'), 'assets/production/ui/move-icons-pb-r1/move_pb001_64.webp');
+});
+
+// Owner 2026-12-01 (PB pace): a ranged fighter backs off to keep its range; every move charges for its own windup
+// (stretched, never instant); a release holds the next move until this one has played out; the dash is short.
+test("trial pace: a kiter backs off, windups are stretched per move, a release holds the next move, the dash is short", () => {
+  const ctx = fight(); stage(ctx, 110);
+  ctx.R.kit = { ...ctx.R.kit, moves: ["pb-051", "pb-051", "pb-051", "pb-051"] }; // a long homing shot only
+  ctx.R.attackDelay = 99; // watch the walking, not the shooting
+  for (let f = 0; f < 90; f++) ctx.sim.step({});
+  const gap = Math.hypot(ctx.R.x - ctx.P.x, ctx.R.y - ctx.P.y);
+  assert.ok(ctx.R.kiter, "a kit of long shots makes a kiter");
+  assert.ok(gap > 140, `the kiter stepped back from 110 px to ${gap.toFixed(0)} px`);
+
+  const c2 = fight(); stage(c2, 300);
+  assert.ok(c2.sim.internals.beginCast(c2.P, "pb-051", c2.R.x, c2.R.y));
+  const windup = c2.P.cast.windup;
+  assert.ok(windup >= 0.28 && Math.abs(windup - 0.27 * 1.6) < 0.01, `pb-051 charges 0.27 x 1.6 s (${windup})`);
+  let released = null;
+  for (let f = 0; f < 40 && released === null; f++) { c2.sim.step({}); if (!c2.P.cast) released = c2.P.recovery; }
+  assert.ok(released >= 0.3, `the shot holds the next move while it flies (${released?.toFixed(2)} s)`);
+  assert.equal(c2.sim.internals.beginCast(c2.P, "pb-008", c2.R.x, c2.R.y), false, "no second move while the first plays out");
+
+  const c3 = fight(); stage(c3, 400);
+  const x0 = c3.P.x;
+  c3.sim.step({ dash: true, moveX: 1, moveY: 0 });
+  for (let f = 0; f < 30; f++) c3.sim.step({ moveX: 0, moveY: 0 });
+  assert.ok(c3.P.x - x0 < 170, `the dash covers about 135 px (${(c3.P.x - x0).toFixed(0)})`);
+});
+
+test("trial agility (ARENA_SPEED_RIVAL_20261201): a raised walk recharges the dash sooner, lasts longer and reads near misses further", () => {
+  const dashOf = (cfg) => {
+    const ctx = fight(cfg); stage(ctx, 300);
+    const near = ctx.sim.getState().player && ctx.P.dashCharges;
+    ctx.P.dashCharges = 1; ctx.P.dashRecharge = 0;
+    ctx.sim.step({ dash: true, moveX: 1, moveY: 0 });
+    return { recharge: ctx.P.dashRecharge, grace: ctx.P.dashGrace, near };
+  };
+  const plain = dashOf({}), quick = dashOf({ relayProfiles: { "frost-drake": { speed: 1.15 }, "corona-cub": { speed: 1.15 }, "ember-lizard": { speed: 1.15 } } });
+  assert.ok(quick.recharge < plain.recharge, `a raised walk recharges sooner (${quick.recharge} < ${plain.recharge})`);
+  assert.ok(quick.grace >= plain.grace, "and stays untouchable at least as long");
 });

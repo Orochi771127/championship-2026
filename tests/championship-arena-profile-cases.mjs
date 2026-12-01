@@ -55,7 +55,7 @@ test("a fresh catch of a real species starts near the bottom of its own range; r
     assert.equal(full.life, Math.round(stage * 1.25 * 10000) / 10000);
     assert.equal(full.melee, full.life);
     assert.equal(full.ranged, full.life);
-    assert.deepEqual([full.guard, full.speed, full.energy], [1.2, 1.08, 1.15]);
+    assert.deepEqual([full.guard, full.speed, full.energy], [1.2, 1.15, 1.15]);
   }
 });
 
@@ -84,4 +84,14 @@ test("the gains stay inside the band the Owner was shown (life and damage at mos
   assert.ok(top.life <= 1.25 * 1.15 + 1e-9);
   // With the Sync Level's own Lv.50 multiplier (1.296) on top this is the x1.86 of the worked table.
   assert.equal(Math.round(top.life * 1.296 * 100) / 100, 1.86);
+});
+
+test("the AI rival's own raising share grows with the tamer rank and stops at half (ARENA_SPEED_RIVAL_20261201)", async () => {
+  const { arenaRivalCompletion, arenaTierProfile, ARENA_RIVAL_RAISING } = await import("../src/championship/contracts/productArenaProfile.js");
+  assert.equal(arenaRivalCompletion(0), ARENA_RIVAL_RAISING.base);
+  assert.equal(arenaRivalCompletion(null), ARENA_RIVAL_RAISING.base, "an unknown rank reads as rank 0");
+  assert.ok(arenaRivalCompletion(5) > arenaRivalCompletion(2));
+  assert.equal(arenaRivalCompletion(99), ARENA_RIVAL_RAISING.max);
+  const half = arenaTierProfile(0.5);
+  assert.deepEqual([half.life, half.melee, half.ranged, half.guard, half.speed, half.energy], [1.125, 1.125, 1.125, 1.1, 1.075, 1.075]);
 });

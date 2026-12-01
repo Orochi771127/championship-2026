@@ -127,6 +127,9 @@ export function relayOwnMoves(speciesIndex) {
   return Object.freeze({ skills: Object.freeze(own.filter(move => move !== ultimate).map(move => move.id)), ultimate: ultimate?.id ?? null });
 }
 
+/** Whether the 3v3 kits carry a partner's original moves (off since 2026-12-01). */
+export const RELAY_KITS_INCLUDE_OWN = false;
+
 /**
  * A roster partner's kit (ORIGINAL_MOVES_ARENA_20261126, Owner 2026-11-26:
  * 「原作對應每一隻的招式加回去」): its own original moves first -- the moves the
@@ -139,6 +142,9 @@ export function relaySpeciesKit(speciesIndex, element) {
   const kit = pb324PartnerKit(speciesIndex, element);
   const own = relayOwnMoves(speciesIndex);
   if (own.ultimate && !ownUltimateStandIn.has(own.ultimate)) ownUltimateStandIn.set(own.ultimate, kit.ultimate);
+  // Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): the 3v3 kits and
+  // pools are the pool moves only; the original moves stay in the auto battle.
+  if (!RELAY_KITS_INCLUDE_OWN) return Object.freeze({ element: kit.element, moves: Object.freeze([...kit.moves]), ultimate: kit.ultimate, pool: Object.freeze([...kit.pool]), own: 0 });
   const moves = [...own.skills.slice(0, 3)];
   for (const id of kit.moves) if (moves.length < 3 && !moves.includes(id)) moves.push(id);
   return Object.freeze({

@@ -8,8 +8,8 @@ import {AWAKENING_RULES,BURST_CONDITION_IDS,awakeningProgress,awakeningFocus,awa
   feedAwakeningEnergy,learnAwakening,normalizeBurstEvolution,addTranscendStar,setAwakeningAppearance,clearAwakeningShown,partnerAwakenings,
   forgetBurstUnlocks} from '../src/championship/contracts/productBurstEvolution.js';
 import {TRAINING_POINT_SCALE,TRAINING_KIND_OF_CONDITION,REALTIME_TRAINING_POLICY,recommendedCages,realtimeTrainingDue,beginRealtimeTraining,
-  cageEntryTrains} from '../src/championship/raising/productTrainingPolicy.js';
-import {applyNativeTrainingCommand} from '../src/championship/raising/nativeRaisingTraining.js';
+  cageEntryTrains,HP_FREE_TRAINING_CAGES} from '../src/championship/raising/productTrainingPolicy.js';
+import {applyNativeTrainingCommand,enterNativeRaisingTraining} from '../src/championship/raising/nativeRaisingTraining.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../src/championship/raising/nativeRaisingLifecycle.js';
 import {normalizeCyberGacha} from '../src/championship/gacha/cyberGacha.js';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
@@ -143,6 +143,21 @@ test('training: every point family trains up to the same best gain; cages are re
   assert.equal(levelled.profile.fields['128'] - profile.fields['128'], Math.round(nativeGain.delta * TRAINING_POINT_SCALE[10]));
   assert.ok(levelled.profile.fields['128'] > nativeGain.profile.fields['128'], 'the dark family trains faster than its native +5');
   assert.equal(NATIVE_RAISING_LIFECYCLE_RULES.cages.length >= 35, true);
+});
+
+test('point cages cost no HP on the real-time ranch; stat and resistance cages keep the cost (POINT_CAGE_NO_HP_20261201)', () => {
+  assert.deepEqual([...HP_FREE_TRAINING_CAGES], [5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 22, 29, 31, 32, 33]);
+  assert.deepEqual(REALTIME_TRAINING_POLICY.hpFreeCages, HP_FREE_TRAINING_CAGES);
+  const profile = profileOf(72, {'050': 500, '058': 500});
+  const rng = {next: () => 0};
+  // Grassland (7): race points. Native play still pays 120 HP; the real-time policy pays none.
+  const native = enterNativeRaisingTraining(profile, {definition: 7, season: 0}, rng);
+  assert.ok(native.profile.fields['050'] < 500, 'native keeps the original HP cost');
+  const free = enterNativeRaisingTraining(profile, {definition: 7, season: 0, hpFree: true}, rng);
+  assert.equal(free.profile.fields['050'], 500, 'a point cage costs no HP');
+  assert.ok(free.commands.length > 0, 'it still trains');
+  // Gym (4, attack) and desert (19, heat resistance) are not on the list: they keep the cost.
+  for (const definition of [4, 19, 1, 26]) assert.equal(HP_FREE_TRAINING_CAGES.includes(definition), false, `cage ${definition}`);
 });
 
 test('training clock: entering cages trains once per cooldown, staying trains every dwell period, a match adds one', () => {

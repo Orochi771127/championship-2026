@@ -26,9 +26,13 @@
 //   ATK  060  damage of close-range moves x (1 + 0.25 c)
 //   DEF  064  damage taken                / (1 + 0.20 c)
 //   WIS  068  damage of ranged moves      x (1 + 0.25 c)
-//   SPD  06c  movement and cooldowns      x (1 + 0.08 c)
+//   SPD  06c  walking, dash and dodge     x (1 + 0.15 c)   (ARENA_SPEED_RIVAL_20261201: was 0.08)
 //
 // The stage bonus multiplies life and both damages: 成熟期 +5 %, the fifth stage +10 %, 究極體 +15 %.
+//
+// ARENA_SPEED_RIVAL_20261201 (Owner 2026-12-01, 「都同意」): the AI rival no longer copies the player's raising.
+// It fights at a raising share of its own that grows with the tamer rank (arenaRivalCompletion), the same share in
+// every stat, and at its own species' stage.
 //
 // The Sync Level keeps its own multiplier (productSyncLevel.syncArenaPower) and the mood its own; neither is
 // counted here, so nothing is counted twice. Pure: numbers in, numbers out. Nothing is saved.
@@ -44,8 +48,10 @@ export const ARENA_PROFILE_STATS = deepFreeze([
   { id: "ATK", value: "060", bound: 2, job: "melee", gain: 0.25 },
   { id: "DEF", value: "064", bound: 3, job: "guard", gain: 0.2 },
   { id: "WIS", value: "068", bound: 4, job: "ranged", gain: 0.25 },
-  { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.08 }
+  { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.15 }
 ]);
+/** The AI rival's raising share by tamer rank: base + perRank x rank, at most max. */
+export const ARENA_RIVAL_RAISING = deepFreeze({ base: 0.1, perRank: 0.045, max: 0.5 });
 /** Generation index -> the share its stage adds to life and damage (1-3: none). */
 export const ARENA_STAGE_BONUS = deepFreeze({ 4: 0.05, 5: 0.1, 6: 0.15 });
 
@@ -91,4 +97,18 @@ export function arenaPartnerProfile({ fields = null, generation = 3 } = {}) {
     speed: round4(factor.speed),
     energy: round4(factor.energy)
   });
+}
+
+/** The AI rival's raising share (0..ARENA_RIVAL_RAISING.max) at a tamer rank; an unknown rank reads as rank 0. */
+export function arenaRivalCompletion(rank) {
+  const r = Number.isSafeInteger(rank) && rank > 0 ? rank : 0;
+  return round4(Math.min(ARENA_RIVAL_RAISING.max, ARENA_RIVAL_RAISING.base + ARENA_RIVAL_RAISING.perRank * r));
+}
+
+/** A profile with the same completion in every stat (the AI rival's), without the stage: the caller adds its own. */
+export function arenaTierProfile(completion = 0) {
+  const c = Math.max(0, Math.min(1, Number.isFinite(completion) ? completion : 0));
+  const factor = Object.fromEntries(ARENA_PROFILE_STATS.map((stat) => [stat.job, round4(1 + stat.gain * c)]));
+  return deepFreeze({ completion: round4(c), life: factor.life, melee: factor.melee, ranged: factor.ranged, guard: factor.guard,
+    speed: factor.speed, energy: factor.energy });
 }
