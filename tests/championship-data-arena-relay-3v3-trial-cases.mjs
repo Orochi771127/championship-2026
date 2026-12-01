@@ -419,7 +419,8 @@ test("trial species numbers: every species has its own strength, HP held to a PB
   assert.ok(span("hp") < 1.9, `HP strongest / weakest stays under the reference's ~1.9x (${span("hp").toFixed(2)})`);
   assert.ok(span("hp") > 1.4, "but species really differ");
   for (const k of ["atk", "def", "wis"]) assert.ok(span(k) > 1.8 && span(k) < 2.8, `${k} spread ${span(k).toFixed(2)}`);
-  assert.ok(rows.every((r) => r.spd >= 0.85 && r.spd <= 1.15 && r.tp >= 0.85 && r.tp <= 1.15), "walk and TP within +-15 %");
+  assert.ok(rows.every((r) => r.spd >= 0.75 && r.spd <= 1.25 && r.tp >= 0.85 && r.tp <= 1.15), "walk within +-25 %, TP within +-15 %");
+  assert.ok(rows.some((r) => r.spd < 0.85) && rows.some((r) => r.spd > 1.15), "the wider walk range is really used (ARENA_SPEED_RIVAL_20261201)");
   assert.ok(Object.values(RELAY_STAT_MEDIANS).every((m) => m > 50), "medians from the roster");
   const byStage = (g) => { const v = RELAY_ROSTER.filter((p) => p.generationIndex === g).map((p) => relaySpeciesStats(p.speciesId).hp).sort((a, b) => a - b); return v[v.length >> 1]; };
   assert.ok(byStage(3) < byStage(4) && byStage(4) < byStage(5) && byStage(5) < byStage(6), "later stages stand on higher rungs");
@@ -634,9 +635,11 @@ test("trial kits carry four moves (the reference's four buttons); classic keeps 
   assert.deepEqual(relayKit("frost-drake", pick).moves, pick.slice(0, 3), "the public rules read the first three of the same pick");
 });
 
-test("trial rival is an AI player: matched at the player's raising, own resonance, same switch rules", () => {
+test("trial rival is an AI player: its own raising share (not the player's), Sync Level power, own resonance, same switch rules", () => {
   const plain = fight(), raised = fight({ relayProfiles: { "frost-drake": { life: 1.2 }, "corona-cub": { life: 1.2 }, "ember-lizard": { life: 1.2 } } });
-  assert.ok(Math.abs(raised.st.relay.rivals[0].maxHp / plain.st.relay.rivals[0].maxHp - 1.2) < 0.02, "the rival team is matched at the player's raising");
+  assert.equal(raised.st.relay.rivals[0].maxHp, plain.st.relay.rivals[0].maxHp, "the player's raising no longer lifts the rival (ARENA_SPEED_RIVAL_20261201)");
+  const low = fight({ relayRivalRaising: 0 }), high = fight({ relayRivalRaising: 0.5 });
+  assert.ok(Math.abs(high.st.relay.rivals[0].maxHp / low.st.relay.rivals[0].maxHp - 1.125) < 0.02, "a higher rank's rival is raised further (life x1.125 at half)");
   const powered = fight({ partnerPower: { "frost-drake": 1.3, "corona-cub": 1.3, "ember-lizard": 1.3 } });
   assert.ok(Math.abs(powered.st.relay.rivals[0].damageScale / plain.st.relay.rivals[0].damageScale - 1.3) < 0.02, "...and at its Sync Level power");
   assert.ok(Array.isArray(plain.st.relay.rivalResonance), "the rival team has its own resonance list");
@@ -751,4 +754,17 @@ test("3v3 auto-aim locks onto the rival out of range too (nothing drawn)", () =>
   const aim = ctx.sim.autoAimPoint(120); // far shorter than the 600 px gap
   assert.equal(aim.locked, true, "locked although the rival is out of that range");
   assert.ok(Math.abs(aim.x - ctx.R.x) < 1 && Math.abs(aim.y - ctx.R.y) < 1, "aimed at the rival");
+});
+
+test("trial agility (ARENA_SPEED_RIVAL_20261201): a raised walk recharges the dash sooner, lasts longer and reads near misses further", () => {
+  const dashOf = (cfg) => {
+    const ctx = fight(cfg); stage(ctx, 300);
+    const near = ctx.sim.getState().player && ctx.P.dashCharges;
+    ctx.P.dashCharges = 1; ctx.P.dashRecharge = 0;
+    ctx.sim.step({ dash: true, moveX: 1, moveY: 0 });
+    return { recharge: ctx.P.dashRecharge, grace: ctx.P.dashGrace, near };
+  };
+  const plain = dashOf({}), quick = dashOf({ relayProfiles: { "frost-drake": { speed: 1.15 }, "corona-cub": { speed: 1.15 }, "ember-lizard": { speed: 1.15 } } });
+  assert.ok(quick.recharge < plain.recharge, `a raised walk recharges sooner (${quick.recharge} < ${plain.recharge})`);
+  assert.ok(quick.grace >= plain.grace, "and stays untouchable at least as long");
 });

@@ -599,7 +599,8 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
     const growthPercent=Math.round((habitatMatch(next.fields['000'],actor.cageDefinitionIndex)?TAXONOMY_HABITAT_BONUS.growthPercent:100)*(100+(context.growthBonusPercent??0))/100);
     const untrained=next;
     const trained=enterNativeRaisingTraining(next,{definition:actor.cageDefinitionIndex,season:context.season,level:context.cageLevel??0,stressed:a['404']===1,growthPercent,
-      pointScale:policy?.pointScale??null,programs:policy?.cagePrograms?.[actor.cageDefinitionIndex]??null},rng);
+      pointScale:policy?.pointScale??null,programs:policy?.cagePrograms?.[actor.cageDefinitionIndex]??null,
+      hpFree:Boolean(policy?.hpFreeCages?.includes(actor.cageDefinitionIndex))},rng);
     next=trained.profile;
     // Overdrive training (AWAKENING_OVERDRIVE_20261109): the app may multiply the points, add an epiphany or, on a
     // core backlash, keep the profile from before the training. It returns {profile, commands} or null.

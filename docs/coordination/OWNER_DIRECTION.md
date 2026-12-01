@@ -1,5 +1,30 @@
 # Championship Owner Direction
 
+<!-- record-id: ARENA_SPEED_RIVAL_20261201 -->
+## 2026-12-01 — 3v3: the rival stops copying the player's raising; speed becomes dodging
+
+Owner, on the plan to make the partner profile count in the 3v3: 「都同意」. Earlier the same day: 「現在速度會影響走路速度我覺得這個很重要，因為在打架的時候你速度快就可以閃招式」.
+
+`OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules only:
+
+- The AI rival no longer averages the player's raising profile. It fights at a raising share of its own, the same in every stat: 0.10 + 0.045 per tamer rank, at most 0.50 (`arenaRivalCompletion`), at its own species' stage bonus, and still at the Sync Level power of the player's three.
+- Speed: species walk now spans ±25 % (was ±15 %) and is read from the species' speed against its own other stats, amplified x3.5 (Owner: 「像寶可夢耿鬼的速度就很快」; read against the roster, every 究極體 out-walked every 成長期); a fully raised SPD adds +15 % (was +8 %). Fastest raised against slowest walks about 1.9x as fast. The player's agility (species walk x raised walk, held to 0.8–1.25) divides the dash recharge, lengthens the dash's untouchable time (x0.9–1.25) and widens the near-miss reach. A perfect dodge also gives back 8 TP. The existing perfect-dodge sound, ring and burst play as before.
+
+Code: `src/championship/contracts/productArenaProfile.js`, `src/championship/modes/dataArena/dataArenaSimulation.js`, `dataArenaSpeciesStats.js`, `src/championship/app/dataArenaScreen.js`, `main.js`; tests `tests/championship-arena-profile-cases.mjs`, `tests/championship-data-arena-relay-3v3-trial-cases.mjs`.
+
+Next on this plan (decided 2026-12-01, not built yet): a 100-point training budget (at most 50 in one stat; existing partners scaled back proportionally), resistances folded into defence (resistance cages train DEF points plus a −10 % tag for their element), and the partner screen rebuilt around one hexagon (tags as icons, the tendency drill removed, the evolution compass behind a button).
+<!-- record-id: POINT_CAGE_NO_HP_20261201 -->
+## 2026-12-01 — Point cages cost no HP per training
+
+Owner: 「籠子訓練我想不要每次都扣HP好了，因為我想要讓籠子變成可以把角色長期養在裡面…我的意思是那種加陣營點數的或是種族點數的。如果是訓練用的，就是加攻擊加防禦那些都可以保持原樣。」
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch only (the NATIVE clock keeps the traced writers):
+
+- A cage whose original training is a faction or race point (`FAMILY_UP` in `cage-definitions.r1.json`: 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 22, 29, 31, 32, 33) no longer takes HP per training. The zoo, the ranch and the royal maps never did.
+- Stat cages (`STAT_UP`) and resistance cages (`RESIST_UP`) keep the original HP cost. The food, stress and illness steps of every cage are unchanged.
+
+Code: `src/championship/raising/productTrainingPolicy.js` (`HP_FREE_TRAINING_CAGES`), `nativeRaisingTraining.js` (`hpFree`), `nativeRaisingActor.js`; test `tests/championship-awakening-raising-cases.mjs`.
+
 <!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
 ## 2026-11-30 — One shared core loop: two battle types, unified numbers, stages that are not single fights
 

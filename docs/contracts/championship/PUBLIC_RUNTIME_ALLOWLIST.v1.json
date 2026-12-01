@@ -157816,11 +157816,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "53d460b441209a507af9451a7eaf5835749790fee101ec7ed13acb7071e07116"
+      "sha256": "1b42907979c9310a4969dbc1f4a2fd30c896dd18e1b9b7d2224672308cf6e501"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "0655cd14d7278de8154cc800cae57b750a46f3221b69a71923d338b931a5e528"
+      "sha256": "81bb6938fef77b398ff2e60a1c23a9072a54b0894590df763baa2ec8aaaa416e"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -157932,7 +157932,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "8eeea1e6d25b2d985de53b0d29babc693f5866d1360e59e66c52e52f8c1dc468"
+      "sha256": "ee704b8268837a365a2298a0f9c59ac16dbbfe760f844799db7adcb63a6c3dd7"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158252,7 +158252,7 @@
     },
     {
       "path": "src/championship/app/ui/taxonomy.css",
-      "sha256": "452632d6b0c62bc363b4dc0d55aaa0ae848bc097144438ba0875f2753f614259"
+      "sha256": "c4fe728bb6c92b0110e3062f696d688731f857f4cdfbb08f0a1c5db8e0f95c22"
     },
     {
       "path": "src/championship/app/ui/tokens.css",
@@ -158288,7 +158288,7 @@
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "a6c5757e5f7b078154cb956ca781aef04a7be4837687f249b4799240ac06ce7f"
+      "sha256": "841eba4ab96bddde87f161505ce036941902048b7ffb8cc9681e3e9956f5f7db"
     },
     {
       "path": "src/championship/app/waveRunField.js",
@@ -158604,7 +158604,7 @@
     },
     {
       "path": "src/championship/contracts/productArenaProfile.js",
-      "sha256": "4ba593df0145c257d80e2e2062d541d0a7058de3284c922fbb70fc7cc327bee4"
+      "sha256": "582956c21df8c48fd64057d215c9a154a69d3cca5561275eb684f2be9f93ff6d"
     },
     {
       "path": "src/championship/contracts/productAwakeningOverdrive.js",
@@ -159092,7 +159092,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "bbefcb8d26b83159d995611f2b0970c0c36957869dbba7fdd8a6c92f1325c29e"
+      "sha256": "259b153ab3bffc79168ee6db3f434e527573b70e195f7e85b4c6f5b6d15bce15"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159780,7 +159780,7 @@
     },
     {
       "path": "src/championship/presentation/taxonomyBadgeArt.js",
-      "sha256": "bdde10ed93a2cd1985aabfb340fe0626903da90620f76e26abacad5ede02a77d"
+      "sha256": "45a17e135d67143d9309d15d86762bd79b976cfd073eda40d9f6785d7fd2d1e1"
     },
     {
       "path": "src/championship/presentation/threeRendererRelease.js",
@@ -160152,7 +160152,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingActor.js",
-      "sha256": "964d5f4d329c6cc204d55b0669012323901ca9c939fea6547670ce5093f70b9d"
+      "sha256": "ca4b40a5b8c78b74414b196ebf6981551f26d607d59fcfceeccadb87d10bd0e3"
     },
     {
       "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -160224,7 +160224,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingTraining.js",
-      "sha256": "7090724b782e58df61c594afa6d0124e2a2d5b1d29e23a111c1c60aa109d680f"
+      "sha256": "cb145b645f39436f45d5da38186fa346a140f337cf570b25eaea774e587d0a73"
     },
     {
       "path": "src/championship/raising/nativeRaisingTreatment.js",
@@ -160248,7 +160248,7 @@
     },
     {
       "path": "src/championship/raising/productTrainingPolicy.js",
-      "sha256": "630e341bdb2b035c34ff09b2233a5ea4a71c7874b62fd8062c3291d4be987bcd"
+      "sha256": "e7fb137160f9f73999e8daf6e63c8898735f2fe835b7b977dc396413c5272ecd"
     },
     {
       "path": "src/championship/raising/raisingGroundReview.js",
@@ -162584,7 +162584,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
-      "sha256": "e0f92a36629f18bded6649947291c6b8e56bfb468d7fa17bbf2cc30d730f71d1"
+      "sha256": "455f234b96f351263c3ce9dce021b1dbb3f54a7052af37f726c906cc7af2a80b"
     },
     {
       "path": "assets/production/ui/move-icons-pb-r1/move_pb054_64.webp",

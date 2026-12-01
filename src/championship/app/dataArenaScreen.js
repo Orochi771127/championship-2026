@@ -163,7 +163,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -1850,7 +1850,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   async function startMatch({ spectator = false } = {}) {
     // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field.
-    if (gameMode === "RELAY" && !campaign && relayTrial && RELAY_MAP_IDS.length > 1) {
+    if (gameMode === "RELAY" && !campaign && typeof relayTrial !== "undefined" && relayTrial && RELAY_MAP_IDS.length > 1) {
       const others = RELAY_MAP_IDS.filter((id) => id !== relayArenaId);
       relayArenaId = others[Math.floor(Math.random() * others.length)];
     }
@@ -1927,7 +1927,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
       relayProfiles: typeof relayTrial !== "undefined" && relayTrial && typeof relayProfilesOf === "function" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
       relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
-      relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null}:{}) });
+      relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
@@ -2821,7 +2822,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
       intel.textContent = t(`intel.${gameMode}`);
       // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
-      maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || relayTrial;
+      maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || (typeof relayTrial !== "undefined" && relayTrial);
       for (const node of maps.children) node.setAttribute("aria-checked", String(node.dataset.map === relayArenaId));
       // The dock: one ace seat in the tournament, the partner plus the fixed harbor mate, or the relay pair.
       const seats = el("div", "da-dock__seats");
