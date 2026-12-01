@@ -160,11 +160,19 @@ test('a trial: waves while the tamer stays in the ring; leaving it too long lose
     s.tamer.maxHp = s.tamer.hp = 1e7; s.partner.maxHp = s.partner.hp = 1e7;
     standAt(battle);
     assert.equal(battle.activateEvent(), true);
-    const events = run(battle, E.trial.seconds + 1, state => {
-      if (leave && state.time > 5) { state.tamer.x = SPOT.x + E.trial.ring + 60; state.tamer.y = SPOT.y; }
-      return { x: 0, y: 0 };
-    });
-    return { battle, events };
+    // Counted in the fight's own time, not in loop turns: a choice of boons stops its clock, and a
+    // knock from the last wave's elite must not carry the tamer out of the ring by chance.
+    const event = s.events[0], startedAt = s.time, events = [];
+    for (let turn = 0; turn < 6000 && s.status === 'RUNNING' && event.status === 'ACTIVE' && s.time - startedAt < E.trial.seconds + 4; turn++) {
+      if (s.offer) battle.chooseBoon(0);
+      if (leave && s.time - startedAt > 5) { s.tamer.x = SPOT.x + E.trial.ring + 60; s.tamer.y = SPOT.y; }
+      else if (!leave) { s.tamer.x = SPOT.x - 10; s.tamer.y = SPOT.y + 4; s.tamer.kbx = s.tamer.kby = 0; }
+      battle.step(1 / 30, { x: 0, y: 0 });
+      events.push(...battle.takeEvents());
+      // A level-up resets life to the trip's real maximum, so keep both standing every turn instead.
+      s.tamer.hp = s.tamer.maxHp; if (s.partner.hp > 0) s.partner.hp = s.partner.maxHp;
+    }
+    return { battle, events, why: `status ${event.status}, trial time ${(s.time - startedAt).toFixed(2)} s, wave ${event.wave}, fight ${s.status}, offer ${Boolean(s.offer)}` };
   };
   const stayed = play(false);
   const waves = of(stayed.events, 'TRIAL_WAVE');
@@ -172,12 +180,14 @@ test('a trial: waves while the tamer stays in the ring; leaving it too long lose
   assert.ok(waves.every(wave => wave.foes >= 2));
   assert.ok(stayed.battle.state.enemies.some(body => body.kind === 'ELITE'), 'the last wave brings an elite from tier 3');
   const won = of(stayed.events, 'EVENT_DONE')[0];
+  assert.ok(won, `the trial ended: ${stayed.why}`);
   assert.equal(won.result, 'CLEARED');
   assert.ok(won.coins >= E.trial.coins);
   assert.ok(of(stayed.events, 'BOON_OFFER').some(offer => offer.reason === 'TRIAL'));
   const left = play(true);
   assert.equal(of(left.events, 'TRIAL_OUTSIDE').length, 1);
   const lost = of(left.events, 'EVENT_DONE')[0];
+  assert.ok(lost, `the trial ended: ${left.why}`);
   assert.equal(lost.result, 'FAILED');
   assert.equal(of(left.events, 'BOON_OFFER').filter(offer => offer.reason === 'TRIAL').length, 0);
   // A trial still running when the player walks into another zone is lost.
