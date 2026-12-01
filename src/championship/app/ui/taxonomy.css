@@ -85,8 +85,14 @@
 /* Faction logos stand alone, no disc behind them (Owner 2026-12-01 「不要有外框」). */
 svg.cm-tax-glyph.cm-tax-glyph--crest { padding: 0; background: none; border-radius: 0; overflow: visible; }
 /* On its own faction-coloured capsule or a light chip the mark prints in ink, like a logo on a label. */
-:is(.cm-tax-badge, .cm-resonance-chip) .cm-tax-glyph--crest .cm-crest__mark { fill: #14141f; }
+:is(.cm-tax-badge:not(.cm-tax-badge--mark), .cm-resonance-chip:not(.cm-resonance-chip--mark)) .cm-tax-glyph--crest .cm-crest__mark { fill: #14141f; }
 .cm-resonance-chip .cm-tax-glyph { width: 18px; height: 18px; padding: 1px; border-radius: 50%; background: #0f172a; }
+/* Symbol only (Owner 2026-12-01 「只要用符號來代替」): a faction badge and a resonance chip drop the capsule and the
+   name; the logo stands alone in its own colour. The name stays for hover and screen readers. */
+.cm-tax-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.cm-tax-badge.cm-tax-badge--mark, .cm-resonance-chip.cm-resonance-chip--mark { position: relative; min-height: 0; padding: 0; gap: 3px; border: 0; background: none; box-shadow: none; }
+.cm-tax-badge.cm-tax-badge--mark .cm-tax-glyph { width: 24px; height: 24px; }
+.cm-resonance-chip.cm-resonance-chip--mark .cm-tax-glyph { width: 22px; height: 22px; }
 .cm-habitat-chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 9px 2px 4px; border: 2px solid #0f172a; border-radius: 999px;
   background: linear-gradient(180deg, #ecfccb, #a3e635); color: #1a2e05; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6);

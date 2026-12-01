@@ -73,9 +73,12 @@ function drawFactionCrest(svg, logo) {
   mark.setAttribute('d', logo.d);
   mark.setAttribute('class', 'cm-crest__mark');
   mark.setAttribute('fill', logo.color);
+  // A thin ink outline (the game's line colour) keeps a bare symbol readable on cream cards and the arena floor.
+  mark.setAttribute('stroke', '#14141f'); mark.setAttribute('stroke-linejoin', 'round'); mark.setAttribute('paint-order', 'stroke');
   // 480-unit trace into the 24-unit box; a logo drawn heavier than the others is set a little smaller, centred.
   const k = logo.scale ?? 1;
   mark.setAttribute('transform', `translate(${12 * (1 - k)} ${12 * (1 - k)}) scale(${0.05 * k})`);
+  mark.setAttribute('stroke-width', String(Math.round(22 / k)));
   svg.append(mark);
 }
 
@@ -90,6 +93,9 @@ export function taxonomyBadge(axis, key, {locale} = {}) {
   const label = document.createElement('span');
   label.className = 'cm-tax-badge__label';
   label.textContent = taxonomyText(id, {}, locale);
+  // Owner 2026-12-01 (「只要用符號來代替…心輝」): a faction shows its logo alone; the name stays for hover and
+  // screen readers.
+  if (FACTION_CRESTS[id]) { badge.classList.add('cm-tax-badge--mark'); label.classList.add('cm-tax-sr'); badge.title = label.textContent; }
   badge.append(taxonomyGlyph(id), label);
   return badge;
 }
@@ -124,6 +130,10 @@ export function resonanceStrip(keys, {locale, hint = true} = {}) {
     }
     const label = document.createElement('span');
     label.textContent = taxonomyText(`resonance.${key}`, {}, locale);
+    // Owner 2026-12-01 (「只要用符號來代替…心輝守護」): the resonance shows the faction logos alone; its name and
+    // effect stay in the hover title and for screen readers.
+    chip.classList.add('cm-resonance-chip--mark'); label.className = 'cm-tax-sr';
+    chip.title = `${label.textContent} · ${chip.title}`;
     chip.append(label);
     strip.append(chip);
   }

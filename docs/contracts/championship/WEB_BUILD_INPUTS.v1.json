@@ -58051,7 +58051,7 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "ab9386cd2a8ca2ec17ab1f338f2413089c6def93c9ce481192db07e9c65475dd"
+        "sha256": "53d460b441209a507af9451a7eaf5835749790fee101ec7ed13acb7071e07116"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
@@ -58487,7 +58487,7 @@
       },
       {
         "path": "src/championship/app/ui/taxonomy.css",
-        "sha256": "6cdef480fedafdb2c4d6f5c09eafecdc23bc29e1076bae810ea2f7b25d22d643"
+        "sha256": "452632d6b0c62bc363b4dc0d55aaa0ae848bc097144438ba0875f2753f614259"
       },
       {
         "path": "src/championship/app/ui/tokens.css",
@@ -60015,7 +60015,7 @@
       },
       {
         "path": "src/championship/presentation/taxonomyBadgeArt.js",
-        "sha256": "f6456921c13ea6674e268d8e2f8b18d5d51bb8ba658ab6acb894943a571b58e6"
+        "sha256": "bdde10ed93a2cd1985aabfb340fe0626903da90620f76e26abacad5ede02a77d"
       },
       {
         "path": "src/championship/presentation/threeRendererRelease.js",
