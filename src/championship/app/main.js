@@ -1,6 +1,7 @@
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
 import { speciesTaxonomyForId } from '../contracts/speciesTaxonomy.js';
+import { arenaRivalCompletion } from '../contracts/productArenaProfile.js';
 import {huntThreeProductionRequest} from '../presentation/vs2/huntThree/manifestBindings.mjs';
 import { resolveFriendsPlaytestPolicy } from './friendsPlaytestPolicy.js';
 // Owner 2026-11-10: the friends mode is off on the public site and a hidden switch elsewhere (friendsPlaytestPolicy.js).
@@ -4521,6 +4522,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaSpeedOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId)?.speed ?? 1,
       // ...and its whole 3v3 profile (life, energy, melee, guard, ranged, speed; stage included).
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
+      // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
+      rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },
