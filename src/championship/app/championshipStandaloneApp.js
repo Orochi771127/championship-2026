@@ -50,7 +50,8 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
-import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,applyRecoverySupply,
+import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
+import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
   supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS} from '../contracts/productSupplements.js';
 import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponents,towerOpponentSpecies,towerRewards,towerNextFloor,
@@ -496,6 +497,9 @@ export function createChampionshipStandaloneApp({
   // WAVE_RUN_20261118: the story or challenge run between waves (progression.waveRun), the wave battle being fought,
   // and the last finished run for the screen that reports it.
   let waveRun=null,pendingWave=null,lastWaveFinish=null,waveRunSerial=0;
+  // WORLD_SURVIVAL_20261130: what the world map mode keeps between trips (progression.worldSurvival). A trip in
+  // progress is never saved.
+  let worldSurvival=null;
   // 拾荒: what the last hunt's end turned up, for the hunt end gate and the Hunt Result (not saved; the bag is).
   let lastHuntScavenge=null;
   // OWNER_APPROVED_ADAPTATION 2026-11-10: Journey (tower and patrol pod).
@@ -1601,6 +1605,43 @@ export function createChampionshipStandaloneApp({
     return Object.freeze({ok:true,finished:lastWaveFinish});
   }
 
+  /**
+   * WORLD_SURVIVAL_20261130: one finished world map trip, paid once. `payout` is worldMap/worldExtraction.js
+   * worldTripPayout(summary): Bits and items the trip banked, and the supplements of the player's own it used.
+   * Everything goes through its own owner (wallet and item caps, the supplement bag, Sync and tamer EXP) and is
+   * written with the mode's record in one save; when that save fails, nothing has changed.
+   */
+  function settleWorldSurvival_({instanceId=null,payout=null,visited=[],danger=0,tripId=null}={}){
+    const settled=settleWorldSurvival(worldSurvival,payout,{tripId,visited,danger});
+    if(settled.duplicate)return Object.freeze({ok:true,duplicate:true,record:settled.state});
+    const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
+      allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
+    const bits=Math.max(0,Math.min(settled.bits,BITS_WALLET_CAP-candidate.getBits()));
+    if(bits>0)candidate.creditBits(bits);
+    const items={};
+    for(const [record,count] of Object.entries(settled.shop)){
+      const index=Number(record),room=Math.max(0,getShopRecord(index).maxOwned-candidate.toSave().quantities[index]),got=Math.min(count,room);
+      if(got>0){candidate.receiveNativeGift(index,got);items[index]=got;}
+    }
+    const before={syncLevels,lastSyncGains,tamerTalents,lastTamerGain,tamerSupplies};
+    let supplies=suppliesState(),vigor=0;
+    const owed=settled.supplies[WORLD_SURVIVAL_SUPPLY.id]??0;
+    if(owed>0){const added=addSupply(supplies,WORLD_SURVIVAL_SUPPLY.id,owed);supplies=added.state;vigor=added.added;}
+    for(let n=owed;n<0;n++){const spent=spendSupply(supplies,WORLD_SURVIVAL_SUPPLY.id);if(!spent)break;supplies=spent;vigor--;}
+    tamerSupplies=supplies;
+    // The partner that went earns one battle's Sync EXP for the whole trip, kept whether or not the tamer got out.
+    const fought=(payout?.battle?.kills??0)>0&&instanceId&&syncProfileOf(instanceId);
+    const gains=fought?grantBattleSync([instanceId],{kind:'ARENA',won:payout.extracted===true}):[];
+    const status=savePort.save({...liveSaveRequest(revision+1),worldSurvival:settled.state,shop:candidate.toSave()});
+    if(status.phase!=='SAVED'){
+      savePort.discardPendingWrite();({syncLevels,lastSyncGains,tamerTalents,lastTamerGain,tamerSupplies}=before);
+      return Object.freeze({ok:false,reason:'SAVE_FAILED'});
+    }
+    worldSurvival=settled.state;revision+=1;commitWaveShop(candidate);publishRaising();
+    return Object.freeze({ok:true,duplicate:false,record:settled.state,
+      paid:Object.freeze({bits,unpaidBits:settled.bits-bits,items:Object.freeze(items),vigor,kit:Object.freeze({...settled.kit}),gains})});
+  }
+
   function settleSparBout(attemptId,won){
     const spar=pendingSpar;
     if(!spar||spar.attemptId!==attemptId)return null;
@@ -2238,7 +2279,7 @@ export function createChampionshipStandaloneApp({
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
       interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
-      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
+      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
     };
@@ -2518,6 +2559,7 @@ export function createChampionshipStandaloneApp({
     // never dropped, so nothing is paid twice); a run saved between waves resumes there.
     {const saved_=normalizeWaveRun(saved.progression.waveRun);
       waveRun=saved_&&saved_.status==='FIGHTING'&&saved_.wave>0?normalizeWaveRun({...saved_,status:'REST'}):saved_;pendingWave=null;lastWaveFinish=null;}
+    worldSurvival=normalizeWorldSurvival(saved.progression.worldSurvival);
     journey = saved.progression.journey===undefined?null:normalizeJourney(saved.progression.journey);pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;
     migrateLegacyBurstPartners();
     if (realtime) {
@@ -2804,7 +2846,7 @@ export function createChampionshipStandaloneApp({
       nativeOpening=opening;
       cyberGacha=grantGachaWelcome(null).state;
       burstEvolution=withBurstMigrated(createBurstEvolutionState());
-      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};matchTacticOverrides.clear();
+      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};matchTacticOverrides.clear();
       tutorialBaseline=null;tutorialPendingOpening=null;tutorialOfferEligible=opening!==null;
       registeredSpeciesValue = Object.freeze([]);
       battleEconomy = createBattleEconomyState();
@@ -5241,6 +5283,14 @@ export function createChampionshipStandaloneApp({
       if(reason==='CLEARED'&&waveRun.status!=='CLEARED')return Object.freeze({ok:false,reason:'NOT_CLEARED'});
       return endWaveRun(waveRun,reason);
     },
+    /** World map mode: its record and what a trip may take along (the vigor drinks owned and the mode's own kit). */
+    getWorldSurvival(){
+      requireSession();
+      const vigorOwned=supplyOwned(suppliesState(),WORLD_SURVIVAL_SUPPLY.id);
+      return Object.freeze({record:normalizeWorldSurvival(worldSurvival)??createWorldSurvival(),bring:Object.freeze(worldSurvivalBring(worldSurvival,{vigorOwned})),vigorOwned});
+    },
+    /** World map mode: pay one finished trip (see settleWorldSurvival_). Safe to call twice with the same tripId. */
+    settleWorldSurvivalTrip(request){requireSession();return settleWorldSurvival_(request);},
     /** Journey practice series (TACTIC_PRACTICE_LOOP_20261116): the current series, or null. */
     getTacticPractice(){
       requireSession();

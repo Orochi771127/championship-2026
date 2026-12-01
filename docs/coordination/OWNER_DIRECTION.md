@@ -1,5 +1,40 @@
 # Championship Owner Direction
 
+<!-- record-id: WORLD_MAP_SURVIVAL_20261130 -->
+## 2026-11-30 — World map survival: the sixteen hunt maps as one zone world
+
+The Owner asked whether the hunt maps could be joined into a big map for a new mode, approved the plan in `docs/planning/WORLD_MAP_SURVIVAL_PLAN_2026-11-30_ZH_TW.md`, and handed it over: 「那就交給你自主開發跟選skill來製作，如果地圖你建議重新做的話也可以」. `OWNER_APPROVED_ADAPTATION`; a new product mode, not a reconstruction of original behaviour.
+
+The Owner's one-line description: Diablo-style monster hunting and loot, the battles of PB Ranked, and the extraction battle royale of Mecha Break. Structure and feel are taken from the references; art, names and number tables are not.
+
+Decisions, in the Owner's words where given:
+
+- **The hunt maps are reused, never changed.** 「我是指拿狩獵地圖的檔案來使用，但狩獵模式的地圖不要改喔」. The new mode reads the hunt map files; the hunt mode's maps, data and behaviour stay as they are. Exits, warp points and markers belong to the new mode's own layer.
+- **A battle royale without the poison circle.** 「有點像把3v3的戰鬥做成大逃殺但沒毒霧生存，這裡有寶箱可以開，然後怪會再隨機地點群聚，會主動攻擊，可以在這裡練等然後拿金幣」. AI player teams roam the map and can be fought.
+- **The tamer is on the map.** 「玩家的代表人物也會在地圖上，如果玩家的人物被擊倒也會輸」. Movement is WASD on a computer and a virtual stick on a phone. The tamer sprite comes from free online assets with a licence that allows commercial use.
+- **One partner, AI-controlled.** 「改成一隻就好，就是玩家跟一隻搭檔」. The player gives orders (attack a target, guard the owner, a protective or an aggressive strategy) and may tap the partner's move buttons. Burst evolution is allowed.
+- **Losing costs the whole trip.** 「只要訓練家被打倒就會失去所有打到的金錢跟道具，然後結束這個模式」. Supplements and tamer card items exist in the mode. Rewards count only after an extraction point.
+- **The longer the stay, the stronger the monsters.** 「要讓玩家能夠知難而退」. Elites and bosses have weaker monsters around them that gang up on the player.
+- **Big bosses.** 「很大隻的王會用範圍招式要閃招，然後會調比較好的道具或裝備」.
+- **Entry.** A new face on the battle prism.
+- **Every trip is random.** 「地圖連結的排放跟怪物的位置跟撤離能不能每次都隨機產生」. The zone arrangement and its links, the monster packs and the extraction points are generated per trip from a seed. The start zone and the rule that distance from the start raises difficulty stay fixed, and every generated world passes the same checks as the layout draft.
+- **Bosses move between trips and AI players hunt them too.** 「每一局的王是隨機在某些地圖出現，然後那局有Ai玩家也會去打王，所以在王那邊就會要注意打王跟被別人攻擊」. A boss's area attacks hit everyone in them, AI teams included.
+- **Three tiers of enemy.** 「盡量讓小怪佔用資源少，可以多一點小怪，然後小怪招式可以另外做可能就是那種彈幕的啊，就是小怪招式不用很華麗」. Minions are cheap to draw and to think, come in numbers and attack with plain bullet patterns. 「菁英跟王的招要有前搖 然後範圍技 並且有魄力像動作遊戲的王那樣，暗黑破壞神那種」. Elites and bosses wind up, mark an area and land with weight.
+- **The tamer sprite.** The Owner chose `screensmith.itch.io/pokemon-style-characters-townspeople` (free; the page states a CC0 release; sixteen four-direction walkers, 18x26 cells, walking only; the page says the sprites were generated with Retro Diffusion and asks users to disclose that). Hurt and knocked-down frames are ours to add. Store disclosure of AI-generated art follows each store's rule at release.
+- **The player picks the tamer at the start of a new game.** 「馴獸師角色其實應該要新遊戲開始時，前面在開頭的時候就要讓玩家做選擇，並且在馴獸師介面也要有顯示然後進到這個新模式的時候就是前面選了誰就是直接使用」. A game-wide setting saved with the game, shown on the tamer screen and read by this mode. Built as its own batch.
+- **Fog of war and a minimap.** The Owner asked for a shaded, not fully visible, unexplored area 「有點像DoTA的畫面」 and a simple minimap at the top right.
+- **No move buttons (2026-12-01).** 「這模式角色全交給Ai按鍵先不用有招式，因為玩家只有控制馴獸師」. This replaces the earlier "may tap the partner's move buttons": the partner picks and casts every move itself. The player moves the tamer and keeps the tamer's own actions (cards, supplies) and the orders (strategy, a tapped target, burst).
+
+Adopted as defaults the Owner did not object to: a boss's reward drops on the ground for whoever picks it up; three boss zones and three extraction zones per trip, one extraction within two zones of the start, shown by zone on the overview map; the partner's EXP is kept on a defeat; supplements brought in are only reduced by what was used; the fog resets every trip and only the visited zones are saved.
+
+Measured on 2026-11-30 and accepted with the plan: the first version neither remakes the maps nor joins them seamlessly. The maps use three camera angles (51°, 52°, 55°), hm01 and hm08 are baked pictures, the board edges are straight cuts, and one map costs 30–80 MB, so four at once would exceed what the iPhone web app survives. Zones are joined by exits with a curtain. Ten maps are walkable as they are; hm09, hm13, hm14 and hm15 are split by cliffs and get warp points from the new mode; water is walkable but slow.
+
+Not decided: the equipment system (options go to the Owner before batch 3), and whether the tamer sprite is recoloured or restyled away from the pack's look.
+
+Batch 1 adds one optional extension point to the hunt map loader (`createHuntThreeMap.mjs`, `loadHuntThreeMap.mjs`, parameter `sceneExtension`, absent by default) so the mode's own body layer can join that scene. The hunt passes none; its maps, data and behaviour are unchanged, and a test asserts the hunt does not use it.
+
+Batches: 0 layout sketch, tamer candidates and a one-zone prototype; 1 the walkable world; 2 combat; 2b danger level, elites and bosses; 3 items, chests, AI teams, extraction and the save contract; 4 art, motion and sound; 5 acceptance and release.
+
 <!-- record-id: ARENA_SPEED_RIVAL_20261201 -->
 ## 2026-12-01 — 3v3: the rival stops copying the player's raising; speed becomes dodging
 

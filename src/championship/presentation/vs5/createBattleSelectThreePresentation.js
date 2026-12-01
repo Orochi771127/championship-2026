@@ -64,6 +64,13 @@ export const BATTLE_HUB_FACES = Object.freeze([
     options: Object.freeze(["LINK_BATTLE", "PASSWORD_BATTLE"]) })
 ]);
 
+/**
+ * The world map survival face (Owner 2026-11-30: 「對戰稜鏡新的一面」). Added to the hub faces only while
+ * the mode is still being built and opened with ?worldMap=1; see worldMapEntryEnabled in app/main.js.
+ */
+export const BATTLE_WORLD_FACE = Object.freeze({ id: "HUB_WORLD", node: "product_hub_world", label: BATTLE_FACE_LABELS.HUB_WORLD, accent: "#3ddc84", glyph: "hexagon",
+  options: Object.freeze(["WORLD_MAP"]) });
+
 export const BATTLE_CUBE_FACE_EVIDENCE = "ROM_VERIFIED";
 export const BATTLE_CUBE_SOURCE_MODEL = "battle_menu/launcher13.nsbmd";
 /** Which face sits where round the prism is the product's choice. */

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="arcade" data-theme-tone="arcade">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>大地圖試作（僅本機）</title>
+  <!-- Batch 0 prototype of the world-map survival mode. Loopback only; not part of the product build. -->
+  <script type="importmap">
+    { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+  </script>
+  <!-- The game's own skin, so the sandbox shows the HUD as the game does. -->
+  <link rel="stylesheet" href="./src/championship/app/ui/tokens.css">
+  <link rel="stylesheet" href="./src/championship/app/ui/arcade.css">
+  <link rel="stylesheet" href="./src/championship/app/ui/juicyShowcase.css">
+  <link rel="stylesheet" href="./src/championship/app/styles.css">
+  <link rel="stylesheet" href="./src/championship/app/vs2Styles.css">
+  <link rel="stylesheet" href="./src/championship/app/ui/ceremony.css">
+  <link rel="stylesheet" href="./src/championship/app/ui/screenLayout.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1016; overflow: hidden; touch-action: none; overscroll-behavior: none;
+      font-family: system-ui, "Microsoft JhengHei", sans-serif; -webkit-user-select: none; user-select: none; }
+    #wm-host { position: fixed; inset: 0; }
+    #wm-host canvas:not(.wm-minimap) { display: block; width: 100%; height: 100%; }
+    #wm-boot { position: fixed; inset: 0; display: grid; place-items: center; color: #cfe4ee; font-size: 15px; }
+    .wm-hud { position: absolute; inset: 0; pointer-events: none; color: #fff;
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .wm-hud > * { position: absolute; }
+    .wm-vitals { left: 10px; top: 10px; display: grid; gap: 5px; width: 96px; }
+    .wm-vital, .wm-danger { display: grid; gap: 2px; font-size: 11px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+    .wm-vital i, .wm-danger i { display: block; height: 7px; border-radius: 4px; background: rgba(8, 12, 18, .78); overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+    .wm-vital s, .wm-danger s { display: block; height: 100%; width: 100%; background: #6fe58a; transition: width .12s linear; }
+    .wm-vital[data-role="partner"] s { background: #59c7ff; }
+    .wm-danger { left: 50%; top: 10px; width: 96px; translate: -58% 0; text-align: center; }
+    .wm-danger s { background: linear-gradient(90deg, #ffb13c, #ff3c2a); width: 0; }
+    #wm-host .wm-minimap { right: 10px; top: 10px; width: 104px; height: 104px; border-radius: 8px; image-rendering: pixelated;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 4px 10px rgba(0, 0, 0, .5); pointer-events: auto; }
+    .wm-coins { right: 12px; top: 122px; font-size: 13px; font-weight: 800; color: #ffe066; text-shadow: 0 1px 2px #000; }
+    .wm-actions { right: 14px; bottom: 22px; display: grid; gap: 12px; justify-items: end; pointer-events: auto; }
+    .wm-btn { font: inherit; font-weight: 800; color: #fff; border: 0; border-radius: 999px; cursor: pointer; pointer-events: auto;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(255, 255, 255, .5); transition: translate .06s, box-shadow .06s; }
+    .wm-btn:active { translate: 0 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(255, 255, 255, .5); }
+    .wm-btn--skill { width: 78px; height: 78px; font-size: 17px; background: radial-gradient(circle at 35% 30%, #7fe9ff, #1d7fc4); }
+    .wm-btn--skill.wm-btn--wait { background: #37485a; color: #bcd; }
+    .wm-btn--strategy { width: 62px; height: 40px; font-size: 14px; background: #3a4a8c; }
+    .wm-stick { width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45); }
+    .wm-stick span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .75); }
+    .wm-end { inset: 0; display: grid; place-content: center; gap: 16px; justify-items: center; background: rgba(6, 8, 12, .72); pointer-events: auto; font-size: 17px; }
+    .wm-end .wm-btn { padding: 12px 22px; background: #c4472f; font-size: 15px; }
+    .wm-warn { left: 50%; top: 22%; translate: -50% 0; font-size: 28px; font-weight: 900; color: #ffd9c9; text-shadow: 0 0 12px #ff2a1a, 0 2px 0 #000; }
+    .wm-hud--alarm { box-shadow: inset 0 0 0 6px rgba(255, 42, 26, .7), inset 0 0 60px rgba(255, 42, 26, .45); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="wm-host"></div>
+  <div id="wm-boot">載入大地圖試作…</div>
+  <script type="module">
+    import * as PIXI from "./node_modules/pixi.js/dist/pixi.mjs";
+    import { createChampionshipPixiStage } from "./src/championship/presentation/championshipPixiStage.js";
+
+    import { ZONES } from "./src/championship/worldMap/worldLayoutPlanner.js";
+    const boot = document.getElementById("wm-boot"), host = document.getElementById("wm-host");
+    const params = new URLSearchParams(location.search);
+    (async () => { try {
+      if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) throw new Error("本機試作頁，不對外開放");
+      {
+        // The whole mode (pick, zones, exits, overview) as the game opens it. ?worldSeed=N replays a world.
+        // ?soak=1 counts GPU bytes from the first upload, so the meter goes in before any stage exists.
+        if (params.has("soak")) (await import("./src/championship/worldMap/worldSoak.js")).installWorldGlMeter();
+        const { openWorldMap } = await import("./src/championship/worldMap/worldMapSession.js");
+        let shared = null;
+        const tamerIndex = params.has("tamer") ? Number(params.get("tamer")) : null;
+        const session = await openWorldMap({
+          PIXI, seed: params.has("worldSeed") ? Number(params.get("worldSeed")) : null,
+          ensureStage: async (canvasHost) => { shared ??= await createChampionshipPixiStage({ PIXI, canvasHost }); shared.attach(canvasHost); return shared; },
+          candidates: () => [["species-034", "火甲龍"], ["species-061", "鋼鐵獅"], ["species-064", "雪原狼"], ["species-121", "夥伴 121"]].map(([speciesId, name]) => ({ instanceId: null, speciesId, name })),
+          tamerAvatar: tamerIndex === null ? null : { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", cellWidth: 18, cellHeight: 26, originX: (tamerIndex % 4) * 54, originY: Math.floor(tamerIndex / 4) * 104 },
+          zoneName: (id) => ZONES.find((zone) => zone.mapId === id)?.name ?? id,
+          // ?bring=1: a trip that brings supplies, so the HUD's supply keys show.
+          // ?soak=1: the phone check (worldSoak.js) runs by itself.
+          soak: params.has("soak"),
+          tripLoadout: () => (params.has("bring") ? { bring: { "supply:vigor": 3, "field:medkit": 2, "field:revive": 1 } } : null),
+          onExit: () => { boot.textContent = "已離開"; document.body.append(boot); }
+        });
+        globalThis.__worldMapSession = session;
+        boot.remove();
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+      boot.textContent = `試作載入失敗：${error?.message ?? error}`;
+    } })();
+  </script>
+</body>
+</html>

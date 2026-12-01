@@ -143,7 +143,10 @@ test("only the authorized source families are present", () => {
   // pull, synthesis and item rules over the one save; no storage, no renderer.
   // `config` joined on 2026-10-29 (Owner): the community link list the Owner
   // edits by hand. Pure data and its validation; its URLs are checked above.
-  const authorized = ["app", "battle", "cage", "config", "contracts", "data", "database", "field", "gacha", "gate", "hunt", "kernel", "modes", "online", "presentation", "r2", "raising", "shop", "text", "time"];
+  // `worldMap` joined on 2026-11-30 (Owner, world map survival): the zone world built
+  // over the hunt maps. It reads hunt and arena modules and never edits them; no
+  // storage writes, no second Pixi application or ticker.
+  const authorized = ["app", "battle", "cage", "config", "contracts", "data", "database", "field", "gacha", "gate", "hunt", "kernel", "modes", "online", "presentation", "r2", "raising", "shop", "text", "time", "worldMap"];
   const actual = fs.readdirSync(path.join(root, "src/championship"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)

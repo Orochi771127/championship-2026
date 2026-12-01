@@ -37,13 +37,29 @@ function sweepDisconnectedActionPortraits() {
  */
 export function releaseDetachedActionPortraits() { sweepDisconnectedActionPortraits(); }
 
+function sequenceBounds(motion, sequence) {
+  const frames = motion.sequences?.get?.(sequence);
+  if (!frames?.length) return null;
+  const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: 0 };
+  for (const f of frames) {
+    b.left = Math.min(b.left, f.ox); b.top = Math.min(b.top, f.oy);
+    b.right = Math.max(b.right, f.ox + f.w); b.bottom = Math.max(b.bottom, f.oy + f.h);
+  }
+  return Number.isFinite(b.left) && Number.isFinite(b.top) ? b : null;
+}
+
 /**
  * The box a body is fitted into: the full width, the height above the feet,
  * with a small floor under the feet. `crop` > 1 enlarges past the box (a
  * close-up whose feet fall below it, such as a cut-in's upper body).
  */
-export function actionPortraitFit(motion, { width, height, floor = 0.06, crop = 1, fill = 0.9 }) {
-  const b = motion.bounds, usable = Math.max(1, height * (1 - floor));
+export function actionPortraitFit(motion, { width, height, floor = 0.06, crop = 1, fill = 0.9, snug = null }) {
+  // `snug`: a sequence number. The body is fitted to that sequence alone, not to the reach of every
+  // move it has, and scales in half steps as the Dex showcase does (whole device pixels on a 2x
+  // screen). For a box that only ever loops that one sequence, such as a pick list: a partner with
+  // a long lunge or a high leap otherwise stood at half the size of its neighbour (Owner 2026-11-30).
+  const shown = snug == null ? null : sequenceBounds(motion, snug);
+  const b = shown ?? motion.bounds, usable = Math.max(1, height * (1 - floor));
   // A portrait fills its box: the drawn body's own width and height (not the turn-around room
   // the showcase keeps), so a small partner is as big in its frame as a large one.
   const across = Math.max(1, b.right - b.left), up = Math.max(1, -b.top);
@@ -51,7 +67,7 @@ export function actionPortraitFit(motion, { width, height, floor = 0.06, crop = 
   // Pixel art scales by whole screen pixels per native pixel (art production rule); a box smaller
   // than the native body draws it reduced instead.
   const density = Math.max(1, motion.density || 1), native = scale * density;
-  if (native >= 1) scale = Math.floor(native) / density;
+  if (native >= 1) scale = (shown ? Math.floor(native * 2) / 2 : Math.floor(native)) / density;
   const body = up * scale;
   // A close-up keeps the head just under the top edge and lets the feet fall below the box.
   return { scale, footY: crop > 1 ? height * 0.96 - body : height * floor, centerX: -(b.left + b.right) / 2 * scale };
@@ -67,9 +83,10 @@ export function actionPortraitFit(motion, { width, height, floor = 0.06, crop = 
  * @param {boolean} [options.still]   hold the first cell (lists)
  * @param {number} [options.crop]     > 1 for an upper-body close-up
  * @param {string} [options.className] extra class for the host's own layout
+ * @param {boolean} [options.snug]  fit to the looping sequence alone, in half steps (a list that never plays another)
  */
 export function createActionPortrait({ doc = globalThis.document, species, width = null, height = null, sequence = ACTION_PORTRAIT_SEQUENCES.idle,
-  still = false, crop = 1, floor = 0.06, facing = -1, reducedMotion = false, baseUrl = globalThis.location?.href, className = "", lazy = true, detail = false } = {}) {
+  still = false, crop = 1, floor = 0.06, facing = -1, reducedMotion = false, baseUrl = globalThis.location?.href, className = "", lazy = true, detail = false, snug = false } = {}) {
   sweepDisconnectedActionPortraits();
   const element = doc.createElement("div");
   element.className = `cm-action-portrait${className ? ` ${className}` : ""}`;
@@ -101,7 +118,7 @@ export function createActionPortrait({ doc = globalThis.document, species, width
         if (!disposed) record.dispose();
         return;
       }
-      const box = measure(), fit = actionPortraitFit(motion, { ...box, floor, crop });
+      const box = measure(), fit = actionPortraitFit(motion, { ...box, floor, crop, snug: snug ? current : null });
       sprite = createSpriteMotion({ doc, motion, scale: fit.scale, reducedMotion: reducedMotion || still, grounded: true });
       sprite.element.style.setProperty("--foot-y", `${Math.round(fit.footY * 100) / 100}px`);
       // Centre the drawn body, not the foot: a long tail or a raised arm no longer pushes it off the frame.
