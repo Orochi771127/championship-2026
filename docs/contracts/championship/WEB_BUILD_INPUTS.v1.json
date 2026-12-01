@@ -58186,11 +58186,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "dc030261de803e2c0629643753eb04ea367a680f2c8ff8f10a446ba327d5ed99"
+        "sha256": "ecadfcc39a1721e1fcc7e8a6eed6b1bdfed5e1c79f9ece96e1b9fbf51292f1b2"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "f3959a8f331df6a72d120c696bae30180babdcd3a1c9aff65f3b6ef05516ecf0"
+        "sha256": "ba36a0b7a7ff3f53f157b7db3c8eebe174e1e8fd52c7440b9251b2d29c7057c9"
       },
       {
         "path": "src/championship/app/daylightSkin.css",

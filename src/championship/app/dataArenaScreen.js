@@ -2664,7 +2664,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
       img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
       img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
-      head.append(img);
+      // Until the illustration arrives (a slow connection), the partner's pixel portrait holds the tile.
+      const placeholder = portrait(id, "da-head__pixel");
+      img.addEventListener("load", () => head.classList.add("is-loaded"), { once: true, signal });
+      img.addEventListener("error", () => img.remove(), { once: true, signal });
+      head.append(placeholder, img);
       return head;
     }
     function partnerTile(row) {
