@@ -160512,11 +160512,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "f5b11e6f745d0415113dcf34fff8f4b0f98b87944302a4ac711f16984b3abb97"
+      "sha256": "10853dd913104d175e8b86ab64dffff546148e9738fb80f8f4360457dbb9f8bd"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "8f57e90d51f7905d6917372571cc95f887cc2881b9d0bf9591a1198a1540d7db"
+      "sha256": "b1422478a01b59392e142e58bf1c7af6dd188a6166ac68ba64410d30e807fe12"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -160524,11 +160524,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "d2500f25ec91fd8315c1b80818adf2489910730463fe43dd6e85e70953d16760"
+      "sha256": "3c510325712d720528a9e43f52ab9c880263bc30b1770bb84df8f029a9bccb9b"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "98be612c0c9f0badaaab8072174cfd88b98a9b6d000f023a781e85ae85f32807"
+      "sha256": "9098d295389c9b184777782e53f3ab8455a8ca12d6066eaaf98dfe4e606092fa"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -162576,7 +162576,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "7ad9db2dfdae9e2874e42a4e72fd9278daaad38e2a78489b4cc9d25fd51e03a0"
+      "sha256": "e4d3744bf60933ba5b4cdc52585f17aefbb98d2ad940ffd8f6a4e67c56e529da"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162604,7 +162604,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "f80ddaf869d5fb11bf5d26d51df401a8dd9829e3eda96d0a293cba3a0087214b"
+      "sha256": "bff43c3822176c3773a8fe09e1ce2058dfdc1294cdb71984466400c048d2604e"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -164256,7 +164256,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBoonPick.js",
-      "sha256": "ef302bc361546e6968c8b57cd8a0d673195baf67803223d11a8fe26400847468"
+      "sha256": "a368feab372091e553c5a3bf37cb05ec82e4f08aa762cec5926a62da6a55855d"
     },
     {
       "path": "src/championship/presentation/gradeAura.js",
@@ -164281,6 +164281,10 @@
     {
       "path": "assets/production/props/world-events-cc0-r1/world-events.png",
       "sha256": "8bb1677abeee9c20390035224a711592feec2d509ac7824ce844e3baabfec1d8"
+    },
+    {
+      "path": "src/championship/worldMap/worldEventHud.js",
+      "sha256": "6b64a95d5b13a8aa3da03ca206f5144c4931a486694af666c6506e6f8ee6d519"
     }
   ],
   "assets": [

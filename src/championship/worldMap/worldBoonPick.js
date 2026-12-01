@@ -33,7 +33,8 @@ export const WORLD_BOON_VIEW = Object.freeze({
   'trip.curse': { name: () => T('詛咒'), line: () => T('金幣 +45% · 敵人生命 +25%'), art: glyph('status_cursed') },
   'trip.glass': { name: () => T('玻璃大砲'), line: () => T('傷害 +40% · 馴獸師生命 -20%'), art: glyph('status_electrified') }
 });
-const REASON = Object.freeze({ LEVEL: () => T('升級！選一個'), ELITE: () => T('精英獎勵'), BOSS: () => T('王的獎勵') });
+const REASON = Object.freeze({ LEVEL: () => T('升級！選一個'), ELITE: () => T('精英獎勵'), BOSS: () => T('王的獎勵'),
+  SHRINE: () => T('神殿的祝福'), CURSED: () => T('詛咒寶箱'), TRIAL: () => T('試煉獎勵'), MERCHANT: () => T('商人的祝福') });
 
 const cue = (node, kind) => { try { node.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } })); } catch { /* sound is optional */ } };
 

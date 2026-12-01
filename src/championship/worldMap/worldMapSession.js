@@ -21,6 +21,7 @@ import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
 import { mountWorldBoonPick } from './worldBoonPick.js';
+import { mountWorldEventHud } from './worldEventHud.js';
 import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
@@ -140,6 +141,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   // Pick one boon of three (batch 3's roguelike rules); the fight waits while the player chooses.
+  // Map events (batch 3's worldEvents.js): the action key, the merchant's stall, the trial warning.
+  const eventHud = mountWorldEventHud({ hud, battle: () => battle, signal });
   const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
@@ -293,7 +296,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
   }
   async function enterZone(zone, entry, carry) {
-    fieldHud.reset(); boonPick.reset();
+    fieldHud.reset(); boonPick.reset(); eventHud.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
     // The zone's own signal: the map loader, its decoder and its fetches hang listeners on it, and
@@ -372,6 +375,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
     if (event.type === 'keydown' && !event.repeat && boonPick.key(key)) return;
+    // F: the map event the tamer stands at.
+    if (event.type === 'keydown' && !event.repeat && eventHud.key(key)) return;
     // Space: dodge the way the keys point (or the last way walked); Q: recall the partner.
     if (event.type === 'keydown' && key === ' ') { event.preventDefault(); if (!event.repeat) dodge(); return; }
     if (event.type === 'keydown' && !event.repeat && key === 'q') { recall(); return; }
@@ -564,6 +569,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     scene.frame(dt, events);
     fieldHud.frame(state, events, dt);
     boonPick.frame(state);
+    eventHud.frame(state, events);
     if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
       if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });

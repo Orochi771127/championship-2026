@@ -838,6 +838,18 @@ export const PATTERNS_VI = Object.freeze([
 
 export const TEXT_VI = Object.freeze({
   // World map survival (2026-11-30)
+  "喝水": "Uống nước",
+  "供奉 −{n}% 生命": "Dâng −{n}% máu",
+  "挑戰": "Thử thách",
+  "商人": "Thương nhân",
+  "已售": "Đã bán",
+  "雙人藥膏": "Thuốc đôi",
+  "祝福三選一": "Chọn phúc",
+  "回到圈內！{s}": "Quay vào vòng! {s}",
+  "神殿的祝福": "Phúc của đền",
+  "詛咒寶箱": "Rương nguyền",
+  "試煉獎勵": "Thưởng thử thách",
+  "商人的祝福": "Phúc thương nhân",
   "正在準備大地圖…": "Đang chuẩn bị bản đồ lớn…",
   "撤離成功": "Rút lui thành công",
   "馴獸師倒下": "Người thuần gục",

@@ -240,6 +240,30 @@
    here it only has to sit over this mode's stage, under nothing. */
 .wm-root .wm-portal { z-index: 6; background: var(--c-scene-backdrop, #14141f); }
 
+/* Map events (worldEventHud.js): the action key over the supplies, the merchant's stall, the trial warning. */
+.wm-root .wm-event-key.cm-arcade-key { left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 160px); position: absolute;
+  --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh); display: flex; align-items: center; gap: 8px; padding: 0 18px 0 10px; min-height: 52px; font-size: 16px; white-space: nowrap; }
+.wm-event-key img { width: 34px; height: 34px; pointer-events: none; }
+.wm-root .wm-event-key[data-kind="SHRINE"], .wm-root .wm-event-key[data-kind="CURSED"] { --key-face: var(--ax-purple); --key-shade: var(--ax-purple-sh); --key-ink: #fff; }
+.wm-root .wm-event-key[data-kind="TRIAL"] { --key-face: var(--ax-orange); --key-shade: var(--ax-orange-sh); }
+.wm-root .wm-event-key--in { animation: ax-pop 380ms var(--ax-spring) both; }
+/* Above the recall key on a phone: the stall is wider than the gap between the dock and the leave key. */
+.wm-stall:not([hidden]) { position: absolute; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 218px); display: grid; gap: 8px; justify-items: center;
+  padding: 10px 12px; border: var(--ax-border); border-radius: var(--r-card); background: var(--ax-paper); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink);
+  pointer-events: auto; animation: ax-pop 320ms var(--ax-spring) both; }
+.wm-stall__title { font-size: 14px; color: var(--ax-ink); }
+.wm-stall__wares { display: flex; gap: 8px; }
+.wm-ware { width: 70px; padding: 6px 4px; display: grid; gap: 2px; justify-items: center; border: 2px solid var(--ax-ink); border-radius: 12px; background: var(--ax-paper-2);
+  color: var(--ax-ink); font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--ax-ink); }
+.wm-ware:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ax-ink); }
+.wm-ware img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+.wm-ware__name { font-size: 11px; line-height: 1.1; text-align: center; }
+.wm-ware__price { font-size: 13px; color: #b07a00; font-variant-numeric: tabular-nums; }
+.wm-ware:disabled { filter: grayscale(.9) brightness(.85); cursor: default; }
+.wm-trial-warn:not([hidden]) { left: 50%; top: 30%; translate: -50% 0; padding: 6px 20px; border: var(--ax-border); border-radius: var(--r-card); background: var(--ax-red); color: #fff;
+  font-size: 22px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: wm-item-urgent 600ms var(--ax-spring) infinite; }
+@media (prefers-reduced-motion: reduce) { .wm-root .wm-event-key--in, .wm-stall, .wm-trial-warn { animation: none; } }
+
 /* The mode's own globe (worldGlobe.js): between zones and for the overview. The field pulls back into it
    (in) and the view zooms into the next zone (out). */
 .wm-globe:not([hidden]) { position: absolute; inset: 0; z-index: 5; display: block;

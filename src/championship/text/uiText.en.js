@@ -676,6 +676,18 @@ export const PATTERNS_EN = Object.freeze([
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
   // World map survival (2026-11-30)
+  "喝水": "Drink",
+  "供奉 −{n}% 生命": "Offer −{n}% life",
+  "挑戰": "Challenge",
+  "商人": "Merchant",
+  "已售": "Sold",
+  "雙人藥膏": "Twin salve",
+  "祝福三選一": "Pick a boon",
+  "回到圈內！{s}": "Back in the ring! {s}",
+  "神殿的祝福": "Shrine's blessing",
+  "詛咒寶箱": "Cursed chest",
+  "試煉獎勵": "Trial reward",
+  "商人的祝福": "Merchant's boon",
   "正在準備大地圖…": "Preparing the world map…",
   "撤離成功": "Extracted",
   "馴獸師倒下": "Tamer down",
