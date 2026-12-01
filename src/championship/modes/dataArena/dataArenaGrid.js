@@ -162,6 +162,14 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     // Bound impact notifications; continuous beams must not spawn 60 bursts/s.
     const crossedDamageStep=Math.ceil(beforeHp/prop.maxHp*8)!==Math.ceil(prop.hp/prop.maxHp*8);
     if (prop.hits===1 || crossedDamageStep || prop.hp===0 || weak) events?.push({type:"PROP_HIT",id:prop.id,x,y,hp:prop.hp,maxHp:prop.maxHp,cause,material:prop.material,weak});
+    if (prop.basaltShelf && prop.width === 2 && prop.hp > 0 && prop.hp <= prop.maxHp * 0.6) {
+      const edge = prop.cells.pop();
+      terrain[edge] = T.GROUND;
+      propIndex[edge] = -1;
+      prop.width = 1;
+      navRevision++;
+      events?.push({ type: "BASALT_CHIP", id: prop.id, x: (prop.col + 1.5) * cell, y, material: prop.material });
+    }
     if (prop.hp===0) {
       prop.destroyed=true;
       for(const i of prop.cells) {terrain[i]=T.GROUND;if(prop.temporary)propIndex[i]=-1;if(prop.charred)scorch[i]=255;}
@@ -183,10 +191,15 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
    * Raise a temporary 1x1 destructible cover pillar / elemental shield wall.
    * Blocks movement, line-of-sight and projectiles until destroyed or its TTL expires.
    */
-  function spawnTemporaryProp({ col, row, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, maxPerOwner = 2, events = null } = {}) {
+  function spawnTemporaryProp({ col, row, basaltShelf = false, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, maxPerOwner = 2, events = null } = {}) {
     if (!inBounds(col, row)) return null;
     const i = index(col, row);
     if ((terrain[i] !== T.GROUND && terrain[i] !== T.STAGE) || propIndex[i] >= 0) return null;
+    const cells = [i];
+    if (basaltShelf) {
+      if (!inBounds(col + 1, row) || terrain[i + 1] !== T.GROUND || propIndex[i + 1] >= 0) return null;
+      cells.push(i + 1);
+    }
     if (owner && maxPerOwner > 0) {
       const owned = props.filter((p) => p.temporary && !p.destroyed && p.owner === owner);
       while (owned.length >= maxPerOwner) {
@@ -204,7 +217,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     const resolvedWeak = weak ?? matCfg.weak;
     const prop = {
       id: `temp-${nextTempPropId++}`,
-      col, row, width: 1, height: 1,
+      col, row, width: cells.length, height: 1, basaltShelf,
       material: mat,
       element: element ?? null,
       owner: owner ?? null,
@@ -216,15 +229,14 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
       temporary: true,
       ttl,
       maxTtl: ttl,
-      cells: [i],
+      cells,
       destroyed: false,
       charred: false,
       hits: 0
     };
     const pi = props.length;
     props.push(prop);
-    propIndex[i] = pi;
-    terrain[i] = T.SOLID;
+    for (const ci of cells) { propIndex[ci] = pi; terrain[ci] = T.SOLID; }
     navRevision++;
     const x = (col + 0.5) * cell, y = (row + 0.5) * cell;
     events?.push({ type: "TEMP_PROP_SPAWN", id: prop.id, col, row, x, y, material: mat, element: prop.element, owner: prop.owner, ttl });
