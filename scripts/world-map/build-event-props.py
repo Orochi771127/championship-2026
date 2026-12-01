@@ -1,26 +1,32 @@
-# Builds the world map events' prop sheet from the CC0 "Ninja Adventure" pack by pixel-boy (2026-12-01).
+# Packs the world map events' prop sheet, r2 (2026-12-01).
 #
-#   python scripts/world-map/build-event-props.py <pack folder> [out folder]
+#   python scripts/world-map/build-event-props.py <3D renders folder> <Ninja Adventure pack folder> [out folder]
 #
-# The pack is CC0 1.0 (its LICENSE.txt is copied beside the sheet); it is the same pack the world map's
-# minions come from, so the props share their look. Every frame is cut from the pack at the tile
-# coordinates below; three are recoloured (written down in the manifest): the spring's sand becomes water,
-# the cursed chest's red and gold become violet and sickly green. Nothing is drawn by hand.
+# The Owner chose "B" when asked whether the first pixel props clashed with the 3D hunt maps: the four
+# landmarks (merchant, shrine, trial, spring) are now small 3D scenes rendered like the maps by
+# build-event-props-3d.py (Blender, Kenney CC0 parts); the cursed chest stays pixel art, cut and
+# recoloured here from the CC0 Ninja Adventure pack as in r1.
 #
-# Output: world-events.png (one sheet, one texture, so the field draws every prop in one call) and
-# manifest.json with each frame's rectangle, its feet point (where it stands on the ground) and its source.
+# Renders come at 32 px per Blender unit (twice the art px) and are halved with a box filter, so one art
+# px is two world px like the maps' own texels.
+# Feet: a standing prop stands on its front edge (the bottom row of its frame), `footWorldY` world px in front
+# of the event's point, because nothing of a body-layer picture may lie below its feet: the map's ground draws
+# over that part (measured 2026-12-01: the lower half of the first renders came out faded). The spring is
+# `flat`: laid on the ground as a decal, its feet being the event's point, so a body in it draws over it.
+#
+# Output: world-events.png (one sheet, one texture), manifest.json, LICENSE.txt (both kits' CC0 notices).
 import colorsys
 import hashlib
 import json
+import math
 import os
-import shutil
 import sys
 from PIL import Image
 
-PACK = sys.argv[1]
-OUT = sys.argv[2] if len(sys.argv) > 2 else 'assets/production/props/world-events-cc0-r1'
+RENDERS, PACK = sys.argv[1], sys.argv[2]
+OUT = sys.argv[3] if len(sys.argv) > 3 else 'assets/production/props/world-events-r2'
+KENNEY_LICENSE = sys.argv[4] if len(sys.argv) > 4 else None
 os.makedirs(OUT, exist_ok=True)
-TILESETS = os.path.join(PACK, 'Backgrounds', 'Tilesets')
 
 
 def cut(path, box):
@@ -69,13 +75,6 @@ def recolour(image, rule):
     return out
 
 
-# Sand and warm earth (hue 20-55, some saturation) to water: the same lightness, a cool blue.
-def to_water(h, l, s):
-    if 18 <= h <= 58 and s > 0.25:
-        return (198 + (l - 0.5) * 20, min(0.85, l * 0.92 + 0.08), 0.62)
-    return None
-
-
 # Red lid and body to a deep violet; gold trim to a sickly yellow-green.
 def to_cursed(h, l, s):
     if (h <= 18 or h >= 330) and s > 0.3:
@@ -85,58 +84,79 @@ def to_cursed(h, l, s):
     return None
 
 
-village = os.path.join(TILESETS, 'TilesetVillageAbandoned.png')
-camp = os.path.join(TILESETS, 'tileset_camp.png')
-chest = os.path.join(PACK, 'Items', 'Treasure', 'BigTreasureChest.png')
-merchant_npc = os.path.join(PACK, 'Actor', 'Character', 'OldMan3', 'SpriteSheet.png')
-
+renders = json.load(open(os.path.join(RENDERS, 'renders.json')))
+meta = renders['_meta']
 frames = {}
-frames['shrine'] = (cut(village, (0, 48, 32, 80)), 'Backgrounds/Tilesets/TilesetVillageAbandoned.png tiles 0-1 x 3-4 (mossy statue on steps)')
-frames['trial'] = (cut(village, (140, 84, 180, 116)), 'Backgrounds/Tilesets/TilesetVillageAbandoned.png around tiles 9-10 x 5-6 (frog idol)')
-spring_src = cut(camp, (192, 48, 224, 80))
-frames['spring'] = (recolour(spring_src, to_water), 'Backgrounds/Tilesets/tileset_camp.png tiles 12-13 x 3-4 (stone ring), sand recoloured to water')
-frames['spring-dry'] = (spring_src, 'Backgrounds/Tilesets/tileset_camp.png tiles 12-13 x 3-4 (stone ring), unchanged: a spring that was used')
-chest_closed, chest_open = cut(chest, (0, 0, 16, 14)), cut(chest, (16, 0, 32, 14))
-frames['cursed'] = (recolour(chest_closed, to_cursed), 'Items/Treasure/BigTreasureChest.png left frame, red to violet, gold to green')
-frames['cursed-open'] = (recolour(chest_open, to_cursed), 'Items/Treasure/BigTreasureChest.png right frame, red to violet, gold to green')
-# The merchant's stall: the camp tent, a table of wares in front of it, and the old man beside the table.
-tent, table = cut(camp, (64, 0, 112, 48)), cut(camp, (128, 48, 160, 80))
-npc = Image.open(merchant_npc).convert('RGBA').crop((0, 0, 16, 16))
-# Tent behind, the old man in its doorway, the table of wares to his right and a little forward.
-stall = Image.new('RGBA', (tent.width + 16, tent.height + 8), (0, 0, 0, 0))
-stall.alpha_composite(tent, (0, 0))
-stall.alpha_composite(npc, (tent.width // 2 - 9, tent.height - 15))
-stall.alpha_composite(table, (tent.width - 16, stall.height - table.height))
-frames['merchant'] = (stall.crop(stall.getbbox()), 'tileset_camp.png tiles 4-6 x 0-2 (tent) + tiles 8-9 x 3-4 (table) + Actor/Character/OldMan3 first frame, placed together')
+for key in ('shrine', 'trial', 'spring', 'spring-dry', 'merchant'):
+    info = renders[key]
+    image = Image.open(os.path.join(RENDERS, f'{key}.png')).convert('RGBA')
+    image = image.reduce(2)                                    # 32 -> 16 px per unit: one art px = 2 world px
+    # Drop the faintest shadow fringe so the crop stays tight.
+    alpha = image.getchannel('A').point(lambda a: 0 if a < 10 else a)
+    image.putalpha(alpha)
+    left, top, right, bottom = image.getbbox()
+    centre = [round(info['anchor'][0] / 2 - left, 1), round(info['anchor'][1] / 2 - top, 1)]
+    row = {'bakedShadow': True, 'source': f'3D render by scripts/world-map/build-event-props-3d.py ({key}), Kenney CC0 parts'}
+    if info.get('flat'):
+        row |= {'feet': centre, 'flat': True}
+    else:
+        # On flat ground a world px is a screen px, so the bottom row lies (h - centre y) art px in front.
+        row |= {'feet': [centre[0], bottom - top], 'footWorldY': round((bottom - top - centre[1]) * 2, 1)}
+    frames[key] = (image.crop((left, top, right, bottom)), row)
 
-# Pack the frames in one row with a 2 px gap; record rectangles and the feet point (bottom middle).
+chest = os.path.join(PACK, 'Items', 'Treasure', 'BigTreasureChest.png')
+for key, box in (('cursed', (0, 0, 16, 14)), ('cursed-open', (16, 0, 32, 14))):
+    image = recolour(cut(chest, box), to_cursed)
+    frames[key] = (image, {'feet': [image.width / 2, image.height - 1], 'bakedShadow': False,
+                           'source': f'Ninja Adventure Items/Treasure/BigTreasureChest.png {"left" if key == "cursed" else "right"} frame, red to violet, gold to green'})
+
 gap = 2
 width = sum(image.width for image, _ in frames.values()) + gap * (len(frames) + 1)
 height = max(image.height for image, _ in frames.values()) + gap * 2
 sheet = Image.new('RGBA', (width, height), (0, 0, 0, 0))
 x, rows = gap, []
-for key, (image, source) in frames.items():
+for key, (image, row) in frames.items():
     sheet.alpha_composite(image, (x, gap))
-    rows.append({'key': key, 'rect': [x, gap, image.width, image.height], 'feet': [image.width / 2, image.height - 1], 'source': source})
+    rows.append({'key': key, 'rect': [x, gap, image.width, image.height], **row})
     x += image.width + gap
 sheet_path = os.path.join(OUT, 'world-events.png')
 sheet.save(sheet_path, optimize=True)
-shutil.copyfile(os.path.join(PACK, 'LICENSE.txt'), os.path.join(OUT, 'LICENSE.txt'))
+
+notice = ['World map event props (art:props:world-events:r2). Both sources are CC0 1.0 (public domain dedication):',
+          'https://creativecommons.org/publicdomain/zero/1.0/', '',
+          '- 3D parts: Kenney (www.kenney.nl): Survival Kit 2.0, Fantasy Town Kit, Graveyard Kit, Nature Kit.',
+          '- Cursed chest pixels: "Ninja Adventure" asset pack by pixel-boy (https://pixel-boy.itch.io/ninja-adventure-asset-pack).',
+          '', 'Attribution is not required by either licence; it is recorded here.', '']
+for path in filter(None, [KENNEY_LICENSE, os.path.join(PACK, 'LICENSE.txt')]):
+    notice += ['=' * 60, f'Copy of {os.path.basename(os.path.dirname(path)) or path}/LICENSE.txt:', open(path, encoding='utf-8', errors='replace').read().strip(), '']
+open(os.path.join(OUT, 'LICENSE.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(notice))
+
 digest = hashlib.sha256(open(sheet_path, 'rb').read()).hexdigest()
 manifest = {
-    'id': 'art:props:world-events-cc0:r1',
+    'id': 'art:props:world-events:r2',
     'rightsStatus': 'LICENSED',
     'license': 'CC0-1.0',
     'licenseFile': f'{OUT}/LICENSE.txt',
-    'provenance': 'Third-party pixel art released under CC0 1.0 by pixel-boy (itch.io page https://pixel-boy.itch.io/ninja-adventure-asset-pack, asset pack v2, downloaded 2026-12-01 through the free download, the same archive as art:characters:field-minions-cc0:r1). Cut from the pack and packed into one sheet by scripts/world-map/build-event-props.py; three frames recoloured as written per frame. Attribution is not required; the source is recorded here.',
-    'sourceArchive': {'file': 'Ninja Adventure - Asset Pack.zip', 'bytes': 94022790, 'sha256': '95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15'},
-    'ownerApproval': 'Owner 2026-12-01: 「請繼續下一批那些地圖事件如果有需要可以找免費美術資源」 (map events next; free art may be used if needed).',
+    'provenance': ('Merchant, shrine, trial and spring: 3D renders made by scripts/world-map/build-event-props-3d.py (Blender 5.2, Cycles) from parts of '
+                   'Kenney\'s CC0 kits (Survival Kit 2.0, Fantasy Town Kit, Graveyard Kit, Nature Kit; downloaded 2026-12-01 from kenney.nl through the free download), '
+                   'composed, recoloured toward the hunt maps\' warm stone and lit with the hunt maps\' camera and sun; water, mud and flames are modelled in the script. '
+                   'Cursed chest: CC0 pixel art from the Ninja Adventure pack by pixel-boy (the same archive as art:characters:field-minions-cc0:r1), recoloured. '
+                   'Packed by scripts/world-map/build-event-props.py. Attribution is not required; the sources are recorded here.'),
+    'sourceArchives': [
+        {'file': 'kenney_survival-kit.zip', 'bytes': 1948174},
+        {'file': 'kenney_fantasy-town-kit.zip', 'bytes': 3854691},
+        {'file': 'kenney_graveyard-kit.zip', 'bytes': 3623408},
+        {'file': 'kenney_nature-kit.zip', 'bytes': 10537521},
+        {'file': 'Ninja Adventure - Asset Pack.zip', 'bytes': 94022790, 'sha256': '95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15'}
+    ],
+    'ownerApproval': ('Owner 2026-12-01: 「請繼續下一批那些地圖事件如果有需要可以找免費美術資源」 (map events; free art may be used); '
+                      'asked whether the pixel props clashed with the maps, chose 「B」 (landmarks in 3D, the cursed chest stays pixel art); 「可以下載素材」 (downloads allowed).'),
     'aiGenerated': False,
     'scope': 'World map survival mode only: the props of map events (spring, merchant, shrine, cursed chest, trial).',
-    'layout': {'worldPxPerArtPx': 2, 'frames': rows},
+    'layout': {'worldPxPerArtPx': 2, 'camera': {'kind': 'ORTHOGRAPHIC', 'elevationDegrees': meta['elevationDegrees'], 'artPxPerUnit': meta['pxPerUnit'] // 2}, 'frames': rows},
     'files': [{'path': f'{OUT}/world-events.png', 'key': 'world-events', 'size': [width, height], 'sha256': digest}]
 }
-with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as handle:
+with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as handle:
     json.dump(manifest, handle, ensure_ascii=False, indent=2)
     handle.write('\n')
-print(width, 'x', height, digest[:12], [row['key'] + ':' + 'x'.join(map(str, row['rect'][2:])) for row in rows])
+print(width, 'x', height, digest[:12], json.dumps([[r['key'], r['rect'], r['feet'], r.get('footWorldY'), r.get('flat', False)] for r in rows]))

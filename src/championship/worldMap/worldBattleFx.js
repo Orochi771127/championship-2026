@@ -23,13 +23,23 @@ const FX_SCALE = 0.5;          // the 3v3 draws for a wider arena; half size sit
 const PULSE_CAP = 48;
 const BODY_LIFT = 18;          // from a body's feet to its middle, world px
 
-export const WORLD_EVENT_SHEET = 'assets/production/props/world-events-cc0-r1/world-events.png';
-// Frames of the sheet (its manifest.json `layout.frames`): [x, y, w, h] in art px.
+export const WORLD_EVENT_SHEET = 'assets/production/props/world-events-r2/world-events.png';
+// Frames of the sheet (its manifest.json `layout.frames`): [x, y, w, h] in art px, and the feet: the art px that
+// stands on the ground. Merchant, shrine, trial and spring are 3D renders seen like the maps (52°, one art px = two
+// world px; scripts/world-map/build-event-props-3d.py) with their shadow drawn in; the cursed chest is pixel art
+// with a blob shadow like a body. A standing prop stands on its front edge, FOOT_Y world px in front of the event's
+// point: nothing of a body-layer picture may lie below its feet, or the map's ground draws over it. The spring is
+// laid flat on the ground (a decal), so a body in it draws over it.
 export const WORLD_EVENT_FRAMES = Object.freeze({
-  shrine: [2, 2, 32, 31], trial: [36, 2, 32, 26], spring: [70, 2, 32, 29], 'spring-dry': [104, 2, 32, 29],
-  cursed: [138, 2, 16, 12], 'cursed-open': [156, 2, 16, 14], merchant: [174, 2, 62, 53]
+  shrine: [2, 2, 54, 34], trial: [58, 2, 52, 36], spring: [112, 2, 47, 26], 'spring-dry': [161, 2, 47, 25],
+  merchant: [210, 2, 76, 55], cursed: [288, 2, 16, 12], 'cursed-open': [306, 2, 16, 14]
 });
-const FLAT = new Set(['spring', 'spring-dry']);          // lies on the ground rather than standing
+export const WORLD_EVENT_FEET = Object.freeze({
+  shrine: [25, 34], trial: [21, 36], spring: [23, 13], 'spring-dry': [23, 13], merchant: [39, 55], cursed: [8, 11], 'cursed-open': [8, 13]
+});
+const FOOT_Y = Object.freeze({ shrine: 18, trial: 22, merchant: 38 });
+const FLAT = new Set(['spring', 'spring-dry']);
+const BLOB_SHADOW = new Set(['cursed', 'cursed-open']);
 const EVENT_TONE = Object.freeze({ SPRING: 0x6fd8ff, MERCHANT: 0xffd34d, SHRINE: 0x7dffcf, CURSED: 0xc070ff, TRIAL: 0xff6a4a });
 const PROP_SCALE = 2;          // world px per art px, as the minions
 
@@ -206,16 +216,15 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
     for (const event of state.events ?? []) {
       if (!seen(event.x, event.y)) continue;
       const y = event.y - liftAt(event.x, event.y), tone = EVENT_TONE[event.kind] ?? 0xffffff, beat = 0.5 + 0.5 * Math.sin(clock * 3 + event.id);
-      if (event.status === 'READY' && (event.kind === 'CURSED' || event.kind === 'SHRINE'))
-        under.ellipse(event.x, y, 26 + beat * 6, 11 + beat * 3).fill({ color: tone, alpha: 0.18 + beat * 0.14 });
       if (event.kind === 'TRIAL' && event.status === 'ACTIVE') {
         const alarm = event.outsideSince !== null && Math.sin(clock * 18) > 0;
         under.circle(event.x, y, event.ring).fill({ color: 0xff6a4a, alpha: 0.07 }).stroke({ color: alarm ? 0xffffff : 0xff6a4a, width: 3, alpha: 0.85 });
         under.moveTo(event.x, y - event.ring - 8).arc(event.x, y, event.ring + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * event.progress).stroke({ color: 0xffe066, width: 4, alpha: 0.9 });
       }
       if (event.status !== 'READY') continue;
-      const frame = worldEventFrame(event), tall = (WORLD_EVENT_FRAMES[frame]?.[3] ?? 20) * PROP_SCALE;
-      const near = state.nearEvent === event.id, top = y - (FLAT.has(frame) ? 26 : tall + 14) - Math.sin(clock * 2.6 + event.id) * 3, size = near ? 7 : 5;
+      // The diamond floats over the prop's top: its feet row less any lean forward, or a flat spring's far rim.
+      const frame = worldEventFrame(event), rise = (WORLD_EVENT_FEET[frame]?.[1] ?? 20) * PROP_SCALE - (FOOT_Y[frame] ?? 0);
+      const near = state.nearEvent === event.id, top = y - rise - 14 - Math.sin(clock * 2.6 + event.id) * 3, size = near ? 7 : 5;
       over.poly([event.x, top - size, event.x + size * 0.8, top, event.x, top + size, event.x - size * 0.8, top]).fill({ color: tone }).stroke({ color: 0x10141c, width: 1.5 });
       if (near) over.circle(event.x, y, event.reach + 6).stroke({ color: tone, width: 2, alpha: 0.5 + beat * 0.4 });
     }
@@ -227,13 +236,17 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
     for (const event of state.events ?? []) {
       if (!seen(event.x, event.y)) continue;
       if (view && (event.x < view.left - 140 || event.x > view.right + 140 || event.y < view.top - 140 || event.y > view.bottom + 140)) continue;
-      const key = worldEventFrame(event), texture = sheet.frames[key], [, , w, h] = WORLD_EVENT_FRAMES[key];
-      const half = w * PROP_SCALE / 2, tall = h * PROP_SCALE, used = event.status !== 'READY' && event.kind !== 'MERCHANT' && event.status !== 'ACTIVE';
-      // A flat thing (a spring) stands at its far edge and hangs toward the camera, so a body in it is drawn over it.
-      const flat = FLAT.has(key), worldY = flat ? event.y - tall / 2 : event.y + 4;
-      const quad = flat ? [[-half, 0], [-half, tall], [half, tall], [half, 0]] : [[-half, -tall], [-half, 0], [half, 0], [half, -tall]];
-      add({ texture, quad, worldX: event.x, worldY, color: used && !flat ? 0x8a8a8a : 0xffffff,
-        shadow: flat ? null : { radiusX: half * 0.8, radiusY: half * 0.8 * 0.42, color: 0x02070a, alpha: 0.4 } });
+      const key = worldEventFrame(event), texture = sheet.frames[key], [, , w, h] = WORLD_EVENT_FRAMES[key], [fx, fy] = WORLD_EVENT_FEET[key];
+      // Spent: grey, except the merchant (always open) and the spring (its frame already shows the mud).
+      const used = event.status !== 'READY' && event.status !== 'ACTIVE' && event.kind !== 'MERCHANT' && event.kind !== 'SPRING';
+      // A cursed chest or a shrine still to use glows on the ground under it, drawn with the ground shadows.
+      if (event.status === 'READY' && (event.kind === 'CURSED' || event.kind === 'SHRINE')) {
+        const beat = 0.5 + 0.5 * Math.sin(clock * 3 + event.id), radius = event.kind === 'SHRINE' ? 34 : 24;
+        add({ texture: null, quad: null, worldX: event.x, worldY: event.y, shadow: { radiusX: radius + beat * 6, radiusY: (radius + beat * 6) * 0.45, color: EVENT_TONE[event.kind], alpha: 0.32 + beat * 0.22 } });
+      }
+      const S = PROP_SCALE, quad = [[-fx * S, -fy * S], [-fx * S, (h - fy) * S], [(w - fx) * S, (h - fy) * S], [(w - fx) * S, -fy * S]];
+      add({ texture, quad, worldX: event.x, worldY: event.y + (FOOT_Y[key] ?? 0), color: used ? 0x8a8a8a : 0xffffff, groundTint: false, flat: FLAT.has(key),
+        shadow: BLOB_SHADOW.has(key) ? { radiusX: w * S * 0.4, radiusY: w * S * 0.4 * 0.42, color: 0x02070a, alpha: 0.4 } : null });
     }
   }
 

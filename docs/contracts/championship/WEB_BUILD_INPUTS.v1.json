@@ -13177,7 +13177,7 @@
     "src/championship/worldMap/worldGateFx.js",
     "src/championship/worldMap/worldGlobe.js",
     "src/championship/worldMap/worldEvents.js",
-    "assets/production/props/world-events-cc0-r1/world-events.png",
+    "assets/production/props/world-events-r2/world-events.png",
     "src/championship/worldMap/worldEventHud.js"
   ],
   "publicPlaytest": {
@@ -61262,7 +61262,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
-        "sha256": "a6eefab21dac3d5d0896e21f767262fb8007f3b315a6f2e47a3421b81dd5dc67"
+        "sha256": "b031de0a20a85015c6618b3df49e76b3369f65e89c37c71791f37efa21d1a7be"
       },
       {
         "path": "src/championship/worldMap/worldBattleMoves.js",
@@ -62622,7 +62622,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-        "sha256": "56eac6a11b402f64ca1f93372b47b10bdad2beb6e8fc282905d8c8defec65d7f"
+        "sha256": "188e289a524d9281a1f738c7b353b1ce2b93a50d201950f94e69b3010c820eed"
       },
       {
         "path": "src/championship/worldMap/worldWindupPose.js",
@@ -62925,8 +62925,8 @@
         "sha256": "991834d14d792503de55b76ecd88ce691b54f0874e785b3d973f0d7e2db71fc6"
       },
       {
-        "path": "assets/production/props/world-events-cc0-r1/world-events.png",
-        "sha256": "8bb1677abeee9c20390035224a711592feec2d509ac7824ce844e3baabfec1d8"
+        "path": "assets/production/props/world-events-r2/world-events.png",
+        "sha256": "764a30abf87334b3a3bfab51edf745b5b2dfbc5b93b115157b7adfdb87866672"
       },
       {
         "path": "src/championship/worldMap/worldEventHud.js",

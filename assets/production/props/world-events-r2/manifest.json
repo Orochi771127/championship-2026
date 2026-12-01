@@ -1,0 +1,164 @@
+{
+  "id": "art:props:world-events:r2",
+  "rightsStatus": "LICENSED",
+  "license": "CC0-1.0",
+  "licenseFile": "assets/production/props/world-events-r2/LICENSE.txt",
+  "provenance": "Merchant, shrine, trial and spring: 3D renders made by scripts/world-map/build-event-props-3d.py (Blender 5.2, Cycles) from parts of Kenney's CC0 kits (Survival Kit 2.0, Fantasy Town Kit, Graveyard Kit, Nature Kit; downloaded 2026-12-01 from kenney.nl through the free download), composed, recoloured toward the hunt maps' warm stone and lit with the hunt maps' camera and sun; water, mud and flames are modelled in the script. Cursed chest: CC0 pixel art from the Ninja Adventure pack by pixel-boy (the same archive as art:characters:field-minions-cc0:r1), recoloured. Packed by scripts/world-map/build-event-props.py. Attribution is not required; the sources are recorded here.",
+  "sourceArchives": [
+    {
+      "file": "kenney_survival-kit.zip",
+      "bytes": 1948174
+    },
+    {
+      "file": "kenney_fantasy-town-kit.zip",
+      "bytes": 3854691
+    },
+    {
+      "file": "kenney_graveyard-kit.zip",
+      "bytes": 3623408
+    },
+    {
+      "file": "kenney_nature-kit.zip",
+      "bytes": 10537521
+    },
+    {
+      "file": "Ninja Adventure - Asset Pack.zip",
+      "bytes": 94022790,
+      "sha256": "95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15"
+    }
+  ],
+  "ownerApproval": "Owner 2026-12-01: 「請繼續下一批那些地圖事件如果有需要可以找免費美術資源」 (map events; free art may be used); asked whether the pixel props clashed with the maps, chose 「B」 (landmarks in 3D, the cursed chest stays pixel art); 「可以下載素材」 (downloads allowed).",
+  "aiGenerated": false,
+  "scope": "World map survival mode only: the props of map events (spring, merchant, shrine, cursed chest, trial).",
+  "layout": {
+    "worldPxPerArtPx": 2,
+    "camera": {
+      "kind": "ORTHOGRAPHIC",
+      "elevationDegrees": 52,
+      "artPxPerUnit": 16
+    },
+    "frames": [
+      {
+        "key": "shrine",
+        "rect": [
+          2,
+          2,
+          54,
+          34
+        ],
+        "bakedShadow": true,
+        "source": "3D render by scripts/world-map/build-event-props-3d.py (shrine), Kenney CC0 parts",
+        "feet": [
+          25.0,
+          34
+        ],
+        "footWorldY": 18.0
+      },
+      {
+        "key": "trial",
+        "rect": [
+          58,
+          2,
+          52,
+          36
+        ],
+        "bakedShadow": true,
+        "source": "3D render by scripts/world-map/build-event-props-3d.py (trial), Kenney CC0 parts",
+        "feet": [
+          21.0,
+          36
+        ],
+        "footWorldY": 22.0
+      },
+      {
+        "key": "spring",
+        "rect": [
+          112,
+          2,
+          47,
+          26
+        ],
+        "bakedShadow": true,
+        "source": "3D render by scripts/world-map/build-event-props-3d.py (spring), Kenney CC0 parts",
+        "feet": [
+          23.0,
+          13.0
+        ],
+        "flat": true
+      },
+      {
+        "key": "spring-dry",
+        "rect": [
+          161,
+          2,
+          47,
+          25
+        ],
+        "bakedShadow": true,
+        "source": "3D render by scripts/world-map/build-event-props-3d.py (spring-dry), Kenney CC0 parts",
+        "feet": [
+          23.0,
+          13.0
+        ],
+        "flat": true
+      },
+      {
+        "key": "merchant",
+        "rect": [
+          210,
+          2,
+          76,
+          55
+        ],
+        "bakedShadow": true,
+        "source": "3D render by scripts/world-map/build-event-props-3d.py (merchant), Kenney CC0 parts",
+        "feet": [
+          39.0,
+          55
+        ],
+        "footWorldY": 38.0
+      },
+      {
+        "key": "cursed",
+        "rect": [
+          288,
+          2,
+          16,
+          12
+        ],
+        "feet": [
+          8.0,
+          11
+        ],
+        "bakedShadow": false,
+        "source": "Ninja Adventure Items/Treasure/BigTreasureChest.png left frame, red to violet, gold to green"
+      },
+      {
+        "key": "cursed-open",
+        "rect": [
+          306,
+          2,
+          16,
+          14
+        ],
+        "feet": [
+          8.0,
+          13
+        ],
+        "bakedShadow": false,
+        "source": "Ninja Adventure Items/Treasure/BigTreasureChest.png right frame, red to violet, gold to green"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "assets/production/props/world-events-r2/world-events.png",
+      "key": "world-events",
+      "size": [
+        324,
+        59
+      ],
+      "sha256": "764a30abf87334b3a3bfab51edf745b5b2dfbc5b93b115157b7adfdb87866672"
+    }
+  ]
+}
