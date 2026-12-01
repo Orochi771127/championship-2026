@@ -22,6 +22,7 @@ import { createWorldItems } from './worldItems.js';
 import { createWorldTeams } from './worldTeams.js';
 import { createWorldExtraction } from './worldExtraction.js';
 import { createWorldBoons, emptyWorldMods, fillWorldMods, WORLD_BOON_RULES } from './worldBoons.js';
+import { createWorldEvents, WORLD_EVENT_RULES } from './worldEvents.js';
 
 const TAU = Math.PI * 2;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -83,7 +84,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     coins: 0, strategy: carry?.strategy ?? 'BALANCED', focusId: null, skillReadyAt: 0,
     tamer: null, partner: null, enemies: [], telegraphs: [], bullets: [], chests: [], drops: [], zones: [],
     moves: [], burst: { gauge: carry?.burst?.gauge ?? 0, max: kitBase.burst?.gaugeMax ?? 100, phase: 'NONE', until: 0, available: Boolean(kitBase.burst) },
-    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed), recallUntil: 0, dodgeReadyAt: 0
+    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed), recallUntil: 0, dodgeReadyAt: 0,
+    // Cursed chests opened this trip (worldEvents.js): each makes every zone body tougher.
+    curses: carry?.curses ?? 0, events: [], nearEvent: null, shop: null
   };
   state.xpToNext = worldXpToNext(state.level, rules);
   if (kitBase.burst) state.burst.phase = state.burst.gauge >= state.burst.max ? 'READY' : 'CHARGING';
@@ -577,7 +580,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       pack: packIndex, slot, homeX: spot.x, homeY: spot.y, wander: random.next() * TAU, sleep: true,
       bulletColor: ELEMENT_COLOR[element] ?? 0xff5a4a, attackAt: {}, nextAttackAt: 0, lastAttack: null, phase: 0, combo: 0
     });
-    body.maxHp = body.hp = Math.round(base.hp * scale.hp * (1 + mods.enemyHp));
+    body.maxHp = body.hp = Math.round(base.hp * scale.hp * (1 + mods.enemyHp) * (1 + WORLD_EVENT_RULES.cursed.enemyHpPerCurse * state.curses));
     body.thinkAt = state.time + random.next() * base.think;
     if (kind === 'MINION') {
       body.style = worldMinionStyle(speciesId, rules.rushShare);
@@ -765,7 +768,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   // ---- systems that join the fight ---------------------------------------------------------
   const ctx = {
     rules, state, random, terrain, nav, zone, tier, world, carry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
-    outsiders, tamers, makeBody, mods, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
+    outsiders, tamers, makeBody, mods, spawnPack, wildAlive, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
     moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, refreshStats, packs, zoneSpecies,
     player: playerTeam, kitBase, nextId: () => nextId++
   };
@@ -774,6 +777,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   systems.extraction = createWorldExtraction(ctx);
   systems.items = createWorldItems(ctx, { bring, hand });
   systems.teams = createWorldTeams(ctx);
+  systems.events = createWorldEvents(ctx);
   ctx.systems = systems;
   const brains = createWorldBrains(ctx);
   ctx.brains = brains;
@@ -867,6 +871,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     stepMarks();
     stepBullets(dt);
     systems.items.step(dt);
+    systems.events.step();
     systems.extraction.step(dt);
     systems.boons.step();
     stepRespawn();
@@ -940,6 +945,10 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       emit({ type: 'WARPED', x: spot.x, y: spot.y });
     },
     useItem: id => systems.items.use(id),
+    /** Start the event the tamer stands at: state.nearEvent (spring, shrine, cursed chest, trial). */
+    activateEvent: id => systems.events.activate(id),
+    /** Buy ware `index` of the merchant's stall the tamer stands at (state.shop), with carried coins. */
+    buy: index => systems.events.buy(index),
     /** Take one of the boons on offer (state.offer.options), by its index. */
     chooseBoon: index => systems.boons.choose(index),
     throwCard: (index, x, y) => systems.items.throwCard(index, x, y),
@@ -956,7 +965,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
         burst: { gauge: state.burst.gauge },
         zones: { ...(carry?.zones ?? {}), [zone.mapId]: memory },
         secondWindUsed: Boolean(state.secondWindUsed),
-        ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut(), ...systems.boons.carryOut()
+        ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut(), ...systems.boons.carryOut(), ...systems.events.carryOut()
       };
     },
     /** The trip's result so far (banked and carried loot, level, kills, time). */

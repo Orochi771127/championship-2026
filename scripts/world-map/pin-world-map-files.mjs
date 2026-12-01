@@ -33,6 +33,8 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldSoak.js', entry: true },
   { path: 'src/championship/worldMap/worldBoonPick.js', entry: true },
   { path: 'src/championship/worldMap/worldGateFx.js', entry: true },
+  // Map events' props (batches 2-3, 2026-12-01): one sheet cut from the same CC0 pack.
+  { path: 'assets/production/props/world-events-cc0-r1/world-events.png', entry: false },
   { path: 'assets/production/characters/field-minions-cc0-r1/axolotl.png', entry: false },
   { path: 'assets/production/characters/field-minions-cc0-r1/axolotl-blue.png', entry: false },
   { path: 'assets/production/characters/field-minions-cc0-r1/bamboo.png', entry: false },
@@ -108,6 +110,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldBattleRules.js', entry: true },
   { path: 'src/championship/worldMap/worldBehavior.js', entry: true },
   { path: 'src/championship/worldMap/worldBoons.js', entry: true },
+  { path: 'src/championship/worldMap/worldEvents.js', entry: true },
   { path: 'src/championship/worldMap/worldExtraction.js', entry: true },
   { path: 'src/championship/worldMap/worldItems.js', entry: true },
   { path: 'src/championship/worldMap/worldRandom.js', entry: true },
