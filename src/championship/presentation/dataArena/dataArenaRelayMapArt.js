@@ -7,6 +7,7 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
   const scope=createPixiAssetScope(PIXI,href,{signal});
   const manifest=await loadPublicMetadata('battle-original',{baseHref:href,signal,fetchImpl});
   let art=await loadRuntimeMapArtField({PIXI:scope,manifest,fieldId:map.battleFieldId});
+  const fieldTexture = art.displayObject.texture;
   // Low tier uses the approved composite only. The shared renderer's pooled
   // alpha-mask filter can retain a disposed BindGroup across screen leases.
   // High tier uses the existing single-pass mesh path; omit the lagoon's
@@ -17,7 +18,7 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
   } }
   catch(error) { await art.dispose();throw error; }
   let disposed=false;
-  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,propArt:new Map(),
+  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,fieldTexture,propArt:new Map(),
     detach(){art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);},
     async dispose(){if(disposed)return;disposed=true;art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);await art.dispose();}};
 }

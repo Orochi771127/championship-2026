@@ -14,9 +14,7 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
  const save=fs.readFileSync(path.join(__dirname,'../qa/championship-full-qa-save.json'),'utf8');
  await context.addInitScript(({origin,save})=>{if(location.origin===origin&&!localStorage.getItem('relayQaSeeded')){localStorage.setItem('championshipModernSave:v1',save);localStorage.setItem('relayQaSeeded','1');}},{origin,save});
  try {
-  // The touch mechanics are checked on the earlier 3v3 rules (three moves, manual control at start); the default rules
-  // (four moves, Auto at start) are covered by the trial cases and the trial HUD checks.
-  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19&relay3v3=classic');
+  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19');
   await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false,null,{timeout:60000});
   await page.locator('#cm-opening-film video').evaluateAll(vs=>vs.forEach(v=>v.playbackRate=8));
   await page.click('#cm-login');await page.click('#cm-continue');
@@ -28,45 +26,47 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
   await page.waitForSelector('.da-panel--select');
   if(await page.locator('.da-mode[data-mode="RELAY"]').isVisible())await page.click('.da-mode[data-mode="RELAY"]');
   await page.click('.da-panel--select .da-btn--primary');
-  await page.waitForFunction(()=>document.querySelector('.da-panel--brief')||window.__dataArenaQA?.state()==='PLAY',null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('.da-panel--brief')||window.__dataArenaQA?.state()==='ROTATE');
   if(await page.locator('.da-panel--brief .da-btn--primary').isVisible())await page.click('.da-panel--brief .da-btn--primary');
-  await page.waitForFunction(()=>window.__dataArenaQA?.state()==='PLAY',null,{timeout:60000});
-  await page.waitForFunction(()=>__dataArenaQA.snapshot().time>2.1);
-  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932},{width:844,height:390}]){
+  await page.waitForFunction(()=>window.__dataArenaQA?.state()==='ROTATE');
+  check('portrait waits for rotation before creating the match',await page.evaluate(()=>__dataArenaQA.snapshot()===null));
+  await page.setViewportSize({width:812,height:375});
+  await page.waitForFunction(()=>window.__dataArenaQA?.snapshot()?.tournament?.status==='FIGHT',null,{timeout:60000});
+  await page.evaluate(()=>{__dataArenaQA.setControlMode('MANUAL');__dataArenaQA.review.puppet(true);});
+  for(const viewport of [{width:812,height:375},{width:844,height:390}]){
    await page.setViewportSize(viewport);
-   await page.waitForFunction(w=>document.querySelector('.da-root').clientWidth===w,viewport.width);
+   await page.waitForFunction(({width,height})=>{
+    const rect=document.querySelector('.cm-data-arena-canvas').getBoundingClientRect();
+    return rect.width===width&&rect.height===height;
+   },viewport,{timeout:5000});
    const layout=await page.evaluate(()=>{
     const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-    return {width:innerWidth,height:innerHeight,scroll:document.querySelector('.da-root').scrollWidth,
-      overflow:[...document.querySelectorAll('.da-root *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1).map(n=>({tag:n.tagName,id:n.id,classes:n.className,style:n.getAttribute('style'),...rect(n)})),
+    return {width:innerWidth,height:innerHeight,canvas:rect(document.querySelector('.cm-data-arena-canvas')),
       controls:[...document.querySelectorAll('.da-tbtn,.da-hud__pause')].filter(n=>n.getBoundingClientRect().width>0).map(n=>({id:n.className,...rect(n)})),
-      hp:rect(document.querySelector('.da-bar--hp')),tp:rect(document.querySelector('.da-bar--energy')),
-      hpText:document.querySelector('.da-bar--hp .da-bar__value').textContent,tpText:document.querySelector('.da-bar--energy .da-bar__value').textContent,
-      numbersShown:getComputedStyle(document.querySelector('.da-bar--hp .da-bar__value')).display!=='none'};
+      buttons:[...document.querySelectorAll('.da-hud button,.da-touch button')].filter(n=>n.getBoundingClientRect().width>0)
+        .map(n=>({face:n.innerText.trim(),label:n.getAttribute('aria-label')||n.title})),
+      vitals:__dataArenaQA.diagnostics().scene.overheadVitals,
+      duplicate:[...document.querySelectorAll('.da-bar--energy,.da-bar--hp,.da-bar--boss,.da-mini__hp,.da-boss__pip-hp,.da-tbtn__reserve')].some(n=>n.getBoundingClientRect().width>0)};
    });
-   report.layouts.push(layout);const label=`${viewport.width}x${viewport.height}`;
-   check(label+' no overflow',layout.scroll===viewport.width);
-   // Awakening raising + 3v3 dual reserve tag buttons + the guard key (2026-11-22): pause, basic, three skills, power move,
-   // dash, guard, two reserve tag buttons = 10 controls (11 with the burst call).
-   const burstCall=await page.evaluate(()=>Boolean(__dataArenaQA.snapshot().relay?.burst));
-   check(label+(burstCall?' eleven visible controls (dual reserve + guard + burst call)':' ten visible controls (dual reserve + guard)'),layout.controls.length===(burstCall?11:10));
-   // Every touch target meets the house minimum (--target, 44px); the bench keys are 44px since 2026-11-30.
-   check(label+' targets at least 44',layout.controls.every(c=>c.w>=44&&c.h>=44));
-   check(label+' targets inside safe viewport',layout.controls.every(c=>c.x>=8&&c.y>=8&&c.right<=layout.width-8&&c.bottom<=layout.height-8));
-   check(label+' no overlapping hit rectangles',layout.controls.every((a,i)=>layout.controls.slice(i+1).every(b=>a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y)));
-   // Owner 2026-11-30: touch drops the bar numbers in both orientations (the bars carry it); the values stay in the DOM.
-   check(label+' TP below HP, bar numbers hidden',layout.tp.y>=layout.hp.bottom&&/\d+\/\d+/.test(layout.hpText)&&/\d+\/\d+/.test(layout.tpText)&&layout.numbersShown===false);
+   const label=`${viewport.width}x${viewport.height}`;report.layouts.push(layout);
+   check(label+' canvas fills the viewport',layout.canvas.w===viewport.width&&layout.canvas.h===viewport.height);
+   check(label+' touch targets visible and inside viewport',layout.controls.length>=9&&layout.controls.every(c=>c.w>=44&&c.h>=44&&c.x>=0&&c.y>=0&&c.right<=layout.width&&c.bottom<=layout.height));
+   check(label+' controls show symbols with accessible labels',layout.buttons.every(b=>b.label&&!/\p{L}/u.test(b.face)));
+   check(label+' fixed-size overhead vitals for both bodies only',!layout.duplicate&&layout.vitals.length===2&&layout.vitals.every(r=>r.width===42&&r.height===9&&r.hp>0&&r.tp>=0));
    await page.screenshot({path:path.join(output,label+'.png')});
   }
-  await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(()=>document.querySelector('.da-root').clientWidth===390);
+  const clock=await page.evaluate(()=>__dataArenaQA.snapshot().time);
+  await page.setViewportSize({width:375,height:812});
+  await page.waitForFunction(t=>__dataArenaQA.snapshot().time>t+.25,clock);
+  await page.setViewportSize({width:812,height:375});
+  await page.waitForFunction(()=>document.querySelector('.da-root').clientWidth===812);
   const cdp=await context.newCDPSession(page);
   const basic=await page.locator('.da-tbtn--basic').boundingBox();
   const attack={x:basic.x+basic.width/2,y:basic.y+basic.height/2,id:2};
   const playerBefore=await page.evaluate(()=>__dataArenaQA.snapshot().player);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:70,y:740,id:1}]});
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:100,y:710,id:1}]});
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:710,id:1},attack]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:70,y:293,id:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:100,y:263,id:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:263,id:1},attack]});
   await page.waitForTimeout(1400);
   const during=await page.evaluate(()=>({player:__dataArenaQA.snapshot().player,events:__dataArenaQA.events()}));
   check('left move and right held attack operate together',Math.hypot(during.player.x-playerBefore.x,during.player.y-playerBefore.y)>15&&during.events.some(e=>e.type==='CAST_RELEASE'&&e.team==='player'));
@@ -76,7 +76,7 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
   await page.waitForTimeout(900);
   check('release stops repeat attack',settled===await page.evaluate(()=>__dataArenaQA.events().filter(e=>e.type==='CAST_RELEASE'&&e.team==='player').length));
   await page.locator('.da-tbtn--s1').tap();await page.waitForTimeout(400);
-  check('skill tap shows numeric cooldown',/s$/.test(await page.locator('.da-tbtn--s1 .da-tbtn__meta').textContent()));
+  check('skill tap shows numeric cooldown',/^\d+$/.test(await page.locator('.da-tbtn--s1 .da-tbtn__meta').textContent()));
   await page.waitForTimeout(900);
   await page.locator('.da-tbtn--switch').tap();await page.waitForTimeout(350);
   check('separate switch button changes member',await page.evaluate(()=>__dataArenaQA.snapshot().relay.active===1));

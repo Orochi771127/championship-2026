@@ -1843,3 +1843,125 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__seat { top: 4px; z-index: 1; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__name { margin-top: -6px; position: relative; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile[aria-checked="true"] { background: color-mix(in srgb, var(--ax-yellow, #ffd23f) 30%, var(--paper)); }
+
+/* Relay power calls occupy one measured HUD slot, outside the active lane. */
+.da-power-notice { width:max-content; min-width:min(100%, 7em); max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  pointer-events:none; color:var(--ax-yellow,#ffdf83); font-size:calc(12px * var(--text-scale-hud, 1)); font-weight:800; line-height:16px; }
+.da-root[data-mode="RELAY"] .da-boss:has(.da-power-notice:not([hidden])) { grid-template-columns:auto max-content minmax(0,1fr) auto auto; }
+.da-power-notice:not([hidden]) + .da-boss__name { display:none; }
+.da-power-notice[hidden] { display:none; }
+.da-rotate { text-align:center; }
+.da-rotate-live { display: none; }
+@media (orientation: portrait) {
+  .da-standalone[data-mode="RELAY"][data-state="PLAY"] .da-rotate-live {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; text-align: center;
+    background: #101925; color: #fff; touch-action: none;
+  }
+  .da-standalone[data-mode="RELAY"][data-state="PLAY"] :is(.da-field, .da-hud, .da-touch) { visibility: hidden; }
+}
+/* The right thumb pivots on attack. Emergency keys flank it and the four skill slots keep their arc. */
+@media (orientation: landscape) {
+  .da-root.da-standalone[data-mode="RELAY"][data-input="touch"] {
+    --da-control-bottom: max(8px, env(safe-area-inset-bottom));
+    --da-control-left: max(10px, env(safe-area-inset-left));
+    --da-control-right: max(10px, env(safe-area-inset-right));
+  }
+  .da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"] {
+    --unit: clamp(.84px, calc(.1232 * var(--cm-vw, 1vw)), 1.12px);
+    --health-width: min(calc(25 * var(--cm-vw, 1vw)), 216px);
+    & .da-touch__buttons .da-tbtn:is(.da-tbtn--basic,.da-tbtn--guard,.da-tbtn--dash,.da-tbtn--skill,.da-tbtn--ult,.da-tbtn--burst) {
+      --size: max(44px, calc(var(--diameter) * var(--unit)));
+      width: var(--size); height: var(--size); top: auto; left: auto;
+      right: calc(var(--da-control-right) + var(--across) * var(--unit) - var(--size) / 2);
+      bottom: calc(var(--da-control-bottom) + var(--up) * var(--unit) - var(--size) / 2);
+    }
+    &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn:is(.da-tbtn--basic,.da-tbtn--guard,.da-tbtn--dash,.da-tbtn--skill,.da-tbtn--ult,.da-tbtn--burst) {
+      right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
+    }
+    & .da-tbtn--basic { --across: 77; --up: 64; --diameter: 78; }
+    & .da-tbtn--guard { --across: 158; --up: 40; --diameter: 66;
+      isolation: isolate; border: 0; background: transparent; box-shadow: none; color: #201708; }
+    & .da-tbtn--guard::before, & .da-tbtn--guard::after {
+      content: ""; display: block; width: auto; height: auto; opacity: 1; position: absolute; inset: 0; z-index: -1; border-radius: 0;
+      transform: scale(.90);
+      clip-path: polygon(50% 0, 96% 12%, 92% 60%, 79% 80%, 50% 100%, 21% 80%, 8% 60%, 4% 12%);
+      background: #231a17;
+    }
+    & .da-tbtn--guard::after { inset: 4px 5px 6px; background: #ffd252; }
+    & .da-tbtn--guard.is-cooling::after { background: #b1ac9c; }
+    & .da-tbtn--dash { --across: 30; --up: 127; --diameter: 56; }
+    & .da-tbtn--s1 { --across: 236; --up: 60; --diameter: 54; }
+    & .da-tbtn--s2 { --across: 224; --up: 123; --diameter: 54; }
+    & .da-tbtn--s3 { --across: 167; --up: 165; --diameter: 54; }
+    & .da-tbtn--s4 { --across: 104; --up: 174; --diameter: 54; }
+    & .da-tbtn--ult { --across: 308; --up: 117; --diameter: 58; }
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst {
+      --across: 158; --up: 136; --diameter: 56;
+      right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
+    }
+    &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn.da-tbtn--burst {
+      left: auto; right: calc(var(--da-control-right) + var(--across) * var(--unit) - var(--size) / 2);
+    }
+    & .da-touch__buttons .da-tbtn.is-cooling { transform: none; }
+    & .da-touch__buttons .da-tbtn[hidden] { display: none; }
+    & .da-tbtn--burst:not([hidden]) { display: grid; place-content: center; }
+    & .da-boss:not([hidden]) { display: grid; position: absolute; top: max(8px, env(safe-area-inset-top));
+      left: var(--da-control-left); right: auto; width: var(--health-width); height: auto; transform: none;
+      grid-template-columns: auto minmax(0,1fr) auto; gap: 2px 5px; padding: 0; background: transparent;
+    }
+    & .da-boss__name, & .da-power-notice { text-align: left; }
+    & .da-boss__shield:empty { display: none; }
+    & .da-touch__buttons .da-tbtn--burst.is-ready:not([hidden]) {
+      color: #24142f; background: #efbdff; box-shadow: inset 0 2px #fff, 0 3px #91569e, 0 0 0 3px #33243b;
+    }
+    &[data-state="PLAY"] .da-over-fighter { opacity: .16; }
+  }
+}
+
+.da-performance-strip { display: none; }
+@media (orientation: landscape) {
+  .da-standalone[data-state="PLAY"] .da-performance-strip:not([hidden]) {
+    display: block; position: absolute; top: max(6px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 30%; padding: 4px 10px; z-index: 3; pointer-events: none;
+    color: #fff7d7; background: #17202e; border-block: 2px solid #ffca57; border-radius: 4px;
+    font: bold calc(clamp(11px, 1.6 * var(--cm-vw, 1vw), 16px) * var(--text-scale-hud, 1))/1.15 system-ui; text-align: center;
+  }
+}
+
+/* Standalone RELAY vitals follow the two active bodies. Reserve keys retain their portrait and switch status. */
+.da-root.da-standalone[data-mode="RELAY"] :is(.da-mini__hp, .da-boss__pip-hp, .da-tbtn__reserve) { display: none !important; }
+
+@media (orientation: landscape) {
+  .da-root.da-standalone[data-mode="RELAY"][data-state="PLAY"] .da-tactical {
+    top: max(7px, env(safe-area-inset-top)); right: max(70px, calc(env(safe-area-inset-right) + 70px));
+    left: auto; width: min(calc(24 * var(--cm-vw, 1vw)), 180px); height: 18px; justify-items: end;
+  }
+  .da-root.da-standalone[data-mode="RELAY"] .da-tactical__line {
+    height: 18px; max-width: 100%; padding: 0 8px; gap: 4px; font-size: calc(10px * var(--text-scale-hud, 1));
+  }
+  .da-root.da-standalone[data-mode="RELAY"] .da-tactical__line.da-over-fighter { visibility: hidden; }
+}
+
+/* Symbols belong to the match controls, with the existing localized names on their accessible labels. */
+.da-control-glyph { display: none; }
+.da-root.da-standalone[data-mode="RELAY"] {
+  & .da-control-glyph { display: block; pointer-events: none; width: 27px; height: 27px;
+    fill: currentColor; color: #202338; margin: auto; flex: none; }
+  & :is(.da-tbtn,.da-slot,.da-chip--attack) :is(.da-tbtn__label,.da-slot__name,.da-slot__key,.da-slot__range,.da-slot__eff,.da-attack__name,.da-attack__key) { display: none !important; }
+  & .da-tbtn .da-control-glyph { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 47%; height: 47%; z-index: 2; }
+  & .da-tbtn--basic .da-control-glyph, & .da-chip--attack .da-control-glyph { color: #fff; }
+  & .da-tbtn--dash .da-control-glyph { top: 39%; height: 40%; }
+  & .da-tbtn--dash .da-tbtn__meta { position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; }
+  & .da-tbtn--guard.is-cooling .da-control-glyph { opacity: .22; }
+  & .da-tbtn--guard.is-cooling .da-tbtn__meta { z-index: 3; }
+  & .da-tbtn--skill.has-icon .da-control-glyph, & .da-slot:has(> img)[data-glyph="skill"] .da-control-glyph,
+  & .da-slot--ult .cm-move-icon { display: none; }
+  & .da-hud__bottom .da-unavailable { visibility: hidden; }
+  & .da-glyph-readout { display: block; font-size: calc(10px * var(--text-scale-hud, 1)); line-height: 1; }
+  & .da-move-hint .da-control-glyph { width: 46%; height: 46%; color: #e4faff; opacity: .82; }
+  & .da-hud__mode .da-control-glyph, & .da-hud__pause .da-control-glyph { width: 24px; height: 24px; }
+  &[data-input="mouse"] .da-hud__pause .da-control-glyph { color: #faf6eb; }
+  & .da-tbtn__adv { font-size: 0; }
+}
