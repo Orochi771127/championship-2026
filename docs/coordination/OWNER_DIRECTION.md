@@ -1,5 +1,17 @@
 # Championship Owner Direction
 
+<!-- record-id: POINT_CAGE_NO_HP_20261201 -->
+## 2026-12-01 — Point cages cost no HP per training
+
+Owner: 「籠子訓練我想不要每次都扣HP好了，因為我想要讓籠子變成可以把角色長期養在裡面…我的意思是那種加陣營點數的或是種族點數的。如果是訓練用的，就是加攻擊加防禦那些都可以保持原樣。」
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch only (the NATIVE clock keeps the traced writers):
+
+- A cage whose original training is a faction or race point (`FAMILY_UP` in `cage-definitions.r1.json`: 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 22, 29, 31, 32, 33) no longer takes HP per training. The zoo, the ranch and the royal maps never did.
+- Stat cages (`STAT_UP`) and resistance cages (`RESIST_UP`) keep the original HP cost. The food, stress and illness steps of every cage are unchanged.
+
+Code: `src/championship/raising/productTrainingPolicy.js` (`HP_FREE_TRAINING_CAGES`), `nativeRaisingTraining.js` (`hpFree`), `nativeRaisingActor.js`; test `tests/championship-awakening-raising-cases.mjs`.
+
 <!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
 ## 2026-11-30 — One shared core loop: two battle types, unified numbers, stages that are not single fights
 
