@@ -8,7 +8,7 @@ Owner, on the plan to make the partner profile count in the 3v3: 「都同意」
 `OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules only:
 
 - The AI rival no longer averages the player's raising profile. It fights at a raising share of its own, the same in every stat: 0.10 + 0.045 per tamer rank, at most 0.50 (`arenaRivalCompletion`), at its own species' stage bonus, and still at the Sync Level power of the player's three.
-- Speed: species walk now spans ±25 % (was ±15 %); a fully raised SPD adds +15 % (was +8 %). The player's agility (species walk x raised walk, held to 0.8–1.25) divides the dash recharge, lengthens the dash's untouchable time (x0.9–1.25) and widens the near-miss reach. A perfect dodge also gives back 8 TP. The existing perfect-dodge sound, ring and burst play as before.
+- Speed: species walk now spans ±25 % (was ±15 %) and is read from the species' speed against its own other stats, amplified x3.5 (Owner: 「像寶可夢耿鬼的速度就很快」; read against the roster, every 究極體 out-walked every 成長期); a fully raised SPD adds +15 % (was +8 %). Fastest raised against slowest walks about 1.9x as fast. The player's agility (species walk x raised walk, held to 0.8–1.25) divides the dash recharge, lengthens the dash's untouchable time (x0.9–1.25) and widens the near-miss reach. A perfect dodge also gives back 8 TP. The existing perfect-dodge sound, ring and burst play as before.
 
 Code: `src/championship/contracts/productArenaProfile.js`, `src/championship/modes/dataArena/dataArenaSimulation.js`, `dataArenaSpeciesStats.js`, `src/championship/app/dataArenaScreen.js`, `main.js`; tests `tests/championship-arena-profile-cases.mjs`, `tests/championship-data-arena-relay-3v3-trial-cases.mjs`.
 

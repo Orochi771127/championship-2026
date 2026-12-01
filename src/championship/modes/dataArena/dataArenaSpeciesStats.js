@@ -14,8 +14,12 @@
 // it. Spread over the 3v3 roster (194 species with data, stages 成長期 to 究極體):
 //   HP      about 1.8x strongest to weakest     (reference: about 1.9x)
 //   others  about 2.5x                          (reference: typical fighters 80-170, about 2.1x)
-// and in a hit the attack / defence ratio is held to 0.5-2x, TP regeneration to +-15 %, walking to +-25 %
-// (ARENA_SPEED_RIVAL_20261201, Owner 2026-12-01: a fast species should out-walk shots; was +-15 %). Every number is a
+// and in a hit the attack / defence ratio is held to 0.5-2x, TP regeneration to +-15 %.
+//
+// Walking (ARENA_SPEED_RIVAL_20261201, Owner 2026-12-01: 「像寶可夢耿鬼的速度就很快」): a species' walk is its speed
+// measured against its OWN other stats, not against the roster - otherwise every 究極體 out-walks every 成長期 and no
+// species reads as "the fast one". The original's rungs are flat (that shape spans only 0.91-1.17), so the deviation
+// is amplified x SPEED_SHAPE_GAIN and held to +-25 %. Every number is a
 // ratio to the roster median, so a median fighter keeps today's 3v3 HP and damage. Burst forms use their own species
 // (like a Mega). The stage needs no separate bonus: a later stage already stands on higher rungs.
 import { productHuntSpecies } from '../../contracts/productSpeciesData.js';
@@ -27,6 +31,8 @@ const level50 = (base, hp) => Math.floor((2 * base + 31) / 2) + (hp ? 60 : 5);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export const RELAY_HIT_RATIO_BOUNDS = Object.freeze([0.5, 2]);
 export const RELAY_WALK_BOUNDS = Object.freeze([0.75, 1.25]);
+export const SPEED_SHAPE_GAIN = 3.5;
+const speedShape = (raw) => raw.spd / ((raw.atk + raw.def + raw.wis + raw.tp) / 4);
 
 const indexOf = (speciesId) => Number(String(speciesId ?? '').split('-').at(-1));
 function rawStats(speciesId) {
@@ -40,6 +46,7 @@ function rawStats(speciesId) {
 const median = (values) => { const a = values.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 1; };
 const ROSTER_RAW = RELAY_ROSTER.map((p) => rawStats(p.speciesId)).filter(Boolean);
 export const RELAY_STAT_MEDIANS = Object.freeze(Object.fromEntries(['hp', 'tp', 'atk', 'def', 'wis', 'spd'].map((k) => [k, median(ROSTER_RAW.map((r) => r[k]))])));
+const SHAPE_MEDIAN = median(ROSTER_RAW.map(speedShape));
 
 const cache = new Map();
 /** A species' 3v3 numbers as ratios to the roster median (1 = a median fighter). Unknown species read as median. */
@@ -49,7 +56,7 @@ export function relaySpeciesStats(speciesId) {
   const m = RELAY_STAT_MEDIANS;
   const out = Object.freeze(raw ? {
     hp: raw.hp / m.hp, atk: raw.atk / m.atk, def: raw.def / m.def, wis: raw.wis / m.wis,
-    spd: clamp(raw.spd / m.spd, ...RELAY_WALK_BOUNDS), tp: clamp(raw.tp / m.tp, 0.85, 1.15), generation: raw.generation, raw
+    spd: clamp(1 + SPEED_SHAPE_GAIN * (speedShape(raw) / SHAPE_MEDIAN - 1), ...RELAY_WALK_BOUNDS), tp: clamp(raw.tp / m.tp, 0.85, 1.15), generation: raw.generation, raw
   } : { hp: 1, atk: 1, def: 1, wis: 1, spd: 1, tp: 1, generation: null, raw: null });
   cache.set(speciesId, out);
   return out;
