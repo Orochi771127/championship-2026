@@ -1962,5 +1962,6 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   & .da-glyph-readout { display: block; font-size: calc(10px * var(--text-scale-hud, 1)); line-height: 1; }
   & .da-move-hint .da-control-glyph { width: 46%; height: 46%; color: #e4faff; opacity: .82; }
   & .da-hud__mode .da-control-glyph, & .da-hud__pause .da-control-glyph { width: 24px; height: 24px; }
+  &[data-input="mouse"] .da-hud__pause .da-control-glyph { color: #faf6eb; }
   & .da-tbtn__adv { font-size: 0; }
 }
