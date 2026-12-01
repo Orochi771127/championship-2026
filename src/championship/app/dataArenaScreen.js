@@ -34,6 +34,7 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
+import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
@@ -1848,6 +1849,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
   async function startMatch({ spectator = false } = {}) {
+    // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field.
+    if (gameMode === "RELAY" && !campaign && relayTrial && RELAY_MAP_IDS.length > 1) {
+      const others = RELAY_MAP_IDS.filter((id) => id !== relayArenaId);
+      relayArenaId = others[Math.floor(Math.random() * others.length)];
+    }
     if (startingMatch || qualityReloading || signal.aborted) return;
     startingMatch = true;
     if (typeof spectatorMode !== "undefined") {
@@ -2005,11 +2011,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const partnerArt = (id) => cast.partners.find((p) => p.partnerId === id)?.art ?? null;
   const usableIds = (mode) => entriesFor(mode).filter(dataArenaEntryUsable).map((row) => row.id);
   const stageOf = (id) => relayPartner(id)?.generationIndex ?? 3;
-  function portrait(id, className = "da-partner__art") {
+  function portrait(id, className = "da-partner__art", { still = true } = {}) {
     const art = partnerArt(id);
     if (!art) return el("span", `${className} da-partner__art--fallback`);
     // The partner itself on its first idle cell (Owner 2026-11-12: the Database illustration stays in the Database).
-    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still: true, className: `${className} da-partner__body` }).element;
+    // A chosen 3v3 seat plays its idle loop (Owner 2026-12-01 「選了以後才是角色的動作動畫圖，要有待機用待機的動作」).
+    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still, className: `${className} da-partner__body`,
+      reducedMotion }).element;
     const img = el("img", className);
     img.alt = ""; img.decoding = "async"; img.loading = "lazy";
     img.addEventListener("error", () => img.replaceWith(el("span", `${className} da-partner__art--fallback`)), { once: true, signal });
@@ -2437,6 +2445,53 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       return box;
     }
 
+    // Owner 2026-12-01 (3v3 lobby: 「選角的時候不用寫他們是什麼族…頂多就是屬性跟陣營就好」「上面…下面有一次選角已經重複
+    // 了」「選擇的那個也可以小一點」): a partner shows only its element and faction marks; the three seats are small
+    // tiles (tap one to make it the seat the list fills), the chosen seat's moves open below, and the list under them
+    // is a grid of small portraits -- one place to pick, no second picker on the seats.
+    function partnerMarks(id, size = 18) {
+      const taxonomy = speciesTaxonomyForId((cast.partners.find((p) => p.partnerId === id) ?? relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesId);
+      const marks = el("span", "da-marks");
+      for (const key of [taxonomy?.element ? `element.${taxonomy.element}` : null, taxonomy?.faction ? `faction.${taxonomy.faction}` : null]) {
+        if (!key) continue;
+        const glyph = taxonomyGlyph(key, size);
+        glyph.style.setProperty("--tax-color", TAXONOMY_COLORS[key] ?? "#cbd5e1");
+        glyph.dataset.mark = key.split(".")[0];
+        const holder = el("span", "da-marks__one");
+        holder.title = taxonomyText(key);
+        holder.append(glyph);
+        marks.append(holder);
+      }
+      return marks;
+    }
+    function seatTile(id, seat, index) {
+      const tile = button("da-seat da-seat--tile", "", () => { if (fillSeat === index) return; fillSeat = index; openChips = null; tick(); refresh(); }, signal);
+      tile.dataset.seat = seat;
+      tile.dataset.partner = id ?? "";
+      tile.setAttribute("aria-pressed", String(fillSeat === index));
+      tile.setAttribute("aria-label", `${t(`seat.${seat}`)}${id ? `：${partnerName(id)}` : ""}`);
+      const label = el("span", "da-seat__label", t(`seat.badge.${seat}`));
+      if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
+      const art = el("span", "da-seat__art");
+      art.append(portrait(id, "da-seat__img", { still: false }));
+      const row = entryOf(gameMode, id);
+      const boost = el("span", "da-boost"); boost.dataset.entry = row?.entry ?? "";
+      tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18), boost);
+      return tile;
+    }
+    function seatKit(id, seat) {
+      const kit = el("section", "da-seat-kit");
+      kit.dataset.seat = seat;
+      kit.dataset.partner = id ?? "";
+      if (!id) { kit.append(el("p", "da-note", t("seat.empty"))); return kit; }
+      const taxonomy = speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId);
+      const head = el("div", "da-seat-kit__head");
+      const ab = partnerAbilityFor(id);
+      head.append(el("strong", "da-seat-kit__name", partnerName(id)), el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })),
+        elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
+      kit.append(head, skillChips(id));
+      return kit;
+    }
     function seatCard(id, seat) {
       const row = entryOf(gameMode, id);
       const card = el("article", "da-seat");
@@ -2561,7 +2616,45 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       return wrap;
     }
+    // Owner 2026-12-01 (「選擇出戰拍檔…用每一隻的圖鑑的立繪的頭部，像格鬥遊戲選角的大頭特寫，頭部邊邊用霧狀」): the
+    // 3v3 list shows a close-up of the partner's encyclopedia illustration, framed on the measured head box and
+    // feathered at the edges. An exception to the 11-12 "illustration only in the Dex" rule for this screen only;
+    // a partner without an illustration keeps its pixel portrait.
+    function headCloseUp(id) {
+      const speciesIndex = (relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesIndex;
+      const hero = databaseHeroPortrait(speciesIndex);
+      const face = hero ? databaseHeroFace(hero) : null;
+      if (!hero || !face) return null;
+      const [cx, cy, size] = face;
+      const k = 0.8 / size; // the head box fills 80 % of the tile
+      const head = el("span", "da-head");
+      const img = Object.assign(el("img", "da-head__img"), { alt: "", src: hero.src, decoding: "async", draggable: false });
+      img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
+      img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
+      img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
+      head.append(img);
+      return head;
+    }
+    function partnerTile(row) {
+      const id = row.id;
+      const usable = dataArenaEntryUsable(row);
+      const card = button("da-partner da-partner--tile", "", () => pickFromList(row), signal);
+      card.setAttribute("role", "radio");
+      card.dataset.partner = id;
+      card.dataset.entry = row.entry;
+      const art = el("span", "da-partner__frame");
+      const head = usable ? headCloseUp(id) : null;
+      if (head) card.classList.add("has-head");
+      art.append(head ?? portrait(id), el("span", "da-partner__seat"));
+      const chosenInst = row.selectedInstance ?? null;
+      const name = usable ? (chosenInst?.displayName || partnerName(id)) : t("entry.unknownName");
+      card.setAttribute("aria-label", usable ? `${name} · ${t(`entry.${row.entry}`)}` : t("entry.lockedHint"));
+      const boost = el("span", "da-boost"); boost.dataset.entry = row.entry;
+      card.append(art, el("strong", "da-partner__name", name), ...(usable ? [partnerMarks(id, 16)] : []), boost);
+      return card;
+    }
     function partnerCard(row) {
+      if (gameMode === "RELAY") return partnerTile(row);
       const id = row.id, partner = DATA_ARENA_PARTNERS.find((p) => p.id === id) ?? relayPartner(id);
       const usable = dataArenaEntryUsable(row);
       const card = button("da-partner", "", () => pickFromList(row), signal);
@@ -2626,7 +2719,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         if (fillSeat === 0) partnerId = row.id;
         else if (fillSeat === 1) relayReserveId = row.id;
         else relayThirdId = row.id;
-        fillSeat = (fillSeat + 1) % 3;
+        // Stay on the chosen seat (its moves are open below); move on only while a seat is still empty.
+        const empty = [partnerId, relayReserveId, relayThirdId].findIndex((seatId) => !seatId);
+        if (empty >= 0) fillSeat = empty;
       }
       refresh();
     }
@@ -2725,7 +2820,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       eyebrow.textContent = t(`mode.${gameMode}`);
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
       intel.textContent = t(`intel.${gameMode}`);
-      maps.hidden = Boolean(campaign) || gameMode !== "RELAY";
+      // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
+      maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || relayTrial;
       for (const node of maps.children) node.setAttribute("aria-checked", String(node.dataset.map === relayArenaId));
       // The dock: one ace seat in the tournament, the partner plus the fixed harbor mate, or the relay pair.
       const seats = el("div", "da-dock__seats");
@@ -2740,11 +2836,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         mate.append(art, body);
         seats.append(seatCard(partnerId, "first"), mate);
       } else {
-        seats.append(seatCard(partnerId, "first"), seatCard(relayReserveId, "reserve"), seatCard(relayThirdId, "third"));
+        const trio = [[partnerId, "first"], [relayReserveId, "reserve"], [relayThirdId, "third"]];
+        seats.classList.add("da-dock__seats--tiles");
+        seats.append(...trio.map(([id, seat], index) => seatTile(id, seat, index)));
         const swap = button("da-dock__swap", t("seat.swap"), () => { [partnerId, relayReserveId, relayThirdId] = [relayReserveId, relayThirdId, partnerId]; tick(); refresh(); }, signal);
         swap.setAttribute("aria-label", t("seat.swapLabel"));
         swap.disabled = !relayReserveId || !relayThirdId;
-        seats.insertBefore(swap, seats.children[1]);
+        const [activeId, activeSeat] = trio[fillSeat] ?? trio[0];
+        const kit = seatKit(activeId, activeSeat);
+        (kit.querySelector(".da-seat-kit__head") ?? kit).append(swap);
+        seats.append(kit);
       }
       const side = el("div", "da-dock__side");
       if (gameMode === "RELAY") {
@@ -2801,6 +2902,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           kitPreview.appendChild(row);
         }
       }
+      note.hidden = gameMode === "RELAY";
       note.textContent = gameMode === "RELAY" ? t("relay.team", { names: team.map(partnerName).join("、") }) : gameMode === "TOURNAMENT" ? t("select.rivals", { names: cast.rivals.map((r) => r.name).join("、") }) : t("select.mate", { name: cast.mate.name });
       const entry = records.get().modes[gameMode] ?? { bestScore: 0, wins: 0, runs: 0 };
       best.textContent = t(gameMode === "TOURNAMENT" ? "select.best.T" : "select.best", { score: entry.bestScore.toLocaleString(), wins: entry.wins, runs: entry.runs });

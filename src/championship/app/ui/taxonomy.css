@@ -86,6 +86,7 @@
 svg.cm-tax-glyph.cm-tax-glyph--crest { padding: 0; background: none; border-radius: 0; overflow: visible; }
 /* On its own faction-coloured capsule or a light chip the mark prints in ink, like a logo on a label. */
 :is(.cm-tax-badge:not(.cm-tax-badge--mark), .cm-resonance-chip:not(.cm-resonance-chip--mark)) .cm-tax-glyph--crest .cm-crest__mark { fill: #14141f; }
+:is(.cm-tax-badge:not(.cm-tax-badge--mark), .cm-resonance-chip:not(.cm-resonance-chip--mark)) .cm-tax-glyph--crest .cm-crest__layer { display: none; }
 .cm-resonance-chip .cm-tax-glyph { width: 18px; height: 18px; padding: 1px; border-radius: 50%; background: #0f172a; }
 /* Symbol only (Owner 2026-12-01 「只要用符號來代替」): a faction badge and a resonance chip drop the capsule and the
    name; the logo stands alone in its own colour. The name stays for hover and screen readers. */

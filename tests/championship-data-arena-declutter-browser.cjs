@@ -90,7 +90,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     await page.evaluate(() => { document.querySelector('.da-panel--select .da-panel__body').scrollTop = 0; });
 
     // Roster drawer: unlocked by default; the whole Dex shows locked species as silhouettes.
-    await page.click('.da-seat[data-seat="reserve"] .da-seat__change');
+    await page.click('.da-seat[data-seat=\"reserve\"]'); await page.click('.da-listhead .da-chip-btn');
     await page.waitForSelector('.da-drawer:not([hidden]) .da-roster');
     const unlocked = await page.$$eval('.da-roster', (cells) => cells.map((cell) => cell.dataset.entry));
     check('the drawer lists only partners that may enter by default', unlocked.length > 0 && unlocked.every((entry) => entry !== 'LOCKED'), unlocked.length);
@@ -110,14 +110,14 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
       && await page.locator('.da-drawer:not([hidden])').count() === 0, { before, pick });
 
     // Skill chips replace the loadout selects.
-    await page.click('.da-seat[data-seat="first"] .da-skill[data-slot="0"]');
-    await page.waitForSelector('.da-seat[data-seat="first"] .da-chips__choices');
-    await page.evaluate(() => document.querySelector('.da-seat[data-seat="first"] .da-chips__choices').scrollIntoView({ block: 'center' }));
+    await page.click('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"]');
+    await page.waitForSelector('.da-seat-kit[data-seat="first"] .da-chips__choices');
+    await page.evaluate(() => document.querySelector('.da-seat-kit[data-seat="first"] .da-chips__choices').scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(150);
     await shot('03-skill-chips');
-    const slotBefore = await page.$eval('.da-seat[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
-    await page.locator('.da-seat[data-seat="first"] .da-skill--choice[aria-selected="false"]').first().click();
-    const slotAfter = await page.$eval('.da-seat[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
+    const slotBefore = await page.$eval('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
+    await page.locator('.da-seat-kit[data-seat="first"] .da-skill--choice[aria-selected="false"]').first().click();
+    const slotAfter = await page.$eval('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
     check('a skill chip swaps the slot move', slotAfter !== slotBefore, { slotBefore, slotAfter });
     check('still no native select after the drawer and chips', await page.locator('.da-root select').count() === 0);
 
