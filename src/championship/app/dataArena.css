@@ -1835,7 +1835,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-head { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; pointer-events: none;
   -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 46%, rgba(0, 0, 0, .55) 60%, transparent 74%);
   mask-image: radial-gradient(circle at 50% 46%, #000 46%, rgba(0, 0, 0, .55) 60%, transparent 74%); }
-.da-head__img { position: absolute; max-width: none; height: auto; image-rendering: auto; user-select: none; }
+.da-head__img { position: absolute; max-width: none; height: auto; image-rendering: auto; user-select: none; opacity: 0; transition: opacity 180ms ease-out; }
+.da-head.is-loaded .da-head__img { opacity: 1; }
+/* The pixel portrait shows while the illustration loads, then steps aside. */
+.da-head__pixel { position: absolute; left: 50%; bottom: 8%; width: 70%; height: 70%; transform: translateX(-50%); }
+.da-head.is-loaded .da-head__pixel { visibility: hidden; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__seat { top: 4px; z-index: 1; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__name { margin-top: -6px; position: relative; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile[aria-checked="true"] { background: color-mix(in srgb, var(--ax-yellow, #ffd23f) 30%, var(--paper)); }
