@@ -1931,7 +1931,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
-      relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {}, relayAiSkill: arenaAiSkill()}:{}) });
+      relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;

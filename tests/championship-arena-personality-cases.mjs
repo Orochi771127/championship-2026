@@ -71,7 +71,7 @@ test("auto play: 任性 keeps to its two favourite moves; the difference in wher
 test("difficulty chips are gone: the screen reads the tamer rank and passes the AI skill", () => {
   const screen = fs.readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
   assert.ok(!screen.includes("da-tactical-bar__diff"), "no difficulty chips");
-  assert.ok(screen.includes("relayAiSkill: arenaAiSkill()") && screen.includes("relayPersonalities: typeof relayTrial"));
+  assert.ok(screen.includes("? arenaAiSkill() : null") && screen.includes("relayPersonalities: typeof relayTrial"));
   // The skill reaches the trial rival's choices (dodge, guard, move noise): the same seed plays out differently.
   const trace = (skill) => { const s = sim({ controlMode: "AUTO", relayAiSkill: skill }); const xs = []; for (let f = 0; f < 60 * 30; f++) { s.step({}); if (f % 60 === 0) xs.push(Math.round(s.getState().rivals[0].x)); } return xs.join(","); };
   assert.notEqual(trace(0.55), trace(1), "a low-rank and a top-rank rival play differently");
