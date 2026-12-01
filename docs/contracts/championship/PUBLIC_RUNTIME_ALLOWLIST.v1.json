@@ -157816,11 +157816,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "1b42907979c9310a4969dbc1f4a2fd30c896dd18e1b9b7d2224672308cf6e501"
+      "sha256": "dc030261de803e2c0629643753eb04ea367a680f2c8ff8f10a446ba327d5ed99"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "81bb6938fef77b398ff2e60a1c23a9072a54b0894590df763baa2ec8aaaa416e"
+      "sha256": "a8724e6ea25458019dd6ff27f72c9d3f38a6e9e4e9bb8c3bf1ad04adef274a72"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -158252,7 +158252,7 @@
     },
     {
       "path": "src/championship/app/ui/taxonomy.css",
-      "sha256": "c4fe728bb6c92b0110e3062f696d688731f857f4cdfbb08f0a1c5db8e0f95c22"
+      "sha256": "abe0ceb381f3c393712d9fa828f4a4b6628028e8d0f56bf1260b5a534773e099"
     },
     {
       "path": "src/championship/app/ui/tokens.css",
@@ -158288,7 +158288,7 @@
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "841eba4ab96bddde87f161505ce036941902048b7ffb8cc9681e3e9956f5f7db"
+      "sha256": "a6c5757e5f7b078154cb956ca781aef04a7be4837687f249b4799240ac06ce7f"
     },
     {
       "path": "src/championship/app/waveRunField.js",
@@ -159092,7 +159092,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "259b153ab3bffc79168ee6db3f434e527573b70e195f7e85b4c6f5b6d15bce15"
+      "sha256": "cfe6a95a72ebcbb9d1633ef08c6a1d0e35aa4d1d0f6b491fb4057294b276daeb"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159780,7 +159780,7 @@
     },
     {
       "path": "src/championship/presentation/taxonomyBadgeArt.js",
-      "sha256": "45a17e135d67143d9309d15d86762bd79b976cfd073eda40d9f6785d7fd2d1e1"
+      "sha256": "7eab6f4772e7df871ee17420289723ac1763a1bbb71a2e62d30783bb6f1f8ae1"
     },
     {
       "path": "src/championship/presentation/threeRendererRelease.js",
@@ -161883,7 +161883,7 @@
     },
     {
       "path": "src/data/championship/data-arena-relay-kits.v1.json",
-      "sha256": "ab6aca2032ad7efb29d30b7ebd0d921f02cf7340509e8b90ce5f2ae8983c8111",
+      "sha256": "4c79871a1f267f4f884eae6ecdd0d51c9d38babaadb4c2e72e14914484538837",
       "jsonFields": [
         "authority",
         "generator",
@@ -161905,7 +161905,7 @@
     },
     {
       "path": "src/data/championship/data-arena-relay-roster.v1.json",
-      "sha256": "47dfb3bd8731c852f4089bf65ef770438657e4d53b3dcfa42d4c8a7579e5da03",
+      "sha256": "93c0e351ac5d5572aa1c3ffb467891deb8032b257fda981bd722998896e60bca",
       "jsonFields": [
         "body",
         "element",

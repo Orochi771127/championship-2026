@@ -1143,30 +1143,6 @@
       "element": "light"
     },
     {
-      "speciesIndex": 224,
-      "generationIndex": 6,
-      "body": "body",
-      "element": "fire"
-    },
-    {
-      "speciesIndex": 225,
-      "generationIndex": 6,
-      "body": "body",
-      "element": "light"
-    },
-    {
-      "speciesIndex": 226,
-      "generationIndex": 6,
-      "body": "body",
-      "element": "fire"
-    },
-    {
-      "speciesIndex": 227,
-      "generationIndex": 6,
-      "body": "body",
-      "element": "water"
-    },
-    {
       "speciesIndex": 229,
       "generationIndex": 6,
       "body": "fist",
