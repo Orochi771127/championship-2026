@@ -53,10 +53,11 @@ import {
   inferMoveSurfacePatch, resolveSurfaceReaction,
   resolveVortexTransform, resolveWallElementReaction, buildWallShatterShards
 } from './dataArenaCombos.js';
-import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXONOMY_RESONANCE, TAXONOMY_EFFECTIVE_PERCENT, TAXONOMY_RESISTED_PERCENT } from '../../contracts/speciesTaxonomy.js';
+import { speciesTaxonomyForId, elementMultiplierPercent, factionResonance, TAXONOMY_RESONANCE, TAXONOMY_EFFECTIVE_PERCENT, TAXONOMY_RESISTED_PERCENT, TAXONOMY_RESISTANCE_AXES } from '../../contracts/speciesTaxonomy.js';
 import { BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstFormsFor, burstHpRatio, burstMultiplier } from '../../contracts/productBurstEvolution.js';
 import { OVER_LIMIT_RULES } from '../../contracts/productAwakeningOverdrive.js';
-import { arenaStageBonus, arenaTierProfile } from '../../contracts/productArenaProfile.js';
+import { arenaStageBonus, arenaTierProfile, ARENA_RESIST_CUT } from '../../contracts/productArenaProfile.js';
+import { arenaPersonality, arenaPersonalityNow, rivalPersonalityIndex } from './dataArenaPersonality.js';
 import { relaySpeciesStats, relayHitRatio } from './dataArenaSpeciesStats.js';
 import { draftRivalTeam } from './dataArenaRivalDraft.js';
 import { PB324_BY_ID } from './dataArenaPb324Catalog.js';
@@ -89,7 +90,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -115,7 +116,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // player's (it used to read no element and fall back to one ability for every rival; review follow-up 2026-11-30).
   const abilityOf = (body) => partnerAbilityFor(body === player ? partner
     : pbRules ? (RELAY_ROSTER.find((p) => p.speciesId === body?.speciesId) ?? body) : body);
-  const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1 });
+  const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1, resist: null });
+  const RESIST_AXIS_OF_ELEMENT = Object.freeze(Object.fromEntries(Object.entries(TAXONOMY_RESISTANCE_AXES).flatMap(([axis, els]) => els.map((el) => [el, axis]))));
   const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {
     if (!pbRules) return null;
     const own = relayProfiles?.[id];
@@ -123,7 +125,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const gen = RELAY_ROSTER.find((p) => p.speciesId === speciesId)?.generationIndex ?? 3;
     const given = Number(own.stage), stage = Number.isFinite(given) && given > 0 ? given : arenaStageBonus(gen);
     const n = (k, lo, hi, per = 1) => { const v = Number(own[k]) / per; return Number.isFinite(v) ? clamp(v, lo, hi) : 1; };
-    return { life: n("life", 1, 1.25, stage), melee: n("melee", 1, 1.25, stage), ranged: n("ranged", 1, 1.25, stage), guard: n("guard", 1, 1.2), energy: n("energy", 1, 1.15), speed: n("speed", 1, 1.15) };
+    // PARTNER_STATS_BUDGET_20261201: the grade (up to x1.18) rides on top of the raising.
+    const resist = own.resist && typeof own.resist === "object" ? Object.fromEntries(Object.keys(TAXONOMY_RESISTANCE_AXES).map((k) => [k, clamp(Number(own.resist[k]) || 0, 0, 1)])) : null;
+    return { life: n("life", 1, 1.48, stage), melee: n("melee", 1, 1.48, stage), ranged: n("ranged", 1, 1.48, stage), guard: n("guard", 1, 1.42), energy: n("energy", 1, 1.36), speed: n("speed", 1, 1.36), resist };
   };
   // The species layer of one body. A burst keeps the species it burst from: the approved burst rules already add its
   // power (damage x1.4 / x1.7 by tier, HP by the form's own curve), so the form's species numbers are not stacked on.
@@ -138,7 +142,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const walkScaleOf = (id) => {
     if (!pbRules) return 1;
     const v = Number(relaySpeedScale?.[id]);
-    return Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.15) : (profileOf(id)?.speed ?? 1);
+    return Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.36) : (profileOf(id)?.speed ?? 1);
   };
   // ARENA_SPEED_RIVAL_20261201 (Owner 2026-12-01: 「速度快就可以閃招式」): the player's agility is its species walk times
   // its raised walk (trial rules only). A quicker fighter recharges its dash sooner, stays untouchable a little longer
@@ -147,6 +151,49 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const PERFECT_DODGE_TP = 8;
   const playerAgility = () => pbRules && player ? clamp(trialSpeciesWalk(player) * walkScaleOf(partner.id), ...AGILITY_BOUNDS) : 1;
   const playerDashCooldown = () => dashCooldown / playerAgility();
+  // ARENA_PERSONALITY_20261201 (trial rules): each fighter plays by its own personality - the player's partner by the
+  // individual's word 018 (relayPersonalities, auto mode only: manual input is never touched), a rival by one rolled
+  // from the match seed. Only the AI's choices change (dataArenaPersonality.js).
+  const NEUTRAL_PERSONA = arenaPersonality(0);
+  const personaBase = (body) => body === player ? arenaPersonality(Number(relayPersonalities?.[partner.id])) : (body?.persona ?? NEUTRAL_PERSONA);
+  const personaOf = (body) => !pbRules || !body ? NEUTRAL_PERSONA
+    : arenaPersonalityNow(personaBase(body), (body.maxHp ?? 0) > 0 ? body.hp / body.maxHp : 1);
+  /** The kit moves this fighter is willing to use (任性: only its favourites). */
+  const personaMoves = (body) => { const ids = kitMoveIds(body), n = personaOf(body).favourite; return n > 0 ? ids.slice(0, n) : ids; };
+  /** canCast, plus 悠閒 keeping a share of its TP back for anything but the ultimate. */
+  const personaCanCast = (body, id) => canCast(body, id) && (id === body.kit?.ultimate
+    || (body.energy ?? 0) - (moveFor(id)?.energy ?? 0) >= personaOf(body).tpFloor * DATA_ARENA_RELAY.tpMax);
+  /** 冷靜: a foe that has just committed to a move or a dash is answered at once. */
+  const foeCommitted = (foe) => Boolean(foe && (foe.cast || foe.lunge || (foe.dashTimer ?? 0) > 0));
+  /**
+   * A personality's own gap (熱血 close, 膽小 far) as the last word on where an AI fighter walks: too far, it closes in
+   * (round a corner when it cannot see the foe); too near, it backs off, circling; in between, the plan stands. Five idle
+   * seconds (trialStale) still overrule it, so two cautious fighters never stall. Returns null to keep the plan.
+   */
+  /** 熱血 / 大膽: still far outside its own gap, it walks in rather than attack (five idle seconds still overrule it). */
+  const personaPressing = (body, d) => { const p = personaOf(body); return pbRules && p.pressFirst && p.hold && !trialStale(body) && d > p.hold + 150; };
+  function personaHoldStep(body, foe, corner) {
+    const hold = pbRules && foe && !trialStale(body) ? personaOf(body).hold : null;
+    if (!hold) return null;
+    const dx = foe.x - body.x, dy = foe.y - body.y, d = Math.hypot(dx, dy) || 1;
+    const field = body === player ? player.ai?.field : body.field;
+    // Every step goes through the same pathing as the plan (flow field round cover, routeAround along walls).
+    const routed = (x, y) => { const around = routeAround(body, field, foe.x, foe.y, x, y); return around ?? { x, y }; };
+    if (d > hold + 35) {
+      if (field && !hasSight(body.x, body.y, foe.x, foe.y)) {
+        field.update(foe.x, foe.y, DT, 0.5);
+        const dir = field.direction(body.x, body.y);
+        if (dir) return dir;
+      }
+      return routed(dx / d, dy / d);
+    }
+    if (d < hold - 35) {
+      const side = (body === player ? player.ai?.strafe : body.strafe) ?? 1;
+      const bx = -dx / d * 0.8 - dy / d * side * 0.55, by = -dy / d * 0.8 + dx / d * side * 0.55, bl = Math.hypot(bx, by) || 1;
+      return routed(bx / bl, by / bl);
+    }
+    return null;
+  }
   // Melee blows use the melee factor; shots, beams, areas and everything else the ranged one.
   const MELEE_CAUSES = new Set(["LUNGE", "FLURRY", "BACKSTAB", "GRAB_SLAM", "LEAP_SLAM", "BURROW", "COMBO"]);
   // After a knock-out the player has this long to pick who comes in; then the best matchup is sent (trial).
@@ -1290,6 +1337,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       else if (rivalMirror) amount *= melee ? rivalMirror.melee : rivalMirror.ranged;
       if (target === player) amount /= profileOf(partner.id).guard;
       else if (rivalMirror && isRival(target)) amount /= rivalMirror.guard;
+      // PARTNER_STATS_BUDGET_20261201: a raised resistance takes up to 10 % off a hit of its two elements (the rival at
+      // its own raising share in all five). On top of the guard, never instead of it.
+      const axis = attackElement ? RESIST_AXIS_OF_ELEMENT[String(attackElement).toUpperCase()] : null;
+      if (axis) amount *= 1 - ARENA_RESIST_CUT * (target === player ? (profileOf(partner.id).resist?.[axis] ?? 0) : isRival(target) && rivalMirror ? rivalMirror.completion : 0);
     }
     if (pbRules && attackerBody?.chain && actionId != null && (attackerBody.chain.linkActionId === actionId || (attackerBody.chain.count > 1 && attackerBody.chain.actionId === actionId)))
       amount *= CHAIN_RULES.proration[Math.min(CHAIN_RULES.proration.length, attackerBody.chain.count) - 1];
@@ -1669,8 +1720,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!c || !foe || body.cast || body.lunge || body.beam) return null;
     const d = distance(body.x, body.y, foe.x, foe.y);
     let best = null;
+    // ARENA_PERSONALITY_20261201: the AI links only moves its personality will use (任性's favourites, 悠閒's TP rule).
+    const willing = new Set(personaMoves(body));
     kitMoveIds(body).forEach((id, slot) => {
-      if (!chainCanLink(body, id) || !canCast(body, id)) return;
+      if (!willing.has(id) || !chainCanLink(body, id) || !(pbRules ? personaCanCast(body, id) : canCast(body, id))) return;
       const move = moveFor(id);
       if (!move || d > Math.max(90, computeMoveReach(move))) return;
       // Prefer a link that can be linked again (a third move is still to come) over one that ends the chain.
@@ -4312,7 +4365,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       hasSight,
       random
     });
-    rival.wantsCover = plan.wantsCover && !trialStale(rival); // trial: no hiding behind cover once idle 5 s
+    rival.wantsCover = plan.wantsCover && !trialStale(rival) && personaOf(rival).cover; // trial: no hiding behind cover once idle 5 s; a pressing personality never hides
     rival.goal = plan.goal;
   }
 
@@ -4335,9 +4388,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       foe: player,
       dist: d,
       relayMode,
-      canCast,
+      canCast: pbRules ? personaCanCast : canCast,
       moveFor,
-      kitMoveIds: kitMoveIds(rival),
+      kitMoveIds: personaMoves(rival),
       basicId: basicAllowed(rival) ? rival.basic ?? null : null,
       ultimateId: rival.kit.ultimate,
       ultimateReady,
@@ -4345,7 +4398,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       isStab: relayMode && rivalTaxEl ? (id) => attackElementOf(rival, id) === rivalTaxEl : null,
       moveArchetype: relayMode && v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
       incomingThreat,
-      choiceNoise: pbRules ? 0.25 + 0.4 * (1 - trialSkill(rival)) : relayMode ? diff.choiceNoise : 0.35, // trial: the player's auto noise at full skill
+      choiceNoise: pbRules ? (0.25 + 0.4 * (1 - trialSkill(rival))) * personaOf(rival).noise : relayMode ? diff.choiceNoise : 0.35, // trial: the player's auto noise at full skill
       random
     });
   }
@@ -4413,11 +4466,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       });
       if (threat) {
         activeThreat = true;
-        const dodgeProb = pbRules ? speedScaledDodgeChance(rival.speed) * trialSkill(rival) : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
+        const dodgeProb = pbRules ? Math.min(0.95, speedScaledDodgeChance(rival.speed) * trialSkill(rival) * personaOf(rival).dodge) : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
         if (pbRules && rival.cast) { /* winding up its own move: it commits */ }
         else if (rival.dashCooldown <= 0 && random() < dodgeProb) {
-          rival.dodge = { wait: pbRules ? 0.08 * (1 - trialSkill(rival)) / 0.45 : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
-        } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < (pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
+          rival.dodge = { wait: pbRules ? 0.08 * (1 - trialSkill(rival)) / 0.45 * personaOf(rival).dodgeLag : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
+        } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < (pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) * personaOf(rival).guard : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
           tryStartGuard(rival);
         }
       }
@@ -4471,6 +4524,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         ax = (-(player.y - rival.y) / d) * rival.strafe; ay = ((player.x - rival.x) / d) * rival.strafe;
       }
     }
+    { const held = personaHoldStep(rival, player, null); if (held) { ax = held.x; ay = held.y; } }
     for (const zone of state.zones) {
       if (zone.team !== "player") continue;
       const zd = distance(zone.x, zone.y, rival.x, rival.y);
@@ -4493,7 +4547,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (grid.burningAt(rival.x, rival.y)) damageRival(rival, DATA_ARENA_GRID_RULES.fireDps * DT, "BURN");
     // Attack: PbRank telegraphed casts with velocity-lead aim + difficulty aimError, only with a clear line.
     rival.attackDelay -= DT;
+    if (pbRules && personaOf(rival).counter && foeCommitted(player) && rival.attackDelay > 0.12) rival.attackDelay = 0.12;
     if (rival.cast || rival.attackDelay > 0 || (pbRankAi && (rival.hitstun ?? 0) > 0)) return; // rooted rivals still fight; they just cannot move
+    if (personaPressing(rival, d)) return;
     const playerTargetable = player.state !== "DOWNED" && player.state !== "DEFEATED" && player.state !== "FALLING";
     if (!playerTargetable || !hasSight(rival.x, rival.y, player.x, player.y)) return;
     const pick = rivalPickMove(rival, d, activeThreat);
@@ -4505,7 +4561,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const aimX = player.x + player.vx * travel * lead + (random() - 0.5) * err;
     const aimY = player.y + player.vy * travel * lead + (random() - 0.5) * err;
     if (beginCast(rival, pick.id, aimX, aimY, { ultimate: Boolean(pick.ultimate) })) {
-      rival.attackDelay = pbRules ? trialAttackWait() * (rival.style?.wait ?? 1) : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
+      rival.attackDelay = pbRules ? trialAttackWait() * (rival.style?.wait ?? 1) * personaOf(rival).wait : pbRankAi ? (diff.attackDelay + random() * diff.attackJitter) : (0.2 + random() * 0.35);
     }
   }
 
@@ -4619,9 +4675,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // of the move that comes back first instead of circling. The choice is kept for 0.6 s so it does not flicker.
   function trialIntent(body, foe) {
     if (!pbRules || !foe) return null;
-    if (body.intent && state.time < body.intent.until && kitMoveIds(body).includes(body.intent.id) && (body.cooldowns[body.intent.id] ?? 0) <= 0) return body.intent;
+    if (body.intent && state.time < body.intent.until && personaMoves(body).includes(body.intent.id) && (body.cooldowns[body.intent.id] ?? 0) <= 0) return body.intent;
     let best = null, soonest = null;
-    for (const id of kitMoveIds(body)) {
+    for (const id of personaMoves(body)) {
       const move = moveFor(id);
       if (!move || (move.damage ?? 0) <= 0 || move.type === "BARRIER") continue;
       const reach = Math.max(70, computeMoveReach(move) * 0.8);
@@ -4647,7 +4703,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const far = reaches.filter((r) => r >= TRIAL_KITE_REACH).length;
       body.kiterKey = key; body.kiter = Boolean(body.style?.kite) || (reaches.length > 0 && far * 2 > reaches.length);
     }
-    return body.kiter;
+    const kite = personaOf(body).kite;
+    return kite === true ? true : kite === false ? false : body.kiter;
   }
   // Trial dodge and guard (review 2026-11-30: the player always guarded and dodged more often; a fighter also cut its
   // own windup short). The same rule for both sides, from the reference: a fighter sidesteps by itself with a chance
@@ -4655,10 +4712,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // player, applies its skill by difficulty to both chances; the player's own fighter plays at full skill.
   const TRIAL_AI_SKILL = Object.freeze({ easy: 0.55, normal: 0.8, hard: 1 });
   const TRIAL_GUARD_CHANCE = 0.5;
-  const trialSkill = (body) => (body === player ? 1 : TRIAL_AI_SKILL[state.aiDifficulty] ?? TRIAL_AI_SKILL.normal);
+  // ARENA_PERSONALITY_20261201: the screen passes the rival's skill from the tamer rank (0.55 + 0.05 a rank); else the band.
+  const givenAiSkill = Number.isFinite(Number(relayAiSkill)) && relayAiSkill !== null ? Math.max(0.4, Math.min(1, Number(relayAiSkill))) : null;
+  const trialSkill = (body) => (body === player ? 1 : givenAiSkill ?? TRIAL_AI_SKILL[state.aiDifficulty] ?? TRIAL_AI_SKILL.normal);
   function trialIntentStep(body, foe, intent) {
     const dx = foe.x - body.x, dy = foe.y - body.y, d = Math.hypot(dx, dy) || 1;
-    const reach = trialStale(body) ? intent.reach * 0.6 : intent.reach;
+    const reach = (trialStale(body) ? intent.reach * 0.6 : intent.reach) * personaOf(body).reach;
     const crowd = (body.radius ?? 20) + (foe.radius ?? 20) + 30;
     // In reach but behind cover: a move needs a clear line, so walk round the cover (the flow field) instead of
     // standing still - two fighters used to hold either side of a pillar until the clock ran out (review 2026-11-30).
@@ -4696,7 +4755,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return { x: 0, y: 0 };
   }
   // A basic attack only fills time: the trial AI uses it when no move will be ready within a second.
-  const basicAllowed = (body) => !pbRules || !kitMoveIds(body).some((id) => (body.cooldowns[id] ?? 0) < 1 && body.energy >= (moveFor(id)?.energy ?? 0));
+  // ARENA_PERSONALITY_20261201: counted over the moves its personality will use and can afford by its own TP rule, so
+  // 任性 and 悠閒 fall back to the basic rather than stand idle.
+  const basicAllowed = (body) => !pbRules || !personaMoves(body).some((id) => (body.cooldowns[id] ?? 0) < 1 && body.energy >= (moveFor(id)?.energy ?? 0)
+    && (body.energy ?? 0) - (moveFor(id)?.energy ?? 0) >= personaOf(body).tpFloor * DATA_ARENA_RELAY.tpMax);
   function computePlayerAutoInput(rawInput) {
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;
@@ -4751,14 +4813,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       });
       if (threat) {
         playerThreat = true;
-        const dodgeProb = speedScaledDodgeChance(stat.speed);
+        const dodgeProb = Math.min(0.95, speedScaledDodgeChance(stat.speed) * personaOf(player).dodge);
         if (pbRules && player.cast) { /* winding up its own move: it commits */ }
         else if (player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0 && random() < dodgeProb) {
           const len = Math.hypot(threat.dirX, threat.dirY) || 1;
           let px = -threat.dirY / len, py = threat.dirX / len;
           if (blocked(player.x + px * 110, player.y + py * 110, player.radius, movementKind(player))) { px = -px; py = -py; }
           out.moveX = px; out.moveY = py; out.dash = true;
-        } else if (state.aiSettings.autoGuard !== false && player.guardCooldown <= 0 && player.guardTimer <= 0 && (player.hitstun ?? 0) <= 0 && threat.t < 0.32 && (!pbRules || random() < TRIAL_GUARD_CHANCE * trialSkill(player))) {
+        } else if (state.aiSettings.autoGuard !== false && player.guardCooldown <= 0 && player.guardTimer <= 0 && (player.hitstun ?? 0) <= 0 && threat.t < 0.32 && (!pbRules || random() < TRIAL_GUARD_CHANCE * trialSkill(player) * personaOf(player).guard)) {
           out.guard = true;
         }
       }
@@ -4789,7 +4851,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           hasSight,
           random
         });
-        ai.wantsCover = plan.wantsCover && !trialStale(player); // trial: no hiding behind cover once idle 5 s
+        ai.wantsCover = plan.wantsCover && !trialStale(player) && personaOf(player).cover; // trial: no hiding behind cover once idle 5 s; a pressing personality never hides
         ai.goal = plan.goal;
         ai.goalTimer = 0.28 + random() * 0.14;
       }
@@ -4826,6 +4888,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           if (dir) { ax = dir.x; ay = dir.y; }
         }
       }
+      { const held = personaHoldStep(player, rival, null); if (held) { ax = held.x; ay = held.y; } }
       for (const zone of state.zones) {
         if (zone.team !== "rival") continue;
         const zd = distance(zone.x, zone.y, player.x, player.y);
@@ -4864,7 +4927,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       ai.attackDelay -= DT;
-      if (free && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y)) {
+      if (pbRules && personaOf(player).counter && foeCommitted(rival) && ai.attackDelay > 0.12) ai.attackDelay = 0.12;
+      if (free && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y) && !personaPressing(player, d)) {
         const basicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? null;
         const ultimateReady = player.energy >= DATA_ARENA_RELAY.ultimateTp && !(player.cooldowns[player.kit.ultimate] > 0);
         const playerTaxEl = speciesTaxonomyForId(player.speciesId)?.element ?? null;
@@ -4873,9 +4937,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           foe: rival,
           dist: d,
           relayMode,
-          canCast,
+          canCast: pbRules ? personaCanCast : canCast,
           moveFor,
-          kitMoveIds: kitMoveIds(player),
+          kitMoveIds: personaMoves(player),
           basicId: basicAllowed(player) ? basicId : null,
           ultimateId: player.kit.ultimate,
           ultimateReady,
@@ -4883,7 +4947,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           isStab: playerTaxEl ? (id) => attackElementOf(player, id) === playerTaxEl : null,
           moveArchetype: v2Mode ? (id, m) => resolveMoveSpecV2(id, m).v2Archetype : null,
           incomingThreat: playerThreat,
-          choiceNoise: 0.25,
+          choiceNoise: 0.25 * personaOf(player).noise,
           random
         });
         if (pick) {
@@ -4899,7 +4963,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (slotIdx >= 0) out.cast = slotIdx;
           }
           const pace = AI_DIFFICULTIES[state.aiDifficulty] ?? AI_DIFFICULTIES.normal;
-          ai.attackDelay = pbRules ? trialAttackWait() : 0.24 + random() * 0.28;
+          ai.attackDelay = pbRules ? trialAttackWait() * personaOf(player).wait : 0.24 + random() * 0.28;
         }
       }
     }
@@ -5166,6 +5230,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const definition = (rivalDraft?.rivals ?? relayRivals)?.[index] ?? DATA_ARENA_RIVALS[index % DATA_ARENA_RIVALS.length];
     const rival = createRival({ ...definition, hp: Math.round(definition.hp * DATA_ARENA_RELAY.rivalHpScale) }, Math.min(index, 1));
     rival.basic = RELAY_ACTION_PROFILES[RELAY_ROSTER.find(p => p.speciesId === definition.speciesId)?.id]?.basic ?? 'relaySlash';
+    if (pbRules) { rival.personaIndex = rivalPersonalityIndex(seed, index); rival.persona = arenaPersonality(rival.personaIndex); }
     // Trial (PB: both sides are the same kind of fighter under the same rules): a rival takes the HP and hit scale a
     // partner of its species would have (roster HP x playerHpScale, damage x1), so the difficulty changes only how the
     // AI plays (reaction, dodge, aim, pace). Classic rivals stay boss-like (HP x0.55 of their definition, damage x0.62,
@@ -5853,6 +5918,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         relay: relayMode ? { active: state.relay.active, switchCooldown: state.relay.switchCooldown, enemyIndex: state.relay.enemyIndex,
           rules: pbRules ? "pb" : "classic",
           rivalStyle: rivalDraft ? { id: rivalDraft.style.id, en: rivalDraft.style.en, persona: rivalDraft.persona ?? null, stages: rivalDraft.stages ?? null } : null,
+          // ARENA_PERSONALITY_20261201: the fighting rival's personality, shown when it steps in.
+          rivalPersonality: pbRules ? (state.rivals.find((r) => r.active && r.hp > 0)?.persona?.id ?? null) : null,
           choosing: state.relay.choosing ? { left: Math.round(state.relay.choosing.left * 10) / 10, slots: [...state.relay.choosing.slots], autoSlot: state.relay.choosing.autoSlot, chosen: state.relay.chosenSlot ?? null } : null,
           moveStates: pbRules ? player.kit.moves.map((id, slot) => moveHudState(id, slot)) : null,
           beams: state.beams.map((b) => ({ id: b.id, team: b.team, casterId: b.casterId, moveId: b.moveId, x0: Math.round(b.o?.x ?? b.caster.x), y0: Math.round(b.o?.y ?? b.caster.y),

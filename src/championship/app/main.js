@@ -375,7 +375,8 @@ function exposeArenaHazardsQa(runtime) {
 }
 // Free and Practice battles run the original personality wiring (2026-10-05):
 // personality picks the target selector and temper threshold, the team policy
-// picks the AI profile. Every other mode keeps the baseline. ?battlePolicy=baseline
+// picks the AI profile. Since 2026-12-01 (BATTLE_PERSONALITY_20261201) title and
+// password matches run it too; the link battle keeps the baseline (both ends must agree). ?battlePolicy=baseline
 // returns these two modes to the baseline so the two can be compared.
 const FREE_PRACTICE_PERSONALITY_POLICY =
   new URLSearchParams(globalThis.location?.search ?? "").get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
@@ -1967,7 +1968,8 @@ async function mountBattleSelect() {
       }
       if(mode==='PASSWORD_BATTLE'){
         const party=await app.preparePasswordBattle(playerInstanceIds);if(!party.ok)return party;
-        const prepared=(await loadBattleRuntime())({mode:4,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],rng:party.rngPreparation.rng});
+        const prepared=(await loadBattleRuntime())({mode:4,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],rng:party.rngPreparation.rng,
+          personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY});
         try{
           prepared.choosePasswordBattle({arenaIndex:party.arenaIndex});prepared.startMatch();
           const attemptId=`battle:${app.getBattleEconomyState().nextSequence}`;
@@ -1988,7 +1990,10 @@ async function mountBattleSelect() {
       const party=await app.prepareBattleParty(recordIndex,playerInstanceIds,{sync:{capped:true}});
       if(!party.ok)return party;
       const rngPreparation=app.prepareBattleRng();
-      const prepared = (await loadBattleRuntime())({ schedule: app.getBattleSchedule(), mode:1, battleType:0,playerIndividuals:party.individuals,rng:rngPreparation.rng });
+      // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」): title matches run the original personality
+      // wiring too (target selector and temper by personality, the AI profile by plan or personality), like Free/Practice.
+      const prepared = (await loadBattleRuntime())({ schedule: app.getBattleSchedule(), mode:1, battleType:0,playerIndividuals:party.individuals,rng:rngPreparation.rng,
+        personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY });
       try {
         prepared.chooseMatch(recordIndex);
         // Build before charging. startMatch creates the session but never ticks
@@ -4577,6 +4582,10 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
       rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
+      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
+      personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
+      tamerRankOf: () => app.getTamerRank?.() ?? 0,
+      aiDifficultyParam: arenaParams.get("arenaAi"),
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },

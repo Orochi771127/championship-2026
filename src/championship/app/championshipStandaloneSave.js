@@ -113,7 +113,8 @@ export function normalizeBattleTactics(value) {
   const out = {};
   if (!value || typeof value !== "object" || Array.isArray(value)) return out;
   for (const [id, tactic] of Object.entries(value)) {
-    if (/^[\w:.-]{1,80}$/.test(id) && (tactic === 0 || tactic === 2)) out[id] = tactic;
+    // BATTLE_PERSONALITY_20261201: an explicit 1 is kept as well (it now differs from "no plan": the personality).
+    if (/^[\w:.-]{1,80}$/.test(id) && (tactic === 0 || tactic === 1 || tactic === 2)) out[id] = tactic;
   }
   return out;
 }

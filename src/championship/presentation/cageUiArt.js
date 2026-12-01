@@ -54,7 +54,9 @@ export function cageUiSummary(moduleId, fallback = '') {
   const {capacity} = definition.training;
   // Each part is resolved on its own, so a translation never has to match
   // the joined line.
-  const parts = channels.map(channel=>channelNames[channel.id]).filter(Boolean).map((part)=>uiText(part));
+  // PARTNER_STATS_BUDGET_20261201: a resistance cage also trains defence on the real-time ranch, so it says so first.
+  const parts = channels.flatMap(channel=>channel.id.startsWith('RESIST_')?['防禦上升',channelNames[channel.id]]:[channelNames[channel.id]])
+    .filter(Boolean).map((part)=>uiText(part));
   if (capacity !== null) parts.push(uiText('建議 {count} 隻', { count: capacity }));
   return parts.join(' · ') || uiText('固定待機區');
 }

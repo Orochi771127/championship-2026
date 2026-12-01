@@ -63,12 +63,28 @@ export function recommendedCages(conditionId, {limit = 3} = {}) {
     .sort((a, b) => b.gain - a.gain || a.definition - b.definition).slice(0, limit).map(entry => Object.freeze(entry)));
 }
 
+// PARTNER_STATS_BUDGET_20261201 (Owner 2026-12-01: resistances fold into defence): on the real-time ranch every
+// resistance gain (native kinds 11..15) also trains defence (kind 19) by the same amount. The resistance itself still
+// rises, for the auto battle and the 3v3 element tag.
+const RESIST_KINDS = new Set([11, 12, 13, 14, 15]);
+const DEFENCE_KIND = 19;
+const withDefence = (program) => {
+  const extra = program.commands.filter(([kind, delta]) => RESIST_KINDS.has(kind) && delta > 0).map(([, delta]) => [DEFENCE_KIND, delta]);
+  return extra.length ? Object.freeze({...program, commands: Object.freeze([...program.commands, ...extra].map(c => Object.freeze([...c])))}) : program;
+};
+/** Every cage's real-time programs: the product overlay or the original, with resistance gains also training defence. */
+export const REALTIME_CAGE_PROGRAMS = Object.freeze(Object.fromEntries(rules.cages.map((cage, definition) => {
+  const programs = programsOf(cage, definition), folded = programs.map(withDefence);
+  // A cage with no resistance gain keeps its own (frozen) program list.
+  return [definition, folded.every((program, i) => program === programs[i]) ? programs : Object.freeze(folded)];
+})));
+
 export const TRAINING_COOLDOWN_FRAMES = AWAKENING_TRAINING_RULES.cooldownSeconds * 60;
 export const TRAINING_DWELL_FRAMES = AWAKENING_TRAINING_RULES.dwellSeconds * 60;
 /** The policy the REALTIME_V1 ranch passes to its actors (dueMinimumFrames: the after-match minimum). */
 export const REALTIME_TRAINING_POLICY = Object.freeze({cooldownFrames: TRAINING_COOLDOWN_FRAMES, dwellFrames: TRAINING_DWELL_FRAMES,
   dueMinimumFrames: AWAKENING_TRAINING_RULES.afterMatchMinimumSeconds * 60, pointScale: TRAINING_POINT_SCALE,
-  cagePrograms: PRODUCT_CAGE_PROGRAMS, hpFreeCages: HP_FREE_TRAINING_CAGES});
+  cagePrograms: REALTIME_CAGE_PROGRAMS, hpFreeCages: HP_FREE_TRAINING_CAGES});
 
 /**
  * One frame of a partner's real-time training clock (fields on the actor: trainingCooldown, trainingDwell,

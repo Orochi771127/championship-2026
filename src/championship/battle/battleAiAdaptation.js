@@ -123,10 +123,22 @@ export function stepBattleAiLaunchPose(c, h, memo) {
 // asset waits, hitstop and exclusive presentations. 300 ticks is the first
 // tick at/after five seconds at the established 33513982/560190 Hz cadence.
 export const BATTLE_AI_OPENING_SKILL_TICKS = Math.ceil(5 * 33513982 / 560190);
+// BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, 「差異也要明顯」): under the original
+// personality wiring (+0x18 set) a cautious personality waits longer before that first skill - 膽小 6 s, 悠閒 / 冷靜
+// 8 s; the rest keep the five seconds. Never earlier than five: a first skill at 2-4 s left the battle's 3D effects
+// unrendered for about 40 s in the full-map gate (the effects are still loading), so no personality may undercut it.
+// Only when it is willing to spend; never energy, cost or damage.
+export const BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY = Object.freeze([5, 5, 5, 8, 5, 8, 5, 6]);
+const ticksOf = (seconds) => Math.ceil(seconds * 33513982 / 560190);
+/** The opening-skill wait of a combatant, in battle ticks. */
+export function battleAiOpeningSkillTicks(combatant, personalityWired = false) {
+  const s = BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY[combatant?.field18];
+  return personalityWired && Number.isFinite(s) ? Math.max(BATTLE_AI_OPENING_SKILL_TICKS, ticksOf(s)) : BATTLE_AI_OPENING_SKILL_TICKS;
+}
 
 /** Called only at the existing legal decision gate, never from a new timer. */
-export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng}) {
-  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < BATTLE_AI_OPENING_SKILL_TICKS
+export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng, personalityWired = false}) {
+  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < battleAiOpeningSkillTicks(combatant, personalityWired)
     || combatant.statusCode || combatant.pendingField24 > 0 || combatant.currentHp <= 0) return null;
   // A willingness-to-spend adaptation, NOT extra energy. Native initialization
   // still rechecks and charges the exact cost and owns target/range/locks/hits.

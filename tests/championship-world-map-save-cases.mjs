@@ -113,10 +113,13 @@ test('the game pays a finished trip once, through the wallet, the supplement bag
 });
 
 test('the save file is the one the newest contract pins, and a save without the field loads as before', async () => {
-  const contract = readJson('docs/contracts/championship/WORLD_SURVIVAL_20261130.json');
+  // The world map record's contract was superseded by BATTLE_PERSONALITY_20261201 (an explicit plan 1 is kept), which
+  // pins the save file now; the world map contract still names its own predecessor.
+  const contract = readJson('docs/contracts/championship/BATTLE_PERSONALITY_20261201.json');
   const sha = createHash('sha256').update(readFileSync(new URL('../src/championship/app/championshipStandaloneSave.js', import.meta.url))).digest('hex');
   assert.equal(contract.sourceLocks['src/championship/app/championshipStandaloneSave.js'], sha);
-  assert.equal(contract.supersedes.contract, 'docs/contracts/championship/PARTNER_TENDENCY_20261121.json');
+  assert.equal(contract.supersedes.contract, 'docs/contracts/championship/WORLD_SURVIVAL_20261130.json');
+  assert.equal(readJson('docs/contracts/championship/WORLD_SURVIVAL_20261130.json').supersedes.contract, 'docs/contracts/championship/PARTNER_TENDENCY_20261121.json');
   const { data, make } = await bootApp();
   const stored = JSON.parse([...data.values()][0]);
   assert.equal('worldSurvival' in stored.progression, false, 'not written before the first trip');

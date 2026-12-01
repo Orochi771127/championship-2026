@@ -1,5 +1,50 @@
 # Championship Owner Direction
 
+<!-- record-id: BATTLE_PERSONALITY_20261201 -->
+## 2026-12-01 — Personality in the ordinary auto battle
+
+Owner: 「這些要影響一般對戰」, then 「做完記得要在自我審查一下，沒問題就推送合併到正式服」.
+
+The training budget, the grade shift and the defence from resistance cages already reach the ordinary auto battle through the individual's own stats. For personality, the original already holds traced wiring (2026-10-05, `battleRosterSource.originalPersonalityFields`): personality picks the target selector and the temper threshold, and policy 3 takes each personality's AI profile (`BATTLE_PERSONALITY_POLICY_PROFILE`: 任性 急躁 大膽 special first, 悠閒 冷靜 support first, 坦率 熱血 膽小 normal). It ran in Free and Practice battles only.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- Title matches and password matches now run that original wiring too (`personalityPolicy` ORIGINAL; `?battlePolicy=baseline` still compares). The link battle keeps the baseline, since both ends must agree.
+- Real-time clock: a partner whose player set no plan fights with its personality's plan from that table. The match pick, a ranch drill and the saved plan still come first; a chosen ノーマルアタック is now saved, so the personality never overrides it. The automatic cage habit (CAGE_ECO) no longer sets the plan. The native clock keeps the old default.
+- The improved AI's first skill waits longer for a cautious personality under that wiring: 膽小 6 s, 悠閒 / 冷靜 8 s; the rest keep 5 s. A first try at 2–4 s for 急躁 / 熱血 / 大膽 was withdrawn: in the full-map gate a skill that early left the battle's 3D effects unrendered for about 40 s (they are still loading), so no personality may come before the original five seconds. No energy, cost, damage or timer of the original changes.
+- Measured with `node scripts/qa/battle-personality-measure.mjs` (Practice, same species, stats and seeds): the support-first 悠閒 and 冷靜 make 11–13 attacks a match against 22–40 and their matches run 50–60 % longer; 大膽 attacks most (40).
+
+Self-review of the 2026-12-01 batches (an independent reviewer read the diffs) found and fixed: the 3v3 resistance cut had detached the rival's guard division; the classic relay's difficulty had followed the rank; 任性 / 悠閒 could stand idle (the basic now counts only moves they will use); a rival swap did not name its temper; a gachapon boost above the upper bound could be scaled away (it now rides on top); the main partner could fight before its grade shift was stored (every read goes through the rule); the points readout could show 102.
+
+Code: `src/championship/app/main.js`, `championshipStandaloneApp.js`, `championshipStandaloneSave.js`, `src/championship/battle/battleAiAdaptation.js`, `battleSession.js`; tests `tests/championship-battle-personality-plan-cases.mjs`, `tests/championship-battle-tactics-cases.mjs`.
+
+<!-- record-id: ARENA_PERSONALITY_20261201 -->
+## 2026-12-01 — 3v3: personality is a play style; no difficulty chips; resistances cut their elements
+
+Owner: 「個性影響對戰中Ai的行為跟判斷如何？」; on the proposal 「性格就照你說的，然後那個差異也要明顯」; and 「對戰的那個簡單中等高手也都可以取消」. The Owner had also asked Codex on 2026-11-30 for a 3v3 personality proof; that run made no change (read-only environment), and its constraints are kept here: the individual's own personality word, decision preferences only, explicit player input always wins.
+
+`OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules (`src/championship/modes/dataArena/dataArenaPersonality.js`):
+
+- **Personality = how the AI plays, never its numbers.** The player's partner uses its own word 018 in auto play (manual play is untouched; a trainer call-out still goes first); each rival rolls one from the match seed (stable on a replay) and the screen names it when it steps in (「熱血：貼身猛攻」). 坦率 standard; 任性 only its two favourite moves; 急躁 acts at once, closes to 180 px, never hides; 悠閒 slow, keeps 55 % TP, stands off; 熱血 closes to 120 px and walks in before attacking, all in below 40 % HP; 冷靜 dodges and guards most, answers the foe's own move at once; 大膽 presses to 150 px, rarely dodges or guards; 膽小 keeps 320 px, dodges a lot, runs to 460 px below 35 % HP. No damage, speed, TP or RNG knob exists.
+- **No difficulty chips.** The AI follows the tamer rank: ranks 0–2 easy, 3–6 normal, 7–9 hard bands, the rival's skill 0.55 + 0.05 a rank. `?arenaAi=easy|normal|hard` pins a band for QA.
+- **Resistances in the 3v3.** Each of the five resistances takes up to 10 % off a hit of its two elements (`TAXONOMY_RESISTANCE_AXES`); the rival at its own raising share in all five.
+- Measured with `node scripts/qa/arena-personality-measure.mjs` (same seeds, rivals neutral or mirrored): 熱血 and 大膽 spend about twice 坦率's time within 200 px; 膽小 hurt stands furthest; 任性 casts least and uses the fewest moves; 冷靜 makes the most perfect dodges; 大膽 and 悠閒 dash least.
+
+Code: `dataArenaPersonality.js`, `dataArenaSimulation.js`, `src/championship/app/dataArenaScreen.js`, `main.js`, `championshipStandaloneApp.js` (`getPartnerPersonality`), `src/championship/contracts/productArenaProfile.js` (`resist`), `src/championship/text/dataArenaText.js`; test `tests/championship-arena-personality-cases.mjs`.
+
+<!-- record-id: PARTNER_STATS_BUDGET_20261201 -->
+## 2026-12-01 — Partner stats: grade as individual values, a 100-point training budget, resistances train defence
+
+Owner: 「我本來是想說像寶可夢那樣，他們每一隻都有本身的個體質，然後都可以在訓練那個六角形…可能最多就100點吧…HP練滿然後相對應的另一個點數就會比較少」; 「資質當然就是越好的本身個體值更高」; on the proposals: single stat at most 50, existing partners scaled back proportionally, resistances folded into defence (all the recommended options), then 「你覺不錯也可以喔…玩起來是不是真的有感覺才是重要的」.
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch outside the tutorial (`src/championship/contracts/productPartnerStats.js`):
+
+- **Species** keeps its native bounds (recomputed from the species, never stored as truth by this rule).
+- **Grade = individual values.** Both bounds of each of the six stats move up by floor(0.15 × q / 100 × native upper) for that stat's quality q: C +0–5 %, B 5–10 %, A 10–13 %, S 13–15 %, UR 15–18 %, kept after full training. This replaces the 2026-11-17 head start on the real-time ranch. The 3v3 multiplies each stat by the same 1 + 0.15 × q / 100. Applied only to bounds the rule recognises (native, or native moved up together); reversible.
+- **Training budget.** A stat's training points are 50 × its share of its (shifted) range: at most 50 in one stat, 100 in all six. Above 100 every share is scaled by 100 / total (largest remainder first), so training one stat further takes from the others. Saves are scaled the same way when loaded.
+- **Resistances fold into defence.** On the real-time ranch every resistance gain also trains defence by the same amount; the cage card names 防禦上升 first. The −10 % element tag in the 3v3 comes with the next batch.
+
+Code: `productPartnerStats.js`, `src/championship/app/championshipStandaloneApp.js` (reads and writes go through the rule; the catch skips the old head start), `src/championship/raising/productTrainingPolicy.js` (`REALTIME_CAGE_PROGRAMS`), `src/championship/contracts/productArenaProfile.js`, `src/championship/presentation/cageUiArt.js`; test `tests/championship-partner-stats-budget-cases.mjs`.
 <!-- record-id: WORLD_MAP_SURVIVAL_20261130 -->
 ## 2026-11-30 — World map survival: the sixteen hunt maps as one zone world
 

@@ -43,6 +43,7 @@ import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
 import {RELAY_ELEMENT_KITS} from '../modes/dataArena/dataArenaRelayKits.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
+import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
   TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX}
@@ -103,6 +104,7 @@ import {
   renameEnclosedCreature
 } from "./championshipRaisingProduction.js";
 import { deserializeChampionshipModernSave, normalizeBattleTactics, BATTLE_TACTIC_DEFAULT, createChampionshipSaveId } from "./championshipStandaloneSave.js";
+import { BATTLE_PERSONALITY_POLICY_PROFILE } from "./battleRosterSource.js";
 import { normalizePartnerTendencies, resolveEffectiveBattleTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
 import { ranchEcologyType } from "../cage/ranchEcology.js";
 import { createChampionshipPersistentSavePort } from "./ChampionshipPersistentSavePort.js";
@@ -439,12 +441,21 @@ export function createChampionshipStandaloneApp({
   let battleTactics={};
   let trainingTendencies={};
   const matchTacticOverrides=new Map();
+  // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, real-time clock): a partner with no plan of its
+  // own fights by its personality, through the original's own table (battleRosterSource BATTLE_PERSONALITY_POLICY_PROFILE:
+  // 任性 急躁 大膽 special first, 悠閒 冷靜 support first, the rest normal). The player's own choices still come first: the
+  // match pick, a ranch drill, then the saved plan. The cage habit (CAGE_ECO) no longer overrides the personality.
+  function personalityBattlePlan(instanceId){
+    const p=raisingNativeProfile(instanceId)?.fields?.['018'];
+    return Number.isInteger(p)&&p>=0&&p<BATTLE_PERSONALITY_POLICY_PROFILE.length?BATTLE_PERSONALITY_POLICY_PROFILE[p]:BATTLE_TACTIC_DEFAULT;
+  }
   function effectiveBattleTactic(instanceId){
+    const tendency=trainingTendencies[instanceId]??null;
     return resolveEffectiveBattleTactic({
       manualTactic:matchTacticOverrides.has(instanceId)?matchTacticOverrides.get(instanceId):null,
-      trainingTendency:trainingTendencies[instanceId]??null,
+      trainingTendency:realtime&&tendency?.source!=='RANCH_DRILL'?null:tendency,
       legacyTactic:Object.hasOwn(battleTactics,instanceId)?battleTactics[instanceId]:null,
-      defaultTactic:BATTLE_TACTIC_DEFAULT
+      defaultTactic:realtime?personalityBattlePlan(instanceId):BATTLE_TACTIC_DEFAULT
     });
   }
   function shapePartnerTendencyFromCage(instanceId,cageDefinitionIndex){
@@ -749,9 +760,39 @@ export function createChampionshipStandaloneApp({
     return entries.slice();
   }
 
+  // PARTNER_STATS_BUDGET_20261201 (real-time ranch, outside the tutorial): a partner's grade lifts its bounds and its
+  // training is held to 100 points (contracts/productPartnerStats.js). Reads see the rule at once; writes store it.
+  const partnerStatRulesOn=()=>realtime&&!tutorialBaseline;
+  const partnerStatCache=new WeakMap();
+  let partnerGradeState=undefined,partnerGradeKeys=new Map();
+  function partnerGradeEntry(instanceId){
+    if(partnerGradeState!==syncLevels){partnerGradeState=syncLevels;partnerGradeKeys=new Map();}
+    if(!partnerGradeKeys.has(instanceId)){const grade=partnerGradeOf(syncLevels,instanceId);
+      partnerGradeKeys.set(instanceId,{grade,key:grade?`${grade.grade}:${grade.q.join(',')}`:''});}
+    return partnerGradeKeys.get(instanceId);
+  }
+  function partnerStatProfile(instanceId,profile){
+    if(!profile||!partnerStatRulesOn())return profile;
+    const {grade,key}=partnerGradeEntry(instanceId),cached=partnerStatCache.get(profile);
+    if(cached&&cached.key===key)return cached.profile;
+    const ruled=applyPartnerStatRules(profile,grade),out=ruled===profile?profile:normalizeNativeIndividualProfile(ruled);
+    partnerStatCache.set(profile,{key,profile:out});partnerStatCache.set(out,{key,profile:out});
+    return out;
+  }
   function raisingNativeProfile(instanceId) {
-    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return creature.nativeProfile ?? null;
-    return raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null;
+    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return partnerStatProfile(instanceId,creature.nativeProfile ?? null);
+    return partnerStatProfile(instanceId,raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null);
+  }
+  /** Store the stat rules on every partner (a loaded save, or after grades change); only changed records are written. */
+  function applyPartnerStatRulesToAll(){
+    if(!partnerStatRulesOn()||!raising)return;
+    const ids=[...(creature?.creatureId&&raising.assignments?.[creature.creatureId]?[creature.creatureId]:[]),...raising.collection.map(entry=>entry.instanceId)];
+    for(const id of ids){
+      const raw=id===creature?.creatureId?creature?.nativeProfile:raising.collection.find(entry=>entry.instanceId===id)?.nativeProfile;
+      if(!raw)continue;
+      const ruled=partnerStatProfile(id,raw);
+      if(ruled!==raw)writeRaisingNativeProfile(id,ruled);
+    }
   }
 
   function publishRaising() {
@@ -760,6 +801,7 @@ export function createChampionshipStandaloneApp({
   }
 
   function writeRaisingNativeProfile(instanceId,profile,{markDirty=true}={}) {
+    profile=partnerStatProfile(instanceId,profile);
     registeredSpeciesValue = registerNativeBookSpecies(registeredSpeciesValue, profile.fields["000"]);
     const speciesId=`species-${String(profile.fields["000"]).padStart(3,"0")}`;
     if(instanceId===creature?.creatureId) creature=Object.freeze({...creature,speciesId,nativeProfile:profile});
@@ -1378,7 +1420,7 @@ export function createChampionshipStandaloneApp({
   // The level is read from the save and, once per rebirth, cut to 30 %. A
   // battle copy of the individual carries the boost; finishMatch takes it off.
   function syncState(){return syncLevels??(syncLevels=createSyncLevelState());}
-  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function syncLevelOf(instanceId){
     const rebirths=Math.max(0,((syncProfileOf(instanceId)?.narrowFields?.['03c']??0)<<24)>>24);
     const seen=normalizeSyncLevels(syncLevels).partners[instanceId]?.rebirths??0;
@@ -1663,7 +1705,7 @@ export function createChampionshipStandaloneApp({
   // Every pull, synthesis or item use is one durable save before it is shown,
   // the same rule as a playtest cage purchase: no prize exists until it is saved.
   function gachaState(){return cyberGacha??(cyberGacha=grantGachaWelcome(null).state);}
-  function gachaProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function gachaProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function gachaShopCandidate(){
     return createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
@@ -2061,7 +2103,7 @@ export function createChampionshipStandaloneApp({
   // A 成熟期 partner earns burst forms by the former evolution conditions or by an SSR/UR metal; the record is
   // saved under progression.burstEvolution. A partner saved as a former 覺醒體/究極體 returns to its 成熟期.
   function burstState(){return burstEvolution??(burstEvolution=withBurstMigrated(createBurstEvolutionState()));}
-  function partnerProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function partnerProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   /** The egg a new game starts with, before it is ever reborn (it hatches in 30 s; time/realtimeClock.js). */
   function isStarterEgg(id,profile){return id===creature?.creatureId&&(profile?.fields?.['000']??8)<8&&((((profile.narrowFields?.['03c']??0)<<24)>>24)===0);}
   function partnerIds(){return [...new Set([...(creature?.creatureId?[creature.creatureId]:[]),...(raising?.collection??[]).map(e=>e.instanceId)])];}
@@ -2570,6 +2612,7 @@ export function createChampionshipStandaloneApp({
       if (!(realtimeLastMs <= realNowMs())) realtimeLastMs = realNowMs();
       syncRealtimeClock(realNowMs(), { rollForward: true });
     }
+    applyPartnerStatRulesToAll();
     raisingHand=null;raisingActors.clear();raisingAgeRemainder=0;
     instanceIdentity = candidate.identity;
     selectedCreatureId = null;
@@ -4992,6 +5035,10 @@ export function createChampionshipStandaloneApp({
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
+    /** ARENA_PERSONALITY_20261201: the partner's native personality index (word 018), or null. */
+    getPartnerPersonality(instanceId){const p=raisingNativeProfile(instanceId)?.fields?.['018'];return Number.isInteger(p)?p:null;},
+    /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
+    getPartnerTrainingPoints(instanceId){const fields=raisingNativeProfile(instanceId)?.fields;return fields?partnerTrainingPoints(fields):null;},
     /**
      * UNIFIED_MOVES_20261118: the Data Arena moves a partner may learn for the auto battle -- its element pool in the
      * arena (the moves that fill its arena kit, ultimate included) -- and the one it learned. Local battles only.
@@ -5020,7 +5067,7 @@ export function createChampionshipStandaloneApp({
       // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
       const index=Number(fields['000']);let generation=3;
       if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
-      return arenaPartnerProfile({fields,generation});
+      return arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
@@ -5315,7 +5362,7 @@ export function createChampionshipStandaloneApp({
     getTacticPracticeTp(instanceId){
       requireSession();
       let profile=null;
-      try{profile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);}catch{profile=null;}
+      try{profile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);}catch{profile=null;}
       const f=profile?.fields;
       return f&&Number.isFinite(f['054'])&&Number.isFinite(f['05c'])?Object.freeze({current:f['054'],max:f['05c']}):null;
     },
@@ -5873,7 +5920,8 @@ export function createChampionshipStandaloneApp({
       if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
       matchTacticOverrides.set(instanceId,tactic);
       const next={...battleTactics};
-      if(tactic===BATTLE_TACTIC_DEFAULT)delete next[instanceId];else next[instanceId]=tactic;
+      // On the real-time clock a chosen ノーマルアタック is kept too, so the personality never overrides it.
+      if(tactic===BATTLE_TACTIC_DEFAULT&&!realtime)delete next[instanceId];else next[instanceId]=tactic;
       battleTactics=normalizeBattleTactics(next);savePort.markDirty();
       return Object.freeze({ok:true,instanceId,tactic});
     },
@@ -5991,7 +6039,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const {championshipPasswordProfileAdmission}=await loadPasswordBattle();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         return Object.freeze({...entry,admission:championshipPasswordProfileAdmission(nativeProfile)});
       });
     },
@@ -6007,7 +6055,7 @@ export function createChampionshipStandaloneApp({
       const owned=new Set(this.getRaisingInstances().map(entry=>entry.instanceId)),profiles=[];
       for(const instanceId of instanceIds){
         const nativeProfile=!owned.has(instanceId)?null
-          :instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+          :instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         const admission=championshipPasswordProfileAdmission(nativeProfile);
         if(!admission.ok)return admission;
         profiles.push(nativeProfile);
@@ -6069,7 +6117,7 @@ export function createChampionshipStandaloneApp({
     async getBattlePartyCandidates(recordIndex) {
       const {battlePartyAdmission}=await loadBattleParty();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         // BATTLE_STYLE_V1 (2026-11-16): 攻擊／技能／支援, read from the species' moves and its two special skills.
         return Object.freeze({...entry,tactic:this.getBattleTactic(entry.instanceId),battleStyle:battleStyleOfProfile(nativeProfile),
           admission:battlePartyAdmission(nativeProfile,recordIndex,{burstForms:partnerBurstForms(entry.instanceId)})});
@@ -6279,7 +6327,7 @@ export function createChampionshipStandaloneApp({
         const entry=candidates.find(c=>c.instanceId===instanceId);
         if(!entry)return {ok:false,reason:'UNKNOWN_INDIVIDUAL',message:'選擇的拍檔已不在目前名冊。'};
         if(!entry.admission.ok)return entry.admission;
-        const nativeProfile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+        const nativeProfile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         buildOwnedBattleCreature({instanceId,nativeProfile});
         // A 成熟期 admitted to a 覺醒體/究極體 match bursts into the form that admitted it.
         const fitting=nativeBattleQualification(nativeProfile,condition)?null:burstFormFitting(nativeProfile,condition,partnerBurstForms(instanceId));
@@ -6789,7 +6837,8 @@ export function createChampionshipStandaloneApp({
           // LINE_FUSION_20261117: the grade's head start, inside the individual's own bounds, before the elite gain.
           const grade = huntGrades.get(entry.wildId) ?? null;
           if (grade) {
-            nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
+            // PARTNER_STATS_BUDGET_20261201: on the real-time ranch the grade lifts the bounds instead (applied when read).
+            if (!partnerStatRulesOn()) nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
             candidateSync = recordPartnerGrade(candidateSync ?? createSyncLevelState(), allocation.instanceId, grade);
           }
           if (instinct === 'ELITE') {
