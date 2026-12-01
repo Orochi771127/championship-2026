@@ -8619,8 +8619,8 @@
       "shippingReady": false
     },
     {
-      "assetId": "art:props:world-events-cc0:r1",
-      "manifestPath": "assets/production/props/world-events-cc0-r1/manifest.json",
+      "assetId": "art:props:world-events:r2",
+      "manifestPath": "assets/production/props/world-events-r2/manifest.json",
       "rightsStatus": "LICENSED",
       "productionStatus": "OWNER_APPROVED_TRIAL",
       "shippingStatus": "NOT_SHIPPING_READY",
