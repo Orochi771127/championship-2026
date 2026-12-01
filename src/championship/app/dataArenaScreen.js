@@ -162,13 +162,9 @@ function relayControlGlyph(node, kind, label, readout = '') {
   for (const child of [...node.childNodes]) if (child.nodeType === 3) child.remove();
   let icon = node.querySelector('.da-control-glyph');
   if (!icon) {
-    icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    icon.setAttribute('class','da-control-glyph');
-    icon.setAttribute('viewBox','0 0 24 24');
-    icon.setAttribute('aria-hidden','true');
-    const path = document.createElementNS(icon.namespaceURI,'path');
-    path.setAttribute('fill-rule','evenodd');
-    icon.appendChild(path);
+    const template = document.createElement('template');
+    template.innerHTML = '<svg class="da-control-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd"></path></svg>';
+    icon = template.content.firstElementChild;
     node.appendChild(icon);
   }
   icon.firstChild.setAttribute('d', RELAY_CONTROL_PATHS[kind]);
