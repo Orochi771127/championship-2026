@@ -62,7 +62,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
       const modes = [...document.querySelectorAll('.da-mode')].map(rect);
       return { selects: document.querySelectorAll('.da-root select').length, text: document.querySelector('.da-panel--select').innerText,
         modes, title: rect(document.querySelector('.da-panel--select .da-title')), head: rect(document.querySelector('.da-panel__head')),
-        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), entries: [...document.querySelectorAll('.da-seat .da-entry')].map((node) => node.dataset.entry),
+        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), entries: [...document.querySelectorAll('.da-seat .da-boost[data-entry]')].map((node) => node.dataset.entry),
         keys: [...document.querySelectorAll('.da-skill__key')].map((node) => node.textContent), resonance: Boolean(document.querySelector('.da-dock .cm-resonance-strip')),
         scroll: document.querySelector('.da-root').scrollWidth };
     });
@@ -109,7 +109,8 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     check('picking in the drawer fills the reserve seat and closes it', await page.$eval('.da-seat[data-seat="reserve"]', (node) => node.dataset.partner) === pick && pick !== before
       && await page.locator('.da-drawer:not([hidden])').count() === 0, { before, pick });
 
-    // Skill chips replace the loadout selects.
+    // Skill chips replace the loadout selects; the chosen seat's moves open under the tiles (2026-12-01).
+    await page.click('.da-seat[data-seat="first"]');
     await page.click('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"]');
     await page.waitForSelector('.da-seat-kit[data-seat="first"] .da-chips__choices');
     await page.evaluate(() => document.querySelector('.da-seat-kit[data-seat="first"] .da-chips__choices').scrollIntoView({ block: 'center' }));

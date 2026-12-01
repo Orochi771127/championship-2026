@@ -455,8 +455,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "KeyT" && gameMode === "RELAY") cycleControlMode();
     // Owner 2026-12-01 (「不顯示的自動鎖定…自己按著還是可以有指向」): a quick tap of a move key casts at the rival
     // (hidden auto-lock); held past HOLD_AIM_MS it casts toward the mouse when let go.
-    if (event.code in SKILL_KEYS) keyHold.set(event.code, { cast: SKILL_KEYS[event.code], t: performance.now() });
-    if (event.code === "KeyR") keyHold.set(event.code, { cast: "ult", t: performance.now() });
+    if (holdAimMode()) {
+      if (event.code in SKILL_KEYS) keyHold.set(event.code, { cast: SKILL_KEYS[event.code], t: performance.now() });
+      if (event.code === "KeyR") keyHold.set(event.code, { cast: "ult", t: performance.now() });
+    } else {
+      if (event.code in SKILL_KEYS) latch.cast = SKILL_KEYS[event.code];
+      if (event.code === "KeyR") latch.ult = true;
+    }
     if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
     // B taps the burst; holding it for the over-limit time calls the over-limit burst (AWAKENING_OVERDRIVE_20261109).
     if (event.code === "KeyB") { clearTimeout(burstKeyTimer); burstKeyTimer = setTimeout(() => { burstKeyTimer = null; latch.overLimit = true; }, OVER_LIMIT_RULES.holdMs); }
@@ -466,6 +471,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let burstKeyTimer = null;
   const HOLD_AIM_MS = 220;
   const keyHold = new Map();
+  // The hidden auto-lock and hold-to-aim belong to the 3v3 trial only.
+  function holdAimMode() { return gameMode === "RELAY" && typeof relayTrial !== "undefined" && relayTrial; }
   function releaseHold(code) {
     const hold = keyHold.get(code);
     if (!hold) return;
@@ -503,11 +510,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     pointer.x = (event.clientX - rect.left) / k; pointer.y = (event.clientY - rect.top) / k; pointer.mouse = true;
     if (touchActive) { touchActive = false; touch.hidden = true; root.dataset.input = 'mouse'; }
     if (event.button === 0) pointer.fire = true;
-    if (event.button === 2) keyHold.set("RMB", { cast: 0, t: performance.now() });
+    if (event.button === 2) { if (holdAimMode()) keyHold.set("RMB", { cast: 0, t: performance.now() }); else latch.cast = 0; }
     field.setPointerCapture?.(event.pointerId);
   }, { signal });
   field.addEventListener("pointerup", (event) => { if (event.button === 0) pointer.fire = false; if (event.button === 2) releaseHold("RMB"); }, { signal });
-  field.addEventListener("pointercancel", () => { pointer.fire = false; }, { signal });
+  field.addEventListener("pointercancel", () => { pointer.fire = false; keyHold.delete("RMB"); }, { signal });
 
   // Touch: two floating sticks (left half moves, right half aims and fires) and buttons.
   const moveStick = makeStick("da-stick--move"), aimStick = makeStick("da-stick--aim");
@@ -721,7 +728,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
     const kitMoves = activeKit?.moves ?? [];
     kitMoves.forEach((id, slot) => {
-      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = true; } }, signal);
+      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = holdAimMode() || !pointer.mouse; } }, signal);
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
@@ -730,7 +737,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       hudRefs.slots.push(node);
       kit.appendChild(node);
     });
-    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = true; } }, signal);
+    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = holdAimMode() || !pointer.mouse; } }, signal);
     hudRefs.ult.append(el("span", "da-slot__key", padFamily ? padPrompt("ult") : "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
     // Touch keys show the move's icon where one exists (Owner 2026-11-30: 「招式有圖示，為什麼不直接用圖示」); the name stays
@@ -1849,13 +1856,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
   async function startMatch({ spectator = false } = {}) {
-    // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field.
+    if (startingMatch || qualityReloading || signal.aborted) return;
+    startingMatch = true;
+    // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field -- after the
+    // guard, so a second tap while loading cannot change the field under the load already running.
     if (gameMode === "RELAY" && !campaign && typeof relayTrial !== "undefined" && relayTrial && RELAY_MAP_IDS.length > 1) {
       const others = RELAY_MAP_IDS.filter((id) => id !== relayArenaId);
       relayArenaId = others[Math.floor(Math.random() * others.length)];
     }
-    if (startingMatch || qualityReloading || signal.aborted) return;
-    startingMatch = true;
     if (typeof spectatorMode !== "undefined") {
       spectatorMode = Boolean(spectator) && gameMode === "RELAY" && !campaign;
       spectatorSpeed = 1;
@@ -2629,7 +2637,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const [cx, cy, size] = face;
       const k = 0.8 / size; // the head box fills 80 % of the tile
       const head = el("span", "da-head");
-      const img = Object.assign(el("img", "da-head__img"), { alt: "", src: hero.src, decoding: "async", draggable: false });
+      const img = Object.assign(el("img", "da-head__img"), { alt: "", src: hero.src, loading: "lazy", decoding: "async", draggable: false });
       img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
       img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
       img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
