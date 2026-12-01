@@ -24,11 +24,13 @@ test("title and password matches run the original personality wiring; the link b
 });
 
 test("the first skill waits by personality only under the personality wiring", () => {
-  assert.deepEqual(BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY, [5, 4, 2, 8, 3, 8, 3, 6]);
-  const hasty = battleAiOpeningSkillTicks({ field18: 2 }, true), calm = battleAiOpeningSkillTicks({ field18: 5 }, true);
-  assert.ok(hasty < BATTLE_AI_OPENING_SKILL_TICKS && calm > BATTLE_AI_OPENING_SKILL_TICKS);
+  assert.deepEqual(BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY, [5, 5, 5, 8, 5, 8, 5, 6]);
+  const calm = battleAiOpeningSkillTicks({ field18: 5 }, true), timid = battleAiOpeningSkillTicks({ field18: 7 }, true);
+  assert.ok(calm > timid && timid > BATTLE_AI_OPENING_SKILL_TICKS, "cautious personalities wait longer");
+  // Never earlier than the original five seconds (the battle's 3D effects are still loading before then).
+  for (let p = 0; p < 8; p++) assert.ok(battleAiOpeningSkillTicks({ field18: p }, true) >= BATTLE_AI_OPENING_SKILL_TICKS);
   assert.equal(battleAiOpeningSkillTicks({ field18: 0 }, true), BATTLE_AI_OPENING_SKILL_TICKS, "坦率 keeps the five seconds");
-  assert.equal(battleAiOpeningSkillTicks({ field18: 2 }, false), BATTLE_AI_OPENING_SKILL_TICKS, "baseline battles are unchanged");
+  assert.equal(battleAiOpeningSkillTicks({ field18: 5 }, false), BATTLE_AI_OPENING_SKILL_TICKS, "baseline battles are unchanged");
 });
 
 test("real-time clock: a partner with no plan fights by its personality; a chosen ノーマルアタック is kept", async () => {

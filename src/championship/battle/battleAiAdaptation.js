@@ -124,14 +124,16 @@ export function stepBattleAiLaunchPose(c, h, memo) {
 // tick at/after five seconds at the established 33513982/560190 Hz cadence.
 export const BATTLE_AI_OPENING_SKILL_TICKS = Math.ceil(5 * 33513982 / 560190);
 // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, 「差異也要明顯」): under the original
-// personality wiring (+0x18 set) the wait before that first skill follows the personality - 急躁 2 s, 熱血 / 大膽 3 s,
-// 任性 4 s, 坦率 5 s, 膽小 6 s, 悠閒 / 冷靜 8 s. Only when it is willing to spend; never energy, cost or damage.
-export const BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY = Object.freeze([5, 4, 2, 8, 3, 8, 3, 6]);
+// personality wiring (+0x18 set) a cautious personality waits longer before that first skill - 膽小 6 s, 悠閒 / 冷靜
+// 8 s; the rest keep the five seconds. Never earlier than five: a first skill at 2-4 s left the battle's 3D effects
+// unrendered for about 40 s in the full-map gate (the effects are still loading), so no personality may undercut it.
+// Only when it is willing to spend; never energy, cost or damage.
+export const BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY = Object.freeze([5, 5, 5, 8, 5, 8, 5, 6]);
 const ticksOf = (seconds) => Math.ceil(seconds * 33513982 / 560190);
 /** The opening-skill wait of a combatant, in battle ticks. */
 export function battleAiOpeningSkillTicks(combatant, personalityWired = false) {
   const s = BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY[combatant?.field18];
-  return personalityWired && Number.isFinite(s) ? ticksOf(s) : BATTLE_AI_OPENING_SKILL_TICKS;
+  return personalityWired && Number.isFinite(s) ? Math.max(BATTLE_AI_OPENING_SKILL_TICKS, ticksOf(s)) : BATTLE_AI_OPENING_SKILL_TICKS;
 }
 
 /** Called only at the existing legal decision gate, never from a new timer. */
