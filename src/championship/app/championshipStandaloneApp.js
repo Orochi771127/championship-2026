@@ -43,6 +43,7 @@ import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
 import {RELAY_ELEMENT_KITS} from '../modes/dataArena/dataArenaRelayKits.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
+import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
   TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX}
@@ -745,9 +746,39 @@ export function createChampionshipStandaloneApp({
     return entries.slice();
   }
 
+  // PARTNER_STATS_BUDGET_20261201 (real-time ranch, outside the tutorial): a partner's grade lifts its bounds and its
+  // training is held to 100 points (contracts/productPartnerStats.js). Reads see the rule at once; writes store it.
+  const partnerStatRulesOn=()=>realtime&&!tutorialBaseline;
+  const partnerStatCache=new WeakMap();
+  let partnerGradeState=undefined,partnerGradeKeys=new Map();
+  function partnerGradeEntry(instanceId){
+    if(partnerGradeState!==syncLevels){partnerGradeState=syncLevels;partnerGradeKeys=new Map();}
+    if(!partnerGradeKeys.has(instanceId)){const grade=partnerGradeOf(syncLevels,instanceId);
+      partnerGradeKeys.set(instanceId,{grade,key:grade?`${grade.grade}:${grade.q.join(',')}`:''});}
+    return partnerGradeKeys.get(instanceId);
+  }
+  function partnerStatProfile(instanceId,profile){
+    if(!profile||!partnerStatRulesOn())return profile;
+    const {grade,key}=partnerGradeEntry(instanceId),cached=partnerStatCache.get(profile);
+    if(cached&&cached.key===key)return cached.profile;
+    const ruled=applyPartnerStatRules(profile,grade),out=ruled===profile?profile:normalizeNativeIndividualProfile(ruled);
+    partnerStatCache.set(profile,{key,profile:out});partnerStatCache.set(out,{key,profile:out});
+    return out;
+  }
   function raisingNativeProfile(instanceId) {
-    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return creature.nativeProfile ?? null;
-    return raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null;
+    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return partnerStatProfile(instanceId,creature.nativeProfile ?? null);
+    return partnerStatProfile(instanceId,raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null);
+  }
+  /** Store the stat rules on every partner (a loaded save, or after grades change); only changed records are written. */
+  function applyPartnerStatRulesToAll(){
+    if(!partnerStatRulesOn()||!raising)return;
+    const ids=[...(creature?.creatureId&&raising.assignments?.[creature.creatureId]?[creature.creatureId]:[]),...raising.collection.map(entry=>entry.instanceId)];
+    for(const id of ids){
+      const raw=id===creature?.creatureId?creature?.nativeProfile:raising.collection.find(entry=>entry.instanceId===id)?.nativeProfile;
+      if(!raw)continue;
+      const ruled=partnerStatProfile(id,raw);
+      if(ruled!==raw)writeRaisingNativeProfile(id,ruled);
+    }
   }
 
   function publishRaising() {
@@ -756,6 +787,7 @@ export function createChampionshipStandaloneApp({
   }
 
   function writeRaisingNativeProfile(instanceId,profile,{markDirty=true}={}) {
+    profile=partnerStatProfile(instanceId,profile);
     registeredSpeciesValue = registerNativeBookSpecies(registeredSpeciesValue, profile.fields["000"]);
     const speciesId=`species-${String(profile.fields["000"]).padStart(3,"0")}`;
     if(instanceId===creature?.creatureId) creature=Object.freeze({...creature,speciesId,nativeProfile:profile});
@@ -2528,6 +2560,7 @@ export function createChampionshipStandaloneApp({
       if (!(realtimeLastMs <= realNowMs())) realtimeLastMs = realNowMs();
       syncRealtimeClock(realNowMs(), { rollForward: true });
     }
+    applyPartnerStatRulesToAll();
     raisingHand=null;raisingActors.clear();raisingAgeRemainder=0;
     instanceIdentity = candidate.identity;
     selectedCreatureId = null;
@@ -4950,6 +4983,8 @@ export function createChampionshipStandaloneApp({
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
+    /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
+    getPartnerTrainingPoints(instanceId){const fields=raisingNativeProfile(instanceId)?.fields;return fields?partnerTrainingPoints(fields):null;},
     /**
      * UNIFIED_MOVES_20261118: the Data Arena moves a partner may learn for the auto battle -- its element pool in the
      * arena (the moves that fill its arena kit, ultimate included) -- and the one it learned. Local battles only.
@@ -4978,7 +5013,7 @@ export function createChampionshipStandaloneApp({
       // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
       const index=Number(fields['000']);let generation=3;
       if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
-      return arenaPartnerProfile({fields,generation});
+      return arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
@@ -6739,7 +6774,8 @@ export function createChampionshipStandaloneApp({
           // LINE_FUSION_20261117: the grade's head start, inside the individual's own bounds, before the elite gain.
           const grade = huntGrades.get(entry.wildId) ?? null;
           if (grade) {
-            nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
+            // PARTNER_STATS_BUDGET_20261201: on the real-time ranch the grade lifts the bounds instead (applied when read).
+            if (!partnerStatRulesOn()) nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
             candidateSync = recordPartnerGrade(candidateSync ?? createSyncLevelState(), allocation.instanceId, grade);
           }
           if (instinct === 'ELITE') {

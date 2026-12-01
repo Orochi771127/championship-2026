@@ -38,6 +38,8 @@
 // counted here, so nothing is counted twice. Pure: numbers in, numbers out. Nothing is saved.
 
 import { deepFreeze } from "./championshipContracts.js";
+import { normalizePartnerGrade } from "./productLineFusion.js";
+import { GRADE_SHIFT_SHARE } from "./productPartnerStats.js";
 
 export const ARENA_PROFILE_RECORD = "CORE_LOOP_CONVERGENCE_20261130";
 
@@ -75,16 +77,21 @@ export function arenaStageBonus(generation) {
  * hold: it fights at its stage alone). `life`, `melee`, `ranged`, `speed` and `energy` multiply; `guard` divides
  * the damage taken. `raised` is the mean completion, for one glance on a card.
  */
-export function arenaPartnerProfile({ fields = null, generation = 3 } = {}) {
+export function arenaPartnerProfile({ fields = null, generation = 3, grade = null } = {}) {
   const stage = arenaStageBonus(generation);
   const completion = {};
   const factor = {};
+  // PARTNER_STATS_BUDGET_20261201: the grade is the individual's own values. Its bounds already sit higher, which the
+  // completion cannot see, so the 3v3 multiplies each stat by 1 + 0.15 x q / 100 as well (S about +13-15 %).
+  const q = normalizePartnerGrade(grade)?.q ?? null;
+  const individual = {};
+  for (const [i, stat] of ARENA_PROFILE_STATS.entries()) individual[stat.job] = 1 + (q ? GRADE_SHIFT_SHARE * q[i] / 100 : 0);
   for (const stat of ARENA_PROFILE_STATS) {
     const c = fields ? arenaStatCompletion({
       value: word(fields, stat.value), upper: word(fields, hex(0xa8 + stat.bound * 8)), lower: word(fields, hex(0xac + stat.bound * 8))
     }) : 0;
     completion[stat.id] = round4(c);
-    factor[stat.job] = 1 + stat.gain * c;
+    factor[stat.job] = (1 + stat.gain * c) * individual[stat.job];
   }
   return deepFreeze({
     stage: round4(stage),

@@ -123,7 +123,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const gen = RELAY_ROSTER.find((p) => p.speciesId === speciesId)?.generationIndex ?? 3;
     const given = Number(own.stage), stage = Number.isFinite(given) && given > 0 ? given : arenaStageBonus(gen);
     const n = (k, lo, hi, per = 1) => { const v = Number(own[k]) / per; return Number.isFinite(v) ? clamp(v, lo, hi) : 1; };
-    return { life: n("life", 1, 1.25, stage), melee: n("melee", 1, 1.25, stage), ranged: n("ranged", 1, 1.25, stage), guard: n("guard", 1, 1.2), energy: n("energy", 1, 1.15), speed: n("speed", 1, 1.15) };
+    // PARTNER_STATS_BUDGET_20261201: the grade (up to x1.18) rides on top of the raising.
+    return { life: n("life", 1, 1.48, stage), melee: n("melee", 1, 1.48, stage), ranged: n("ranged", 1, 1.48, stage), guard: n("guard", 1, 1.42), energy: n("energy", 1, 1.36), speed: n("speed", 1, 1.36) };
   };
   // The species layer of one body. A burst keeps the species it burst from: the approved burst rules already add its
   // power (damage x1.4 / x1.7 by tier, HP by the form's own curve), so the form's species numbers are not stacked on.
@@ -138,7 +139,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const walkScaleOf = (id) => {
     if (!pbRules) return 1;
     const v = Number(relaySpeedScale?.[id]);
-    return Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.15) : (profileOf(id)?.speed ?? 1);
+    return Number.isFinite(v) && v > 0 ? clamp(v, 1, 1.36) : (profileOf(id)?.speed ?? 1);
   };
   // ARENA_SPEED_RIVAL_20261201 (Owner 2026-12-01: 「速度快就可以閃招式」): the player's agility is its species walk times
   // its raised walk (trial rules only). A quicker fighter recharges its dash sooner, stays untouchable a little longer

@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: PARTNER_STATS_BUDGET_20261201 -->
+## 2026-12-01 — Partner stats: grade as individual values, a 100-point training budget, resistances train defence
+
+Owner: 「我本來是想說像寶可夢那樣，他們每一隻都有本身的個體質，然後都可以在訓練那個六角形…可能最多就100點吧…HP練滿然後相對應的另一個點數就會比較少」; 「資質當然就是越好的本身個體值更高」; on the proposals: single stat at most 50, existing partners scaled back proportionally, resistances folded into defence (all the recommended options), then 「你覺不錯也可以喔…玩起來是不是真的有感覺才是重要的」.
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch outside the tutorial (`src/championship/contracts/productPartnerStats.js`):
+
+- **Species** keeps its native bounds (recomputed from the species, never stored as truth by this rule).
+- **Grade = individual values.** Both bounds of each of the six stats move up by floor(0.15 × q / 100 × native upper) for that stat's quality q: C +0–5 %, B 5–10 %, A 10–13 %, S 13–15 %, UR 15–18 %, kept after full training. This replaces the 2026-11-17 head start on the real-time ranch. The 3v3 multiplies each stat by the same 1 + 0.15 × q / 100. Applied only to bounds the rule recognises (native, or native moved up together); reversible.
+- **Training budget.** A stat's training points are 50 × its share of its (shifted) range: at most 50 in one stat, 100 in all six. Above 100 every share is scaled by 100 / total (largest remainder first), so training one stat further takes from the others. Saves are scaled the same way when loaded.
+- **Resistances fold into defence.** On the real-time ranch every resistance gain also trains defence by the same amount; the cage card names 防禦上升 first. The −10 % element tag in the 3v3 comes with the next batch.
+
+Code: `productPartnerStats.js`, `src/championship/app/championshipStandaloneApp.js` (reads and writes go through the rule; the catch skips the old head start), `src/championship/raising/productTrainingPolicy.js` (`REALTIME_CAGE_PROGRAMS`), `src/championship/contracts/productArenaProfile.js`, `src/championship/presentation/cageUiArt.js`; test `tests/championship-partner-stats-budget-cases.mjs`.
+
 <!-- record-id: ARENA_SPEED_RIVAL_20261201 -->
 ## 2026-12-01 — 3v3: the rival stops copying the player's raising; speed becomes dodging
 
