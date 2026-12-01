@@ -43,12 +43,15 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
     const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
     return {width:innerWidth,height:innerHeight,canvas:rect(document.querySelector('.cm-data-arena-canvas')),
       controls:[...document.querySelectorAll('.da-tbtn,.da-hud__pause')].filter(n=>n.getBoundingClientRect().width>0).map(n=>({id:n.className,...rect(n)})),
+      buttons:[...document.querySelectorAll('.da-hud button,.da-touch button')].filter(n=>n.getBoundingClientRect().width>0)
+        .map(n=>({face:n.innerText.trim(),label:n.getAttribute('aria-label')||n.title})),
       vitals:__dataArenaQA.diagnostics().scene.overheadVitals,
       duplicate:[...document.querySelectorAll('.da-bar--energy,.da-bar--hp,.da-bar--boss,.da-mini__hp,.da-boss__pip-hp,.da-tbtn__reserve')].some(n=>n.getBoundingClientRect().width>0)};
    });
    const label=`${viewport.width}x${viewport.height}`;report.layouts.push(layout);
    check(label+' canvas fills the viewport',layout.canvas.w===viewport.width&&layout.canvas.h===viewport.height);
    check(label+' touch targets visible and inside viewport',layout.controls.length>=9&&layout.controls.every(c=>c.w>=44&&c.h>=44&&c.x>=0&&c.y>=0&&c.right<=layout.width&&c.bottom<=layout.height));
+   check(label+' controls show symbols with accessible labels',layout.buttons.every(b=>b.label&&!/\p{L}/u.test(b.face)));
    check(label+' fixed-size overhead vitals for both bodies only',!layout.duplicate&&layout.vitals.length===2&&layout.vitals.every(r=>r.width===42&&r.height===9&&r.hp>0&&r.tp>=0));
    await page.screenshot({path:path.join(output,label+'.png')});
   }
@@ -73,7 +76,7 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
   await page.waitForTimeout(900);
   check('release stops repeat attack',settled===await page.evaluate(()=>__dataArenaQA.events().filter(e=>e.type==='CAST_RELEASE'&&e.team==='player').length));
   await page.locator('.da-tbtn--s1').tap();await page.waitForTimeout(400);
-  check('skill tap shows numeric cooldown',/s$/.test(await page.locator('.da-tbtn--s1 .da-tbtn__meta').textContent()));
+  check('skill tap shows numeric cooldown',/^\d+$/.test(await page.locator('.da-tbtn--s1 .da-tbtn__meta').textContent()));
   await page.waitForTimeout(900);
   await page.locator('.da-tbtn--switch').tap();await page.waitForTimeout(350);
   check('separate switch button changes member',await page.evaluate(()=>__dataArenaQA.snapshot().relay.active===1));

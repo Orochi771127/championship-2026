@@ -140,6 +140,45 @@ function button(className, text, onClick, signal) {
   node.addEventListener("click", onClick, { signal });
   return node;
 }
+// Original single-colour contours for the live RELAY controls. Skill and reserve artwork keep their own images.
+const RELAY_CONTROL_PATHS = {
+  attack: 'M4 10V6l2-2 3 1 2-3 3 1 2-1 3 2 2 6-2 5-2 2v5H7v-5l-4-4V9l3 1 3 3 2-2-3-3-2 2z',
+  dash: 'M1 7h8l-2 2H1zm2 5h5l-2 2H2zm7-8h5l6 8-10 8H5l10-8z',
+  guard: 'M12 2l8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5zm0 4v12c3-2 5-4 5-8V7z',
+  power: 'M13 1l-9 13h6l-1 9 11-15h-7z M3 3l4 2-2 3z M19 16l4 1-4 3z',
+  burst: 'M12 2l8 8-3 2-5-5-5 5-3-2zm0 8l9 6-9 7-9-7zm0 4l-4 2 4 3 4-3z',
+  pause: 'M5 3h5v18H5zm9 0h5v18h-5z',
+  MANUAL: 'M6 13V7c0-2 3-2 3 0v5h1V4c0-2 3-2 3 0v8h1V6c0-2 3-2 3 0v7h1V9c0-2 3-2 3 0v7l-4 6H9l-6-8c-1-2 1-4 3-1z',
+  AUTO: 'M11 2h2v3h5l3 3v11l-3 2H6l-3-2V8l3-3h5z M6 10v4h4v-4zm8 0v4h4v-4zm-6 7v1h8v-1z',
+  COMMANDER: 'M3 4l6 3 3-5 4 5 5-3-2 12H5zm2 14h14v3H5z',
+  swap: 'M2 8l5-5v3h13v4H7v3zm20 8l-5 5v-3H4v-4h13v-3z',
+  stick: 'M12 1l3 4H9zm11 11l-4 3V9zM12 23l-3-4h6zM1 12l4-3v6zm11-5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
+  skill: 'M12 2l9 10-9 10-9-10zm0 6l-4 4 4 4 4-4z'
+};
+function relayControlGlyph(node, kind, label, readout = '') {
+  node.setAttribute('aria-label', label);
+  node.title ||= label;
+  // Older controls update their label via textContent. Keep their live feedback and paint the symbol above it.
+  for (const child of [...node.childNodes]) if (child.nodeType === 3) child.remove();
+  let icon = node.querySelector('.da-control-glyph');
+  if (!icon) {
+    icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('class','da-control-glyph');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    const path = document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('fill-rule','evenodd');
+    icon.appendChild(path);
+    node.appendChild(icon);
+  }
+  icon.firstChild.setAttribute('d', RELAY_CONTROL_PATHS[kind]);
+  node.dataset.glyph = kind;
+  if (readout) {
+    let badge = node.querySelector('.da-glyph-readout');
+    if (!badge) { badge = el('span','da-glyph-readout'); node.appendChild(badge); }
+    badge.textContent = readout;
+  } else node.querySelector('.da-glyph-readout')?.remove();
+}
 /** Cooldown share for the pie mask; past half a turn the second half shows. */
 function setCool(node, value) {
   node.style.setProperty("--cool", value);
@@ -583,8 +622,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   for (const [node, key] of [[switchButton, "switch1"], [switchButton2, "switch2"], [burstButton, "burst"], [guardTouchButton, "guard"], [tacticalTouchButton, "tactical"], [dashButton, "dash"], [surgeButton, "surge"], [rideButton, "ride"], [ultButton, "ult"], ...skillButtons.map((node, slot) => [node, slot])]) {
     const fire = press(key), aimed = key === "ult" || key === "tactical" || typeof key === "number";
     // The burst key: a tap bursts, a long press or a double tap goes over the limit (AWAKENING_OVERDRIVE_20261109).
-    if (key === "burst") bindOverLimitPress(node, { holdMs: OVER_LIMIT_RULES.holdMs, doubleTapMs: OVER_LIMIT_RULES.doubleTapMs,
-      ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } });
+    if (key === "burst") signal.addEventListener("abort", bindOverLimitPress(node, { holdMs: OVER_LIMIT_RULES.holdMs, doubleTapMs: OVER_LIMIT_RULES.doubleTapMs,
+      tapSlop: e => !campaign && gameMode === "RELAY" && e.pointerType === "touch" && !isPortrait() ? 12 : null,
+      ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } }), { once: true });
     else node.addEventListener("pointerdown", (event) => { event.preventDefault(); event.stopPropagation(); if (root.dataset.state === "PLAY") {
       if (aimed) held = { key, id: event.pointerId, ox: event.clientX, oy: event.clientY, aim: null }; else { fire(); tick(); }
       node.setPointerCapture?.(event.pointerId); node.classList.add("is-pressed"); } }, { signal });
@@ -867,6 +907,23 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.vignette = el("div", "da-vignette");
     hud.append(hudRefs.vignette, top, hudRefs.boss, hudRefs.tactical, hudRefs.banner, bottom);
     if (hudRefs.overLimit) hud.append(hudRefs.overLimit);
+    if (overheadVitals) {
+      for (const [node, kind, label] of [
+        [basicButton, 'attack', t('relay.touch.attack')], [guardTouchButton, 'guard', t('relay.guard')],
+        [dashButton, 'dash', t('touch.dash')], [ultButton, 'power', t('relay.touch.ult')],
+        [burstButton, 'burst', t('relay.touch.burst')], [pause, 'pause', t('hud.pause')],
+        [hudRefs.attack, 'attack', t('relay.touch.attack')], [hudRefs.burst, 'burst', t('relay.burst.button')],
+        [moveHint, 'stick', t('relay.touch.move')], [hudRefs.ult, 'power', moveName(activeKit?.ultimate ?? '')]
+      ]) relayControlGlyph(node, kind, label);
+      hudRefs.attack.title += ' (LMB)';
+      hudRefs.ult.title += ' (R)';
+      for (const [slot, node] of hudRefs.slots.entries()) {
+        node.setAttribute('aria-label', moveName(kitMoves[slot]));
+        node.title += ' (' + SLOT_KEYS[slot] + ')';
+        relayControlGlyph(node, 'skill', moveName(kitMoves[slot]));
+      }
+      for (const node of skillButtons) if (!node.hidden) relayControlGlyph(node, 'skill', node.getAttribute('aria-label'));
+    }
     hudCache.clear();
   }
   const hudCache = new Map();
@@ -947,13 +1004,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const cm = snap.controlMode ?? controlModePref;
         if (hudRefs.controlMode) {
           put('controlMode', hudRefs.controlMode, (node, mode) => {
-            node.textContent = padText(t(`relay.control.${mode}`), 'auto');
+            const label = padText(t(`relay.control.${mode}`), 'auto');
+            if (!campaign) relayControlGlyph(node, mode, label); else node.textContent = label;
             node.dataset.controlMode = mode;
           }, cm);
         }
         if (hudRefs.touchControlMode) {
           put('touchControlMode', hudRefs.touchControlMode, (node, mode) => {
-            node.textContent = t(`relay.control.${mode}`).replace(/\s+[A-Z]$/, "");
+            const label = t(`relay.control.${mode}`).replace(/\s+[A-Z]$/, "");
+            if (!campaign) relayControlGlyph(node, mode, label); else node.textContent = label;
             node.dataset.controlMode = mode;
           }, cm);
         }
@@ -964,7 +1023,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         put('guardBtn', hudRefs.guard, (node, val) => {
           node.classList.toggle('is-active', val === 'active');
           node.classList.toggle('is-cooling', val.startsWith('cd|'));
-          node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${padText(t('relay.guard'), 'guard')} ${Number(val.slice(3)).toFixed(1)}s` : padText(t('relay.guard'), 'guard');
+          if (!campaign) relayControlGlyph(node, 'guard', padText(t('relay.guard'), 'guard'), val.startsWith('cd|') ? Number(val.slice(3)).toFixed(1) : '');
+          else node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${padText(t('relay.guard'), 'guard')} ${Number(val.slice(3)).toFixed(1)}s` : padText(t('relay.guard'), 'guard');
         }, gKey);
         if (touchActive && guardTouchButton) {
           const gCool = p.guard.cooldown > 0 ? Math.min(1, Math.round((p.guard.cooldown / 3) * 40) / 40) : 0;
@@ -975,7 +1035,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             node.classList.toggle('is-cooling', st === 'cd');
             node.classList.toggle('is-ready', st === 'ready');
             const metaEl = node.querySelector('.da-tbtn__meta');
-            if (metaEl) metaEl.textContent = st === 'cd' ? `${Math.ceil(Number(cdStr))}s` : '';
+            if (metaEl) metaEl.textContent = st === 'cd' ? String(Math.ceil(Number(cdStr))) + (campaign ? 's' : '') : '';
           }, `${p.guard.active ? 'active' : p.guard.cooldown > 0 ? 'cd' : 'ready'}|${p.guard.cooldown}|${gCool}`);
         }
       }
@@ -1058,7 +1118,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for (const [key, node] of [['burstBtn', hudRefs.burst], ['tburst', burstButton]])
         put(key, node, (n, value) => { const [phase, fill] = value.split('|'); n.dataset.burst = phase; n.hidden = phase === 'none'; n.style.setProperty('--burst', fill);
           n.classList.toggle('is-ready', phase === 'READY'); }, `${burstState}|${burstFill}`);
-      if (!campaign) burstButton.hidden = !snap.kit.burstReady;
+      if (!campaign) {
+        burstButton.hidden = !snap.kit.burstReady;
+        hudRefs.burst.classList.toggle('da-unavailable', !snap.kit.burstReady);
+      }
       // The over-limit countdown, then the exhaustion it may end in.
       const overState = own?.phase === 'BURST' && own.overLimit ? 'over' : own?.phase === 'EXHAUSTED' ? 'exhausted' : 'none';
       const overLeft = overState === 'none' || !Number.isFinite(own.until) ? 0 : Math.max(0, Math.ceil(own.until - snap.time));
@@ -1070,7 +1133,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const cooldown = choosing ? 0 : snap.relay.switchCooldown;
       // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
       const label = cooldown > 0 ? `${padText(t('relay.switch'), 'switchPartner')} ${Math.ceil(cooldown)}s` : padText(t('relay.switch'), 'switchPartner');
-      put('switch', hudRefs.switch, text, label);
+      put('switch', hudRefs.switch, (node,v) => campaign ? text(node,v) : relayControlGlyph(node, 'swap', v, cooldown > 0 ? String(Math.ceil(cooldown)) : ''), label);
       put('switchChoose', hudRefs.switch, (node, v) => node.classList.toggle('is-choose', v), Boolean(choosing));
       const reserves = snap.relay.team
         .map((member, index) => ({ member, index }))
@@ -1105,7 +1168,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           node.classList.toggle('is-cooling', cooldown > 0 || downStr === '1');
           node.classList.toggle('is-choose', chooseStr === '1' && downStr !== '1');
           node.firstChild.textContent = nameStr;
-          node.querySelector('.da-tbtn__meta').textContent = metaStr;
+          if (!campaign) node.setAttribute('aria-label', [t('relay.switch'),nameStr,metaStr].filter(Boolean).join(' '));
+          node.querySelector('.da-tbtn__meta').textContent = campaign ? metaStr : metaStr === 'KO' ? '×' : metaStr.replace(/s$/, '');
           node.querySelector('.da-tbtn__reserve')?.style.setProperty('--reserve-hp', hpStr);
           // The switch key's round avatar: the partner's own body (artUrl carries its species).
           const avatar = node.querySelector('.da-tbtn__avatar');
@@ -1143,7 +1207,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("overheat", hudRefs.heat, (node, v) => { node.classList.toggle("is-overheat", v); node.firstChild.textContent = t(v ? "hud.overheat" : "hud.heat"); }, snap.laser.overheated);
     const dashReady = p.dashCharges > 0;
     const pips = "●".repeat(p.dashCharges) + "○".repeat(Math.max(0, p.dashMax - p.dashCharges));
-    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); node.textContent = `${t("hud.dash")}${padFamily ? ` ${padPrompt("dash")}` : ""} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
+    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); if (!campaign && gameMode === "RELAY") relayControlGlyph(node, "dash", t("hud.dash"), v.slice(2)); else node.textContent = `${t("hud.dash")}${padFamily ? ` ${padPrompt("dash")}` : ""} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
     const surgeShare = m.state === "DOWNED" ? 1 : m.surgeCooldown / m.surgeMax;
     put("surge", hudRefs.surge, (node, v) => { node.classList.toggle("is-cooling", v > 0); node.style.setProperty("--cool", v.toFixed(2)); }, Math.round(surgeShare * 50) / 50);
     const riding = p.state === "RIDING" || p.state === "MOUNTING";
@@ -1190,19 +1254,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
       // Touch discs: whole seconds while cooling, nothing when ready (TP shortage dims the disc instead of a number).
-      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? `${Math.ceil(move.cooldown)}s` : '');
+      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? String(Math.ceil(move.cooldown)) + (campaign ? 's' : '') : '');
     });
     const ultReady = gameMode === 'RELAY' ? kit.powerReady : kit.ult >= kit.ultMax;
-    if (gameMode === 'RELAY' && !campaign) ultButton.hidden = !ultReady;
+    if (gameMode === 'RELAY' && !campaign) {
+      ultButton.hidden = !ultReady;
+      hudRefs.ult.classList.toggle('da-unavailable', !ultReady);
+    }
     const ultMu = gameMode === 'RELAY' ? snap.relay?.matchups?.ultimate ?? null : null;
     const ultEff = ultMu?.effectiveness ?? 'NEUTRAL';
     const ultInRange = ultMu ? ultMu.inRange : true;
     const ultValue = `${gameMode === 'RELAY' ? Math.min(1, kit.energy / DATA_ARENA_RELAY.ultimateTp) : Math.round((kit.ult / kit.ultMax) * 40) / 40}|${ultReady ? 1 : 0}|${ultEff}|${ultInRange ? 1 : 0}`;
     if (gameMode === 'RELAY') {
       const meta = kit.ultimateCooldown > 0 ? `${Math.ceil(kit.ultimateCooldown)}s` : '80 TP';
-      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, meta);
+      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, campaign ? meta : kit.ultimateCooldown > 0 ? String(Math.ceil(kit.ultimateCooldown)) : String(DATA_ARENA_RELAY.ultimateTp));
       put('ultCooling', hudRefs.ult, (node, v) => node.classList.toggle('is-cooling', v), kit.ultimateCooldown > 0);
-      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? meta : '');
+      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? (campaign ? meta : String(Math.ceil(kit.ultimateCooldown))) : '');
       put('tultLabel', ultButton.firstChild, text, t('relay.touch.ult'));
       put('tultCooldown', ultButton, (node, value) => { setCool(node, value); node.classList.toggle('is-cooling', value > 0); }, Math.round(kit.ultimateCooldown / 12 * 50) / 50);
     }

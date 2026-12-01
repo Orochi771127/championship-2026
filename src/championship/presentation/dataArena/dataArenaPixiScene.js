@@ -60,6 +60,7 @@ const ROLE_HEIGHT = Object.freeze({ PLAYER: 78, MATE: 112, BOSS: 196, RIVAL: 96,
 const BEAM_ELEVATION = 22;
 // Optical size by species, measured on alpha-trimmed facing-right frames.
 // Applied once at view creation. The simulation and camera never read this table.
+const RELAY_FIELD_BODY_SCALE = 0.90;
 const RELAY_DISPLAY_SCALE = Object.freeze({
   'species-076': .90, 'species-132': .93, 'species-145': .90, 'species-154': .90,
   'species-165': .93, 'species-190': .88, 'species-196': .88, 'species-197': .90,
@@ -469,7 +470,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const hitTimes = new Map();
   const comboBeats = new Map();
   function createActorView(role, member, body) {
-    const displayScale = landscapeRelay ? RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1 : 1;
+    const displayScale = landscapeRelay ? RELAY_FIELD_BODY_SCALE * (RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1) : 1;
     const roleHeight = ROLE_HEIGHT[role] * displayScale;
     const container = new PIXI.Container({ label: `arena ${role}` });
     const shadow = new PIXI.Sprite(textures.shadow);

@@ -1846,7 +1846,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 /* Relay power calls occupy one measured HUD slot, outside the active lane. */
 .da-power-notice { width:max-content; min-width:min(100%, 7em); max-width:12em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  pointer-events:none; color:var(--ax-yellow,#ffdf83); font-size:12px; font-weight:800; line-height:16px; }
+  pointer-events:none; color:var(--ax-yellow,#ffdf83); font-size:calc(12px * var(--text-scale-hud, 1)); font-weight:800; line-height:16px; }
 .da-root[data-mode="RELAY"] .da-boss:has(.da-power-notice:not([hidden])) { grid-template-columns:auto max-content minmax(0,1fr) auto auto; }
 .da-power-notice:not([hidden]) + .da-boss__name { display:none; }
 .da-power-notice[hidden] { display:none; }
@@ -1868,8 +1868,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     --da-control-right: max(10px, env(safe-area-inset-right));
   }
   .da-root.da-root.da-standalone[data-mode="RELAY"][data-input="touch"] {
-    --unit: clamp(.84px, .1232vw, 1.12px);
-    --health-width: min(25vw, 216px);
+    --unit: clamp(.84px, calc(.1232 * var(--cm-vw, 1vw)), 1.12px);
+    --health-width: min(calc(25 * var(--cm-vw, 1vw)), 216px);
     & .da-touch__buttons .da-tbtn:is(.da-tbtn--basic,.da-tbtn--guard,.da-tbtn--dash,.da-tbtn--skill,.da-tbtn--ult,.da-tbtn--burst) {
       --size: max(44px, calc(var(--diameter) * var(--unit)));
       width: var(--size); height: var(--size); top: auto; left: auto;
@@ -1884,6 +1884,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
       isolation: isolate; border: 0; background: transparent; box-shadow: none; color: #201708; }
     & .da-tbtn--guard::before, & .da-tbtn--guard::after {
       content: ""; display: block; width: auto; height: auto; opacity: 1; position: absolute; inset: 0; z-index: -1; border-radius: 0;
+      transform: scale(.90);
       clip-path: polygon(50% 0, 96% 12%, 92% 60%, 79% 80%, 50% 100%, 21% 80%, 8% 60%, 4% 12%);
       background: #231a17;
     }
@@ -1895,7 +1896,13 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-tbtn--s3 { --across: 167; --up: 165; --diameter: 54; }
     & .da-tbtn--s4 { --across: 104; --up: 174; --diameter: 54; }
     & .da-tbtn--ult { --across: 308; --up: 117; --diameter: 58; }
-    & .da-tbtn--burst { --across: 302; --up: 40; --diameter: 56; }
+    & .da-touch__buttons .da-tbtn.da-tbtn--burst {
+      --across: 158; --up: 136; --diameter: 56;
+      right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
+    }
+    &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn.da-tbtn--burst {
+      left: auto; right: calc(var(--da-control-right) + var(--across) * var(--unit) - var(--size) / 2);
+    }
     & .da-touch__buttons .da-tbtn.is-cooling { transform: none; }
     & .da-touch__buttons .da-tbtn[hidden] { display: none; }
     & .da-tbtn--burst:not([hidden]) { display: grid; place-content: center; }
@@ -1918,7 +1925,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     display: block; position: absolute; top: max(6px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
     width: max-content; max-width: 30%; padding: 4px 10px; z-index: 3; pointer-events: none;
     color: #fff7d7; background: #17202e; border-block: 2px solid #ffca57; border-radius: 4px;
-    font: bold clamp(11px,1.6vw,16px)/1.15 system-ui; text-align: center;
+    font: bold calc(clamp(11px, 1.6 * var(--cm-vw, 1vw), 16px) * var(--text-scale-hud, 1))/1.15 system-ui; text-align: center;
   }
 }
 
@@ -1928,10 +1935,32 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 @media (orientation: landscape) {
   .da-root.da-standalone[data-mode="RELAY"][data-state="PLAY"] .da-tactical {
     top: max(7px, env(safe-area-inset-top)); right: max(70px, calc(env(safe-area-inset-right) + 70px));
-    left: auto; width: min(24vw, 180px); height: 18px; justify-items: end;
+    left: auto; width: min(calc(24 * var(--cm-vw, 1vw)), 180px); height: 18px; justify-items: end;
   }
   .da-root.da-standalone[data-mode="RELAY"] .da-tactical__line {
-    height: 18px; max-width: 100%; padding: 0 8px; gap: 4px; font-size: 10px;
+    height: 18px; max-width: 100%; padding: 0 8px; gap: 4px; font-size: calc(10px * var(--text-scale-hud, 1));
   }
   .da-root.da-standalone[data-mode="RELAY"] .da-tactical__line.da-over-fighter { visibility: hidden; }
+}
+
+/* Symbols belong to the match controls, with the existing localized names on their accessible labels. */
+.da-control-glyph { display: none; }
+.da-root.da-standalone[data-mode="RELAY"] {
+  & .da-control-glyph { display: block; pointer-events: none; width: 27px; height: 27px;
+    fill: currentColor; color: #202338; margin: auto; flex: none; }
+  & :is(.da-tbtn,.da-slot,.da-chip--attack) :is(.da-tbtn__label,.da-slot__name,.da-slot__key,.da-slot__range,.da-slot__eff,.da-attack__name,.da-attack__key) { display: none !important; }
+  & .da-tbtn .da-control-glyph { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 47%; height: 47%; z-index: 2; }
+  & .da-tbtn--basic .da-control-glyph, & .da-chip--attack .da-control-glyph { color: #fff; }
+  & .da-tbtn--dash .da-control-glyph { top: 39%; height: 40%; }
+  & .da-tbtn--dash .da-tbtn__meta { position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; }
+  & .da-tbtn--guard.is-cooling .da-control-glyph { opacity: .22; }
+  & .da-tbtn--guard.is-cooling .da-tbtn__meta { z-index: 3; }
+  & .da-tbtn--skill.has-icon .da-control-glyph, & .da-slot:has(> img)[data-glyph="skill"] .da-control-glyph,
+  & .da-slot--ult .cm-move-icon { display: none; }
+  & .da-hud__bottom .da-unavailable { visibility: hidden; }
+  & .da-glyph-readout { display: block; font-size: calc(10px * var(--text-scale-hud, 1)); line-height: 1; }
+  & .da-move-hint .da-control-glyph { width: 46%; height: 46%; color: #e4faff; opacity: .82; }
+  & .da-hud__mode .da-control-glyph, & .da-hud__pause .da-control-glyph { width: 24px; height: 24px; }
+  & .da-tbtn__adv { font-size: 0; }
 }

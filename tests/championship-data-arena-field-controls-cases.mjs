@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bindOverLimitPress } from '../src/championship/app/ui/overLimitPress.js';
 import { DATA_ARENA_RIVALS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
 import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
 import { createDataArenaCamera } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
@@ -377,4 +378,27 @@ test('wide shot includes the entire danger footprint plus a two-tile escape befo
   assert.equal(last.zoom,base);
   assert.ok(draw(null,{x:832,y:600,powerWeight:1}).zoom>base);
   assert.equal(draw(null,{x:832,y:600,powerWeight:0}).zoom,base);
+});
+
+test('moving across the burst key or dragging off it cannot consume a prepared tap', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const button = Object.assign(new EventTarget(), { style: { setProperty() {} }, classList: { add() {}, remove() {} } });
+  const calls = [];
+  const dispose = bindOverLimitPress(button, { holdMs: 600, doubleTapMs: 320, tapSlop: () => 12,
+    onStandard: () => calls.push('burst'), onOverLimit: () => calls.push('over') });
+  const touch = (type, x, id = 1) => button.dispatchEvent(Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: 200, button: 0 }));
+  touch('pointermove', 160);
+  touch('pointerup', 160);
+  touch('pointerdown', 160);
+  touch('pointermove', 190);
+  touch('pointermove', 160);
+  touch('pointerup', 160);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(calls, []);
+  touch('pointerdown', 160);
+  touch('pointerup', 160, 2);
+  touch('pointerup', 162);
+  t.mock.timers.tick(321);
+  assert.deepEqual(calls, ['burst']);
+  dispose();
 });
