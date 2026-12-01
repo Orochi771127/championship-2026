@@ -61,9 +61,17 @@ export function partnerStatShares(fields) {
   });
 }
 
-/** Training points of each stat (0..50) and their total, for the partner screen. */
+/** Training points of each stat (0..50) and their total, for the partner screen (largest remainder, so six stats
+ * at 16.67 read 17/17/17/17/16/16 = 100, never 102). */
 export function partnerTrainingPoints(fields) {
-  const points = partnerStatShares(fields).map((c) => Math.round(c * TRAINING_BUDGET.perStat));
+  const exact = partnerStatShares(fields).map((c) => c * TRAINING_BUDGET.perStat);
+  const total = Math.min(TRAINING_BUDGET.total, Math.round(exact.reduce((a, b) => a + b, 0)));
+  const points = exact.map(Math.floor);
+  let left = total - points.reduce((a, b) => a + b, 0);
+  for (const i of exact.map((v, i) => i).sort((a, b) => (exact[b] - points[b]) - (exact[a] - points[a]))) {
+    if (left <= 0) break;
+    if (points[i] < TRAINING_BUDGET.perStat) { points[i] += 1; left -= 1; }
+  }
   return deepFreeze({ points, total: points.reduce((a, b) => a + b, 0), budget: TRAINING_BUDGET.total, perStat: TRAINING_BUDGET.perStat });
 }
 
@@ -87,7 +95,9 @@ export function applyPartnerStatRules(profile, grade = null) {
     if (shift === curShift) return;
     const delta = shift - curShift, lower = native.lower + shift, upper = native.upper + shift;
     next[upperKey(i)] = upper >>> 0; next[lowerKey(i)] = lower >>> 0;
-    next[stat.key] = Math.max(lower, Math.min(upper, (next[stat.key] | 0) + delta)) >>> 0;
+    // A gachapon boost may sit above the upper bound: that excess is kept, never clamped away.
+    const excess = Math.max(0, (next[stat.key] | 0) - curUpper);
+    next[stat.key] = (Math.max(lower, Math.min(upper, (next[stat.key] | 0) - excess + delta)) + excess) >>> 0;
     if (stat.current) next[stat.current] = Math.max(0, Math.min(next[stat.key], (next[stat.current] | 0) + Math.max(0, delta))) >>> 0;
     changed = true;
   });
@@ -95,6 +105,7 @@ export function applyPartnerStatRules(profile, grade = null) {
   const total = shares.reduce((a, b) => a + b, 0) * TRAINING_BUDGET.perStat;
   if (total > TRAINING_BUDGET.total + 1e-9) {
     const scale = TRAINING_BUDGET.total / total;
+    const excessOf = GRADE_STATS.map((stat, i) => Math.max(0, (next[stat.key] | 0) - (next[upperKey(i)] | 0)));
     // Floor each stat to its unit, then hand the leftover units back largest remainder first while the total stays
     // within the budget (flooring alone loses up to a unit a stat).
     const plan = GRADE_STATS.map((stat, i) => {
@@ -108,9 +119,10 @@ export function applyPartnerStatRules(profile, grade = null) {
       p.offset += p.stat.unit;
       if (points() > TRAINING_BUDGET.total + 1e-9) p.offset -= p.stat.unit;
     }
-    for (const { stat, lower, span, offset } of plan) {
+    for (const { stat, i, lower, span, offset } of plan) {
       if (span <= 0) continue;
-      const value = lower + offset;
+      // The budget scales the trained share only; a gachapon boost above the upper bound rides on top untouched.
+      const value = lower + offset + excessOf[i];
       if (value !== (next[stat.key] | 0)) {
         next[stat.key] = value >>> 0;
         if (stat.current) next[stat.current] = Math.min(next[stat.current] | 0, value) >>> 0;

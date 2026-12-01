@@ -1325,11 +1325,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (attackerBody === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
       else if (rivalMirror) amount *= melee ? rivalMirror.melee : rivalMirror.ranged;
       if (target === player) amount /= profileOf(partner.id).guard;
+      else if (rivalMirror && isRival(target)) amount /= rivalMirror.guard;
       // PARTNER_STATS_BUDGET_20261201: a raised resistance takes up to 10 % off a hit of its two elements (the rival at
-      // its own raising share in all five).
+      // its own raising share in all five). On top of the guard, never instead of it.
       const axis = attackElement ? RESIST_AXIS_OF_ELEMENT[String(attackElement).toUpperCase()] : null;
       if (axis) amount *= 1 - ARENA_RESIST_CUT * (target === player ? (profileOf(partner.id).resist?.[axis] ?? 0) : isRival(target) && rivalMirror ? rivalMirror.completion : 0);
-      else if (rivalMirror && isRival(target)) amount /= rivalMirror.guard;
     }
     if (pbRules && attackerBody?.chain && actionId != null && (attackerBody.chain.linkActionId === actionId || (attackerBody.chain.count > 1 && attackerBody.chain.actionId === actionId)))
       amount *= CHAIN_RULES.proration[Math.min(CHAIN_RULES.proration.length, attackerBody.chain.count) - 1];
@@ -4742,7 +4742,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return { x: 0, y: 0 };
   }
   // A basic attack only fills time: the trial AI uses it when no move will be ready within a second.
-  const basicAllowed = (body) => !pbRules || !kitMoveIds(body).some((id) => (body.cooldowns[id] ?? 0) < 1 && body.energy >= (moveFor(id)?.energy ?? 0));
+  // ARENA_PERSONALITY_20261201: counted over the moves its personality will use and can afford by its own TP rule, so
+  // 任性 and 悠閒 fall back to the basic rather than stand idle.
+  const basicAllowed = (body) => !pbRules || !personaMoves(body).some((id) => (body.cooldowns[id] ?? 0) < 1 && body.energy >= (moveFor(id)?.energy ?? 0)
+    && (body.energy ?? 0) - (moveFor(id)?.energy ?? 0) >= personaOf(body).tpFloor * DATA_ARENA_RELAY.tpMax);
   function computePlayerAutoInput(rawInput) {
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;

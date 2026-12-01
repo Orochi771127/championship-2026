@@ -123,10 +123,20 @@ export function stepBattleAiLaunchPose(c, h, memo) {
 // asset waits, hitstop and exclusive presentations. 300 ticks is the first
 // tick at/after five seconds at the established 33513982/560190 Hz cadence.
 export const BATTLE_AI_OPENING_SKILL_TICKS = Math.ceil(5 * 33513982 / 560190);
+// BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, 「差異也要明顯」): under the original
+// personality wiring (+0x18 set) the wait before that first skill follows the personality - 急躁 2 s, 熱血 / 大膽 3 s,
+// 任性 4 s, 坦率 5 s, 膽小 6 s, 悠閒 / 冷靜 8 s. Only when it is willing to spend; never energy, cost or damage.
+export const BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY = Object.freeze([5, 4, 2, 8, 3, 8, 3, 6]);
+const ticksOf = (seconds) => Math.ceil(seconds * 33513982 / 560190);
+/** The opening-skill wait of a combatant, in battle ticks. */
+export function battleAiOpeningSkillTicks(combatant, personalityWired = false) {
+  const s = BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY[combatant?.field18];
+  return personalityWired && Number.isFinite(s) ? ticksOf(s) : BATTLE_AI_OPENING_SKILL_TICKS;
+}
 
 /** Called only at the existing legal decision gate, never from a new timer. */
-export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng}) {
-  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < BATTLE_AI_OPENING_SKILL_TICKS
+export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng, personalityWired = false}) {
+  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < battleAiOpeningSkillTicks(combatant, personalityWired)
     || combatant.statusCode || combatant.pendingField24 > 0 || combatant.currentHp <= 0) return null;
   // A willingness-to-spend adaptation, NOT extra energy. Native initialization
   // still rechecks and charges the exact cost and owns target/range/locks/hits.

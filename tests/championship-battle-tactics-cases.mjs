@@ -30,11 +30,11 @@ async function qaSaveApp(){
   return {app,data,make};
 }
 
-test('the stored plan keeps only the two non-default rows of a well-formed id',()=>{
+test('the stored plan keeps the three menu rows of a well-formed id (an explicit 1 too: BATTLE_PERSONALITY_20261201)',()=>{
   assert.equal(BATTLE_TACTIC_DEFAULT,1);
   assert.deepEqual(normalizeBattleTactics({'championship:2026:instance:0001':0,'championship:2026:instance:0002':2,
     'championship:2026:instance:0003':1,'championship:2026:instance:0004':3,'championship:2026:instance:0005':'2','bad id':0}),
-    {'championship:2026:instance:0001':0,'championship:2026:instance:0002':2});
+    {'championship:2026:instance:0001':0,'championship:2026:instance:0002':2,'championship:2026:instance:0003':1});
   for(const value of [null,undefined,[],'x',7])assert.deepEqual(normalizeBattleTactics(value),{});
 });
 

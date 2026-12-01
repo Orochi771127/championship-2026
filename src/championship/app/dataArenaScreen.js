@@ -1370,6 +1370,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
           audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 }); break;
         case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
+        // A rival swapping mid-fight names the incoming temper too (ARENA_PERSONALITY_20261201).
+        case 'RELAY_RIVAL_SWITCH': rivalTemper(); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
         // Burst evolution (2026-11-02): the call-out names the form.
@@ -1917,7 +1919,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
     const makeConfig = (rivalBoostPercent) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
       controlMode: (typeof spectatorMode !== "undefined" && spectatorMode) ? "AUTO" : (gameMode === "RELAY" && typeof controlModePref !== "undefined" ? controlModePref : "MANUAL"),
-      aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = arenaAiDifficulty()) : "normal",
+      // The rank-led band is for the trial rules; the classic relay keeps its old "normal".
+      aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = typeof relayTrial !== "undefined" && relayTrial ? arenaAiDifficulty() : "normal") : "normal",
       aiSettings: gameMode === "RELAY" && typeof aiSettingsPref !== "undefined" ? { ...aiSettingsPref } : null,
       tacticalArt: gameMode === "RELAY" && typeof tacticalArtPref !== "undefined" ? tacticalArtPref : null,
       moveSystem: gameMode === "RELAY" && typeof moveSystemPref !== "undefined" ? moveSystemPref : "legacy",

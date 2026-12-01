@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: BATTLE_PERSONALITY_20261201 -->
+## 2026-12-01 — Personality in the ordinary auto battle
+
+Owner: 「這些要影響一般對戰」, then 「做完記得要在自我審查一下，沒問題就推送合併到正式服」.
+
+The training budget, the grade shift and the defence from resistance cages already reach the ordinary auto battle through the individual's own stats. For personality, the original already holds traced wiring (2026-10-05, `battleRosterSource.originalPersonalityFields`): personality picks the target selector and the temper threshold, and policy 3 takes each personality's AI profile (`BATTLE_PERSONALITY_POLICY_PROFILE`: 任性 急躁 大膽 special first, 悠閒 冷靜 support first, 坦率 熱血 膽小 normal). It ran in Free and Practice battles only.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- Title matches and password matches now run that original wiring too (`personalityPolicy` ORIGINAL; `?battlePolicy=baseline` still compares). The link battle keeps the baseline, since both ends must agree.
+- Real-time clock: a partner whose player set no plan fights with its personality's plan from that table. The match pick, a ranch drill and the saved plan still come first; a chosen ノーマルアタック is now saved, so the personality never overrides it. The automatic cage habit (CAGE_ECO) no longer sets the plan. The native clock keeps the old default.
+- The improved AI's first skill waits by personality under that wiring: 急躁 2 s, 熱血 / 大膽 3 s, 任性 4 s, 坦率 5 s, 膽小 6 s, 悠閒 / 冷靜 8 s. No energy, cost, damage or timer of the original changes.
+- Measured with `node scripts/qa/battle-personality-measure.mjs` (Practice, same species, stats and seeds): the support-first 悠閒 and 冷靜 make 11–13 attacks a match against 22–40 and their matches run 50–60 % longer; 大膽 attacks most (40).
+
+Self-review of the 2026-12-01 batches (an independent reviewer read the diffs) found and fixed: the 3v3 resistance cut had detached the rival's guard division; the classic relay's difficulty had followed the rank; 任性 / 悠閒 could stand idle (the basic now counts only moves they will use); a rival swap did not name its temper; a gachapon boost above the upper bound could be scaled away (it now rides on top); the main partner could fight before its grade shift was stored (every read goes through the rule); the points readout could show 102.
+
+Code: `src/championship/app/main.js`, `championshipStandaloneApp.js`, `championshipStandaloneSave.js`, `src/championship/battle/battleAiAdaptation.js`, `battleSession.js`; tests `tests/championship-battle-personality-plan-cases.mjs`, `tests/championship-battle-tactics-cases.mjs`.
+
 <!-- record-id: ARENA_PERSONALITY_20261201 -->
 ## 2026-12-01 — 3v3: personality is a play style; no difficulty chips; resistances cut their elements
 

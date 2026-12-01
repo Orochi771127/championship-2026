@@ -103,6 +103,7 @@ import {
   renameEnclosedCreature
 } from "./championshipRaisingProduction.js";
 import { deserializeChampionshipModernSave, normalizeBattleTactics, BATTLE_TACTIC_DEFAULT, createChampionshipSaveId } from "./championshipStandaloneSave.js";
+import { BATTLE_PERSONALITY_POLICY_PROFILE } from "./battleRosterSource.js";
 import { normalizePartnerTendencies, resolveEffectiveBattleTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
 import { ranchEcologyType } from "../cage/ranchEcology.js";
 import { createChampionshipPersistentSavePort } from "./ChampionshipPersistentSavePort.js";
@@ -439,12 +440,21 @@ export function createChampionshipStandaloneApp({
   let battleTactics={};
   let trainingTendencies={};
   const matchTacticOverrides=new Map();
+  // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, real-time clock): a partner with no plan of its
+  // own fights by its personality, through the original's own table (battleRosterSource BATTLE_PERSONALITY_POLICY_PROFILE:
+  // 任性 急躁 大膽 special first, 悠閒 冷靜 support first, the rest normal). The player's own choices still come first: the
+  // match pick, a ranch drill, then the saved plan. The cage habit (CAGE_ECO) no longer overrides the personality.
+  function personalityBattlePlan(instanceId){
+    const p=raisingNativeProfile(instanceId)?.fields?.['018'];
+    return Number.isInteger(p)&&p>=0&&p<BATTLE_PERSONALITY_POLICY_PROFILE.length?BATTLE_PERSONALITY_POLICY_PROFILE[p]:BATTLE_TACTIC_DEFAULT;
+  }
   function effectiveBattleTactic(instanceId){
+    const tendency=trainingTendencies[instanceId]??null;
     return resolveEffectiveBattleTactic({
       manualTactic:matchTacticOverrides.has(instanceId)?matchTacticOverrides.get(instanceId):null,
-      trainingTendency:trainingTendencies[instanceId]??null,
+      trainingTendency:realtime&&tendency?.source!=='RANCH_DRILL'?null:tendency,
       legacyTactic:Object.hasOwn(battleTactics,instanceId)?battleTactics[instanceId]:null,
-      defaultTactic:BATTLE_TACTIC_DEFAULT
+      defaultTactic:realtime?personalityBattlePlan(instanceId):BATTLE_TACTIC_DEFAULT
     });
   }
   function shapePartnerTendencyFromCage(instanceId,cageDefinitionIndex){
@@ -1406,7 +1416,7 @@ export function createChampionshipStandaloneApp({
   // The level is read from the save and, once per rebirth, cut to 30 %. A
   // battle copy of the individual carries the boost; finishMatch takes it off.
   function syncState(){return syncLevels??(syncLevels=createSyncLevelState());}
-  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function syncLevelOf(instanceId){
     const rebirths=Math.max(0,((syncProfileOf(instanceId)?.narrowFields?.['03c']??0)<<24)>>24);
     const seen=normalizeSyncLevels(syncLevels).partners[instanceId]?.rebirths??0;
@@ -1654,7 +1664,7 @@ export function createChampionshipStandaloneApp({
   // Every pull, synthesis or item use is one durable save before it is shown,
   // the same rule as a playtest cage purchase: no prize exists until it is saved.
   function gachaState(){return cyberGacha??(cyberGacha=grantGachaWelcome(null).state);}
-  function gachaProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function gachaProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function gachaShopCandidate(){
     return createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
@@ -2052,7 +2062,7 @@ export function createChampionshipStandaloneApp({
   // A 成熟期 partner earns burst forms by the former evolution conditions or by an SSR/UR metal; the record is
   // saved under progression.burstEvolution. A partner saved as a former 覺醒體/究極體 returns to its 成熟期.
   function burstState(){return burstEvolution??(burstEvolution=withBurstMigrated(createBurstEvolutionState()));}
-  function partnerProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function partnerProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   /** The egg a new game starts with, before it is ever reborn (it hatches in 30 s; time/realtimeClock.js). */
   function isStarterEgg(id,profile){return id===creature?.creatureId&&(profile?.fields?.['000']??8)<8&&((((profile.narrowFields?.['03c']??0)<<24)>>24)===0);}
   function partnerIds(){return [...new Set([...(creature?.creatureId?[creature.creatureId]:[]),...(raising?.collection??[]).map(e=>e.instanceId)])];}
@@ -5302,7 +5312,7 @@ export function createChampionshipStandaloneApp({
     getTacticPracticeTp(instanceId){
       requireSession();
       let profile=null;
-      try{profile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);}catch{profile=null;}
+      try{profile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);}catch{profile=null;}
       const f=profile?.fields;
       return f&&Number.isFinite(f['054'])&&Number.isFinite(f['05c'])?Object.freeze({current:f['054'],max:f['05c']}):null;
     },
@@ -5860,7 +5870,8 @@ export function createChampionshipStandaloneApp({
       if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
       matchTacticOverrides.set(instanceId,tactic);
       const next={...battleTactics};
-      if(tactic===BATTLE_TACTIC_DEFAULT)delete next[instanceId];else next[instanceId]=tactic;
+      // On the real-time clock a chosen ノーマルアタック is kept too, so the personality never overrides it.
+      if(tactic===BATTLE_TACTIC_DEFAULT&&!realtime)delete next[instanceId];else next[instanceId]=tactic;
       battleTactics=normalizeBattleTactics(next);savePort.markDirty();
       return Object.freeze({ok:true,instanceId,tactic});
     },
@@ -5978,7 +5989,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const {championshipPasswordProfileAdmission}=await loadPasswordBattle();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         return Object.freeze({...entry,admission:championshipPasswordProfileAdmission(nativeProfile)});
       });
     },
@@ -5994,7 +6005,7 @@ export function createChampionshipStandaloneApp({
       const owned=new Set(this.getRaisingInstances().map(entry=>entry.instanceId)),profiles=[];
       for(const instanceId of instanceIds){
         const nativeProfile=!owned.has(instanceId)?null
-          :instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+          :instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         const admission=championshipPasswordProfileAdmission(nativeProfile);
         if(!admission.ok)return admission;
         profiles.push(nativeProfile);
@@ -6056,7 +6067,7 @@ export function createChampionshipStandaloneApp({
     async getBattlePartyCandidates(recordIndex) {
       const {battlePartyAdmission}=await loadBattleParty();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         // BATTLE_STYLE_V1 (2026-11-16): 攻擊／技能／支援, read from the species' moves and its two special skills.
         return Object.freeze({...entry,tactic:this.getBattleTactic(entry.instanceId),battleStyle:battleStyleOfProfile(nativeProfile),
           admission:battlePartyAdmission(nativeProfile,recordIndex,{burstForms:partnerBurstForms(entry.instanceId)})});
@@ -6266,7 +6277,7 @@ export function createChampionshipStandaloneApp({
         const entry=candidates.find(c=>c.instanceId===instanceId);
         if(!entry)return {ok:false,reason:'UNKNOWN_INDIVIDUAL',message:'選擇的拍檔已不在目前名冊。'};
         if(!entry.admission.ok)return entry.admission;
-        const nativeProfile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+        const nativeProfile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         buildOwnedBattleCreature({instanceId,nativeProfile});
         // A 成熟期 admitted to a 覺醒體/究極體 match bursts into the form that admitted it.
         const fitting=nativeBattleQualification(nativeProfile,condition)?null:burstFormFitting(nativeProfile,condition,partnerBurstForms(instanceId));

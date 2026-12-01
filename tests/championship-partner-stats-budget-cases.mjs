@@ -93,3 +93,17 @@ test("the 3v3 sees the grade: the same raising fights harder on an S than on a C
   assert.ok(Math.abs(s.life / c.life - 1.15) < 1e-3 && Math.abs(s.speed / c.speed - 1.15) < 1e-3);
   assert.deepEqual(arenaPartnerProfile({ fields, generation: 3 }), c, "no grade reads as quality 0");
 });
+
+test("review fixes: a gachapon boost above the upper bound survives the shift and the budget; the readout never tops 100", () => {
+  const base = applyPartnerStatRules(raised(fresh(121), [1, 0, 1, 0, 0, 0]));
+  const upper = base.fields["0b8"]; // attack's upper bound (0xa8 + 2 * 8)
+  const boosted = { ...base, fields: { ...base.fields, "060": upper + 7 } };
+  const over = raised(base, [1, 0, 1, 0, 0, 0.6]); // 130 points
+  const ruled = applyPartnerStatRules({ ...over, fields: { ...over.fields, "060": over.fields["0b8"] + 7 } });
+  assert.equal(ruled.fields["060"] - applyPartnerStatRules(over).fields["060"], 7, "the +7 boost rides on top after the budget scaled");
+  const s = applyPartnerStatRules(boosted, grade("S", 100));
+  assert.equal(s.fields["060"] - s.fields["0b8"], 7, "and after the grade shift");
+  const even = applyPartnerStatRules(raised(fresh(121), Array(6).fill(1 / 3)));
+  const readout = partnerTrainingPoints(even.fields);
+  assert.ok(readout.total <= 100 && readout.points.every((p) => p <= 50), readout.points.join("/"));
+});
