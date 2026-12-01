@@ -58055,7 +58055,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "4441b8ac4ff129c576b918f271d2506406397dc4da562a51b2e9493f10cd73a9"
+        "sha256": "0655cd14d7278de8154cc800cae57b750a46f3221b69a71923d338b931a5e528"
       },
       {
         "path": "src/championship/app/daylightSkin.css",
@@ -59327,7 +59327,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "2e85793a76cfae2c1b73d898e5db5d6444c0926691b5cbb1e1e49a50005de08d"
+        "sha256": "bbefcb8d26b83159d995611f2b0970c0c36957869dbba7fdd8a6c92f1325c29e"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",

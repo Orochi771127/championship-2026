@@ -452,8 +452,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "Space" || event.code.startsWith("Shift") || event.code === "Tab") latch.dash = true;
     if (event.code === "KeyG") latch.guard = true;
     if (event.code === "KeyT" && gameMode === "RELAY") cycleControlMode();
-    if (event.code in SKILL_KEYS) latch.cast = SKILL_KEYS[event.code];
-    if (event.code === "KeyR") latch.ult = true;
+    // Owner 2026-12-01 (「不顯示的自動鎖定…自己按著還是可以有指向」): a quick tap of a move key casts at the rival
+    // (hidden auto-lock); held past HOLD_AIM_MS it casts toward the mouse when let go.
+    if (event.code in SKILL_KEYS) keyHold.set(event.code, { cast: SKILL_KEYS[event.code], t: performance.now() });
+    if (event.code === "KeyR") keyHold.set(event.code, { cast: "ult", t: performance.now() });
     if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
     // B taps the burst; holding it for the over-limit time calls the over-limit burst (AWAKENING_OVERDRIVE_20261109).
     if (event.code === "KeyB") { clearTimeout(burstKeyTimer); burstKeyTimer = setTimeout(() => { burstKeyTimer = null; latch.overLimit = true; }, OVER_LIMIT_RULES.holdMs); }
@@ -461,13 +463,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "KeyC") { if (gameMode === "RELAY") latch.switchPartner = relayTrial ? Number(switchButton2.dataset.targetSlot || 0) || "second" : "second"; else latch.ride = true; }
   }, { signal, capture: true });
   let burstKeyTimer = null;
+  const HOLD_AIM_MS = 220;
+  const keyHold = new Map();
+  function releaseHold(code) {
+    const hold = keyHold.get(code);
+    if (!hold) return;
+    keyHold.delete(code);
+    if (root.dataset.state !== "PLAY") return;
+    if (hold.cast === "ult") latch.ult = true; else latch.cast = hold.cast;
+    latch.castAuto = performance.now() - hold.t < HOLD_AIM_MS || !pointer.mouse;
+  }
   window.addEventListener("keyup", (event) => {
     keys.delete(event.code);
+    releaseHold(event.code);
     if (event.code === "KeyB" && burstKeyTimer) { clearTimeout(burstKeyTimer); burstKeyTimer = null; latch.burst = true; }
   }, { signal, capture: true });
   window.addEventListener("blur", releaseInputs, { signal });
   function releaseInputs() {
-    keys.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, { dash:false, guard:false, tactical:false, surge:false, ride:false, cast:null, ult:false, castAuto:false, castAim:null, switchPartner:false, burst:false, overLimit:false }); held = basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
+    keys.clear(); keyHold.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, { dash:false, guard:false, tactical:false, surge:false, ride:false, cast:null, ult:false, castAuto:false, castAim:null, switchPartner:false, burst:false, overLimit:false }); held = basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
     basicPointerId = null;
     for (const node of touch.querySelectorAll('.is-pressed')) node.classList.remove('is-pressed');
     for (const knob of touch.querySelectorAll(".da-stick")) knob.hidden = true;
@@ -489,10 +502,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     pointer.x = (event.clientX - rect.left) / k; pointer.y = (event.clientY - rect.top) / k; pointer.mouse = true;
     if (touchActive) { touchActive = false; touch.hidden = true; root.dataset.input = 'mouse'; }
     if (event.button === 0) pointer.fire = true;
-    if (event.button === 2) latch.cast = 0;
+    if (event.button === 2) keyHold.set("RMB", { cast: 0, t: performance.now() });
     field.setPointerCapture?.(event.pointerId);
   }, { signal });
-  field.addEventListener("pointerup", (event) => { if (event.button === 0) pointer.fire = false; }, { signal });
+  field.addEventListener("pointerup", (event) => { if (event.button === 0) pointer.fire = false; if (event.button === 2) releaseHold("RMB"); }, { signal });
   field.addEventListener("pointercancel", () => { pointer.fire = false; }, { signal });
 
   // Touch: two floating sticks (left half moves, right half aims and fires) and buttons.
@@ -707,7 +720,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
     const kitMoves = activeKit?.moves ?? [];
     kitMoves.forEach((id, slot) => {
-      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = !pointer.mouse; } }, signal);
+      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = true; } }, signal);
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
@@ -716,7 +729,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       hudRefs.slots.push(node);
       kit.appendChild(node);
     });
-    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = !pointer.mouse; } }, signal);
+    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = true; } }, signal);
     hudRefs.ult.append(el("span", "da-slot__key", padFamily ? padPrompt("ult") : "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
     // Touch keys show the move's icon where one exists (Owner 2026-11-30: 「招式有圖示，為什麼不直接用圖示」); the name stays

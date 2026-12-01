@@ -1242,6 +1242,17 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (d < bestD && hasSight(caster.x, caster.y, target.x, target.y)) { best = target; bestD = d; }
     }
     if (best) return { x: best.x, y: best.y, target: best };
+    // Owner 2026-12-01 (「不顯示的自動鎖定，招式都會往敵方來施放」): in 3v3 an auto-aimed move always goes at the
+    // nearest living foe, out of range or behind cover too, instead of wherever the fighter faces. Nothing is drawn.
+    if (relayMode) {
+      let foe = null, foeD = Infinity;
+      for (const target of targetsFor(caster.team)) {
+        if ((target.hp ?? 1) <= 0) continue;
+        const d = distance(target.x, target.y, caster.x, caster.y);
+        if (d < foeD) { foe = target; foeD = d; }
+      }
+      if (foe) return { x: foe.x, y: foe.y, target: foe };
+    }
     const angle = caster === player ? laser.angle : caster.facing >= 0 ? 0 : Math.PI;
     return { x: caster.x + Math.cos(angle) * 200, y: caster.y + Math.sin(angle) * 200, target: null };
   }

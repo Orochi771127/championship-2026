@@ -744,3 +744,11 @@ test("trial pace: a kiter backs off, windups are stretched per move, a release h
   for (let f = 0; f < 30; f++) c3.sim.step({ moveX: 0, moveY: 0 });
   assert.ok(c3.P.x - x0 < 170, `the dash covers about 135 px (${(c3.P.x - x0).toFixed(0)})`);
 });
+
+// Owner 2026-12-01 (「不顯示的自動鎖定」): an auto-aimed move in 3v3 goes at the rival even out of range or behind cover.
+test("3v3 auto-aim locks onto the rival out of range too (nothing drawn)", () => {
+  const ctx = fight(); stage(ctx, 600);
+  const aim = ctx.sim.autoAimPoint(120); // far shorter than the 600 px gap
+  assert.equal(aim.locked, true, "locked although the rival is out of that range");
+  assert.ok(Math.abs(aim.x - ctx.R.x) < 1 && Math.abs(aim.y - ctx.R.y) < 1, "aimed at the rival");
+});
