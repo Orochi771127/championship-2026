@@ -190,12 +190,21 @@ async function checkArena(page,label,checks){
  await page.locator('.da-panel--select').waitFor();
  await page.locator('.da-panel--select .da-btn--primary').click();
  await page.locator('.da-panel--brief .da-btn--primary').click();
+ const viewport=page.viewportSize(),portrait=viewport.height>viewport.width;
+ if(portrait){
+  await page.waitForFunction(()=>window.__dataArenaQA?.state()==='ROTATE');
+  assert.equal(await page.evaluate(()=>window.__dataArenaQA.snapshot()),null);
+  await shot(page,`${label}-arena-rotate`);
+  await page.setViewportSize({width:viewport.height,height:viewport.width});
+  checks.push('portrait team selection waits for landscape with no running match');
+ }
  await page.waitForFunction(()=>window.__dataArenaQA?.state()==='PLAY'&&window.__dataArenaQA.snapshot().time>0.75,null,{timeout:120000});
  const diagnostic=await page.evaluate(()=>window.__dataArenaQA.diagnostics());
  assert.equal(diagnostic.frameFault,null);assert.ok(diagnostic.bundles.length>0);
- await shot(page,`${label}-arena`);checks.push('normal Data Arena selection/briefing/PLAY loads selected actor bundles without frame faults');
+ await shot(page,portrait?`${label}-arena-landscape`:`${label}-arena`);checks.push('normal Data Arena selection/briefing/PLAY loads selected actor bundles without frame faults');
  await page.locator('.da-hud__pause').click();await page.locator('.da-panel--pause .da-btn--quiet').click();
  await screen(page,'BATTLE_SELECT');assert.equal(await page.locator('.da-root').count(),0);
+ if(portrait)await page.setViewportSize(viewport);
  await page.locator('.cm-vs5-exit:visible').click();await ranchReady(page);
 }
 
