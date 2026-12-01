@@ -46,14 +46,17 @@ test("manual play is untouched: the player's own personality changes nothing it 
 });
 
 test("auto play: 任性 keeps to its two favourite moves; the difference in where hot-blooded and timid fighters stand is plain", () => {
-  const moves = (p) => {
-    const s = sim({ controlMode: "AUTO", relayPersonalities: all(p) }); const used = new Set(); let was = false;
-    for (let f = 0; f < 60 * 40; f++) { s.step({}); const P = s.getState().player; for (const r of s.getState().rivals) r.persona = null;
-      if (P.cast && !was && P.kit?.moves) used.add(P.cast.moveId ?? P.cast.id); was = Boolean(P.cast); }
-    return used;
+  // 任性: every kit move it casts is one of its own first two (the ultimate and the basic are not kit moves).
+  const outside = (p) => {
+    const s = sim({ controlMode: "AUTO", relayPersonalities: all(p) }); let off = 0, kitCasts = 0, was = false;
+    for (let f = 0; f < 60 * 40; f++) { s.step({}); const st = s.getState(), P = st.player; for (const r of st.rivals) r.persona = null;
+      if (P.cast && !was) { const id = P.cast.moveId ?? P.cast.id; const at = P.kit?.moves?.indexOf(id) ?? -1; if (at >= 0) { kitCasts++; if (at >= 2) off++; } }
+      was = Boolean(P.cast); }
+    return { off, kitCasts };
   };
-  const wilful = moves(1), straight = moves(0);
-  assert.ok(wilful.size < straight.size, `任性 used ${wilful.size} moves, 坦率 ${straight.size}`);
+  const wilful = outside(1), straight = outside(0);
+  assert.ok(wilful.kitCasts > 0 && wilful.off === 0, `任性 cast ${wilful.off} of ${wilful.kitCasts} kit moves outside its two favourites`);
+  assert.ok(straight.off > 0, "坦率 does use its third and fourth moves");
   const near = (p) => {
     let n = 0, frames = 0;
     for (const seed of [101, 118, 135]) {

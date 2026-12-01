@@ -1720,8 +1720,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!c || !foe || body.cast || body.lunge || body.beam) return null;
     const d = distance(body.x, body.y, foe.x, foe.y);
     let best = null;
+    // ARENA_PERSONALITY_20261201: the AI links only moves its personality will use (任性's favourites, 悠閒's TP rule).
+    const willing = new Set(personaMoves(body));
     kitMoveIds(body).forEach((id, slot) => {
-      if (!chainCanLink(body, id) || !canCast(body, id)) return;
+      if (!willing.has(id) || !chainCanLink(body, id) || !(pbRules ? personaCanCast(body, id) : canCast(body, id))) return;
       const move = moveFor(id);
       if (!move || d > Math.max(90, computeMoveReach(move))) return;
       // Prefer a link that can be linked again (a third move is still to come) over one that ends the chain.
