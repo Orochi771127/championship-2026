@@ -8,6 +8,7 @@
 
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
+import { createWorldGlobe } from './worldGlobe.js';
 import { createWorldRun } from './worldRun.js';
 import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
 import { createWorldFog } from './worldFog.js';
@@ -141,7 +142,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   // Pick one boon of three (batch 3's roguelike rules); the fight waits while the player chooses.
   const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
-  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null;
+  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
   let loadout = {}, tripId = null, settled = false;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
@@ -171,6 +172,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     removeInput();
     scene?.dispose(); scene = null;
     zoneLife?.end(); zoneLife = null;
+    globe?.dispose(); globe = null;
     for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
@@ -340,6 +342,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       const world = buildTripWorld(expansions, { seed: tripSeed });
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
       run = createWorldRun(world, { startAt: startPoint });
+      // The mode's own globe (Owner 2026-12-01): between zones and for the overview. Without WebGL the
+      // hunt's gate carries zone changes and the flat overview stays.
+      try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
+      catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
       fodderSkins.clear();
       portal.progress(0.65);
       await enterZone(run.zone, run.entry, null);
@@ -431,8 +437,13 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     else if (action === 'extract') battle?.leave?.();
     else if (action === 'dodge') dodge();
     else if (action === 'recall') recall();
-    else if (action === 'overview' && run) { drawOverview(); pick('.wm-overview').hidden = false; }
-    else if (action === 'close-overview') pick('.wm-overview').hidden = true;
+    else if (action === 'overview' && run) {
+      // The globe when there is one (drag to turn it); the flat grid sheet otherwise.
+      if (globe) { globe.update({ at: run.zone.mapId, been: run.visited(), marks: run.visited() }); globe.showOverview(); pick('.wm-overview').classList.add('wm-overview--globe'); }
+      else drawOverview();
+      pick('.wm-overview').hidden = false;
+    }
+    else if (action === 'close-overview') { pick('.wm-overview').hidden = true; pick('.wm-overview').classList.remove('wm-overview--globe'); globe?.hide(); }
   }, { signal });
 
   // ---- Overview map (Owner's reference: a grid of areas, each with its name) -------------------
@@ -512,13 +523,18 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       return;
     }
     const carry = battle.carryOut();
-    // Between zones: the hunt's gate closes on the next zone's name and opens onto it.
+    // Between zones: the field pulls back into the mode's globe, a light runs along this trip's path to the
+    // next zone while it loads, and the view zooms into it (worldGlobe.js). Without a globe: the hunt's gate.
     busy = true;
+    const from = run.zone.mapId, work = async () => {
+      const { zone, entry } = run.cross(step.exit);
+      await enterZone(zone, entry, carry);
+    };
     try {
-      await crossWorldGate(`→ ${zoneName(step.exit.toMap)}`, async () => {
-        const { zone, entry } = run.cross(step.exit);
-        await enterZone(zone, entry, carry);
-      });
+      if (globe) {
+        globe.update({ at: from, been: run.visited(), marks: run.visited() });
+        await globe.hop({ from, to: step.exit.toMap, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+      } else await crossWorldGate(`→ ${zoneName(step.exit.toMap)}`, work);
     } finally { busy = false; }
   }
   // The way out (the hunt's end gate): it closes, its plate is the trip's result, and the mode leaves behind it.

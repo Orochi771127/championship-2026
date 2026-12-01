@@ -732,7 +732,8 @@
     "src/championship/worldMap/worldBoonPick.js",
     "src/championship/presentation/gradeAura.js",
     "src/championship/presentation/ranchGradeAura.js",
-    "src/championship/worldMap/worldGateFx.js"
+    "src/championship/worldMap/worldGateFx.js",
+    "src/championship/worldMap/worldGlobe.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -13171,7 +13172,8 @@
     "src/championship/worldMap/worldBoonPick.js",
     "src/championship/presentation/gradeAura.js",
     "src/championship/presentation/ranchGradeAura.js",
-    "src/championship/worldMap/worldGateFx.js"
+    "src/championship/worldMap/worldGateFx.js",
+    "src/championship/worldMap/worldGlobe.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -61215,7 +61217,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMapSession.js",
-        "sha256": "216502896935fdc0763fbc30ef6bbc9dbcd9e5814d9ffbd9146d2d10d5af5c43"
+        "sha256": "7ad9db2dfdae9e2874e42a4e72fd9278daaad38e2a78489b4cc9d25fd51e03a0"
       },
       {
         "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -61243,7 +61245,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMap.css",
-        "sha256": "0d04e1a6617afeb05911b3e975e56a5f1a7f970163f5c23eb222797ddcc1c76c"
+        "sha256": "f80ddaf869d5fb11bf5d26d51df401a8dd9829e3eda96d0a293cba3a0087214b"
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
@@ -62908,6 +62910,10 @@
       {
         "path": "src/championship/worldMap/worldGateFx.js",
         "sha256": "e49387f19e4022356ecb52a11a4cd085dd26273d14fb0703c27a0a6b9fc3aca5"
+      },
+      {
+        "path": "src/championship/worldMap/worldGlobe.js",
+        "sha256": "b879d4df0357fc1755b58266b4f21105562d03ab205bb07dcfa87f10d53c8625"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

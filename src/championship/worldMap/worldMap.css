@@ -213,6 +213,9 @@
 .wm-key--here { border-radius: 50%; background: var(--ax-white); }
 .wm-key--boss { background: var(--ax-red); rotate: 45deg; }
 .wm-key--exit { border-radius: 50%; background: var(--ax-green); }
+/* On the globe: the tamer's zone is cyan, a boss zone violet (worldGlobe.js marker colours). */
+.wm-overview--globe .wm-key--here { background: #52e3ff; }
+.wm-overview--globe .wm-key--boss { background: #b98cff; }
 
 /* ---- Curtain: two ink slabs with a yellow edge meet while the next zone loads ---------------- */
 .wm-curtain { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
@@ -236,6 +239,27 @@
 /* The hunt's way in (worldGateFx.js): its viewport class brings the hunt's dashboard and portal rules;
    here it only has to sit over this mode's stage, under nothing. */
 .wm-root .wm-portal { z-index: 6; background: var(--c-scene-backdrop, #14141f); }
+
+/* The mode's own globe (worldGlobe.js): between zones and for the overview. The field pulls back into it
+   (in) and the view zooms into the next zone (out). */
+.wm-globe:not([hidden]) { position: absolute; inset: 0; z-index: 5; display: block;
+  background: radial-gradient(circle at 50% 44%, #22345c 0%, #101628 58%, #070a14 100%); }
+.wm-globe__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wm-globe--in { animation: wm-globe-in 300ms cubic-bezier(.2, .8, .2, 1) both; }
+.wm-globe--out { animation: wm-globe-out 280ms cubic-bezier(.6, 0, .8, .4) both; }
+@keyframes wm-globe-in { from { opacity: 0; transform: scale(1.6); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes wm-globe-out { to { opacity: 0; transform: scale(2.2); } }
+.wm-globe__label { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 64px); translate: -50% 0; padding: 6px 18px;
+  border: var(--ax-border); border-radius: 999px; background: var(--ax-yellow); color: var(--ax-ink); font-size: 18px; white-space: nowrap;
+  box-shadow: var(--ax-hl), 0 5px 0 var(--ax-ink); opacity: 0; transform: translateY(10px) scale(.9); transition: opacity 180ms ease, transform 260ms var(--ax-spring); }
+.wm-globe__label--in { opacity: 1; transform: none; }
+.wm-globe[data-mode="overview"] .wm-globe__label { background: var(--ax-cyan); }
+/* The overview over the globe: only the legend and the key, the globe shows through. */
+.wm-overview.wm-overview--globe:not([hidden]) { z-index: 6; background: none; pointer-events: none; grid-template-rows: auto auto; align-content: end; }
+.wm-overview--globe .wm-overview__legend { background: var(--ax-paper); }
+.wm-overview--globe .wm-overview__map { display: none; }
+.wm-overview--globe > * { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .wm-globe--in, .wm-globe--out { animation: none; } .wm-globe__label { transition: none; } }
 
 /* QA soak report (?worldSoak=1): numbers for a screenshot. */
 .wm-soak { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; width: min(96vw, 640px); max-height: 90vh; overflow: auto;
