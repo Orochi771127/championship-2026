@@ -157348,7 +157348,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "37534ca103cf7d60eafbe5683e441d38ff87d8603e96ab1458b935402fd7a320"
+      "sha256": "b6a63dcfea79e0fc81c81291718ee908ae9570ca6f1e7b9f1ab4f9a965929aad"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157756,7 +157756,7 @@
     },
     {
       "path": "src/championship/app/ChampionshipPersistentSavePort.js",
-      "sha256": "23b2c7f8a10d3b9b7e0505b2321e4d32da76597736b3d2158537f56a67709d96"
+      "sha256": "9563f07d9b5783855e7c74d43e74876d96d709f016ecea3347b3362c1ab387a8"
     },
     {
       "path": "src/championship/app/championshipRaisingProduction.js",
@@ -157772,7 +157772,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "e81df3a65f57b5bc690e950de59f44c34e5961c67941d151008afba419d3f9cb"
+      "sha256": "dc07c33f622f7928a00289494f2382b769eeb946415c7e2c190379e5c8d25c89"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157780,7 +157780,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneSave.js",
-      "sha256": "7515d32d1a68ac603e65fcda1c353fa78c363903f82d0a42780d20c990220e6b"
+      "sha256": "07ab5a7eaf0f6d5eca239b9e70bb4fcc8bf3e007a75306c05c73684fe9a4747d"
     },
     {
       "path": "src/championship/app/championshipStatusBar.js",
@@ -157932,7 +157932,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "452e48a3f20a408e8850baba9fd2fc7d94b58e6bcfc7bdaf94c289c6ca3deb83"
+      "sha256": "7a16f94266c80a63a91559517fdcaec988ca90a85a6b11d28e76f6ca3c549a9f"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158192,7 +158192,7 @@
     },
     {
       "path": "src/championship/app/ui/huntGateCurtain.js",
-      "sha256": "2f49b5eef8e62a378120ba5d1d3d81a1458d3e8f021f5d19d950782662363c79"
+      "sha256": "975fdab9ed4b181d1e7c1f3cfb8b93734b80ca4d789630f59cf6a490171828f0"
     },
     {
       "path": "src/championship/app/ui/journey.css",
@@ -158284,7 +158284,7 @@
     },
     {
       "path": "src/championship/app/vs5Screens.js",
-      "sha256": "9904198d46b813c5de9efa79c3e8d7f96fd65805d88ea16e61f9f368827e198c"
+      "sha256": "52bedc8172d782dcda3831a0900c47e5adc36a9f0a7dcdafc6a124c874fe414d"
     },
     {
       "path": "src/championship/app/vs5Styles.css",
@@ -158653,6 +158653,10 @@
     {
       "path": "src/championship/contracts/productPartnerTendency.js",
       "sha256": "57e57e225863c701b36bef83639afaf6ccd3055838a6895adee1a78d855c25f8"
+    },
+    {
+      "path": "src/championship/contracts/productWorldSurvival.js",
+      "sha256": "20412b35b1a71dd25a0beda98d45fb5828edccbf8c2751ab2693dd644e561809"
     },
     {
       "path": "src/championship/contracts/productPasswordTransport.js",
@@ -159468,7 +159472,7 @@
     },
     {
       "path": "src/championship/presentation/juicy/actionPortrait.js",
-      "sha256": "1b31f9f1b63070d8b74dfd14f5a0b4b66287ec2487796486f66485a7b1472a2d"
+      "sha256": "3b4d29cd26cf223e624f3837b15d5b479f4c5192db66b9698f74c86ac3c37685"
     },
     {
       "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
@@ -160016,7 +160020,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "5aaef6571c2444ddc20ddf423ba1f0d87b93a4c1b453943d9d316d470c79e048"
+      "sha256": "32a83114fecc32315d8b0a825620cf803c4a95592b3d3f93deb4ca45c1d9dd91"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -160060,7 +160064,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/loadHuntThreeMap.mjs",
-      "sha256": "5acdd41bd1f94d306c29eba30ce12d6481b6e13fdf37b2f0d60db4414fd35958"
+      "sha256": "36d7ed816d79da50610bed1e9e1caf032d80a533e7a319724bd3d8d3c03a854f"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
@@ -160120,7 +160124,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
-      "sha256": "f41099ec99829734eb7a2bebd9bb297ca81fdd3baacda16159c682ff49d01075"
+      "sha256": "37a1b95c72676af7cc2cea72f6f4fb9bda3b6b77c61fb401f953fca8d29095bd"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
@@ -160368,19 +160372,19 @@
     },
     {
       "path": "src/championship/text/gameText.en.js",
-      "sha256": "08745daa3be3908ee30cb1398776066a390365333a877367c71ebe6999278722"
+      "sha256": "199033eec4f2262f696c6445b813ef44ffafeadc93dc5d61524e1025790f6a51"
     },
     {
       "path": "src/championship/text/gameText.ja.js",
-      "sha256": "bb97e4e1efa145f0a512dd028a6b87956e367e972918fdd56b6d13cb3e9eaf17"
+      "sha256": "0aa2dbe29bed895cf80c081222e70603871f384c28a16c122c7be00a4f9a6a54"
     },
     {
       "path": "src/championship/text/gameText.th.js",
-      "sha256": "c0d00ca7626ed9966e97828ef7890b79ac62c8fa1d4012c52e9d3f7af74092e7"
+      "sha256": "e953de425801ad1a54c8dc1df9ebf7c0f9f15dd1b3f6cea2233e548f93378d2e"
     },
     {
       "path": "src/championship/text/gameText.vi.js",
-      "sha256": "9a3e74f7986de6233aac9e8048fcc546640529bc7e09aaa3507b1ab942e48d94"
+      "sha256": "e56b4d3d8c9b3ce7c6fe8730eb1492548192f084e0ffb005f040f3075434058a"
     },
     {
       "path": "src/championship/text/growthStageTerms.js",
@@ -160516,11 +160520,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "6241d874e85059fa48ef78f761fb01e0991de08be4f380e1d4b93d5806dab2e2"
+      "sha256": "10853dd913104d175e8b86ab64dffff546148e9738fb80f8f4360457dbb9f8bd"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "43f6ce8b34517f4e6769a07af5e093e3f95f9d28e3d56f1fd2fb8b233fec9c05"
+      "sha256": "b1422478a01b59392e142e58bf1c7af6dd188a6166ac68ba64410d30e807fe12"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -160528,11 +160532,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "14ab1620f7ec6dcaf264a40d1a73e3b68ae408a08436410badbb2725009e6b8d"
+      "sha256": "3c510325712d720528a9e43f52ab9c880263bc30b1770bb84df8f029a9bccb9b"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "3063cce3438ba603d91aacf1cb6c869555d8202425a81cb707208a1af2240563"
+      "sha256": "9098d295389c9b184777782e53f3ab8455a8ca12d6066eaaf98dfe4e606092fa"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -160544,7 +160548,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "6757770aded75e08539261947fba32e297e30cd1d646ff5a062667ca8ca0f6e1"
+      "sha256": "2e90a90d7a472f4dca8a45c120d0df9900da7ed8a9aa91707a1e99589c7357ee"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
@@ -162579,6 +162583,94 @@
       ]
     },
     {
+      "path": "src/championship/worldMap/worldMapSession.js",
+      "sha256": "e4d3744bf60933ba5b4cdc52585f17aefbb98d2ad940ffd8f6a4e67c56e529da"
+    },
+    {
+      "path": "src/championship/worldMap/worldLayoutPlanner.js",
+      "sha256": "e52fc407529e3091fbd60fad4b422f489a023ee0cb947b903c5170ac7d75af35"
+    },
+    {
+      "path": "src/championship/worldMap/worldRun.js",
+      "sha256": "fa40f7236bbd825dc1bd4bc70a0082a380f772392398ea1e38261e1f4924a2c5"
+    },
+    {
+      "path": "src/championship/worldMap/worldZoneTerrain.js",
+      "sha256": "7ec4afc4d9592b05eb086cbb7e490eb4c16296b54227151fbf45511e45c80763"
+    },
+    {
+      "path": "src/championship/worldMap/worldFog.js",
+      "sha256": "b51d4687bcbce615b142555b23fa31f70f181c6aac99b1252b728a0b170df0d8"
+    },
+    {
+      "path": "src/championship/worldMap/worldZoneScene.js",
+      "sha256": "7e19278430cb5fbaa1942a5190668de1d9e89c8d4eb87d2ed3605ec1fcac82ce"
+    },
+    {
+      "path": "src/championship/worldMap/worldBulletLayer.mjs",
+      "sha256": "56b12df2bc4ec92daeedeb9e4521d65e6ec61f85811644bb1fd912011e9ee765"
+    },
+    {
+      "path": "src/championship/worldMap/worldMap.css",
+      "sha256": "bff43c3822176c3773a8fe09e1ce2058dfdc1294cdb71984466400c048d2604e"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattle.js",
+      "sha256": "91f4719d0f0224134f60388a90ca2d9ef5a7a6c4056c16ee3eaa8757a7bc8ec6"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleAi.js",
+      "sha256": "5730bb8408874945d34b48afafd0f67a46fb3d50c52edb42ae118ad1bd2d578c"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleFx.js",
+      "sha256": "b031de0a20a85015c6618b3df49e76b3369f65e89c37c71791f37efa21d1a7be"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleMoves.js",
+      "sha256": "884a8ee9c09e787d13649c4ac822cf6249cabf185df57d0d602ddc34c8bab36d"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleNav.js",
+      "sha256": "4af3550defba62dc906338e6b7f5bbc2a9392e01805e18d6b83ba344df1516ab"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleRoster.js",
+      "sha256": "b934005cef77252ab7e785759d80e9e16d3f1fa450ad00326b9f4db0c1990ceb"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleRules.js",
+      "sha256": "428d53376b9f2994c58c70244cf107944a9d69d26a8c9e7b9b75527838b9b080"
+    },
+    {
+      "path": "src/championship/worldMap/worldBehavior.js",
+      "sha256": "004fa653be6979aa81eee657597b60ea4898d8f61e027db9fe387547d858fcc4"
+    },
+    {
+      "path": "src/championship/worldMap/worldExtraction.js",
+      "sha256": "d9b865a2e7e984245f49343ab6fadcddc2295f2c14960b45050f72dbbc7800d3"
+    },
+    {
+      "path": "src/championship/worldMap/worldItems.js",
+      "sha256": "fe7ac592e63461d45524122baa857264b00b201fb3d8a770648d5e199b6d9398"
+    },
+    {
+      "path": "src/championship/worldMap/worldRandom.js",
+      "sha256": "df25f53fb10628478d1c5f8ee885e4915b7ac77d1870d27980e237e2930a26b2"
+    },
+    {
+      "path": "src/championship/worldMap/worldTeams.js",
+      "sha256": "35cb1edebd15052b9ccfcf943797dc514a5ad9fe167196149630ab4412594be1"
+    },
+    {
+      "path": "src/championship/worldMap/worldLootFx.js",
+      "sha256": "cfae300bfb278df57da3bb876929b383b40dd3615c3b42d27a16f2e1168c28b1"
+    },
+    {
+      "path": "src/championship/worldMap/worldHud.js",
+      "sha256": "6bb4cf74f33447afa2b16a1f5927ac630485b91063dc09e460a4b0d606147a9a"
+    },
+    {
       "path": "src/championship/app/gamepadInputMapper.js",
       "sha256": "a867f44150fdd81425c5b9aebbde4f32d538841e419309dff9768ff515105d2a"
     },
@@ -163891,12 +163983,316 @@
       "sha256": "374c8122f20fd04441049202b12a9af915c5a7e61899b3feccd220f3fbbe55bc"
     },
     {
+      "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
+      "sha256": "188e289a524d9281a1f738c7b353b1ce2b93a50d201950f94e69b3010c820eed"
+    },
+    {
+      "path": "src/championship/worldMap/worldWindupPose.js",
+      "sha256": "981c1248a360984eff4b2fda5a089f449cd17e4d7bbc7dd99b0fd3d2d500ef03"
+    },
+    {
+      "path": "src/championship/worldMap/worldFodderArt.js",
+      "sha256": "fef423bf3c1dbacbd254b822f119d448b23dc9f10e2a4f48ab27fb0d64305f35"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime.png",
+      "sha256": "ed2f8eba4550cf54476ab3eb9d36eaf4feb2462e5dc01c7223567c40a261b971"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom.png",
+      "sha256": "21e40fad5ef2a0ddff9ef3f131341697a1bc6858741e7e4d72a713bf33ff3921"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole.png",
+      "sha256": "368cb529700b3aa2a0f429d031fa7e6863ea22cf49c1711f8cd59169eca83819"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon.png",
+      "sha256": "5773470304490e06b65f96fc86209ef08195b063a90fae9c6aca6df80cba3390"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake.png",
+      "sha256": "ae74cfa2a1ad659c3fd5b602fa6a10a3b845c2dea33b96c0dd9990c8f88c0f9a"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast.png",
+      "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl.png",
+      "sha256": "8286f472bf46e2b9e3fea4bf15a368dc30b15ef0d780b095e5df023a2b6bd26c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl-blue.png",
+      "sha256": "cb36fe161b395be510d2844011ead66b20868a931d0df60bedafdd4ff267d47b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo.png",
+      "sha256": "89563b60160c261861b445cd93803beea5e68df21fd032b68c89622421fe7e9b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo-yellow.png",
+      "sha256": "801a87dbc1c33ea154383f9fd78112e99d5ac3e417601316a61666f190aff4f3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-blue.png",
+      "sha256": "e08c320590ca7b2052d15b76159740f99f2d929e3444e81eeeebacf6ea5ade4c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-yellow.png",
+      "sha256": "849e18c465ca93d146e94793f490fea7596831a0abbdcc53015a2124b906e6a2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bear.png",
+      "sha256": "f4da7b71149dbf9ad90b17106692c9747f1a332704514aee17bd0563db41c686"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast-grey.png",
+      "sha256": "ceb63bbcbed353c7326f4c79e59b4a992062186a51a37ee6fe6805a5b5b986cd"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly.png",
+      "sha256": "2bce0109569bb24454c78636e93cf97dbae40bbef645af0bc175e62ded0e818c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly-blue.png",
+      "sha256": "35855c05086fa6ff5f161ed8ed6ac640cfc6d0234bbc418fafda329d0cf23a1e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops.png",
+      "sha256": "1f72bfeb41ed428faafe25aa6326185cd97874455a913f8849cefcfae5c0fd94"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops-green.png",
+      "sha256": "0c19d96910e89f264b4c2b48dd2fee5ff995eaedea12494dd808dd22b920cbbb"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon.png",
+      "sha256": "ce4b37aedb75fc928d5847b2863974165b13cdafea721b5def1c932d00300222"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon-yellow.png",
+      "sha256": "4c64533f4b3b339876700b650bb0dcd745bdaf676db36234678e1ca93f8b1a60"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye.png",
+      "sha256": "21c7de8b33acd7817f2994530baed80e5ef7db632f2bfb7790295a4c3ef1b603"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye-red.png",
+      "sha256": "f9951eee54e220064860653626170ee1752a7df4e631f21004f67a267f0d723b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish.png",
+      "sha256": "3e15a411964666746113bc245f9dfd9a5b34c0c8f6f5ef20588bf98c5f7f178e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish-red.png",
+      "sha256": "7c0b7f575eb65d50ac0ee03cab3fc52ce5a40e55cf09a6cd12341307018f0232"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame.png",
+      "sha256": "5c1a5e3fd4d42df6f18c81efb55bfa35e11d7958b604a70073e43ab92a1621b0"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame-blue.png",
+      "sha256": "d6cc9b3211972f1191501993147570cfa34f24ebf36425040b33f44785c12df3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-green.png",
+      "sha256": "73e41abf5dcea6d2e2e235a712976a77a438ea145483ae5f940571d01ca0c5a4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-red.png",
+      "sha256": "45abe604b4ecf84a3255fa60178d0f1db0a0ac7b22c66a95727660d33cf282eb"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-green.png",
+      "sha256": "fefcd6bb32dd6e310318cc37afc40fad6d0ea7af7502a8ec013598daa7e462c6"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-red.png",
+      "sha256": "f655c14259e8783f1e308c6de624b80f53611c1f8ccfbffa0b3a274b9a55da22"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-green.png",
+      "sha256": "12f24ada89ffcb72aeac97237bb5e2986659c6d9246f16aea62af5dd64a069b2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-red.png",
+      "sha256": "835ba536895ac67d0a008f6266840d698ed3a428f5ab47c0330a5820bc0061e8"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva.png",
+      "sha256": "d5b48434cc16031ce42e69bb7ff5206906d8973bdacf43376deb42f26f92afbe"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva-blue.png",
+      "sha256": "ec5375594e7cfbacd586f6621e9f64dd68ddb1a12e630a12e87737f6fd060bff"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard.png",
+      "sha256": "1fb229e99e2d102995e5ab69499637589a275530905e2fe56d83181643de4f30"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard-dark.png",
+      "sha256": "d469ac50a92500e1e1511fa6fa0abaf9a6c00acae1b66159d29dcd9ec4d40dd2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole-grey.png",
+      "sha256": "e7410854dbb44e3d443facbe0107c00e03274905327e7fb5379ce72a82479b20"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc.png",
+      "sha256": "6f51dfc125cbe67bc7dfe5e19f55a8cbd15d0520b1e899ff7ca428040b901521"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc-green.png",
+      "sha256": "431509938937828d039ed3f094840bb217261269fcb6106a68e0729a1c45568d"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse.png",
+      "sha256": "66fcd638348dc32c5944a277f99e9d41cad6dccac2196fd9a066f33580b65d38"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse-black.png",
+      "sha256": "028fd1abf873e7dbafc4bdafa12a13bda7f2a5c92307fafdb4e660264c7e53e4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom-blue.png",
+      "sha256": "66a3fe294eb5272a26b20ed4d893988eba0f09f654aa13eed442b9844df4ebc3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus.png",
+      "sha256": "f005e6113e548edcdb5d85fbbaa1f58ad18d33942acfa13fa6af46635e51c926"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-blue.png",
+      "sha256": "66145251d4f75f98b19d3c6a9ab1474c849b4c3c36c0f09dedb905fe3071eb06"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-green.png",
+      "sha256": "0e1595e5f389fe5506ad5a7d9473f9742e358965b86bd3b28cfbefebc7c70a19"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl.png",
+      "sha256": "aa0f2a30768f8c1ca24a4597c9ac62c23f4b4466d08019a12385b2a89002c41e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl-dark.png",
+      "sha256": "d94dc8b6edf6ba7d74169b3c59b5aa638d8149556a91d11fcc646008bb528cbd"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/panda.png",
+      "sha256": "a371c22f647baf7a2b844ab247a2ae9fa6694fde86e781d2ced690f7b039f8a2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon-gold.png",
+      "sha256": "0f6230f4acf188baaa73b1f35b9b0f91b2d739939ad13d33bdd2b72c58efe38a"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile.png",
+      "sha256": "2840f2dc5d0232154649ecf157919b69ef7ec0adfd1a5c622ab3d599b64f7746"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile-green.png",
+      "sha256": "6f93b54dc5ba99a0f16a8bd6ba5d3c0d0eae633b399a64d4764c5d312a61f65e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex.png",
+      "sha256": "d2daade44603df77c499182c2d300babe405dbe4738dbb5ae383bb2a5d341bc7"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex-grey.png",
+      "sha256": "c4ce8309a8f50abc1fdc92ad841180059c9d5ebbe357e4b4b0103a049a18c7b5"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull.png",
+      "sha256": "6d2e9470a95303610de245e172c39d039aca53c74dbea56f4075fe8d8e92857f"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull-blue.png",
+      "sha256": "96de65faae2f8ab07d2b1c2485849d676d5535e48178cb31b09ff07536079404"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-blue.png",
+      "sha256": "b8d94ab5357a546d4a5a9e546c3123ddc40d11bc85b5ffcd43d3321b2b9f8375"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-bog.png",
+      "sha256": "9cc692f8d34dceb8bf3b6b661eab8f113d85e19320400cd96198111a11ff671f"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-green.png",
+      "sha256": "56ebbd12194b042e0813de880074de3d8600173e9c4f9a63a11615c8b632a69e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-green.png",
+      "sha256": "b6fcef2a60b1b79005f59962d4f5c25928fc902cfbc430be4ed0bf4232d0e2f0"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-lime.png",
+      "sha256": "d1bad1ccc7ead780ab8e6e6d931afa4431feeca4fc24a6f8c9e8ca626fe3b089"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-red.png",
+      "sha256": "e61b74a27ec754779aefa96af1b5c2ec92556438555e1f5baae7790b695ee7f1"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-red.png",
+      "sha256": "0cebb91df803f6a75466c7c5fd2bc2a1163c9ac4be555953012dad61c5ba9be4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-yellow.png",
+      "sha256": "1df9ac720adfec896c9affcaf5a0b9ffa4ca20ba27612e47a0f0e13a3f2c56e2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit.png",
+      "sha256": "044a4ca59820177ebe827f69af3f094efbeaab586d1044507d7ba0e652b2a0d9"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit-red.png",
+      "sha256": "3f6990200d52c1a4e9312ea66d742ec1e21c543e81c91d2ff3b2db30c9b994e4"
+    },
+    {
+      "path": "src/championship/worldMap/worldSoak.js",
+      "sha256": "3e61d1f4e3210b8ba18b7b5fa61dfc839c921fef33fbd9ceca128615f25ca7f5"
+    },
+    {
+      "path": "src/championship/worldMap/worldBoons.js",
+      "sha256": "f8af81530291904db0cc530c096e05d3d82e940d2c5c686dad397dd5fa0b9b79"
+    },
+    {
+      "path": "src/championship/worldMap/worldBoonPick.js",
+      "sha256": "a368feab372091e553c5a3bf37cb05ec82e4f08aa762cec5926a62da6a55855d"
+    },
+    {
       "path": "src/championship/presentation/gradeAura.js",
       "sha256": "aef995ab27618085d30e355de61df63dc9e795dc19867fa23c88dcf32e7f9034"
     },
     {
       "path": "src/championship/presentation/ranchGradeAura.js",
       "sha256": "365d020c0cd907b27c2495ebf1de646c644399ff76d7f01b2668028731fa7db5"
+    },
+    {
+      "path": "src/championship/worldMap/worldGateFx.js",
+      "sha256": "e49387f19e4022356ecb52a11a4cd085dd26273d14fb0703c27a0a6b9fc3aca5"
+    },
+    {
+      "path": "src/championship/worldMap/worldGlobe.js",
+      "sha256": "b879d4df0357fc1755b58266b4f21105562d03ab205bb07dcfa87f10d53c8625"
+    },
+    {
+      "path": "src/championship/worldMap/worldEvents.js",
+      "sha256": "991834d14d792503de55b76ecd88ce691b54f0874e785b3d973f0d7e2db71fc6"
+    },
+    {
+      "path": "assets/production/props/world-events-r2/world-events.png",
+      "sha256": "764a30abf87334b3a3bfab51edf745b5b2dfbc5b93b115157b7adfdb87866672"
+    },
+    {
+      "path": "src/championship/worldMap/worldEventHud.js",
+      "sha256": "6b64a95d5b13a8aa3da03ca206f5144c4931a486694af666c6506e6f8ee6d519"
     }
   ],
   "assets": [

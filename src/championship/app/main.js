@@ -213,9 +213,12 @@ const mountBattleVfxThreeOverlay = async (options) =>
   (await import("../presentation/vs5/createBattleVfxThreeOverlay.js")).mountBattleVfxThreeOverlay(options);
 // The mode prism settles on the app's one Pixi ticker, never a loop of its own.
 // Owner 2026-11-16 (P3): the prism shows three pillars — 征途, 錦標賽, 連線 — that hold the original modes.
+// World map survival (Owner 2026-11-30): its prism face shows only with ?worldMap=1 while the mode is being built.
+const worldMapEntryEnabled = () => { try { return new URLSearchParams(location.search).get("worldMap") === "1"; } catch { return false; } };
 const mountBattleSelectThreePresentation = async (options) => {
   const prism = await import("../presentation/vs5/createBattleSelectThreePresentation.js");
-  return prism.mountBattleSelectThreePresentation({ ...options, faces: prism.BATTLE_HUB_FACES, ticker: pixiStage?.app?.ticker ?? null });
+  const faces = worldMapEntryEnabled() ? [...prism.BATTLE_HUB_FACES, prism.BATTLE_WORLD_FACE] : prism.BATTLE_HUB_FACES;
+  return prism.mountBattleSelectThreePresentation({ ...options, faces, ticker: pixiStage?.app?.ticker ?? null });
 };
 const mountGateSelectThreePresentation = async (options) =>
   (await import("../presentation/vs2/createGateSelectThreePresentation.js")).mountGateSelectThreePresentation(options);
@@ -1935,6 +1938,7 @@ async function mountBattleSelect() {
     onOpenChampionship() { app.openChampionship(); },
     onOpenDataArena: enterDataArena,
     onOpenJourney: (prefill = null) => void openJourney(prefill),
+    onOpenWorldMap: worldMapEntryEnabled() ? () => void enterWorldMap() : null,
     onGoHunt: () => { if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); expeditionSource?.intents.openGate(); },
     async onEnter(recordIndex,playerInstanceIds,mode,selectedArena=null) {
       // Battle simulation uses this existing Application's ticker. Do not
@@ -4480,6 +4484,55 @@ function relabelChrome() {
 // ---- Data Arena entry (OWNER_APPROVED_ADAPTATION 2026-10-15) ----------------
 // Battle owns the entry; the existing arena temporarily borrows the shared
 // stage. Its close callback restores the same menu and its keyboard focus.
+/** The world map survival mode over the battle menu, like the Data Arena (worldMap/worldMapSession.js). */
+let worldMapSession = null;
+async function enterWorldMap() {
+  if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
+  worldMapSession = "OPENING";
+  stopRanchTitlePreload();
+  clockDriver?.setActive(false);
+  root.inert = true;
+  const restore = () => {
+    worldMapSession = null;
+    root.hidden = false; root.inert = false;
+    clockDriver?.setActive(true);
+    if (app) recordSessionScreenMounted(app.getScreen());
+    syncMusic();
+  };
+  try {
+    const [{ openWorldMap }, { worldTripPayout }, PIXI, names] = await Promise.all([import("../worldMap/worldMapSession.js"), import("../worldMap/worldExtraction.js"), loadPixiModule(),
+      import("../worldMap/worldLayoutPlanner.js").then(module => new Map(module.ZONES.map(zone => [zone.mapId, zone.name])))]);
+    const speciesKey = id => String(id ?? "").replace(/^championship:creature:/, "");
+    worldMapSession = await openWorldMap({
+      PIXI,
+      // ?worldSoak=1 (QA): the phone check runs ten zones by itself and shows a table (worldSoak.js).
+      soak: (() => { try { return new URLSearchParams(location.search).get("worldSoak") === "1"; } catch { return false; } })(),
+      ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
+      candidates: () => app.getRaisingInstances().map(entry => ({ instanceId: entry.instanceId, speciesId: speciesKey(entry.speciesId),
+        name: entry.displayName || (juicySpeciesIndex(entry.speciesId) === null ? speciesKey(entry.speciesId) : speciesName(juicySpeciesIndex(entry.speciesId))) })),
+      profileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
+      // Sync Level and mood, counted once each (the core-loop contract); a learned burst form, or none.
+      powerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
+      burstOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
+      tamerAvatar: app.getTamerAvatar?.()?.walk ?? null,
+      zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
+      // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
+      // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
+      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null }),
+      onTripEnd: ({ summary, visited, danger, instanceId, tripId }) => {
+        const paid = app.settleWorldSurvivalTrip({ instanceId, payout: worldTripPayout(summary), visited, danger, tripId });
+        if (paid.ok) autosave.request(); else console.warn('WORLD_MAP_SETTLE_FAILED', paid.reason);
+        return paid;
+      },
+      onExit: restore
+    });
+    root.hidden = true;
+  } catch (error) {
+    console.warn("WORLD_MAP_OPEN_FAILED", error);
+    restore();
+  }
+}
+
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
