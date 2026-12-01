@@ -40,7 +40,7 @@ test("each of the six stats has one job, and the stage is a small bonus", () => 
 });
 
 test("a partner the player does not hold fights at its stage alone", () => {
-  assert.deepEqual(arenaPartnerProfile({ generation: 3 }), { stage: 1, completion: { HP: 0, TP: 0, ATK: 0, DEF: 0, WIS: 0, SPD: 0 }, raised: 0, life: 1, melee: 1, ranged: 1, guard: 1, speed: 1, energy: 1 });
+  assert.deepEqual(arenaPartnerProfile({ generation: 3 }), { stage: 1, completion: { HP: 0, TP: 0, ATK: 0, DEF: 0, WIS: 0, SPD: 0 }, resist: { HEAT: 0, COLD: 0, LIGHT: 0, DARK: 0, THUNDER: 0 }, raised: 0, life: 1, melee: 1, ranged: 1, guard: 1, speed: 1, energy: 1 });
   const ultimate = arenaPartnerProfile({ generation: 6 });
   assert.deepEqual([ultimate.life, ultimate.melee, ultimate.ranged, ultimate.guard, ultimate.speed, ultimate.energy], [1.15, 1.15, 1.15, 1, 1, 1]);
 });

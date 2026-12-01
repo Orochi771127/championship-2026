@@ -725,6 +725,7 @@ test('every 3v3 pool move has its icon on disk (own moves r1, reference-style mo
 // (stretched, never instant); a release holds the next move until this one has played out; the dash is short.
 test("trial pace: a kiter backs off, windups are stretched per move, a release holds the next move, the dash is short", () => {
   const ctx = fight(); stage(ctx, 110);
+  ctx.R.persona = null; // a neutral personality (ARENA_PERSONALITY_20261201): this case watches the kit, not the temper
   ctx.R.kit = { ...ctx.R.kit, moves: ["pb-051", "pb-051", "pb-051", "pb-051"] }; // a long homing shot only
   ctx.R.attackDelay = 99; // watch the walking, not the shooting
   for (let f = 0; f < 90; f++) ctx.sim.step({});

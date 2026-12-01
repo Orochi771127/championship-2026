@@ -1076,7 +1076,8 @@ test("phase 8 / PbRank overhaul (Batch A+B+C): decluttered lobby/HUD, native ski
   // Batch A: Lobby & HUD declutter verification
   const screenSrc = readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
   const cssSrc = readFileSync(new URL("../src/championship/app/dataArena.css", import.meta.url), "utf8");
-  assert.ok(screenSrc.includes('t("ai.diff.heading")'), "lobby renders clean single-row AI difficulty selector");
+  // ARENA_PERSONALITY_20261201 (Owner 2026-12-01): no difficulty chips; the AI follows the tamer rank.
+  assert.ok(!screenSrc.includes('t("ai.diff.heading")') && screenSrc.includes("const arenaAiDifficulty = ()"), "lobby has no difficulty selector; the rank decides");
   assert.ok(!screenSrc.includes('t("v2.system.heading")'), "lobby removed developer V2/legacy toggle");
   assert.ok(!screenSrc.includes('t("tactical.heading")'), "lobby removed cluttered 8-pill Tactical Art bar");
   assert.ok(!screenSrc.includes('t("ai.settings.heading")'), "lobby removed granular AI developer toggle bar");

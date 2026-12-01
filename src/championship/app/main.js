@@ -4524,6 +4524,10 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
       rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
+      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
+      personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
+      tamerRankOf: () => app.getTamerRank?.() ?? 0,
+      aiDifficultyParam: arenaParams.get("arenaAi"),
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },

@@ -4983,6 +4983,8 @@ export function createChampionshipStandaloneApp({
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
+    /** ARENA_PERSONALITY_20261201: the partner's native personality index (word 018), or null. */
+    getPartnerPersonality(instanceId){const p=raisingNativeProfile(instanceId)?.fields?.['018'];return Number.isInteger(p)?p:null;},
     /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
     getPartnerTrainingPoints(instanceId){const fields=raisingNativeProfile(instanceId)?.fields;return fields?partnerTrainingPoints(fields):null;},
     /**

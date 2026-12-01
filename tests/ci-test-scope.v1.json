@@ -19,6 +19,7 @@
     "tests/championship-approved-dex-repair-cases.mjs",
     "tests/championship-arcade-theme-cases.mjs",
     "tests/championship-arena-conduction-cases.mjs",
+    "tests/championship-arena-personality-cases.mjs",
     "tests/championship-arena-profile-cases.mjs",
     "tests/championship-art-a1-map-tech-cases.mjs",
     "tests/championship-art-production-a0-cases.mjs",

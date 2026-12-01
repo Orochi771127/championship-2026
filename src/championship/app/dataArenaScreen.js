@@ -52,7 +52,7 @@ import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.j
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
 import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
-import { CONTROL_MODES, AI_DIFFICULTY_IDS, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
+import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
@@ -162,7 +162,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -246,10 +246,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     return Object.freeze(scale);
   };
   // Trial: each held team member's whole raising profile; members without one fight at their stage (simulation).
+  // ARENA_PERSONALITY_20261201: each held member's own personality (native word 018) for its auto play.
+  const relayPersonalitiesOf = () => {
+    if (typeof personalityOf !== "function") return {};
+    const out = {};
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const p = Number(personalityOf(row.instanceId)); if (Number.isInteger(p) && p >= 0 && p <= 8) out[row.id] = p; }
+    return Object.freeze(out);
+  };
   const relayProfilesOf = () => {
     if (typeof arenaProfileOf !== "function") return {};
     const out = {};
-    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, stage: prof.stage }; }
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, resist: prof.resist ?? null, stage: prof.stage }; }
     return Object.freeze(out);
   };
   // Sync Level (Owner 2026-11-09): a ranch partner's level multiplies its entry power.
@@ -327,7 +334,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const padPrompt = (kind) => padFamily ? ((relayTrial ? RELAY_FOUR_MOVE_PROMPTS : GAMEPAD_PROMPTS)[padFamily]?.[kind] ?? "") : "";
   const padText = (label, kind) => padFamily ? `${String(label).replace(/\s+[A-Z]$/, "")} ${padPrompt(kind)}`.trim() : label;
   let controlModePref = relayTrial ? "AUTO" : "MANUAL";
-  let aiDifficultyPref = "normal";
+  // ARENA_PERSONALITY_20261201 (Owner 2026-12-01: 「簡單中等高手也都可以取消」): no difficulty chips. The AI's skill follows
+  // the tamer rank (ranks 0-2 easy, 3-6 normal, 7-9 hard; skill 0.55 + 0.05 a rank inside the trial); variety comes from
+  // each rival's personality. `?arenaAi=easy|normal|hard` pins a band for QA.
+  const rankNow = () => { const r = Number(typeof tamerRankOf === "function" ? tamerRankOf() : 0); return Number.isSafeInteger(r) && r > 0 ? Math.min(9, r) : 0; };
+  const arenaAiDifficulty = () => ["easy", "normal", "hard"].includes(aiDifficultyParam) ? aiDifficultyParam : rankNow() <= 2 ? "easy" : rankNow() <= 6 ? "normal" : "hard";
+  const arenaAiSkill = () => ["easy", "normal", "hard"].includes(aiDifficultyParam) ? null : Math.min(1, 0.55 + 0.05 * rankNow());
+  let aiDifficultyPref = arenaAiDifficulty();
   let tacticalArtPref = "rallyCry";
   let aiSettingsPref = { ...DEFAULT_AI_SETTINGS };
   let moveSystemPref = (() => {
@@ -1172,6 +1185,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   const TACTICAL_MERGE_MS = 1800;
   let tacticalLast = null, tacticalTimer = null;
+  /** ARENA_PERSONALITY_20261201: name the stepping-in rival's temper, so the player can read how it will fight. */
+  function rivalTemper() {
+    const id = sim?.getSnapshot?.()?.relay?.rivalPersonality ?? null;
+    if (id) tactical(t(`relay.temper.${id}`), { tone: 'warn', key: 'relay-temper', ms: 2600 });
+  }
   function tactical(message, { tone = "warn", key = message, ms = 2200 } = {}) {
     const strip = hudRefs.tactical;
     if (!strip) return;
@@ -1346,12 +1364,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
           // The AI player is just another player: its name only (its style stays inside its play).
           const who = rs?.persona ? t(`relay.persona.given.${rs.persona.given}`) : null;
-          banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); break;
+          banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); rivalTemper(); break;
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
         case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
           audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 }); break;
-        case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); break;
+        case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
         // Burst evolution (2026-11-02): the call-out names the form.
@@ -1732,7 +1750,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const base = (seed ?? Date.now()) >>> 0;
       for (let attempt = 0; attempt < 12; attempt++) {
         nextDraft = draftRivalTeam({ random: createArenaRandom(((base * 2654435761) + 97 + attempt * 7919) >>> 0),
-          difficulty: typeof aiDifficultyPref !== 'undefined' ? aiDifficultyPref : 'normal', playerTeam: relayTeam.map((id) => relayPartner(id)) });
+          difficulty: arenaAiDifficulty(), playerTeam: relayTeam.map((id) => relayPartner(id)) });
         if (!seen(nextDraft)) break;
       }
       if (nextDraft) draftMemory.recent = [nextDraft, ...draftMemory.recent].slice(0, 4);
@@ -1899,7 +1917,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
     const makeConfig = (rivalBoostPercent) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
       controlMode: (typeof spectatorMode !== "undefined" && spectatorMode) ? "AUTO" : (gameMode === "RELAY" && typeof controlModePref !== "undefined" ? controlModePref : "MANUAL"),
-      aiDifficulty: gameMode === "RELAY" && typeof aiDifficultyPref !== "undefined" ? aiDifficultyPref : "normal",
+      aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = arenaAiDifficulty()) : "normal",
       aiSettings: gameMode === "RELAY" && typeof aiSettingsPref !== "undefined" ? { ...aiSettingsPref } : null,
       tacticalArt: gameMode === "RELAY" && typeof tacticalArtPref !== "undefined" ? tacticalArtPref : null,
       moveSystem: gameMode === "RELAY" && typeof moveSystemPref !== "undefined" ? moveSystemPref : "legacy",
@@ -1909,7 +1927,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayProfiles: typeof relayTrial !== "undefined" && relayTrial && typeof relayProfilesOf === "function" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
       relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
-      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null}:{}) });
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
+      relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {}, relayAiSkill: arenaAiSkill()}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
@@ -2737,23 +2756,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const side = el("div", "da-dock__side");
       if (gameMode === "RELAY") {
         side.append(resonanceStrip(factionResonance(teamIds().map((id) => speciesTaxonomyForId(relayPartner(id)?.speciesId)?.faction))));
-        // Clean PbRank-style lobby selector: single-row AI difficulty only (zero bolted-on Tactical Arts or legacy toggles!).
-        const diffWrap = el("div", "da-tactical-bar");
-        const diffRow = el("div", "da-tactical-bar__row");
-        diffRow.append(el("span", "da-tactical-bar__label", t("ai.diff.heading")));
-        for (const lvl of AI_DIFFICULTY_IDS) {
-          const dbtn = button("da-chip-btn da-tactical-bar__diff", t(`ai.diff.${lvl}`), () => {
-            if (aiDifficultyPref === lvl) return;
-            aiDifficultyPref = lvl;
-            tick(); refresh();
-          }, signal);
-          dbtn.dataset.aiDifficulty = lvl;
-          dbtn.setAttribute("aria-checked", String(aiDifficultyPref === lvl));
-          dbtn.classList.toggle("is-active", aiDifficultyPref === lvl);
-          diffRow.appendChild(dbtn);
-        }
-        diffWrap.appendChild(diffRow);
-        side.appendChild(diffWrap);
+        // ARENA_PERSONALITY_20261201: the difficulty chips are gone; the AI follows the tamer rank (arenaAiDifficulty).
       }
       const rental = teamIds().some((id) => entryOf(gameMode, id)?.entry === "RENTAL");
       if (rental) side.append(el("p", "da-rental-note", t("entry.rentalHint")));

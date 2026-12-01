@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: ARENA_PERSONALITY_20261201 -->
+## 2026-12-01 — 3v3: personality is a play style; no difficulty chips; resistances cut their elements
+
+Owner: 「個性影響對戰中Ai的行為跟判斷如何？」; on the proposal 「性格就照你說的，然後那個差異也要明顯」; and 「對戰的那個簡單中等高手也都可以取消」. The Owner had also asked Codex on 2026-11-30 for a 3v3 personality proof; that run made no change (read-only environment), and its constraints are kept here: the individual's own personality word, decision preferences only, explicit player input always wins.
+
+`OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules (`src/championship/modes/dataArena/dataArenaPersonality.js`):
+
+- **Personality = how the AI plays, never its numbers.** The player's partner uses its own word 018 in auto play (manual play is untouched; a trainer call-out still goes first); each rival rolls one from the match seed (stable on a replay) and the screen names it when it steps in (「熱血：貼身猛攻」). 坦率 standard; 任性 only its two favourite moves; 急躁 acts at once, closes to 180 px, never hides; 悠閒 slow, keeps 55 % TP, stands off; 熱血 closes to 120 px and walks in before attacking, all in below 40 % HP; 冷靜 dodges and guards most, answers the foe's own move at once; 大膽 presses to 150 px, rarely dodges or guards; 膽小 keeps 320 px, dodges a lot, runs to 460 px below 35 % HP. No damage, speed, TP or RNG knob exists.
+- **No difficulty chips.** The AI follows the tamer rank: ranks 0–2 easy, 3–6 normal, 7–9 hard bands, the rival's skill 0.55 + 0.05 a rank. `?arenaAi=easy|normal|hard` pins a band for QA.
+- **Resistances in the 3v3.** Each of the five resistances takes up to 10 % off a hit of its two elements (`TAXONOMY_RESISTANCE_AXES`); the rival at its own raising share in all five.
+- Measured with `node scripts/qa/arena-personality-measure.mjs` (same seeds, rivals neutral or mirrored): 熱血 and 大膽 spend about twice 坦率's time within 200 px; 膽小 hurt stands furthest; 任性 casts least and uses the fewest moves; 冷靜 makes the most perfect dodges; 大膽 and 悠閒 dash least.
+
+Code: `dataArenaPersonality.js`, `dataArenaSimulation.js`, `src/championship/app/dataArenaScreen.js`, `main.js`, `championshipStandaloneApp.js` (`getPartnerPersonality`), `src/championship/contracts/productArenaProfile.js` (`resist`), `src/championship/text/dataArenaText.js`; test `tests/championship-arena-personality-cases.mjs`.
+
 <!-- record-id: PARTNER_STATS_BUDGET_20261201 -->
 ## 2026-12-01 — Partner stats: grade as individual values, a 100-point training budget, resistances train defence
 
