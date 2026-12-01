@@ -318,7 +318,22 @@ export const PB_MOVE_BODY = Object.freeze({
   // Seed Bomb: four low-lobbed seeds 0.27 s apart, a small nod on each throw; the fourth is bigger.
   'pb-242': { key: 'seedBomb', windup: { lean: 0.28 }, strike: { hold: 1.0, beat: { every: 0.27, amount: 0.07 } }, hideShotShadow: true },
   // Solar Beam: a light pillar charges the flower, then a thick beam fired low sweeps up through the foe.
-  'pb-266': { key: 'solarBeam', strike: { lean: 0.18, hold: 0.95 }, hideShotShadow: true }
+  'pb-266': { key: 'solarBeam', strike: { lean: 0.18, hold: 0.95 }, hideShotShadow: true },
+  // ---- water (Batch W1: body-first physical water moves)
+  // Aqua Cutter: steep forward-pitched lunge into grounded melee, 3 rapid active slashes + committed braced finisher follow-through.
+  'pb-010': { key: 'aquaCutter', pose: { windup: 'charge', release: 'special', holdKey: 0.36 }, windup: { crouch: 0.18, lean: 0.25 }, dash: { lean: 0.56 }, combo: { jab: 28, lean: 0.48 }, strike: { lean: 0.54, hold: 0.3 } },
+  // Aqua Jet: crouches behind curved water nose-shield, rockets straight riding inside torpedo cone, backflip vaults away as 3D water crown erupts.
+  'pb-011': { key: 'aquaJet', pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.16, tint: 0x70c8ff }, dash: { lean: 0.36, tint: 0x62beff }, strike: { hold: 0.06 }, after: { hop: 88, time: 0.38, spin: -0.35 } },
+  // Aqua Tail: dashes in, turns back to foe, grows huge segmented water tail with 5-blade fish-fin tip, body+tail spin sweeping foe up-right cleanly.
+  'pb-012': { key: 'aquaTail', pose: { windup: 'charge', release: 'melee' }, windup: { crouch: 0.18 }, dash: { low: 0.12, lean: 0.25 }, ready: { turnBack: 0.45, low: 0.18, spin: -0.22 }, strike: { hold: 0.04 }, after: { spinFrom: -0.22, spin: -0.78, time: 0.25, turnBack: true }, target: { lift: { height: 92, up: 0.16, hang: 0.12, down: 0.24 } }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  // Crabhammer: forms giant overhead translucent water pincer, high leaping dive slam with claw locked to arm, black impact + chunky water geyser + rebound hop.
+  'pb-041': { key: 'crabhammer', pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.24, lean: -0.15 }, dash: { arc: 158, lean: 0.38 }, strike: { squash: 0.28, lean: 0.42, hold: 0.18 }, after: { hop: 46, time: 0.26 }, impactFrame: true, impactStyle: 'black' },
+  // Flip Turn: dives into ground, swims U-curve carving mud-cored water channel, vaults up & front-flips water crescent slam, back-flips home.
+  'pb-103': { key: 'flipTurn', pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.32, lean: 0.45 }, dash: { low: 0.24, curveY: 64, lean: 0.32 }, ready: { hop: 104, spin: 1 }, strike: { hold: 0.08 }, after: { hop: 112, spin: -1, time: 0.46 }, impactFrame: true, impactStyle: 'black' },
+  // Liquidation: forms glowing water orb in hand, leaps pulling curved water stream from takeoff puddle, dives into white impact + arching geysers + pixel puddle->crack.
+  'pb-165': { key: 'liquidation', pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.18, lean: -0.12 }, dash: { arc: 138, lean: 0.4, tint: 0xbce8ff }, strike: { squash: 0.26, hold: 0.2 }, after: { hop: 68, time: 0.28 }, impactFrame: true, impactStyle: 'white' },
+  // Waterfall: swirling cyan-white waterfall aura around crouched body, horizontal rush dragging foaming cascade wake into white impact + frothy torrent burst & rebound.
+  'pb-314': { key: 'waterfall', pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.22 }, dash: { lean: 0.42 }, strike: { squash: 0.12, lean: 0.28, hold: 0.14 }, after: { hop: 38, time: 0.22 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -333,6 +348,95 @@ export function createPbMoveScripts(api) {
   const px = api.px ?? createPixelBrushKit(api);
   const TAU = Math.PI * 2;
   const live = (life, draw, extra = {}) => addHero({ kind: 'PB_SCRIPT', life, draw, ...extra });
+  const waterOrb = (g, x, y, r, alpha = 1) => {
+    if (!g || alpha <= 0.02 || r < 3) return;
+    px.disc(g.top, x, y, r + 2.5, 0x0b3a84, alpha * 0.94);
+    px.disc(g.top, x, y, r, 0x2488ee, alpha * 0.88);
+    px.disc(g.top, x - r * 0.2, y - r * 0.22, r * 0.62, 0x76d6ff, alpha * 0.9);
+    px.disc(g.top, x - r * 0.34, y - r * 0.36, r * 0.28, 0xffffff, alpha * 0.96);
+  };
+  // Organic flaring 3D circular anime water splash crown: wide joined splash skirt + curving tapered arched water plumes & foam beads!
+  const waterCrown = (g, x, fy, w, h, columns = 8, alpha = 1) => {
+    if (!g || alpha <= 0.02 || h < 8) return;
+    const rx = w * 0.44, ry = w * 0.17;
+    px.ring(g.top, x, fy + 2, rx * 1.15, 0x0b3a84, 0xc8f4ff, 0.9 * alpha, 5);
+    // Low continuous splashing water collar joining the plumes around the base!
+    const collarH = Math.min(28, h * 0.34);
+    g.top.poly([x - rx * 1.06, fy + 4, x - rx * 1.18, fy - collarH, x + rx * 1.18, fy - collarH, x + rx * 1.06, fy + 4])
+      .fill({ color: 0x0b3a84, alpha: 0.86 * alpha });
+    g.top.poly([x - rx * 1.0, fy + 2, x - rx * 1.12, fy - collarH + 3, x + rx * 1.12, fy - collarH + 3, x + rx * 1.0, fy + 2])
+      .fill({ color: 0x2688ee, alpha: 0.88 * alpha });
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < columns; i++) {
+        const ang = (i / columns) * TAU + 0.28;
+        const sinA = Math.sin(ang);
+        if ((pass === 0 && sinA >= 0) || (pass === 1 && sinA < 0)) continue;
+        const cosA = Math.cos(ang);
+        const bx = x + cosA * rx * 0.88, by = fy + sinA * ry;
+        const ch = h * (0.58 + 0.38 * Math.abs(Math.sin(i * 2.1 + 0.5)) + (pass === 0 ? 0.14 : 0));
+        // Curve strongly outward like splashing liquid sheets (wide flared base -> curved arch -> rounded droplet lobe!).
+        const midX = bx + cosA * w * 0.16, midY = by - ch * 0.62;
+        const tx = bx + cosA * w * 0.34, ty = by - ch;
+        const bw = Math.max(11, (w / columns) * 1.18);
+        const mw = bw * 0.68, tw = bw * 0.38;
+        g.top.poly([bx - bw - 2, by + 3, midX - mw - 2, midY, tx - tw - 2, ty + 2, tx + tw + 2, ty + 2, midX + mw + 2, midY, bx + bw + 2, by + 3])
+          .fill({ color: 0x0b3a84, alpha: 0.94 * alpha });
+        px.disc(g.top, tx, ty, tw + 4, 0x0b3a84, 0.94 * alpha);
+        g.top.poly([bx - bw, by + 1, midX - mw, midY, tx - tw, ty + 1, tx + tw, ty + 1, midX + mw, midY, bx + bw, by + 1])
+          .fill({ color: pass === 0 ? 0x2688ee : 0x3ea8ff, alpha: 0.96 * alpha });
+        px.disc(g.top, tx, ty, tw + 2, 0x3ea8ff, 0.96 * alpha);
+        // Bright curved water highlight ribbon + bubbly white splash crest!
+        g.top.poly([bx - bw * 0.45, by - 1, midX - mw * 0.35, midY, tx - tw * 0.4, ty + 1, tx + tw * 0.25, ty + 1, midX + mw * 0.15, midY, bx + bw * 0.1, by - 1])
+          .fill({ color: 0xb4eeff, alpha: 0.94 * alpha });
+        px.disc(g.top, tx - tw * 0.15, ty - 1, tw * 0.95, 0xffffff, 0.94 * alpha);
+        px.disc(g.top, tx + cosA * 12, ty - tw - 6, 4.5, 0x0b3a84, 0.88 * alpha);
+        px.disc(g.top, tx + cosA * 12, ty - tw - 6, 3.0, 0xe8faff, 0.96 * alpha);
+      }
+    }
+    // Frothy white collar foam puffs right along the splash base.
+    for (let i = -2; i <= 2; i++) {
+      px.puff(g.top, x + i * rx * 0.42, fy - 4, 11 + (2 - Math.abs(i)) * 3, 0xeefaff, 0.86 * alpha);
+    }
+  };
+  // Organic irregular cel-shaded multi-lobe pixel puddle (never a flat single vector ellipse!).
+  const waterPuddle = (g, x, fy, rx, ry, alpha = 1, seed = 1) => {
+    if (!g || alpha <= 0.02 || rx < 6) return;
+    const lobes = [
+      [0, 0, 1.0, 1.0],
+      [-0.58, -0.14, 0.64, 0.68],
+      [0.62, 0.12, 0.58, 0.62],
+      [-0.24, 0.44, 0.56, 0.54],
+      [0.34, -0.36, 0.52, 0.5],
+      [0.88, -0.18, 0.24, 0.28],
+      [-0.86, 0.24, 0.22, 0.24]
+    ];
+    const snap = (v) => Math.round(v / 2) * 2;
+    const drawBlob = (ox, oy, sx, sy, pad, color, a) => {
+      const pts = [];
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * TAU;
+        const wob = 0.88 + 0.16 * Math.sin(ang * 3 + seed + ox * 0.1);
+        pts.push(snap(x + ox * rx + Math.cos(ang) * (rx * sx + pad) * wob), snap(fy + oy * ry + Math.sin(ang) * (ry * sy + pad * 0.45) * wob));
+      }
+      g.top.poly(pts).fill({ color, alpha: a });
+    };
+    for (const [ox, oy, sx, sy] of lobes) drawBlob(ox, oy, sx, sy, 3.5, 0x0b3678, 0.9 * alpha);
+    for (const [ox, oy, sx, sy] of lobes) drawBlob(ox, oy, sx, sy, 0.5, 0x1a68c8, 0.92 * alpha);
+    drawBlob(-0.12, -0.06, 0.72, 0.64, 0, 0x3ea8ff, 0.86 * alpha);
+    drawBlob(-0.28, -0.16, 0.36, 0.3, 0, 0x9ee8ff, 0.88 * alpha);
+    // Crisp stepped white specular water glints.
+    g.top.rect(snap(x - rx * 0.38), snap(fy - ry * 0.28), 10, 3).fill({ color: 0xffffff, alpha: 0.88 * alpha });
+    g.top.rect(snap(x + rx * 0.16), snap(fy + ry * 0.12), 8, 3).fill({ color: 0xd8f8ff, alpha: 0.82 * alpha });
+  };
+  const waterDrops = (x, y, count = 16, speed = 160, life = 0.45) => {
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI * 0.5 + (rand() - 0.5) * TAU;
+      spawnP({ shape: 'px', x: x + (rand() - 0.5) * 32, y: y - 10 + (rand() - 0.5) * 24,
+        vx: Math.cos(a) * (speed * (0.45 + rand() * 0.85)), vy: Math.sin(a) * speed * 0.65 - 40,
+        vz: 110 + rand() * 120, gravity: 380, size: 4.5 + rand() * 3, size1: 2,
+        stops: [[0, [255, 255, 255], 0.98], [0.45, [136, 226, 255], 0.92], [1, [34, 130, 230], 0]], add: false, life: life * (0.75 + rand() * 0.45) });
+    }
+  };
   const scorchDash = (x, y) => spawnP({ shape: 'px', x, y, size: 5, size1: 5, stops: SCORCH_STOPS, add: false, life: 0.9, drag: 1 });
   const ember = (x, y, vx, vy, size = 4, life = 0.32) => spawnP({ shape: 'px', x, y, vx, vy, size, size1: 1.5, pal: 'fire', add: true, life, drag: 0.9 });
   // A drawn ground ring: a flat ellipse outline under a body (the reference draws these as plain ellipses).
@@ -7416,6 +7520,679 @@ export function createPbMoveScripts(api) {
           flameSpike(g.add, x - 10, groundY - 2, (20 + 3 * flick) * k, 4, FIRE.hot, 0.8 * fade, flick);
         });
         addDecal({ x, y: groundY + 6, kind: 'scorch', radius: 22, pal: 'fire' });
+      }
+    },
+
+    // ================================================================== WATER (Batch W1 R2, body-first v2 api.px)
+    // ------------------------------------------------------------------ Aqua Cutter (pb-010)
+    aquaCutter: {
+      cast({ follow, windup = 0.08 }) {
+        live(Math.max(0.08, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          // Crisp luminous pale-cyan startup mist aura around the crouching caster (no grey puff shadow!).
+          px.disc(g.top, at.x, at.y + 4, 22 + 8 * t, 0x76dcff, 0.38 * (1 - t * 0.2));
+          px.disc(g.top, at.x, at.y + 2, 14 + 4 * t, 0xe8faff, 0.48 * (1 - t * 0.2));
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const c = Math.cos(angle), s = Math.sin(angle), nx = -s, ny = c;
+        // Luminous pale-cyan wake ribbons trailing cleanly BEHIND the fast forward-pitched diving lunge (zero grey dust dots!).
+        live(0.22, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const fade = 1 - t * 0.5;
+          for (let i = -1; i <= 1; i++) {
+            const len = (i === 0 ? 54 : 38) * fade;
+            const ox = at.x - c * 10 + nx * (i * 10), oy = at.y + 4 + ny * (i * 10);
+            g.top.poly([ox, oy, ox - c * len + nx * 6, oy - s * len + ny * 6, ox - c * len - nx * 6, oy - s * len - ny * 6])
+              .fill({ color: i === 0 ? 0xdcf8ff : 0x58c8ff, alpha: (i === 0 ? 0.72 : 0.56) * fade });
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false, follow = null }) {
+        const idx = hitIndex ?? (final ? 3 : 0);
+        const big = final || idx >= 3;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const slashAngles = [-0.82, 0.76, -0.24, 0.08];
+        const sa = dir > 0 ? slashAngles[idx % 4] : Math.PI - slashAngles[idx % 4];
+        if (!big) {
+          // Bold blazing white-core + vivid icy-cyan water-light cuts with bright impact flash & sparks!
+          live(0.18, (h, t, dt, g) => {
+            const at = follow?.();
+            const hx = at ? at.x : x, hy = at ? at.y : (y - 4);
+            const fade = 1 - t;
+            const len = 76 * (0.9 + 0.26 * t);
+            const hw = 14 * (1 - t * 0.42);
+            const c0 = Math.cos(sa), s0 = Math.sin(sa), n0x = -s0, n0y = c0;
+            px.burst(g.top, hx, hy, 48 * (0.85 + 0.3 * t), 10, 0x3ea8ff, 0xffffff, 0.94 * fade, h.seed);
+            g.top.poly([hx - c0 * len, hy - s0 * len, hx + n0x * (hw + 5), hy + n0y * (hw + 5), hx + c0 * len, hy + s0 * len, hx - n0x * (hw + 5), hy - n0y * (hw + 5)])
+              .fill({ color: 0x2692ff, alpha: 0.85 * fade });
+            g.top.poly([hx - c0 * len * 0.96, hy - s0 * len * 0.96, hx + n0x * hw, hy + n0y * hw, hx + c0 * len * 0.96, hy + s0 * len * 0.96, hx - n0x * hw, hy - n0y * hw])
+              .fill({ color: 0x9ceeff, alpha: 0.96 * fade });
+            g.top.poly([hx - c0 * len * 0.88, hy - s0 * len * 0.88, hx + n0x * hw * 0.58, hy + n0y * hw * 0.58, hx + c0 * len * 0.88, hy + s0 * len * 0.88, hx - n0x * hw * 0.58, hy - n0y * hw * 0.58])
+              .fill({ color: 0xffffff, alpha: 1.0 * fade });
+          });
+          waterDrops(x, y, 12, 180, 0.28);
+          return;
+        }
+        // Finisher: >2x BLINDING pure-white-to-ice-blue luminous hydro-burst bloom (ZERO grey smoke puffs, ZERO dark navy ring, ZERO floor bar!) -> crisp expanding water-ring + sparkling droplets!
+        live(0.46, (h, t, dt, g) => {
+          const hx = x + dir * 12, hy = y - 6;
+          if (h.age < 0.24) {
+            const bk = h.age / 0.24;
+            const bf = bk < 0.5 ? 1 : 1 - (bk - 0.5) / 0.5;
+            const sc = 0.82 + 0.45 * bk;
+            // Outer luminous ice-blue hydro bloom + 14-point radiant white-cyan starburst + blazing pure-white core!
+            px.disc(g.top, hx, hy, 78 * sc, 0x3ea8ff, 0.52 * bf);
+            px.burst(g.top, hx, hy, 112 * sc, 14, 0x68d4ff, 0xffffff, 0.98 * bf, h.seed);
+            px.disc(g.top, hx, hy, 54 * sc, 0xb8f4ff, 0.86 * bf);
+            px.disc(g.top, hx, hy, 38 * sc, 0xffffff, 0.98 * bf);
+            // Sweeping radiant white-cyan finisher wave arc (no heavy dark-navy border!).
+            px.slash(g.top, hx - dir * 8, hy, 102 * sc, sa, 1.75, 18, 0x4ec4ff, 0xffffff, 0.96 * bf);
+          }
+          if (h.age >= 0.14) {
+            // Crisp clean circular water splash ring breaking into outward white droplets, then clearing cleanly!
+            const rk = Math.min(1, (h.age - 0.14) / 0.32);
+            const rf = 1 - rk;
+            const rad = 32 + 72 * rk;
+            bandRing(g.top, hx, groundY + 4, rad, Math.max(3, 9 * rf), 0x42b4ff, 0.88 * rf, 0.44);
+            bandRing(g.top, hx, groundY + 3, rad - 3, Math.max(2, 5 * rf), 0xffffff, 0.95 * rf, 0.44);
+            for (let i = 0; i < 6; i++) {
+              const a = rk * 3.2 + i * (TAU / 6);
+              px.disc(g.top, hx + Math.cos(a) * rad * 0.96, groundY + 3 + Math.sin(a) * rad * 0.42, 4.5 * rf + 1.5, 0xffffff, 0.92 * rf);
+            }
+          }
+        });
+        waterDrops(x + dir * 16, y - 6, 40, 260, 0.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ Aqua Jet (pb-011)
+    aquaJet: {
+      drawNoseCone(g, x, y, c, s, sc = 1, alpha = 1) {
+        const nx = -s, ny = c;
+        const tipX = x + c * 36 * sc, tipY = y + s * 36 * sc;
+        const backX = x - c * 22 * sc, backY = y - s * 22 * sc;
+        const w = 24 * sc;
+        // Forward-pointing hydrodynamic curved water nose-shield wrapping tightly around the caster!
+        g.top.poly([
+          tipX + c * 4, tipY + s * 4,
+          x + c * 10 * sc + nx * (w + 3), y + s * 10 * sc + ny * (w + 3),
+          backX + nx * (w * 0.85 + 2), backY + ny * (w * 0.85 + 2),
+          backX - nx * (w * 0.85 + 2), backY - ny * (w * 0.85 + 2),
+          x + c * 10 * sc - nx * (w + 3), y + s * 10 * sc - ny * (w + 3)
+        ]).fill({ color: 0x0b3a84, alpha: 0.92 * alpha });
+        g.top.poly([
+          tipX, tipY,
+          x + c * 10 * sc + nx * w, y + s * 10 * sc + ny * w,
+          backX + nx * w * 0.8, backY + ny * w * 0.8,
+          backX - nx * w * 0.8, backY - ny * w * 0.8,
+          x + c * 10 * sc - nx * w, y + s * 10 * sc - ny * w
+        ]).fill({ color: 0x329eff, alpha: 0.84 * alpha });
+        g.top.poly([
+          tipX - c * 3, tipY - s * 3,
+          x + c * 8 * sc + nx * w * 0.56, y + s * 8 * sc + ny * w * 0.56,
+          backX + c * 6 * sc + nx * w * 0.32, backY + s * 6 * sc + ny * w * 0.32,
+          backX + c * 6 * sc - nx * w * 0.32, backY + s * 6 * sc - ny * w * 0.32,
+          x + c * 8 * sc - nx * w * 0.56, y + s * 8 * sc - ny * w * 0.56
+        ]).fill({ color: 0xb8f2ff, alpha: 0.86 * alpha });
+        g.top.poly([
+          tipX - c * 4, tipY - s * 4,
+          x + c * 10 * sc + nx * 6 * sc, y + s * 10 * sc + ny * 6 * sc,
+          x - c * 8 * sc, y - s * 8 * sc,
+          x + c * 10 * sc - nx * 6 * sc, y + s * 10 * sc - ny * 6 * sc
+        ]).fill({ color: 0xffffff, alpha: 0.94 * alpha });
+      },
+      cast({ follow, angle = 0, windup = 0.2 }) {
+        const c = Math.cos(angle), s = Math.sin(angle);
+        live(Math.max(0.14, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x - c * 6, fy + 3, 20 + 24 * t, 0x2688ee, 0xffffff, 0.92, 4);
+          this.drawNoseCone(g, at.x + c * 4, at.y + 4, c, s, 0.55 + 0.5 * t, 0.92);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const sx = at0.x, sy = at0.y + 4, sfy = (at0.footY ?? (at0.y + 22)) + 3;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const nx = -s, ny = c;
+        let ex = sx, ey = sy, arrivedAt = null;
+        // Caster rides tightly INSIDE the pointed water nosecone with a twin-edged white-blue wake that retracts cleanly on hit!
+        live(0.46, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && arrivedAt === null) {
+            ex = at.x + c * 6; ey = at.y + 4;
+          } else if (arrivedAt === null) {
+            arrivedAt = h.age;
+          }
+          if (h.age < 0.34) {
+            const rf = 1 - h.age / 0.34;
+            px.ring(g.top, sx, sfy, 26 + 26 * (h.age / 0.34), 0x3ea8ff, 0xffffff, 0.9 * rf, 4);
+          }
+          const ret = arrivedAt !== null ? Math.min(1, (h.age - arrivedAt) / 0.16) : 0;
+          if (ret < 1) {
+            const tx = sx + (ex - sx) * ret, ty = sy + (ey - sy) * ret;
+            const tf = 1 - ret;
+            const headW = 22 * tf, tailW = 5 * tf;
+            g.top.poly([tx + nx * (tailW + 2), ty + ny * (tailW + 2), ex + nx * (headW + 2), ey + ny * (headW + 2), ex - nx * (headW + 2), ey - ny * (headW + 2), tx - nx * (tailW + 2), ty - ny * (tailW + 2)])
+              .fill({ color: 0x0b3a84, alpha: 0.9 * tf });
+            g.top.poly([tx + nx * tailW, ty + ny * tailW, ex + nx * headW, ey + ny * headW, ex - nx * headW, ey - ny * headW, tx - nx * tailW, ty - ny * tailW])
+              .fill({ color: 0x3ca4ff, alpha: 0.94 * tf });
+            // Twin-edged crisp white foam wake rails!
+            g.top.moveTo(tx + nx * tailW * 0.7, ty + ny * tailW * 0.7).lineTo(ex + nx * headW * 0.7, ey + ny * headW * 0.7).stroke({ color: 0xffffff, width: 3.5 * tf, alpha: 0.94 * tf });
+            g.top.moveTo(tx - nx * tailW * 0.7, ty - ny * tailW * 0.7).lineTo(ex - nx * headW * 0.7, ey - ny * headW * 0.7).stroke({ color: 0xffffff, width: 3.5 * tf, alpha: 0.94 * tf });
+            g.top.moveTo(tx, ty).lineTo(ex, ey).stroke({ color: 0xd4f6ff, width: 5 * tf, alpha: 0.92 * tf });
+            if (arrivedAt === null) this.drawNoseCone(g, ex, ey, c, s, 1.05, 0.96);
+          }
+        });
+      },
+      hit({ x, y, groundY, follow = null }) {
+        // Opaque white-cyan flash -> lush 3D circular ring of chunky bubbly water columns holding through 0.8s!
+        let hx = x;
+        live(0.82, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.14) hx = at.x;
+          if (h.age < 0.2) {
+            const bf = 1 - h.age / 0.2;
+            px.burst(g.top, hx, y - 6, 58 * (0.85 + 0.3 * (h.age / 0.2)), 10, 0x2692ff, 0xffffff, 0.98 * bf, h.seed);
+          }
+          if (h.age >= 0.06) {
+            const ck = Math.min(1, (h.age - 0.06) / 0.74);
+            const grow = ck < 0.18 ? ck / 0.18 : ck < 0.72 ? 1 : 1 - (ck - 0.72) / 0.28;
+            waterCrown(g, hx, groundY + 4, 128 * (0.84 + 0.2 * ck), 84 * grow, 9, Math.min(1, grow * 1.45));
+          }
+        });
+        waterDrops(x, y, 22, 185, 0.52);
+      }
+    },
+
+    // ------------------------------------------------------------------ Aqua Tail (pb-012) -- giant anchored segmented tail + 5-blade fish-fin sweep!
+    aquaTail: {
+      drawSegmentedTail(g, rx, ry, len, sweepAng, dir, alpha = 1) {
+        if (!g || alpha <= 0.02 || len < 14) return;
+        const segs = 12;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const curve = sweepAng - dir * 0.56 * (1 - u) * Math.sin(u * Math.PI * 0.85);
+          const dist = len * u;
+          pts.push({ x: rx + Math.cos(curve) * dist, y: ry + Math.sin(curve) * dist * 0.84, r: (14 + 15 * Math.sin(u * Math.PI * 0.78)) * (1 - u * 0.18) });
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+          const nx = -dy / d, ny = dx / d;
+          const ra = a.r, rb = b.r;
+          g.top.poly([a.x + nx * (ra + 3.5), a.y + ny * (ra + 3.5), b.x + nx * (rb + 3.5), b.y + ny * (rb + 3.5), b.x - nx * (rb + 3.5), b.y - ny * (rb + 3.5), a.x - nx * (ra + 3.5), a.y - ny * (ra + 3.5)])
+            .fill({ color: 0x0b3a84, alpha });
+          g.top.poly([a.x + nx * ra, a.y + ny * ra, b.x + nx * rb, b.y + ny * rb, b.x - nx * rb, b.y - ny * rb, a.x - nx * ra, a.y - ny * ra])
+            .fill({ color: 0x2692ff, alpha });
+          g.top.poly([a.x + nx * ra * 0.56, a.y + ny * ra * 0.56, b.x + nx * rb * 0.56, b.y + ny * rb * 0.56, b.x - nx * rb * 0.15, b.y - ny * rb * 0.15, a.x - nx * ra * 0.15, a.y - ny * ra * 0.15])
+            .fill({ color: 0x82e4ff, alpha: alpha * 0.92 });
+          g.top.moveTo(b.x + nx * rb, b.y + ny * rb).lineTo(b.x - nx * rb, b.y - ny * rb).stroke({ color: 0xeafaff, width: 3, alpha: 0.94 * alpha });
+        }
+        const tip = pts[segs], prev = pts[segs - 1];
+        const tipAng = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+        for (let k = -2; k <= 2; k++) {
+          const fa = tipAng + k * 0.34;
+          const flen = (k === 0 ? 70 : Math.abs(k) === 1 ? 62 : 50);
+          const fhw = k === 0 ? 11 : 8.5;
+          const nx = -Math.sin(fa), ny = Math.cos(fa);
+          const mx = tip.x + Math.cos(fa) * flen * 0.45, my = tip.y + Math.sin(fa) * flen * 0.45;
+          const ex = tip.x + Math.cos(fa) * flen, ey = tip.y + Math.sin(fa) * flen;
+          g.top.poly([tip.x, tip.y, mx + nx * (fhw + 2.5), my + ny * (fhw + 2.5), ex, ey, mx - nx * (fhw + 2.5), my - ny * (fhw + 2.5)])
+            .fill({ color: 0x0e469a, alpha });
+          g.top.poly([tip.x, tip.y, mx + nx * fhw, my + ny * fhw, ex, ey, mx - nx * fhw, my - ny * fhw])
+            .fill({ color: 0x58c8ff, alpha });
+          g.top.poly([tip.x, tip.y, mx + nx * fhw * 0.44, my + ny * fhw * 0.44, ex, ey, mx - nx * fhw * 0.44, my - ny * fhw * 0.44])
+            .fill({ color: 0xffffff, alpha: 0.96 * alpha });
+        }
+      },
+      cast({ follow, windup = 0.14 }) {
+        live(Math.max(0.1, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          px.ring(g.top, at.x, (at.footY ?? (at.y + 22)) + 2, 16 + 14 * t, 0x3ea8ff, 0xffffff, 0.84, 3);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let lastPos = null;
+        live(0.92, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at) lastPos = { x: at.x, y: at.y + 4 };
+          if (!lastPos) return;
+          if (h.age < 0.14) return;
+          const sw = h.age - 0.14;
+          const dur = 0.74;
+          if (sw > dur) return;
+          const u = sw / dur;
+          const grow = u < 0.2 ? u / 0.2 : u < 0.82 ? 1 : 1 - (u - 0.82) / 0.18;
+          const baseAng = dir > 0 ? (1.15 - u * 3.15) : (Math.PI - 1.15 + u * 3.15);
+          const rx = lastPos.x - Math.cos(baseAng) * 8;
+          const ry = lastPos.y - Math.sin(baseAng) * 4;
+          this.drawSegmentedTail(g, rx, ry, 174 * Math.min(1, grow * 1.15), baseAng, dir, Math.min(1, grow * 1.4));
+          h.acc = (h.acc ?? 0) + dt;
+          while (h.acc >= 0.02 && u > 0.18 && u < 0.86) {
+            h.acc -= 0.02;
+            const tipX = rx + Math.cos(baseAng) * 165, tipY = ry + Math.sin(baseAng) * 136;
+            spawnP({ shape: 'px', x: tipX + (rand() - 0.5) * 44, y: tipY + (rand() - 0.5) * 44,
+              vx: (rand() - 0.5) * 130, vy: -45 - rand() * 75, vz: 80, gravity: 240, size: 5, size1: 2,
+              stops: [[0, [255, 255, 255], 0.98], [0.55, [156, 232, 255], 0.9], [1, [54, 152, 240], 0]], add: false, life: 0.55 });
+          }
+        });
+      },
+      hit({ x, y, groundY }) {
+        // Pure white-cyan opaque burst (ZERO green additive grass bleed!) + jagged white splash cracks + wide droplet shower!
+        live(0.42, (h, t, dt, g) => {
+          const post = Math.max(0, h.age - 0.05);
+          const k = Math.min(1, post / 0.36);
+          const fade = 1 - k;
+          px.burst(g.top, x, y - 6, 76 * (0.85 + 0.35 * k), 12, 0x3ea8ff, 0xffffff, 0.98 * fade, h.seed);
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * TAU + 0.35;
+            const mx = x + Math.cos(a + 0.14) * 38 * (0.6 + 0.5 * k), my = y - 6 + Math.sin(a + 0.14) * 32 * (0.6 + 0.5 * k);
+            const ex = x + Math.cos(a) * 72 * (0.6 + 0.5 * k), ey = y - 6 + Math.sin(a) * 58 * (0.6 + 0.5 * k);
+            g.top.moveTo(x, y - 6).lineTo(mx, my).lineTo(ex, ey).stroke({ color: 0xffffff, width: 3.5 * fade, alpha: 0.96 * fade });
+          }
+          px.ring(g.top, x, groundY + 4, 28 + 50 * k, 0x3ea8ff, 0xffffff, 0.88 * fade, 4);
+        });
+        waterDrops(x, y, 42, 240, 0.65);
+      }
+    },
+
+    // ------------------------------------------------------------------ Crabhammer (pb-041)
+    crabhammer: {
+      drawWaterPincer(g, cx, cy, sc = 1, rot = 0, alpha = 1) {
+        if (!g || alpha <= 0.02 || sc < 0.1) return;
+        const c = Math.cos(rot), s = Math.sin(rot);
+        const tx = (lx, ly) => [cx + (lx * c - ly * s) * sc, cy + (lx * s + ly * c) * sc];
+        const polyRot = (pairs) => pairs.flatMap(([lx, ly]) => tx(lx, ly));
+        const [bx, by] = tx(0, 14);
+        waterOrb(g, bx, by, 18 * sc, alpha);
+        const leftJaw = [[-16, 8], [-24, -10], [-20, -32], [-4, -44], [-8, -22], [-4, -4]];
+        const rightJaw = [[16, 8], [24, -10], [20, -32], [4, -44], [8, -22], [4, -4]];
+        for (const jaw of [leftJaw, rightJaw]) {
+          g.top.poly(polyRot(jaw.map(([x, y]) => [x * 1.12, y * 1.06]))).fill({ color: 0x0b3a84, alpha: 0.94 * alpha });
+          g.top.poly(polyRot(jaw)).fill({ color: 0x36a2ff, alpha: 0.92 * alpha });
+          g.top.poly(polyRot(jaw.map(([x, y]) => [x * 0.65, y * 0.88]))).fill({ color: 0xb6f0ff, alpha: 0.9 * alpha });
+        }
+        const [hx, hy] = tx(-10, -24);
+        px.disc(g.top, hx, hy, 5 * sc, 0xffffff, 0.94 * alpha);
+      },
+      cast({ follow, windup = 0.3 }) {
+        live(Math.max(0.18, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 2, 24 + 14 * t, 0x1658aa, 0xe8faff, 0.88, 4);
+          this.drawWaterPincer(g, at.x, at.y - 36, 0.48 + 0.74 * t, 0, 0.96);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        // Giant water pincer stays tightly locked to the leaping caster's raised arm, then chops sharply downward into the slam!
+        live(0.48, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const u = Math.min(1, h.age / 0.34);
+          const rot = dir * (-0.32 + u * 1.85);
+          const ox = dir * (6 + u * 18), oy = -32 + u * 24;
+          this.drawWaterPincer(g, at.x + ox, at.y + oy, 1.2, rot, 0.98);
+          if (u > 0.62) {
+            px.slash(g.top, at.x + dir * 20, at.y + 4, 56, dir > 0 ? 0.55 : Math.PI - 0.55, 1.25, 14, 0x1664c8, 0xffffff, 0.94);
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, follow = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let tx = x + dir * 24;
+        // Post-black-bg impact: slammed pincer head + chunky 3D rounded water-pillar geyser + shaded crater directly under target!
+        live(0.76, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.22) tx = at.x;
+          const post = Math.max(0, h.age - 0.06);
+          if (post <= 0) return;
+          if (post < 0.22) {
+            const bf = 1 - post / 0.22;
+            px.burst(g.top, tx, y - 6, 66 * (0.85 + 0.3 * (post / 0.22)), 12, 0x2692ff, 0xffffff, 0.98 * bf, h.seed);
+            this.drawWaterPincer(g, tx - dir * 10, groundY - 12, 1.15, dir * 1.55, bf);
+          }
+          const ck = Math.min(1, post / 0.66);
+          const grow = ck < 0.18 ? ck / 0.18 : ck < 0.68 ? 1 : 1 - (ck - 0.68) / 0.32;
+          waterCrown(g, tx, groundY + 4, 152 * (0.86 + 0.18 * ck), 124 * grow, 9, Math.min(1, grow * 1.45));
+        });
+        waterDrops(x + dir * 20, y, 26, 210, 0.54);
+        // Shaded sunken grey pixel crater + cracks centered directly underneath the defender!
+        live(5.0, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.28) tx = at.x;
+          if (h.age < 0.2) return;
+          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          // Recessed shadowed crater basin + crisp pixel cracks.
+          g.top.ellipse(tx, groundY + 5, 52, 20).fill({ color: 0x3c3e44, alpha: 0.74 * fade });
+          g.top.ellipse(tx, groundY + 6, 38, 14).fill({ color: 0x22242a, alpha: 0.8 * fade });
+          px.crater(g.top, tx, groundY + 5, 58, 0x1a1c22, 0x7a7e86, 0.94 * fade, 2.3);
+        });
+        pebbles(x + dir * 24, groundY + 5, 14, 136, [88, 90, 96], 5.0, 6);
+      }
+    },
+
+    // ------------------------------------------------------------------ Flip Turn (pb-103)
+    flipTurn: {
+      cast({ follow, windup = 0.26 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const sx = at0.x, fy = (at0.footY ?? (at0.y + 22)) + 3;
+        live(Math.max(0.2, windup) + 0.16, (h, t, dt, g) => {
+          const fade = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+          // Pool opens under crouching feet first; vertical dive-in spire shoots up RIGHT as caster plunges in (t >= 0.42)!
+          const poolSc = Math.min(1, t / 0.42);
+          waterPuddle(g, sx, fy, 24 * poolSc, 9 * poolSc, 0.88 * fade, 2.1);
+          if (t >= 0.42) {
+            if (!h.pebbled) { h.pebbled = true; pebbles(sx, fy, 6, 38, [118, 92, 62], 1.2, 4); }
+            const pk = (t - 0.42) / 0.58;
+            const jh = 62 * Math.sin(Math.min(1, pk * 1.25) * Math.PI);
+            if (jh > 4) {
+              g.top.poly([sx - 8, fy, sx, fy - jh, sx + 8, fy]).fill({ color: 0x0b3a84, alpha: 0.9 * fade });
+              g.top.poly([sx - 6, fy, sx, fy - jh + 2, sx + 6, fy]).fill({ color: 0x3ea8ff, alpha: 0.94 * fade });
+              g.top.poly([sx - 3, fy, sx, fy - jh + 5, sx + 3, fy]).fill({ color: 0xffffff, alpha: 0.98 * fade });
+            }
+          }
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const path = [];
+        let launchPt = null, launchAge = null;
+        live(1.75, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.56) {
+            const fy = (at.footY ?? (at.y + 22)) + 3;
+            const prev = path[path.length - 1];
+            if (!prev || Math.hypot(at.x - prev.x, fy - prev.y) >= 8) path.push({ x: at.x, y: fy });
+            px.ring(g.top, at.x + dir * 10, fy, 20, 0x3ea8ff, 0xffffff, 0.86, 4);
+          } else if (at && h.age >= 0.56 && h.age < 1.05) {
+            if (!launchPt) { launchPt = { x: at.x, y: (at.footY ?? (at.y + 22)) + 3 }; launchAge = h.age; }
+            const lk = h.age - launchAge;
+            if (lk < 0.32) {
+              const sf = 1 - lk / 0.32;
+              waterCrown(g, launchPt.x, launchPt.y, 78, 56 * sf, 6, sf);
+            }
+            const spinA = dir > 0 ? (-1.8 + (lk / 0.38) * 3.2) : (Math.PI + 1.8 - (lk / 0.38) * 3.2);
+            px.slash(g.top, at.x, at.y - 6, 48, spinA, 1.35, 14, 0x0e469a, 0x58c4ff, 0.96);
+            px.slash(g.top, at.x, at.y - 6, 42, spinA, 1.25, 7, 0x8ce4ff, 0xffffff, 0.98);
+          }
+          // Curved U-shaped water channel fades progressively from entry -> exit (no awkward detached middle split!).
+          if (path.length >= 2) {
+            const shrink = h.age < 1.18 ? 0 : Math.min(1, (h.age - 1.18) / 0.5);
+            const alpha = 1 - shrink * 0.72;
+            const startIdx = Math.max(1, Math.floor(shrink * (path.length - 1)) + 1);
+            for (let i = startIdx; i < path.length; i++) {
+              const a = path[i - 1], b = path[i];
+              g.top.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x0b3a84, width: 26, alpha: 0.92 * alpha });
+              g.top.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x36a4ff, width: 19, alpha: 0.95 * alpha });
+              g.top.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x9e6c38, width: 6, alpha: 0.88 * alpha });
+            }
+            if (shrink < 0.25) {
+              const p0 = path[0];
+              const ef = 1 - shrink / 0.25;
+              px.disc(g.top, p0.x, p0.y, 15 * ef, 0x0e469a, 0.9 * ef);
+              px.disc(g.top, p0.x - 2, p0.y - 2, 10 * ef, 0x48b4ff, 0.92 * ef);
+            }
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, follow = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let tx = x + dir * 18;
+        live(0.56, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.2) tx = at.x;
+          const post = Math.max(0, h.age - 0.05);
+          if (post <= 0) return;
+          const k = Math.min(1, post / 0.48);
+          const grow = k < 0.22 ? k / 0.22 : 1 - (k - 0.22) / 0.78;
+          if (post < 0.16) px.burst(g.top, tx, y - 6, 54, 10, 0x3ea8ff, 0xffffff, 1 - post / 0.16, h.seed);
+          waterCrown(g, tx, groundY + 4, 118, 76 * grow, 8, Math.min(1, grow * 1.45));
+        });
+        waterDrops(x + dir * 14, y, 20, 185, 0.45);
+        // Textured multi-tone pixel mud skid scuff directly underneath the defender (no plain flat oval!).
+        live(3.8, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.24) tx = at.x;
+          const fade = t < 0.78 ? 1 : 1 - (t - 0.78) / 0.22;
+          g.top.poly([tx - dir * 34, groundY + 3, tx + dir * 16, groundY + 4, tx + dir * 24, groundY + 9, tx - dir * 24, groundY + 11, tx - dir * 38, groundY + 7])
+            .fill({ color: 0x4a321c, alpha: 0.78 * fade });
+          g.top.poly([tx - dir * 26, groundY + 4, tx + dir * 12, groundY + 5, tx + dir * 14, groundY + 8, tx - dir * 22, groundY + 9])
+            .fill({ color: 0x7e5a38, alpha: 0.82 * fade });
+          g.top.poly([tx - dir * 16, groundY + 6, tx + dir * 8, groundY + 6, tx + dir * 4, groundY + 8, tx - dir * 14, groundY + 8])
+            .fill({ color: 0xa47c54, alpha: 0.72 * fade });
+        });
+        pebbles(x + dir * 16, groundY + 6, 6, 56, [112, 84, 54], 3.2, 4.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ Liquidation (pb-165)
+    liquidation: {
+      cast({ follow, angle = 0, windup = 0.28 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(Math.max(0.16, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 2, 32 + 12 * t, 0x1e7ce0, 0xb8f0ff, 0.88, 5);
+          waterOrb(g, at.x + dir * 22, at.y - 10, 10 + 10 * t, 0.96);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const sx = at0.x, sfy = (at0.footY ?? (at0.y + 22)) + 3;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        // Organic takeoff puddle + smooth curved cel-shaded water stream into leading hand orb + icy dive streaks!
+        live(0.46, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const hx = at.x + dir * 26, hy = at.y - 8;
+          if (t < 0.72) {
+            const pf = 1 - t / 0.72;
+            waterPuddle(g, sx, sfy, 34, 13, 0.85 * pf, 3.2);
+            px.ring(g.top, sx, sfy, 34, 0x3ea8ff, 0xe8faff, 0.8 * pf, 3);
+            // Smooth 8-step quadratic Bezier cel-shaded water stream ribbon from puddle to forward hand orb!
+            const cx = (sx + hx) * 0.5 - dir * 18, cy = Math.min(sfy, hy) - 24;
+            const ptsL = [], ptsR = [], core = [];
+            for (let i = 0; i <= 8; i++) {
+              const u = i / 8, inv = 1 - u;
+              const bx = inv * inv * sx + 2 * inv * u * cx + u * u * hx;
+              const by = inv * inv * sfy + 2 * inv * u * cy + u * u * hy;
+              const w = (7 - u * 3) * pf;
+              ptsL.push(bx - w, by - w * 0.5);
+              ptsR.unshift(bx + w, by + w * 0.5);
+              core.push([bx, by]);
+            }
+            g.top.poly([...ptsL, ...ptsR]).fill({ color: 0x0b3a84, alpha: 0.9 * pf });
+            for (let i = 1; i < core.length; i++) {
+              g.top.moveTo(core[i - 1][0], core[i - 1][1]).lineTo(core[i][0], core[i][1]).stroke({ color: 0x42b4ff, width: 7 * pf, alpha: 0.94 * pf });
+              g.top.moveTo(core[i - 1][0], core[i - 1][1]).lineTo(core[i][0], core[i][1]).stroke({ color: 0xe6faff, width: 2.5 * pf, alpha: 0.96 * pf });
+            }
+          }
+          waterOrb(g, hx, hy, 17, 0.98);
+          if (t >= 0.45) {
+            for (let i = -1; i <= 1; i++) {
+              g.top.moveTo(at.x - dir * 8, at.y + i * 11).lineTo(at.x - dir * 56, at.y - 14 + i * 11)
+                .stroke({ color: 0xd8f6ff, width: 3, alpha: 0.9 });
+            }
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, follow = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const fy = groundY + 4;
+        let tx = x + dir * 24;
+        // Post-white-bg impact: tall arching pressurized fountain geysers + wide expanding white-blue foam ring!
+        live(0.76, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.22) tx = at.x;
+          const post = Math.max(0, h.age - 0.05);
+          if (post <= 0) return;
+          if (post < 0.22) {
+            const mf = 1 - post / 0.22;
+            px.burst(g.top, tx, y - 8, 60, 10, 0x3ea8ff, 0xffffff, 0.98 * mf, h.seed);
+          }
+          if (post >= 0.08) {
+            const ck = Math.min(1, (post - 0.08) / 0.62);
+            const grow = ck < 0.22 ? ck / 0.22 : ck < 0.68 ? 1 : 1 - (ck - 0.68) / 0.32;
+            // Tall arching fountain geysers curving outward from the target!
+            waterCrown(g, tx, fy, 138 * (0.86 + 0.2 * ck), 116 * grow, 7, Math.min(1, grow * 1.45));
+            px.ring(g.top, tx, fy, 34 + 124 * ck, 0x2692ff, 0xffffff, 0.92 * (1 - ck), 6 - 3 * ck);
+            px.ring(g.top, tx, fy, 20 + 82 * ck, 0x9ce8ff, 0xffffff, 0.85 * (1 - ck), 3);
+          }
+        });
+        waterDrops(x + dir * 22, y, 26, 205, 0.54);
+        // Two-stage terrain aftermath directly UNDERNEATH the defender: organic multi-tone pixel puddle (0.36..1.85s) fading into shaded spiderweb ground cracks (1.35..4.8s)!
+        live(4.8, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.28) tx = at.x;
+          if (h.age >= 1.25) {
+            const cf = Math.min(1, (h.age - 1.25) / 0.35) * (t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15);
+            g.top.ellipse(tx, fy + 2, 48, 18).fill({ color: 0x32363e, alpha: 0.62 * cf });
+            px.crater(g.top, tx, fy + 2, 56, 0x1c1e24, 0x767a82, 0.92 * cf, 4.1);
+          }
+          if (h.age >= 0.34 && h.age < 1.95) {
+            const pk = (h.age - 0.34) / 1.61;
+            const pa = pk < 0.14 ? pk / 0.14 : pk < 0.68 ? 1 : 1 - (pk - 0.68) / 0.32;
+            const sc = 1 - pk * 0.14;
+            waterPuddle(g, tx, fy + 2, 62 * sc, 23 * sc, pa, 5.4);
+          }
+        });
+        pebbles(x + dir * 24, fy + 2, 7, 98, [92, 96, 102], 4.8, 4.5);
+      }
+    },
+
+    // ------------------------------------------------------------------ Waterfall (pb-314)
+    waterfall: {
+      cast({ follow, windup = 0.34 }) {
+        live(Math.max(0.18, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = at.footY ?? (at.y + 22);
+          px.ring(g.top, at.x, fy + 3, 24 + 22 * t, 0x1664c8, 0xffffff, 0.94, 5);
+          // Bold churning cyan-white waterfall aura ribbons & rising foam tufts wrapping around the crouching caster!
+          for (let i = 0; i < 4; i++) {
+            const a0 = t * 6.2 + i * (TAU / 4);
+            const a1 = a0 + 1.15;
+            const rx = 32 - t * 6, ry = 11;
+            const h0 = 8 + i * 9 + t * 28;
+            const x0 = at.x + Math.cos(a0) * rx, y0 = fy - h0 + Math.sin(a0) * ry;
+            const xm = at.x + Math.cos((a0 + a1) * 0.5) * (rx + 4), ym = fy - h0 - 7 + Math.sin((a0 + a1) * 0.5) * ry;
+            const x1 = at.x + Math.cos(a1) * rx, y1 = fy - h0 - 14 + Math.sin(a1) * ry;
+            g.top.moveTo(x0, y0).lineTo(xm, ym).lineTo(x1, y1).stroke({ color: 0x0b3a84, width: 11, alpha: 0.86 });
+            g.top.moveTo(x0, y0).lineTo(xm, ym).lineTo(x1, y1).stroke({ color: 0x42b4ff, width: 7.5, alpha: 0.94 });
+            g.top.moveTo(x0, y0).lineTo(xm, ym).lineTo(x1, y1).stroke({ color: 0xffffff, width: 3.5, alpha: 0.96 });
+          }
+          px.puff(g.top, at.x - 20, fy - 10 - t * 18, 10 + 5 * t, 0xeefaff, 0.85 * Math.sin(t * Math.PI));
+          px.puff(g.top, at.x + 20, fy - 14 - t * 22, 11 + 5 * t, 0xc8f4ff, 0.85 * Math.sin(t * Math.PI));
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const sx = at0.x, sfy = (at0.footY ?? (at0.y + 22)) + 3;
+        let headX = sx, headY = at0.y, arrivedAt = null;
+        // Continuous flowing, tapered frothy white-cyan waterfall torrent stream (NEVER a static beaded row of identical balls!).
+        live(0.56, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && arrivedAt === null && h.age < 0.28) {
+            headX = at.x; headY = at.y;
+            // Bold frothy waterfall prow & rushing sheath hugging the FRONT of the charging caster!
+            px.slash(g.top, headX + dir * 18, headY + 2, 46, dir > 0 ? 0 : Math.PI, 1.35, 16, 0x0e469a, 0xe8faff, 0.94);
+            px.slash(g.top, headX + dir * 20, headY + 2, 36, dir > 0 ? 0 : Math.PI, 1.15, 8, 0x76dcff, 0xffffff, 0.96);
+          } else if (arrivedAt === null) {
+            arrivedAt = h.age;
+          }
+          if (h.age < 0.3) {
+            const rf = 1 - h.age / 0.3;
+            px.ring(g.top, sx, sfy, 28 + 28 * (h.age / 0.3), 0x3ea8ff, 0xffffff, 0.9 * rf, 4);
+          }
+          const fade = arrivedAt === null ? 1 : Math.max(0, 1 - (h.age - arrivedAt) / 0.24);
+          const span = Math.abs(headX - sx);
+          if (fade > 0.02 && span > 14) {
+            // Sweeping turbulent wake ribbon rising & dispersing forward from launch -> impact (never hiding the rebounding caster!).
+            const tailFrac = arrivedAt === null ? 0 : Math.min(0.85, (h.age - arrivedAt) / 0.24);
+            const x0 = sx + (headX - sx) * tailFrac;
+            const x1 = headX - dir * 12;
+            const segs = 10;
+            const topPts = [], botPts = [], midPts = [];
+            for (let i = 0; i <= segs; i++) {
+              const u = i / segs;
+              const px0 = x0 + (x1 - x0) * u;
+              const waveH = (12 + 22 * Math.sin(u * Math.PI * 0.9) + 7 * Math.sin(u * 11 + h.age * 28)) * fade;
+              const baseY = sfy + 2 - (1 - fade) * 6;
+              topPts.push(px0, baseY - waveH);
+              botPts.unshift(px0, baseY + 2);
+              midPts.push(px0, baseY - waveH * 0.55);
+            }
+            g.top.poly([...topPts, ...botPts]).fill({ color: 0x0e469a, alpha: 0.78 * fade });
+            const hiTop = [], hiBot = [];
+            for (let i = 0; i <= segs; i++) {
+              const u = i / segs;
+              const px0 = x0 + (x1 - x0) * u;
+              const waveH = (10 + 19 * Math.sin(u * Math.PI * 0.9) + 6 * Math.sin(u * 11 + h.age * 28)) * fade;
+              const baseY = sfy - (1 - fade) * 6;
+              hiTop.push(px0, baseY - waveH);
+              hiBot.unshift(px0, baseY - waveH * 0.22);
+            }
+            g.top.poly([...hiTop, ...hiBot]).fill({ color: 0x54beff, alpha: 0.86 * fade });
+            // Dynamic white frothy crest line + varied wispy spray curls along the top edge!
+            for (let i = 1; i <= segs; i++) {
+              g.top.moveTo(hiTop[(i - 1) * 2], hiTop[(i - 1) * 2 + 1]).lineTo(hiTop[i * 2], hiTop[i * 2 + 1])
+                .stroke({ color: 0xffffff, width: 5 * fade, alpha: 0.94 * fade });
+            }
+          }
+          if (arrivedAt !== null && !h.sprayed) {
+            h.sprayed = true;
+            for (let k = 0; k < 5; k++) waterDrops(sx + (headX - sx) * (0.2 + k * 0.18), sfy - 12, 4, 155, 0.52);
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, follow = null }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let tx = x + dir * 24;
+        // Authentic Waterfall PB impact (NO generic spiky crown!): blazing frothy white-cyan cascading torrent explosion + double white foot rings + arena spray!
+        live(0.62, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.22) tx = at.x;
+          const post = Math.max(0, h.age - 0.05);
+          if (post <= 0) return;
+          const k = Math.min(1, post / 0.54);
+          const fade = 1 - k;
+          // Blinding frothy white-cyan torrent burst right on defender!
+          if (post < 0.3) {
+            const bf = 1 - post / 0.3;
+            px.burst(g.top, tx, y - 10, 92 * (0.85 + 0.36 * (post / 0.3)), 12, 0x3ea8ff, 0xffffff, 0.98 * bf, h.seed);
+          }
+          // Cascading layered white-and-cyan foam billows erupting upward & outward from defender (keeping attacker cleanly visible to the left!).
+          const spread = 18 + 64 * k;
+          const rise = 46 * Math.sin(Math.min(1, k * 1.3) * Math.PI);
+          for (let i = 0; i < 7; i++) {
+            const f = (i / 6) * 2 - 1;
+            const bx = tx + f * spread * 0.72 + dir * 10;
+            const by = groundY - 12 - rise * (1 - Math.abs(f) * 0.45) - (i % 2) * 14 * fade;
+            const r = (18 + (1 - Math.abs(f)) * 12) * (0.7 + 0.4 * Math.sin(k * Math.PI));
+            px.puff(g.top, bx, by + 3, r + 3, 0x1254aa, 0.85 * fade);
+            px.puff(g.top, bx, by, r, 0x58c4ff, 0.9 * fade);
+            px.puff(g.top, bx - 2, by - 4, r * 0.72, 0xffffff, 0.96 * fade);
+          }
+          // Expanding double crisp white-cyan ground shockwave rings!
+          px.ring(g.top, tx, groundY + 4, 28 + 86 * k, 0x2692ff, 0xffffff, 0.94 * fade, 5 - 2 * k);
+          px.ring(g.top, tx, groundY + 4, 16 + 52 * k, 0x9ce8ff, 0xffffff, 0.88 * fade, 3);
+        });
+        // Arena-wide sparkling pure white-cyan water mist shower!
+        waterDrops(x + dir * 22, y - 8, 44, 250, 0.7);
+        // Subtle fading wet landing puddle directly under defender.
+        live(1.3, (h, t, dt, g) => {
+          const at = follow?.();
+          if (at && h.age < 0.26) tx = at.x;
+          const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+          waterPuddle(g, tx, groundY + 5, 34, 11, 0.62 * fade, 6.7);
+        });
       }
     }
   });

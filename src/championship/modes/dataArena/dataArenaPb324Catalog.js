@@ -528,7 +528,23 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Seed Bomb: four low lobs 0.27 s apart (~0.2 s across); the fourth is the big one.
   'pb-242': Object.freeze({ type: 'BOLT', speed: 700, windup: 0.3, knockback: 45, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 4, dt: 0.27, marks: true }) }),
   // Solar Beam: a hidden carrier timed to the sweep crossing the foe (~0.3 s after firing).
-  'pb-266': Object.freeze({ type: 'BOLT', speed: 800, windup: 0.72, knockback: 60, noHoming: true, pierce: 0, radius: 40 })
+  'pb-266': Object.freeze({ type: 'BOLT', speed: 800, windup: 0.72, knockback: 60, noHoming: true, pierce: 0, radius: 40 }),
+  // ---- Batch W1 R2: Water physical/body-first (Aqua Cutter, Aqua Jet, Aqua Tail, Crabhammer, Flip Turn, Liquidation, Waterfall)
+  // Aqua Cutter: snappy 100ms diving lunge, 3 rapid bright aqua-light cuts + billowing white-cyan blast knocking foe far right with circular splash ring.
+  'pb-010': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.08, speed: 2200, distance: 560, standOff: 1.9, lungeKnock: 0, noLaunch: true, reboundSpeed: 90, width: 70,
+    comboHits: Object.freeze([{ share: 0.16, knock: 0 }, { dt: 0.11, share: 0.16, knock: 0 }, { dt: 0.11, share: 0.16, knock: 0 }, { dt: 0.14, share: 0.52, knock: 640 }]) }),
+  // Aqua Jet: 0.2 s curved water nose-shield, rocket dash riding inside torpedo cone, backflip vault as 3D water crown erupts.
+  'pb-011': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 1350, distance: 600, standOff: 2.15, lungeKnock: 200, reboundSpeed: 190, width: 64 }),
+  // Aqua Tail: dashes in, turns back to foe, grows huge segmented water tail with 5-blade fish-fin tip, body+tail spin full circle sweeping foe up-right.
+  'pb-012': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.14, speed: 1200, distance: 560, standOff: 2.35, strikeDelay: 0.32, lungeKnock: 520, reboundSpeed: 0, width: 98 }),
+  // Crabhammer: forms giant overhead translucent water pincer, high leaping dive slam with claw locked to arm, black impact, chunky water geyser & crater under foe.
+  'pb-041': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.3, speed: 680, distance: 540, standOff: 2.15, lungeKnock: 480, reboundSpeed: 210, width: 72 }),
+  // Flip Turn: dives flat into ground, swims U-curve carving mud-cored water channel, vaults up & front-flips water crescent slam, back-flips home.
+  'pb-103': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.26, speed: 460, distance: 560, standOff: 2.05, strikeDelay: 0.38, lungeKnock: 360, reboundSpeed: 540, width: 64 }),
+  // Liquidation: forms glowing water orb in hand, leaps pulling curved water stream from takeoff puddle, dives into white impact, arching geysers & pixel puddle->crack under foe.
+  'pb-165': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.28, speed: 740, distance: 560, standOff: 2.2, lungeKnock: 420, reboundSpeed: 190, width: 66 }),
+  // Waterfall: cyan-white mist swirls around crouched body, horizontal waterfall rush with turbulent foam wake into white impact, cascading burst & arena spray.
+  'pb-314': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.34, speed: 1050, distance: 560, standOff: 2.35, lungeKnock: 480, reboundSpeed: 280, width: 72 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

@@ -789,6 +789,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   /** Advance a push. Solids stop it; a fast stop is a wall slam. Water does not stop it. */
   function stepKnock(body) {
+    if (body.selfDash) {
+      // A staged self dash (Agility): equal time per path leg, straight legs, forced movement (it stops at walls).
+      const sd = body.selfDash; sd.t += DT;
+      const legs = sd.path.length - 1, q = Math.min(1, sd.t / sd.dur) * legs, i = Math.min(legs - 1, Math.floor(q)), f = q - i;
+      const a = sd.path[i], b = sd.path[i + 1], along = (a[0] + (b[0] - a[0]) * f) * sd.run, side = a[1] + (b[1] - a[1]) * f;
+      moveBody(body, sd.fx + sd.ux * along - sd.uy * side - body.x, sd.fy + sd.uy * along + sd.ux * side - body.y, "forced");
+      if (sd.t >= sd.dur) body.selfDash = null;
+    }
     const speed = Math.hypot(body.kbx ?? 0, body.kby ?? 0);
     if (speed < 1) { body.kbx = body.kby = 0; return; }
     const x0 = body.x, y0 = body.y;
@@ -2122,6 +2130,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         gain = { atk: delta.atk ?? 0, spd: delta.spd ?? 0 };
       }
       emit({ type: "STAT_BUFF", side, artId: moveId, moveId, atkStage: caster.atkStage, spdStage: caster.spdStage, buffsUsed: caster.buffsUsed, gain, x: caster.x, y: caster.y });
+      // PB_MOVE_BY_MOVE: a speed buff the user acts out by running (Agility): dashes along [share, side px] path and stops short of foe.
+      const sd = move.selfDash, foe = caster === player ? state.rivals.find((r) => r.active && r.hp > 0) : player;
+      if (sd && foe) {
+        const d = distance(caster.x, caster.y, foe.x, foe.y), run = Math.max(0, d - (sd.stopShort ?? 160));
+        if (d > 1 && run > 8) caster.selfDash = { fx: caster.x, fy: caster.y, ux: (foe.x - caster.x) / d, uy: (foe.y - caster.y) / d, run, path: sd.path ?? [[0, 0], [1, 0]], t: 0, dur: sd.time ?? 0.8 };
+      }
       return;
     }
     if (move.selfHeal) {

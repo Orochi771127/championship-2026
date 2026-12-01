@@ -1269,10 +1269,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0 }) {
+    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0, foe = null }) {
       const script = scriptFor(moveId);
       // A staged move shows only its own windup: no generic charge when its script has none.
-      if (script) { script.cast?.({ x, y, follow, angle, windup }); stats.casts++; return; }
+      if (script) { script.cast?.({ x, y, follow, angle, windup, foe }); stats.casts++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       // The charge is visible for the whole windup: an orb grows in the hand until the release (2026-11-26 blind review).
