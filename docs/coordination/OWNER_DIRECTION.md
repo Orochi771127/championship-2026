@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: HUNT_SPAWN_CLUSTERS_20261130 -->
+## 2026-11-30 — Hunt: up to 32 wild partners, gathered in a few big clusters
+
+Friends who playtested the hunt said 「很少隻然後一下就看完了太分散不好找」. Measured cause: on 2026-11-25 every hunt map grew from 128x128 to 180x180 tiles (about twice the area) while the count stayed native 6–12 plus a herd of 2–6 (cap 20), and the 11-10 spread kept groups of at most 3 about a third of a screen apart. The Owner chose **最多 32 隻** and **幾個大群聚點**. This supersedes the count of HUNT_HERDS_20261117 and the layout of HUNT_SPAWN_SPREAD_20261110; the 11-10 ruling that the player finds the wilds still holds (the camera never frames them).
+
+OWNER_APPROVED_ADAPTATION, product rules after the native draw:
+
+- Count (`hunt/capture/productHuntHerds.js`, `HUNT_HERD_RULES` share 2, min 12, max 20, total 32): the herd adds twice the native count, 12–20, never past 32 in all, so a native 6–12 becomes 18–32. 32 is the native spatial slot count (`nativeWildSpatial.js` reads 32 actors). The native draw and its RNG order are unchanged; the herd still comes after every native and lured draw, of species already out. The hunter talent 群聚嗅覺 still adds on top, inside the 32.
+- Layout (`hunt/capture/productHuntSpawnSpread.js`, `HUNT_SPAWN_CLUSTERS`): 4–6 clusters of 4–8 once there are 16 partners (32 → 7, 7, 6, 6, 6), fewer clusters of four or more below. Same species are dealt together. A cluster centre stands on open ground (≥ 70 % standing tiles within 4 tiles) in a standing region of at least 300 tiles, outside the opening view (portrait view around tile 64,64 plus the cluster radius); centres are best-of-64 candidates, so clusters spread over the field. Members stand within 58 native px of the centre (76 when cramped), at least 24 px (about one body width) apart, on tiles open on four sides, two tiles from the edge and above the dock band. Positions only: it never reads the native RNG, and a retried entry places the same.
+- Measured over 6 entries on each of the 16 gates on the 180x180 maps: 21–32 partners, 4–5 clusters of 5–7, no partner in the opening view, 2–64 ms to place.
+- `huntSpawnSpread: false` (app option) still keeps the native positions for tests that script one partner's path; capture replays and the tutorial hunt keep the native head count.
+- Rendering (`huntThree/createHuntThreeMap.mjs`): wild partners the player is not touching are drawn through the shared batched layer (`huntThree/batchedActorLayer.mjs`, from the world-map work): one quad per body, one draw call per atlas page, their footprint contact and dark core in one shadow buffer. The partner being roped, bound, carried or selected, elite and ancestral partners (red/violet footprint glow) and partners in water keep the full per-actor path with rope, ring, ground contact and the sun-cast silhouette; batched partners have no cast silhouette. Hunt maps and hunt data are unchanged.
+- Measured in headless Chromium 390x844 DPR 3 with DevTools CPU slowdown (not a real phone), main / 32 on the old path / 32 batched, cluster in view, fps: x4 hm13 54.5 / 36.9 / 50.9, hm14 58.4 / 44.3 / 56.2; x6 hm13 20.3 / 19.9 / 30.9, hm14 39.6 / 23.0 / 31.4. With no partner in view, 32 still cost more than 20 (hm13 x4 58.6 -> 47 fps): the native wild simulation, unchanged.
+
 <!-- record-id: CORE_LOOP_CONVERGENCE_20261130 -->
 ## 2026-11-30 — One shared core loop: two battle types, unified numbers, stages that are not single fights
 

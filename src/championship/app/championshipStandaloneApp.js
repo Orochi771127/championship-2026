@@ -6512,8 +6512,8 @@ export function createChampionshipStandaloneApp({
           const instinct = instincts[i], rule = wildInstinct(instinct);
           return { ...actor, instinct, ...(rule.speedMultiplier ? { ai: { ...actor.ai, speedQ12: Math.round(actor.ai.speedQ12 * rule.speedMultiplier) } } : {}) };
         }) } } : null;
-        // HUNT_SPAWN_SPREAD_20261110: positions only, after the native generation and without its RNG -- loose
-        // same-species groups, a third of a screen between groups, one or two partners in the opening view.
+        // HUNT_SPAWN_CLUSTERS_20261130 (replaces HUNT_SPAWN_SPREAD_20261110): positions only, after the native generation
+        // and without its RNG -- 4-6 clusters of 4-8 on open ground, none in the opening view (the player finds them).
         const entry = rolled && huntCaptureReplay === null && huntSpawnSpread ? { ...rolled, encounter: { ...rolled.encounter,
           actors: spreadHuntActors(rolled.encounter.actors, rolled.scene.environment) } } : rolled;
         huntInstincts = new Map((entry?.encounter.actors ?? []).map((actor, i) => [`${gate.gateId}:native-wild:${i}`, actor.instinct]));

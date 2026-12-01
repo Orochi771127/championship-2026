@@ -402,6 +402,9 @@ export async function mountHuntFieldPixiPresentation({
     if (!gauge.visible) return;
     // Undo the parent's facing mirror so the gauge keeps its own direction.
     node.stamina.scale.x = node.scale.x < 0 ? -1 : 1;
+    const key = `${gauge.x},${gauge.y},${gauge.width},${gauge.height},${gauge.fillWidth},${gauge.color}`;
+    if (node.staminaKey === key) return;
+    node.staminaKey = key;
     node.stamina.clear()
       .rect(gauge.x - 1, gauge.y - 1, gauge.width + 2, gauge.height + 2).fill({ color: STAMINA.edge, alpha: 0.85 })
       .rect(gauge.x, gauge.y, gauge.width, gauge.height).fill(STAMINA.track);
@@ -571,9 +574,14 @@ export async function mountHuntFieldPixiPresentation({
       node.contactShadow.y = ground.localY;
       node.contactShadow.scale.y = ground.scaleY;
       const tethered = view.selectedWildId === wild.wildId;
-      node.ring.clear()
-        .ellipse(0, 3, 13, 6)
-        .stroke({ color: tethered ? TERRAIN.gold : TERRAIN.cyan, alpha: tethered ? 0.9 : 0.16, width: tethered ? 2 : 1.2 });
+      // Rebuilt only when it changes: with 32 partners (HUNT_SPAWN_CLUSTERS_20261130) a per-frame Graphics rebuild of
+      // every ring showed in the frame profile.
+      if (node.ringTethered !== tethered) {
+        node.ring.clear()
+          .ellipse(0, 3, 13, 6)
+          .stroke({ color: tethered ? TERRAIN.gold : TERRAIN.cyan, alpha: tethered ? 0.9 : 0.16, width: tethered ? 2 : 1.2 });
+        node.ringTethered = tethered;
+      }
       syncStamina(node, wild, tethered);
     }
   }
