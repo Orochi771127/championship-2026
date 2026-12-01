@@ -1738,6 +1738,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* Information is not a key: no frames or slabs. TP reads in ink on its yellow bar. */
 .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip { border: 0; box-shadow: none; background: rgba(20, 20, 31, .55); color: var(--ax-white); }
 .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip * { color: inherit; }
+/* On this dark chip a faction logo prints light, not in the ink used on light chips. */
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip .cm-crest__mark { fill: var(--ax-white); }
+.da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__resonance .cm-resonance-chip .cm-tax-glyph { background: none; }
 /* Same trimmed top as touch: the rival's 1/2/3 pips already say how many are left. */
 .da-root.da-root[data-mode="RELAY"][data-input="mouse"] :is(.da-hud__phase, .da-hud__objective) { display: none; }
 .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-relay-team > .da-mini { border: 0; box-shadow: none; background: rgba(20, 20, 31, .55); }
