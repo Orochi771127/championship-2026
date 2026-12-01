@@ -2,7 +2,7 @@
 //
 // Owner 2026-12-01: minions should be ordinary small monsters (「有沒有那種很平凡的小怪能拿來用…拿來當小怪」);
 // after a side-by-side trial in the field the Owner chose these (「好照這樣做」). Third-party pixel art under
-// CC0 1.0, copied unchanged into assets/production/characters/field-minions-cc0-r1 (manifest + LICENSE
+// CC0 1.0, copied unchanged into assets/production/world-map/field-minions-cc0-r1 (manifest + LICENSE
 // there). Elites, bosses and every partner keep the game's own characters.
 //
 // Presentation only: a skin is picked per minion SPECIES, so one pack keeps one look and the battle's
@@ -10,7 +10,7 @@
 // right, four rows are walking frames (the first also stands); drawn at 2 world px per art px, the
 // same scale as the tamer's sheet. A zone without a skin list keeps the game's own minions.
 
-export const FODDER_BASE = 'assets/production/characters/field-minions-cc0-r1/';
+export const FODDER_BASE = 'assets/production/world-map/field-minions-cc0-r1/';
 export const FODDER_CELL = 16;
 const DIRECTIONS = Object.freeze(['D', 'U', 'L', 'R']);
 const WALK_FPS = 7;

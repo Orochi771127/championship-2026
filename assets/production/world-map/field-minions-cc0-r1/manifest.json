@@ -2,7 +2,7 @@
   "id": "art:characters:field-minions-cc0:r1",
   "rightsStatus": "LICENSED",
   "license": "CC0-1.0",
-  "licenseFile": "assets/production/characters/field-minions-cc0-r1/LICENSE.txt",
+  "licenseFile": "assets/production/world-map/field-minions-cc0-r1/LICENSE.txt",
   "provenance": "Third-party pixel art released under CC0 1.0 by pixel-boy (itch.io page https://pixel-boy.itch.io/ninja-adventure-asset-pack, asset pack v2, downloaded 2026-12-01 through the free download). Copied unchanged: no recolour, no edit. Attribution is not required; the source is recorded here.",
   "sourceArchive": {
     "file": "Ninja Adventure - Asset Pack.zip",
@@ -28,7 +28,7 @@
   },
   "files": [
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/axolotl.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl.png",
       "key": "axolotl",
       "size": [
         64,
@@ -38,7 +38,7 @@
       "source": "Actor/Monster/Axolot/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/axolotl-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl-blue.png",
       "key": "axolotl-blue",
       "size": [
         64,
@@ -48,7 +48,7 @@
       "source": "Actor/Monster/AxolotBlue/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/bamboo.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo.png",
       "key": "bamboo",
       "size": [
         64,
@@ -58,7 +58,7 @@
       "source": "Actor/Monster/Bamboo/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/bamboo-yellow.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo-yellow.png",
       "key": "bamboo-yellow",
       "size": [
         64,
@@ -68,7 +68,7 @@
       "source": "Actor/Monster/BambooYellow/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/bat-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-blue.png",
       "key": "bat-blue",
       "size": [
         64,
@@ -78,7 +78,7 @@
       "source": "Actor/Monster/BlueBat/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/bat-yellow.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-yellow.png",
       "key": "bat-yellow",
       "size": [
         64,
@@ -88,7 +88,7 @@
       "source": "Actor/Monster/YellowsBat/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/bear.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/bear.png",
       "key": "bear",
       "size": [
         64,
@@ -98,7 +98,7 @@
       "source": "Actor/Monster/Bear/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/beast.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast.png",
       "key": "beast",
       "size": [
         64,
@@ -108,7 +108,7 @@
       "source": "Actor/Monster/Beast/Beast.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/beast-grey.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast-grey.png",
       "key": "beast-grey",
       "size": [
         64,
@@ -118,7 +118,7 @@
       "source": "Actor/Monster/Beast2/Beast2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/butterfly.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly.png",
       "key": "butterfly",
       "size": [
         64,
@@ -128,7 +128,7 @@
       "source": "Actor/Monster/Butterfly/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/butterfly-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly-blue.png",
       "key": "butterfly-blue",
       "size": [
         64,
@@ -138,7 +138,7 @@
       "source": "Actor/Monster/ButterflyBlue/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/cyclops.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops.png",
       "key": "cyclops",
       "size": [
         64,
@@ -148,7 +148,7 @@
       "source": "Actor/Monster/Cyclope/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/cyclops-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops-green.png",
       "key": "cyclops-green",
       "size": [
         64,
@@ -158,7 +158,7 @@
       "source": "Actor/Monster/Cyclope2/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/dragon.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon.png",
       "key": "dragon",
       "size": [
         64,
@@ -168,7 +168,7 @@
       "source": "Actor/Monster/Dragon/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/dragon-yellow.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon-yellow.png",
       "key": "dragon-yellow",
       "size": [
         64,
@@ -178,7 +178,7 @@
       "source": "Actor/Monster/DragonYellow/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/eye.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye.png",
       "key": "eye",
       "size": [
         64,
@@ -188,7 +188,7 @@
       "source": "Actor/Monster/Eye/Eye.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/eye-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye-red.png",
       "key": "eye-red",
       "size": [
         64,
@@ -198,7 +198,7 @@
       "source": "Actor/Monster/Eye2/Eye2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/fish.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish.png",
       "key": "fish",
       "size": [
         64,
@@ -208,7 +208,7 @@
       "source": "Actor/Monster/Fish/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/fish-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish-red.png",
       "key": "fish-red",
       "size": [
         64,
@@ -218,7 +218,7 @@
       "source": "Actor/Monster/FishRed/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/flame.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame.png",
       "key": "flame",
       "size": [
         64,
@@ -228,7 +228,7 @@
       "source": "Actor/Monster/Flam/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/flame-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame-blue.png",
       "key": "flame-blue",
       "size": [
         64,
@@ -238,7 +238,7 @@
       "source": "Actor/Monster/Flam2/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/heart-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-green.png",
       "key": "heart-green",
       "size": [
         64,
@@ -248,7 +248,7 @@
       "source": "Actor/Monster/HeartGreen/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/heart-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-red.png",
       "key": "heart-red",
       "size": [
         64,
@@ -258,7 +258,7 @@
       "source": "Actor/Monster/HeartRed/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/kappa-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-green.png",
       "key": "kappa-green",
       "size": [
         64,
@@ -268,7 +268,7 @@
       "source": "Actor/Monster/KappaGreen/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/kappa-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-red.png",
       "key": "kappa-red",
       "size": [
         64,
@@ -278,7 +278,7 @@
       "source": "Actor/Monster/KappaRed/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/lantern-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-green.png",
       "key": "lantern-green",
       "size": [
         64,
@@ -288,7 +288,7 @@
       "source": "Actor/Monster/LanternGreen/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/lantern-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-red.png",
       "key": "lantern-red",
       "size": [
         64,
@@ -298,7 +298,7 @@
       "source": "Actor/Monster/LanternRed/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/larva.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva.png",
       "key": "larva",
       "size": [
         64,
@@ -308,7 +308,7 @@
       "source": "Actor/Monster/Larva/Larva.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/larva-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva-blue.png",
       "key": "larva-blue",
       "size": [
         64,
@@ -318,7 +318,7 @@
       "source": "Actor/Monster/Larva2/Larva2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/lizard.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard.png",
       "key": "lizard",
       "size": [
         64,
@@ -328,7 +328,7 @@
       "source": "Actor/Monster/Lizard/Lizard.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/lizard-dark.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard-dark.png",
       "key": "lizard-dark",
       "size": [
         64,
@@ -338,7 +338,7 @@
       "source": "Actor/Monster/Lizard2/Lizard2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mole.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole.png",
       "key": "mole",
       "size": [
         64,
@@ -348,7 +348,7 @@
       "source": "Actor/Monster/Mole/Mole.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mole-grey.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole-grey.png",
       "key": "mole-grey",
       "size": [
         64,
@@ -358,7 +358,7 @@
       "source": "Actor/Monster/Mole2/Mole2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mollusc.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc.png",
       "key": "mollusc",
       "size": [
         64,
@@ -368,7 +368,7 @@
       "source": "Actor/Monster/Mollusc/Mollusc.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mollusc-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc-green.png",
       "key": "mollusc-green",
       "size": [
         64,
@@ -378,7 +378,7 @@
       "source": "Actor/Monster/Mollusc2/Mollusc2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mouse.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse.png",
       "key": "mouse",
       "size": [
         64,
@@ -388,7 +388,7 @@
       "source": "Actor/Monster/Mouse/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mouse-black.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse-black.png",
       "key": "mouse-black",
       "size": [
         64,
@@ -398,7 +398,7 @@
       "source": "Actor/Monster/MouseBlack/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mushroom.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom.png",
       "key": "mushroom",
       "size": [
         64,
@@ -408,7 +408,7 @@
       "source": "Actor/Monster/Mushroom/mushroom.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/mushroom-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom-blue.png",
       "key": "mushroom-blue",
       "size": [
         64,
@@ -418,7 +418,7 @@
       "source": "Actor/Monster/Mushroom2/mushroom2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/octopus.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus.png",
       "key": "octopus",
       "size": [
         64,
@@ -428,7 +428,7 @@
       "source": "Actor/Monster/Octopus/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/octopus-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-blue.png",
       "key": "octopus-blue",
       "size": [
         64,
@@ -438,7 +438,7 @@
       "source": "Actor/Monster/Octopus2/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/octopus-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-green.png",
       "key": "octopus-green",
       "size": [
         64,
@@ -448,7 +448,7 @@
       "source": "Actor/Monster/GreenOctopus/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/owl.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl.png",
       "key": "owl",
       "size": [
         64,
@@ -458,7 +458,7 @@
       "source": "Actor/Monster/Owl/Owl.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/owl-dark.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl-dark.png",
       "key": "owl-dark",
       "size": [
         64,
@@ -468,7 +468,7 @@
       "source": "Actor/Monster/Owl2/Owl2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/panda.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/panda.png",
       "key": "panda",
       "size": [
         64,
@@ -478,7 +478,7 @@
       "source": "Actor/Monster/Panda/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/racoon.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon.png",
       "key": "racoon",
       "size": [
         64,
@@ -488,7 +488,7 @@
       "source": "Actor/Monster/Racoon/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/racoon-gold.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon-gold.png",
       "key": "racoon-gold",
       "size": [
         64,
@@ -498,7 +498,7 @@
       "source": "Actor/Monster/GoldRacoon/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/reptile.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile.png",
       "key": "reptile",
       "size": [
         64,
@@ -508,7 +508,7 @@
       "source": "Actor/Monster/Reptile/Reptile.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/reptile-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile-green.png",
       "key": "reptile-green",
       "size": [
         64,
@@ -518,7 +518,7 @@
       "source": "Actor/Monster/Reptile2/Reptile2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/rex.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex.png",
       "key": "rex",
       "size": [
         64,
@@ -528,7 +528,7 @@
       "source": "Actor/Monster/TRex/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/rex-grey.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex-grey.png",
       "key": "rex-grey",
       "size": [
         64,
@@ -538,7 +538,7 @@
       "source": "Actor/Monster/Grey Trex/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/skull.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull.png",
       "key": "skull",
       "size": [
         64,
@@ -548,7 +548,7 @@
       "source": "Actor/Monster/Skull/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/skull-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull-blue.png",
       "key": "skull-blue",
       "size": [
         64,
@@ -558,7 +558,7 @@
       "source": "Actor/Monster/SkullBlue/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/slime.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime.png",
       "key": "slime",
       "size": [
         64,
@@ -568,7 +568,7 @@
       "source": "Actor/Monster/Slime/Slime.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/slime-blue.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-blue.png",
       "key": "slime-blue",
       "size": [
         64,
@@ -578,7 +578,7 @@
       "source": "Actor/Monster/Slime3/Slime3.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/slime-bog.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-bog.png",
       "key": "slime-bog",
       "size": [
         64,
@@ -588,7 +588,7 @@
       "source": "Actor/Monster/Slime4/Slime4.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/slime-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-green.png",
       "key": "slime-green",
       "size": [
         64,
@@ -598,7 +598,7 @@
       "source": "Actor/Monster/Slime2/Slime2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/snake.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake.png",
       "key": "snake",
       "size": [
         64,
@@ -608,7 +608,7 @@
       "source": "Actor/Monster/Snake/Snake.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/snake-green.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-green.png",
       "key": "snake-green",
       "size": [
         64,
@@ -618,7 +618,7 @@
       "source": "Actor/Monster/Snake2/Snake2.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/snake-lime.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-lime.png",
       "key": "snake-lime",
       "size": [
         64,
@@ -628,7 +628,7 @@
       "source": "Actor/Monster/Snake3/Snake3.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/snake-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-red.png",
       "key": "snake-red",
       "size": [
         64,
@@ -638,7 +638,7 @@
       "source": "Actor/Monster/Snake4/Snake4.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/spider-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-red.png",
       "key": "spider-red",
       "size": [
         64,
@@ -648,7 +648,7 @@
       "source": "Actor/Monster/SpiderRed/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/spider-yellow.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-yellow.png",
       "key": "spider-yellow",
       "size": [
         64,
@@ -658,7 +658,7 @@
       "source": "Actor/Monster/SpiderYellow/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/spirit.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit.png",
       "key": "spirit",
       "size": [
         64,
@@ -668,7 +668,7 @@
       "source": "Actor/Monster/Spirit/SpriteSheet.png"
     },
     {
-      "path": "assets/production/characters/field-minions-cc0-r1/spirit-red.png",
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit-red.png",
       "key": "spirit-red",
       "size": [
         64,

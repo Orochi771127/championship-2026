@@ -67,7 +67,7 @@ test('a moving fodder monster faces where it goes and walks; standing holds the 
 });
 
 test('every sheet ships with its licence, manifest hash, art-index record and build-list row', () => {
-  const manifest = JSON.parse(read('assets/production/characters/field-minions-cc0-r1/manifest.json'));
+  const manifest = JSON.parse(read('assets/production/world-map/field-minions-cc0-r1/manifest.json'));
   assert.equal(manifest.rightsStatus, 'LICENSED');
   assert.equal(manifest.license, 'CC0-1.0');
   assert.match(read(manifest.licenseFile).toString('utf8'), /CC0 1\.0 Universal/);
