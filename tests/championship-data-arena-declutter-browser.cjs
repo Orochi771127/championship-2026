@@ -62,7 +62,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
       const modes = [...document.querySelectorAll('.da-mode')].map(rect);
       return { selects: document.querySelectorAll('.da-root select').length, text: document.querySelector('.da-panel--select').innerText,
         modes, title: rect(document.querySelector('.da-panel--select .da-title')), head: rect(document.querySelector('.da-panel__head')),
-        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), entries: [...document.querySelectorAll('.da-seat .da-entry')].map((node) => node.dataset.entry),
+        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), entries: [...document.querySelectorAll('.da-seat .da-boost[data-entry]')].map((node) => node.dataset.entry),
         keys: [...document.querySelectorAll('.da-skill__key')].map((node) => node.textContent), resonance: Boolean(document.querySelector('.da-dock .cm-resonance-strip')),
         scroll: document.querySelector('.da-root').scrollWidth };
     });
@@ -90,7 +90,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     await page.evaluate(() => { document.querySelector('.da-panel--select .da-panel__body').scrollTop = 0; });
 
     // Roster drawer: unlocked by default; the whole Dex shows locked species as silhouettes.
-    await page.click('.da-seat[data-seat="reserve"] .da-seat__change');
+    await page.click('.da-seat[data-seat=\"reserve\"]'); await page.click('.da-listhead .da-chip-btn');
     await page.waitForSelector('.da-drawer:not([hidden]) .da-roster');
     const unlocked = await page.$$eval('.da-roster', (cells) => cells.map((cell) => cell.dataset.entry));
     check('the drawer lists only partners that may enter by default', unlocked.length > 0 && unlocked.every((entry) => entry !== 'LOCKED'), unlocked.length);
@@ -109,15 +109,16 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     check('picking in the drawer fills the reserve seat and closes it', await page.$eval('.da-seat[data-seat="reserve"]', (node) => node.dataset.partner) === pick && pick !== before
       && await page.locator('.da-drawer:not([hidden])').count() === 0, { before, pick });
 
-    // Skill chips replace the loadout selects.
-    await page.click('.da-seat[data-seat="first"] .da-skill[data-slot="0"]');
-    await page.waitForSelector('.da-seat[data-seat="first"] .da-chips__choices');
-    await page.evaluate(() => document.querySelector('.da-seat[data-seat="first"] .da-chips__choices').scrollIntoView({ block: 'center' }));
+    // Skill chips replace the loadout selects; the chosen seat's moves open under the tiles (2026-12-01).
+    await page.click('.da-seat[data-seat="first"]');
+    await page.click('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"]');
+    await page.waitForSelector('.da-seat-kit[data-seat="first"] .da-chips__choices');
+    await page.evaluate(() => document.querySelector('.da-seat-kit[data-seat="first"] .da-chips__choices').scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(150);
     await shot('03-skill-chips');
-    const slotBefore = await page.$eval('.da-seat[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
-    await page.locator('.da-seat[data-seat="first"] .da-skill--choice[aria-selected="false"]').first().click();
-    const slotAfter = await page.$eval('.da-seat[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
+    const slotBefore = await page.$eval('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
+    await page.locator('.da-seat-kit[data-seat="first"] .da-skill--choice[aria-selected="false"]').first().click();
+    const slotAfter = await page.$eval('.da-seat-kit[data-seat="first"] .da-skill[data-slot="0"] .da-skill__name', (node) => node.textContent);
     check('a skill chip swaps the slot move', slotAfter !== slotBefore, { slotBefore, slotAfter });
     check('still no native select after the drawer and chips', await page.locator('.da-root select').count() === 0);
 

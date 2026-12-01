@@ -1291,13 +1291,24 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   /** Nearest hostile within range with a clear path (pillars block it); else straight ahead. */
-  function autoAim(caster, range) {
+  function autoAim(caster, range, lock = false) {
     let best = null, bestD = range;
     for (const target of targetsFor(caster.team)) {
       const d = distance(target.x, target.y, caster.x, caster.y);
       if (d < bestD && hasSight(caster.x, caster.y, target.x, target.y)) { best = target; bestD = d; }
     }
     if (best) return { x: best.x, y: best.y, target: best };
+    // Owner 2026-12-01 (「不顯示的自動鎖定，招式都會往敵方來施放」): in 3v3 an auto-aimed move always goes at the
+    // nearest living foe, out of range or behind cover too, instead of wherever the fighter faces. Nothing is drawn.
+    if (lock && pbRules) {
+      let foe = null, foeD = Infinity;
+      for (const target of targetsFor(caster.team)) {
+        if ((target.hp ?? 1) <= 0) continue;
+        const d = distance(target.x, target.y, caster.x, caster.y);
+        if (d < foeD) { foe = target; foeD = d; }
+      }
+      if (foe) return { x: foe.x, y: foe.y, target: foe };
+    }
     const angle = caster === player ? laser.angle : caster.facing >= 0 ? 0 : Math.PI;
     return { x: caster.x + Math.cos(angle) * 200, y: caster.y + Math.sin(angle) * 200, target: null };
   }
@@ -3019,7 +3030,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const request = kitBuffer;
     kitBuffer = null;
     const ids = kitMoveIds(player);
-    const aimFor = (range) => (request.pointed ? { x: player.x + request.pointed.dx, y: player.y + request.pointed.dy } : autoAim(player, range));
+    const aimFor = (range) => (request.pointed ? { x: player.x + request.pointed.dx, y: player.y + request.pointed.dy } : autoAim(player, range, true));
     if (request.ult) {
       if (relayMode ? canCast(player, player.kit.ultimate) && player.energy >= DATA_ARENA_RELAY.ultimateTp : player.ult >= DATA_ARENA_ENERGY.ultMax) {
         const move = moveFor(player.kit.ultimate, true);
@@ -5834,7 +5845,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     /** A move's rules as this mode plays them (range, type, radius), for the touch aim guide. Read-only. */
     moveInfo(id, ultimate = false) { return moveFor(id, ultimate) ?? null; },
     /** Where auto-aim points now (nearest hostile in range with a clear path). Read-only. */
-    autoAimPoint(range = DATA_ARENA_PLAYER.laser.range) { const aim = autoAim(player, range); return { x: aim.x, y: aim.y, locked: Boolean(aim.target) }; },
+    autoAimPoint(range = DATA_ARENA_PLAYER.laser.range, { lock = false } = {}) { const aim = autoAim(player, range, lock); return { x: aim.x, y: aim.y, locked: Boolean(aim.target) }; },
     getState: () => state,
     objective,
     stats: stat,
