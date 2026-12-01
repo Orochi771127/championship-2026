@@ -109,8 +109,10 @@ test('texture reuse preserves slot-local anchors and displacement', () => {
   assert.deepEqual(first.offset,[2,3]);assert.deepEqual(second.offset,[-2,5]);
 });
 
-test('all 196 eligible identities keep stable species IDs, kits and independently selectable reserve',()=>{
-  assert.equal(RELAY_ROSTER.length,196);assert.equal(new Set(RELAY_ROSTER.map(p=>p.speciesId)).size,196);
+test('all 192 eligible identities keep stable species IDs, kits and independently selectable reserve',()=>{
+  assert.equal(RELAY_ROSTER.length,192);assert.equal(new Set(RELAY_ROSTER.map(p=>p.speciesId)).size,192);
+  // Owner 2026-12-01: the old 224-227 entries (superseded by GR01 34, UL12 195, MA34 96, MA33 97) left the roster.
+  for (const n of [224,225,226,227]) assert.ok(!RELAY_ROSTER.some(p=>p.speciesIndex===n), `species ${n} is gone`);
   for(const p of RELAY_ROSTER){assert.ok(p.generationIndex>=3&&p.generationIndex<=6);assert.equal(Number(p.speciesId.slice(-3)),p.speciesIndex);assert.equal(relayKit(p.id).moves.length,3);assert.ok(relayMove(relayKit(p.id).ultimate,true));}
   assert.ok(RELAY_ROSTER.some(p=>p.speciesIndex===230));assert.ok(!RELAY_ROSTER.some(p=>p.speciesIndex===228));
   const reserve=RELAY_ROSTER.at(-1).id,sim=createDataArenaSimulation({mode:'RELAY',partnerId:'ember-lizard',relayReserveId:reserve});run(sim,2.1);sim.step({switchPartner:true});

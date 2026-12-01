@@ -748,6 +748,15 @@ test("trial pace: a kiter backs off, windups are stretched per move, a release h
   assert.ok(c3.P.x - x0 < 170, `the dash covers about 135 px (${(c3.P.x - x0).toFixed(0)})`);
 });
 
+// Owner 2026-12-01 (「不顯示的自動鎖定」): an auto-aimed move in 3v3 goes at the rival even out of range or behind cover.
+test("3v3 auto-aim locks onto the rival out of range too (nothing drawn)", () => {
+  const ctx = fight(); stage(ctx, 600);
+  const aim = ctx.sim.autoAimPoint(120, { lock: true }); // far shorter than the 600 px gap (a kit cast asks for the lock)
+  assert.equal(aim.locked, true, "locked although the rival is out of that range");
+  assert.ok(Math.abs(aim.x - ctx.R.x) < 1 && Math.abs(aim.y - ctx.R.y) < 1, "aimed at the rival");
+  assert.equal(ctx.sim.autoAimPoint(120).locked, false, "a basic shot or the beam keeps its old range-and-sight lock");
+});
+
 test("trial agility (ARENA_SPEED_RIVAL_20261201): a raised walk recharges the dash sooner, lasts longer and reads near misses further", () => {
   const dashOf = (cfg) => {
     const ctx = fight(cfg); stage(ctx, 300);
