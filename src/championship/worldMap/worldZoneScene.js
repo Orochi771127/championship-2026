@@ -386,7 +386,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   // Chests, coins and drops move (worldLootFx.js); the fog hides the ones out of sight.
   const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion,
     visible: (x, y) => fog.visibleAt(x, y), seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN, onCollect });
-  if (typeof fx === 'function') effects = fx({ PIXI, world, ground: fxGround, front: fxFront, liftAt, heightAt, camera, battle, freeze, shake });
+  if (typeof fx === 'function') effects = fx({ PIXI, world, ground: fxGround, front: fxFront, liftAt, heightAt, camera, battle, freeze, shake,
+    seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN });
   return Object.freeze({
     map, camera, heightAt, liftAt, freeze, shake,
     /** Draw the zone for the battle's current state, after it has stepped. events: what it raised this frame. */
@@ -448,6 +449,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
           color: state.time < unit.hitUntil ? 0xffb0a0 : 0xffffff,
           shadow: { radiusX: width * 0.42, radiusY: width * 0.42 * 0.46, color: glow ?? 0x02070a, alpha: glow ? 0.85 : 0.42 } });
       }
+      // Props a battle system wants among the bodies (batch 2-3's map events), sorted by the same depth.
+      effects?.props?.(entry => layer.add({ ...entry, groundHeight: heightAt(entry.worldX, entry.worldY) }), view.viewRect);
       layer.end(); layered.length = 0;
       bullets.draw((state.bullets ?? []).filter(shot => fog.visibleAt(shot.x, shot.y)), heightAt, state.time);
       view.selectedWildId = state.focusId ? `world:${state.focusId}` : null;

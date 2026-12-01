@@ -59,7 +59,9 @@ export const worldBoon = id => byId.get(id) ?? null;
 export const WORLD_BOON_RULES = Object.freeze({
   options: 3,
   // Chance weights of each rarity, by what earned the offer.
-  weights: Object.freeze({ LEVEL: [70, 26, 4], ELITE: [30, 55, 15], BOSS: [0, 60, 40] }),
+  weights: Object.freeze({ LEVEL: [70, 26, 4], ELITE: [30, 55, 15], BOSS: [0, 60, 40],
+    // Map events (worldEvents.js): what each one is worth.
+    SHRINE: [0, 55, 45], CURSED: [0, 30, 70], TRIAL: [10, 60, 30], MERCHANT: [35, 50, 15] }),
   eliteChance: 0.35,
   // Each offer that shows no rare boon makes the next one likelier to; showing one resets it.
   pity: 3,
@@ -107,7 +109,7 @@ export function createWorldBoons(ctx, mods, { choice = 'TIMED', rules = WORLD_BO
       const left = open.filter(boon => !options.includes(boon.id));
       if (!left.length) break;
       // A boss's first option is always a rare one, when one is left.
-      const forced = reason === 'BOSS' && slot === 0 && left.some(boon => boon.rarity === 3);
+      const forced = (reason === 'BOSS' || reason === 'CURSED') && slot === 0 && left.some(boon => boon.rarity === 3);
       const table = left.map(boon => [forced ? (boon.rarity === 3 ? 1 : 0) : weights[boon.rarity - 1] + (boon.rarity === 3 ? pity * rules.pity : 0), boon.id]).filter(([weight]) => weight > 0);
       if (!table.length) break;
       options.push(stream.weighted(table));

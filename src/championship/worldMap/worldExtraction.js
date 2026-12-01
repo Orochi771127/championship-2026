@@ -75,6 +75,13 @@ export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
       return gained;
     },
     raiseCoinBonus(share) { coinBonus += share; },
+    /** Pay from what is carried (a merchant). False, and nothing taken, when there is not enough. */
+    spendCoins(amount) {
+      if (!(amount > 0) || carried.coins < amount) return false;
+      carried.coins -= amount; state.coins = carried.coins;
+      emit({ type: 'COINS_SPENT', amount, left: carried.coins });
+      return true;
+    },
     /** Being hit restarts the count: a way out is not a place to hide. */
     interrupt() {
       hurtAt = state.time;

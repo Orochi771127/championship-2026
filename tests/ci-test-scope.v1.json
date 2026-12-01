@@ -282,6 +282,7 @@
     "tests/championship-world-map-battle-command-cases.mjs",
     "tests/championship-world-map-boons-cases.mjs",
     "tests/championship-world-map-entry-cases.mjs",
+    "tests/championship-world-map-events-cases.mjs",
     "tests/championship-world-map-items-cases.mjs",
     "tests/championship-world-map-save-cases.mjs",
     "tests/championship-world-map-teams-cases.mjs",

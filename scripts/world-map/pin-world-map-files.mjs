@@ -99,6 +99,8 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'assets/production/world-map/field-minions-cc0-r1/spider-yellow.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/spirit.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/spirit-red.png', entry: false },
+  // Map events' props (batches 2-3, 2026-12-01): one sheet cut from the same CC0 pack.
+  { path: 'assets/production/props/world-events-cc0-r1/world-events.png', entry: false },
   // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
   { path: 'src/championship/worldMap/worldBattle.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },
@@ -109,6 +111,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldBattleRules.js', entry: true },
   { path: 'src/championship/worldMap/worldBehavior.js', entry: true },
   { path: 'src/championship/worldMap/worldBoons.js', entry: true },
+  { path: 'src/championship/worldMap/worldEvents.js', entry: true },
   { path: 'src/championship/worldMap/worldExtraction.js', entry: true },
   { path: 'src/championship/worldMap/worldItems.js', entry: true },
   { path: 'src/championship/worldMap/worldRandom.js', entry: true },

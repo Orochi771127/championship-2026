@@ -162596,7 +162596,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "f74eedba369369c8f83cd8a10a4bd1e4d4a0182a344ec3df738bc5ee51584d6a"
+      "sha256": "7e19278430cb5fbaa1942a5190668de1d9e89c8d4eb87d2ed3605ec1fcac82ce"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -162608,7 +162608,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "4a9db30a8bb5565c75a9088ed765697dc60dea576bc26a142d6050507963ce39"
+      "sha256": "91f4719d0f0224134f60388a90ca2d9ef5a7a6c4056c16ee3eaa8757a7bc8ec6"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",
@@ -162616,7 +162616,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattleFx.js",
-      "sha256": "727dec77156ee128672c112a2aa52dc2336f4e927c34918284c4354fec0f230c"
+      "sha256": "a6eefab21dac3d5d0896e21f767262fb8007f3b315a6f2e47a3421b81dd5dc67"
     },
     {
       "path": "src/championship/worldMap/worldBattleMoves.js",
@@ -162640,7 +162640,7 @@
     },
     {
       "path": "src/championship/worldMap/worldExtraction.js",
-      "sha256": "15bdf1a6954757959e240077dc4a90d96c8aebced37e2b5f5a09cf025733335a"
+      "sha256": "d9b865a2e7e984245f49343ab6fadcddc2295f2c14960b45050f72dbbc7800d3"
     },
     {
       "path": "src/championship/worldMap/worldItems.js",
@@ -164252,7 +164252,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBoons.js",
-      "sha256": "468edfa35130ce9011a247fce523e0d3a0f7c8ffc610d331ebaee9c323a6a528"
+      "sha256": "f8af81530291904db0cc530c096e05d3d82e940d2c5c686dad397dd5fa0b9b79"
     },
     {
       "path": "src/championship/worldMap/worldBoonPick.js",
@@ -164273,6 +164273,14 @@
     {
       "path": "src/championship/worldMap/worldGlobe.js",
       "sha256": "b879d4df0357fc1755b58266b4f21105562d03ab205bb07dcfa87f10d53c8625"
+    },
+    {
+      "path": "src/championship/worldMap/worldEvents.js",
+      "sha256": "991834d14d792503de55b76ecd88ce691b54f0874e785b3d973f0d7e2db71fc6"
+    },
+    {
+      "path": "assets/production/props/world-events-cc0-r1/world-events.png",
+      "sha256": "8bb1677abeee9c20390035224a711592feec2d509ac7824ce844e3baabfec1d8"
     }
   ],
   "assets": [

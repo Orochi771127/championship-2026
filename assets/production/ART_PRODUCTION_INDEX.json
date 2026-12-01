@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 811,
+    "registeredRuntimeBundles": 812,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8611,6 +8611,16 @@
     {
       "assetId": "art:characters:field-minions-cc0:r1",
       "manifestPath": "assets/production/world-map/field-minions-cc0-r1/manifest.json",
+      "rightsStatus": "LICENSED",
+      "productionStatus": "OWNER_APPROVED_TRIAL",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:props:world-events-cc0:r1",
+      "manifestPath": "assets/production/props/world-events-cc0-r1/manifest.json",
       "rightsStatus": "LICENSED",
       "productionStatus": "OWNER_APPROVED_TRIAL",
       "shippingStatus": "NOT_SHIPPING_READY",
