@@ -1873,7 +1873,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           bs.sent++;
           bs.left--;
           if (bs.left <= 0) caster.burstShots = null;
-          else bs.timer = bs.dt;
+          else bs.timer = Math.max(0.06, bs.dts?.[bs.sent - 1] ?? bs.dt);
         }
       }
     }
@@ -1889,8 +1889,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function lockOnKind(moveId, move) {
     if (!v2Mode || !move) return null;
     const a = resolveMoveSpecV2(moveId, move).v2Archetype;
-    if (a === "SHADOW_BACKSTAB") return "teleport";
-    if (a === "GRAB_SLAM") return "rush";
+    if (a === "SHADOW_BACKSTAB" && move.type !== "BOLT") return "teleport";
+    if (a === "GRAB_SLAM" && move.type !== "BOLT") return "rush";
     if (a === "HOMING_ORB" && move.type === "BOLT" && !move.noHoming) return "homing";
     return null;
   }
@@ -2188,9 +2188,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (move.burstShots && move.type === "BOLT") {
       const count = Math.max(2, move.burstShots.count ?? 3);
       const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
+      const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: damageBonus / count, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
       shootBolt(caster, move, angle, move.burstShots.marks ? { ...extra, burstIndex: 0, burstCount: count } : extra);
-      caster.burstShots = { left: count - 1, timer: dt, dt, move, angle, extra, sent: 1 };
+      caster.burstShots = { left: count - 1, timer: Math.max(0.06, dts?.[0] ?? dt), dt, dts, move, angle, extra, sent: 1 };
       return;
     }
     // PB_MOVE_BY_MOVE_20261127: moves staged from a single-dash reference strike once (no follow-up dash).

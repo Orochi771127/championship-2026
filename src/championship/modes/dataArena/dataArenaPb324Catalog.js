@@ -562,7 +562,26 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Surf: caster perches high inside the barrel pocket of a broad vertical ocean tsunami wall and sweeps cleanly through the foe.
   'pb-285': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.08, speed: 740, distance: 560, passThrough: true, lungeKnock: 640, reboundSpeed: 0, width: 78 }),
   // Wave Crash: concave curling Hokusai hook wave rises over crouched caster, flattens/crashes down onto foe, erupts arching water ribbons & hops back crisply.
-  'pb-315': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.4, speed: 880, distance: 560, standOff: 2.05, lungeKnock: 520, reboundSpeed: 240, width: 68 })
+  'pb-315': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.4, speed: 880, distance: 560, standOff: 2.05, lungeKnock: 520, reboundSpeed: 240, width: 68 }),
+  // ---- Batch W3: Water projectiles, vortex & weather (Rain Dance, Water Gun, Water Pledge, Water Pulse, Water Shuriken, Water Spout, Whirlpool)
+  // Rain Dance: braided undulating vertical water ribbon pillar climbs into dark overhead storm clouds, pouring diagonal rain & ground ripples.
+  'pb-221': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Water Gun: mouth orb -> segmented bulging cylindrical blue water jet with muzzle flare, big faceted puddle under foe & crisp tail detach.
+  'pb-309': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.2, knockback: 160, noHoming: true, pierce: 0, radius: 34,
+    burstShots: Object.freeze({ count: 2, dt: 0.28, marks: true }) }),
+  // Water Pledge: stomp splash crown -> ground-hugging jagged blue water-spike mound racing along floor -> white HS + towering multi-pillar geyser & foam collar.
+  'pb-310': Object.freeze({ type: 'BOLT', speed: 640, range: 680, windup: 0.42, knockback: 190, noHoming: true, pierce: 0, radius: 38 }),
+  // Water Pulse: glowing orb lobbed on high parabolic arc trailing vertical elliptical sonic water rings -> white flash + 2 huge expanding concentric floor ripples.
+  'pb-311': Object.freeze({ type: 'BOLT', speed: 520, range: 680, windup: 0.24, knockback: 220, noHoming: true, pierce: 0, radius: 32 }),
+  // Water Shuriken: 2-stage ninja smoke-vanish flank dashes throwing angled shurikens 1-2 from lower flank & shuriken 3 steeply upward from below -> white HS!
+  'pb-312': Object.freeze({ type: 'BOLT', speed: 1120, range: 680, windup: 0.30, knockback: 260, noHoming: true, pierce: 0, radius: 26,
+    burstShots: Object.freeze({ count: 3, dt: 0.16, dts: Object.freeze([0.10, 0.24]), marks: true }) }),
+  // Water Spout: pulsing vertical cyan-white geyser blasting straight off-screen overhead -> 5 glowing blue water-bomb droplets raining vertically onto foe.
+  'pb-313': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.36, knockback: 180, noHoming: true, pierce: 0, radius: 36,
+    burstShots: Object.freeze({ count: 5, dt: 0.14, marks: true }) }),
+  // Whirlpool: swirling C-shaped water crescent ring around caster -> 3 curving crescent blades -> true perspective spinning blue whirlpool spiral on g.under.
+  'pb-316': Object.freeze({ type: 'BOLT', speed: 1100, range: 680, windup: 0.24, knockback: 140, noHoming: true, pierce: 0, radius: 36,
+    burstShots: Object.freeze({ count: 4, dt: 0.22, marks: true }) })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

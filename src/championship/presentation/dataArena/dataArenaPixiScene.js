@@ -868,6 +868,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 if (w.back) sprite.x -= sCos * w.back * e;
                 if (w.hop) { stage.lift = w.hop * e; sprite.y -= stage.lift; actionHop += stage.lift; }
                 if (w.camLift) stage.camLift = w.camLift * e;
+                const vStart = w.vanishStart ?? 0;
+                if (w.vanish && p >= vStart && p < w.vanish) { actionAlphaMult = 0; stage.alpha = 0; }
+                if (w.shiftX || w.shiftY) {
+                  const sv = w.vanish ? (p < w.vanish ? 0 : clamp((p - w.vanish) / 0.12, 0, 1)) : e;
+                  stage.offX = sCos * (w.shiftX ?? 0) * sv; stage.offY = (w.shiftY ?? 0) * sv;
+                  sprite.x += stage.offX; sprite.y += stage.offY;
+                }
               }
             } else if (live && body.lunge && body.lunge.actionId === stage.id) {
               const d = cue.dash ?? {};
@@ -1019,8 +1026,33 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 sprite.x += (stage.ax - body.x) * pinKeep; sprite.y += (stage.ay - body.y) * pinKeep;
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
-                if (st.offX) { stage.offX = sCos * st.offX * (1 - ke); sprite.x += stage.offX; }
-                if (st.offY) { stage.offY = st.offY * (1 - ke); sprite.y += stage.offY; }
+                if (st.path) {
+                  let px0 = st.path[0]?.ox ?? 0, py0 = st.path[0]?.oy ?? 0, hideNow = false;
+                  for (let pi = 0; pi < st.path.length; pi++) {
+                    const wp = st.path[pi], prev = st.path[pi - 1] ?? { t: 0, ox: px0, oy: py0 };
+                    if (t <= wp.t) {
+                      const u = clamp((t - prev.t) / Math.max(0.01, wp.t - prev.t), 0, 1);
+                      if (wp.snap) {
+                        px0 = u < 0.5 ? prev.ox : wp.ox;
+                        py0 = u < 0.5 ? prev.oy : wp.oy;
+                        hideNow = u < 0.5;
+                      } else {
+                        const ue = u * u * (3 - 2 * u);
+                        px0 = prev.ox + (wp.ox - prev.ox) * ue;
+                        py0 = prev.oy + (wp.oy - prev.oy) * ue;
+                        hideNow = !!wp.hide;
+                      }
+                      break;
+                    }
+                    px0 = wp.ox; py0 = wp.oy; hideNow = !!wp.hide;
+                  }
+                  stage.offX = sCos * px0 * (1 - ke); stage.offY = py0 * (1 - ke);
+                  sprite.x += stage.offX; sprite.y += stage.offY;
+                  if (hideNow && t < hold) { actionAlphaMult = 0; stage.alpha = 0; }
+                } else {
+                  if (st.offX) { stage.offX = sCos * st.offX * (1 - ke); sprite.x += stage.offX; }
+                  if (st.offY) { stage.offY = st.offY * (1 - ke); sprite.y += stage.offY; }
+                }
                 if (t < hold) {
                   if (st.lean) actionTilt = sDir * st.lean;
                   if (st.low) low(st.low);
@@ -1750,7 +1782,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
     }
   }
-  let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false;
+  let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false, impactHiddenObjects = null;
   let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10, tetherTimer = 0;
   let tamerCalloutLeft = 0, tamerCalloutRight = 0, wallFlashLeft = 0, wallFlashRight = 0;
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
@@ -2836,6 +2868,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       return;
     }
     if (impactFlashTimer <= 0 || reducedMotion || !rich) { impactGfx.visible = false; return; }
+    if (impactStyle) {
+      const keep = new Set([playerView.container, ...[...rivalViews.values()].map((v) => v.container)]);
+      if (!impactHiddenObjects) impactHiddenObjects = new Set();
+      for (const ch of objects.children) if (!keep.has(ch) && ch.visible) { ch.visible = false; impactHiddenObjects.add(ch); }
+    }
     impactGfx.visible = true;
     impactGfx.clear();
     // Drawn in screen pixels from inside the world: undo the camera transform.
@@ -2922,6 +2959,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       width: 42, height: 9, hp, tp };
   }
   function drawVitals(viewport) {
+    if (impactFlashTimer > 0 && impactStyle) {
+      for (const slot of vitals) slot.graphic.visible = false;
+      return;
+    }
     const [ally, foe] = vitals;
     if (!ally) return;
     const a = ally.rect, b = foe.rect;
@@ -3198,6 +3239,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       playerView.sprite.tint = 0xffffff;
       applyInkSilhouette(playerView, null);
       for (const view of rivalViews.values()) applyInkSilhouette(view, null);
+      if (impactHiddenObjects) { for (const ch of impactHiddenObjects) if (!ch.destroyed) ch.visible = true; impactHiddenObjects = null; }
       particles.visible = shots.visible = shotGlow.visible = beams.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = true;
       impactSilhouette = false;
     }
