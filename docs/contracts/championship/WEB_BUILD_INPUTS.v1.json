@@ -9504,6 +9504,14 @@
     "assets/production/original-ui-intake-20261007/medals/title-59.png",
     "assets/production/original-ui-intake-20261007/medals/title-60.png",
     "assets/production/PUBLIC_RUNTIME_INDEX.json",
+    "assets/production/partner-supplements-r1/gale.png",
+    "assets/production/partner-supplements-r1/growth.png",
+    "assets/production/partner-supplements-r1/guard.png",
+    "assets/production/partner-supplements-r1/power.png",
+    "assets/production/partner-supplements-r1/sleep.png",
+    "assets/production/partner-supplements-r1/snack.png",
+    "assets/production/partner-supplements-r1/sync.png",
+    "assets/production/partner-supplements-r1/vigor.png",
     "assets/production/public-media-clean-20261017/currency-hud-r1/bits-24.png",
     "assets/production/public-media-clean-20261017/currency-hud-r1/bits-48.png",
     "assets/production/public-media-clean-20261017/currency-hud-r1/diamond-24.png",
@@ -48225,6 +48233,38 @@
         "sha256": "f947373710ccbefae320428e05d902b4992e7e2e04eaf213094308306e5227d8"
       },
       {
+        "path": "assets/production/partner-supplements-r1/gale.png",
+        "sha256": "c820a7cae9266e0ce2d4ee68cd27035b0248559b2fab37afea27092c42ec6905"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/growth.png",
+        "sha256": "671a06ddd6b235964454fc212dbff9022382c6027085f693c890e203fbca2ffd"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/guard.png",
+        "sha256": "b64ee4491d402578aeb4308c34222fb81bad0939616f2fdfd41f413f83559465"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/power.png",
+        "sha256": "4996499edb2ae9107c0527522503814607ea049a1b40e95851a4b9fa044691e2"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/sleep.png",
+        "sha256": "7eb44779ca4226c5e2257fe37a1a0ddb9d048aff31f6e3ed93d53230ef34fbe6"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/snack.png",
+        "sha256": "0480760cc5c2c47e3a0c4b16c24c2877cc0206f2bdabc1b825bbb5eb62c54a91"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/sync.png",
+        "sha256": "2110a1284e5f1532b2f887d63bcd41c8b3f516c242904b9bdf8b77af6344f136"
+      },
+      {
+        "path": "assets/production/partner-supplements-r1/vigor.png",
+        "sha256": "7b2ebe90735b6792137fb8cd2cc717d7a536eb77d2bc77b53ccacd4b07a4af6f"
+      },
+      {
         "path": "assets/production/public-media-clean-20261017/currency-hud-r1/bits-24.png",
         "sha256": "85ef74719519e2235ba6d74c7b613421a4772d5d560c55c458edb481c71720d1"
       },
@@ -58230,7 +58270,7 @@
       },
       {
         "path": "src/championship/app/gateHuntPresentationSource.js",
-        "sha256": "58411c4f26a97922c33cfcac4a384b68536ef30a9148739205ce03715d5b51e4"
+        "sha256": "b5274d9ffa1628d6e1dfa50d55112c178ae472cc030c2af14fe3ab49f2f77af8"
       },
       {
         "path": "src/championship/app/helpScreen.js",
@@ -58422,7 +58462,7 @@
       },
       {
         "path": "src/championship/app/ranchBackpack.js",
-        "sha256": "af2e6cce4774163e3d4b7732840d27501d64e81b18ecfd1b86cd1d4e70d8be8e"
+        "sha256": "96528408ccd46f8f6fba3035b11690f7c54733281f83d0ed33af5f7057811e66"
       },
       {
         "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -58578,7 +58618,7 @@
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
-        "sha256": "a0b896c652f85a81b85f9a63c1aec43188b8330d6ea4734b3d6267cdd4b72f3c"
+        "sha256": "37d46e75b5c84f313680f2e981b60e9c82e033030581f5ea8d248fa69b7c586a"
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
@@ -58654,7 +58694,7 @@
       },
       {
         "path": "src/championship/app/vs4Screens.js",
-        "sha256": "32f7e3b6dfc1c6c872d13ce6e8a69a798c2380b429a69d3c564897a7a390b9c8"
+        "sha256": "e264d29746420da8e238f4af440ea08d1c8f24900bbb2babc100f70590f4ed6f"
       },
       {
         "path": "src/championship/app/vs5Screens.js",
@@ -60106,7 +60146,7 @@
       },
       {
         "path": "src/championship/presentation/shopGoodsUiArt.js",
-        "sha256": "d97f8a7b1d6190604e696a1d7485bd0554297d2833eaa160b490b89f04674292"
+        "sha256": "8c8fbaf00e5418b1db69cdda43430c609a6d3513735a5c2c63c814b4d884c79d"
       },
       {
         "path": "src/championship/presentation/stageBodySize.js",
