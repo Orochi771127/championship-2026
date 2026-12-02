@@ -1,3 +1,4 @@
+import {validRanchActorSlot} from './ranchActorSlots.js';
 import {isKnownSpeciesIndex} from '../contracts/productSpeciesData.js';
 import {normalizeRanchDiscoveries} from './ranchDiscoveries.js';
 import {normalizeStrollLog} from './ranchPartnerLife.js';
@@ -16,11 +17,11 @@ export function normalizeNativeRaisingHome(input) {
       ||!Array.isArray(input.foods)||input.foods.length>16
       ||(input.waste!==undefined&&(!Array.isArray(input.waste)||input.waste.length>40)))fail();
   const cageAssignments=input.cageAssignments??{};
-  if(!cageAssignments||typeof cageAssignments!=="object"||Array.isArray(cageAssignments)||Object.keys(cageAssignments).length>16||Object.entries(cageAssignments).some(([id,owner])=>typeof owner!=="string"||!/^[a-z0-9:_-]{3,96}$/i.test(id)||!/^[a-z0-9:_-]{3,96}$/i.test(owner)))fail();
+  if(!cageAssignments||typeof cageAssignments!=="object"||Array.isArray(cageAssignments)||Object.entries(cageAssignments).some(([id,owner])=>typeof owner!=="string"||!/^[a-z0-9:_-]{3,96}$/i.test(id)||!/^[a-z0-9:_-]{3,96}$/i.test(owner)))fail();
   const cageOwner=f=>{if(f.cageInstanceId!==undefined&&(typeof f.cageInstanceId!=="string"||!/^[a-z0-9:_-]{3,96}$/i.test(f.cageInstanceId)))fail();return f.cageInstanceId?{cageInstanceId:f.cageInstanceId}:{};};
   const poolSlots={},used=new Set(),foodSlots=new Set();
   for(const [id,slot] of Object.entries(input.poolSlots)) {
-    if(!/^[a-z0-9:_-]{3,96}$/i.test(id)||!Number.isInteger(slot)||slot<0||slot>15||used.has(slot))fail();
+    if(!/^[a-z0-9:_-]{3,96}$/i.test(id)||!validRanchActorSlot(slot)||used.has(slot))fail();
     used.add(slot);poolSlots[id]=slot;
   }
   if(Object.keys(cageAssignments).some(id=>poolSlots[id]===undefined))fail();

@@ -218,6 +218,16 @@ test('Tamer Info uses separate completion and win-percentage rounding and preser
   assert.equal(value('battle'),'0003');assert.equal(value('win'),'067 %');assert.equal(value('have'),'088 G');
 });
 
+test("Tamer's existing capacity tile reports actual occupancy including expansion; it does not cap overflow at 100%", t => {
+  const root = useDocument(t);
+  const capacity = () => root.querySelectorAll(".cm-tamer-field__value").find(row => row.dataset.fieldId === "have");
+  for (const [used,max,expected] of [[109,136,"109 / 136 G (80%)"],[109,144,"109 / 144 G (76%)"],[0,144,"0 / 144 G (0%)"],[149,144,"149 / 144 G (103%)"]]) {
+    createTamerInfoView({root,tamerRank:0,ranchCapacity:{used,max}});
+    assert.equal(capacity().textContent,expected);
+    assert.equal(capacity().dataset.source,"productRanchCapacity");
+  }
+});
+
 test("Hunt Result translates failure/release UI without committing a displayed default name", t => {
   const root = useDocument(t);
   const block = {

@@ -1,3 +1,4 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 // ARM9 02084CA0. Two ordered passes per Cage, then remaining-food aging.
 // This is a child transaction of the existing Raising/save authority.
 import {PRODUCT_RAISING_LIFECYCLE_RULES as data} from '../contracts/productSpeciesData.js';
@@ -63,7 +64,7 @@ export function settleNativeRaisingCage(profiles,{definition,minutes,night,waste
     }
     if(f['13c'])add(f,'188',minutes);else if(f['138']||f['134'])add(f,'180',minutes);
     if(f['138']===0&&sick>0&&s.generation!==0){add(f,'1b0',minutes);
-      if(f['1b0']>240){if(rng.next(0x36+ordinal)%100<20*(sick+Math.trunc((f['1b0']|0)/60)*4-1)){f['01c']=100;f['138']=1;}
+      if(f['1b0']>240){if(rng.next(ranchActorChannel(0x36,ordinal))%100<20*(sick+Math.trunc((f['1b0']|0)/60)*4-1)){f['01c']=100;f['138']=1;}
         f['1b0']=(((f['1b0']|0)%60)*4)>>>0;}}
     if(next.length>1){add(f,'1ac',minutes);if(f['018']===7)f['1a8']=Math.max(0,(f['1a8']-minutes)|0);
       if(f['1ac']>720){const multiplier=Math.trunc((f['1ac']|0)/60)*12;f['1ac']=(((f['1ac']|0)%60)*12)>>>0;

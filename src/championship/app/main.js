@@ -3040,6 +3040,7 @@ async function mountCurrentScreen() {
         titleCount:app.getBattleBadges().filter(id=>id>=0&&id<61).length,
         // Owner 2026-11-04: the cage field shows the land opened with diamonds (product economy).
         landCells:app.getCageEditFrame?.()?.land?.capacity??null,
+        ranchCapacity:app.getRanchCapacity?.()??null,
         registeredCount:app.getDatabaseFrame().registeredCount,
         battleRecord:app.getTitleProgress().record??null,
         tamerRank: app.getTamerRank?.() ?? null,

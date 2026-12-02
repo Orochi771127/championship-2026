@@ -441,6 +441,7 @@
     "tests/championship-ranch-load-repair-cases.mjs",
     "tests/championship-ranch-native-geometry-cases.mjs",
     "tests/championship-ranch-partner-life-cases.mjs",
+    "tests/championship-ranch-peer-yield-cases.mjs",
     "tests/championship-ranch-passage-materials-cases.mjs",
     "tests/championship-ranch-qa-regression-cases.mjs",
     "tests/championship-ranch-reviewed-clock-cases.mjs",
