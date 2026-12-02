@@ -402,11 +402,11 @@ export const PB_MOVE_TUNING = Object.freeze({
   // ---- Batch 7B: Normal melee (Giga Impact, Extreme Speed, Fake Out, Fury Attack, Crush Claw, Slash, Skull Bash, Strength)
   // Giga Impact: a 0.7 s charge, ~7 bodies in 0.3 s, blasts the target up, stands spent on the spot.
   'pb-121': Object.freeze({ type: 'LUNGE', width: 90, singleDash: true, windup: 0.7, speed: 1700, distance: 580, standOff: 1.0, lungeKnock: 60, reboundSpeed: 0 }),
-  // Extreme Speed: unseen at once, five cuts ~0.11 s apart, the target barely moves.
-  'pb-087': Object.freeze({ windup: 0.05, speed: 1000, distance: 560, standOff: 1.4, reboundSpeed: 0,
-    comboHits: Object.freeze([{ share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 4 }, { dt: 0.11, share: 0.2, knock: 120 }]) }),
-  // Fake Out: a quick run, pulls up 1.5 bodies short, the hands clap ~0.2 s later, the target only flinches.
-  'pb-089': Object.freeze({ singleDash: true, windup: 0.12, speed: 1800, distance: 560, standOff: 2.8, strikeDelay: 0.2, lungeKnock: 10, reboundSpeed: 0 }),
+  // Extreme Speed: vanishes at once, five golden cuts ~0.09 s apart crossing in X-star glow, reappears cleanly beside foe.
+  'pb-087': Object.freeze({ windup: 0.06, speed: 1200, distance: 560, standOff: 1.55, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.2, knock: 2 }, { dt: 0.09, share: 0.2, knock: 2 }, { dt: 0.09, share: 0.2, knock: 2 }, { dt: 0.09, share: 0.2, knock: 2 }, { dt: 0.09, share: 0.2, knock: 50 }]) }),
+  // Fake Out: quick run pulling up cleanly short of foe, two sculpted green hands hover & clap ~0.20 s later, hops back.
+  'pb-089': Object.freeze({ singleDash: true, windup: 0.10, speed: 1850, distance: 560, standOff: 2.35, strikeDelay: 0.20, lungeKnock: 12, reboundSpeed: 160 }),
   // Fury Attack: a short low dash, five jabs (a slight pause after the second), the last pushes it off.
   'pb-116': Object.freeze({ windup: 0.1, speed: 900, distance: 560, standOff: 1.7, reboundSpeed: 0,
     comboHits: Object.freeze([{ share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.14, knock: 4 }, { dt: 0.14, share: 0.44, knock: 220 }]) }),
@@ -424,10 +424,10 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-048': Object.freeze({ singleDash: true, windup: 0.2, speed: 2400, distance: 560, passThrough: true, strikeDelay: 0.05, noLaunch: true, lungeKnock: 0, reboundSpeed: 0 }),
   // Dizzy Punch: 0.1 s white fist ring + pink aura slide dash, 2-frame B&W HS, big feathered flash & rays, hops back.
   'pb-056': Object.freeze({ singleDash: true, windup: 0.1, speed: 1080, distance: 560, standOff: 1.65, lungeKnock: 55, reboundSpeed: 180 }),
-  // Facade: 0.35 s in a ring, ~7 bodies in 0.3 s, the target slides ~1.5 bodies.
-  'pb-088': Object.freeze({ singleDash: true, windup: 0.35, speed: 1700, distance: 580, standOff: 1.4, lungeKnock: 120, reboundSpeed: 0 }),
-  // Feint: no windup, swings over and round to the far side and pounces; barely pushed.
-  'pb-090': Object.freeze({ singleDash: true, windup: 0.05, speed: 2000, distance: 560, passThrough: true, lungeKnock: 10, reboundSpeed: 0 }),
+  // Facade: 0.28 s poised in white ring, fast straight sprint flanked by curved speed lines, white HS + slide.
+  'pb-088': Object.freeze({ singleDash: true, windup: 0.28, speed: 1750, distance: 580, standOff: 1.55, lungeKnock: 130, reboundSpeed: 0 }),
+  // Feint: arcs cleanly over foe leaving pale afterimages, plants on far right, then pounces back with delayed afterPass hit.
+  'pb-090': Object.freeze({ singleDash: true, windup: 0.05, speed: 1950, distance: 560, passThrough: true, strikeDelay: 0.08, noLaunch: true, lungeKnock: 8, reboundSpeed: 0 }),
   // Rapid Spin: 0.25 s spin, slides ~4 bodies in 0.2 s, loops back round and hits again ~1 s later.
   'pb-222': Object.freeze({ type: 'LUNGE', width: 80, windup: 0.25, speed: 1300, distance: 560, standOff: 1.4, reboundSpeed: 900,
     comboHits: Object.freeze([{ share: 0.5, knock: 25 }, { dt: 1.0, share: 0.5, knock: 70 }]) }),
@@ -451,8 +451,8 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-267': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.35, knockback: 80, noHoming: true, pierce: 0, radius: 30 }),
   // Razor Wind: 0.45 s of wind, three blades ~0.25 s apart, each crossing ~6 bodies in 0.45 s.
   'pb-224': Object.freeze({ type: 'BOLT', speed: 960, windup: 0.45, knockback: 25, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 3, dt: 0.25 }) }),
-  // Egg Bomb: a 0.25 s lean back, one egg lobbed ~5 bodies in 0.5 s.
-  'pb-079': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.25, knockback: 120, noHoming: true, pierce: 0, radius: 24 }),
+  // Egg Bomb: 0.24 s lean-back overhead egg, high tumbling parabolic lob -> white HS -> fiery explosion & smoke.
+  'pb-079': Object.freeze({ type: 'BOLT', speed: 560, range: 520, windup: 0.24, knockback: 120, noHoming: true, pierce: 0, radius: 24 }),
   // Pay Day: 0.15 s star, a head flick, five coin sprays ~0.1 s apart, barely pushing.
   'pb-196': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.2, knockback: 6, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 5, dt: 0.1 }) }),
   // ---- Batch 7E: Normal self moves (raise own stats or restore own HP; never hit the foe)
@@ -460,8 +460,8 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-287': Object.freeze({ type: 'NOVA', windup: 0.6, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
   // Belly Drum: 6 snappy drum beats raising attack sharply inside 1.05 s strip.
   'pb-018': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ atk: 2, spd: 0 }) }),
-  // Focus Energy: a one-step attack rise stands in for the reference's critical-hit focus.
-  'pb-108': Object.freeze({ type: 'NOVA', windup: 0.5, selfBuff: Object.freeze({ atk: 1, spd: 0 }) }),
+  // Focus Energy: 0.42 s dark aura + blue aim line + rotating crosshair reticle on live foe, blue flash + expanding white foot rings.
+  'pb-108': Object.freeze({ type: 'NOVA', windup: 0.42, selfBuff: Object.freeze({ atk: 1, spd: 0 }) }),
   // Recover / Morning Sun / Slack Off: restore own HP.
   'pb-225': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
   'pb-184': Object.freeze({ type: 'NOVA', windup: 0.1, selfHeal: true }),
@@ -471,11 +471,11 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Wish: restore own HP (the reference heals after a delay; the star hangs overhead for it).
   'pb-320': Object.freeze({ type: 'NOVA', windup: 0.45, selfHeal: true }),
   // ---- Batch 7F: Normal (Explosion, Self-Destruct, Endeavor, Spit Up, Protect, Substitute, Double Team, Sing)
-  // Explosion / Self-Destruct: a blast round the caster (the reference also knocks the caster out; the rules here do not).
-  'pb-085': Object.freeze({ type: 'NOVA', radius: 230, windup: 0.6, knockback: 320 }),
+  // Explosion / Self-Destruct: blast round the caster (fits full charge + whiteout + cartoon cloud inside 1.05 s).
+  'pb-085': Object.freeze({ type: 'NOVA', radius: 230, windup: 0.40, knockback: 320 }),
   'pb-244': Object.freeze({ type: 'NOVA', radius: 260, windup: 0.7, knockback: 360 }),
-  // Endeavor: a 0.6 s crouch, a run ~3 bodies, rears back ~0.3 s, slams the target into the ground (no push).
-  'pb-082': Object.freeze({ singleDash: true, windup: 0.4, speed: 760, distance: 580, standOff: 0.8, strikeDelay: 0.25, lungeKnock: 0, reboundSpeed: 0 }),
+  // Endeavor: 0.26 s crouch + late orange glint, clod-kicking sprint, rear back 0.16 s, belly-slam foe into jagged earth mound cleanly left of foe.
+  'pb-082': Object.freeze({ singleDash: true, windup: 0.26, speed: 940, distance: 580, standOff: 1.90, strikeDelay: 0.16, noLaunch: true, lungeKnock: 0, reboundSpeed: 0 }),
   // Spit Up: three swallows in the windup, one fast orb.
   'pb-272': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.7, knockback: 120, noHoming: true, pierce: 0, radius: 26 }),
   // Protect / Substitute / Double Team / Sing: staged on the caster only; Double Team raises speed (evasion), the rest change no stat here.
