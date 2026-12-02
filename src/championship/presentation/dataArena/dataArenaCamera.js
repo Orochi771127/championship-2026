@@ -19,8 +19,26 @@
 //    sideways it stops at the art (nothing covers the strip beside a side pad).
 
 import { battleFxApproach, battleFxClampCentre } from "../battleFx/battleFxCamera.js";
+import { battleFocusViewport, BATTLE_PRELUDE_ZOOM_SHARE } from "../battleFocusViewport.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+const smoothStep = progress => {
+  const t = clamp(progress, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** Camera-only envelope on the existing performance clock. Concurrent performers keep the two-shot. */
+export function relayPerformanceShot(film) {
+  if (film?.cues.length !== 1) return null;
+  const cue = film.cues[0];
+  const evolution = cue.kind === "EVOLVE";
+  if (!evolution && cue.framing !== "SINGLE") return null;
+  const phase = film.elapsed / cue.duration;
+  const weight = evolution ? smoothStep(film.elapsed / 0.28)
+    : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
+  return { x: cue.x, y: cue.y, evolution, weight, cue };
+}
 
 /** Base zoom: about 1150 x 700 world px of view area, never narrower than 560 px. */
 export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
@@ -30,7 +48,7 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
 
 export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false } = {}) {
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
-  let focusBlend = 0, lastFocus = null, areaScale = 1;
+  let heldEvolution = null, evolutionTail = null, areaScale = 1;
   let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
   let boostScale = 1, boostTimer = 0, boostDuration = 0.45, settle = 0;
   const SETTLE_SECONDS = 1.4;
@@ -73,9 +91,6 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           const spanX = Math.abs(target.x - other.x) + 88;
           const spanY = Math.max(target.y, other.y) + 24 - topOfBodies;
           relayFit = Math.min(relayFit, (freeW - 4) / spanX, (freeH - 4) / spanY);
-          if (performanceFocus?.powerWeight != null) focusBlend = reducedMotion ? 0 : performanceFocus.powerWeight;
-          else focusBlend += ((performanceFocus && !reducedMotion ? 1 : 0) - focusBlend)
-            * battleFxApproach(dtMs, performanceFocus ? 120 : 75);
           const escape = 64; // space for a fighter to sidestep two field tiles outside the tell
           let fit = 1;
           if (areaFrame) {
@@ -84,13 +99,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             const h = Math.max(target.y+24, other.y+24, areaFrame.bottom+escape)
               - Math.min(topOfBodies, areaFrame.top-escape);
             fit = Math.min((freeW-8)/w, (freeH-8)/h) / relayFit;
-            focusBlend = 0;
           }
           const desired = areaFrame ? Math.min(.89, fit) : 1;
           areaScale += (desired - areaScale) * battleFxApproach(dtMs, areaFrame ? 115 : 270);
           areaScale = Math.min(areaScale, fit);
           if (Math.abs(areaScale - 1) < 0.0002) areaScale = 1;
-          zoom = Math.min(relayFit * areaScale * (1 + 0.09 * focusBlend), (freeW - 4) / spanX, (freeH - 4) / spanY);
+          zoom = relayFit * areaScale;
         } else {
           const laneW = worldWidth * (portraitMap ? 0.80 : 0.87) + 96;
           const laneH = worldHeight * (portraitMap ? 0.87 : 0.80) + 96;
@@ -103,13 +117,6 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const aimY = worldHeight * (portraitMap ? 0.5 : 0.60) + (midY - worldHeight * (portraitMap ? 0.5 : 0.60)) * drift;
         const k = battleFxApproach(dtMs, 310);
         x += (aimX - x) * k; y += (aimY - y) * k;
-        const followX = x, followY = y;
-        if (performanceFocus) lastFocus = performanceFocus;
-        if (focusBlend < 0.001) lastFocus = null;
-        if (lastFocus) {
-          x += (lastFocus.x - x) * 0.48 * focusBlend;
-          y += (lastFocus.y - 48 - y) * 0.48 * focusBlend;
-        }
         // Clamp the smoothed centre against BOTH live bodies, even at opposite edges.
         const dx = (freeW / 2 - 2) / zoom, dy = (freeH / 2 - 2) / zoom;
         if (landscapeRelay) {
@@ -132,9 +139,40 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const amplitude = shakeEnabled ? Math.min(2, Math.min(viewport.width, viewport.height) * 0.004) * trauma * trauma : 0;
         const ox = (viewport.width + hudLeft - hudRight) / 2 - x * zoom + amplitude * Math.sin(time * 0.047 + 1.3);
         const oy = (viewport.height + hudTop - hudBottom) / 2 - y * zoom + amplitude * Math.sin(time * 0.071 + 4.1);
-        if (lastFocus) { x = followX; y = followY; }
-        return { zoom, x: ox, y: oy, centerX: (viewport.width / 2 - ox) / zoom,
-          centerY: (viewport.height / 2 - oy) / zoom, halfW: viewport.width / (2 * zoom), halfH: viewport.height / (2 * zoom), trauma };
+        // Like specialPrelude, compose about the caster's projected stand AFTER solving
+        // the wide camera. The cinematic never feeds back into follow or the combat fit.
+        const shot = landscapeRelay && !reducedMotion && !areaFrame ? performanceFocus : null;
+        let weight = shot?.weight ?? 0;
+        let anchorX = (shot?.x ?? 0) * weight, anchorY = (shot?.y ?? 0) * weight;
+        if (heldEvolution && heldEvolution.cue !== shot?.cue) {
+          evolutionTail = { ...heldEvolution, elapsed: 0 };
+          heldEvolution = null;
+        }
+        if (areaFrame) evolutionTail = null;
+        if (evolutionTail) {
+          evolutionTail.elapsed += Math.max(0, dtMs);
+          const tail = evolutionTail.weight * (1 - smoothStep(evolutionTail.elapsed / 360)) * (1 - weight);
+          anchorX += evolutionTail.x * tail;
+          anchorY += evolutionTail.y * tail;
+          weight += tail;
+          if (evolutionTail.elapsed >= 360) evolutionTail = null;
+        }
+        // Blend an immediately following performance from the reveal still on screen.
+        if (shot?.evolution && weight > 0) {
+          heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight };
+        }
+        let totalZoom = zoom, screenX = ox, screenY = oy;
+        if (weight > 0) {
+          const shotView = battleFocusViewport({ width: viewport.width, height: viewport.height,
+            anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
+            zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
+          totalZoom *= shotView.zoom;
+          screenX = ox * shotView.zoom + shotView.x;
+          screenY = oy * shotView.zoom + shotView.y;
+        }
+        return { zoom: totalZoom, x: screenX, y: screenY, centerX: (viewport.width / 2 - screenX) / totalZoom,
+          centerY: (viewport.height / 2 - screenY) / totalZoom, halfW: viewport.width / (2 * totalZoom),
+          halfH: viewport.height / (2 * totalZoom), trauma };
       }
       const banded = hudTop + hudBottom + hudLeft + hudRight > 0;
       const dtSec = Math.max(0, dtMs) / 1000;

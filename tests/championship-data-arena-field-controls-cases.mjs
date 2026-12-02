@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { bindOverLimitPress } from '../src/championship/app/ui/overLimitPress.js';
 import { DATA_ARENA_RIVALS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
 import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
-import { createDataArenaCamera } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
+import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
 
@@ -376,8 +376,81 @@ test('wide shot includes the entire danger footprint plus a two-tile escape befo
     held=last.zoom;
   }
   assert.equal(last.zoom,base);
-  assert.ok(draw(null,{x:832,y:600,powerWeight:1}).zoom>base);
-  assert.equal(draw(null,{x:832,y:600,powerWeight:0}).zoom,base);
+  assert.ok(draw(area,{x:832,y:600,weight:1}).zoom < base);
+});
+
+test('paused single casts frame either caster at opposite touchlines and hand back the exact live camera before release', () => {
+  const target = { x: 44, y: 700 }, opponent = { x: 1620, y: 400 };
+  const viewport = { width: 812, height: 375 }, dtMs = 1000 / 60;
+  const input = { viewport, target, opponent, dtMs };
+  function create(reducedMotion = false) {
+    return createDataArenaCamera({ worldWidth: 1664, worldHeight: 1088, relayWide: true,
+      landscapeRelay: true, reducedMotion, shake: false });
+  }
+  for (const caster of [target, opponent]) {
+    const camera = create(), wide = create(), calm = create(true);
+    const cue = { ...caster, framing: 'SINGLE', kind: 'POWER', duration: .55 };
+    let previous = null;
+    for (let i = 0; i <= 36; i++) {
+      const elapsed = i / 60;
+      const shot = relayPerformanceShot(elapsed < cue.duration ? { cues: [cue], elapsed } : null);
+      const base = wide.update(input);
+      const view = camera.update({ ...input, performanceFocus: shot });
+      assert.deepEqual(calm.update({ ...input, performanceFocus: shot }), base);
+      if (i === 14) {
+        assert.ok(view.zoom >= 1.40 * base.zoom);
+        const foot = view.x + caster.x * view.zoom;
+        assert.ok(foot > viewport.width * .20 && foot < viewport.width * .80);
+        assert.ok(Math.abs(view.centerX - caster.x) < Math.abs(base.centerX - caster.x));
+      }
+      if (previous) assert.ok(Math.abs(view.zoom - previous.zoom) < base.zoom * .075);
+      if (i >= 31) assert.deepEqual(view, base);
+      previous = view;
+    }
+    for (const framing of ['AREA', 'TRAVEL']) {
+      assert.equal(relayPerformanceShot({ cues: [{ ...cue, framing }], elapsed: .2 }), null);
+    }
+    assert.equal(relayPerformanceShot({ cues: [cue, { ...cue, ...opponent }], elapsed: .2 }), null);
+  }
+});
+
+test('each evolution duration holds the caster through reveal and eases out after the wave on presentation time', () => {
+  for (const duration of [1.1, 1.4]) {
+    const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
+    const input = { viewport:{width:812,height:375}, target:{x:1600,y:680}, opponent:{x:64,y:480}, dtMs:1000/60 };
+    const base = camera.update(input).zoom;
+    const cue = { ...input.opponent, kind:'EVOLVE', duration };
+    let zoom = base;
+    for (let i=0; i/60 < duration; i++) {
+      const shot = relayPerformanceShot({ cues:[cue], elapsed:i/60 });
+      const v = camera.update({ ...input, performanceFocus:shot });
+      assert.ok(v.zoom >= zoom);
+      if (i >= 18) assert.ok(v.zoom >= base * 1.4);
+      zoom = v.zoom;
+    }
+    for (let i=0; i<24; i++) {
+      const v = camera.update(input);
+      assert.ok(v.zoom <= zoom && zoom - v.zoom < base * .04);
+      zoom = v.zoom;
+    }
+    assert.equal(zoom,base);
+  }
+});
+
+test('a second reveal on the opposite edge inherits the outgoing shot without a cut', () => {
+  const camera = createDataArenaCamera({ worldWidth: 1664, worldHeight: 1088, relayWide: true,
+    landscapeRelay: true, shake: false });
+  const input = { viewport: { width: 812, height: 375 }, target: { x: 44, y: 600 },
+    opponent: { x: 1620, y: 600 }, dtMs: 1000 / 60 };
+  const first = { ...input.target, kind: 'EVOLVE', duration: 1.1 };
+  const next = { ...input.opponent, kind: 'EVOLVE', duration: 1.4 };
+  const frame = (cue, elapsed) => camera.update({ ...input, performanceFocus: relayPerformanceShot({ cues: [cue], elapsed }) });
+  const peak = frame(first, 1.08);
+  const handover = frame(next, 0);
+  assert.ok(Math.abs(peak.centerX - handover.centerX) < 8);
+  assert.ok(Math.abs(peak.zoom - handover.zoom) < .005);
+  for (let i = 1; i <= 24; i++) frame(next, i / 60);
+  assert.ok(frame(next, .5).centerX > 1100);
 });
 
 test('moving across the burst key or dragging off it cannot consume a prepared tap', t => {
