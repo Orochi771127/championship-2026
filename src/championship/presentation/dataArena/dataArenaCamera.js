@@ -75,7 +75,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null }) {
+    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
       const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
       const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = frameHud ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
@@ -86,7 +86,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const freeW = landscapeRelay ? viewport.width : Math.max(1, viewport.width - hudLeft - hudRight);
         const freeH = landscapeRelay ? viewport.height : Math.max(1, viewport.height - hudTop - hudBottom);
         const other = opponent ?? target;
-        const topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
+        let topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
         const danger = areaFrame && {
           left: Math.min(target.x - 44, other.x - 44, areaFrame.left - 64),
           right: Math.max(target.x + 44, other.x + 44, areaFrame.right + 64),
@@ -113,6 +113,14 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           areaScale = Math.min(areaScale, fit);
           if (Math.abs(areaScale - 1) < 0.0002) areaScale = 1;
           zoom = relayFit * areaScale;
+          if (Number.isFinite(visibleHeadY)) {
+            // The revealed cel can be taller than the combat body's nominal envelope.
+            // Reserve the overhead tracks in screen pixels without changing the stored wide zoom.
+            const bottom = danger?.bottom ?? Math.max(target.y, other.y) + 24;
+            zoom = Math.min(zoom, (freeH - 18) / Math.max(1, bottom - visibleHeadY));
+            topOfBodies = Math.min(topOfBodies, visibleHeadY - 14 / zoom);
+            if (danger) danger.top = Math.min(danger.top, topOfBodies);
+          }
         } else {
           const laneW = worldWidth * (portraitMap ? 0.80 : 0.87) + 96;
           const laneH = worldHeight * (portraitMap ? 0.87 : 0.80) + 96;

@@ -446,6 +446,22 @@ test('clean field evolution reveals stay focused and both bodies fit on the very
   }
 });
 
+test('a tall revealed cel and its overhead tracks clear the top edge on the first playable frame', () => {
+  const viewport = { width:812, height:375 }, target = {x:144,y:336}, opponent = {x:1514,y:978};
+  const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
+  const cue = { ...target, kind:'EVOLVE', duration:1.1 };
+  // Trimmed head of the actual revealed art, above the nominal player envelope.
+  const visibleHeadY = target.y - 110;
+  for (let frame=0; frame<=72; frame++) {
+    const film = frame<66 ? {cues:[cue], elapsed:frame/60} : null;
+    const view = camera.update({viewport,target,opponent,dtMs:1000/60,visibleHeadY,performanceFocus:relayPerformanceShot(film)});
+    if (frame>=65) {
+      assert.ok(view.y + visibleHeadY * view.zoom >= 12);
+      assert.ok(view.y + (opponent.y + 24) * view.zoom <= viewport.height);
+    }
+  }
+});
+
 test('a close pair can keep the reveal shot through the wave and settle after it', () => {
   const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
   const input = { viewport:{width:812,height:375}, target:{x:780,y:620}, opponent:{x:860,y:620}, dtMs:1000/60 };
