@@ -367,20 +367,20 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-186': Object.freeze({ type: 'BOLT', speed: 680, windup: 0.22, knockback: 35, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 3, dt: 0.26 }) }),
   // Spikes: stationary upright turn scatters 9 dark-grey white-rimmed caltrop spikes in a high arc onto opponent's side with landing sparks.
   'pb-269': Object.freeze({ type: 'NOVA', windup: 0.14, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
-  // ---- Batch 6B: Ground (Bone Rush, Dig, Drill Run, Earth Power, High Horsepower)
-  // Bone Rush: fast low dash, five bone strikes ~0.23 s apart with the target pinned, overhead spin, one heavy smash (pushed ~1 body).
-  'pb-025': Object.freeze({ windup: 0.1, speed: 1500, distance: 560, standOff: 1.95, reboundSpeed: 0,
-    comboHits: Object.freeze([{ share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 },
-      { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.23, share: 0.1, knock: 8 }, { dt: 0.42, share: 0.5, knock: 150 }]) }),
-  // Dig: squash and dive, travels under the ground ~5 bodies/s, bursts up right under the target (lifted straight up, not pushed).
-  'pb-054': Object.freeze({ singleDash: true, windup: 0.22, speed: 360, distance: 580, standOff: 0.12, lungeKnock: 0, reboundSpeed: 0 }),
-  // Drill Run: grows a drill, ploughs straight in, bores three times (the third the heaviest), stays pressed against the target.
-  'pb-073': Object.freeze({ singleDash: true, windup: 0.34, speed: 680, distance: 560, standOff: 1.3, reboundSpeed: 0,
-    comboHits: Object.freeze([{ share: 0.22, knock: 16 }, { dt: 0.22, share: 0.22, knock: 16 }, { dt: 0.22, share: 0.56, knock: 140 }]) }),
-  // Earth Power: a stone cluster slides under the ground to the target, a rock pillar erupts and carries it up (no sideways push).
-  'pb-077': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.26, knockback: 60, noHoming: true, pierce: 0, radius: 30 }),
-  // High Horsepower: six stomping strides into a belly-flop tackle; the heaved ground throws the target up and one body on.
-  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.2, speed: 470, distance: 560, width: 90, standOff: 1.35, lungeKnock: 150, reboundSpeed: 0 }),
+  // ---- Ground Batch D1 (pb-025 Bone Rush, pb-054 Dig, pb-073 Drill Run, pb-077 Earth Power, pb-134 High Horsepower) ----
+  // Bone Rush: fast low dash stopping cleanly left of foe, 5 rapid glowing-bone strikes (target pinned), overhead twirl, soft radial white-cyan slam.
+  'pb-025': Object.freeze({ windup: 0.08, speed: 1850, distance: 560, standOff: 2.15, noLaunch: true, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.10, knock: 0 }, { dt: 0.095, share: 0.10, knock: 0 }, { dt: 0.095, share: 0.10, knock: 0 },
+      { dt: 0.095, share: 0.10, knock: 0 }, { dt: 0.095, share: 0.10, knock: 0 }, { dt: 0.18, share: 0.50, knock: 175 }]) }),
+  // Dig: squash-and-dive burrow, braided dark blue-grey tunnel ridge runs underground to foe, erupts underneath with white HS.
+  'pb-054': Object.freeze({ singleDash: true, windup: 0.18, speed: 560, distance: 580, standOff: 0.12, lungeKnock: 0, reboundSpeed: 0 }),
+  // Drill Run: grows giant brown spiral drill cone, ploughs persistent dark-brown trench on g.under, 3 grinding bores + black HS.
+  'pb-073': Object.freeze({ singleDash: true, windup: 0.22, speed: 920, distance: 560, standOff: 1.25, noLaunch: true, reboundSpeed: 0,
+    comboHits: Object.freeze([{ share: 0.22, knock: 14 }, { dt: 0.16, share: 0.22, knock: 14 }, { dt: 0.18, share: 0.56, knock: 150 }]) }),
+  // Earth Power: heavy ground press sends fast ochre stone cluster & fissure -> cracked crater omen buildup -> white HS -> craggy rock geyser.
+  'pb-077': Object.freeze({ type: 'BOLT', speed: 500, windup: 0.12, range: 560, knockback: 30, noHoming: true, pierce: 0, radius: 32 }),
+  // High Horsepower: 6 heavy stomping strides stamping cracked footprints -> flat body-ram + black HS -> green-brown turf heave.
+  'pb-134': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.16, speed: 640, distance: 560, width: 92, standOff: 1.25, lungeKnock: 155, reboundSpeed: 0 }),
   // ---- Batch 7A: Normal melee (Tackle, Quick Attack, Headbutt, Take Down, Double-Edge, Body Slam, Slam, Horn Attack)
   // Tackle: 0.15 s stand, low charge ~5.5 bodies in 0.25 s, pushed ~1 body, bounces back ~1.5 bodies.
   'pb-289': Object.freeze({ singleDash: true, windup: 0.15, speed: 1600, distance: 560, lungeKnock: 40, reboundSpeed: 260 }),
