@@ -507,6 +507,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!playing) return;
     event.preventDefault();
     if (event.repeat) return;
+    if (touchActive && !campaign && gameMode === "RELAY") {
+      touchActive = false;
+      touch.hidden = true;
+      root.dataset.input = "mouse";
+    }
     keys.add(event.code);
     if (event.code === "Space" || event.code.startsWith("Shift") || event.code === "Tab") latch.dash = true;
     if (event.code === "KeyG") latch.guard = true;

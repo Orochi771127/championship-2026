@@ -58309,11 +58309,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "6a2e5ae8654d2e3f91cd956c92fd5f7962faa27b9a629eff12b0a067dda223e1"
+        "sha256": "a93a2134c0789d1fedd936a47aeb943cabb21bb9292c77fafffd92bde514cf51"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "6725d8fe6ddcda5b74fb1ee3cc09beb3e7a367540a2f06f6a0028cd39c393e58"
+        "sha256": "88d6c2517a70f025d0cb6d9b346f74a3e67f263090fec1962552d222c697b350"
       },
       {
         "path": "src/championship/app/daylightSkin.css",

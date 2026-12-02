@@ -276,7 +276,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-card { min-height: 0; }
   .da-boss { top: calc(max(8px, env(safe-area-inset-top)) + 84px); }
 }
-@media (pointer: coarse) { .da-root[data-state="PLAY"] .da-hud__bottom .da-chip, .da-root[data-state="PLAY"] .da-hud__bottom .da-kit { display: none; } }
+@media (pointer: coarse) { .da-root:not([data-mode="RELAY"][data-input="mouse"])[data-state="PLAY"] .da-hud__bottom :is(.da-chip, .da-kit) { display: none; } }
 /* Short landscape screens can compare all three choices without scrolling
    through three phone-width cards. Portrait keeps the accessible single column. */
 @media (orientation:landscape) and (min-width:700px) and (max-height:520px) {
@@ -317,7 +317,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* Roster remains text-only until two selected members enter the field. */
 .da-relay-options{display:grid;gap:10px;margin-block:14px}.da-relay-options[hidden]{display:none}.da-roster-label{display:grid;gap:6px;min-width:0}.da-roster-label select{width:100%;max-width:100%;min-height:44px}.da-relay-options .da-note{margin:0}
 
-@media(pointer:coarse){.da-root[data-mode="RELAY"] .da-relay-switch{display:none}}
+@media(pointer:coarse){.da-root[data-mode="RELAY"][data-input="touch"] .da-relay-switch{display:none}}
 
 /* Relay thumb layout. Individual targets receive input; the space between
    them remains available to the floating movement / aim sticks. */
@@ -2007,9 +2007,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-hud__vitals { grid-column: 1; grid-row: 1; min-width: 0; }
     & .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); grid-area: auto; }
     & .da-hud__right {
-      position: absolute; top: 25px; left: 50%; right: auto; transform: translateX(-50%);
-      width: max-content; max-width: 25%; justify-items: center;
+      position: absolute; top: 52px; right: 52px; left: auto; transform: none;
+      width: min(22%, 168px); justify-items: end; gap: 2px;
     }
+    & .da-hud__score { font-size: calc(12px * var(--text-scale-hud, 1)); }
+    & .da-hud__right .da-bar--hype { height: 14px; }
     & .da-hud__pause { grid-area: 1 / 4; width: 44px; height: 44px; justify-self: end; }
     & .da-boss {
       top: var(--score-top); right: calc(var(--score-side) + 52px); left: auto; transform: none;
