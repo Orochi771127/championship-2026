@@ -198,7 +198,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, gradeOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -246,6 +246,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Plan A (Owner 2026-11-23): Manual Battle converges into ONE unified PB-Rank 3v3 real-time arena (RELAY + V2 PixelFX).
   // Legacy mode strings stay reachable only via an explicit ?mode= QA override.
   let gameMode = campaign ? "RELAY" : (urlMode ?? "RELAY");
+  const slotKeyLabel = slot => !campaign && gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const campaignCast = campaign ? campaign.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
@@ -485,7 +486,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     padFamily = family;
     if (family) root.dataset.pad = family; else delete root.dataset.pad;
     const kinds = ["skill0", "skill1", "skill2", "skill3"];
-    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : SLOT_KEYS[slot]; });
+    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : slotKeyLabel(slot); });
     const ultKey = hudRefs.ult?.querySelector(".da-slot__key"); if (ultKey) ultKey.textContent = family ? padPrompt("ult") : "R";
     const attackKey = hudRefs.attack?.querySelector(".da-attack__key"); if (attackKey) attackKey.textContent = family ? padPrompt("fire") : "LMB";
     hudCache.clear?.();
@@ -507,6 +508,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!playing) return;
     event.preventDefault();
     if (event.repeat) return;
+    if (touchActive && !campaign && gameMode === "RELAY") {
+      touchActive = false;
+      touch.hidden = true;
+      root.dataset.input = "mouse";
+    }
     keys.add(event.code);
     if (event.code === "Space" || event.code.startsWith("Shift") || event.code === "Tab") latch.dash = true;
     if (event.code === "KeyG") latch.guard = true;
@@ -825,7 +831,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
-      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : SLOT_KEYS[slot]), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
+      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : slotKeyLabel(slot)), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
       node.title = `${moveName(id)} — ${moveEffect(id)}`;
       hudRefs.slots.push(node);
       kit.appendChild(node);
@@ -1960,7 +1966,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Grade aura: the grade of the owned partner behind a roster id (a Dex-only or rental entry has none).
     const partnerGradeOf = id => { const instanceId = entryOf(gameMode, id)?.instanceId ?? entryOf('RELAY', id)?.instanceId ?? null;
       try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
-    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, landscapeRelay: gameMode === "RELAY" && !campaign });
+    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY" && !campaign });
     scene.setSpectator?.(spectatorMode);
     root.dataset.quality = quality;
     stage.setResolutionCap(quality === "low" ? 1 : Math.min(2, resolutionCap));

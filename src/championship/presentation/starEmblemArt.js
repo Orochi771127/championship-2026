@@ -1,3 +1,4 @@
+import {uiText} from "../text/uiText.js";
 // Partner star emblems (ROADMAP_R3_20261118, Owner 2026-11-18: mechanics are shown as game art and motion,
 // never as a sentence). The emblem is Codex's sticker art (assets/production/ui/tamer-emblems-r1,
 // ORIGINAL_GENERATED, manifest there): a lit star, an empty socket and a burst for the star-up moment.
@@ -61,6 +62,7 @@ export function starPips({star = 1, gained = 0, ghost = 0, size = 20, burst = fa
   const row = doc.createElement('span');
   row.className = 'cm-stars';
   row.dataset.star = String(lit);
+  row.setAttribute('role','img'); row.setAttribute('aria-label',uiText('{n} / 5 星',{n:lit}));
   for (let index = 1; index <= STAR_EMBLEM_MAX; index += 1) {
     const cell = doc.createElement('span');
     cell.className = 'cm-stars__cell';

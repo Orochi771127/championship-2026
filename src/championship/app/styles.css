@@ -2149,3 +2149,14 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 @media(prefers-reduced-motion:reduce) { .cm-talents:not([hidden]),.cm-talents .cm-talents__node[data-unlocked] > .cm-talent-icon { animation:none; } .cm-constellation-flow { display:none; } }
 :root[data-motion="reduced"] .cm-constellation-flow { display:none; }
 :root[data-motion="reduced"] .cm-talents:not([hidden]),:root[data-motion="reduced"] .cm-talents .cm-talents__node[data-unlocked] > .cm-talent-icon { animation:none; }
+
+/* Partner Sync stars share the existing emblem silhouette across views. */
+[data-star="1"] .cm-star[data-on="true"] {filter:hue-rotate(165deg)}
+[data-star="2"] .cm-star[data-on="true"] {filter:hue-rotate(70deg)}
+[data-star="3"] .cm-star[data-on="true"] {filter:hue-rotate(-48deg)}
+[data-star="5"] .cm-star[data-on="true"] {background:linear-gradient(115deg,#eea2b5,#ffda91,#99dfcb,#99b9e9,#dca8e7);clip-path:polygon(50% 3%,64% 33%,98% 38%,74% 62%,80% 96%,50% 80%,20% 96%,26% 62%,2% 38%,36% 33%);object-position:-999px}
+
+.cm-partner-star-light{position:relative;isolation:isolate;display:inline-grid;place-items:center}
+.cm-partner-star-light::before{content:"";position:absolute;inset:4% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 34% 44%,#e396c434,transparent 58%),radial-gradient(ellipse at 65% 45%,#97cdb937,transparent 58%),radial-gradient(ellipse at 46% 65%,#aaa5e32f,transparent 60%)}
+.cm-partner-star-light[data-grade="UR"]::before{opacity:.58}
+.cm-alloy-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;list-style:none}.cm-alloy-picker>button{position:static;width:100%;min-height:44px}

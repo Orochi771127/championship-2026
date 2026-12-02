@@ -342,6 +342,7 @@
     "tests/championship-music-recovery-cases.mjs",
     "tests/championship-native-book-cases.mjs",
     "tests/championship-native-individual-profile-cases.mjs",
+    "tests/championship-star-battle-look-cases.mjs",
     "tests/championship-native-ranch-startup-cases.mjs",
     "tests/championship-new-art-portrait-cases.mjs",
     "tests/championship-new-mode-map-release-cases.mjs",

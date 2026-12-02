@@ -6,6 +6,15 @@ import { SPECIES_NAMES_ZH } from "./catalogs.zhHant.js";
 import { STARTER_NAMES_ZH } from "./zhHant.js";
 
 export const UI_COPY_VI = Object.freeze({
+  "超新星合金": "Hợp kim siêu tân tinh",
+  "選一隻拍檔提升一星，保留現有融合進度。": "Chọn một bạn đồng hành để tăng một sao. Tiến độ dung hợp được giữ lại.",
+  "返回道具列表": "Về danh sách vật phẩm",
+  "{name}　{n} 星": "{name} · {n} sao",
+  "使用 1 份　{name}　{n} → {next} 星": "Dùng 1 · {name} · {n} → {next} sao",
+  "已提升一星": "Đã tăng một sao",
+  "無可用合金或拍檔": "Không có hợp kim hoặc bạn đồng hành phù hợp",
+  "星等已變更或已達五星": "Số sao đã thay đổi hoặc đã đủ năm sao",
+  "{n} / 5 星": "{n} trên 5 sao",
   "RANCH_JOURNAL_TITLE": "Nhật ký khám phá",
   "STORY_BADGE": "📖 Quan sát khe nứt",
   "STORY_BADGE_LABEL": "Mở chương truyện: quan sát khe nứt",

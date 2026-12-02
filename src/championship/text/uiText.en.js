@@ -18,6 +18,15 @@ import { SPECIES_NAMES_ZH } from "./catalogs.zhHant.js";
 import { STARTER_NAMES_ZH } from "./zhHant.js";
 
 export const UI_COPY_EN = Object.freeze({
+  "超新星合金": "Supernova Alloy",
+  "選一隻拍檔提升一星，保留現有融合進度。": "Choose one partner to gain a star. Fusion progress carries over.",
+  "返回道具列表": "Back to items",
+  "{name}　{n} 星": "{name} · {n}★",
+  "使用 1 份　{name}　{n} → {next} 星": "Use 1 · {name} · {n} → {next}★",
+  "已提升一星": "Gained one star",
+  "無可用合金或拍檔": "No alloy or eligible partner available",
+  "星等已變更或已達五星": "Star count changed or already at five stars",
+  "{n} / 5 星": "{n} of 5 stars",
   "RANCH_JOURNAL_TITLE": "Discovery journal",
   "STORY_BADGE": "📖 Rift watch",
   "STORY_BADGE_LABEL": "Open story chapter: rift watch",

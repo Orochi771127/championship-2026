@@ -1045,7 +1045,7 @@
 .cm-backpack__mounted::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px #bbf7d0; }
 .cm-backpack__flag { justify-self: start; padding: 0 6px; border-radius: 999px; background: #d1fae5; color: #065f46; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
 .cm-backpack__count { grid-area: count; justify-self: end; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
-.cm-backpack__use { grid-area: use; justify-self: end; white-space: nowrap; }
+.cm-backpack__item > .cm-backpack__use { grid-area: use; justify-self: end; white-space: nowrap; }
 /* 補品 (SUPPLEMENTS_20261118): name and count on the first line, what it does under it, the two keys on their own line. */
 .cm-backpack__tonic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
 .cm-backpack__tonic > .cm-backpack__name { font-weight: 900; }

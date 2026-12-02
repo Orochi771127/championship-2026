@@ -36,6 +36,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
+import {starBacklight,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
 // its form stands in; then the plates scatter. The match itself never pauses.
@@ -82,7 +83,7 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
  return scale;
 }
 
-export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null }) {
+export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1 }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
   const rollback = [];
@@ -470,6 +471,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const actionEvents = new Map();
   const hitTimes = new Map();
   const comboBeats = new Map();
+  const gradeRenderer=stage.app?.renderer;
   function createActorView(role, member, body) {
     const displayScale = landscapeRelay ? RELAY_FIELD_BODY_SCALE * (RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1) : 1;
     const roleHeight = ROLE_HEIGHT[role] * displayScale;
@@ -520,19 +522,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
     let auraGrade = null;
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
-    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: stage.app?.renderer}) : null;
+    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: gradeRenderer}) : null;
     // The ring goes under the body, the foil (an additive copy of the frame) over it.
     if (gradeAura) container.setChildIndex(gradeAura.ring, container.getChildIndex(sprite));
     // A slim follow bar under a rival's feet; its named bar lives in the HUD strip (Owner 2026-11-02).
     const healthGfx = landscapeRelay || role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
+    const fiveStar=(role==='PLAYER' ? starOf(body.partnerId??member?.partnerId??partnerId) : (body.star??member?.star))===5;
+    const light=fiveStar?starBacklight(PIXI,container,container.getChildIndex(sprite)):null;
+    let starAge=0;
     let healthShown = -1;
     objects.addChild(container);
     const ringGfx = role === "PLAYER" ? new PIXI.Graphics() : null;
     if (ringGfx) container.addChildAt(ringGfx, 1);
     return {
-      role, roleHeight, container, sprite, flashSprite, shadow, ringGfx, healthGfx, scale, controller, hasArt: Boolean(bundle),
-      resetAction(){action.clear();reviewedArena?.reset();actionRequest=null;lastStrike=null;stage={id:null};},
+      fiveStar, role, roleHeight, container, sprite, flashSprite, shadow, ringGfx, healthGfx, scale, controller, hasArt: Boolean(bundle),
+      resetAction(){starAge=0;action.clear();reviewedArena?.reset();actionRequest=null;lastStrike=null;stage={id:null};},
       setHealth(share) {
         if (!healthGfx) return;
         const shown = Math.round(Math.max(0, Math.min(1, share)) * 40) / 40;
@@ -566,6 +571,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       update(dtMs, { x, y, facing, flash = 0, alpha = 1, lift = 0, seq = DATA_ARENA_SEQUENCES.STAND, sink = 0 }) {
         container.position.set(x, y - floorOffset(x,y));
         container.zIndex = y;
+        if(light){
+          light.visible=!body.burrowed&&body.hp>0;
+          positionStarLight(light,sprite.x,-lift-roleHeight*.48,roleHeight*.88,roleHeight,auraGrade==='UR'||body.grade==='UR',starAge,reducedMotion||!rich);
+          starAge+=dtMs/1000;
+        }
         if (gradeAura) {
           const look = body.burrowed || body.hp <= 0 ? null : gradeAuraLook(auraGrade, elapsed * 1000, {reducedMotion});
           const b = sprite.getLocalBounds(), width = Math.abs((b.maxX - b.minX) * sprite.scale.x);
@@ -2964,7 +2974,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (head >= viewport.height || screenBottom <= 0 || screenLeft >= viewport.width || screenRight <= 0) return;
     slot.rect = { id: body.id, x: clamp(Math.round(foot.x - 21), 2, viewport.width - 44),
       y: clamp(Math.round(foot.y - slot.lift * view.zoom - 12), 2, viewport.height - 12),
-      width: 42, height: 9, hp, tp };
+      width: 42, height: 9, hp, tp, fiveStar:actor.fiveStar };
   }
   function drawVitals(viewport) {
     if (impactFlashTimer > 0 && impactStyle) {
@@ -2986,12 +2996,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (!r) continue;
       g.position.set(r.x, r.y);
       const hp = Math.round(40*r.hp), trail = Math.round(40*slot.trail), tp = Math.round(40*r.tp);
-      const key = hp + '/' + trail + '/' + tp + '/' + (r.hp < .3);
+      const phase=slot.actor.fiveStar && !reducedMotion && rich?Math.floor(elapsed*6):0;
+      const key = Number(slot.actor.fiveStar)+"/"+phase+"/"+ hp + '/' + trail + '/' + tp + '/' + (r.hp < .3);
       if (slot.paint === key) continue;
       slot.paint = key;
       g.clear().roundRect(0, 0, 42, 9, 2).fill(0x172034);
       if (trail) g.rect(1, 1, trail, 4).fill(0xffdfb5);
       if (hp) g.rect(1, 1, hp, 4).fill(r.hp < .3 ? 0xff884d : slot === ally ? 0x72ec9b : 0xff6876);
+      if(slot.actor.fiveStar) paintStarHealth(g,1,1,40,hp,4,elapsed,reducedMotion||!rich,r.hp<.3);
       if (tp) g.rect(1, 6, tp, 2).fill(0x67d7ff);
     }
   }

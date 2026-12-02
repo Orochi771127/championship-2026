@@ -7,6 +7,15 @@ import { PATTERNS_TH, TEXT_TH, UI_COPY_TH } from "./uiText.th.js";
 import { PATTERNS_VI, TEXT_VI, UI_COPY_VI } from "./uiText.vi.js";
 
 export const UI_COPY = Object.freeze({
+  "超新星合金": "超新星合金",
+  "選一隻拍檔提升一星，保留現有融合進度。": "選一隻拍檔提升一星，保留現有融合進度。",
+  "返回道具列表": "返回道具列表",
+  "{name}　{n} 星": "{name}　{n} 星",
+  "使用 1 份　{name}　{n} → {next} 星": "使用 1 份　{name}　{n} → {next} 星",
+  "已提升一星": "已提升一星",
+  "無可用合金或拍檔": "無可用合金或拍檔",
+  "星等已變更或已達五星": "星等已變更或已達五星",
+  "{n} / 5 星": "{n} / 5 星",
   "RANCH_JOURNAL_TITLE": "探索手帳",
   "STORY_BADGE": "📖 裂縫觀測",
   "STORY_BADGE_LABEL": "開啟故事章節：裂縫觀測",

@@ -276,7 +276,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-card { min-height: 0; }
   .da-boss { top: calc(max(8px, env(safe-area-inset-top)) + 84px); }
 }
-@media (pointer: coarse) { .da-root[data-state="PLAY"] .da-hud__bottom .da-chip, .da-root[data-state="PLAY"] .da-hud__bottom .da-kit { display: none; } }
+@media (pointer: coarse) { .da-root:not([data-mode="RELAY"][data-input="mouse"])[data-state="PLAY"] .da-hud__bottom :is(.da-chip, .da-kit) { display: none; } }
 /* Short landscape screens can compare all three choices without scrolling
    through three phone-width cards. Portrait keeps the accessible single column. */
 @media (orientation:landscape) and (min-width:700px) and (max-height:520px) {
@@ -317,7 +317,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* Roster remains text-only until two selected members enter the field. */
 .da-relay-options{display:grid;gap:10px;margin-block:14px}.da-relay-options[hidden]{display:none}.da-roster-label{display:grid;gap:6px;min-width:0}.da-roster-label select{width:100%;max-width:100%;min-height:44px}.da-relay-options .da-note{margin:0}
 
-@media(pointer:coarse){.da-root[data-mode="RELAY"] .da-relay-switch{display:none}}
+@media(pointer:coarse){.da-root[data-mode="RELAY"][data-input="touch"] .da-relay-switch{display:none}}
 
 /* Relay thumb layout. Individual targets receive input; the space between
    them remains available to the floating movement / aim sticks. */
@@ -1964,4 +1964,72 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   & .da-hud__mode .da-control-glyph, & .da-hud__pause .da-control-glyph { width: 24px; height: 24px; }
   &[data-input="mouse"] .da-hud__pause .da-control-glyph { color: #faf6eb; }
   & .da-tbtn__adv { font-size: 0; }
+}
+
+/* Keyboard shortcuts share a pocket-sized deck. A hybrid screen keeps finger-sized keys. */
+.da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] {
+  --deck-key: 32px;
+  & .da-hud__bottom {
+    display: grid; grid-template-columns: repeat(6, var(--deck-key)); align-items: center;
+    width: max-content; max-width: none; gap: 4px 3px; padding: 3px 4px 5px; border: 2px solid var(--ax-ink);
+    border-radius: 9px; box-shadow: 0 2px var(--ax-ink); transform: none; left: auto;
+    right: max(8px, env(safe-area-inset-right)); bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  & .da-hud__bottom .da-kit {
+    grid-column: 1 / -1; grid-row: 1; display: flex; gap: 3px; justify-content: flex-end; flex-wrap: nowrap;
+  }
+  & .da-hud__bottom :is(.da-slot,.da-chip,.da-relay-switch,.da-relay-burst) {
+    box-sizing: border-box; width: var(--deck-key); height: var(--deck-key);
+    min-width: var(--deck-key); min-height: var(--deck-key); margin: 0; padding: 0;
+    border-width: 2px; border-radius: 7px; box-shadow: 0 2px var(--ax-ink);
+  }
+  & .da-hud__bottom .da-slot { padding: 0 !important; }
+  & .da-hud__bottom .da-slot > .da-move-icon { width: 18px; height: 18px; top: 1px; }
+  & .da-hud__bottom .da-slot .da-slot__key {
+    display: block !important; top: auto !important; bottom: 1px; left: 1px; padding: 0 1px;
+    font-size: calc(9px * var(--text-scale-hud, 1)); line-height: 1; pointer-events: none;
+  }
+  & .da-hud__bottom .da-slot--ult .da-slot__meta { top: 2px; }
+  & .da-hud__bottom .da-control-glyph { width: 17px; height: 17px; }
+  & .da-hud__bottom .da-chip--mode[data-control-mode] { padding: 0; }
+  & .da-hud__bottom .da-chip--mode::before { width: 4px; height: 4px; left: 2px; }
+  & .da-hud__bottom .da-gauges { display: none; }
+  & .da-hud__bottom .da-slot.is-cooling { transform: none; }
+}
+@media (any-pointer: coarse) {
+  .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] { --deck-key: 44px; }
+}
+
+/* Relay scoreboard: allied reserves, clock, rival reserves, pause. */
+.da-root.da-standalone[data-mode="RELAY"] .da-hud__resonance { display: none; }
+.da-root.da-standalone[data-mode="RELAY"] .da-hud__timer {
+  width: max-content; margin-inline: auto; padding: 3px 7px;
+  border: 1px solid #81765f; border-radius: 4px; background: #18202b; color: #fff4da;
+  font: 700 calc(12px * var(--text-scale-hud, 1))/1.1 system-ui;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em; text-shadow: none; -webkit-text-stroke: 0;
+}
+@media (orientation: landscape) {
+  .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] {
+    --score-top: max(6px, env(safe-area-inset-top));
+    --score-side: max(8px, env(safe-area-inset-right));
+    & .da-hud__top {
+      top: var(--score-top); grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 44px;
+      align-items: start; gap: 6px;
+    }
+    & .da-hud__vitals { grid-column: 1; grid-row: 1; min-width: 0; }
+    & .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); grid-area: auto; }
+    & .da-hud__right {
+      position: absolute; top: 52px; right: 52px; left: auto; transform: none;
+      width: min(22%, 168px); justify-items: end; gap: 2px;
+    }
+    & .da-hud__score { font-size: calc(12px * var(--text-scale-hud, 1)); }
+    & .da-hud__right .da-bar--hype { height: 14px; }
+    & .da-hud__pause { grid-area: 1 / 4; width: 44px; height: 44px; justify-self: end; }
+    & .da-boss {
+      top: var(--score-top); right: calc(var(--score-side) + 52px); left: auto; transform: none;
+      width: min(22%, 208px); max-width: none;
+    }
+    & .da-tactical { top: calc(var(--score-top) + 30px); right: calc(var(--score-side) + 52px); }
+    & .da-performance-strip:not([hidden]) { top: calc(var(--score-top) + 57px); }
+  }
 }

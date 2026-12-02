@@ -13194,7 +13194,86 @@
     "src/championship/worldMap/worldGlobe.js",
     "src/championship/worldMap/worldEvents.js",
     "assets/production/props/world-events-r2/world-events.png",
-    "src/championship/worldMap/worldEventHud.js"
+    "src/championship/worldMap/worldEventHud.js",
+    "assets/production/items/hunt-cartridges-r1/cartridge-53.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-54.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-55.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-56.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-57.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-58.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-59.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-60.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-61.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-62.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-63.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-64.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-65.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-66.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-67.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-68.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-69.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-70.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-71.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-72.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-73.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-74.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-75.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-76.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-77.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-78.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-79.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-80.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-81.png",
+    "assets/production/items/hunt-cartridges-r1/cartridge-82.png",
+    "assets/production/items/star-alloy/supernova-alloy.png",
+    "assets/production/items/world-equipment-r1/equipment-01.png",
+    "assets/production/items/world-equipment-r1/equipment-02.png",
+    "assets/production/items/world-equipment-r1/equipment-03.png",
+    "assets/production/items/world-equipment-r1/equipment-04.png",
+    "assets/production/items/world-equipment-r1/equipment-05.png",
+    "assets/production/items/world-equipment-r1/equipment-06.png",
+    "assets/production/items/world-equipment-r1/equipment-07.png",
+    "assets/production/items/world-equipment-r1/equipment-08.png",
+    "assets/production/items/world-equipment-r1/equipment-09.png",
+    "assets/production/items/world-equipment-r1/equipment-10.png",
+    "assets/production/items/world-equipment-r1/equipment-11.png",
+    "assets/production/items/world-equipment-r1/equipment-12.png",
+    "assets/production/items/world-equipment-r1/equipment-13.png",
+    "assets/production/items/world-equipment-r1/equipment-14.png",
+    "assets/production/items/world-equipment-r1/equipment-15.png",
+    "assets/production/items/world-equipment-r1/equipment-16.png",
+    "assets/production/items/world-equipment-r1/equipment-17.png",
+    "assets/production/items/world-equipment-r1/equipment-18.png",
+    "assets/production/items/world-equipment-r1/equipment-19.png",
+    "assets/production/items/world-equipment-r1/equipment-20.png",
+    "assets/production/items/world-equipment-r1/equipment-21.png",
+    "assets/production/items/world-equipment-r1/equipment-22.png",
+    "assets/production/items/world-equipment-r1/equipment-23.png",
+    "assets/production/items/world-equipment-r1/equipment-24.png",
+    "assets/production/items/world-equipment-r1/equipment-25.png",
+    "assets/production/items/world-equipment-r1/equipment-26.png",
+    "assets/production/items/world-equipment-r1/equipment-27.png",
+    "assets/production/items/world-equipment-r1/equipment-28.png",
+    "assets/production/items/world-equipment-r1/equipment-29.png",
+    "assets/production/items/world-equipment-r1/equipment-30.png",
+    "assets/production/items/world-equipment-r1/equipment-31.png",
+    "assets/production/items/world-equipment-r1/equipment-32.png",
+    "assets/production/items/world-equipment-r1/equipment-33.png",
+    "assets/production/items/world-equipment-r1/equipment-34.png",
+    "assets/production/items/world-equipment-r1/equipment-35.png",
+    "assets/production/items/world-equipment-r1/equipment-36.png",
+    "assets/production/items/world-equipment-r1/equipment-37.png",
+    "assets/production/items/world-equipment-r1/equipment-38.png",
+    "assets/production/items/world-equipment-r1/equipment-39.png",
+    "assets/production/items/world-equipment-r1/equipment-40.png",
+    "assets/production/items/world-equipment-r1/equipment-41.png",
+    "assets/production/items/world-equipment-r1/equipment-42.png",
+    "assets/production/items/world-equipment-r1/equipment-43.png",
+    "assets/production/items/world-equipment-r1/equipment-44.png",
+    "assets/production/items/world-equipment-r1/equipment-45.png",
+    "assets/production/items/world-equipment-r1/equipment-46.png",
+    "assets/production/items/world-equipment-r1/equipment-47.png",
+    "src/championship/presentation/starBattleLook.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -47126,35 +47205,35 @@
       },
       {
         "path": "assets/production/items/digital-metals-r1/beta_ore_160.webp",
-        "sha256": "d8785e51d528badd4e4c7f91272c3a4f5580ffcd8ccad7ac45cfbb232e922999"
+        "sha256": "8f6eaa6720f514d77a49f2f77d06729af78eb8fe4400265180fe25b2e8b3e02e"
       },
       {
         "path": "assets/production/items/digital-metals-r1/beta_shard_160.webp",
-        "sha256": "153938609476111f2efc914f11ab9652259931e934d2ff33ef4403530d3bb99a"
+        "sha256": "ff0bee2c94c562def3574d0057f48ef542d587715e169f0e25d80802f8966a31"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_alloy_160.webp",
-        "sha256": "541b093deb8e07bc23db6c1cc8e776d7a19531b3c5a023c7e194e19b5c040def"
+        "sha256": "e70b498eb54a0cd808c42750ea89913c0add0451c075d0ea952e255601a39b52"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_alloy_shard_160.webp",
-        "sha256": "a0634d32b1295eb53bfae6bcd09515f19ef0c26234de5a50c4d45722337cf6c0"
+        "sha256": "f952de72112150095317d36b439db4cacac4068aea6cf059509efed34ec7fea7"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_metal_160.webp",
-        "sha256": "d9d7fb909aa767797b0c15b64851f8cf80c402c675f72cf05ba529baa3d4baac"
+        "sha256": "26cbabb36d5385d039ad5f534519d3227311dd96f180fb1d1778b527f73ff3bb"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_metal_shard_160.webp",
-        "sha256": "7529587bd664c90e1bc55dfc4cdc14b792f073d9749833aa09fc62e0766b0534"
+        "sha256": "9c1c676e7eaed3da67deb0ad27638d82b36060362560f45d126c8032e850d7ea"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_ore_160.webp",
-        "sha256": "7113335f44978be952c03abe25083ce76e83f2ce0a5db8b2d53a283312e236ed"
+        "sha256": "f34f69500eaa637d475acbe6290a6facf7e72330856ff7c7046e282a00e0bac7"
       },
       {
         "path": "assets/production/items/digital-metals-r1/chrono_ore_shard_160.webp",
-        "sha256": "f07f909fd756a51a22a7886936b11451097538e3a4e3f624e193b6f88fad0092"
+        "sha256": "3568aee21eea6dd05f35158cc0b340090b52a2c83693fba5e125e2e02fa4fae6"
       },
       {
         "path": "assets/production/items/digital-metals-r1/decoy_doll_160.webp",
@@ -47162,11 +47241,11 @@
       },
       {
         "path": "assets/production/items/digital-metals-r1/emma_metal_160.webp",
-        "sha256": "e2c48d3d0cd0258c8f80f1b656dd594b6323a677c590b10b1d7851f4df414c63"
+        "sha256": "53871585a33f85d21ff66290c9ff95c823401f51e631e6aa704dac7c59e6e059"
       },
       {
         "path": "assets/production/items/digital-metals-r1/emma_shard_160.webp",
-        "sha256": "ee278e57dc5f17772d6bb06f1289862d161ba3c93b9b01b4ea9a391899251ed0"
+        "sha256": "b708e3b2bd090e8a12ecd8eec49dc35661f0fe3b13e0827cefe101e38963c34e"
       },
       {
         "path": "assets/production/items/digital-metals-r1/hunt_ammo_160.webp",
@@ -47198,11 +47277,11 @@
       },
       {
         "path": "assets/production/items/digital-metals-r1/supernova_metal_160.webp",
-        "sha256": "49b8c7d8da31e87764b02b87472eac18496a379f6e70fe22bb8ff0d0779de463"
+        "sha256": "063633ba8a09f3ea8ee0d25f664d0f359f4cffe1a4c22dad2d35d3a61259d555"
       },
       {
         "path": "assets/production/items/digital-metals-r1/supernova_shard_160.webp",
-        "sha256": "0468bff2c85b8c7267daa2de6d37f5b80ce4f8d0f4ebadf73e5c2154edb72c0c"
+        "sha256": "fd172a5d4c36e4b286a7cbaddd4bf04b2e7940b3e22e332dd5e086ffbb66660f"
       },
       {
         "path": "assets/production/items/digital-metals-r1/tactical_bomb_160.webp",
@@ -58130,7 +58209,7 @@
       },
       {
         "path": "src/championship/app/battlePresentationSource.js",
-        "sha256": "65f7e5769d7d59d8f693961e8e9a86697a8507348173963ad498ec65645cbf64"
+        "sha256": "387e78762db56a08f71bf1183248ccd77c66f6399a38298e02c48c12cb5ff9d2"
       },
       {
         "path": "src/championship/app/battleResultDiagnosis.js",
@@ -58142,7 +58221,7 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "5e2c535760c6da68c83fdbbccb011f1bb38ebeb454d6fdfc28b9758f8c7e64c6"
+        "sha256": "44ce2c0b2c82c1c11cfad8cb96f5adf9ea915598c6b8f3da8e78e9c121ce4ac0"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
@@ -58186,7 +58265,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "e3de3d13440eedde03d3dc054dedd8f9fe57cad88233d91672bc6bf97b4b0db1"
+        "sha256": "055ded1c276ad761e601b587c8b2efcc9459da51659c624716daace79958189c"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58230,11 +58309,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "91a5f89a94f0e7c64ec705e95944316f2d4c556b1c0748d34e8f44419665d34d"
+        "sha256": "39e2d5be621616171e46995a4e36fee43a2289786338a3e1aa4f67ad4ff9e562"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "0410b05e249cf87b08607fd33b38bbe89a5fbc1879a1a15963e5d6e26cb65e38"
+        "sha256": "491b60ceb2f163e357aa23b8376822704ab0acdc903fecb2da1663404aa3f560"
       },
       {
         "path": "src/championship/app/daylightSkin.css",
@@ -58242,7 +58321,7 @@
       },
       {
         "path": "src/championship/app/digimonListScreen.js",
-        "sha256": "8d1f310bd96aa7ffb9c6d71815706f86aba70a956f4e2dca949e57d1e1eea801"
+        "sha256": "8dea4ed255db342a81973ea529c87d0da40d89c690c27d31ac531c2ecd3e144c"
       },
       {
         "path": "src/championship/app/downloadSaveBackup.js",
@@ -58346,7 +58425,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "7fd10f93d230e35d0c27a612b408c989167d3bcd22cf6b7f5bff691b3e13e5eb"
+        "sha256": "524ff29be6ac29beeccaa015b3b11b7c127f0374eacfdd869d6d1bd7a6346005"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -58462,7 +58541,7 @@
       },
       {
         "path": "src/championship/app/ranchBackpack.js",
-        "sha256": "96528408ccd46f8f6fba3035b11690f7c54733281f83d0ed33af5f7057811e66"
+        "sha256": "6290d44f56207694ebd63c70bca47cace250488b6b214490a57d661527c92f23"
       },
       {
         "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -58546,7 +58625,7 @@
       },
       {
         "path": "src/championship/app/styles.css",
-        "sha256": "da331c7806cfd395319880115336607d2c1526c3a71c905684f80f2dcd4a6915"
+        "sha256": "87c0e68426e75ad1e164a442c6b0e3cac3de175d680ba352d3b90862c5c0d1eb"
       },
       {
         "path": "src/championship/app/tamerInfoScreen.js",
@@ -58618,7 +58697,7 @@
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
-        "sha256": "37d46e75b5c84f313680f2e981b60e9c82e033030581f5ea8d248fa69b7c586a"
+        "sha256": "bd470b8c4c518fd61ef20838953c152a11aa69ba152ca2326b0bb2302a48d4bf"
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
@@ -58638,7 +58717,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "1d2cfda495e1286dabf11b2e2f6edab7041cbe27872e04ea0b37b22ba3ac47aa"
+        "sha256": "7091353cf7f0105feece5defffa7b70ac4771621c5d11f954bdec9bab481facc"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -59206,7 +59285,7 @@
       },
       {
         "path": "src/championship/gacha/cyberGacha.js",
-        "sha256": "f794d5908813b4f2aa5ecd3be73e138f134259204e5e734ea4a50a91e0ec7a42"
+        "sha256": "19d1435d2d2541bf6d80ecb82f0d757e17f292199822c49deb17ce173607cee1"
       },
       {
         "path": "src/championship/gacha/diamondRewards.js",
@@ -59626,7 +59705,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "be43323188583894e47550252440fd4257dea8cf0ea3acee318dd3404d1a75da"
+        "sha256": "3a5e8c262aaf6929e7179d188958fd75cbdd69d51c3dd2e2e673cf4619b375b8"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -59770,7 +59849,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "5dd64950179f7cc385fb6cae9722f3b54e241a77cf3d1f7d0e4b839fe39107c5"
+        "sha256": "09060d17d207569647addaa010885e0df2b6c15d0e024fef51602b1f465f5c1e"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -60118,7 +60197,7 @@
       },
       {
         "path": "src/championship/presentation/ranchThreeScene.js",
-        "sha256": "11a762539c4d48345afb749d0fd9d478a179431fb5235c49e0a8618c63a57ba0"
+        "sha256": "29d19c9530713125358ce25cbb1fa49ceaab9b5cf41652b0d732e38a1a6a30d7"
       },
       {
         "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -60154,7 +60233,7 @@
       },
       {
         "path": "src/championship/presentation/starEmblemArt.js",
-        "sha256": "2f6aeae52e6f086f8aa4bb4d486d0e70ed811ce6e6aab867de33329b20926a1b"
+        "sha256": "ae2e2590ae46c753c6c8c48bb26200bfe059a5769e458b981f85491cb542c4a0"
       },
       {
         "path": "src/championship/presentation/story/HybridStoryDirector.js",
@@ -60534,7 +60613,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "3e958d6384d4d73c0cfac57a0b498444e8e1f06d49643443a48cb97da8be8b70"
+        "sha256": "978d5d338c4523f650198ff050d63b3f046c344ea61a1616163d1e3c5cc45618"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -60942,23 +61021,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "a43f019f1ca95cb568301715b8a5e3254cd84eb7f7e9e82e0d4314e91e0b4b9e"
+        "sha256": "c74d3d58c79ef8dbb8ee49aa164fae6ff88595666cd5087d65a6cf550e96f5c1"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "eab8ee6f4fd76b395652303c636471c8634a9e27909dfe317a8b34aeac8f7eda"
+        "sha256": "3bcfca420f8a64996a8b10add87f99dd9e572091304c162d0e560141dfa09613"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "9f88f78ffb2866fab1c070e50b7d3db1c09787bb24beae4d35a37e2a450a770d"
+        "sha256": "eb0dc5218c731915fe939c74f2ad8df3ddc57547ee7fe6790d441c909ebd415e"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "dbd0b186e793263dfa469563fd9d0f1157221c3f230f445abf0d731a9dd4684b"
+        "sha256": "8ae3341b067b86f976089adea5461473a501807e125f992d40f4dad6efd92e1e"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "90f5d3fd4743d668880a6e682f7f4a458b8c378bdfb08bdee3256e35ffb7c887"
+        "sha256": "7ec93f81e3aab824fe6197e78d658ddf3c8ef7e300d77ad893d5eab67ecc5e31"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -62995,6 +63074,322 @@
       {
         "path": "src/championship/worldMap/worldEventHud.js",
         "sha256": "6b64a95d5b13a8aa3da03ca206f5144c4931a486694af666c6506e6f8ee6d519"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-53.png",
+        "sha256": "7a560e2005e55dfb4b447705f934e1027d6df291ee69c942ae97fde73b46d7bd"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-54.png",
+        "sha256": "62844809d4fe5ecea98e033fc73cdf212ec9e21c832ed558b908bb8388842060"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-55.png",
+        "sha256": "b280f82d0838572dc9940904dbcef3f34be4a47f5c1bf29e2f9b33b873df9085"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-56.png",
+        "sha256": "a06ac81af2372e10ab8bcb1241a0b7a18def1c48776fa617176da36e0c9f1018"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-57.png",
+        "sha256": "8b604b7f77644bf16bcb2f8b73ccd74b28027838a084adfe9c9a48bae12fd7dc"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-58.png",
+        "sha256": "b5ea59d7923c7dfeae4484ed94dc0ddf39e3077ebdac98517ad7ef730af705b7"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-59.png",
+        "sha256": "04fd87741571c6b1a2f67dc2d702a5f5a73cbc51da5d348a0d35fa03a30c4c36"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-60.png",
+        "sha256": "2664e6f7e05b0f24d22c7e8b1ef116865ca1a03e1218961734e5c96cbc9e82f3"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-61.png",
+        "sha256": "537406b04ec14c8007da60a591568d5db41bed01132bc11fc68524cf076a7980"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-62.png",
+        "sha256": "f618f381c7f4897e7b195ea0ee0ed46f34cf1f99e17bcb75f379f63a196ce80e"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-63.png",
+        "sha256": "c994fe8b6fb53c0b75155cb0f6be8509c7e5c986cd632540e8b1d3a9a56816cb"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-64.png",
+        "sha256": "8b9db2332350d57c47b423b9f3d90d46cca27390e4103b2b8bd73dfb218f563e"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-65.png",
+        "sha256": "f5097646439bb07d01f9907caabc758954802480736fe21c29558aa25cfac9e1"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-66.png",
+        "sha256": "bebe6f967653c95dc7a0795e89066f350c2d7f57d54a10fef78708ebc6a3e97c"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-67.png",
+        "sha256": "71de59ff0f0c34776dcd908805b8a5c852219677cb9e17a4d808041f4bb379e0"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-68.png",
+        "sha256": "d8686f4939f7578e63403b21edc48fd88fba43d38e21fdfe43f45a2e63ce77f7"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-69.png",
+        "sha256": "2c3674bf3305a35d767d385d6aa420446ec16abe971968a08e14c4efdbf7b1de"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-70.png",
+        "sha256": "6b1ac23a42a33f7f2b243f5252565ea5d0b6f9139057bb82dc4a240d29ce101c"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-71.png",
+        "sha256": "e0ca08532645690b3616a01e4f1cb5aeb172cf93367eae86dd605dd917b940ed"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-72.png",
+        "sha256": "166752fc3b033de0ad2116c14e8604be00604502b17661072770569993ec5659"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-73.png",
+        "sha256": "2376d54e434f8d7df4c3290572442e03231c827a89cc1c271b827cb1443cc7a5"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-74.png",
+        "sha256": "746f5ee0af83e83be4ab9d07d83d133a047fe949b70a7889814d38e2dc323f9e"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-75.png",
+        "sha256": "72e2b62aec3fb92e2dde671447ea1dc726eab5fcaf9a8ec1ed6f141080197c7e"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-76.png",
+        "sha256": "63e56206d6949b39a1245236aa97487f96846956e437c635efd8f41e59845dea"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-77.png",
+        "sha256": "21f890f7dfadad0f33a0b1436ee96628c4e9a4f7d81fdee464a447a8ce8e3e00"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-78.png",
+        "sha256": "cbccaeda486b76067470569938e7a4d81c975b3c7d0d6719fd2d4d47af436c07"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-79.png",
+        "sha256": "e7126f2cc0871d67470054a6711c73c8fb54d0c1d647c11e14d8f5614428896a"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-80.png",
+        "sha256": "1c21f204ab62ddfa5d6e79f97719be1d2ac1eec85d5ed5c34dabe70f5f3496de"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-81.png",
+        "sha256": "939b1527a8d9dab21a8ca7eeda66b00b4fbeebcbc682cd31faf0ed10468878b9"
+      },
+      {
+        "path": "assets/production/items/hunt-cartridges-r1/cartridge-82.png",
+        "sha256": "b6e9b37c919669fed7b8a252f225005c74bb9b04e39233c7480f583bd8c1467c"
+      },
+      {
+        "path": "assets/production/items/star-alloy/supernova-alloy.png",
+        "sha256": "b6ec297d59c567e13dc65240363cfd1e3553b54eb6e9e191824519ddf2956510"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-01.png",
+        "sha256": "bc98b3c93db3ae7b7650b84791f6dfed3c72f769d5f61ace1878a1f2ca9b4922"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-02.png",
+        "sha256": "a717f0f386901cd971c34681ea879a644f16af3e472c1625322866062fc33952"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-03.png",
+        "sha256": "68fd31f744cf23ac8d53bc7c60af2551f172cbacc8c78613402c00fc746aa506"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-04.png",
+        "sha256": "75b7e99e33eff9550d1f92354e689812773c6a6ba03b7175b1fbdf61def37abd"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-05.png",
+        "sha256": "1371533bbbabd9bb0e9f0da1ad02435dc6847727c4c09a8d024d33c9bc515380"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-06.png",
+        "sha256": "c73d3a3a555af12f90f2aec2178067ac9c3778a85ca06370d2a56db5f2059139"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-07.png",
+        "sha256": "d63a351739ea5d0c977601d8a8bf2c2d238bf95765452bd95a93b307547584a3"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-08.png",
+        "sha256": "fcf62ab43f2b4b785ee91331ad754b9dd4881f471274b1f6f4aa8345ad04f741"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-09.png",
+        "sha256": "32ecf39dac2932db86566fdb899214ac568109b2163fc44ac7690f3aa4369131"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-10.png",
+        "sha256": "647609fba2dbe76631d45232b8174a2f116fc0151e50b1f52c8756f8713764fa"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-11.png",
+        "sha256": "e637bd2c2b7a4c25cc5708ad624a09f3a474fed1d7d4603fed276b515debad8c"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-12.png",
+        "sha256": "ba217dcc01ba46c9ff1a6a755e7dee2cf4a5f7e7b886a108bf579bb3636bb0fc"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-13.png",
+        "sha256": "13980e1dc3155f7378683459d4031abfd031fb4234a57daffe9bd447b906c0c3"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-14.png",
+        "sha256": "abd315e25454e0281639945b43919ca1e85ce6f091dcb48e9576eeafafd8e4e3"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-15.png",
+        "sha256": "d2799590ab37d014faa33cab01cd56982079f3018b5a32a44147f91601f07d92"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-16.png",
+        "sha256": "a6b2a925ff0976388022cc860ba1563bb6e8a527683aaa50249e00941cb4eab1"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-17.png",
+        "sha256": "96f8ec94ec42397201ff5429ca4e1ed61f124b0c07c2cb6963ab3196fc119afb"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-18.png",
+        "sha256": "26f2c98e10d498a161b6fd065de9516531145e5f834c387b4746fb65b05902e5"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-19.png",
+        "sha256": "3b4e8f053be11bfc00404d568c762730d4b93ca1f16a339ce1b3f946e857b227"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-20.png",
+        "sha256": "beb58146ae1730d70f9ce74ceea50af8f4e9b748e80d9404602acd58e98926d7"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-21.png",
+        "sha256": "9c84a523e18a1b9b89ab5d41b00a82488436804871346b502f7c1d178900a3af"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-22.png",
+        "sha256": "7249748babdb684b308a062e9a0d67c3fdf1f672578ea4a8eed4188ec056b22b"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-23.png",
+        "sha256": "67f4fbd76fef759e5f62e3e734740ae1fb7786f4f610705b770fda1004a4a2fc"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-24.png",
+        "sha256": "53e162835403e6bf0f7f6259846ef5fafa2f4b8437f6285a77a5e770db2d9b3a"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-25.png",
+        "sha256": "40d25e8da00e5dbeb8d980b7c5244be854b46951c0ca1ce68902f18a5adf62b2"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-26.png",
+        "sha256": "274f0abd0f96ec08069140db875e64da08181419dc51c254c093d7392c4f2b14"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-27.png",
+        "sha256": "7ce60706ca2d59160c1f6885b0910f49e1e5b2a052c0dc8ecfabfcfc866a56e4"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-28.png",
+        "sha256": "dcc93cb792066119dd44531392a010b771b17f5d85335ee242aaed9c88e47d4a"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-29.png",
+        "sha256": "dd687f9273773fdbbc9fd95a17760665df7bd60974c8369fae3a60e7e10a9fcb"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-30.png",
+        "sha256": "64249783b4b82a86878c6d4043589d58ce6038fc5acb45e3472f67f11a9e6c45"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-31.png",
+        "sha256": "de1724e309b00fb067d69c5c811ce0fae5511ca2bb1ca7c7927e156c48e60a62"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-32.png",
+        "sha256": "a436d1f295ee8cf9541bc732e926174d19147859268d9005b75c48007bdfbc06"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-33.png",
+        "sha256": "361fafafb3fb97fcd5bdcb0fe5806bef8750e67e183157e776352d77a42c7bc2"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-34.png",
+        "sha256": "e882ebd1d1f8de0579012ebc96151472f240d43445f8d2af1813587d12523877"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-35.png",
+        "sha256": "3be586bc1a11e924360ffd882d766cce5351b26f0bb9a68cb1afccc4a63ac805"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-36.png",
+        "sha256": "e399e5255fdcecf5114846856faee793034a06b72a833e64037a6862aa2436a1"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-37.png",
+        "sha256": "87a94a91886273cd93f7db7d0813542441c4f60650e4226fd2ffd3104e00e03a"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-38.png",
+        "sha256": "14dd09a08b400b2320ebaecad88f086b4deace882ccbf2f039a8b5c0ebcd0897"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-39.png",
+        "sha256": "7ea27fff99135e67d9a47028a1554ac8b0c251dbf093eb7e5b543f191a29b8c1"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-40.png",
+        "sha256": "586567734ef488b9bac189447ef61ed9402bcc41a8294f9e5d84aba1844f6afc"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-41.png",
+        "sha256": "4d14934c64cce5754fbcf0e0004f5d8dde19d9eaca9942d6c6a646e8e009094e"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-42.png",
+        "sha256": "7a06dc3f13086ca4a1d96360883d3f2e7d0e3973620efe48a67df00b30a256dd"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-43.png",
+        "sha256": "fbab7cdb5cc2f0d5ffb7e17e47f8f1bb8a46468f1f6c3e28d657d6b160545f2c"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-44.png",
+        "sha256": "b2187e5729a1aa5e13978b6f44df97a726ca80cdc7d3baaac7f2644dea094c7b"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-45.png",
+        "sha256": "0d7329211ce8029bcd4c8ec4c532b232b80f30f47b7de0d28c0b458fd3f192df"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-46.png",
+        "sha256": "e5d88436c6ccb2e27d182891a3362b380d8d3dc89cf70f71d7d590aa5a5f24b0"
+      },
+      {
+        "path": "assets/production/items/world-equipment-r1/equipment-47.png",
+        "sha256": "78fed0ff8c408673cc819587180e53018e28e3ffc96c4aa77673e98a4975ab15"
+      },
+      {
+        "path": "src/championship/presentation/starBattleLook.js",
+        "sha256": "6f3d37caf0472ac5fedf5aa0e747ce482f7934a8e577a47c50cf32574a5cfecc"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
