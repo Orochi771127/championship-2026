@@ -1740,3 +1740,13 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 .cm-dex-move-card__type[data-class]::before { content: ""; display: inline-block; width: 1.35em; height: 1.35em; margin-right: 3px; vertical-align: -0.32em; background: center / contain no-repeat; }
 .cm-dex-move-card__type[data-class="ATTACK"]::before { background-image: url("../../../assets/production/ui/battle-glyphs-r1/style_attack_64.webp"); }
 .cm-dex-move-card__type[data-class="SKILL"]::before { background-image: url("../../../assets/production/ui/battle-glyphs-r1/style_skill_64.webp"); }
+
+[data-screen="HUNT_RESULT"] .cm-vs2-result__row { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__row button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail { display:grid; flex:0 0 42px; place-items:center; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail > * { grid-area:1/1; max-width:42px; }
+[data-screen="HUNT_RESULT"] .cm-vs2-footer { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+[data-screen="HUNT_RESULT"] .cm-vs2-footer > p { grid-column:1/-1; }
+[data-screen="HUNT_RESULT"] .cm-vs2-footer button { min-width:0; min-height:44px; white-space:normal; }
+[data-screen="HUNT_RESULT"] :is(.cm-vs2-title,.cm-vs2-subtitle,.cm-vs2-result__note,.cm-vs2-result__grade) { color:var(--ax-ink); background:var(--ax-paper); }
+@media(max-width:374px){ [data-screen="HUNT_RESULT"] .cm-vs2-footer { grid-template-columns:repeat(2,minmax(0,1fr)); } }

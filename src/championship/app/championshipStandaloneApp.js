@@ -4083,15 +4083,20 @@ export function createChampionshipStandaloneApp({
       const staged = stagedHuntFusionSync(), stagedBases = new Set((huntResult.fusions ?? []).map((fusion) => fusion.baseId));
       const basesFor = (species, selfId = null) => Number.isSafeInteger(species)
         ? homes.filter((home) => home.instanceId !== selfId && fusionLineOf(home.instanceId, species) > 0) : [];
+      function resultStats(profile){
+        const index=profile?.fields?.['000'];
+        if(!Number.isInteger(index)||!nativeHuntSpeciesByIndex(index)?.generation)return null;
+        return projectNativeIndividualStats(profile);
+      }
       const rows = [
         ...(huntRuntime?.getOnCardEntries() ?? []).map((entry) => Object.freeze({
-          key: `card:${entry.wildId}`, kind: "CARD", id: entry.wildId, speciesId: entry.speciesId,
+          key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
           canFuse: basesFor(entry.nativeProfile?.fields?.['000']).length > 0,
           instinct: huntInstincts.get(entry.wildId) ?? 'NORMAL', grade: huntGrades.get(entry.wildId)?.grade ?? null,
           selected: entry.wildId === huntResult.wildId })),
         ...homes.map((entry) => Object.freeze({
-          key: `home:${entry.instanceId}`, kind: "HOME", id: entry.instanceId, speciesId: entry.speciesId,
+          key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
           grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
           level: syncOf(staged.state, entry.instanceId).level, fusionGain: staged.gains.get(entry.instanceId) ?? null,
@@ -4117,7 +4122,7 @@ export function createChampionshipStandaloneApp({
               displayName: home.displayName ?? speciesDisplayName(home.speciesId), preview: preview?.summary ? Object.freeze({ ...preview.summary, inherit }) : null });
           })) });
       }
-      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion,
+      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion, ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
         pendingRelease: rows.find((row) => row.key === huntResult.pendingReleaseKey) ?? null });
     },
 

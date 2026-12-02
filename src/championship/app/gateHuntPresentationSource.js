@@ -319,6 +319,8 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       collectionCount: result.collectionCount,
       commitError: result.commitError ?? null,
       rows,
+      ranchCapacity: result.ranchCapacity,
+      pendingFusion: result.pendingFusion,
       pendingRelease: rows.find(row => row.key === result.pendingRelease?.key) ?? result.pendingRelease ?? null,
       note: "On-card entries commit through the existing app save authority when returning Home."
     };
