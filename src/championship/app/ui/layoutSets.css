@@ -914,3 +914,14 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 .cm-journey .cm-journey__tactic-pill {
   min-height: 40px;
 }
+dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.cm-bag-slot { min-width:0; list-style:none; }
+.cm-bag-slot__key { position:relative; display:grid; width:100%; min-height:64px; justify-items:center; align-content:start; padding:3px 2px 12px; border-radius:8px; font:inherit; }
+.cm-bag-slot__key .cm-backpack__art { width:32px;height:32px; }
+.cm-bag-slot__name { max-width:100%; font-size:.72em; white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.cm-bag-slot__count { position:absolute;bottom:0;right:3px;font-size:.72em; }
+.cm-bag-details { padding:0;list-style:none; }
+@media(max-width:340px){dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list { grid-template-columns:repeat(3,minmax(0,1fr)); }}
+.cm-bag-slot__key { grid-template-columns:minmax(0,1fr); grid-template-rows:34px auto; }
+.cm-bag-slot__key .cm-backpack__art { grid-area:auto; }
+.cm-bag-slot__key .cm-backpack__art img { width:32px; height:32px; image-rendering:pixelated; }
