@@ -581,7 +581,20 @@ export const PB_MOVE_TUNING = Object.freeze({
     burstShots: Object.freeze({ count: 5, dt: 0.14, marks: true }) }),
   // Whirlpool: swirling C-shaped water crescent ring around caster -> 3 curving crescent blades -> true perspective spinning blue whirlpool spiral on g.under.
   'pb-316': Object.freeze({ type: 'BOLT', speed: 1100, range: 680, windup: 0.24, knockback: 140, noHoming: true, pierce: 0, radius: 36,
-    burstShots: Object.freeze({ count: 4, dt: 0.22, marks: true }) })
+    burstShots: Object.freeze({ count: 4, dt: 0.22, marks: true }) }),
+  // ---- Psychic Batch P1 (pb-005, pb-008, pb-017, pb-034, pb-039, pb-086) ----
+  // Agility: glowing sky-blue silhouette rapid multi-leg zigzag dashes with translucent speed ribbons & turn pebbles.
+  'pb-005': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ spd: 2 }) }),
+  // Amnesia: expanding concentric soft white-lavender rings -> crisp dark-outlined white pixel '?' overhead -> brief bright flash.
+  'pb-008': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
+  // Barrier: staggered 3-2-3 magenta honeycomb hex wall built row-by-row from bottom -> bright white-pink flash -> shrinks into caster.
+  'pb-017': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
+  // Calm Mind: dimmed sky, 7 intersecting pink orbital ribbons -> glowing white-pink cocoon -> wide dashed oval ring + 7 pink diamonds.
+  'pb-034': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ atk: 1, def: 1 }) }),
+  // Cosmic Power: starry night, rotating purple spiral galaxy + white constellation -> starlight beam -> spiky violet cosmic orb + orange/cyan chevrons.
+  'pb-039': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 1, spd: 0 }) }),
+  // Extrasensory: dimmed sky, spinning cyan-pink diamond core + magenta lozenge wave + converging colorful hex shards -> white HS + concentric geometric rings.
+  'pb-086': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.56, knockback: 180, noHoming: true, pierce: 0, radius: 42 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {

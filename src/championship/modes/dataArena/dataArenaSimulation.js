@@ -2076,7 +2076,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       // Trial: the lift takes only a body still standing in the circle drawn at the windup (a dash or a walk out of it
       // escapes); the slam then lands on empty ground. Before, it lifted the foe wherever it had gone.
-      if (pbRules && archetype === "TELEKINESIS_SLAM" && foe && foe.hp > 0) {
+      if (pbRules && (archetype === "TELEKINESIS_SLAM" || v2?.v2Archetype === "TELEKINESIS_SLAM") && foe && foe.hp > 0) {
         const ring = (v2?.combatRadius ?? move.radius ?? 125) + (foe.radius ?? 20);
         const escaped = distance(foe.x, foe.y, aimX, aimY) > ring || (foe.dashGrace ?? 0) > 0 || (foe.invulnerable ?? 0) > 0;
         if (escaped) {

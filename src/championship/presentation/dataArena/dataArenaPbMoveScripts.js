@@ -365,7 +365,23 @@ export const PB_MOVE_BODY = Object.freeze({
   // Water Spout: crouched bracing while blasting towering vertical off-screen geyser -> 5 water-bomb droplets raining from sky.
   'pb-313': { key: 'waterSpout', pose: { windup: 'charge', release: 'special', holdKey: 0.95 }, windup: { crouch: 0.24 }, strike: { crouch: 0.16, hold: 1.0 }, hideShotShadow: true },
   // Whirlpool: swirling C-ring around caster -> 3 curving crescent blades -> perspective spinning blue whirlpool spiral on g.under.
-  'pb-316': { key: 'whirlpool', pose: { windup: 'charge', release: 'ranged', holdKey: 0.44 }, windup: { crouch: 0.16, lean: -0.14 }, strike: { lean: 0.22, hold: 0.48 }, hideShotShadow: true }
+  'pb-316': { key: 'whirlpool', pose: { windup: 'charge', release: 'ranged', holdKey: 0.44 }, windup: { crouch: 0.16, lean: -0.14 }, strike: { lean: 0.22, hold: 0.48 }, hideShotShadow: true },
+  // ---- Psychic Batch P1 (pb-005, pb-008, pb-017, pb-034, pb-039, pb-086) ----
+  // Agility: instant glowing sky-blue silhouette rapid zigzag dashes with shrinking amplitude -> clean return.
+  'pb-005': { key: 'agility', pose: { windup: 'hop', release: 'hop', holdKey: 0.88 }, windup: { tint: 0x62d4ff, alpha: 0.86 }, strike: { tint: 0x62d4ff, alpha: 0.86, hold: 0.86, path: [
+    { t: 0.0, ox: 0, oy: 0 }, { t: 0.12, ox: 176, oy: -82 }, { t: 0.25, ox: 158, oy: 76 }, { t: 0.38, ox: 174, oy: -58 },
+    { t: 0.51, ox: 156, oy: 52 }, { t: 0.64, ox: 168, oy: -34 }, { t: 0.76, ox: 154, oy: 24 }, { t: 0.86, ox: 150, oy: 0 }
+  ] }, after: { time: 0.18 }, hideShotShadow: true },
+  // Amnesia: stands completely still -> soft expanding white oval rings -> bold pixel '?' pops overhead.
+  'pb-008': { key: 'amnesia', pose: { windup: 'idle', release: 'idle', holdKey: 0.90 }, strike: { hold: 0.88 }, after: { hop: 12, time: 0.14 }, hideShotShadow: true },
+  // Barrier: stands still facing foe while building staggered 3-2-3 magenta honeycomb hex wall -> white flash -> absorb.
+  'pb-017': { key: 'barrier', pose: { windup: 'charge', release: 'special', holdKey: 0.96 }, strike: { hold: 0.96 }, hideShotShadow: true },
+  // Calm Mind: dimmed arena, orbiting pink ribbons -> white-pink egg cocoon -> wide dashed oval ring + 7 pink diamonds.
+  'pb-034': { key: 'calmMind', pose: { windup: 'charge', release: 'special', holdKey: 0.96 }, strike: { hold: 0.96 }, dim: 0.82, hideShotShadow: true },
+  // Cosmic Power: dark starry night, purple spiral galaxy + white constellation -> starbeam -> cosmic sphere + orange/cyan chevrons.
+  'pb-039': { key: 'cosmicPower', pose: { windup: 'charge', release: 'special', holdKey: 1.02 }, strike: { hold: 1.02 }, dim: 1.05, hideShotShadow: true },
+  // Extrasensory: dimmed arena, cyan-pink diamond core + magenta lozenge wave + converging colorful hexes -> white HS + geometric rings.
+  'pb-086': { key: 'extrasensory', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, strike: { hold: 0.44 }, dim: 0.72, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -9963,6 +9979,604 @@ export function createPbMoveScripts(api) {
           }
         });
         waterDrops(x, y - 6, final ? 20 : 8, 165, 0.38);
+      }
+    },
+
+    // ==================================================================
+    // PSYCHIC BATCH P1 (pb-005, pb-008, pb-017, pb-034, pb-039, pb-086)
+    // ==================================================================
+
+    // ------------------------------------------------------------------ Agility (pb-005)
+    // Ref psychic_Agility_3.jpg: instant glowing sky-blue silhouette zips diagonally up-right then rapid vertical zigzags
+    // with shrinking amplitude, leaving wide translucent sky-blue speed ribbons + body echoes + orange-brown turn pebbles.
+    agility: {
+      cast({ follow, angle = 0 }) {
+        const at = follow?.(); if (!at) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        this._st = { sx: at.x, sy: at.y, dir };
+        live(0.14, (h, t, dt, g) => {
+          px.disc(g.under ?? g.top, at.x, at.y - 8, 22 + 12 * t, 0x62d4ff, 0.42 * (1 - t));
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.();
+        const st = this._st ?? { sx: at0?.x ?? 0, sy: at0?.y ?? 0, dir: Math.cos(angle) >= 0 ? 1 : -1 };
+        const d = st.dir;
+        const wps = [
+          { t: 0.00, x: st.sx, y: st.sy },
+          { t: 0.12, x: st.sx + d * 176, y: st.sy - 82 },
+          { t: 0.25, x: st.sx + d * 158, y: st.sy + 76 },
+          { t: 0.38, x: st.sx + d * 174, y: st.sy - 58 },
+          { t: 0.51, x: st.sx + d * 156, y: st.sy + 52 },
+          { t: 0.64, x: st.sx + d * 168, y: st.sy - 34 },
+          { t: 0.76, x: st.sx + d * 154, y: st.sy + 24 },
+          { t: 0.86, x: st.sx + d * 150, y: st.sy }
+        ];
+        const spawnedPebbles = new Set();
+        live(1.04, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          for (let i = 1; i < wps.length; i++) {
+            const p0 = wps[i - 1], p1 = wps[i];
+            if (h.age < p0.t) continue;
+            const segDur = Math.max(0.01, p1.t - p0.t);
+            const prog = Math.min(1, (h.age - p0.t) / segDur);
+            const pe = prog * prog * (3 - 2 * prog);
+            const fadeAge = h.age - p1.t;
+            if (fadeAge > 0.28) continue;
+            const alpha = fadeAge <= 0 ? 0.86 : Math.max(0, 1 - fadeAge / 0.28) * 0.86;
+            const ex = p0.x + (p1.x - p0.x) * pe, ey = p0.y + (p1.y - p0.y) * pe;
+            const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+            const nx = -Math.sin(ang), ny = Math.cos(ang);
+            const wOut = 15 * (0.65 + 0.35 * alpha), wIn = 7 * (0.65 + 0.35 * alpha);
+            // Wide translucent sky-blue speed ribbon with bright cyan-white core.
+            baseL.poly([
+              p0.x - nx * wOut * 0.55, p0.y - 10 - ny * wOut * 0.55,
+              ex - nx * wOut, ey - 10 - ny * wOut,
+              ex + nx * wOut, ey - 10 + ny * wOut,
+              p0.x + nx * wOut * 0.55, p0.y - 10 + ny * wOut * 0.55
+            ]).fill({ color: 0x3eb8f6, alpha: 0.52 * alpha });
+            baseL.poly([
+              p0.x - nx * wIn * 0.45, p0.y - 10 - ny * wIn * 0.45,
+              ex - nx * wIn, ey - 10 - ny * wIn,
+              ex + nx * wIn, ey - 10 + ny * wIn,
+              p0.x + nx * wIn * 0.45, p0.y - 10 + ny * wIn * 0.45
+            ]).fill({ color: 0xd6f6ff, alpha: 0.72 * alpha });
+            // Translucent sky-blue body-silhouette echo mid-segment.
+            if (prog > 0.45) {
+              const mx = p0.x + (p1.x - p0.x) * 0.62, my = p0.y + (p1.y - p0.y) * 0.62;
+              px.disc(baseL, mx, my - 10, 14, 0x4cc4ff, 0.44 * alpha);
+              px.disc(baseL, mx, my - 18, 9, 0x98e6ff, 0.42 * alpha);
+            }
+            // Orange-brown turn-around dust pebbles at each pivot vertex.
+            if (prog >= 0.96 && !spawnedPebbles.has(i)) {
+              spawnedPebbles.add(i);
+              for (let k = 0; k < 3; k++) {
+                const pa = ang + (k - 1) * 0.7 + (rand() - 0.5) * 0.35;
+                spawnP({ shape: 'px', x: p1.x, y: p1.y, vx: Math.cos(pa) * (55 + rand() * 55), vy: Math.sin(pa) * (45 + rand() * 45) - 18,
+                  vz: 60, gravity: 280, size: 5.5, size1: 3, stops: [[0, [218, 138, 62], 0.95], [0.6, [158, 92, 42], 0.82], [1, [96, 56, 26], 0]], add: false, life: 0.34 });
+              }
+            }
+          }
+          // Subtle blue aura settle right as agility finishes.
+          if (h.age >= 0.80 && h.age < 1.02) {
+            const sf = 1 - (h.age - 0.80) / 0.22;
+            const last = wps[wps.length - 1];
+            px.disc(baseL, last.x, last.y - 10, 22, 0x72dcff, 0.38 * sf);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Amnesia (pb-008)
+    // Ref psychic_Amnesia_2.jpg: stands motionless -> 3 expanding soft white-lavender oval aura rings + soft mist halo
+    // -> aura clears -> crisp dark-outlined white pixel '?' pops overhead -> brief bright completion flash.
+    amnesia: {
+      drawQuestionMark(g, qx, qy, sc, alpha) {
+        if (alpha <= 0.02 || sc <= 0.05) return;
+        const u = 5.4 * sc;
+        const rects = [
+          [-2, -7, 4, 1.4],   // top horizontal bar
+          [-3, -5.8, 1.5, 1.8], // upper-left hook
+          [1.2, -5.8, 1.6, 2.8], // upper-right curve
+          [-0.6, -3.4, 2.2, 1.3], // mid bend
+          [-0.8, -2.2, 1.6, 1.9], // lower stem
+          [-0.8, 0.8, 1.7, 1.7]   // bottom dot
+        ];
+        // Bold dark ink outline pass first, then crisp pure-white pixel fill pass.
+        for (const [rx, ry, rw, rh] of rects) {
+          g.top.rect(qx + rx * u - 2.6, qy + ry * u - 2.6, rw * u + 5.2, rh * u + 5.2).fill({ color: 0x202632, alpha: 0.98 * alpha });
+        }
+        for (const [rx, ry, rw, rh] of rects) {
+          g.top.rect(qx + rx * u, qy + ry * u, rw * u, rh * u).fill({ color: 0xfafcff, alpha: 0.99 * alpha });
+        }
+      },
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        live(0.14, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          px.disc(baseL, at.x, at.y - 16, 36 + 24 * t, 0xeee6ff, 0.42 * t);
+          px.disc(baseL, at.x, at.y - 16, 24 + 14 * t, 0xffffff, 0.52 * t);
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const sparks = [
+          { ang: -2.4, r: 44 }, { ang: -0.9, r: 50 }, { ang: 0.35, r: 48 },
+          { ang: 1.7, r: 42 }, { ang: 2.8, r: 52 }, { ang: -1.65, r: 54 }
+        ];
+        live(0.96, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 18;
+          // Phase 1 (0..0.44s): Large bright circular screen-aligned white-lavender spherical halo + circular rings + rim sparkles!
+          if (h.age < 0.44) {
+            const p = h.age / 0.44;
+            const env = p < 0.14 ? p / 0.14 : p > 0.78 ? (1 - p) / 0.22 : 1;
+            const pulse = 1 + 0.08 * Math.sin(p * Math.PI * 3);
+            px.disc(baseL, cx, cy, 62 * pulse, 0xe8dcff, 0.46 * env);
+            px.disc(baseL, cx, cy, 46 * pulse, 0xfaf8ff, 0.56 * env);
+            px.disc(baseL, cx, cy, 30 * pulse, 0xffffff, 0.62 * env);
+            for (let r = 0; r < 3; r++) {
+              const rp = (h.age * 2.3 + r * 0.33) % 1;
+              const rad = 24 + rp * 48;
+              const ra = Math.sin(rp * Math.PI) * 0.94 * env;
+              g.top.circle(cx, cy, rad).stroke({ color: 0xe2d0ff, width: 5, alpha: 0.55 * ra });
+              g.top.circle(cx, cy, rad).stroke({ color: 0xffffff, width: 2.4, alpha: 0.98 * ra });
+            }
+            for (let i = 0; i < sparks.length; i++) {
+              const sp = sparks[i];
+              const a = sp.ang + h.age * 1.4;
+              const sx = cx + Math.cos(a) * sp.r, sy = cy + Math.sin(a) * sp.r;
+              const tw = 0.55 + 0.45 * Math.sin(h.age * 16 + i * 1.7);
+              const sr = 5.5 * tw;
+              g.top.poly([sx, sy - sr, sx + sr * 0.32, sy - sr * 0.32, sx + sr, sy, sx + sr * 0.32, sy + sr * 0.32,
+                sx, sy + sr, sx - sr * 0.32, sy + sr * 0.32, sx - sr, sy, sx - sr * 0.32, sy - sr * 0.32])
+                .fill({ color: 0xffffff, alpha: 0.96 * env });
+            }
+          }
+          // Phase 2 (0.46..0.90s): Crisp dark-outlined white '?' with signature double-blink (ON 0.46..0.69 -> OFF 0.69..0.77 -> ON 0.77..0.89 -> clean snap-off)!
+          if (h.age >= 0.46 && h.age < 0.89) {
+            const onFirst = h.age < 0.69;
+            const onSecond = h.age >= 0.77;
+            if (onFirst || onSecond) {
+              const localAge = onFirst ? (h.age - 0.46) : (h.age - 0.77);
+              const sc = localAge < 0.05 ? 0.72 + 0.38 * (localAge / 0.05) : localAge < 0.09 ? 1.10 - 0.10 * ((localAge - 0.05) / 0.04) : 1.0;
+              this.drawQuestionMark(g, at.x + 26, at.y - 76, sc, 1);
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Barrier (pb-017)
+    // Ref psychic_Barrier_2.jpg: soft white outline halo around caster -> 3-2-3 staggered upright pointy-top magenta
+    // honeycomb hex wall built row-by-row from bottom -> luminous white-pink flash -> shrinks & absorbs into caster.
+    barrier: {
+      drawHex(g, cx, cy, rx, ry, fillCol, rimCol, flashAmt, alpha) {
+        if (alpha <= 0.02) return;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI * 0.5 + (i * Math.PI) / 3;
+          pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+        }
+        g.top.poly(pts).fill({ color: fillCol, alpha: 0.88 * alpha }).stroke({ color: rimCol, width: 2.6, alpha: 0.96 * alpha });
+        // Crisp inner bevel + diagonal glass-sheen slashes.
+        if (flashAmt < 0.7) {
+          g.top.moveTo(cx - rx * 0.42, cy - ry * 0.25).lineTo(cx + rx * 0.22, cy - ry * 0.55)
+            .stroke({ color: 0xffd8f8, width: 2.2, alpha: 0.78 * alpha });
+          g.top.moveTo(cx - rx * 0.28, cy + ry * 0.45).lineTo(cx + rx * 0.42, cy - ry * 0.12)
+            .stroke({ color: 0xffffff, width: 1.8, alpha: 0.68 * alpha });
+        }
+        if (flashAmt > 0.04) {
+          g.top.poly(pts).fill({ color: 0xfff0fc, alpha: 0.86 * flashAmt * alpha });
+        }
+      },
+      cast({ follow, angle = 0 }) {
+        const at = follow?.(); if (!at) return;
+        this._st = { dir: Math.cos(angle) >= 0 ? 1 : -1 };
+        live(0.14, (h, t, dt, g) => {
+          px.disc(g.under ?? g.top, at.x, at.y - 12, 26, 0xfff0fc, 0.42 * t);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = this._st?.dir ?? (Math.cos(angle) >= 0 ? 1 : -1);
+        // Exact 3-2-3 staggered honeycomb hex layout matching psychic_Barrier_2.jpg.
+        const hx = 14.5, hy = 16.5;
+        const dx = hx * 1.74, dy = hy * 1.52;
+        const tiles = [
+          // Bottom row (3 hexes, row=0)
+          { col: -1, row: 0, start: 0.00 }, { col: 0, row: 0, start: 0.03 }, { col: 1, row: 0, start: 0.06 },
+          // Middle row (2 hexes staggered in valleys, row=1)
+          { col: -0.5, row: 1, start: 0.13 }, { col: 0.5, row: 1, start: 0.17 },
+          // Top row (3 hexes, row=2)
+          { col: -1, row: 2, start: 0.25 }, { col: 0, row: 2, start: 0.29 }, { col: 1, row: 2, start: 0.33 }
+        ];
+        live(1.02, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const fy = at.footY ?? (at.y + 22);
+          // Soft white-pink aura around caster during build and flash.
+          const auraA = h.age < 0.44 ? 0.46 : h.age < 0.72 ? 0.65 : h.age > 0.86 ? 0.52 * (1 - (h.age - 0.86) / 0.16) : 0.25;
+          px.disc(baseL, at.x, at.y - 12, 30, 0xffe4fa, auraA);
+          px.disc(baseL, at.x, at.y - 12, 22, 0xffffff, auraA * 0.75);
+          // Wall center anchor in front of caster; shrinks & slides into caster during 0.84..1.02s.
+          let sc = 1, slide = 0, wallA = 1;
+          if (h.age >= 0.84) {
+            const rp = (h.age - 0.84) / 0.18;
+            sc = 1 - 0.55 * rp;
+            slide = rp;
+            wallA = Math.max(0, 1 - rp * 0.9);
+          }
+          const flash = (h.age >= 0.48 && h.age < 0.72) ? Math.sin(((h.age - 0.48) / 0.24) * Math.PI) : 0;
+          const wx = at.x + dir * (56 * (1 - slide * 0.75));
+          const wy = fy - 16 - 14 * (1 - sc);
+          if (flash > 0.05) {
+            px.disc(baseL, wx, wy - dy, 58, 0xffe0f8, 0.58 * flash);
+            px.disc(baseL, wx, wy - dy, 38, 0xffffff, 0.52 * flash);
+          }
+          for (const tile of tiles) {
+            if (h.age < tile.start) continue;
+            const dropP = Math.min(1, (h.age - tile.start) / 0.11);
+            const dropY = (1 - dropP) * (1 - dropP) * 28;
+            const tx = wx + tile.col * dx * sc;
+            const ty = wy - tile.row * dy * sc - dropY;
+            this.drawHex(g, tx, ty, hx * sc, hy * sc, 0xd852bc, 0x5c1452, flash, wallA * Math.min(1, dropP * 2.2));
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Calm Mind (pb-034)
+    // Ref psychic_CalmMind_2.jpg: dimmed arena -> 7 tilted intersecting magenta-pink atomic orbit ribbons + 2 ground rings
+    // -> orbits converge into glowing white-pink egg cocoon -> wide DASHED white-pink oval ring + 7 pink diamonds arc!
+    calmMind: {
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        live(0.14, (h, t, dt, g) => {
+          const fy = (at.footY ?? (at.y + 22)) + 2;
+          g.under?.ellipse(at.x, fy, 30 + 18 * t, 12 + 7 * t).stroke({ color: 0xff54cc, width: 2.5, alpha: 0.72 * t });
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const orbits = [
+          { tilt: -0.42, rx: 46, ry: 17, spd: 6.2, ph: 0.0 },
+          { tilt: 0.45, rx: 48, ry: 18, spd: -5.8, ph: 1.1 },
+          { tilt: 0.08, rx: 52, ry: 15, spd: 6.8, ph: 2.3 },
+          { tilt: -0.88, rx: 42, ry: 19, spd: -6.4, ph: 3.4 },
+          { tilt: 0.92, rx: 44, ry: 18, spd: 5.5, ph: 4.5 },
+          { tilt: -0.18, rx: 38, ry: 22, spd: -7.1, ph: 5.4 }
+        ];
+        live(1.02, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 12, fy = (at.footY ?? (at.y + 22)) + 2;
+          // Phase 1 (0..0.54s): Swirling intersecting magenta-pink atomic light ribbons + 2 ground rings!
+          if (h.age < 0.54) {
+            const p = h.age / 0.54;
+            const pinch = p > 0.74 ? 1 - ((p - 0.74) / 0.26) * 0.72 : 1;
+            const env = p < 0.12 ? p / 0.12 : 1;
+            // Ground concentric pink meditation rings.
+            baseL.ellipse(cx, fy, 42 * pinch, 15 * pinch).stroke({ color: 0xe848b8, width: 2.4, alpha: 0.75 * env });
+            baseL.ellipse(cx, fy, 58 * pinch, 21 * pinch).stroke({ color: 0xff8ce0, width: 1.8, alpha: 0.55 * env });
+            px.disc(baseL, cx, cy, 40 * pinch, 0xff58c8, 0.24 * env);
+            for (const o of orbits) {
+              const cosT = Math.cos(o.tilt), sinT = Math.sin(o.tilt);
+              const aStart = o.ph + h.age * o.spd;
+              const rx = o.rx * pinch, ry = o.ry * pinch;
+              const steps = 16;
+              for (let pass = 0; pass < 2; pass++) {
+                let first = true;
+                for (let s = 0; s <= steps; s++) {
+                  const a = aStart + (s / steps) * 4.2;
+                  const lx = Math.cos(a) * rx, ly = Math.sin(a) * ry;
+                  const px1 = cx + lx * cosT - ly * sinT, py1 = cy + lx * sinT + ly * cosT;
+                  if (first) { g.top.moveTo(px1, py1); first = false; } else g.top.lineTo(px1, py1);
+                }
+                if (pass === 0) g.top.stroke({ color: 0xd62aa4, width: 5.2, alpha: 0.82 * env });
+                else g.top.stroke({ color: 0xffb8f0, width: 2.2, alpha: 0.94 * env });
+              }
+              // Orbiting white sparkle dot along each ribbon.
+              const sa = aStart + 4.2;
+              const slx = Math.cos(sa) * rx, sly = Math.sin(sa) * ry;
+              px.disc(g.top, cx + slx * cosT - sly * sinT, cy + slx * sinT + sly * cosT, 3.4, 0xffffff, 0.96 * env);
+            }
+          }
+          // Phase 2 (0.50..0.76s): Bright white-pink egg-shaped aura cocoon around body!
+          if (h.age >= 0.50 && h.age < 0.78) {
+            const cp = (h.age - 0.50) / 0.28;
+            const ca = cp < 0.25 ? cp / 0.25 : 1 - (cp - 0.25) / 0.75;
+            px.disc(baseL, cx, cy, 46, 0xff9ae4, 0.54 * ca);
+            g.top.ellipse(cx, cy, 24 + 5 * (1 - ca), 34 + 6 * (1 - ca))
+              .fill({ color: 0xffe2f8, alpha: 0.78 * ca })
+              .stroke({ color: 0xffffff, width: 4.5, alpha: 0.96 * ca });
+            if (cp < 0.4) {
+              g.top.ellipse(cx, cy, 18, 26).fill({ color: 0xffffff, alpha: 0.75 * (1 - cp / 0.4) });
+            }
+          }
+          // Phase 3 (0.60..1.02s): Wide DASHED white-pink oval ring expanding out + 7 pink diamonds in overhead semicircle!
+          if (h.age >= 0.60) {
+            const ep = (h.age - 0.60) / 0.42;
+            const ea = ep < 0.15 ? ep / 0.15 : Math.max(0, 1 - (ep - 0.15) / 0.85);
+            const rx = 34 + ep * 215, ry = 16 + ep * 96;
+            const dashes = 16;
+            for (let i = 0; i < dashes; i++) {
+              const a0 = (i / dashes) * TAU + 0.06;
+              const a1 = a0 + (TAU / dashes) * 0.56;
+              const p0x = cx + Math.cos(a0) * rx, p0y = fy - 12 + Math.sin(a0) * ry;
+              const p1x = cx + Math.cos((a0 + a1) * 0.5) * rx, p1y = fy - 12 + Math.sin((a0 + a1) * 0.5) * ry;
+              const p2x = cx + Math.cos(a1) * rx, p2y = fy - 12 + Math.sin(a1) * ry;
+              g.top.moveTo(p0x, p0y).lineTo(p1x, p1y).lineTo(p2x, p2y).stroke({ color: 0xff62cc, width: 5.5, alpha: 0.68 * ea });
+              g.top.moveTo(p0x, p0y).lineTo(p1x, p1y).lineTo(p2x, p2y).stroke({ color: 0xfff4fc, width: 2.6, alpha: 0.96 * ea });
+            }
+            // 7 small pink diamond sparkles rising in a clean semicircle arc over the head!
+            if (ep < 0.78) {
+              const dp = ep / 0.78;
+              const da = dp < 0.2 ? dp / 0.2 : 1 - (dp - 0.2) / 0.8;
+              for (let k = 0; k < 7; k++) {
+                const ang = Math.PI + (k / 6) * Math.PI;
+                const dr = 34 + dp * 24;
+                const dx1 = cx + Math.cos(ang) * dr, dy1 = cy - 6 + Math.sin(ang) * (dr * 0.78) - dp * 12;
+                const ds = 5.5;
+                g.top.poly([dx1, dy1 - ds, dx1 + ds * 0.78, dy1, dx1, dy1 + ds, dx1 - ds * 0.78, dy1])
+                  .fill({ color: 0xff5ec8, alpha: 0.95 * da }).stroke({ color: 0xffffff, width: 1.4, alpha: 0.92 * da });
+              }
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Cosmic Power (pb-039)
+    // Ref psychic_CosmicPower_2.jpg: dark starry night -> overhead rotating 4-arm purple spiral galaxy + white constellation
+    // lines & star vertices -> white starbeam shoots into chest -> spiky purple starburst -> large glowing violet orb
+    // with dark radial spokes + 2 dark-purple ground rings -> 2 orange '^' (left) & 2 cyan '^' (right) rising chevrons!
+    cosmicPower: {
+      drawChevron(g, x, y, fillCol, alpha) {
+        if (alpha <= 0.02) return;
+        const pts = [x - 10, y + 6, x, y - 5, x + 10, y + 6, x + 6, y + 9, x, y + 2, x - 6, y + 9];
+        g.top.poly(pts).fill({ color: fillCol, alpha: 0.98 * alpha }).stroke({ color: 0x161420, width: 2.2, alpha: 0.96 * alpha });
+      },
+      drawFourStar(g, x, y, r, alpha) {
+        if (alpha <= 0.02) return;
+        const r2 = r * 0.28;
+        g.top.poly([x, y - r, x + r2, y - r2, x + r, y, x + r2, y + r2, x, y + r, x - r2, y + r2, x - r, y, x - r2, y - r2])
+          .fill({ color: 0xffffff, alpha: 0.98 * alpha });
+      },
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        live(0.14, (h, t, dt, g) => {
+          px.disc(g.top, at.x, at.y - 78, 8 + 10 * t, 0xffffff, 0.92 * t);
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const leftNodes = [[-42, -72], [-78, -56], [-104, -30]];
+        const rightNodes = [[44, -70], [82, -52], [38, -36], [108, -42]];
+        const bgStars = [[-130, -90], [-95, -20], [-65, -105], [75, -102], [128, -82], [115, -12], [-145, 25], [140, 20]];
+        live(1.06, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 10, fy = (at.footY ?? (at.y + 22)) + 2;
+          const gx = cx, gy = at.y - 78;
+          const skyA = h.age < 0.12 ? h.age / 0.12 : h.age > 0.90 ? (1.06 - h.age) / 0.16 : 1;
+          // Twinkling night stars in the dimmed background.
+          for (let i = 0; i < bgStars.length; i++) {
+            const tw = 0.5 + 0.5 * Math.sin(h.age * 10 + i * 2.1);
+            this.drawFourStar(g, cx + bgStars[i][0], cy + bgStars[i][1], 4 + 2.5 * tw, 0.85 * skyA);
+          }
+          // Rotating 4-arm purple spiral galaxy overhead (0..0.98s).
+          if (skyA > 0.02) {
+            const gSc = Math.min(1, h.age / 0.12);
+            baseL.ellipse(gx, gy, 74 * gSc, 24 * gSc).fill({ color: 0x3b1a7a, alpha: 0.36 * skyA });
+            for (let arm = 0; arm < 4; arm++) {
+              const baseA = (arm / 4) * TAU + h.age * 2.2;
+              for (let pass = 0; pass < 2; pass++) {
+                let first = true;
+                for (let s = 0; s <= 12; s++) {
+                  const u = s / 12;
+                  const a = baseA + u * 3.1;
+                  const rx = (8 + u * 66) * gSc, ry = (3 + u * 22) * gSc;
+                  const px1 = gx + Math.cos(a) * rx, py1 = gy + Math.sin(a) * ry;
+                  if (first) { g.top.moveTo(px1, py1); first = false; } else g.top.lineTo(px1, py1);
+                }
+                if (pass === 0) g.top.stroke({ color: 0x6a2cd8, width: 5.5, alpha: 0.86 * skyA });
+                else g.top.stroke({ color: 0xdcb8ff, width: 2.2, alpha: 0.94 * skyA });
+              }
+            }
+            px.disc(g.top, gx, gy, 11 * gSc, 0xd4a8ff, 0.85 * skyA);
+            px.disc(g.top, gx, gy, 6.5 * gSc, 0xffffff, 0.98 * skyA);
+          }
+          // White constellation lines branching left & right (0.12..0.92s).
+          if (h.age >= 0.12 && h.age < 0.96) {
+            const cp = Math.min(1, (h.age - 0.12) / 0.26);
+            const ca = h.age > 0.84 ? (0.96 - h.age) / 0.12 : 1;
+            const drawChain = (nodes) => {
+              let px0 = gx, py0 = gy;
+              for (let i = 0; i < nodes.length; i++) {
+                const segP = Math.max(0, Math.min(1, cp * nodes.length - i));
+                if (segP <= 0) break;
+                const nx = cx + nodes[i][0], ny = at.y + nodes[i][1];
+                const ex = px0 + (nx - px0) * segP, ey = py0 + (ny - py0) * segP;
+                g.top.moveTo(px0, py0).lineTo(ex, ey).stroke({ color: 0xa274f8, width: 4, alpha: 0.55 * ca });
+                g.top.moveTo(px0, py0).lineTo(ex, ey).stroke({ color: 0xf4f0ff, width: 1.8, alpha: 0.92 * ca });
+                if (segP >= 0.95) this.drawFourStar(g, nx, ny, 6.5, 0.95 * ca);
+                px0 = nx; py0 = ny;
+              }
+            };
+            drawChain(leftNodes);
+            drawChain(rightNodes);
+          }
+          // Starlight injection beam from left constellation into caster chest (0.38..0.54s).
+          if (h.age >= 0.38 && h.age < 0.54) {
+            const bp = (h.age - 0.38) / 0.16;
+            const ba = Math.sin(bp * Math.PI);
+            const bx0 = cx + leftNodes[1][0], by0 = at.y + leftNodes[1][1];
+            g.top.moveTo(bx0, by0).lineTo(cx, cy).stroke({ color: 0x8d48ff, width: 8, alpha: 0.72 * ba });
+            g.top.moveTo(bx0, by0).lineTo(cx, cy).stroke({ color: 0xffffff, width: 3.2, alpha: 0.98 * ba });
+          }
+          // Spiky purple starburst on caster's chest (0.44..0.68s).
+          if (h.age >= 0.44 && h.age < 0.68) {
+            const sp = (h.age - 0.44) / 0.24;
+            const sr = 22 + 12 * Math.sin(sp * Math.PI);
+            px.burst(g.top, cx, cy, sr, 10, 0x7428f0, 0xffffff, 0.96, h.seed);
+          }
+          // Large glowing violet cosmic orb with dark-purple radial spokes + 2 ground rings (0.62..1.05s).
+          if (h.age >= 0.62) {
+            const op = (h.age - 0.62) / 0.44;
+            const oa = op < 0.12 ? op / 0.12 : op > 0.75 ? (1 - op) / 0.25 : 1;
+            const rad = op < 0.32 ? 56 : 56 - 16 * ((op - 0.32) / 0.68);
+            // 2 dark-purple concentric oval ground rings.
+            const gr = 54 + op * 36;
+            baseL.ellipse(cx, fy, gr, gr * 0.36).stroke({ color: 0x461c88, width: 4.5, alpha: 0.78 * oa });
+            baseL.ellipse(cx, fy, gr * 0.72, gr * 0.26).stroke({ color: 0x9b66f6, width: 2.5, alpha: 0.72 * oa });
+            // Translucent lavender sphere + bright lilac rim.
+            g.top.circle(cx, cy, rad).fill({ color: 0x8a48f4, alpha: (op < 0.32 ? 0.52 : 0.30) * oa })
+              .stroke({ color: 0x3b167a, width: 5, alpha: 0.88 * oa });
+            g.top.circle(cx, cy, rad - 2).stroke({ color: 0xdcbcff, width: 2.5, alpha: 0.94 * oa });
+            // Dark-violet inward starburst spikes during peak inflation.
+            if (op < 0.44) {
+              const skA = (1 - op / 0.44) * oa;
+              px.burst(g.top, cx, cy, rad * 0.84, 12, 0x3c1478, 0xf8e8ff, 0.94 * skA, h.seed + 3);
+            }
+            // Rising stat chevrons: 2 orange '^' on left (DEF), 2 cyan '^' on right (SP.DEF).
+            const rise = op * 38;
+            this.drawChevron(g, cx - 22, cy - 6 - rise, 0xff9a2e, oa);
+            this.drawChevron(g, cx - 10, cy - 22 - rise * 1.12, 0xffb248, oa);
+            this.drawChevron(g, cx + 12, cy - 18 - rise * 1.08, 0x42dcff, oa);
+            this.drawChevron(g, cx + 24, cy - 2 - rise * 0.94, 0x74ecff, oa);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Extrasensory (pb-086)
+    // Ref psychic_Extrasensory_2.jpg: dimmed sky -> spinning cyan-pink diamond core above caster -> magenta chain-of-lozenges
+    // psychic wave to foe + 7 colorful hollow hex/square shards converging on foe into glowing cyan-violet hex crystal
+    // -> white B&W manga HS -> pink ring -> tan dust disc -> 3 concentric expanding geometric heptagon rings + psychic eye!
+    extrasensory: {
+      drawPolyOutline(g, cx, cy, sides, r, rot, col, w, alpha, fillAlpha = 0) {
+        if (alpha <= 0.02 || r < 2) return;
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = rot + (i / sides) * TAU;
+          pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        if (fillAlpha > 0) g.top.poly(pts).fill({ color: col, alpha: fillAlpha * alpha });
+        g.top.poly(pts).stroke({ color: col, width: w, alpha });
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.56 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        const shards = [
+          { ang: -2.4, dist: 118, sides: 6, col: 0xf4a030 },
+          { ang: -1.3, dist: 108, sides: 4, col: 0xf050b8 },
+          { ang: -0.4, dist: 122, sides: 6, col: 0x34d8f8 },
+          { ang: 0.7,  dist: 112, sides: 6, col: 0xf4a030 },
+          { ang: 1.6,  dist: 105, sides: 4, col: 0xa65cf8 },
+          { ang: 2.5,  dist: 116, sides: 6, col: 0xf050b8 },
+          { ang: 3.1,  dist: 98,  sides: 3, col: 0x34d8f8 }
+        ];
+        live(windup + 0.08, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tgtNow = foe?.();
+          const ex = tgtNow ? tgtNow.x : tx, ey = tgtNow ? tgtNow.y : ty;
+          const cx = at.x + dir * 18, cy = at.y - 36;
+          const p = Math.min(1, h.age / windup);
+          const coreCol = p > 0.78 ? 0xe864d8 : 0x38d8f8;
+          // 1) Spinning cyan-white diamond psychic core with 4 pink corner triangles above-front of caster!
+          const rot = h.age * 3.8;
+          this.drawPolyOutline(g, cx, cy, 4, 17, rot, coreCol, 3.6, 0.96, 0.25);
+          this.drawPolyOutline(g, cx, cy, 4, 10, rot, 0xffffff, 2.2, 0.95, 0.45);
+          for (let k = 0; k < 4; k++) {
+            const ka = rot + (k * Math.PI) / 2;
+            const kx = cx + Math.cos(ka) * 23, ky = cy + Math.sin(ka) * 23;
+            this.drawPolyOutline(g, kx, ky, 3, 5.5, ka, 0xff54b8, 2, 0.92, 0.75);
+          }
+          // 2) Magenta chain-of-lozenges psychic wave stream stretching from core to foe (0.14..1.0)!
+          if (p >= 0.14) {
+            const reach = Math.min(1, (p - 0.14) / 0.34);
+            const sx = cx + dir * 10, sy = cy + 18;
+            const dx = ex - sx, dy = (ey - 10) - sy;
+            const len = Math.hypot(dx, dy) * reach;
+            const segs = Math.max(2, Math.floor(len / 34));
+            const wang = Math.atan2(dy, dx);
+            const cA = Math.cos(wang), sA = Math.sin(wang);
+            for (let s = 0; s < segs; s++) {
+              const u0 = s / Math.max(1, segs), u1 = (s + 1) / Math.max(1, segs);
+              const um = (u0 + u1) * 0.5;
+              const x0 = sx + dx * reach * u0, y0 = sy + dy * reach * u0;
+              const x1 = sx + dx * reach * u1, y1 = sy + dy * reach * u1;
+              const xm = sx + dx * reach * um, ym = sy + dy * reach * um;
+              const amp = 11 + 3 * Math.sin(h.age * 16 + s * 1.4);
+              const nx = -sA * amp, ny = cA * amp;
+              g.top.poly([x0, y0, xm + nx, ym + ny, x1, y1, xm - nx, ym - ny])
+                .fill({ color: 0xc840b8, alpha: 0.20 })
+                .stroke({ color: 0xe856cc, width: 2.6, alpha: 0.86 });
+            }
+          }
+          // 3) 7 colorful double-outlined hollow hex/square shards converging onto foe -> locked cyan-violet hex crystal!
+          if (p >= 0.16) {
+            const conv = Math.min(1, (p - 0.16) / 0.62);
+            const ce = conv * conv;
+            for (const sh of shards) {
+              const dist = sh.dist * (1 - ce);
+              const a = sh.ang + conv * 0.65;
+              const sx1 = ex + Math.cos(a) * dist, sy1 = (ey - 10) + Math.sin(a) * dist * 0.82;
+              const sr = 14 + 6 * (1 - conv * 0.3);
+              const sa = Math.min(1, conv * 2.4) * (conv > 0.92 ? 0.55 : 0.94);
+              this.drawPolyOutline(g, sx1, sy1, sh.sides, sr, a * 1.4, sh.col, 3.2, sa, 0.16);
+              this.drawPolyOutline(g, sx1, sy1, sh.sides, sr * 0.66, a * 1.4, 0xffffff, 1.8, sa * 0.85, 0);
+            }
+            // Locked cyan-rimmed violet hexagon crystal encasing foe right before impact!
+            if (p >= 0.72) {
+              const lk = (p - 0.72) / 0.28;
+              this.drawPolyOutline(g, ex, ey - 10, 6, 30 - 4 * lk, h.age * 2, 0x38e0ff, 4.2, 0.96, 0.32);
+              this.drawPolyOutline(g, ex, ey - 10, 6, 22 - 3 * lk, -h.age * 2, 0xc878ff, 3.2, 0.94, 0.42);
+            }
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y }) {
+        live(0.46, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const cy = y - 10;
+          // 1) Compact glowing pink ring (0..0.14s).
+          if (h.age < 0.16) {
+            const p = h.age / 0.16;
+            px.disc(g.top, x, cy, 24 * (1 - p * 0.2), 0xffc8f4, 0.92 * (1 - p * 0.5));
+            g.top.circle(x, cy, 26 + 8 * p).stroke({ color: 0xf45ec8, width: 4.5, alpha: 0.96 * (1 - p * 0.4) });
+          }
+          // 2) Tan/ochre shockwave dust disc on ground (0.06..0.24s).
+          if (h.age >= 0.06 && h.age < 0.25) {
+            const dp = (h.age - 0.06) / 0.19;
+            const da = Math.sin(dp * Math.PI);
+            px.disc(baseL, x, cy + 8, 52 + 28 * dp, 0xa89274, 0.62 * da);
+          }
+          // 3) 3 expanding concentric heptagon/hexagon geometric rings (gold, magenta, white) + central psychic eye!
+          if (h.age >= 0.10) {
+            const gp = (h.age - 0.10) / 0.36;
+            const ga = Math.max(0, 1 - gp);
+            this.drawPolyOutline(g, x, cy, 7, 34 + gp * 76, gp * 0.7, 0xe8b858, 3.6, 0.92 * ga, 0);
+            this.drawPolyOutline(g, x, cy, 6, 28 + gp * 60, -gp * 0.9, 0xf264d2, 3.2, 0.94 * ga, 0.12);
+            this.drawPolyOutline(g, x, cy, 6, 20 + gp * 42, gp * 0.5, 0xffffff, 2.4, 0.96 * ga, 0);
+            // Mystical psychic eye flash in center (ref 2403-2503ms)!
+            if (gp < 0.65) {
+              const ea = Math.sin((gp / 0.65) * Math.PI);
+              g.top.ellipse(x, cy, 18, 9).fill({ color: 0xffffff, alpha: 0.94 * ea }).stroke({ color: 0x9240d8, width: 2.4, alpha: 0.94 * ea });
+              px.disc(g.top, x, cy, 5.5, 0x7c2ce0, 0.95 * ea);
+            }
+          }
+        });
+        for (let i = 0; i < 14; i++) {
+          const a = rand() * TAU;
+          spawnP({ shape: 'px', x, y: y - 10, vx: Math.cos(a) * (110 + rand() * 130), vy: Math.sin(a) * (90 + rand() * 100),
+            vz: 70, gravity: 240, size: 5.5, size1: 2.5, stops: [[0, [255, 240, 255], 0.98], [0.5, [240, 96, 212], 0.92], [1, [124, 52, 224], 0]], add: false, life: 0.4 });
+        }
       }
     }
   });

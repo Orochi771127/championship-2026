@@ -59474,7 +59474,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "b1306c24328ee1be61be8592183c8f0538b8449049fd1627d35c44399ae02c5b"
+        "sha256": "d2fcb55aaede804386e6c108b6f67bcc94bda65e1a85f1a82b2642883f233c68"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -59518,7 +59518,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "fedddab0038b49c7117dc483b23e789eeb37e7da21b9fe4ab2a8e880ffc6643c"
+        "sha256": "b1dd6a71adfca67edca193dfde2796b882ddaa556f3498e4a250648963388b09"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -59758,7 +59758,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveScripts.js",
-        "sha256": "d24d57a4d5cb40aac66914ceac91d7e3b728c59553bb2720c3367fe4c04e627e"
+        "sha256": "b8ebb745b6d06f6bbfe4b8cc7df874f51d23e22067b1d11b478346da3813e979"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
