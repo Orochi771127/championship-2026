@@ -14,7 +14,7 @@
 
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
-import { createDataArenaCamera } from "./dataArenaCamera.js";
+import { createDataArenaCamera, relayPerformanceShot } from "./dataArenaCamera.js";
 import { createDataArenaTextures } from "./dataArenaTextures.js";
 import { DATA_ARENA_SEQUENCES } from "./dataArenaRoster.js";
 import { createDataArenaCharacterAction, sampleDataArenaRelayAction, dataArenaRelaySlotPlacement } from './dataArenaCharacterAction.js';
@@ -2954,6 +2954,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     slot.hold = Math.max(0, slot.hold - seconds);
     slot.trail = Math.max(hp, slot.trail - (slot.hold > 0 ? 0 : seconds * 1.8));
     slot.hp = hp;
+    // A paused close-up may leave the other fighter completely offscreen.
+    // Cull its nameplate with the visible cel; keep tracking the health trail during the shot.
+    const screenBottom = matrix.ty + Math.max(matrix.d * top, matrix.d * bottom) + Math.max(matrix.b * left, matrix.b * right);
+    const screenLeft = matrix.tx + Math.min(matrix.a * left, matrix.a * right) + Math.min(matrix.c * top, matrix.c * bottom);
+    const screenRight = matrix.tx + Math.max(matrix.a * left, matrix.a * right) + Math.max(matrix.c * top, matrix.c * bottom);
+    if (head >= viewport.height || screenBottom <= 0 || screenLeft >= viewport.width || screenRight <= 0) return;
     slot.rect = { id: body.id, x: clamp(Math.round(foot.x - 21), 2, viewport.width - 44),
       y: clamp(Math.round(foot.y - slot.lift * view.zoom - 12), 2, viewport.height - 12),
       width: 42, height: 9, hp, tp };
@@ -3069,14 +3075,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       + (boss && boss.state !== "DOWN" ? 0.5 : 0);
     const stageCamLift = Math.max(playerView.camLift?.() ?? 0, ...[...rivalViews.values()].filter((v) => v.container.visible).map((v) => v.camLift?.() ?? 0));
     areaFrame = activeAreaFrame();
-    const focusCues = areaFrame ? [] : film?.cues.filter(cue => cue.kind === 'EVOLVE' || cue.framing === 'SINGLE');
-    const performanceFocus = focusCues?.length ? {
-      // R has a finite ease-out and is completely wide before control returns.
-      powerWeight: focusCues.some(c => c.kind === "EVOLVE") ? null : Math.max(0,
-        Math.sin(Math.PI * Math.min(1, film.elapsed / (film.duration * .88)))) ** 2,
-      x: focusCues.reduce((sum,c) => sum + c.x, 0) / focusCues.length,
-      y: focusCues.reduce((sum,c) => sum + c.y, 0) / focusCues.length
-    } : null;
+    const performanceFocus = relayPerformanceShot(film);
     view = camera.update({ dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
