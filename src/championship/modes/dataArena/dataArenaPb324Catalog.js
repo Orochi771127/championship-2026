@@ -509,22 +509,22 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 640, distance: 560, standOff: 0.85, strikeDelay: 0.16, lungeKnock: 115, reboundSpeed: 120 }),
   // Ingrain: crouching plant windup then 360-degree crooked branching brown roots dig into earth cracks with dust puffs.
   'pb-150': Object.freeze({ type: 'NOVA', windup: 0.25, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
-  // Leaf Blade: a 0.1 s dash straight through the foe, stopping just past it.
-  'pb-159': Object.freeze({ singleDash: true, windup: 0.35, speed: 2600, distance: 560, passThrough: true, lungeKnock: 0, reboundSpeed: 0 }),
-  // ---- Batch 8B: Grass (Leaf Storm, Leech Seed, Magical Leaf, Petal Blizzard, Petal Dance, Razor Leaf, Seed Bomb, Solar Beam)
-  // Leaf Storm: six slow hidden shots 0.15 s apart ride under the funnel (~0.6 s across); the last one lifts the foe.
-  'pb-160': Object.freeze({ type: 'BOLT', speed: 400, windup: 0.7, knockback: 20, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 6, dt: 0.15, marks: true }) }),
-  // Leech Seed: one lobbed seed (~0.3 s), no push.
-  'pb-162': Object.freeze({ type: 'BOLT', speed: 900, windup: 0.1, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
-  // Magical Leaf: six homing-looking leaves 0.1 s apart (~0.3 s across); the last carries the impact frame.
-  'pb-171': Object.freeze({ type: 'BOLT', speed: 1200, windup: 0.7, knockback: 14, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 8, dt: 0.07, marks: true }) }),
-  // Petal Blizzard: the tornado is a hidden shot train (~0.25 s across), four grinds and a burst.
-  'pb-199': Object.freeze({ type: 'BOLT', speed: 1000, windup: 0.45, knockback: 18, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 5, dt: 0.18, marks: true }) }),
-  // Petal Dance: a 0.65 s dance into the foe, four grinds 0.25 s apart and a burst that shoves the foe.
-  'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.5, speed: 420, distance: 580, standOff: 0.1, strikeDelay: 0.05, lungeKnock: 0, reboundSpeed: 0, width: 40,
-    comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.25, share: 0.18 }, { dt: 0.3, share: 0.28, knock: 320 }]) }),
-  // Razor Leaf: about nine leaves 0.1 s apart (~0.2 s across).
-  'pb-223': Object.freeze({ type: 'BOLT', speed: 750, windup: 0.45, knockback: 9, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 12, dt: 0.08, marks: true }) }),
+  // ---- Grass Batch G2 (pb-159, pb-160, pb-162, pb-171, pb-199, pb-200, pb-223) ----
+  // Leaf Blade: glowing blade poise (0.30s) -> blazing pass-through dash stopping just past foe + white HS (grounded).
+  'pb-159': Object.freeze({ singleDash: true, windup: 0.30, speed: 2400, distance: 560, passThrough: true, noLaunch: true, lungeKnock: 110, reboundSpeed: 0 }),
+  // Leaf Storm: twin white ground rings + ascending leaf vortex (0.22s) -> leaf tornado glides & grinds 6 hits -> burst lift.
+  'pb-160': Object.freeze({ type: 'BOLT', speed: 880, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 6, dt: 0.065, marks: true }) }),
+  // Leech Seed: high-arc lobbed brown seed -> triggers hit() sprout + leafy red-thorn cocoon + arched draining vine.
+  'pb-162': Object.freeze({ type: 'BOLT', speed: 860, windup: 0.12, damage: 12, knockback: 0, noHoming: true, pierce: 0, radius: 22 }),
+  // Magical Leaf: falling rainbow leaves + orbiting 6-leaf halo (0.24s) -> curving homing leaves -> clean white HS + crisp starburst.
+  'pb-171': Object.freeze({ type: 'BOLT', speed: 1450, windup: 0.24, knockback: 108, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 6, dt: 0.068, marks: true }) }),
+  // Petal Blizzard: dense crimson-pink petal blizzard column (0.22s) -> glides kicking dust -> 4 grinds -> razor-sharp 8-point starburst.
+  'pb-199': Object.freeze({ type: 'BOLT', speed: 1180, windup: 0.22, knockback: 112, noHoming: true, pierce: 0, radius: 36, burstShots: Object.freeze({ count: 5, dt: 0.08, marks: true }) }),
+  // Petal Dance: dimmed arena + 7-ring inverted pink/blue halo cone -> leaning dance rush -> 4 grinds + big petal burst knockback.
+  'pb-200': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.20, speed: 940, distance: 560, standOff: 0.25, strikeDelay: 0.04, noLaunch: true, lungeKnock: 0, reboundSpeed: 0, width: 44,
+    comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.10, share: 0.28, knock: 340 }]) }),
+  // Razor Leaf: swirling leaves + wind arcs (0.18s) -> 7 bold arcing razor leaves -> massive X-slash finisher + fluttering leaves.
+  'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.065, marks: true }) }),
   // Seed Bomb: four low lobs 0.27 s apart (~0.2 s across); the fourth is the big one.
   'pb-242': Object.freeze({ type: 'BOLT', speed: 700, windup: 0.3, knockback: 45, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 4, dt: 0.27, marks: true }) }),
   // Solar Beam: a hidden carrier timed to the sweep crossing the foe (~0.3 s after firing).

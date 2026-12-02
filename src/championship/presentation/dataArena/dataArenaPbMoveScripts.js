@@ -293,21 +293,14 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-120': { key: 'gigaDrain', pose: { windup: 'cast', release: 'cast' }, strike: { hold: 0.90 }, hideShotShadow: true },
   'pb-122': { key: 'grassyGlide', pose: { windup: 'dash', release: 'melee', holdKey: 0.24 }, dash: { lean: 0.20 }, ready: { lean: 0.12 }, strike: { lean: 0.54, hold: 0.28 }, impactFrame: true, impactStyle: 'black' },
   'pb-150': { key: 'ingrain', pose: { windup: 'charge', release: 'charge', holdKey: 0.42 }, windup: { crouch: 0.28 }, strike: { crouch: 0.12, hold: 0.75, beat: { every: 0.24, amount: 0.08 } } },
-  // Leaf Blade: a light blade at the hand, a 0.1 s dash straight through the foe, stops just past it.
-  'pb-159': { key: 'leafBlade', windup: { lean: 0.08 }, dash: { lean: 0.1 }, strike: { lean: 0.3, hold: 0.4 }, impactFrame: true, impactStyle: 'white' },
-  // ---- grass (batch 8B)
-  // Leaf Storm: stands still while a cone of leaves winds up round it, then a leaf funnel slides to the foe and grinds there.
-  'pb-160': { key: 'leafStorm', strike: { hold: 1.9 }, target: { lift: { height: 46, up: 0.12, hang: 0.08, down: 0.25 }, onFinal: true }, hideShotShadow: true },
-  // Leech Seed: a seed lobbed from the back, the foe wrapped in vines, a sucking vine arcs back to the user.
-  'pb-162': { key: 'leechSeed', strike: { hold: 1.3 }, hideShotShadow: true },
-  // Magical Leaf: leaves fall onto it, it turns to face out with a white-pink glow, then six leaves home in one by one.
-  'pb-171': { key: 'magicalLeaf', windup: { lean: -0.1 }, strike: { hold: 0.6 }, impactFrame: 'final', impactStyle: ['white', 'black'], hideShotShadow: true },
-  // Petal Blizzard: a petal tornado winds up round it, is flung along the ground onto the foe, grinds, and bursts.
-  'pb-199': { key: 'petalBlizzard', strike: { lean: 0.16, hold: 1.2 }, hideShotShadow: true },
-  // Petal Dance: wrapped in a cone of rings it sways and dances into the foe, grinding on top of it; the scene darkens.
-  'pb-200': { key: 'petalDance', dash: { lean: 0.1 }, strike: { hold: 1.1, beat: { every: 0.15, amount: 0.12 } }, dim: 2.0 },
-  // Razor Leaf: a fan of leaves grows on its back and is fired one by one; no recoil.
-  'pb-223': { key: 'razorLeaf', strike: { hold: 0.95 }, hideShotShadow: true },
+  // ---- Grass Batch G2 (pb-159, pb-160, pb-162, pb-171, pb-199, pb-200, pb-223) ----
+  'pb-159': { key: 'leafBlade', pose: { windup: 'charge', release: 'melee', holdKey: 0.26 }, windup: { lean: 0.10 }, dash: { lean: 0.22 }, strike: { lean: 0.34, hold: 0.36 }, impactFrame: true, impactStyle: 'white' },
+  'pb-160': { key: 'leafStorm', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.10 }, strike: { hold: 0.85 }, target: { lift: { height: 52, up: 0.10, hang: 0.12, down: 0.22 }, onFinal: true }, hideShotShadow: true },
+  'pb-162': { key: 'leechSeed', pose: { windup: 'cast', release: 'cast' }, windup: { lean: -0.08 }, strike: { lean: 0.10, hold: 0.88 }, hideShotShadow: true },
+  'pb-171': { key: 'magicalLeaf', pose: { windup: 'charge', release: 'cast' }, windup: { lean: -0.10, hop: 8 }, strike: { hold: 0.65 }, impactFrame: 'final', impactStyle: 'white', hideShotShadow: true },
+  'pb-199': { key: 'petalBlizzard', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.10 }, strike: { lean: 0.20, hold: 0.85 }, hideShotShadow: true },
+  'pb-200': { key: 'petalDance', pose: { windup: 'charge', release: 'special' }, windup: { hop: 6 }, dash: { lean: 0.14 }, strike: { hold: 0.65, beat: { every: 0.10, amount: 0.14 } }, dim: 1.25 },
+  'pb-223': { key: 'razorLeaf', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.08 }, strike: { hold: 0.78, beat: { every: 0.12, amount: 0.05 } }, hideShotShadow: true },
   // Seed Bomb: four low-lobbed seeds 0.27 s apart, a small nod on each throw; the fourth is bigger.
   'pb-242': { key: 'seedBomb', windup: { lean: 0.28 }, strike: { hold: 1.0, beat: { every: 0.27, amount: 0.07 } }, hideShotShadow: true },
   // Solar Beam: a light pillar charges the flower, then a thick beam fired low sweeps up through the foe.
@@ -7563,81 +7556,186 @@ export function createPbMoveScripts(api) {
       }
     },
 
-    // ------------------------------------------------------------------ Leaf Blade (v2 api.px)
+    // ------------------------------------------------------------------ Leaf Blade (pb-159, Grass G2)
+    // Ref grass_LeafBlade_2.jpg: glowing slanted white-emerald energy leaf blade in hand (0.00-0.30s) + pale green aura
+    // -> blazing straight pass-through dash leaving tapered translucent emerald wake ribbon -> WHITE B&W impact frame
+    // -> luminous circular white-green slash ring expanding around target + 16 emerald leaf shards fluttering outward!
     leafBlade: {
-      cast({ follow, angle = 0, windup = 0.35 }) {
+      cast({ follow, angle = 0, windup = 0.30 }) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
-        // A long white light blade at the hand slanting down-forward; the whole body glows pale green for the last 0.1 s.
-        live(Math.max(0.2, windup), (h, t, dt, g) => {
+        live(Math.max(0.20, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const hx = at.x + dir * 14, hy = at.y - 2;
-          g.top.poly([hx, hy - 3, hx + dir * 44, hy + 22, hx + dir * 46, hy + 26, hx - dir * 2, hy + 3]).fill({ color: 0x9af0a0, alpha: 0.95 });
-          g.top.poly([hx, hy - 1, hx + dir * 44, hy + 23, hx - dir * 1, hy + 2]).fill({ color: 0xffffff, alpha: 0.98 });
-          if (h.age > windup - 0.1) g.add.ellipse(Math.round(at.x), Math.round(at.y - 4), 26, 30).fill({ color: 0xb8ffb0, alpha: 0.4 });
+          const hx = at.x + dir * 10, hy = at.y - 4;
+          const len = 34 + 18 * t;
+          // Crisp elongated glowing leaf blade slanting forward-down from hand!
+          if (g.add) {
+            g.add.poly([hx - dir * 4, hy - 6, hx + dir * (len + 6), hy + len * 0.52 + 6, hx + dir * (len + 10), hy + len * 0.52 - 2, hx, hy - 10])
+              .fill({ color: 0x7eff72, alpha: 0.34 });
+          }
+          g.top.poly([hx - dir * 2, hy - 4, hx + dir * len, hy + len * 0.50, hx + dir * (len + 4), hy + len * 0.52 + 3, hx - dir * 4, hy + 4])
+            .fill({ color: 0x4ee848, alpha: 0.94 });
+          g.top.poly([hx, hy - 1.5, hx + dir * len, hy + len * 0.50, hx - dir * 2, hy + 2])
+            .fill({ color: 0xf8fff6, alpha: 0.98 });
+          if (h.age > windup - 0.12 && g.add) {
+            const p = (h.age - (windup - 0.12)) / 0.12;
+            g.add.ellipse(at.x, at.y - 6, 26 + 8 * p, 30 + 6 * p).fill({ color: 0x9cff8e, alpha: 0.32 * p });
+          }
         });
       },
       release({ follow, angle = 0 }) {
-        // The dash leaves a translucent pale green band along its path, fading left to right over ~0.4 s.
-        const c = Math.cos(angle), s2 = Math.sin(angle);
-        live(0.75, (h, t, dt, g) => {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        live(0.58, (h, t, dt, g) => {
           const at = follow?.();
-          if (at) { h.sx ??= at.x; h.sy ??= at.y; if (h.age < 0.3) { h.ex = at.x; h.ey = at.y; } }
+          if (at) { h.sx ??= at.x; h.sy ??= at.y; if (h.age < 0.18) { h.ex = at.x; h.ey = at.y; } }
           if (h.sx === undefined || h.ex === undefined) return;
-          const k = Math.max(0, (h.age - 0.15) / 0.5), mx = h.sx + (h.ex - h.sx) * Math.min(1, k), my = h.sy + (h.ey - h.sy) * Math.min(1, k);
+          const k = Math.max(0, (h.age - 0.10) / 0.42);
           if (k >= 1) return;
-          g.top.poly([mx, my - 26, h.ex, h.ey - 26, h.ex, h.ey + 26, mx, my + 26]).fill({ color: 0x9af0a0, alpha: 0.28 });
-          g.top.poly([h.ex - c * 60, h.ey - 26, h.ex, h.ey - 26, h.ex, h.ey + 26, h.ex - c * 60, h.ey + 26]).fill({ color: 0xc8ffc0, alpha: 0.3 });
+          const mx = h.sx + (h.ex - h.sx) * k, my = h.sy + (h.ey - h.sy) * k;
+          const fa = 1 - k;
+          // Tapered layered horizontal emerald dash wake ribbon fading left-to-right (NO flat solid block)!
+          const baseL = g.under ?? g.top;
+          baseL.poly([mx, my - 10, h.ex, h.ey - 22, h.ex, h.ey + 18, mx, my + 8]).fill({ color: 0x62e858, alpha: 0.28 * fa });
+          if (g.add) {
+            g.add.poly([mx, my - 4, h.ex, h.ey - 12, h.ex, h.ey + 8, mx, my + 4]).fill({ color: 0xc6ffbc, alpha: 0.24 * fa });
+          }
+          // Speed streak lines trailing behind the pass-through slash!
+          for (let i = -1; i <= 1; i++) {
+            g.top.moveTo(mx + dir * (i + 1) * 14, my + i * 11).lineTo(h.ex - dir * 8, h.ey + i * 11)
+              .stroke({ color: i === 0 ? 0xf2ffe8 : 0x6ef05c, width: i === 0 ? 2.6 : 1.6, alpha: 0.65 * fa });
+          }
         });
       },
       hit({ x, y }) {
-        // A white-green round flash (~0.2 s), then a thin white ring of light (~0.15 s), then green leaf bits scattering ~0.3 s.
-        live(0.68, (h, t, dt, g) => {
+        // Luminous white-emerald crescent slash burst -> crisp expanding white circular blade ring -> 16 emerald leaf shards!
+        const shards = Array.from({ length: 16 }, (_, i) => ({
+          ang: (i / 16) * TAU + (i % 2 ? 0.18 : -0.12),
+          spd: 62 + (i % 4) * 24,
+          spin: (i % 2 ? 1 : -1) * (4 + (i % 3) * 2)
+        }));
+        live(0.58, (h, t, dt, g) => {
           const a = h.age;
-          if (a < 0.2) { px.disc(g.top, x, y, 40, 0xb8ffb0, 0.9); px.disc(g.top, x, y, 24, 0xffffff, 0.98); }
-          else if (a < 0.35) bandRing(g.top, x, y, 42, 4, 0xffffff, 0.95 * (1 - (a - 0.2) / 0.15), 0.9);
-          if (a > 0.3) { const k = (a - 0.3) / 0.38; for (let i = 0; i < 12; i++) { const ang = i / 12 * TAU + 0.3, d = 30 + 46 * k; g.top.rect(Math.round(x + Math.cos(ang) * d), Math.round(y + Math.sin(ang) * d * 0.8 + k * 10), 6, 3).fill({ color: i % 2 ? 0x5ad83a : 0x9af07a, alpha: 0.95 * (1 - k) }); } }
+          // 1) Crisp luminous emerald-white burst & sweeping circular blade ring (NO opaque solid circle hiding foe!)
+          if (a < 0.18) {
+            const p = a / 0.18, bf = 1 - p;
+            if (g.add) g.add.circle(x, y - 4, 38 + 18 * p).fill({ color: 0xb6ffac, alpha: 0.40 * bf });
+            g.top.circle(x, y - 4, 24 + 26 * p).stroke({ color: 0x6ef85c, width: 8 * bf + 2, alpha: 0.92 * bf });
+            g.top.circle(x, y - 4, 20 + 24 * p).stroke({ color: 0xffffff, width: 4.5 * bf + 1.5, alpha: 0.98 * bf });
+            px.slash(g.top, x, y - 4, 48, -0.35, 1.8, 12, 0x58ec4c, 0xffffff, 0.96 * bf);
+          } else if (a < 0.36) {
+            // 2) Thin crisp glowing white circular sword-spin ring (ref 3114ms-3253ms)!
+            const p = (a - 0.18) / 0.18, rf = 1 - p;
+            g.top.circle(x, y - 4, 44 + 12 * p).stroke({ color: 0x6ef25c, width: 5.0 * rf, alpha: 0.72 * rf });
+            g.top.circle(x, y - 4, 44 + 12 * p).stroke({ color: 0xffffff, width: 2.8 * rf, alpha: 0.98 * rf });
+          }
+          // 3) 16 vibrant crisp almond emerald leaf bits fluttering outward (ref 3311ms-3411ms)!
+          if (a > 0.14) {
+            const k = Math.min(1, (a - 0.14) / 0.44);
+            const lf = 1 - k * 0.85;
+            for (let i = 0; i < shards.length; i++) {
+              const s = shards[i];
+              const d = 18 + s.spd * k;
+              const lx = x + Math.cos(s.ang) * d;
+              const ly = y - 4 + Math.sin(s.ang) * d * 0.78 + k * k * 24;
+              const rot = s.ang + s.spin * k;
+              const c = Math.cos(rot) * 6.5, sn = Math.sin(rot) * 6.5;
+              g.top.poly([lx - c, ly - sn, lx - sn * 0.45, ly + c * 0.45, lx + c, ly + sn, lx + sn * 0.45, ly - c * 0.45])
+                .fill({ color: i % 2 ? 0x4ae038 : 0x9cf878, alpha: 0.96 * lf })
+                .stroke({ color: 0x165e14, width: 1.1, alpha: 0.88 * lf });
+            }
+          }
         });
       }
     },
 
-    // ------------------------------------------------------------------ Leaf Storm (v2 api.px)
+    // ------------------------------------------------------------------ Leaf Storm (pb-160, Grass G2)
+    // Ref grass_LeafStorm_2.jpg: twin concentric white oval ground rings on g.under + ascending inverted cone of dark-outlined
+    // emerald leaves -> swirling pale-green leaf funnel glides across leaving brown ground dust on g.under -> grinds target
+    // with climbing bright-green rings & final lift -> crisp emerald-white starburst burst + scattering emerald leaves!
     leafStorm: {
-      leaf(g, x, y, ang, sz, color, alpha) { const c = Math.cos(ang) * sz, s2 = Math.sin(ang) * sz; g.top.poly([x - c, y - s2, x - s2 * 0.4, y + c * 0.4, x + c, y + s2, x + s2 * 0.4, y - c * 0.4]).fill({ color, alpha }); },
-      funnel(g, x, y, tall, spin, alpha) {
-        // A pale green funnel (narrow at the ground, wide at the top) with leaf rings running up it and brown dust at the foot.
-        g.top.poly([x - 14, y, x - 46 * tall / 120, y - tall, x + 46 * tall / 120, y - tall, x + 14, y]).fill({ color: 0xb8f0a8, alpha: 0.35 * alpha });
-        for (let r = 0; r < 5; r++) {
-          const u = ((r / 5) + spin * 0.6) % 1, yy = y - tall * u, w = 14 + (46 * tall / 120 - 14) * u;
-          for (let k = 0; k < 6; k++) { const a = spin * 7 + k / 6 * TAU + r; this.leaf(g, x + Math.cos(a) * w, yy + Math.sin(a) * w * 0.25, a, 6, k % 2 ? 0x4ad83a : 0x9af07a, alpha); }
-        }
-        px.puff(g.top, x, y - 4, 16, 0x9a7a5a, 0.6 * alpha);
+      drawLeaf(g, x, y, ang, sz, col, alpha) {
+        const c = Math.cos(ang) * sz, s2 = Math.sin(ang) * sz;
+        g.poly([x - c, y - s2, x - s2 * 0.45, y + c * 0.45, x + c, y + s2, x + s2 * 0.45, y - c * 0.45])
+          .fill({ color: col, alpha }).stroke({ color: 0x145814, width: 1.1, alpha: 0.86 * alpha });
       },
-      cast({ follow, windup = 0.7 }) {
-        // Two thin white ground rings; 20-30 leaves spiral up round the body into an inverted cone, denser and brighter.
-        live(Math.max(0.2, windup), (h, t, dt, g) => {
+      drawFunnel(g, x, y, tall, spin, alpha) {
+        if (alpha <= 0.02) return;
+        const baseL = g.under ?? g.top;
+        const topW = 48 * (tall / 120), botW = 16;
+        // Translucent emerald wind funnel body + climbing bright-green horizontal wind rings!
+        g.top.poly([x - botW, y, x - topW, y - tall, x + topW, y - tall, x + botW, y]).fill({ color: 0x7ef26c, alpha: 0.24 * alpha });
+        if (g.add) g.add.poly([x - botW * 0.7, y, x - topW * 0.75, y - tall, x + topW * 0.75, y - tall, x + botW * 0.7, y]).fill({ color: 0xc2ffb0, alpha: 0.18 * alpha });
+        for (let r = 0; r < 5; r++) {
+          const u = ((r / 5) + spin * 0.75) % 1;
+          const yy = y - tall * u;
+          const w = botW + (topW - botW) * u;
+          g.top.ellipse(x, yy, w, w * 0.26).stroke({ color: r % 2 ? 0xa8ff8c : 0x4ae038, width: 2.2, alpha: 0.72 * alpha });
+          for (let k = 0; k < 6; k++) {
+            const a = spin * 8 + (k / 6) * TAU + r * 1.1;
+            this.drawLeaf(g.top, x + Math.cos(a) * w, yy + Math.sin(a) * w * 0.26, a + 0.6, 6.5, k % 2 ? 0x3ad834 : 0x8ef86a, alpha);
+          }
+        }
+        // Swirling warm brown dust swirl at funnel foot strictly on g.under!
+        px.puff(baseL, x, y - 2, 18, 0x8e7050, 0.62 * alpha);
+      },
+      cast({ follow, windup = 0.24 }) {
+        live(Math.max(0.18, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
+          const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
-          bandRing(g.top, at.x, fy, 40, 2, 0xffffff, 0.85); bandRing(g.top, at.x, fy, 64, 2, 0xffffff, 0.85);
-          const n = Math.round(10 + 18 * t);
-          for (let k = 0; k < n; k++) { const u = ((k / n) + h.age * 0.8) % 1, a = h.age * 6 + k * 2.4, w = 18 + 44 * u; this.leaf(g, at.x + Math.cos(a) * w, fy - 10 - u * 110 + Math.sin(a) * w * 0.2, a, 5, k % 2 ? 0x4ad83a : 0xb8ff9a, 0.95); }
+          // Two crisp concentric white oval rings cleanly on g.under (ref 2909ms-3610ms)!
+          baseL.ellipse(at.x, fy, 34 + 6 * t, 14 + 3 * t).stroke({ color: 0xffffff, width: 2.4, alpha: 0.90 });
+          baseL.ellipse(at.x, fy, 56 + 10 * t, 24 + 4 * t).stroke({ color: 0xffffff, width: 2.0, alpha: 0.82 });
+          const n = Math.round(14 + 16 * t);
+          for (let k = 0; k < n; k++) {
+            const u = ((k / n) + h.age * 1.5) % 1;
+            const a = h.age * 9 + k * 2.3;
+            const w = 18 + 44 * u;
+            this.drawLeaf(g.top, at.x + Math.cos(a) * w, fy - 8 - u * 105 + Math.sin(a) * w * 0.24, a, 6.0, k % 2 ? 0x3ed834 : 0x9cf87a, 0.96);
+          }
         });
       },
       release({ follow, foe }) {
         if (this._busy) return;
         this._busy = true; this._fin = null; this._clock = 0;
         const at0 = follow?.(), fo0 = foe?.(); if (!at0 || !fo0) { this._busy = false; return; }
-        const sx = at0.x + 40, sy = (at0.footY ?? (at0.y + 22)) + 2, travel = 0.6;
-        live(2.4, (h, t, dt, g) => {
-          this._clock = h.age; if (h.age > h.life - 0.05) this._busy = false;
-          const fo = foe?.() ?? fo0, ex = fo.x, ey = (fo.footY ?? (fo.y + 22)) + 2, fin = this._fin;
-          const u = Math.min(1, h.age / travel), x = sx + (ex - sx) * u, y = sy + (ey - sy) * u, tall = 110 + 40 * u;
-          if (fin == null || h.age - fin < 0.02) this.funnel(g, x, y, tall, h.age * 2.2, 1);
-          for (let i = 0; i < 5; i++) { const v = (i + 0.5) / 5, b = h.age - v * travel; if (b > 0 && b < 0.5) px.puff(g.top, sx + (ex - sx) * v, sy + (ey - sy) * v - 4, 14, 0x9a7a5a, 0.55 * (1 - b / 0.5)); }
+        const sx = at0.x + 34, sy = (at0.footY ?? (at0.y + 22)) + 2;
+        const travel = 0.28;
+        live(1.25, (h, t, dt, g) => {
+          this._clock = h.age;
+          if (h.age > h.life - 0.05) this._busy = false;
+          const baseL = g.under ?? g.top;
+          const fo = foe?.() ?? fo0, ex = fo.x, ey = (fo.footY ?? (fo.y + 22)) + 2;
+          const fin = this._fin;
+          const u = Math.min(1, h.age / travel);
+          const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u;
+          const tall = 104 + 46 * u;
+          if (fin == null || h.age - fin < 0.02) {
+            this.drawFunnel(g, x, y, tall, h.age * 2.8, 1);
+          }
+          // Trailing brown dust puffs along funnel ground path on g.under (ref 3711ms-4163ms)!
+          for (let i = 0; i < 5; i++) {
+            const v = (i + 0.4) / 5;
+            const b = h.age - v * travel;
+            if (b > 0 && b < 0.45) {
+              px.puff(baseL, sx + (ex - sx) * v, sy + (ey - sy) * v - 2, 15, 0x8e7050, 0.56 * (1 - b / 0.45));
+            }
+          }
           if (fin != null) {
             const b = h.age - fin;
-            if (b < 0.15) { px.disc(g.top, ex, ey - 50, 46, 0xb8ffb0, 0.9); px.disc(g.top, ex, ey - 50, 26, 0xffffff, 0.95); }
-            if (b < 0.6) for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, d = 30 + b * 160; this.leaf(g, ex + Math.cos(a) * d, ey - 50 + Math.sin(a) * d * 0.8 + b * b * 120, a + b * 9, 6, k % 2 ? 0x4ad83a : 0x9af07a, 0.95 * (1 - b / 0.6)); }
-            if (b < 0.6) px.puff(g.top, ex, ey - 6, 22, 0x9a7a5a, 0.6 * (1 - b / 0.6));
+            if (b < 0.16) {
+              const bf = 1 - b / 0.16;
+              if (g.add) g.add.circle(ex, ey - 46, 48 * (0.7 + 0.4 * (1 - bf))).fill({ color: 0xc8ffbc, alpha: 0.40 * bf });
+              spiky(g.top, ex, ey - 46, 52, 10, 0x4ae83c, 0.96 * bf, 0.4);
+              spiky(g.top, ex, ey - 46, 26, 10, 0xf6fff2, 0.98 * bf, 0.7);
+            }
+            if (b < 0.42) {
+              const p = b / 0.42;
+              for (let k = 0; k < 20; k++) {
+                const a = (k / 20) * TAU + 0.2, d = 22 + p * 98;
+                this.drawLeaf(g.top, ex + Math.cos(a) * d, ey - 46 + Math.sin(a) * d * 0.78 + p * p * 46, a + p * 8, 6.8, k % 2 ? 0x3ad834 : 0x9cf878, 0.96 * (1 - p));
+              }
+              px.puff(baseL, ex, ey - 2, 22, 0x8e7050, 0.54 * (1 - p));
+            }
           }
         });
       },
@@ -7645,129 +7743,289 @@ export function createPbMoveScripts(api) {
       hit({ final }) { if (final && this._fin == null) this._fin = this._clock ?? 0; }
     },
 
-    // ------------------------------------------------------------------ Leech Seed (v2 api.px)
+    // ------------------------------------------------------------------ Leech Seed (pb-162, Grass G2)
+    // Ref grass_LeechSeed_2.jpg: green launch glint -> high-arc lobbed brown seed -> bright-green sprout starburst ->
+    // organic leafy green cocoon with criss-crossing curved red thorny vines tightly wrapping foe -> bold arched
+    // dark-outlined emerald sucking vine connecting foe back to caster with 3 pulsing crimson-pink nodes (NO fake '+')!
     leechSeed: {
-      cast({ follow }) { live(0.08, (h, t, dt, g) => { const at = follow?.(); if (at) spiky(g.top, at.x - 6, at.y - 30, 14, 8, 0x8aff5a, 0.95, 0.3); }); },
+      cast({ follow }) {
+        live(0.12, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          spiky(g.top, at.x - 4, at.y - 24, 20 * (1 - t * 0.4), 8, 0x62f042, 0.96 * (1 - t * 0.5), 0.3);
+          spiky(g.top, at.x - 4, at.y - 24, 9 * (1 - t * 0.4), 8, 0xf4ffe8, 0.98 * (1 - t * 0.5), 0.6);
+        });
+      },
       release({ follow, foe }) { this._follow = follow; this._foe = foe; },
       projectile({ follow }) {
-        live(0.45, (h, t, dt, g) => {
+        live(0.40, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          const u = Math.min(1, h.age / 0.3), lift = Math.sin(u * Math.PI) * 90, y = at.y - lift;
-          h.trail = (h.trail ?? []).concat([[at.x, y]]).slice(-5);
-          for (let i = 1; i < h.trail.length; i++) { const [ax, ay] = h.trail[i - 1], [bx, by] = h.trail[i]; g.top.poly([ax, ay - 1, bx, by - 1.5, bx, by + 1.5, ax, ay + 1]).fill({ color: 0x9af07a, alpha: 0.45 }); }
-          g.top.ellipse(Math.round(at.x), Math.round(y), 7, 5).fill({ color: 0x4a2a10, alpha: 1 });
-          g.top.rect(Math.round(at.x - 3), Math.round(y - 3), 3, 2).fill({ color: 0xc8a070, alpha: 1 });
+          const u = Math.min(1, h.age / 0.27);
+          const lift = Math.sin(u * Math.PI) * 92;
+          const y = at.y - lift;
+          h.trail = (h.trail ?? []).concat([[at.x, y]]).slice(-6);
+          for (let i = 1; i < h.trail.length; i++) {
+            const [ax, ay] = h.trail[i - 1], [bx, by] = h.trail[i];
+            g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x8cf46c, width: 2.2 * (i / h.trail.length), alpha: 0.55 });
+          }
+          // Plump dark-outlined brown oval seed with warm specular glint!
+          g.top.ellipse(at.x, y, 8.5, 6.2).fill({ color: 0x7c481c, alpha: 1 }).stroke({ color: 0x2a1406, width: 2.0, alpha: 0.98 });
+          g.top.ellipse(at.x - 2.5, y - 2.0, 3.2, 1.8).fill({ color: 0xe6c082, alpha: 0.94 });
         });
       },
       hit({ x, y }) {
         const foe = this._foe, me = this._follow;
-        // The seed sprouts with a green sparkle burst; thin criss-crossing vines with red knots lie over the (still visible) foe
-        // for ~4.5 s; a sucking vine arcs to the user with three pulsing pink-red nodes; a "+" heal pulse on the user at the end.
-        live(4.6, (h, t, dt, g) => {
+        live(3.8, (h, t, dt, g) => {
           const fo = foe?.() ?? { x, y }, at = me?.();
-          if (h.age < 0.18) { const k = h.age / 0.18; spiky(g.top, fo.x, fo.y, 34, 10, 0x6af03a, 0.95 * (1 - k * 0.5), 0.2); spiky(g.top, fo.x, fo.y, 14, 10, 0xffffff, 0.95, 0.4); for (let i = 0; i < 6; i++) star4(g.top, fo.x + Math.cos(i) * (20 + 30 * k), fo.y + Math.sin(i) * (16 + 24 * k), 4, 0xc8ffb0, 0.95 * (1 - k)); }
-          const k = Math.min(1, h.age / 0.12), f = h.age < 4.3 ? 1 : 1 - (h.age - 4.3) / 0.3;
-          const lines = [[-0.9, 2.3], [0.7, -2.4], [1.6, 4.4], [-2.2, 0.4], [2.6, -0.6]];
-          for (let i = 0; i < lines.length; i++) {
-            const [a1, a2] = lines[i], x1 = fo.x + Math.cos(a1) * 30 * k, y1 = fo.y + Math.sin(a1) * 28 * k, x2 = fo.x + Math.cos(a2) * 30 * k, y2 = fo.y + Math.sin(a2) * 28 * k;
-            g.top.poly([x1, y1 - 2, x2, y2 - 2, x2, y2 + 2, x1, y1 + 2]).fill({ color: 0x1a6a1a, alpha: f });
-            g.top.poly([x1, y1 - 1, x2, y2 - 1, x2, y2 + 1, x1, y1 + 1]).fill({ color: 0x5ad83a, alpha: f });
-            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; g.top.rect(Math.round(mx - 2), Math.round(my - 2), 4, 4).fill({ color: 0xd0203a, alpha: f });
-            g.top.poly([mx + 3, my - 1, mx + 9, my - 6, mx + 7, my]).fill({ color: 0x3ac83a, alpha: f });
+          // 1) Crisp bright-green spiky sprout burst on landing (0.00-0.16s, ref 3458ms)!
+          if (h.age < 0.16) {
+            const p = h.age / 0.16, bf = 1 - p;
+            spiky(g.top, fo.x, fo.y - 4, 40 * (0.7 + 0.4 * p), 10, 0x52e838, 0.96 * bf, 0.2);
+            spiky(g.top, fo.x, fo.y - 4, 18 * (0.7 + 0.4 * p), 10, 0xf6fff0, 0.98 * bf, 0.5);
           }
-          if (at && h.age > 0.2 && h.age < 1.25) {
-            const vf = h.age < 1.1 ? 1 : 1 - (h.age - 1.1) / 0.15, pts = [];
-            for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([fo.x + (at.x - fo.x) * u, fo.y + (at.y - fo.y) * u - Math.sin(u * Math.PI) * 34]); }
-            for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; g.top.poly([ax, ay - 3.5, bx, by - 3.5, bx, by + 3.5, ax, ay + 3.5]).fill({ color: 0x1a6a1a, alpha: vf }); g.top.poly([ax, ay - 2, bx, by - 2, bx, by + 2, ax, ay + 2]).fill({ color: 0x6ae04a, alpha: vf }); }
-            for (const i of [3, 6, 9]) { const [nx, ny] = pts[i], pulse = 0.5 + 0.5 * Math.sin(h.age * 14 - i); px.disc(g.top, nx, ny, 8 + 5 * pulse, 0xff8ac8, 0.55 * pulse * vf); px.disc(g.top, nx, ny, 4.5, 0xd0203a, vf); }
-            px.disc(g.top, at.x, at.y - 8, 10, 0xff9ad8, 0.6 * vf);
+          // 2) Organic leafy emerald vine-cocoon + curved criss-crossing crimson thorny bands wrapping foe (ref 3557ms-4659ms)!
+          const k = Math.min(1, h.age / 0.12);
+          const f = h.age < 3.4 ? 1 : Math.max(0, 1 - (h.age - 3.4) / 0.4);
+          const bands = [[-22, -16, 22, 14, -8], [22, -14, -20, 16, 8], [-24, 2, 24, -4, -10], [-14, -22, 16, 20, 9]];
+          for (let i = 0; i < bands.length; i++) {
+            const [x1, y1, x2, y2, bow] = bands[i];
+            const ax = fo.x + x1 * k, ay = fo.y - 4 + y1 * k;
+            const bx = fo.x + x2 * k, by = fo.y - 4 + y2 * k;
+            const mx = (ax + bx) * 0.5 + bow * 0.5, my = (ay + by) * 0.5 + bow;
+            g.top.moveTo(ax, ay).lineTo(mx, my).lineTo(bx, by).stroke({ color: 0x144e14, width: 6.2, alpha: 0.94 * f });
+            g.top.moveTo(ax, ay).lineTo(mx, my).lineTo(bx, by).stroke({ color: 0x3ec836, width: 3.4, alpha: 0.96 * f });
+            // Leaf sprouts along cocoon!
+            g.top.poly([mx, my, mx + (i % 2 ? 9 : -9), my - 6, mx + (i % 2 ? 12 : -12), my + 2, mx + (i % 2 ? 3 : -3), my + 4])
+              .fill({ color: 0x4ee03e, alpha: 0.96 * f }).stroke({ color: 0x124c14, width: 1.2, alpha: 0.92 * f });
           }
-          if (at && h.age > 1.1 && h.age < 1.7) {
-            const q = (h.age - 1.1) / 0.6, qf = 1 - q, py0 = at.y - 50 - 14 * q;
-            g.top.ellipse(Math.round(at.x), Math.round(at.y - 6), 24, 28).fill({ color: 0xffffff, alpha: 0.3 * qf });
-            g.top.rect(Math.round(at.x - 8), Math.round(py0 - 2), 16, 5).fill({ color: 0x1a8a2a, alpha: qf }); g.top.rect(Math.round(at.x - 2), Math.round(py0 - 8), 5, 16).fill({ color: 0x1a8a2a, alpha: qf });
-            g.top.rect(Math.round(at.x - 6), Math.round(py0 - 1), 12, 2).fill({ color: 0x8af07a, alpha: qf }); g.top.rect(Math.round(at.x - 1), Math.round(py0 - 6), 2, 12).fill({ color: 0x8af07a, alpha: qf });
+          // Criss-crossing red thorn accents over the green vine wrap!
+          for (const [x1, y1, x2, y2] of [[-18, -10, 18, 12], [18, -12, -16, 12]]) {
+            g.top.moveTo(fo.x + x1 * k, fo.y - 4 + y1 * k).lineTo(fo.x + x2 * k, fo.y - 4 + y2 * k)
+              .stroke({ color: 0xd82848, width: 2.2, alpha: 0.92 * f });
+          }
+          // 3) Bold upward-arching dark-outlined bright-green sucking vine from foe back to caster with 3 pulsing red-pink nodes (ref 3758ms-4659ms)!
+          if (at && h.age > 0.14 && h.age < 1.15) {
+            const vf = h.age < 0.95 ? 1 : Math.max(0, 1 - (h.age - 0.95) / 0.20);
+            const pts = [];
+            for (let i = 0; i <= 14; i++) {
+              const u = i / 14;
+              const px0 = fo.x + (at.x - fo.x) * u;
+              const py0 = (fo.y - 8) + ((at.y - 8) - (fo.y - 8)) * u - Math.sin(u * Math.PI) * 38;
+              pts.push([px0, py0]);
+            }
+            for (let i = 1; i < pts.length; i++) {
+              const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+              g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x165214, width: 7.4, alpha: 0.96 * vf });
+              g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x5ee644, width: 4.2, alpha: 0.98 * vf });
+            }
+            // 3 fixed crimson nodes pulsing with soft pink vitality glow along the arch (nutrient flow toward caster)!
+            for (let idx = 0; idx < 3; idx++) {
+              const [nx, ny] = pts[3 + idx * 4];
+              const pulse = 0.55 + 0.45 * Math.sin(h.age * 16 - idx * 1.4);
+              if (g.add) g.add.circle(nx, ny, 10 + 6 * pulse).fill({ color: 0xff7ac4, alpha: 0.42 * pulse * vf });
+              g.top.circle(nx, ny, 5.2).fill({ color: 0xe0284c, alpha: 0.98 * vf }).stroke({ color: 0xfff0f6, width: 1.5, alpha: 0.9 * vf });
+            }
+            // Soft pink nutrient arrival shimmer on caster's chest (NO fake '+' sign!)
+            if (g.add) g.add.circle(at.x, at.y - 8, 16).fill({ color: 0xff8ad0, alpha: 0.34 * vf });
+            star4(g.top, at.x, at.y - 8, 7, 0xffd8ee, 0.92 * vf);
           }
         });
       }
     },
 
-    // ------------------------------------------------------------------ Magical Leaf (v2 api.px)
+    // ------------------------------------------------------------------ Magical Leaf (pb-171, Grass G2)
+    // Ref grass_MagicalLeaf_2.jpg: falling rainbow-rimmed emerald almond leaves + pink-yellow overhead star -> 6 glowing
+    // rainbow-rimmed leaves orbit horizontally around caster -> crisp thin lime lock-on laser line + 6 spinning leaves
+    // home onto target leaving crossed X-leaves -> WHITE -> BLACK B&W impact frame + huge emerald-white starburst!
     magicalLeaf: {
-      leaf(g, x, y, ang, alpha, rim, sc = 1) {
+      drawRainbowLeaf(g, x, y, ang, rim, sc = 1, alpha = 1) {
         const c = Math.cos(ang), s2 = Math.sin(ang);
         const P = (r, w) => [x - c * r * sc, y - s2 * r * sc, x - s2 * w * sc, y + c * w * sc, x + c * r * sc, y + s2 * r * sc, x + s2 * w * sc, y - c * w * sc];
-        g.top.poly(P(17, 8)).fill({ color: rim, alpha: alpha * 0.9 });
-        g.top.poly(P(14, 6)).fill({ color: 0x3ad83a, alpha });
-        g.top.poly([x - c * 11 * sc, y - s2 * 11 * sc - 0.8, x + c * 11 * sc, y + s2 * 11 * sc - 0.8, x + c * 11 * sc, y + s2 * 11 * sc + 0.8, x - c * 11 * sc, y - s2 * 11 * sc + 0.8]).fill({ color: 0xc8ffb0, alpha });
+        g.poly(P(16, 8.2)).fill({ color: rim, alpha: 0.92 * alpha });
+        g.poly(P(12.5, 5.8)).fill({ color: 0x36d63c, alpha });
+        g.moveTo(x - c * 9 * sc, y - s2 * 9 * sc).lineTo(x + c * 9 * sc, y + s2 * 9 * sc).stroke({ color: 0xd8ffc0, width: 1.8 * sc, alpha });
       },
-      cast({ follow, windup = 0.7 }) {
-        const rims = [0x6ab0ff, 0xb07aff, 0xff8ad8, 0xffe070];
-        // Big leaves drop in a column onto it; a pink-yellow star pops over the head; a tight ring of eight big glowing,
-        // rainbow-rimmed leaves turns round its whole body, sparkles round them.
-        live(Math.max(0.3, windup + 0.05), (h, t, dt, g) => {
+      cast({ follow, windup = 0.28 }) {
+        const rims = [0x58b8ff, 0xb876ff, 0xff78d4, 0xffe466];
+        live(Math.max(0.20, windup + 0.04), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const a = h.age;
-          if (a < 0.4) for (let k = 0; k < 3; k++) { const u = ((a / 0.4) + k / 3) % 1; this.leaf(g, at.x + Math.sin(u * 9) * 6, at.y - 110 + u * 80, 1.2 + u * 3, 0.95, rims[k % 4], 1.6); }
-          if (a > 0.38 && a < 0.48) { star4(g.top, at.x, at.y - 54, 16, 0xff9ad8, 0.95); star4(g.top, at.x, at.y - 54, 8, 0xfff070, 0.95); }
-          if (a > 0.2) for (let k = 0; k < 8; k++) { const ang = a * 3 + k / 8 * TAU, ox = Math.cos(ang) * 52, oy = Math.sin(ang) * 26; px.disc(g.top, at.x + ox, at.y - 4 + oy, 16, 0xd8ffd0, 0.3); this.leaf(g, at.x + ox, at.y - 4 + oy, ang * 2, 0.98, rims[k % 4], 1.5); if (k % 2) star4(g.top, at.x + ox + 14, at.y - 18 + oy, 4, 0xffffff, 0.9); }
+          // 1) Falling rainbow leaves from above onto caster (0.00-0.14s)!
+          if (a < 0.16) {
+            for (let k = 0; k < 3; k++) {
+              const u = ((a / 0.16) + k / 3) % 1;
+              this.drawRainbowLeaf(g.top, at.x + Math.sin(u * 8 + k) * 10, at.y - 95 + u * 75, 1.2 + u * 3, rims[k % 4], 1.25, 0.96);
+            }
+          }
+          // 2) Pink-yellow overhead activation star + soft white-pink caster aura!
+          if (a > 0.10 && a < 0.24) {
+            star4(g.top, at.x, at.y - 48, 16, 0xff8ad8, 0.96);
+            star4(g.top, at.x, at.y - 48, 8, 0xfff070, 0.98);
+            if (g.add) g.add.ellipse(at.x, at.y - 4, 30, 32).fill({ color: 0xffe0f6, alpha: 0.26 });
+          }
+          // 3) Horizontal orbiting ring of 6 vivid rainbow-rimmed almond emerald leaves + sparkles!
+          if (a > 0.06) {
+            const rf = Math.min(1, (a - 0.06) / 0.08);
+            for (let k = 0; k < 6; k++) {
+              const ang = a * 5.2 + (k / 6) * TAU;
+              const ox = Math.cos(ang) * 48 * rf, oy = Math.sin(ang) * 22 * rf;
+              if (g.add) g.add.circle(at.x + ox, at.y - 6 + oy, 14).fill({ color: rims[k % 4], alpha: 0.24 });
+              this.drawRainbowLeaf(g.top, at.x + ox, at.y - 6 + oy, ang + Math.PI * 0.5, rims[k % 4], 1.22, 0.98);
+              if (k % 2 === 0) star4(g.top, at.x + ox + 10, at.y - 14 + oy, 4.2, 0xffffff, 0.92);
+            }
+          }
         });
       },
       release({ follow, foe }) {
         if (this._busy) return;
         this._busy = true; this._n = 0;
-        live(0.6, (h, t, dt, g) => {
+        // Soft, subtly fading pale-lime homing sight-line (NO rigid thick horizontal laser wire!).
+        live(0.42, (h, t, dt, g) => {
           if (h.age > h.life - 0.05) this._busy = false;
           const at = follow?.(), fo = foe?.(); if (!at || !fo) return;
-          for (const o of [-8, 0, 8]) g.top.poly([at.x, at.y - 1 + o, fo.x, fo.y - 1 + o * 0.3, fo.x, fo.y + 1 + o * 0.3, at.x, at.y + 1 + o]).fill({ color: 0x8aff6a, alpha: o ? 0.5 : 0.95 });
+          const fa = (1 - t) * 0.55;
+          g.top.moveTo(at.x + 14, at.y - 6).lineTo(fo.x - 12, fo.y - 6).stroke({ color: 0x8ef878, width: 1.5, alpha: fa });
         });
       },
       projectile({ follow }) {
-        const rims = [0x6ab0ff, 0xb07aff, 0xff8ad8, 0xffe070], rim = rims[(this._n = (this._n ?? 0) + 1) % 4], wob = (this._n % 3 - 1) * 10;
-        live(0.5, (h, t, dt, g) => {
+        const rims = [0x58b8ff, 0xb876ff, 0xff78d4, 0xffe466];
+        const idx = (this._n = (this._n ?? 0) + 1);
+        const rim = rims[idx % 4];
+        // Alternate curved upper & lower weaving homing arcs around centerline (ref 2856ms-3221ms)!
+        const arcSign = idx % 2 === 0 ? -1 : 1;
+        const arcAmp = 24 + (idx % 3) * 10;
+        live(0.36, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          this.leaf(g, at.x, at.y + wob, h.age * 22, 1, rim, 1.6);
-          star4(g.top, at.x - 16, at.y + wob - 14, 4, 0xffffff, 0.9);
+          const curveY = Math.sin(Math.min(1, h.age / 0.17) * Math.PI) * arcAmp * arcSign;
+          const ly = at.y - 8 + curveY;
+          if (g.add) g.add.circle(at.x, ly, 16).fill({ color: rim, alpha: 0.28 });
+          this.drawRainbowLeaf(g.top, at.x, ly, h.age * 24, rim, 1.32, 1);
+          star4(g.top, at.x - 14, ly - 8, 4.4, 0xffffff, 0.94);
         });
       },
       hit({ x, y, final }) {
-        if (!final) { live(0.2, (h, t, dt, g) => { this.leaf(g, x, y, 0.8, 0.95, 0x6ab0ff, 1.5); this.leaf(g, x, y, -0.8, 0.95, 0xff8ad8, 1.5); g.top.poly([x - 26, y - 22, x - 22, y - 26, x + 26, y + 22, x + 22, y + 26]).fill({ color: 0xffffff, alpha: 0.9 * (1 - t) }); }); return; }
-        live(0.55, (h, t, dt, g) => { const f = h.age < 0.25 ? 1 : 1 - (h.age - 0.25) / 0.3, k = Math.min(1, h.age / 0.08); px.disc(g.top, x, y, 80 * k, 0xe8ffe8, 0.45 * f); spiky(g.top, x, y, 62 * k, 13, 0x5ae04a, 0.95 * f, 0.2); spiky(g.top, x, y, 30 * k, 13, 0xffffff, 0.95 * f, 0.5); });
+        if (!final) {
+          // Crossed X-shaped emerald leaves pinning onto target on hits 1-5 (ref 3004ms-3318ms)!
+          live(0.22, (h, t, dt, g) => {
+            const f = 1 - t * 0.55;
+            this.drawRainbowLeaf(g.top, x, y - 6, 0.78, 0x58b8ff, 1.42, f);
+            this.drawRainbowLeaf(g.top, x, y - 6, -0.78, 0xff78d4, 1.42, f);
+            px.slash(g.top, x, y - 6, 36, 0.75, 0.95, 7, 0x9cff8a, 0xffffff, 0.92 * (1 - t));
+          });
+          return;
+        }
+        // Delay 0.06s so crisp giant 13-spike emerald-white starburst blooms right AFTER white HS clears on normal arena (ref 3660ms)!
+        live(0.46, (h, t, dt, g) => {
+          if (h.age < 0.06) return;
+          const p = (h.age - 0.06) / 0.40;
+          const f = 1 - p * 0.85;
+          const sc = 0.85 + 0.35 * Math.min(1, p * 3.5);
+          if (g.add) g.add.circle(x, y - 6, 68 * sc).fill({ color: 0xb8ffac, alpha: 0.42 * f });
+          spiky(g.top, x, y - 6, 74 * sc, 13, 0x24b828, 0.98 * f, 0.2);
+          spiky(g.top, x, y - 6, 56 * sc, 13, 0x6ef852, 0.98 * f, 0.35);
+          spiky(g.top, x, y - 6, 32 * sc, 13, 0xffffff, 0.98 * f, 0.5);
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * TAU + p * 0.8;
+            star4(g.top, x + Math.cos(a) * (34 + 42 * p), y - 6 + Math.sin(a) * (28 + 34 * p), 5.5 * f, 0xe8ffd8, 0.94 * f);
+          }
+        });
       }
     },
 
-    // ------------------------------------------------------------------ Petal Blizzard (v2 api.px)
+    // ------------------------------------------------------------------ Petal Blizzard (pb-199, Grass G2 R2)
+    // Ref grass_PetalBlizzard_2.jpg: MASSIVE dense vibrant crimson-pink petal blizzard cylinder (105 bold dark-edged petals
+    // + pink mist column + layered rings) -> glides kicking brown ground dust -> grinds target -> razor-sharp dark-outlined
+    // giant 8-point pink-white starburst + lush petal fountain & twin bold pink g.under shockwave rings!
     petalBlizzard: {
-      tornado(g, x, y, w, tall, spin, lean, alpha) {
-        // A dense column of big pink-to-crimson petals (thick enough to hide a body) over a pink ground ring.
-        bandRing(g.top, x, y, w * 0.6, 5, 0xff6aaa, 0.9 * alpha);
-        const cols = [0xff5a9a, 0xd0204a, 0xff9ac8, 0xff7ab0, 0xffe0f0];
-        for (let k = 0; k < 64; k++) {
-          const u = ((k * 0.0731) + spin * 0.3) % 1, a = spin * 6 + k * 2.399, yy = y - tall * u, xx = x + Math.cos(a) * w * 0.48 * (0.7 + 0.3 * Math.sin(k)) + lean * u * tall * 0.3;
-          const c = Math.cos(a * 1.7) * 7, s2 = Math.sin(a * 1.7) * 4;
-          g.top.poly([xx - c, yy + Math.sin(a) * w * 0.12 - s2, xx + s2, yy + Math.sin(a) * w * 0.12 + c * 0.4, xx + c, yy + Math.sin(a) * w * 0.12 + s2, xx - s2, yy + Math.sin(a) * w * 0.12 - c * 0.4]).fill({ color: cols[k % 5], alpha });
+      drawTornado(g, x, y, w, tall, spin, lean, alpha) {
+        if (alpha <= 0.02) return;
+        const baseL = g.under ?? g.top;
+        // Soft translucent pink vortex mist core so column reads with unmistakable solid volume!
+        g.top.poly([x - w * 0.46, y, x - w * 0.54 + lean * tall * 0.28, y - tall, x + w * 0.54 + lean * tall * 0.28, y - tall, x + w * 0.46, y])
+          .fill({ color: 0xff6cb4, alpha: 0.22 * alpha });
+        baseL.ellipse(x, y, w * 0.62, w * 0.26).stroke({ color: 0xff4ca0, width: 4.0, alpha: 0.96 * alpha });
+        g.top.ellipse(x + lean * tall * 0.12, y - tall * 0.34, w * 0.52, w * 0.19).stroke({ color: 0xff7ac0, width: 2.6, alpha: 0.82 * alpha });
+        g.top.ellipse(x + lean * tall * 0.22, y - tall * 0.72, w * 0.55, w * 0.20).stroke({ color: 0xffa6d8, width: 2.2, alpha: 0.78 * alpha });
+        const cols = [0xff3a8e, 0xc81246, 0xff76b8, 0xe82464, 0xffd2ea];
+        for (let k = 0; k < 105; k++) {
+          const u = ((k * 0.0617) + spin * 0.38) % 1;
+          const a = spin * 8.2 + k * 2.399;
+          const yy = y - tall * u;
+          const xx = x + Math.cos(a) * w * 0.52 * (0.55 + 0.45 * Math.sin(k * 1.7)) + lean * u * tall * 0.30;
+          const c = Math.cos(a * 1.7 + k) * 9.8, s2 = Math.sin(a * 1.7 + k) * 5.6;
+          g.top.poly([xx - c, yy + Math.sin(a) * w * 0.14 - s2, xx + s2, yy + Math.sin(a) * w * 0.14 + c * 0.48, xx + c, yy + Math.sin(a) * w * 0.14 + s2, xx - s2, yy + Math.sin(a) * w * 0.14 - c * 0.48])
+            .fill({ color: cols[k % 5], alpha }).stroke({ color: 0x620822, width: 1.3, alpha: 0.88 * alpha });
         }
-        bandRing(g.top, x + lean * tall * 0.15, y - tall * 0.5, w * 0.5, 3, 0xff8ac0, 0.7 * alpha);
       },
-      cast({ follow, windup = 0.45 }) {
-        live(Math.max(0.2, windup), (h, t, dt, g) => { const at = follow?.(); if (!at) return; g.top.ellipse(Math.round(at.x), Math.round(at.y - 4), 26, 30).fill({ color: 0xff9ac8, alpha: 0.35 * t }); this.tornado(g, at.x, (at.footY ?? (at.y + 22)) + 2, 96, 130, h.age * 2, 0, 0.4 + 0.6 * t); });
+      cast({ follow, windup = 0.22 }) {
+        live(Math.max(0.18, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          if (g.add) g.add.ellipse(at.x, at.y - 6, 32, 36).fill({ color: 0xff7ac0, alpha: 0.26 * t });
+          this.drawTornado(g, at.x, (at.footY ?? (at.y + 22)) + 2, 102, 134, h.age * 2.5, 0, 0.55 + 0.45 * t);
+        });
       },
       release({ follow, foe, angle = 0 }) {
         if (this._busy) return;
         this._busy = true; this._fin = null; this._clock = 0;
         const at0 = follow?.(), fo0 = foe?.(); if (!at0 || !fo0) { this._busy = false; return; }
         const sx = at0.x, sy = (at0.footY ?? (at0.y + 22)) + 2, dir = Math.cos(angle) >= 0 ? 1 : -1;
-        live(2.2, (h, t, dt, g) => {
-          this._clock = h.age; if (h.age > h.life - 0.05) this._busy = false;
-          const fo = foe?.() ?? fo0, ex = fo.x, ey = (fo.footY ?? (fo.y + 22)) + 2, fin = this._fin;
-          const u = Math.min(1, h.age / 0.25), x = sx + (ex - sx) * u, y = sy + (ey - sy) * u;
-          if (fin == null) this.tornado(g, x, y, u < 1 ? 96 : 78, 130, h.age * 2, u < 1 ? dir * 0.8 : 0, 1);
-          if (u < 1 && Math.floor(h.age / 0.06) !== h.b) { h.b = Math.floor(h.age / 0.06); dust(x, y, 2, [168, 132, 96], 50); }
+        const travel = 0.19;
+        live(1.30, (h, t, dt, g) => {
+          this._clock = h.age;
+          if (h.age > h.life - 0.05) this._busy = false;
+          const baseL = g.under ?? g.top;
+          const fo = foe?.() ?? fo0, ex = fo.x, ey = (fo.footY ?? (fo.y + 22)) + 2;
+          const fin = this._fin;
+          const u = Math.min(1, h.age / travel);
+          const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u;
+          if (fin == null) {
+            this.drawTornado(g, x, y, u < 1 ? 104 : 88, 134, h.age * 2.8, u < 1 ? dir * 0.75 : 0, 1);
+          }
+          // Persistent trailing warm brown dust puffs along travel ground path (ref 2309ms-2613ms)!
+          for (let i = 0; i < 4; i++) {
+            const v = (i + 0.35) / 4;
+            const b = h.age - v * travel;
+            if (b > 0 && b < 0.48) {
+              px.puff(baseL, sx + (ex - sx) * v, sy + (ey - sy) * v - 2, 16, 0x927454, 0.64 * (1 - b / 0.48));
+            }
+          }
           if (fin != null) {
             const b = h.age - fin;
-            if (b < 0.15) px.disc(g.top, ex, ey - 50, 16, 0xffe8f4, 0.95);
-            else if (b < 0.32) { spiky(g.top, ex, ey - 50, 70, 8, 0xff6aaa, 0.95, 0.4); spiky(g.top, ex, ey - 50, 32, 8, 0xffffff, 0.95, 0.4); }
-            if (b > 0.15 && b < 0.75) { const k = (b - 0.15) / 0.6; for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (i / 25 - 0.5) * 3.4, d = 20 + k * 140; const pxx = ex + Math.cos(a) * d, pyy = ey - 50 + Math.sin(a) * d + k * k * 110; g.top.poly([pxx - 6, pyy, pxx, pyy - 3, pxx + 6, pyy, pxx, pyy + 3]).fill({ color: i % 4 ? 0xff5a9a : 0x5ad83a, alpha: 0.95 * (1 - k) }); } bandRing(g.top, ex, ey, 40 + 70 * k, 3, 0xff8ac0, 0.85 * (1 - k)); bandRing(g.top, ex, ey, 20 + 50 * k, 3, 0xff8ac0, 0.85 * (1 - k)); }
+            // Brief bright pink-white contraction spark (0.00-0.05s) -> RAZOR-SHARP HUGE 8-POINT DARK-OUTLINED STARBURST (0.05-0.24s, ref 3557ms)!
+            if (b < 0.05) {
+              spiky(g.top, ex, ey - 38, 28, 8, 0xff54a4, 0.98, 0.2);
+              spiky(g.top, ex, ey - 38, 14, 8, 0xffffff, 0.98, 0.5);
+            } else if (b < 0.25) {
+              const p = (b - 0.05) / 0.20, sf = 1 - p * 0.72;
+              const R = 94 * (0.86 + 0.26 * p);
+              // Razor-sharp 8-point starburst with bold dark crimson-black outline!
+              const pts = [];
+              for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * TAU + 0.22;
+                const rad = i % 2 === 0 ? R : R * 0.24;
+                pts.push(ex + Math.cos(a) * rad, ey - 38 + Math.sin(a) * rad);
+              }
+              g.top.poly(pts).fill({ color: 0xff4098, alpha: 0.98 * sf }).stroke({ color: 0x3e061e, width: 2.8, alpha: 0.95 * sf });
+              const ptsIn = [];
+              for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * TAU + 0.22;
+                const rad = i % 2 === 0 ? R * 0.58 : R * 0.14;
+                ptsIn.push(ex + Math.cos(a) * rad, ey - 38 + Math.sin(a) * rad);
+              }
+              g.top.poly(ptsIn).fill({ color: 0xffffff, alpha: 0.98 * sf });
+            }
+            // Lush fountain of 36 bold crimson/rose petals + twin bold concentric pink rings on g.under (ref 3708ms)!
+            if (b > 0.05 && b < 0.55) {
+              const k = (b - 0.05) / 0.50;
+              for (let i = 0; i < 36; i++) {
+                const a = -Math.PI / 2 + (i / 35 - 0.5) * 3.5, d = 18 + k * 142;
+                const pxx = ex + Math.cos(a) * d, pyy = ey - 40 + Math.sin(a) * d + k * k * 88;
+                g.top.poly([pxx - 8.5, pyy, pxx, pyy - 4.4, pxx + 8.5, pyy, pxx, pyy + 4.4])
+                  .fill({ color: i % 6 === 0 ? 0x46e03a : (i % 2 ? 0xff4294 : 0xd0164a), alpha: 0.98 * (1 - k * 0.85) })
+                  .stroke({ color: 0x5c0820, width: 1.1, alpha: 0.85 * (1 - k * 0.85) });
+              }
+              baseL.ellipse(ex, ey, 36 + 76 * k, 15 + 32 * k).stroke({ color: 0xff52a4, width: 3.4, alpha: 0.94 * (1 - k) });
+              baseL.ellipse(ex, ey, 20 + 54 * k, 9 + 22 * k).stroke({ color: 0xffa6d8, width: 2.6, alpha: 0.88 * (1 - k) });
+            }
           }
         });
       },
@@ -7775,74 +8033,190 @@ export function createPbMoveScripts(api) {
       hit({ final }) { if (final && this._fin == null) this._fin = this._clock ?? 0; }
     },
 
-    // ------------------------------------------------------------------ Petal Dance (v2 api.px)
+    // ------------------------------------------------------------------ Petal Dance (pb-200, Grass G2)
+    // Ref grass_PetalDance_2.jpg: dimmed arena + inverted cone of 7 alternating glowing pink & sky-blue halo rings + 28
+    // swirling red & blue petals -> leans backward while dancing into foe -> grinds 4 hits -> white-pink finale flash & spray!
     petalDance: {
-      storm(g, x, y, rings, lean, spin, white, alpha) {
-        // An inverted cone of thin pink and blue-white ring ellipses round the body, red and blue petal dots swirling up it.
-        for (let r = 0; r < rings; r++) { const u = r / 6, w = 30 + 36 * u, yy = y + 10 - u * 120, xx = x + lean * u * 40; bandRing(g.top, xx, yy, w, 2, white ? 0xffffff : (r % 2 ? 0xff8ac8 : 0xc8e4ff), 0.9 * alpha, 0.3); }
-        for (let k = 0; k < 24; k++) { const u = ((k * 0.13) + spin * 0.4) % 1, a = spin * 5 + k * 2.4, w = 30 + 36 * u; px.disc(g.top, x + lean * u * 40 + Math.cos(a) * w, y + 10 - u * 120 + Math.sin(a) * w * 0.3, 2.5, k % 2 ? 0xe02a4a : 0x4a8af0, 0.95 * alpha); }
+      drawStorm(g, x, y, rings, lean, spin, white, alpha) {
+        if (alpha <= 0.02) return;
+        for (let r = 0; r < rings; r++) {
+          const u = r / 6;
+          const w = 28 + 42 * u, h = w * 0.30;
+          const yy = y + 8 - u * 126, xx = x + lean * u * 44;
+          const col = white ? 0xffffff : (r % 2 ? 0xff7cc8 : 0xb8e0ff);
+          g.top.ellipse(xx, yy, w, h).stroke({ color: col, width: white ? 3.8 : 2.6, alpha: 0.94 * alpha });
+          if (g.add) g.add.ellipse(xx, yy, w, h).stroke({ color: col, width: 5.5, alpha: 0.24 * alpha });
+        }
+        for (let k = 0; k < 28; k++) {
+          const u = ((k * 0.13) + spin * 0.45) % 1;
+          const a = spin * 6 + k * 2.35;
+          const w = 28 + 44 * u;
+          const px0 = x + lean * u * 44 + Math.cos(a) * w;
+          const py0 = y + 8 - u * 126 + Math.sin(a) * w * 0.30;
+          g.top.circle(px0, py0, 3.2).fill({ color: k % 2 ? 0xe8284e : 0x488eff, alpha: 0.96 * alpha });
+        }
       },
-      cast({ follow, windup = 0.5 }) {
-        live(Math.max(0.2, windup), (h, t, dt, g) => { const at = follow?.(); if (at) this.storm(g, at.x, at.y, 2 + Math.round(5 * Math.min(1, h.age / 0.4)), 0, h.age * 2, false, 1); });
+      cast({ follow, windup = 0.22 }) {
+        live(Math.max(0.16, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          this.drawStorm(g, at.x, at.y, 2 + Math.round(5 * t), 0, h.age * 2.5, false, 1);
+        });
       },
       release({ follow }) {
         this._fin = null; this._clock = 0;
-        live(2.0, (h, t, dt, g) => {
+        live(1.30, (h, t, dt, g) => {
           this._clock = h.age;
           const at = follow?.(); if (!at) return;
-          const vx = h.px === undefined ? 0 : (at.x - h.px) / Math.max(0.001, dt); h.px = at.x;
-          h.lean = (h.lean ?? 0) + (Math.max(-1, Math.min(1, -vx / 400)) - (h.lean ?? 0)) * 0.25;
-          if (h.age < 0.1) px.puff(g.top, at.x, (at.footY ?? (at.y + 22)) - 2, 16, 0x9a7a5a, 0.6);
+          const baseL = g.under ?? g.top;
+          const vx = h.px === undefined ? 0 : (at.x - h.px) / Math.max(0.001, dt);
+          h.px = at.x;
+          h.lean = (h.lean ?? 0) + (Math.max(-1, Math.min(1, -vx / 520)) - (h.lean ?? 0)) * 0.28;
+          if (h.age < 0.12) px.puff(baseL, at.x, (at.footY ?? (at.y + 22)) + 2, 16, 0x8e7254, 0.56 * (1 - h.age / 0.12));
           const fin = this._fin;
-          if (fin == null) { this.storm(g, at.x, at.y, 7, h.lean, h.age * 2, false, 1); return; }
+          if (fin == null) {
+            this.drawStorm(g, at.x, at.y, 7, h.lean, h.age * 2.8, false, 1);
+            return;
+          }
           const b = h.age - fin;
-          if (b < 0.15) { this.storm(g, at.x, at.y, 7, 0, h.age * 2, true, 1); g.top.rect(Math.round(at.x - 900), Math.round(at.y - 700), 1800, 1400).fill({ color: 0xffe0f0, alpha: 0.4 * (1 - b / 0.15) }); }
-          if (b < 0.55) for (let k = 0; k < 22; k++) { const a = k / 22 * TAU, d = 30 + b * 200; px.disc(g.top, at.x + Math.cos(a) * d, at.y - 30 + Math.sin(a) * d * 0.6 + b * b * 200, 2.5, k % 2 ? 0xe02a4a : 0x4a8af0, 0.95 * (1 - b / 0.55)); }
-          if (b < 0.4) px.puff(g.top, at.x + 40, (at.footY ?? (at.y + 22)) - 2, 16, 0x9a7a5a, 0.6 * (1 - b / 0.4));
+          if (b < 0.14) {
+            const sf = 1 - b / 0.14;
+            this.drawStorm(g, at.x, at.y, 7, 0, h.age * 2.8, true, sf);
+            if (g.add) g.add.rect(at.x - 680, at.y - 440, 1360, 880).fill({ color: 0xffe4f4, alpha: 0.30 * sf });
+          }
+          if (b < 0.42) {
+            const p = b / 0.42;
+            for (let k = 0; k < 28; k++) {
+              const a = (k / 28) * TAU + 0.1, d = 24 + p * 136;
+              g.top.circle(at.x + Math.cos(a) * d, at.y - 26 + Math.sin(a) * d * 0.62 + p * p * 74, 3.6)
+                .fill({ color: k % 2 ? 0xe8284e : 0x488eff, alpha: 0.96 * (1 - p) });
+            }
+            px.puff(baseL, at.x + 28, (at.footY ?? (at.y + 22)) + 2, 18, 0x8e7254, 0.52 * (1 - p));
+          }
         });
       },
       hit({ final }) { if (final && this._fin == null) this._fin = this._clock ?? 0; }
     },
 
-    // ------------------------------------------------------------------ Razor Leaf (v2 api.px)
+    // ------------------------------------------------------------------ Razor Leaf (pb-223, Grass G2 R2)
+    // Ref grass_RazorLeaf_2.jpg: dynamically swirling big bold dark-outlined organic emerald leaves with white-green wind
+    // arcs -> 7 big sweeping upper/lower curved leaf waves -> HUGE dazzling white-green horizontal/diagonal leaf-slash cuts
+    // across target on every hit -> closing giant X-slash finisher + 12 tumbling falling leaves around target!
     razorLeaf: {
-      leaf(g, x, y, ang, sz, alpha) {
-        const c = Math.cos(ang) * sz, s2 = Math.sin(ang) * sz;
-        g.top.poly([x - c, y - s2, x - s2 * 0.42, y + c * 0.42, x + c, y + s2, x + s2 * 0.42, y - c * 0.42]).fill({ color: 0x1a6a1a, alpha });
-        g.top.poly([x - c * 0.8, y - s2 * 0.8, x - s2 * 0.3, y + c * 0.3, x + c * 0.8, y + s2 * 0.8, x + s2 * 0.3, y - c * 0.3]).fill({ color: 0x5ad83a, alpha });
-        g.top.poly([x - c * 0.7, y - s2 * 0.7 - 0.8, x + c * 0.7, y + s2 * 0.7 - 0.8, x + c * 0.7, y + s2 * 0.7 + 0.8, x - c * 0.7, y - s2 * 0.7 + 0.8]).fill({ color: 0xb8ff9a, alpha });
+      drawBigLeaf(g, x, y, ang, sz, alpha) {
+        const c = Math.cos(ang), s2 = Math.sin(ang);
+        const nx = -s2, ny = c;
+        // Bold curved 6-point organic leaf silhouette with dark-forest outline, dual-tone green & bright midrib!
+        const pts = [
+          x - c * sz, y - s2 * sz,
+          x - c * sz * 0.25 + nx * sz * 0.52, y - s2 * sz * 0.25 + ny * sz * 0.52,
+          x + c * sz * 0.45 + nx * sz * 0.42, y + s2 * sz * 0.45 + ny * sz * 0.42,
+          x + c * sz, y + s2 * sz,
+          x + c * sz * 0.45 - nx * sz * 0.42, y + s2 * sz * 0.45 - ny * sz * 0.42,
+          x - c * sz * 0.25 - nx * sz * 0.52, y - s2 * sz * 0.25 - ny * sz * 0.52
+        ];
+        g.poly(pts).fill({ color: 0x36c82e, alpha }).stroke({ color: 0x0b3c0e, width: 2.2, alpha });
+        // Sunlit upper half & crisp pale-lime midrib!
+        g.poly([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]]).fill({ color: 0x62ee4c, alpha: 0.78 * alpha });
+        g.moveTo(x - c * sz * 0.78, y - s2 * sz * 0.78).lineTo(x + c * sz * 0.82, y + s2 * sz * 0.82)
+          .stroke({ color: 0xe6ffd0, width: 2.0, alpha });
       },
-      cast({ follow, angle = 0, windup = 0.45 }) {
+      drawLeafSlash(g, x, y, ang, len, wid, alpha) {
+        if (alpha <= 0.02) return;
+        const c = Math.cos(ang), s2 = Math.sin(ang);
+        const nx = -s2, ny = c;
+        // Bold bright white-emerald almond-bladed leaf-slash cut right across target (ref 3408ms-4354ms)!
+        const out = [
+          x - c * len, y - s2 * len,
+          x + nx * wid, y + ny * wid,
+          x + c * len, y + s2 * len,
+          x - nx * wid, y - ny * wid
+        ];
+        g.poly(out).fill({ color: 0x4ee840, alpha: 0.94 * alpha }).stroke({ color: 0x126616, width: 1.8, alpha: 0.88 * alpha });
+        const core = [
+          x - c * len * 0.88, y - s2 * len * 0.88,
+          x + nx * wid * 0.52, y + ny * wid * 0.52,
+          x + c * len * 0.88, y + s2 * len * 0.88,
+          x - nx * wid * 0.52, y - ny * wid * 0.52
+        ];
+        g.poly(core).fill({ color: 0xffffff, alpha: 0.98 * alpha });
+      },
+      cast({ follow, angle = 0, windup = 0.18 }) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
-        this._left = 16;
-        // A heaped, swirling mound of big leaves piled on its back; it thins as the leaves stream out.
-        live(Math.max(0.2, windup) + 1.1, (h, t, dt, g) => {
+        this._left = 10;
+        this._shotIdx = 0;
+        // Airy upper-crown swirling leaves above caster's back/head with whipping white-green wind arcs (ref 3307ms-3561ms)!
+        live(Math.max(0.16, windup) + 0.44, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const n = Math.max(0, Math.round(this._left ?? 0));
-          for (let k = 0; k < n; k++) { const a = h.age * 4 + k * 2.399, r = 8 + (k % 4) * 6; this.leaf(g, at.x - dir * 6 + Math.cos(a) * r * 1.4, at.y - 28 + Math.sin(a) * r * 0.6 - (k % 3) * 5, a * 1.3, 16, 0.98); }
-          if (h.age > windup && h.age < windup + 1.0 && Math.floor(h.age / 0.2) % 2 === 0) px.slash(g.top, at.x, at.y - 44, 32, -Math.PI / 2, 0.9, 3, 0xffffff, 0xffffff, 0.8);
+          if (n <= 0) return;
+          for (let k = 0; k < n; k++) {
+            const a = h.age * 7.5 + (k / 10) * TAU;
+            const rx = 26 + (k % 3) * 7, ry = 12 + (k % 2) * 5;
+            const lx = at.x - dir * 2 + Math.cos(a) * rx;
+            const ly = at.y - 32 + Math.sin(a) * ry;
+            this.drawBigLeaf(g.top, lx, ly, a + 1.1, 15.5, 0.98);
+          }
+          px.slash(g.top, at.x + dir * 6, at.y - 36, 38, -Math.PI * 0.42 + Math.sin(h.age * 18) * 0.25, 1.1, 4.5, 0x8ef878, 0xffffff, 0.90);
         });
       },
       projectile({ follow, angle = 0 }) {
-        this._left = (this._left ?? 16) - 1.3;
-        // Each shot is a small flurry of three big spinning leaves (head-sized) with pale green streaks, so the stream is dense.
-        const c = Math.cos(angle), s2 = Math.sin(angle), offs = [[(rand() - 0.5) * 36, 0], [(rand() - 0.5) * 36, -34], [(rand() - 0.5) * 36, -68]];
-        live(0.45, (h, t, dt, g) => {
+        this._left = Math.max(0, (this._left ?? 10) - 1.5);
+        const idx = (this._shotIdx = (this._shotIdx ?? 0) + 1);
+        const c = Math.cos(angle), s2 = Math.sin(angle);
+        const nx = -s2, ny = c;
+        // Single cohesive dense upper-mid undulating leaf wave (NO split empty corridor; ref 3307ms-4008ms)!
+        const jitter = ((idx % 3) - 1) * 7;
+        const pack = [[0, 0, 21], [-28, -8 + (idx % 2 ? 5 : -5), 18], [-54, 6 - (idx % 2 ? 5 : -5), 16]];
+        live(0.28, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          for (const [wob, back] of offs) {
-            const x = at.x + c * back, y = at.y + s2 * back + wob * Math.min(1, h.age / 0.2);
-            g.top.poly([x - s2 * 9, y + c * 9, x + s2 * 9, y - c * 9, x - c * 40, y - s2 * 40]).fill({ color: 0xb8ffb0, alpha: 0.45 });
-            this.leaf(g, x, y, h.age * 26 + back, 24, 1);
+          const arch = -Math.sin(Math.min(1, h.age / 0.16) * Math.PI) * 18;
+          for (const [back, dy, sz] of pack) {
+            const x = at.x + c * back;
+            const y = at.y - 16 + s2 * back + arch + jitter + dy;
+            g.top.poly([x + nx * 8, y + ny * 8, x - nx * 8, y - ny * 8, x - c * 42, y - s2 * 42])
+              .fill({ color: 0x8ef874, alpha: 0.44 });
+            this.drawBigLeaf(g.top, x, y, angle + Math.sin(h.age * 26 + idx + back) * 0.45, sz, 1);
           }
         });
       },
       hit({ x, y, final }) {
-        // White slash arcs and leaves piling on the foe; at the end the pile scatters and the leaves flutter down round it.
-        live(0.14, (h, t, dt, g) => { px.slash(g.top, x, y, 30, -0.6, 0.9, 6, 0xc8ffc0, 0xffffff, 0.95); this.leaf(g, x + 6, y - 4, 0.7 + rand(), 15, 0.95); });
-        if (!final) return;
-        live(0.95, (h, t, dt, g) => {
-          if (h.age < 0.25) for (let k = 0; k < 5; k++) this.leaf(g, x + (k - 2) * 6, y - 4, -0.9 + k * 0.45, 17, 0.98);
-          else { const k = (h.age - 0.25) / 0.7; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, d = 20 + 54 * k; this.leaf(g, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.5 + k * 44, a + k * 6, 11, 0.95 * (1 - k * 0.8)); } }
+        // Bold bright white-green horizontal/diagonal leaf-blade slicing cuts across target on hits 1-6 (ref 3408ms-4112ms)!
+        const angs = [-0.26, 0.34, -0.46, 0.16, -0.38, 0.42];
+        const idx = (this._hIdx = ((this._hIdx ?? 0) + 1));
+        if (!final) {
+          const ang = angs[idx % angs.length];
+          live(0.16, (h, t, dt, g) => {
+            const f = 1 - t * 0.78;
+            this.drawLeafSlash(g.top, x, y - 10, ang, 46 + 8 * t, 11 * f + 3, f);
+          });
+          return;
+        }
+        // Closing CRISP GIANT X-SLASH (ref 4354ms, NO circular star blob!) -> wide outward & downward fluttering leaf scatter (ref 4455ms-4554ms)!
+        const fallLeaves = Array.from({ length: 10 }, (_, i) => {
+          const a = (i / 10) * TAU + (i % 2 ? 0.25 : -0.18);
+          return {
+            ang: a,
+            x0: Math.cos(a) * 26,
+            y0: Math.sin(a) * 18,
+            vx: Math.cos(a) * (125 + (i % 3) * 42),
+            vy: -36 + Math.sin(a) * 52,
+            spin: (i % 2 ? 1 : -1) * (6 + (i % 3) * 2.5)
+          };
+        });
+        live(0.40, (h, t, dt, g) => {
+          if (h.age < 0.14) {
+            const xf = 1 - h.age / 0.14;
+            this.drawLeafSlash(g.top, x, y - 10, -0.82, 58, 11 * xf + 3, 0.98 * xf);
+            this.drawLeafSlash(g.top, x, y - 10, 0.82, 58, 11 * xf + 3, 0.98 * xf);
+          }
+          if (h.age > 0.04) {
+            const p = (h.age - 0.04) / 0.36;
+            for (const fl of fallLeaves) {
+              const lx = x + fl.x0 + fl.vx * p;
+              const ly = y - 10 + fl.y0 + fl.vy * p + p * p * 74;
+              this.drawBigLeaf(g.top, lx, ly, fl.ang + fl.spin * p, 11.5, 0.96 * (1 - p * 0.75));
+            }
+          }
         });
       }
     },
