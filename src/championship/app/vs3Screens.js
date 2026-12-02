@@ -223,7 +223,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       : next.commitError === "HOME_ROSTER_FULL" ? "Your home roster is full. Your partner remains on the memory card."
       : next.commitError === "RANCH_CAPACITY_FULL" ? "牧場容量不足：放生一隻、提升馴獸師階級或擴充土地後再帶回家。" : "");
     error.hidden = !error.textContent;
-    capacity.textContent=next.ranchCapacity ? `牧場收納：已用 ${next.ranchCapacity.used} / 最大 ${next.ranchCapacity.max} G` : "";
+    capacity.textContent=next.ranchCapacity ? uiText("牧場收納：已用 {used} / 最大 {max} G",next.ranchCapacity) : "";
     clearPortraits();
     roster.replaceChildren();
     // With more than one catch, each one on the card can take the name plate
@@ -254,7 +254,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       line.append(inspect);
       if(detail===row.key){
         line.append(element("p","cm-vs2-result__note",[
-          row.grade ? `資質 ${row.grade}` : "資質未揭露", row.stats ? [personalityName(row.stats.personalityIndex), `HP ${row.stats.maxHp} · 攻 ${row.stats.attack} · 防 ${row.stats.defense} · 智 ${row.stats.wisdom} · 速 ${row.stats.speed}`,specialSkillName(row.stats.source12C),specialSkillName(row.stats.source130)].filter(Boolean).join(" · ") : "性格與能力未揭露", row.weightG==null?null:`${row.weightG} G`,row.level==null?null:`Lv.${row.level}`
+          row.grade ? uiText("資質 {grade}",row) : uiText("資質未揭露"), row.stats ? [personalityName(row.stats.personalityIndex), uiText("HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}",{hp:row.stats.maxHp,atk:row.stats.attack,def:row.stats.defense,wis:row.stats.wisdom,spd:row.stats.speed}),specialSkillName(row.stats.source12C),specialSkillName(row.stats.source130)].filter(Boolean).join(" · ") : uiText("性格與能力未揭露"), row.weightG==null?null:`${row.weightG} G`,row.level==null?null:`Lv.${row.level}`
         ].filter(Boolean).join(" · ")));
       }
       // Partner grade (LINE_FUSION_20261117): revealed here once caught; a partner with no grade shows "—".
@@ -310,7 +310,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       if(fusion&&!choices.some(row=>row.canFuse)) releasePrompt.append(element("p","","目前沒有可接受素材的牧場夥伴"));
       for(const row of choices){
         const allowed=fusion?row.canFuse:row.canRelease;
-        const select=element("button","cm-vs2-action",`${uiText(row.kind==="CARD"?"MEMORY CARD":"HOME")} · ${row.displayName}${allowed?"":fusion?"（無合法受體）":"（受保護）"}`);
+        const select=element("button","cm-vs2-action",`${uiText(row.kind==="CARD"?"MEMORY CARD":"HOME")} · ${row.displayName}${allowed?"":" · " + uiText(fusion?"無合法受體":"已保留為融合受體")}`);
         select.disabled=!allowed;
         select.dataset[fusion?"fuseKey":"releaseKey"]=row.key;
         select.addEventListener("click",()=>{
@@ -355,7 +355,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       }
       const recipient=fusion.bases.find(base=>base.instanceId===selectedBase && base.preview);
       if(recipient){
-        const confirm=element("button","cm-vs2-action",`確認融合：保留 ${recipient.displayName}，消耗 ${fusion.row?.displayName??""}`);
+        const confirm=element("button","cm-vs2-action",uiText("確認融合：保留 {base}，消耗 {fodder}",{base:recipient.displayName,fodder:fusion.row?.displayName??""}));
         confirm.addEventListener("click",()=>{confirm.disabled=true;selectedBase=null;source.intents.confirmHuntResultFusion(recipient.instanceId);});
         releasePrompt.append(confirm);
       }
