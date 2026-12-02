@@ -125,6 +125,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   });
   const cellFx = new PIXI.Container({ label: "arena cell fx" });
   const bridge = new PIXI.Graphics(); bridge.label = "arena bridge";
+  const groundVfx = new PIXI.Container({ label: "arena ground vfx" });
   const marks = new PIXI.Graphics(); marks.label = "arena telegraphs";
   const objects = new PIXI.Container({ label: "arena objects", sortableChildren: true });
   const shotGlow = new PIXI.Container({ label: "arena shot glow" });
@@ -144,7 +145,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const storm = new PIXI.Graphics(); storm.label = "arena storm";
   // The way back: an arrow at the player's feet toward the circle's centre, shown near the edge or outside.
   const stormArrow = new PIXI.Graphics(); stormArrow.label = "arena storm arrow"; stormArrow.visible = false;
-  world.addChild(groundChunks, tactical, water, cellFx, bridge, marks, zoneSigils, objects, shotGlow, shots, beams, particles, lights, storm, stormArrow, numberLayer);
+  world.addChild(groundChunks, tactical, water, cellFx, bridge, groundVfx, marks, zoneSigils, objects, shotGlow, shots, beams, particles, lights, storm, stormArrow, numberLayer);
   const burstShell = createBattleBurstShell({ PIXI, layer: objects, reducedMotion });
   rollback.push(() => burstShell.dispose());
   // Status ailments (STATUS_AILMENT_VFX_20261110): the battle's pixel loops on a
@@ -205,7 +206,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // Late-bound: the own-move layer (created below) tells PixelFX which bursts its original cells draw.
   const originalOwns = { fx: null };
   const elementFx = usePixelFxV2
-    ? createDataArenaPixelFxV2({ PIXI, ground: marks, front: particles, quality, reducedMotion, ownsBurst: (moveId) => Boolean(originalOwns.fx?.look(moveId)?.hit) })
+    ? createDataArenaPixelFxV2({ PIXI, ground: groundVfx, front: particles, quality, reducedMotion, ownsBurst: (moveId) => Boolean(originalOwns.fx?.look(moveId)?.hit) })
     : (typeof createDataArenaElementFx === 'function' ? createDataArenaElementFx({ PIXI, ground: cellFx, front: particles, art: effectArt, quality, reducedMotion,
         // One-style move effects (MOVE_VFX_KIT_20261105); ?moveVfx=classic keeps the cells over vector heads.
         kit: moveVfxParam !== 'classic' }) : null);
@@ -3249,7 +3250,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       applyInkSilhouette(playerView, null);
       for (const view of rivalViews.values()) applyInkSilhouette(view, null);
       if (impactHiddenObjects) { for (const ch of impactHiddenObjects) if (!ch.destroyed) ch.visible = true; impactHiddenObjects = null; }
-      particles.visible = shots.visible = shotGlow.visible = beams.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = true;
+      particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = true;
       impactSilhouette = false;
     }
     playerView.sprite.tint = statusTint(state.player, playerView.sprite.tint);
@@ -3271,7 +3272,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         rView.sprite.x += sx * 12 * shift;
         rView.sprite.y += sy * 6 * shift;
       }
-      if (impactStyle) particles.visible = shots.visible = shotGlow.visible = beams.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = false;
+      if (impactStyle) particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = false;
     }
     if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus('player', state.player, playerView, 'PLAYER', 0);
     statusFx?.retireExcept(statusShown); statusShown.clear();

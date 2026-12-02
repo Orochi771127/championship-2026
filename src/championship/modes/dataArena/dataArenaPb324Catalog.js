@@ -494,21 +494,21 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // Yawn: one hidden carrier shot (a zone re-fires the staged release on every pulse); it keeps the move's own sleep on hit.
   'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
-  // ---- Batch 8A: Grass (Bullet Seed, Drum Beating, Energy Ball, Frenzy Plant, Giga Drain, Grassy Glide, Ingrain, Leaf Blade)
-  // Bullet Seed: five fast seeds 0.17 s apart from where it stands.
-  'pb-033': Object.freeze({ type: 'BOLT', speed: 1700, windup: 0.1, knockback: 25, noHoming: true, pierce: 0, radius: 16, burstShots: Object.freeze({ count: 5, dt: 0.17 }) }),
-  // Drum Beating: a hidden carrier that the roots chase along the ground (~0.6 s to the foe); keeps the move's slow on hit.
-  'pb-074': Object.freeze({ type: 'BOLT', speed: 470, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
-  // Energy Ball: a slow straight ball (~0.6 s across).
-  'pb-083': Object.freeze({ type: 'BOLT', speed: 320, windup: 0.5, knockback: 40, noHoming: true, pierce: 0, radius: 22 }),
-  // Frenzy Plant: five near-instant hidden hits 0.5 s apart under the foe (roots burst out of the ground there).
-  'pb-115': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.4, knockback: 10, noHoming: true, pierce: 0, radius: 30, burstShots: Object.freeze({ count: 5, dt: 0.5, marks: true }) }),
-  // Giga Drain: four near-instant hidden hits ~0.27 s apart while the light stream flows back.
-  'pb-120': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.2, knockback: 0, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 4, dt: 0.27 }) }),
-  // Grassy Glide: no windup, a 0.5 s skate right up to the foe, a 0.2 s pause, the swipe.
-  'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 620, distance: 580, standOff: 0.6, strikeDelay: 0.2, lungeKnock: 70, reboundSpeed: 120 }),
-  // Ingrain: staged on the caster only; changes no stat here.
-  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // ---- Grass Batch G1 (pb-033, pb-074, pb-083, pb-115, pb-120, pb-122, pb-150) ----
+  // Bullet Seed: five fast acorn seeds 0.14 s apart from where it stands (5th larger).
+  'pb-033': Object.freeze({ type: 'BOLT', speed: 1550, windup: 0.10, knockback: 96, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 5, dt: 0.14 }) }),
+  // Drum Beating: braided roots race along the ground (~0.38 s), rear up and whip down with black HS; keeps slow on hit.
+  'pb-074': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.24, knockback: 100, noHoming: true, pierce: 0, radius: 30 }),
+  // Energy Ball: emerald sphere gathers in front (~0.30 s) then glides straight (~0.44 s) into white HS.
+  'pb-083': Object.freeze({ type: 'BOLT', speed: 520, windup: 0.30, knockback: 145, noHoming: true, pierce: 0, radius: 24 }),
+  // Frenzy Plant: four rapid thorny roots erupt under the foe then a giant central trunk rockets up on final white HS.
+  'pb-115': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.22, knockback: 105, noHoming: true, pierce: 0, radius: 32, burstShots: Object.freeze({ count: 5, dts: Object.freeze([0.10, 0.10, 0.10, 0.16]), marks: true }) }),
+  // Giga Drain: four drain pulses 0.20 s apart while a wavy ribbon of mint-white orbs streams from foe back to caster.
+  'pb-120': Object.freeze({ type: 'BOLT', speed: 3200, windup: 0.15, knockback: 0, noHoming: true, pierce: 0, radius: 24, burstShots: Object.freeze({ count: 4, dt: 0.20 }) }),
+  // Grassy Glide: instant skate on a growing lush grass carpet, clean stand-off poise + overhead emerald slash + black HS.
+  'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 640, distance: 560, standOff: 0.85, strikeDelay: 0.16, lungeKnock: 115, reboundSpeed: 120 }),
+  // Ingrain: crouching plant windup then 360-degree crooked branching brown roots dig into earth cracks with dust puffs.
+  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.25, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // Leaf Blade: a 0.1 s dash straight through the foe, stopping just past it.
   'pb-159': Object.freeze({ singleDash: true, windup: 0.35, speed: 2600, distance: 560, passThrough: true, lungeKnock: 0, reboundSpeed: 0 }),
   // ---- Batch 8B: Grass (Leaf Storm, Leech Seed, Magical Leaf, Petal Blizzard, Petal Dance, Razor Leaf, Seed Bomb, Solar Beam)
