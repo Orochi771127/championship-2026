@@ -102,7 +102,9 @@ function key(doc, className, label, { primary = false, icon = null } = {}) {
 function itemArt(doc, item) {
   let src = null;
   try {
-    src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
+    if (item.kind === 'SUPPLY' && item.shopRecordIndex >= 53 && item.shopRecordIndex <= 82) {
+      src = `assets/production/items/hunt-cartridges-r1/cartridge-${item.shopRecordIndex}.png`;
+    } else src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
   } catch { src = null; }
   const frame = el(doc, 'span', 'cm-backpack__art');
   if (item.rarity) frame.dataset.rarity = item.rarity;
@@ -204,10 +206,12 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         : state.tab === 'automation' ? '還沒有自動化模組。到商店的轉蛋機轉轉看！' : '還沒有這類道具。到商店的轉蛋機轉轉看！')));
       return;
     }
+    let picked;
     for(const item of items){
       const cell=el(doc,'li','cm-bag-slot');
       const pick=el(doc,'button','cm-bag-slot__key');
       pick.type='button';pick.dataset.bagItem=item.id;
+      if (item.id === state.detail) picked = pick;
       const name=item.kind==='SCROLL'?skillScrollName(item):uiText(item.name);
       pick.setAttribute('aria-label',name+' ×'+item.owned);
       pick.setAttribute('aria-expanded',String(state.detail===item.id));
@@ -248,11 +252,10 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       else details.append(row(selected,gacha));
       const close=el(doc,'button','cm-bag-back',uiText('返回道具列表'));
       close.type='button';close.addEventListener('click',()=>{const id=state.detail;state.detail=null;paint();
-        body.querySelector?.('[data-bag-item="'+id+'"]')?.focus?.();});
+        body.querySelector?.('.cm-bag-slot__key[data-bag-item="'+id+'"]')?.focus?.();});
       body.append(details,close);
       list.scrollTop=listScroll;
-      const picked=list.querySelector('[aria-expanded=true]');
-      if(picked) list.scrollTop+=picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4;
+      if(picked?.getBoundingClientRect) list.scrollTop+=picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4;
     }
     if(scroll!=null)body.closest("dialog").scrollTop=scroll;
   }

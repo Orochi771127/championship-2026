@@ -158080,7 +158080,7 @@
     },
     {
       "path": "src/championship/app/ranchBackpack.js",
-      "sha256": "d22f7bbbe44648a552fa730d8f1ede3c1c0b0e19b4493e2860a6015fce0385b8"
+      "sha256": "6290d44f56207694ebd63c70bca47cace250488b6b214490a57d661527c92f23"
     },
     {
       "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -159764,7 +159764,7 @@
     },
     {
       "path": "src/championship/presentation/shopGoodsUiArt.js",
-      "sha256": "d0ccaaa1571ef1aa32b5bf8f7c8c68633d51c623a92a53f131b09dbaf8e27b9b"
+      "sha256": "8c8fbaf00e5418b1db69cdda43430c609a6d3513735a5c2c63c814b4d884c79d"
     },
     {
       "path": "src/championship/presentation/stageBodySize.js",
