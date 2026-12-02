@@ -319,6 +319,8 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       collectionCount: result.collectionCount,
       commitError: result.commitError ?? null,
       rows,
+      ranchCapacity: result.ranchCapacity,
+      pendingFusion: result.pendingFusion,
       pendingRelease: rows.find(row => row.key === result.pendingRelease?.key) ?? result.pendingRelease ?? null,
       note: "On-card entries commit through the existing app save authority when returning Home."
     };
@@ -337,7 +339,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       huntResult: screen === CHAMPIONSHIP_SCREENS.HUNT_RESULT ? huntResultBlock() : null,
       shop: screen === CHAMPIONSHIP_SCREENS.SHOP ? (() => {
         const shop = app.getShopFrame();
-        return { ...shop, listings: shop.listings.map(row => ({
+        return { ...shop, supplements:app.getSuppliesFrame?.()?.items??[], listings: shop.listings.map(row => ({
           ...row, displayName: getHuntCatalogItem(row.productItemId)?.displayName ?? row.displayName
         })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}) };
       })() : null,
@@ -472,6 +474,11 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       app.renameDatabaseInstance(instanceId, displayName);
       committed("rename");
       return commit();
+    },
+    buySupply(id) {
+      const receipt=app.buySupply(id,1);
+      if(receipt.ok)committed("purchase");
+      commit();return receipt;
     },
     buyShopItem(shopRecordIndex, quantity = 1) {
       const receipt = app.buyShopItem(shopRecordIndex, quantity);

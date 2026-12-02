@@ -1,3 +1,4 @@
+import {ranchActorChannel,validRanchActorSlot} from './ranchActorSlots.js';
 import {getProductExtension,requirePlayableProductExtension} from '../contracts/productSpeciesExtensions.js';
 import {advanceRanchExplorationWalk} from './ranchExplorationWalk.js';
 import {productEvolutionOptions} from '../contracts/productSpeciesData.js';
@@ -43,7 +44,7 @@ const request=requestNativeRaisingSequence;
 
 export function createNativeRaisingActor(profile, poolSlot) {
   const p=normalizeNativeIndividualProfile(profile);
-  if(!Number.isInteger(poolSlot)||poolSlot<0||poolSlot>15)throw new TypeError("INVALID_RAISING_POOL_SLOT");
+  if(!validRanchActorSlot(poolSlot))throw new TypeError("INVALID_RAISING_POOL_SLOT");
   const actor={speciesIndex:p.fields["000"],poolSlot,nativeFrame:0,sequenceId:null,animator:null,eggPhase:0,eggTouches:0,pendingTouch:false};
   request(actor,0);return actor;
 }
@@ -121,7 +122,7 @@ export function stepNativeRaisingActor(actor,profile,{ageDelta,rng,feeding=null,
   return {profile:next,changed:ageDelta!==0,hatched:false};
 }
 
-const nativeRandom=(actor,rng,max)=>Math.trunc((max-1)*rng.next(0x26+actor.poolSlot)/102);
+const nativeRandom=(actor,rng,max)=>Math.trunc((max-1)*rng.next(ranchActorChannel(0x26,actor.poolSlot))/102);
 function enterIdle(actor,rng) {
   actor.stroke=null;actor.statusMusic=0;
   actor.state=1;actor.foodSlot=null;actor.station=-1;actor.biteLatched=false;
@@ -134,7 +135,7 @@ function initializeLifecycle(actor,profile){
   const f=profile.fields,s=nativeHuntSpeciesByIndex(f['000']);actor.evolutionChecked=false;actor.evolution=null;actor.training=null;actor.trainingPending=false;actor.treatment=null;
   actor.growthFields={'404':0,'408':0,'40c':0,'410':0,'414':0,'418':0,'41c':0,
     '428':productLifeThreshold(profile,f['04c']?lifecycleRules.extendedLife[s.generation]:lifecycleRules.species[f['000']].life),
-    '430':0,'45c':0xffffffff,'460':0,'470':0x36+actor.poolSlot};
+    '430':0,'45c':0xffffffff,'460':0,'470':ranchActorChannel(0x36,actor.poolSlot)};
 }
 export function initializeNativeRaisingActor(actor,profile,positionQ12,cageDefinitionIndex,rng,spawnPosition=null,{deferActivity=false,onJoin=null}={}) {
   actor.positionQ12=[...positionQ12];actor.destinationQ12=[...positionQ12];actor.cageDefinitionIndex=cageDefinitionIndex;
@@ -300,7 +301,7 @@ function stepCarry(actor,profile,ground,rng,season,onJoin){
   p=enterNativeRaisingCage(actor,p,{previousDefinition:actor.previousCageDefinition,ground,season},rng);
   const f=p.fields,healthy=!['134','138','13c'].some(k=>f[k]===1)&&(f['050']|0)>Math.trunc((f['058']|0)/10);
   if(healthy&&lifecycleRules.cages[cage.definitionIndex].entryReaction===-1){
-    const id=nativeLandingReaction(f['018'],actor.badThrow,actor.badThrow?0:rng.next(0x56+actor.poolSlot));
+    const id=nativeLandingReaction(f['018'],actor.badThrow,actor.badThrow?0:rng.next(ranchActorChannel(0x56,actor.poolSlot)));
     if(id===null)enterIdle(actor,rng);
     else {const delta=beginNativeActivityReaction(actor,id,ground,request);if(delta){p=structuredClone(p);p.fields['01c']=Math.max(0,Math.min(100,p.fields['01c']+delta));}}
   }
@@ -317,7 +318,7 @@ function react(actor,sequence,ticks,icon=-1) {
   if(sequence>=0)request(actor,actor.slow&&sequence===0?1:sequence);
   requestNativeRaisingFeedback(actor,icon);
 }
-function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,fullGrowth=false}) {
+function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ranchAvoidance=false,fullGrowth=false}) {
   let next=profile,changed=false,foodChanged=false;
   const modify=()=>{if(next===profile||Object.isFrozen(next.fields))next=structuredClone(next);changed=true;return next.fields;};
   let f=profile.fields;
@@ -366,7 +367,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ful
   }
   if([2,3,16].includes(actor.state)) {
     if(actor.state===3&&(f['00c']|0)>=Math.trunc((f['178']|0)/10)*9){actor.state=2;request(actor,actor.slow?12:2);}
-    const movement=stepNativeRaisingMovement({...actor,fast:f["01c"]>=90?1:0,hasFood:actor.foodSlot!==null},ground);Object.assign(actor,movement);
+    const movement=stepNativeRaisingMovement({...actor,fast:f["01c"]>=90?1:0,hasFood:actor.foodSlot!==null},ground,{ranchPeers:ranchAvoidance&&!actor.detached?actors:null});Object.assign(actor,movement);
     if(!advanceRanchExplorationWalk(actor,ground)&&nativeRaisingMovementArrived(actor)){
       if(actor.foodSlot!==null)actor.state=5;
       else if(finishNativeActivityMovement(actor,request))enterIdle(actor,rng);
@@ -534,7 +535,7 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
         // Owner 2026-11-04: a cage too full for the next form is shown on the partner card, never silent.
         actor.capacityBlocked=Boolean(selection.capacityBlocked);actor.levelBlocked=selection.levelBlocked??null; // R2: ready, but its level is short
         if(selection.code===1&&context.minute<1290){beginNativeRaisingEvolution(actor,selection,rng);return {profile:next,changed:true,evolutionStarted:true};}
-        if((next.fields['040']|0)>30&&rng.next(0x86+actor.poolSlot)%100<Math.min(100,next.fields['040'])){
+        if((next.fields['040']|0)>30&&rng.next(ranchActorChannel(0x86,actor.poolSlot))%100<Math.min(100,next.fields['040'])){
           const f=update();f['134']=1;f['020']=Math.max(0,f['020']-5);next.narrowFields['03d']=Math.min(7,next.narrowFields['03d']+1);
         }
         enterIdle(actor,rng);

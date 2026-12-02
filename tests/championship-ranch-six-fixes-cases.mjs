@@ -100,7 +100,7 @@ test('bag: gachapon chips, metals and cores all appear in the four tabs, each wi
     assert.equal(app.grantAutomationItem('auto:clean-core',1,'TEST').ok,true);
     const gacha=app.getCyberGachaFrame(),tabs=backpackTabs(app.getShopFrame(),gacha);
     // SUPPLEMENTS_20261118 adds the 補品 tab after the four the gachapon batch set.
-    assert.deepEqual(BACKPACK_TABS.map(t=>t.id),['supplies','chips','metals','automation','tonics']);
+    assert.deepEqual(BACKPACK_TABS.map(t=>t.id),['supplies','chips','metals','automation']);
     for(const chip of gacha.chips.filter(c=>c.owned>0))assert.ok(tabs.chips.some(i=>i.id===chip.id),chip.id);
     for(const metal of gacha.metals.filter(m=>m.owned>0))assert.ok(tabs.metals.some(i=>i.id===metal.id),metal.id);
     // The pulls may add a royal cage too; every owned automation item is listed.
@@ -114,11 +114,12 @@ test('bag: gachapon chips, metals and cores all appear in the four tabs, each wi
       intents:{deployCore:(core,cage)=>{calls.push(['deploy',core,cage]);return app.gachaDeployCore(core,cage);},useItem:(...a)=>app.gachaUseItem(...a)}});
     for(const tab of ['chips','metals','automation']){
       panel.element.querySelector(`.cm-backpack__tab[data-tab="${tab}"]`).click();
-      const rows=panel.element.querySelectorAll('.cm-backpack__item');
+      const rows=panel.element.querySelectorAll('.cm-bag-slot__key');
       assert.equal(rows.length,tabs[tab].length,tab);
-      assert.equal(panel.element.querySelectorAll('.cm-backpack__use').length,rows.length,`${tab}: every row has its key`);
+      assert.equal(panel.element.querySelectorAll('.cm-backpack__use').length,0,`${tab}: inspecting a slot precedes use`);
     }
     // Deploy the feed core on the first placed cage straight from the bag (one hour).
+    panel.element.querySelector('.cm-bag-slot__key[data-bag-item="auto:feed-core"]').click();
     panel.element.querySelector('.cm-backpack__use[data-use="auto:feed-core"]').click();
     const cage=panel.element.querySelector('.cm-backpack__cage');
     assert.ok(cage,'the placed cages are listed');
@@ -131,6 +132,7 @@ test('bag: gachapon chips, metals and cores all appear in the four tabs, each wi
     const metal=tabs.metals[0];
     if(metal){
       const before=app.getCyberGachaFrame().metals.find(m=>m.id===metal.id).owned;
+      panel.element.querySelector(`.cm-bag-slot__key[data-bag-item="${metal.id}"]`).click();
       panel.element.querySelector(`.cm-backpack__use[data-use="${metal.id}"]`).click();
       panel.element.querySelector('.cm-backpack__partner').click();
       panel.element.querySelector('.cm-backpack__key[data-use-mode="ENHANCE"]').click();
@@ -227,19 +229,16 @@ test('bag: the 補品 tab is a shelf — price, owned count, buy, and use on the
     getGachaFrame:()=>({partners:[{instanceId:'p1',displayName:'角暴龍',speciesId:'species-087'},{instanceId:'p2',displayName:'海蛟龍',speciesId:'species-097'}]}),getSuppliesFrame:()=>frame,
     intents:{buySupply:(id,n)=>{calls.push(['buy',id,n]);return {ok:true};},useSupply:(id,who)=>{calls.push(['use',id,who]);return who==='p2'?{ok:false,reason:'SUPPLY_NO_EFFECT'}:{ok:true};}}});
   const all=node=>[node,...node.children.flatMap(all)],find=pred=>all(panel.element).filter(pred);
-  const tab=find(n=>n.dataset?.tab==='tonics'&&n.tagName==='BUTTON')[0];
-  assert.match(tab.textContent,/補品/);assert.match(tab.textContent,/2$/,'two kinds are owned');
-  const rows=find(n=>n.dataset?.supply);
-  assert.deepEqual(rows.map(r=>r.dataset.supply),['supply:vigor','supply:snack','supply:growth','supply:sleep'],'every supplement is on the shelf, owned or not');
-  assert.match(rows[0].textContent,/元氣飲/);assert.match(rows[0].textContent,/HP、TP 補滿/);assert.match(rows[0].textContent,/×2/);
-  assert.match(rows[2].textContent,/剩 90 分/,'a running ranch supplement says how long is left');
-  const buy=id=>find(n=>n.dataset?.buySupply===id)[0],use=id=>find(n=>n.dataset?.useSupply===id)[0];
-  assert.equal(buy('supply:sleep').disabled,true,'2,000 Bits with 1,000 in the wallet');
-  assert.equal(use('supply:snack').disabled,true,'none owned');
-  buy('supply:vigor').click();
-  assert.deepEqual(calls.at(-1),['buy','supply:vigor',1]);
+  assert.equal(find(n=>n.dataset?.tab==='tonics').length,0);
+  const inspect=id=>find(n=>n.dataset?.bagItem===id)[0].click();
+  const use=id=>find(n=>n.dataset?.useSupply===id)[0];
+  assert.deepEqual(find(n=>n.dataset?.bagItem).map(n=>n.dataset.bagItem),['supply:vigor','supply:growth']);
+  inspect('supply:growth');
+  assert.equal(calls.length,0);
+  assert.match(find(n=>n.dataset?.supply==='supply:growth')[0].textContent,/剩 90 分/);
   use('supply:growth').click();
   assert.deepEqual(calls.at(-1),['use','supply:growth',null],'a ranch supplement starts at once');
+  inspect('supply:vigor');
   use('supply:vigor').click();
   const picks=find(n=>n.dataset?.supplyPartner);
   assert.deepEqual(picks.map(p=>[p.dataset.supplyPartner,p.textContent]),[['p1','角暴龍'],['p2','海蛟龍']],'a recovery supplement asks which partner');

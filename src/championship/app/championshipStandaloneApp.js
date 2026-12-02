@@ -151,6 +151,8 @@ import {createRanchRaisingGround as createNativeRaisingGround,ranchRaisingSpawnP
 import {createNativeRaisingFood,stepNativeRaisingFood,foodVisualQuarter,nativeRaisingFeast,reconcileNativeFoodReservations} from "../raising/nativeRaisingFood.js";
 import {separateNativeRaisingGroundActors} from '../raising/nativeGroundSpacing.js';
 import {stepRanchConveyor} from '../raising/ranchConveyor.js';
+import {productRanchRankG} from '../raising/productRanchCapacity.js';
+import {NATIVE_RANCH_SLOTS} from '../raising/ranchActorSlots.js';
 import {PRODUCT_RANCH_GRID,PRODUCT_WAITING_ROOM_SLOT,productGridCell,productPlacementCells,repairProductRanchPlacements} from '../cage/productRanchGrid.js';
 import {ownedModuleCount} from '../cage/cageInventory.js';
 import {WAITING_ROOM_MODULE} from '../cage/nativeRanchLayout.js';
@@ -1116,11 +1118,13 @@ export function createChampionshipStandaloneApp({
       const actor=raisingActors.get(id);if(actor)interruptNativeRaisingFeeding(actor,raisingFoods,{next:nextGameplayRandom});
       delete raisingPoolSlots[id];raisingActors.delete(id);
     }
-    for(const id of ids.sort((a,b)=>(raisingPoolSlots[a]??16)-(raisingPoolSlots[b]??16))) {
+    for(const id of ids.sort((a,b)=>(raisingPoolSlots[a]??Number.MAX_SAFE_INTEGER)-(raisingPoolSlots[b]??Number.MAX_SAFE_INTEGER))) {
       let profile=raisingNativeProfile(id);if(!profile)continue;
       if(raisingPoolSlots[id]===undefined) {
-        const used=new Set(Object.values(raisingPoolSlots)),slot=Array.from({length:16},(_,i)=>i).find(i=>!used.has(i));
-        if(slot===undefined)throw new Error("NATIVE_RAISING_POOL_FULL");raisingPoolSlots[id]=slot;
+        const used=new Set(Object.values(raisingPoolSlots));
+        let slot=0;while(used.has(slot))slot++;
+        if(!productLand&&slot>=NATIVE_RANCH_SLOTS)throw new Error("NATIVE_RAISING_POOL_FULL");
+        raisingPoolSlots[id]=slot;
       }
       const actor=nativeRaisingActor(id);if(actor.positionQ12)continue;
       let definition=profile.fields["014"];
@@ -1181,7 +1185,7 @@ export function createChampionshipStandaloneApp({
           }
         }
         const result=stepNativeRaisingActor(actor,raisingNativeProfile(id),{ageDelta,rng:{next:nextGameplayRandom},
-          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values()}:null,
+          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values(),ranchAvoidance:productLand}:null,
           // The playtest lifts the rank's evolution ceiling and cage capacity (Owner 2026-11-04).
           lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRankValue),minute:before.clockMinutes+minutes,season:before.season,
             training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:ranchLandBonusG(),
@@ -2078,8 +2082,8 @@ export function createChampionshipStandaloneApp({
     return families.find(f=>f.productItemId===itemId&&f.tier>=0)??families.filter(f=>f.tier>=0).at(-1)??families[0];
   }
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09): the ranch holds partners up to its capacity in G -- the rank's
-  // capacity plus the land bonus (memoryGPerTier per expansion, the same G the memory card gains) -- and never more
-  // than the 16 native slots. The playtest lifts the rank as it does for evolution.
+  // capacity plus the land bonus (8 G per expansion). Product play has a separate early
+  // ranch budget for keeping fusion fodder; per-cage evolution and the Hunt card are unchanged.
   function ranchLandBonusG(){
     let land=null;try{land=cageEdit?.getFrame(...cageEditArgs())?.landCapacity??null;}catch{land=null;}
     return Number.isFinite(land)?landExpansionTier(land)*LAND_EXPANSION.memoryGPerTier:0;
@@ -2087,9 +2091,13 @@ export function createChampionshipStandaloneApp({
   function ranchCapacityG(){
     if(Number.isSafeInteger(ranchCapacityOverrideG))return ranchCapacityOverrideG;
     const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRankValue|0));
-    return PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity+ranchLandBonusG();
+    const base=PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity;
+    return (productLand ? productRanchRankG(rank,base) : base)+ranchLandBonusG();
   }
   const partnerGOf=speciesId=>{const m=/species-(\d+)$/.exec(speciesId??'');return m?productPartnerG(Number(m[1])):0;};
+  function ranchUsedG(entries=listRaisingInstances(instanceSources())){
+    return entries.reduce((sum, entry)=>sum+partnerGOf(entry.speciesId),0);
+  }
   function huntMemoryCapacityG(){
     // HUNT_TOOL_TIERS_20261103: the one memory card grows past the three ROM sizes (128 → 256 G).
     const card=Math.max(maxGFromInventory(huntInventory),shop?.memoryCardCapacityG?.()??0);
@@ -3291,6 +3299,9 @@ export function createChampionshipStandaloneApp({
 
     getInstanceIdentityState() { return instanceIdentity; },
 
+    getRanchCapacity() {
+      return Object.freeze({used:ranchUsedG(),max:ranchCapacityG(),landBonus:ranchLandBonusG()});
+    },
     getRaisingInstances() {
       requireSession();
       return listRaisingInstances(instanceSources());
@@ -3681,7 +3692,7 @@ export function createChampionshipStandaloneApp({
       if(!q.effectApplied&&effect){
         if(effect.kind===3)requireShop().receiveNativeGift(effect.value,effect.extra);
         else if(effect.kind===2){
-          if(this.getRaisingInstances().length>=16)return false;
+          if(productLand ? ranchUsedG()+productPartnerG(effect.value)>ranchCapacityG() : this.getRaisingInstances().length>=NATIVE_RANCH_SLOTS)return false;
           const profile=nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(effect.value),rng:{next:nextGameplayRandom}}));
           const allocation=allocateRaisingInstanceIdentity(instanceIdentity,instanceSources());
           raising=recordNativeGiftCreature(raising,{instanceId:allocation.instanceId,speciesId:`species-${String(effect.value).padStart(3,'0')}`,
@@ -4072,15 +4083,20 @@ export function createChampionshipStandaloneApp({
       const staged = stagedHuntFusionSync(), stagedBases = new Set((huntResult.fusions ?? []).map((fusion) => fusion.baseId));
       const basesFor = (species, selfId = null) => Number.isSafeInteger(species)
         ? homes.filter((home) => home.instanceId !== selfId && fusionLineOf(home.instanceId, species) > 0) : [];
+      function resultStats(profile){
+        const index=profile?.fields?.['000'];
+        if(!Number.isInteger(index)||!nativeHuntSpeciesByIndex(index)?.generation)return null;
+        return projectNativeIndividualStats(profile);
+      }
       const rows = [
         ...(huntRuntime?.getOnCardEntries() ?? []).map((entry) => Object.freeze({
-          key: `card:${entry.wildId}`, kind: "CARD", id: entry.wildId, speciesId: entry.speciesId,
+          key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
           canFuse: basesFor(entry.nativeProfile?.fields?.['000']).length > 0,
           instinct: huntInstincts.get(entry.wildId) ?? 'NORMAL', grade: huntGrades.get(entry.wildId)?.grade ?? null,
           selected: entry.wildId === huntResult.wildId })),
         ...homes.map((entry) => Object.freeze({
-          key: `home:${entry.instanceId}`, kind: "HOME", id: entry.instanceId, speciesId: entry.speciesId,
+          key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
           grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
           level: syncOf(staged.state, entry.instanceId).level, fusionGain: staged.gains.get(entry.instanceId) ?? null,
@@ -4106,7 +4122,7 @@ export function createChampionshipStandaloneApp({
               displayName: home.displayName ?? speciesDisplayName(home.speciesId), preview: preview?.summary ? Object.freeze({ ...preview.summary, inherit }) : null });
           })) });
       }
-      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion,
+      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion, ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
         pendingRelease: rows.find((row) => row.key === huntResult.pendingReleaseKey) ?? null });
     },
 
@@ -6808,15 +6824,14 @@ export function createChampionshipStandaloneApp({
           assignments: candidateRaising.assignments, interactions: candidateRaising.interactions };
         // Native pool 02061BB4 has 16 slots. A confirmed release is staged in
         // this same Home transaction; failure cannot remove a saved individual.
-        if (listRaisingInstances(sources).length + entries.length > 16) {
+        if (!productLand&&listRaisingInstances(sources).length + entries.length > NATIVE_RANCH_SLOTS) {
           huntResult = Object.freeze({ ...huntResult, commitError: "HOME_ROSTER_FULL" });
           publishScreens(); return screens.current();
         }
         // GACHA_FULL_EFFECTS_20261109: the ranch's capacity in G decides how many come home (release one, rank up or expand).
-        const ranchUsedG = listRaisingInstances(sources).reduce((sum, entry) => sum + partnerGOf(entry.speciesId), 0)
-          + entries.reduce((sum, entry) => sum + partnerGOf(entry.speciesId), 0);
-        if (ranchUsedG > ranchCapacityG()) {
-          huntResult = Object.freeze({ ...huntResult, commitError: "RANCH_CAPACITY_FULL", ranchG: Object.freeze({ used: ranchUsedG, max: ranchCapacityG() }) });
+        const wouldUseG = ranchUsedG(listRaisingInstances(sources)) + ranchUsedG(entries);
+        if (wouldUseG > ranchCapacityG()) {
+          huntResult = Object.freeze({ ...huntResult, commitError: "RANCH_CAPACITY_FULL", ranchG: Object.freeze({ used: wouldUseG, max: ranchCapacityG() }) });
           publishScreens(); return screens.current();
         }
         let candidateBurst = burstState(), candidateGacha = cyberGacha, candidateSync = syncLevels;

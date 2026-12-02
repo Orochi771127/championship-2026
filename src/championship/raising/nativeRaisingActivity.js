@@ -1,3 +1,4 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 import {productBaseSpeciesIndex} from '../contracts/productSpeciesData.js';
 import {beginRanchExplorationWalk} from './ranchExplorationWalk.js';
 // OVL18 idle tail 02117B90, selectors 02115B8C/02115CD8, target 02113AF4.
@@ -9,17 +10,17 @@ import {nativeHuntSpeciesByIndex} from '../hunt/capture/nativeHuntSources.js';
 import {nativeRaisingPeerStopDistanceQ12} from './nativeRaisingMovement.js';
 import {battleAngleIndex} from '../battle/battleNativeMath.js';
 import {requestNativeRaisingFeedback} from './nativeRaisingFeedback.js';
-export const nativeActivityRandom=(actor,rng,max)=>Math.trunc((max-1)*rng.next(0x26+actor.poolSlot)/102);
+export const nativeActivityRandom=(actor,rng,max)=>Math.trunc((max-1)*rng.next(ranchActorChannel(0x26,actor.poolSlot))/102);
 export function selectNativeCageReaction(definition,field18,poolSlot,rng) {
   const row=data.cage[definition];if(!row)throw new Error('RAISING_CAGE_REACTION_SOURCE_REQUIRED');
-  const roll=rng.next(0x46+poolSlot)%90;
+  const roll=rng.next(ranchActorChannel(0x46,poolSlot))%90;
   if(roll<30)return row[0];if(roll<60)return row[1];
   if(field18&row[2])return 9;if(field18&row[3])return 22;
-  return row[rng.next(0x46+poolSlot)%100<50?0:1];
+  return row[rng.next(ranchActorChannel(0x46,poolSlot))%100<50?0:1];
 }
 export function selectNativePersonalityReaction(personality,poolSlot,rng) {
   const pair=data.personality[personality];if(!pair)throw new Error('RAISING_PERSONALITY_SOURCE_REQUIRED');
-  return pair[rng.next(0x56+poolSlot)%100<50?0:1];
+  return pair[rng.next(ranchActorChannel(0x56,poolSlot))%100<50?0:1];
 }
 export function nativeRaisingWanderTarget(actor,rng) {
   const distance=32+nativeActivityRandom(actor,rng,96),angle=nativeActivityRandom(actor,rng,360);

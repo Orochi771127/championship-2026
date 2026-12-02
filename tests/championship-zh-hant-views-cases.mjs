@@ -22,7 +22,8 @@ class Element {
     this.style = { setProperty() {}, removeProperty() {} };
     this.classList = { add: name => { this.className += ` ${name}`; } };
   }
-  append(...nodes) { this.children.push(...nodes); }
+  append(...nodes) { for(const node of nodes)node.parentNode=this; this.children.push(...nodes); }
+  remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(child=>child!==this);this.parentNode=null;}
   prepend(...nodes) { this.children.unshift(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute(key, value) { this.attributes[key] = String(value); }
@@ -218,6 +219,16 @@ test('Tamer Info uses separate completion and win-percentage rounding and preser
   assert.equal(value('battle'),'0003');assert.equal(value('win'),'067 %');assert.equal(value('have'),'088 G');
 });
 
+test("Tamer's existing capacity tile reports actual occupancy including expansion; it does not cap overflow at 100%", t => {
+  const root = useDocument(t);
+  const capacity = () => root.querySelectorAll(".cm-tamer-field__value").find(row => row.dataset.fieldId === "have");
+  for (const [used,max,expected] of [[109,136,"109 / 136 G (80%)"],[109,144,"109 / 144 G (76%)"],[0,144,"0 / 144 G (0%)"],[149,144,"149 / 144 G (103%)"]]) {
+    createTamerInfoView({root,tamerRank:0,ranchCapacity:{used,max}});
+    assert.equal(capacity().textContent,expected);
+    assert.equal(capacity().dataset.source,"productRanchCapacity");
+  }
+});
+
 test("Hunt Result translates failure/release UI without committing a displayed default name", t => {
   const root = useDocument(t);
   const block = {
@@ -235,6 +246,8 @@ test("Hunt Result translates failure/release UI without committing a displayed d
   buttonWithText(root, "返回牧場").click();
   assert.equal(home, 1); assert.deepEqual(names, []);
   buttonWithText(root, "放生").click();
+  assert.deepEqual(releases, []);
+  root.querySelectorAll("button").find(button=>button.dataset.releaseKey==="card:wild-3").click();
   assert.deepEqual(releases, ["card:wild-3"]);
   view.render({ huntResult: { ...block, commitError: "HOME_ROSTER_FULL", pendingRelease: block.rows[0] } });
   assert.match(visibleCopy(root), /要放生「HUNT」嗎？/);
@@ -305,7 +318,9 @@ test("Hunt Result offers same-line fusion: a fuse key, the bases with what each 
     confirmHuntResultFusion: id => calls.push(["confirm", id]) };
   const view = createHuntResultView({ root, source: { getFrame: () => ({ screen: "HUNT_RESULT", huntResult: block }), intents } });
   const fuseKeys = () => root.querySelectorAll("button").filter(button => button.dataset.fuseKey);
-  assert.deepEqual(fuseKeys().map(button => [button.dataset.fuseKey, button.textContent]), [["card:wild-1", "融合"]], "only a row that can be fused has the key");
+  assert.equal(fuseKeys().length,0);
+  buttonWithText(root,"融合").click();
+  assert.deepEqual(fuseKeys().map(button=>button.dataset.fuseKey),["card:wild-1"]);
   assert.deepEqual(root.querySelectorAll("span").filter(span => span.className === "cm-vs2-result__fusion-gain").map(span => span.textContent), ["+1,140 EXP"]);
   fuseKeys()[0].click();
   assert.deepEqual(calls, [["request", "card:wild-1"]]);
@@ -320,6 +335,8 @@ test("Hunt Result offers same-line fusion: a fuse key, the bases with what each 
   assert.deepEqual(root.querySelectorAll("p").filter(p => p.className === "cm-vs2-result__fusion-warning").map(p => p.textContent), ["失去 Lv.12 拍檔", "失去血統"]);
   assert.ok(fuseKeys().every(button => button.disabled), "one choice at a time");
   bases[0].click();
+  assert.deepEqual(calls,[["request","card:wild-1"]]);
+  root.querySelectorAll("button").find(button=>button.textContent.startsWith("確認融合")).click();
   assert.deepEqual(calls.at(-1), ["confirm", "home-1"]);
 });
 
@@ -369,7 +386,7 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   assert.deepEqual([reading().dataset.empty, textOf(reading())], ["false", "記憶擴充+16 G 記憶卡"]);
   memory.listeners.pointerup(); memory.click();
   assert.deepEqual(calls, [], "the release of a hold is not a tap");
-  assert.equal(reading().dataset.empty, "true");
+  assert.equal(reading().dataset.empty, "false", "the description remains readable after releasing a hold");
   // tap: one rank
   keys()[3].click();
   assert.deepEqual(calls, [["learn", "hunter.memory"]]);

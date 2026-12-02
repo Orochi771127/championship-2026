@@ -1,3 +1,4 @@
+import {ranchActorChannel,validRanchActorSlot} from './ranchActorSlots.js';
 // OWNER_APPROVED_ADAPTATION 2026-11-02 (STAGE_REDESIGN_BURST_20261102): natural growth ends at 成熟期.
 // 覺醒體 and 究極體 become burst forms a 成熟期 partner takes only in battle, so in the ranch:
 //   * a fresh egg (no ancestry) hatches a 幼年期 I species, never a 幼年期 II one;
@@ -25,8 +26,8 @@ export function isFinalNaturalStage(speciesIndex) {
 export function selectProductHatchSpecies(profile, rng, poolSlot) {
   const {fields: f} = normalizeNativeIndividualProfile(profile);
   if (f['140'] !== ABSENT) return selectNativeHatchSpecies(profile, rng, poolSlot);
-  if (!Number.isInteger(poolSlot) || poolSlot < 0 || poolSlot > 15) throw new TypeError('INVALID_RAISING_POOL_SLOT');
-  return Math.trunc(32766 * rng.next(0x26 + poolSlot) / 102) % PRODUCT_HATCH_POOL.count + PRODUCT_HATCH_POOL.first;
+  if (!validRanchActorSlot(poolSlot)) throw new TypeError('INVALID_RAISING_POOL_SLOT');
+  return Math.trunc(32766 * rng.next(ranchActorChannel(0x26,poolSlot)) / 102) % PRODUCT_HATCH_POOL.count + PRODUCT_HATCH_POOL.first;
 }
 
 /** Life threshold for the actor (+0x428): 成熟期 and later never reach the end of their life. */

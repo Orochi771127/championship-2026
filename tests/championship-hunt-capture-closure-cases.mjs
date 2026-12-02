@@ -5,6 +5,10 @@ import { initializeWildHp, createNativeRope, stepNativeRope, createWildCaptureFl
 import { createChampionshipStandaloneApp } from "../src/championship/app/championshipStandaloneApp.js";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY } from "../src/championship/app/championshipStandaloneSave.js";
 import { restoreLegacyIndividual } from "./fixtures/championship-legacy-collection.mjs";
+import { FRIENDS_PLAYTEST_POLICY } from "../src/championship/app/friendsPlaytestPolicy.js";
+import { createNativeHuntIndividual } from "../src/championship/hunt/capture/nativeHuntIndividual.js";
+import { nativeHuntSpeciesByIndex } from "../src/championship/hunt/capture/nativeHuntSources.js";
+import { nativeIndividualProfile } from "../src/championship/raising/nativeIndividualProfile.js";
 const read = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
 const native = read("docs/research/HUNT_CAPTURE_NATIVE_REPLAY_2026-09-05.json");
 const catalog = read("src/data/championship/catalogs/creature-species.r1.json");
@@ -278,4 +282,82 @@ test("the ranch's capacity in G decides who comes home; the catch waits on the c
   assert.equal(roomy.getScreen(), "RAISING_HOME", 'with room the catch comes home');
   assert.equal(roomy.getRaisingInstances().length, 2);
   await roomy.dispose();
+});
+
+test("product land increases the displayed and enforced ranch G, persists, and hosts a 17th partner for fusion", async () => {
+  const store = storage(), options = {playtestPolicy: FRIENDS_PLAYTEST_POLICY};
+  let app = appFor(store, options);
+  await app.newGame();
+  app.openCageEdit();
+  assert.equal(app.getRanchCapacity().max, 276);
+  for (let tier = 1; tier <= 4; tier++) {
+    const result = app.expandRanchLand();
+    assert.equal(result.ok, true, result.reason);
+    assert.deepEqual([app.getRanchCapacity().landBonus, app.getRanchCapacity().max], [8*tier,276+8*tier]);
+  }
+  app.leaveScreen();
+  assert.equal(app.save().phase, "SAVED");
+  const ranchG = 308;
+  const profile = nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(8),rng:{next:()=>7}}));
+  while (app.getRaisingInstances().length < 16) {
+    await restoreLegacyIndividual(app, store, "Fusion fixture", "species-008", profile);
+  }
+  const base = app.getRaisingInstances().find(entry => entry.speciesId.endsWith("008"));
+  const before = new Set(app.getRaisingInstances().map(entry => entry.instanceId));
+  assert.deepEqual(app.getRanchCapacity(), {used:288,max:ranchG,landBonus:32});
+  await enter(app); card(app); app.exitHunt();
+  assert.equal(app.confirmHuntResult(), "RAISING_HOME");
+  const incoming = app.getRaisingInstances().find(entry => !before.has(entry.instanceId));
+  assert.equal(app.getRaisingInstances().length, 17);
+  assert.equal(app.getRanchCapacity().used, 306);
+
+  assert.equal(app.save().phase, "SAVED");
+  await app.dispose();
+  app = appFor(store, options);
+  await app.continueGame();
+  assert.equal(app.getRaisingInstances().length, 17);
+  assert.deepEqual(app.getRanchCapacity(), {used:306,max:ranchG,landBonus:32});
+  await enter(app); const second = card(app); app.exitHunt();
+  assert.equal(app.confirmHuntResult(), "HUNT_RESULT");
+  assert.equal(app.getHuntResult().commitError, "RANCH_CAPACITY_FULL");
+  assert.equal(second.runtime.getOnCardEntries().length, 1);
+
+  // Capture replay deliberately has no live individual fields. Seed its
+  // ordinary-capture profile in the test save to exercise actor and fusion.
+  await app.dispose();
+  const checkpoint = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY));
+  const row = checkpoint.raising.collection.find(entry => entry.instanceId === incoming.instanceId);
+  row.nativeProfile = profile;
+  row.successAuthority = "NATIVE_NORMAL_HUNT_CONTROLLER";
+  store.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(checkpoint));
+  app = appFor(store, options);
+  await app.continueGame();
+  assert.equal(app.getRaisingState().nativeHome.poolSlots[incoming.instanceId], 16);
+  assert.ok(app.getRaisingActorFrame(incoming.instanceId)?.positionQ12);
+  app.advanceNaturalClock({frames:120});
+  assert.equal(app.save().phase, "SAVED");
+  await app.dispose();
+  app = appFor(store, options);
+  await app.continueGame();
+  assert.equal(app.getRaisingState().nativeHome.poolSlots[incoming.instanceId], 16);
+  assert.ok(app.getFusionCandidates(base.instanceId).fodders.some(entry => entry.instanceId === incoming.instanceId && !entry.refusal));
+  assert.equal(app.fusePartners(base.instanceId, [incoming.instanceId]).ok, true);
+  assert.equal(app.getRaisingInstances().length, 16);
+  assert.equal(app.getRanchCapacity().used, 288);
+  await app.dispose();
+});
+
+test("product rank zero keeps four residents and two early fusion catches at the old 88 G boundary", async () => {
+  const store = storage(), app = appFor(store, {productEconomy: true});
+  await app.newGame();
+  while (app.getRaisingInstances().length < 4)
+    await restoreLegacyIndividual(app, store, "Early fixture", "species-008");
+  assert.deepEqual(app.getRanchCapacity(), {used:72,max:136,landBonus:0});
+  for (let catchNumber = 1; catchNumber <= 2; catchNumber++) {
+    await enter(app); card(app); app.exitHunt();
+    assert.equal(app.confirmHuntResult(), "RAISING_HOME");
+    assert.equal(app.getRaisingInstances().length, 4 + catchNumber);
+  }
+  assert.equal(app.getRanchCapacity().used, 108);
+  await app.dispose();
 });

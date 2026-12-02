@@ -44,7 +44,7 @@ fs.mkdirSync(output, {recursive:true});
     addEventListener('unhandledrejection',e=>window.__qa.events.push({kind:'unhandledrejection',reason:String(e.reason),stack:e.reason?.stack}));
     addEventListener('webglcontextlost',()=>window.__qa.events.push({kind:'contextlost'}),true);
     addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>window.__qa.events.push({kind:'screen',screen:document.querySelector('#cm-root')?.dataset.activeScreen,titleHidden:document.querySelector('#cm-title')?.hidden})).observe(document.querySelector('#cm-root'),{attributes:true,attributeFilter:['data-active-screen']}));
-  },{seed:fs.readFileSync('qa/championship-full-qa-save.json','utf8'),key:saveKey});
+  },{seed:fs.readFileSync(process.env.CHAMPIONSHIP_QA_SEED || 'qa/championship-full-qa-save.json','utf8'),key:saveKey});
   async function enter() {
     await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false);
     if(await page.locator('#cm-film-skip').isVisible()) {
@@ -69,7 +69,11 @@ fs.mkdirSync(output, {recursive:true});
     const gate=process.env.CHAMPIONSHIP_QA_GATE || 'grass';
     await page.locator(`[data-gate-id="championship:2026:gate:${gate}"]`).click();
     await page.locator('.cm-vs2-footer .cm-vs2-action--primary').click();
-    await page.locator('[data-equipment-class="ROPE"] [data-item-id]').last().click();
+    const rope = page.locator('[data-equipment-class="ROPE"] [data-item-id]').last();
+    const equipped = await rope.getAttribute('aria-pressed') === 'true';
+    if (!equipped) await rope.click();
+    assert.equal(await rope.getAttribute('aria-pressed'), 'true');
+    console.log('ROPE_LOADOUT', await rope.getAttribute('data-item-id'), await rope.innerText(), {equipped});
     await page.locator('.cm-vs2-footer .cm-vs2-action--primary').click();
     await page.locator('.cm-vs2-field__canvas[aria-busy="false"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('[data-wild-screen-positions]')?.dataset.wildScreenPositions);
@@ -80,6 +84,62 @@ fs.mkdirSync(output, {recursive:true});
     await page.clock.resume();
     assert.ok(id,'normal capture did not reach card');
     assert.equal(await leaveHuntField(page),'HUNT_RESULT');
+    const actions = page.locator('.cm-vs2-footer button');
+    const rows = page.locator('.cm-vs2-result__row');
+    const dialog = page.locator('.cm-vs2-result__release');
+    await rows.first().locator('button').first().click();
+    assert.ok(await rows.first().locator('.cm-vs2-result__note').isVisible());
+    await rows.first().locator('button').first().click();
+    const rowCount = await rows.count();
+    await actions.last().click();
+    await dialog.locator('[data-release-key]:enabled').first().click();
+    await dialog.locator('button').first().click();
+    assert.equal(await rows.count(), rowCount);
+    console.log('RESULT_DETAIL_RELEASE_CANCEL_PASS',rowCount);
+    const branch = process.env.CHAMPIONSHIP_QA_RESULT_ACTION;
+    if (branch) {
+      await page.screenshot({path:path.join(output,branch+'-result.png')});
+      if(branch==='release'){
+        await actions.last().click();
+        await dialog.locator('[data-release-key]:enabled').first().click();
+        await dialog.locator('button').last().click();
+        assert.equal(await rows.count(),rowCount-1);
+        await actions.first().click();
+        await page.waitForSelector('.int-rh2-field-host');
+      }else if(branch==='fusion'){
+        await actions.nth(2).click();
+        await dialog.locator('[data-fuse-key]:enabled').first().click();
+        await dialog.locator('[data-fusion-base]:enabled').first().click();
+        const confirm=dialog.locator('button').filter({hasText:/確認融合/});
+        console.log('FUSION_CONFIRM',await confirm.textContent());
+        await confirm.click();
+        assert.equal(await rows.count(),rowCount-1);
+        await actions.first().click();
+        await page.waitForSelector('.int-rh2-field-host');
+      }else if(branch==='empty'){
+        for(let n=0;n<rowCount;n++){
+          await actions.nth(2).click();
+          if(await dialog.locator('[data-fuse-key]:enabled').count()===0)break;
+          await dialog.locator('button').last().click();
+          await actions.last().click();
+          const home=dialog.locator('[data-release-key^="home:"]:enabled').first();
+          console.log('RELEASE_HOME',await home.innerText());
+          await home.click();await dialog.locator('button').last().click();
+        }
+        assert.equal(await dialog.locator('[data-fuse-key]:enabled').count(),0);
+        assert.ok(await dialog.getByText('目前沒有可接受素材的牧場夥伴').isVisible());
+      }else if(branch==='full'){
+        await actions.first().click();
+        await page.locator('.cm-vs2-footer [role=alert]').waitFor();
+        console.log('CAPACITY_BLOCK',await page.locator('.cm-vs2-footer [role=alert]').innerText());
+        assert.equal(await rows.count(),rowCount);
+      }else if(branch==='battle'){
+        await actions.nth(1).click();
+        await page.waitForFunction(()=>/BATTLE|ARENA|SCHEDULE/.test(document.querySelector('#cm-root')?.dataset.screen||''));
+      }
+      console.log('RESULT_ACTION_PASS',branch);
+      return;
+    }
     const before=JSON.parse(await page.evaluate(key=>localStorage.getItem(key),saveKey));
     await page.locator('.cm-vs2-footer .cm-vs2-action--primary').click();
     await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready');

@@ -1,3 +1,4 @@
+import {ranchActorChannel,validRanchActorSlot} from './ranchActorSlots.js';
 // ARM9 02062DA8: merge a newly constructed form into the same Home record.
 // Target eligibility and animation completion are caller responsibilities.
 import { normalizeNativeIndividualProfile } from "./nativeIndividualProfile.js";
@@ -46,10 +47,10 @@ export function constructNativeIndividualForm(previous, targetSpeciesIndex, rng)
 
 export function selectNativeHatchSpecies(profile, rng, poolSlot) {
   const {fields:f}=normalizeNativeIndividualProfile(profile);
-  if(!Number.isInteger(poolSlot)||poolSlot<0||poolSlot>15)throw new TypeError("INVALID_RAISING_POOL_SLOT");
+  if(!validRanchActorSlot(poolSlot))throw new TypeError("INVALID_RAISING_POOL_SLOT");
   if(f["140"]!==228) {
     if(f["158"]===228)return f["140"];
-    return Math.trunc(32766*rng.next(0x26+poolSlot)/102)%2===0 ? f["158"] : f["140"];
+    return Math.trunc(32766*rng.next(ranchActorChannel(0x26,poolSlot))/102)%2===0 ? f["158"] : f["140"];
   }
-  return Math.trunc(32766*rng.next(0x26+poolSlot)/102)%20+8;
+  return Math.trunc(32766*rng.next(ranchActorChannel(0x26,poolSlot))/102)%20+8;
 }
