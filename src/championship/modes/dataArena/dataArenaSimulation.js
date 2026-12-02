@@ -1890,7 +1890,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!v2Mode || !move) return null;
     const a = resolveMoveSpecV2(moveId, move).v2Archetype;
     if (a === "SHADOW_BACKSTAB" && move.type !== "BOLT") return "teleport";
-    if (a === "GRAB_SLAM" && move.type !== "BOLT") return "rush";
+    if (a === "GRAB_SLAM" && move.type !== "BOLT" && !move.telekinesisSlam) return "rush";
     if (a === "HOMING_ORB" && move.type === "BOLT" && !move.noHoming) return "homing";
     return null;
   }
@@ -1988,7 +1988,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (v2 && !isBasic) {
       const foe = caster === player ? state.rivals[0] : player;
       // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) keeps its own shape: no archetype behaviour replaces it.
-      const archetype = move.stagedTuning ? null : v2.v2Archetype;
+      const archetype = move.telekinesisSlam ? "TELEKINESIS_SLAM" : (move.stagedTuning ? null : v2.v2Archetype);
       const side = caster === player ? "player" : "rival";
       // Native skill absorption (replaces bolted-on Tactical Art button):
       // hazard moves lay switch-in spikes, illusion moves spawn a decoy, weather moves shift arena weather!

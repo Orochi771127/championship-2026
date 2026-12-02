@@ -394,7 +394,22 @@ export const PB_MOVE_BODY = Object.freeze({
   // Light Screen: converging pale-cyan hex prism plates -> bright white-cyan flash -> body-hugging honeycomb shield ring.
   'pb-164': { key: 'lightScreen', pose: { windup: 'charge', release: 'special', holdKey: 0.94 }, windup: { tint: 0xe6faff }, strike: { hold: 0.94 }, hideShotShadow: true },
   // Mirror Coat: crouched behind multicolored stained-glass honeycomb mirror wall -> white-pink flare + magenta lance -> black HS + starburst.
-  'pb-180': { key: 'mirrorCoat', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, windup: { crouch: 0.28, lean: 0.18 }, strike: { lean: 0.16, hold: 0.44 }, dim: 0.58, impactFrame: true, impactStyle: 'black', hideShotShadow: true }
+  'pb-180': { key: 'mirrorCoat', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, windup: { crouch: 0.28, lean: 0.18 }, strike: { lean: 0.16, hold: 0.44 }, dim: 0.58, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  // ---- Psychic Batch P3 (pb-212, pb-213, pb-214, pb-215, pb-226, pb-228, pb-324) ----
+  // Psychic: extended-arm telekinesis hold while foe physically levitates inside pink-white orb & slams down.
+  'pb-212': { key: 'psychic', pose: { windup: 'ranged', release: 'special', holdKey: 0.86 }, windup: { lean: 0.12 }, strike: { lean: 0.14, hold: 0.86 }, hideShotShadow: true },
+  // Psychic Fangs: elevated purple-pink hover charge -> billowing pink mist lunge -> glowing translucent jaws clamp on target -> clean drop.
+  'pb-213': { key: 'psychicFangs', pose: { windup: 'charge', release: 'melee', holdKey: 0.32 }, windup: { tint: 0xb058e8, hop: 44 }, dash: { tint: 0xc268f4, arc: 18, squash: 0.20, lean: 0.30 }, strike: { tint: 0xc268f4, lift: 14, squash: 0.16, lean: 0.26, hold: 0.30 }, after: { hop: 20, time: 0.16 }, hideShotShadow: true },
+  // Psycho Cut: dimmed arena, rooted blade-pointing stance launching 5 crescent cyan blades -> black HS on giant 5th cleave.
+  'pb-214': { key: 'psychoCut', pose: { windup: 'charge', release: 'ranged', holdKey: 0.72 }, windup: { crouch: 0.14, lean: 0.14 }, strike: { lean: 0.20, hold: 0.72 }, dim: 0.94, impactFrame: 'final', impactStyle: 'black', hideShotShadow: true },
+  // Psyshock: rooted stance fanning 5 pink crystal shards -> sequential embed -> white HS + pink crystal flower blast.
+  'pb-215': { key: 'psyshock', pose: { windup: 'charge', release: 'special', holdKey: 0.68 }, windup: { lean: -0.10 }, strike: { lean: 0.16, hold: 0.68 }, impactFrame: 'final', impactStyle: 'white', hideShotShadow: true },
+  // Reflect: rooted stance projecting cream-gold hourglass shield wall -> pure-white honeycomb shield ring.
+  'pb-226': { key: 'reflect', pose: { windup: 'charge', release: 'special', holdKey: 0.94 }, strike: { hold: 0.94 }, hideShotShadow: true },
+  // Rest: immediately tips 90 degrees onto back sleeping horizontally -> stacked rising white Zs + white healing puff.
+  'pb-228': { key: 'rest', pose: { windup: 'idle', release: 'idle', holdKey: 0.96 }, windup: { lean: -0.75, low: 0.20 }, strike: { lean: -1.52, low: 0.38, hold: 0.96 }, after: { hop: 16, time: 0.14 }, hideShotShadow: true },
+  // Zen Headbutt: dimmed arena, leaning psychic head-charge -> horizontal dash -> white HS -> high mid-air bounce!
+  'pb-324': { key: 'zenHeadbutt', pose: { windup: 'charge', release: 'melee', holdKey: 0.22 }, windup: { crouch: 0.18, lean: 0.24 }, dash: { low: 0.26, lean: 0.72 }, strike: { lift: 18, lean: 0.45, hold: 0.12 }, after: { hop: 74, time: 0.30 }, dim: 0.78, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -11173,6 +11188,661 @@ export function createPbMoveScripts(api) {
           spawnP({ shape: 'px', x, y: y - 14, vx: Math.cos(a) * (115 + rand() * 140), vy: Math.sin(a) * (95 + rand() * 115),
             vz: 65, gravity: 220, size: 5.5, size1: 2.2, stops: [[0, [255, 245, 255], 0.98], [0.5, [248, 86, 212], 0.94], [1, [146, 36, 178], 0]], add: true, life: 0.42 });
         }
+      }
+    },
+
+    // ==================================================================
+    // PSYCHIC BATCH P3 (pb-212, pb-213, pb-214, pb-215, pb-226, pb-228, pb-324)
+    // ==================================================================
+
+    // ------------------------------------------------------------------ Psychic (pb-212)
+    // Ref psychic_Psychic_2.jpg: outstretched arm with white glint -> 3 white concentric lock-on rings under foe ->
+    // real airZ telekinetic levitation inside spinning pink-white bubble + brown dust lift mark -> slam straight down
+    // with bright white impact orb + vertical pink-white flash column + expanding white & pink ground rings & dust crater!
+    psychic: {
+      cast({ follow, foe = null, angle = 0, windup = 0.20 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        this._st = { dir, tx, ty };
+        live(windup + 0.06, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : tx, efy = tn ? (tn.footY ?? (tn.y + 20)) : (ty + 20);
+          const baseL = g.under ?? g.top;
+          // White hand glint in front of outstretched arm!
+          const gx = at.x + dir * 24, gy = at.y - 16;
+          px.disc(g.top, gx, gy, 8 + 4 * Math.sin(t * Math.PI), 0xffffff, 0.96);
+          px.disc(g.top, gx, gy, 14, 0xf4a8ff, 0.52);
+          // 3 crisp white concentric lock-on rings around foe!
+          const sc = 0.75 + 0.25 * Math.min(1, t * 2.2);
+          for (let r = 0; r < 3; r++) {
+            const rad = (20 + r * 14) * sc;
+            baseL.circle(ex, efy - 12, rad).stroke({ color: 0xffffff, width: 3.2 - r * 0.6, alpha: 0.96 - r * 0.14 });
+          }
+          px.disc(baseL, ex, efy - 12, 22, 0xff8ce8, 0.42);
+        });
+      },
+      release({ follow, foe = null }) {
+        const st = this._st ?? { dir: 1, tx: 600, ty: 360 };
+        const tn0 = foe?.();
+        const fx0 = tn0 ? tn0.x : st.tx;
+        const fy0 = tn0 ? (tn0.footY ?? (tn0.y + 20)) : (st.ty + 20);
+        live(0.92, (h, t, dt, g) => {
+          const tn = foe?.();
+          const baseL = g.under ?? g.top;
+          const ex = tn ? tn.x : fx0;
+          const ey = tn ? tn.y : (fy0 - 20);
+          // Phase 1 (0..0.48s): Levitation phase! Real foe sprite rises in airZ wrapped in glowing pink-white psychic orb!
+          if (h.age < 0.48) {
+            const p = h.age / 0.48;
+            // Fading white ground lift rings + brown lift dust mark directly under levitating foe!
+            if (h.age < 0.16) {
+              const rf = 1 - h.age / 0.16;
+              baseL.circle(fx0, fy0 - 8, 30 + h.age * 70).stroke({ color: 0xffffff, width: 2.6, alpha: 0.86 * rf });
+              baseL.circle(fx0, fy0 - 8, 20 + h.age * 50).stroke({ color: 0xf4b4ff, width: 2.2, alpha: 0.76 * rf });
+            }
+            baseL.ellipse(fx0, fy0 + 2, 18, 7).fill({ color: 0x7c6648, alpha: 0.56 * (1 - p * 0.3) });
+            // Glowing pink-white psychic containment sphere with 3 swirling white orbital arcs around levitating foe!
+            const r = 34 + 3 * Math.sin(h.age * 24);
+            g.top.circle(ex, ey - 8, r).fill({ color: 0xf8c8ff, alpha: 0.36 }).stroke({ color: 0xffffff, width: 3.6, alpha: 0.95 });
+            g.top.circle(ex, ey - 8, r + 4).stroke({ color: 0xea78f4, width: 2.4, alpha: 0.65 });
+            for (let k = 0; k < 3; k++) {
+              const a0 = h.age * 11 + k * 2.1;
+              const ax0 = ex + Math.cos(a0) * (r * 0.84), ay0 = (ey - 8) + Math.sin(a0) * (r * 0.56);
+              g.top.moveTo(ax0, ay0);
+              for (let s = 1; s <= 6; s++) {
+                const a = a0 + s * 0.32;
+                g.top.lineTo(ex + Math.cos(a) * (r * 0.84), (ey - 8) + Math.sin(a) * (r * 0.56));
+              }
+              g.top.stroke({ color: 0xffffff, width: 2.4, alpha: 0.92 });
+            }
+            for (let m = 0; m < 4; m++) {
+              const ma = h.age * 7 + m * 1.57;
+              px.disc(g.top, ex + Math.cos(ma) * (r + 8), (ey - 8) + Math.sin(ma) * (r + 4), 3.2, 0xff8ce8, 0.92);
+            }
+          } else {
+            // Phase 2 (0.48..0.92s): Slam into floor! Blazing white impact orb + vertical pink-white flash column -> expanding rings & brown crater!
+            const sp = (h.age - 0.48) / 0.44;
+            const sf = Math.max(0, 1 - sp);
+            // Brown dust crater under slammed foe!
+            baseL.ellipse(fx0, fy0 + 2, 28 + 14 * Math.min(1, sp * 2), 11 + 5 * Math.min(1, sp * 2)).fill({ color: 0x765e42, alpha: 0.68 * sf });
+            // Blazing white slam orb & soft vertical violet-white light shaft (0.48..0.72s)!
+            if (sp < 0.62) {
+              const op = sp / 0.62;
+              const oa = op < 0.2 ? 1 : 1 - (op - 0.2) / 0.8;
+              const cw = 36 * (1 - op * 0.45);
+              g.top.poly([fx0 - cw, fy0 - 115, fx0 + cw, fy0 - 115, fx0 + cw * 1.25, fy0 + 4, fx0 - cw * 1.25, fy0 + 4])
+                .fill({ color: 0xf4a8ff, alpha: 0.44 * oa });
+              px.disc(g.top, fx0, fy0 - 14, 38 * (1 - op * 0.2), 0xf8c4ff, 0.72 * oa);
+              px.disc(g.top, fx0, fy0 - 14, 28 * (1 - op * 0.2), 0xffffff, 0.98 * oa);
+            }
+            // 2 expanding concentric white & pink shockwave ground rings!
+            if (sp >= 0.16) {
+              const rp = (sp - 0.16) / 0.84;
+              const ra = Math.max(0, 1 - rp);
+              baseL.ellipse(fx0, fy0, 28 + rp * 82, 12 + rp * 34).stroke({ color: 0xffffff, width: 3.8, alpha: 0.96 * ra });
+              baseL.ellipse(fx0, fy0, 18 + rp * 64, 8 + rp * 26).stroke({ color: 0xf47ce8, width: 3.0, alpha: 0.92 * ra });
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Psychic Fangs (pb-213)
+    // Ref psychic_PsychicFangs_2.jpg: elevated purple-pink hover aura + trailing pink echo rings while 3 vertically
+    // stacked glowing pink hex orbs stay on foe until arrival -> billowing magenta lunge shroud + launch thrust ring
+    // + open-jaw anticipation -> bright white-pink bite flash + translucent glowing purple-blue jaws tracking foe + pink sparks!
+    psychicFangs: {
+      drawJaw(g, cx, cy, openGap, scale, alpha) {
+        if (alpha <= 0.02) return;
+        const w = 44 * scale, h = 23 * scale;
+        const gap = openGap * scale;
+        // Upper translucent glowing purple-blue jaw dome + bright magenta energy rim + 5 sharp white fangs pointing DOWN!
+        const uy = cy - gap;
+        g.top.poly([cx - w, uy, cx - w * 0.78, uy - h * 0.92, cx - w * 0.25, uy - h * 1.15, cx + w * 0.32, uy - h * 1.12, cx + w * 0.82, uy - h * 0.85, cx + w, uy])
+          .fill({ color: 0x6a48cc, alpha: 0.68 * alpha }).stroke({ color: 0xf470dc, width: 3.2, alpha: 0.96 * alpha });
+        g.top.poly([cx - w * 0.84, uy, cx - w * 0.60, uy - h * 0.50, cx + w * 0.60, uy - h * 0.50, cx + w * 0.84, uy])
+          .fill({ color: 0xf068cc, alpha: 0.62 * alpha });
+        for (let i = 0; i < 5; i++) {
+          const tx = cx - w * 0.72 + (i / 4) * (w * 1.44);
+          const tw = w * 0.16, th = 14 * scale;
+          g.top.poly([tx - tw, uy - 1, tx + tw, uy - 1, tx, uy + th])
+            .fill({ color: 0xfafcff, alpha: 0.98 * alpha }).stroke({ color: 0x2a1454, width: 1.8, alpha: 0.94 * alpha });
+        }
+        // Lower translucent glowing purple-blue jaw dome + bright magenta energy rim + 5 sharp white fangs pointing UP!
+        const ly = cy + gap;
+        g.top.poly([cx - w, ly, cx - w * 0.78, ly + h * 0.88, cx - w * 0.25, ly + h * 1.08, cx + w * 0.32, ly + h * 1.05, cx + w * 0.82, ly + h * 0.82, cx + w, ly])
+          .fill({ color: 0x583ab8, alpha: 0.68 * alpha }).stroke({ color: 0xf470dc, width: 3.2, alpha: 0.96 * alpha });
+        g.top.poly([cx - w * 0.84, ly, cx - w * 0.60, ly + h * 0.46, cx + w * 0.60, ly + h * 0.46, cx + w * 0.84, ly])
+          .fill({ color: 0xe258c0, alpha: 0.60 * alpha });
+        for (let i = 0; i < 5; i++) {
+          const tx = cx - w * 0.62 + (i / 4) * (w * 1.24);
+          const tw = w * 0.15, th = 13 * scale;
+          g.top.poly([tx - tw, ly + 1, tx + tw, ly + 1, tx, ly - th])
+            .fill({ color: 0xfafcff, alpha: 0.98 * alpha }).stroke({ color: 0x2a1454, width: 1.8, alpha: 0.94 * alpha });
+        }
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.34 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        this._st = { dir, sx: at0.x, sy: at0.y, tx, ty, foe, bitten: false };
+        // Keep 3-hex bite marker alive all the way until bite contact!
+        live(windup + 0.28, (h, t, dt, g) => {
+          if (this._st?.bitten) { h.age = h.life; return; }
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : tx, ey = tn ? tn.y : ty;
+          const baseL = g.under ?? g.top;
+          const p = Math.min(1, h.age / windup);
+          // 1) Soft swirling pink-magenta aura shroud + hollow purple echo ring around hovering caster!
+          if (h.age < windup + 0.02) {
+            baseL.ellipse(at.x, at.y - 20, 32 + 10 * p, 24 + 8 * p).fill({ color: 0xe258c6, alpha: 0.28 });
+            baseL.ellipse(at.x - dir * 16, at.y - 16, 22 + 8 * p, 16 + 6 * p).fill({ color: 0xc23ca8, alpha: 0.22 });
+            g.top.ellipse(at.x - dir * (22 + 16 * p), at.y - 18, 18, 12).stroke({ color: 0xf068d0, width: 2.8, alpha: 0.86 });
+            g.top.ellipse(at.x, at.y - 20, 30 + 6 * p, 24 + 4 * p).stroke({ color: 0xf88ae0, width: 2.4, alpha: 0.72 });
+          }
+          // 2) 3 vertically stacked glowing pink hexagonal orbs directly in front of foe!
+          const mx = ex - dir * 36;
+          for (let k = -1; k <= 1; k++) {
+            const my = ey - 14 + k * 22;
+            const pts = [];
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              pts.push(mx + Math.cos(a) * 11.5, my + Math.sin(a) * 11.5);
+            }
+            g.top.poly(pts).fill({ color: 0xf460cc, alpha: 0.90 }).stroke({ color: 0xffe4fa, width: 2.2, alpha: 0.96 });
+          }
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = this._st?.dir ?? 1;
+        const sx = at0.x, sy = at0.y;
+        const mist = [];
+        let lastMist = -1;
+        // Elevated lunge wrapped in billowing pink mist + hollow pink launch ring; jaws ONLY manifest right at final approach!
+        live(0.32, (h, t, dt, g) => {
+          const at = follow?.();
+          const baseL = g.under ?? g.top;
+          const fa = 1 - t;
+          // Subtle brown takeoff dust & expanding hollow magenta launch ring (NO white snowball trail!).
+          baseL.ellipse(sx - dir * 8, sy + 8, 16 + 8 * t, 9 + 4 * t).fill({ color: 0x8e7454, alpha: 0.34 * fa });
+          baseL.ellipse(sx, sy - 14, 16 + 34 * t, 22 + 16 * t).stroke({ color: 0xea58c8, width: 3.0, alpha: 0.82 * fa });
+          if (at && !this._st?.bitten && h.age - lastMist >= 0.03) {
+            lastMist = h.age;
+            mist.push({ x: at.x - dir * 14, y: at.y - 16, born: h.age });
+          }
+          for (const m of mist) {
+            const ma = Math.max(0, 1 - (h.age - m.born) / 0.24);
+            if (ma > 0.04) {
+              const rx = 24 + 12 * (1 - ma), ry = 16 + 8 * (1 - ma);
+              baseL.ellipse(m.x, m.y, rx, ry).fill({ color: 0xe652c4, alpha: 0.24 * ma });
+              baseL.ellipse(m.x, m.y, rx * 0.65, ry * 0.65).fill({ color: 0xf484dc, alpha: 0.18 * ma });
+            }
+          }
+          if (at && !this._st?.bitten) {
+            const tn = this._st?.foe?.();
+            const dist = tn ? Math.abs(tn.x - at.x) : 999;
+            // Manifest wide-open translucent glowing jaws framing target on final approach (ref 3809ms)!
+            if (dist <= 115) {
+              const jx = tn ? (tn.x - dir * 8) : (at.x + dir * 24);
+              const jy = tn ? (tn.y - 14) : (at.y - 14);
+              this.drawJaw(g, jx, jy, 24, 0.98, 0.90);
+            }
+          }
+        });
+      },
+      hit({ x, y }) {
+        if (this._st) this._st.bitten = true;
+        const foeFn = this._st?.foe ?? null;
+        live(0.38, (h, t, dt, g) => {
+          const tn = foeFn?.();
+          const tx = tn ? tn.x : x, ty = tn ? tn.y : y;
+          const baseL = g.under ?? g.top;
+          const cy = ty - 14;
+          // Subtle soft translucent white-pink contact flash keeping jaws & both fighters 100% crisp and legible (ref 3904ms, NO opaque disc!).
+          if (h.age < 0.09) {
+            const fp = h.age / 0.09;
+            const fa = 1 - fp;
+            if (g.add) {
+              g.add.rect(tx - 640, cy - 420, 1280, 840).fill({ color: 0xffeef8, alpha: 0.26 * fa });
+            }
+            // 3 crisp white '>' barrier shatter chevrons!
+            for (let k = -1; k <= 1; k++) {
+              const cx1 = tx - 26 + fp * 14, cy1 = cy + k * 18;
+              g.top.moveTo(cx1 - 8, cy1 - 6).lineTo(cx1 + 4, cy1).lineTo(cx1 - 8, cy1 + 6).stroke({ color: 0xffffff, width: 3.2, alpha: 0.96 * fa });
+            }
+          }
+          // Translucent glowing purple-blue jaws clamping tightly on target with pink oval shockwave!
+          const openGap = h.age < 0.05 ? (22 * (1 - h.age / 0.05)) : 3;
+          const jawA = t > 0.72 ? (1 - t) / 0.28 : 1;
+          baseL.ellipse(tx, cy + 16, 48 + 22 * t, 18 + 8 * t).stroke({ color: 0xf468d4, width: 3.4, alpha: 0.92 * jawA });
+          this.drawJaw(g, tx, cy, openGap, 1.04, jawA);
+        });
+        for (let i = 0; i < 20; i++) {
+          const a = rand() * TAU;
+          spawnP({ shape: 'px', x, y: y - 14, vx: Math.cos(a) * (120 + rand() * 145), vy: Math.sin(a) * (95 + rand() * 115),
+            vz: 70, gravity: 230, size: 5.5, size1: 2.2, stops: [[0, [255, 240, 255], 0.98], [0.5, [246, 86, 212], 0.95], [1, [108, 44, 186], 0]], add: true, life: 0.4 });
+        }
+      }
+    },
+
+    // ------------------------------------------------------------------ Psycho Cut (pb-214)
+    // Ref psychic_PsychoCut_2.jpg: dimmed sky -> 8-wedge dark-blue radial fan under caster + 5 glowing willow-leaf
+    // cyan-white crescent blades floating in an arc behind/above caster (4 medium + 1 huge top blade) -> blades 1-4
+    // launch horizontally sticking as crossed blades on foe -> huge 5th blade rises & cleaves diagonally -> black HS!
+    psychoCut: {
+      drawBlade(g, bx, by, ang, len, wid, alpha) {
+        if (alpha <= 0.02) return;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const nx = -s, ny = c;
+        const pts = [
+          bx - c * len * 0.55, by - s * len * 0.55,
+          bx + nx * wid, by + ny * wid,
+          bx + c * len * 0.55, by + s * len * 0.55,
+          bx - nx * wid * 0.35, by - ny * wid * 0.35
+        ];
+        g.top.poly(pts).fill({ color: 0x3894f6, alpha: 0.96 * alpha }).stroke({ color: 0x102c66, width: 2.2, alpha: 0.96 * alpha });
+        g.top.moveTo(bx - c * len * 0.45 + nx * wid * 0.4, by - s * len * 0.45 + ny * wid * 0.4)
+          .lineTo(bx + c * len * 0.48, by + s * len * 0.48)
+          .stroke({ color: 0xf0fcff, width: Math.max(2.2, wid * 0.36), alpha: 0.98 * alpha });
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.32 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        // 5 blades arrayed in an arc behind/above caster (idx 0..3 medium, idx 4 HUGE top blade)!
+        const slots = [
+          { ox: -44, oy: 4, len: 34, wid: 7 },
+          { ox: -40, oy: -20, len: 36, wid: 7.5 },
+          { ox: -28, oy: -42, len: 38, wid: 8 },
+          { ox: -8, oy: -58, len: 40, wid: 8.5 },
+          { ox: 12, oy: -74, len: 62, wid: 12 }
+        ];
+        this._st = { dir, tx, ty, slots, shotIdx: 0, launched: 0, stuck: 0 };
+        live(windup + 0.86, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const fy = (at.footY ?? (at.y + 20)) + 2;
+          const fanA = t > 0.80 ? (1 - t) / 0.20 : Math.min(1, h.age / 0.08);
+          // 1) 8-wedge dark-blue radial ground fan pattern beneath caster (ref 2863-3610ms)!
+          for (let w = 0; w < 8; w++) {
+            const a0 = (w / 8) * TAU + 0.1;
+            const a1 = a0 + 0.34;
+            const rx = 68, ry = 28;
+            baseL.poly([at.x, fy, at.x + Math.cos(a0) * rx, fy + Math.sin(a0) * ry, at.x + Math.cos(a1) * rx, fy + Math.sin(a1) * ry])
+              .fill({ color: 0x22467c, alpha: 0.62 * fanA });
+          }
+          // 2) Remaining un-launched floating crescent blades hovering in an arc behind/above caster!
+          for (let i = this._st.launched; i < slots.length; i++) {
+            const appearAt = i * 0.055;
+            if (h.age < appearAt) continue;
+            const sl = slots[i];
+            const wob = Math.sin(h.age * 10 + i * 1.3) * 3;
+            const isBig = i === 4;
+            // Big 5th blade rises high & turns vertical right before launching!
+            const lift5 = (isBig && this._st.launched >= 4) ? 26 : 0;
+            const ang = (isBig && this._st.launched >= 4) ? (-Math.PI * 0.5) : (dir > 0 ? 0.18 : Math.PI - 0.18);
+            this.drawBlade(g, at.x + dir * sl.ox, at.y + sl.oy - lift5 + wob, ang, sl.len, sl.wid, 0.96 * Math.min(1, (h.age - appearAt) / 0.07));
+          }
+        });
+      },
+      projectile({ follow, life = 0.6 }) {
+        const st = this._st;
+        const idx = st ? st.shotIdx++ : 0;
+        if (st) st.launched = Math.max(st.launched, idx + 1);
+        const isBig = idx === 4;
+        const len = isBig ? 68 : 40, wid = isBig ? 13 : 8;
+        live(life, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const d = st?.dir ?? 1;
+          // 5th giant blade dives steeply downward-diagonal into foe; blades 1-4 fly crisp horizontal!
+          const ang = isBig ? (d > 0 ? 0.42 : Math.PI - 0.42) : (d > 0 ? 0 : Math.PI);
+          const yOff = isBig ? (-64 * Math.max(0, 1 - h.age / 0.16)) : -10;
+          g.top.moveTo(at.x - Math.cos(ang) * 44, at.y + yOff - Math.sin(ang) * 44)
+            .lineTo(at.x, at.y + yOff).stroke({ color: 0x74ccff, width: isBig ? 12 : 6, alpha: 0.56 });
+          this.drawBlade(g, at.x, at.y + yOff, ang, len, wid, 0.99);
+        });
+      },
+      hit({ x, y, final = false }) {
+        const st = this._st;
+        const count = st ? ++st.stuck : 1;
+        const dir = st?.dir ?? 1;
+        live(final ? 0.44 : 0.34, (h, t, dt, g) => {
+          const fade = Math.max(0, 1 - t);
+          // Crisp cyan-white spark burst + crossed embedded cyan blades stuck on target (ref 3710-4410ms)!
+          if (t < 0.35) {
+            px.burst(g.top, x, y - 12, (final ? 54 : 32) * (0.8 + 0.3 * t), final ? 10 : 6, 0x4cb8ff, 0xffffff, 0.96 * (1 - t / 0.35), h.seed);
+          }
+          const blades = final ? 3 : Math.min(2, count);
+          const angles = [-0.65, 0.72, -1.45];
+          for (let b = 0; b < blades; b++) {
+            this.drawBlade(g, x + (b - 1) * 8, y - 14 + (b === 2 ? -6 : 4), angles[b] * dir, final ? 52 : 36, final ? 10 : 7, 0.95 * fade);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Psyshock (pb-215)
+    // Ref psychic_Psyshock_2.jpg: 5 elongated pink-magenta diamond crystal shards sprout in a peacock-tail fan behind caster
+    // -> shards fire sequentially horizontally across to foe -> embed into a glowing spiky pink crystal cluster on foe
+    // -> brief pause -> white B&W HS + 8-petal spiky pink-white crystal flower explosion!
+    psyshock: {
+      drawShard(g, sx, sy, ang, len, wid, alpha) {
+        if (alpha <= 0.02) return;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const nx = -s, ny = c;
+        const pts = [
+          sx - c * len * 0.42, sy - s * len * 0.42,
+          sx + nx * wid, sy + ny * wid,
+          sx + c * len * 0.58, sy + s * len * 0.58,
+          sx - nx * wid, sy - ny * wid
+        ];
+        g.top.poly(pts).fill({ color: 0xe848b8, alpha: 0.96 * alpha }).stroke({ color: 0x4e0c42, width: 2.2, alpha: 0.96 * alpha });
+        g.top.poly([sx - c * len * 0.25, sy - s * len * 0.25, sx + nx * wid * 0.5, sy + ny * wid * 0.5, sx + c * len * 0.48, sy + s * len * 0.48])
+          .fill({ color: 0xffd0f4, alpha: 0.94 * alpha });
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.30 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        // 5 pink diamond crystal shards fanned behind caster like a peacock tail (ref 1774-1857ms)!
+        const fan = [
+          { ang: -2.55, r: 38 }, { ang: -2.10, r: 44 }, { ang: -1.60, r: 46 }, { ang: -1.10, r: 44 }, { ang: -0.65, r: 38 }
+        ];
+        this._st = { dir, tx, ty, fan, shotIdx: 0, launched: 0, embedded: 0 };
+        live(windup + 0.54, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const fa = h.age > windup + 0.38 ? Math.max(0, 1 - (h.age - (windup + 0.38)) / 0.16) : 1;
+          px.disc(baseL, at.x, at.y - 14, 34, 0xf296e8, 0.28 * fa);
+          for (let i = this._st.launched; i < fan.length; i++) {
+            const born = i * 0.045;
+            if (h.age < born) continue;
+            const sc = Math.min(1, (h.age - born) / 0.08);
+            const f = fan[i];
+            const a = dir > 0 ? f.ang : (Math.PI - f.ang);
+            const sx = at.x + Math.cos(a) * f.r * sc, sy = at.y - 12 + Math.sin(a) * f.r * sc;
+            this.drawShard(g, sx, sy, a, 34 * sc, 7 * sc, 0.96 * fa);
+          }
+        });
+      },
+      projectile({ follow, life = 0.6 }) {
+        const st = this._st;
+        const idx = st ? st.shotIdx++ : 0;
+        if (st) st.launched = Math.min(5, Math.max(st.launched, idx + 2));
+        const isDet = idx === 3;
+        const pts = [];
+        live(life, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          if (isDet) return; // Final shot detonates the embedded crystal cluster with white B&W HS!
+          const d = st?.dir ?? 1;
+          // High downward-sweeping arc from the overhead peacock halo into the target (ref 1959-2362ms)!
+          const u = Math.min(1, h.age / 0.16);
+          const arcY = -56 * (1 - u) - Math.sin(u * Math.PI) * 26;
+          const bx = at.x, by = at.y + arcY;
+          pts.push({ x: bx, y: by, born: h.age });
+          while (pts.length > 0 && h.age - pts[0].born > 0.11) pts.shift();
+          let ang = d > 0 ? 0.24 : Math.PI - 0.24;
+          if (pts.length >= 2) {
+            const p0 = pts[0], p1 = pts[pts.length - 1];
+            ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+            for (let i = 1; i < pts.length; i++) {
+              const a = Math.max(0, 1 - (h.age - pts[i].born) / 0.11);
+              g.top.moveTo(pts[i - 1].x, pts[i - 1].y).lineTo(pts[i].x, pts[i].y).stroke({ color: 0xe848b8, width: 11 * a, alpha: 0.72 * a });
+              g.top.moveTo(pts[i - 1].x, pts[i - 1].y).lineTo(pts[i].x, pts[i].y).stroke({ color: 0xffd8f8, width: 4.5 * a, alpha: 0.94 * a });
+            }
+          }
+          this.drawShard(g, bx, by, ang, 56, 10.5, 0.99);
+        });
+      },
+      hit({ x, y, final = false }) {
+        const st = this._st;
+        if (!final) {
+          const cnt = st ? ++st.embedded : 1;
+          // Spiky pink crystal cluster sticking out of target and building until detonation (ref 2159-2703ms)!
+          live(0.46, (h, t, dt, g) => {
+            const fa = t > 0.82 ? (1 - t) / 0.18 : 1;
+            px.disc(g.top, x, y - 12, 26, 0xf678dc, 0.36 * fa);
+            for (let k = 0; k < Math.min(5, cnt + 1); k++) {
+              const a = -2.4 + k * 0.95;
+              this.drawShard(g, x + Math.cos(a) * 14, y - 12 + Math.sin(a) * 10, a, 28, 6.5, 0.95 * fa);
+            }
+          });
+        } else {
+          // Simultaneous detonation after white B&W HS: 8-petal spiky pink-white crystal flower explosion (ref 2909-3015ms)!
+          live(0.42, (h, t, dt, g) => {
+            const fade = Math.max(0, 1 - t);
+            const spread = 16 + t * 52;
+            px.disc(g.top, x, y - 12, 34 * (1 - t * 0.4), 0xffffff, 0.92 * fade);
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * TAU + 0.25;
+              this.drawShard(g, x + Math.cos(a) * spread, y - 12 + Math.sin(a) * spread * 0.85, a, 38 * (1 - t * 0.2), 8.5, 0.98 * fade);
+            }
+          });
+          for (let i = 0; i < 16; i++) {
+            const a = rand() * TAU;
+            spawnP({ shape: 'px', x, y: y - 12, vx: Math.cos(a) * (115 + rand() * 130), vy: Math.sin(a) * (95 + rand() * 110),
+              vz: 65, gravity: 240, size: 5.5, size1: 2.2, stops: [[0, [255, 240, 255], 0.98], [0.5, [242, 78, 194], 0.94], [1, [120, 24, 110], 0]], add: false, life: 0.4 });
+          }
+        }
+      }
+    },
+
+    // ------------------------------------------------------------------ Reflect (pb-226)
+    // Ref psychic_Reflect_2.jpg: immediate upright CREAM-GOLD HOURGLASS / DOUBLE-D SHIELD WALL right in front of caster
+    // (warm pale-gold glow behind it) -> fades to golden outline -> snaps into body-hugging ring of 8 translucent PURE-WHITE hexes!
+    reflect: {
+      drawWhiteHex(g, cx, cy, r, alpha) {
+        if (alpha <= 0.02) return;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI * 0.5 + (i * Math.PI) / 3;
+          pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.08);
+        }
+        g.poly(pts).fill({ color: 0xf8f8ff, alpha: 0.68 * alpha }).stroke({ color: 0xffffff, width: 2.2, alpha: 0.96 * alpha });
+      },
+      cast({ follow, angle = 0 }) {
+        const at = follow?.(); if (!at) return;
+        this._st = { dir: Math.cos(angle) >= 0 ? 1 : -1 };
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = this._st?.dir ?? (Math.cos(angle) >= 0 ? 1 : -1);
+        const ringTiles = [
+          [-32, -26], [-38, -4], [-32, 18], [-12, 26], [12, 26], [32, 18], [38, -4], [32, -26]
+        ];
+        live(0.98, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 14;
+          // Phase 1 (0..0.48s): Upright cream-gold hourglass / double-D shield wall directly in front of caster (ref 424-922ms)!
+          if (h.age < 0.48) {
+            const wp = h.age / 0.48;
+            const wx = cx + dir * 26;
+            const outlineOnly = wp > 0.78;
+            const wa = outlineOnly ? Math.max(0, 1 - (wp - 0.78) / 0.22) : 1;
+            // Warm pale-gold glow behind wall at 0.16..0.38s!
+            if (wp > 0.22 && wp < 0.78) {
+              const ga = Math.sin(((wp - 0.22) / 0.56) * Math.PI);
+              px.disc(baseL, wx, cy, 46, 0xfff2c2, 0.52 * ga);
+            }
+            // Build double-D hourglass polygon (flat vertical edge facing caster, two rounded lobes facing foe pinched at waist!).
+            const pts = [wx, cy - 42];
+            // Upper lobe arc
+            for (let i = 0; i <= 7; i++) {
+              const a = -Math.PI * 0.5 + (i / 7) * Math.PI;
+              pts.push(wx + dir * (4 + Math.cos(a) * 28), (cy - 22) + Math.sin(a) * 20);
+            }
+            // Pinched waist -> lower lobe arc
+            for (let i = 0; i <= 7; i++) {
+              const a = -Math.PI * 0.5 + (i / 7) * Math.PI;
+              pts.push(wx + dir * (4 + Math.cos(a) * 26), (cy + 20) + Math.sin(a) * 20);
+            }
+            pts.push(wx, cy + 40);
+            if (!outlineOnly) {
+              g.top.poly(pts).fill({ color: 0xf6e6b4, alpha: 0.90 * wa }).stroke({ color: 0x947028, width: 3.0, alpha: 0.96 * wa });
+              // Crisp inner bright-white vertical specular strip facing caster!
+              g.top.moveTo(wx + dir * 2, cy - 38).lineTo(wx + dir * 2, cy + 38).stroke({ color: 0xffffff, width: 3.5, alpha: 0.96 * wa });
+            } else {
+              g.top.poly(pts).stroke({ color: 0xc29a44, width: 3.0, alpha: 0.94 * wa });
+            }
+          } else {
+            // Phase 2 (0.48..0.98s): Body-hugging honeycomb ring of 8 translucent PURE-WHITE glowing hexagons (ref 1022-1459ms)!
+            const rp = (h.age - 0.48) / 0.50;
+            const fa = rp > 0.84 ? (1 - rp) / 0.16 : 1;
+            const breathe = 0.5 + 0.5 * Math.sin(h.age * 9);
+            px.disc(baseL, cx, cy, 40, 0xffffff, (0.28 + 0.12 * breathe) * fa);
+            for (let i = 0; i < ringTiles.length; i++) {
+              const [ox, oy] = ringTiles[i];
+              const layer = oy < 8 ? baseL : g.top;
+              this.drawWhiteHex(layer, cx + ox, cy + oy, 13.5, (0.82 + 0.16 * breathe) * fa);
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Rest (pb-228)
+    // Ref psychic_Rest_2.jpg: caster tips 90 degrees horizontally onto back sleeping -> crisp dark-outlined pixel white
+    // 'Z' letters stack upward (1 -> 2 -> 3 -> 4) -> soft white healing cloud puff + rising white sparkles off body!
+    rest: {
+      drawPixelZ(g, zx, zy, sc, alpha) {
+        if (alpha <= 0.02 || sc <= 0.1) return;
+        const w = 13 * sc, h = 13 * sc;
+        const segs = [
+          [zx - w * 0.5, zy - h * 0.5, zx + w * 0.5, zy - h * 0.5],
+          [zx + w * 0.45, zy - h * 0.45, zx - w * 0.45, zy + h * 0.45],
+          [zx - w * 0.5, zy + h * 0.5, zx + w * 0.5, zy + h * 0.5]
+        ];
+        for (const [x0, y0, x1, y1] of segs) {
+          g.top.moveTo(x0, y0).lineTo(x1, y1).stroke({ color: 0x181c26, width: 5.5 * sc, alpha: 0.96 * alpha });
+        }
+        for (const [x0, y0, x1, y1] of segs) {
+          g.top.moveTo(x0, y0).lineTo(x1, y1).stroke({ color: 0xffffff, width: 2.6 * sc, alpha: 0.99 * alpha });
+        }
+      },
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        live(0.16, (h, t, dt, g) => {
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * TAU + 0.5;
+            px.disc(g.top, at.x + Math.cos(a) * (18 + 10 * t), at.y - 6 + Math.sin(a) * 10, 3.2, 0xffffff, 0.92 * (1 - t));
+          }
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        live(0.98, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const cx = at.x, cy = at.y - 6;
+          // 4 stacked pixel white 'Z' letters rising progressively above sleeping caster (ref 467-1281ms)!
+          for (let i = 0; i < 4; i++) {
+            const born = i * 0.14;
+            if (h.age < born) continue;
+            const zp = Math.min(1, (h.age - born) / 0.72);
+            const za = zp > 0.78 ? Math.max(0, (1 - zp) / 0.22) : Math.min(1, (h.age - born) / 0.08);
+            const zy = cy - 28 - i * 16 - zp * 20;
+            const zx = cx + 10 + Math.sin(h.age * 4 + i) * 3;
+            this.drawPixelZ(g, zx, zy, 0.95 - i * 0.06, za);
+          }
+          // Subtle white sparkle motes on sleeping body.
+          for (let m = 0; m < 3; m++) {
+            const mp = (h.age * 2.2 + m * 0.33) % 1;
+            const ma = Math.sin(mp * Math.PI);
+            px.disc(g.top, cx - 14 + m * 14, cy - 4 - mp * 14, 3.0, 0xffffff, 0.88 * ma);
+          }
+          // Soft white healing cloud puff + rising white sparkles off sleeping body (0.56..0.88s, ref 1281-1462ms)!
+          if (h.age >= 0.56 && h.age < 0.88) {
+            const hp = (h.age - 0.56) / 0.32;
+            const ha = Math.sin(hp * Math.PI);
+            px.puff(g.top, cx, cy - 10 - hp * 16, 22 + 10 * hp, 0xffffff, 0.92 * ha);
+            px.puff(g.top, cx - 12, cy - 6 - hp * 12, 15 + 6 * hp, 0xeef8ff, 0.82 * ha);
+            px.puff(g.top, cx + 12, cy - 6 - hp * 12, 15 + 6 * hp, 0xeef8ff, 0.82 * ha);
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Zen Headbutt (pb-324)
+    // Ref psychic_ZenHeadbutt_2.jpg: dimmed sky -> 3 overlapping thin magenta-pink psychic focus rings around caster's
+    // head -> fast horizontal headfirst dash wrapped in white-core magenta aura lance leaving 5 spaced hollow magenta
+    // oval rings & brown dust puffs across floor -> white B&W HS -> high mid-air bounce + 3 expanding concentric rings!
+    zenHeadbutt: {
+      cast({ follow, angle = 0, windup = 0.34 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        this._st = { dir, sx: at0.x, sy: at0.y };
+        live(windup + 0.05, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const p = Math.min(1, h.age / windup);
+          const hx = at.x + dir * 16, hy = at.y - 16;
+          // Soft pink head-glow + 3 overlapping thin magenta-pink psychic focus rings orbiting caster's forehead!
+          px.disc(g.top, hx, hy, 18 + 8 * p, 0xff8ce8, 0.44 * p);
+          const ringCount = p < 0.35 ? 1 : p < 0.65 ? 2 : 3;
+          for (let r = 0; r < ringCount; r++) {
+            const rad = 16 + r * 9 + Math.sin(h.age * 20 + r * 2) * 2.5;
+            const ox = Math.cos(h.age * 10 + r * 2.1) * 4, oy = Math.sin(h.age * 10 + r * 2.1) * 3;
+            g.top.ellipse(hx + ox, hy + oy, rad, rad * 0.72).stroke({ color: 0xe848c4, width: 3.0, alpha: 0.90 });
+            g.top.ellipse(hx + ox, hy + oy, rad, rad * 0.72).stroke({ color: 0xffd0f8, width: 1.4, alpha: 0.94 });
+          }
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = this._st?.dir ?? 1;
+        const sx = at0.x, sy = at0.y;
+        const trailRings = [];
+        let lastDrop = -1;
+        live(0.56, (h, t, dt, g) => {
+          const at = follow?.();
+          const baseL = g.under ?? g.top;
+          // Drop spaced hollow magenta oval rings + brown dust puffs along dash path (ref 3956-4455ms)!
+          if (at && h.age < 0.24 && h.age - lastDrop >= 0.042) {
+            lastDrop = h.age;
+            trailRings.push({ x: at.x, y: at.y + 4, born: h.age });
+          }
+          for (const tr of trailRings) {
+            const age = h.age - tr.born;
+            if (age > 0.42) continue;
+            const fa = 1 - age / 0.42;
+            px.puff(baseL, tr.x - dir * 10, tr.y + 2, 12 + 6 * (1 - fa), 0x9c8260, 0.56 * fa);
+            baseL.ellipse(tr.x, tr.y, 26, 12).stroke({ color: 0xe648c2, width: 3.2, alpha: 0.86 * fa });
+          }
+          // Horizontal white-core magenta aura lance leading the headfirst dash!
+          if (at && h.age < 0.24) {
+            const hx = at.x + dir * 24, hy = at.y - 12;
+            const tailX = at.x - dir * 68;
+            g.top.poly([hx, hy, at.x - dir * 10, hy - 14, tailX, hy, at.x - dir * 10, hy + 14])
+              .fill({ color: 0xf052cc, alpha: 0.78 });
+            g.top.poly([hx, hy, at.x - dir * 6, hy - 6, tailX + dir * 16, hy, at.x - dir * 6, hy + 6])
+              .fill({ color: 0xffffff, alpha: 0.96 });
+          }
+        });
+      },
+      hit({ x, y }) {
+        live(0.42, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const cy = y - 12;
+          const fade = Math.max(0, 1 - t);
+          if (t < 0.35) {
+            const fp = t / 0.35;
+            px.disc(g.top, x, cy, 48 * (1 - fp * 0.25), 0xf8c0ff, 0.82 * (1 - fp));
+            px.disc(g.top, x, cy, 32 * (1 - fp * 0.25), 0xffffff, 0.98 * (1 - fp));
+          }
+          // 3 expanding concentric white & magenta shockwave rings (ref 4455-4554ms)!
+          for (let r = 0; r < 3; r++) {
+            const rad = 22 + t * (62 + r * 22);
+            g.top.circle(x, cy, rad).stroke({ color: r % 2 === 0 ? 0xffffff : 0xf058ce, width: 3.6 - r * 0.6, alpha: 0.94 * fade });
+          }
+          baseL.ellipse(x, y + 6, 36 + t * 48, 14 + t * 20).stroke({ color: 0xe64cc4, width: 2.8, alpha: 0.78 * fade });
+        });
       }
     }
   });

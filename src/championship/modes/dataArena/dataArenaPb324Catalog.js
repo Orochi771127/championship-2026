@@ -608,7 +608,24 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Light Screen: 4 translucent pale-cyan hex prism plates fly inward -> white-cyan flash -> body-hugging honeycomb hex shield ring!
   'pb-164': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
   // Mirror Coat: crouched behind 14-cell multicolored stained-glass honeycomb mirror wall -> blinding flash + magenta crystal lance -> black HS + 12-point starburst!
-  'pb-180': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.52, damage: 40, knockback: 130, noHoming: true, pierce: 0, radius: 42 })
+  'pb-180': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.52, damage: 40, knockback: 130, noHoming: true, pierce: 0, radius: 42 }),
+  // ---- Psychic Batch P3 (pb-212, pb-213, pb-214, pb-215, pb-226, pb-228, pb-324) ----
+  // Psychic: white concentric lock-on rings -> real telekinetic airZ levitation in glowing pink-white orb -> slam straight down with white pillar & rings!
+  'pb-212': Object.freeze({ type: 'ZONE', windup: 0.20, radius: 118, telekinesisSlam: true }),
+  // Psychic Fangs: elevated purple-pink aura + 3 vertical pink hex bite markers -> hover lunge in soft pink mist -> contact jaws clamp tightly -> hop back!
+  'pb-213': Object.freeze({ singleDash: true, windup: 0.34, speed: 1220, distance: 330, standOff: 0.42, reboundSpeed: 40, lungeKnock: 110 }),
+  // Psycho Cut: dimmed sky, 8-wedge dark-blue radial fan + 5 crescent cyan blades -> 4 rapid throws + huge 5th overhead cleave -> black HS!
+  'pb-214': Object.freeze({ type: 'BOLT', speed: 2050, range: 680, windup: 0.24, knockback: 120, noHoming: true, pierce: 0, radius: 34,
+    burstShots: Object.freeze({ count: 5, dts: Object.freeze([0.09, 0.09, 0.09, 0.16]), marks: true }) }),
+  // Psyshock: peacock fan of 5 pink crystal shards -> arcing downward launches embedding into spiky pink cluster -> white HS at 0.85s + crystal flower blast!
+  'pb-215': Object.freeze({ type: 'BOLT', speed: 1950, range: 680, windup: 0.24, knockback: 140, noHoming: true, pierce: 0, radius: 34,
+    burstShots: Object.freeze({ count: 4, dts: Object.freeze([0.09, 0.09, 0.23]), marks: true }) }),
+  // Reflect: cream-gold hourglass double-D shield wall in front of caster -> fades into body-hugging ring of 8 translucent pure-white honeycomb hexes!
+  'pb-226': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
+  // Rest: tips 90 degrees onto back sleeping horizontally -> stacked rising pixel white 'Z' letters + soft white healing cloud puff!
+  'pb-228': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ def: 0 }) }),
+  // Zen Headbutt: dimmed sky, 3 overlapping pink focus rings on head -> fast headfirst dash with magenta lance & 5 trailing rings -> white HS + high bounce!
+  'pb-324': Object.freeze({ singleDash: true, windup: 0.34, speed: 1240, distance: 330, standOff: 0.55, reboundSpeed: 220, lungeKnock: 180 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
