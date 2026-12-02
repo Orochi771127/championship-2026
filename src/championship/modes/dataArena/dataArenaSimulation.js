@@ -2811,10 +2811,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (lunge.combo) { tickLungeCombo(caster, lunge); return; }
     // A blow that winds up at the target (PB_MOVE_BY_MOVE_20261127): it stands there for strikeDelay, then lands.
     if (lunge.pending) {
-      lunge.pending.timer -= DT;
       if (caster.hp <= 0 || (caster.hitstun ?? 0) > 0) { interruptAction(caster, caster.hp <= 0 ? "KO" : "HITSTUN", true); return; }
-      if (lunge.pending.timer > 0) return;
-      lunge.forceHit = lunge.pending.target; lunge.pending = null; lunge.delayDone = true; lunge.left = Math.max(lunge.left, 0.5);
+      if (!(lunge.pending.afterPass && lunge.left > 0)) {
+        lunge.pending.timer -= DT;
+        if (lunge.pending.timer > 0) return;
+        lunge.forceHit = lunge.pending.target; lunge.pending = null; lunge.delayDone = true; lunge.left = Math.max(lunge.left, 0.5);
+      }
     }
     const step = Math.min(lunge.left, lunge.speed * DT);
     const kind = movementKind(caster);
@@ -2838,9 +2840,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       triggerSurfaceReactionAt(caster.x, caster.y, lunge.attackElement ?? lunge.arenaElement, lunge.moveId, caster.team, strikeAngle);
     }
     for (const target of targetsFor(caster.team)) {
-      if (lunge.hits.has(target.id)) continue;
+      if (lunge.pending || lunge.hits.has(target.id)) continue;
       if (distance(target.x, target.y, caster.x, caster.y) <= lunge.width / 2 + (target.radius ?? 20) || lunge.forceHit === target) {
         if (relayMode && lunge.strikeDelay && !lunge.delayDone && !target.lunge) {
+          if (lunge.passThrough) {
+            // Uninterrupted pass-through first, then fire delayed iai hit after stopping on the far side.
+            const beyond = ((target.radius ?? 20) + (caster.radius ?? 18)) * 1.9;
+            lunge.left = Math.max(0, (target.x - caster.x) * lunge.dirX + (target.y - caster.y) * lunge.dirY) + beyond;
+            lunge.pending = { target, timer: lunge.strikeDelay, total: lunge.strikeDelay, afterPass: true };
+            return;
+          }
           const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * (lunge.standOff ?? 1.8), gap = distance(target.x, target.y, caster.x, caster.y);
           if (gap < reach && gap > 0.01) { caster.x = target.x - (target.x - caster.x) / gap * reach; caster.y = target.y - (target.y - caster.y) / gap * reach; }
           lunge.pending = { target, timer: lunge.strikeDelay, total: lunge.strikeDelay }; lunge.left = 0;
@@ -2874,9 +2883,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         // RELAY: a dash that connects stops at arm's reach instead of running into the body
         // (2026-11-26 blind review: "the caster ends clipped inside the target").
         if (relayMode && lunge.passThrough && !target.lunge) {
-          // The dash carries on through the struck body and ends a body-width beyond it.
-          const beyond = ((target.radius ?? 20) + (caster.radius ?? 18)) * 1.9;
-          lunge.left = Math.max(0, (target.x - caster.x) * lunge.dirX + (target.y - caster.y) * lunge.dirY) + beyond;
+          if (lunge.delayDone) {
+            lunge.left = 0;
+          } else {
+            // The dash carries on through the struck body and ends a body-width beyond it.
+            const beyond = ((target.radius ?? 20) + (caster.radius ?? 18)) * 1.9;
+            lunge.left = Math.max(0, (target.x - caster.x) * lunge.dirX + (target.y - caster.y) * lunge.dirY) + beyond;
+          }
         } else if (relayMode && !lunge.rebound && !target.lunge) {
           // Drawn bodies are wider than their hit circles: stand a body-width off (PB-Rank separation floor >= 1.5x).
           const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * Math.max(lunge.standOff ?? 1.8, 1.5), gap = distance(target.x, target.y, caster.x, caster.y);
