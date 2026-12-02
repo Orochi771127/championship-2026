@@ -414,27 +414,68 @@ test('paused single casts frame either caster at opposite touchlines and hand ba
   }
 });
 
-test('each evolution duration holds the caster through reveal and eases out after the wave on presentation time', () => {
-  for (const duration of [1.1, 1.4]) {
-    const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
-    const input = { viewport:{width:812,height:375}, target:{x:1600,y:680}, opponent:{x:64,y:480}, dtMs:1000/60 };
-    const base = camera.update(input).zoom;
-    const cue = { ...input.opponent, kind:'EVOLVE', duration };
-    let zoom = base;
-    for (let i=0; i/60 < duration; i++) {
-      const shot = relayPerformanceShot({ cues:[cue], elapsed:i/60 });
-      const v = camera.update({ ...input, performanceFocus:shot });
-      assert.ok(v.zoom >= zoom);
-      if (i >= 18) assert.ok(v.zoom >= base * 1.4);
-      zoom = v.zoom;
+test('clean field evolution reveals stay focused and both bodies fit on the very first playable frame', () => {
+  const viewport = { width: 812, height: 375 };
+  const target = { x: 1600, y: 680 }, opponent = { x: 64, y: 480 };
+  const options = { worldWidth: 1664, worldHeight: 1088, relayWide: true, landscapeRelay: true, shake: false };
+  for (const duration of [1.1, 1.4]) for (const caster of [target, opponent]) {
+    const camera = createDataArenaCamera(options), wide = createDataArenaCamera(options);
+    const input = { viewport, target, opponent, dtMs: 1000 / 60 };
+    const cue = { ...caster, kind: 'EVOLVE', duration };
+    const waveFrame = Math.round(60 * duration);
+    const revealFrame = Math.round(60 * (duration - .5));
+    let previous;
+    for (let frame = 0; frame <= waveFrame + 24; frame++) {
+      const film = frame < waveFrame ? { cues: [cue], elapsed: frame / 60 } : null;
+      const view = camera.update({ ...input, performanceFocus: relayPerformanceShot(film) });
+      const base = wide.update(input);
+      if (frame >= 18 && frame <= revealFrame + 3) assert.ok(view.zoom > base.zoom * 1.4);
+      if (frame >= waveFrame - 1) {
+        // Include the last paused frame, the first null-cue update (input is live), and the tail.
+        for (const [body,height] of [[target,78],[opponent,132]]) {
+          assert.ok(view.x + (body.x - 44) * view.zoom >= 0);
+          assert.ok(view.x + (body.x + 44) * view.zoom <= viewport.width);
+          assert.ok(view.y + (body.y - height) * view.zoom >= 0);
+          assert.ok(view.y + (body.y + 24) * view.zoom <= viewport.height);
+        }
+        assert.deepEqual(view, base);
+      }
+      if (frame > revealFrame) assert.ok(view.zoom <= previous && previous - view.zoom < base.zoom * .04);
+      previous = view.zoom;
     }
-    for (let i=0; i<24; i++) {
-      const v = camera.update(input);
-      assert.ok(v.zoom <= zoom && zoom - v.zoom < base * .04);
-      zoom = v.zoom;
-    }
-    assert.equal(zoom,base);
   }
+});
+
+test('a tall revealed cel and its overhead tracks clear the top edge on the first playable frame', () => {
+  const viewport = { width:812, height:375 }, target = {x:144,y:336}, opponent = {x:1514,y:978};
+  const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
+  const cue = { ...target, kind:'EVOLVE', duration:1.1 };
+  // Trimmed head of the actual revealed art, above the nominal player envelope.
+  const visibleHeadY = target.y - 110;
+  for (let frame=0; frame<=72; frame++) {
+    const film = frame<66 ? {cues:[cue], elapsed:frame/60} : null;
+    const view = camera.update({viewport,target,opponent,dtMs:1000/60,visibleHeadY,performanceFocus:relayPerformanceShot(film)});
+    if (frame>=65) {
+      assert.ok(view.y + visibleHeadY * view.zoom >= 12);
+      assert.ok(view.y + (opponent.y + 24) * view.zoom <= viewport.height);
+    }
+  }
+});
+
+test('a close pair can keep the reveal shot through the wave and settle after it', () => {
+  const camera = createDataArenaCamera({ worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false });
+  const input = { viewport:{width:812,height:375}, target:{x:780,y:620}, opponent:{x:860,y:620}, dtMs:1000/60 };
+  const base = camera.update(input).zoom;
+  const cue = { ...input.target, kind:'EVOLVE', duration:1.4 };
+  for (let i=0; i<84; i++) camera.update({ ...input, performanceFocus:relayPerformanceShot({ cues:[cue], elapsed:i/60 }) });
+  const firstLive = camera.update(input);
+  assert.ok(firstLive.zoom > base * 1.4);
+  for (const body of [input.target,input.opponent]) {
+    assert.ok(firstLive.x + (body.x-44)*firstLive.zoom >= 0);
+    assert.ok(firstLive.x + (body.x+44)*firstLive.zoom <= 812);
+  }
+  for (let i=0; i<24; i++) camera.update(input);
+  assert.equal(camera.update(input).zoom,base);
 });
 
 test('a frozen lingering hazard permits a new caster shot, then regains the two fighters and escape space at handback', () => {

@@ -37,12 +37,12 @@ export function relayPerformanceShot(film) {
   const phase = film.elapsed / cue.duration;
   const weight = evolution ? smoothStep(film.elapsed / 0.28)
     : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
-  // A lingering hazard is frozen too. After the last reveal, prepare a safe view for its restart.
-  const hazardReturn = evolution ? smoothStep(1 - (cue.duration - film.elapsed) / .36) : 0;
-  return { x: cue.x, y: cue.y, evolution, weight, hazardReturn, cue };
+  // Both reveals finish half a second before the wave. Reacquire the live frame in that remaining hold.
+  const handback = evolution ? smoothStep((film.elapsed - (cue.duration - .40)) / .36) : 0;
+  return { x: cue.x, y: cue.y, evolution, weight, handback, cue };
 }
 
-// Fraction of the prelude transform that can be applied without losing this axis of the live tell.
+// Fraction of the prelude transform that keeps the live subjects inside this viewport axis.
 function safeAxisShare(low, high, scale, offset, extent) {
   const start = low * scale + offset, end = high * scale + offset;
   return Math.min(start < 0 ? low / (low - start) : 1, end > extent ? (extent - high) / (end - high) : 1);
@@ -75,7 +75,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null }) {
+    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
       const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
       const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = frameHud ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
@@ -86,7 +86,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const freeW = landscapeRelay ? viewport.width : Math.max(1, viewport.width - hudLeft - hudRight);
         const freeH = landscapeRelay ? viewport.height : Math.max(1, viewport.height - hudTop - hudBottom);
         const other = opponent ?? target;
-        const topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
+        let topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
         const danger = areaFrame && {
           left: Math.min(target.x - 44, other.x - 44, areaFrame.left - 64),
           right: Math.max(target.x + 44, other.x + 44, areaFrame.right + 64),
@@ -113,6 +113,14 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           areaScale = Math.min(areaScale, fit);
           if (Math.abs(areaScale - 1) < 0.0002) areaScale = 1;
           zoom = relayFit * areaScale;
+          if (Number.isFinite(visibleHeadY)) {
+            // The revealed cel can be taller than the combat body's nominal envelope.
+            // Reserve the overhead tracks in screen pixels without changing the stored wide zoom.
+            const bottom = danger?.bottom ?? Math.max(target.y, other.y) + 24;
+            zoom = Math.min(zoom, (freeH - 18) / Math.max(1, bottom - visibleHeadY));
+            topOfBodies = Math.min(topOfBodies, visibleHeadY - 14 / zoom);
+            if (danger) danger.top = Math.min(danger.top, topOfBodies);
+          }
         } else {
           const laneW = worldWidth * (portraitMap ? 0.80 : 0.87) + 96;
           const laneH = worldHeight * (portraitMap ? 0.87 : 0.80) + 96;
@@ -168,12 +176,20 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
             zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
           let share = 1;
-          if (danger) {
+          const handback = shot?.handback ?? 1;
+          if (handback > 0) {
+            // The wide view already fits both bodies. Keep a little breathing room before
+            // returning control, even on an empty field; also protect any active tell.
+            const pad = 12 / zoom;
+            const bounds = danger ?? {
+              left: Math.min(target.x, other.x) - 44 - pad, right: Math.max(target.x, other.x) + 44 + pad,
+              top: topOfBodies - pad, bottom: Math.max(target.y, other.y) + 24 + pad
+            };
             const safe = clamp(Math.min(
-              safeAxisShare(ox + zoom * danger.left, ox + zoom * danger.right, shotView.zoom, shotView.x, viewport.width),
-              safeAxisShare(oy + zoom * danger.top, oy + zoom * danger.bottom, shotView.zoom, shotView.y, viewport.height)
+              safeAxisShare(ox + zoom * bounds.left, ox + zoom * bounds.right, shotView.zoom, shotView.x, viewport.width),
+              safeAxisShare(oy + zoom * bounds.top, oy + zoom * bounds.bottom, shotView.zoom, shotView.y, viewport.height)
             ), 0, 1);
-            share -= (1 - safe) * (shot?.hazardReturn ?? 1);
+            share -= (1 - safe) * handback;
           }
           const scale = 1 + (shotView.zoom - 1) * share;
           totalZoom *= scale;

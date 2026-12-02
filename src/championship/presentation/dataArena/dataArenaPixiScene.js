@@ -2942,6 +2942,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const lift = Math.max(0, (foot.y - head) / view.zoom);
     const hp = clamp(body.hp / body.maxHp, 0, 1), tp = clamp(body.energy / DATA_ARENA_RELAY.tpMax, 0, 1);
     if (slot.actor !== actor) {
+      slot.revealLift = null;
       slot.lift = lift;
       slot.trail = hp;
       slot.hp = hp;
@@ -3076,7 +3077,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const stageCamLift = Math.max(playerView.camLift?.() ?? 0, ...[...rivalViews.values()].filter((v) => v.container.visible).map((v) => v.camLift?.() ?? 0));
     areaFrame = activeAreaFrame();
     const performanceFocus = relayPerformanceShot(film);
-    view = camera.update({ dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, target: focus, velocity: { x: focus.vx, y: focus.vy },
+    // Retain the measured silhouettes at reveal until each actor is replaced. Ordinary action
+    // poses do not steer the wide camera. placeVitals supplies the trimmed cel height in world units.
+    const evolving = film?.cues.some(cue => cue.kind === 'EVOLVE');
+    let visibleHeadY = Infinity;
+    for (const slot of vitals) {
+      if (!slot.actor?.container.visible) continue;
+      if (evolving) slot.revealLift = slot.lift;
+      if (slot.revealLift != null) visibleHeadY = Math.min(visibleHeadY, slot.actor.container.y - slot.revealLift);
+    }
+    view = camera.update({ dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, visibleHeadY, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
