@@ -4327,17 +4327,10 @@ function onlineLobbies() {
   });
 }
 // Tamer Info's product blocks (Owner 2026-10-28/29): above the ROM field table the
-// brag card and the friends / account keys; below it the passport and the dock.
+// brag card and the friends / account keys. The full passport lives in Settings.
 let tamerOnlineDisposers = [];
 function disposeTamerOnline() { for (const dispose of tamerOnlineDisposers.splice(0)) { try { dispose(); } catch { /* already gone */ } } }
-function renderTamerOnline(shell, slot = 'top') {
-  if (slot === 'bottom') {
-    // Showing Tamer Info never signs in to a configured cloud; a passport button does.
-    const panel = createPassportPanel(); panel.mount(shell, { eager: false });
-    const dock = createSocialLinkDock({ variant: 'full' }); shell.append(dock.element);
-    tamerOnlineDisposers.push(() => panel.dispose(), () => dock.dispose());
-    return;
-  }
+function renderTamerOnline(shell) {
   disposeTamerOnline();
   shell.append(bragButton(button => openTamerBragCard({ trigger: button })));
   const row = document.createElement('div'); row.className = 'cm-tamer-online';
