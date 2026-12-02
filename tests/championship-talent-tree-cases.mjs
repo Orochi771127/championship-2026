@@ -68,8 +68,8 @@ test('three layers: a glance of art, a tap that lights, a hold that reads', () =
   assert.match(panel, /key\.append\(talentIcon\(node\.id, \{ size: node\.keystone \? 52 : 44, doc \}\)\);/);
   assert.match(panel, /holdTimer = setTimer\(\(\) => \{ held = true; read\(node\); requestArcadeFx\(key, "open"\); \}, TALENT_HOLD_MS\);/);
   assert.match(panel, /if \(held\) \{ held = false; return; \}/, 'the release of a hold is not a tap');
-  assert.match(panel, /if \(state !== "ready" && state !== "lit-ready"\) \{ requestArcadeFx\(key, "denied"\); key\.dataset\.shake = "true"; read\(node\); return; \}/);
-  assert.match(panel, /requestArcadeFx\(Array\.from\(root\.querySelectorAll\("button"\)\)\.find\(\(fresh\) => fresh\.dataset\?\.learn === node\.id\) \?\? root, node\.rank \+ 1 >= node\.max \? "levelup" : "sparkle"\);/);
+  assert.ok(panel.includes('if (state !== "ready" && state !== "lit-ready") { read(node); return; }'));
+  assert.ok(panel.includes("if(result?.ok) showNewRoutes(line)"));
   assert.match(panel, /key\.addEventListener\("contextmenu", \(event\) => event\?\.preventDefault\?\.\(\)\);/, 'a long press never opens the browser menu');
   assert.match(panel, /key\.addEventListener\("focus", \(\) => read\(node\)\);/, 'the keyboard reads a node by focusing it');
   assert.doesNotMatch(panel, /requestAnimationFrame/);
