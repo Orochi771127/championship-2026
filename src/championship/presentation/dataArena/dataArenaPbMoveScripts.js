@@ -147,15 +147,17 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-275': { key: 'stealthRock', windup: { jump: { crouch: 0.3, height: 48, hang: 0.14 } }, strike: { low: 0.24, hold: 0.28 } },
   // Stone Edge: crouched ring of 8 stone pillars -> stomp sends continuous marching palisade of jagged spikes -> black impact + lift.
   'pb-278': { key: 'stoneEdge', windup: { crouch: 0.28, shake: 1.2 }, strike: { low: 0.2, lean: 0.34, hold: 0.38 }, target: { lift: { height: 115, up: 0.18, hang: 0.18, down: 0.22 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
-  // ---- ground
-  // Earthquake: stationary double ground stomp releasing 2 wide expanding brown shockwave rings & dust plumes (damage synced to wave front).
-  'pb-078': { key: 'earthquake', windup: { crouch: 0.48 }, strike: { low: 0.42, hold: 0.26 }, hideShotShadow: true },
-  // Magnitude: stationary squash-tremor -> black-bg impact frame -> wide 6x ring edged with 20 brown pebbles + jagged black cracks.
-  'pb-173': { key: 'magnitude', windup: { squash: 0.26, shake: 1.6 }, strike: { low: 0.2, hold: 0.38 }, impactFrame: true, impactStyle: 'black' },
-  // Mud Shot: stationary forward lean spraying a continuous undulating beaded brown mud hose -> piles & explodes into brown mud crown.
-  'pb-186': { key: 'mudShot', windup: { lean: 0.18, crouch: 0.1 }, strike: { lean: 0.24, hold: 0.85 }, hideShotShadow: true },
-  // Spikes: stationary upright turn scattering 9 dark-grey white-edged caltrop spikes in a high arc onto opponent's ground.
-  'pb-269': { key: 'spikes', windup: { hop: 6 }, strike: { hold: 0.32 } },
+  // ---- Ground Batch D2 (pb-078 Earthquake, pb-173 Magnitude, pb-185 Mud Bomb, pb-186 Mud Shot, pb-269 Spikes) ----
+  // Earthquake: stationary double leap-stomp releasing 2 rugged jagged seismic rupture waves on g.under + black HS on 2nd.
+  'pb-078': { key: 'earthquake', pose: { windup: 'charge', release: 'special' }, windup: { hop: 24, crouch: 0.18 }, strike: { low: 0.34, hold: 0.62, beat: { every: 0.38, amount: 0.30 } }, impactFrame: 'final', impactStyle: 'black', hideShotShadow: true },
+  // Magnitude: stationary squash-tremor -> expanding 6x pebble-studded seismic ring synced to bolt hit + black HS + persistent cracks.
+  'pb-173': { key: 'magnitude', pose: { windup: 'charge', release: 'special' }, windup: { squash: 0.32, shake: 2.0 }, strike: { low: 0.30, hold: 0.45 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  // Mud Bomb: stationary upward head-toss lobs a plump shaded brown mud orb in a low parabolic arc -> black HS -> mud splatter & plastered mud glob.
+  'pb-185': { key: 'mudBomb', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.14, lean: -0.10 }, strike: { hop: 12, lean: 0.16, hold: 0.26 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  // Mud Shot: stationary forward lean sprays continuous undulating beaded brown mud hose -> piles & bursts into upward spiky mud crown.
+  'pb-186': { key: 'mudShot', pose: { windup: 'charge', release: 'cast', holdKey: 0.72 }, windup: { lean: 0.18, crouch: 0.12 }, strike: { lean: 0.26, hold: 0.72 }, hideShotShadow: true },
+  // Spikes: crisp hop-and-spin turn scattering 10 tumbling white-rimmed caltrop spikes broadly across foe's half on g.under.
+  'pb-269': { key: 'spikes', pose: { windup: 'charge', release: 'cast' }, windup: { hop: 18, spin: 0.38 }, strike: { hold: 0.36 } },
   // ---- Ground Batch D1 (pb-025 Bone Rush, pb-054 Dig, pb-073 Drill Run, pb-077 Earth Power, pb-134 High Horsepower) ----
   // Bone Rush: low dash cleanly left of target, feet planted, 5 glowing-bone strikes, overhead twirl, huge white-cyan smash.
   'pb-025': { key: 'boneRush', pose: { windup: 'charge', release: 'melee', holdKey: 0.85 }, windup: { crouch: 0.10 }, dash: { low: 0.12, lean: 0.16 }, combo: { jab: 0, lean: 0.08 }, strike: { lean: 0.18, hop: 28, hold: 0.24 } },
@@ -3928,308 +3930,453 @@ export function createPbMoveScripts(api) {
     },
 
     // ------------------------------------------------------------------ Earthquake (v2 api.px, wave-front synced double stomp)
+    // ------------------------------------------------------------------ Earthquake (pb-078, Ground D2)
+    // Stationary double leap-stomp releasing 2 rugged jagged seismic rupture waves cleanly on g.under (ZERO caster
+    // occlusion!) + radial 360-deg ground dust ring, erupting rock ridges along wavefront, jagged radial fissures,
+    // and heavy rocky target upheaval + BLACK B&W impact frame on stomp 2!
     earthquake: {
-      smoothQuakeRing(g, cx, cy, r, mainHex, coreHex, alpha, thick = 5) {
-        if (!g || alpha <= 0.02 || r < 6) return;
-        const segs = 36;
+      jaggedQuakeWave(layer, cx, cy, r, mainHex, coreHex, alpha, thick = 6, seed = 0) {
+        if (!layer || alpha <= 0.02 || r < 8) return;
+        const segs = 32;
         const pts = [];
         for (let i = 0; i <= segs; i++) {
           const a = (i / segs) * TAU;
-          pts.push([Math.round((cx + Math.cos(a) * r) * 0.5) * 2, Math.round((cy + Math.sin(a) * r * 0.44) * 0.5) * 2]);
+          const jag = 1 + (i % 2 ? 0.09 : -0.05) + Math.sin(i * 3.7 + seed) * 0.04;
+          pts.push([cx + Math.cos(a) * r * jag, cy + Math.sin(a) * r * 0.44 * jag]);
         }
-        // One stroke per layer over the whole ring (shadow, body, highlight) instead of one per segment.
-        const pass = (dy, style) => { g.moveTo(pts[0][0], pts[0][1] + dy); for (let i = 1; i <= segs; i++) g.lineTo(pts[i][0], pts[i][1] + dy); g.stroke(style); };
-        pass(2, { color: 0x4a3420, width: thick + 2, alpha: alpha * 0.75 });
+        const pass = (dy, style) => { layer.moveTo(pts[0][0], pts[0][1] + dy); for (let i = 1; i <= segs; i++) layer.lineTo(pts[i][0], pts[i][1] + dy); layer.stroke(style); };
+        pass(2.5, { color: 0x26180c, width: thick + 3.2, alpha: alpha * 0.90 });
         pass(0, { color: mainHex, width: thick, alpha });
-        pass(-1, { color: coreHex, width: Math.max(1.5, thick * 0.38), alpha: alpha * 0.85 });
+        pass(-1.2, { color: coreHex, width: Math.max(1.8, thick * 0.36), alpha: alpha * 0.88 });
+      },
+      earthSpike(layer, x, y, w, h, alpha = 1) {
+        if (!layer || alpha <= 0.02 || h < 3) return;
+        layer.poly([x - w * 0.55, y, x - w * 0.12, y - h, x + w * 0.55, y])
+          .fill({ color: 0x7d542e, alpha }).stroke({ color: 0x24160a, width: 2.2, alpha });
+        layer.poly([x - w * 0.45, y - 1, x - w * 0.12, y - h * 0.88, x + w * 0.08, y - 1])
+          .fill({ color: 0xc29258, alpha: 0.85 * alpha });
       },
       cast({ follow, windup = 0.16 }) {
-        live(Math.max(0.12, windup), (h, t, dt, g) => {
+        this._stompCount = 0;
+        live(Math.max(0.10, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const fy = at.footY ?? (at.y + 22);
-          px.ring(g.top, at.x, fy + 3, 18 + 14 * t, 0x9c7042, 0xead4b0, 0.85, 4);
+          const baseL = g.under ?? g.top;
+          const fy = (at.footY ?? (at.y + 22)) + 3;
+          baseL.ellipse(at.x, fy, 18 + 20 * t, 8 + 9 * t).stroke({ color: 0x8e6234, width: 3.4, alpha: 0.86 });
         });
       },
       release({ follow }) {
         const at0 = follow?.();
         if (!at0) return;
         const cx = at0.x, fy = (at0.footY ?? (at0.y + 22)) + 3;
-        const second = (this._stompToggle = !this._stompToggle) === false;
-        const dur = second ? 0.86 : 0.72;
-        // R3: big lumpy dust bank rolling out to both sides, two rows, held ~0.65 s, half hiding the caster.
-        const dustCount = second ? 16 : 14;
-        const dustRing = Array.from({ length: dustCount }, (_, i) => {
-          const side = i % 2 ? 1 : -1;
-          const k = Math.floor(i / 2) / Math.ceil(dustCount / 2);
-          const row = i % 4 < 2 ? 0 : 1;
-          return {
-            ox: side * (10 + k * (second ? 84 : 70)),
-            oy: (row ? -26 : -8) + ((i * 7) % 5) - 2,
-            r: (second ? 24 : 21) + ((i * 5) % 4) * 4 - row * 4,
-            drift: side * (28 + (i % 3) * 12),
-            tone: (i % 3) === 0 ? 0x7c6248 : ((i % 3) === 1 ? 0x9c8060 : 0x8a6e52)
-          };
-        });
-        const chips = Array.from({ length: second ? 9 : 7 }, (_, i) => {
-          const side = i % 2 ? 1 : -1;
-          return { vx: side * (70 + (i * 37) % 90), vy: -(150 + (i * 29) % 80), r: 3 + (i % 3) };
-        });
-        // Each stomp sends a continuous brown ground ellipse ring expanding at ~410 px/s, matching bolt arrival at target to the exact frame!
+        const second = ((this._stompCount = (this._stompCount ?? 0) + 1) % 2) === 0;
+        const dur = second ? 0.62 : 0.50;
+        // Expanding rugged jagged seismic rupture waves + popping rock-ridge shards along the wavefront, ALL cleanly on g.under!
         live(dur, (h, t, dt, g) => {
-          const rad = 24 + 410 * h.age;
+          const baseL = g.under ?? g.top;
+          const rad = 26 + 660 * h.age;
           const fade = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
-          this.smoothQuakeRing(g.top, cx, fy, rad, second ? 0x9a6c3a : 0xa87c4a, 0xffe8bc, 0.9 * fade, (second ? 5 : 4) * (1 - t * 0.4));
+          this.jaggedQuakeWave(baseL, cx, fy, rad, second ? 0x986834 : 0xa67844, 0xffe4b0, 0.96 * fade, (second ? 6.4 : 5.2) * (1 - t * 0.35), second ? 2.1 : 0.4);
           if (second) {
-            this.smoothQuakeRing(g.top, cx, fy, Math.max(12, rad - 34), 0x8a6a48, 0xe0c49c, 0.7 * fade, 3 * (1 - t * 0.35));
-            this.smoothQuakeRing(g.top, cx, fy, Math.max(10, rad - 70), 0x6e4e2e, 0xd4aa74, 0.55 * fade, 2.5 * (1 - t * 0.35));
-            px.crater(g.top, cx, fy + 2, 54, 0x2e2218, 0x9c764c, 0.85 * fade, h.seed + 1);
+            this.jaggedQuakeWave(baseL, cx, fy, Math.max(14, rad - 44), 0x7e542a, 0xdfb882, 0.80 * fade, 4.2 * (1 - t * 0.35), 4.3);
           }
-        });
-        // Dust bank + flung dark rock chips (outlives the ring so the cloud holds ~0.65 s).
-        live(0.7, (h, t, dt, g) => {
-          const dk = Math.min(1, h.age / 0.18);
-          const df = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
-          for (const pf of dustRing) {
-            const x = cx + pf.ox * (0.45 + 0.55 * dk) + pf.drift * h.age;
-            const y = fy + pf.oy - 6 * h.age;
-            px.puff(g.top, x, y, pf.r * (0.7 + 0.3 * dk + 0.25 * t), pf.tone, 0.9 * df);
+          // Popping jagged earth-plate teeth riding around the expanding seismic wavefront!
+          const toothCount = second ? 14 : 10;
+          for (let i = 0; i < toothCount; i++) {
+            const a = (i / toothCount) * TAU + (second ? 0.2 : 0);
+            const tx = cx + Math.cos(a) * rad, ty = fy + Math.sin(a) * rad * 0.44;
+            const th = (second ? 20 : 14) * (1 - t * 0.45);
+            this.earthSpike(baseL, tx, ty, second ? 15 : 12, th, 0.94 * fade);
           }
-          if (h.age < 0.5) {
-            for (const c of chips) {
-              const a = h.age;
-              const yy = fy - 12 + c.vy * a + 520 * a * a;
-              if (yy > fy + 4) continue;
-              px.disc(g.top, cx + c.vx * a, yy, c.r + 1, 0x2a2016, 0.95);
-              px.disc(g.top, cx + c.vx * a - 1, yy - 1, c.r * 0.7, 0x7a6248, 0.95);
+          // Clean 360-degree radial dust burst on g.under strictly beneath/around caster's feet (ZERO body occlusion!)
+          if (h.age < 0.34) {
+            const dk = h.age / 0.34, df = 1 - dk;
+            for (let k = 0; k < 10; k++) {
+              const a = (k / 10) * TAU + 0.3;
+              const dr = 34 + (second ? 66 : 48) * dk;
+              px.puff(baseL, cx + Math.cos(a) * dr, fy + Math.sin(a) * dr * 0.44, (second ? 17 : 13) + 6 * dk, k % 2 ? 0x9c7c58 : 0x826444, 0.78 * df);
             }
           }
         });
-        // After the second stomp: a wide field of fine dust specks drifting and settling.
-        if (second) {
-          const specks = Array.from({ length: 34 }, (_, i) => {
-            const a = (i / 34) * TAU + 0.31;
-            const d = 40 + ((i * 61) % 210);
-            return { x: cx + Math.cos(a) * d, y: fy - 4 + Math.sin(a) * d * 0.42, vy: -(8 + (i % 4) * 5), r: 1.5 + (i % 3) * 0.75 };
-          });
-          live(1.4, (h, t, dt, g) => {
-            const sf = t < 0.6 ? Math.min(1, h.age / 0.2) : 1 - (t - 0.6) / 0.4;
-            for (const s of specks) {
-              px.disc(g.top, s.x + Math.sin(h.age * 3 + s.x) * 3, s.y + s.vy * h.age, s.r, 0xa48a6a, 0.8 * sf);
-            }
-          });
+        // Flung dark-outlined rock chips arching outward!
+        for (let i = 0; i < (second ? 14 : 9); i++) {
+          const a = (i / (second ? 14 : 9)) * TAU + rand() * 0.3;
+          spawnP({ shape: 'shard', x: cx + Math.cos(a) * 24, y: fy - 4, vx: Math.cos(a) * (95 + rand() * 115), vy: Math.sin(a) * 45 - 65,
+            vz: 135 + rand() * 95, gravity: 460, size: 5.5 + rand() * 3, size1: 3.5, rot: a, vrot: (rand() - 0.5) * 10,
+            stops: [[0, [138, 102, 64], 0.98], [1, [64, 44, 24], 0]], add: false, life: 0.48 });
         }
-        // Visible persistent scattered small pebbles across the ground (5.5s)!
-        const fieldPebbles = Array.from({ length: second ? 14 : 10 }, (_, i) => {
-          const a = (i / (second ? 14 : 10)) * TAU + (second ? 0.5 : 0.15);
-          const d = 42 + ((i * 53) % (second ? 220 : 140));
-          return { x: cx + Math.cos(a) * d, y: fy + Math.sin(a) * d * 0.42, r: 3.5 + (i % 3) * 1.4 };
-        });
-        live(5.5, (h, t, dt, g) => {
-          const pf = t < 0.84 ? 1 : 1 - (t - 0.84) / 0.16;
-          for (const pb of fieldPebbles) {
-            px.disc(g.top, pb.x, pb.y, pb.r + 1, 0x362a1e, 0.86 * pf);
-            px.disc(g.top, pb.x - 1, pb.y - 1, pb.r * 0.75, 0x8e7458, 0.9 * pf);
+        // Persistent jagged radial fault cracks & crater cleanly on g.under (1.7s, zero cross-move bleed)!
+        live(1.7, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const pf = t < 0.80 ? 1 : 1 - (t - 0.80) / 0.20;
+          px.crater(baseL, cx, fy + 2, second ? 66 : 48, 0x20160c, 0x987248, 0.92 * pf, second ? 2.4 : 1.1);
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * TAU + 0.18;
+            const len = (second ? 78 : 54) + (i % 2) * 18;
+            baseL.moveTo(cx, fy).lineTo(cx + Math.cos(a) * len * 0.55, fy + Math.sin(a) * len * 0.24)
+              .lineTo(cx + Math.cos(a + 0.12) * len, fy + Math.sin(a + 0.12) * len * 0.42)
+              .stroke({ color: 0x22160c, width: second ? 3.0 : 2.2, alpha: 0.88 * pf });
           }
         });
-        pebbles(cx, fy + 2, second ? 16 : 10, second ? 230 : 140, [112, 88, 64], 5.2, 5.5);
-        addDecal({ x: cx, y: fy + 2, kind: 'crack', radius: second ? 64 : 46, pal: 'earth', life: 5.5 });
       },
-      projectile({ follow, life = 0.9 }) {
-        // Hidden physics shockwave carrier (the expanding smoothQuakeRing carries the visual wave!).
-        live(life, (h) => { if (!follow?.()) h.age = h.life; });
-      },
+      projectile() {},
       hit({ x, y, groundY, final = false }) {
-        // R3: PB shows no burst on the target; keep only low ground dust where the wave passes under it.
-        live(final ? 0.46 : 0.34, (h, t, dt, g) => {
+        const fy = (groundY ?? (y + 22)) + 4;
+        // Dramatic rocky upheaval + jagged earth spikes + radial fissures right under target on BOTH waves (2x bigger on final after BLACK HS)!
+        live(final ? 0.52 : 0.34, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
           const fade = 1 - t;
-          px.puff(g.top, x - 16 * t, groundY - 6, final ? 16 : 12, 0x947a5e, 0.84 * fade);
-          px.puff(g.top, x + 16 * t, groundY - 6, final ? 15 : 12, 0x846c52, 0.82 * fade);
+          const rise = Math.min(1, h.age / 0.08);
+          baseL.ellipse(x, fy, 26 + (final ? 76 : 48) * t, 11 + (final ? 32 : 20) * t).stroke({ color: 0xbc8c54, width: (final ? 4.4 : 3.2) * fade, alpha: 0.94 * fade });
+          px.crater(baseL, x, fy, final ? 54 : 34, 0x20140a, 0x8e663c, 0.92 * fade, 3.3);
+          const sc = final ? 1.4 : 0.9;
+          this.earthSpike(g.top, x - 24 * sc, fy + 2, 18 * sc, 36 * sc * rise * fade, 0.96 * fade);
+          this.earthSpike(g.top, x + 22 * sc, fy + 2, 17 * sc, 32 * sc * rise * fade, 0.96 * fade);
+          this.earthSpike(baseL, x, fy - 4, 22 * sc, 44 * sc * rise * fade, 0.96 * fade);
+          if (h.age < 0.14) {
+            const bf = 1 - h.age / 0.14;
+            spiky(g.top, x, y - 4, (final ? 58 : 34) * (0.85 + 0.25 * (1 - bf)), 10, 0xd8a866, 0.94 * bf, 0.5);
+            spiky(g.top, x, y - 4, (final ? 28 : 16) * (0.85 + 0.25 * (1 - bf)), 10, 0xfff8e4, 0.98 * bf, 0.8);
+          }
+          px.puff(baseL, x - 22 * t, fy - 4, (final ? 22 : 14), 0x947a5e, 0.84 * fade);
+          px.puff(baseL, x + 22 * t, fy - 4, (final ? 20 : 14), 0x846c52, 0.82 * fade);
         });
-        pebbles(x, groundY + 4, final ? 12 : 6, 86, [108, 86, 64], 4.8, 5);
-        if (final) addDecal({ x, y: groundY + 5, kind: 'crack', radius: 46, pal: 'earth', life: 5.0 });
+        for (let i = 0; i < (final ? 14 : 7); i++) {
+          const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.6;
+          spawnP({ shape: 'shard', x: x + (rand() - 0.5) * 32, y: fy - 6, vx: Math.cos(a) * (85 + rand() * 130), vy: Math.sin(a) * 65 - 60,
+            vz: 140 + rand() * 110, gravity: 470, size: 6 + rand() * 3.5, size1: 4, rot: a, vrot: (rand() - 0.5) * 11,
+            stops: [[0, [164, 124, 78], 0.98], [1, [76, 52, 28], 0]], add: false, life: 0.52 });
+        }
       }
     },
 
-    // ------------------------------------------------------------------ Magnitude (v2 api.px)
+    // ------------------------------------------------------------------ Magnitude (pb-173, Ground D2)
+    // Ref ground_Magnitude_2.jpg: stationary squash-tremor -> jagged black horizontal ground fault cracks under caster
+    // persisting across entire clip + wide expanding 6x seismic ring on g.under edged with 20 bouncing/scattering brown
+    // pebbles synced 1:1 with bolt arrival & FULL-SCREEN BLACK B&W IMPACT FRAME at wave contact!
     magnitude: {
-      cast({ follow, windup = 0.2 }) {
-        live(Math.max(0.14, windup), (h, t, dt, g) => {
+      cast({ follow, windup = 0.16 }) {
+        live(Math.max(0.10, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const fy = at.footY ?? (at.y + 22);
-          px.crater(g.top, at.x, fy + 2, 28 + 18 * t, 0x261e16, 0x9a7852, 0.86, h.seed);
+          const baseL = g.under ?? g.top;
+          const fy = (at.footY ?? (at.y + 22)) + 2;
+          baseL.ellipse(at.x, fy, 20 + 18 * t, 8 + 8 * t).stroke({ color: 0x6e5c48, width: 3.0, alpha: 0.82 * t });
         });
       },
       release({ follow }) {
         const at0 = follow?.();
         if (!at0) return;
         const cx = at0.x, fy = (at0.footY ?? (at0.y + 22)) + 3;
-        // Post-black-HS: wide 6x seismic ring edged with 20 evenly spaced little brown pebbles riding right along the wave front + persistent jagged black cracks!
-        live(0.86, (h, t, dt, g) => {
-          const post = Math.max(0, h.age - 0.06);
-          if (post <= 0) return;
-          const k = Math.min(1, post / 0.72);
-          const fade = k < 0.72 ? 1 : 1 - (k - 0.72) / 0.28;
-          const rad = 28 + 255 * k;
-          px.ring(g.top, cx, fy, rad, 0x8a7864, 0xd8cbb8, 0.92 * fade, Math.max(3, 7 - 4 * k));
-          // 20 brown pebbles riding right along the outer rim of the expanding shockwave ellipse!
+        // Expanding 6x seismic ring racing at 560 px/s (exact match to BOLT speed: 560 so ring front hits foe AT EXACT BLACK HS!)
+        live(0.82, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const k = Math.min(1, h.age / 0.72);
+          const fade = k < 0.74 ? 1 : 1 - (k - 0.74) / 0.26;
+          const rad = 24 + 540 * h.age;
+          const ry = rad * 0.44;
+          baseL.ellipse(cx, fy, rad, ry).stroke({ color: 0x3a3026, width: Math.max(3.0, 6.4 - 3.2 * k), alpha: 0.90 * fade });
+          baseL.ellipse(cx, fy, rad, ry).stroke({ color: 0xc0b098, width: Math.max(1.8, 3.6 - 1.8 * k), alpha: 0.94 * fade });
+          // 20 high-contrast brown pebbles bouncing & gradually scattering outward along the widening seismic rim!
           const count = 20;
           for (let i = 0; i < count; i++) {
             const a = (i / count) * TAU + 0.12;
-            const bx = cx + Math.cos(a) * (rad + 5);
-            const by = fy + Math.sin(a) * (rad * 0.44 + 3) - Math.abs(Math.sin(post * 18 + i)) * 5;
-            px.disc(g.top, bx, by, 4.5, 0x362a1e, 0.94 * fade);
-            px.disc(g.top, bx - 1, by - 1, 3, 0x8e7254, 0.94 * fade);
+            const scatter = 4 + k * (10 + (i % 3) * 8);
+            const hop = Math.abs(Math.sin(h.age * 20 + i * 0.9)) * (10 + (i % 2) * 5);
+            const bx = cx + Math.cos(a) * (rad + scatter);
+            const by = fy + Math.sin(a) * (ry + scatter * 0.44) - hop;
+            px.disc(baseL, bx, by, 5.4, 0x221810, 0.96 * fade);
+            px.disc(baseL, bx - 1, by - 1, 3.6, 0xa2805a, 0.96 * fade);
           }
-          if (post < 0.34) {
-            const df = 1 - post / 0.34;
-            px.puff(g.top, cx - 22, fy - 6, 14, 0x8c765c, 0.8 * df);
-            px.puff(g.top, cx + 22, fy - 6, 14, 0x7c6850, 0.8 * df);
+          if (h.age < 0.26) {
+            const df = 1 - h.age / 0.26;
+            px.puff(baseL, cx - 24, fy - 4, 16, 0x947c5e, 0.84 * df);
+            px.puff(baseL, cx + 24, fy - 4, 16, 0x826c52, 0.84 * df);
           }
         });
-        // Persistent jagged horizontal earthquake fault cracks left & right under caster (5.5s).
-        live(5.5, (h, t, dt, g) => {
+        // Jagged black horizontal seismic fault cracks lingering steadily under caster past 1.05s (1.75s, ref 1854-2603ms)!
+        live(1.75, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
           const fade = t < 0.84 ? 1 : 1 - (t - 0.84) / 0.16;
-          px.crater(g.top, cx, fy + 2, 62, 0x241c14, 0x7e7264, 0.9 * fade, 3.1);
+          const left = [[cx, fy], [cx - 18, fy - 4], [cx - 36, fy + 3], [cx - 54, fy - 5], [cx - 72, fy + 1]];
+          const right = [[cx, fy], [cx + 18, fy + 4], [cx + 36, fy - 3], [cx + 54, fy + 5], [cx + 72, fy - 1]];
+          for (const seg of [left, right]) {
+            baseL.moveTo(seg[0][0], seg[0][1]);
+            for (let i = 1; i < seg.length; i++) baseL.lineTo(seg[i][0], seg[i][1]);
+            baseL.stroke({ color: 0x1a140e, width: 4.4, alpha: 0.96 * fade });
+            baseL.moveTo(seg[0][0], seg[0][1] - 1);
+            for (let i = 1; i < seg.length; i++) baseL.lineTo(seg[i][0], seg[i][1] - 1);
+            baseL.stroke({ color: 0x887864, width: 1.8, alpha: 0.84 * fade });
+          }
+          px.crater(baseL, cx, fy, 44, 0x1e160e, 0x7e7264, 0.90 * fade, 3.1);
         });
-        pebbles(cx, fy + 2, 12, 130, [104, 88, 68], 4.8, 4.5);
-        addDecal({ x: cx, y: fy + 2, kind: 'crack', radius: 56, pal: 'earth', life: 5.5 });
+        pebbles(cx, fy + 2, 10, 120, [104, 88, 68], 0.55, 4.2);
       },
+      projectile() {},
       hit({ x, y, groundY }) {
-        live(0.36, (h, t, dt, g) => {
+        const fy = (groundY ?? (y + 22)) + 4;
+        live(0.42, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
           const fade = 1 - t;
-          px.burst(g.top, x, y - 4, 40 * (0.8 + 0.3 * t), 8, 0xb8966c, 0xffffff, 0.94 * fade, h.seed);
-          px.ring(g.top, x, groundY + 4, 20 + 54 * t, 0x8a745c, 0xeadbc6, 0.88 * fade, 5 - 2 * t);
+          spiky(g.top, x, y - 6, 48 * (0.85 + 0.3 * t), 9, 0xc49c6c, 0.96 * fade, h.seed);
+          spiky(g.top, x, y - 6, 24 * (0.85 + 0.3 * t), 9, 0xffffff, 0.98 * fade, h.seed + 0.4);
+          baseL.ellipse(x, fy, 24 + 66 * t, 10 + 28 * t).stroke({ color: 0x987e60, width: 4.2 * fade, alpha: 0.92 * fade });
+          px.crater(baseL, x, fy, 36, 0x221810, 0x8a7052, 0.88 * fade, 2.7);
+        });
+        pebbles(x, fy, 10, 74, [118, 94, 68], 0.50, 4.4);
+      }
+    },
+
+    // ------------------------------------------------------------------ Mud Bomb (pb-185, Ground D2)
+    // Ref ground_MudBomb_2.jpg & ground_MudBomb_3.jpg: upward head-toss lobs a plump bumpy dark-outlined brown mud orb
+    // in a low parabolic arc with ground shadow on g.under & 5 trailing mud droplets -> BLACK B&W impact frame ->
+    // mud burst + 22 radial splashing mud droplets + thin brown ground ring + chunky brown mud glob plastered over foe
+    // + persistent dark-brown smeared mud stain on g.under!
+    mudBomb: {
+      drawGlob(layer, x, y, r, alpha = 1) {
+        if (!layer || alpha <= 0.02) return;
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * TAU;
+          const bump = 0.86 + (i % 3 === 0 ? 0.22 : (i % 2 === 0 ? 0.06 : -0.06));
+          pts.push(x + Math.cos(a) * r * bump, y + Math.sin(a) * r * 0.88 * bump);
+        }
+        layer.poly(pts).fill({ color: 0x6f4826, alpha }).stroke({ color: 0x26160a, width: 2.8, alpha });
+        layer.ellipse(x - r * 0.22, y - r * 0.24, r * 0.44, r * 0.32).fill({ color: 0xa67442, alpha: 0.92 * alpha });
+        layer.ellipse(x - r * 0.32, y - r * 0.34, r * 0.18, r * 0.12).fill({ color: 0xdab482, alpha: 0.88 * alpha });
+      },
+      cast({ follow, windup = 0.12 }) {
+        live(Math.max(0.08, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          this.drawGlob(g.top, at.x, at.y - 26 - 8 * t, 9 + 6 * t, 0.98);
+        });
+      },
+      projectile({ follow }) {
+        const trail = [];
+        live(0.65, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const u = Math.min(1, h.age / 0.40);
+          // Asymmetric low parabolic lob peaking early around u=0.38 (ref 2455-3054ms)!
+          const arcY = Math.sin(Math.pow(u, 0.82) * Math.PI) * 68;
+          const bx = at.x, by = at.y - 12 - arcY;
+          const groundY = (at.footY ?? (at.y + 22)) + 2;
+          // Soft dark grey ground shadow tracking beneath the lobbed mud ball on g.under!
+          baseL.ellipse(bx, groundY, 12 - arcY * 0.04, 4.5 - arcY * 0.015).fill({ color: 0x1e1812, alpha: 0.42 });
+          if (Math.floor(h.age / 0.035) !== h.b) {
+            h.b = Math.floor(h.age / 0.035);
+            trail.push({ x: bx, y: by, born: h.age, r: 3.5 + (trail.length % 3) * 1.2 });
+            if (trail.length > 6) trail.shift();
+          }
+          for (const d of trail) {
+            const df = Math.max(0, 1 - (h.age - d.born) / 0.18);
+            if (df <= 0.05) continue;
+            px.disc(g.top, d.x, d.y + (h.age - d.born) * 45, d.r + 1.2, 0x26160a, 0.85 * df);
+            px.disc(g.top, d.x, d.y + (h.age - d.born) * 45, d.r, 0x82562e, 0.92 * df);
+          }
+          this.drawGlob(g.top, bx, by, 15.5, 1);
+        });
+      },
+      hit({ x, y, groundY, angle = 0 }) {
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const fy = (groundY ?? (y + 22)) + 4;
+        const drops = Array.from({ length: 22 }, (_, i) => {
+          const a = (i / 22) * TAU + ((i * 19) % 7) * 0.08;
+          const spd = 95 + ((i * 43) % 135);
+          return { vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * 0.72 - 85 - (i % 4) * 28, r: 3.6 + (i % 4) * 1.4 };
+        });
+        // Mud explosion + 22 radial mud droplets + brown ground ring + lingering mud glob plastered on target + mud stain on g.under!
+        live(1.4, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const a = h.age;
+          const sf = a < 1.05 ? 1 : Math.max(0, 1 - (a - 1.05) / 0.35);
+          // 1) Persistent dark-brown smeared mud stain on g.under (ref 3505-4405ms)!
+          baseL.ellipse(x - dir * 10, fy, 36, 13).fill({ color: 0x4c3018, alpha: 0.74 * sf }).stroke({ color: 0x28180a, width: 1.8, alpha: 0.65 * sf });
+          baseL.ellipse(x - dir * 24, fy + 3, 18, 7).fill({ color: 0x5c3c20, alpha: 0.66 * sf });
+          // 2) Initial mud splash + white core flash + expanding thin brown mud ring (0.00-0.36s)!
+          if (a < 0.16) {
+            const bf = 1 - a / 0.16;
+            spiky(g.top, x, y - 6, 48 * (0.8 + 0.35 * (1 - bf)), 10, 0x865830, 0.95 * bf, 0.4);
+            spiky(g.top, x, y - 6, 22 * (0.8 + 0.35 * (1 - bf)), 10, 0xfff8ec, 0.96 * bf, 0.8);
+          }
+          if (a < 0.38) {
+            const rp = a / 0.38;
+            baseL.ellipse(x, fy, 22 + 64 * rp, 9 + 26 * rp).stroke({ color: 0x7c502a, width: 3.2 * (1 - rp * 0.4), alpha: 0.90 * (1 - rp) });
+            px.puff(baseL, x - 16, fy - 4, 18 + 10 * rp, 0x8c6c4a, 0.70 * (1 - rp));
+            px.puff(baseL, x + 16, fy - 4, 16 + 10 * rp, 0x7c5e40, 0.68 * (1 - rp));
+          }
+          // 3) 22 splashing dark-outlined brown mud droplets flying outward & landing (0.00-0.46s, ref 3405-3705ms)!
+          if (a < 0.46) {
+            const df = a < 0.32 ? 1 : 1 - (a - 0.32) / 0.14;
+            for (const d of drops) {
+              const dx = x + d.vx * a;
+              const dy = (y - 6) + d.vy * a + 440 * a * a;
+              if (dy > fy + 22) continue;
+              px.disc(g.top, dx, dy, d.r + 1.3, 0x241408, 0.94 * df);
+              px.disc(g.top, dx, dy, d.r, 0x7c5028, 0.96 * df);
+            }
+          }
+          // 4) Iconic lumpy brown mud glob plastered right over foe's upper body lingering across aftermath (ref 3505-4405ms)!
+          if (a >= 0.06) {
+            const gf = Math.min(1, (a - 0.06) / 0.08) * sf;
+            this.drawGlob(g.top, x, y - 10, 17, 0.96 * gf);
+            this.drawGlob(g.top, x - 9, y - 2, 10, 0.94 * gf);
+            this.drawGlob(g.top, x + 10, y - 3, 9, 0.94 * gf);
+          }
         });
       }
     },
 
-    // ------------------------------------------------------------------ Mud Shot (v2 api.px)
+    // ------------------------------------------------------------------ Mud Shot (pb-186, Ground D2)
+    // Ref ground_MudShot_2.jpg & ground_MudShot_3.jpg: forward lean with foot dust on g.under -> continuous arching
+    // beaded chain of 16 shaded brown mud spheres streaming to live foe() undulating like a hose (3 hits) -> tail
+    // detaches & piles onto foe -> explodes upward into a 7-spike brown mud crown + blue-violet slow shimmer!
     mudShot: {
-      mudBead(g, x, y, r, alpha = 1) {
-        if (!g || alpha <= 0.02 || r < 2.5) return;
-        px.disc(g.top, x, y, r + 2, 0x2c1c10, alpha);
-        px.disc(g.top, x, y, r, 0x7a502c, alpha);
-        px.disc(g.top, x - r * 0.25, y - r * 0.28, r * 0.56, 0xa87644, alpha);
-        px.disc(g.top, x - r * 0.34, y - r * 0.36, r * 0.22, 0xd8b484, alpha * 0.9);
+      mudBead(layer, x, y, r, alpha = 1) {
+        if (!layer || alpha <= 0.02 || r < 2.5) return;
+        px.disc(layer, x, y, r + 2.2, 0x26160a, alpha);
+        px.disc(layer, x, y, r, 0x7c522c, alpha);
+        px.disc(layer, x - r * 0.25, y - r * 0.28, r * 0.56, 0xaa7846, alpha);
+        px.disc(layer, x - r * 0.34, y - r * 0.36, r * 0.22, 0xdcb888, alpha * 0.92);
       },
-      cast({ follow, angle = 0, windup = 0.22 }) {
+      cast({ follow, angle = 0, windup = 0.14 }) {
         const c = Math.cos(angle), s = Math.sin(angle);
-        live(Math.max(0.14, windup), (h, t, dt, g) => {
+        this._hoseActive = false;
+        live(Math.max(0.10, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const fy = at.footY ?? (at.y + 22);
-          px.puff(g.top, at.x - c * 16, fy - 4, 9 + 5 * t, 0x947454, 0.78 * (1 - t * 0.3));
-          this.mudBead(g, at.x + c * 22, at.y - 6 + s * 10, 6 + 6 * t, 0.96);
+          const baseL = g.under ?? g.top;
+          const fy = (at.footY ?? (at.y + 22)) + 2;
+          px.puff(baseL, at.x - c * 16, fy - 2, 9 + 6 * t, 0x947454, 0.78 * (1 - t * 0.3));
+          this.mudBead(g.top, at.x + c * 22, at.y - 8 + s * 10, 6 + 6 * t, 0.98);
         });
       },
-      release({ follow, angle = 0 }) {
+      release({ follow, foe, angle = 0 }) {
         if (this._hoseActive) return;
         const at0 = follow?.();
         if (!at0) return;
         this._hoseActive = true;
         const c = Math.cos(angle), s = Math.sin(angle);
-        const sx = at0.x + c * 20, sy = at0.y - 6 + s * 10, sfy = (at0.footY ?? (at0.y + 22)) + 3;
-        const dist = 250;
-        const ex = at0.x + c * dist, ey = at0.y - 4 + s * dist, efy = sfy + s * dist;
-        const beads = 15;
-        // Continuous undulating beaded brown mud hose (0..0.24s extends -> 0.24..0.76s wriggles like an S-hose -> 0.76..0.94s detaches & piles onto target -> 0.94..1.28s mud crown burst!).
-        live(1.32, (h, t, dt, g) => {
-          if (t >= 0.96 || h.age >= h.life - 0.03) this._hoseActive = false;
+        const sx = at0.x + c * 20, sy = at0.y - 8 + s * 10, sfy = (at0.footY ?? (at0.y + 22)) + 3;
+        const fo0 = foe?.();
+        const ex0 = fo0 ? fo0.x : (at0.x + c * 232);
+        const ey0 = fo0 ? (fo0.y - 6) : (at0.y - 6 + s * 232);
+        const efy0 = fo0 ? ((fo0.footY ?? (fo0.y + 22)) + 3) : (sfy + s * 232);
+        const beads = 16;
+        // Timeline tuned to showcase EVERY PB beat cleanly inside 0.14s-1.05s:
+        // 0.00-0.16s extend -> 0.16-0.48s undulating hose -> 0.48-0.62s detach & pile on foe -> 0.62-0.90s spiky mud crown!
+        live(0.94, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          if (t >= 0.95 || h.age >= h.life - 0.03) this._hoseActive = false;
+          const fo = foe?.();
+          const ex = fo ? fo.x : ex0, ey = fo ? (fo.y - 6) : ey0, efy = fo ? ((fo.footY ?? (fo.y + 22)) + 3) : efy0;
           const age = h.age;
-          if (age < 0.96) {
-            const headU = Math.min(1, age / 0.24);
-            const tailU = age < 0.74 ? 0 : Math.min(1, (age - 0.74) / 0.2);
+          if (age < 0.62) {
+            const headU = Math.min(1, age / 0.16);
+            const tailU = age < 0.46 ? 0 : Math.min(1, (age - 0.46) / 0.16);
             for (let i = 0; i < beads; i++) {
               const u = i / (beads - 1);
               if (u < tailU || u > headU) continue;
               const bx = sx + (ex - sx) * u;
               const byBase = sy + (ey - sy) * u;
               const gY = sfy + (efy - sfy) * u;
-              const arch = Math.sin(u * Math.PI) * 52;
-              const wave = age >= 0.24 ? Math.sin(u * Math.PI * 2.2 - age * 14) * 14 * Math.sin(u * Math.PI) : 0;
+              const arch = Math.sin(u * Math.PI) * 54;
+              const wave = age >= 0.16 ? Math.sin(u * Math.PI * 2.2 - age * 18) * 15 * Math.sin(u * Math.PI) : 0;
               const by = byBase - arch + wave;
-              if (i % 2 === 0) g.top.ellipse(bx, gY + 2, 7, 3).fill({ color: 0x362a20, alpha: 0.34 });
-              this.mudBead(g, bx, by, 10 + (i === beads - 1 ? 3 : (i % 2) * 1.5), 0.98);
+              if (i % 2 === 0) baseL.ellipse(bx, gY + 2, 7.5, 3).fill({ color: 0x261e16, alpha: 0.36 });
+              this.mudBead(g.top, bx, by, 10 + (i === beads - 1 ? 3 : (i % 2) * 1.5), 0.98);
             }
           }
-          // Mud pile accumulating on target (0.72..1.0s) -> spiky upward brown mud crown splash (0.96..1.32s)!
-          if (age >= 0.72 && age < 1.0) {
-            const pk = Math.min(1, (age - 0.72) / 0.2);
-            this.mudBead(g, ex - 10, efy - 8, 12 * pk, 0.96);
-            this.mudBead(g, ex + 10, efy - 8, 11 * pk, 0.96);
-            this.mudBead(g, ex, efy - 16, 15 * pk, 0.98);
+          // Chunky brown mud pile accumulating on target (0.46-0.66s, ref 3614-3714ms)!
+          if (age >= 0.46 && age < 0.68) {
+            const pk = Math.min(1, (age - 0.46) / 0.14);
+            this.mudBead(g.top, ex - 12, efy - 8, 12 * pk, 0.96);
+            this.mudBead(g.top, ex + 12, efy - 8, 11 * pk, 0.96);
+            this.mudBead(g.top, ex, efy - 16, 15 * pk, 0.98);
           }
-          if (age >= 0.94) {
-            const ck = (age - 0.94) / 0.38;
+          // Spiky upward brown mud crown explosion + brief violet-blue slow tint on foe (0.62-0.94s, ref 3867-4066ms)!
+          if (age >= 0.62) {
+            const ck = (age - 0.62) / 0.32;
             const cf = 1 - ck;
             const spikes = 7;
             for (let i = 0; i < spikes; i++) {
               const f = (i / (spikes - 1)) - 0.5;
               const bx = ex + f * (56 + 34 * ck);
-              const tipX = ex + f * (72 + 44 * ck);
-              const tipY = efy - 12 - (38 + (i % 2) * 18) * Math.sin(Math.min(1, ck * 1.4) * Math.PI * 0.75);
-              g.top.poly([bx - 7, efy - 2, tipX, tipY, bx + 7, efy - 2]).fill({ color: 0x3a2414, alpha: 0.92 * cf });
-              g.top.poly([bx - 5, efy - 2, tipX, tipY + 4, bx + 5, efy - 2]).fill({ color: 0x8c5e34, alpha: 0.95 * cf });
+              const tipX = ex + f * (76 + 44 * ck);
+              const tipY = efy - 14 - (42 + (i % 2) * 18) * Math.sin(Math.min(1, ck * 1.4) * Math.PI * 0.78);
+              g.top.poly([bx - 7.5, efy - 2, tipX, tipY, bx + 7.5, efy - 2]).fill({ color: 0x2c1a0c, alpha: 0.95 * cf });
+              g.top.poly([bx - 5.2, efy - 2, tipX, tipY + 4, bx + 5.2, efy - 2]).fill({ color: 0x926234, alpha: 0.98 * cf });
             }
-            px.ring(g.top, ex, efy + 2, 22 + 54 * ck, 0x865830, 0xd8b484, 0.88 * cf, 5 - 2 * ck);
+            baseL.ellipse(ex, efy + 2, 24 + 54 * ck, 10 + 23 * ck).stroke({ color: 0x865830, width: 4.4 * cf, alpha: 0.90 * cf });
+            if (g.add && ck < 0.75) {
+              g.add.ellipse(ex, ey, 26, 28).fill({ color: 0x7466e8, alpha: 0.30 * Math.sin((ck / 0.75) * Math.PI) });
+            }
+          }
+          // Small lingering mud flecks by target's feet on g.under!
+          if (age >= 0.30) {
+            baseL.ellipse(ex - 8, efy + 2, 16, 6).fill({ color: 0x5c3c20, alpha: 0.58 * (1 - t * 0.4) });
           }
         });
       },
-      projectile({ follow, life = 0.6 }) {
-        // Lightweight mud droplets riding along the continuous hose stream.
-        live(life, (h, t, dt, g) => {
-          const at = follow?.(); if (!at) { h.age = h.life; return; }
-          px.disc(g.top, at.x, at.y - 12, 4, 0x8a5c34, 0.65);
-        });
-      },
+      projectile() {},
       hit({ x, y, groundY, final = false }) {
         for (let i = 0; i < (final ? 12 : 6); i++) {
           const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.4;
           spawnP({ shape: 'px', x, y: y - 4, vx: Math.cos(a) * (80 + rand() * 110), vy: Math.sin(a) * 90 - 20,
             vz: 90 + rand() * 80, gravity: 420, size: 5 + rand() * 2.5, size1: 3,
-            stops: [[0, [138, 92, 50], 0.96], [1, [74, 48, 26], 0]], add: false, life: 0.36 });
+            stops: [[0, [142, 96, 52], 0.96], [1, [74, 48, 26], 0]], add: false, life: 0.34 });
         }
-        pebbles(x, groundY + 4, final ? 7 : 3, 46, [104, 70, 38], 3.8, 4);
+        pebbles(x, (groundY ?? (y + 22)) + 4, final ? 7 : 3, 46, [104, 70, 38], 0.45, 3.8);
       }
     },
 
-    // ------------------------------------------------------------------ Spikes (v2 api.px)
+    // ------------------------------------------------------------------ Spikes (pb-269, Ground D2)
+    // Ref ground_Spikes.jpg & ground_Spikes_2.jpg: hop-and-spin turn -> loose curved scatter cloud of 10 tumbling
+    // white-rimmed dark-grey metallic caltrop spikes fanning broadly across foe's half -> crisp orange-yellow metallic
+    // landing sparks & tiny dust pops -> all 10 unified caltrops stay planted cleanly on g.under!
     spikes: {
-      caltrop(g, x, y, r, alpha = 1) {
-        if (!g || alpha <= 0.02) return;
-        const pts = [
-          x, y - r * 1.35, x + r * 0.42, y - r * 0.15, x + r * 1.18, y + r * 0.72,
-          x, y + r * 0.46, x - r * 1.18, y + r * 0.72, x - r * 0.42, y - r * 0.15
+      caltrop(layer, x, y, r, rot = 0, alpha = 1) {
+        if (!layer || alpha <= 0.02) return;
+        const c = Math.cos(rot), s = Math.sin(rot);
+        const raw = [
+          [0, -r * 1.38], [r * 0.42, -r * 0.15], [r * 1.22, r * 0.74],
+          [0, r * 0.46], [-r * 1.22, r * 0.74], [-r * 0.42, -r * 0.15]
         ];
-        // Crisp white-rimmed dark-grey metal caltrop spike!
-        g.top.poly(pts.map((v, i) => i % 2 === 0 ? x + (v - x) * 1.24 : y + (v - y) * 1.24)).fill({ color: 0xf4f6f8, alpha: alpha * 0.95 });
-        g.top.poly(pts).fill({ color: 0x464a52, alpha });
-        g.top.poly([x, y - r * 1.2, x + r * 0.18, y + r * 0.1, x - r * 0.34, y - r * 0.12]).fill({ color: 0x868c96, alpha });
+        const rotPts = (sc) => raw.flatMap(([px0, py0]) => [x + (px0 * c - py0 * s) * sc, y + (px0 * s + py0 * c) * sc]);
+        layer.poly(rotPts(1.28)).fill({ color: 0xf4f6fa, alpha: alpha * 0.96 });
+        layer.poly(rotPts(1.0)).fill({ color: 0x3e444e, alpha });
+        const hi = [[0, -r * 1.22], [r * 0.18, r * 0.1], [-r * 0.36, -r * 0.12]]
+          .flatMap(([px0, py0]) => [x + (px0 * c - py0 * s), y + (px0 * s + py0 * c)]);
+        layer.poly(hi).fill({ color: 0x9098a6, alpha });
       },
-      release({ follow, angle = 0 }) {
+      release({ follow, foe, angle = 0 }) {
         const at0 = follow?.();
         if (!at0) return;
         const c = Math.cos(angle), s = Math.sin(angle);
         const dir = c >= 0 ? 1 : -1;
-        const sx = at0.x + dir * 18, sy = at0.y - 34;
+        const sx = at0.x + dir * 16, sy = at0.y - 34;
         const fy = (at0.footY ?? (at0.y + 22)) + 3;
-        const tgtX = at0.x + c * 205, tgtY = fy + s * 80;
-        const items = Array.from({ length: 9 }, (_, i) => {
-          const col = (i % 3) - 1;
-          const row = Math.floor(i / 3) - 1;
-          return {
-            delay: (i % 3) * 0.025,
-            dur: 0.36 + (i % 3) * 0.03,
-            arcH: 105 + (i % 3) * 20,
-            ox: sx + col * 8,
-            oy: sy + row * 6,
-            ex: tgtX + col * 36 + (row * 14) * dir,
-            ey: tgtY + row * 22 + (col * 6),
-            spark: i % 2 === 0
-          };
-        });
-        // 9 dark-grey white-rimmed caltrop spikes lob in a tight cluster spreading out mid-arc -> brief orange landing sparks -> persist 5.0s!
-        live(5.2, (h, t, dt, g) => {
-          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+        const fo0 = foe?.();
+        const tgtX = fo0 ? (fo0.x - dir * 16) : (at0.x + c * 215);
+        const tgtY = fo0 ? ((fo0.footY ?? (fo0.y + 22)) + 3) : (fy + s * 60);
+        // Broad organic scatter across foe's half (ref 6956-8057ms) with varied arc heights & staggered times (NO vertical wall)!
+        const offsets = [
+          [-84, -28], [-44, -36], [6, -30], [52, -22],
+          [-68, 0], [-24, -6], [24, 6], [62, 12],
+          [-50, 30], [10, 32]
+        ];
+        const items = offsets.map(([ox, oy], i) => ({
+          delay: (i * 0.018) % 0.11,
+          dur: 0.28 + ((i * 7) % 5) * 0.042,
+          arcH: 78 + ((i * 11) % 6) * 14,
+          spin: (i % 2 ? 1 : -1) * (10 + (i % 4) * 3.5),
+          ox: sx + ((i % 3) - 1) * 9,
+          oy: sy + (Math.floor(i / 3) - 1) * 7,
+          ex: tgtX + ox * dir,
+          ey: tgtY + oy,
+          spark: i === 0 || i === 2 || i === 5 || i === 7 || i === 9
+        }));
+        live(2.0, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
           for (const it of items) {
             if (h.age < it.delay) continue;
             const fl = h.age - it.delay;
@@ -4238,15 +4385,19 @@ export function createPbMoveScripts(api) {
               const gx = it.ox + (it.ex - it.ox) * u;
               const gy = it.oy + (it.ey - it.oy) * u - Math.sin(u * Math.PI) * it.arcH;
               const shadowY = fy + (it.ey - fy) * u;
-              g.top.ellipse(gx, shadowY + 2, 6, 2.5).fill({ color: 0x24262a, alpha: 0.34 });
-              this.caltrop(g, gx, gy, 7.5, 0.98);
+              baseL.ellipse(gx, shadowY + 2, 6, 2.5).fill({ color: 0x1e2026, alpha: 0.34 });
+              this.caltrop(g.top, gx, gy, 7.8, fl * it.spin, 0.98);
             } else {
               const landAge = fl - it.dur;
-              g.top.ellipse(it.ex, it.ey + 4, 7, 3).fill({ color: 0x24262a, alpha: 0.36 * fade });
-              this.caltrop(g, it.ex, it.ey, 8, 0.98 * fade);
-              if (it.spark && landAge < 0.14) {
-                const sf = 1 - landAge / 0.14;
-                px.burst(g.add, it.ex, it.ey - 4, 14 * (0.7 + 0.5 * (landAge / 0.14)), 6, 0xffaa28, 0xfff6c4, 0.95 * sf, it.ex);
+              baseL.ellipse(it.ex, it.ey + 4, 7.5, 3).fill({ color: 0x1e2026, alpha: 0.38 * fade });
+              this.caltrop(baseL, it.ex, it.ey, 8.2, 0, 0.98 * fade);
+              if (landAge < 0.16) {
+                const sf = 1 - landAge / 0.16;
+                px.puff(baseL, it.ex, it.ey + 2, 8 + 6 * (landAge / 0.16), 0xa48a68, 0.60 * sf);
+                if (it.spark) {
+                  star4(g.top, it.ex, it.ey - 4, 17 * (0.7 + 0.45 * (landAge / 0.16)), 0xffaa28, 0.96 * sf);
+                  star4(g.top, it.ex, it.ey - 4, 8 * (0.7 + 0.45 * (landAge / 0.16)), 0xfff8cc, 0.98 * sf);
+                }
               }
             }
           }

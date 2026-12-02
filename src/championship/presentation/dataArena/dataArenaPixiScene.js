@@ -1798,6 +1798,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let tamerCalloutLeft = 0, tamerCalloutRight = 0, wallFlashLeft = 0, wallFlashRight = 0;
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
   let impactStyle = null, impactAngle = 0, impactSide = null;
+  const hazardVisualDelayUntil = { player: 0, rival: 0 };
   const triggerImpactFrame = (wx, wy, sec = 0.085, style = null, meta = null) => {
     if (reducedMotion || !rich) return;
     if (!style && elapsed - lastImpactAt < 1.0) return; // PB-Rank 60f (1.0s) impact-frame cooldown prevents strobe spam
@@ -2323,10 +2324,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           elementFx?.groundSpike?.({ x: event.x, y: event.y, angle: event.angle ?? 0, moveId: event.moveId ?? "shardVolley", durationSec: 0.65, scale: 1.48 });
           camera.addTrauma(moveTrauma(0.14, event.moveId));
           break;
-        case "HAZARD_PLACED":
+        case "HAZARD_PLACED": {
+          const placedMoveId = event.moveId ?? (event.side === "player" ? state.player?.action?.moveId : (state.rivals ?? []).find(r => r.active)?.action?.moveId);
+          if (placedMoveId && pbMoveBody(placedMoveId)) {
+            if (event.enemySide) hazardVisualDelayUntil[event.enemySide] = elapsed + 2.0;
+            break;
+          }
           ring(event.x, event.y, 64, 0xd8a6ff, 0.38);
           burst(event.x, event.y - 10, { count: 12, speed: 180, tint: 0xd5b18a, texture: textures.shard, gravity: 380, life: 0.45 });
           break;
+        }
         case "HAZARD_TRIGGERED":
           ring(event.x, event.y, 66, 0xff5a3c, 0.36);
           burst(event.x, event.y - 16, { count: 14, speed: 240, tint: 0xff8a3c, texture: textures.shard, gravity: 380, life: 0.42 });
@@ -3773,7 +3780,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       // Entry Hazard Crystal Spikes on player (west) or rival (east) side
       const drawHazardSide = (side, layers) => {
-        if (!(layers > 0)) return;
+        if (!(layers > 0) || elapsed < (hazardVisualDelayUntil[side] ?? 0)) return;
         const baseX = side === "player" ? worldWidth * 0.26 : worldWidth * 0.74;
         const baseY = worldHeight * 0.5;
         const count = layers * 4;

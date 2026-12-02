@@ -356,17 +356,17 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-275': Object.freeze({ type: 'NOVA', windup: 0.26, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // Stone Edge: crouched ring of 8 rising stone pillars -> stomp sends continuous marching jagged stone palisade -> black impact + lift.
   'pb-278': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.56, knockback: 560, noHoming: true, pierce: 0, radius: 34 }),
-  // ---- Batch 6A: Ground (5 moves: Earthquake, Magnitude, Mud Bomb, Mud Shot, Spikes)
-  // Earthquake: stationary double ground stomp emitting 2 wide expanding brown shockwave rings (up to 6x width), hitting right when each ring sweeps target.
-  'pb-078': Object.freeze({ type: 'BOLT', speed: 410, windup: 0.16, knockback: 460, noHoming: true, pierce: 0, radius: 28, burstShots: Object.freeze({ count: 2, dt: 0.64 }) }),
-  // Magnitude: stationary squash-tremor -> black-bg impact frame -> wide 6x shockwave ring ringed with 20 orbiting brown pebbles + ground cracks.
-  'pb-173': Object.freeze({ type: 'NOVA', radius: 420, windup: 0.2, knockback: 420 }),
-  // Mud Bomb: stationary upward head-toss lobs a brown mud ball in a low parabolic arc -> black impact -> mud splatter & smear.
-  'pb-185': Object.freeze({ type: 'BOLT', speed: 520, windup: 0.14, knockback: 180, noHoming: true, pierce: 0, radius: 22 }),
-  // Mud Shot: stationary forward lean sprays an undulating beaded brown mud hose (3 hits) -> piles onto target -> spiky brown mud crown splash.
-  'pb-186': Object.freeze({ type: 'BOLT', speed: 680, windup: 0.22, knockback: 35, noHoming: true, pierce: 0, radius: 20, burstShots: Object.freeze({ count: 3, dt: 0.26 }) }),
-  // Spikes: stationary upright turn scatters 9 dark-grey white-rimmed caltrop spikes in a high arc onto opponent's side with landing sparks.
-  'pb-269': Object.freeze({ type: 'NOVA', windup: 0.14, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // ---- Ground Batch D2 (pb-078 Earthquake, pb-173 Magnitude, pb-185 Mud Bomb, pb-186 Mud Shot, pb-269 Spikes) ----
+  // Earthquake: stationary double jump-stomp emitting 2 rugged jagged seismic rupture waves on g.under + rocky upheaval & black HS on 2nd.
+  'pb-078': Object.freeze({ type: 'BOLT', speed: 660, windup: 0.16, range: 560, knockback: 220, noHoming: true, pierce: 0, radius: 34, burstShots: Object.freeze({ count: 2, dt: 0.38, marks: true }) }),
+  // Magnitude: stationary squash-tremor -> expanding 6x pebble-studded seismic ring synced to bolt hit + black HS + persistent jagged fault cracks.
+  'pb-173': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.16, range: 560, knockback: 220, noHoming: true, pierce: 0, radius: 36 }),
+  // Mud Bomb: upward head-toss lobs a plump shaded brown mud orb in a parabolic arc -> black HS -> 22 flying mud droplets + plastered mud glob & stain.
+  'pb-185': Object.freeze({ type: 'BOLT', speed: 560, windup: 0.12, range: 560, knockback: 60, noHoming: true, pierce: 0, radius: 24 }),
+  // Mud Shot: forward lean sprays a continuous undulating beaded brown mud hose (3 hits) -> piles on foe -> upward spiky mud crown splash.
+  'pb-186': Object.freeze({ type: 'BOLT', speed: 980, windup: 0.14, range: 560, knockback: 10, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 3, dt: 0.18, marks: true }) }),
+  // Spikes: crisp hop-and-spin turn scatters 10 tumbling white-rimmed dark-grey metallic caltrops broadly across foe's half with orange landing sparks.
+  'pb-269': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   // ---- Ground Batch D1 (pb-025 Bone Rush, pb-054 Dig, pb-073 Drill Run, pb-077 Earth Power, pb-134 High Horsepower) ----
   // Bone Rush: fast low dash stopping cleanly left of foe, 5 rapid glowing-bone strikes (target pinned), overhead twirl, soft radial white-cyan slam.
   'pb-025': Object.freeze({ windup: 0.08, speed: 1850, distance: 560, standOff: 2.15, noLaunch: true, reboundSpeed: 0,
