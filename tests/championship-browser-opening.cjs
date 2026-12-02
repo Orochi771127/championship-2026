@@ -283,6 +283,17 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
     await page.locator('.cm-hunt-tools .cm-vs2-action').filter({hasText:label}).first().click({force:controlledClock});
     await advance(120);
   };
+  // Actor positions are in logical canvas pixels. Read the current CSS transform
+  // at input time because the entrance animation changes the canvas bounds.
+  const canvas = page.locator('.cm-vs2-field__canvas canvas');
+  const logical = await canvas.evaluate(n => ({ width:n.clientWidth, height:n.clientHeight }));
+  box = {x:0,y:0,...logical};
+  async function point(x,y,click=false) {
+    const rect=await canvas.boundingBox();
+    const px=rect.x+x*rect.width/logical.width, py=rect.y+y*rect.height/logical.height;
+    if(click) await page.mouse.click(px,py);
+    else await page.mouse.move(px,py);
+  }
   const centre = { x: box.width / 2, y: box.height / 2 };
   const find = async (id) => (await liveWilds(page)).find((wild) => wild.wildId === id) ?? null;
   const onScreen = (list) => list.filter((wild) => wild.x > 40 && wild.y > 40 && wild.x < box.width - 50 && wild.y < box.height - 60);
@@ -309,10 +320,10 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
         x: clamp(from.x - (wild.x - centre.x), box.x + 6, box.x + box.width - 6),
         y: clamp(from.y - (wild.y - centre.y), box.y + 6, box.y + box.height - 6)
       };
-      await page.mouse.move(from.x, from.y);
+      await point(from.x, from.y);
       await page.mouse.down();
       for (let step = 1; step <= 10; step += 1) {
-        await page.mouse.move(from.x + (to.x - from.x) * step / 10, from.y + (to.y - from.y) * step / 10);
+        await point(from.x + (to.x - from.x) * step / 10, from.y + (to.y - from.y) * step / 10);
       }
       await page.mouse.up();
       await advance(200);
@@ -357,13 +368,13 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
       // Native recognition needs at least six samples and >25px extreme
       // span. Keep the whole circle within the twenty-update slot lifetime.
       const cx = box.x + target.x, cy = box.y + target.y, radius = 60, arc = controlledClock?12:20;
-      await page.mouse.move(cx + radius, cy);
+      await point(cx + radius, cy);
       await page.mouse.down();
       if(controlledClock) await sampleFrame();
       await trace('CIRCLE_DOWN');
       for (let step = 1; step <= arc; step += 1) {
         const angle = (step / arc) * Math.PI * 2;
-        await page.mouse.move(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+        await point(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
         if(controlledClock) await sampleFrame();
       }
       await page.mouse.up();
@@ -376,23 +387,25 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
     if (!bound) continue;
     if(onBound)await onBound(bound);
     if(process.env.CHAMPIONSHIP_QA_TRACE)console.log('BOUND',JSON.stringify(bound));
-    if(bound.y<200||bound.y>box.height-100||bound.x<30||bound.x>box.width-110) {
+    if(process.env.CHAMPIONSHIP_QA_TRACE) console.log('BOUND_BOX', JSON.stringify(box));
+    if(bound.y<20||bound.y>box.height-15||bound.x<8||bound.x>box.width-8) {
       await tool('捕獲移動');await panToward(bound);await tool('繩索');
       bound=await find(bound.wildId);
       if(!bound||bound.state!=='TETHERED'||bound.x<30||bound.x>box.width-110||bound.y<200||bound.y>box.height-100)continue;
     }
 
     // Taut and held: never release until it is down, or it recovers.
-    await page.mouse.move(box.x + bound.x, box.y + bound.y - 8);
+    await point(box.x + bound.x, box.y + bound.y - 8);
     await page.mouse.down();
     if(controlledClock){
       const attached=await sampleFrame();
+      if(process.env.CHAMPIONSHIP_QA_TRACE) console.log('PULL_START', JSON.stringify({box,bound,rope:attached.rope,hit:await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.outerHTML.slice(0,120),[box.x+bound.x,box.y+bound.y-8])}));
       // Overlapping native hit boxes may select a different bound actor.
       // Follow the controller's selected rope target, not our intended target.
       bound=attached.rope?await find(attached.rope.wildId):null;
       if(!bound||(targetSpeciesId&&bound.speciesId!==targetSpeciesId)){await page.mouse.up();await sampleFrame();continue;}
     }
-    for (let step = 1; step <= 12; step += 1) await page.mouse.move(box.x + bound.x + step * 7.5, box.y + bound.y - 15);
+    for (let step = 1; step <= 12; step += 1) await point(box.x + bound.x + step * 7.5, box.y + bound.y - 15);
     let down = null;
     let refilling=false;
     for (let poll = 1; poll <= (controlledClock?6000:30); poll += 1) {
@@ -410,7 +423,7 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
         const dx=centre.x-now.x,dy=centre.y-now.y,dist=Math.hypot(dx,dy);
         const length=refilling?20:140;
         const vx=dist>45?dx/dist:(now.x>centre.x?-1:1),vy=dist>45?dy/dist:0;
-        await page.mouse.move(box.x+now.x+vx*length,box.y+now.y-15+vy*length);
+        await point(box.x+now.x+vx*length,box.y+now.y-15+vy*length);
       }
     }
     await page.mouse.up();
@@ -420,7 +433,7 @@ async function captureOneWild(page, box, { attempts = 12, controlledClock = fals
     for (let tap = 1; tap <= 10; tap += 1) {
       const now = await find(bound.wildId);
       if (!now) return bound.wildId;                     // on the card, off the live list
-      await page.mouse.click(box.x + now.x, box.y + now.y);
+      await point(box.x + now.x, box.y + now.y,true);
       await advance(320);
     }
     if (!(await find(bound.wildId))) return bound.wildId;
