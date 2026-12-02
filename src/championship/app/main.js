@@ -1,3 +1,4 @@
+import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
 import { speciesTaxonomyForId } from '../contracts/speciesTaxonomy.js';
@@ -4354,7 +4355,7 @@ function renderTamerOnline(shell) {
     [talents, 'M4 17l6-7 5 2 5-7 M10 6v8 M6 10h8 M18 5h4 M20 3v4']
   ];
   for (const [button, shape] of glyphs) {
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const icon = svgElement('svg');
     icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true');
     const stroke = document.createElementNS(icon.namespaceURI,'path');
     stroke.setAttribute('d',shape); icon.append(stroke); button.prepend(icon);

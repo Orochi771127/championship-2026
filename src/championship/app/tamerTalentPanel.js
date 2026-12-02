@@ -1,3 +1,4 @@
+import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 // The tamer talent tree (OWNER_APPROVED_ADAPTATION 2026-11-17, TAMER_TALENTS_20261117), drawn as a tree
 // (TALENT_TREE_20261118, Owner 2026-11-18: 「樹狀圖…有圖片人家點一下會發亮這樣，然後按著才會顯示那個天賦的功能作用」
 // and 「太多字了太複雜了…直覺的系統」).
@@ -77,7 +78,7 @@ export function createTamerTalentPanel({ frame, learn, respec, doc = globalThis.
       return [box.left-bounds.left+box.width/2,box.top-bounds.top+box.height/2];
     };
     const [sx,sy] = center(source);
-    const svg = doc.createElementNS("http://www.w3.org/2000/svg","svg");
+    const svg = svgElement("svg");
     svg.setAttribute("class","cm-constellation-flow"); svg.setAttribute("aria-hidden","true");
     for (const [index,target] of targets.entries()) {
       // The shared point gate immediately below this tier is its prerequisite.
