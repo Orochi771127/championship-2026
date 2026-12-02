@@ -712,7 +712,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
   function drawHeroEffect(h, dtStep) {
     const t = clamp(h.age / h.life, 0, 1);
-    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx }); return; }
+    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
 

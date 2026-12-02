@@ -544,7 +544,25 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Liquidation: forms glowing water orb in hand, leaps pulling curved water stream from takeoff puddle, dives into white impact, arching geysers & pixel puddle->crack under foe.
   'pb-165': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.28, speed: 740, distance: 560, standOff: 2.2, lungeKnock: 420, reboundSpeed: 190, width: 66 }),
   // Waterfall: cyan-white mist swirls around crouched body, horizontal waterfall rush with turbulent foam wake into white impact, cascading burst & arena spray.
-  'pb-314': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.34, speed: 1050, distance: 560, standOff: 2.35, lungeKnock: 480, reboundSpeed: 280, width: 72 })
+  'pb-314': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.34, speed: 1050, distance: 560, standOff: 2.35, lungeKnock: 480, reboundSpeed: 280, width: 72 }),
+  // ---- Batch W2: Water waves & beams (Hydro Cannon, Hydro Pump, Muddy Water, Scald, Snipe Shot, Surf, Wave Crash)
+  // Hydro Cannon: inward vortex charge, ribbed mega cannon sweeps down onto foe (white HS on first hit), sustained splash & recharge crouch.
+  'pb-138': Object.freeze({ type: 'BOLT', speed: 1500, range: 680, windup: 0.45, knockback: 180, noHoming: true, pierce: 0, radius: 42,
+    burstShots: Object.freeze({ count: 2, dt: 0.58, marks: true }) }),
+  // Hydro Pump: inhale lean-back orb, tapered widening pressurized water jet + floor droplets, tail detaches into foe.
+  'pb-139': Object.freeze({ type: 'BOLT', speed: 2600, range: 680, windup: 0.26, knockback: 220, noHoming: true, pierce: 0, radius: 38,
+    burstShots: Object.freeze({ count: 2, dt: 0.3, marks: true }) }),
+  // Muddy Water: ground slam mud pool, elongated layered brown mud wave stretches to foe (white HS), collapses into spiky mud burst + double puddle trail.
+  'pb-187': Object.freeze({ type: 'BOLT', speed: 560, range: 680, windup: 0.4, knockback: 380, noHoming: true, pierce: 0, radius: 44 }),
+  // Scald: boiling pale-ice orb at mouth, thin snaking boiling water jet, rising white steam puffs & small cyan puddle at foe feet.
+  'pb-241': Object.freeze({ type: 'BOLT', speed: 2600, range: 680, windup: 0.22, knockback: 90, noHoming: true, pierce: 0, radius: 28,
+    burstShots: Object.freeze({ count: 2, dt: 0.24, marks: true }) }),
+  // Snipe Shot: dotted laser sight solidifies with closing cyan crosshair reticle on foe, near-instant water dart + spinning water drill cone & recoil.
+  'pb-265': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.54, knockback: 180, noHoming: true, pierce: 0, radius: 26 }),
+  // Surf: caster perches high inside the barrel pocket of a broad vertical ocean tsunami wall and sweeps cleanly through the foe.
+  'pb-285': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.08, speed: 740, distance: 560, passThrough: true, lungeKnock: 640, reboundSpeed: 0, width: 78 }),
+  // Wave Crash: concave curling Hokusai hook wave rises over crouched caster, flattens/crashes down onto foe, erupts arching water ribbons & hops back crisply.
+  'pb-315': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.4, speed: 880, distance: 560, standOff: 2.05, lungeKnock: 520, reboundSpeed: 240, width: 68 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
