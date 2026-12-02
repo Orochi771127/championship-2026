@@ -73,7 +73,6 @@ const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space",
 const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2, Digit5: 3, KeyV: 3 });
 const BEAM_KEYS = new Set(["Digit1", "KeyJ"]);
 const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4", "V·5"]);
-const slotNumberKey = slot => SLOT_KEYS[slot].split("·")[1];
 // The last few 3v3 opponents, kept across arena visits so the next match meets someone else.
 const RIVAL_DRAFT_MEMORY = { recent: [] };
 // Keyboard and mouse names only where a mouse plays; touch names the wheel's discs (Owner 2026-11-02).
@@ -247,6 +246,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Plan A (Owner 2026-11-23): Manual Battle converges into ONE unified PB-Rank 3v3 real-time arena (RELAY + V2 PixelFX).
   // Legacy mode strings stay reachable only via an explicit ?mode= QA override.
   let gameMode = campaign ? "RELAY" : (urlMode ?? "RELAY");
+  const slotKeyLabel = slot => !campaign && gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const campaignCast = campaign ? campaign.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
@@ -486,7 +486,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     padFamily = family;
     if (family) root.dataset.pad = family; else delete root.dataset.pad;
     const kinds = ["skill0", "skill1", "skill2", "skill3"];
-    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : slotNumberKey(slot); });
+    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : slotKeyLabel(slot); });
     const ultKey = hudRefs.ult?.querySelector(".da-slot__key"); if (ultKey) ultKey.textContent = family ? padPrompt("ult") : "R";
     const attackKey = hudRefs.attack?.querySelector(".da-attack__key"); if (attackKey) attackKey.textContent = family ? padPrompt("fire") : "LMB";
     hudCache.clear?.();
@@ -831,7 +831,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
-      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : slotNumberKey(slot)), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
+      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : slotKeyLabel(slot)), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
       node.title = `${moveName(id)} — ${moveEffect(id)}`;
       hudRefs.slots.push(node);
       kit.appendChild(node);
