@@ -97,7 +97,9 @@ export function stepNativeRaisingMovement(input,environment,{ranchPeers=null}={}
     else if(length>remaining)delta=delta.map(n=>Math.trunc(n*remaining/length));
   }
   if(ranchPeers)delta=ranchYieldStep(input,environment,ranchPeers,delta);
-  const flipBits=ranchPeers&&delta[0]===0?(input.flipBits??1):delta[0]<0?0:1,candidate=position.map((n,i)=>(n+delta[i])|0);
+  let flipBits=delta[0]<0?0:1;
+  if(ranchPeers&&delta[0]===0)flipBits=input.flipBits??1;
+  const candidate=position.map((n,i)=>(n+delta[i])|0);
   if(environment.readTerrain(...(ranchPeers?ranchTile(candidate):tile(candidate)))===1) {
     if(mode===0){destination=candidate;mode=1;ticks=60;threshold=environment.readClearance(...tile(position));}
     else {desiredAngleQ12=angleQ12>180*4096?angleQ12-180*4096:angleQ12+180*4096;angleQ12=desiredAngleQ12;}
