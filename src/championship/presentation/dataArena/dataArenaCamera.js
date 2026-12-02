@@ -37,7 +37,15 @@ export function relayPerformanceShot(film) {
   const phase = film.elapsed / cue.duration;
   const weight = evolution ? smoothStep(film.elapsed / 0.28)
     : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
-  return { x: cue.x, y: cue.y, evolution, weight, cue };
+  // A lingering hazard is frozen too. After the last reveal, prepare a safe view for its restart.
+  const hazardReturn = evolution ? smoothStep(1 - (cue.duration - film.elapsed) / .36) : 0;
+  return { x: cue.x, y: cue.y, evolution, weight, hazardReturn, cue };
+}
+
+// Fraction of the prelude transform that can be applied without losing this axis of the live tell.
+function safeAxisShare(low, high, scale, offset, extent) {
+  const start = low * scale + offset, end = high * scale + offset;
+  return Math.min(start < 0 ? low / (low - start) : 1, end > extent ? (extent - high) / (end - high) : 1);
 }
 
 /** Base zoom: about 1150 x 700 world px of view area, never narrower than 560 px. */
@@ -79,6 +87,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const freeH = landscapeRelay ? viewport.height : Math.max(1, viewport.height - hudTop - hudBottom);
         const other = opponent ?? target;
         const topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
+        const danger = areaFrame && {
+          left: Math.min(target.x - 44, other.x - 44, areaFrame.left - 64),
+          right: Math.max(target.x + 44, other.x + 44, areaFrame.right + 64),
+          top: Math.min(topOfBodies, areaFrame.top - 64),
+          bottom: Math.max(target.y + 24, other.y + 24, areaFrame.bottom + 64)
+        };
         if (landscapeRelay) {
           if (fitWidth !== freeW || fitHeight !== freeH) {
             fitWidth = freeW;
@@ -91,15 +105,9 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           const spanX = Math.abs(target.x - other.x) + 88;
           const spanY = Math.max(target.y, other.y) + 24 - topOfBodies;
           relayFit = Math.min(relayFit, (freeW - 4) / spanX, (freeH - 4) / spanY);
-          const escape = 64; // space for a fighter to sidestep two field tiles outside the tell
-          let fit = 1;
-          if (areaFrame) {
-            const w = Math.max(target.x+44, other.x+44, areaFrame.right+escape)
-              - Math.min(target.x-44, other.x-44, areaFrame.left-escape);
-            const h = Math.max(target.y+24, other.y+24, areaFrame.bottom+escape)
-              - Math.min(topOfBodies, areaFrame.top-escape);
-            fit = Math.min((freeW-8)/w, (freeH-8)/h) / relayFit;
-          }
+          // Two field tiles of escape space outside the tell.
+          const fit = danger ? Math.min((freeW - 8) / (danger.right - danger.left),
+            (freeH - 8) / (danger.bottom - danger.top)) / relayFit : 1;
           const desired = areaFrame ? Math.min(.89, fit) : 1;
           areaScale += (desired - areaScale) * battleFxApproach(dtMs, areaFrame ? 115 : 270);
           areaScale = Math.min(areaScale, fit);
@@ -128,11 +136,9 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const minY = Math.max(target.y, other.y) + 24 - dy;
         const maxY = topOfBodies + dy;
         y = minY <= maxY ? clamp(y, minY, maxY) : (minY + maxY) / 2;
-        if (areaFrame) {
-          x = clamp(x, Math.max(target.x + 44, other.x + 44, areaFrame.right + 64) - dx,
-            Math.min(target.x - 44, other.x - 44, areaFrame.left - 64) + dx);
-          y = clamp(y, Math.max(target.y + 24, other.y + 24, areaFrame.bottom + 64) - dy,
-            Math.min(topOfBodies, areaFrame.top - 64) + dy);
+        if (danger) {
+          x = clamp(x, danger.right - dx, danger.left + dx);
+          y = clamp(y, danger.bottom - dy, danger.top + dy);
         }
         time += Math.max(0, dtMs);
         trauma = Math.max(0, trauma - dtMs * 0.0016);
@@ -141,14 +147,13 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const oy = (viewport.height + hudTop - hudBottom) / 2 - y * zoom + amplitude * Math.sin(time * 0.071 + 4.1);
         // Like specialPrelude, compose about the caster's projected stand AFTER solving
         // the wide camera. The cinematic never feeds back into follow or the combat fit.
-        const shot = landscapeRelay && !reducedMotion && !areaFrame ? performanceFocus : null;
+        const shot = landscapeRelay && !reducedMotion ? performanceFocus : null;
         let weight = shot?.weight ?? 0;
         let anchorX = (shot?.x ?? 0) * weight, anchorY = (shot?.y ?? 0) * weight;
         if (heldEvolution && heldEvolution.cue !== shot?.cue) {
           evolutionTail = { ...heldEvolution, elapsed: 0 };
           heldEvolution = null;
         }
-        if (areaFrame) evolutionTail = null;
         if (evolutionTail) {
           evolutionTail.elapsed += Math.max(0, dtMs);
           const tail = evolutionTail.weight * (1 - smoothStep(evolutionTail.elapsed / 360)) * (1 - weight);
@@ -157,18 +162,26 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           weight += tail;
           if (evolutionTail.elapsed >= 360) evolutionTail = null;
         }
-        // Blend an immediately following performance from the reveal still on screen.
-        if (shot?.evolution && weight > 0) {
-          heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight };
-        }
         let totalZoom = zoom, screenX = ox, screenY = oy;
         if (weight > 0) {
           const shotView = battleFocusViewport({ width: viewport.width, height: viewport.height,
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
             zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
-          totalZoom *= shotView.zoom;
-          screenX = ox * shotView.zoom + shotView.x;
-          screenY = oy * shotView.zoom + shotView.y;
+          let share = 1;
+          if (danger) {
+            const safe = clamp(Math.min(
+              safeAxisShare(ox + zoom * danger.left, ox + zoom * danger.right, shotView.zoom, shotView.x, viewport.width),
+              safeAxisShare(oy + zoom * danger.top, oy + zoom * danger.bottom, shotView.zoom, shotView.y, viewport.height)
+            ), 0, 1);
+            share -= (1 - safe) * (shot?.hazardReturn ?? 1);
+          }
+          const scale = 1 + (shotView.zoom - 1) * share;
+          totalZoom *= scale;
+          screenX = ox * scale + shotView.x * share;
+          screenY = oy * scale + shotView.y * share;
+          if (shot?.evolution) {
+            heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight: weight * share };
+          }
         }
         return { zoom: totalZoom, x: screenX, y: screenY, centerX: (viewport.width / 2 - screenX) / totalZoom,
           centerY: (viewport.height / 2 - screenY) / totalZoom, halfW: viewport.width / (2 * totalZoom),

@@ -376,7 +376,7 @@ test('wide shot includes the entire danger footprint plus a two-tile escape befo
     held=last.zoom;
   }
   assert.equal(last.zoom,base);
-  assert.ok(draw(area,{x:832,y:600,weight:1}).zoom < base);
+  assert.ok(draw(area,relayPerformanceShot({ cues:[{ framing:'AREA' }], elapsed:.2 })).zoom < base);
 });
 
 test('paused single casts frame either caster at opposite touchlines and hand back the exact live camera before release', () => {
@@ -434,6 +434,33 @@ test('each evolution duration holds the caster through reveal and eases out afte
       zoom = v.zoom;
     }
     assert.equal(zoom,base);
+  }
+});
+
+test('a frozen lingering hazard permits a new caster shot, then regains the two fighters and escape space at handback', () => {
+  const world = { worldWidth:1664, worldHeight:1088, relayWide:true, landscapeRelay:true, shake:false };
+  const viewport = { width:812, height:375 }, target = {x:1488,y:747}, opponent = {x:176,y:399};
+  const areaFrame = { left:850, right:1310, top:318, bottom:778 };
+  const input = { viewport, target, opponent, areaFrame, dtMs:1000/60 };
+  for (const cue of [{ ...target, kind:'POWER', framing:'SINGLE', duration:.55 },
+    { ...opponent, kind:'EVOLVE', duration:1.4 }]) {
+    const camera = createDataArenaCamera(world);
+    let wide;
+    for (let i=0; i<120; i++) wide = camera.update(input);
+    const count = Math.round(cue.duration * 60);
+    for (let i=0; i<=count+25; i++) {
+      const film = i < count ? { cues:[cue], elapsed:i/60 } : null;
+      const v = camera.update({ ...input, performanceFocus:relayPerformanceShot(film) });
+      if (i === (cue.kind === 'POWER' ? 14 : 54)) assert.ok(v.zoom >= wide.zoom * 1.4);
+      if (i >= count) {
+        for (const [x,y] of [[target.x+44,target.y+24], [opponent.x-44,opponent.y-132],
+          [areaFrame.left-64,areaFrame.top-64], [areaFrame.right+64,areaFrame.bottom+64]]) {
+          assert.ok(v.x+x*v.zoom >= -1e-8 && v.x+x*v.zoom <= viewport.width+1e-8);
+          assert.ok(v.y+y*v.zoom >= -1e-8 && v.y+y*v.zoom <= viewport.height+1e-8);
+        }
+      }
+      if (i >= count+22 || cue.kind === 'POWER' && i >= count-2) assert.ok(Math.abs(v.zoom-wide.zoom) < 1e-8);
+    }
   }
 });
 
