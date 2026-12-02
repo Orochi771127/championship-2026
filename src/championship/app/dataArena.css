@@ -1965,3 +1965,58 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   &[data-input="mouse"] .da-hud__pause .da-control-glyph { color: #faf6eb; }
   & .da-tbtn__adv { font-size: 0; }
 }
+
+/* Keyboard command deck with tap-sized controls for hybrid displays. */
+@media (orientation: landscape), (min-width: 900px) {
+  .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom {
+    gap: 5px; padding: 4px 7px 7px; border-radius: 14px;
+    & .da-kit { gap: 5px; }
+    & .da-slot {
+      box-sizing: border-box; width: 54px; min-width: 44px; height: 50px; min-height: 50px;
+      padding: 21px 2px 6px !important; border-radius: 9px;
+    }
+    & .da-slot > .da-move-icon { width: 22px; height: 22px; top: 3px; }
+    & .da-slot .da-slot__key {
+      display: block !important; top: auto !important; bottom: 3px; left: 3px;
+      padding: 0 3px; line-height: 1.1; pointer-events: none;
+    }
+    & :is(.da-relay-switch, .da-chip--mode, .da-chip--guard) { min-width: 44px; }
+    & .da-slot--ult .da-slot__meta { top: 9px; }
+    & .da-chip--dash { min-width: 44px; height: 44px; margin-left: 2px; }
+    & .da-chip--attack { width: 64px; height: 50px; gap: 0; }
+    & .da-chip--guard { margin-right: 2px; }
+  }
+}
+
+/* Relay scoreboard: allied reserves, clock, rival reserves, pause. */
+.da-root.da-standalone[data-mode="RELAY"] .da-hud__resonance { display: none; }
+.da-root.da-standalone[data-mode="RELAY"] .da-hud__timer {
+  width: max-content; margin-inline: auto; padding: 3px 7px;
+  border: 1px solid #81765f; border-radius: 4px; background: #18202b; color: #fff4da;
+  font: 700 calc(12px * var(--text-scale-hud, 1))/1.1 system-ui;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em; text-shadow: none; -webkit-text-stroke: 0;
+}
+@media (orientation: landscape) {
+  .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] {
+    --score-top: max(6px, env(safe-area-inset-top));
+    --score-side: max(8px, env(safe-area-inset-right));
+    & .da-hud__top {
+      top: var(--score-top); grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 44px;
+      align-items: start; gap: 6px;
+    }
+    & .da-hud__vitals { grid-column: 1; grid-row: 1; min-width: 0; }
+    & .da-hud__center { position: absolute; top: 0; left: 50%; transform: translateX(-50%); grid-area: auto; }
+    & .da-hud__right {
+      position: absolute; top: 25px; left: 50%; right: auto; transform: translateX(-50%);
+      width: max-content; max-width: 25%; justify-items: center;
+    }
+    & .da-hud__pause { grid-area: 1 / 4; width: 44px; height: 44px; justify-self: end; }
+    & .da-boss {
+      top: var(--score-top); right: calc(var(--score-side) + 52px); left: auto; transform: none;
+      width: min(22%, 208px); max-width: none;
+    }
+    & .da-tactical { top: calc(var(--score-top) + 30px); right: calc(var(--score-side) + 52px); }
+    & .da-performance-strip:not([hidden]) { top: calc(var(--score-top) + 57px); }
+    & .da-hud__bottom { left: 50%; right: auto; transform: translateX(-50%); width: max-content; }
+  }
+}
