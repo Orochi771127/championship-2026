@@ -525,10 +525,23 @@ export const PB_MOVE_TUNING = Object.freeze({
     comboHits: Object.freeze([{ share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.08, share: 0.18 }, { dt: 0.10, share: 0.28, knock: 340 }]) }),
   // Razor Leaf: swirling leaves + wind arcs (0.18s) -> 7 bold arcing razor leaves -> massive X-slash finisher + fluttering leaves.
   'pb-223': Object.freeze({ type: 'BOLT', speed: 1280, windup: 0.18, knockback: 32, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 7, dt: 0.065, marks: true }) }),
-  // Seed Bomb: four low lobs 0.27 s apart (~0.2 s across); the fourth is the big one.
-  'pb-242': Object.freeze({ type: 'BOLT', speed: 700, windup: 0.3, knockback: 45, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 4, dt: 0.27, marks: true }) }),
-  // Solar Beam: a hidden carrier timed to the sweep crossing the foe (~0.3 s after firing).
-  'pb-266': Object.freeze({ type: 'BOLT', speed: 800, windup: 0.72, knockback: 60, noHoming: true, pierce: 0, radius: 40 }),
+  // ---- Grass Batch G3 (pb-242, pb-261, pb-266, pb-270, pb-274, pb-288, pb-307, pb-321) ----
+  // Seed Bomb: 4 low-arc lobbed green seeds 0.15s apart (4th huge & dark forest green) -> grassy blast + ground cracks.
+  'pb-242': Object.freeze({ type: 'BOLT', speed: 1080, windup: 0.14, range: 520, knockback: 42, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 4, dt: 0.15, marks: true }) }),
+  // Sleep Powder: gentle drifting band of pale cyan-white glowing spore motes wafting toward foe.
+  'pb-261': Object.freeze({ type: 'BOLT', speed: 480, windup: 0.16, range: 520, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
+  // Solar Beam: overhead sunbeam charge pillar (0.34s) -> sweeping thick solar beam carving curved scorch arc on ground.
+  'pb-266': Object.freeze({ type: 'BOLT', speed: 920, windup: 0.34, range: 560, knockback: 118, noHoming: true, pierce: 0, radius: 42 }),
+  // Spiky Shield: braced defensive guard + bold woody-tan thorny bramble arch & translucent mint dome + snap-open ring & parry glint.
+  'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Spore: twin arching pale-yellow spore ribbons converging on foe -> descending yellow spore ring + floating Z sleep icons.
+  'pb-274': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.14, range: 520, damage: 10, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
+  // Synthesis: horizontal leafy branch grows along ground -> green nutrient motes flow inward -> celebratory upward hop.
+  'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Vine Whip: bright-green tint + sprouting back vine buds -> 2 snappy whip lashes (2nd arched wave + white HS).
+  'pb-307': Object.freeze({ type: 'BOLT', speed: 2400, windup: 0.22, range: 520, knockback: 72, noHoming: true, pierce: 0, radius: 28, burstShots: Object.freeze({ count: 2, dt: 0.26, marks: true }) }),
+  // Wood Hammer: lifts colossal log hammer overhead while striding in -> huge clockwise slam + black HS + spiderweb cracks.
+  'pb-321': Object.freeze({ singleDash: true, windup: 0.24, speed: 680, distance: 560, standOff: 1.05, strikeDelay: 0.16, noLaunch: true, lungeKnock: 145, reboundSpeed: 140 }),
   // ---- Batch W1 R2: Water physical/body-first (Aqua Cutter, Aqua Jet, Aqua Tail, Crabhammer, Flip Turn, Liquidation, Waterfall)
   // Aqua Cutter: snappy 100ms diving lunge, 3 rapid bright aqua-light cuts + billowing white-cyan blast knocking foe far right with circular splash ring.
   'pb-010': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.08, speed: 2200, distance: 560, standOff: 1.9, lungeKnock: 0, noLaunch: true, reboundSpeed: 90, width: 70,
