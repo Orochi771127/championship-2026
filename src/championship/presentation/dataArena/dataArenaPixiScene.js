@@ -205,7 +205,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // Late-bound: the own-move layer (created below) tells PixelFX which bursts its original cells draw.
   const originalOwns = { fx: null };
   const elementFx = usePixelFxV2
-    ? createDataArenaPixelFxV2({ PIXI, ground: cellFx, front: particles, quality, reducedMotion, ownsBurst: (moveId) => Boolean(originalOwns.fx?.look(moveId)?.hit) })
+    ? createDataArenaPixelFxV2({ PIXI, ground: marks, front: particles, quality, reducedMotion, ownsBurst: (moveId) => Boolean(originalOwns.fx?.look(moveId)?.hit) })
     : (typeof createDataArenaElementFx === 'function' ? createDataArenaElementFx({ PIXI, ground: cellFx, front: particles, art: effectArt, quality, reducedMotion,
         // One-style move effects (MOVE_VFX_KIT_20261105); ?moveVfx=classic keeps the cells over vector heads.
         kit: moveVfxParam !== 'classic' }) : null);

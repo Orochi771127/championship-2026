@@ -381,7 +381,20 @@ export const PB_MOVE_BODY = Object.freeze({
   // Cosmic Power: dark starry night, purple spiral galaxy + white constellation -> starbeam -> cosmic sphere + orange/cyan chevrons.
   'pb-039': { key: 'cosmicPower', pose: { windup: 'charge', release: 'special', holdKey: 1.02 }, strike: { hold: 1.02 }, dim: 1.05, hideShotShadow: true },
   // Extrasensory: dimmed arena, cyan-pink diamond core + magenta lozenge wave + converging colorful hexes -> white HS + geometric rings.
-  'pb-086': { key: 'extrasensory', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, strike: { hold: 0.44 }, dim: 0.72, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
+  'pb-086': { key: 'extrasensory', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, strike: { hold: 0.44 }, dim: 0.72, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  // ---- Psychic Batch P2 (pb-114, pb-118, pb-129, pb-142, pb-164, pb-180) ----
+  // Freezing Glare: dimmed arena, upright gaze windup -> black HS on first beam hit -> sustained eye laser + crystal trap -> ice cube.
+  'pb-114': { key: 'freezingGlare', pose: { windup: 'charge', release: 'special', holdKey: 0.72 }, strike: { hold: 0.72 }, dim: 0.92, impactFrame: 'first', impactStyle: 'black', hideShotShadow: true },
+  // Future Sight: quick foresight wisp -> swirling overhead funnel -> winged white lance plunge -> black HS + white light pillar.
+  'pb-118': { key: 'futureSight', pose: { windup: 'special', release: 'idle', holdKey: 0.42 }, strike: { hold: 0.42 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  // Healing Wish: pink ribbon + sparkle gather -> animated opening/closing pink doors framing glowing caster -> vivid glossy heart rises high -> slumped sacrifice hold.
+  'pb-129': { key: 'healingWish', pose: { windup: 'charge', release: 'special', holdKey: 0.96 }, windup: { tint: 0xffd4ee }, strike: { tint: 0xffe4f4, low: 0.32, lean: 0.38, hold: 0.94 }, hideShotShadow: true },
+  // Hypnosis: stands still emitting slanted concentric magenta-purple hypnotic oval ripples sweeping across foe.
+  'pb-142': { key: 'hypnosis', pose: { windup: 'idle', release: 'special', holdKey: 0.90 }, strike: { hold: 0.90 }, hideShotShadow: true },
+  // Light Screen: converging pale-cyan hex prism plates -> bright white-cyan flash -> body-hugging honeycomb shield ring.
+  'pb-164': { key: 'lightScreen', pose: { windup: 'charge', release: 'special', holdKey: 0.94 }, windup: { tint: 0xe6faff }, strike: { hold: 0.94 }, hideShotShadow: true },
+  // Mirror Coat: crouched behind multicolored stained-glass honeycomb mirror wall -> white-pink flare + magenta lance -> black HS + starburst.
+  'pb-180': { key: 'mirrorCoat', pose: { windup: 'charge', release: 'special', holdKey: 0.44 }, windup: { crouch: 0.28, lean: 0.18 }, strike: { lean: 0.16, hold: 0.44 }, dim: 0.58, impactFrame: true, impactStyle: 'black', hideShotShadow: true }
 });
 
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
@@ -10576,6 +10589,589 @@ export function createPbMoveScripts(api) {
           const a = rand() * TAU;
           spawnP({ shape: 'px', x, y: y - 10, vx: Math.cos(a) * (110 + rand() * 130), vy: Math.sin(a) * (90 + rand() * 100),
             vz: 70, gravity: 240, size: 5.5, size1: 2.5, stops: [[0, [255, 240, 255], 0.98], [0.5, [240, 96, 212], 0.92], [1, [124, 52, 224], 0]], add: false, life: 0.4 });
+        }
+      }
+    },
+
+    // ==================================================================
+    // PSYCHIC BATCH P2 (pb-114, pb-118, pb-129, pb-142, pb-164, pb-180)
+    // ==================================================================
+
+    // ------------------------------------------------------------------ Freezing Glare (pb-114)
+    // Ref psychic_FreezingGlare_2.jpg & _3.jpg: dimmed sky -> bright white-blue eye glint + deep purple almond EYE SIGIL
+    // beneath foe -> black HS -> sustained pulsing violet-white laser beam -> rising purple crystal cluster encasing foe
+    // -> bright white flash -> translucent blue rectangular ice block + lingering purple starburst crack!
+    freezingGlare: {
+      drawEyeSigil(g, ex, ey, sc, alpha) {
+        if (alpha <= 0.02 || sc <= 0.05) return;
+        const rx = 56 * sc, ry = 22 * sc;
+        const pts = [];
+        for (let i = 0; i <= 12; i++) {
+          const u = i / 12;
+          const x = ex - rx + u * rx * 2;
+          const y = ey - Math.sin(u * Math.PI) * ry;
+          pts.push(x, y);
+        }
+        for (let i = 12; i >= 0; i--) {
+          const u = i / 12;
+          const x = ex - rx + u * rx * 2;
+          const y = ey + Math.sin(u * Math.PI) * ry;
+          pts.push(x, y);
+        }
+        g.poly(pts).fill({ color: 0x3b1668, alpha: 0.88 * alpha }).stroke({ color: 0x9b52f6, width: 3.2, alpha: 0.96 * alpha });
+        // Inner pupil ring & tiny lash ticks.
+        g.ellipse(ex, ey, rx * 0.42, ry * 0.56).stroke({ color: 0xc898ff, width: 2.2, alpha: 0.86 * alpha });
+        for (let k = -2; k <= 2; k++) {
+          const lx = ex + k * rx * 0.28, ly = ey - Math.sin((0.5 + k * 0.14) * Math.PI) * ry;
+          g.moveTo(lx, ly).lineTo(lx + k * 3, ly - 7 * sc).stroke({ color: 0x2a0e4c, width: 2.4, alpha: 0.88 * alpha });
+        }
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.34 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        this._st = { dir, tx, ty };
+        this._beamStarted = false;
+        live(windup + 0.06, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : tx, ey = tn ? (tn.footY ?? (tn.y + 20)) : (ty + 20);
+          const p = Math.min(1, h.age / windup);
+          // 1) Growing white-blue 4-point eye glint star at caster's face!
+          const gx = at.x + dir * 16, gy = at.y - 24;
+          const gr = 10 + 18 * p;
+          px.disc(g.top, gx, gy, gr * 0.72, 0x90d4ff, 0.56 * p);
+          g.top.poly([gx, gy - gr, gx + gr * 0.24, gy - gr * 0.24, gx + gr, gy, gx + gr * 0.24, gy + gr * 0.24,
+            gx, gy + gr, gx - gr * 0.24, gy + gr * 0.24, gx - gr, gy, gx - gr * 0.24, gy - gr * 0.24])
+            .fill({ color: 0xf4fcff, alpha: 0.98 });
+          // 2) Purple almond eye sigil materializing beneath foe!
+          if (p >= 0.25) {
+            const ep = Math.min(1, (p - 0.25) / 0.45);
+            this.drawEyeSigil(g.under ?? g.top, ex, ey, 0.4 + 0.6 * ep, ep);
+          }
+        });
+      },
+      release({ follow, foe = null }) {
+        if (this._beamStarted) return;
+        this._beamStarted = true;
+        const at0 = follow?.(); if (!at0) return;
+        const st = this._st ?? { dir: 1, tx: at0.x + 300, ty: at0.y };
+        const dir = st.dir;
+        const spires = [
+          { ox: -34, h: 42, w: 14 }, { ox: -18, h: 64, w: 16 }, { ox: 0, h: 74, w: 18 },
+          { ox: 20, h: 60, w: 16 }, { ox: 36, h: 38, w: 13 }
+        ];
+        live(0.96, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : st.tx, ey = tn ? tn.y : st.ty;
+          const efy = tn ? (tn.footY ?? (tn.y + 20)) : (st.ty + 20);
+          const baseL = g.under ?? g.top;
+          const sx = at.x + dir * 16, sy = at.y - 24;
+          const beamEnd = 0.54;
+          // Phase 1 (0..0.54s): Sustained pulsing eye laser beam + purple eye sigil + rising purple crystal cluster!
+          if (h.age < beamEnd) {
+            const bp = h.age / beamEnd;
+            this.drawEyeSigil(baseL, ex, efy, 1.0, 0.95);
+            const pulse = 1 + 0.14 * Math.sin(h.age * 48);
+            const wOut = 20 * pulse, wMid = 13 * pulse, wIn = 6.5 * pulse;
+            g.top.moveTo(sx, sy).lineTo(ex, ey - 10).stroke({ color: 0x6a26d8, width: wOut, alpha: 0.78 });
+            g.top.moveTo(sx, sy).lineTo(ex, ey - 10).stroke({ color: 0xb874ff, width: wMid, alpha: 0.94 });
+            g.top.moveTo(sx, sy).lineTo(ex, ey - 10).stroke({ color: 0xffffff, width: wIn, alpha: 0.99 });
+            px.disc(g.top, sx, sy, 12 * pulse, 0xe8f4ff, 0.92);
+            px.disc(g.top, ex, ey - 10, 22 * pulse, 0xd8a8ff, 0.85);
+            px.disc(g.top, ex, ey - 10, 12 * pulse, 0xffffff, 0.96);
+            // Expanding pale-lavender ground rings during beam!
+            if (h.age >= 0.14) {
+              const rp = ((h.age - 0.14) * 2.6) % 1;
+              baseL.ellipse(ex, efy, 34 + rp * 54, 13 + rp * 22).stroke({ color: 0xd8b4ff, width: 3, alpha: (1 - rp) * 0.85 });
+            }
+            // Jagged purple crystal spires rising around foe!
+            if (h.age >= 0.12) {
+              const grow = Math.min(1, (h.age - 0.12) / 0.28);
+              for (const sp of spires) {
+                const ch = sp.h * grow;
+                const bx = ex + sp.ox, by = efy + 2;
+                g.top.poly([bx - sp.w * 0.5, by, bx - sp.w * 0.32, by - ch * 0.72, bx, by - ch, bx + sp.w * 0.35, by - ch * 0.68, bx + sp.w * 0.5, by])
+                  .fill({ color: 0x6c32c8, alpha: 0.82 }).stroke({ color: 0x260c4e, width: 2.2, alpha: 0.94 });
+                g.top.poly([bx - sp.w * 0.18, by - 4, bx, by - ch * 0.9, bx + sp.w * 0.16, by - ch * 0.5, bx + sp.w * 0.08, by - 4])
+                  .fill({ color: 0xd4a8ff, alpha: 0.68 });
+              }
+            }
+          } else {
+            // Phase 2 (0.54..0.96s): Purple radial starburst crack on floor + shatter flash -> translucent blue ice cube encasing foe!
+            const post = (h.age - beamEnd) / (0.96 - beamEnd);
+            const fade = post > 0.78 ? (1 - post) / 0.22 : 1;
+            // Purple starburst crack scar on ground!
+            baseL.ellipse(ex, efy, 62, 22).fill({ color: 0x4c2484, alpha: 0.78 * fade });
+            for (let k = 0; k < 10; k++) {
+              const a = (k / 10) * TAU + 0.18;
+              const rx = 56 + (k % 2) * 16, ry = 20 + (k % 2) * 7;
+              baseL.moveTo(ex, efy).lineTo(ex + Math.cos(a) * rx, efy + Math.sin(a) * ry)
+                .stroke({ color: 0x1a0836, width: 2.4, alpha: 0.88 * fade });
+            }
+            if (post < 0.22) {
+              const fp = post / 0.22;
+              px.disc(g.top, ex, ey - 14, 48 * (1 - fp * 0.3), 0xffffff, 0.94 * (1 - fp));
+              px.burst(g.top, ex, ey - 14, 54 * (0.7 + 0.4 * fp), 10, 0xa874ff, 0xffffff, 0.92 * (1 - fp), h.seed);
+            } else {
+              // Translucent faceted blue rectangular ice block encasing foe + corner ice chips!
+              const iw = 52, ih = 64;
+              const bx = ex - iw * 0.5, by = efy - ih + 4;
+              g.top.poly([bx, by + 10, bx + 10, by, bx + iw - 10, by, bx + iw, by + 10, bx + iw, by + ih, bx, by + ih])
+                .fill({ color: 0x74d8ff, alpha: 0.54 * fade }).stroke({ color: 0x165284, width: 2.6, alpha: 0.92 * fade });
+              g.top.poly([bx + 8, by + 3, bx + iw - 8, by + 3, bx + iw - 4, by + 12, bx + 4, by + 12])
+                .fill({ color: 0xe8fbff, alpha: 0.82 * fade });
+              g.top.moveTo(bx + 8, by + 16).lineTo(bx + iw - 14, by + ih - 12).stroke({ color: 0xffffff, width: 3, alpha: 0.72 * fade });
+              // Small ice shards around base.
+              for (const [cx1, cy1, cr] of [[-26, 2, 7], [-14, 6, 5], [24, 3, 6]]) {
+                g.top.poly([ex + cx1 - cr, efy + cy1, ex + cx1, efy + cy1 - cr * 1.1, ex + cx1 + cr, efy + cy1, ex + cx1, efy + cy1 + cr * 0.5])
+                  .fill({ color: 0xc2f2ff, alpha: 0.9 * fade }).stroke({ color: 0x266898, width: 1.6, alpha: 0.85 * fade });
+              }
+            }
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y }) {
+        live(0.24, (h, t, dt, g) => {
+          px.burst(g.top, x, y - 12, 34 * (0.8 + 0.3 * t), 8, 0xa864ff, 0xffffff, 0.92 * (1 - t), h.seed);
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Future Sight (pb-118)
+    // Ref psychic_FutureSight_3.jpg: caster head wisp -> swirling overhead white-pink concentric halo rings & tapered
+    // violet inverted vortex funnel over foe -> winged white psychic lance plunges straight down -> black B&W HS
+    // -> towering pure-white pillar of light with pink-violet rim + expanding white-pink ground rings!
+    futureSight: {
+      cast({ follow, foe = null, angle = 0, windup = 0.56 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        this._st = { tx, ty };
+        live(windup + 0.08, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : tx, ey = tn ? tn.y : ty;
+          const p = Math.min(1, h.age / windup);
+          // 1) Brief pale white-violet foresight flame rising off caster's head (0..0.32)!
+          if (p < 0.34) {
+            const wp = p / 0.34;
+            const wa = Math.sin(wp * Math.PI);
+            px.disc(g.top, at.x, at.y - 34 - wp * 32, 16 * (1 - wp * 0.35), 0xe0b4ff, 0.72 * wa);
+            px.disc(g.top, at.x, at.y - 36 - wp * 34, 9 * (1 - wp * 0.3), 0xffffff, 0.96 * wa);
+          }
+          // 2) Overhead swirling white-pink halo rings + tapered inverted violet vortex funnel over foe (0.12..1.0)!
+          if (p >= 0.12) {
+            const fp = Math.min(1, (p - 0.12) / 0.25);
+            const hy = ey - 102;
+            const wob = Math.sin(h.age * 20) * 3;
+            px.disc(g.top, ex, hy, 42 * fp, 0xe8b8ff, 0.36 * fp);
+            for (let r = 0; r < 3; r++) {
+              const rx = (22 + r * 14) * fp, ry = (7 + r * 4.5) * fp;
+              g.top.ellipse(ex, hy, rx, ry).stroke({ color: r === 0 ? 0xffffff : 0xf4c4ff, width: 3.4 - r * 0.7, alpha: (0.96 - r * 0.16) * fp });
+            }
+            if (p < 0.80) {
+              // Inverted swirling tornado funnel pointing down toward foe!
+              const segs = 6;
+              for (let s = 0; s < segs; s++) {
+                const u = s / segs;
+                const sy1 = hy + 10 + u * 64;
+                const rad = (24 * (1 - u * 0.82)) * fp;
+                const sx1 = ex + Math.sin(h.age * 16 + s * 1.4) * (5 * (1 - u * 0.4));
+                g.top.ellipse(sx1, sy1, rad, Math.max(2.5, rad * 0.34))
+                  .fill({ color: 0xd8a8ff, alpha: 0.38 * fp })
+                  .stroke({ color: 0xfef4ff, width: 2.2, alpha: 0.88 * fp });
+              }
+            } else {
+              // Winged white psychic lance plunging straight downward into foe (ref 5122ms)!
+              const dp = (p - 0.80) / 0.20;
+              const tipY = hy + 30 + dp * 78;
+              const tailY = tipY - 58;
+              // Winged cross-fins near upper lance.
+              const wy = tailY + 18;
+              g.top.poly([ex, wy - 8, ex - 28, wy - 20, ex - 18, wy + 4, ex, wy + 8, ex + 18, wy + 4, ex + 28, wy - 20])
+                .fill({ color: 0xffffff, alpha: 0.96 }).stroke({ color: 0xb878f8, width: 2.4, alpha: 0.94 });
+              // Sharp descending lance body.
+              g.top.poly([ex - 10, tailY, ex + 10, tailY, ex + 5, tipY - 16, ex, tipY, ex - 5, tipY - 16])
+                .fill({ color: 0xf8f0ff, alpha: 0.98 }).stroke({ color: 0x9c56e8, width: 2.8, alpha: 0.96 });
+              g.top.poly([ex - 4, tailY + 4, ex + 4, tailY + 4, ex, tipY - 6]).fill({ color: 0xffffff, alpha: 0.99 });
+            }
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y, groundY }) {
+        const fy = groundY ?? (y + 20);
+        live(0.46, (h, t, dt, g) => {
+          const baseL = g.under ?? g.top;
+          const fade = Math.max(0, 1 - t);
+          const hy = y - 102;
+          // Towering pure-white pillar of light with pink-violet outer aura (ref 5361-5653ms)!
+          const pw = 48 * (1 - t * 0.62);
+          const topY = hy;
+          const botY = fy + 4 - (t > 0.55 ? (t - 0.55) / 0.45 * 44 : 0);
+          if (pw > 3 && botY > topY) {
+            g.top.poly([x - pw * 0.72, topY, x + pw * 0.72, topY, x + pw * 0.85, botY, x - pw * 0.85, botY])
+              .fill({ color: 0xe498ff, alpha: 0.48 * fade });
+            g.top.poly([x - pw * 0.46, topY, x + pw * 0.46, topY, x + pw * 0.54, botY, x - pw * 0.54, botY])
+              .fill({ color: 0xffffff, alpha: 0.96 * fade });
+          }
+          // Overhead halo lingering & fading cleanly.
+          g.top.ellipse(x, hy, 44 * (1 + t * 0.25), 14 * (1 + t * 0.25)).stroke({ color: 0xf6ccff, width: 3, alpha: 0.85 * fade });
+          g.top.ellipse(x, hy, 26, 8).stroke({ color: 0xffffff, width: 2.2, alpha: 0.92 * fade });
+          // Expanding concentric white-pink ground shockwave rings!
+          for (let r = 0; r < 2; r++) {
+            const rr = 32 + t * (92 + r * 32);
+            baseL.ellipse(x, fy, rr, rr * 0.42).stroke({ color: r === 0 ? 0xffffff : 0xe498ff, width: 3.6 - r, alpha: 0.92 * fade });
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Healing Wish (pb-129)
+    // Ref psychic_HealingWish_2.jpg: horizontal pink ribbon flash + rosy sparkle gather -> angled pink double doors
+    // visibly swing open around visible glowing caster (glow behind on g.under!), then visibly swing closed & dissolve
+    // into pink-white sparkles & mist -> BIG vivid dark-outlined glossy magenta heart rises high with golden stars (NO bubble)!
+    healingWish: {
+      drawHeart(g, hx, hy, sc, alpha) {
+        if (alpha <= 0.02 || sc <= 0.05) return;
+        const r = 24 * sc;
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const u = (i / 24) * TAU;
+          const x = 16 * Math.pow(Math.sin(u), 3);
+          const y = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
+          pts.push(hx + (x / 16) * r, hy + (y / 16) * r);
+        }
+        g.top.poly(pts).fill({ color: 0xe8247c, alpha: 0.99 * alpha }).stroke({ color: 0x26081c, width: 3.4, alpha: 0.99 * alpha });
+        // Rich glossy highlight lobe + crisp white specular dot!
+        px.disc(g.top, hx - r * 0.34, hy - r * 0.24, r * 0.28, 0xff94cc, 0.94 * alpha);
+        px.disc(g.top, hx - r * 0.42, hy - r * 0.34, r * 0.15, 0xffffff, 0.99 * alpha);
+      },
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        live(0.18, (h, t, dt, g) => {
+          const cx = at.x, cy = at.y - 14;
+          const baseL = g.under ?? g.top;
+          // Horizontal pink ribbon flash (ref 958ms) + rosy sparkle gather!
+          const rw = 58 * Math.sin(t * Math.PI);
+          if (rw > 4) {
+            g.top.moveTo(cx - rw, cy).lineTo(cx + rw, cy).stroke({ color: 0xf4469c, width: 6 * (1 - t * 0.5), alpha: 0.92 });
+            g.top.moveTo(cx - rw * 0.8, cy).lineTo(cx + rw * 0.8, cy).stroke({ color: 0xfff0fa, width: 2.6, alpha: 0.96 });
+          }
+          px.disc(baseL, cx, cy, 32 + 12 * t, 0xff9ed6, 0.42 * t);
+          for (let i = 0; i < 6; i++) {
+            const a = h.age * 11 + (i / 6) * TAU;
+            const r = 40 * (1 - t * 0.45);
+            px.disc(g.top, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.72, 3.8, 0xff8ed0, 0.95 * t);
+          }
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        const starOffsets = [[-34, -14], [36, -10], [-24, 20], [28, 18], [0, -30], [20, -26]];
+        let dissolved = false;
+        live(0.98, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 16, fy = (at.footY ?? (at.y + 20)) + 2;
+          // Phase 1 (0..0.78s): Animated pink double doors: start narrow -> swing OPEN wide -> swing CLOSED -> dissolve in pink mist & sparkles!
+          if (h.age < 0.82) {
+            let openAmt;
+            if (h.age < 0.18) openAmt = h.age / 0.18;
+            else if (h.age < 0.54) openAmt = 1;
+            else openAmt = Math.max(0, 1 - (h.age - 0.54) / 0.24);
+            const da = h.age > 0.68 ? Math.max(0, (0.82 - h.age) / 0.14) : 1;
+            const sep = 4 + openAmt * 26;
+            const dw = 22 * (0.55 + 0.45 * openAmt), dh = 52;
+            const skew = openAmt * 7;
+            // Luminous white-pink doorway backdrop drawn on baseL (BEHIND caster so caster stays clearly visible!).
+            baseL.rect(cx - sep - 4, cy - dh * 0.5, (sep + 4) * 2, dh).fill({ color: 0xffeef8, alpha: 0.72 * da * (0.4 + 0.6 * openAmt) });
+            baseL.ellipse(cx, fy, 34 + 14 * openAmt, 12 + 5 * openAmt).fill({ color: 0xffb8e4, alpha: 0.45 * da });
+            // Left & right angled perspective pink double doors (with crisp white inner panel frames).
+            for (const side of [-1, 1]) {
+              const xIn = cx + side * sep;
+              const xOut = xIn + side * dw;
+              const yTop = cy - dh * 0.5, yBot = cy + dh * 0.5;
+              g.top.poly([xIn, yTop, xOut, yTop - skew, xOut, yBot + skew, xIn, yBot])
+                .fill({ color: 0xee4c9c, alpha: 0.94 * da }).stroke({ color: 0x5c103a, width: 2.6, alpha: 0.96 * da });
+              const mxIn = xIn + side * 4, mxOut = xOut - side * 4;
+              g.top.poly([mxIn, yTop + 5, mxOut, yTop - skew + 5, mxOut, yBot + skew - 5, mxIn, yBot - 5])
+                .stroke({ color: 0xfff0fa, width: 2.2, alpha: 0.94 * da });
+            }
+            if (h.age >= 0.62 && !dissolved) {
+              dissolved = true;
+              for (let k = 0; k < 18; k++) {
+                const a = rand() * TAU;
+                spawnP({ shape: 'px', x: cx + (rand() - 0.5) * 42, y: cy + (rand() - 0.5) * 34,
+                  vx: Math.cos(a) * (45 + rand() * 65), vy: -22 - rand() * 65, vz: 55, gravity: 85,
+                  size: 5.5, size1: 2, stops: [[0, [255, 255, 255], 0.98], [0.5, [255, 134, 206], 0.94], [1, [232, 54, 148], 0]], add: true, life: 0.38 });
+              }
+            }
+          }
+          // Lingering soft pink ground mist during sacrifice aftermath (ref 2018ms)!
+          if (h.age >= 0.66) {
+            const mp = (h.age - 0.66) / 0.32;
+            const ma = Math.sin(mp * Math.PI);
+            px.puff(baseL, cx - 10, fy - 4, 24 + 10 * mp, 0xffbce4, 0.52 * ma);
+            px.puff(baseL, cx + 12, fy - 2, 20 + 8 * mp, 0xffe4f6, 0.48 * ma);
+          }
+          // Phase 2 (0.22..0.98s): BIG vivid dark-outlined glossy magenta heart rising HIGH (1.7x body height) + twinkling gold stars (NO circular bubble)!
+          if (h.age >= 0.22) {
+            const hp = (h.age - 0.22) / 0.76;
+            const rise = Math.min(1, hp / 0.46);
+            const re = 1 - Math.pow(1 - rise, 2);
+            const hx = cx, hy = cy - 18 - re * 78;
+            const hSc = 0.52 + 0.66 * Math.min(1, hp / 0.34);
+            const ha = hp > 0.88 ? (1 - hp) / 0.12 : 1;
+            this.drawHeart(g, hx, hy, hSc, ha);
+            // 6 crisp golden 4-point star sparkles twinkling cleanly around the vivid heart!
+            for (let i = 0; i < starOffsets.length; i++) {
+              const tw = 0.48 + 0.52 * Math.sin(h.age * 16 + i * 1.9);
+              const sx = hx + starOffsets[i][0] * (0.7 + 0.32 * rise), sy = hy + starOffsets[i][1] * (0.7 + 0.32 * rise);
+              const sr = 8 * tw;
+              g.top.poly([sx, sy - sr, sx + sr * 0.28, sy - sr * 0.28, sx + sr, sy, sx + sr * 0.28, sy + sr * 0.28,
+                sx, sy + sr, sx - sr * 0.28, sy + sr * 0.28, sx - sr, sy, sx - sr * 0.28, sy - sr * 0.28])
+                .fill({ color: 0xffe84a, alpha: 0.98 * ha }).stroke({ color: 0xb87612, width: 1.2, alpha: 0.85 * ha });
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Hypnosis (pb-142)
+    // Ref psychic_Hypnosis_2.jpg: caster stands rooted -> staggered stream of 6-7 concentric horizontal magenta-purple
+    // hypnotic oval ripples (aspect ~2.3:1) expanding from feet & leaning progressively toward foe with soft lavender mist!
+    hypnosis: {
+      cast({ follow, foe = null, angle = 0 }) {
+        const at = follow?.(); if (!at) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        this._st = { dir, dist: tgt ? Math.hypot(tgt.x - at.x, tgt.y - at.y) : 300 };
+      },
+      release({ follow, foe = null, angle = 0 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = this._st?.dir ?? (Math.cos(angle) >= 0 ? 1 : -1);
+        const tn0 = foe?.();
+        const span = tn0 ? Math.min(340, Math.hypot(tn0.x - at0.x, tn0.y - at0.y) + 26) : (this._st?.dist ?? 300);
+        const ringCount = 7;
+        live(0.98, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const fx = at.x, fy = (at.footY ?? (at.y + 20)) + 2;
+          const masterFade = t > 0.80 ? Math.max(0, (1 - t) / 0.20) : Math.min(1, t / 0.08);
+          // Soft translucent lavender mist pool sweeping forward toward foe.
+          const mistReach = Math.min(1, t / 0.55);
+          baseL.ellipse(fx + dir * (span * 0.34 * mistReach), fy + 10 * mistReach, 54 + span * 0.44 * mistReach, 26 + span * 0.18 * mistReach)
+            .fill({ color: 0xd8a8ff, alpha: 0.24 * masterFade });
+          // Staggered concentric hypnotic oval ripples leaning progressively toward foe!
+          for (let i = 0; i < ringCount; i++) {
+            const born = i * 0.105;
+            if (h.age < born) continue;
+            const rp = Math.min(1, (h.age - born) / 0.72);
+            const ra = (rp < 0.12 ? rp / 0.12 : 1 - rp * 0.38) * masterFade;
+            if (ra <= 0.03) continue;
+            // Center drifts progressively down-right toward foe as the oval expands (signature PB tilted-stack look!).
+            const cx = fx + dir * (span * 0.46 * rp);
+            const cy = fy + 18 * rp;
+            const rx = 24 + span * 0.56 * rp;
+            const ry = rx * 0.43;
+            baseL.ellipse(cx, cy, rx, ry).stroke({ color: 0xc032e8, width: 5.5, alpha: 0.56 * ra });
+            baseL.ellipse(cx, cy, rx, ry).stroke({ color: 0xf8a6ff, width: 2.8, alpha: 0.96 * ra });
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Light Screen (pb-164)
+    // Ref psychic_LightScreen_3.jpg: 4 translucent icy-blue/white hex prism plates fly inward -> bright white-cyan body
+    // flash halo -> persistent ring of 8 pale-cyan/white honeycomb hex plates hugging caster's sides & lower perimeter!
+    lightScreen: {
+      drawIceHex(g, cx, cy, r, alpha, bright = 0) {
+        if (alpha <= 0.02 || r < 2) return;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI * 0.5 + (i * Math.PI) / 3;
+          pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.08);
+        }
+        g.poly(pts)
+          .fill({ color: bright > 0.3 ? 0xf2fcff : 0xcaf4ff, alpha: (0.58 + 0.32 * bright) * alpha })
+          .stroke({ color: 0xffffff, width: 2.2, alpha: 0.94 * alpha });
+      },
+      cast({ follow }) {
+        const at = follow?.(); if (!at) return;
+        const incoming = [[-64, -56], [68, -50], [-70, 20], [66, 26]];
+        live(0.18, (h, t, dt, g) => {
+          const atNow = follow?.() ?? at;
+          const e = t * t;
+          for (const [ox, oy] of incoming) {
+            const hx = atNow.x + ox * (1 - e * 0.62), hy = atNow.y - 12 + oy * (1 - e * 0.62);
+            this.drawIceHex(g.top, hx, hy, 12, Math.min(1, t * 2.5), 0.25);
+          }
+        });
+      },
+      release({ follow }) {
+        const at0 = follow?.(); if (!at0) return;
+        // 8 honeycomb hex plates wrapping caster's sides & lower arc (leaving center face readable, ref 1028-1516ms)!
+        const ringTiles = [
+          [-32, -26], [-38, -4], [-32, 18], [-12, 26], [12, 26], [32, 18], [38, -4], [32, -26]
+        ];
+        live(0.98, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const baseL = g.under ?? g.top;
+          const cx = at.x, cy = at.y - 14;
+          const fade = t > 0.84 ? Math.max(0, (1 - t) / 0.16) : 1;
+          // Phase 1 (0..0.30s): Bright white-cyan fusion flash halo enveloping caster!
+          if (h.age < 0.32) {
+            const fp = h.age / 0.32;
+            const fa = Math.sin(fp * Math.PI);
+            px.disc(baseL, cx, cy, 48, 0xb8eeff, 0.62 * fa);
+            px.disc(baseL, cx, cy, 34, 0xffffff, 0.82 * fa);
+            g.top.circle(cx, cy, 24 + 26 * fp).stroke({ color: 0xffffff, width: 3.5, alpha: 0.86 * (1 - fp) });
+          }
+          // Phase 2 (0.12..0.98s): Body-hugging honeycomb ring of translucent icy-blue/white hex plates!
+          if (h.age >= 0.12) {
+            const settle = Math.min(1, (h.age - 0.12) / 0.14);
+            const breathe = 0.5 + 0.5 * Math.sin(h.age * 9);
+            const sc = 1.25 - 0.25 * settle;
+            px.disc(baseL, cx, cy, 42, 0xc8f4ff, (0.24 + 0.10 * breathe) * fade);
+            for (let i = 0; i < ringTiles.length; i++) {
+              const [ox, oy] = ringTiles[i];
+              const pulse = 0.5 + 0.5 * Math.sin(h.age * 8 + i * 0.9);
+              const layer = oy < 8 ? baseL : g.top;
+              this.drawIceHex(layer, cx + ox * sc, cy + oy * sc, 13.5, (0.78 + 0.20 * pulse) * fade, 0.2 + 0.35 * pulse);
+            }
+          }
+        });
+      }
+    },
+
+    // ------------------------------------------------------------------ Mirror Coat (pb-180)
+    // Ref psychic_MirrorCoat_2.jpg & _3.jpg: dimmed sky -> crouched behind immediate 14-cell multicolored stained-glass
+    // honeycomb mirror wall -> soft iridescent bloom + large faceted magenta crystal lance -> black B&W HS
+    // -> HUGE razor-sharp 12-point white-core magenta starburst explosion + lingering horizontal faceted crystal + pink sparkles!
+    mirrorCoat: {
+      drawGlassCell(g, cx, cy, r, col, flash, alpha) {
+        if (alpha <= 0.02) return;
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI * 0.5 + (i * Math.PI) / 3;
+          pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 1.06);
+        }
+        g.top.poly(pts).fill({ color: col, alpha: 0.92 * alpha })
+          .stroke({ color: 0x361c46, width: 2.2, alpha: 0.96 * alpha });
+        if (flash > 0.05) {
+          g.top.poly(pts).fill({ color: 0xfff0fc, alpha: 0.68 * flash * alpha });
+        }
+        px.disc(g.top, cx - r * 0.25, cy - r * 0.28, r * 0.28, 0xffffff, 0.88 * alpha);
+      },
+      drawSpikyStarburst(g, cx, cy, rOut, rIn, spikes, rot, alpha) {
+        if (alpha <= 0.02 || rOut < 4) return;
+        const buildPts = (ro, ri) => {
+          const pts = [];
+          for (let i = 0; i < spikes * 2; i++) {
+            const a = rot + (i * Math.PI) / spikes;
+            const jitter = i % 2 === 0 ? (0.86 + 0.24 * Math.sin(i * 2.7)) : 1;
+            const r = (i % 2 === 0 ? ro : ri) * jitter;
+            pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          }
+          return pts;
+        };
+        g.top.poly(buildPts(rOut + 6, rIn + 4)).fill({ color: 0x2c0632, alpha: 0.96 * alpha });
+        g.top.poly(buildPts(rOut, rIn)).fill({ color: 0xf446cc, alpha: 0.98 * alpha });
+        g.top.poly(buildPts(rOut * 0.66, rIn * 0.72)).fill({ color: 0xffd2f8, alpha: 0.96 * alpha });
+        g.top.poly(buildPts(rOut * 0.42, rIn * 0.5)).fill({ color: 0xffffff, alpha: 0.99 * alpha });
+      },
+      cast({ follow, foe = null, angle = 0, windup = 0.52 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const tgt = foe?.();
+        const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        this._st = { dir, tx, ty };
+        const palette = [0xf468c8, 0x74ccff, 0xc848bc, 0xa290ff, 0xf2eefc, 0xeb5ec0, 0x6ac0f8];
+        const cells = [];
+        let idx = 0;
+        for (let col = 0; col < 3; col++) {
+          const rows = col === 1 ? 5 : 4;
+          for (let row = 0; row < rows; row++) {
+            cells.push({
+              ox: col * 14,
+              oy: (row - (rows - 1) * 0.5) * 16.5,
+              col: palette[idx++ % palette.length]
+            });
+          }
+        }
+        // Wall lingers slightly through impact (0.82s total) and fades cleanly!
+        live(windup + 0.34, (h, t, dt, g) => {
+          const at = follow?.() ?? at0;
+          const tn = foe?.();
+          const ex = tn ? tn.x : tx, ey = tn ? tn.y : ty;
+          const p = Math.min(1, h.age / windup);
+          const wx = at.x + dir * 34, wy = at.y - 16;
+          const wallFade = h.age > windup + 0.14 ? Math.max(0, 1 - (h.age - (windup + 0.14)) / 0.20) : 1;
+          const flash = (p > 0.68 && h.age <= windup + 0.14) ? Math.sin(Math.min(1, (p - 0.68) / 0.32) * Math.PI * 0.8) : 0;
+          // Soft iridescent additive bloom (NO opaque white disc!).
+          if (flash > 0.05 && g.add) {
+            g.add.circle(wx + dir * 12, wy, 72 * flash + 26).fill({ color: 0xffa6e8, alpha: 0.24 * flash * wallFade });
+            g.add.circle(wx + dir * 12, wy, 44 * flash + 14).fill({ color: 0xffffff, alpha: 0.32 * flash * wallFade });
+          }
+          for (const c of cells) {
+            this.drawGlassCell(g, wx + dir * c.ox, wy + c.oy, 9.2, c.col, flash, 0.96 * wallFade);
+          }
+          if (p < 0.78) {
+            const spx = wx + dir * 22, spy = wy + Math.sin(h.age * 36) * 6;
+            px.burst(g.top, spx, spy, 18 + 6 * Math.sin(h.age * 42), 6, 0x90e8ff, 0xffffff, 0.94, Math.floor(h.age * 24));
+          }
+          // Large faceted magenta crystal lance shooting from mirror wall into foe (0.76..1.0)!
+          if (p >= 0.76 && h.age <= windup + 0.06) {
+            const lp = Math.min(1, (p - 0.76) / 0.24);
+            const lx0 = wx + dir * 24, ly0 = wy;
+            const lx1 = lx0 + (ex - lx0) * lp, ly1 = ly0 + (ey - 12 - ly0) * lp;
+            const ang = Math.atan2(ey - 12 - ly0, ex - lx0);
+            const nx = -Math.sin(ang) * 18, ny = Math.cos(ang) * 18;
+            const bx = lx1 - Math.cos(ang) * 84, by = ly1 - Math.sin(ang) * 84;
+            g.top.poly([lx1, ly1, bx + nx, by + ny, bx - Math.cos(ang) * 24, by - Math.sin(ang) * 24, bx - nx, by - ny])
+              .fill({ color: 0xec48ca, alpha: 0.98 }).stroke({ color: 0x3a083a, width: 2.8, alpha: 0.98 });
+            g.top.poly([lx1, ly1, bx + nx * 0.45, by + ny * 0.45, bx - nx * 0.45, by - ny * 0.45])
+              .fill({ color: 0xfff0fc, alpha: 0.98 });
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y }) {
+        const dir = this._st?.dir ?? 1;
+        live(0.48, (h, t, dt, g) => {
+          const cy = y - 14;
+          // 1) HUGE razor-sharp 12-point white-core & neon-magenta starburst explosion holding across impact (ref 1655-1855ms)!
+          if (t < 0.70) {
+            const sp = t / 0.70;
+            const sf = sp < 0.14 ? sp / 0.14 : sp > 0.74 ? (1 - sp) / 0.26 : 1;
+            const rOut = 72 + 26 * sp, rIn = 18 + 6 * sp;
+            this.drawSpikyStarburst(g, x, cy, rOut, rIn, 12, sp * 0.32, sf);
+            g.top.circle(x, cy, 34 + 54 * sp).stroke({ color: 0xff8ce8, width: 3.5, alpha: 0.72 * sf });
+          }
+          // 2) Clean faceted horizontal-angled magenta crystal spear lingering briefly across target (ref 2005-2108ms)!
+          if (t >= 0.56) {
+            const ip = (t - 0.56) / 0.44;
+            const ia = 1 - ip;
+            const x0 = x - dir * 52, y0 = cy + 8;
+            const x1 = x + dir * 24, y1 = cy - 6;
+            const ang = Math.atan2(y1 - y0, x1 - x0);
+            const nx = -Math.sin(ang) * 11, ny = Math.cos(ang) * 11;
+            const xm = (x0 + x1) * 0.54, ym = (y0 + y1) * 0.54;
+            g.top.poly([x0, y0, xm + nx, ym + ny, x1, y1, xm - nx, ym - ny])
+              .fill({ color: 0xec50cc, alpha: 0.94 * ia }).stroke({ color: 0x3e0a3c, width: 2.4, alpha: 0.94 * ia });
+            g.top.moveTo(x0 + dir * 10, y0 - 2).lineTo(x1 - dir * 6, y1 + 1).stroke({ color: 0xfff0fc, width: 3, alpha: 0.96 * ia });
+          }
+        });
+        for (let i = 0; i < 16; i++) {
+          const a = rand() * TAU;
+          spawnP({ shape: 'px', x, y: y - 14, vx: Math.cos(a) * (115 + rand() * 140), vy: Math.sin(a) * (95 + rand() * 115),
+            vz: 65, gravity: 220, size: 5.5, size1: 2.2, stops: [[0, [255, 245, 255], 0.98], [0.5, [248, 86, 212], 0.94], [1, [146, 36, 178], 0]], add: true, life: 0.42 });
         }
       }
     }

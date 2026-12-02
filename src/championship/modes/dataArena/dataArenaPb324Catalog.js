@@ -594,7 +594,21 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Cosmic Power: starry night, rotating purple spiral galaxy + white constellation -> starlight beam -> spiky violet cosmic orb + orange/cyan chevrons.
   'pb-039': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 1, spd: 0 }) }),
   // Extrasensory: dimmed sky, spinning cyan-pink diamond core + magenta lozenge wave + converging colorful hex shards -> white HS + concentric geometric rings.
-  'pb-086': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.56, knockback: 180, noHoming: true, pierce: 0, radius: 42 })
+  'pb-086': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.56, knockback: 180, noHoming: true, pierce: 0, radius: 42 }),
+  // ---- Psychic Batch P2 (pb-114, pb-118, pb-129, pb-142, pb-164, pb-180) ----
+  // Freezing Glare: eye glint + purple almond eye sigil under foe -> black HS + sustained violet-white eye laser + purple crystal cluster -> blue ice cube & ground crack!
+  'pb-114': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.34, knockback: 90, noHoming: true, pierce: 0, radius: 40,
+    burstShots: Object.freeze({ count: 3, dts: Object.freeze([0.24, 0.26]), marks: true }) }),
+  // Future Sight: head wisp -> swirling overhead halo & inverted violet vortex funnel -> winged white lance plunge -> black HS + towering white-pink light pillar!
+  'pb-118': Object.freeze({ type: 'BOLT', speed: 2600, range: 680, windup: 0.56, knockback: 140, noHoming: true, pierce: 0, radius: 44 }),
+  // Healing Wish: pink-white glow -> twin upright pink light doors swing open -> glossy pixel pink heart rises with twinkling yellow stars!
+  'pb-129': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 0 }) }),
+  // Hypnosis: staggered concentric horizontal magenta-purple hypnotic oval ripples expanding from caster's feet & leaning across onto foe!
+  'pb-142': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ spd: 0 }) }),
+  // Light Screen: 4 translucent pale-cyan hex prism plates fly inward -> white-cyan flash -> body-hugging honeycomb hex shield ring!
+  'pb-164': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
+  // Mirror Coat: crouched behind 14-cell multicolored stained-glass honeycomb mirror wall -> blinding flash + magenta crystal lance -> black HS + 12-point starburst!
+  'pb-180': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.52, damage: 40, knockback: 130, noHoming: true, pierce: 0, radius: 42 })
 });
 
 export function pb324MoveName(id, locale = "zh-Hant") {
