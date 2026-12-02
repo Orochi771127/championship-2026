@@ -157848,11 +157848,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "a93a2134c0789d1fedd936a47aeb943cabb21bb9292c77fafffd92bde514cf51"
+      "sha256": "39e2d5be621616171e46995a4e36fee43a2289786338a3e1aa4f67ad4ff9e562"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "88d6c2517a70f025d0cb6d9b346f74a3e67f263090fec1962552d222c697b350"
+      "sha256": "0b069b5a9cb18c8cafb31c933782657d5546f0202a666609249ffaaf749ecbd1"
     },
     {
       "path": "src/championship/app/daylightSkin.css",

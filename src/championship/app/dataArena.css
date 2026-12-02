@@ -1966,26 +1966,38 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   & .da-tbtn__adv { font-size: 0; }
 }
 
-/* Keyboard command deck with tap-sized controls for hybrid displays. */
-@media (orientation: landscape), (min-width: 900px) {
-  .da-root.da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__bottom {
-    gap: 5px; padding: 4px 7px 7px; border-radius: 14px;
-    & .da-kit { gap: 5px; }
-    & .da-slot {
-      box-sizing: border-box; width: 54px; min-width: 44px; height: 50px; min-height: 50px;
-      padding: 21px 2px 6px !important; border-radius: 9px;
-    }
-    & .da-slot > .da-move-icon { width: 22px; height: 22px; top: 3px; }
-    & .da-slot .da-slot__key {
-      display: block !important; top: auto !important; bottom: 3px; left: 3px;
-      padding: 0 3px; line-height: 1.1; pointer-events: none;
-    }
-    & :is(.da-relay-switch, .da-chip--mode, .da-chip--guard) { min-width: 44px; }
-    & .da-slot--ult .da-slot__meta { top: 9px; }
-    & .da-chip--dash { min-width: 44px; height: 44px; margin-left: 2px; }
-    & .da-chip--attack { width: 64px; height: 50px; gap: 0; }
-    & .da-chip--guard { margin-right: 2px; }
+/* Keyboard shortcuts share a pocket-sized deck. A hybrid screen keeps finger-sized keys. */
+.da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] {
+  --deck-key: 32px;
+  & .da-hud__bottom {
+    display: grid; grid-template-columns: repeat(6, var(--deck-key)); align-items: center;
+    width: max-content; max-width: none; gap: 4px 3px; padding: 3px 4px 5px; border: 2px solid var(--ax-ink);
+    border-radius: 9px; box-shadow: 0 2px var(--ax-ink); transform: none; left: auto;
+    right: max(8px, env(safe-area-inset-right)); bottom: max(7px, env(safe-area-inset-bottom));
   }
+  & .da-hud__bottom .da-kit {
+    grid-column: 1 / -1; grid-row: 1; display: flex; gap: 3px; justify-content: flex-end; flex-wrap: nowrap;
+  }
+  & .da-hud__bottom :is(.da-slot,.da-chip,.da-relay-switch,.da-relay-burst) {
+    box-sizing: border-box; width: var(--deck-key); height: var(--deck-key);
+    min-width: var(--deck-key); min-height: var(--deck-key); margin: 0; padding: 0;
+    border-width: 2px; border-radius: 7px; box-shadow: 0 2px var(--ax-ink);
+  }
+  & .da-hud__bottom .da-slot { padding: 0 !important; }
+  & .da-hud__bottom .da-slot > .da-move-icon { width: 18px; height: 18px; top: 1px; }
+  & .da-hud__bottom .da-slot .da-slot__key {
+    display: block !important; top: auto !important; bottom: 1px; left: 1px; padding: 0 1px;
+    font-size: calc(9px * var(--text-scale-hud, 1)); line-height: 1; pointer-events: none;
+  }
+  & .da-hud__bottom .da-slot--ult .da-slot__meta { top: 2px; }
+  & .da-hud__bottom .da-control-glyph { width: 17px; height: 17px; }
+  & .da-hud__bottom .da-chip--mode[data-control-mode] { padding: 0; }
+  & .da-hud__bottom .da-chip--mode::before { width: 4px; height: 4px; left: 2px; }
+  & .da-hud__bottom .da-gauges { display: none; }
+  & .da-hud__bottom .da-slot.is-cooling { transform: none; }
+}
+@media (any-pointer: coarse) {
+  .da-root.da-standalone[data-mode="RELAY"][data-input="mouse"] { --deck-key: 44px; }
 }
 
 /* Relay scoreboard: allied reserves, clock, rival reserves, pause. */
@@ -2019,6 +2031,5 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     }
     & .da-tactical { top: calc(var(--score-top) + 30px); right: calc(var(--score-side) + 52px); }
     & .da-performance-strip:not([hidden]) { top: calc(var(--score-top) + 57px); }
-    & .da-hud__bottom { left: 50%; right: auto; transform: translateX(-50%); width: max-content; }
   }
 }
