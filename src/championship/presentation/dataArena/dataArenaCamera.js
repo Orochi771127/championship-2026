@@ -37,12 +37,12 @@ export function relayPerformanceShot(film) {
   const phase = film.elapsed / cue.duration;
   const weight = evolution ? smoothStep(film.elapsed / 0.28)
     : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
-  // A lingering hazard is frozen too. After the last reveal, prepare a safe view for its restart.
-  const hazardReturn = evolution ? smoothStep(1 - (cue.duration - film.elapsed) / .36) : 0;
-  return { x: cue.x, y: cue.y, evolution, weight, hazardReturn, cue };
+  // Both reveals finish half a second before the wave. Reacquire the live frame in that remaining hold.
+  const handback = evolution ? smoothStep((film.elapsed - (cue.duration - .40)) / .36) : 0;
+  return { x: cue.x, y: cue.y, evolution, weight, handback, cue };
 }
 
-// Fraction of the prelude transform that can be applied without losing this axis of the live tell.
+// Fraction of the prelude transform that keeps the live subjects inside this viewport axis.
 function safeAxisShare(low, high, scale, offset, extent) {
   const start = low * scale + offset, end = high * scale + offset;
   return Math.min(start < 0 ? low / (low - start) : 1, end > extent ? (extent - high) / (end - high) : 1);
@@ -168,12 +168,20 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
             zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
           let share = 1;
-          if (danger) {
+          const handback = shot?.handback ?? 1;
+          if (handback > 0) {
+            // The wide view already fits both bodies. Keep a little breathing room before
+            // returning control, even on an empty field; also protect any active tell.
+            const pad = 12 / zoom;
+            const bounds = danger ?? {
+              left: Math.min(target.x, other.x) - 44 - pad, right: Math.max(target.x, other.x) + 44 + pad,
+              top: topOfBodies - pad, bottom: Math.max(target.y, other.y) + 24 + pad
+            };
             const safe = clamp(Math.min(
-              safeAxisShare(ox + zoom * danger.left, ox + zoom * danger.right, shotView.zoom, shotView.x, viewport.width),
-              safeAxisShare(oy + zoom * danger.top, oy + zoom * danger.bottom, shotView.zoom, shotView.y, viewport.height)
+              safeAxisShare(ox + zoom * bounds.left, ox + zoom * bounds.right, shotView.zoom, shotView.x, viewport.width),
+              safeAxisShare(oy + zoom * bounds.top, oy + zoom * bounds.bottom, shotView.zoom, shotView.y, viewport.height)
             ), 0, 1);
-            share -= (1 - safe) * (shot?.hazardReturn ?? 1);
+            share -= (1 - safe) * handback;
           }
           const scale = 1 + (shotView.zoom - 1) * share;
           totalZoom *= scale;
