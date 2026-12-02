@@ -175,7 +175,7 @@ function requireSession(session) {
  */
 export function createBattlePresentationSource({ session, step, arenaIndex = 0, getSpecialPrelude = () => null,
   getOpening = () => null, getNativeActor = () => null, getNativeLifecycle = () => null, getImpactEffects = () => [],
-  getArenaHazards = () => null, getBloodline = () => null, getGrade = () => null, getBurst = () => null, getInstanceId = () => null } = {}) {
+  getArenaHazards = () => null, getBloodline = () => null, getGrade = () => null, getStar = () => 1, getBurst = () => null, getInstanceId = () => null } = {}) {
   requireSession(session);
   if (typeof step !== "function") {
     throw sourceError("REQUIRES_A_STEP_FUNCTION");
@@ -229,6 +229,7 @@ export function createBattlePresentationSource({ session, step, arenaIndex = 0, 
     return deepFreeze({...projected,
       ...(displayed ? {speciesId:`species-${String(displayed.recordIndex).padStart(3,"0")}`,displayName:speciesName(displayed.recordIndex,displayed.identifier)} : {}),
       ...(bloodline ? {bloodline:{family:bloodline.family,title:bloodline.title,color:bloodline.color}} : {}),
+      ...(instanceId && getStar(instanceId)===5 ? {star:5} : {}),
       ...(typeof grade === 'string' ? {grade} : {}),
       ...(burst ? {burst:{phase:burst.phase,gauge:burst.gauge,gaugeMax:burst.gaugeMax,tier:burst.tier,form:burst.form,base:burst.base,
         wrapFrame:burst.wrapFrame,wrapFrames:burst.wrapFrames,phaseFrame:burst.phaseFrame,burstFrames:burst.burstFrames,weakFrames:burst.weakFrames,

@@ -21,6 +21,11 @@ export function shopGoodsPresentation(shopRecordIndex, baseUrl) {
   if(original){
     const record=getShopRecord(shopRecordIndex);
     if(record.itemIndex!==original.itemIndex || record.category!==original.category || (original.productItemId && record.productItemId!==original.productItemId))throw new Error("ORIGINAL_ITEM_BINDING_MISMATCH");
+    if (shopRecordIndex >= 53 && shopRecordIndex <= 82) {
+      return Object.freeze({src:`assets/production/items/hunt-cartridges-r1/cartridge-${shopRecordIndex}.png`,
+        width:32,height:32,itemIndex:record.itemIndex,icon:original.subcategory.toLowerCase(),
+        backgroundPosition:"center",identityEvidence:"VERIFIED_BINARY",imageEvidence:"ORIGINAL_GENERATED"});
+    }
     // Feed is a product, not the toolbar's unselected tool. Use the exact
     // full-quantity meat cell drawn by the raising field, with its own size.
     // Keep the shop record identity and every other item's selected artwork.

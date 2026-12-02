@@ -1,3 +1,4 @@
+import {paintStarHealth} from '../starBattleLook.js';
 // Dynamic battle presentation -- skill and field interaction on Pixi.
 //
 // OWNER_APPROVED_ADAPTATION 2026-10-12 (docs/coordination/OWNER_DIRECTION.md):
@@ -1211,6 +1212,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       barGfx.rect(x - 1, y - 1, width + 2, height + 2).fill({color: 0x0a0e12, alpha: 0.75});
       barGfx.rect(x, y, width * bar.ghost, height).fill({color: 0xfff4d6, alpha: 0.9});
       barGfx.rect(x, y, width * ratio, height).fill({color, alpha: 1});
+      if(combatant.star===5) paintStarHealth(barGfx,x,y,width,width*ratio,height,(view.animationFrame??0)/60,reducedMotion||quality==='saver',ratio<.3);
     }
     for (let i = words.length - 1; i >= 0; i--) {
       const w = words[i];

@@ -247,7 +247,7 @@ export function normalizeCyberGacha(value) {
     throw gachaError("INVALID_CYBER_GACHA_STATE");
   }
   const allowed = new Set(["version", "tickets", "pity", "pulls", "welcome", "chips", "metals", "bloodlines", "armed", "claimed",
-    "automation", "mounts", "runs", "editions", "bondCarry", "scrolls", "engraved"]);
+    "automation", "mounts", "runs", "editions", "bondCarry", "scrolls", "engraved", "supernovaAlloys"]);
   for (const key of Object.keys(value)) if (!allowed.has(key)) throw gachaError(`UNKNOWN_CYBER_GACHA_KEY: ${key}`);
   const bloodlines = {};
   const entries = Object.entries(value.bloodlines ?? {});
@@ -285,6 +285,7 @@ export function normalizeCyberGacha(value) {
   return deepFreeze({
     version: CYBER_GACHA_VERSION,
     tickets: count(value.tickets, GACHA_TICKET_CAP),
+    ...(count(value.supernovaAlloys,GACHA_STACK_CAP) ? {supernovaAlloys:count(value.supernovaAlloys,GACHA_STACK_CAP)} : {}),
     pity: Math.min(GACHA_PITY_MAX, count(value.pity, GACHA_PITY_MAX)),
     pulls: count(value.pulls, 1_000_000),
     welcome: value.welcome === true,

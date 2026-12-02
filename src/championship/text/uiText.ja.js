@@ -6,6 +6,15 @@ import { SPECIES_NAMES_ZH } from "./catalogs.zhHant.js";
 import { STARTER_NAMES_ZH } from "./zhHant.js";
 
 export const UI_COPY_JA = Object.freeze({
+  "超新星合金": "超新星合金",
+  "選一隻拍檔提升一星，保留現有融合進度。": "星を1つ上げるパートナーを選択。融合の進捗は引き継がれます。",
+  "返回道具列表": "道具一覧へ",
+  "{name}　{n} 星": "{name}　星{n}",
+  "使用 1 份　{name}　{n} → {next} 星": "1個使う　{name}　星{n} → {next}",
+  "已提升一星": "星が1つ上がりました",
+  "無可用合金或拍檔": "合金または対象のパートナーがいません",
+  "星等已變更或已達五星": "星の数が変わったか、すでに星5です",
+  "{n} / 5 星": "星5つ中{n}つ",
   "RANCH_JOURNAL_TITLE": "探索手帳",
   "STORY_BADGE": "📖 裂け目観測",
   "STORY_BADGE_LABEL": "ストーリー章を開く：裂け目観測",

@@ -71,6 +71,7 @@ import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
+import {starBacklight,positionStarLight} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
@@ -423,7 +424,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
-        entry.gradeAura?.destroy();
+        entry.starLight?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(combatant.slot);
         actors.delete(combatant.slot);
         entry = null;
@@ -447,7 +448,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
         specialPrelude:Boolean(focus)});
       if (motion?.geometry.blank) {
-        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();
+        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();if(entry.starLight)entry.starLight.visible=false;
         if(statusFx&&(statusQa[combatant.slot]||combatant.status?.code)){statusFx.hide(combatant.slot);statusShown.add(combatant.slot);}
         rendered.add(combatant.slot);continue;
       }
@@ -587,6 +588,13 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
         // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
+        if(combatant.star===5 && !combatant.down && sprite.visible){
+          if(!entry.starLight) entry.starLight=starBacklight(stage.PIXI,actorLayer,actorLayer.getChildIndex(sprite));
+          if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
+          entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
+          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,combatant.grade==='UR',
+            (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');
+        } else if(entry.starLight) entry.starLight.visible=false;
         const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
         if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, {label:'battle grade look', renderer:stage.app.renderer});
         entry.gradeAura?.sync(auraLook, sprite, {x, y, width:bodyWidth}, {zIndex:sprite.zIndex, alpha:sprite.alpha, texel:2});
@@ -889,7 +897,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
-        entry.gradeAura?.destroy();
+        entry.starLight?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(slot);
       }
       actors.clear();

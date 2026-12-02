@@ -34,10 +34,10 @@ import {OVERDRIVE_RULES,overdriveHeatAt,overdriveCooling,resolveOverdriveTrainin
 import {localDayNumber} from '../time/realtimeClock.js';
 import {spreadHuntActors} from '../hunt/capture/productHuntSpawnSpread.js';
 import {applyProductTrainingGains} from '../raising/nativeRaisingTraining.js';
-import {inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
+import {normalizeCyberGacha,inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
 import {REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
-  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,evolutionLevelShort} from '../contracts/productSyncLevel.js';
+  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
@@ -1714,10 +1714,12 @@ export function createChampionshipStandaloneApp({
     return createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
   }
-  function commitGacha({state,friends=friendsPlaytest,shopCandidate=null}){
+  function commitGacha({state,friends=friendsPlaytest,shopCandidate=null,updatedSync=null}){
     const status=savePort.save({...liveSaveRequest(revision+1),cyberGacha:state,friendsPlaytest:friends,
+      ...(updatedSync ? {syncLevels:updatedSync} : {}),
       shop:(shopCandidate??shop)?(shopCandidate??shop).toSave():null});
     if(status.phase!=='SAVED'){savePort.discardPendingWrite();return false;}
+    if(updatedSync) syncLevels=updatedSync;
     cyberGacha=state;friendsPlaytest=friends;revision+=1;
     if(shopCandidate){
       shop=createShopRuntime({snapshot:shopCandidate.toSave(),huntInventory,allowRepeatedCages:playtestPolicy?.enabled===true,
@@ -4667,6 +4669,19 @@ export function createChampionshipStandaloneApp({
     },
 
 
+    useSupernovaAlloy(instanceId, expectedStar) {
+      const state = gachaState();
+      if (!state.supernovaAlloys || !this.getRaisingInstances().some(p => p.instanceId === instanceId))
+        return {ok:false, reason:"無可用合金或拍檔"};
+      const current = syncOf(syncLevels, instanceId);
+      if (current.star !== expectedStar || current.star >= STAR_MAX)
+        return {ok:false, reason:"星等已變更或已達五星"};
+      const next = grantStarPoints(syncLevels, instanceId, current.starNeed);
+      const inventory = normalizeCyberGacha({...state, supernovaAlloys:state.supernovaAlloys - 1});
+      if (!commitGacha({state:inventory, updatedSync:next.state})) return {ok:false, reason:"SAVE_FAILED"};
+      publishRaising(); publishScreens();
+      return {ok:true, star:next.gain.after.star};
+    },
     getCyberGachaFrame(){
       requireSession();
       const state=gachaState();
@@ -4674,7 +4689,7 @@ export function createChampionshipStandaloneApp({
         const profile=gachaProfile(entry.instanceId),index=profile?.fields['000']??null;
         const species=Number.isInteger(index)?nativeHuntSpeciesByIndex(index):null;
         // displayName/speciesId/source let the views show the partner as everywhere else (raisingDisplayName), not its raw native name.
-        return Object.freeze({instanceId:entry.instanceId,name:profile?.name||entry.displayName,speciesIndex:index,
+        return Object.freeze({instanceId:entry.instanceId,name:profile?.name||entry.displayName,speciesIndex:index,star:syncOf(syncLevels,entry.instanceId).star,
           displayName:entry.displayName??null,speciesId:entry.speciesId??null,source:entry.source??null,
           generation:species?.generation??null,inRanch:raisingActors.has(entry.instanceId),
           stats:profile?projectNativeIndividualStats(profile):null,bloodline:gachaBloodlineOf(state,entry.instanceId),
@@ -4684,7 +4699,7 @@ export function createChampionshipStandaloneApp({
             .map(route=>({ruleIndex:route.ruleIndex,target:route.target,unmetCount:route.unmetCount,
               unmet:route.unmet.map(row=>({kind:row.kind,field:row.field,need:row.need,current:row.current}))})):[]});
       });
-      return deepFreeze({tickets:state.tickets,diamonds:friendsPlaytest?.diamonds??null,bits:shop?.getBits()??0,
+      return deepFreeze({supernovaAlloys:state.supernovaAlloys??0,tickets:state.tickets,diamonds:friendsPlaytest?.diamonds??null,bits:shop?.getBits()??0,
         pity:state.pity,pityMax:GACHA_PITY_MAX,pulls:state.pulls,machines:GACHA_MACHINES,
         chips:GACHA_CHIPS.map(chip=>({...chip,owned:state.chips[chip.id]??0,
           armed:state.armed.hunt?.includes(chip.id)===true||state.armed.bounty===chip.id})),
@@ -5048,6 +5063,7 @@ export function createChampionshipStandaloneApp({
     /** The cards the tamer owns, for the talent tree and the hand. */
     getOwnedSkillCards(){return session?ownedSkillCards(talentState()):Object.freeze([]);},
     /** Sync Level of one partner: { level, exp, next } (OWNER_APPROVED_ADAPTATION 2026-11-09). */
+    getPartnerStar(instanceId){return syncLevels?.partners?.[instanceId]?.star ?? 1;},
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},

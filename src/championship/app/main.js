@@ -273,6 +273,7 @@ const loadBattleRuntime = async () => {
   // Cyber Gachapon: an owned partner's metal bloodline badge rides its battle plate.
   return options => create({ aiPolicy: BATTLE_AI_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
+    getStar: id => app?.getPartnerStar?.(id),
     getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
@@ -1134,7 +1135,7 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const field=ranchThreeField(manifest,plan,{pitch:RANCH_VIEW_PITCH});
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
-          getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
+          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
         gradeQaRanchScene=threeScene;
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
@@ -3232,7 +3233,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
     globalThis.__championshipGachaQa = { grantTickets: (amount) => app.grantGachaTickets(amount, 'QA'), frame: () => app.getCyberGachaFrame() };
   // Loopback review only (?gradeQa): read a partner's grade, so the S/UR aura can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gradeQa"))
-    globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
+    globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, starLights:()=>gradeQaRanchScene?.getDiagnostics?.()?.starLights??[], ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
   // Loopback review only (?syncQa): crystal points and feeding, so the level-up panel can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("syncQa"))
     globalThis.__championshipSyncQa = { grant: (n) => app.grantSyncCrystals(n), feed: (id, n) => app.feedSyncCrystals(id, n), level: (id) => app.getSyncLevel(id), partners: () => app.getBattlePartyCandidates(null),
@@ -3298,6 +3299,7 @@ function openBackpack({ tab = 'supplies', partnerId = null } = {}) {
     tab, partnerId,
     intents: {
       buySupply: (id, quantity) => app.buySupply(id, quantity),
+      useSupernovaAlloy:(id,star)=>app.useSupernovaAlloy(id,star),
       useSupply: (id, instanceId) => app.useSupply(id, instanceId),
       unequipSupply: (id, instanceId) => app.unequipSupply(id, instanceId),
       useItem: (itemId, instanceId, options) => app.gachaUseItem(itemId, instanceId, options),
@@ -4578,6 +4580,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // Awakening raising (2026-11-02): a relay entry from the ranch bursts into the form its partner learned.
       burstPlanOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
       // Grade aura (Owner 2026-12-01): S gold, UR rainbow on the player's own partner.
+      starOf: id=>app.getPartnerStar(id),
       gradeOf: (instanceId) => app.getPartnerGrade?.(instanceId)?.grade ?? null,
       // Sync Level (Owner 2026-11-09): ranch partners fight at their level and earn Sync EXP.
       // Mood (Owner 2026-11-16) rides on the same multiplier: +-4 % at most.
