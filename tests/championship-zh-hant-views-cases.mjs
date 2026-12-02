@@ -386,7 +386,7 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   assert.deepEqual([reading().dataset.empty, textOf(reading())], ["false", "記憶擴充+16 G 記憶卡"]);
   memory.listeners.pointerup(); memory.click();
   assert.deepEqual(calls, [], "the release of a hold is not a tap");
-  assert.equal(reading().dataset.empty, "true");
+  assert.equal(reading().dataset.empty, "false", "the description remains readable after releasing a hold");
   // tap: one rank
   keys()[3].click();
   assert.deepEqual(calls, [["learn", "hunter.memory"]]);

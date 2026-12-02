@@ -4348,6 +4348,17 @@ function renderTamerOnline(shell) {
     const open = panel.element.hidden; panel.render(); panel.element.hidden = !open; talents.setAttribute('aria-expanded', String(open));
     if (open) panel.element.scrollIntoView?.({ block: 'start' });
   });
+  const glyphs = [
+    [friends, 'M3 5h18v14H3z M6 14c1-3 5-3 6 0 M8 9h2 M14 9h4 M14 13h4'],
+    [account, 'M6 15a4 4 0 0 1-1-8 6 6 0 0 1 11-1 4 4 0 0 1 4 7 M6 16h10l-3-3 M18 20H8l3 3'],
+    [talents, 'M4 17l6-7 5 2 5-7 M10 6v8 M6 10h8 M18 5h4 M20 3v4']
+  ];
+  for (const [button, shape] of glyphs) {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true');
+    const stroke = document.createElementNS(icon.namespaceURI,'path');
+    stroke.setAttribute('d',shape); icon.append(stroke); button.prepend(icon);
+  }
   row.append(talents); shell.append(panel.element);
   tamerOnlineDisposers.push(() => panel.dispose());
 }
