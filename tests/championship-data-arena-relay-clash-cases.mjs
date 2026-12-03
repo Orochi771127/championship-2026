@@ -100,15 +100,23 @@ test('a fighter staggered mid-walk stops at once (no walking drift)', () => {
   assert.ok(Math.hypot(state.player.x - x, state.player.y - y) < 0.5, `drifted ${Math.hypot(state.player.x - x, state.player.y - y)} px`);
 });
 
-test('frost puts a burn out (steam) and fire thaws a root', () => {
-  const sim = fight('frost-drake', 11), rival = sim.getState().rivals[0];
-  rival.burn = 3;
-  const events = [], start = sim.getState().time;
-  let clearedAt = null;
-  for (let tries = 0; tries < 8 && clearedAt === null; tries++) {
-    sim.step({ cast: 0, autoAim: true });
-    for (let i = 0; i < 60; i++) { sim.step({}); events.push(...sim.drainEvents()); if (rival.burn === 0 && clearedAt === null) clearedAt = sim.getState().time - start; }
+test('a frost hit extinguishes a burning rival and produces steam on contact', () => {
+  const sim = fight('frost-drake', 11);
+  const state = sim.getState();
+  const rival = state.rivals[0];
+  // Keep the target on open ground inside the aimed frost patch until it lands.
+  state.reviewPuppetRivals = true;
+  Object.assign(state.player, { x: 520, y: 480 });
+  Object.assign(rival, { x: 645, y: 480, burn: 3 });
+  for (let frame = 0; frame < 90; frame++) {
+    sim.step(frame === 0 ? { cast: 0, autoAim: true } : {});
+    const events = sim.drainEvents();
+    if (events.some(event => event.type === 'RIVAL_HIT')) {
+      assert.ok(events.some(event => event.type === 'ELEMENT_CHAIN' && event.kind === 'STEAM'));
+      assert.equal(rival.burn, 0);
+      return;
+    }
+    assert.ok(rival.burn > 0, 'burn persists before the frost hit');
   }
-  assert.ok(clearedAt !== null && clearedAt < 2.5, `burn cleared by the frost hit, not by running out (${clearedAt})`);
-  assert.ok(events.some(e => e.type === 'ELEMENT_CHAIN' && e.kind === 'STEAM'));
+  assert.fail('the aimed frost patch did not hit the rival');
 });
