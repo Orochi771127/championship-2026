@@ -1,3 +1,4 @@
+import { characterAccent, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
 //
 // 100% Original Volumetric Procedural Pixel-Art VFX Architecture (Zero Wireframe Ring-Spam,
@@ -14,6 +15,9 @@
 //    WIND, THUNDER, MOON) covering all 324 PB-Rank moves across all 20 combat archetypes.
 //  - Presentation only: zero simulation, timing, damage, or RNG authority side effects.
 
+import { createPbPartLibrary } from "./dataArenaPbPartLibrary.js";
+import { createPbPixelBrush } from "./dataArenaPbPixelBrush.js";
+import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
@@ -375,6 +379,16 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const topAddGfx = makeGfx(front, "pbrank top additive particles", "add");
   const beamConduitGfx = makeGfx(front, "pixelfx v2 beam conduits", "add");
 
+  const layers = { decalsGfx, groundGfx, depthGfx, topGfx, topAddGfx, beamConduitGfx };
+  const pixelLayers = Object.fromEntries(Object.entries(layers).map(([key, g]) => [key, createPbPixelBrush(g)]));
+  let pixelMove = false;
+  function inMoveStyle(pixel, draw) {
+    const previous = pixelMove;
+    pixelMove = pixel;
+    try { return draw(); } finally { pixelMove = previous; }
+  }
+
+  const parts = createPbPartLibrary(PIXI, ground, front);
   const particles = [];
   const decals = [];
   const spires = [];
@@ -403,7 +417,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   function spawnP(p) {
     if (reducedMotion && particles.length >= 44) return;
     if (particles.length >= MAX_PARTICLES) particles.shift();
-    particles.push({
+    particles.push({ pixel: p.pixel ?? pixelMove,
       layer: p.layer ?? "top",
       shape: p.shape ?? "px",
       x: p.x ?? 0, y: p.y ?? 0, z: p.z ?? 0,
@@ -425,10 +439,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     });
   }
 
+  const inkLive = (life,draw) => addHero({kind:'PB_SCRIPT',life,draw});
   function addHero(h) {
     if (reducedMotion && heroEffects.length >= 6) return;
     if (heroEffects.length >= MAX_HEROES) heroEffects.shift();
-    heroEffects.push({
+    heroEffects.push({ pixel: pixelMove,
       age: 0,
       detonated: false,
       seed: rand() * 100,
@@ -440,18 +455,18 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   function addDecal({ x, y, kind = "scorch", radius = 26, pal = "earth", life = 3.6 }) {
     if (reducedMotion) return;
     if (decals.length >= MAX_DECALS) decals.shift();
-    decals.push({ x, y, kind, radius, pal: normalizePalKey(pal), seed: rand() * 99, age: 0, life });
+    decals.push({ pixel: pixelMove, x, y, kind, radius, pal: normalizePalKey(pal), seed: rand() * 99, age: 0, life });
   }
 
   function addSpire({ x, y, radius = 22, pal = "earth", life = 0.58, delay = 0 }) {
     if (spires.length >= MAX_SPIRES) spires.shift();
-    spires.push({ x, y, radius, pal: rockPalFor(pal), rot: rand() * TAU, seed: rand() * 100, age: -delay, life });
+    spires.push({ pixel: pixelMove, x, y, radius, pal: rockPalFor(pal), rot: rand() * TAU, seed: rand() * 100, age: -delay, life });
   }
 
   function addLightning(x0, y0, x1, y1, palKey = "thunder", width = 3.6, life = 0.24) {
     if (lightningBolts.length >= MAX_LIGHTNING) lightningBolts.shift();
     const hex = paletteHex(palKey);
-    lightningBolts.push({ x0, y0, x1, y1, main: hex.main, core: hex.core, width, age: 0, life, seed: rand() * 100 });
+    lightningBolts.push({ pixel: pixelMove, x0, y0, x1, y1, main: hex.main, core: hex.core, width, age: 0, life, seed: rand() * 100 });
   }
 
   // PB Ranked 10-elemental volumetric hit-burst preset (ZERO empty wireframe rings!)
@@ -464,7 +479,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const scriptFor = (moveId) => {
     const cue = moveId ? pbMoveBody(moveId) : null;
     if (cue && pbScripts[cue.key]) return pbScripts[cue.key];
-    return moveId ? (pbTemplateScripts[cue?.key ?? moveId] ?? null) : null;
+    return moveId ? (pbScripts[moveId] ?? pbTemplateScripts[cue?.key ?? moveId] ?? null) : null;
   };
   function playPendingUlt(moveId, x, y) {
     if (!pendingUlt || pendingUlt.moveId !== moveId || fxClock - pendingUlt.at > 4) return;
@@ -710,9 +725,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
-  function drawHeroEffect(h, dtStep) {
+  function drawHeroEffect(h, dtStep, { groundGfx, depthGfx, topGfx, topAddGfx }) {
     const t = clamp(h.age / h.life, 0, 1);
-    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx }); return; }
+    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx, part: parts.draw }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
 
@@ -1127,7 +1142,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   // Render 10 Distinct Element Projectile Hero Silhouettes + Huge DRAG_WAVE Walls!
-  function drawHeroProjectile(s) {
+  function drawHeroProjectile(s, { topGfx, topAddGfx }) {
     const x = s.prevX, y = s.prevY;
     const pk = s.palKey;
     const col = sampleStops(s.stops, 0.22);
@@ -1254,7 +1269,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     }
   }
 
-  return Object.freeze({
+  const api = {
     isPixelFxV2: true,
     look: (moveId) => resolveMoveSpecV2(moveId),
 
@@ -1295,7 +1310,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const spec = moveId ? resolveMoveSpecV2(moveId) : null;
       const pk = normalizePalKey(paletteKey ?? spec?.paletteKey ?? "fire");
       const hex = paletteHex(pk);
-      telegraphs.push({ x, y, shape, radius, range, angle, color: hex.main, core: hex.core, age: 0, life: Math.max(0.22, Math.min(0.85, duration)) });
+      telegraphs.push({ pixel: pixelMove, x, y, shape, radius, range, angle, color: hex.main, core: hex.core, age: 0, life: Math.max(0.22, Math.min(0.85, duration)) });
       if (telegraphs.length > 8) telegraphs.shift();
       return true;
     },
@@ -1304,7 +1319,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       if (reducedMotion) return false;
       const pk = normalizePalKey(paletteKey);
       const hex = paletteHex(pk);
-      shields.push({ x, y: y - 12, radius: 44, color: hex.main, core: hex.core, age: 0, life: Math.max(0.34, duration) });
+      shields.push({ pixel: pixelMove, x, y: y - 12, radius: 44, color: hex.main, core: hex.core, age: 0, life: Math.max(0.34, duration) });
       spawnHeroPillarAura({ x, y, radius: 44, palKey: pk, mode: "shield" });
       return true;
     },
@@ -1332,7 +1347,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, melee = false, follow = null, foe = null, beamHeld = false }) {
+    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false }) {
+      const accent=signatureStyle(speciesId,moveId);
+      if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
       const script = scriptFor(moveId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
@@ -1404,7 +1421,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;
-      beamConduits.push({
+      beamConduits.push({ pixel: pixelMove,
         followStart, followEnd,
         originX: s0.x, originY: s0.y,
         lastX: e0.x, lastY: e0.y,
@@ -1432,7 +1449,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
       const radius = arch === "DRAG_WAVE" ? 22 : arch === "STREAM_BEAM" ? 14 : (spec.tier === "ultimate" ? 19 : 15);
-      liveShots.push({
+      liveShots.push({ pixel: pixelMove,
         follow, palKey: pk, stops: paletteStops(pk), radius, arch,
         age: 0, maxAge: lifeMs / 1000, prevX: null, prevY: null, angle, trailAcc: 0, seed: rand() * 100
       });
@@ -1533,12 +1550,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     parry({ x, y, angle = 0 }) {
-      shields.push({ x, y: y - 10, radius: 48, color: 0x7fe9ff, core: 0xffffff, age: 0, life: 0.44, halfHex: true, angle, parry: true });
+      shields.push({ pixel: pixelMove, x, y: y - 10, radius: 48, color: 0x7fe9ff, core: 0xffffff, age: 0, life: 0.44, halfHex: true, angle, parry: true });
       px.guardBlock({ x, y: y - 10, angle, parry: true });
     },
 
     guardBlock({ x, y, angle = 0, parry = false }) {
-      shields.push({ x, y: y - 10, radius: parry ? 48 : 44, color: parry ? 0x9ef4ff : 0xeef8ff, core: parry ? 0xffe46b : 0xffffff, age: 0, life: parry ? 0.44 : 0.36, halfHex: true, angle, parry });
+      shields.push({ pixel: pixelMove, x, y: y - 10, radius: parry ? 48 : 44, color: parry ? 0x9ef4ff : 0xeef8ff, core: parry ? 0xffe46b : 0xffffff, age: 0, life: parry ? 0.44 : 0.36, halfHex: true, angle, parry });
       px.guardBlock({ x, y: y - 10, angle, parry });
     },
 
@@ -1598,6 +1615,15 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
+    paralysisTwitch(x, y, moveId) {
+      addHero({ kind: "PB_SCRIPT", life: 0.14, draw(h,t,dt,g){
+        if(moveId === "pb-308") { voltTwitch(g.top,x,y,h.age,1-t); return; }
+        for(const side of [-1,1]){
+          drawJaggedBolt(g.top,x+side*13,y-3,x+side*9,y-21,2.2,0xe4ac36,0xffe780,1-t,h.seed+side);
+        }
+      } });
+    },
+
     surfaceBurst({ x, y, radius = 100, paletteKey = "fire", kind = "POISON_IGNITE" }) {
       const pk = kind.includes("FREEZE") || kind.includes("FROST") ? "ice"
         : kind.includes("ELECTR") || kind.includes("CONDUCT") ? "thunder"
@@ -1641,6 +1667,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     craterShockwave({ x, y, moveId = "quakeSlam", radius = 140 }) {
+      if(moveId==='pb-212')slamInk(inkLive,x,y);
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "earth");
       addDecal({ x, y: y + 8, kind: pk === "ice" ? "frost" : "crack", radius: Math.min(68, radius * 0.48), pal: pk, life: 4.0 });
@@ -1752,6 +1779,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     update(dtMs) {
+      parts.beginFrame();
       const dt = Math.min(0.1, (dtMs || 0) / 1000);
       fxClock += dt;
       if (holdMs > 0) holdMs = Math.max(0, holdMs - (dtMs || 0));
@@ -1763,7 +1791,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         const d = decals[i];
         d.age += dt;
         if (d.age >= d.life) { decals.splice(i, 1); continue; }
-        if (decalsGfx) drawDecal(decalsGfx, d);
+        if (decalsGfx) drawDecal(d.pixel ? pixelLayers.decalsGfx : decalsGfx, d);
       }
 
       // 2) Update organic puddles & minimal corner-bracket telegraphs on groundGfx (ZERO concentric ring spam!)
@@ -1798,6 +1826,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         }
         for (let i = telegraphs.length - 1; i >= 0; i--) {
           const tg = telegraphs[i];
+          const { groundGfx } = tg.pixel ? pixelLayers : layers;
           tg.age += dt;
           if (tg.age >= tg.life) { telegraphs.splice(i, 1); continue; }
           const k = clamp(tg.age / tg.life, 0, 1);
@@ -1855,10 +1884,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
           const k = sp.age / sp.life;
           const rise = k < 0.18 ? k / 0.18 : 1;
           const alpha = k > 0.72 ? clamp((1 - k) / 0.28, 0, 1) : 1;
-          drawFacetedSpire(depthGfx, sp.x, sp.y - rise * sp.radius * 0.42, sp.radius * (0.45 + 0.55 * rise), sp.rot, sp.seed, sp.pal, alpha);
+          drawFacetedSpire(sp.pixel ? pixelLayers.depthGfx : depthGfx, sp.x, sp.y - rise * sp.radius * 0.42, sp.radius * (0.45 + 0.55 * rise), sp.rot, sp.seed, sp.pal, alpha);
         }
         for (let i = shields.length - 1; i >= 0; i--) {
           const sh = shields[i];
+          const { depthGfx } = sh.pixel ? pixelLayers : layers;
           sh.age += dt;
           if (sh.age >= sh.life) { shields.splice(i, 1); continue; }
           const k = sh.age / sh.life;
@@ -1901,7 +1931,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
             : s.palKey === "sun" ? "star"
             : s.palKey === "thunder" ? "streak" : "px";
           spawnP({
-            shape: trailShape,
+            pixel: s.pixel, shape: trailShape,
             x: pos.x - Math.cos(s.angle) * 8 + (rand() - 0.5) * (s.arch === "DRAG_WAVE" ? 42 : 8),
             y: pos.y - Math.sin(s.angle) * 8 + (rand() - 0.5) * (s.arch === "DRAG_WAVE" ? 30 : 8),
             vx: -Math.cos(s.angle) * 42 + (rand() - 0.5) * 32,
@@ -1925,7 +1955,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         const h = heroEffects[i];
         h.age += stepDt;
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
-        drawHeroEffect(h, stepDt);
+        inMoveStyle(h.pixel, () => drawHeroEffect(h, stepDt, h.pixel ? pixelLayers : layers));
       }
       // QA cost probe: drawing instructions issued by the hero layers this frame (read through getDiagnostics).
       stats.topInstr = (topGfx?.context?.instructions?.length ?? 0) + (topAddGfx?.context?.instructions?.length ?? 0);
@@ -1943,13 +1973,14 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         p.z = Math.max(0, p.z + p.vz * stepDt);
         if (p.z === 0 && p.vz < -20) p.vz = Math.abs(p.vz) * 0.28;
         p.rot += p.vrot * stepDt;
+        const { groundGfx, topAddGfx, topGfx } = p.pixel ? pixelLayers : layers;
         const targetGfx = p.layer === "ground" ? groundGfx : (p.add ? topAddGfx : topGfx);
         if (targetGfx) drawParticle(targetGfx, p);
       }
 
       for (const s of liveShots) {
         if (s.prevX === null) continue;
-        drawHeroProjectile(s);
+        drawHeroProjectile(s, s.pixel ? pixelLayers : layers);
       }
 
       if (topAddGfx) {
@@ -1958,7 +1989,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
           b.age += dt;
           if (b.age >= b.life) { lightningBolts.splice(i, 1); continue; }
           const a = clamp(1 - b.age / b.life, 0, 1);
-          drawJaggedBolt(topAddGfx, b.x0, b.y0, b.x1, b.y1, b.width, b.main, b.core, a, b.seed + Math.floor(b.age * 42));
+          drawJaggedBolt(b.pixel ? pixelLayers.topAddGfx : topAddGfx, b.x0, b.y0, b.x1, b.y1, b.width, b.main, b.core, a, b.seed + Math.floor(b.age * 42));
         }
       }
 
@@ -1967,6 +1998,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         beamConduitGfx.clear();
         for (let i = beamConduits.length - 1; i >= 0; i--) {
           const bc = beamConduits[i];
+          const { beamConduitGfx } = bc.pixel ? pixelLayers : layers;
           bc.age += dt;
           const endPt = bc.followEnd();
           if (endPt) {
@@ -2008,7 +2040,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
               : (bc.palKey === "ice" || bc.palKey === "metal") ? "shard"
               : bc.palKey === "wood" ? "rose" : "star";
             spawnP({
-              shape: bShape, x: bx, y: by,
+              pixel: bc.pixel, shape: bShape, x: bx, y: by,
               vx: (dx / dist) * 120 + (rand() - 0.5) * 45,
               vy: (dy / dist) * 120 + (rand() - 0.5) * 45,
               size: bShape === "pxpuff" ? 11 : 6.5, size1: bShape === "pxpuff" ? 18 : 1.5,
@@ -2023,6 +2055,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
     getDiagnostics: () => Object.freeze({
       ...stats,
+      libraryDraws: parts.drawCount(),
       particles: particles.length,
       heroes: heroEffects.length,
       decals: decals.length,
@@ -2033,6 +2066,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     }),
 
     dispose() {
+      parts.dispose();
       particles.length = 0;
       heroEffects.length = 0;
       decals.length = 0;
@@ -2050,5 +2084,21 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       topAddGfx?.destroy();
       beamConduitGfx?.destroy();
     }
-  });
+  };
+  // Scope the brush at the arena event boundary. Offspring remember their source even when two moves overlap.
+  for (const key of ["cast", "telegraph", "release", "beamStream", "projectile", "hit", "area", "ult",
+    "surfWave", "vortex", "groundSpike", "burrowMound", "craterShockwave", "meteorDrop", "psychicCage",
+    "scorchTrench", "coneStorm", "paralysisTwitch"]) {
+    const original = api[key];
+    api[key] = function (...args) {
+      const id = key === "paralysisTwitch" ? args[2] : args[0]?.moveId;
+      if (key === "cast") {
+        parts.prepare(id);
+        if(signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
+      }
+      // Volt Tackle already draws its ink on this grid, including the timed paralysis callbacks.
+      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id)), () => original.apply(this, args));
+    };
+  }
+  return Object.freeze(api);
 }

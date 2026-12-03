@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 812,
+    "registeredRuntimeBundles": 824,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8627,6 +8627,130 @@
       "humanApproved": true,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:arc-contact",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/arc-contact.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:blades",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/blades.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "sourceArchiveSha256": "6f735d8b7a3b7848b43cd50bd9cc163fc7f020a44b95f8675a6c9b5de1a26045"
+    },
+    {
+      "assetId": "art:arena:pb-parts:burrow",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/burrow.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "sourceArchiveSha256": "c532acbef5c5d5d63463fce537ff5f20666523208ec214526ca6256999417ab8"
+    },
+    {
+      "assetId": "art:arena:pb-parts:fangs",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/fangs.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:firebird",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/firebird.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "sourceArchiveSha256": "55c6ed3e52f73f4b34c911a123776116432c085bf02af2660969195c9c6b4879"
+    },
+    {
+      "assetId": "art:arena:pb-parts:foliage",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/foliage.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:motion-ink",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:petals",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/petals.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:rocks",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/rocks.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:seeds",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/seeds.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:spores",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/spores.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:wind",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/wind.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "OWNER_APPROVED_PUBLIC_PLAYTEST",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "sourceArchiveSha256": "8c59ff8fe5989e877ed337f736ebde9077637e3cc68db590ee3dc4db3ef83b08"
     }
   ]
 }
