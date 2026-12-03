@@ -27,7 +27,7 @@ const entry = value => Object.freeze({...value, release: value.release ? Object.
   contact: value.contact ? Object.freeze(value.contact) : null});
 
 export const MOVE_VFX_CHOREOGRAPHY = Object.freeze({
-  // ---- Batch 1: 角暴龍 (species 87), 熔岩龍 (96), 黑暴龍 (101) -- the Owner's main team.
+  // ---- Batch 1: 鐵頭角龍 (species 87), 熔岩龍 (96), 黑嚕霸 (101) -- the Owner's main team.
   // 裂顎咬: a burning bite -- the flame jaws snap shut on the target.
   193: entry({contact: {piece: 'jaws', scale: 0.9}, hitStopMs: 50, shake: 'light', knockPx: 16}),
   // 熔核彈: two molten cores lobbed in a wave; each cracks open where it lands.

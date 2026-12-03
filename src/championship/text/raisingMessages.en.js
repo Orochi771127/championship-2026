@@ -97,7 +97,7 @@ export const RANDOM_EN = Object.freeze([
   "花束妹 is adorable and smells like a spring garden — just having it around melts stress away!",
   "雪紋狼, 黑煞狼, 刀疤狼 — seriously, try saying those three wolf names ten times fast!",
   "First time you see a 海島鯨 up close, your jaw just hits the floor. That thing is massive!",
-  "Get a 白海豹 plenty of arena experience and it might just evolve into 破冰獸!"
+  "Get a 白海豹 plenty of arena experience and it might just evolve into 破冰吼!"
 ]);
 
 export const EXTRA_EN = Object.freeze({

@@ -76,7 +76,7 @@ test('one portrait per slot: the same species keeps the running one, another rep
 
 test('the brag card carries the partner species and draws its action frame, never the illustration', async () => {
   const {normalizeBragCardData, loadBragCardPartnerFrame} = await import('../src/championship/presentation/tamerBragCardGenerator.js');
-  const data = normalizeBragCardData({tamerName: 'A', partner: {name: '角暴龍', attributeIndex: 1, portraitSpecies: 'species-159', role: 'winner'}}, 'zh-Hant');
+  const data = normalizeBragCardData({tamerName: 'A', partner: {name: '鐵頭角龍', attributeIndex: 1, portraitSpecies: 'species-159', role: 'winner'}}, 'zh-Hant');
   assert.equal(data.partner.portraitSpecies, 'species-159');
   assert.equal(normalizeBragCardData({partner: {name: 'x', portraitSpecies: 'database/hero.webp'}}, 'zh-Hant').partner.portraitSpecies, null);
   // No motion at this location: no frame (the card then draws its crest), and no image is fetched.

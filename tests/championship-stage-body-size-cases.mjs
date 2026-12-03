@@ -21,8 +21,8 @@ test('table: Growth by stage band; Mature/Awakened/Ultimate by size class; refer
   assert.equal(new Set(classes).size, classes.length, 'one class each');
   assert.ok(classes.length >= 157);
   const classOf = code => Object.keys(table.sizeClass).find(k => table.sizeClass[k].includes(code));
-  assert.equal(classOf('AW41'), 'L', 'MetalGreymon-type 機暴龍 is large');
-  assert.equal(classOf('UL06'), 'H', 'the WarGreymon-type 戰暴龍 is a humanoid warrior');
+  assert.equal(classOf('AW41'), 'L', 'MetalGreymon-type 大鐵爪 is large');
+  assert.equal(classOf('UL06'), 'H', 'the WarGreymon-type 鋼爪王牌 is a humanoid warrior');
   assert.equal(classOf('UL35'), 'XL', 'the Machinedramon-type 毀滅龍 is a giant');
   assert.equal(classOf('MA11'), 'M'); assert.equal(classOf('MA21'), 'L', 'the wolf is standard, the tyrannosaur large');
   // No partner is enlarged more than 1.5x beyond its live scale: no blurrier than art already live.

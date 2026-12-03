@@ -226,7 +226,7 @@ test('bag: the 補品 tab is a shelf — price, owned count, buy, and use on the
     {id:'supply:sleep',kind:'RANCH',bits:2000,owned:0,activeUntil:null}]};
   const panel=createBackpackPanel({doc,getShopFrame:()=>({bits:1000,categories:[]}),tab:'tonics',
     // Named as everywhere else (partnerLabel): the given name when there is one.
-    getGachaFrame:()=>({partners:[{instanceId:'p1',displayName:'角暴龍',speciesId:'species-087'},{instanceId:'p2',displayName:'海蛟龍',speciesId:'species-097'}]}),getSuppliesFrame:()=>frame,
+    getGachaFrame:()=>({partners:[{instanceId:'p1',displayName:'鐵頭角龍',speciesId:'species-087'},{instanceId:'p2',displayName:'海蛟龍',speciesId:'species-097'}]}),getSuppliesFrame:()=>frame,
     intents:{buySupply:(id,n)=>{calls.push(['buy',id,n]);return {ok:true};},useSupply:(id,who)=>{calls.push(['use',id,who]);return who==='p2'?{ok:false,reason:'SUPPLY_NO_EFFECT'}:{ok:true};}}});
   const all=node=>[node,...node.children.flatMap(all)],find=pred=>all(panel.element).filter(pred);
   assert.equal(find(n=>n.dataset?.tab==='tonics').length,0);
@@ -241,7 +241,7 @@ test('bag: the 補品 tab is a shelf — price, owned count, buy, and use on the
   inspect('supply:vigor');
   use('supply:vigor').click();
   const picks=find(n=>n.dataset?.supplyPartner);
-  assert.deepEqual(picks.map(p=>[p.dataset.supplyPartner,p.textContent]),[['p1','角暴龍'],['p2','海蛟龍']],'a recovery supplement asks which partner');
+  assert.deepEqual(picks.map(p=>[p.dataset.supplyPartner,p.textContent]),[['p1','鐵頭角龍'],['p2','海蛟龍']],'a recovery supplement asks which partner');
   picks[1].click();
   assert.deepEqual(calls.at(-1),['use','supply:vigor','p2']);
   assert.match(find(n=>n.className==='cm-backpack__receipt')[0].textContent,/現在用了沒效果/,'a refusal is said in words');
