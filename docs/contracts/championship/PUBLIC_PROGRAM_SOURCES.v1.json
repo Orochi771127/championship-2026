@@ -3,7 +3,7 @@
   "sources": [
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
-      "sha256": "d80ed00c964928da89345b949ed29602631b7d1ffaa3b5c25b016570b5a46251",
+      "sha256": "e39264e9791ecae7c4dc4f2b69b0fbf12c0480e4a2341a5ea76a568ab03932ac",
       "kind": "PRESENTATION_CONTRACT",
       "jsonFields": [
         "0",
@@ -19,6 +19,7 @@
         "aspect",
         "authority",
         "bands",
+        "battleEffectOwnership",
         "characterSpecies",
         "clock",
         "clockPolicy",
@@ -34,8 +35,10 @@
         "evidence",
         "field",
         "fields",
+        "fiveStarBacklight",
         "frame",
         "frames",
+        "gradeAura",
         "height",
         "hp",
         "hudFields",
@@ -58,6 +61,7 @@
         "originalCharacterDisplay",
         "originalParityClaim",
         "player",
+        "presentation",
         "referenceHeight",
         "referenceWidth",
         "remaining",
@@ -66,6 +70,7 @@
         "resource",
         "runtimeSource",
         "scale",
+        "scenes",
         "schemaVersion",
         "scope",
         "script",
