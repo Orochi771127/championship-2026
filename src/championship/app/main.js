@@ -85,9 +85,6 @@ import { createTamerInfoView } from "./tamerInfoScreen.js";
 import { createOpeningPresentation } from './openingPresentation.js';
 import { createOpeningFilm } from './openingFilm.js';
 import { lookupSpeciesIdentity } from "./phase1ProductCreatures.js";
-// The cartridge's own Japanese species names, recovered from txt_list_txt.dat
-// at species index + 33. See scripts/build-species-names.py.
-import speciesNames from "../../data/championship/catalogs/species-names.r1.json" with { type: "json" };
 import { TOOLBAR_MODES, createChampionshipToolbar } from "./championshipToolbar.js";
 import {
   createRuntimeMapArtFieldLoader,
@@ -3501,9 +3498,6 @@ async function returnToTitle(source = 'save-and-quit') {
 function projectRoster() {
   const snapshot = app.getSnapshot();
   if (!snapshot) return [];
-  const NAME_BY_INDEX = projectRoster.speciesNameIndex ??= new Map(
-    speciesNames.records.map((record) => [record.recordIndex, record.name])
-  );
   const build = ({ instanceId, displayName, speciesId, profile, source }) => {
     const identity = lookupSpeciesIdentity(productEntities, speciesId);
     return {
@@ -3531,7 +3525,7 @@ function projectRoster() {
       identity: identity && {
         ...identity,
         // Eggs (0..7) and the four past the run carry no name; absent, not blank.
-        speciesName: speciesName(identity.recordIndex, NAME_BY_INDEX.get(identity.recordIndex) ?? null),
+        speciesName: speciesName(identity.recordIndex, null),
         familyOrdinal: identity.familyBits === 0 ? null : 32-Math.clz32((identity.familyBits & -identity.familyBits)>>>0)
       }
     };

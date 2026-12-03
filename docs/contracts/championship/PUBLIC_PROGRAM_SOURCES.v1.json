@@ -1443,34 +1443,6 @@
       ]
     },
     {
-      "path": "src/data/championship/catalogs/species-names.r1.json",
-      "sha256": "ff66fc0d6ba800e70864ffb483d09f40546f3e6cb679ac94afd3b3af3d920c6c",
-      "kind": "NATIVE_GAMEPLAY",
-      "jsonFields": [
-        "authority",
-        "catalogKind",
-        "corroboration",
-        "coverage",
-        "excluded",
-        "file",
-        "identifier",
-        "language",
-        "mapping",
-        "name",
-        "nameStringIndex",
-        "recordCount",
-        "recordIndex",
-        "records",
-        "rule",
-        "schemaVersion",
-        "sha256",
-        "source",
-        "sourceEvidence",
-        "statNameStringStart",
-        "statNames"
-      ]
-    },
-    {
       "path": "src/data/championship/catalogs/tutorial-hunt-scene.r1.json",
       "sha256": "e3182e502aefa8b3666669c231377b0ff80f35ab52e1bf6e17d1913406601125",
       "kind": "NATIVE_GAMEPLAY",
@@ -1552,7 +1524,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "8547e442777a85ca6aa9019575e5f8ce39d41c93b123f364bd39a46bd1b4df92",
+      "sha256": "c16876ae89273d2787038ebdfd70720c35d07779ec50c753220ec48b08a054d2",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "absentSpeciesIndex",

@@ -7,6 +7,7 @@
 
 import databaseDisplay from '../../data/championship/database-display.r1.json' with { type: 'json' };
 import databaseIllustrations from '../../data/championship/database-illustrations.r1.json' with { type: 'json' };
+import productSpeciesExtensions from '../../data/championship/product-species-extensions.r1.json' with { type: 'json' };
 import { SPECIES_NAMES_ZH } from '../text/catalogs.zhHant.js';
 import { PRODUCT_RAISING_LIFECYCLE_RULES } from './productSpeciesData.js';
 import { burstBasesFor, burstFormsFor } from './productBurstEvolution.js';
@@ -43,7 +44,10 @@ export const DEFAULT_IP_HYGIENE_PATTERNS = Object.freeze([
   /暴龍/,
   /戰鬥型態/,
   /天女/,
-  /天馬/
+  /天馬/,
+  /金甲龍/,
+  /番長獅/,
+  /木偶王/
 ]);
 
 const CODE_TO_ENTRY = new Map();
@@ -60,13 +64,18 @@ for (const entry of databaseIllustrations.entries ?? []) {
   if (!INDEX_TO_ENTRY.has(entry.speciesIndex)) INDEX_TO_ENTRY.set(entry.speciesIndex, entry);
 }
 
+const EXTENSION_NAME_BY_INDEX = new Map(
+  (productSpeciesExtensions.entries ?? []).map((e) => [e.speciesIndex, e.displayNameZh])
+);
+
 const ILLUSTRATION_NAME_BY_INDEX = new Map(
   (databaseIllustrations.entries ?? []).map((e) => [e.speciesIndex, e.displayName])
 );
 
 /** Resolve the live zh-Hant display name for a speciesIndex from product tables. */
 export function resolveSpeciesDisplayNameZh(speciesIndex) {
-  return ILLUSTRATION_NAME_BY_INDEX.get(speciesIndex)
+  return EXTENSION_NAME_BY_INDEX.get(speciesIndex)
+    ?? ILLUSTRATION_NAME_BY_INDEX.get(speciesIndex)
     ?? SPECIES_NAMES_ZH[String(speciesIndex)]
     ?? null;
 }
