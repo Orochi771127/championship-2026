@@ -157384,7 +157384,7 @@
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
-      "sha256": "d80ed00c964928da89345b949ed29602631b7d1ffaa3b5c25b016570b5a46251",
+      "sha256": "e39264e9791ecae7c4dc4f2b69b0fbf12c0480e4a2341a5ea76a568ab03932ac",
       "jsonFields": [
         "0",
         "1",
@@ -158236,7 +158236,7 @@
     },
     {
       "path": "src/championship/app/ui/layoutSets.css",
-      "sha256": "bd470b8c4c518fd61ef20838953c152a11aa69ba152ca2326b0bb2302a48d4bf"
+      "sha256": "f3ff146ed140ba45512bcba97a51902b54b2edcdfba767c9b1fef99e5125dece"
     },
     {
       "path": "src/championship/app/ui/loadingWalker.js",
@@ -158316,7 +158316,7 @@
     },
     {
       "path": "src/championship/app/vs5Screens.js",
-      "sha256": "52bedc8172d782dcda3831a0900c47e5adc36a9f0a7dcdafc6a124c874fe414d"
+      "sha256": "f8e56f9964e06e58e550eb4043f6121af56e1a78b7490cecdfe54a03405c1228"
     },
     {
       "path": "src/championship/app/vs5Styles.css",
@@ -159388,7 +159388,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "cf07c931d629e6de376793764598843ee0f918b6b30ac2c1e306643493c9a0f3"
+      "sha256": "7399a0397de26d5b34853ac29bf160c2442a44494ab9d68201a91f829c396ac0"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -160152,11 +160152,11 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "978d5d338c4523f650198ff050d63b3f046c344ea61a1616163d1e3c5cc45618"
+      "sha256": "b3b65c11a2933e60be41bbdb32465c1fb32b1f6b2672a1ccbc89c4c3b8ee7182"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
-      "sha256": "37a1b95c72676af7cc2cea72f6f4fb9bda3b6b77c61fb401f953fca8d29095bd"
+      "sha256": "90ad2d173a0c35463df72fbce792999b82a3152897d80aed4862f1a108fb19ac"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
@@ -164308,7 +164308,7 @@
     },
     {
       "path": "src/championship/presentation/gradeAura.js",
-      "sha256": "aef995ab27618085d30e355de61df63dc9e795dc19867fa23c88dcf32e7f9034"
+      "sha256": "b29aa365128563fd9637905a8674a24eab3f2192c4781c53a66609700d595ad1"
     },
     {
       "path": "src/championship/presentation/ranchGradeAura.js",
@@ -164648,7 +164648,7 @@
     },
     {
       "path": "src/championship/presentation/starBattleLook.js",
-      "sha256": "6f3d37caf0472ac5fedf5aa0e747ce482f7934a8e577a47c50cf32574a5cfecc"
+      "sha256": "620a0d5887faabda22bc7b77d2e4b573870506e88338d11934e5368258c80093"
     }
   ],
   "assets": [

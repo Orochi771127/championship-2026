@@ -87,6 +87,8 @@ uniform float uGradeTexel;
 ${GRADE_FOIL_GLSL}
 void main(void){
   vec2 pos=vTextureCoord*uInputSize.xy/uOutputFrame.zw;
+  // Battle gold is applied inside the current silhouette, including its holes.
+  if(uGradeKind<1.5 && texture(uTexture,vTextureCoord).a<=0.1){finalColor=vec4(0.0);return;}
   finalColor=gradeFoilAdd(uTexture,vTextureCoord,pos,uInputSize.zw*uGradeTexel,uGradeTime,uGradeKind);
 }`;
 
@@ -96,23 +98,45 @@ void main(void){
  * `feet` = {x, y, width} in the layer's units. `texel` = screen px of one art pixel (outline width).
  */
 export function createPixiGradeAura(PIXI, layer, {label = 'grade look', renderer = null} = {}) {
-  const webgl = renderer?.type === PIXI.RendererType?.WEBGL && PIXI.Filter && PIXI.GlProgram;
+  const webgl = renderer?.type != null && renderer.type === PIXI.RendererType?.WEBGL && PIXI.Filter && PIXI.GlProgram;
   let filter = null;
   if (webgl) {
     try {
       filter = new PIXI.Filter({
-        glProgram: PIXI.GlProgram.from({vertex: PIXI_FILTER_VERTEX, fragment: PIXI_FILTER_FRAGMENT, name: 'grade-foil'}),
+        resolution: 'inherit',
+        glProgram: PIXI.GlProgram.from({vertex: PIXI_FILTER_VERTEX, fragment: PIXI_FILTER_FRAGMENT,
+          // The two stages share uInputSize and uOutputFrame. Their GLSL precisions must match.
+          preferredFragmentPrecision: 'highp', name: 'grade-foil'}),
         resources: {gradeFoil: {uGradeTime: {value: 0, type: 'f32'}, uGradeKind: {value: 1, type: 'f32'}, uGradeTexel: {value: 2, type: 'f32'}}}
       });
       filter.padding = 4;
       filter.blendMode = 'add';
-    } catch { filter = null; }
+    } catch { filter?.destroy(); filter = null; }
   }
-  const foil = filter ? new PIXI.Sprite() : null;
-  if (foil) { foil.filters = [filter]; foil.eventMode = 'none'; foil.label = `${label} foil`; foil.visible = false; layer.addChild(foil); }
-  const ring = new PIXI.Graphics();
-  ring.eventMode = 'none'; ring.label = `${label} ring`; ring.visible = false;
-  layer.addChild(ring);
+  let foil = null, ring = null, destroyed = false;
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    if (foil) {
+      foil.filters = null;
+      foil.destroy(); // The current body frame belongs to the character bundle.
+    }
+    ring?.destroy({context: true});
+    filter?.destroy(); // GlProgram.from shares the program across filters.
+  }
+  try {
+    if (filter) {
+      foil = new PIXI.Sprite();
+      foil.filters = [filter]; foil.eventMode = 'none'; foil.label = `${label} foil`; foil.visible = false;
+      layer.addChild(foil);
+    }
+    ring = new PIXI.Graphics();
+    ring.eventMode = 'none'; ring.label = `${label} ring`; ring.visible = false;
+    layer.addChild(ring);
+  } catch (error) {
+    destroy();
+    throw error;
+  }
   return {
     foil, ring,
     sync(look, sprite, feet, {zIndex = sprite?.zIndex ?? 0, alpha = 1, texel = 2} = {}) {
@@ -131,9 +155,6 @@ export function createPixiGradeAura(PIXI, layer, {label = 'grade look', renderer
       ring.zIndex = zIndex - 0.02; ring.visible = true;
     },
     hide() { if (foil) foil.visible = false; ring.visible = false; },
-    destroy() {
-      for (const node of [foil, ring]) if (node) { node.parent?.removeChild(node); node.destroy(); }
-      filter?.destroy?.();
-    }
+    destroy
   };
 }
