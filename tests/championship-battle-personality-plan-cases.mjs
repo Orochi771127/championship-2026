@@ -33,7 +33,7 @@ test("the first skill waits by personality only under the personality wiring", (
   assert.equal(battleAiOpeningSkillTicks({ field18: 5 }, false), BATTLE_AI_OPENING_SKILL_TICKS, "baseline battles are unchanged");
 });
 
-test("real-time clock: a partner with no plan fights by its personality; a chosen ノーマルアタック is kept", async () => {
+test("real-time clock: a partner with no plan fights by its personality without player overrides", async () => {
   const rt = app("REALTIME_V1");
   try {
     await rt.newGame();
@@ -41,8 +41,7 @@ test("real-time clock: a partner with no plan fights by its personality; a chose
     assert.ok(id, "a partner exists");
     const personality = rt.getPartnerPersonality(id);
     assert.equal(rt.getBattleTactic(id), BATTLE_PERSONALITY_POLICY_PROFILE[personality] ?? 1);
-    assert.equal(rt.setBattleTactic(id, 1).ok, true);
-    assert.equal(rt.getBattleTactic(id), 1, "the player's own choice beats the personality");
+    assert.equal(rt.setBattleTactic, undefined);
   } finally { await rt.dispose(); }
   const native = app(undefined);
   try {

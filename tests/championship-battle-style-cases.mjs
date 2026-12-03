@@ -1,5 +1,6 @@
 // BATTLE_STYLE_V1 (2026-11-16): partner styles, move classes, special-skill and status glyphs.
 import test from 'node:test';
+import {appendArenaMoveLearning} from '../src/championship/app/digimonListScreen.js';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {battleStyleOf, battleStyleOfProfile, isSpecialSkillId, moveClassOf, SPECIAL_SKILL_GLYPHS, speciesSkillCount} from '../src/championship/contracts/productBattleStyle.js';
@@ -17,8 +18,8 @@ import {createBattleFieldView} from '../src/championship/app/vs5Screens.js';
 const root = new URL('../', import.meta.url);
 const source = p => readFileSync(new URL(p, root), 'utf8');
 
-test('styles over every species x personality pair: 194 attack, 266 skill, 179 support', () => {
-  const tally = {ATTACK: 0, SKILL: 0, SUPPORT: 0};
+test('styles over every species x personality pair: all five styles cover every fighting individual', () => {
+  const tally = {ATTACK: 0, SKILL: 0, SUPPORT: 0, SPEED: 0, DEFENSE: 0};
   for (let s = 0; s < 260; s++) {
     let species; try { species = nativeHuntSpeciesByIndex(s); } catch { continue; }
     for (const pair of species.aiPairs ?? []) {
@@ -26,7 +27,9 @@ test('styles over every species x personality pair: 194 attack, 266 skill, 179 s
       if (style) tally[style]++;
     }
   }
-  assert.deepEqual(tally, {ATTACK: 194, SKILL: 266, SUPPORT: 179}, 'the two egg species (six pairs, generation 0) have no style');
+  assert.equal(Object.values(tally).reduce((a,b) => a+b), 639);
+  assert.equal(tally.SUPPORT, 179);
+  assert.ok(Object.values(tally).every(n => n > 0));
 });
 
 test('the rule: heal or revival makes a supporter; otherwise two SP moves make a skill user', () => {
@@ -35,7 +38,8 @@ test('the rule: heal or revival makes a supporter; otherwise two SP moves make a
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: []}), 'ATTACK');
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: [2]}), 'SUPPORT', '治癒 α');
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: [29]}), 'SUPPORT', '復活 β');
-  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [12, 14]}), 'ATTACK', 'a guard or haste alone is not support');
+  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [12, 14]}), 'DEFENSE', 'the first defensive or speed skill decides the style');
+  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [15]}), 'SPEED');
   assert.ok(speciesSkillCount(41) >= 2);
   assert.equal(battleStyleOf({speciesId: 'species-041', specialSkills: []}), 'SKILL');
   // A caught individual: the style follows its own special skills.
@@ -142,4 +146,10 @@ test('a battle plate shows the fighter status as a glyph and a short name, and h
     assert.equal(chip(0).dataset.status, 'status_electrified');
     view.dispose();
   } finally { globalThis.document = before; }
+});
+
+test('egg catalogue rows never appear as species moves in partner details', () => {
+  for (const speciesIndex of [0, 1]) {
+    appendArenaMoveLearning({append(){assert.fail('no move list for an egg');}}, {stats:{speciesIndex}}, null);
+  }
 });

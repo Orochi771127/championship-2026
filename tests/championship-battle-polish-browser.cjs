@@ -48,13 +48,7 @@ const seconds = Number(process.env.BATTLE_POLISH_SECONDS || 150);
     for (let i = 0; i < 3; i++) await party.nth(i).click();
     report.selects = await page.locator('.cm-vs5-root select').count();
     assert.equal(report.selects, 0, 'no native <select> on the pre-battle screen');
-    assert.equal(await page.locator('.cm-vs5-tactic').count(), 3, 'one plan per chosen partner');
-    // Special first for all three, so the match shows a cut-in.
-    for (let i = 0; i < 3; i++) {
-      const plan = page.locator('.cm-vs5-tactic').nth(i);
-      await plan.locator('[data-value="0"]').click();
-      assert.equal(await plan.getAttribute('data-value'), '0');
-    }
+    assert.equal(await page.locator('.cm-vs5-tactic').count(), 0);
     assert.ok(await page.locator('.cm-vs5-arena-chip').count() >= 2, 'the arena row is chips');
     assert.ok(await page.locator('.cm-vs5-party-row .cm-vs5-member__portrait img').count() >= 3, 'roster rows show portraits');
     await page.evaluate(() => document.querySelector('.cm-vs5-party-card[data-picked="true"]')?.scrollIntoView({block: 'center'}));

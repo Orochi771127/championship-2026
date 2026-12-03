@@ -5,6 +5,8 @@ import { getLocale } from './locale.js';
 
 const ZH = {
   label: '戰鬥風格',
+  'style.DEFENSE': '防禦型', 'style.SPEED': '速度型', 'short.DEFENSE': '防', 'short.SPEED': '速',
+  'growth.progress': '養成進度', 'growth.stage': '世代加成', 'moves.species': '固有招式', 'moves.legacy': '舊版額外招式', 'moves.remove': '卸下',
   'style.ATTACK': '攻擊型', 'style.SKILL': '技能型', 'style.SUPPORT': '支援型',
   'short.ATTACK': '攻', 'short.SKILL': '技', 'short.SUPPORT': '支',
   'class.ATTACK': '攻擊', 'class.SKILL': '技能', 'class.SUPPORT': '支援',
@@ -25,6 +27,8 @@ export const BATTLE_STYLE_COPY = deepFreeze({
   'zh-Hant': ZH,
   en: {
     label: 'Battle style',
+    'style.DEFENSE': 'Defender', 'style.SPEED': 'Speedster', 'short.DEFENSE': 'Def', 'short.SPEED': 'Spd',
+    'growth.progress': 'Growth progress', 'growth.stage': 'Stage bonus', 'moves.species': 'Species moves', 'moves.legacy': 'Legacy extra move', 'moves.remove': 'Unequip',
     'style.ATTACK': 'Attacker', 'style.SKILL': 'Skill user', 'style.SUPPORT': 'Supporter',
     'short.ATTACK': 'ATK', 'short.SKILL': 'SKL', 'short.SUPPORT': 'SUP',
     'class.ATTACK': 'Attack', 'class.SKILL': 'Skill', 'class.SUPPORT': 'Support',
@@ -42,6 +46,8 @@ export const BATTLE_STYLE_COPY = deepFreeze({
   },
   ja: {
     label: 'バトルスタイル',
+    'style.DEFENSE': '防御型', 'style.SPEED': '速攻型', 'short.DEFENSE': '守', 'short.SPEED': '速',
+    'growth.progress': '育成進度', 'growth.stage': '世代ボーナス', 'moves.species': '固有技', 'moves.legacy': '旧追加技', 'moves.remove': '外す',
     'style.ATTACK': 'アタック型', 'style.SKILL': 'スキル型', 'style.SUPPORT': 'サポート型',
     'short.ATTACK': '攻', 'short.SKILL': '技', 'short.SUPPORT': '支',
     'class.ATTACK': 'こうげき', 'class.SKILL': 'わざ', 'class.SUPPORT': 'サポート',
@@ -59,6 +65,8 @@ export const BATTLE_STYLE_COPY = deepFreeze({
   },
   th: {
     label: 'สไตล์การต่อสู้',
+    'style.DEFENSE': 'สายป้องกัน', 'style.SPEED': 'สายความเร็ว', 'short.DEFENSE': 'ป้อง', 'short.SPEED': 'เร็ว',
+    'growth.progress': 'ความคืบหน้าการเลี้ยงดู', 'growth.stage': 'โบนัสช่วงวัย', 'moves.species': 'ท่าประจำสายพันธุ์', 'moves.legacy': 'ท่าเสริมเดิม', 'moves.remove': 'ถอดออก',
     'style.ATTACK': 'สายโจมตี', 'style.SKILL': 'สายท่า', 'style.SUPPORT': 'สายสนับสนุน',
     'short.ATTACK': 'โจมตี', 'short.SKILL': 'ท่า', 'short.SUPPORT': 'ซัพ',
     'class.ATTACK': 'โจมตี', 'class.SKILL': 'ท่า', 'class.SUPPORT': 'สนับสนุน',
@@ -76,6 +84,8 @@ export const BATTLE_STYLE_COPY = deepFreeze({
   },
   vi: {
     label: 'Phong cách chiến đấu',
+    'style.DEFENSE': 'Phòng thủ', 'style.SPEED': 'Tốc độ', 'short.DEFENSE': 'Thủ', 'short.SPEED': 'Tốc',
+    'growth.progress': 'Tiến độ nuôi dưỡng', 'growth.stage': 'Thưởng giai đoạn', 'moves.species': 'Chiêu riêng', 'moves.legacy': 'Chiêu phụ cũ', 'moves.remove': 'Tháo',
     'style.ATTACK': 'Tấn công', 'style.SKILL': 'Kỹ năng', 'style.SUPPORT': 'Hỗ trợ',
     'short.ATTACK': 'Công', 'short.SKILL': 'Kỹ', 'short.SUPPORT': 'Hỗ',
     'class.ATTACK': 'Tấn công', 'class.SKILL': 'Kỹ năng', 'class.SUPPORT': 'Hỗ trợ',
