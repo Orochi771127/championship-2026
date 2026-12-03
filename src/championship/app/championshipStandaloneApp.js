@@ -6982,7 +6982,7 @@ export function createChampionshipStandaloneApp({
 
     /** LINE_FUSION_20261117 P2: ask to fuse a catch or a saved partner; the result then lists the bases of its line. */
     requestHuntResultFusion(key) {
-      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey) return false;
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) return false;
       const row = this.getHuntResult()?.rows?.find((entry) => entry.key === key);
       if (!row?.canFuse) return false;
       huntResult = Object.freeze({ ...huntResult, pendingFusionKey: key });
@@ -6998,8 +6998,9 @@ export function createChampionshipStandaloneApp({
      * a catch leaves the memory card now, a saved partner leaves with the released ones, and the base's Sync
      * EXP is paid in that same save. A fused partner is not written into the native release history.
      */
-    confirmHuntResultFusion(baseId) {
+    confirmHuntResultFusion(baseId, sourceKey = huntResult?.pendingFusionKey) {
       if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive) return false;
+      if (!sourceKey || sourceKey !== huntResult?.pendingFusionKey) return false;
       const pending = this.getHuntResult()?.pendingFusion, base = pending?.bases.find((entry) => entry.instanceId === baseId);
       if (!pending?.row.canFuse || !base?.preview) return false;
       const row = pending.row;
