@@ -1901,7 +1901,7 @@ async function mountBattleSelect() {
         styleChip:battleStyleChip(entry?.battleStyle),
         badges:entry?.speciesId?taxonomyBadgeRow(speciesTaxonomyForId(entry.speciesId)):null};},
     getPracticeSelection:async()=>({candidates:await app.getBattlePartyCandidates(null)}),
-    setBattleTactic:(instanceId,tactic)=>app.setBattleTactic(instanceId,tactic),
+
     getPasswordSelection:async()=>({maxLength:PRODUCT_BATTLE_CODE_MAX_LENGTH,candidates:await app.getPasswordTeamCandidates(),
       createPassword:instanceIds=>app.createTeamPassword(instanceIds)}),
     getLinkSelection:async()=>({
@@ -2064,10 +2064,10 @@ async function openJourney(prefill = null) {
         frame: () => app.getTacticPractice(),
         start: (id) => app.startTacticPractice(id),
         end: () => app.endTacticPractice(),
-        tacticOf: (id) => app.getBattleTactic(id),
+
         tendencyOf: (id) => app.getPartnerTrainingTendency?.(id) ?? null,
         tpOf: (id) => app.getTacticPracticeTp(id),
-        setTactic: (id, value) => app.setBattleTactic(id, value),
+
         challenge: () => startSparBout(),
         text: tacticRecordText,
         foeKey: tacticPracticeFoeKey,
@@ -2940,7 +2940,7 @@ async function mountCurrentScreen() {
         if (result.ok) autosave?.request('rename');
         return result.ok ? { ...result, entries: projectRoster() } : result;
       },
-      // UNIFIED_MOVES_20261118: learn a Data Arena move for the auto battle (local battles only).
+      // Pre-update saves may have a local-battle extra move to inspect or unequip.
       arenaMoves: typeof app.getArenaMoveLearning === 'function' ? {
         get: instanceId => app.getArenaMoveLearning(instanceId),
         learn(instanceId, moveId) { const result = app.learnArenaMove(instanceId, moveId); if (result.ok) autosave?.request('arena-move'); return result; }

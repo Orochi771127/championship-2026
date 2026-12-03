@@ -1,6 +1,7 @@
 import { uiText } from "../text/uiText.js";
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { moveIcon } from './moveIcons.js';
+import { listMoveRecordsForSpecies } from '../battle/battleCatalogs.js';
 import { arenaMoveRecordIndex } from '../contracts/productArenaMoves.js';
 import { formatList } from "../text/locale.js";
 import {generationName,personalityName,specialSkillName,speciesName,cageName} from '../text/zhHant.js';
@@ -14,7 +15,7 @@ import { starEmblem, starPips, starMeter, starLevelGauge } from "../presentation
 import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
 import { buildStarUp } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
-import {battleStyleOf,isSpecialSkillId,SPECIAL_SKILL_GLYPHS} from '../contracts/productBattleStyle.js';
+import {battleStyleOf,speciesSkillCount,isSpecialSkillId,SPECIAL_SKILL_GLYPHS} from '../contracts/productBattleStyle.js';
 import {battleStyleText,specialSkillEffect} from '../text/battleStyleText.js';
 import {partnerTendencyText} from '../contracts/productPartnerTendency.js';
 import {openEvolutionText} from '../text/openEvolutionText.js';
@@ -276,32 +277,36 @@ function specialSkillCell(skillId) {
   return cell;
 }
 
-/**
- * UNIFIED_MOVES_20261118: the 競技招式 row. A partner learns one of its Data Arena element pool's moves for the
- * auto battle (local battles only), or none. Each choice shows the move's icon and name.
- */
+/** Species moves and the optional extra move carried by an older save. */
 export function appendArenaMoveLearning(detail, entry, arenaMoves, rerender) {
-  const info = entry?.instanceId ? arenaMoves.get(entry.instanceId) : null;
-  if (!info?.options?.length) return;
+  const species = entry.stats?.speciesIndex ?? entry.identity?.recordIndex;
+  const records = Number.isInteger(species) && speciesSkillCount(species) !== null ? listMoveRecordsForSpecies(species) : [];
+  const learned = entry.instanceId ? arenaMoves?.get(entry.instanceId)?.learned : null;
+  if (!records.length && !learned) return;
   const group = element("div", "cm-digimon-stat cm-arena-learn");
   group.dataset.row = "arena-move";
   group.dataset.group = "skill";
-  const term = element("dt", "cm-digimon-detail__label", uiText("競技招式"));
-  term.setAttribute("data-row", "arena-move");
-  const cell = element("dd", "cm-digimon-detail__value cm-arena-learn__choices");
-  const choice = (moveId) => {
-    const button = element("button", "cm-arena-learn__choice");
-    button.type = "button";
-    button.dataset.move = moveId ?? "";
-    button.setAttribute("aria-pressed", String((info.learned ?? null) === moveId));
-    const icon = moveId ? moveIcon(arenaMoveRecordIndex(moveId), "cm-move-icon") : null;
-    if (icon) button.append(icon);
-    button.append(element("span", "cm-arena-learn__name", moveId ? battleMoveName(arenaMoveRecordIndex(moveId)) ?? moveId : uiText("不帶"), false));
-    button.addEventListener("click", () => { const result = arenaMoves.learn(entry.instanceId, moveId); if (result?.ok) rerender(); });
-    return button;
-  };
-  for (const moveId of info.options) cell.append(choice(moveId));
-  cell.append(choice(null));
+  const term = element("dt", "cm-digimon-detail__label", battleStyleText("moves.species"), false);
+  const cell = element("dd", "cm-digimon-detail__value cm-species-moves");
+  for (const record of records) {
+    const row = element("span", "cm-species-move");
+    const icon = moveIcon(record.recordIndex);
+    if (icon) row.append(icon);
+    row.append(element("strong", "", battleMoveName(record.recordIndex), false),
+      element("small", "", `${uiText("威力")} ${record.power} · ${record.actionCost} TP`, false));
+    cell.append(row);
+  }
+  if (learned) {
+    const row = element("span", "cm-species-move cm-species-move--legacy");
+    const id = arenaMoveRecordIndex(learned);
+    row.append(element("span", "", battleStyleText("moves.legacy"), false),
+      element("strong", "", battleMoveName(id) ?? learned, false));
+    const remove = element("button", "cm-arena-learn__choice", battleStyleText("moves.remove"), false);
+    remove.type = "button";
+    remove.addEventListener("click", () => { if (arenaMoves.learn(entry.instanceId, null)?.ok) rerender(); });
+    row.append(remove);
+    cell.append(row);
+  }
   group.append(term, cell);
   detail.append(group);
 }
@@ -309,7 +314,6 @@ export function appendArenaMoveLearning(detail, entry, arenaMoves, rerender) {
 const ARCHETYPE_ICONS = Object.freeze({
   TANK: 'skill_guard', STRIKER: 'style_attack', CASTER: 'style_skill', SPEED: 'skill_haste'
 });
-const TACTIC_ICONS = ['style_skill', 'style_attack', 'style_support'];
 const MILESTONE_ICONS = { DEEP_BOND: 'heart-full', VETERAN: 'trophy', REBIRTH: 'rebirth' };
 
 
@@ -317,26 +321,52 @@ const MILESTONE_ICONS = { DEEP_BOND: 'heart-full', VETERAN: 'trophy', REBIRTH: '
 // (clockwise from the top: HP, attack, speed, TP, wisdom, defense). The numbers stay in the system; the list shows the
 // shape, the share and the stage bonus. The SVG namespace comes from the document's own parser (no URL literal).
 const RAISE_AXES = Object.freeze(["HP", "ATK", "SPD", "TP", "WIS", "DEF"]);
-function raiseHexagonRow(profile) {
+function raiseHexagonRow(profile, stats = {}) {
   const probe = document.createElement("div"); probe.innerHTML = "<svg></svg>";
   const NS = probe.firstChild.namespaceURI;
   const point = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return `${(32 + Math.cos(a) * r).toFixed(1)},${(32 + Math.sin(a) * r).toFixed(1)}`; };
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 64 64"); svg.setAttribute("class", "cm-raise__hex"); svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", "-18 -12 100 89"); svg.setAttribute("class", "cm-raise__hex"); svg.setAttribute("aria-hidden", "true");
   const shape = (points, name) => { const node = document.createElementNS(NS, "polygon"); node.setAttribute("points", points); node.setAttribute("class", name); svg.appendChild(node); };
   shape(RAISE_AXES.map((_, i) => point(i, 28)).join(" "), "cm-raise__rim");
   shape(RAISE_AXES.map((_, i) => point(i, 14)).join(" "), "cm-raise__mid");
-  shape(RAISE_AXES.map((id, i) => point(i, 6 + 22 * (profile.completion?.[id] ?? 0))).join(" "), "cm-raise__fill");
+  shape(RAISE_AXES.map((id, i) => point(i, 28 * (profile.completion?.[id] ?? 0))).join(" "), "cm-raise__fill");
+  for (const [i, axis] of RAISE_AXES.entries()) {
+    const [x, y] = point(i, 37).split(",");
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("x", x); label.setAttribute("y", y);
+    label.setAttribute("text-anchor", "middle"); label.setAttribute("dominant-baseline", "central");
+    label.setAttribute("class", "cm-raise__axis"); label.textContent = axis;
+    svg.appendChild(label);
+  }
   const raised = Math.round((profile.raised ?? 0) * 100), stage = Math.round(((profile.stage ?? 1) - 1) * 100);
   const group = element("div", "cm-digimon-stat cm-digimon-stat--raise");
-  group.dataset.row = "raise"; group.dataset.group = "identity"; group.dataset.raised = String(raised); group.dataset.stage = String(stage);
-  const term = element("dt", "cm-digimon-detail__label", "養成");
+  group.dataset.row = "raise"; group.dataset.group = "growth"; group.dataset.raised = String(raised); group.dataset.stage = String(stage);
+  const term = element("dt", "cm-digimon-detail__label", battleStyleText("growth.progress"), false);
   term.setAttribute("data-row", "raise");
   const cell = element("dd", "cm-digimon-detail__value cm-raise");
   const read = element("span", "cm-raise__read");
   read.append(element("strong", "cm-raise__pct", `${raised}%`, false));
-  if (stage > 0) read.append(element("span", "cm-raise__stage", `+${stage}%`, false));
-  cell.append(svg, read);
+  if (stage > 0) read.append(element("span", "cm-raise__stage", `${battleStyleText("growth.stage")} +${stage}%`, false));
+  const overview = element("div", "cm-raise__overview");
+  overview.append(svg, read);
+  const list = element("div", "cm-growth-stats");
+  for (const [axis, label, key] of [
+    ["HP", "HP", "maxHp"], ["TP", "TP", "maxTp"], ["ATK", "攻擊", "attack"],
+    ["DEF", "防禦", "defense"], ["WIS", "智力", "wisdom"], ["SPD", "速度", "speed"]
+  ]) {
+    if (!Number.isFinite(stats[key])) continue;
+    const item = element("div", "cm-growth-stat");
+    item.dataset.axis = axis;
+    const pct = Math.round(100 * (profile.completion?.[axis] ?? 0));
+    const meter = element("span", "cm-growth-stat__meter");
+    meter.style.setProperty("--progress", `${pct}%`);
+    meter.setAttribute("aria-hidden", "true");
+    item.append(element("span", "", label), element("strong", "", String(stats[key]), false),
+      meter, element("small", "", `${pct}%`, false));
+    list.append(item);
+  }
+  cell.append(overview, list);
   group.append(term, cell);
   return group;
 }
@@ -350,9 +380,7 @@ function appendPartnerIdentityCard(detail, entry) {
   const archetype = element("span", "cm-partner-identity__archetype", `PARTNER_ARCHETYPE_${card.archetype}`);
   const glyphKey = ARCHETYPE_ICONS[card.archetype];
   archetype.prepend(glyphKey ? battleGlyph(glyphKey) : partnerCardIcon('calm'));
-  const tactic = element("span", "cm-partner-identity__tactic", `PARTNER_TACTIC_${card.tactic}`);
-  if (TACTIC_ICONS[card.tactic]) tactic.prepend(battleGlyph(TACTIC_ICONS[card.tactic]));
-  head.append(archetype, tactic);
+  head.append(archetype);
   if (card.mood) {
     const mood = element("span", "cm-partner-identity__mood", card.mood.label, false);
     mood.prepend(partnerCardIcon(card.mood.tier ?? 'normal'));
@@ -521,6 +549,8 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
   appendEvolutionCompass(detail, entry, { onToggleEvolutionPin });
   const style = entryBattleStyle(entry);
   for (const row of TRACED_DETAIL_ROWS) {
+    if (entry.arenaProfile && row.id === "attack") detail.append(raiseHexagonRow(entry.arenaProfile, entry.stats));
+    if (entry.arenaProfile && ROW_GROUPS[row.id] === "combat") continue;
     if (row.id === "sp1" && style) {
       const group = element("div", "cm-digimon-stat cm-digimon-stat--style");
       group.dataset.row = "style";
@@ -557,7 +587,7 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     if (pair && Number.isFinite(pair[0]) && Number.isFinite(pair[1]) && pair[1] > 0) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, pair[0] / pair[1]))));
     group.append(term, cell);
     detail.append(group);
-    if (row.id === "grade" && entry.arenaProfile) detail.append(raiseHexagonRow(entry.arenaProfile));
+
   }
   const taxonomy = speciesTaxonomy(entry.identity?.recordIndex);
   if (taxonomy) {
@@ -687,7 +717,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       const result = onSetTrainingTendency(instanceId, kind);
       if (result?.ok && Array.isArray(result.entries)) { entries = result.entries; renderDetail(); renderList(); }
     } : null, onOpenPracticeFor });
-    if (arenaMoves) appendArenaMoveLearning(detail, entry, arenaMoves, renderDetail);
+    appendArenaMoveLearning(detail, entry, arenaMoves, renderDetail);
     // Say what is missing rather than leaving the panel silently short.
     const note = element("p", "cm-digimon-untraced",
       `${UNTRACED_DETAIL_ROWS.length} further rows the original shows are not traced yet.`);

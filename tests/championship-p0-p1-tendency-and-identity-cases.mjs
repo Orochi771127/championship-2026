@@ -162,11 +162,7 @@ test('P0+P1: app persists per-individual trainingTendency safely, isolates twin 
     assert.equal(twins.find((x) => x.instanceId === idA)?.trainingTendency, 'SKILL');
     assert.equal(twins.find((x) => x.instanceId === idB)?.trainingTendency, null);
 
-    // Explicit match override takes precedence over ranch tendency on A only
-    const overrideRes = app.setBattleTactic(idA, 1);
-    assert.equal(overrideRes.ok, true);
-    assert.equal(app.getBattleTactic(idA), 1);
-    assert.equal(app.getPartnerTrainingTendency(idA).kind, 'SKILL');
+    assert.equal(app.setBattleTactic, undefined);
 
     // Unknown individual is refused cleanly
     assert.equal(app.setPartnerTrainingTendency('nonexistent-id', 'ENDURANCE').ok, false);

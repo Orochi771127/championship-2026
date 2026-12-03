@@ -218,32 +218,6 @@ export function createJourneyScreen(host) {
     return bar;
   }
 
-  function squadTacticsStrip(selectedIds) {
-    if (!host.practice || !selectedIds.length) return null;
-    const p = host.practice, pt = p.text;
-    const wrap = el("div", "cm-journey__squad-tactics");
-    for (const id of selectedIds) {
-      const entry = candidates.find((c) => c.instanceId === id);
-      if (!entry) continue;
-      const look = host.describe(entry), current = p.tacticOf(id);
-      const row = el("div", "cm-journey__squad-tactic");
-      row.dataset.instanceId = id;
-      row.append(el("span", "cm-journey__squad-tactic-name", look.name));
-      const keys = el("div", "cm-journey__squad-tactic-keys");
-      for (const value of [0, 1, 2]) {
-        const key = button("cm-journey__tactic-pill", pt(`plan.${value}`), () => {
-          if (!busy) { p.setTactic(id, value); paint(); }
-        });
-        key.setAttribute("aria-pressed", String(value === current));
-        key.dataset.plan = String(value);
-        keys.append(key);
-      }
-      row.append(keys);
-      wrap.append(row);
-    }
-    return wrap;
-  }
-
   function emptyTeamCard() {
     const box = el("div", "cm-journey__empty-team");
     box.append(el("p", "cm-journey__empty-hint", uiText("JOURNEY_NO_TEAM_HINT")));
@@ -301,9 +275,9 @@ export function createJourneyScreen(host) {
     const go = button("cm-journey__go cm-arcade-key", t("tower.challenge", { floor: selectedFloor }), () => void start(selectedFloor));
     go.dataset.journeyAction = "challenge";
     go.disabled = busy || team.length === 0 || !info.open;
-    const tactics = squadTacticsStrip(team);
+
     if (eligible.length === 0) detail.append(emptyTeamCard(), go);
-    else detail.append(roster, teamResonanceBanner(team), ...(tactics ? [tactics] : []), go);
+    else detail.append(roster, teamResonanceBanner(team), go);
     panel.append(detail);
     body.replaceChildren(panel);
   }
@@ -521,22 +495,6 @@ export function createJourneyScreen(host) {
       meter.append(el("span", "cm-journey__tp-label", pt("practice.tp", { n: tp.current, max: tp.max })), bar);
       panel.append(meter);
     }
-    // The plan the next bout will fight with: the partner's own 作戰方針 (the ROM's three rows).
-    const plan = p.tacticOf(partnerId);
-    const prev = series?.results?.at(-1)?.tactic;
-    const planRow = el("div", "cm-journey__plan");
-    planRow.setAttribute("role", "radiogroup");
-    planRow.setAttribute("aria-label", pt("practice.plan"));
-    planRow.append(el("span", "cm-journey__team-title", pt("practice.plan")));
-    for (const value of [0, 1, 2]) {
-      const key = button("cm-journey__plan-key cm-arcade-key", pt(`plan.${value}`), () => { if (!busy) { p.setTactic(partnerId, value); paint(); } });
-      key.setAttribute("role", "radio");
-      key.setAttribute("aria-checked", String(value === plan));
-      key.dataset.plan = String(value);
-      planRow.append(key);
-    }
-    if (prev !== undefined && prev === plan) planRow.append(el("span", "cm-journey__plan-keep", pt("practice.keep")));
-    panel.append(planRow);
     // The three bouts and what happened in each.
     const bouts = series?.bouts ?? null;
     const list = el("ol", "cm-journey__bouts");
@@ -722,9 +680,9 @@ export function createJourneyScreen(host) {
     const go = button("cm-journey__go cm-arcade-key", w.text("start"), () => void startChallenge([...team]));
     go.dataset.journeyAction = "wave-start";
     go.disabled = busy || team.length === 0;
-    const tactics = squadTacticsStrip(team);
+
     if (eligible.length === 0) panel.append(emptyTeamCard(), go);
-    else panel.append(roster, teamResonanceBanner(team), ...(tactics ? [tactics] : []), go);
+    else panel.append(roster, teamResonanceBanner(team), go);
     body.replaceChildren(panel);
   }
   async function startChallenge(ids) {
@@ -791,7 +749,7 @@ export function createJourneyScreen(host) {
         );
         roster.append(chip);
       }
-      const tactics = squadTacticsStrip(team);
+
       const startBtn = button("cm-journey__go cm-arcade-key", cyberDungeonText("start"), () => {
         if (busy || !team.length) return;
         dg.start(selectedDungeonSector, [...team]);
@@ -800,7 +758,7 @@ export function createJourneyScreen(host) {
       startBtn.dataset.dungeonAction = "start";
       startBtn.disabled = busy || team.length === 0;
       if (eligible.length === 0) panel.append(emptyTeamCard(), startBtn);
-      else panel.append(roster, teamResonanceBanner(team), ...(tactics ? [tactics] : []), startBtn);
+      else panel.append(roster, teamResonanceBanner(team), startBtn);
       body.replaceChildren(panel);
       return;
     }
@@ -945,8 +903,8 @@ export function createJourneyScreen(host) {
         el("h3", "cm-dungeon__stage-title", cyberDungeonText(`room.kind.${room.kind}`)),
         el("p", "cm-dungeon__foes", cyberDungeonText("room.foes", { count: room.presets?.length ?? 1, tier: room.tier ?? 1 }))
       );
-      const tactics = squadTacticsStrip(run.party);
-      if (tactics) stage.append(tactics);
+
+
       const fight = button("cm-journey__go cm-arcade-key", cyberDungeonText(isBoss ? "room.enterBoss" : "room.enterCombat"), async () => {
         if (busy) return;
         busy = true; paint();

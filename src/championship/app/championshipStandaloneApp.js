@@ -40,8 +40,6 @@ import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattl
   boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
-import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
-import {RELAY_ELEMENT_KITS} from '../modes/dataArena/dataArenaRelayKits.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
 import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
@@ -105,7 +103,7 @@ import {
 } from "./championshipRaisingProduction.js";
 import { deserializeChampionshipModernSave, normalizeBattleTactics, BATTLE_TACTIC_DEFAULT, createChampionshipSaveId } from "./championshipStandaloneSave.js";
 import { BATTLE_PERSONALITY_POLICY_PROFILE } from "./battleRosterSource.js";
-import { normalizePartnerTendencies, resolveEffectiveBattleTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
+import { normalizePartnerTendencies, tendencyToTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
 import { ranchEcologyType } from "../cage/ranchEcology.js";
 import { createChampionshipPersistentSavePort } from "./ChampionshipPersistentSavePort.js";
 import {normalizeNativeIndividualProfile} from '../raising/nativeIndividualProfile.js';
@@ -439,26 +437,21 @@ export function createChampionshipStandaloneApp({
   // boundary is not a place the player can lose a run by closing the tab.
   let championshipRun=null;
   let freeBattleMenu=null;
-  // Each partner's battle plan (作戰方針): instance id -> 0 or 2; absent = 1.
+  // Retain pre-update plans on save round trips; live battles only read training and personality.
   let battleTactics={};
   let trainingTendencies={};
-  const matchTacticOverrides=new Map();
   // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, real-time clock): a partner with no plan of its
   // own fights by its personality, through the original's own table (battleRosterSource BATTLE_PERSONALITY_POLICY_PROFILE:
-  // 任性 急躁 大膽 special first, 悠閒 冷靜 support first, the rest normal). The player's own choices still come first: the
-  // match pick, a ranch drill, then the saved plan. The cage habit (CAGE_ECO) no longer overrides the personality.
+  // 任性 急躁 大膽 special first, 悠閒 冷靜 support first, the rest normal).
+  // an explicit ranch drill can shape the AI before a match.
   function personalityBattlePlan(instanceId){
     const p=raisingNativeProfile(instanceId)?.fields?.['018'];
     return Number.isInteger(p)&&p>=0&&p<BATTLE_PERSONALITY_POLICY_PROFILE.length?BATTLE_PERSONALITY_POLICY_PROFILE[p]:BATTLE_TACTIC_DEFAULT;
   }
   function effectiveBattleTactic(instanceId){
-    const tendency=trainingTendencies[instanceId]??null;
-    return resolveEffectiveBattleTactic({
-      manualTactic:matchTacticOverrides.has(instanceId)?matchTacticOverrides.get(instanceId):null,
-      trainingTendency:realtime&&tendency?.source!=='RANCH_DRILL'?null:tendency,
-      legacyTactic:Object.hasOwn(battleTactics,instanceId)?battleTactics[instanceId]:null,
-      defaultTactic:realtime?personalityBattlePlan(instanceId):BATTLE_TACTIC_DEFAULT
-    });
+    const habit = trainingTendencies[instanceId];
+    const training = !realtime || habit?.source === 'RANCH_DRILL' ? tendencyToTactic(habit) : null;
+    return training ?? (realtime ? personalityBattlePlan(instanceId) : BATTLE_TACTIC_DEFAULT);
   }
   function shapePartnerTendencyFromCage(instanceId,cageDefinitionIndex){
     const current=trainingTendencies[instanceId];
@@ -2642,7 +2635,7 @@ export function createChampionshipStandaloneApp({
     freeBattleMenu=saved.progression.freeBattleMenu??null;
     battleTactics=normalizeBattleTactics(saved.progression.battleTactics);
     trainingTendencies=normalizePartnerTendencies(saved.progression.trainingTendencies);
-    matchTacticOverrides.clear();
+
     initializeNativeRaisingHome({tutorialBoundary});
     selectedDatabaseSpeciesIndex = null;
     resetExpedition();
@@ -2899,7 +2892,7 @@ export function createChampionshipStandaloneApp({
       nativeOpening=opening;
       cyberGacha=grantGachaWelcome(null).state;
       burstEvolution=withBurstMigrated(createBurstEvolutionState());
-      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};matchTacticOverrides.clear();
+      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};
       tutorialBaseline=null;tutorialPendingOpening=null;tutorialOfferEligible=opening!==null;
       registeredSpeciesValue = Object.freeze([]);
       battleEconomy = createBattleEconomyState();
@@ -5072,19 +5065,14 @@ export function createChampionshipStandaloneApp({
     getPartnerPersonality(instanceId){const p=raisingNativeProfile(instanceId)?.fields?.['018'];return Number.isInteger(p)?p:null;},
     /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
     getPartnerTrainingPoints(instanceId){const fields=raisingNativeProfile(instanceId)?.fields;return fields?partnerTrainingPoints(fields):null;},
-    /**
-     * UNIFIED_MOVES_20261118: the Data Arena moves a partner may learn for the auto battle -- its element pool in the
-     * arena (the moves that fill its arena kit, ultimate included) -- and the one it learned. Local battles only.
-     */
+    /** Old saves may carry one extra arena move in local battles. */
     getArenaMoveLearning(instanceId){
-      const speciesIndex=raisingNativeProfile(instanceId)?.fields?.['000'];
-      const element=RELAY_ROSTER.find(p=>p.speciesIndex===speciesIndex)?.element??null,kit=RELAY_ELEMENT_KITS[element];
-      const options=kit?[...new Set([...kit.moves,kit.ultimate])].filter(id=>arenaMoveRecordIndex(id)!==null):[];
-      return Object.freeze({element,options:Object.freeze(options),learned:learnedArenaMoveOf(syncLevels,instanceId)});
+      return Object.freeze({learned:learnedArenaMoveOf(syncLevels,instanceId)});
     },
-    /** Learn one of those moves (or forget it with null); the learned move joins the partner's moves in local battles. */
+    /** Retire an extra move that was learned before the picker was removed. */
     learnArenaMove(instanceId,moveId){
-      if(moveId!==null&&!this.getArenaMoveLearning(instanceId).options.includes(moveId))return {ok:false,reason:'NOT_LEARNABLE'};
+      if(moveId!==null)return {ok:false,reason:'NOT_LEARNABLE'};
+      if(!learnedArenaMoveOf(syncLevels,instanceId))return {ok:true,learned:null};
       syncLevels=recordLearnedArenaMove(syncState(),instanceId,moveId);savePort.markDirty();publishRaising();
       return {ok:true,learned:learnedArenaMoveOf(syncLevels,instanceId)};
     },
@@ -5953,20 +5941,8 @@ export function createChampionshipStandaloneApp({
 
     getFreeBattleMatches(){return listNativeFreeBattleMatches(freeBattleMenu);},
 
-    /** The partner's effective battle plan: match manual choice > ranch training tendency > legacy battleTactics > default (1). */
+    /** Autonomous AI policy for the current individual. */
     getBattleTactic(instanceId){return effectiveBattleTactic(instanceId);},
-
-    setBattleTactic(instanceId,tactic){
-      requireSession();
-      if(![0,1,2].includes(tactic))return Object.freeze({ok:false,reason:'TACTIC_INVALID'});
-      if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
-      matchTacticOverrides.set(instanceId,tactic);
-      const next={...battleTactics};
-      // On the real-time clock a chosen ノーマルアタック is kept too, so the personality never overrides it.
-      if(tactic===BATTLE_TACTIC_DEFAULT&&!realtime)delete next[instanceId];else next[instanceId]=tactic;
-      battleTactics=normalizeBattleTactics(next);savePort.markDirty();
-      return Object.freeze({ok:true,instanceId,tactic});
-    },
 
     /** Per-individual reversible ranch training tendency (`ENDURANCE` | `SKILL`) or null. */
     getPartnerTrainingTendency(instanceId){
@@ -5980,8 +5956,6 @@ export function createChampionshipStandaloneApp({
         return this.clearPartnerTrainingTendency(instanceId);
       }
       if(!PARTNER_TENDENCY_KINDS.includes(kind))return Object.freeze({ok:false,reason:'TENDENCY_INVALID'});
-      // A new ranch drill takes effect cleanly for this individual without touching any other individual.
-      matchTacticOverrides.delete(instanceId);
       const next={...trainingTendencies,[instanceId]:{kind,source,...(cageEcology?{cageEcology}:{})}};
       trainingTendencies=normalizePartnerTendencies(next);savePort.markDirty();
       return Object.freeze({ok:true,instanceId,tendency:trainingTendencies[instanceId],tactic:effectiveBattleTactic(instanceId)});
@@ -5990,7 +5964,7 @@ export function createChampionshipStandaloneApp({
     clearPartnerTrainingTendency(instanceId){
       requireSession();
       if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
-      matchTacticOverrides.delete(instanceId);
+
       const next={...trainingTendencies};
       delete next[instanceId];
       trainingTendencies=normalizePartnerTendencies(next);savePort.markDirty();

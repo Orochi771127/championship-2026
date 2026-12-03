@@ -149,7 +149,7 @@ export function taxonomyBadge(axis, key, {locale} = {}) {
   label.textContent = taxonomyText(id, {}, locale);
   // Owner 2026-12-01 (「只要用符號來代替…心輝」): a faction shows its logo alone; the name stays for hover and
   // screen readers.
-  if (FACTION_CRESTS[id]) { badge.classList.add('cm-tax-badge--mark'); label.classList.add('cm-tax-sr'); badge.title = label.textContent; }
+  if (FACTION_CRESTS[id] || TAXONOMY_MARKS[id]) { badge.classList.add('cm-tax-badge--mark'); label.classList.add('cm-tax-sr'); badge.title = label.textContent; }
   badge.append(taxonomyGlyph(id), label);
   return badge;
 }

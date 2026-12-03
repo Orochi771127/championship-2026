@@ -181,12 +181,11 @@ test('app: a practice series fights the same partner, reads its plan, pays only 
   const id = app.getRaisingInstances()[0].instanceId;
   assert.equal(app.startTacticPractice('nobody').ok, false);
   assert.equal(app.startTacticPractice(id).ok, true);
-  const plans = [0, 2];
+  const plan = app.getBattleTactic(id);
   let carriedTp = null;
-  for (const [index, plan] of plans.entries()) {
+  for (let index = 0; index < 2; index++) {
     const bout = index + 1;
     assert.equal(app.getTacticPractice().nextBout, bout);
-    assert.equal(app.setBattleTactic(id, plan).ok, true);
     const crystals = app.getJourneyFrame().crystals, bits = app.getShopFrame().bits;
     const party = await app.prepareSparBattle();
     assert.equal(party.ok, true, party.reason);
@@ -222,7 +221,7 @@ test('app: a practice series fights the same partner, reads its plan, pays only 
       if (app.getScreen() !== 'BATTLE_SELECT') app.openBattle();
     } finally { runtime.dispose(); }
   }
-  assert.deepEqual(app.getTacticPractice().series.results.map(r => r.tactic), plans);
+  assert.deepEqual(app.getTacticPractice().series.results.map(r => r.tactic), [plan, plan]);
   assert.equal(app.getTacticPractice().series.instanceId, id);
 });
 

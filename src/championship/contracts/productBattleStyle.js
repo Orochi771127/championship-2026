@@ -11,18 +11,14 @@
 //     slots (+0x12C, +0x130), set at capture from the species' aiPairs by personality. The AI
 //     uses them on the targeted path (state 7): heals, guards, buffs, resistances, revival.
 //
-// Style of one individual (636 non-egg species x personality pairs: 191 / 266 / 179):
-//   SUPPORT  it carries a heal or a revival (special skills 2-7, 28, 29);
-//   SKILL    otherwise its species has two or more SP moves;
-//   ATTACK   otherwise.
-// Evolution can change the style (幼年期 are all ATTACK, 覺醒體 / 究極體 all SKILL), and so can
-// personality, through the special skills it was caught with.
+// Support comes from healing or revival. Guard and haste identify defense and speed specialists.
+// With neither equipped, the species' number of SP moves distinguishes skill users from attackers.
 
 import { deepFreeze } from "./championshipContracts.js";
 import { getBattleCatalogRecord, listMoveRecordsForSpecies } from "../battle/battleCatalogs.js";
 import speciesCatalog from "../../data/championship/catalogs/creature-species.r1.json" with { type: "json" };
 
-export const BATTLE_STYLES = deepFreeze(["ATTACK", "SKILL", "SUPPORT"]);
+export const BATTLE_STYLES = deepFreeze(["ATTACK", "SKILL", "DEFENSE", "SPEED", "SUPPORT"]);
 export const BATTLE_STYLE_EVIDENCE = "OWNER_APPROVED_ADAPTATION";
 
 const HEAL_OR_REVIVE = new Set([2, 3, 4, 5, 6, 7, 28, 29]);
@@ -75,6 +71,10 @@ export function battleStyleOf({ speciesId, specialSkills = [] } = {}) {
   const skills = speciesSkillCount(speciesId);
   if (skills === null) return null;
   if (specialSkills.some((id) => HEAL_OR_REVIVE.has(id))) return "SUPPORT";
+  for (const id of specialSkills) {
+    if (id === 12 || id === 13) return "DEFENSE";
+    if (id === 14 || id === 15) return "SPEED";
+  }
   return skills >= 2 ? "SKILL" : "ATTACK";
 }
 

@@ -4163,3 +4163,26 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-backpack__partners > .cm-backpack__partner[aria-checked="true"] { background: #ffe38a !important; border-color: #b45309 !important; }
 /* Wallet keys keep a 44 px touch target at every width, even for a short figure such as "0" (844x390 landscape). */
 :root body:has(#cm-root) .cm-status-bar[data-screen="RAISING_HOME"] :is(.cm-status-bar__bits, .cm-status-bar__diamond) { min-width: var(--cm-touch); justify-content: center; }
+
+/* The six values and their progress use the bounds of this individual. */
+.cm-digimon-root .cm-digimon-stat[data-group="growth"],
+:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-row="arena-move"] { grid-column: 1 / -1; }
+.cm-digimon-root .cm-digimon-stat[data-group="growth"] { order: 2; }
+.cm-digimon-root .cm-digimon-stat--raise .cm-raise { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr); gap: 12px; }
+.cm-raise__overview, .cm-raise__overview .cm-raise__read { display: grid; justify-items: center; align-content: center; gap: 4px; }
+.cm-raise__overview .cm-raise__hex { width: min(100%, 112px); height: auto; }
+.cm-raise__axis { font: 700 calc(8px * var(--text-scale, 1)) system-ui, sans-serif; fill: #474156; }
+.cm-raise__overview .cm-raise__stage { text-align: center; line-height: 1.35; }
+.cm-growth-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 14px; }
+.cm-growth-stat { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1px 4px; font-variant-numeric: tabular-nums; }
+.cm-growth-stat > span:first-child, .cm-growth-stat small { font-size: .75em; }
+.cm-growth-stat__meter { align-self: center; height: 5px; border-radius: 3px; background: linear-gradient(to right,var(--bar,#3468a0) var(--progress),#e2e6eb var(--progress)); }
+.cm-growth-stat[data-axis="HP"], .cm-growth-stat[data-axis="SPD"] { --bar: #31836a; }
+.cm-growth-stat[data-axis="ATK"] { --bar: #bc5b31; }
+.cm-growth-stat[data-axis="WIS"] { --bar: #8658a0; }
+.cm-species-moves { display: grid; gap: 4px; }
+.cm-species-move { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.cm-species-move small { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.cm-species-move--legacy { border-top: 1px solid #ced4de; padding-top: 4px; }
+.cm-style-chip[data-style="DEFENSE"] { color: #1b537d; background: #d8ecfc; }
+.cm-style-chip[data-style="SPEED"] { color: #205b45; background: #dcf5e8; }
