@@ -2668,11 +2668,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         }
         case "BARRIER_UP":
-          if (elementFx && event.moveId === 'pb-155') break;
           if (purePixelFx) {
-            elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: elementFx.look?.(event.moveId)?.paletteKey ?? "light", piece: "buff-def" });
+            if (event.moveId !== 'pb-155') elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: elementFx.look?.(event.moveId)?.paletteKey ?? "light", piece: "buff-def" });
             break;
           }
+          if (elementFx && event.moveId === 'pb-155') break;
           if (event.casterId === state.player.id) {
             activeGuard = atlas.ready(event.moveId, 'active') ? event : null;
             if (activeGuard) break;
