@@ -519,6 +519,41 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     flashSprite.tint = 0xffffff;
     flashSprite.visible = false;
     container.addChild(shadow, sprite, flashSprite);
+    let wingSprite = null, wingMask = null;
+    function syncSteelWing(strength, facing) {
+      if (strength <= 0) {
+        if (wingSprite) wingSprite.visible = false;
+        return;
+      }
+      if (!wingSprite) {
+        wingSprite = new PIXI.Sprite(sprite.texture);
+        wingMask = new PIXI.Graphics();
+        const grade = new PIXI.ColorMatrixFilter();
+        grade.matrix = [0.40,0.72,0.16,0,0.03, 0.43,0.78,0.17,0,0.04, 0.47,0.82,0.19,0,0.06, 0,0,0,1,0];
+        wingSprite.filters = [grade];
+        container.addChildAt(wingSprite, container.getChildIndex(flashSprite));
+        container.addChild(wingMask);
+        wingSprite.mask = wingMask;
+        wingSprite.once("destroyed", () => grade.destroy());
+      }
+      wingSprite.visible = true;
+      wingSprite.texture = sprite.texture;
+      wingSprite.anchor.copyFrom(sprite.anchor);
+      wingSprite.alpha = strength * sprite.alpha;
+      for (const part of [wingSprite, wingMask]) {
+        part.position.copyFrom(sprite.position);
+        part.scale.copyFrom(sprite.scale);
+        part.rotation = sprite.rotation;
+      }
+      const tex = sprite.texture, trim = tex.trim ?? tex.orig;
+      const cx = trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width;
+      const top = trim.y - sprite.anchor.y * tex.orig.height;
+      const rear = -Math.sign(facing * sprite.scale.x || 1) * trim.width;
+      wingMask.clear().poly([cx-rear*0.13,top+trim.height*0.42, cx+rear*0.22,top+trim.height*0.12,
+        cx+rear*0.49,top+trim.height*0.12, cx+rear*0.45,top+trim.height*0.48,
+        cx+rear*0.07,top+trim.height*0.72, cx-rear*0.15,top+trim.height*0.65]).fill(0xffffff);
+    }
+
     // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
     let auraGrade = null;
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
@@ -584,6 +619,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (body.burrowed) {
           sprite.visible = false;
           flashSprite.visible = false;
+          if (wingSprite) wingSprite.visible = false;
           shadow.visible = false;
           if (healthGfx) healthGfx.visible = false;
           return;
@@ -635,7 +671,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             const plan=refPlan&&stagedCue?.pose?{...refPlan,...stagedCue.pose}:refPlan;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
-            reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
+            if (stagedCue?.stationaryPose && event.type !== 'CAST_INTERRUPTED') {
+              reviewedArena.observe({type:'CAST_INTERRUPTED',actionId:event.actionId});
+            } else reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
           // 3v3 trial: every landed strike of a claw combo swings again from the release key.
           const beat = comboBeats.get(body.id);
@@ -655,7 +693,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             completeMove:state.relayRules==='pb', hitTime:hitTimes.get(body.id),
             sustainActionId:body.lunge?.actionId ?? (event?.type === 'CAST_RELEASE' &&
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
-              attack:seq===DATA_ARENA_SEQUENCES.ATTACK,castId:body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
+              attack:seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
             moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,
             hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey)});
           reviewedSample=sample;
@@ -725,7 +763,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         let actionHop = 0;
         let actionAlphaMult = 1;
         let scriptTint = null;
-        let windupSheen = 0;
+        let windupSheen = 0, silverWing = 0;
         // 2026-11-27 blind review: an authored source pose still moves its body (pull back, hurl,
         // chop); only its squash and lean are halved so the drawn pose keeps its shape.
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
@@ -842,6 +880,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const p = clamp(Math.max(sa.anticipation ?? 0, (state.time - sa.startedAt) / Math.max(0.01, sa.windup)), 0, 1), e = p * p * (3 - 2 * p), w = cue.windup ?? {};
               if (w.tint) scriptTint = w.tint;
               if (w.tintTo) scriptTint = mixColor(0xffffff, w.tintTo, e);
+              if (w.silverWing) silverWing = e;
               if (w.sheen) windupSheen = w.sheen * (0.3 + 0.7 * Math.sin(p * Math.PI * 2) ** 2);
               if (w.shake) sprite.x += Math.sin(elapsed * 95) * w.shake * (0.4 + 0.6 * e);
               if (w.sway) { const sw = Math.sin(elapsed * TAU / (w.sway.every ?? 0.4)); actionTilt += sw * (w.sway.tilt ?? 0.15); sprite.x += sw * (w.sway.shift ?? 0); }
@@ -932,6 +971,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 }
               } else {
                 const q = clamp((stage.startLeft - body.lunge.left) / stage.dashTotal, 0, 1);
+                if (d.silverWing) silverWing = 1;
                 if (d.tint) scriptTint = d.tint;
                 if (d.hide && !pending && !body.lunge.combo) actionAlphaMult = 0;
                 if (d.low && !pending) low(d.low);
@@ -943,7 +983,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 } else if (d.lean) actionTilt = sDir * d.lean;
                 if (d.flip) actionTilt = sDir * Math.PI * 2 * d.flip * q;
                 // Height through the dash: the windup hop carried down, a leap arc, a downward swoop, or a dive from a height.
-                stage.lift = stage.liftStart * (1 - q) + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0)
+                const descent = d.landAt ? clamp(q / d.landAt, 0, 1) : q;
+                stage.lift = stage.liftStart * (1 - descent) + (d.glide ?? 0) * descent + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0)
                   + (d.bob ? Math.abs(Math.sin(Math.PI * d.bob.count * q)) * d.bob.height : 0);
                 if (d.curveY) { stage.offY = Math.sin(Math.PI * q) * d.curveY; sprite.y += stage.offY; }
                 sprite.y -= stage.lift; actionHop += Math.max(0, stage.lift);
@@ -1184,8 +1225,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
         sprite.alpha = alpha * actionAlphaMult;
+        if (wingSprite || silverWing) syncSteelWing(impactFlashTimer > 0 ? 0 : silverWing, facing);
         const blinkBright = hurtLeft > 0 && Math.floor(hurtLeft / 0.055) % 2 === 0;
         // Slowed (Owner 2026-12-01: the frozen-gauge icon read as nothing): the body itself turns frost blue.
+        if ((body.soundShiverUntil ?? 0) > state.time && !reducedMotion) {
+          const beat = Math.sin((body.soundShiverUntil - state.time) * TAU / 0.105);
+          sprite.x += 2.6 * beat;
+          windupSheen = Math.max(windupSheen, 0.64 * Math.max(0, beat));
+        }
         const restTint = scriptTint ?? ((body.slow ?? 0) > 0 ? 0xbfe6ff : 0xffffff);
         sprite.tint = (flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
         const hurtFlash = flash > 0.10 || blinkBright;
@@ -1487,7 +1534,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // outline. Spawns at one spot within 200 ms step (±14, -18) so none overlap.
   const numbers = [], numberPool = [], wordPool = [];
   const recentSpawns = [];
-  const WORD_TONES = Object.freeze({ dodge: 0x9fe8ff, good: 0x8dffb0, warn: 0xffd6a0, chain: 0xffcf8a, crit: 0xffd34d, info: 0xeaf6ff });
+  const WORD_TONES = Object.freeze({ dodge: 0x9fe8ff, good: 0x8dffb0, warn: 0xffd6a0, chain: 0xffcf8a, crit: 0xffd34d, info: 0xeaf6ff, statUp: 0xff9a68, statSpeed: 0x78ccff, statDown: 0xff8682 });
   function stackOffset(x, y) {
     while (recentSpawns.length && elapsed - recentSpawns[0].at > 0.2) recentSpawns.shift();
     const near = recentSpawns.filter((spawn) => Math.hypot(spawn.x - x, spawn.y - y) < 56).length;
@@ -2082,7 +2129,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
           if (event.actionId != null) { releasedActions.set(event.actionId, lastRelease[event.team === 'player' ? 'player' : 'rival']); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
         } else if (event.type === 'ZONE_PLACED') {
-          if (event.vortexLift) {
+          if (pbMoveBody(event.moveId)?.scriptedGround) {
+            // The placed zone stays at its aim point even when its intended recipient walks away.
+            elementFx.release({ x: event.x, y: event.y, moveId: event.moveId, foe: () => ({ x: event.x, y: event.y, footY: event.y }) });
+          } else if (event.vortexLift) {
             if (event.moveId === 'iceCage' || event.moveId === 'vineSnare') {
               elementFx.psychicCage?.({ x: event.x, y: event.y, moveId: event.moveId, mode: 'cage', durationSec: event.delay ?? 1.05, radius: event.radius ?? 118 });
             } else {
@@ -2185,13 +2235,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RETURN_STRIKE_READY":
           floatText(event.x, event.y - 80, t("fct.counter"), "crit");
           break;
+        case "METAL_SOUND_CONTACT":
+          if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
+          break;
         case "STAT_BUFF":
           if (!pbMoveBody(event.moveId)) {
             if (purePixelFx) elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: "light", piece: "buff-atk" });
             else { ring(event.x, event.y, 92, 0xffe066, 0.46); ring(event.x, event.y - 12, 62, 0xffffff, 0.32); burst(event.x, event.y - 18, { count: 16, speed: 200, tint: 0xffe066, gravity: -220, life: 0.55 }); }
           }
           // Only when a stat really rose (a staged move with no stat change shows no rise text).
-          if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
+          if (event.moveId === "pb-251" && (event.gain?.atk || event.gain?.spd)) {
+            if (event.gain.atk) floatText(event.x,event.y-125,t("fct.attackRose"),"statUp");
+            if (event.gain.spd) floatText(event.x,event.y-73,t("fct.speedRoseSharply"),"statSpeed");
+          } else if (event.moveId === "pb-178" && event.gain?.atk) floatText(event.x,event.y-82,t("fct.attackRose"),"statUp");
+          else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
           if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
@@ -2619,7 +2676,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           for (let i = 0; i < 3; i++) ring(event.x, event.y, event.radius * (0.6 + i * 0.25), state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xc8f4ff : event.effect === "SLOW" ? 0x5fd8c8 : 0xff8a3c, 0.4 + i * 0.12);
           burst(event.x, event.y - 20, { count: 24, speed: 380, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : 0xffb070, texture: textures.shard, scale: 1.8, gravity: 200, life: 0.7 }); camera.addTrauma(0.5);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y - 20, relayLook(event.moveId, event.team)); break;
-        case "ZONE_BURST": if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y,
+        case "ZONE_BURST": if (pbMoveBody(event.moveId)?.scriptedGround) break;
+          if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y,
           0, event.radius, 0, true, true)) { camera.addTrauma(0.18); break; }
           if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event) })) { camera.addTrauma(0.18); break; }
           ring(event.x, event.y, event.radius, event.team === "player" ? 0x6ff7ff : 0xff5a3c, 0.35);
@@ -3807,7 +3865,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // Active Buff Aura ring at feet when atkStage or spdStage > 0
         if ((body.atkStage ?? 0) > 0 || (body.spdStage ?? 0) > 0) {
           const pulse = 0.5 + 0.3 * Math.sin(elapsed * 7);
-          g.ellipse(body.x, body.y + 4, 32, 14).stroke({ color: 0xffe066, width: 2.5, alpha: 0.55 + 0.25 * pulse });
+          g.ellipse(body.x, body.y + 4, 32, 14).stroke({ color: body.gearAura ? 0x60b8f7 : 0xffe066, width: 2.5, alpha: 0.55 + 0.25 * pulse });
         }
         // Telekinetic levitation psychic aura around suspended target
         if ((body.tkHeld ?? 0) > 0 && (body.airZ ?? 0) > 4) {
