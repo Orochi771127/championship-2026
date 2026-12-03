@@ -240,6 +240,16 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-014': Object.freeze({ type: 'NOVA', windup: 0.48, damage: 0, veilSeconds: 12 }),
+  'pb-016': Object.freeze({ type: 'ZONE', windup: 0.43, delay: 0.34, radius: 80, range: 540, effect: 'NONE',
+    noLaunch: true, zoneHits: 1, hurtBeforeCast: 2, impactFrame: 'white' }),
+  'pb-022': Object.freeze({ type: 'ZONE', windup: 0.54, delay: 0.21, radius: 480, range: 640, effect: 'NONE',
+    noLaunch: true, zoneHits: 6, pulseInterval: 0.39, freezeChance: 0.10 }),
+  'pb-113': Object.freeze({ type: 'ZONE', windup: 0.27, delay: 0.53, radius: 100, range: 480, effect: 'NONE',
+    secondPulse: Object.freeze({ delay: 1.18, share: 0.06 }), noLaunch: true, effectiveOnWater: true, freezeChance: 0.10, freezeSeconds: 3.9, impactFrame: 'white' }),
+  'pb-125': Object.freeze({ type: 'NOVA', windup: 0.64, damage: 0, summonHail: true }),
+  'pb-143': Object.freeze({ type: 'BOLT', windup: 0.16, range: 540, radius: 9, speed: 9000, beamSeconds: 0.71,
+    beamTick: 0.18, beamKnock: 0, freezeChance: 0.15 }),
   'pb-281': Object.freeze({ type: 'BLINK', windup: 0.12, range: 360, distance: 360, shadowStep: true, ambush: true, knockback: 38 }),
   'pb-292': Object.freeze({ type: 'NOVA', windup: 0.62, range: 525, radius: 0, damage: 0, taunt: true }),
   'pb-294': Object.freeze({ type: 'LUNGE', windup: 0.22, speed: 570, distance: 260, width: 54, singleDash: true,

@@ -166,11 +166,23 @@ const intersects=(a,b)=>a&&b&&Math.min(a.right,b.right)-Math.max(a.x,b.x)>1&&Mat
     if(g.hint)assert.ok(!intersects(g.hint,g.parts.matches),'Hint clears floating title notice');
     await page.screenshot({path:path.join(out,`mounted-hint-430-matches-${matches}.png`)});
    }
-   const actor=await page.locator('.int-rh2-field-host').evaluate(h=>{const p=JSON.parse(h.dataset.residentScreenPositions||'[]').find(p=>p.x>0&&p.x<h.clientWidth&&p.bodyTop>60&&p.footY<h.clientHeight-90);return p?{x:p.x,y:(p.bodyTop+p.footY)/2}:null;});
-   assert.ok(actor,'Mounted overlap evidence requires a visible resident');
-   // The 3D ranch draws under the Pixi field, so the resident is clicked where it stands on screen (the top canvas takes it).
-   {const box=await page.locator('.int-rh2-field-host').boundingBox();await page.mouse.click(box.x+actor.x,box.y+actor.y);}
-   await page.locator('.int-rh2-companion[data-open="true"]').waitFor({state:'visible'});
+   // A scheduled title-match letter blocks the field until the player acknowledges it.
+   // Read the moving resident's current position again after dismissing any letter.
+   const card=page.locator('.int-rh2-companion[data-open="true"]');
+   const mailAck=page.locator('.int-rh2-letter__ack:visible');
+   const host=page.locator('.int-rh2-field-host');
+   const selectDeadline=Date.now()+15000;
+   while(!await card.isVisible()&&Date.now()<selectDeadline){
+    if(await mailAck.isVisible()){await mailAck.click();continue;}
+    const point=await host.evaluate(h=>{
+     const p=JSON.parse(h.dataset.residentScreenPositions||'[]').find(p=>p.x>0&&p.x<h.clientWidth&&p.bodyTop>60&&p.footY<h.clientHeight-90);
+     if(!p)return null;
+     const box=h.getBoundingClientRect();return {x:box.left+p.x,y:box.top+(p.bodyTop+p.footY)/2};
+    });
+    if(point)await page.mouse.click(point.x,point.y);
+    await page.waitForTimeout(150);
+   }
+   assert.ok(await card.isVisible(),'A visible resident must open its partner card after pending letters are acknowledged');
    for(const width of [320,390,430,568,844]){
     await page.setViewportSize({width,height:width>=568?320:932});await page.waitForTimeout(500);let walletAnchor;
     for(const matches of [0,1,0]){

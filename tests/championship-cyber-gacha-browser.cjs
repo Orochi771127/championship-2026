@@ -71,11 +71,11 @@ function emojiHits([selectors, source]) {
     await page.waitForTimeout(400);
     const dock = await page.evaluate(() => {
       const key = document.querySelector('[data-quick-id="shop"]');
-      const label = key.querySelector(".cm-toolbar__entry-label").getBoundingClientRect();
+      const icon = key.querySelector(".cm-toolbar__entry-glyph").getBoundingClientRect();
       const badge = key.querySelector(".cm-gacha-dock-badge").getBoundingClientRect();
-      return { overlap: !(badge.left >= label.right || badge.right <= label.left || badge.top >= label.bottom || badge.bottom <= label.top), text: key.querySelector(".cm-gacha-dock-badge").textContent };
+      return { overlap: !(badge.left >= icon.right || badge.right <= icon.left || badge.top >= icon.bottom || badge.bottom <= icon.top), text: key.querySelector(".cm-gacha-dock-badge").textContent };
     });
-    assert.equal(dock.overlap, false, "the dock badge never covers the Shop label");
+    assert.equal(dock.overlap, false, "the dock badge never covers the Shop icon");
     assert.doesNotMatch(dock.text, new RegExp(EMOJI, "u"), "the dock badge is the ticket picture and a number");
     await shot("00-ranch-dock.png");
 

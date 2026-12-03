@@ -272,9 +272,9 @@ body[data-tool="hand"]:has(.int-rh2-companion[data-open="true"][data-placement="
 .int-rh2-companion__boost { grid-area: boost; min-height: 40px; padding: 6px 14px; border: 2px solid #14141f; border-radius: 999px;
   background: #ffd23f; color: #14141f; font: inherit; font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; box-shadow: 0 3px 0 #14141f; cursor: pointer; }
 .int-rh2-companion__boost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-/* A four-point spark drawn in CSS (no system emoji, no image URL). */
-.int-rh2-companion__boost-icon { width: 16px; height: 16px; flex: none; background: #14141f;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.int-rh2-companion__boost .cm-toolbar__entry-glyph,
+.int-rh2-discoveries .cm-toolbar__entry-glyph { display: inline-flex; width: 23px; height: 23px; flex: none; }
+.int-rh2-companion__boost svg, .int-rh2-discoveries svg { width: 100%; height: 100%; }
 .int-rh2-companion__boost:active { transform: translateY(2px); box-shadow: 0 1px 0 #14141f; }
 .int-rh2-companion__boost[hidden] { display: none; }
 /* The encyclopedia thumbnail is painted art, not pixels: smooth it and let it fill the well. */
@@ -410,7 +410,7 @@ body[data-tool="hand"]:has(.int-rh2-companion[data-open="true"][data-placement="
   text-align: right;
   text-shadow: 0 1px 1px color-mix(in srgb, var(--c-ground) 50%, transparent);
 }
-.int-rh2-companion > .int-rh2-vitals { grid-area: vitals; }
+.int-rh2-companion > .int-rh2-vitals { grid-area: vitals; grid-template-columns: repeat(2, auto minmax(0, 1fr)); }
 /* Light themes: the meter fills are tints with a solid base line, so the
    dark numbers read over the filled part and the empty track alike. */
 :root:is([data-theme="clear"], [data-theme="warm"]) .int-rh2-vitals__bar::before {
@@ -432,7 +432,7 @@ body[data-tool="hand"]:has(.int-rh2-companion[data-open="true"][data-placement="
 }
 /* The card shows HP and TP; AP (the original's constant bar) and the record
    live in the detail sheet. Capacity is a value, not a meter. */
-.int-rh2-companion .int-rh2-vitals > [data-stat="ap"] { display: none; }
+.int-rh2-companion .int-rh2-vitals > :is([data-stat="ap"], [data-stat="capacity"]) { display: none; }
 .int-rh2-vitals > dd[data-stat="capacity"] .int-rh2-vitals__bar { height: auto; overflow: visible; background: transparent; }
 .int-rh2-vitals > dd[data-stat="capacity"] .int-rh2-vitals__bar::before { display: none; }
 .int-rh2-vitals > dd[data-stat="capacity"] .int-rh2-vitals__num { padding: 0; color: var(--c-text-2); text-shadow: none; white-space: nowrap; }
@@ -874,6 +874,7 @@ body[data-desktop-raising] .int-rh2-companion__name { white-space: normal; overf
 
 /* A quiet journal entry clear of the status bar; no countdown or expiry. */
 .int-rh2-discoveries {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
   position:absolute;top:calc(60px + env(safe-area-inset-top));right:12px;z-index:12;
   min-height:44px;padding:8px 14px;border:1px solid #b9cbb5;border-radius:14px;
   background:#f6faedee;color:#304b3d;font-family:inherit;font-size:calc(14px * var(--text-scale, 1));font-weight:600;line-height:1.25;

@@ -539,3 +539,18 @@
   color: #14141f; font: inherit; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 1.5; cursor: pointer; box-shadow: 0 2px 0 #14141f; touch-action: manipulation; }
 .cm-vs2-hud__chrono[hidden] { display: none; }
 .cm-vs2-hud__chrono:active { transform: translateY(1px); box-shadow: 0 1px 0 #14141f; }
+
+/* The icon-only ranch key keeps its ticket count in the corner. */
+:root body .cm-toolbar .cm-toolbar__quick-entry[data-quick-id="shop"] > .cm-gacha-dock-badge,
+:root body .cm-toolbar .cm-toolbar__entry[data-glyph="destination"][data-entry-id="shop"] > .cm-gacha-dock-badge {
+  top: 1px; right: 1px; translate: none; height: calc(15px * var(--text-scale, 1)); padding: 0 3px; font-size: calc(10px * var(--text-scale, 1)); line-height: 1;
+}
+.cm-toolbar [data-glyph="destination"] > .cm-gacha-dock-badge .cm-gacha-dock-badge__icon { display: none; }
+:root:root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="destination"][data-entry-id="shop"][data-gacha-tickets] { padding-inline: 4px; }
+
+body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"][data-gacha-tickets]:not([data-gacha-tickets="0"]) {
+  grid-template-columns: 30px max-content; justify-content: center; align-items: center; column-gap: 2px; padding-inline: 4px;
+}
+body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry[data-quick-id="shop"] > .cm-gacha-dock-badge {
+  position: static; align-self: start;
+}

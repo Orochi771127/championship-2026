@@ -1,3 +1,4 @@
+import {menuEntryGlyph} from '../src/championship/app/ui/menuEntryGlyphs.js';
 import {mountRanchDiscoveryJournal} from '../src/championship/app/ranchDiscoveryJournal.js';
 import {mountRanchStoryBadge} from '../src/championship/app/ranchStoryBadge.js';
 import { createTransientHint, consumeRaisingHintDuration, TOOL_HINT_MS } from '../src/championship/app/transientHint.js';
@@ -334,7 +335,7 @@ class Element extends EventTarget {
 test("the evolution reveal plays once, after the native sequence ends and nothing else owns the screen", async () => {
   const document = { createElement: (tag) => new Element(tag, document) };
   const ceremonies = [];
-  const context = vm.createContext({mountRanchDiscoveryJournal,mountRanchStoryBadge,originalCageLocationArt:()=>null,createTransientHint, consumeRaisingHintDuration, TOOL_HINT_MS, document, Date, console, setTimeout, clearTimeout, productFormText, getLocale, getProductExtension,
+  const context = vm.createContext({menuEntryGlyph,mountRanchDiscoveryJournal,mountRanchStoryBadge,originalCageLocationArt:()=>null,createTransientHint, consumeRaisingHintDuration, TOOL_HINT_MS, document, Date, console, setTimeout, clearTimeout, productFormText, getLocale, getProductExtension,
     setText: (node, text) => { node.textContent = text; }, setLabel: (node, key, text) => node.setAttribute(key, text), uiText: (s, p = {}) => Object.entries(p).reduce((t, [k, v]) => t.replace(`{${k}}`, v), String(s)), retranslate: () => {},
     isNativeRanchLayout: () => true, assembledHudArt: () => null, prefersReducedMotion: () => false, speciesName, raisingMessageText: () => "", raisingMessageSender: () => "", downloadSaveBackup: () => ({ key: "ok" }),
     playCeremony: (options) => { const run = { options, disposed: false, dispose() { this.disposed = true; } }; ceremonies.push(run); return run; },
@@ -367,7 +368,7 @@ test("the evolution reveal plays once, after the native sequence ends and nothin
 test("the arcade evolution takes only its own stats, never the previous message, and replaces the reveal", async () => {
   const document = { createElement: (tag) => new Element(tag, document) };
   const ceremonies = [];
-  const context = vm.createContext({mountRanchDiscoveryJournal,mountRanchStoryBadge,originalCageLocationArt:()=>null,createTransientHint, consumeRaisingHintDuration, TOOL_HINT_MS, document, Date, console, setTimeout, clearTimeout, productFormText, getLocale, getProductExtension,
+  const context = vm.createContext({menuEntryGlyph,mountRanchDiscoveryJournal,mountRanchStoryBadge,originalCageLocationArt:()=>null,createTransientHint, consumeRaisingHintDuration, TOOL_HINT_MS, document, Date, console, setTimeout, clearTimeout, productFormText, getLocale, getProductExtension,
     setText: (node, text) => { node.textContent = text; }, setLabel: (node, key, text) => node.setAttribute(key, text), uiText: (s, p = {}) => Object.entries(p).reduce((t, [k, v]) => t.replace(`{${k}}`, v), String(s)), retranslate: () => {},
     isNativeRanchLayout: () => true, assembledHudArt: () => null, prefersReducedMotion: () => false, speciesName, raisingMessageText: () => "", raisingMessageSender: () => "", downloadSaveBackup: () => ({ key: "ok" }),
     playCeremony: (options) => { const run = { options, disposed: false, dispose() { this.disposed = true; } }; ceremonies.push(run); return run; },

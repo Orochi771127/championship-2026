@@ -10,6 +10,20 @@ const INK = 'stroke="#14141f" stroke-linejoin="round" stroke-linecap="round"';
 
 // Cards: full-colour 32 px pictures in the same corner as the medal board.
 const BADGES = Object.freeze({
+  // Display case and red field guide are distinct from the leather exploration journal.
+  medals: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <rect x="2" y="5" width="28" height="22" rx="3" fill="#bf8044"/><rect x="5" y="8" width="22" height="16" rx="1.5" fill="#36465e"/>
+    <path d="m7 9 2 6 3-2 2 2 1-6" fill="#f58780"/><path d="m18 9 1 6 2-2 3 2 2-6" fill="#58bcdf"/>
+    <circle cx="11" cy="17.7" r="4.1" fill="#ffd23f"/><circle cx="22" cy="17.7" r="3.8" fill="#bbd0e0"/>
+    <path d="m9.4 16.7 1.4-1.4m9.6 1.4 1.2-1.2" stroke="#fff4d3" stroke-width="1.2"/>
+  </svg>`,
+  database: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <path d="m5 6 18-3 4 2v23L9 30l-4-3z" fill="#a8373f"/>
+    <path d="m7 6 17-2 2 1-16 2.8z" fill="#fff2ce"/><path d="m9 8 17-2v21l-17 2z" fill="#df5556"/>
+    <path d="M7 8v18" stroke="#f48d67"/><path d="m21 4.5 2-.3v4.7L22 8l-1 1z" fill="#49a9ca"/>
+    <path d="M12 13q2.6-1.3 5.2.8 2.4-2.8 5.3-2v7.1q-2.8-.6-5.3 1.9-2.5-1.7-5.2-.9z" fill="#ffd769"/>
+    <path d="M17.2 14v6" stroke="#9b591e" stroke-width="1"/>
+  </svg>`,
   // A tactical explorer pack: flap, buckle, front pocket and side straps.
   backpack: `<svg viewBox="0 0 32 32" aria-hidden="true">
     <path d="M11.2 9V7.4a4.8 4.8 0 0 1 9.6 0V9h-2.5V7.5a2.3 2.3 0 0 0-4.6 0V9z" fill="#8a4b1f" ${INK} stroke-width="1.5"/>
@@ -50,27 +64,99 @@ const BADGES = Object.freeze({
   </svg>`
 });
 
-// Session keys: one-colour 24 px line marks drawn in the key's text colour.
-const LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-const PREFIXES = Object.freeze({
-  friends: `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINE}><circle cx="9" cy="8.5" r="3.2"/><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"/><circle cx="16.6" cy="9.4" r="2.6"/><path d="M15.4 14.4a4.8 4.8 0 0 1 5.6 4.6"/></svg>`,
-  account: `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINE}><path d="M7 18.5h10.2a4 4 0 0 0 .5-8 5.6 5.6 0 0 0-10.8 1.4A3.4 3.4 0 0 0 7 18.5z"/><path d="M12 16v-5.2M9.8 13l2.2-2.2 2.2 2.2"/></svg>`,
-  help: `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINE}><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4"/><path d="M12 17.2v.1"/></svg>`,
-  settings: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="butt"><circle cx="12" cy="12" r="7.4" stroke-width="3" stroke-dasharray="2.6 3.2"/><circle cx="12" cy="12" r="5.4" stroke-width="2"/><circle cx="12" cy="12" r="1.8" stroke-width="2"/></svg>`,
-  saveQuit: `<svg viewBox="0 0 24 24" aria-hidden="true" ${LINE}><path d="M4.5 5.6a1.1 1.1 0 0 1 1.1-1.1h9.6l3.3 3.3v4.4"/><path d="M4.5 5.6v12.8a1.1 1.1 0 0 0 1.1 1.1h6.6"/><path d="M8 4.5v4.2h6V4.5"/><path d="M15.6 17h5.4M18.8 14.6l2.4 2.4-2.4 2.4"/></svg>`
+// The menu and the ranch's four quick keys use the same destination pictures.
+const DESTINATIONS = Object.freeze({
+  hunt: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} fill="none">
+    <path d="M12 20C4 22 2 16 5 11 9 4 23 1 27 6c5 7-6 17-15 14-4 1-6 5-2 7 5 3 10-5 16 0" stroke-width="4.8"/>
+    <path d="M12 20C4 22 2 16 5 11 9 4 23 1 27 6c5 7-6 17-15 14-4 1-6 5-2 7 5 3 10-5 16 0" stroke="#e9b66c" stroke-width="2.4"/>
+    <path d="m10 18 4-1 2 4-4 2z" fill="#c68b4b" stroke-width="1.45"/>
+    <path d="m6.5 10 1 1m8-6 .8 1.2m9.7 3 1.1.7m-7.6 7.6.7 1.1m-8 .4 1 2" stroke="#fff0bf" stroke-width="1.2"/>
+  </svg>`,
+  battle: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.65">
+    <path d="m3 3 6 2 15 16-3 3L5 8z" fill="#9cc4df"/><path d="m18 23 5-5 2 2-5 5zm4 2 3-3 5 5-3 3z" fill="#eca751"/>
+    <path d="m29 2-2 7-16 16-4-4L23 5z" fill="#a6dfed"/><path d="M10 21 25 6" stroke="#efffff" stroke-width="1.2"/>
+    <path d="m6 18 8 8-2 2-8-8z" fill="#ffd23f"/><path d="m8 23 3 3-5 5-3-3z" fill="#ce6d57"/>
+  </svg>`,
+  shop: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.65">
+    <path d="M5 12h22v16H5z" fill="#f1ba71"/><path d="M9 16h7v7H9z" fill="#a3dfed"/><path d="M19 16h5v12h-5z" fill="#98643e"/>
+    <path d="M6 5h20l4 7q0 4-4 4-2 0-3-2-3 4-6 0-3 4-6 0-3 3-5 1-4 0-4-3z" fill="#ef7271"/>
+    <path d="m11 6 3-.1-.5 6q0 2-2.5 2-2 0-2-2zm8 0h3l1.7 6q0 2-2 2.3-2.8-.3-2.7-2.3z" fill="#fff3d6" stroke="none"/>
+    <path d="M3 28h26v2H3z" fill="#a77843"/>
+  </svg>`
 });
+
+// System controls use the same coloured faces, ink edges and small highlights as the field notebook.
+const PREFIXES = Object.freeze({
+  friends: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path fill="#fac663" d="M16 26v-3a7 7 0 0 1 14 0v3z"/><circle fill="#f6ba89" cx="23" cy="11" r="5"/>
+    <path fill="#58b5e7" d="M2 28v-3a10 10 0 0 1 20 0v3z"/><circle fill="#ffe0ac" cx="12" cy="10" r="6.4"/>
+    <path fill="#fff3d6" d="m8 18 4 4 4-4"/><path stroke="#c4efff" d="M5.5 25q.5-3 2-4"/>
+  </svg>`,
+  account: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path fill="#79ccea" d="M7 24c-7 0-7-10-.4-11C8 4 20 3 23.5 12c8-.5 9 12 .4 12z"/>
+    <path fill="none" stroke="#d9faff" d="M10 12q2-5 7-4.2"/><path fill="#ffcf54" d="m16 12 6.2 6.5H19v8h-6v-8H9.8z"/>
+  </svg>`,
+  help: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path fill="#ffe6ac" d="M5 5h19q3 0 3 3v20H7q-3 0-3-3V7z"/><path fill="#a685ed" d="M5 4h19v20H8q-3 0-4 3V6z"/>
+    <path stroke="#7053aa" d="M8 5v16"/><path fill="none" stroke="#fff3d6" stroke-width="2.6" d="M12 10q0-3 3.6-3 4 0 3.6 3.5c-.2 2.1-3.5 2.5-3.5 5M15.7 19h.1"/>
+  </svg>`,
+  settings: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path fill="#9b83d8" d="m13 2 6 .1 1 3.7 3 .9 3-2 3.4 4.6-2.5 3 1 3.4 3 1-.9 5.5-4 .3-2.4 2.5.2 3.6-5.2 2-2.1-3-3.6-.1-2.4 2.8-5-2.6.7-3.8-2.1-2.7-3.5-.6-.4-5.5 3.6-1.1 1.1-3-2.1-3 3.6-4.2 3.5 1.8 2.5-1z"/>
+    <circle fill="#f4d783" cx="16" cy="16" r="7.7"/><circle fill="#554472" cx="16" cy="16" r="3.5"/>
+    <path fill="none" stroke="#fff3d6" d="M11.2 12q1.5-2 4-2.3"/>
+  </svg>`,
+  saveQuit: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path fill="#ec816e" d="M4 4h17l5 5v17H4z"/><path fill="#fff1cd" d="M8 4h11v8H8zM8 18h10v8H8z"/>
+    <path fill="#7195b6" d="M15 5h2v5h-2z"/><path fill="#ffcf54" d="M17 18h6v-4l7 7-7 7v-4h-6z"/>
+  </svg>`
+});
+
+const MENU_EXTRA_ART = Object.freeze({
+  facebook: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <path d="M6 4h20v24H8q-4 0-4-4V7z" fill="#69b4ed"/><path d="M8 24h18v4H8q-4-2 0-4z" fill="#ffedcd"/>
+    <path d="M9 5v16" stroke="#2979b4"/><path d="M13 9h9m-9 4h6" stroke="#d7f4ff"/>
+  </svg>`,
+  x: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <path d="M3 6h26v16H14l-7 6v-6H3z" fill="#95d6ea"/><path d="M8 11h16m-16 5h10" stroke="#336589"/>
+  </svg>`,
+  bahamut: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <path d="M17 2q2 9 7 12l1-5q10 20-8 21Q1 30 4 17q1-4 6-9l1 7q5-6 6-13z" fill="#ed7b3a"/>
+    <path d="M16 13q0 5 5 9 2 6-5 7-8-1-5-7z" fill="#ffcf56"/>
+  </svg>`,
+  waiting: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <path d="M7 4h18q0 7-7 11v2q7 5 7 11H7q0-6 7-11v-2Q7 11 7 4z" fill="#c1ebef"/>
+    <path d="M11 8h10l-5 5zm-1 18 6-7 6 7z" fill="#ffd23f"/><path d="M5 3h22M5 29h22" stroke-width="3"/>
+  </svg>`,
+  card: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
+    <rect x="2" y="6" width="28" height="21" rx="3" fill="#ffe4a2"/><path d="M3 11h26" stroke="#a57736"/>
+    <circle cx="11" cy="16" r="2.6" fill="#e9aa75"/><path d="M6.8 23q0-7 4.2-7t4.2 7z" fill="#62afde"/>
+    <path d="M18 16h8m-8 4h5" stroke="#936d43"/>
+  </svg>`,
+  gamepad: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.8">
+    <path d="M4 11q1-5 6-5l4 2h4l4-2q5 0 6 5l2 10q1 7-4 5l-6-6h-8l-6 6q-5 1-4-5z" fill="#a996e4"/>
+    <path d="M6 13q0-3 3-4" stroke="#ede6ff"/><path d="M8 14h7m-3.5-3.5v7" stroke-width="2.4"/>
+    <circle cx="23" cy="12" r="1.7" fill="#ffd23f"/><circle cx="26" cy="16" r="1.7" fill="#ff8992"/>
+  </svg>`
+});
+export function menuExtraGlyph(doc, kind) {
+  const glyph = doc.createElement('span');
+  glyph.className = 'cm-menu-extra-art';
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.innerHTML = MENU_EXTRA_ART[kind];
+  return glyph;
+}
 
 export const MENU_BADGE_GLYPH_IDS = Object.freeze(Object.keys(BADGES));
 export const MENU_PREFIX_GLYPH_IDS = Object.freeze(Object.keys(PREFIXES));
 
 /** Where an entry's glyph sits: "badge" (card corner), "prefix" (before the label) or null. */
 export function menuEntryGlyphPlacement(entryId) {
-  return Object.hasOwn(BADGES, entryId) ? "badge" : Object.hasOwn(PREFIXES, entryId) ? "prefix" : null;
+  return Object.hasOwn(DESTINATIONS, entryId) ? "destination" : Object.hasOwn(BADGES, entryId) ? "badge" : Object.hasOwn(PREFIXES, entryId) ? "prefix" : null;
 }
 
 /** The drawn icon for a menu entry, or null. */
 export function menuEntryGlyph(doc, entryId) {
-  const markup = BADGES[entryId] ?? PREFIXES[entryId];
+  const markup = DESTINATIONS[entryId] ?? BADGES[entryId] ?? PREFIXES[entryId];
   if (!markup || !doc?.createElement) return null;
   const holder = doc.createElement("span");
   holder.className = "cm-toolbar__entry-glyph";

@@ -1,3 +1,4 @@
+import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 import {showChoiceDialog} from './uiDialog.js';
 import {uiText} from '../text/uiText.js';
 import {formatNumber} from '../text/locale.js';
@@ -99,6 +100,8 @@ function strollSection(doc,log){
 export function mountRanchDiscoveryJournal(root,source){
   const doc=root.ownerDocument,button=doc.createElement('button'),life=new AbortController();
   button.className='int-rh2-discoveries';button.type='button';button.hidden=true;button.dataset.action='ranch-discoveries';
+  const count=doc.createElement('span');
+  button.append(menuEntryGlyph(doc,'journal'),count);
   root.append(button);
   let last=null,busy=false,placedOnce=false;
   // Sit under the status bar's wallet, whatever its wrapping, and below any
@@ -129,11 +132,13 @@ export function mountRanchDiscoveryJournal(root,source){
     // Called on every ranch frame (~17 times a second): write and re-measure only on a change
     // (each rewrite replaced the label's text node; each place() forced a layout).
     const hidden=!(last?.pending?.length||waiting)||!!frame?.tutorial&&!frame.tutorial.finished;
-    const c=copy(),text=`${c.title} · ${last?.pending.length??0}/12${waiting?` · +${waiting}`:''}`;
-    const changed=button.hidden!==hidden||button.dataset.waiting!==String(waiting)||button.textContent!==text;
+    const text=`${last?.pending.length??0}/12${waiting?` · +${waiting}`:''}`;
+    const label=`${uiText('RANCH_JOURNAL_TITLE')} · ${text}`;
+    const changed=button.hidden!==hidden||button.dataset.waiting!==String(waiting)||count.textContent!==text;
     if(button.hidden!==hidden)button.hidden=hidden;
     if(button.dataset.waiting!==String(waiting))button.dataset.waiting=String(waiting);
-    if(button.textContent!==text){button.textContent=text;button.setAttribute('aria-label',text);}
+    if(count.textContent!==text)count.textContent=text;
+    if(button.title!==label){button.title=label;button.setAttribute('aria-label',label);}
     if(changed||placedOnce!==true){placedOnce=true;place();}
   }
   async function open(){
