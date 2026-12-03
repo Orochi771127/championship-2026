@@ -240,6 +240,12 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-151': Object.freeze({ type: 'NOVA', windup: 0.72, selfBuff: Object.freeze({ def: 2 }) }),
+  'pb-152': Object.freeze({ singleDash: true, windup: 0.25, speed: 1020, distance: 330, standOff: 1.58, reboundSpeed: 0, lungeKnock: 215, pinTarget: true, impactFrame: 'white' }),
+  'pb-153': Object.freeze({ singleDash: true, windup: 0.46, distance: 1, width: 176, range: 108, approachReach: 100, standOff: 1.50, reboundSpeed: 0, lungeKnock: 590, impactFrame: 'white' }),
+  'pb-155': Object.freeze({ type: 'BARRIER', windup: 0.03, duration: 1.4, cooldown: 7, radius: 55, arc: Math.PI * 2, contactShield: true }),
+  'pb-175': Object.freeze({ type: 'NOVA', windup: 0.05, returnDamage: 1.5, braceSeconds: 1.4, returnDelay: 0.55, radius: 0, range: 230 }),
+  'pb-176': Object.freeze({ singleDash: true, windup: 0.25, speed: 845, distance: 284, standOff: 1.60, reboundSpeed: 0, lungeKnock: 120, pinTarget: true }),
   'pb-015': Object.freeze({ type: 'NOVA', windup: 0.38, selfBuff: Object.freeze({ spd: 2 }) }),
   'pb-032': Object.freeze({ singleDash: true, windup: 0.29, speed: 1480, distance: 375, standOff: 2.30, reboundSpeed: 540,
     comboHits: Object.freeze([{ share: 0.22 }, { dt: 0.08, share: 0.22 }, { dt: 0.14, share: 0.22 }, { dt: 0.14, share: 0.34, knock: 500 }]) }),
