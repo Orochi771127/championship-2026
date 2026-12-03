@@ -414,14 +414,15 @@ async function main() {
     await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();
     const decline = page.locator('dialog[open] [data-action="decline"]');
     await decline.waitFor({ state: 'visible', timeout: 15000 }); await decline.click(); await decline.waitFor({ state: 'hidden' });
-    await page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]').waitFor({ state: 'visible' });
+    const systemButton=page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]:visible');
+    await require("./browser-qa-output.cjs").waitForRaisingControl(page,systemButton);
     const registration = () => page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('championshipModernSave:v1'));
       return { registeredSpecies: saved?.progression?.registeredSpecies ?? [], starter: saved?.creature?.speciesId ?? null };
     }); // Read-only observation of this disposable profile, never an imported save.
     evidence.registrationBefore = await registration();
     assert.deepEqual(evidence.registrationBefore.registeredSpecies,[],'Normal new game must not manufacture any registration');
-    await page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]').click();
+    await systemButton.click();
     await page.locator('.cm-toolbar :is(.cm-toolbar__menu:not([hidden]), .cm-toolbar__quick:not([hidden])) button[data-entry-id="database"]').click();
     await page.locator('#cm-root[data-active-screen="DATABASE"]').waitFor();
     await page.locator('.cm-vs2-database__stage').selectOption('');
