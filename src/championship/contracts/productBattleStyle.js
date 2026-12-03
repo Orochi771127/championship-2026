@@ -1,8 +1,8 @@
 // Partner battle styles, move classes and status glyphs -- BATTLE_STYLE_V1 (2026-11-16).
 //
 // OWNER_APPROVED_ADAPTATION (Owner 2026-11-16: "夥伴改成攻擊型、技能型、支援型，招式也分三類，
-// 加上特殊狀態"; delegated with 「交給你去處理」). A presentation classification only: it reads
-// the cartridge's own data and changes no battle number, AI rule or save field.
+// 加上特殊狀態"; delegated with 「交給你去處理」). The display and improved auto-battle policy share this classification, based on
+// the individual's own equipped skills and species moves.
 //
 // What the data already holds (docs/planning/ROLES_AND_SURVIVAL_PLAN_2026-11-16_ZH_TW.md §1):
 //   - move kind 0: plain attacks with no SP cost (the AI's bucket 4);
@@ -38,7 +38,7 @@ export const SPECIAL_SKILL_GLYPHS = deepFreeze({
   22: { glyph: "resist_thunder", group: "ONE" }, 23: { glyph: "resist_thunder", group: "ALL" },
   24: { glyph: "resist_light", group: "ONE" }, 25: { glyph: "resist_light", group: "ALL" },
   26: { glyph: "resist_dark", group: "ONE" }, 27: { glyph: "resist_dark", group: "ALL" },
-  28: { glyph: "skill_revive", group: "ONE" }, 29: { glyph: "skill_revive", group: "ONE" },
+  28: { glyph: "skill_revive", group: "SELF" }, 29: { glyph: "skill_revive", group: "SELF" },
   30: { glyph: "skill_courage", group: "SELF" }
 });
 

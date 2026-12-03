@@ -58324,7 +58324,7 @@
       },
       {
         "path": "src/championship/app/digimonListScreen.js",
-        "sha256": "50d95f066febb4dd1847f77a68b2ca97c89451ba2aa0482767570cca650a6900"
+        "sha256": "2455dadec0dab73ee93b3e8b16ff1175c2dd265812af85d6f720cf005a823637"
       },
       {
         "path": "src/championship/app/downloadSaveBackup.js",
@@ -58808,7 +58808,7 @@
       },
       {
         "path": "src/championship/battle/battleAiAdaptation.js",
-        "sha256": "0fd1b94e9b5ef554c0610a5d6fa855bf8fca5cf9e5011fd85c9d252d8118c442"
+        "sha256": "41bf222320506cf788d1f5dfa39e6bdc853594a19eb60dca3e0241d08cf42985"
       },
       {
         "path": "src/championship/battle/battleBurst.js",
@@ -58912,7 +58912,7 @@
       },
       {
         "path": "src/championship/battle/battleNormalRuntime.js",
-        "sha256": "cfcd493914f5d0e447b49c523cc2ccadeede477aaed84bd11dc03e4ac6e48250"
+        "sha256": "128d539e2af9c3c721c5fe705f7866041fd827fc2a07edebfe52ea7d1d9d3854"
       },
       {
         "path": "src/championship/battle/battleOpeningPhase.js",
@@ -58956,7 +58956,7 @@
       },
       {
         "path": "src/championship/battle/battleSession.js",
-        "sha256": "6236219242d6873c6b43389ad2b4ac4d944362299fad657e49909c42ec74d4ab"
+        "sha256": "cde0311a357eae85b1eb24f35076097a8c5cba3e12570cf6ba3f75f03189bea7"
       },
       {
         "path": "src/championship/battle/battleSkillCards.js",
@@ -59112,7 +59112,7 @@
       },
       {
         "path": "src/championship/contracts/productBattleStyle.js",
-        "sha256": "a6a41ade54e040207660aa3f9e64b986c351a5659277a43d25f6b55a448437cf"
+        "sha256": "451a0e35407ea7a83844f236c1428af42e25d4593e61ce97b6457d24bb29a878"
       },
       {
         "path": "src/championship/contracts/productBattleTransport.js",
@@ -60836,7 +60836,7 @@
       },
       {
         "path": "src/championship/text/battleStyleText.js",
-        "sha256": "cc4ba1eb52e0e14d1c0983546684aca19ca94f596db37f5db0f74415ce2989d0"
+        "sha256": "9e3ba9f896d7487ae1595ba593e707c16f3e95e8a966914e4bb84480138c3bea"
       },
       {
         "path": "src/championship/text/battleTransportText.js",
