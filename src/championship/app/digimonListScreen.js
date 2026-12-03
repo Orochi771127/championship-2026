@@ -559,7 +559,10 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
       const term = element("dt", "cm-digimon-detail__label", battleStyleText("label"), false);
       term.setAttribute("data-row", "style");
       const cell = element("dd", "cm-digimon-detail__value cm-skill-cell");
-      cell.append(battleGlyph(STYLE_GLYPHS[style]), element("span", "cm-skill-cell__name", battleStyleText(`style.${style}`), false));
+      const skills = [entry.stats?.source12C, entry.stats?.source130];
+      const hint = style === "SUPPORT" && !skills.some(id => id >= 2 && id <= 7) ? "RECOVERY" : style;
+      cell.append(battleGlyph(STYLE_GLYPHS[style]), element("span", "cm-skill-cell__name", battleStyleText(`style.${style}`), false),
+        element("span", "cm-skill-cell__effect", battleStyleText(`role.${hint}`), false));
       group.append(term, cell);
       detail.append(group);
     }

@@ -34,7 +34,7 @@
 import { deepFreeze } from "../contracts/championshipContracts.js";
 import { negativeStatusActionGate, BATTLE_STATUS_GATE_NORMAL } from "./battleStatus.js";
 import { selectBattleAiAction, BATTLE_AI_TABLES_BASELINE, BATTLE_AI_TABLES_ROM } from "./battleActionSelection.js";
-import { chooseBattleAiOpeningSkill } from "./battleAiAdaptation.js";
+import { BATTLE_AI_ADAPTATION_V1, chooseBattleAiOpeningSkill, preserveRecoveryBudget } from "./battleAiAdaptation.js";
 import { buildCandidateBuckets } from "./battleCandidateBuckets.js";
 import { buildMoveBucketsForCombatant } from "./battleMoveBuckets.js";
 import { applyBattleHp, rebuildDecisionCooldown } from "./battleDamageResolver.js";
@@ -287,10 +287,10 @@ function runActionGate(combatant, slot, events, rng, allocateAction, session) {
   // candidate and every roll fell through to the move ladder.
   const built = buildCandidateBuckets([combatant.source12C, combatant.source130]);
   const ladder = buildMoveBucketsForCombatant(combatant);
-  const decision = (session.normalFlow && chooseBattleAiOpeningSkill({
+  const choice = (session.normalFlow && chooseBattleAiOpeningSkill({
     policy:session.aiPolicy, clock:session.clock, launched:combatant.openingSkillLaunched,
     combatant, buckets:ladder.buckets, rng, personalityWired: session.aiPolicyBySlot?.[slot] === "ORIGINAL"
-  })) || selectBattleAiAction({
+  })) || session.normalFlow?.roleDecision?.(slot, targeting, ladder.buckets, built.actionCostById) || selectBattleAiAction({
     profileIndex: combatant.profileIndex,
     negativeStatusCode: combatant.statusCode,
     pendingField24: combatant.pendingField24,
@@ -325,6 +325,8 @@ function runActionGate(combatant, slot, events, rng, allocateAction, session) {
     rng,
     tables: session.aiPolicyBySlot[slot] === "ORIGINAL" ? BATTLE_AI_TABLES_ROM : BATTLE_AI_TABLES_BASELINE
   });
+  const decision = session.normalFlow && session.aiPolicy === BATTLE_AI_ADAPTATION_V1
+    ? preserveRecoveryBudget(choice, combatant, ladder.buckets, built.actionCostById) : choice;
   // One id per decision, carried to the normal flow's SELECTED / LAUNCHED /
   // LAUNCH_REFUSED records so a decision can be followed to what happened.
   const decisionId = ++session.decisionCount;
@@ -336,7 +338,7 @@ function runActionGate(combatant, slot, events, rng, allocateAction, session) {
     profile: combatant.profileIndex, tier: session.tier, statusCode: combatant.statusCode,
     hp: combatant.currentHp, maxHp: combatant.maxHp, resource: combatant.metricLimit, resourceMax: combatant.metricBase,
     reserve: decision.reserve ?? null, selector: targeting?.selector ?? null, targetSlot: targeting?.targetSlot ?? null,
-    decision: decision.decision, state: decision.state ?? null, roll: decision.roll ?? null,
+    decision: decision.decision, role: decision.role ?? null, state: decision.state ?? null, roll: decision.roll ?? null,
     group: decision.group ?? null, actionTarget, actionId: decision.action?.actionId ?? decision.actionId ?? null
   });
   if (session.decisionTrace.length > 600) session.decisionTrace.shift();
