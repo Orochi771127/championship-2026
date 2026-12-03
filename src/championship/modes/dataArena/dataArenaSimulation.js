@@ -427,6 +427,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
   }
 
+  function cleanseRecoveryStatus(caster) {
+    caster.burn = 0; caster.slow = 0; caster.slowTimer = 0; caster.root = 0;
+    caster.paralyze = 0; caster.paralyzeTick = 0; caster.poison = 0; caster.poisonStacks = 0; caster.sleep = 0; caster.wet = 0;
+  }
   function applyStatDelta(body, { atk = 0, def = 0, spd = 0 }) {
     if (!body) return;
     body.atkStage = clamp((body.atkStage ?? 0) + atk, -2, 4);
@@ -2080,8 +2084,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         caster.healsUsed = (caster.healsUsed ?? 0) + 1;
         const amt = Math.round(caster.maxHp * TACTICAL_CAPS.healShare);
         caster.hp = Math.min(caster.maxHp, caster.hp + amt);
-        caster.burn = 0; caster.slow = 0; caster.slowTimer = 0; caster.root = 0;
-        caster.paralyze = 0; caster.paralyzeTick = 0; caster.poison = 0; caster.poisonStacks = 0; caster.sleep = 0; caster.wet = 0;
+        cleanseRecoveryStatus(caster);
         emit({ type: "TACTICAL_HEAL", side, artId: moveId, moveId, amount: amt, healsUsed: caster.healsUsed, x: caster.x, y: caster.y });
         return;
       }
@@ -2218,6 +2221,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         caster.healsUsed = (caster.healsUsed ?? 0) + 1;
         amt = Math.round(caster.maxHp * TACTICAL_CAPS.healShare);
         caster.hp = Math.min(caster.maxHp, caster.hp + amt);
+        if (move.selfHeal === "cleanse") cleanseRecoveryStatus(caster);
+      } else if (move.selfHeal === "cleanse") {
+        return;
       }
       emit({ type: "TACTICAL_HEAL", side, artId: moveId, moveId, amount: amt, healsUsed: caster.healsUsed, x: caster.x, y: caster.y });
       return;
