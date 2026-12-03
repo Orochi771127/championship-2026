@@ -293,7 +293,7 @@ test("the observation log lists what was said, pauses advancing while open, and 
 
 // ---- task 4: menu glyphs ------------------------------------------------------
 test("every System menu card and session key has a drawn glyph; the markup is original vector art with no URL", () => {
-  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "journal", "story"]);
+  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "database", "journal", "medals", "story"]);
   const session = TOOLBAR_MENU_GROUPS.SYSTEM.find(group => group.id === "session").entries;
   assert.deepEqual([...MENU_PREFIX_GLYPH_IDS].sort(), [...session].sort());
   const doc = docDouble();
@@ -302,7 +302,7 @@ test("every System menu card and session key has a drawn glyph; the markup is or
     assert.equal(glyph.getAttribute("data-placement"), MENU_BADGE_GLYPH_IDS.includes(id) ? "badge" : "prefix");
     assert.match(glyph.innerHTML, /^<svg viewBox=/); assert.doesNotMatch(glyph.innerHTML, /https?:|xmlns|<image|href=/);
   }
-  assert.equal(menuEntryGlyph(doc, "medals"), null, "the medal board keeps its own art");
+  for (const id of ["hunt", "battle", "shop"]) assert.equal(menuEntryGlyph(doc, id).getAttribute("data-placement"), "destination");
   const css = fs.readFileSync(new URL("../src/championship/app/ui/arcade.css", import.meta.url), "utf8");
   assert.match(css, /\.cm-medals__tile\[data-acquired="true"\] \.cm-medals__name \{ color: #fff8e7;/);
   assert.match(css, /\.cm-medals__tile\[data-acquired="true"\] \.cm-medals__status \{ color: #ffd166;/);

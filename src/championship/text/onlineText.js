@@ -8,7 +8,7 @@ export const ONLINE_COPY = Object.freeze({
   "zh-Hant": Object.freeze({
     simRivalA: "鏡像馴獸師 A", simRivalB: "鏡像馴獸師 B", simRivalC: "鏡像馴獸師 C", simRankCoach: "鏡像教官", simRankRookie: "新秀",
     accountTitle: "☁️ 帳號與雲端同步", accountHint: "平時進度安全存在本機；按下備份就能隨時同步到雲端保險箱。",
-    guestPass: "🟢 遊客通行證", linkedAccount: "🏆 正式馴獸師帳號", tamerId: "ID", copy: "複製", copied: "已複製",
+    guestPass: "遊客通行證", linkedAccount: "正式馴獸師帳號", tamerId: "ID", copy: "複製", copied: "已複製",
     modeLocal: "本機體驗模式", modeCloud: "雲端已連線", modeOffline: "離線中", modeLoading: "連線中…",
     localNote: "目前處於本機體驗模式，帳號操作僅於本次遊玩預覽；待雲端伺服器開放後即可正式同步。",
     syncLocalOnly: "僅存於本機", syncSyncing: "同步中…", syncSynced: "已同步", syncOffline: "離線（已保留上次備份）", syncFailed: "同步失敗", syncChoice: "請選擇存檔",
@@ -79,7 +79,7 @@ export const ONLINE_COPY = Object.freeze({
   en: Object.freeze({
     simRivalA: "Mirror Tamer A", simRivalB: "Mirror Tamer B", simRivalC: "Mirror Tamer C", simRankCoach: "Mirror coach", simRankRookie: "Rookie",
     accountTitle: "☁️ Account & Cloud Sync", accountHint: "Your ranch stays safely saved on this device — back up to the Cloud Vault whenever you want.",
-    guestPass: "🟢 Guest Pass", linkedAccount: "🏆 Official Tamer Account", tamerId: "ID", copy: "Copy", copied: "Copied",
+    guestPass: "Guest Pass", linkedAccount: "Official Tamer Account", tamerId: "ID", copy: "Copy", copied: "Copied",
     modeLocal: "Local Preview Mode", modeCloud: "Cloud Connected", modeOffline: "Offline", modeLoading: "Connecting…",
     localNote: "Currently in Local Preview Mode. Account actions here are preview-only until the cloud server opens.",
     syncLocalOnly: "Saved locally only", syncSyncing: "Syncing…", syncSynced: "Synced", syncOffline: "Offline (last backup kept)", syncFailed: "Sync failed", syncChoice: "Choose a save",
@@ -150,7 +150,7 @@ export const ONLINE_COPY = Object.freeze({
   ja: Object.freeze({
     simRivalA: "ミラーテイマー A", simRivalB: "ミラーテイマー B", simRivalC: "ミラーテイマー C", simRankCoach: "ミラー教官", simRankRookie: "新人",
     accountTitle: "☁️ アカウントとクラウド同期", accountHint: "本体はいつでもこの端末のセーブ。クラウドは押したときだけ動くバックアップです。",
-    guestPass: "🟢 ゲストパス", linkedAccount: "🏆 正式アカウント連携済み", tamerId: "ID", copy: "コピー", copied: "コピーしました",
+    guestPass: "ゲストパス", linkedAccount: "正式アカウント連携済み", tamerId: "ID", copy: "コピー", copied: "コピーしました",
     modeLocal: "ローカル体験モード", modeCloud: "クラウド接続中", modeOffline: "オフライン", modeLoading: "接続中…",
     localNote: "現在はローカル体験モードです。ここでのアカウント操作はプレビュー用となり、クラウド公開後に正式同期できます。",
     syncLocalOnly: "この端末のみ", syncSyncing: "同期中…", syncSynced: "同期済み", syncOffline: "オフライン（前回のバックアップは保持）", syncFailed: "同期失敗", syncChoice: "選択が必要",
@@ -221,7 +221,7 @@ export const ONLINE_COPY = Object.freeze({
   th: Object.freeze({
     simRivalA: "เทมเมอร์กระจก A", simRivalB: "เทมเมอร์กระจก B", simRivalC: "เทมเมอร์กระจก C", simRankCoach: "ครูฝึกกระจก", simRankRookie: "มือใหม่",
     accountTitle: "☁️ บัญชีและซิงค์คลาวด์", accountHint: "เซฟในเครื่องคือตัวจริงเสมอ คลาวด์เป็นเพียงสำรองที่ทำงานเมื่อคุณกดเท่านั้น",
-    guestPass: "🟢 บัตรผ่านผู้เยี่ยมชม", linkedAccount: "🏆 ผูกบัญชีจริงแล้ว", tamerId: "ID", copy: "คัดลอก", copied: "คัดลอกแล้ว",
+    guestPass: "บัตรผ่านผู้เยี่ยมชม", linkedAccount: "ผูกบัญชีจริงแล้ว", tamerId: "ID", copy: "คัดลอก", copied: "คัดลอกแล้ว",
     modeLocal: "โหมดทดลองในเครื่อง", modeCloud: "เชื่อมต่อคลาวด์แล้ว", modeOffline: "ออฟไลน์", modeLoading: "กำลังเชื่อมต่อ…",
     localNote: "ขณะนี้อยู่ในโหมดทดลองในเครื่อง การจัดการบัญชีเป็นเพียงตัวอย่าง และจะซิงค์จริงได้ทันทีเมื่อเซิร์ฟเวอร์คลาวด์เปิดให้บริการ",
     syncLocalOnly: "อยู่ในเครื่องนี้เท่านั้น", syncSyncing: "กำลังซิงค์…", syncSynced: "ซิงค์แล้ว", syncOffline: "ออฟไลน์ (เก็บสำรองล่าสุดไว้)", syncFailed: "ซิงค์ล้มเหลว", syncChoice: "ต้องเลือก",
@@ -292,7 +292,7 @@ export const ONLINE_COPY = Object.freeze({
   vi: Object.freeze({
     simRivalA: "Tamer gương A", simRivalB: "Tamer gương B", simRivalC: "Tamer gương C", simRankCoach: "Huấn luyện viên gương", simRankRookie: "Tân binh",
     accountTitle: "☁️ Tài khoản & đồng bộ đám mây", accountHint: "Bản lưu trên máy luôn là chính; đám mây chỉ là bản sao lưu chạy khi bạn bấm.",
-    guestPass: "🟢 Thẻ khách", linkedAccount: "🏆 Đã liên kết tài khoản chính thức", tamerId: "ID", copy: "Sao chép", copied: "Đã sao chép",
+    guestPass: "Thẻ khách", linkedAccount: "Đã liên kết tài khoản chính thức", tamerId: "ID", copy: "Sao chép", copied: "Đã sao chép",
     modeLocal: "Chế độ trải nghiệm cục bộ", modeCloud: "Đã kết nối đám mây", modeOffline: "Ngoại tuyến", modeLoading: "Đang kết nối…",
     localNote: "Hiện đang ở chế độ trải nghiệm cục bộ — các thao tác tài khoản chỉ mang tính xem trước cho tới khi máy chủ đám mây chính thức mở.",
     syncLocalOnly: "Chỉ trên máy này", syncSyncing: "Đang đồng bộ…", syncSynced: "Đã đồng bộ", syncOffline: "Ngoại tuyến (giữ bản sao lưu gần nhất)", syncFailed: "Đồng bộ thất bại", syncChoice: "Cần bạn chọn",

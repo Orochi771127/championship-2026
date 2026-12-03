@@ -34,9 +34,10 @@ test('existing resident readiness dedupes repeated animation requests; actual re
  context.check(entry,{sequenceId:2},{retry:true});assert.equal(requests,2);ready=true;resolve();await new Promise(r=>setImmediate(r));assert.equal(entry.assetState,'ready');assert.equal(context.check(entry,{sequenceId:2}),true);assert.equal(requests,2);
 });
 test('journal is absent until there is a pending discovery; hides after claim, preserves tutorial gate',()=>{
- const button={dataset:{},setAttribute(){},addEventListener(){},remove(){}};const root={ownerDocument:{createElement:()=>button},append(){}};const journal=mountRanchDiscoveryJournal(root,{});
+ const element=()=>({dataset:{},children:[],append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this[k]=v;},addEventListener(){},remove(){}});
+ const root={ownerDocument:{createElement:element},append(node){this.button=node;}};const journal=mountRanchDiscoveryJournal(root,{});const button=root.button;
  for(const exploration of [null,{pending:[]}]){journal.update({exploration});assert.equal(button.hidden,true);}
- journal.update({exploration:{pending:[{kind:'food'}]}});assert.equal(button.hidden,false);assert.match(button.textContent,/1\/12/);
+ journal.update({exploration:{pending:[{kind:'food'}]}});assert.equal(button.hidden,false);assert.equal(button.children[0]['data-glyph'],'journal');assert.equal(button.children[1].textContent,'1/12');assert.match(button['aria-label'],/1\/12/);
  journal.update({exploration:{pending:[{}]},tutorial:{finished:false}});assert.equal(button.hidden,true);
  journal.update({exploration:{pending:[]}});assert.equal(button.hidden,true);journal.dispose();
 });
