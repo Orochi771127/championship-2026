@@ -61,7 +61,7 @@ export const UI_COPY_VI = Object.freeze({
   "Pinch or scroll over the ranch to zoom": "Chụm ngón tay hoặc cuộn trên trang trại để đổi giữa chi tiết và toàn cảnh",
   "輕觸夥伴查看": "Nhấn vào đối tác để xem",
   "野生夥伴": "bạn đồng hành hoang dã",
-  "Save failed. Your partner is still on the memory card. Return Home again to retry.": "Lưu thất bại. Bạn đồng hành vẫn còn trong thẻ nhớ. Vui lòng quay về trang trại để thử lại.",
+  "HUNT_RESULT_SAVE_RETRY": "Lưu thất bại. Hãy ở lại màn hình này và chọn quay về trang trại để thử lại.",
   "Your home roster is full. Your partner remains on the memory card.": "Danh sách trang trại đã đầy. Bạn đồng hành vẫn ở lại trong thẻ nhớ.",
   "No partner in the roster.": "Hiện không có bạn đồng hành nào trong danh sách.",
   "One cage per hex. Rank opens 14–20. Overfill is allowed; extra partners stress more easily.": "Mỗi ô lục giác đặt được 1 chuồng. Mở 14–20 ô theo cấp. Được phép vượt khuyến nghị nhưng bạn đồng hành sẽ dễ căng thẳng hơn.",

@@ -61,7 +61,7 @@ export const UI_COPY_JA = Object.freeze({
   "Pinch or scroll over the ranch to zoom": "牧場上でピンチまたはスクロールして詳細と全体を切り替えます",
   "輕觸夥伴查看": "表示するパートナーをタップします",
   "野生夥伴": "野生の仲間",
-  "Save failed. Your partner is still on the memory card. Return Home again to retry.": "セーブに失敗しました。パートナーはメモリーカードに残っています。牧場に戻ってやり直してください。",
+  "HUNT_RESULT_SAVE_RETRY": "セーブに失敗しました。この画面でもう一度「牧場に戻る」を押してください。",
   "Your home roster is full. Your partner remains on the memory card.": "牧場リストがいっぱいです。パートナーはメモリーカードに残っています。",
   "No partner in the roster.": "現在仲間がいません。",
   "One cage per hex. Rank opens 14–20. Overfill is allowed; extra partners stress more easily.": "1マスに1ケージ設置可能。ランクに応じて14〜20マス解放。推奨数超過は可能ですがストレスが溜まりやすくなります。",

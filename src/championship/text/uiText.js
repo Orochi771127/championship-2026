@@ -50,7 +50,7 @@ export const UI_COPY = Object.freeze({
   "Pinch or scroll over the ranch to zoom": "雙指捏合或滾動滾輪，隨時切換近看與全景",
   "輕觸夥伴查看": "輕觸拍檔查看",
   "野生夥伴": "野生拍檔",
-  "Save failed. Your partner is still on the memory card. Return Home again to retry.": "儲存失敗，拍檔還安全待在記憶卡裡！請再返回牧場試一次。",
+  "HUNT_RESULT_SAVE_RETRY": "儲存失敗。請留在結算頁，再按「返回牧場」重試。",
   "Your home roster is full. Your partner remains on the memory card.": "育成夥伴名單已滿，這隻拍檔先乖乖待在記憶卡裡！",
   "No partner in the roster.": "目前還沒有拍檔。",
   "One cage per hex. Rank opens 14–20. Overfill is allowed; extra partners stress more easily.": "每格六角地塊可放一座育成設施（隨階級開放至 20 格）。硬擠超過建議容納數也沒問題，但拍檔壓力會飆得比較快喔。",
