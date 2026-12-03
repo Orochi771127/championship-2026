@@ -275,7 +275,7 @@ async function clickOptionalComicControl(page, control, options = {}) {
 }
 async function main() {
   const { chromium } = require('playwright');
-  const { playStory } = require('./championship-browser-opening.cjs'); // the one shared New Game story driver
+  const { playStory, acknowledgeRanchCheckIn } = require('./championship-browser-opening.cjs'); // the one shared New Game story driver
   const { resolveAsset, serveBuild } = require('./alternate-form-browser-support.cjs');
   const root = path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT || 'dist/github-playtest');
   const output = require('./browser-qa-output.cjs')('dex-portrait');
@@ -414,7 +414,7 @@ async function main() {
     await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();
     const decline = page.locator('dialog[open] [data-action="decline"]');
     await decline.waitFor({ state: 'visible', timeout: 15000 }); await decline.click(); await decline.waitFor({ state: 'hidden' });
-    await page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]').waitFor({ state: 'visible' });
+    evidence.checkInAcknowledged = await acknowledgeRanchCheckIn(page, page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]:visible'));
     const registration = () => page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('championshipModernSave:v1'));
       return { registeredSpecies: saved?.progression?.registeredSpecies ?? [], starter: saved?.creature?.speciesId ?? null };

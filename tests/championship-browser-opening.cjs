@@ -461,7 +461,21 @@ async function leaveHuntField(page, { attempts = 30 } = {}) {
   return page.locator("#cm-root").getAttribute("data-screen");
 }
 
+// An ordinary check-in notice can cover the ranch toolbar when the real clock
+// falls inside the registration window. Only its own confirmation advances it.
+async function acknowledgeRanchCheckIn(page, ready) {
+  const letter = page.locator('#cm-root[data-active-screen="RAISING_HOME"] .int-rh2-letter[data-system="true"]:visible').filter({
+    has: page.getByText('頭銜賽報到鐘聲響起！快去競技場檢錄吧！', { exact: true })
+  });
+  await ready.or(letter).first().waitFor({ state: 'visible' });
+  if (!await letter.isVisible()) return false;
+  await letter.getByRole('button', { name: '確認', exact: true }).click();
+  await letter.waitFor({ state: 'hidden' });
+  return true;
+}
+
 module.exports = {
+  acknowledgeRanchCheckIn,
   login, playStory, playOpening, declineTutorial, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
   liveWilds, selectHuntTool, captureOneWild, leaveHuntField,
   RAISING_HOME, GATE_CONFIRM, WILD_POSITIONS
