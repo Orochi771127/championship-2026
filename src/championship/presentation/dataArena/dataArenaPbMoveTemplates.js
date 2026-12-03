@@ -473,6 +473,18 @@ export function createPbTemplateEngine(api, px) {
 
     return Object.freeze({
       cast({ follow, angle = 0, windup = 0.32 }) {
+        if (spec.shadowStrike) {
+          const at=follow?.();
+          if (at && spec.shadowStrike==="slash") live(windup+0.32,(h,t,dt,g)=>{
+            if(h.age<windup*0.46)return;
+            const k=(h.age-windup*0.46)/(windup*0.54+0.32);
+            for(let i=0;i<6;i++){
+              const a=i*2.4, x=at.x+Math.cos(a)*(5+9*k), y=at.y+Math.sin(a)*7-8*k;
+              g.top.ellipse(x,y,5+5*k,6+5*k).fill({color:i%2?0x66516a:0x493849,alpha:0.77*(1-k)});
+            }
+          });
+          return;
+        }
         if (spec.jaw) {
           if (spec.jaw === "crush") live(windup, (h,t,dt,g) => {
             const at = follow?.();
@@ -538,6 +550,7 @@ export function createPbTemplateEngine(api, px) {
       },
 
       release({ follow, foe, angle = 0 }) {
+        if (spec.shadowStrike) return;
         if (spec.jaw) {
           const crush = spec.jaw === "crush";
           live(crush ? 0.66 : 0.46, (h,t,dt,g) => {
@@ -657,6 +670,33 @@ export function createPbTemplateEngine(api, px) {
       },
 
       hit({ x, y, groundY = y, angle = 0, heavy = false }) {
+        if(spec.shadowStrike){
+          const slash=spec.shadowStrike==="slash",dx=Math.cos(angle),dy=Math.sin(angle);
+          if(slash) live(1.90,(h,t,dt,g)=>{
+            for(let i=0;i<4;i++) g.under.moveTo(x+i*7-12,groundY+4).lineTo(x+i*7-6,groundY-5-i%2*4)
+              .stroke({color:0x332a3c,width:3,alpha:Math.min(1,(1-t)*6)});
+          });
+          live(0.49,(h,t,dt,g)=>{
+            if(h.age<0.16)brush.burst(g.top,x,y,46,10,0xd1adc9,0xfffdf4,1-h.age/0.16,angle);
+            if(slash){
+              brush.slash(g.top,x+dx*17,y+dy*17,39,angle,1.65,8,0x633679,0xe4b6eb,1-t);
+
+            }else{
+              const emerge=Math.min(1,Math.max(0,(h.age-0.09)/0.25));
+              brush.slash(g.top,x-dx*(8+19*emerge),y-6-dy*19*emerge,33,angle+Math.PI,1.4,8,0x48275e,0xcca2df,1-t);
+              if(h.age>0.13)for(let i=0;i<3;i++){
+                const px=x+(i-1)*10, py=y-28-10*Math.sin(Math.PI*t)-4*(i%2);
+                g.top.moveTo(px,py).lineTo(px+(i-1)*3,py-6).stroke({color:0xb9e4ed,width:3,alpha:1-t});
+              }
+              for(let i=0;i<6;i++){
+                const d=i-2.5,bx=x-dx*8+d*7, by=y-4;
+                g.top.poly([bx-3,by,bx+d*3,by-(30+9*Math.cos(d))*Math.min(1,(1-t)*3),bx+4,by])
+                  .fill({color:i%2?0x52225f:0x78327f,alpha:1-t});
+              }
+            }
+          });
+          return;
+        }
         if (spec.jaw) {
           const crush = spec.jaw === "crush";
           live(crush ? 0.67 : 0.43, (h,t,dt,g) => {
@@ -770,6 +810,17 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-192": Object.freeze({
+    key: "nightSlash", template: "DASH_STRIKE", palette: "moon", shadowStrike: "slash",
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.26 },
+      windup: { fadeOut: 0.68 }, strike: { lean: 0.26, hold: 0.28 }, after: { time: 0.13 } }
+  }),
+  "pb-217": Object.freeze({
+    key: "pursuit", template: "DASH_STRIKE", palette: "moon", shadowStrike: "claws",
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.23 },
+      windup: { squash: 0.55, lean: -0.46, tintTo: 0x493455, vanishStart: 0.52, vanish: 1.1 },
+      strike: { low: 0.16, lean: 0.18, emergeFromTarget: 38, hold: 0.29 }, after: { time: 0.12 } }
+  }),
   "pb-019": Object.freeze({
     key: "bite", template: "DASH_STRIKE", palette: "moon", jaw: "nip", impactFrame: true, impactStyle: ["white","black"],
     body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.16 },

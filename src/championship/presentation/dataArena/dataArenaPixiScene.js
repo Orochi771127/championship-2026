@@ -938,6 +938,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 if (w.back) sprite.x -= sCos * w.back * e;
                 if (w.hop) { stage.lift = w.hop * e; sprite.y -= stage.lift; actionHop += stage.lift; }
                 if (w.camLift) stage.camLift = w.camLift * e;
+                if (w.fadeOut) {
+                  stage.alpha = clamp(1 - p / w.fadeOut, 0, 1);
+                  actionAlphaMult *= stage.alpha;
+                }
                 const vStart = w.vanishStart ?? 0;
                 if (w.vanish && p >= vStart && p < w.vanish) { actionAlphaMult = 0; stage.alpha = 0; }
                 if (w.shiftX || w.shiftY) {
@@ -1098,6 +1102,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 sprite.x += (stage.ax - body.x) * pinKeep; sprite.y += (stage.ay - body.y) * pinKeep;
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
+                if (st.emergeFromTarget) {
+                  const distance = st.emergeFromTarget * Math.max(0, 1 - t / 0.22);
+                  if (t < 0.16) actionAlphaMult *= clamp((t - 0.075) / 0.085, 0, 1);
+                  sprite.x -= sCos * distance;
+                  sprite.y -= Math.sin(stage.angle) * distance;
+                }
                 if (st.path) {
                   let px0 = st.path[0]?.ox ?? 0, py0 = st.path[0]?.oy ?? 0, hideNow = false;
                   for (let pi = 0; pi < st.path.length; pi++) {
@@ -1999,7 +2009,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const bodyCenter = (target) => () => {
     if (!target || target.hp <= 0) return null;
     const cv = casterView(target.id);
-    return cv ? { x: cv.visualX(), y: cv.visualY() } : { x: target.x, y: target.y - 30 };
+    return { x: cv ? cv.visualX() : target.x, y: cv ? cv.visualY() : target.y - 30,
+      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y };
   };
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
@@ -2116,6 +2127,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               elementFx.surfWave?.({ follow: bodyFoot(rider), angle: event.angle ?? 0, moveId: event.moveId, durationSec: 0.65 });
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
+              const groundWave = event.moveId === 'pb-190' ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
               const hopBody = pbMoveBody(event.moveId);
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
@@ -2125,7 +2137,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
-                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
+                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);
@@ -2267,6 +2279,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (event.gain.spd) floatText(event.x,event.y-73,t("fct.speedRoseSharply"),"statSpeed");
           } else if (event.moveId === "pb-178" && event.gain?.atk) floatText(event.x,event.y-82,t("fct.attackRose"),"statUp");
           else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
+          if (event.gain?.specialAttack) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
           if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
@@ -2396,6 +2409,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
+        case "GROUND_WAVE_LAND":
+          if (!reducedMotion) triggerImpactFrame(event.x,event.y-15,0.068,'white',{angle:event.angle});
+          break;
         case "SHOCKWAVE_START":
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "quakeSlam", radius: event.maxRadius ?? 180 });
           if (event.moveId === "arcField") {
@@ -2501,6 +2517,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           floatText(event.x, event.y - 54, "Clash!", "crit");
           camera.addTrauma(0.28);
+          if (event.kind === 'PAYBACK_CLASH') impactQueued = { at: elapsed + 0.18, wx: event.x, wy: event.y - 18, style: 'black', angle: 0 };
           if (event.kind === "LUNGE_CLASH" || event.kind === "HEAVY_CLASH") triggerImpactFrame(event.x, event.y - 16, 0.055);
           break;
         case "TEMP_PROP_SPAWN":
@@ -3883,6 +3900,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
           }
           g.poly(pts).fill({ color: 0xc79bff, alpha: 0.2 }).stroke({ color: 0xffe066, width: 3, alpha: 0.95 });
+        }
+        if (body.specialAttackStage > 0) {
+          const top = body.y - (casterView(body.id)?.roleHeight ?? 76);
+          const pulse = Math.sin(elapsed * 7) * 2;
+          g.poly([body.x-7,top+3,body.x-8,top-7,body.x-3,top-3,body.x+1,top-15-pulse,
+            body.x+4,top-5,body.x+9,top-9,body.x+6,top+2]).fill({color:0x68267c,alpha:0.88});
         }
         // Active Buff Aura ring at feet when atkStage or spdStage > 0
         if ((body.atkStage ?? 0) > 0 || (body.spdStage ?? 0) > 0) {
