@@ -18,6 +18,8 @@ import {battleStyleOf,isSpecialSkillId,SPECIAL_SKILL_GLYPHS} from '../contracts/
 import {battleStyleText,specialSkillEffect} from '../text/battleStyleText.js';
 import {partnerTendencyText} from '../contracts/productPartnerTendency.js';
 import {openEvolutionText} from '../text/openEvolutionText.js';
+import {talentIcon} from '../presentation/talentIconArt.js';
+import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
 import { syncVitalPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
 // The Digimon roster -- the original's ui/digimon_list_* scenes.
@@ -304,13 +306,12 @@ export function appendArenaMoveLearning(detail, entry, arenaMoves, rerender) {
   detail.append(group);
 }
 
-const ARCHETYPE_EMBLEMS = Object.freeze({
-  TANK: "🛡️",
-  STRIKER: "🔥",
-  CASTER: "✨",
-  SPEED: "⚡",
-  BALANCED: "🌿"
+const ARCHETYPE_ICONS = Object.freeze({
+  TANK: 'skill_guard', STRIKER: 'style_attack', CASTER: 'style_skill', SPEED: 'skill_haste'
 });
+const TACTIC_ICONS = ['style_skill', 'style_attack', 'style_support'];
+const MILESTONE_ICONS = { DEEP_BOND: 'heart-full', VETERAN: 'trophy', REBIRTH: 'rebirth' };
+
 
 // CORE_LOOP_CONVERGENCE_20261130: how far a partner's six stats have come between their own bounds, as one hexagon
 // (clockwise from the top: HP, attack, speed, TP, wisdom, defense). The numbers stay in the system; the list shows the
@@ -346,13 +347,15 @@ function appendPartnerIdentityCard(detail, entry) {
   const wrap = element("div", "cm-partner-identity");
   wrap.dataset.archetype = card.archetype;
   const head = element("div", "cm-partner-identity__head");
-  const emblem = ARCHETYPE_EMBLEMS[card.archetype] ?? "🌿";
-  head.append(
-    element("span", "cm-partner-identity__archetype", `${emblem} ${uiText(`PARTNER_ARCHETYPE_${card.archetype}`)}`, false),
-    element("span", "cm-partner-identity__tactic", `PARTNER_TACTIC_${card.tactic}`)
-  );
+  const archetype = element("span", "cm-partner-identity__archetype", `PARTNER_ARCHETYPE_${card.archetype}`);
+  const glyphKey = ARCHETYPE_ICONS[card.archetype];
+  archetype.prepend(glyphKey ? battleGlyph(glyphKey) : partnerCardIcon('calm'));
+  const tactic = element("span", "cm-partner-identity__tactic", `PARTNER_TACTIC_${card.tactic}`);
+  if (TACTIC_ICONS[card.tactic]) tactic.prepend(battleGlyph(TACTIC_ICONS[card.tactic]));
+  head.append(archetype, tactic);
   if (card.mood) {
-    const mood = element("span", "cm-partner-identity__mood", `${card.mood.emoji} ${card.mood.label}`, false);
+    const mood = element("span", "cm-partner-identity__mood", card.mood.label, false);
+    mood.prepend(partnerCardIcon(card.mood.tier ?? 'normal'));
     mood.dataset.tier = card.mood.tier;
     head.append(mood);
   }
@@ -368,6 +371,8 @@ function appendPartnerIdentityCard(detail, entry) {
     const badges = element("div", "cm-partner-identity__milestones");
     for (const id of card.milestones) {
       const b = element("span", "cm-partner-identity__badge", `PARTNER_MILESTONE_${id}`);
+      if (id === 'CARE_PERFECT') b.prepend(talentIcon('breeder.care', {size: 20}));
+      else if (MILESTONE_ICONS[id]) b.prepend(partnerCardIcon(MILESTONE_ICONS[id]));
       b.dataset.milestone = id;
       badges.append(b);
     }
@@ -468,6 +473,7 @@ function appendTrainingTendencyCard(detail, entry, { onSetTrainingTendency = nul
   const current = entry.trainingTendency ?? null;
   const kind = current?.kind ?? null;
   const wrap = element("div", "cm-partner-tendency");
+  wrap.hidden = true;
   wrap.dataset.tendency = kind ?? "NONE";
   const head = element("div", "cm-partner-tendency__head");
   const currentLabel = kind ? partnerTendencyText(`kind.${kind}`) : partnerTendencyText("none");

@@ -1,3 +1,4 @@
+import {menuEntryGlyph, menuEntryGlyphPlacement} from '../src/championship/app/ui/menuEntryGlyphs.js';
 import {mountRanchDiscoveryJournal} from '../src/championship/app/ranchDiscoveryJournal.js';
 import {mountRanchStoryBadge} from '../src/championship/app/ranchStoryBadge.js';
 import test from 'node:test';
@@ -100,7 +101,7 @@ function context(document,clock,extras={}){
   return vm.createContext({mountRanchDiscoveryJournal,mountRanchStoryBadge,originalCageLocationArt:()=>null,document,Date,console,setTimeout:clock.setTimer,clearTimeout:clock.clearTimer,
     createTransientHint:(n,o={})=>createTransientHint(n,{...clock,...o}),TOOL_HINT_MS,
     uiText:s=>String(s),setText:(n,t)=>n.textContent=t,setLabel:(n,k,t)=>n.setAttribute(k,t),retranslate:()=>{},
-    isOriginalUiIntakeLocal:()=>false,isOriginalRuntimeLocation:()=>false,originalToolbarArt:()=>null,originalDatabaseIcon:()=>null,
+    isOriginalUiIntakeLocal:()=>false,isOriginalRuntimeLocation:()=>false,originalToolbarArt:()=>null,menuEntryGlyph,menuEntryGlyphPlacement,
     isNativeRanchLayout:()=>true,assembledHudArt:()=>null,prefersReducedMotion:()=>false,productFormText:()=>'',getLocale:()=>'',speciesName:()=>'',raisingMessageText:()=>'',raisingMessageSender:()=>'',...extras});
 }
 function toolbarFixture(){

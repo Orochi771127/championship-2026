@@ -892,35 +892,6 @@ dialog.cm-dialog[open] { animation: cm-pop var(--dur-base) var(--ease-spring); }
   font-weight: var(--fw-strong);
   letter-spacing: 0.03em;
 }
-.cm-partner-identity__archetype {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--archetype-tone) 18%, var(--c-surface-1));
-  border: 1px solid color-mix(in srgb, var(--archetype-tone) 48%, var(--c-line-1));
-  color: var(--c-text-1);
-  font-size: var(--fs-body-sm);
-  font-weight: var(--fw-strong);
-}
-.cm-partner-identity__tactic,
-.cm-partner-identity__mood {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--c-surface-1);
-  border: 1px solid var(--c-line-2);
-  color: var(--c-text-1);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-strong);
-}
-.cm-partner-identity__mood[data-tier="superb"],
-.cm-partner-identity__mood[data-tier="good"] {
-  border-color: color-mix(in srgb, #10b981 55%, var(--c-line-1));
-  background: color-mix(in srgb, #10b981 12%, var(--c-surface-1));
-}
-.cm-partner-identity__mood[data-tier="low"],
-.cm-partner-identity__mood[data-tier="awful"] {
-  border-color: color-mix(in srgb, #f59e0b 55%, var(--c-line-1));
-  background: color-mix(in srgb, #f59e0b 12%, var(--c-surface-1));
-}
 .cm-partner-identity__story {
   margin: 0;
   color: var(--c-text-1);
@@ -932,15 +903,17 @@ dialog.cm-dialog[open] { animation: cm-pop var(--dur-base) var(--ease-spring); }
   flex-wrap: wrap;
   gap: 6px;
 }
+.cm-partner-identity__head > span,
 .cm-partner-identity__badge {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, #f59e0b 14%, var(--c-surface-1));
-  border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--c-line-1));
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--c-text-1);
   font-size: var(--fs-label);
   font-weight: var(--fw-strong);
 }
+.cm-partner-identity :is(img, svg) { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.cm-partner-tendency[hidden] { display: none; }
 .cm-evolution-compass {
   border-color: var(--c-accent-line);
   background: linear-gradient(180deg, color-mix(in srgb, var(--c-accent) 8%, var(--c-surface-2)), var(--c-surface-2));

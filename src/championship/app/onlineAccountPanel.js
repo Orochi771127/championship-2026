@@ -10,6 +10,7 @@
 // The sync pill follows the service state and never claims "已同步" on its own;
 // no copy is ever overwritten without the player picking a side.
 
+import { menuExtraGlyph } from "./ui/menuEntryGlyphs.js";
 import { onlineText, onlineReasonText, ONLINE_PROVIDER_NAMES } from "../text/onlineText.js";
 import { formatDateTime } from "../text/locale.js";
 import { summarizeSaveText, sha256Hex } from "../online/cloudSaveEnvelope.js";
@@ -20,7 +21,7 @@ const SYNC_KEY = Object.freeze({ LOCAL_ONLY: "syncLocalOnly", SYNCING: "syncSync
 export const PASSPORT_PROVIDERS = Object.freeze([
   Object.freeze({ id: "google", glyph: "G" }),
   Object.freeze({ id: "facebook", glyph: "f" }),
-  Object.freeze({ id: "discord", glyph: "🎮" })
+  Object.freeze({ id: "discord", glyph: "" })
 ]);
 const providerName = provider => ONLINE_PROVIDER_NAMES[provider] ?? provider;
 
@@ -58,6 +59,7 @@ function makeHelpers(doc) {
   const providerKey = (provider, extra = "") => {
     const key = el("button", `cm-passport__provider cm-arcade-key ${extra}`.trim()); key.type = "button"; key.dataset.provider = provider.id; key.dataset.onlineAction = `bind-${provider.id}`;
     const glyph = el("span", "cm-passport__provider-glyph", provider.glyph); glyph.setAttribute("aria-hidden", "true");
+    if (provider.id === "discord") glyph.append(menuExtraGlyph(doc, "gamepad"));
     key.append(glyph, el("span", "cm-passport__provider-label"));
     return key;
   };
@@ -261,7 +263,8 @@ export function createPassportStrip({ service, doc = globalThis.document, onProv
   const root = el("section", "cm-passport-strip"); root.dataset.passportStrip = "true";
   const top = el("div", "cm-passport-strip__top");
   const badge = el("span", "cm-online__badge"); const code = el("strong", "cm-online__code");
-  const more = el("button", "cm-passport-strip__more cm-arcade-key", "🪪 ▸"); more.type = "button"; more.dataset.onlineAction = "open-passport"; more.setAttribute("aria-label", onlineText("passportTitle"));
+  const more = el("button", "cm-passport-strip__more cm-arcade-key"); more.type = "button"; more.dataset.onlineAction = "open-passport"; more.setAttribute("aria-label", onlineText("passportTitle"));
+  more.append(menuExtraGlyph(doc, "card"), el("span", "", "▸"));
   if (role) more.setAttribute("role", role);
   const id = el("div", "cm-passport-strip__id"); id.append(badge, code);
   top.append(id, more);

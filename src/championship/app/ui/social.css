@@ -93,7 +93,14 @@
 .cm-passport-strip__id { display: grid; justify-items: start; gap: 4px; min-width: 0; }
 .cm-passport-strip .cm-online__badge { font-size: calc(12px * var(--text-scale, 1)); }
 .cm-passport-strip .cm-online__code { font-size: calc(15px * var(--text-scale, 1)); }
-.cm-passport-strip__more { min-height: 40px; margin-left: auto; padding: 0 12px; border: 3px solid var(--ax-ink, #14141f); border-radius: 12px; background: #ffd76a; color: #2a1300; font-weight: 900; cursor: pointer; }
+.cm-menu-extra-art { display: inline-flex; width: 24px; height: 24px; align-items: center; }
+.cm-menu-extra-art svg { width: 100%; height: 100%; }
+.cm-online__badge[data-kind]::before {
+  content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 5px;
+  border: 1px solid #14141f; border-radius: 50%; background: #61d78e; box-shadow: inset 1px 1px 0 #cffbd8;
+}
+.cm-online__badge[data-kind="linked"]::before { background: #ffd23f; box-shadow: inset 1px 1px 0 #fff3d6; }
+.cm-passport-strip__more { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-left: auto; padding: 0 12px; border: 3px solid var(--ax-ink, #14141f); border-radius: 12px; background: #ffd76a; color: #2a1300; font-weight: 900; cursor: pointer; }
 :root .cm-passport-strip__more.cm-arcade-key { --key-face: #ffd76a; --key-shade: #8a5a12; --key-ink: #2a1300; --ax-depth: 4px; --ax-t-press: 40ms; min-height: 40px; }
 .cm-passport__providers--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cm-passport__provider--compact { grid-template-columns: 1fr; justify-items: center; gap: 4px; min-height: 66px; padding: 6px 4px 8px; text-align: center; font-size: calc(12px * var(--text-scale, 1)); }
@@ -200,3 +207,5 @@ dialog.cm-dialog[data-variant="brag"] .cm-dialog__panel { gap: 10px; max-height:
   .cm-arbiter__row { grid-template-columns: minmax(56px, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); }
   .cm-arbiter__row > * { padding: 7px 6px; font-size: calc(13px * var(--text-scale, 1)); }
 }
+
+.cm-social-key__go .cm-menu-extra-art { width: 14px; height: 14px; }
