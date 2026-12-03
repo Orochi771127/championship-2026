@@ -6,7 +6,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
-const {login,playOpening,acknowledgeRanchCheckIn}=require('./championship-browser-opening.cjs');
+const {login,playOpening}=require('./championship-browser-opening.cjs');
+const {waitForRaisingControl}=require('./browser-qa-output.cjs');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/character-bridge-external');
 const output=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT_ROOT||'.tmp/external-character-browser');
 const base='https://orochi771127.github.io/championship-2026/';
@@ -233,7 +234,7 @@ async function checkArena(page,label,checks){
     await shot(page,`${label}-title`);checks.push('Title parade decodes a character from the live immutable host');
     await login(page);await page.locator('#cm-continue').click();await ranchReady(page);
     await shot(page,`${label}-ranch`);checks.push('Continue → Ranch has ready visible resident art');
-    if(await acknowledgeRanchCheckIn(page,page.locator('button[data-menu-id="SYSTEM"]:visible').first())) checks.push('Confirmed visible title registration notice');
+    await waitForRaisingControl(page,page.locator('button[data-menu-id="SYSTEM"]:visible').first());
     await checkDex(page,label,checks);await checkHunt(page,label,checks);
     await checkBattle(page,label,checks);await checkArena(page,label,checks);
     await run.settle();assert.ok(run.requests.some(url=>selected.has(url)));

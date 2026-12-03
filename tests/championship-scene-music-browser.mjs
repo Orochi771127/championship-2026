@@ -8,7 +8,6 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { acknowledgeRanchCheckIn } = require('./championship-browser-opening.cjs');
 const LOCALES = ['zh-Hant', 'en', 'ja', 'th', 'vi'];
 const SIZES = [[320,568], [390,844], [844,390], [1366,768]];
 const PREF = 'championshipModernSave:preferences:v1';
@@ -358,29 +357,42 @@ async function enterGame(page) {
  await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready',null,{timeout:180000});
  assert.ok(await page.locator('.int-rh2-field-host canvas').count()>0);assert.equal(await page.locator('[data-field-fallback="true"]').count(),0);
 }
-// Calendar-only normal-UI readiness. No text/locale guessing or other dialog acknowledgement.
-function ordinaryMusicMenuState(wait=true) {
+// Normal UI readiness. Only the calendar and the known title check-in may be acknowledged.
+function ordinaryMusicMenuState({wait,noticeTexts}) {
  const visible=el=>Boolean(el&&!el.hidden&&!el.closest('[hidden]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none');
  const blocked=()=>wait?false:{kind:'blocked'};
- if([...document.querySelectorAll('dialog[open],[role="dialog"],.cm-ceremony,.int-rh2-letter,.int-rh2-evolution-choice')].some(visible))return blocked();
  const root=document.querySelector('#cm-root'),layer=root?.querySelector('.int-rh2-lifecycle'),calendar=root?.querySelector('button.int-rh2-calendar');
  if(root?.dataset.activeScreen!=='RAISING_HOME'||!layer)return blocked();
+ const dialogs=[...document.querySelectorAll('dialog[open],[role="dialog"],.cm-ceremony,.int-rh2-letter,.int-rh2-evolution-choice')].filter(visible);
+ if(dialogs.length){
+  const notice=dialogs.length===1&&dialogs[0];
+  const ack=notice?.querySelector?.("button.int-rh2-letter__ack");
+  if(notice&&layer.contains(notice)&&notice.matches('.int-rh2-letter[data-system="true"]')&&visible(ack)&&!ack.disabled&&noticeTexts.includes(notice.querySelector(".int-rh2-letter__text")?.textContent?.trim()))return {kind:"title-checkin"};
+  return blocked();
+ }
  if(visible(layer)&&layer.dataset.phase==='calendar'&&visible(calendar)&&!calendar.disabled)return {kind:'calendar',date:calendar.querySelector('.int-rh2-calendar__date')?.textContent?.slice(0,128)??''};
  // Fade/save/calendar-in/out/evolution remain genuine blockers until native UI advances.
  if(visible(layer)||visible(calendar))return blocked();
  return {kind:'ready'};
 }
 async function menu(page,group,entry,evidence) {
- const deadline=Date.now()+90000;let calendarAcknowledged=false;
+ const deadline=Date.now()+90000;let calendarAcknowledged=false,titleCheckinAcknowledged=false;
+ const {titleCheckinMessages:noticeTexts,titleCheckinSelector}=require("./browser-qa-output.cjs");
  const remaining=()=>{const ms=deadline-Date.now();if(ms<=0){const error=new Error('Music menu readiness exceeded original 90000ms deadline');error.name='TimeoutError';throw error;}return ms;};
- const state=async wait=>{const handle=await page.waitForFunction(ordinaryMusicMenuState,wait,{timeout:remaining()});try{const observed=await handle.jsonValue();remaining();return observed;}finally{await handle.dispose();}};
+ const state=async wait=>{const handle=await page.waitForFunction(ordinaryMusicMenuState,{wait,noticeTexts},{timeout:remaining()});try{const observed=await handle.jsonValue();remaining();return observed;}finally{await handle.dispose();}};
  async function ready(){
   for(;;){
    const observed=await state(true);if(observed.kind==='ready')return;
-   assert.equal(calendarAcknowledged,false,'Only one ordinary calendar acknowledgement per bounded menu action');
+   if(observed.kind==="title-checkin"){
+    assert.equal(titleCheckinAcknowledged,false,"Only one title check-in acknowledgement per bounded menu action");
+    const notice=page.locator(titleCheckinSelector).filter({has:page.locator(".int-rh2-letter__text").filter({hasText:new RegExp("^("+noticeTexts.join("|")+")$")})});
+    await notice.locator("button.int-rh2-letter__ack:not(:disabled)").click({timeout:remaining()});
+    await notice.waitFor({state:"hidden",timeout:remaining()});titleCheckinAcknowledged=true;continue;
+   }
+   assert.equal(calendarAcknowledged,false,"Only one ordinary calendar acknowledgement per bounded menu action");
    await page.locator('#cm-root[data-active-screen="RAISING_HOME"] .int-rh2-lifecycle[data-phase="calendar"] button.int-rh2-calendar:visible:not(:disabled)').click({timeout:remaining()});remaining();calendarAcknowledged=true;
    evidence.calendarAcknowledgements.push({group,entry,date:observed.date,normalUi:true,hostEpochMs:Date.now()});
-   // Wait for the real calendar-out/fade-in transition; any newly appearing letter stays blocked.
+   // Wait for the real calendar-out/fade-in transition before using the dock.
   }
  }
  for(const target of [page.locator(`.cm-toolbar button[data-menu-id="${group}"]:visible`),page.locator(`.cm-toolbar :is(.cm-toolbar__menu[data-menu-id="${group}"]:not([hidden]), .cm-toolbar__quick:not([hidden])) button[data-entry-id="${entry}"]`)]){
@@ -388,9 +400,10 @@ async function menu(page,group,entry,evidence) {
    await ready();
    try{await target.click({timeout:Math.min(30000,remaining())});remaining();break;}
    catch(error){
-    // Only a newly observed ordinary calendar can justify retrying this exact target.
-    if(error.name!=='TimeoutError'||Date.now()>=deadline||calendarAcknowledged)throw error;
-    if((await state(false)).kind!=='calendar')throw error;
+    // Only a newly observed known interruption justifies retrying this target.
+    if(error.name!=="TimeoutError"||Date.now()>=deadline)throw error;
+    const late=(await state(false)).kind;
+    if(!((late==="calendar"&&!calendarAcknowledged)||(late==="title-checkin"&&!titleCheckinAcknowledged)))throw error;
    }
   }
  }
@@ -454,7 +467,6 @@ async function normalGame(browser,base,output) {
  try{
   await page.goto(new URL('tests/fixtures/championship-owned-party.html',base).href);await page.locator('#prepare-practice').click();await page.locator('#status').filter({hasText:'受控存檔已準備'}).waitFor();
   await page.goto(new URL('championship.html?presentation=developer',base).href);await enterGame(page);await waitCue(page,'a_quiet_evening_training');
-  evidence.checkInAcknowledged=await acknowledgeRanchCheckIn(page,page.locator('.cm-toolbar button[data-menu-id="MANAGEMENT"]:visible, button.int-rh2-calendar:visible').first());
   await menu(page,'MANAGEMENT','cageEdit',evidence);await page.locator('#cm-root[data-active-screen="CAGE_EDIT"]').waitFor();checkNativeMedia(await nativeEvidence(page,'podium_geometry'),TRACKS.find(t=>t.id==='podium_geometry'));evidence.steps.push({case:'actual-cage-edit-podium-default',native:await assertBounded(page)});
   await page.locator('#cm-root .cm-vs2-cage-edit .cm-vs2-footer button').first().click();await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();await waitCue(page,'a_quiet_evening_training');evidence.steps.push({case:'actual-cage-edit-return-quiet-evening',native:await assertBounded(page)});
   await menu(page,'SYSTEM','settings',evidence);await category(page,'sound');await select(page,'raisingMusic','a_quiet_evening_training');checkNativeMedia(await nativeEvidence(page,'a_quiet_evening_training'),TRACKS[0]);await select(page,'battleMusic','unison_under_fire');
