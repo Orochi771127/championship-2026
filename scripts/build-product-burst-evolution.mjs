@@ -204,7 +204,7 @@ const document = {
     awakening: {shardEnergy: {R: 5, SR: 10, SSR: 15}, metalEnergy: {SSR: {1: 30, 2: 20}}, itemCap: 40, fillRarity: 'UR',
       thresholdScale: {1: 2.5, 2: 3}, memoryThresholdPercent: 50, glowPercent: 80, ceremonyDisplaySeconds: 600,
       transcendence: {bondMinimum: 80, maxStars: 5, metalRarities: ['SSR', 'UR']}},
-    battle: {manualSeconds: 6, pinchHpPercent: 30, pinchTakenMultiplier: 1.5, bondChargeBonus: 0.2, warnGauge: 80, chainFrames: 18},
+    battle: {manualSeconds: 6, pinchHpPercent: 30, pinchTakenMultiplier: 1.5, bondChargeBonus: 0.2, warnGauge: 80, chainFrames: 78},
     bloodlinePerks: {emma: {chargeMultiplier: 1.2}, beta: {noWeakness: true}, chronoOre: {extraSeconds: 4},
       chronoMetal: {healPercent: 15}, chronoAlloy: {cooldownMultiplier: 0.85, speedPercent: 15}, supernova: {multiplierBonus: 0.1}},
     training: {cooldownSeconds: 300, dwellSeconds: 300, afterMatchMinimumSeconds: 60, counterBestGain: 10}},

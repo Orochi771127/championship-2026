@@ -33,7 +33,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
+import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents } from './dataArenaRelayArena.js';
@@ -2488,7 +2488,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     film.duration = Math.max(film.duration, cue.duration);
   }
   function advanceRelayPerformance(film) {
-    film.elapsed = Math.min(film.duration, film.elapsed + DT);
+    const next = film.elapsed + DT;
+    film.elapsed = next + 1e-8 >= film.duration ? film.duration : next;
     for (const cue of film.cues) {
       const body = cue.side === 'player' ? player : state.rivals[0];
       if (cue.kind === 'EVOLVE') burstOfBody(body).performanceAge = Math.min(cue.duration, film.elapsed);
@@ -2525,7 +2526,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (relayFieldControls && !silent) {
         b.performanceAge = 0;
         beginRelayPerformance({ kind: 'EVOLVE', side, x: body.x, y: body.y,
-          duration: 1.1 + (b.via != null ? 0.3 : 0) });
+          duration: relayBurstPerformanceSeconds(b) });
       }
       if (b.heal > 0 && body.hp > 0) body.hp = Math.min(body.maxHp, body.hp + body.maxHp * b.heal / 100);
       if (!silent) { body[display] = body === player ? `relay-${formId}` : formId;

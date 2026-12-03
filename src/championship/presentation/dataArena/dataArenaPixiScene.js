@@ -29,25 +29,21 @@ import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js'
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan } from '../../modes/dataArena/dataArenaRelay.js';
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan,
+  RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
-import { createBattleBurstShell } from '../vs5/battleBurstShell.js';
+import { createBattleBurstShell, BATTLE_BURST_SHELL_CHAIN_FRAMES } from '../vs5/battleBurstShell.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
 import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
-// Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
-// its form stands in; then the plates scatter. The match itself never pauses.
-const ARENA_BURST_REVEAL_SECONDS = 0.6, ARENA_BURST_SCATTER_SECONDS = 0.5, ARENA_BURST_SHATTER_SECONDS = 0.4;
-// A tier-2 burst shows its tier-1 form for this long before the second flash (awakening raising, 2026-11-02).
-const ARENA_BURST_CHAIN_SECONDS = 0.3;
-const arenaReveal = burst => ARENA_BURST_REVEAL_SECONDS + (burst?.via != null ? ARENA_BURST_CHAIN_SECONDS : 0);
+const ARENA_BURST_SHATTER_SECONDS = 0.4;
 function revealedBurstSpecies(burst, now) {
   if (burst?.phase !== 'BURST' || burst.startedAt == null) return null;
   const age = burst.performanceAge ?? (now - burst.startedAt);
-  const index = age >= arenaReveal(burst) ? burst.form : age >= ARENA_BURST_REVEAL_SECONDS ? burst.via : null;
+  const index = age >= relayBurstRevealSeconds(burst) ? burst.form : age >= RELAY_BURST_WRAP_SECONDS ? burst.via : null;
   return index == null ? null : 'species-' + String(index).padStart(3, '0');
 }
 
@@ -192,13 +188,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function drawArenaBurstShell(key, body, burst, role, view) {
     const height = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, centerY = body.y - floorOffset(body.x, body.y) - height * 0.5;
     const shape = { x: body.x, y: centerY, width: height * 0.8, height, zIndex: body.y + 0.5, color: GACHA_BLOODLINES[burst?.bloodline]?.color ?? null };
-    const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = arenaReveal(burst);
+    const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = relayBurstRevealSeconds(burst);
     if (burst?.phase === 'BURST' && since < reveal) {
-      // The wrap runs 0.6 s; a tier-2 chain adds its tier-1 form's 0.3 s (frames 72..89 of the shell).
-      const frames = burst.via != null ? 90 : 72, wrapFrame = since < ARENA_BURST_REVEAL_SECONDS ? since / ARENA_BURST_REVEAL_SECONDS * 72
-        : 72 + (since - ARENA_BURST_REVEAL_SECONDS) / ARENA_BURST_CHAIN_SECONDS * 18;
+      // The wrap runs 0.6 s; a tier-2 chain adds its halo descent (shell frames 72 onward).
+      const chain = BATTLE_BURST_SHELL_CHAIN_FRAMES, frames = burst.via != null ? 72 + chain : 72;
+      const wrapFrame = since < RELAY_BURST_WRAP_SECONDS ? since / RELAY_BURST_WRAP_SECONDS * 72
+        : 72 + (since - RELAY_BURST_WRAP_SECONDS) / RELAY_BURST_CHAIN_SECONDS * chain;
       burstShell.update(key, { ...shape, burst: { phase: 'WRAP', tier: burst.tier, wrapFrame, wrapFrames: frames } });
-    } else if (burst?.phase === 'BURST' && since < reveal + ARENA_BURST_SCATTER_SECONDS) {
+    } else if (burst?.phase === 'BURST' && since < relayBurstPerformanceSeconds(burst)) {
       burstShell.update(key, { ...shape, burst: { phase: 'BURST', tier: burst.tier, phaseFrame: (since - reveal) * 60 } });
     } else if (burst?.phase === 'WEAK' && state.time - (burst.until - 5) < ARENA_BURST_SHATTER_SECONDS) {
       burstShell.update(key, { ...shape, burst: { phase: 'WEAK', tier: burst.tier, phaseFrame: (state.time - (burst.until - 5)) * 60 } });

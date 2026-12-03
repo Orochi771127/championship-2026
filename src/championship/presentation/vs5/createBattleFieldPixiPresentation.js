@@ -528,6 +528,12 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         const bodyW = Math.max(8, (based ? (motion.baseBounds[2] - motion.baseBounds[0]) * packedScale / resolution : trim.width) * scale);
         const cue = burstShell.update(combatant.slot, {x, y:y - lift - bodyH / 2, width:bodyW, height:bodyH, zIndex:y + 0.5, burst:combatant.burst, color:combatant.bloodline?.color ?? GACHA_BLOODLINES[combatant.burst?.bloodline]?.color ?? null});
         if (cue === 'BURST') director?.shake?.(0.7);
+        // Tier-2 halo descent (BURST_TIER2_HALO_20261130): a rising chime per landed ring, a whoosh for the pillar.
+        else if (cue) {
+          impactAudio?.playBurstHalo?.(cue.startsWith('RING:') ? Number(cue.slice(5)) : 'pillar');
+          // A light bump as each hoop lands, a little more for the pillar.
+          director?.shake?.(cue === 'PILLAR' ? 0.3 : 0.12);
+        }
         shellSlots.add(combatant.slot);
       }
       // Down remains a session fact; original effect/return-to-idle timing is separate.

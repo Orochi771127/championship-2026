@@ -6,6 +6,15 @@ import { RELAY_POOL_MOVE_ELEMENT, relayOwnMove, relayOwnMoveInfo, relayOwnUltima
 import { RELAY_PALETTE_ELEMENT } from './dataArenaRelayElements.js';
 import { pb324Move, pb324PartnerKit, pb324ToRelayMove } from './dataArenaPb324Catalog.js';
 
+import { BURST_BATTLE_RULES } from '../../contracts/productBurstEvolution.js';
+
+// Both the field-control freeze and the sprite timeline end on the last scatter frame.
+export const RELAY_BURST_WRAP_SECONDS = 0.6;
+export const RELAY_BURST_CHAIN_SECONDS = BURST_BATTLE_RULES.chainFrames / 60;
+export const RELAY_BURST_SCATTER_SECONDS = 0.5;
+export const relayBurstRevealSeconds = burst => RELAY_BURST_WRAP_SECONDS + (burst?.via != null ? RELAY_BURST_CHAIN_SECONDS : 0);
+export const relayBurstPerformanceSeconds = burst => relayBurstRevealSeconds(burst) + RELAY_BURST_SCATTER_SECONDS;
+
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,
   tpMax: 100, tpRegen: 16, tpDelay: 0.6, basicTpGain: 5,

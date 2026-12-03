@@ -159109,7 +159109,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-      "sha256": "97f56b58a45a4b657b6fea17a7ab9fed52a4a27d1fa3c0a9581c496ccf871add"
+      "sha256": "11f925db03729f0a0268c843cf80d9ec3835a3ab22e642241fa9b809f5e1d908"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
@@ -159141,7 +159141,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "71bc1e1407e1d350845305d70cad0b82d47555a70a54322ef8dc1909b98c77f6"
+      "sha256": "43d13c940e285b67a65e1b505d7dc300cf2d81eac61cc5a4b534c281dd2f2676"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159265,7 +159265,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleImpactAudio.js",
-      "sha256": "d730974e4df4591d16a937332fb998e448e61311d41a3195087b4e169e811ba2"
+      "sha256": "6a882a807c6c63ca2220dcf3a30df188735e8cc2c37bfa21e2abe8f263ce02c9"
     },
     {
       "path": "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
@@ -159333,7 +159333,7 @@
     },
     {
       "path": "src/championship/presentation/combatMoveAudioEngine.js",
-      "sha256": "1c7f25db8e0c679902c9616a1965272043b5108fa6cc7da393474a3789395ee7"
+      "sha256": "b3b7d61c5452d16c70301dee06f4b2ea3aab9078596773f9238a2a3dc5d3f9eb"
     },
     {
       "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -159393,7 +159393,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "ddd5883519afff489293279e659e4be43a4c914f2b713ae9332f2d02325c386f"
+      "sha256": "395bd5ed8387058323581f4e095c89db4c1bd96a249f83672e7c36e738604ddd"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -159481,7 +159481,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "2903af7b9b3c79d6b213c2fb22ece6293ecfdd0e2fabfd0cd5fdf98c24cbff2d"
+      "sha256": "a38ad463942170f4e95f24d4321a99a458e4f5914791e680a5ae02f39077953b"
     },
     {
       "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -160141,7 +160141,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/battleBurstShell.js",
-      "sha256": "4ed237a5b5c417e48baf93a71cd69f0be37b88dcaa638f2bc801f4550bf79004"
+      "sha256": "df687a2b97db2bc15b9f3bde9b84c7d207656a5a85c63e9b6129e376220575c7"
     },
     {
       "path": "src/championship/presentation/vs5/battleContactShadows.js",
@@ -160157,7 +160157,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "b3b65c11a2933e60be41bbdb32465c1fb32b1f6b2672a1ccbc89c4c3b8ee7182"
+      "sha256": "a6e044b8fedb91835354ab9cdf3234f5c9b42ad3349f4e4d7e312081d7929553"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -162223,7 +162223,7 @@
     },
     {
       "path": "src/data/championship/product-burst-evolution.r1.json",
-      "sha256": "aa1bea3ca6592fb8f3a336ac4fed2cef3897d553e6d073a612904fbba33bd354",
+      "sha256": "542019dfe676b0135eea0a5072deedd343c00cf6e9b967357f05976a7bfffaf6",
       "jsonFields": [
         "1",
         "2",

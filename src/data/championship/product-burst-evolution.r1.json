@@ -59,7 +59,7 @@
    "pinchTakenMultiplier": 1.5,
    "bondChargeBonus": 0.2,
    "warnGauge": 80,
-   "chainFrames": 18
+   "chainFrames": 78
   },
   "bloodlinePerks": {
    "emma": {
