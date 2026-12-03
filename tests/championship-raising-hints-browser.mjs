@@ -240,7 +240,9 @@ async function normalGame(browser,base,output,report){
   await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready',null,{timeout:180000});
   assert.ok(await page.locator('.int-rh2-field-host canvas').count()>0,'Normal Raising owns a real canvas');
   assert.equal(await page.locator('[data-field-fallback="true"],.int-rh2-field-fallback').count(),0);
-  const feed=page.locator('.cm-toolbar [data-tool-id="feed"]');await feed.click();await page.waitForFunction(()=>document.querySelector('.cm-toolbar__tool-hint')?.dataset.hintPhase==='hidden',null,{timeout:8000});
+  const feed=page.locator('.cm-toolbar [data-tool-id="feed"]:visible');
+  await require('./browser-qa-output.cjs').waitForRaisingControl(page,feed);
+  await feed.click();await page.waitForFunction(()=>document.querySelector('.cm-toolbar__tool-hint')?.dataset.hintPhase==='hidden',null,{timeout:8000});
   assert.equal(await feed.getAttribute('aria-pressed'),'true','Actual game tool survives description expiry');evidence.before=Number(await feed.getAttribute('data-owned'));assert.ok(evidence.before>0);
   await page.waitForFunction(()=>JSON.parse(document.querySelector('.int-rh2-field-host')?.dataset.residentScreenPositions??'[]').some(p=>p.groundScreen&&p.speciesIndex===34));
   const point=await page.locator('.int-rh2-field-host').evaluate(h=>{const p=JSON.parse(h.dataset.residentScreenPositions).find(p=>p.groundScreen&&p.speciesIndex===34),r=h.getBoundingClientRect();return {x:r.left+p.groundScreen.x,y:r.top+p.groundScreen.y};});

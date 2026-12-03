@@ -240,6 +240,18 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-019': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.14, speed: 1420, distance: 375, width: 62,
+    standOff: 1.5, strikeDelay: 0.26, pinTarget: true, lungeKnock: 26, reboundSpeed: 145, flinchChance: 0.30, impactFrame: 'black' }),
+  'pb-044': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.22, speed: 1280, distance: 405, width: 66,
+    standOff: 1.5, strikeDelay: 0.34, pinTarget: true, lungeKnock: 365, throwDelay: 0.31, reboundSpeed: 235, flinchChance: 0.20, defenseDropChance: 0.20 }),
+  'pb-049': Object.freeze({ type: 'BOLT', windup: 0.23, speed: 596, range: 640, radius: 12, knockback: 37,
+    noHoming: true, pierce: 0, burstShots: Object.freeze({ count: 7, dt: 0.119, marks: true }), flinchChance: 0.20 }),
+  'pb-092': Object.freeze({ type: 'ZONE', windup: 0.33, radius: 80, range: 525, delay: 0.27, effect: 'NONE',
+    secondPulse: Object.freeze({ delay: 0.45, share: 0.20 }), flinchChance: 0.20, impactFrame: 'black' }),
+  'pb-112': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.15, speed: 1250, distance: 440, width: 64,
+    standOff: 1.55, strikeDelay: 0.27, pinTarget: true, lungeKnock: 32, reboundSpeed: 168, useTargetAttack: true, impactFrame: 'white' }),
+  'pb-156': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.18, speed: 960, distance: 380, width: 66,
+    standOff: 1.58, strikeDelay: 0.08, lungeKnock: 700, knockAngle: Math.PI / 4, reboundSpeed: 0, impactFrame: 'white' }),
   'pb-177': Object.freeze({ type: 'NOVA', windup: 0.74, damage: 0, range: 490, soundCone: true }),
   'pb-178': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.22, speed: 675, distance: 390, width: 64, standOff: 1.5, reboundSpeed: 0, lungeKnock: 585, contactGain: { chance: 0.20, atk: 1 }, impactFrame: 'white' }),
   'pb-277': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.18, speed: 580, distance: 355, width: 64, passThrough: true, pinTarget: true, reboundSpeed: 0, lungeKnock: 130, sideKnock: true, contactGain: { chance: 0.10, def: 1 }, impactFrame: 'black' }),

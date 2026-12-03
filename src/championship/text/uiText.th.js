@@ -61,7 +61,7 @@ export const UI_COPY_TH = Object.freeze({
   "Pinch or scroll over the ranch to zoom": "จีบหรือเลื่อนบนฟาร์มเพื่อสลับมุมมองใกล้กับภาพรวม",
   "輕觸夥伴查看": "แตะพันธมิตรเพื่อดู",
   "野生夥伴": "สหายป่า",
-  "Save failed. Your partner is still on the memory card. Return Home again to retry.": "บันทึกข้อมูลไม่สำเร็จ พาร์ตเนอร์ยังคงอยู่ในการ์ดความจำ โปรดกลับสู่ฟาร์มเพื่อลองใหม่อีกครั้ง",
+  "HUNT_RESULT_SAVE_RETRY": "บันทึกไม่สำเร็จ โปรดอยู่ที่หน้านี้แล้วกดกลับฟาร์มอีกครั้ง",
   "Your home roster is full. Your partner remains on the memory card.": "รายชื่อในฟาร์มเต็มแล้ว พาร์ตเนอร์จะยังคงอยู่ในการ์ดความจำ",
   "No partner in the roster.": "ไม่มีพาร์ตเนอร์ในรายชื่อขณะนี้",
   "One cage per hex. Rank opens 14–20. Overfill is allowed; extra partners stress more easily.": "วางได้ 1 กรงต่อช่อง ปลดล็อก 14–20 ช่องตามระดับ สามารถใส่เกินได้แต่พาร์ตเนอร์จะเครียดง่ายขึ้น",

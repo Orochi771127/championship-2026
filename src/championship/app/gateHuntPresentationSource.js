@@ -310,6 +310,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     return {
       title: result.title,
       outcomeLabel: result.outcomeLabel,
+      wildId: result.wildId,
       speciesId: result.speciesId,
       speciesLabel: result.speciesLabel,
       displayName: selected ? selected.displayName ?? speciesNameForId(selected.speciesId) : result.displayName,
@@ -320,7 +321,13 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       commitError: result.commitError ?? null,
       rows,
       ranchCapacity: result.ranchCapacity,
-      pendingFusion: result.pendingFusion,
+      pendingFusion: result.pendingFusion ? {
+        ...result.pendingFusion,
+        row: rows.find(row => row.key === result.pendingFusion.row.key) ?? result.pendingFusion.row,
+        bases: result.pendingFusion.bases.map(base => ({
+          ...base, displayName: rows.find(row => row.kind === "HOME" && row.id === base.instanceId)?.displayName ?? base.displayName
+        }))
+      } : null,
       pendingRelease: rows.find(row => row.key === result.pendingRelease?.key) ?? result.pendingRelease ?? null,
       note: "On-card entries commit through the existing app save authority when returning Home."
     };
@@ -651,7 +658,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     // LINE_FUSION_20261117 P2: fuse a catch or a saved partner into a saved partner of its own line.
     requestHuntResultFusion(key) { app.requestHuntResultFusion(key); return commit(); },
     cancelHuntResultFusion() { app.cancelHuntResultFusion(); return commit(); },
-    confirmHuntResultFusion(baseId) { app.confirmHuntResultFusion(baseId); return commit(); },
+    confirmHuntResultFusion(baseId, sourceKey) { app.confirmHuntResultFusion(baseId, sourceKey); return commit(); },
     useHuntChrono() {
       app.useHuntChrono?.();
       return commit();
