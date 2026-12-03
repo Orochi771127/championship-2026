@@ -2983,23 +2983,99 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     emit({ type: "FLURRY_HIT", casterId: caster.id, side: caster === player ? "player" : "rival", actionId: lunge.actionId, moveId: lunge.moveId, hitIndex, final,
       x: target.x - (target.x - caster.x) / d * edge, y: target.y - (target.y - caster.y) / d * edge, angle: Math.atan2(target.y - caster.y, target.x - caster.x) });
   }
+  function axelFloorPoint(cross, progress) {
+    const arc = 4 * progress * (1 - progress) * cross.bend;
+    return {
+      x: cross.fromX + (cross.toX - cross.fromX) * progress + cross.perpX * arc,
+      y: cross.fromY + (cross.toY - cross.fromY) * progress + cross.perpY * arc,
+    };
+  }
+
+  // Pick an open arc and landing on the far side at takeoff. A blocked landing is a missed kick.
+  function axelRoute(caster, target, lunge, side) {
+    const gap = (caster.radius + target.radius) * 1.55;
+    const cross = { fromX: caster.x, fromY: caster.y, aimX: target.x, aimY: target.y,
+      perpX: lunge.dirY, perpY: -lunge.dirX, side };
+    const kind = movementKind(caster);
+    for (const depth of [12, -12, 36, -36]) {
+      cross.toX = target.x + side * lunge.dirX * gap + cross.perpX * depth;
+      cross.toY = target.y + side * lunge.dirY * gap + cross.perpY * depth;
+      for (const bend of [0, 30, -30, 60, -60]) {
+        cross.bend = bend;
+        let open = true;
+        for (let step = 1; step <= 20; step++) {
+          const p = axelFloorPoint(cross, step / 20);
+          if (blocked(p.x, p.y, caster.radius * 0.83, kind)) { open = false; break; }
+        }
+        if (open) return cross;
+      }
+    }
+    return { ...cross, toX: caster.x, toY: caster.y, bend: 0, blocked: true };
+  }
+
+  function advanceAxelCross(caster, lunge) {
+    const combo = lunge.combo;
+    const target = combo.target;
+    if (!combo.cross) {
+      combo.cross = axelRoute(caster, target, lunge, combo.i === 1 ? 1 : -1);
+    }
+    const cross = combo.cross;
+    // Hold the contact pose for the final 0.22 s. Lock the landing spot at takeoff so the target can evade.
+    const airtime = lunge.comboHits[combo.i].dt - 0.22;
+    const progress = clamp(1 - combo.timer / airtime, 0, 1);
+    const ease = progress * progress * (3 - 2 * progress);
+    const next = axelFloorPoint(cross, ease);
+    moveBody(caster, next.x - caster.x, next.y - caster.y, movementKind(caster));
+    const landingHeight = combo.i === 1 ? 34 : 38 * clamp(combo.timer / 0.14, 0, 1);
+    const takeoffHeight = combo.i === 1 ? 24 : 34;
+    lunge.axelLift = takeoffHeight * (1 - progress) + landingHeight * progress
+      + Math.sin(Math.PI * progress) * (combo.i === 1 ? 48 : 62);
+    if (Math.abs(cross.aimX - caster.x) > 2) caster.facing = cross.aimX > caster.x ? 1 : -1;
+  }
+
   /** The later strikes of a multi-hit blow (PB_MOVE_BY_MOVE_20261127): the caster stays on the target and hits on a beat. */
   function tickLungeCombo(caster, lunge) {
     const combo = lunge.combo, hits = lunge.comboHits, target = combo.target;
     if (caster.hp <= 0 || (caster.hitstun ?? 0) > 0) { interruptAction(caster, caster.hp <= 0 ? "KO" : "HITSTUN", true); return; }
     if (!target || target.hp <= 0) { caster.lunge = null; return; }
     combo.timer -= DT;
+    const axel = Boolean(lunge.move?.axelCross);
+    if (axel) advanceAxelCross(caster, lunge);
     if (combo.timer > 0) return;
     const h = hits[combo.i], last = combo.i === hits.length - 1;
     const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * 2.6;
-    if (distance(target.x, target.y, caster.x, caster.y) <= reach) {
+    let connected = false;
+    const canLand = !axel || (
+      !combo.cross.blocked &&
+      distance(caster.x, caster.y, combo.cross.toX, combo.cross.toY) <= caster.radius * 0.65 &&
+      !(target.dashGrace > 0 || target.invulnerable > 0) &&
+      distance(target.x, target.y, combo.cross.aimX, combo.cross.aimY) < (target.radius ?? 20) + 24 &&
+      hasSight(caster.x, caster.y, target.x, target.y)
+    );
+    if (canLand && distance(target.x, target.y, caster.x, caster.y) <= reach) {
       const before = events.length, oldHp = target.hp;
       const landed = strike(target, lunge.damage * h.share, "LUNGE", null, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { moveId: lunge.moveId, actionId: lunge.actionId });
       if (landed) {
-        confirmMoveContact(before, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), { meleeCombo: true, hitIndex: combo.i, final: last });
+        connected = target.hp < oldHp;
+        const angle = axel ? Math.atan2(target.y - caster.y, target.x - caster.x) : Math.atan2(lunge.dirY, lunge.dirX);
+        confirmMoveContact(before, oldHp, target, lunge, caster.id, target.x, target.y, angle, { meleeCombo: true, hitIndex: combo.i, final: last });
         if (lunge.flurry) emitClawHit(caster, target, lunge, combo.i, last);
         const finalKnock = last && relayMode && !lunge.pinTarget ? Math.max(h.knock ?? 0, 420) : (h.knock ?? 0);
-        if (finalKnock) launch(target, lunge.dirX, lunge.dirY, finalKnock);
+        if (finalKnock && connected && h.knockDelay) {
+          caster.delayedKnock = { target, until: state.time + h.knockDelay, dx: lunge.dirX, dy: lunge.dirY, speed: finalKnock };
+        } else if (finalKnock) launch(target, lunge.dirX, lunge.dirY, finalKnock);
+      }
+    }
+    if (axel) {
+      combo.cross = null;
+      if (!connected || last) {
+        emit({
+          type: "AXEL_RESULT", moveId: lunge.moveId, actionId: lunge.actionId,
+          x: target.x, y: target.y, count: combo.i + Number(connected),
+          missed: !connected, side: caster === player ? "player" : "rival",
+        });
+        caster.lunge = null;
+        return;
       }
     }
     combo.i++;
@@ -3020,6 +3096,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (caster.hp <= 0 || (caster.hitstun ?? 0) > 0) { interruptAction(caster, caster.hp <= 0 ? "KO" : "HITSTUN", true); return; }
       if (!(lunge.pending.afterPass && lunge.left > 0)) {
         lunge.pending.timer -= DT;
+        if (lunge.move?.axelCross) {
+          lunge.axelLift = 24 * Math.sin(Math.PI / 2 * clamp(1 - lunge.pending.timer / lunge.pending.total, 0, 1));
+        }
         if (lunge.pending.timer > 0) return;
         lunge.forceHit = lunge.pending.target; lunge.pending = null; lunge.delayDone = true; lunge.left = Math.max(lunge.left, 0.5);
       }
@@ -3100,7 +3179,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           : 0;
         const appliedKnock = comboHits ? (comboHits[0].knock ?? 0) : Math.max(lunge.knock ?? DATA_ARENA_ENERGY.launch.LUNGE, pbMinKnock);
         if (hit && target.hp < oldHp && lunge.move?.throwDelay && !wasGuarded) {
-          caster.biteHold = { target, until: state.time + lunge.move.throwDelay, dx: lunge.dirX, dy: lunge.dirY, speed: appliedKnock };
+          caster.delayedKnock = { target, until: state.time + lunge.move.throwDelay, dx: lunge.dirX, dy: lunge.dirY, speed: appliedKnock };
         } else if (lunge.knockAngle) {
           const a = Math.atan2(lunge.dirY,lunge.dirX) + (lunge.dirX < 0 ? -1 : 1) * lunge.knockAngle;
           launch(target, Math.cos(a), Math.sin(a), appliedKnock);
@@ -3366,9 +3445,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   function tickKit(caster, regenScale = 1) {
-    const grip = caster.biteHold;
+    const grip = caster.delayedKnock;
     if (grip && state.time >= grip.until) {
-      caster.biteHold = null;
+      caster.delayedKnock = null;
       if (caster.hp > 0 && grip.target.hp > 0 && grip.target.active !== false &&
         distance(caster.x, caster.y, grip.target.x, grip.target.y) < 165 && (caster.hitstun ?? 0) <= 0) {
         launch(grip.target, grip.dx, grip.dy, grip.speed);

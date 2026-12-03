@@ -488,7 +488,111 @@ export function createPbTemplateEngine(api, px) {
     g.poly([...tail,...right,...tip]).fill({color:0xd9f8ff,alpha});
     g.moveTo(...tail).lineTo(...tip).stroke({color:0xf2fdff,width:1.6,alpha});
   }
+  function axelBlade(g, x, floor, direction, size, sweep, alpha) {
+    const width = size * 0.77, centerY = floor - size * 0.27;
+    function ribbon(outer, thickness, color) {
+      const edge = [], inner = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20, angle = -2.15 + 2.64 * sweep * t;
+        const inset = thickness * Math.sin(Math.PI * t * 0.75);
+        edge.push(x + direction * width * outer * Math.cos(angle), centerY + size * outer * Math.sin(angle));
+        inner.unshift(x + direction * width * (outer - inset) * Math.cos(angle), centerY + size * (outer - inset) * Math.sin(angle));
+      }
+      g.poly([...edge, ...inner]).fill({color, alpha});
+    }
+    ribbon(1, 0.28, 0x204e78);
+    ribbon(0.97, 0.20, 0x7bc9f0);
+    ribbon(0.92, 0.10, 0xf1fcff);
+    ribbon(0.78, 0.055, 0xb2edff);
+  }
+  function axelSpark(g, x, y, radius, alpha) {
+    const points = [], core = [];
+    for (let j = 0; j < 16; j++) {
+      const angle = j * Math.PI / 8;
+      const length = j % 2 ? 0.19 : j % 4 ? 0.68 : 1;
+      points.push(x + Math.cos(angle) * radius * length, y + Math.sin(angle) * radius * length);
+      core.push(x + Math.cos(angle) * radius * length * 0.69, y + Math.sin(angle) * radius * length * 0.69);
+    }
+    g.poly(points).fill({color:0x82d2f6, alpha}).stroke({color:0x437ca9, width:2, alpha});
+    g.poly(core).fill({color:0xf7ffff, alpha});
+  }
   const icePerformances = {
+    tripleAxel: {
+      cast({follow, windup}) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          g.under.ellipse(at.x, at.footY, 14+11*t, 4+3*t).stroke({color:0xbce5f3,width:2,alpha:0.85*t});
+          star(g.top, at.x+8, at.footY-3, 8*t, t);
+        });
+      },
+      release({follow, angle}) {
+        const at = follow?.();
+        if (!at) return;
+        const start = {x:at.x, y:at.footY}, c = Math.cos(angle), s = Math.sin(angle);
+        let end = start, blade = null;
+        live(2.62, (h,t,dt,g) => {
+          const cur = follow?.();
+          if (cur && !cur.axelIndex && !cur.axelPending && h.age < 0.30) end = {x:cur.x, y:cur.footY};
+          const dx = end.x - start.x, dy = end.y - start.y, alpha = Math.min(1,(1-t)*4);
+          g.under.moveTo(start.x,start.y)
+            .quadraticCurveTo(start.x+dx*0.52-s*33,start.y+dy*0.52+c*33,end.x,end.y)
+            .stroke({color:0xa7d8e7,width:3,alpha:0.82*alpha});
+          if (dx*dx + dy*dy > 900 && alpha > 0.08) {
+            g.under.moveTo(start.x,start.y+2)
+              .quadraticCurveTo(start.x+dx*0.58-s*39,start.y+dy*0.58+c*39,end.x,end.y+1)
+              .stroke({color:0x6594ac,width:1.6,alpha:0.65*alpha});
+          }
+          if (cur?.axelLift > 4) {
+            const x = cur.waistX ?? cur.x, y = cur.waistY ?? cur.y;
+            for (let j=0; j<2; j++) {
+              const points = [];
+              for (let k=0; k<=12; k++) {
+                const a = h.age*18 + k*0.27 + j*Math.PI;
+                points.push(x+Math.cos(a)*29, y+Math.sin(a)*10-k*0.7);
+              }
+              g.top.poly(points,false).stroke({color:j?0xc8f0ff:0x528db7,width:j?2.6:4,alpha:0.91});
+            }
+          }
+          if (cur?.axelAim && cur.axelLeft < 0.18) {
+            const last = cur.axelIndex === 2, direction = cur.facing >= 0 ? 1 : -1;
+            blade = {x:cur.axelAim.aimX-direction*(last?24:15), y:cur.axelAim.aimY,
+              direction, size:last?96:61, sweep:clamp(0.1+(0.18-cur.axelLeft)/0.15,0.1,1), at:h.age};
+          }
+          if (blade) {
+            const fade = clamp(1 - Math.max(0,h.age-blade.at-0.10)/0.21,0,1);
+            if (fade>0) axelBlade(g.top, blade.x, blade.y, blade.direction, blade.size, blade.sweep, fade);
+          }
+        });
+      },
+      hit({x,y,groundY,angle,follow,hitIndex=0,final=false}) {
+        const radius = final ? 58 : hitIndex === 1 ? 38 : 20;
+        const duration = final ? 0.59 : hitIndex === 1 ? 0.35 : 0.22;
+        live(duration,(h,t,dt,g) => {
+          const target = follow?.() ?? {x,y};
+          const grow = clamp(h.age/(final?0.25:0.075),0,1);
+          const fade = clamp((1-t)/(final?0.36:0.42),0,1);
+          axelSpark(g.top, target.x, target.y, radius*(0.15+0.85*grow)*Math.sqrt(fade), fade);
+          if (hitIndex === 0) axelBlade(g.top, x-Math.cos(angle)*11, groundY, Math.cos(angle)<0?-1:1, 34, 1, fade);
+          iceMist(g.under,x+Math.cos(angle)*8,groundY+2,12+11*t,0.24*fade);
+        });
+        if (!final) return;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const spikes = [[-43,-9,13,63,-18],[-31,8,11,78,-13],[-17,-12,17,48,-16],
+          [-4,6,12,88,-7],[11,-11,14,65,8],[25,6,13,81,20],[39,-7,11,59,24],[50,6,9,42,27]];
+        live(1.42,(h,t,dt,g) => {
+          if (h.age < 0.17) return;
+          const surface = clamp((h.age-0.17)/0.15,0,1);
+          const fade = clamp((1-t)/0.22,0,1);
+          g.under.ellipse(x+c*7,groundY+s*7,65*surface,19*surface)
+            .fill({color:0x78aecb,alpha:0.60*fade}).stroke({color:0xc3ebff,width:2,alpha:0.77*fade});
+          for (const [d,offset,w,height,lean] of spikes) {
+            const rise = clamp((h.age-0.20-Math.abs(d)*0.0014)/0.18,0,1);
+            if (rise > 0) iceShard(g.top,x+c*d-s*offset,groundY+s*d+c*offset*0.65,w*rise,height*rise*(0.85+0.15*fade),lean*c*rise,fade);
+          }
+        });
+      }
+    },
     iceFang: {
       cast({ follow, angle, windup }) {
         live(windup, (h,t,dt,g) => {
@@ -1313,6 +1417,12 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: "hail", template: "SELF_BUFF_AURA", palette: "ice",
     body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
       windup: { crouch: 0.30, lean: 0.20 }, strike: { lean: -0.36, lift: 9, hold: 0.26 }, after: { time: 0.18 } }
+  }),
+  "pb-305": Object.freeze({
+    key:"tripleAxel",template:"DASH_STRIKE",palette:"ice",impactFrame:"final",impactStyle:"white",
+    body:{axelCross:true,plantFeet:true,attachToSprite:true,pose:{windup:"charge",release:"melee",holdKey:0.20},
+      windup:{crouch:0.015,lean:-0.045},dash:{low:0.10,lean:0.12},combo:{jab:6,lean:0.21},
+      strike:{hold:0.15},after:{time:0.14}}
   }),
   "pb-144": Object.freeze({
     key: "iceFang", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: "white",

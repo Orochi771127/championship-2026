@@ -965,3 +965,59 @@ test("Icy Wind only hurts and slows a fighter when its advancing front reaches t
     assert.ok(Math.abs(hit.t - released.t - (gap - 32) / 1740) <= 1 / 60);
   }
 });
+
+test("Triple Axel crosses the target twice and ends at the first missed kick", () => {
+  for (const dodge of [false, true]) {
+    const ctx = fight();
+    stage(ctx, 205);
+    rivalCasts(ctx, "pb-305");
+    const damage = [], contactSides = [], results = [];
+    let dodgeFrame = Infinity, peakLift = 0;
+    for (let frame = 0; frame < 160; frame++) {
+      const playerHp = ctx.P.hp;
+      ctx.sim.step({ moveX: frame >= dodgeFrame ? -1 : 0, dash: frame === dodgeFrame });
+      peakLift = Math.max(peakLift, ctx.R.lunge?.axelLift ?? 0);
+      for (const event of ctx.sim.drainEvents()) {
+        if (event.type === "AXEL_RESULT") results.push(event);
+        if (event.type !== "MOVE_CONTACT" || event.contact.moveId !== "pb-305") continue;
+        contactSides.push(Math.sign(ctx.R.x - ctx.P.x));
+        damage.push(playerHp - ctx.P.hp);
+        if (dodge && damage.length === 2) dodgeFrame = frame + 5;
+      }
+    }
+    assert.deepEqual(contactSides, dodge ? [1, -1] : [1, -1, 1]);
+    assert.ok(peakLift > 60);
+    assert.ok(damage[0] > 0 && damage[1] > damage[0]);
+    if (!dodge) assert.ok(damage[2] > damage[1]);
+    assert.deepEqual(results.map(({ count, missed }) => ({ count, missed })),
+      [{ count: damage.length, missed: dodge }]);
+  }
+});
+
+test("Triple Axel misses its last kick when the opposite landing is walled off", () => {
+  const ctx = fight();
+  stage(ctx, 205);
+  rivalCasts(ctx, "pb-305");
+  const contacts = [], results = [];
+  for (let i = 0; i < 160; i++) {
+    ctx.sim.step({});
+    for (const event of ctx.sim.drainEvents()) {
+      if (event.type === "AXEL_RESULT") results.push(event);
+      if (event.type !== "MOVE_CONTACT" || event.contact.moveId !== "pb-305") continue;
+      contacts.push(event.contact.hitIndex);
+      if (event.contact.hitIndex === 1) {
+        const grid = ctx.sim.grid;
+        for (let dx = 1; dx <= 3; dx++) {
+          for (let dy = -2; dy <= 2; dy++) {
+            grid.spawnTemporaryProp({
+              col: grid.cellOf(ctx.P.x) + dx, row: grid.cellOf(ctx.P.y) + dy,
+              owner: "test-wall", maxPerOwner: 20,
+            });
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(contacts, [0, 1]);
+  assert.deepEqual(results.map(({ count, missed }) => [count, missed]), [[2, true]]);
+});

@@ -1233,6 +1233,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           sprite.scale.set(stageScaleX, stageScaleY);
         }
         if (poseTilt) sprite.rotation = poseTilt;
+        const axel = stage.cue?.axelCross && body.lunge?.move?.axelCross ? body.lunge : null;
+        if (axel?.combo && !reducedMotion) {
+          const combo = axel.combo;
+          const airtime = axel.comboHits[combo.i].dt - 0.22;
+          const progress = clamp(1 - combo.timer / airtime, 0, 1);
+          const turn = Math.cos(TAU * progress);
+          // Pivot on the planted foot. The pose returns to its full silhouette just before contact.
+          if (reviewedSample && ((reviewedSample.direction === "R" && body.facing < 0)
+              || (reviewedSample.direction === "L" && body.facing > 0))) sprite.scale.x *= -1;
+          sprite.scale.x *= (turn < 0 ? -1 : 1) * (0.56 + 0.44 * Math.abs(turn));
+          sprite.rotation += body.facing * (combo.i === 2 ? 0.56 : 0.36) * Math.sin(TAU * progress);
+        }
         // Some attack cells include a whole forward step inside their transparent canvas.
         // This ram has already travelled in the simulation. Place its visible feet on that spot.
         if (stage.cue?.plantFeet && (stage.endAt == null || state.time - stage.endAt < 1.25) && !reaction) {
@@ -1242,6 +1254,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const c = Math.cos(sprite.rotation), s = Math.sin(sprite.rotation);
           sprite.x = -(fx*c - fy*s);
           sprite.y = -(fx*s + fy*c) - lift - knockHop;
+        }
+        if (axel) {
+          const airborne = axel.axelLift ?? 0;
+          sprite.y -= airborne;
+          stage.lift = airborne;
+          actionHop += airborne;
+          if (!reducedMotion && (!axel.combo || airborne > 8) && state.time >= (stage.nextAxelEcho ?? 0)) {
+            afterimage(container.x + sprite.x, container.y + sprite.y, body.facing, sprite, 0xdc4355, "normal");
+            stage.nextAxelEcho = state.time + 0.042;
+          }
         }
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
         sprite.alpha = alpha * actionAlphaMult;
@@ -1688,14 +1710,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
   const ghosts = [];
-  function afterimage(x, y, facing, sourceSprite = playerView.sprite, tint = 0x6ff7ff) {
+  function afterimage(x, y, facing, sourceSprite = playerView.sprite, tint = 0x6ff7ff, blend = "add") {
     if (reducedMotion || !sourceSprite?.texture) return;
     if (!rich || ghosts.length > 10) return;
     const sprite = new PIXI.Sprite(sourceSprite.texture);
     sprite.anchor.copyFrom(sourceSprite.anchor);
     sprite.scale.copyFrom(sourceSprite.scale);
     sprite.rotation = sourceSprite.rotation ?? 0;
-    sprite.position.set(x, y); sprite.tint = tint; sprite.alpha = 0.48; sprite.blendMode = "add";
+    sprite.position.set(x, y); sprite.tint = tint; sprite.alpha = 0.48; sprite.blendMode = blend;
     particles.addChild(sprite);
     ghosts.push({ sprite, life: 0.26, age: 0 });
   }
@@ -2006,10 +2028,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const id = event.contact?.actionId;
     return id != null ? releasedActions.get(id) ?? null : null;
   };
-  const bodyCenter = (target) => () => {
+  const bodyCenter = (target, useWaist = false) => () => {
     if (!target || target.hp <= 0) return null;
     const cv = casterView(target.id);
-    return { x: cv ? cv.visualX() : target.x, y: cv ? cv.visualY() : target.y - 30,
+    const waist = useWaist && cv ? cv.waistPoint() : null;
+    return { x: waist?.waistX ?? (cv ? cv.visualX() : target.x), y: waist?.waistY ?? (cv ? cv.visualY() : target.y - 30),
       moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y };
   };
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
@@ -2137,7 +2160,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
-                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
+                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0),
+                    ...(hopBody?.axelCross ? {axelIndex:dasher.lunge?.combo?.i ?? 0, axelLeft:dasher.lunge?.combo?.timer ?? 0,
+                      axelLift:dasher.lunge?.axelLift ?? 0, facing:dasher.facing,
+                      axelAim: dasher.lunge?.combo?.cross, axelPending: Boolean(dasher.lunge?.pending)} : {}), groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);
@@ -2193,13 +2219,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
                 ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival), caster: bodyCenter(state.player),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival, hitBy.moveId === 'pb-305'), caster: bodyCenter(state.player),
                 hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
               stageTargetReaction(hitBy.moveId, rival?.id, hitAng, event.contact);
             } else if (event.type === 'PLAYER_HIT' && hitBy) {
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player), caster: bodyCenter(foe),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-305'), caster: bodyCenter(foe),
                 hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
               stageTargetReaction(hitBy.moveId, state.player.id, hitAng, event.contact);
             }
@@ -2315,6 +2341,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           break;
         }
+        case "AXEL_RESULT":
+          if (event.missed) floatText(event.x,event.y-64,t("fct.axelMiss"),"info");
+          floatText(event.x,event.y-108,t("fct.multiHitTimes",{count:event.count}),"info");
+          break;
         case "MOVE_WHIFF":
           // Trial rules: a dash or lift that found nobody swings at the air - dust where it ended, a small "Miss".
           puff(event.x, event.y, 0xcfc6b4, event.ground ? 5 : 3, event.ground ? 1.1 : 0.8);
