@@ -58265,7 +58265,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "055ded1c276ad761e601b587c8b2efcc9459da51659c624716daace79958189c"
+        "sha256": "bcfab4fdbf0b5be72c842b13421c7b934d0ed29fbe084b4aae99b5211dc32517"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58305,7 +58305,7 @@
       },
       {
         "path": "src/championship/app/cyberGachaView.js",
-        "sha256": "035898eb70a4c2d3de143f55ced97f7bdc74c4c190214884e7f9c58ee9f363f7"
+        "sha256": "a14acefd895ab25f7dfb25771feb567b177a973f3f52bdec863ca63f4d6d2980"
       },
       {
         "path": "src/championship/app/dataArena.css",
@@ -58313,7 +58313,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "491b60ceb2f163e357aa23b8376822704ab0acdc903fecb2da1663404aa3f560"
+        "sha256": "69d483b37518f0ec7c69564bb2cf46b1bfc858736902a30eb5477bc5bb143078"
       },
       {
         "path": "src/championship/app/daylightSkin.css",
@@ -58541,7 +58541,7 @@
       },
       {
         "path": "src/championship/app/ranchBackpack.js",
-        "sha256": "6290d44f56207694ebd63c70bca47cace250488b6b214490a57d661527c92f23"
+        "sha256": "ab8fb042c688de37d03cdb219d70a902f07a8fd233821da9c3d797c28bbab937"
       },
       {
         "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -59169,7 +59169,7 @@
       },
       {
         "path": "src/championship/contracts/productSyncLevel.js",
-        "sha256": "022e85b0971e68dd86e779c4906010ba9754371160876ac7ae9764a332cf3809"
+        "sha256": "9f5bdaca0016471c5d825ca8df1fd228b1638a1ca86ebe18a039b3cbb16ec0c2"
       },
       {
         "path": "src/championship/contracts/productTacticPractice.js",
@@ -59285,7 +59285,7 @@
       },
       {
         "path": "src/championship/gacha/cyberGacha.js",
-        "sha256": "19d1435d2d2541bf6d80ecb82f0d757e17f292199822c49deb17ce173607cee1"
+        "sha256": "5d377914aaaa1f990c214f488395f2b48ecbf69851f272d70e2632752d9552f3"
       },
       {
         "path": "src/championship/gacha/diamondRewards.js",
@@ -59301,7 +59301,7 @@
       },
       {
         "path": "src/championship/gacha/skillScrolls.js",
-        "sha256": "7b5907e312f271ab1a794e7df6c4c55e55578633a51b84a9016a4d04ef8b59e6"
+        "sha256": "b2b44dcbdd789cb8d9505c27c6e66788b931c71dd162f383538cdf5a5a8becb0"
       },
       {
         "path": "src/championship/gate/gateAdmission.js",
@@ -59565,7 +59565,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-        "sha256": "97f56b58a45a4b657b6fea17a7ab9fed52a4a27d1fa3c0a9581c496ccf871add"
+        "sha256": "7a2b00a6f9d101b5c1b5548cc979842f095696b0e0c541a2908d266cd2ccd548"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
@@ -59597,7 +59597,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "ef810855e6cacc883be985b88985629a38dcee10ca6762f7645e397f37708706"
+        "sha256": "a4e15baf447b83bcde2896c5338287f0d1800b71cdf709c042b5c0581f46e47a"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -60865,7 +60865,7 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "c06dc0f4d98e7a55066ffc295422549a31d090ef58aa55e6c883a4809ddcc0cb"
+        "sha256": "678e0550f3b8247dc2837f41454285b061e54ba2b1af1e97217cb335e24057a4"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",

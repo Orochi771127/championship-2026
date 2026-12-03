@@ -35,7 +35,7 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
@@ -293,7 +293,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const relayProfilesOf = () => {
     if (typeof arenaProfileOf !== "function") return {};
     const out = {};
-    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, resist: prof.resist ?? null, stage: prof.stage }; }
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, resist: prof.resist ?? null, stage: prof.stage, passiveSkillII: prof.passiveSkillII ?? null }; }
     return Object.freeze(out);
   };
   // Sync Level (Owner 2026-11-09): a ranch partner's level multiplies its entry power.
@@ -2142,7 +2142,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       partnerPower, rivalBoostPercent,
       ...(gameMode==="RELAY"?{relayRules: typeof relayRulesPref !== "undefined" ? relayRulesPref : "classic",
       relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
-      relayProfiles: typeof relayTrial !== "undefined" && relayTrial && typeof relayProfilesOf === "function" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:usePortraitMap(),
+      relayProfiles: gameMode === "RELAY" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:usePortraitMap(),
       relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY", relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
@@ -2705,6 +2705,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18), boost);
       return tile;
     }
+    function passiveSkillBadge(id) {
+      const row = entryOf("RELAY", id);
+      const skill = row?.instanceId && typeof arenaProfileOf === "function" ? arenaProfileOf(row.instanceId)?.passiveSkillII : null;
+      const passive = equippedArenaPassiveSkillII(skill);
+      return passive ? el("span", "da-entry da-entry--ability", t("ability.skillII", { name: t(`ability.${passive.id}`) })) : null;
+    }
     function seatKit(id, seat) {
       const kit = el("section", "da-seat-kit");
       kit.dataset.seat = seat;
@@ -2712,9 +2718,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (!id) { kit.append(el("p", "da-note", t("seat.empty"))); return kit; }
       const taxonomy = speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId);
       const head = el("div", "da-seat-kit__head");
-      const ab = partnerAbilityFor(id);
-      head.append(el("strong", "da-seat-kit__name", partnerName(id)), el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })),
-        elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
+      head.append(el("strong", "da-seat-kit__name", partnerName(id)));
+      const passive = passiveSkillBadge(id); if (passive) head.append(passive);
+      head.append(elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
       kit.append(head, skillChips(id));
       return kit;
     }
@@ -2737,8 +2743,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const strength = gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial ? ELEMENT_TRIAL_STRENGTH : null;
       tags.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy?.element ?? null, { strength }));
       if (gameMode === "RELAY") {
-        const ab = partnerAbilityFor(id);
-        tags.appendChild(el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })));
+        const passive = passiveSkillBadge(id); if (passive) tags.appendChild(passive);
       }
       body.append(label, title);
       if (harborLike(gameMode) && relayPartner(id)?.canSwim) tags.appendChild(el("span", "da-entry da-entry--swim", t("harbor.swim")));

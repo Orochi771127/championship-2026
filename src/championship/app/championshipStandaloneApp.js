@@ -37,7 +37,7 @@ import {applyProductTrainingGains} from '../raising/nativeRaisingTraining.js';
 import {normalizeCyberGacha,inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
 import {REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
-  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
+  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
@@ -4692,6 +4692,7 @@ export function createChampionshipStandaloneApp({
         return Object.freeze({instanceId:entry.instanceId,name:profile?.name||entry.displayName,speciesIndex:index,star:syncOf(syncLevels,entry.instanceId).star,
           displayName:entry.displayName??null,speciesId:entry.speciesId??null,source:entry.source??null,
           generation:species?.generation??null,inRanch:raisingActors.has(entry.instanceId),
+          passiveSkillII:equippedPassiveSkillIIOf(syncLevels,entry.instanceId),
           stats:profile?projectNativeIndividualStats(profile):null,bloodline:gachaBloodlineOf(state,entry.instanceId),
           levelGate:evolutionLevelNeed(entry.instanceId,index),
           // GACHA_FULL_EFFECTS_20261109: each evolution route with what it still lacks (the catalyst picks one).
@@ -5099,7 +5100,8 @@ export function createChampionshipStandaloneApp({
       // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
       const index=Number(fields['000']);let generation=3;
       if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
-      return arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
+      const profile=arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
+      return Object.freeze({...profile,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId)});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
@@ -5916,7 +5918,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const profile=instanceId?gachaProfile(instanceId):null;
       if(!profile)return gachaRefusal('UNKNOWN_INDIVIDUAL');
-      const done=imprintGachaScroll(gachaState(),{grade,profile,slot});
+      const done=imprintGachaScroll(gachaState(),{grade,profile,slot,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId)});
       if(!done.ok)return gachaRefusal(done.reason);
       if(!commitGacha({state:done.state}))return gachaRefusal('SAVE_FAILED');
       return gachaReceipt({ok:true,kind:'IMPRINT',itemId:`scroll:blank:${grade}`,scrollId:done.scrollId,instanceId,skill:done.skill,slot:done.slot});
@@ -5926,12 +5928,20 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const profile=instanceId?gachaProfile(instanceId):null;
       if(!profile)return gachaRefusal('UNKNOWN_INDIVIDUAL');
-      const done=engraveGachaScroll(gachaState(),{scrollId,profile,slot,instanceId});
+      const passiveSkillII=equippedPassiveSkillIIOf(syncLevels,instanceId);
+      const done=engraveGachaScroll(gachaState(),{scrollId,profile,slot,instanceId,passiveSkillII});
       if(!done.ok)return gachaRefusal(done.reason);
+      const updatedSync=done.passive?writePassiveSkillII(syncLevels,instanceId,done.skill)
+        :done.slot==='130'&&passiveSkillII?writePassiveSkillII(syncLevels,instanceId,null):null;
+      if(done.passive){
+        if(!commitGacha({state:done.state,updatedSync}))return gachaRefusal('SAVE_FAILED');
+        publishRaising();
+        return gachaReceipt({ok:true,kind:'ENGRAVE',itemId:scrollId,scrollId,instanceId,skill:done.skill,slot:done.slot,replaced:done.replaced});
+      }
       const nextProfile=normalizeNativeIndividualProfile(done.profile,this.resolveRaisingInstance(instanceId).speciesId);
       const before={creature,raising,registered:registeredSpeciesValue};
       writeRaisingNativeProfile(instanceId,nextProfile,{markDirty:false});
-      if(!commitGacha({state:done.state})){
+      if(!commitGacha({state:done.state,updatedSync})){
         creature=before.creature;raising=before.raising;registeredSpeciesValue=before.registered;return gachaRefusal('SAVE_FAILED');
       }
       publishRaising();
