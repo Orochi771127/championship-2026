@@ -34,7 +34,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
-import { pb324Move, pb324PartnerKit } from './dataArenaPb324Catalog.js';
+import { pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents } from './dataArenaRelayArena.js';
 import {
@@ -1369,8 +1369,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const attackerBody = target === player ? state.rivals[0] : (isRival(target) ? player : null);
     if (pbRules && attackerBody) {
       const melee = MELEE_CAUSES.has(cause);
-      amount *= relayHitRatio(statSpeciesOf(attackerBody), statSpeciesOf(target), melee);
-      if (attackerBody === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
+      const offense = move?.useTargetAttack ? target : attackerBody;
+      amount *= relayHitRatio(statSpeciesOf(offense), statSpeciesOf(target), melee);
+      if (move?.useTargetAttack) {
+        // The recipient's damage routine applies the caster's stage to every ordinary hit.
+        amount *= statStageMultiplier(target.atkStage ?? 0) / statStageMultiplier(attackerBody.atkStage ?? 0);
+      }
+      if (offense === player) { const own = profileOf(partner.id); amount *= melee ? own.melee : own.ranged; }
       else if (rivalMirror) amount *= melee ? rivalMirror.melee : rivalMirror.ranged;
       if (target === player) amount /= profileOf(partner.id).guard;
       else if (rivalMirror && isRival(target)) amount /= rivalMirror.guard;
@@ -2251,16 +2256,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         break;
       case "LUNGE":
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic, guardBreak: v2GuardBreak, rebound: v2Rebound, secondDash: v2SecondDash,
-          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : undefined), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
+          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : undefined), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
           standOff: move.standOff ?? (move.stagedTuning ? 2.05 : undefined), strikeDelay: move.strikeDelay ?? 0, dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance, speed: move.speed, width: move.width,
           damage: move.damage * damageScale, hits: new Set() };
         if (caster === player && move.invulnerable) { player.invulnerable = Math.max(player.invulnerable, move.distance / move.speed + 0.08); player.dashGrace = player.invulnerable; player.perfectThisDash = false; }
         if (isRival(caster)) caster.invulnerable = Math.max(caster.invulnerable ?? 0, 0.1);
         break;
-      case "ZONE":
-        state.zones.push({ id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak });
+      case "ZONE": {
+        const zone = { id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak };
+        state.zones.push(zone);
+        if (move.secondPulse) {
+          state.zones.push({ ...zone, id: nextId++, pulseIndex: 1, delay: move.delay + move.secondPulse.delay, damage: zone.damage * move.secondPulse.share });
+          zone.pulseIndex = 0;
+          zone.damage *= 1 - move.secondPulse.share;
+        }
         emit({ type: "ZONE_PLACED", moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay });
         break;
+      }
       case "BARRIER":
         caster.barrier = move.duration; caster.barrierAngle = angle; caster.barrierArc = move.arc; caster.barrierRadius = move.radius;
         caster.contactShield = move.contactShield ? { moveId, blocked: new Set() } : null;
@@ -2816,6 +2828,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (let i = start; i < events.length; i++) {
       if (['RIVAL_HIT', 'PLAYER_HIT', 'SKILL_HIT'].includes(events[i].type)) events[i].contact = contact;
     }
+    const tuning = PB_MOVE_TUNING[source.moveId];
+    if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
+      if (tuning?.flinchChance && random() < tuning.flinchChance) {
+        target.hitstun = Math.max(target.hitstun ?? 0, 0.38);
+        emit({ type: 'MOVE_FLINCH', moveId: source.moveId, targetId: target.id, x, y });
+      }
+      if (tuning?.defenseDropChance && random() < tuning.defenseDropChance) applyStatDelta(target, { def: -1 });
+    }
     emit({ type: 'MOVE_CONTACT', contact });
   }
 
@@ -2910,7 +2930,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const beforeContact = events.length, oldHp = target.hp;
         const wasGuarded = relayMode && (target.guardTimer ?? 0) > 0 && !lunge.guardBreak;
         const comboHits = relayMode ? lunge.comboHits : null;
-        const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { actionId: lunge.actionId, guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId });
+        const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { actionId: lunge.actionId, guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId, move: lunge.move });
         if (hit) confirmMoveContact(beforeContact, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), comboHits ? { meleeCombo: true, hitIndex: 0, final: false } : null);
         const gain = lunge.contactGain;
         if (hit && target.hp < oldHp && gain && random() < gain.chance) {
@@ -2934,7 +2954,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           ? (lunge.damage >= 42 ? 560 : lunge.damage >= 24 ? 420 : 280)
           : 0;
         const appliedKnock = comboHits ? (comboHits[0].knock ?? 0) : Math.max(lunge.knock ?? DATA_ARENA_ENERGY.launch.LUNGE, pbMinKnock);
-        if (lunge.sideKnock) launch(target, -lunge.dirY, lunge.dirX, appliedKnock);
+        if (hit && target.hp < oldHp && lunge.move?.throwDelay && !wasGuarded) {
+          caster.biteHold = { target, until: state.time + lunge.move.throwDelay, dx: lunge.dirX, dy: lunge.dirY, speed: appliedKnock };
+        } else if (lunge.knockAngle) {
+          const a = Math.atan2(lunge.dirY,lunge.dirX) + (lunge.dirX < 0 ? -1 : 1) * lunge.knockAngle;
+          launch(target, Math.cos(a), Math.sin(a), appliedKnock);
+        } else if (lunge.sideKnock) launch(target, -lunge.dirY, lunge.dirX, appliedKnock);
         else launch(target, lunge.dirX, lunge.dirY, appliedKnock);
         if (comboHits && hit && comboHits.length > 1 && !target.lunge) lunge.combo = { target, i: 1, timer: comboHits[1].dt };
         // RELAY: a dash that connects stops at arm's reach instead of running into the body
@@ -3023,7 +3048,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (d > zone.radius + (target.radius ?? 20) * 0.5) continue;
         if (target === player && player.dashGrace > 0) { perfectDodge(zone.x, zone.y); continue; }
         if(relayMode&&!hasSight(zone.x,zone.y,target.x,target.y))continue;
+        const oldHp = target.hp, before = events.length;
         strike(target, zone.damage, "ZONE", zone.evolvedStatus ?? zoneStatus(zone.move), zone.x, zone.y, zone.arenaElement, zone.canonicalElement ?? zone.attackElement, false, { actionId: zone.actionId ?? null, guardBreak: Boolean(zone.guardBreak), moveId: zone.moveId, move: zone.move });
+        if (zone.pulseIndex != null) confirmMoveContact(before, oldHp, target, zone, zone.caster, target.x, target.y, zone.angle ?? 0, { hitIndex: zone.pulseIndex, final: zone.pulseIndex === 1 });
         if (zone.vortexLift) {
           target.vortexHeld = 0;
           const ox = d > 1 ? (target.x - zone.x) / d : Math.cos(zone.angle ?? 0);
@@ -3163,6 +3190,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   function tickKit(caster, regenScale = 1) {
+    const grip = caster.biteHold;
+    if (grip && state.time >= grip.until) {
+      caster.biteHold = null;
+      if (caster.hp > 0 && grip.target.hp > 0 && grip.target.active !== false &&
+        distance(caster.x, caster.y, grip.target.x, grip.target.y) < 165 && (caster.hitstun ?? 0) <= 0) {
+        launch(grip.target, grip.dx, grip.dy, grip.speed);
+      }
+    }
     if ((caster.hurtTimer ?? 0) > 0) caster.hurtTimer = Math.max(0, caster.hurtTimer - DT);
     if (relayMode) {
       caster.recovery = Math.max(0, (caster.recovery ?? 0) - DT);

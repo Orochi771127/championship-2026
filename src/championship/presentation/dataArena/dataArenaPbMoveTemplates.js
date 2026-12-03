@@ -439,6 +439,29 @@ export function createPbTemplateEngine(api, px) {
     });
   }
 
+  function drawJaws(g, x, y, opening, crush, alpha) {
+    const w = crush ? 43 : 19, n = crush ? 7 : 4;
+    if (crush) {
+      // The interior follows the lips. Leave the corners and the caster clear of the mask.
+      g.top.poly([x-w*0.8,y-opening,x+w*0.78,y-opening,x+w*0.90,y-opening*0.4,
+        x+w*0.77,y+opening,x-w*0.76,y+opening,x-w*0.89,y+opening*0.36])
+        .fill({color:0x260e29,alpha:alpha*0.94});
+    }
+    for (const side of [-1, 1]) {
+      const edge = y + side * opening, lip = crush ? 12 : 6;
+      g.top.poly([x-w,edge, x-w*0.76,edge+side*lip, x-w*0.12,edge+side*(lip+4),
+        x+w*0.59,edge+side*lip, x+w,edge+side*3, x+w*0.74,edge-side*2, x-w*0.7,edge-side*2])
+        .fill({ color: crush ? 0xb53945 : 0x753290, alpha }).stroke({ color: 0x301037, width: 2, alpha });
+      g.top.moveTo(x-w*0.82,edge+side*4).lineTo(x-w*0.14,edge+side*(lip-1)).lineTo(x+w*0.66,edge+side*5)
+        .stroke({ color: crush ? 0xff866a : 0xd088fa, width: 3, alpha });
+      for (let i = 0; i < n; i++) {
+        const tooth = x + w * (-0.75 + 1.5*i/(n-1)), depth = (crush ? 15 : 8) - (i % 2)*3;
+        g.top.poly([tooth-3,edge, tooth+3,edge, tooth-1,edge-side*depth])
+          .fill({ color: crush ? 0x9fdf56 : 0xffdbf2, alpha });
+      }
+    }
+  }
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
@@ -450,6 +473,17 @@ export function createPbTemplateEngine(api, px) {
 
     return Object.freeze({
       cast({ follow, angle = 0, windup = 0.32 }) {
+        if (spec.jaw) {
+          if (spec.jaw === "crush") live(windup, (h,t,dt,g) => {
+            const at = follow?.();
+            if (!at) return;
+            for (let i = 0; i < 3; i++) {
+              const p = (t+i/3)%1, x = (at.waistX ?? at.x) + Math.cos(angle)*(19+i*3), y = (at.waistY ?? at.y)+p*24;
+              g.top.poly([x,y-7,x+3,y+1,x,y+4,x-2,y+1]).fill({color:0x753c89,alpha:1-p*0.6});
+            }
+          });
+          return;
+        }
         if (spec.soundWaves) return sendSoundWaves(follow, angle, spec.soundWaves);
         if (spec.wingCut) {
           const at = follow?.();
@@ -503,7 +537,16 @@ export function createPbTemplateEngine(api, px) {
         });
       },
 
-      release({ follow, angle = 0 }) {
+      release({ follow, foe, angle = 0 }) {
+        if (spec.jaw) {
+          const crush = spec.jaw === "crush";
+          live(crush ? 0.66 : 0.46, (h,t,dt,g) => {
+            const at = follow?.(), target = foe?.();
+            if (!at || !target || Math.hypot(at.x-target.x, at.y-target.y) > 125) return;
+            drawJaws(g,target.x,target.y-4,crush ? 26 : 14,crush,Math.min(1,h.age*14));
+          });
+          return;
+        }
         if (spec.soundWaves) return;
         if (spec.wingCut) {
           const dx = Math.cos(angle), dy = Math.sin(angle);
@@ -614,6 +657,23 @@ export function createPbTemplateEngine(api, px) {
       },
 
       hit({ x, y, groundY = y, angle = 0, heavy = false }) {
+        if (spec.jaw) {
+          const crush = spec.jaw === "crush";
+          live(crush ? 0.67 : 0.43, (h,t,dt,g) => {
+            const open = Math.max(0,1-h.age/0.075), alpha = Math.min(1,(1-t)*4);
+            drawJaws(g,x,y-4,(crush ? 24 : 12)*open+(crush ? 8 : 4),crush,alpha);
+            if (crush && t > 0.42) {
+              const k = (t-0.42)/0.58;
+              g.under.ellipse(x,groundY+2,24+58*k,9+23*k).stroke({color:0x9b5551,width:5-2*k,alpha});
+              brush.crater(g.under,x,groundY+2,24+13*k,0x51434a,0x9e806a,alpha*0.78,2);
+              for(let i=0;i<6;i++) {
+                const a=i*2.4, dx=Math.cos(a)*(12+31*k), dy=Math.sin(a)*9*k-22*Math.sin(k*Math.PI);
+                g.top.rect(x+dx,groundY+dy,7+i%4,6).fill({color:0x725147,alpha});
+              }
+            } else if (!crush && t < 0.34) brush.burst(g.top,x,y,17,7,0x893caf,0xe9bcf8,1-t/0.34,0);
+          });
+          return;
+        }
         if (spec.wingCut) return crossCut(x,y,groundY,angle);
         const big = heavy || tmpl === "LEAP_SLAM" || tmpl === "SKY_DROP" || tmpl === "GUARD_BREAK_SMASH" || tmpl === "RECOIL_CHARGE" || tmpl === "GROUND_ERUPT";
         const dustPuffs = Array.from({ length: big ? 7 : 5 }, (_, i) => {
@@ -710,6 +770,19 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-019": Object.freeze({
+    key: "bite", template: "DASH_STRIKE", palette: "moon", jaw: "nip", impactFrame: true, impactStyle: ["white","black"],
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.16 },
+      windup: { lean: -0.08 }, dash: { arc: 11, lean: 0.29, afterimage: 0x8242b8 },
+      ready: { low: 0.13, lean: 0.26 }, strike: { lean: 0.29, low: 0.10, hold: 0.29 }, after: { hop: 15, time: 0.20 } }
+  }),
+  "pb-044": Object.freeze({
+    key: "crunch", template: "DASH_STRIKE", palette: "dragon", jaw: "crush",
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.25 },
+      windup: { hop: 39, lean: -0.12 }, dash: { glide: 38, lean: 0.30, afterimage: 0xd37c57 },
+      ready: { hop: 25, lean: 0.16 }, strike: { lift: 29, lean: 0.25, hold: 0.40 }, after: { hop: 29, time: 0.28 },
+      target: { lift: { height: 16, up: 0.12, hang: 0.06, down: 0.17 } } }
+  }),
   "pb-177": Object.freeze({
     key: "metalSound", template: "CRESCENT_WAVE", palette: "metal", soundWaves: 6,
     body: { stationaryPose: true, attachToSprite: true, pose: { windup: "idle", release: "idle", holdKey: 0.12 },
