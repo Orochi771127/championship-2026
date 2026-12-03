@@ -11,6 +11,12 @@
     "unchanged": ["native pixel density", "simulation", "collision", "movement", "skill rules", "effect sizing", "Raising", "Hunt", "result"],
     "originalParityClaim": false
   },
+  "battleEffectOwnership": {
+    "scenes": ["VS5", "DATA_ARENA_RELAY"],
+    "fiveStarBacklight": "Each mounted field allocates one uncached canvas texture on first use. Actors and waves borrow it until the field removes its sprites and releases the texture and source.",
+    "gradeAura": "Each aura owns its foil sprite, foot ring, graphics context and filter. Actor retirement, final disposal and mount rollback release these objects. The body atlas belongs to its loader and the GL program belongs to the Pixi program cache.",
+    "presentation": "S gold foil stays inside the current body silhouette on WebGL. UR uses prism foil. Both follow the final displayed pose and opacity, including hit-stop. Both retain the foot ring on renderers without the foil shader."
+  },
   "specialPrelude": {
     "status": "BOUNDED_PRELUDE_INTEGRATED_FULL_ATTACK_PARTIAL",
     "script": "OVL19:0x02120900",

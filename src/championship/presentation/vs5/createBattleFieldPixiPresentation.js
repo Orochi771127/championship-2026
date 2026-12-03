@@ -71,7 +71,7 @@ import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
-import {starBacklight,positionStarLight} from '../starBattleLook.js';
+import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
@@ -378,6 +378,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const nativeFrameMs = 1000 * 560190 / 33513982;
   let lastViewport = { width: 0, height: 0 };
   const actors = new Map();
+  const starLights = createStarBacklights(stage.PIXI);
   let focusPlacement = null;
   let fieldPlacement = null;
   // The followed prelude zoom (1 = level) and the stand it closes on.
@@ -589,7 +590,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
         // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
         if(combatant.star===5 && !combatant.down && sprite.visible){
-          if(!entry.starLight) entry.starLight=starBacklight(stage.PIXI,actorLayer,actorLayer.getChildIndex(sprite));
+          if(!entry.starLight) entry.starLight=starLights.add(actorLayer,actorLayer.getChildIndex(sprite));
           if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
           entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
           positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,combatant.grade==='UR',
@@ -981,7 +982,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const shadowDisposal=groundShadows?.dispose();
       contactShadows?.dispose();
       castShadows?.dispose();
+      for (const entry of actors.values()) entry.gradeAura?.destroy();
       scene.destroy({ children: true });
+      starLights.dispose();
       actors.clear();
       disposal=Promise.allSettled([...(ownsInputs
         ?[fieldArt?.dispose(),characterRoster?.dispose(),effectArt?.dispose()]:[]),shadowDisposal]);
