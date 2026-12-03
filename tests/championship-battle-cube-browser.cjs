@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const { startGame } = require("./championship-browser-opening.cjs");
+const { startGame, revealQuickEntries } = require("./championship-browser-opening.cjs");
+const { waitForRaisingControl } = require("./browser-qa-output.cjs");
 const ORIGIN = process.env.CHAMPIONSHIP_QA_ORIGIN || "http://127.0.0.1:8732";
 const OUTPUT = require("./browser-qa-output.cjs")("battle-cube-v1");
 // The battle menu is a prism with one face per mode (Owner 2026-11-09): seven
@@ -13,6 +14,14 @@ const STEP = Math.PI * 2 / FACE_COUNT;
 const ORDER = ['JOURNEY','CHAMPIONSHIP','TITLE_MATCH','FREE_BATTLE','LINK_BATTLE','PASSWORD_BATTLE','PRACTICE_BATTLE'];
 const VIEWPORTS = [ {width:360,height:800}, {width:390,height:844}, {width:393,height:852}, {width:412,height:915}, {width:430,height:932} ];
 fs.mkdirSync(OUTPUT, {recursive:true});
+
+async function openBattleFromRanch(page) {
+  await page.locator('.int-rh2-field-host[data-load-state="ready"]').waitFor();
+  const toolbar = page.locator('button[data-menu-id="SYSTEM"]:visible');
+  await waitForRaisingControl(page, toolbar);
+  await revealQuickEntries(page);
+  await page.locator('.cm-toolbar__quick-entry[data-quick-id="battle"]:visible').click();
+}
 
 async function fixture(page) {
   await page.goto(`${ORIGIN}/tests/fixtures/battle-cube.html`);
@@ -182,8 +191,7 @@ async function tapCanvas(page, fx, fy = 0.45) {
     await startGame(app,{continueGame:true});
     await app.waitForSelector('[data-screen="RAISING_HOME"]');
     report.homeMenus=await app.locator('[data-menu-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.menuId));
-    await app.locator('button[data-menu-id="SYSTEM"]').click();
-    await app.click('[data-entry-id="battle"]');
+    await openBattleFromRanch(app);
     // P3 (Owner 2026-11-16): the real menu draws three pillars that hold the seven modes.
     const APP_FACES=3,APP_BUTTONS=3+FACE_COUNT;
     await app.waitForSelector(`[data-screen="BATTLE_SELECT"] [data-cube-textures="${APP_FACES}"]`);
@@ -218,7 +226,7 @@ async function tapCanvas(page, fx, fy = 0.45) {
     await app.waitForSelector('[data-battle-mode="FREE_BATTLE"] .cm-vs5-match__enter');
     await app.click('.cm-vs5-exit');await app.waitForSelector('[data-screen="RAISING_HOME"]');
     assert.equal(await app.locator('canvas[data-renderer="THREE_BOUNDED_BATTLE_SELECT"]').count(),0);
-    await app.locator('button[data-menu-id="SYSTEM"]').click();await app.click('[data-entry-id="battle"]');
+    await openBattleFromRanch(app);
     await app.waitForSelector(`[data-cube-textures="${APP_FACES}"]`);
     assert.equal(await app.locator('canvas[data-renderer="THREE_BOUNDED_BATTLE_SELECT"]').count(),1);
     assert.deepEqual(appErrors,[]);report.realAppFlow=true;await appContext.close();
