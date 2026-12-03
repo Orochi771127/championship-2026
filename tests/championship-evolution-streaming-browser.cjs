@@ -169,6 +169,15 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
     },null,{timeout:15000});
     evidence.preparationPreferenceWrite=await preferenceReady.jsonValue();await preferenceReady.dispose();
     assert.equal(evidence.preparationPreferenceWrite.phase,'preparation','Initial hint preference must settle before the evolution measurement');
+    // Required system mail can open during startup. The runtime deliberately
+    // pauses native lifecycle ticks until it is acknowledged. Close the real
+    // UI before beginning the fixture's direct evolution intent.
+    const mailAck=page.locator('.int-rh2-letter__ack');
+    if(await page.evaluate(()=>__freezeApp.getRaisingLifecycleFrame().mailbox?.activeId!=null)){
+      await mailAck.click();
+      await page.waitForFunction(()=>__freezeApp.getRaisingLifecycleFrame().mailbox?.activeId==null);
+      mark('startup-mail-acknowledged');
+    }
     mark('actual-home-ready');
     evidence.before=await snapshot();assert.equal(evidence.before.life.evolution,null);
     const ownedId=evidence.before.residents[0].id;assert.equal(evidence.before.residents.length,2);

@@ -192,7 +192,7 @@ function fieldMatch(seed = 19) {
   return {sim,s,p,r};
 }
 
-function checkFilm(sim, input = {}) {
+function checkFilm(sim, input, expectedTicks) {
   const s = sim.getState(), clock = s.time, round = s.tournament.roundTime;
   const frozen = () => JSON.stringify([s.projectiles, s.player.cooldowns, s.rivals[0].cooldowns,
     s.relay.arena.remaining, s.rivals[0].attackDelay, s.player.energy, s.rivals[0].hp, s.player.hp]);
@@ -204,7 +204,7 @@ function checkFilm(sim, input = {}) {
     assert.equal(s.time, clock);
     assert.equal(s.tournament.roundTime, round);
     assert.equal(frozen(), before);
-    assert.ok(ticks < 100);
+    assert.ok(ticks <= expectedTicks, "the film must release combat on schedule");
   } while (s.relay.performance);
   return ticks;
 }
@@ -220,7 +220,7 @@ test('two simultaneous R casts spend once, freeze live projectiles and leave a p
   assert.equal(events.filter(e=>e.type==='ULT_CAST').length,2);
   sim.internals.spawnProjectile({kind:'RBOLT', team:'player', x:340,y:624,vx:120,vy:0,radius:5,damage:1,life:4});
   const shot = s.projectiles.at(-1), origin = shot.x;
-  assert.equal(checkFilm(sim,{ult:true}),33);
+  assert.equal(checkFilm(sim,{ult:true},33),33);
   assert.equal(shot.x,origin);
   assert.equal(paid,p.energy);
   assert.equal(sim.drainEvents().length,0);
@@ -268,15 +268,16 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     }
     sim.step({burst:true});
     const x=r.x;
-    const ticks=checkFilm(sim,{burst:true});
-    assert.equal(ticks,84,kind);
+    // 36 shell frames, 78 halo frames, then 30 frames of scatter before the wave.
+    const ticks=checkFilm(sim,{burst:true},144);
+    assert.equal(ticks,144,kind);
     const events=sim.drainEvents(), waves=events.filter(e=>e.type==='EVOLUTION_WAVE');
     assert.equal(waves.length,kind==='simultaneous'?2:1,kind);
     const ownWave=waves.find(e=>e.side==='player');
     if (kind==='outside'||kind==='column') assert.equal(r.x,x,kind);
     else if (kind==='wall') assert.ok(r.x+r.radius <= 16*32 && ownWave.pushed<36);
     else assert.equal(ownWave.pushed,36);
-    assert.equal(b.performanceAge,1.4);
+    assert.equal(b.performanceAge,2.4);
     const clock=s.time;
     sim.step({burst:true});
     assert.ok(s.time>clock && !s.relay.performance);

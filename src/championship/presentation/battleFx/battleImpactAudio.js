@@ -87,6 +87,11 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
     return engine.playDropPick();
   }
 
+  /** Tier-2 burst halo descent: ring 0..4 lands (a chime climbing a step each time) or the light pillar rises. */
+  function playBurstHalo(step = 0, { pan = 0 } = {}) {
+    return engine.playCue(step === 'pillar' ? 'haloPillar' : `haloRing${Math.max(0, Math.min(4, step | 0))}`, { pan });
+  }
+
   return Object.freeze({
     playMove,
     playHit,
@@ -95,6 +100,7 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
     playUltimate,
     playSupport,
     playDropPick,
+    playBurstHalo,
     getDiagnostics: () => engine.getDiagnostics(),
     dispose: () => engine.dispose()
   });
