@@ -310,9 +310,11 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       }, true)
     );
     if (typeof onOpenDataArena === 'function') {
-      pillars.append(mkPillar('arena', pCopy.arenaTitle, pCopy.arenaSub, (ev) => {
-        if (!entering) void onOpenDataArena(arenaNode ?? ev.currentTarget);
-      }));
+      const arena = mkPillar('arena', pCopy.arenaTitle, pCopy.arenaSub, () => {
+        if (!entering) void onOpenDataArena(arena);
+      });
+      arena.id = 'cm-data-arena';
+      pillars.append(arena);
     }
     // CORE_LOOP_ENTRIES_20261130: the dungeon pillar is drawn only while its copy is passed in.
     if (typeof onOpenJourney === 'function' && pCopy.dungeonTitle) {
@@ -323,7 +325,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     header.append(pillars);
     matchOnlyNodes.push(pillars);
   }
-  if (typeof onOpenDataArena === 'function') {
+  if (typeof onOpenDataArena === 'function' && !menuCopy?.pillars) {
     const arena = actionButton('');
     arena.id = 'cm-data-arena';
     arena.classList.add('cm-vs5-data-arena', 'cm-vs5-data-arena--side');
