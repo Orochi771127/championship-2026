@@ -114,7 +114,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   //    the species layer already carries the stage, so it is not counted twice.
   // Only explicit Skill II loadouts confer passives. Species and element never assign one.
   const abilityOf = (body) => !relayMode || !body ? null : equippedArenaPassiveSkillII(body === player
-    ? relayProfiles?.[partner?.id]?.passiveSkillII : relayRivalPassiveSkillII?.[body.definitionId]);
+    ? relayProfiles?.[partner?.powerId ?? partner?.id]?.passiveSkillII : relayRivalPassiveSkillII?.[body.definitionId]);
   const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1, resist: null });
   const RESIST_AXIS_OF_ELEMENT = Object.freeze(Object.fromEntries(Object.entries(TAXONOMY_RESISTANCE_AXES).flatMap(([axis, els]) => els.map((el) => [el, axis]))));
   const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {

@@ -159141,7 +159141,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "7017d77d21041d92d9865ae8b602f2d69a2d180a7038ce890f13745e6b096ad1"
+      "sha256": "d3d42c78316059dadce1a95cc2e7f8b7254f020490ba0d6c74cb1fb88a3065b6"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",

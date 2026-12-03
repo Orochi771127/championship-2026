@@ -2037,3 +2037,28 @@ test("only explicitly slotted passive Speed Boost changes walk stages, including
     assert.equal(watch(sim,362).length,passiveSkillII==="passive:SPEED_BOOST"?1:0);
   }
 });
+
+
+test("an equipped passive stays with the individual through tier-two burst", () => {
+  const original = "relay-species-087", form = "relay-species-189", speed = "passive:SPEED_BOOST";
+  for (const owner of [original, form]) {
+    const sim = startRelayFight({
+      partnerId: original, relayRules: "pb", moveSystem: "v2", relayFieldControls: true,
+      relayManualBurst: true, relayRivalDraft: false, relayArenaId: "field_bm03_01",
+      relayBurstPlans: { [original]: { via: 169, form: 189, tier: 2 } },
+      relayProfiles: { [owner]: { passiveSkillII: speed } }
+    });
+    sim.reviewHoldRivals(true);
+    const s = sim.getState();
+    s.relay.team[s.relay.active].burst.phase = "READY";
+    sim.step({ burst: true });
+    for (let i = 0; i < 144; i++) sim.step({});
+    assert.equal(s.player.formPartnerId, form, "the evolved form is active");
+    assert.equal(s.relay.performance, null, "the battle has resumed");
+    s.player.speedBoostTimer = 5.99;
+    sim.drainEvents();
+    sim.step({});
+    assert.equal(sim.drainEvents().filter(e => e.type === "ABILITY_PROC" &&
+      e.side === "player" && e.abilityId === "SPEED_BOOST").length, owner === original ? 1 : 0);
+  }
+});
