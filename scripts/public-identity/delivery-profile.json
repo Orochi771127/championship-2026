@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "manifestSha256": "59a24d3a4aa8e192c69bdffc3e9ea6059b14d4db5b68a6cbd6e4c2c4f93634d8",
+  "neutralRelease": "b3e7fd755171fb9b70b2dd581d5179aaf9c2a660",
+  "assets": [
+    {
+      "path": "assets/production/characters/original-roster-20261103/oc_thunder_pup/hud.render.json",
+      "file": "1.json",
+      "bytes": 3871,
+      "sha256": "9a8bf2f4a2e197b38168feda3f6a176958a863d97e88a6b85dbe775b7f3b18e5",
+      "oldSha256": "078d915dd1c340b4d4bbe6ddd792af938999254c118ee32464245024d29531c2",
+      "scope": "character"
+    },
+    {
+      "path": "assets/production/characters/original-roster-20261103/oc_thunder_pup/runtime.render.json",
+      "file": "2.json",
+      "bytes": 59857,
+      "sha256": "2ec79df29699d01a81d4a102ddb556a04b85827ef7971e41a04dd4152d6f568b",
+      "oldSha256": "23247975f15d2a57813741896cee096d14222acf63548236e515a02dc88db6e2",
+      "scope": "character"
+    },
+    {
+      "path": "assets/production/characters/ul35-two-set-20261112/animation.public-v1.json",
+      "file": "3.json",
+      "bytes": 148649,
+      "sha256": "28f23a467c28695def9d1fd6fe00eeb4486c54235bbad7d07d4809dd89f723b8",
+      "oldSha256": "c6f0722c9224154484266a1910c9b88f18ded6efab234b587eee86e541a50d2f",
+      "scope": "character"
+    },
+    {
+      "path": "assets/production/public-runtime/shared-vfx.render.v1.json",
+      "file": "4.json",
+      "bytes": 120638,
+      "sha256": "26d95c89eccdfe280036d19baeb1216f0ab63bf131159172c456c33cd4e13374",
+      "oldSha256": "6fb4c5c36e3c59a478e11376b062a78cf35884b4017287882c702ef494dd84fa",
+      "scope": "vfx"
+    }
+  ]
+}

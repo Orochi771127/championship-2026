@@ -41,6 +41,10 @@ jobs:
         run: npm run validate:playtest -- --external-characters
       - name: Validate the exact upload payload has no private authority or metadata
         run: node scripts/assert-public-payload.mjs dist/github-playtest
+      - name: Build and validate the selected neutral deployment payload
+        run: node scripts/public-identity/build-neutral-pages.mjs
+      - name: Verify published animation files over HTTPS
+        run: node scripts/public-identity/verify-live-assets.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -48,7 +52,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist/github-playtest
+          path: dist/github-playtest-neutral
 
   deploy:
     environment:
