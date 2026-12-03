@@ -147,6 +147,42 @@ test("Steel Wing passes the target and deflects it sideways while Meteor Mash st
     }
   }
 });
+// G3 keeps the authored support choreography while resolving the original recovery and stages.
+for (const id of ["pb-288", "pb-270"]) {
+  test(`G3 ${id}: manual slot zero resolves only its own support effect, with the existing use limit`, () => {
+    function cast({ healsUsed = 0, buffsUsed = 0, hp = 94 } = {}) {
+      const ctx = fight({ rules: "classic", seed: 20261121 });
+      stage(ctx, 630, { y: 400 });
+      const { P, R } = ctx;
+      Object.assign(P, { maxHp: 234, hp, burn: 5, poison: 5, poisonStacks: 1, healsUsed, buffsUsed });
+      const rivalHp = R.hp;
+      const result = run(ctx, 60, playerCasts(ctx, id));
+      assert.equal(R.hp, rivalHp);
+      assert.equal(result.count("CAST_RELEASE"), 1);
+      for (const event of ["BARRIER_UP", "COUNTER_UP", "RIVAL_HIT", "SKILL_HIT", "STATUS"]) assert.equal(result.count(event), 0, event);
+      return { P, ...result };
+    }
+    const first = cast();
+    if (id === "pb-288") {
+      assert.deepEqual([first.P.burn, first.P.poison, first.P.poisonStacks, first.P.healsUsed, first.P.buffsUsed], [0, 0, 0, 1, 0]);
+      assert.equal(first.count("STAT_BUFF"), 0);
+      const heals = first.events.filter(e => e.type === "TACTICAL_HEAL");
+      assert.deepEqual(heals.map(e => e.amount), [70]);
+      assert.ok(Math.abs(first.P.hp - 159.8333333) < 0.01, "windup ticks both ailments before release");
+      assert.equal(cast({ hp: 230 }).P.hp, 234);
+      const spent = cast({ healsUsed: 2 });
+      assert.equal(spent.P.healsUsed, 2);
+      assert.equal(spent.count("TACTICAL_HEAL"), 0);
+      assert.ok(spent.P.burn > 0 && spent.P.poison > 0 && spent.P.hp < 94);
+    } else {
+      assert.deepEqual([first.P.atkStage, first.P.spdStage, first.P.buffsUsed, first.P.healsUsed], [1, 1, 1, 0]);
+      assert.equal(first.count("STAT_BUFF"), 1);
+      assert.equal(first.count("TACTICAL_HEAL"), 0);
+      const spent = cast({ buffsUsed: 2 });
+      assert.deepEqual([spent.P.atkStage, spent.P.spdStage, spent.P.buffsUsed], [0, 0, 2]);
+    }
+  });
+}
 
 test("classic rules are unchanged: a hit still gives the player its old 0.55 s invulnerability", () => {
   const ctx = fight({ rules: "classic" });

@@ -564,11 +564,11 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Solar Beam: overhead sunbeam charge pillar (0.34s) -> sweeping thick solar beam carving curved scorch arc on ground.
   'pb-266': Object.freeze({ type: 'BOLT', speed: 920, windup: 0.34, range: 560, knockback: 118, noHoming: true, pierce: 0, radius: 42 }),
   // Spiky Shield: braced defensive guard + bold woody-tan thorny bramble arch & translucent mint dome + snap-open ring & parry glint.
-  'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
   // Spore: twin arching pale-yellow spore ribbons converging on foe -> descending yellow spore ring + floating Z sleep icons.
   'pb-274': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.14, range: 520, damage: 10, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
   // Synthesis: horizontal leafy branch grows along ground -> green nutrient motes flow inward -> celebratory upward hop.
-  'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfHeal: 'cleanse' }),
   // Vine Whip: bright-green tint + sprouting back vine buds -> 2 snappy whip lashes (2nd arched wave + white HS).
   'pb-307': Object.freeze({ type: 'BOLT', speed: 2400, windup: 0.22, range: 520, knockback: 72, noHoming: true, pierce: 0, radius: 28, burstShots: Object.freeze({ count: 2, dt: 0.26, marks: true }) }),
   // Wood Hammer: lifts colossal log hammer overhead while striding in -> huge clockwise slam + black HS + spiderweb cracks.
