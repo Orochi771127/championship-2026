@@ -2274,6 +2274,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "TAUNTED":
           floatText(event.x, event.y - 104, t("fct.taunted"), "statDown");
           break;
+        case "SPEED_FELL":
+          floatText(event.x, event.y - 86, t("fct.speedFell"), "statDown");
+          break;
         case "METAL_SOUND_CONTACT":
           if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
           break;
@@ -3830,6 +3833,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Delayed zones: additive glowing magic arrays with rotating rune borders instead of flat grey concentric rings.
     const ZONE_COLOR = { IGNITE: 0xff5a1f, ROOT: 0x22e568, SLOW: 0x1ca3ff, NONE: 0xff3b5c };
     for (const zone of state.zones) {
+      if (zone.move?.windCone) continue;
       const p = clamp(zone.t / zone.delay, 0, 1);
       // Choose once per placed zone. A sheet finishing mid-warning cannot stack with older sparks.
       if (!warningOwners.has(zone)) warningOwners.set(zone, !purePixelFx && atlas.ready(zone.moveId, 'warning'));
@@ -3933,11 +3937,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (frozenFor > 0) {
           const x=body.x, y=body.y-floorOffset(body.x,body.y), height=casterView(body.id)?.roleHeight ?? 70;
           const alpha=Math.min(1,frozenFor*5);
-          if(state.time-body.frostPrismAt<1.4) {
+          if(state.time-body.frostPrismAt<(body.frostBubbleSeconds ?? 1.4)) {
             conditionMarks.ellipse(x,y-height*0.48,34,height*0.55).fill({color:0xb8eaff,alpha:0.20}).stroke({color:0xe4fbff,width:2.4,alpha});
           } else {
             conditionMarks.poly([x-29,y-5,x-26,y-height*0.92,x+3,y-height-18,x+28,y-height*0.91,x+32,y-5,x+3,y+4])
               .fill({color:0x83cef2,alpha:0.32*alpha}).stroke({color:0xc7f3ff,width:2,alpha});
+            if(body.frostPrismFacets) {
+              conditionMarks.poly([x-32,y-4,x-28,y-height*0.86,x+4,y-height-18,x-5,y+4])
+                .fill({color:0x81c9ef,alpha:0.64*alpha});
+              conditionMarks.poly([x-5,y+4,x+4,y-height-18,x+34,y-height*0.78,x+34,y-5])
+                .fill({color:0x377db5,alpha:0.69*alpha});
+              conditionMarks.poly([x-28,y-height*0.86,x+4,y-height-18,x+1,y-height*0.52])
+                .fill({color:0xe1faff,alpha:0.86*alpha});
+            }
             conditionMarks.moveTo(x+3,y-height-18).lineTo(x+7,y-height*0.70).lineTo(x+3,y+4)
               .stroke({color:0xe9fcff,width:2,alpha});
           }

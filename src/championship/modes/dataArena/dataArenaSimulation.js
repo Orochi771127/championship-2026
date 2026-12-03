@@ -2085,7 +2085,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         caster.decoy = { hp: cost, maxHp: cost };
         emit({ type: "DECOY_SPAWN", side, hp: cost, x: caster.x, y: caster.y });
       }
-      if (v2.shiftsWeather && relayMode && !move.zoneHits && !move.freezeChance) {
+      if (v2.shiftsWeather && relayMode && !move.zoneHits && !move.freezeChance && !move.windCone) {
         const wKind = desiredWeatherForElement(arenaElement ?? casterElement(caster));
         if (wKind && state.weather.kind !== wKind) {
           state.weather = { kind: wKind, remaining: WEATHER_RULES.duration, tickTimer: WEATHER_RULES.chipInterval };
@@ -2235,6 +2235,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       return;
     }
+    if (move.windCone) {
+      state.zones.push({ id: nextId++, actionId, moveId, move, caster: caster.id, team: caster.team,
+        x: caster.x, y: caster.y, angle, radius: 0, t: 0, delay: move.range / move.windCone,
+        hits: new Set(), damage: move.damage * damageScale, arenaElement, attackElement });
+      return;
+    }
     if (move.soundCone) {
       for (const target of targetsFor(caster.team)) {
         const dx = target.x - caster.x, dy = target.y - caster.y;
@@ -2370,11 +2376,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const zone = { id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak };
         if (move.zoneHits || move.effectiveOnWater) zone.pullForce = 0;
         if (move.zoneHits) {
-          zone.damage *= (hurtBeforeCast ? 2 : 1) / move.zoneHits;
+          const totalDamage = zone.damage * (hurtBeforeCast ? 2 : 1);
+          const evenShare = 1 / move.zoneHits;
+          zone.damage = totalDamage * (move.hitShares?.[0] ?? evenShare);
           zone.pulseCount = move.zoneHits;
           zone.pulseIndex = 0;
           for (let i = 1; i < move.zoneHits; i++) {
-            state.zones.push({ ...zone, id: nextId++, pulseIndex: i, delay: move.delay + move.pulseInterval * i });
+            const delay = move.delay + (move.hitDelays?.[i] ?? move.pulseInterval * i);
+            const damage = totalDamage * (move.hitShares?.[i] ?? evenShare);
+            state.zones.push({ ...zone, id: nextId++, pulseIndex: i, delay, damage });
           }
         }
         state.zones.push(zone);
@@ -2910,6 +2920,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const seconds = move.freezeSeconds ?? 2.5;
     applyStatus(target, { root: seconds, freeze: true });
     target.frostPrismAt = state.time;
+    target.frostBubbleSeconds = move.prismDelay ?? 1.4;
+    target.frostPrismFacets = Boolean(move.prismFacets);
     target.frostPrismUntil = state.time + seconds;
   }
 
@@ -2952,6 +2964,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (['RIVAL_HIT', 'PLAYER_HIT', 'SKILL_HIT'].includes(events[i].type)) events[i].contact = contact;
     }
     const tuning = PB_MOVE_TUNING[source.moveId];
+    if (relayMode && tuning?.freezeChance && (extra?.hitIndex ?? 0) === 0 && (target.guardTimer ?? 0) <= 0) {
+      tryMoveFreeze(tuning, target);
+    }
     if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
       if (tuning?.flinchChance && random() < tuning.flinchChance) {
         target.hitstun = Math.max(target.hitstun ?? 0, 0.38);
@@ -3141,9 +3156,38 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
   }
 
+  function advanceWindFront(zone) {
+    const { move, angle, x, y } = zone;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const front = 32 + zone.t * move.windCone;
+    for (const target of targetsFor(zone.team)) {
+      if (target.hp <= 0 || target.barrier > 0 || zone.hits.has(target.id)) continue;
+      const dx = target.x - x, dy = target.y - y;
+      const along = dx*c + dy*s, across = Math.abs(dy*c - dx*s);
+      if (along < 0 || along > move.range || along > front ||
+          across > 20 + along*0.34 || !hasSight(x,y,target.x,target.y)) continue;
+      zone.hits.add(target.id);
+      const oldHp = target.hp, start = events.length;
+      strike(target, zone.damage, "SKILL", {}, target.x, target.y, zone.arenaElement, zone.attackElement, false,
+        { actionId: zone.actionId, moveId: zone.moveId, move });
+      if (target.hp >= oldHp) continue;
+      confirmMoveContact(start, oldHp, target, zone, zone.caster, target.x, target.y, angle);
+      if ((target.guardTimer ?? 0) <= 0) {
+        const oldSpeed = target.spdStage ?? 0;
+        applyStatDelta(target, { spd: -1 });
+        if (target.spdStage < oldSpeed) emit({ type: "SPEED_FELL", targetId: target.id, x: target.x, y: target.y, moveId: zone.moveId });
+      }
+    }
+    zone.done = front >= move.range;
+  }
+
   function updateZones() {
     for (const zone of state.zones) {
       zone.t += DT;
+      if (zone.move?.windCone) {
+        advanceWindFront(zone);
+        continue;
+      }
       // V2 VORTEX_PULL: draws enemies inward, lifts them physically off the ground (`airZ`),
       // and spirals them around the 3D tornado funnel before flinging them down on burst!
       if (zone.pullForce > 0 && zone.t < zone.delay && !zone.done) {
@@ -3180,7 +3224,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if(relayMode&&!hasSight(zone.x,zone.y,target.x,target.y))continue;
         const oldHp = target.hp, before = events.length;
         strike(target, zone.damage, "ZONE", zone.evolvedStatus ?? zoneStatus(zone.move), zone.x, zone.y, zone.arenaElement, zone.canonicalElement ?? zone.attackElement, false, { actionId: zone.actionId ?? null, guardBreak: Boolean(zone.guardBreak), moveId: zone.moveId, move: zone.move });
-        if (target.hp < oldHp && zone.pulseIndex === 0) tryMoveFreeze(zone.move, target);
         if (zone.pulseIndex != null) confirmMoveContact(before, oldHp, target, zone, zone.caster, target.x, target.y, zone.angle ?? 0, { hitIndex: zone.pulseIndex, final: zone.pulseIndex === (zone.pulseCount ?? 2) - 1 });
         if (zone.vortexLift) {
           target.vortexHeld = 0;
@@ -3416,7 +3459,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (!canCast(player, id)) emit({ type: "CAST_REFUSED", reason: artRestricted(player, id) ? "BUSY" : (player.cooldowns[id] ?? 0) > 0 ? "COOLDOWN" : "ENERGY", slot: request.cast });
       else {
         const foe = relayMode ? state.rivals[0] : null;
-        const closeMelee = relayMode && (move.type === "LUNGE" || (move.type === "NOVA" && !move.selfBuff && !move.selfHeal && !move.clearHazards && !move.returnDamage && !move.soundCone && !move.taunt && !move.summonHail && !move.veilSeconds)) && request.autoAim && foe && foe.active && foe.hp > 0;
+        const closeMelee = relayMode && (move.type === "LUNGE" || (move.type === "NOVA" && !move.selfBuff && !move.selfHeal && !move.clearHazards && !move.returnDamage && !move.soundCone && !move.windCone && !move.taunt && !move.summonHail && !move.veilSeconds)) && request.autoAim && foe && foe.active && foe.hp > 0;
         const reach = move.approachReach ?? (move.type === "LUNGE" ? (move.distance ?? 200) + 18 : (move.radius ?? 110) + 10);
         if (closeMelee && distance(player.x, player.y, foe.x, foe.y) > reach && distance(player.x, player.y, foe.x, foe.y) < reach + 230) {
           player.approach = { kind: "CAST", moveId: id, ultimate: false, target: foe, reach, ttl: TACTICAL_CAPS.autoApproachMaxSeconds };
@@ -3806,7 +3849,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if(relayMode&&!applied)return;
       // A shot pushes what it hits along its flight (PB: nearly every hit slides the body back;
       // 2026-11-26 blind review: "the promised knockback never happens"). Basics give a small shove.
-      if (relayMode && target !== player) {
+      if (relayMode && target !== player && !PB_MOVE_TUNING[projectile.moveId]?.noShotPush) {
         const v = Math.hypot(projectile.vx, projectile.vy) || 1;
         launch(target, projectile.vx / v, projectile.vy / v, projectile.knockback || (projectile.isBasic ? 60 : 110));
       }
@@ -3955,7 +3998,6 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         confirmMoveContact(before, oldHp, target, { moveId: beam.moveId, actionId: beam.actionId, id: beam.id }, beam.casterId, beam.contact.x, beam.contact.y, beam.angle,
           // One impact per beam (game feel: a held attack freezes once): the first tick is the hit, the rest are follow-ups.
           { hitIndex: beam.ticks, beam: true, ...(beam.ticks > 0 ? { final: false } : {}) });
-        if (!beam.ticks) tryMoveFreeze(beam.move, target);
         if (beam.knock) launch(target, beam.dirX, beam.dirY, beam.knock);
         beam.ticks++;
       }

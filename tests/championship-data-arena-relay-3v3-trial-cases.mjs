@@ -209,7 +209,7 @@ test("trial: a claw combo lands the same number of hits whichever side throws it
 
 test("trial: a claw combo dashes in first and only swings on contact; a sidestep makes it whiff", () => {
   const ctx = fight(); stage(ctx, 200);
-  const input = playerCasts(ctx, "pb-144");
+  const input = playerCasts(ctx, "pb-062");
   let farthest = 0, gapAtHit = null;
   const events = [];
   for (let f = 0; f < 90; f++) {
@@ -225,7 +225,7 @@ test("trial: a claw combo dashes in first and only swings on contact; a sidestep
 
   // At the reference walking pace a sidestep is a dash (a walk is too slow to leave a 0.33 s windup's line).
   const miss = fight(); stage(miss, 200);
-  rivalCasts(miss, "pb-144");
+  rivalCasts(miss, "pb-062");
   const rm = run(miss, 90, (f) => (f === 6 ? { moveY: -1, dash: true } : {}));
   assert.equal(rm.playerTook, 0, "dashing out of the dash line takes no claw");
   assert.ok(rm.count("MOVE_WHIFF") >= 1, "a missed combo is reported as a whiff");
@@ -540,7 +540,7 @@ test("trial: one action at a time - a performance blocks the next move, so does 
   assert.ok(readyAt !== null, "once the shot has played out the next move is ready");
   const combo = fight(); stage(combo, 90);
   combo.st.reviewPuppetRivals = true;
-  combo.P.kit = { ...combo.P.kit, moves: ["pb-144", ...combo.P.kit.moves.slice(1)] };
+  combo.P.kit = { ...combo.P.kit, moves: ["pb-062", ...combo.P.kit.moves.slice(1)] };
   combo.sim.step({ cast: 0, aimX: combo.R.x, aimY: combo.R.y });
   let blockedMidCombo = false;
   for (let f = 0; f < 60; f++) { if (combo.P.lunge?.combo && !combo.sim.getSnapshot().kit.moves[1].ready) blockedMidCombo = true; combo.sim.step({}); }
@@ -921,4 +921,47 @@ test("trial agility (ARENA_SPEED_RIVAL_20261201): a raised walk recharges the da
   const plain = dashOf({}), quick = dashOf({ relayProfiles: { "frost-drake": { speed: 1.15 }, "corona-cub": { speed: 1.15 }, "ember-lizard": { speed: 1.15 } } });
   assert.ok(quick.recharge < plain.recharge, `a raised walk recharges sooner (${quick.recharge} < ${plain.recharge})`);
   assert.ok(quick.grace >= plain.grace, "and stays untouchable at least as long");
+});
+
+test("Ice Shard leaves either fighter in place, Icy Wind reduces speed, and Icicle Crash deals three ordered hits", () => {
+  for (const rivalIsCaster of [false, true]) {
+    for (const moveId of ["pb-146", "pb-148", "pb-149"]) {
+      const ctx = fight();
+      stage(ctx, 150);
+      ctx.sim.reviewPuppetRivals(true);
+      const caster = rivalIsCaster ? ctx.R : ctx.P;
+      const target = rivalIsCaster ? ctx.P : ctx.R;
+      const { x, y } = target;
+      assert.ok(ctx.sim.internals.beginCast(caster, moveId, x, y));
+      const { events } = run(ctx, 145);
+      const hits = events.filter(e => e.contact?.moveId === moveId && e.type === (rivalIsCaster ? "PLAYER_HIT" : "RIVAL_HIT"));
+      assert.equal(hits.length, moveId === "pb-148" ? 3 : 1);
+      assert.ok(Math.hypot(target.x - x, target.y - y) < 0.5);
+      if (moveId === "pb-148") {
+        assert.deepEqual(hits.map(e => e.contact.hitIndex), [0, 1, 2]);
+        assert.ok(hits[2].amount > hits[0].amount && hits[2].amount > hits[1].amount);
+        assert.ok(hits[1].t > hits[0].t && hits[2].t > hits[1].t);
+      }
+      if (moveId === "pb-149") {
+        assert.equal(target.spdStage, -1);
+        assert.equal(events.filter(e => e.type === "SPEED_FELL").length, 1);
+      }
+    }
+  }
+});
+
+test("Icy Wind only hurts and slows a fighter when its advancing front reaches them", () => {
+  for (const gap of [100, 250, 375]) {
+    const ctx = fight();
+    stage(ctx, gap);
+    ctx.sim.reviewPuppetRivals(true);
+    assert.ok(ctx.sim.internals.beginCast(ctx.P, "pb-149", ctx.R.x, ctx.R.y));
+    const events = run(ctx, 120).events;
+    const released = events.find(e => e.type === "CAST_RELEASE" && e.moveId === "pb-149");
+    const hit = events.find(e => e.type === "RIVAL_HIT" && e.contact?.moveId === "pb-149");
+    const slow = events.find(e => e.type === "SPEED_FELL");
+    assert.ok(released && hit && slow);
+    assert.equal(slow.t, hit.t);
+    assert.ok(Math.abs(hit.t - released.t - (gap - 32) / 1740) <= 1 / 60);
+  }
 });

@@ -10,6 +10,8 @@
 //
 // Presentation only; pure ASCII; zero setTimeout/setInterval/requestAnimationFrame.
 
+import { PB_MOVE_TUNING } from "../../modes/dataArena/dataArenaPb324Catalog.js";
+
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const snap2 = (v) => Math.round(v * 0.5) * 2;
@@ -477,7 +479,303 @@ export function createPbTemplateEngine(api, px) {
     g.moveTo(x-r,y).lineTo(x+r,y).moveTo(x,y-r*1.35).lineTo(x,y+r*1.35)
       .stroke({color:0xf1fcff,width:2,alpha});
   }
+  function iceDart(g,x,y,angle,length,width,alpha) {
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    const tail=[x-dx*length,y-dy*length], tip=[x+dx*length,y+dy*length];
+    const left=[x-dy*width,y+dx*width],right=[x+dy*width,y-dx*width];
+    g.poly([...tail,...left,...tip,...right]).fill({color:0x63b7eb,alpha})
+      .stroke({color:0x27649c,width:2.5,alpha});
+    g.poly([...tail,...right,...tip]).fill({color:0xd9f8ff,alpha});
+    g.moveTo(...tail).lineTo(...tip).stroke({color:0xf2fdff,width:1.6,alpha});
+  }
   const icePerformances = {
+    iceFang: {
+      cast({ follow, angle, windup }) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          const c = Math.cos(angle), x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+          g.top.moveTo(x-c*28,y+7).quadraticCurveTo(x-c*22,y-24,x+c*4,y-21)
+            .stroke({color:0xa6ecff,width:2.5,alpha:t});
+        });
+      },
+      release({follow,foe}) {
+        live(0.68,(h,t,dt,g)=>{
+          const at=follow?.(), target=foe?.();
+          if(!at||!target||Math.hypot(at.x-target.x,at.y-target.y)>113)return;
+          h.reachedAt??=h.age;
+          const p=clamp((h.age-h.reachedAt)/0.22,0,1), opening=22-17*p;
+          if(p>=1)return;
+          for(const side of [-1,1]){
+            const y=target.y+side*opening;
+            g.top.moveTo(target.x-22,y).quadraticCurveTo(target.x,y+side*4,target.x+22,y)
+              .stroke({color:0x82d9ff,width:4,alpha:0.96});
+            for(let j=0;j<4;j++){
+              const x=target.x-16+j*10;
+              g.top.poly([x-4,y,x+4,y,x+1,y-side*(8+j%2*3)]).fill(0xe9fcff).stroke({color:0x548fc1,width:1.2});
+            }
+          }
+        });
+      },
+      hit({x,y,follow}) {
+        live(0.53,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y};
+          if(h.age<0.20) {
+            const k=h.age/0.20;
+            for(const side of [-1,1]) {
+              const edge=at.y+side*(9+6*k);
+              g.top.moveTo(at.x-28,edge).lineTo(at.x+26,edge).stroke({color:0x65bced,width:4,alpha:1-k});
+              for(let j=0;j<4;j++) {
+                const tx=at.x-20+j*13;
+                g.top.poly([tx-5,edge,tx+6,edge,tx,edge-side*13]).fill({color:0xe4faff,alpha:1-k});
+              }
+            }
+            star(g.top,at.x,at.y,49*(1-k),0.97);
+          }
+          for(let j=0;j<7;j++){
+            const a=j*TAU/7;
+            iceShard(g.top,at.x+Math.cos(a)*(16+8*t),at.y+Math.sin(a)*22,6,20+5*(j%3),Math.cos(a)*14,1-t*t);
+          }
+        });
+      }
+    },
+    icePunch: {
+      cast({follow,angle,windup}) {
+        live(windup+0.45,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const c=Math.cos(angle),s=Math.sin(angle),u=Math.min(1,h.age/windup);
+          const x=(at.waistX??at.x)+c*(18+u*16), y=(at.waistY??at.y)+s*17-8;
+          if (h.age<windup) {
+            g.add.ellipse(x,y,18+10*u,12+7*u).fill({color:0x87dfff,alpha:0.25*u});
+            star(g.top,x,y,12+10*u,0.95*u);
+          }
+          for(let j=-2;j<=2;j++){
+            const a=angle+j*0.28, dx=Math.cos(a),dy=Math.sin(a),r=11+21*u;
+            g.top.poly([x-dy*5,y+dx*5,x+dx*r,y+dy*r,x+dy*5,y-dx*5])
+              .fill({color:j%2?0xa0e1ff:0xd3f7ff,alpha:0.93}).stroke({color:0x5285b4,width:1.3});
+          }
+        });
+      },
+      release({follow}) {
+        let prev=null;const samples=[];
+        live(3.15,(h,t,dt,g)=>{
+          const at=follow?.();
+          if(at&&h.age<0.47&&(!prev||Math.hypot(prev.x-at.x,prev.y-at.footY)>12)){
+            prev={x:at.x,y:at.footY};samples.push(prev);
+          }
+          const a=Math.min(1,(1-t)*7);
+          for(const [i,p] of samples.entries()){
+            g.under.ellipse(p.x,p.y+2,17,6).fill({color:i%3?0x74b4d5:0x578bb7,alpha:a*0.77});
+            g.under.moveTo(p.x-10,p.y+2).lineTo(p.x-1,p.y-3).lineTo(p.x+10,p.y-1)
+              .stroke({color:0xc6f4ff,width:1.8,alpha:a*0.80});
+          }
+        });
+      },
+      hit({x,y,groundY}) {
+        live(0.46,(h,t,dt,g)=>{
+          for(let j=0;j<11;j++){
+            const a=j*2.4,r=(13+j%3*6)*t;
+            iceShard(g.top,x+Math.cos(a)*r,y+Math.sin(a)*r+10*t*t,4,9+j%7,Math.cos(a)*8,1-t);
+          }
+          star(g.add,x,y,29*(1-t),1-t);
+        });
+        live(3.05,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*5);
+          for(let j=0;j<8;j++){
+            const a=j*2.4,flight=Math.min(1,h.age/(0.25+j%4*0.065));
+            const cx=x+Math.cos(a)*(12+29*flight), cy=groundY+Math.sin(a)*(5+11*flight);
+            iceShard(flight<1?g.top:g.under,cx,cy-Math.sin(flight*Math.PI)*(15+j%3*11),
+              6+j%4,11+j%3*4,Math.cos(a)*6,0.90*fade);
+          }
+        });
+      }
+    },
+    iceShardShot: {
+      cast({follow,angle,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=at.waistX??at.x, y=(at.waistY??at.y)-43;
+          const turn=Math.max(0,(t-0.64)/0.36);
+          const direction=-Math.PI/2+Math.atan2(Math.sin(angle+Math.PI/2),Math.cos(angle+Math.PI/2))*turn;
+          iceDart(g.top,x+Math.cos(angle)*turn*10,y,direction,20+13*t,9+3*t,Math.min(1,t*7));
+        });
+      },
+      projectile({follow,angle,life=0.75}) {
+        live(life,(h,t,dt,g)=>{
+          const at=follow?.();if(!at){h.age=h.life;return;}
+          const fraction=Math.min(1,h.age/0.24);
+          const x=at.x,y=at.y-42*(1-fraction*fraction);
+          const a=angle+(Math.cos(angle)<0?-1:1)*fraction*0.28, c=Math.cos(a),s=Math.sin(a);
+          g.top.moveTo(x-c*79,y-s*79).lineTo(x,y).stroke({color:0xd9faff,width:4,alpha:0.85});
+          iceDart(g.top,x,y,a,34,11,1);
+        });
+      },
+      hit({x,y,groundY,follow}) {
+        live(0.77,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y};
+          if(h.age<0.29){
+            const u=h.age/0.29;
+            for(let i=0;i<9;i++){
+              const a=i*TAU/9, r=(39+i%3*7)*(0.60+0.4*Math.sin(u*Math.PI));
+              const c=Math.cos(a),s=Math.sin(a),w=6.5*(1-u)+1;
+              g.top.poly([x-s*w,y+c*w,x+c*r,y+s*r,x+s*w,y-c*w]).fill({color:0xd3f5ff,alpha:1-u})
+                .stroke({color:0x438dc5,width:1.8,alpha:1-u});
+            }
+            g.under.ellipse(x,groundY,29+53*u,10+15*u).stroke({color:0x82ccff,width:5-3*u,alpha:1-u});
+            g.under.ellipse(x,groundY,26+51*u,8+15*u).stroke({color:0xe6fcff,width:2,alpha:1-u});
+          }
+          iceShard(g.top,at.x-10,at.y-13,9,21,-6,1-t*t);
+        });
+      }
+    },
+    iceSpinner: {
+      cast({follow,windup}) {
+        const at=follow?.();if(!at)return;
+        live(windup+0.23,(h,t,dt,g)=>{
+          const fade=Math.min(1,h.age*12,(1-t)*5);
+          g.under.ellipse(at.x,at.footY,25+7*t,8+2*t).stroke({color:0xe4fbff,width:2+5*Math.sin(t*Math.PI),alpha:fade});
+        });
+      },
+      release({follow}) {
+        const cells=[];let prev=null;
+        live(0.85,(h,t,dt,g)=>{
+          const at=follow?.();
+          if(at&&h.age<0.41&&(!prev||Math.hypot(at.x-prev.x,at.footY-prev.y)>9)){
+            prev={x:at.x,y:at.footY,born:h.age};cells.push(prev);
+          }
+          for(const [j,cell] of cells.entries()){
+            const age=h.age-cell.born;
+            if(age>0.32)continue;
+            g.under.ellipse(cell.x,cell.y+(j%3-1)*4,2.8,1.8).fill({color:0xe8fbff,alpha:1-age/0.32});
+          }
+        });
+      },
+      hit({x,y,groundY,caster}) {
+        const at=caster?.()??{x,footY:groundY};
+        live(0.55,(h,t,dt,g)=>{
+          if(t<0.48)for(let j=0;j<11;j++){
+            const a=j*TAU/11,r=(35+17*t);
+            g.top.moveTo(x+Math.cos(a)*r*0.37,y+Math.sin(a)*r*0.37)
+              .lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r).stroke({color:0xebfcff,width:3,alpha:1-t});
+          }
+          for(const mult of [0.55,1])g.under.ellipse(at.x,at.footY,(31+t*45)*mult,(11+t*16)*mult)
+            .stroke({color:0xf0fbff,width:3-t,alpha:1-t});
+        });
+      }
+    },
+    icicleCrash: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=at.x,y=at.waistY??at.y,alpha=Math.min(1,t*9,(1-t)*6);
+          for(const [w,c] of [[20,0x376d9d],[14,0x75c9ff],[5,0xe1faff]]){
+            g.top.moveTo(x,y).lineTo(x,y-680).stroke({width:w,color:c,alpha});
+          }
+          g.under.ellipse(x,at.footY,31,10).stroke({color:0xd9eef2,width:2,alpha});
+        });
+      },
+      release({foe}) {
+        const at=foe?.();if(!at)return;
+        const x=at.x, y=at.footY??at.y;
+        live(1.65,(h,t,dt,g)=>{
+          for(const [idx,drop] of [0.22,0.52,0.93].entries()){
+            const dx=[-21,23,0][idx], height=idx===2?63:39, w=idx===2?17:10;
+            const u=clamp((h.age-drop)/0.14,0,1),landed=u>=1,fade=clamp((1.48-h.age)/0.13,0,1);
+            if(!fade)continue;
+            const tip=y-143+(143+idx%2*4)*u*u;
+            const hgt=landed?height*0.60:height;
+            g.top.poly([x+dx,tip,x+dx-w,tip-hgt*0.8,x+dx-w*0.55,tip-hgt,x+dx,tip-hgt*0.88,x+dx+w*0.6,tip-hgt,x+dx+w,tip-hgt*0.78])
+              .fill({color:0x8acef3,alpha:fade}).stroke({color:0x477da6,width:2,alpha:fade});
+            g.top.poly([x+dx,tip,x+dx-2,tip-hgt*0.75,x+dx+w*0.6,tip-hgt]).fill({color:0xe2f6ff,alpha:fade});
+          }
+        });
+      },
+      hit({x,y,groundY,hitIndex=0,final=false}) {
+        live(final?0.70:0.26,(h,t,dt,g)=>{
+          for(let j=0;j<(final?13:7);j++){
+            const a=j*2.4,spread=(final?40:20)*(1-t);
+            g.top.moveTo(x,y).lineTo(x+Math.cos(a)*spread,y+Math.sin(a)*spread)
+              .stroke({color:j%2?0xe8fbff:0x80c8f1,width:1+4*(1-t),alpha:1-t});
+          }
+          if(final){
+            for(let j=0;j<2;j++)g.under.ellipse(x,groundY,(28+55*t)*(1-j*0.26),(10+16*t)*(1-j*0.26)).stroke({color:0xc9effb,width:2.5,alpha:1-t});
+            for(let j=0;j<16;j++){
+              const a=j*2.4,r=(19+j%4*8)*t;
+              iceShard(g.top,x+Math.cos(a)*r,groundY-50*Math.sin(t*Math.PI)+Math.sin(a)*r*0.4,3+j%3,6+j%5,-2,1-t);
+            }
+          }
+        });
+        if(final)live(3.7,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*8);
+          g.under.ellipse(x,groundY+2,51,16).fill({color:0x84bed5,alpha:0.50*fade});
+          for(let j=0;j<9;j++)iceShard(g.under,x+Math.cos(j*2.4)*(18+3*j),groundY+Math.sin(j*2.4)*12,5,7+j%5,j%3-1,fade*0.86);
+        });
+      }
+    },
+    icyWind: {
+      cast({follow,angle,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const c=Math.cos(angle),s=Math.sin(angle);
+          const x=(at.waistX??at.x)+c*32,y=(at.waistY??at.y)+s*20-8;
+          g.add.ellipse(x,y,13+t*10,8+t*6).fill({color:0xa1ecff,alpha:0.24*t});
+          for(let i=0;i<7;i++){
+            const a=i*TAU/7+h.age*8,r=4+17*(1-t);
+            star(g.top,x+r*Math.cos(a),y+r*Math.sin(a)*0.75,3+3*t,0.92);
+          }
+          star(g.top,x,y,6+11*t,0.96);
+        });
+      },
+      release({follow,foe,angle}) {
+        const start=follow?.(), target=foe?.();if(!start||!target)return;
+        const c=Math.cos(angle),s=Math.sin(angle);
+        const reach=Math.min(485,Math.hypot(target.x-start.x,target.y-start.y)+78);
+        live(1.04,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=(at.waistX??at.x)+c*32,y=(at.waistY??at.y)+s*20-8;
+          const fade=Math.min(1,h.age*24,(1-t)*6),span=Math.min(reach,h.age*PB_MOVE_TUNING["pb-149"].windCone);
+          for (let j=1;j<=6;j++) {
+            const u=(j+(h.age*5)%1)/7, along=span*u, drift=Math.sin(j*2.4-h.age*8)*u*27;
+            g.add.ellipse(x+c*along-s*drift,y+s*along+c*drift*0.6,10+u*24,4+u*9)
+              .fill({color:0xa7e2f3,alpha:(0.18+u*0.08)*fade});
+          }
+          star(g.add,x,y,10,0.46*fade);
+          for(let j=0;j<13;j++){
+            const side=(j-6)/6,pts=[];
+            for(let k=0;k<=10;k++){
+              const u=k/10,r=u*span,bend=u*(side*82+Math.sin(u*13-h.age*13+j*0.79)*18);
+              pts.push(x+c*r-s*bend,y+s*r+c*bend*0.67+u*u*5);
+            }
+            g.top.poly(pts,false).stroke({color:j%3?0xd3eff8:0x66aac5,width:3+(j%3)*1.25,alpha:fade*(0.55+0.14*(j%3))});
+            const u=(h.age*1.8+j*0.21)%1,bend=u*side*78;
+            const bx=x+c*u*span-s*bend, by=y+s*u*span+c*bend*0.67;
+            iceDart(g.top,bx,by,angle+side*0.32,3+j%4,2+j%2,0.93*fade);
+          }
+        });
+        live(2.7,(h,t,dt,g)=>{
+          for(let j=-2;j<=2;j++){
+            const ax=start.x+c*61-s*j*5,ay=start.footY+s*61+c*j*3;
+            const fade=Math.min(1,(1-t)*4)*0.84;
+            for(let k=1;k<=5;k++){
+              const u=k/6,d=(reach-52)*u,side=(j*5+Math.sin(k*2.4+j)*11)*u;
+              if(61+d>32+h.age*PB_MOVE_TUNING["pb-149"].windCone)continue;
+              const cx=ax+c*d-s*side,cy=ay+s*d+c*side;
+              const bend=Math.sin(k*3.1+j)*10;
+              g.under.moveTo(cx-c*(18+3*k)-s*bend,cy-s*(18+3*k)+c*bend*0.6).lineTo(cx,cy)
+                .lineTo(cx+c*(9+2*k)-s*(j*5+bend),cy+s*(9+2*k)+c*(j*4+bend))
+                .stroke({color:0xc2e8f3,width:2.1,alpha:fade});
+              if ((k+j)%3===0) iceShard(g.under,cx,cy,4,5,2,fade);
+            }
+          }
+        });
+      },
+      hit({x,groundY}) {
+        live(3.55,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*6);
+          for(let j=0;j<8;j++){const a=j*TAU/8;iceShard(g.under,x+Math.cos(a)*27,groundY+Math.sin(a)*10,3.5,4+j%4,2,0.8*fade);}
+        });
+      }
+    },
     auroraVeil: {
       release({follow}) {
         live(0.88,(h,t,dt,g)=>{
@@ -1015,6 +1313,39 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: "hail", template: "SELF_BUFF_AURA", palette: "ice",
     body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
       windup: { crouch: 0.30, lean: 0.20 }, strike: { lean: -0.36, lift: 9, hold: 0.26 }, after: { time: 0.18 } }
+  }),
+  "pb-144": Object.freeze({
+    key: "iceFang", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.24 },
+      windup: { lean: -0.13, tint: 0xc2efff }, dash: { low: 0.09, lean: 0.12 },
+      strike: { lean: 0.13, hold: 0.23, free: true }, after: { time: 0.19 } }
+  }),
+  "pb-145": Object.freeze({
+    key: "icePunch", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: ["white","black"],
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.22 },
+      windup: { crouch: 0.18, lean: -0.28 }, dash: { low: 0.13, lean: 0.38 },
+      strike: { lean: 0.44, hold: 0.18 }, after: { time: 0.34 } }
+  }),
+  "pb-146": Object.freeze({
+    key: "iceShardShot", template: "ORB_SHOT", palette: "ice",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.24 },
+      windup: { lean: -0.29, lift: 6 }, strike: { lean: 0.25, low: 0.23, hold: 0.19 }, after: { time: 0.14 } }
+  }),
+  "pb-147": Object.freeze({
+    key: "iceSpinner", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { axialTurnHz: 4.5, attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.23 },
+      windup: { crouch: 0.17 }, dash: { low: 0.13, lean: 0.13 },
+      strike: { lean: 0.20, hold: 0.19 }, after: { time: 0.19 } }
+  }),
+  "pb-148": Object.freeze({
+    key: "icicleCrash", template: "GROUND_ERUPT", palette: "ice", impactFrame: "final", impactStyle: "black",
+    body: { ownsZoneFx: true, dim: 1.22, stationaryPose: true, pose: { windup: "charge", release: "special", holdKey: 0.52 },
+      windup: { crouch: 0.12, lean: -0.14 }, strike: { lean: -0.18, hold: 0.56 }, after: { time: 0.16 } }
+  }),
+  "pb-149": Object.freeze({
+    key: "icyWind", template: "BEAM_STREAM", palette: "ice",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.80 },
+      windup: { crouch: 0.22 }, strike: { lean: 0.33, hold: 0.81 }, after: { time: 0.23 } }
   }),
   "pb-143": Object.freeze({
     key: "iceBeam", template: "BEAM_STREAM", palette: "ice",
