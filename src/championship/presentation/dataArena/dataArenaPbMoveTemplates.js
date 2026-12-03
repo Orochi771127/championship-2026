@@ -342,6 +342,103 @@ export function createPbTemplateEngine(api, px) {
     }
   }
 
+  // Outline the teeth on both sides of each rim; the axle and three spokes rotate over the actor.
+  function gearWheel(g, x, y, radius, teeth, angle, charge, small, alpha) {
+    const rim = [], metal = charge > 0.6 ? 0x87dfff : 0x98a7b4;
+    const deep = charge > 0.6 ? 0x357ba7 : 0x435160;
+    for (let i = 0; i < teeth * 4; i++) {
+      const a = angle + TAU * i / (teeth * 4);
+      const r = radius * (i % 4 === 1 || i % 4 === 2 ? 1 : 0.85);
+      rim.push(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    g.poly(rim).stroke({ color: deep, width: radius * 0.23, alpha });
+    g.poly(rim).stroke({ color: metal, width: radius * 0.10, alpha });
+    g.circle(x, y, radius * 0.69).stroke({ color: metal, width: 2, alpha });
+    for (let i = 0; i < 3; i++) {
+      const a = angle + TAU * i / 3;
+      g.moveTo(x + Math.cos(a) * radius * 0.21, y + Math.sin(a) * radius * 0.21)
+        .lineTo(x + Math.cos(a) * radius * 0.68, y + Math.sin(a) * radius * 0.68)
+        .stroke({ color: deep, width: radius * 0.15, alpha });
+    }
+    g.circle(x, y, radius * 0.23).stroke({ color: metal, width: 3, alpha });
+    if (small) g.circle(x, y, radius * 0.15).fill({ color: charge > 0.75 ? 0xadf6ff : 0xe45938, alpha });
+  }
+
+  function shiftWheels(follow, duration, releasing) {
+    live(duration, (h, t, dt, g) => {
+      const at = follow?.();
+      if (!at) return;
+      const x = at.waistX ?? at.x, y = (at.waistY ?? at.y) - 10;
+      const angle = (releasing ? 3.5 : 0) + (releasing ? 0.8 : 3.5) * t;
+      const charge = releasing ? 1 : clamp((t - 0.54) / 0.4, 0, 1);
+      const size = releasing ? Math.max(0, 1 - t * 1.65) : Math.min(1, 0.5 + t * 5);
+      const fade = releasing ? Math.max(0, 1 - t * 1.6) : 1;
+      if (size > 0.04) {
+        gearWheel(g.top, x - 8, y, 31 * size, 10, angle, charge, false, fade);
+        gearWheel(g.top, x + 26, y - 27 - (releasing ? 14 * t : 0), 17 * size, 6, -angle * 10 / 6, charge, true, fade);
+      }
+      if (!releasing && t > 0.38) {
+        for (let i = 0; i < 4; i++) {
+          const p = (t * 8 + i * 0.27) % 1, dx = (i - 1.8) * 9;
+          g.top.moveTo(x + 13 + dx * p, y - 17 - 39 * p)
+            .lineTo(x + 13 + dx * (p + 0.18), y - 27 - 44 * p)
+            .stroke({ color: i % 2 ? 0xffaa3b : 0xffe595, width: 2, alpha: 1 - p });
+        }
+      }
+      const ring = releasing ? 24 + 66 * t : 21 + t * 5;
+      if (releasing || t > 0.35) g.under.ellipse(at.x, at.footY + 2, ring, ring * 0.38)
+        .stroke({ color: 0x60b8f7, width: releasing ? 4 - 2*t : 2, alpha: releasing ? 1-t : 0.64 });
+    });
+  }
+
+  function sendSoundWaves(follow, angle, count) {
+    const at = follow?.();
+    if (!at) return;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const startX = (at.waistX ?? at.x) + dx * 24, startY = (at.waistY ?? at.y) + dy * 24;
+    live(1.49, (h, t, dt, g) => {
+      for (let i = 0; i < count; i++) {
+        const time = h.age - i * 0.105;
+        if (time < 0 || time > 0.94) continue;
+        const travel = time * 530, height = 11 + travel * 0.18;
+        const cx = startX + dx * travel, cy = startY + dy * travel;
+        const alpha = clamp((0.94 - time) * 8, 0, 1);
+        for (let j = 0; j < 3; j++) {
+          const a = -1.15 + j * 0.81;
+          for (let k = 0; k <= 6; k++) {
+            const phase = a + k * 0.11;
+            const forward = height * 0.4 * Math.cos(phase), side = height * Math.sin(phase);
+            const x = cx + dx * forward - dy * side, y = cy + dy * forward + dx * side;
+            if (!k) g.top.moveTo(x,y);
+            else g.top.lineTo(x,y);
+          }
+        }
+        g.top.stroke({color: 0x344553, width: 3, alpha});
+        for (let j = 0; j < 3; j++) {
+          const a = -0.98 + j * 0.81;
+          const ex = cx + dx * height * 0.4 * Math.cos(a) - dy * height * Math.sin(a);
+          const ey = cy + dy * height * 0.4 * Math.cos(a) + dx * height * Math.sin(a);
+          g.top.moveTo(ex + dx,ey + dy).lineTo(ex + dx - dy * height * 0.21,ey + dy + dx * height * 0.21);
+        }
+        g.top.stroke({color: 0xeaf4f9, width: 1.7, alpha});
+      }
+    });
+  }
+
+  function crossCut(x, y, groundY, angle) {
+    const direction = Math.cos(angle) < 0 ? -1 : 1;
+    live(0.48, (h,t,dt,g) => {
+      const alpha = 1-t, size = 22 + 5 * Math.min(1,t*5);
+      for (const slant of [-1,1]) {
+        const w = slant * size * direction;
+        g.top.poly([x-w,y-size,x+4,y-4,x+w,y+size,x-4,y+3])
+          .fill({color:t < 0.46 ? 0xf6fcff : 0xc2d0db,alpha})
+          .stroke({color:0x63778a,width:1.6,alpha});
+      }
+      g.under.ellipse(x,groundY+3,22+34*t,7+12*t).stroke({color:0xa8b2bb,width:2,alpha});
+    });
+  }
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
@@ -353,6 +450,15 @@ export function createPbTemplateEngine(api, px) {
 
     return Object.freeze({
       cast({ follow, angle = 0, windup = 0.32 }) {
+        if (spec.soundWaves) return sendSoundWaves(follow, angle, spec.soundWaves);
+        if (spec.wingCut) {
+          const at = follow?.();
+          if (at) live(0.8,(h,t,dt,g) => {
+            g.under.ellipse(at.x,at.footY + 2,12 + 5*t,4 + 3*t).fill({color:0xac865a,alpha:0.54*(1-t)});
+          });
+          return;
+        }
+        if (spec.gearPair) return shiftWheels(follow, windup, false);
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.();
           if (!at) return;
@@ -398,6 +504,21 @@ export function createPbTemplateEngine(api, px) {
       },
 
       release({ follow, angle = 0 }) {
+        if (spec.soundWaves) return;
+        if (spec.wingCut) {
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          live(0.62,(h,t,dt,g) => {
+            const at = follow?.();
+            if (!at) return;
+            for (const side of [-1,1]) {
+              const x = (at.waistX ?? at.x) - dx * 22 - dy * side * 8;
+              const y = (at.waistY ?? at.y) - dy * 22 + dx * side * 8;
+              g.top.moveTo(x,y).lineTo(x-dx*26,y-dy*26).stroke({color:0xd8e9f4,width:1.5,alpha:0.62*(1-t)});
+            }
+          });
+          return;
+        }
+        if (spec.gearPair) return shiftWheels(follow, 0.54, true);
         if (tmpl === "SELF_BUFF_AURA") {
           live(0.55, (h, t, dt, g) => {
             const at = follow?.();
@@ -493,6 +614,7 @@ export function createPbTemplateEngine(api, px) {
       },
 
       hit({ x, y, groundY = y, angle = 0, heavy = false }) {
+        if (spec.wingCut) return crossCut(x,y,groundY,angle);
         const big = heavy || tmpl === "LEAP_SLAM" || tmpl === "SKY_DROP" || tmpl === "GUARD_BREAK_SMASH" || tmpl === "RECOIL_CHARGE" || tmpl === "GROUND_ERUPT";
         const dustPuffs = Array.from({ length: big ? 7 : 5 }, (_, i) => {
           const a = (i / (big ? 7 : 5)) * TAU + 0.35;
@@ -588,6 +710,22 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-177": Object.freeze({
+    key: "metalSound", template: "CRESCENT_WAVE", palette: "metal", soundWaves: 6,
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "idle", release: "idle", holdKey: 0.12 },
+      windup: { shake: 0.95 }, strike: { lean: 0.025, hold: 0.30 } }
+  }),
+  "pb-277": Object.freeze({
+    key: "steelWing", template: "DASH_STRIKE", palette: "metal", wingCut: true, impactFrame: true, impactStyle: "black",
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.14 },
+      windup: { back: 8, hop: 35, silverWing: true }, dash: { silverWing: true, afterimage: 0xe77842, lean: 0.19, glide: 18, bob: { count: 2, height: 5 }},
+      strike: { lift: 40, lean: 0.12, hold: 0.24 }, after: { hop: 16, time: 0.22 } }
+  }),
+  "pb-251": Object.freeze({
+    key: "shiftGear", template: "SELF_BUFF_AURA", palette: "metal", gearPair: true,
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "idle", release: "idle", holdKey: 0.22 },
+      windup: { shake: 1.2, lean: -0.035 }, strike: { tint: 0xc9f3ff, hold: 0.22 } }
+  }),
   "pb-132": Object.freeze({
     key: "apexLeap", template: "LEAP_SLAM", palette: "metal", scale: 1.22,
     impactFrame: true, impactStyle: "black",

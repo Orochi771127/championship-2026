@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
+import { computeMoveReach } from "../src/championship/modes/dataArena/dataArenaUnifiedAI.js";
+import { pb324ToRelayMove } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
 import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
@@ -79,6 +81,71 @@ test("staged steel reactions: the shield blocks contact on either team; the brac
   const idle = run(ctx, 144, playerCasts(ctx, "pb-175"));
   assert.ok(idle.events.some(e => e.type === "MOVE_WHIFF" && e.moveId === "pb-175"));
   assert.equal(idle.rivalTook, 0);
+});
+
+test("Steel status moves lower only special defense and cap Shift Gear at two uses per stay", () => {
+  for (const side of ["player", "rival"]) {
+    const ctx = fight();
+    stage(ctx, 240);
+    ctx.st.reviewPuppetRivals = true;
+    const [caster, target] = side === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+    assert.ok(ctx.sim.internals.beginCast(caster, "pb-177", target.x, target.y));
+    const sound = run(ctx, 90);
+    assert.equal(sound.count("METAL_SOUND_CONTACT"), 1);
+    assert.equal(sound.playerTook + sound.rivalTook, 0);
+    assert.equal(target.specialDefenseStage, -2);
+    assert.equal(target.defStage, 0);
+    for (let use = 1; use <= 3; use++) {
+      stage(ctx, 240);
+      assert.ok(ctx.sim.internals.beginCast(caster, "pb-251", target.x, target.y));
+      run(ctx, 90);
+      assert.equal(caster.atkStage, Math.min(2, use));
+      assert.equal(caster.spdStage, Math.min(4, use * 2));
+    }
+    assert.ok(caster.gearAura);
+  }
+});
+
+test("Metal Sound casts from range through manual auto-aim and leaves physical hits unchanged", () => {
+  const ctx = fight();
+  assert.equal(computeMoveReach(pb324ToRelayMove("pb-177")), 490);
+  stage(ctx, 345);
+  ctx.st.reviewPuppetRivals = true;
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-177", ...ctx.P.kit.moves.slice(1)] };
+  const x = ctx.P.x;
+  const sound = run(ctx, 95, f => f === 0 ? { cast: 0, autoAim: true } : {});
+  assert.equal(sound.count("APPROACH_START"), 0);
+  assert.equal(sound.count("METAL_SOUND_CONTACT"), 1);
+  assert.equal(ctx.P.x, x);
+  function damage(moveId, stageValue) {
+    const battle = fight();
+    stage(battle, 95);
+    battle.R.specialDefenseStage = stageValue;
+    return run(battle, 100, playerCasts(battle, moveId)).rivalTook;
+  }
+  const normal = damage("pb-102", 0);
+  assert.ok(normal > 0);
+  assert.ok(damage("pb-102", -2) > normal);
+  const physical = damage("pb-176", 0);
+  assert.ok(physical > 0);
+  assert.equal(damage("pb-176", -2), physical);
+});
+
+test("Steel Wing passes the target and deflects it sideways while Meteor Mash stops on contact", () => {
+  for (const moveId of ["pb-277", "pb-178"]) {
+    const ctx = fight();
+    stage(ctx, 240);
+    const initialY = ctx.R.y;
+    const out = run(ctx, 110, playerCasts(ctx, moveId));
+    assert.ok(out.rivalTook > 0);
+    assert.equal(out.events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === moveId).length, 1);
+    if (moveId === "pb-277") {
+      assert.ok(ctx.P.x > ctx.R.x);
+      assert.ok(ctx.R.y > initialY + 5);
+    } else {
+      assert.ok(ctx.P.x < ctx.R.x);
+    }
+  }
 });
 
 test("classic rules are unchanged: a hit still gives the player its old 0.55 s invulnerability", () => {

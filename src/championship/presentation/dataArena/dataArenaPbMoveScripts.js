@@ -33,6 +33,13 @@ const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34],
  *   fireballHop: the fireball keeps the body through its rebound.
  */
 export const PB_MOVE_BODY = Object.freeze({
+  'pb-178': {
+    key: 'meteorMash', attachToSprite: true, pose: { windup: 'idle', release: 'melee', holdKey: 0.46 },
+    windup: { hop: 100, tintTo: 0xccedff }, dash: { lean: 0.33, landAt: 0.33, tint: 0xc5eaff },
+    strike: { lean: 0.35, hold: 0.50, tint: 0xe5f5ff }, after: { time: 0.15 },
+    target: { lift: { height: 35, up: 0.12, hang: 0.07, down: 0.20 } },
+    impactFrame: true, impactStyle: ['white','black']
+  },
   'pb-151': {
     key: 'ironDefense', attachToSprite: true, pose: { windup: 'idle', release: 'charge', holdKey: 0.18 },
     windup: { crouch: 0.21, tintTo: 0xb1c1d1 }, strike: { low: 0.10, tint: 0x929eaf, hold: 1.85 },
@@ -640,6 +647,58 @@ export function createPbMoveScripts(api) {
   };
 
   return Object.freeze({
+    meteorMash: {
+      cast({ follow,windup }) {
+        live(windup, (_h,t,_dt,g) => {
+          const at = follow?.();
+          if (!at || t < 0.22) return;
+          const x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+          g.top.moveTo(x,y+14).lineTo(x,y+18+32*t).stroke({color:0xf4fbff,width:2.5,alpha:0.85});
+        });
+      },
+      release({ follow,angle }) {
+        const points = [];
+        let landed = false, timer = 0;
+        live(0.94, (h,t,dt,g) => {
+          timer += dt;
+          const at = follow?.();
+          if (at && timer >= 0.024 && h.age < 0.50) {
+            timer = 0;
+            const x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+            points.push({ x, y, born: h.age });
+            if (!landed && h.age > 0.07 && at.footY - at.y < 48) {
+              landed = true;
+              const groundX = at.x, groundY = at.footY;
+              live(1.28, (mark,u,_dt,layers) => {
+                for (let i=0;i<5;i++) layers.under.ellipse(groundX+(i-2)*(4+4*u),groundY+2-Math.sin(i)*3,6+4*u,4+2*u)
+                  .fill({color:i%2 ? 0x987349 : 0xb09567,alpha:0.52*(1-u)});
+              });
+            }
+          }
+          for (let i=1;i<points.length;i++) {
+            const a=points[i-1], b=points[i], age=h.age-b.born, strength=Math.max(0,1-age/0.41);
+            if (strength<=0) continue;
+            const x=(a.x+b.x)*0.5, y=(a.y+b.y)*0.5+(i%2 ? -4 : 4);
+            for (const [layer,color,width,alpha] of [[g.add,0x70adff,10,0.26],[g.top,0xa3caff,5,0.86],[g.top,0xf5fdff,2.5,1]]) {
+              layer.moveTo(a.x,a.y).lineTo(x,y).lineTo(b.x,b.y).stroke({color,width:width*(0.45+strength*0.55),alpha:alpha*strength});
+            }
+            if (i%3===1) star4(g.top,x,y-3,3.5,0xeaf9ff,strength);
+          }
+        });
+      },
+      hit({ x,y,groundY }) {
+        live(0.83, (h,t,_dt,g) => {
+          const bloom=Math.min(1,h.age/0.06)*Math.min(1,(1-t)*4);
+          for (let i=0;i<3;i++) g.add.ellipse(x,y,53-i*11,50-i*10).fill({color:i ? 0xf3fbff : 0x99caff,alpha:bloom*0.22});
+          const ray=Math.max(0,(t-0.53)/0.47);
+          if (ray>0) {
+            px.burst(g.top,x,y,40+32*ray,15,0xd4eaff,0xffffff,1-ray,h.seed);
+            groundRing(g.under,x,groundY,18+60*ray,0xe7f5ff,1-ray,2.5);
+            groundRing(g.under,x,groundY,16+45*ray,0xbadfff,1-ray,2);
+          }
+        });
+      },
+    },
     metalBurst: {
       release({ follow }) {
         live(1.40, (h,t,_dt,g) => {
