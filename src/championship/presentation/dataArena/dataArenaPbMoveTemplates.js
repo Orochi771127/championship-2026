@@ -462,8 +462,189 @@ export function createPbTemplateEngine(api, px) {
     }
   }
 
+  // A crystal's lit face, shadow face and ridge share their tip even as it drops or grows.
+  function iceShard(g, x, y, w, h, lean, alpha) {
+    g.poly([x-w,y-h*0.20,x+lean,y-h,x+2,y,x-w,y-h*0.20]).fill({ color: 0x78c7fb, alpha });
+    g.poly([x+2,y,x+lean,y-h,x+w,y-h*0.27]).fill({ color: 0x3778bd, alpha });
+    g.moveTo(x-w,y-h*0.20).lineTo(x+lean,y-h).lineTo(x+2,y)
+      .stroke({ width: 1.6, color: 0xe5fcff, alpha });
+  }
+  function iceMist(g,x,y,w,alpha) {
+    g.ellipse(x,y,w,w*0.21).fill({color:0xc0e5f5,alpha});
+    g.ellipse(x+w*0.23,y-3,w*0.65,w*0.14).fill({color:0xe2f6fc,alpha});
+  }
+  function star(g,x,y,r,alpha) {
+    g.moveTo(x-r,y).lineTo(x+r,y).moveTo(x,y-r*1.35).lineTo(x,y+r*1.35)
+      .stroke({color:0xf1fcff,width:2,alpha});
+  }
+  const icePerformances = {
+    auroraVeil: {
+      release({follow}) {
+        live(0.88,(h,t,dt,g)=>{
+          const at=follow?.(); if(!at)return;
+          const colors=[0xc27aff,0x6fdbff,0x89f4a6];
+          const rise=Math.min(1,t/0.32), close=Math.max(0,(t-0.34)/0.66);
+          for(let i=0;i<3;i++){
+            const y=at.footY-4-(37+i*21)*rise*(1-close*close), r=32+54*rise*(1-close);
+            for(let half=0;half<2;half++){
+              const layer=half?g.under:g.top, pts=[];
+              for(let edge=0;edge<2;edge++)for(let j=0;j<=12;j++){
+                const u=(edge?12-j:j)/12, a=(half+u)*Math.PI;
+                const curl=a+t*4.5+i*0.82;
+                pts.push(at.x+r*Math.cos(a),y+12*Math.sin(a)+(19-7*close)*Math.sin(curl)+edge*(5+7*Math.sin(t*Math.PI)));
+              }
+              layer.poly(pts).fill({color:colors[i],alpha:0.91*Math.min(1,t*11,(1-t)*8)});
+            }
+          }
+        });
+      }
+    },
+    avalanche: {
+      release({foe}) {
+        const at=foe?.(); if(!at)return;
+        const x=at.x,y=at.footY??at.y;
+        live(0.93,(h,t,dt,g)=>{
+          const fallHead=Math.min(1,h.age/0.34), bottom=y-230+230*fallHead*fallHead;
+          const density=Math.min(1,h.age*14,Math.max(0,(0.56-h.age)*8));
+          if(density>0) {
+            for(let row=0;row<6;row++){
+              const cy=bottom-row*19, width=35+7*Math.sin(row*2+h.age*11);
+              g.top.ellipse(x+4*Math.cos(row),cy,width,22).fill({color:row%2?0xf3faff:0xe4edf4,alpha:density*(0.83-row*0.06)});
+            }
+          }
+          for(let i=0;i<12;i++){
+            const fall=(h.age-i*0.023)/0.32;
+            if(fall<0||fall>1)continue;
+            const dx=Math.sin(i*13.2)*29;
+            const sy=y-185+fall*fall*170;
+            iceMist(g.top,x+dx,sy-17,17,0.32);
+            iceShard(g.top,x+dx,sy,8+i%7,16+i%16,2+i%4,0.96);
+          }
+          if(h.age>0.32)iceMist(g.under,x,y+2,39+28*t,0.42*(1-t));
+        });
+      },
+      hit({x,groundY}) {
+        live(0.80,(h,t,dt,g)=>{
+          g.under.ellipse(x,groundY,24+45*t,8+13*t).stroke({color:0xccecff,width:2,alpha:(1-t)*0.8});
+          for(let i=0;i<7;i++){
+            const a=i*TAU/7, dx=Math.cos(a)*29;
+            iceShard(Math.sin(a)<0?g.under:g.top,x+dx,groundY+Math.sin(a)*10,12,(56+23*Math.cos(i))*Math.min(1,t*8),dx*0.36,1-t*t);
+          }
+        });
+      }
+    },
+    blizzard: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{const at=follow?.();if(at)star(g.add,at.waistX??at.x,at.waistY??at.y,15*Math.sin(t*Math.PI),0.85);});
+      },
+      release({foe,angle=0}) {
+        const at=foe?.(); if(!at)return;
+        const x=at.x,y=at.footY??at.y, facing=Math.cos(angle)<0?-1:1;
+        live(2.66,(h,t,dt,g)=>{
+          const fade=Math.min(1,h.age*8,(1-t)*8);
+          for(let i=0;i<8;i++){
+            const phase=h.age*(2.2+i%3*0.25)+i*1.8, layer=i%3?g.top:g.under;
+            const cy=y-230+i*44+29*Math.sin(phase);
+            const ribbon=[];
+            for(let edge=0;edge<2;edge++)for(let j=0;j<=28;j++){
+              const u=(edge?28-j:j)/28, a=u*14-phase*2.4;
+              const width=(9+17*(0.5+0.5*Math.sin(a*0.8+i)))*(0.65+0.35*Math.cos(phase));
+              ribbon.push(x+(u-0.5)*2400*facing,cy+19*Math.sin(a)+edge*width);
+            }
+            layer.poly(ribbon).fill({color:i%2?0xf1faff:0xc3def0,alpha:fade*(0.33+0.19*(1+Math.sin(phase)))});
+            for(let j=0;j<4;j++){
+              const sx=x+(((phase*115+j*281)%1100)-550)*facing;
+              star(layer,sx,cy+21*Math.cos(phase+j),3+j%3,fade*0.85);
+            }
+          }
+        });
+        live(5.6,(h,t,dt,g)=>{
+          for(let i=0;i<20;i++){
+            if(h.age<0.18+i*0.075)break;
+            const a=i*2.40, r=22+24*Math.sqrt(i);
+            iceMist(g.under,x+Math.cos(a)*r*1.65,y+Math.sin(a)*r*0.68,9+i%7,0.72*Math.min(1,(1-t)*8));
+          }
+        });
+      },
+      hit({x,groundY,hitIndex=0}) {
+        live(0.50,(h,t,dt,g)=>{
+          if(hitIndex===5)g.under.ellipse(x,groundY,26+74*t,8+19*t).stroke({color:0xd5f5ff,width:5*(1-t)+1,alpha:1-t});
+          for(let j=0;j<4;j++) iceShard(g.top,x+(j-1.5)*12,groundY-4+(j%2)*5,6,13+hitIndex*6+8*(j%2),(j-1.5)*3,(1-t)*0.87);
+        });
+      }
+    },
+    freezeDry: {
+      release({follow,foe,angle=0}) {
+        const start=follow?.(),end=foe?.();if(!start||!end)return;
+        const sx=start.waistX??start.x,sy=start.waistY??start.y,dx=end.x-sx,dy=(end.footY??end.y)-sy;
+        const side=Math.cos(angle)<0?-1:1;
+        live(3.50,(h,t,dt,g)=>{
+          for(let row=0;row<6;row++){
+            const u=(row+1)/6, grow=Math.min(1,Math.max(0,(h.age-u*0.47)*8)), fade=Math.min(1,(1-t)*4);
+            if(!grow)continue;
+            for(let j=-1;j<=1;j++){
+              const lateral=j*u*37;
+              const x=sx+dx*u-Math.sin(angle)*lateral, y=sy+dy*u+Math.cos(angle)*lateral*0.53;
+              const r=(6+u*16)*grow;
+              g.under.ellipse(x,y,r,r*0.34).fill({color:0x3c74b4,alpha:0.64*fade});
+              iceMist(g.under,x+Math.sin(h.age*4+row)*6,y-3,r*1.24,0.37*fade);
+              if(h.age<2.16)g.top.poly([x-r,y-2,x-r*0.68,y-9-r*0.49,x+r*0.48,y-13-r*0.63,x+r*side,y-2])
+                .fill({color:0x73c7e8,alpha:0.28*grow}).stroke({color:0xb7e6ef,width:1,alpha:0.40*grow});
+            }
+          }
+        });
+      },
+      hit({x,y}) { live(0.23,(h,t,dt,g)=>star(g.add,x,y,12*(1-t),1-t)); }
+    },
+    hail: {
+      cast({follow,windup}) {
+        live(windup+0.31,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const up=Math.max(0,(h.age-windup)/0.31), sz=Math.min(1,h.age/0.42)*(1-up*0.65)*24;
+          const x=at.x+up*31,y=(at.waistY??at.y)-42-up*up*112;
+          if(!up) {
+            for(const r of [28,38])g.under.ellipse(at.x,at.footY,r,r*0.31).stroke({color:0xace8fa,width:1.7,alpha:0.55});
+          } else {
+            g.top.moveTo(at.x,(at.waistY??at.y)-40).quadraticCurveTo(at.x+3,y+12,x,y).stroke({color:0xacf1ff,width:2,alpha:1-up});
+            if(up>0.7)for(let i=0;i<10;i++){
+              const a=i*TAU/10,r=11+(up-0.7)*92;
+              g.add.moveTo(x+Math.cos(a)*r*0.40,y+Math.sin(a)*r*0.40).lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r).stroke({color:0xd2f5ff,width:2,alpha:0.86});
+            }
+          }
+          g.top.poly([x,y-sz,x+sz,y-sz*0.38,x,y+sz*0.16,x-sz,y-sz*0.38]).fill(0xc5f3ff);
+          g.top.poly([x-sz,y-sz*0.38,x,y+sz*0.16,x,y+sz,x-sz,y+sz*0.45]).fill(0x599edd);
+          g.top.poly([x,y+sz*0.16,x+sz,y-sz*0.38,x+sz,y+sz*0.45,x,y+sz]).fill(0x3473b6);
+          for(let i=0;i<4;i++) {const a=i*Math.PI/2+h.age*7;star(g.add,x+Math.cos(a)*(sz+7),y+Math.sin(a)*sz*0.64,2.5,1-up);}
+        });
+      }
+    },
+    iceBeam: {
+      cast({follow,angle=0,windup}) {
+        live(windup,(h,t,dt,g)=>{const at=follow?.();if(at)star(g.add,(at.waistX??at.x)+Math.cos(angle)*26,(at.waistY??at.y)+Math.sin(angle)*20,3+8*t,0.96);});
+      },
+      beam({followStart,followEnd,durationSec}) {
+        let lastA=null,lastB=null;
+        live(durationSec+0.62,(h,t,dt,g)=>{
+          const a=followStart(),b=followEnd();
+          if(a&&b){lastA=a;lastB=b;}
+          if(!lastA||!lastB)return;
+          if(a&&b)for(const [off,width,color] of [[-3,2.4,0x76c9fd],[3,2.4,0xaae7ff],[0,2.1,0xffffff]]){
+            g.top.moveTo(a.x,a.y+off).lineTo(b.x,b.y+off).stroke({width,color,alpha:0.96});
+          }
+          for(let i=1;i<=7;i++){
+            const u=i/8;iceShard(g.under,lastA.x+(lastB.x-lastA.x)*u,lastA.y+(lastB.y-lastA.y)*u+15+(i%3)*2,2,4+i%3,1,0.68*Math.min(1,(1-t)*2.5));
+          }
+        });
+        return true;
+      },
+      hit({x,y}) { live(0.14,(h,t,dt,g)=>star(g.top,x,y,9*(1-t),1-t)); }
+    }
+  };
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
+    const iceScript = icePerformances[spec.key];
+    if (iceScript) return iceScript;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
     const tmpl = spec.template;
 
@@ -810,6 +991,36 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-014": Object.freeze({
+    key: "auroraVeil", template: "SELF_BUFF_AURA", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { lean: -0.26, pump: { count: 1, amount: 0.25 } }, strike: { lean: 0.41, squash: 0.30, low: 0.22, hold: 0.45 }, after: { time: 0.18 } }
+  }),
+  "pb-016": Object.freeze({
+    key: "avalanche", template: "GROUND_ERUPT", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { ownsZoneFx: true, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { lean: -0.14, crouch: 0.08 }, strike: { lean: 0.18, low: 0.10, hold: 0.44 }, after: { time: 0.18 } }
+  }),
+  "pb-022": Object.freeze({
+    key: "blizzard", template: "GROUND_ERUPT", palette: "ice",
+    body: { ownsZoneFx: true, weatherFinisher: true, dim: 2.55, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 1.05 },
+      windup: { lean: -0.18, hop: 13, crouch: 0.18 }, strike: { lean: 0.19, low: 0.13, hold: 1.05 }, after: { time: 0.18 } }
+  }),
+  "pb-113": Object.freeze({
+    key: "freezeDry", template: "BEAM_STREAM", palette: "ice", impactFrame: "first", impactStyle: ["white","black"],
+    body: { ownsZoneFx: true, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 1.7 },
+      windup: { lean: -0.09, crouch: 0.17 }, strike: { lean: 0.39, low: 0.25, hold: 1.75 }, after: { time: 0.18 } }
+  }),
+  "pb-125": Object.freeze({
+    key: "hail", template: "SELF_BUFF_AURA", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { crouch: 0.30, lean: 0.20 }, strike: { lean: -0.36, lift: 9, hold: 0.26 }, after: { time: 0.18 } }
+  }),
+  "pb-143": Object.freeze({
+    key: "iceBeam", template: "BEAM_STREAM", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.65 },
+      windup: { lean: -0.21, crouch: 0.12 }, strike: { lean: 0.32, low: 0.14, hold: 0.70 }, after: { time: 0.18 } }
+  }),
   "pb-192": Object.freeze({
     key: "nightSlash", template: "DASH_STRIKE", palette: "moon", shadowStrike: "slash",
     body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.26 },

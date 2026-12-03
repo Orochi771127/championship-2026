@@ -1949,7 +1949,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const pbPunch = pbFeel ? (1 + Math.min(0.08, pbFeel.punch * 0.22)) : 1;
     // Hit-stop tiers (whole field frozen), PB medians: light 100 ms / medium 150 / heavy 220 / ultimate or critical 300.
     // The ink impact frame belongs to ultimates, criticals and moves marked impact only (PB: 10 of 324).
-    const finisher = Boolean(ultimate) && !guarded;
+    const finisher = Boolean(ultimate) && !guarded && !pbMoveBody(moveId)?.weatherFinisher;
     // A scripted move that shows the ink impact frame in its reference shows it here too (on every hit, or
     // only on the first / last strike of a multi-hit blow).
     const frameCue = moveId ? pbMoveBody(moveId)?.impactFrame : null;
@@ -2100,7 +2100,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         originalFx.hit({ x: confirmed.x, y: confirmed.y - BEAM_ELEVATION, angle: confirmed.angle ?? 0, moveId: confirmed.moveId });
       }
       if (elementFx) {
-        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && !event.performance && pbMoveBody(event.moveId)?.dim) sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim;
+        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (!event.performance || pbMoveBody(event.moveId)?.weatherFinisher) && pbMoveBody(event.moveId)?.dim) sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim;
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && pbMoveBody(event.moveId)) {
           const b = casterBody(event), cue = pbMoveBody(event.moveId);
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
@@ -2158,7 +2158,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
           if (event.actionId != null) { releasedActions.set(event.actionId, lastRelease[event.team === 'player' ? 'player' : 'rival']); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
-        } else if (event.type === 'ZONE_PLACED') {
+        } else if (event.type === 'ZONE_PLACED' && !pbMoveBody(event.moveId)?.ownsZoneFx) {
           if (pbMoveBody(event.moveId)?.scriptedGround) {
             // The placed zone stays at its aim point even when its intended recipient walks away.
             elementFx.release({ x: event.x, y: event.y, moveId: event.moveId, foe: () => ({ x: event.x, y: event.y, footY: event.y }) });
@@ -2504,7 +2504,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "WEATHER_START": {
           const wTint = event.kind === "SUN" ? 0xffe066 : event.kind === "RAIN" ? 0x6fd8ff : event.kind === "HAIL" ? 0xd8f6ff : 0xe0b56b;
-          ring(event.x, event.y, 150, wTint, 0.55);
+          if(event.moveId!=='pb-125')ring(event.x, event.y, 150, wTint, 0.55);
           floatText(event.x, event.y - 82, t(`weather.${event.kind}`), "dodge");
           break;
         }
@@ -2720,7 +2720,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           for (let i = 0; i < 3; i++) ring(event.x, event.y, event.radius * (0.6 + i * 0.25), state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xc8f4ff : event.effect === "SLOW" ? 0x5fd8c8 : 0xff8a3c, 0.4 + i * 0.12);
           burst(event.x, event.y - 20, { count: 24, speed: 380, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : 0xffb070, texture: textures.shard, scale: 1.8, gravity: 200, life: 0.7 }); camera.addTrauma(0.5);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y - 20, relayLook(event.moveId, event.team)); break;
-        case "ZONE_BURST": if (pbMoveBody(event.moveId)?.scriptedGround) break;
+        case "ZONE_BURST": if (pbMoveBody(event.moveId)?.scriptedGround || pbMoveBody(event.moveId)?.ownsZoneFx) break;
           if (!purePixelFx && atlas.place(event, event.moveId, 'burst', event.x, event.y,
           0, event.radius, 0, true, true)) { camera.addTrauma(0.18); break; }
           if (kitShots && state.gameMode === 'RELAY' && elementFx.area({ x: event.x, y: event.y, radius: event.radius, moveId: event.moveId, speciesId: casterSpecies(event) })) { camera.addTrauma(0.18); break; }
@@ -2932,12 +2932,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
       }
     } else if (kind === "HAIL") {
-      weatherGfx.rect(0, 0, W, H).fill({ color: 0x38bdf8, alpha: 0.08 });
+      const thrown = state.weather.moveId === 'pb-125';
+      weatherGfx.rect(0, 0, W, H).fill({ color: thrown ? 0x162746 : 0x38bdf8, alpha: thrown ? 0.20 : 0.08 });
       if (!reducedMotion) {
-        const flakes = rich ? 28 : 12;
+        const flakes = thrown ? (rich ? 80 : 40) : (rich ? 28 : 12);
         for (let i = 0; i < flakes; i++) {
           const hx = ((i * 113 - elapsed * 140) % W + W) % W;
           const hy = ((i * 89 + elapsed * 420) % H);
+          if(thrown){
+            const len=22+i%5*5;
+            weatherGfx.moveTo(hx+len*0.22,hy-len).lineTo(hx,hy).stroke({color:0xb2dff3,width:i%2?1.3:2,alpha:0.67});
+          }
           weatherGfx.poly([hx, hy - 5, hx + 4, hy, hx, hy + 5, hx - 4, hy]).fill({ color: 0xe0f2fe, alpha: 0.7 });
         }
       }
@@ -3910,6 +3915,32 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
           }
           g.poly(pts).fill({ color: 0xc79bff, alpha: 0.2 }).stroke({ color: 0xffe066, width: 3, alpha: 0.95 });
+        }
+        const veil = state.auroraVeilUntil?.[body === self ? 'player' : 'rival'] - state.time;
+        if (veil > 0) {
+          const y = body.y - floorOffset(body.x, body.y);
+          const colors = [0xe087ff, 0x61dbff, 0x8ef685];
+          for (let i=0;i<3;i++) {
+            const pts = [];
+            for (let j=0;j<=12;j++) {
+              const a = elapsed*1.7 + (i+j/12)*Math.PI*2/3;
+              pts.push(body.x+Math.cos(a)*47, y+Math.sin(a)*14+3);
+            }
+            conditionMarks.poly(pts,false).stroke({color:colors[(i+Math.floor(elapsed*2))%3],width:4,alpha:Math.min(0.96,veil*2)});
+          }
+        }
+        const frozenFor = Math.min(body.root ?? 0, (body.frostPrismUntil ?? 0) - state.time);
+        if (frozenFor > 0) {
+          const x=body.x, y=body.y-floorOffset(body.x,body.y), height=casterView(body.id)?.roleHeight ?? 70;
+          const alpha=Math.min(1,frozenFor*5);
+          if(state.time-body.frostPrismAt<1.4) {
+            conditionMarks.ellipse(x,y-height*0.48,34,height*0.55).fill({color:0xb8eaff,alpha:0.20}).stroke({color:0xe4fbff,width:2.4,alpha});
+          } else {
+            conditionMarks.poly([x-29,y-5,x-26,y-height*0.92,x+3,y-height-18,x+28,y-height*0.91,x+32,y-5,x+3,y+4])
+              .fill({color:0x83cef2,alpha:0.32*alpha}).stroke({color:0xc7f3ff,width:2,alpha});
+            conditionMarks.moveTo(x+3,y-height-18).lineTo(x+7,y-height*0.70).lineTo(x+3,y+4)
+              .stroke({color:0xe9fcff,width:2,alpha});
+          }
         }
         if (body.tauntTurns > 0) {
           const g = conditionMarks;

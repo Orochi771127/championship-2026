@@ -1399,6 +1399,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const pal = paletteHex(pk);
+      const custom = scriptFor(moveId)?.beam;
+      if (custom) return custom({ followStart, followEnd, durationSec });
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;

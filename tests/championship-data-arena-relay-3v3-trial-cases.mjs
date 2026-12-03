@@ -297,17 +297,33 @@ test("trial: a beam hits on a beat, pushes along its line, and a guard holds for
   assert.ok(g.playerTook < hit.playerTook * 0.5);
 });
 
+test("staged ice moves: the fan hits water twice and only a successful freeze holds the body", () => {
+  for (const [seed, freezes] of [[1, false], [2, true]]) {
+    const ctx = fight({ partnerId: "relay-species-037", seed });
+    stage(ctx, 165);
+    rivalCasts(ctx, "pb-113");
+    const { events } = run(ctx, 145);
+    const hits = events.filter(e => e.type === "PLAYER_HIT" && e.contact?.moveId === "pb-113");
+    assert.equal(hits.length, 2);
+    assert.ok(hits[0].amount > hits[1].amount);
+    assert.ok(events.some(e => e.type === "EFFECTIVE" && e.mult === 2 && e.target === "player"));
+    assert.equal(events.some(e => e.type === "BEAM_START" || e.type === "WEATHER_START"), false);
+    assert.equal(ctx.P.root > 0, freezes);
+    run(ctx, 5 * 60);
+    assert.equal(ctx.P.root ?? 0, 0);
+  }
+});
+
 test("trial: opposing beams clash in the middle, neither hurts, the stronger pushes through", () => {
   const ctx = fight(); stage(ctx, 300);
   ctx.st.reviewPuppetRivals = true;
-  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-113", ...ctx.P.kit.moves.slice(1)] };
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-061", ...ctx.P.kit.moves.slice(1)] };
   const events = [], clashX = [];
   let tookDuringClash = 0, clashing = false;
   for (let f = 0; f < 150; f++) {
     const p = ctx.P.hp, r = ctx.R.hp;
-    // The ice beam winds up 0.77 s, the fire beam 0.28 s (trial windups 1.6x, floor 0.28): both start firing at
-    // about the same moment.
-    if (f === 29) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
+    // These two held beams have the same windup and different power.
+    if (f === 0) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
     ctx.sim.step(f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
     const clash = ctx.st.beams.find((b) => b.clash)?.clash;
     if (clash) clashX.push(clash.x);
