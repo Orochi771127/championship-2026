@@ -239,7 +239,23 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //                (a punch filed as a zone or a wave becomes the dash it is);
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
+// Ground and Rock PB moves share the Arena EARTH element. Magnet Rise only avoids Ground.
+export const PB_GROUND_MOVE_IDS = Object.freeze([
+  'pb-025', 'pb-054', 'pb-073', 'pb-077', 'pb-078', 'pb-134', 'pb-173', 'pb-185', 'pb-186', 'pb-269'
+]);
+
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-268': Object.freeze({ type: 'LUNGE', windup: 0.35, singleDash: true, distance: 390, speed: 1070, width: 42,
+    zigzag: true, pinTarget: true, lungeKnock: 0, paralyzeChance: 0.30, impactFrame: 'white' }),
+  'pb-080': Object.freeze({ type: 'BOLT', windup: 1, speed: 480, range: 540, radius: 12, knockback: 210,
+    electroBall: true, noHoming: true, pierce: 0, onHit: null, effect: 'NONE', paralyzeChance: 0 }),
+  'pb-252': Object.freeze({ type: 'LANCE', windup: 0.43, range: 510, spread: 0.025, sureShock: true,
+    paralyzeChance: 0.10, effect: 'NONE', impactFrame: 'white' }),
+  'pb-295': Object.freeze({ type: 'ZONE', windup: 0.20, delay: 0.55, radius: 44, range: 530, effect: 'NONE',
+    zoneHits: 1, noLaunch: true, paralyzeChance: 0.30, thunderCloud: true }),
+  'pb-055': Object.freeze({ type: 'NOVA', windup: 0.61, radius: 152, range: 320, dischargeArc: true,
+    paralyzeChance: 0.30, effect: 'NONE', impactFrame: 'black' }),
+  'pb-172': Object.freeze({ type: 'NOVA', windup: 0.20, radius: 0, damage: 0, magnetRiseSeconds: 10 }),
   'pb-014': Object.freeze({ type: 'NOVA', windup: 0.48, damage: 0, veilSeconds: 12 }),
   'pb-016': Object.freeze({ type: 'ZONE', windup: 0.43, delay: 0.34, radius: 80, range: 540, effect: 'NONE',
     noLaunch: true, zoneHits: 1, hurtBeforeCast: 2, impactFrame: 'white' }),

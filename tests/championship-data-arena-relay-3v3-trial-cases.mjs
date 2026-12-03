@@ -1021,3 +1021,81 @@ test("Triple Axel misses its last kick when the opposite landing is walled off",
   assert.deepEqual(contacts, [0, 1]);
   assert.deepEqual(results.map(({ count, missed }) => [count, missed]), [[2, true]]);
 });
+
+test("Magnet Rise avoids ground on either team for ten seconds while rock still connects", () => {
+  for (const reversed of [false, true]) {
+    for (const [incoming, elapsed, expected] of [["pb-186", 30, false], ["pb-001", 30, true], ["pb-186", 640, true]]) {
+      const ctx = fight();
+      stage(ctx, 110);
+      ctx.sim.reviewPuppetRivals(true);
+      const [user, foe] = reversed ? [ctx.R, ctx.P] : [ctx.P, ctx.R];
+      assert.ok(ctx.sim.internals.beginCast(user, "pb-172", foe.x, foe.y));
+      const { events } = run(ctx, elapsed);
+      const release = events.find(e => e.type === "CAST_RELEASE" && e.moveId === "pb-172");
+      assert.ok(Math.abs(user.magnetRiseUntil - release.t - 10) < 0.001);
+      assert.ok(ctx.sim.internals.beginCast(foe, incoming, user.x, user.y));
+      const result = run(ctx, 140);
+      assert.equal(result.events.some(e => e.type === "MOVE_CONTACT" && e.contact.moveId === incoming), expected);
+    }
+  }
+});
+
+test("Shock Wave locks on at release during a real dash while guard and spawn immunity hold", () => {
+  for (const defense of ["dash", "barrier", "invulnerable"]) {
+    const ctx = fight();
+    stage(ctx, 230);
+    ctx.sim.reviewPuppetRivals(true);
+    const {P, R} = ctx;
+    assert.ok(ctx.sim.internals.beginCast(R, "pb-252", P.x, P.y));
+    if (defense === "barrier") P.barrier = 1.2;
+    if (defense === "invulnerable") P.invulnerable = 1.2;
+    const {events} = run(ctx, 45, i => defense === "dash" && i === 20 ? {moveX:-1, dash:true} : {});
+    const contact = events.find(e => e.type === "MOVE_CONTACT" && e.contact.moveId === "pb-252");
+    if (defense === "dash") {
+      assert.ok(events.some(e => e.type === "DASH"));
+      assert.equal(contact?.t, events.find(e => e.type === "CAST_RELEASE").t);
+    } else assert.equal(contact, undefined);
+  }
+});
+
+test("Electro Ball charges each throw separately and scales damage with relative species speed", () => {
+  const ctx = fight();
+  ctx.sim.reviewPuppetRivals(true);
+  const {P,R} = ctx;
+  const hits = [];
+  for (const stageBoost of [-2, 4]) {
+    stage(ctx, 230);
+    P.spdStage = stageBoost;
+    assert.ok(ctx.sim.internals.beginCast(P, "pb-080", R.x, R.y));
+    const {events} = run(ctx, 130);
+    const contact = events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === "pb-080");
+    assert.equal(contact.length, 1);
+    hits.push({ gold:contact[0].contact.gold, amount:events.find(e => e.type === "RIVAL_HIT" && e.contact === contact[0].contact).amount,
+      windup:events.find(e => e.type === "CAST").windup });
+  }
+  assert.deepEqual(hits.map(hit => hit.gold), [false, true]);
+  assert.ok(hits[1].amount > hits[0].amount);
+  assert.ok(hits[0].windup > hits[1].windup + 0.4);
+});
+
+test("Spark traverses both floor corners and recoils without pushing the recipient", () => {
+  for (const reverse of [false,true]) {
+    const ctx = fight();
+    stage(ctx,220,{y:224});
+    ctx.P.x=544;
+    ctx.R.x=764;
+    ctx.sim.reviewPuppetRivals(true);
+    const [caster,target] = reverse ? [ctx.R,ctx.P] : [ctx.P,ctx.R];
+    const x=target.x, y=target.y, ys=[], contacts=[];
+    assert.ok(ctx.sim.internals.beginCast(caster,"pb-268",x,y));
+    for (let frame=0;frame<90;frame++) {
+      ctx.sim.step({});
+      ys.push(caster.y-y);
+      contacts.push(...ctx.sim.drainEvents().filter(e=>e.type==="MOVE_CONTACT" && e.contact.moveId==="pb-268"));
+    }
+    assert.equal(contacts.length,1);
+    assert.ok(Math.max(...ys)>18 && Math.min(...ys)<-18);
+    assert.ok(Math.hypot(target.x-x,target.y-y)<2);
+    assert.ok(Math.hypot(caster.x-x,caster.y-y)<100);
+  }
+});
