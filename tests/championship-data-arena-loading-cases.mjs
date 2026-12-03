@@ -59,6 +59,7 @@ function fixture({loads = {}, hangingDisposals = [], viewport = {}} = {}) {
     audio: null, sim: null, result: null, paused: false, qualityReloading: false, accumulator: 0, cutIn: null,
     partnerId: 'relay-species-047', partnerPower: {}, relayReserveId: null, relayThirdId: null, relayArenaId: 1, relayLoadouts: {},
     relayTeamIds: id => [id], relayBurstMembers: () => [], burstFormsFor: () => [], relayBurstPlanOf: () => undefined,
+    relayProfilesOf: () => ({'relay-species-047': {passiveSkillII: 'passive:SPEED_BOOST'}}),
     // Journey zone stage (2026-11-10): none here, so the arena's own rivals load.
     campaign: null, campaignCast: null,
     gameMode: 'RELAY', quality: 'low', resolutionCap: 2, href: 'http://localhost/championship.html', sponsor: null, staked: null,
@@ -80,7 +81,10 @@ function fixture({loads = {}, hangingDisposals = [], viewport = {}} = {}) {
     loadDataArenaEnvironment: options => load('environment', options),
     loadDataArenaInteractionArt: options => load('interaction', options),
     loadOriginalVfxCellArt: options => load('effects', options),
-    createDataArenaSimulation: () => ({grid: {map: {}}, drainEvents: () => []}),
+    createDataArenaSimulation: options => {
+      calls.simulationOptions = options;
+      return {grid: {map: {}}, drainEvents: () => []};
+    },
     createDataArenaAudio: () => makeResource('audio'),
     mountScene() { calls.mounts++; env.scene = makeResource('scene'); },
     selectDataArenaMusic: () => 'arena', music: {setScene() {}},
@@ -124,9 +128,10 @@ test('portrait entry can be cancelled and repeated resize events launch exactly 
   resize();
   resize();
   await flush();
-  assert.equal(f.env.root.dataset.state, 'PLAY');
+  assert.equal(f.env.root.dataset.state, 'PLAY', String(f.calls.errors.at(-1)?.[1] ?? ''));
   assert.equal(f.calls.mounts, 1);
   assert.equal(f.calls.added, 1);
+  assert.equal(f.calls.simulationOptions.relayProfiles['relay-species-047'].passiveSkillII, 'passive:SPEED_BOOST');
   await f.env.close();
 });
 

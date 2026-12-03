@@ -485,12 +485,13 @@ function addPrize(next, prize) {
  * Skill imprint scrolls (SKILL_IMPRINT_SCROLL 2026-11-17). A blank scroll of `grade` copies one special skill
  * off `profile` (which is never changed) and becomes that skill's imprinted scroll.
  */
-export function imprintGachaScroll(state, { grade, profile, slot = null }) {
+export function imprintGachaScroll(state, { grade, profile, slot = null, passiveSkillII = null }) {
   const current = normalizeCyberGacha(state);
   const blank = blankScrollId(grade);
   if ((current.scrolls?.[blank] ?? 0) < 1) return deepFreeze({ ok: false, reason: "NOT_OWNED" });
-  const plan = resolveImprint(profile, { grade, slot });
+  const plan = resolveImprint(profile, { grade, slot, passiveSkillII });
   if (!plan.ok) return plan;
+  if ((current.scrolls?.[plan.scrollId] ?? 0) >= GACHA_STACK_CAP) return deepFreeze({ok:false,reason:"STACK_FULL"});
   const next = plain(current);
   next.scrolls[blank] -= 1;
   next.scrolls[plan.scrollId] = Math.min(GACHA_STACK_CAP, (next.scrolls[plan.scrollId] ?? 0) + 1);
@@ -498,17 +499,17 @@ export function imprintGachaScroll(state, { grade, profile, slot = null }) {
 }
 
 /** An imprinted scroll writes its skill into one of `profile`'s two special-skill words and is spent. */
-export function engraveGachaScroll(state, { scrollId, profile, slot = null, instanceId = null }) {
+export function engraveGachaScroll(state, { scrollId, profile, slot = null, instanceId = null, passiveSkillII = null }) {
   const current = normalizeCyberGacha(state);
   if ((current.scrolls?.[scrollId] ?? 0) < 1) return deepFreeze({ ok: false, reason: "NOT_OWNED" });
-  const plan = resolveEngrave(profile, { scrollId, slot });
+  const plan = resolveEngrave(profile, { scrollId, slot, passiveSkillII });
   if (!plan.ok) return plan;
   const next = plain(current);
   next.scrolls[scrollId] -= 1;
   // The ledger the password codec reads: this slot now holds an engraved skill.
-  if (typeof instanceId === "string") next.engraved[instanceId] = { ...(next.engraved[instanceId] ?? {}), [plan.slot]: plan.skill };
+  if (!plan.passive && typeof instanceId === "string") next.engraved[instanceId] = { ...(next.engraved[instanceId] ?? {}), [plan.slot]: plan.skill };
   return deepFreeze({ ok: true, scrollId, skill: plan.skill, slot: plan.slot, replaced: plan.replaced,
-    profile: engraveProfile(profile, plan), state: normalizeCyberGacha(next) });
+    ...(plan.passive ? {passive:true} : {}), profile: plan.passive ? structuredClone(profile) : engraveProfile(profile, plan), state: normalizeCyberGacha(next) });
 }
 
 /**

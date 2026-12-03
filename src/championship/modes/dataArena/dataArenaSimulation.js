@@ -33,7 +33,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, partnerAbilityFor, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
+import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents } from './dataArenaRelayArena.js';
@@ -90,7 +90,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {} } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -112,10 +112,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   //  - a held partner's raising on top (CORE_LOOP_CONVERGENCE_20261130, contracts/productArenaProfile.js): how far
   //    each stat has come, up to +25 % (guard +20 %, energy +15 %, speed +8 %). The profile's stage bonus is taken out:
   //    the species layer already carries the stage, so it is not counted twice.
-  // A fighter's passive ability. Trial: a rival body is looked up as the roster partner of its species, like the
-  // player's (it used to read no element and fall back to one ability for every rival; review follow-up 2026-11-30).
-  const abilityOf = (body) => partnerAbilityFor(body === player ? partner
-    : pbRules ? (RELAY_ROSTER.find((p) => p.speciesId === body?.speciesId) ?? body) : body);
+  // Only explicit Skill II loadouts confer passives. Species and element never assign one.
+  const abilityOf = (body) => !relayMode || !body ? null : equippedArenaPassiveSkillII(body === player
+    ? relayProfiles?.[partner?.powerId ?? partner?.id]?.passiveSkillII : relayRivalPassiveSkillII?.[body.definitionId]);
   const NO_RAISING = Object.freeze({ life: 1, melee: 1, ranged: 1, guard: 1, energy: 1, speed: 1, resist: null });
   const RESIST_AXIS_OF_ELEMENT = Object.freeze(Object.fromEntries(Object.entries(TAXONOMY_RESISTANCE_AXES).flatMap(([axis, els]) => els.map((el) => [el, axis]))));
   const profileOf = (id, speciesId = relayPartner(id)?.speciesId) => {
@@ -965,7 +964,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (fixedDamage == null) amount = scaleArenaBurst(player, amount);
     chargeArenaBurst(player, amount);
     // Combat Wave 5: STURDY passive ability (earth) survives a lethal hit from >50% HP at 1 HP once per partner!
-    const playerAbility = relayMode ? partnerAbilityFor(partner) : null;
+    const playerAbility = abilityOf(player);
     if (relayMode && playerAbility?.id === "STURDY" && !player.sturdyUsed && player.hp > player.maxHp * 0.5 && player.hp - amount <= 0) {
       player.sturdyUsed = true;
       amount = Math.max(0, player.hp - 1);
@@ -5453,7 +5452,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   // Relay team orchestration. Benched members preserve HP, TP and cooldowns;
   // no restoration on switching, and no progression writes.
-  const relayFields = ['hp', 'maxHp', 'energy', 'energySpentAt', 'cooldowns', 'ult', 'burn', 'slow', 'slowTimer', 'root', 'dashCharges', 'dashRecharge', 'healsUsed', 'decoyUsed'];
+  const relayFields = ['hp', 'maxHp', 'energy', 'energySpentAt', 'cooldowns', 'ult', 'burn', 'slow', 'slowTimer', 'root', 'dashCharges', 'dashRecharge', 'healsUsed', 'decoyUsed', 'sturdyUsed'];
   function saveRelayPlayer() {
     const entry = state.relay.team[state.relay.active];
     for (const key of relayFields) entry[key] = player[key];
@@ -5568,7 +5567,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (leaving && (leaving.phase === 'BURST' || leaving.phase === 'WEAK')) { leaving.phase = 'SPENT'; revertArenaForm(player, leaving); emit({ type: 'BURST_END', side: 'player', form: leaving.form, x: player.x, y: player.y }); }
     player.burstPartnerId = null;
     // Combat Wave 5: Outgoing passive abilities on switch-out (REGENERATOR +18% HP / NATURAL_CURE instant cleanse)
-    const outgoingAb = partnerAbilityFor(partner);
+    const outgoingAb = abilityOf(player);
     if (!forced && player.hp > 0 && outgoingAb?.id === "REGENERATOR") {
       const regenAmt = Math.max(1, Math.round(player.maxHp * 0.18));
       player.hp = Math.min(player.maxHp, player.hp + regenAmt);
@@ -5594,7 +5593,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       invulnerable: forced ? 0.8 : (perfectSwitch ? 0.55 : 0.35),
       tagShield: forced ? 0 : (DATA_ARENA_RELAY.tagShieldSeconds ?? 1.2) });
     // Incoming passive ability: INTIMIDATE lowers rival's outgoing damage by 15% for 6s!
-    const incomingAb = partnerAbilityFor(partner);
+    const incomingAb = abilityOf(player);
     const foeOnEntry = state.rivals[0];
     if (incomingAb?.id === "INTIMIDATE" && foeOnEntry && foeOnEntry.active && foeOnEntry.hp > 0) {
       foeOnEntry.intimidateTimer = Math.max(foeOnEntry.intimidateTimer ?? 0, 6.0);

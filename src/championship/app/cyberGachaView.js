@@ -12,6 +12,7 @@
 // currency art, the one gacha ticket picture and the inline SVG icons.
 
 import { uiText } from "../text/uiText.js";
+import { arenaText } from "../text/dataArenaText.js";
 import { tamerEmblem } from "../presentation/tamerEmblemArt.js";
 import { prefersReducedMotion } from "../presentation/presentationPreferences.js";
 import { shopGoodsPresentation } from "../presentation/shopGoodsUiArt.js";
@@ -20,7 +21,7 @@ import { GACHA_CAPSULE_RADIUS, crankTurn, settleCapsules, simulateTumble } from 
 import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines, gachaChipTiming, gachaMetalEffectLines } from "../gacha/cyberGacha.js";
 import { automationEffectLines, automationTiming, coreRunSeconds, formatRunClock } from "../gacha/ranchAutomation.js";
 import { cageName, personalityName, raisingDisplayName, speciesName, speciesNameForId, specialSkillName } from "../text/zhHant.js";
-import { SKILL_SCROLL_SLOTS, scrollCanHold, skillScrollCategory } from "../gacha/skillScrolls.js";
+import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold, skillScrollCategory } from "../gacha/skillScrolls.js";
 
 const UI_ART = "assets/production/ui/cyber-gacha-r1/";
 export const CYBER_GACHA_ART = Object.freeze({
@@ -84,16 +85,27 @@ const REFUSALS = Object.freeze({
   UNKNOWN_SCROLL: "這張卷軸不能這樣用。"
 });
 
+
+export function scrollSkillName(skill) {
+  const passive = getPassiveSkillII(skill);
+  return passive ? arenaText("ability." + passive.abilityId) : specialSkillName(skill);
+}
+
+export function partnerScrollSkills(partner) {
+  return [partner?.stats?.source12C | 0, partner?.passiveSkillII ?? (partner?.stats?.source130 | 0)];
+}
+
 /** A scroll's name: the blank grade, or the grade with the skill it carries. */
 export function skillScrollName(item) {
   if (!item) return "";
-  return item.skill ? uiText("{scroll}：{skill}", { scroll: uiText(item.name), skill: specialSkillName(item.skill) }) : uiText(item.name);
+  return item.skill ? uiText("{scroll}：{skill}", { scroll: uiText(item.name), skill: scrollSkillName(item.skill) }) : uiText(item.name);
 }
 
 /** One line on what a scroll does. */
 export function skillScrollNote(item) {
+  if (getPassiveSkillII(item?.skill)) return arenaText("ability.scrollNote");
   if (item?.skill) return uiText("刻印給另一隻拍檔");
-  return uiText(item?.grade === "SSR" ? "可拓印 30 種特殊技能" : "可拓印 13 種一般特殊技能");
+  return item?.grade === "SSR" ? arenaText("ability.holoNote") : uiText("可拓印 13 種一般特殊技能");
 }
 /** The player-facing line for a refused gacha intent (shared with the ranch bag). */
 export function gachaRefusalText(reason) { return uiText(REFUSALS[reason] ?? "無法完成。"); }
@@ -718,8 +730,8 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
           if (!life.signal.aborted) await reveal(result, { fromChute: Boolean(action.pull) });
         } else fx(root, "gacha-use", result.kind === "ARMED" ? uiText("已裝填") : result.kind === "DISARMED" ? uiText("已取回")
           : result.kind === "MOUNT" ? uiText("已掛載") : result.kind === "UNMOUNT" ? uiText("已卸下")
-          : result.kind === "ENGRAVE" ? uiText("學會 {skill}", { skill: specialSkillName(result.skill) })
-          : result.kind === "IMPRINT" ? uiText("已拓印 {skill}", { skill: specialSkillName(result.skill) })
+          : result.kind === "ENGRAVE" ? uiText("學會 {skill}", { skill: scrollSkillName(result.skill) })
+          : result.kind === "IMPRINT" ? uiText("已拓印 {skill}", { skill: scrollSkillName(result.skill) })
           : enhanceSummary(result) || awakeningEnergySummary(result) || uiText("已使用"));
       }
       root.dataset.machine = machineId;
@@ -1209,7 +1221,8 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   function paintScrollUse(frame, item) {
     usePanel.querySelector(".cm-gacha__use-title").textContent = skillScrollName(item);
     usePanel.append(element("p", "cm-gacha__use-note", skillScrollNote(item)));
-    const skillsOf = (partner) => [partner?.stats?.source12C | 0, partner?.stats?.source130 | 0];
+    const skillsOf = partnerScrollSkills;
+    const passive = Boolean(getPassiveSkillII(item.skill));
     const roster = element("div", "cm-gacha__partners");
     for (const partner of frame.partners) {
       const pick = button("cm-gacha__partner");
@@ -1217,12 +1230,12 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
       if (partnerSelection === partner.instanceId) pick.dataset.selected = "true";
       const skills = element("span", "cm-gacha__partner-skills");
       skillsOf(partner).forEach((skill, i) => skills.append(element("span", "cm-gacha__partner-skill",
-        `${i ? "Ⅱ" : "Ⅰ"} ${skill ? specialSkillName(skill) : "—"}`)));
+        `${i ? "Ⅱ" : "Ⅰ"} ${skill ? scrollSkillName(skill) : "—"}`)));
       pick.append(partnerNameplate(partner), skills);
       pick.addEventListener("click", () => {
         partnerSelection = partner.instanceId;
         // An imprinted scroll goes to the first empty slot unless the player picks one.
-        const empty = SKILL_SCROLL_SLOTS.find((_, i) => !skillsOf(partner)[i]);
+        const empty = SKILL_SCROLL_SLOTS.find((_, i) => (!passive || i === 1) && !skillsOf(partner)[i]);
         slotSelection = item.skill && empty ? empty : null;
         fx(pick, "toggle"); paint(lastFrame);
       });
@@ -1236,10 +1249,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
       const slots = element("div", "cm-gacha__skill-slots");
       SKILL_SCROLL_SLOTS.forEach((slot, i) => {
         const skill = skills[i];
-        const pickSlot = button("cm-gacha__skill-slot", `${uiText(i ? "特殊技能Ⅱ" : "特殊技能Ⅰ")} ${skill ? specialSkillName(skill) : "—"}`);
+        const pickSlot = button("cm-gacha__skill-slot", `${uiText(i ? "特殊技能Ⅱ" : "特殊技能Ⅰ")} ${skill ? scrollSkillName(skill) : "—"}`);
         pickSlot.dataset.slot = slot;
         if (slotSelection === slot) pickSlot.dataset.selected = "true";
-        pickSlot.disabled = duplicate || (!item.skill && (!skill || !scrollCanHold(item.grade, skill)));
+        pickSlot.disabled = (passive && i !== 1) || duplicate || (!item.skill && (!skill || !scrollCanHold(item.grade, skill)));
         if (!item.skill && skill && !scrollCanHold(item.grade, skill)) pickSlot.title = uiText("這個技能要用全息拓印卷。");
         pickSlot.addEventListener("click", () => { slotSelection = slot; fx(pickSlot, "toggle"); paint(lastFrame); });
         slots.append(pickSlot);
@@ -1254,10 +1267,11 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     const losing = item.skill && slotIndex >= 0 ? skills[slotIndex] : 0;
     const actions = element("div", "cm-gacha__actions");
     const label = !item.skill ? uiText("拓印")
-      : losing ? uiText("確認刻印・失去 {skill}", { skill: specialSkillName(losing) }) : uiText("刻印");
+      : passive && !getPassiveSkillII(losing) ? arenaText("ability.scrollInstall")
+      : losing ? uiText("確認刻印・失去 {skill}", { skill: scrollSkillName(losing) }) : uiText("刻印");
     const action = key("cm-gacha__action cm-gacha__action--primary", label, gachaIcon("spark", "cm-gacha-key__icon"));
     action.dataset.useMode = item.skill ? "ENGRAVE" : "IMPRINT";
-    action.disabled = !partner || slotIndex < 0 || duplicate || item.owned < 1;
+    action.disabled = !partner || slotIndex < 0 || (passive && slotIndex !== 1) || duplicate || item.owned < 1;
     action.addEventListener("click", () => {
       returnFocus = action; again = null;
       const target = partnerSelection, slot = slotSelection;
@@ -1266,8 +1280,8 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
         .then((result) => {
           if (result?.ok) {
             lastUse = { itemId: item.skill ? item.id : result.scrollId, instanceId: target,
-              text: item.skill ? uiText("學會 {skill}", { skill: specialSkillName(result.skill) })
-                : uiText("已拓印 {skill}", { skill: specialSkillName(result.skill) }) };
+              text: item.skill ? uiText("學會 {skill}", { skill: scrollSkillName(result.skill) })
+                : uiText("已拓印 {skill}", { skill: scrollSkillName(result.skill) }) };
             // A blank scroll's result is the new imprinted scroll: select it so it can be engraved next.
             if (!item.skill) { bagSelection = result.scrollId; partnerSelection = null; }
           }

@@ -12,6 +12,7 @@ import {supplementArt} from '../presentation/shopGoodsUiArt.js';
 import { showChoiceDialog } from './uiDialog.js';
 import { RAISING_TOOL_SHOP_RECORDS } from '../shop/shopCatalog.js';
 import { uiText } from '../text/uiText.js';
+import { arenaText } from '../text/dataArenaText.js';
 import { formatNumber } from '../text/locale.js';
 import { shopItemName, cageName, personalityName } from '../text/zhHant.js';
 import { shopGoodsPresentation } from '../presentation/shopGoodsUiArt.js';
@@ -20,9 +21,8 @@ import { automationEffectLines, coreRunSeconds, formatRunClock } from '../gacha/
 import { gachaIcon } from './cyberGachaIcons.js';
 import { huntFamilyBadge, huntFamilyName } from './huntToolFamilyCards.js';
 import { awakeningEnergySummary, enhanceSummary, gachaItemArt, gachaMetalNote, gachaRefusalText, partnerLabel, partnerSpeciesLine,
-  skillScrollName, skillScrollNote } from './cyberGachaView.js';
-import { SKILL_SCROLL_SLOTS, scrollCanHold } from '../gacha/skillScrolls.js';
-import { specialSkillName } from '../text/zhHant.js';
+  skillScrollName, skillScrollNote, scrollSkillName, partnerScrollSkills } from './cyberGachaView.js';
+import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold } from '../gacha/skillScrolls.js';
 
 export const BACKPACK_SECTIONS = Object.freeze([
   Object.freeze({ category: 'TRAINING_GOODS', title: '養成用品' }),
@@ -146,8 +146,8 @@ export function backpackReceiptText(result) {
   if (result.kind === 'DEPLOY') return uiText('已部署：機器運轉 1 小時，到牧場看看它！');
   if (result.kind === 'EXTEND') return uiText('已延長 +1 小時');
   if (result.kind === 'CATALYST') return uiText('催化完成：回到牧場看拍檔進化！');
-  if (result.kind === 'IMPRINT') return uiText('已拓印 {skill}', { skill: specialSkillName(result.skill) });
-  if (result.kind === 'ENGRAVE') return uiText('學會 {skill}', { skill: specialSkillName(result.skill) });
+  if (result.kind === 'IMPRINT') return uiText('已拓印 {skill}', { skill: scrollSkillName(result.skill) });
+  if (result.kind === 'ENGRAVE') return uiText('學會 {skill}', { skill: scrollSkillName(result.skill) });
   return enhanceSummary(result) || awakeningEnergySummary(result) || uiText('已使用');
 }
 
@@ -482,10 +482,11 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
   // 「拓印」 (copy a skill off it) or 「刻印」 (write the scroll's skill in; a filled slot says what it loses).
   function scrollChoices(gacha, item) {
     const partner = gacha?.partners?.find((p) => p.instanceId === state.partner) ?? null;
-    const skills = [partner?.stats?.source12C | 0, partner?.stats?.source130 | 0];
+    const skills = partnerScrollSkills(partner);
+    const passive = Boolean(getPassiveSkillII(item.skill));
     const duplicate = Boolean(item.skill && skills.includes(item.skill));
     if (partner && item.skill && state.slot === null) {
-      const empty = SKILL_SCROLL_SLOTS.find((_, i) => !skills[i]);
+      const empty = SKILL_SCROLL_SLOTS.find((_, i) => (!passive || i === 1) && !skills[i]);
       if (empty) state.slot = empty;
     }
     const grid = el(doc, 'div', 'cm-backpack__choices cm-backpack__choices--skills');
@@ -493,12 +494,12 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
     grid.setAttribute('aria-label', uiText('特殊技能'));
     SKILL_SCROLL_SLOTS.forEach((slot, i) => {
       const skill = skills[i];
-      const pick = el(doc, 'button', 'cm-backpack__choice', `${uiText(i ? '特殊技能Ⅱ' : '特殊技能Ⅰ')} ${skill ? specialSkillName(skill) : '—'}`);
+      const pick = el(doc, 'button', 'cm-backpack__choice', `${uiText(i ? '特殊技能Ⅱ' : '特殊技能Ⅰ')} ${skill ? scrollSkillName(skill) : '—'}`);
       pick.type = 'button';
       pick.dataset.slot = slot;
       pick.setAttribute('role', 'radio');
       pick.setAttribute('aria-checked', String(state.slot === slot));
-      pick.disabled = !partner || duplicate || (!item.skill && (!skill || !scrollCanHold(item.grade, skill)));
+      pick.disabled = !partner || (passive && i !== 1) || duplicate || (!item.skill && (!skill || !scrollCanHold(item.grade, skill)));
       pick.addEventListener('click', () => { state.slot = slot; paint(); });
       grid.append(pick);
     });
@@ -508,9 +509,10 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
     const losing = item.skill && index >= 0 ? skills[index] : 0;
     const actions = el(doc, 'div', 'cm-backpack__actions');
     const button = key(doc, '', !item.skill ? uiText('拓印')
-      : losing ? uiText('確認刻印・失去 {skill}', { skill: specialSkillName(losing) }) : uiText('刻印'), { primary: true, icon: 'spark' });
+      : passive && !getPassiveSkillII(losing) ? arenaText('ability.scrollInstall')
+      : losing ? uiText('確認刻印・失去 {skill}', { skill: scrollSkillName(losing) }) : uiText('刻印'), { primary: true, icon: 'spark' });
     button.dataset.useMode = item.skill ? 'ENGRAVE' : 'IMPRINT';
-    button.disabled = !partner || index < 0 || duplicate || item.owned < 1;
+    button.disabled = !partner || index < 0 || (passive && index !== 1) || duplicate || item.owned < 1;
     button.addEventListener('click', () => finish(item.skill ? intents.engraveScroll?.(item.id, state.partner, state.slot)
       : intents.imprintScroll?.(state.partner, item.grade, state.slot)));
     actions.append(button);

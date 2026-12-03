@@ -16,6 +16,7 @@
 // Pure: numbers in, numbers out. The saved record lives at progression.syncLevels.
 
 import { arenaMoveRecordIndex } from "./productArenaMoves.js";
+import { getPassiveSkillII } from "../gacha/skillScrolls.js";
 import { deepFreeze } from "./championshipContracts.js";
 import { normalizePartnerGrade, fusionExp, FUSION_MAX_FODDER } from "./productLineFusion.js";
 
@@ -111,13 +112,28 @@ export function normalizeSyncLevels(value) {
     const grade = normalizePartnerGrade(entry.grade);
     // UNIFIED_MOVES_20261118: the Data Arena move this partner learned for the auto battle (an arena move id)
     const arenaMove = typeof entry.arenaMove === "string" && arenaMoveRecordIndex(entry.arenaMove) !== null ? entry.arenaMove : null;
+    const passiveSkillII = getPassiveSkillII(entry.passiveSkillII)?.id ?? null;
     // ROADMAP_R3: stars and the meter. A record from before stars gets the stars its level needs.
     const star = Math.max(starOfValue(entry.star), starForLevel(lv));
     const starPoints = star >= STAR_MAX ? 0 : Math.min(count(entry.starPoints), STAR_POINTS_NEEDED[star] - 1);
-    partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(arenaMove ? { arenaMove } : {}),
+    partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(arenaMove ? { arenaMove } : {}), ...(passiveSkillII ? { passiveSkillII } : {}),
       ...(star > 1 ? { star } : {}), ...(starPoints > 0 ? { starPoints } : {}) };
   }
   return { version: 1, partners, crystals: count(value.crystals) };
+}
+
+export function equippedPassiveSkillIIOf(state, instanceId) {
+  return normalizeSyncLevels(state).partners[instanceId]?.passiveSkillII ?? null;
+}
+
+// Only the scroll transaction calls this. Null is used for a confirmed numeric replacement of II.
+export function writePassiveSkillII(state, instanceId, skillId) {
+  if (typeof instanceId !== "string" || !instanceId || instanceId.length > 120) throw new TypeError("INVALID_INDIVIDUAL");
+  if (skillId !== null && !getPassiveSkillII(skillId)) throw new TypeError("INVALID_PASSIVE_SKILL");
+  const current = normalizeSyncLevels(state);
+  const entry = current.partners[instanceId] ?? {level:1,exp:0,rebirths:0};
+  const {passiveSkillII: _previous, ...rest} = entry;
+  return {...current, partners:{...current.partners, [instanceId]:{...rest, ...(skillId !== null ? {passiveSkillII:skillId} : {})}}};
 }
 
 export function syncOf(state, instanceId) {

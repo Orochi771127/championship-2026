@@ -1587,7 +1587,7 @@ test("phase 15 / Combat Wave 4: STREAM_BEAM mouth/hand energy conduit in PixelFX
 
 test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10 Signature Passive Abilities in combat", async () => {
   const { DATA_ARENA_RANKS, pbRankForPoints, applyPbRankMatch, sanitizeDataArenaRecords, createDataArenaRecordStore } = await import("../src/championship/modes/dataArena/dataArenaSave.js");
-  const { DATA_ARENA_ABILITIES, partnerAbilityFor } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const { DATA_ARENA_ABILITIES, ARENA_PASSIVE_SKILL_II_POOL, equippedArenaPassiveSkillII } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
   const { RELAY_ROSTER } = await import("../src/championship/modes/dataArena/dataArenaRelayRoster.js");
   const { arenaText } = await import("../src/championship/text/dataArenaText.js");
 
@@ -1620,12 +1620,15 @@ test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10
   const san = sanitizeDataArenaRecords(JSON.parse(savedJson));
   assert.equal(san.rank.rp, store.get().rank.rp, "rank survives sanitizeDataArenaRecords");
 
-  // 2) Every partner in the entire RELAY roster maps to one of the 10 signature abilities with copy
-  assert.equal(Object.keys(DATA_ARENA_ABILITIES).length, 10, "10 canonical passive abilities defined");
-  for (const p of RELAY_ROSTER) {
-    const ab = partnerAbilityFor(p);
-    assert.ok(ab && DATA_ARENA_ABILITIES[ab.id], `${p.id} maps to valid passive ability (${ab?.id})`);
-    assert.ok(arenaText(`ability.${ab.id}`).length > 0, `ability.${ab.id} copy exists`);
+  // 2) Ten optional passives. A species or legacy numeric skill never grants one.
+  assert.equal(ARENA_PASSIVE_SKILL_II_POOL.length, 10);
+  for (const option of ARENA_PASSIVE_SKILL_II_POOL) {
+    assert.equal(option.slot, "II");assert.equal(option.mode, "PASSIVE");
+    assert.strictEqual(equippedArenaPassiveSkillII(option.id), DATA_ARENA_ABILITIES[option.abilityId]);
+    assert.ok(arenaText(`ability.${option.abilityId}`).length > 0);
+  }
+  for(const value of [undefined,null,0,12,31,"earth","STURDY","passive:UNKNOWN","__proto__",...RELAY_ROSTER.map(p=>p.id)]) {
+    assert.equal(equippedArenaPassiveSkillII(value),null);
   }
 
   // 3) Live combat checks: STURDY survives lethal hit at 1 HP; REGENERATOR heals 18% on switch-out; INTIMIDATE lowers foe damage!
@@ -1634,7 +1637,13 @@ test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10
   const lightP = RELAY_ROSTER.find((p) => p.element === "light");
   assert.ok(earthP && natureP && lightP, "earth, nature, and light roster partners exist");
 
-  const sim = startRelayFight({ partnerId: earthP.id, relayReserveId: natureP.id, relayThirdId: lightP.id, moveSystem: "v2", controlMode: "MANUAL" });
+  const unassigned=startRelayFight({partnerId:earthP.id,moveSystem:"v2"});
+  const bare=unassigned.getState().player;bare.invulnerable=0;bare.hp=bare.maxHp;
+  unassigned.internals.hurtPlayer(9999,"TEST",bare.x,bare.y);
+  assert.ok(bare.hp<=0,"An unassigned earth partner no longer inherits Sturdy");
+  assert.ok(!unassigned.drainEvents().some(e=>e.type==="ABILITY_PROC"));
+  const sim = startRelayFight({ partnerId: earthP.id, relayReserveId: natureP.id, relayThirdId: lightP.id, moveSystem: "v2", controlMode: "MANUAL",
+    relayProfiles:{[earthP.id]:{passiveSkillII:"passive:STURDY"},[natureP.id]:{passiveSkillII:"passive:REGENERATOR"},[lightP.id]:{passiveSkillII:"passive:INTIMIDATE"}} });
   const st = sim.getState();
   st.player.invulnerable = 0;
   st.player.hp = st.player.maxHp;
@@ -1999,4 +2008,57 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   assert.ok(sceneSrc.includes("originalFx?.update(dt * 1000);"));
   assert.ok(v2Src.includes("ownsBurst") && v2Src.includes('if (!crisp && (pk === "fire"'), "PixelFX drops its cloud puffs over original cells");
   assert.ok(screenSrc.includes("const el10Tag = (id) =>"), "lobby cards tag own moves with their element");
+});
+
+test("passive Skill II belongs to a saved individual, never their species or native special move slots", async () => {
+  const { normalizeSyncLevels, equippedPassiveSkillIIOf } = await import("../src/championship/contracts/productSyncLevel.js");
+  const { scrollCanHold } = await import("../src/championship/gacha/skillScrolls.js");
+  const raw={version:1,partners:{
+    old:{level:1}, a:{level:1,passiveSkillII:"passive:FLASH_FIRE"},
+    other:{level:1}, invalid:{level:1,passiveSkillII:"FLASH_FIRE"}, numeric:{level:1,passiveSkillII:12}
+  }};
+  const loaded=normalizeSyncLevels(JSON.parse(JSON.stringify(normalizeSyncLevels(raw))));
+  assert.equal(equippedPassiveSkillIIOf(loaded,"a"),"passive:FLASH_FIRE");
+  for(const id of ["old","other","invalid","numeric","missing"])assert.equal(equippedPassiveSkillIIOf(loaded,id),null);
+  assert.equal(scrollCanHold("SSR",12),true);assert.equal(scrollCanHold("SSR","passive:FLASH_FIRE"),true);
+});
+
+test("only explicitly slotted passive Speed Boost changes walk stages, including after switching off and back", () => {
+  const shadow=RELAY_ROSTER.find(p=>p.element==="shadow"),other=RELAY_ROSTER.find(p=>p.element==="water");
+  const watch=(sim,n)=>{for(let i=0;i<n;i++)sim.step({});return sim.drainEvents().filter(e=>e.type==="ABILITY_PROC"&&e.side==="player"&&e.abilityId==="SPEED_BOOST");};
+  for(const passiveSkillII of [null,14,"passive:SPEED_BOOST"]){
+    const sim=startRelayFight({partnerId:shadow.id,relayReserveId:other.id,relayRivalDraft:false,relayProfiles:{[shadow.id]:{passiveSkillII}}});
+    sim.reviewHoldRivals(true);
+    assert.equal(watch(sim,362).length,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+    assert.equal(sim.getState().player.spdStage??0,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+    sim.getState().relay.switchCooldown=0;sim.step({switchPartner:2});
+    assert.equal(watch(sim,362).length,0);
+    sim.getState().relay.switchCooldown=0;sim.step({switchPartner:1});
+    assert.equal(watch(sim,362).length,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+  }
+});
+
+
+test("an equipped passive stays with the individual through tier-two burst", () => {
+  const original = "relay-species-087", form = "relay-species-189", speed = "passive:SPEED_BOOST";
+  for (const owner of [original, form]) {
+    const sim = startRelayFight({
+      partnerId: original, relayRules: "pb", moveSystem: "v2", relayFieldControls: true,
+      relayManualBurst: true, relayRivalDraft: false, relayArenaId: "field_bm03_01",
+      relayBurstPlans: { [original]: { via: 169, form: 189, tier: 2 } },
+      relayProfiles: { [owner]: { passiveSkillII: speed } }
+    });
+    sim.reviewHoldRivals(true);
+    const s = sim.getState();
+    s.relay.team[s.relay.active].burst.phase = "READY";
+    sim.step({ burst: true });
+    for (let i = 0; i < 144; i++) sim.step({});
+    assert.equal(s.player.formPartnerId, form, "the evolved form is active");
+    assert.equal(s.relay.performance, null, "the battle has resumed");
+    s.player.speedBoostTimer = 5.99;
+    sim.drainEvents();
+    sim.step({});
+    assert.equal(sim.drainEvents().filter(e => e.type === "ABILITY_PROC" &&
+      e.side === "player" && e.abilityId === "SPEED_BOOST").length, owner === original ? 1 : 0);
+  }
 });
