@@ -142,6 +142,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // in the world so they ride the camera. Since 2026-11-01 heavy hits hold the
   // drawn fighters 55 ms (drawing only; the simulation and input keep running).
   const numberLayer = new PIXI.Container({ label: "arena damage numbers" });
+  const conditionMarks = new PIXI.Graphics({ label: "arena condition symbols" });
+  numberLayer.addChild(conditionMarks);
   // Refinement pass 2: the delayed ground zones' baked sigils, drawn just over the telegraph lines.
   const zoneSigils = new PIXI.Container(); zoneSigils.label = "arena zone sigils";
   // SURVIVAL (P4 prototype): the storm outside the safe circle, over the field and under the damage numbers.
@@ -1324,6 +1326,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let bossView = null;
   const rivalViews = new Map();
   function statusTint(body, base) {
+    if (body.tauntFlashUntil > state.time) return 0xff6765;
     // With the status layer the body takes its look's tint in drawArenaStatus instead.
     if (statusFx) return base;
     if (body.root > 0) return 0xc8f4ff;
@@ -2264,6 +2267,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "RETURN_STRIKE_READY":
           floatText(event.x, event.y - 80, t("fct.counter"), "crit");
+          break;
+        case "AMBUSH_FAILED":
+          floatText(event.x, event.y - 78, t("fct.ambushFailed"), "dodge");
+          break;
+        case "AMBUSH_LANDED":
+          floatText(event.x, event.y - 85, t("fct.ambushed"), "crit");
+          break;
+        case "TAUNTED":
+          floatText(event.x, event.y - 104, t("fct.taunted"), "statDown");
           break;
         case "METAL_SOUND_CONTACT":
           if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
@@ -3747,6 +3759,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
+    conditionMarks.clear();
     const g = marks;
     g.blendMode = "add";
     g.clear();
@@ -3900,6 +3913,27 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
           }
           g.poly(pts).fill({ color: 0xc79bff, alpha: 0.2 }).stroke({ color: 0xffe066, width: 3, alpha: 0.95 });
+        }
+        if (body.tauntTurns > 0) {
+          const g = conditionMarks;
+          const x = body.x + 36, y = body.y - floorOffset(body.x, body.y) - (casterView(body.id)?.roleHeight ?? 76) - 24;
+          const size = 15 + 4 * Math.sin(elapsed * 8);
+          for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+            for (const [width, color] of [[10, 0x652031], [7, 0xffeddd], [5, 0xe32e43]]) {
+              g.moveTo(x + dx * size, y + dy * 2)
+                .quadraticCurveTo(x + dx * 2, y + dy * 2, x + dx * 2, y + dy * size)
+                .stroke({ width, color });
+            }
+          }
+        }
+        const muteLeft = body.silencedUntil - state.time;
+        if (muteLeft > 0 && muteLeft < 1.12) {
+          const x = body.x + 20, y = body.y - (casterView(body.id)?.roleHeight ?? 76) - 7;
+          const alpha = Math.min(1, muteLeft / 0.16);
+          g.poly([x-12,y-4,x-7,y-4,x+1,y-10,x+1,y+10,x-7,y+4,x-12,y+4])
+            .fill({color:0xf7f0ec,alpha}).stroke({color:0x513c4e,width:2,alpha});
+          g.moveTo(x+4,y-6).lineTo(x+13,y+6).moveTo(x+13,y-6).lineTo(x+4,y+6)
+            .stroke({color:0xd83441,width:3,alpha});
         }
         if (body.specialAttackStage > 0) {
           const top = body.y - (casterView(body.id)?.roleHeight ?? 76);
