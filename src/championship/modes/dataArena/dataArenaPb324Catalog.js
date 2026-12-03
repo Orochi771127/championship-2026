@@ -240,6 +240,21 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-151': Object.freeze({ type: 'NOVA', windup: 0.72, selfBuff: Object.freeze({ def: 2 }) }),
+  'pb-152': Object.freeze({ singleDash: true, windup: 0.25, speed: 1020, distance: 330, standOff: 1.58, reboundSpeed: 0, lungeKnock: 215, pinTarget: true, impactFrame: 'white' }),
+  'pb-153': Object.freeze({ singleDash: true, windup: 0.46, distance: 1, width: 176, range: 108, approachReach: 100, standOff: 1.50, reboundSpeed: 0, lungeKnock: 590, impactFrame: 'white' }),
+  'pb-155': Object.freeze({ type: 'BARRIER', windup: 0.03, duration: 1.4, cooldown: 7, radius: 55, arc: Math.PI * 2, contactShield: true }),
+  'pb-175': Object.freeze({ type: 'NOVA', windup: 0.05, returnDamage: 1.5, braceSeconds: 1.4, returnDelay: 0.55, radius: 0, range: 230 }),
+  'pb-176': Object.freeze({ singleDash: true, windup: 0.25, speed: 845, distance: 284, standOff: 1.60, reboundSpeed: 0, lungeKnock: 120, pinTarget: true }),
+  'pb-015': Object.freeze({ type: 'NOVA', windup: 0.38, selfBuff: Object.freeze({ spd: 2 }) }),
+  'pb-032': Object.freeze({ singleDash: true, windup: 0.29, speed: 1480, distance: 375, standOff: 2.30, reboundSpeed: 540,
+    comboHits: Object.freeze([{ share: 0.22 }, { dt: 0.08, share: 0.22 }, { dt: 0.14, share: 0.22 }, { dt: 0.14, share: 0.34, knock: 500 }]) }),
+  'pb-102': Object.freeze({ type: 'BOLT', windup: 0.32, speed: 1700, range: 640, noHoming: true, pierce: 0, radius: 20, knockback: 60,
+    burstShots: Object.freeze({ count: 5, dt: 0.12, marks: true }) }),
+  'pb-119': Object.freeze({ type: 'BOLT', windup: 0.29, speed: 1450, range: 600, noHoming: true, noLaunch: true, pierce: 0, radius: 24, knockback: 70,
+    burstShots: Object.freeze({ count: 2, dt: 0.29, marks: true }) }),
+  'pb-124': Object.freeze({ singleDash: true, windup: 0.32, speed: 680, distance: 490, standOff: 1.8, lungeKnock: 490, reboundSpeed: 260, impactFrame: 'white' }),
+  'pb-132': Object.freeze({ singleDash: true, windup: 0.33, speed: 720, distance: 560, standOff: 1.6, lungeKnock: 610, impactFrame: 'black' }),
   'pb-094': Object.freeze({ singleDash: true }),
   'pb-098': Object.freeze({ singleDash: true }),
   'pb-099': Object.freeze({ singleDash: true }),

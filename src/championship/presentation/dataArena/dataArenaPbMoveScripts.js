@@ -33,6 +33,46 @@ const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34],
  *   fireballHop: the fireball keeps the body through its rebound.
  */
 export const PB_MOVE_BODY = Object.freeze({
+  'pb-151': {
+    key: 'ironDefense', attachToSprite: true, pose: { windup: 'idle', release: 'charge', holdKey: 0.18 },
+    windup: { crouch: 0.21, tintTo: 0xb1c1d1 }, strike: { low: 0.10, tint: 0x929eaf, hold: 1.85 },
+  },
+  'pb-152': {
+    key: 'ironHead', attachToSprite: true, plantFeet: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.18 },
+    windup: { lean: -0.19, back: 9 }, dash: { low: 0.05, lean: 0.19 },
+    strike: { lean: -0.14, hold: 0.12 }, impactFrame: true, impactStyle: 'white',
+  },
+  'pb-153': {
+    key: 'ironTail', attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.18 },
+    windup: { crouch: 0.12, lean: -0.32 }, strike: { low: 0.19, lean: 0.48, hold: 0.22 },
+    target: { topple: 0.28 }, impactFrame: true, impactStyle: 'white',
+  },
+  'pb-176': {
+    key: 'metalClaw', attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.14 },
+    windup: { crouch: 0.16, lean: -0.12 }, dash: { low: 0.18, lean: 0.42 },
+    strike: { low: 0.14, lean: 0.28, hold: 0.23 },
+  },
+  'pb-155': {
+    key: 'kingsShield', attachToSprite: true, pose: { windup: 'idle', release: 'idle', holdKey: 0.28 },
+    windup: { lean: -0.04 }, strike: { lean: -0.06, hold: 1.4 },
+  },
+  'pb-175': {
+    key: 'metalBurst', attachToSprite: true, pose: { windup: 'charge', release: 'charge', holdKey: 0.24 },
+    windup: { crouch: 0.14 }, strike: { low: 0.16, lean: 0.18, hold: 2.02 },
+  },
+  'pb-032': {
+    key: 'forgeCharge',
+    pose: { windup: 'charge', release: 'melee', holdKey: 0.05 },
+    windup: { crouch: 0.12, hop: 9, lean: -0.22, back: 9, tint: 0xddefff, sheen: 0.88 },
+    dash: { lean: 0.26 },
+    combo: { jab: 9, lean: 0.20, recoverAfter: 0.075 },
+    strike: { offX: 39, lean: 0.40, low: 0.14, free: true, hold: 0.05 },
+    after: { hop: 15, time: 0.13 },
+  },
+  'pb-015': { key: 'ironSurge', pose: { windup: 'charge', release: 'idle', holdKey: 0.12 }, windup: { crouch: 0.22 }, strike: { hold: 0.24 } },
+  'pb-102': { key: 'primeJet', pose: { windup: 'charge', release: 'ranged', holdKey: 0.55 }, windup: { lean: 0.16 }, strike: { lean: -0.12, hold: 0.62 }, hideShotShadow: true, sustainVolley: true },
+  'pb-119': { key: 'millPress', pose: { windup: 'charge', release: 'ranged', holdKey: 0.20 }, windup: { crouch: 0.14 }, strike: { offX: -22, lean: -0.28, hold: 0.18 }, after: { time: 0.14 }, hideShotShadow: true, sustainVolley: true },
+  'pb-124': { key: 'edgeRoll', axialTurnHz: 4, pose: { windup: 'charge', release: 'charge', holdKey: 0.20 }, windup: { crouch: 0.24 }, dash: { low: 0.14, lean: 0.18, tint: 0xa8e7e5 }, strike: { hold: 0.20 }, after: { hop: 20, time: 0.16 }, impactFrame: true, impactStyle: 'white' },
   // ---- fire
   'pb-098': { key: 'flameCharge', windup: { tint: 0xff5a2a, shake: 1.6 }, dash: { tint: 0xff7a3a, afterimage: 0xff7a3a }, impactFrame: true },
   'pb-099': { key: 'flameWheel', windup: { crouch: 0.26 }, dash: { hide: true }, fireballHop: 42 },
@@ -600,6 +640,501 @@ export function createPbMoveScripts(api) {
   };
 
   return Object.freeze({
+    metalBurst: {
+      release({ follow }) {
+        live(1.40, (h,t,_dt,g) => {
+          const at = follow?.();
+          if (!at || at.braceHit) return;
+          const x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+          for (let i = 0; i < 3; i++) {
+            const phase = h.age*7 + i*TAU/3;
+            const stroke = g.top;
+            for (let j = 0; j <= 14; j++) {
+              const a = phase + j*0.25;
+              const cx = x + Math.cos(a)*32, cy = y + Math.sin(a)*11 + Math.cos(a)*(i-1)*12;
+              if (j === 0) stroke.moveTo(cx,cy);
+              else stroke.lineTo(cx,cy);
+            }
+            stroke.stroke({color: i === 1 ? 0x8898ad : 0xf2f7fc, width: 2, alpha: Math.min(1, t*14)});
+          }
+        });
+      },
+      hit({ x,y,groundY,angle,caster }) {
+        const at = caster?.(), dx = Math.cos(angle), dy = Math.sin(angle);
+        const ox = x-dx*19, oy = y-dy*19;
+        live(0.55,(h,t,_dt,g) => {
+          if (h.age < 0.12) {
+            g.top.circle(ox,oy,15+40*h.age).stroke({color:0xf2f7ff,width:3});
+            star4(g.top,ox,oy,12+120*h.age,0xffffff,1);
+          } else if (h.age < 0.32) {
+            px.burst(g.top,ox,oy,43+55*(h.age-0.12),14,0xaebbc8,0xffffff,1-t,h.seed);
+          }
+          if (at) groundRing(g.under,at.x,at.footY ?? groundY,19+58*t,0xc8d4de,1-t,2);
+          if (h.age < 0.16) return;
+          const k = (h.age-0.16)/0.39;
+          for (let i=0;i<9;i++) {
+            const side = (i%3-1)*19, travel = (49+i*8)*k;
+            const sx = ox+dx*travel-dy*side*k, sy = oy+dy*travel+dx*side*k-(26+i%4*12)*Math.sin(k*Math.PI);
+            g.top.poly([sx-6*dx,sy-6*dy,sx+2*dy,sy-2*dx,sx+8*dx,sy+8*dy])
+              .fill({color:i%2 ? 0x9daebd : 0xedf5ff,alpha:1-k});
+          }
+        });
+      },
+    },
+    kingsShield: {
+      release({ follow, angle }) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        live(1.44, (h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = (at.waistX ?? at.x) + 29*dx, y = (at.waistY ?? at.y) + 20*dy;
+          const fade = Math.min(1, h.age/0.08, (1-t)*10);
+          const silhouette = (w, height) => [x,y-height,x+w,y-height*0.69,x+w*0.88,y+height*0.27,x,y+height,
+            x-w*0.88,y+height*0.27,x-w,y-height*0.69];
+          g.top.poly(silhouette(17,39)).fill({ color: 0x76572e, alpha: fade }).stroke({color: 0xfbe192, width: 3, alpha: fade});
+          g.top.poly(silhouette(13,32)).fill({color: 0xe0ba65, alpha: fade}).stroke({color: 0xffebad, width: 2, alpha: fade});
+          g.top.moveTo(x,y-26).lineTo(x,y+26).stroke({color: 0xfbdb93, width: 2, alpha: fade});
+          g.top.poly([x,y-13,x+7,y-7,x,y+1,x-7,y-7]).fill({color: 0x9c4450, alpha: fade});
+          g.top.poly([x,y+1,x+5,y-3,x,y+10,x-5,y-3]).fill({color: 0x426283, alpha: fade});
+          if (h.age < 0.23) star4(g.top,x+8,y-25,7,0xffffff,fade);
+        });
+      },
+      hit({ x, y, groundY, angle }) {
+        const sx = x+29*Math.cos(angle), sy = y+20*Math.sin(angle);
+        live(0.27, (h,t,_dt,g) => {
+          px.burst(g.top,sx,sy,15+40*Math.sin(Math.PI*t),10,0xe4b752,0xfff4c4,1-t,h.seed);
+          groundRing(g.under,sx,groundY,21+57*t,0xe2bf72,1-t,2.5);
+        });
+      },
+    },
+    ironHead: {
+      cone(g, at, angle, size) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const bx = (at.waistX ?? at.x) + dx * 19, by = (at.waistY ?? at.y) - 18 + dy * 19;
+        const tx = bx + dx * 57 * size, ty = by + dy * 57 * size;
+        const w = 13 * size;
+        g.top.poly([bx - dy*w, by + dx*w, bx + dy*w, by - dx*w, tx, ty]).fill({ color: 0x455777 });
+        g.top.poly([bx + dy*w, by - dx*w, tx, ty, bx, by + 2]).fill({ color: 0xd4e2f0 });
+        g.top.moveTo(bx, by).lineTo(tx, ty).stroke({ color: 0xf7fcff, width: 2 });
+      },
+      cast({ follow, angle, windup }) {
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (at) this.cone(g, at, angle, 0.12 + 0.88 * t);
+        });
+      },
+      release({ follow, foe, angle }) {
+        const start = follow?.();
+        if (!start) return;
+        let last = start;
+        live(0.45, (h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          if (h.age > 0.055 && Math.hypot(at.x - last.x, at.footY - last.footY) < 0.8) h.stopped = true;
+          if (!h.stopped) this.cone(g, at, angle, 1);
+          const target = foe?.();
+          if (!h.contactGlint && target && Math.hypot(target.x-(at.waistX ?? at.x), target.y-(at.waistY ?? at.y)) < 115) {
+            h.contactGlint = true;
+            star4(g.top,target.x-Math.cos(angle)*24,target.y,34,0xffffff,0.97);
+          }
+          for (let i = 1; i <= 8; i++) {
+            const u = i / 9, v = u - 0.048;
+            g.under.moveTo(start.x + (at.x - start.x)*v, start.footY + (at.footY - start.footY)*v)
+              .lineTo(start.x + (at.x - start.x)*u, start.footY + (at.footY - start.footY)*u)
+              .stroke({ color: 0xe7f3fa, width: 2.6, alpha: 0.88*(1-t) });
+          }
+          last = at;
+        });
+      },
+      hit({ x, y, groundY, angle }) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        x -= dx*28; y -= dy*28;
+        live(0.48, (h, t, _dt, g) => {
+          const fade = Math.min(1,(1-t)*2.8);
+          const radius = 29 + 17*(0.5+0.5*Math.cos(t*14));
+          for (let i=0; i<11; i++) {
+            const a = i*TAU/11 + 0.13;
+            const ux = Math.cos(a), uy = Math.sin(a), tip = radius*(i%2 ? 0.84 : 1.1);
+            g.top.poly([x+ux*5-uy*4,y+uy*5+ux*4,x+ux*tip,y+uy*tip,x+ux*5+uy*4,y+uy*5-ux*4])
+              .fill({color:i%3 ? 0xf1f5fc : 0x8599b2,alpha:fade});
+          }
+          const r = 18 + 48*t, ringX = x+dx*31;
+          groundRing(g.under,ringX,groundY,r,0xb28c59,0.90*(1-t),4);
+          for(let i=0;i<7;i++){
+            const a=i*0.39+0.20;
+            g.under.ellipse(ringX+dx*Math.cos(a)*r,groundY+Math.sin(a)*r*0.34,6,2.8)
+              .fill({color:i%2 ? 0xac845d : 0xcaa27a,alpha:fade*0.63});
+          }
+        });
+      },
+    },
+    ironTail: {
+      cast({ follow, windup, angle }) {
+        const dir = Math.cos(angle) < 0 ? -1 : 1;
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at || t < 0.46) return;
+          const progress = (t - 0.46) / 0.54;
+          const x = (at.waistX ?? at.x) + dir*14, y = (at.waistY ?? at.y) - 4;
+          const end = -1.44 + progress*2.82;
+          const points = [];
+          for (let i = 0; i <= 16; i++) {
+            const a = -1.52 + (end + 1.52)*i/16;
+            points.push(x + dir*Math.cos(a)*54, y + Math.sin(a)*58);
+          }
+          for (let i = 16; i >= 0; i--) {
+            const a = -1.52 + (end + 1.52)*i/16, w = 8*Math.sin(Math.PI*i/16);
+            points.push(x + dir*Math.cos(a)*(54-w), y + Math.sin(a)*(58-w));
+          }
+          g.top.poly(points).fill({ color: 0xf7fcff }).stroke({ color: 0x9babbe, width: 1.6 });
+        });
+      },
+      hit({ x, y, groundY, angle }) {
+        const dir = Math.cos(angle) < 0 ? -1 : 1;
+        live(0.34, (h, t, _dt, g) => {
+          if (t < 0.42) px.burst(g.top, x, y, 47 + t*30, 8, 0xe1eafa, 0xffffff, 1-t, h.seed);
+          else {
+            g.top.circle(x, y, 24 + 18*t).stroke({ color: 0xf3fbff, width: 3, alpha: 1-t });
+            for (let i = 0; i < 8; i++) {
+              const a = i*TAU/8, r = 27 + 20*t;
+              g.top.moveTo(x + Math.cos(a)*r, y + Math.sin(a)*r)
+                .lineTo(x + Math.cos(a)*(r+10), y + Math.sin(a)*(r+10)).stroke({ color: 0xffffff, width: 3, alpha: 1-t });
+            }
+          }
+          for (let i = 0; i < 3; i++) {
+            const p = Math.max(0, t - i*0.16);
+            if (p > 0) g.under.ellipse(x + dir*(16+i*21), groundY + 3 - 4*p, 5+10*p, 2+4*p)
+              .fill({ color: 0xb18a67, alpha: 0.54*(1-t) });
+          }
+        });
+      },
+    },
+    metalClaw: {
+      cast({ follow, windup, angle }) {
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = (at.waistX ?? at.x) + Math.cos(angle)*23, y = (at.waistY ?? at.y) - 18 + Math.sin(angle)*19;
+          const shine = Math.sin(Math.PI*t);
+          star4(g.top, x, y, 11*shine, 0xffffff, shine);
+          g.top.moveTo(x - 25*shine, y).lineTo(x + 25*shine, y).stroke({ color: 0xf8fcff, width: 2, alpha: shine });
+        });
+      },
+      release({ follow, angle }) {
+        const start = follow?.();
+        if (!start) return;
+        let end = start;
+        live(1.38, (h, t, _dt, g) => {
+          if (h.age < 0.33) end = follow?.() ?? end;
+          for (let i = 1; i <= 10; i++) {
+            const u = i/11, x = start.x + (end.x-start.x)*u, y = start.footY + (end.footY-start.footY)*u;
+            g.under.ellipse(x, y + i%3*2, 3 + i%3, 2).fill({ color: 0xc3a079, alpha: 0.67*(1-t) });
+          }
+          if (h.age > 0.23) return;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          for (const offset of [-12, -2, 8]) {
+            const x = end.x - dx*15, y = end.y + offset - dy*15;
+            g.top.moveTo(x,y).lineTo(x-dx*(45+offset),y-dy*(45+offset))
+              .stroke({ color: 0xf1f7ff, width: 2, alpha: 0.76 });
+          }
+        });
+      },
+      hit({ x, y, groundY, angle }) {
+        const dir = Math.cos(angle) < 0 ? -1 : 1;
+        live(0.40, (_h, t, _dt, g) => {
+          const fade = Math.min(1,(1-t)*3);
+          for (let i = -1; i <= 1; i++) {
+            const cx = x + dir*i*(14 + t*6), lean = dir*(9 + t*17), width = 7*(1-t);
+            g.top.poly([cx-lean,y-41,cx+width,y-3,cx+lean,y+41,cx-width,y+5])
+              .fill({ color: 0xf7fbff, alpha: fade }).stroke({ color: 0x6e809a, width: 1.8, alpha: fade });
+            if (t > 0.32) g.top.moveTo(cx+dir*17,y-26).lineTo(cx-dir*12,y+35)
+              .stroke({ color: 0xe0e8f2, width: 2.8*(1-t), alpha: fade });
+          }
+          if (t > 0.45) groundRing(g.under, x, groundY, 22+48*t, 0xb0b7bb, fade, 2.6);
+        });
+      },
+    },
+    ironDefense: {
+      cast({ follow, windup, angle }) {
+        const dir = Math.cos(angle) < 0 ? -1 : 1;
+        const plates = [[48,-18,12,-9], [-45,4,-14,-4], [-29,-41,-8,-19], [34,-34,8,-16]];
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const beat = Math.min(t * plates.length, plates.length - 0.001);
+          const [sx, sy, ex, ey] = plates[Math.floor(beat)];
+          const progress = Math.min(1, (beat % 1) / 0.52);
+          const x = (at.waistX ?? at.x) + dir * (sx + (ex - sx) * progress);
+          const y = (at.waistY ?? at.y) + sy + (ey - sy) * progress;
+          if (progress < 1) {
+            g.top.poly([x-9,y+5,x-4,y-8,x+10,y]).fill({color:0x718397}).stroke({color:0xceddea,width:2});
+            g.top.poly([x-4,y-8,x+10,y,x-2,y-1]).fill({color:0xf4fbff});
+          } else {
+            const flash = Math.sin(Math.PI * ((beat % 1) - 0.52) / 0.48);
+            star4(g.top, x, y, 6 + 10*flash, 0xffffff, 0.75 + 0.25*flash);
+          }
+        });
+      },
+      release({ follow }) {
+        const at = follow?.();
+        if (!at) return;
+        const { x, footY } = at;
+        live(1.9, (h, t, _dt, g) => {
+          const alpha = Math.min(1, 4 * (1 - t));
+          g.under.moveTo(x-2,footY+4).lineTo(x+10,footY+2).lineTo(x+14,footY+7)
+            .lineTo(x+26,footY+8).lineTo(x+22,footY+13).stroke({color:0x353842,width:2.8,alpha});
+          const fall = Math.min(1, h.age / 0.37);
+          for (let i = 0; i < 7; i++) {
+            const a = i * TAU / 7;
+            const dx = Math.cos(a) * (16 + (28 + i % 3 * 8) * fall);
+            const dy = Math.sin(a) * 12 * fall - (17 + i % 4 * 5) * Math.sin(Math.PI * fall);
+            const layer = fall < 1 ? g.top : g.under;
+            layer.rect(x+dx,footY+dy-3,5+i%3,5).fill({color:i%2 ? 0x8d674b : 0x65554b,alpha});
+            layer.rect(x+dx+1,footY+dy-3,3,2).fill({color:0xc19368,alpha});
+          }
+        });
+      },
+    },
+    ironSurge: {
+      cast({ follow, windup }) {
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          for (let i = 0; i < 3; i++) {
+            const x = at.x + (i - 1) * 14, y = at.y - 12 + (i % 2) * 14;
+            px.slash(g.top, x, y, 12 + 12 * t, -0.6, 0.8, 7, 0xd7672e, 0xffe0ac, t);
+          }
+        });
+      },
+      release({ follow }) {
+        const at = follow?.();
+        if (!at) return;
+        live(1.9, (h, t, _dt, g) => {
+          const fall = Math.min(1, h.age / 0.55), fade = Math.min(1, (1 - t) * 2.8);
+          for (let i = 0; i < 8; i++) {
+            const a = i * TAU / 8 + 0.26;
+            const x = at.x + Math.cos(a) * (12 + 62 * fall);
+            const y = at.footY + Math.sin(a) * 27 * fall - 26 * (1 - fall) - 47 * Math.sin(Math.PI * fall);
+            const layer = fall < 1 ? g.top : g.under;
+            layer.poly([x-8,y-2,x+3,y-6,x+9,y-2,x+5,y+4,x-4,y+5]).fill({color: fall < 0.72 ? 0xff9952 : 0x58666d, alpha: fade});
+            layer.moveTo(x-6,y-2).lineTo(x+3,y-5).lineTo(x+7,y-2).stroke({ color: fall < 0.72 ? 0xffeec0 : 0xb4c9cb, width: 2, alpha: fade });
+          }
+          if (h.age < 0.18) px.burst(g.top, at.x, at.y, 36, 6, 0xff9d54, 0xffe9a9, 1-h.age/0.18, h.seed);
+          if (h.age < 0.64) {
+            const p = h.age / 0.64, center = follow?.() ?? at;
+            px.ring(g.under, at.x, at.footY, 22 + 65 * p, 0x7a9eab, 0xd5faff, 1-p, 4);
+            for (let i = 0; i < 2; i++) px.slash(g.top, center.x, center.y + 6 - i * 14, 41, i * Math.PI + p * 5, 1.4, 4, 0x74afcd, 0xe2fbff, 1-p);
+          }
+        });
+      },
+    },
+    primeJet: {
+      cast({ follow, windup, angle }) {
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = at.x + Math.cos(angle) * 32, y = at.y + Math.sin(angle) * 32;
+          for (let i = 0; i < 4; i++) {
+            const a = i * TAU / 4 + t, r = 6 + 28 * (1-t);
+            g.top.moveTo(x + Math.cos(a)*(r+13), y + Math.sin(a)*(r+13)).lineTo(x + Math.cos(a)*r,y + Math.sin(a)*r).stroke({color:0xc1ecff,width:5,alpha:0.94});
+          }
+          px.burst(g.top,x,y,8+16*t,4,0x93c4e6,0xffffff,t,0);
+        });
+      },
+      release({ follow, foe, angle }) {
+        const src = follow?.(), target = foe?.();
+        if (!src) return;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const reach = target ? Math.max(40, Math.min(640, (target.x-src.x)*dx+(target.y-src.y)*dy)) : 640;
+        live(0.72, (h, t, _dt, g) => {
+          const at = follow?.() ?? src;
+          const x = at.x + dx*24, y = at.y + dy*24;
+          const length = Math.max(4, reach - 24) * Math.min(1, h.age / 0.105);
+          const taper = Math.min(1, (1-t)*7);
+          const endX = x + length*dx, endY = y + length*dy;
+          for (const [width,color] of [[22,0x536b93],[14,0xb6daed],[6,0xfbffff]]) {
+            g.top.moveTo(x,y).lineTo(endX,endY).stroke({width:width*taper,color,alpha:taper});
+          }
+          for (let d = (h.age*285)%42; d < length; d+=42) {
+            const cx=x+dx*d, cy=y+dy*d, r=10*taper;
+            g.top.moveTo(cx-dy*r-dx*4,cy+dx*r-dy*4).lineTo(cx+dx*4,cy+dy*4).lineTo(cx+dy*r-dx*4,cy-dx*r-dy*4).stroke({color:0x6587ac,width:3,alpha:taper});
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y }) { live(0.18,(h,t,_dt,g) => px.burst(g.top,x,y,30 + 17*t,6,0x9ecbde,0xffffff,1-t,h.seed)); },
+    },
+    millPress: {
+      wheel(g, x, y, r, rotation, heat) {
+        if (r < 3) return;
+        const teeth = [];
+        for (let i = 0; i < 32; i++) {
+          const a = rotation + i*TAU/32, radius = i%4 < 2 ? r : r*0.81;
+          teeth.push(x+Math.cos(a)*radius,y+Math.sin(a)*radius);
+        }
+        g.poly(teeth).fill({color:0x546779}).stroke({width:3,color:0x293848});
+        g.circle(x,y,r*0.61).stroke({width:3,color:0x314452});
+        g.poly(teeth).stroke({width:Math.max(3,r*0.19),color:heat ? 0xebad68 : 0xabc5d6});
+        for (let i = 0; i < 3; i++) {
+          const a = rotation+i*TAU/3;
+          g.moveTo(x+Math.cos(a)*5,y+Math.sin(a)*5).lineTo(x+Math.cos(a+0.3)*r*0.78,y+Math.sin(a+0.3)*r*0.78).stroke({width:Math.max(3,r*0.24),color:0x8297a8});
+        }
+        const hub = Math.max(2,r*0.15);
+        g.rect(x-hub,y-hub,hub*2,hub*2).fill(heat ? 0xffb765 : 0xbd5243);
+      },
+      cast({ follow, angle, windup }) {
+        live(windup,(_h,t,_dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          for (const side of [-1,1]) this.wheel(g.top, at.x + side*33, at.y-25, 24*Math.sin(t*Math.PI/2), angle+side*t*5, false);
+        });
+      },
+      release({ follow, foe, angle }) {
+        const src=follow?.(), target=foe?.();
+        if (!src) return;
+        const tx=target?.x ?? src.x+320*Math.cos(angle), ty=target?.y ?? src.y+320*Math.sin(angle);
+        const flight=Math.max(0.12,Math.min(0.62,Math.hypot(tx-src.x,ty-src.y)/1450));
+        live(flight+0.59,(h,t,_dt,g) => {
+          const p=Math.min(1,h.age/flight), end=Math.max(0,(h.age-flight-0.29)/0.3);
+          const cx=src.x+(tx-src.x)*p, cy=src.y+(ty-src.y)*p-56*Math.sin(Math.PI*p);
+          for (const side of [-1,1]) {
+            const spread=40+26*Math.sin(Math.PI*p)+78*end;
+            this.wheel(g.top,cx+side*spread,cy-9-22*end, (26+17*p)*(1-end),side*(h.age*12),p>=1);
+          }
+          if (p>=1 && end===0) {
+            const phase=(h.age*8)%1;
+            px.burst(g.top,cx+Math.sin(h.age*38)*9,cy+13,14+12*phase,5,0xe9954c,0xffe89b,0.9-phase*0.4,h.seed);
+          }
+        });
+      },
+      projectile() {},
+      hit({ x, y, groundY, final }) {
+        live(0.25,(h,t,_dt,g) => px.burst(g.top,x,y,(final ? 65 : 32)+12*t,7,0xe2a04c,0xfff7c3,1-t,h.seed));
+        if (final) live(1.9,(h,t,_dt,g) => px.crater(g.under,x,groundY,43,0x2d2928,0xb19872,Math.min(1,3*(1-t)),h.seed));
+      },
+    },
+    edgeRoll: {
+      rotor(g, at, phase, size, alpha) {
+        for (let i=0;i<3;i++) {
+          const a=phase+i*TAU/3;
+          const band=g.top.moveTo(at.x+size*Math.cos(a),at.y+8*Math.sin(a));
+          for(let j=1;j<=6;j++) {
+            const b=a+j*0.25;
+            band.lineTo(at.x+size*Math.cos(b),at.y+8*Math.sin(b));
+          }
+          band.stroke({color:i===0 ? 0xf5ffff : 0x6cdece,width:i===0 ? 5 : 8,alpha});
+        }
+      },
+      cast({ follow, windup }) {
+        live(windup,(_h,t,_dt,g) => {
+          const at=follow?.();
+          if (at) this.rotor(g,{x:at.waistX ?? at.x,y:at.waistY ?? at.y},t*t*7,16+25*t,t);
+        });
+      },
+      release({ follow, angle }) {
+        live(0.60,(h,t,_dt,g) => {
+          const at=follow?.();
+          if (!at) return;
+          const waist={x:at.waistX ?? at.x,y:at.waistY ?? at.y};
+          this.rotor(g,waist,h.age*28,42,Math.min(1,(1-t)*5));
+          for (let i=1;i<=3;i++) {
+            const d=20+i*18, x=waist.x-Math.cos(angle)*d, y=at.footY-Math.sin(angle)*d;
+            g.under.moveTo(x,y+i%2*4).lineTo(x-Math.cos(angle)*12,y-Math.sin(angle)*12+i%2*4).stroke({color:0xd1eee5,width:3,alpha:0.85*(1-t)});
+          }
+        });
+      },
+      hit({ x, y, angle }) {
+        live(0.27,(h,t,_dt,g) => {
+          px.burst(g.top,x,y,30+14*t,6,0xffa456,0xffe3a4,1-t,h.seed);
+          px.slash(g.top,x,y,33,angle+1.6+t*5,1.1,5,0x62a9af,0xc7ffff,1-t);
+        });
+      },
+    },
+    forgeCharge: {
+      // Two bevels on a sliver of steel. The short bright edge keeps the travel direction legible.
+      sliver(g, x, y, angle, length, width, alpha, edge, face) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const bx = x - dx * length, by = y - dy * length;
+        const mx = x - dx * length * 0.32, my = y - dy * length * 0.32;
+        g.poly([bx, by, mx - dy * width, my + dx * width, x, y]).fill({ color: face, alpha });
+        g.poly([bx, by, mx + dy * width, my - dx * width, x, y]).fill({ color: edge, alpha });
+      },
+      cast({ follow, angle = 0, windup = 0.12 }) {
+        live(windup, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = at.x + Math.cos(angle) * 19, y = at.y + Math.sin(angle) * 19;
+          const size = 3 + 7 * Math.sin(Math.PI * t);
+          this.sliver(g.top, x, y, angle - 1.12, size, 2, 0.95, 0xe9ffff, 0x55bbd5);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        live(0.24, (_h, t, _dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const extension = Math.sin(Math.PI * t);
+          const reach = 16 + 44 * extension;
+          const tipX = at.x + dx * reach, tipY = at.y + dy * reach;
+          // Three knuckle plates travel on the punching arm, clear of the face.
+          for (const side of [-1, 0, 1]) {
+            const offset = side * 5;
+            this.sliver(g.top, tipX - dy * offset, tipY + dx * offset, angle,
+              12 + 16 * extension, 4, extension, 0xc9faff, 0x397a99);
+          }
+          for (const offset of [-11, 8]) {
+            const x = at.x - dx * 15 - dy * offset, y = at.y - dy * 15 + dx * offset;
+            this.sliver(g.top, x, y, angle, (offset < 0 ? 64 : 41) * (1 - t), 2.7, 0.88 * (1 - t), 0xd9ffff, 0x4787ab);
+          }
+        });
+      },
+      hit({ x, y, groundY, angle = 0, final, hitIndex }) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        if (final) {
+          dust(x + dx * 20, groundY, 5, [139, 107, 81], 75);
+          live(0.25, (_h, t, _dt, g) => {
+            // Seven tapered air streaks spring from the last knuckle, bounded by two shock fronts.
+            const radius = 58 + 65 * (1 - (1 - t) ** 2);
+            const fade = Math.min(1, (1 - t) * 2);
+            const ox = x - dx * 26, oy = y - dy * 26;
+            for (let i = -3; i <= 3; i++) {
+              const a = angle + i * 0.17;
+              const reach = radius * (1 - Math.abs(i) * 0.075);
+              this.sliver(g.top, ox + Math.cos(a) * reach, oy + Math.sin(a) * reach,
+                a, reach * 0.94, i === 0 ? 4.8 : 3.1, fade, 0xfaffff, 0x9aacc0);
+            }
+            for (const scale of [0.72, 1]) {
+              px.slash(g.top, ox, oy, radius * scale, angle, 1.28, 4, 0x889bae, 0xf3ffff, fade);
+            }
+            px.burst(g.top, ox, oy, 45 * (1 - t) + 12, 9, 0xb6c7da, 0xffffff, fade, 0);
+          });
+          return;
+        }
+        live(0.14, (h, t, _dt, g) => {
+          const fade = 1 - t;
+          const length = 48 * (0.8 + 0.2 * fade);
+          const tipX = x - dx * (8 + 15*t), tipY = y - dy * (8 + 15*t) - ((hitIndex ?? 0)%2)*8;
+          for (const lane of [-1, 0, 1]) {
+            const off = lane * 6;
+            const ex = tipX - dy * off, ey = tipY + dx * off;
+            this.sliver(g.top, ex, ey, angle, length - Math.abs(lane)*9, 7, fade, 0xe3ffff, 0x66a6bf);
+          }
+          px.burst(g.top,x,y,26,4,0xd7eaff,0xffffff,fade,h.seed);
+          const spread = 1 - (1 - t) ** 3;
+          for (const [offset, reach] of [[-1.23, 44], [-0.72, 71], [-0.26, 40], [0.61, 62], [1.20, 32]]) {
+            const a = angle + offset, radius = 4 + reach * spread;
+            this.sliver(g.top, x + Math.cos(a) * radius, y + Math.sin(a) * radius + 8 * t * t,
+              a, (8 + reach * 0.3) * (1 - t), 3.5 * (1 - t), 1 - t, 0xffefac, 0xee944d);
+          }
+          if (t < 0.38) {
+            const flash = 1 - t / 0.38;
+            for (const sign of [-1, 1]) {
+              this.sliver(g.top, x, y, angle + sign * 1.65, 22 * flash, 4.5 * flash, flash, 0xffffff, 0xa5e9ff);
+            }
+          }
+        });
+      },
+    },
     // ------------------------------------------------------------------ Mach Punch
     machPunch: {
       cast({ follow }) { const at = follow?.(); if (at) dust(at.x, at.footY, 3, [190, 176, 150], 50); },

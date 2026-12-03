@@ -48,6 +48,39 @@ function playerCasts(ctx, moveId) {
   return (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
 }
 
+test("staged steel reactions: the shield blocks contact on either team; the brace returns only actual HP lost", () => {
+  for (const moveId of ["pb-155", "pb-175"]) {
+    for (const defenderSide of ["player", "rival"]) {
+      const ctx = fight();
+      stage(ctx, 94);
+      ctx.st.reviewPuppetRivals = true;
+      const [defender, attacker] = defenderSide === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+      assert.ok(ctx.sim.internals.beginCast(defender, moveId, attacker.x, attacker.y));
+      run(ctx, 16);
+      const oldDefenderHp = defender.hp, oldAtk = attacker.atkStage;
+      assert.ok(ctx.sim.internals.beginCast(attacker, "pb-176", defender.x, defender.y));
+      const { events } = run(ctx, 144);
+      if (moveId === "pb-155") {
+        assert.equal(defender.hp, oldDefenderHp);
+        assert.equal(attacker.atkStage, oldAtk - 1);
+        assert.ok(events.some(e => e.type === "GUARD_BLOCK" && e.moveId === moveId));
+        assert.equal(defender.barrier, 0);
+      } else {
+        const damage = events.find(e => ["RIVAL_HIT","PLAYER_HIT"].includes(e.type) && e.contact?.moveId === "pb-176");
+        const returned = events.find(e => ["RIVAL_HIT","PLAYER_HIT"].includes(e.type) && e.contact?.moveId === moveId);
+        assert.ok(damage?.amount > 0 && returned?.t > damage.t, "the actual incoming hit precedes the return");
+        assert.ok(Math.abs(returned.amount - damage.amount * 1.5) < 0.00001);
+        assert.equal(events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === moveId).length, 1);
+      }
+    }
+  }
+  const ctx = fight();
+  stage(ctx, 94);
+  const idle = run(ctx, 144, playerCasts(ctx, "pb-175"));
+  assert.ok(idle.events.some(e => e.type === "MOVE_WHIFF" && e.moveId === "pb-175"));
+  assert.equal(idle.rivalTook, 0);
+});
+
 test("classic rules are unchanged: a hit still gives the player its old 0.55 s invulnerability", () => {
   const ctx = fight({ rules: "classic" });
   stage(ctx, 90);

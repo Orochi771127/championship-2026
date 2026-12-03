@@ -588,6 +588,12 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-132": Object.freeze({
+    key: "apexLeap", template: "LEAP_SLAM", palette: "metal", scale: 1.22,
+    impactFrame: true, impactStyle: "black",
+    body: { pose: { windup: "charge", release: "melee", holdKey: 0.21 }, windup: { hop: 25, crouch: 0.26 },
+      dash: { arc: 180, lean: 0.32 }, strike: { squash: 0.32, hold: 0.21 }, after: { hop: 9, time: 0.16 } }
+  }),
   // ---- Batch 6A: Ground (declarative lobbed mud glob)
   // Mud Bomb: stationary head-toss lobs a shaded brown mud ball in a low arc with droplet trail -> black impact -> 20+ mud droplets + lingering mud glob & ground smear.
   "pb-185": Object.freeze({
