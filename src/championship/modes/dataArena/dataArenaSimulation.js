@@ -1807,18 +1807,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function remainingCooldown(caster, moveId) {
     return slashFollowup(caster, moveId) ? 0 : caster.cooldowns[moveId] ?? 0;
   }
+  const soundArts = new Set(['pb-026','pb-030','pb-035','pb-036','pb-141','pb-177','pb-198','pb-254','pb-284']);
+  function artRestricted(caster, moveId) {
+    return pbRules && ((caster.tauntTurns > 0 && pb324Move(moveId)?.category === 'status') ||
+      (caster.silencedUntil > state.time && soundArts.has(moveId)));
+  }
   function canCast(caster, moveId) {
     const move = moveFor(moveId);
     if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || (caster.recovery > 0 && !chainCanLink(caster, moveId) && !slashFollowup(caster, moveId))))) return false;
     if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air)) return false;
-    if (remainingCooldown(caster, moveId) > 0) return false;
+    if (artRestricted(caster, moveId) || remainingCooldown(caster, moveId) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
 
   /** Begin a cast: spend energy, start the cooldown, show the windup telegraph. */
   function beginCast(caster, moveId, aimX, aimY, { ultimate = false } = {}) {
     const move = moveFor(moveId, ultimate);
-    if (!ultimate && !canCast(caster, moveId)) return false;
+    if (artRestricted(caster, moveId) || (!ultimate && !canCast(caster, moveId))) return false;
     if (ultimate && (caster.cast || caster.lunge || (relayMode && (caster.recovery > 0 || caster.energy < move.energy || (caster.cooldowns[moveId] ?? 0) > 0)))) return false;
     // Trial: the power move obeys the same rules as any move - not while another is being performed, not while
     // running home, not in the air, not under hit-stun or a beam (review 2026-11-30: it slipped past them all).
@@ -1841,6 +1846,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const barrierPenalty = relayMode && move.type === "BARRIER" ? (caster.barrierStreak ?? 0) * GUARD_RULES.barrierEscalateStep : 0;
       if (relayMode && move.type === "BARRIER") caster.barrierStreak = Math.min(GUARD_RULES.maxBarrierEscalate, (caster.barrierStreak ?? 0) + 1);
       caster.cooldowns[moveId] = (move.cooldown ?? 0) * scale + barrierPenalty;
+    }
+    if (move.ambush) {
+      const foe = chainFoeOf(caster);
+      const attack = foe?.cast ?? foe?.lunge ?? foe?.beam ?? (foe?.recovery > 0 ? foe.action : null);
+      if (!attack || !foe.active && foe !== player || foe.hp <= 0 || pb324Move(attack.moveId)?.category === 'status') {
+        caster.lastCastAt = state.time;
+        emit({ type: 'AMBUSH_FAILED', moveId, x: caster.x, y: caster.y });
+        return true;
+      }
     }
     const secondSlash = !ultimate && slashFollowup(caster, moveId);
     caster.slashLink = null;
@@ -2005,6 +2019,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function finishCast(caster) {
     const { actionId, moveId, move, angle, aimX, aimY, ultimate, lostRecallTarget, secondSlash } = caster.cast;
     const owner = `cast:${caster.id}`;
+    if (caster.tauntTurns > 0) caster.tauntTurns--;
     removeTelegraph(owner);
     caster.cast = null;
     if (relayMode) { caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0); if (caster.action) caster.action.releasedAt = state.time; }
@@ -2198,6 +2213,17 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const v2Pull = v2?.pullForce ?? 0;
     const v2Rebound = Boolean(v2?.rebound);
     // PB_MOVE_BY_MOVE_20261127: staged self-buff, self-heal, or hazard-clear moves execute cleanly without generic damage.
+    if (move.taunt) {
+      const foe = chainFoeOf(caster);
+      if (foe && foe.hp > 0 && !foe.recall && (foe.barrier ?? 0) <= 0 &&
+          distance(caster.x,caster.y,foe.x,foe.y) <= move.range &&
+          distance(aimX,aimY,foe.x,foe.y) < 90 && hasSight(caster.x,caster.y,foe.x,foe.y)) {
+        foe.tauntTurns = 3;
+        foe.tauntFlashUntil = state.time + 0.16;
+        emit({ type:'TAUNTED', moveId, targetId:foe.id, x:foe.x, y:foe.y });
+      }
+      return;
+    }
     if (move.soundCone) {
       for (const target of targetsFor(caster.team)) {
         const dx = target.x - caster.x, dy = target.y - caster.y;
@@ -2250,6 +2276,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         target.x,target.y,arenaElement,attackElement,false,{moveId,actionId});
       if (landed) {
         launch(target,-dx,-dy,move.knockback);
+        if (move.ambush) emit({ type: 'AMBUSH_LANDED', moveId, targetId: target.id, x: target.x, y: target.y });
         if (moveId === 'pb-192' && !secondSlash && !ultimate && target.hp > 0) {
           caster.slashLink = { targetId: target.id, dx, dy, until: state.time + 0.53 };
         }
@@ -3000,6 +3027,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const comboHits = relayMode ? lunge.comboHits : null;
         const hit=strike(target, lunge.damage * (comboHits ? comboHits[0].share : 1), "LUNGE", { slow: 0.3, slowSeconds: 0.6 }, target.x, target.y, lunge.arenaElement, lunge.attackElement, lunge.isBasic, { actionId: lunge.actionId, guardBreak: Boolean(lunge.guardBreak), moveId: lunge.moveId, move: lunge.move });
         if (hit) confirmMoveContact(beforeContact, oldHp, target, lunge, caster.id, target.x, target.y, Math.atan2(lunge.dirY, lunge.dirX), comboHits ? { meleeCombo: true, hitIndex: 0, final: false } : null);
+        if (hit && !wasGuarded && lunge.move?.silenceSeconds && target.hp < oldHp)
+          target.silencedUntil = state.time + lunge.move.silenceSeconds;
         if (hit && !wasGuarded && opposingMelee && target.hp < oldHp) {
           interruptAction(target, 'CLASH', true);
           emit({ type: 'CLASH', kind: 'PAYBACK_CLASH', x: target.x, y: target.y });
@@ -3354,10 +3383,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (request.cast !== null && request.cast >= 0 && request.cast < ids.length) {
       const id = ids[request.cast], move = moveFor(id);
-      if (!canCast(player, id)) emit({ type: "CAST_REFUSED", reason: (player.cooldowns[id] ?? 0) > 0 ? "COOLDOWN" : "ENERGY", slot: request.cast });
+      if (!canCast(player, id)) emit({ type: "CAST_REFUSED", reason: artRestricted(player, id) ? "BUSY" : (player.cooldowns[id] ?? 0) > 0 ? "COOLDOWN" : "ENERGY", slot: request.cast });
       else {
         const foe = relayMode ? state.rivals[0] : null;
-        const closeMelee = relayMode && (move.type === "LUNGE" || (move.type === "NOVA" && !move.selfBuff && !move.selfHeal && !move.clearHazards && !move.returnDamage && !move.soundCone)) && request.autoAim && foe && foe.active && foe.hp > 0;
+        const closeMelee = relayMode && (move.type === "LUNGE" || (move.type === "NOVA" && !move.selfBuff && !move.selfHeal && !move.clearHazards && !move.returnDamage && !move.soundCone && !move.taunt)) && request.autoAim && foe && foe.active && foe.hp > 0;
         const reach = move.approachReach ?? (move.type === "LUNGE" ? (move.distance ?? 200) + 18 : (move.radius ?? 110) + 10);
         if (closeMelee && distance(player.x, player.y, foe.x, foe.y) > reach && distance(player.x, player.y, foe.x, foe.y) < reach + 230) {
           player.approach = { kind: "CAST", moveId: id, ultimate: false, target: foe, reach, ttl: TACTICAL_CAPS.autoApproachMaxSeconds };
@@ -4989,6 +5018,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function callRefusal(moveId) {
     const move = moveFor(moveId);
     if (!move) return "UNKNOWN";
+    if (artRestricted(player, moveId)) return 'BUSY';
     if (remainingCooldown(player, moveId) > 0) return "COOLDOWN";
     if (player.energy < (move.energy ?? 0)) return "TP";
     return null;
@@ -4998,6 +5028,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const move = moveFor(moveId);
     if (!move) return "UNKNOWN";
     const called = player.ai?.calledMove;
+    if (artRestricted(player, moveId)) return 'BUSY';
     if ((called && called.kind === "SLOT" && called.slot === slot) || (kitBuffer && kitBuffer.cast === slot)) return "QUEUED";
     if (remainingCooldown(player, moveId) > 0) return "COOLDOWN";
     if (player.energy < (move.energy ?? 0)) return "TP";
@@ -5520,7 +5551,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
       state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
-      slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,
+      tauntTurns: 0, tauntFlashUntil: 0, silencedUntil: 0, slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,
       abilityCooldown: 0, flashFireBoosted: false, intimidateTimer: 0, speedBoostTimer: 0,
       decoy: null, decoyUsed: Boolean(entry.decoyUsed),
       counterTimer: 0, flurry: null, backstab: null, approach: null, chain: null, air: null, airZ: 0,
@@ -5816,7 +5847,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         relay.enemyIndex = nextRivalIdx; relay.enemyDownAt = null;
         const nextRival = relay.rivals[nextRivalIdx];
         nextRival.active = true; nextRival.invulnerable = 0.5;
-        nextRival.slashLink = null; nextRival.specialAttackStage = 0; nextRival.lastStruckAt = -Infinity; nextRival.specialDefenseStage = 0; nextRival.gearAura = false; nextRival.soundShiverUntil = 0;
+        nextRival.tauntTurns = 0; nextRival.tauntFlashUntil = 0; nextRival.silencedUntil = 0; nextRival.slashLink = null; nextRival.specialAttackStage = 0; nextRival.lastStruckAt = -Infinity; nextRival.specialDefenseStage = 0; nextRival.gearAura = false; nextRival.soundShiverUntil = 0;
         nextRival.atkStage = 0; nextRival.defStage = 0; nextRival.spdStage = 0; nextRival.buffsUsed = 0;
         nextRival.metalBrace = null; nextRival.contactShield = null; nextRival.counterTimer = 0; nextRival.flurry = null; nextRival.backstab = null; nextRival.approach = null;
         triggerSwitchHazard(nextRival, 'rival');
@@ -5861,7 +5892,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (pbRules) { if (rival.beam) endBeam(rival.beam, "SWITCH"); rival.chain = null; rival.air = null; rival.airZ = 0; }
         const incoming = relay.rivals[benchIdx];
         incoming.x = rival.x; incoming.y = rival.y; incoming.active = true; incoming.invulnerable = 0.45; incoming.barrierStreak = 0;
-        incoming.slashLink = null; incoming.specialAttackStage = 0; incoming.lastStruckAt = -Infinity; incoming.specialDefenseStage = 0; incoming.gearAura = false; incoming.soundShiverUntil = 0;
+        incoming.tauntTurns = 0; incoming.tauntFlashUntil = 0; incoming.silencedUntil = 0; incoming.slashLink = null; incoming.specialAttackStage = 0; incoming.lastStruckAt = -Infinity; incoming.specialDefenseStage = 0; incoming.gearAura = false; incoming.soundShiverUntil = 0;
         incoming.atkStage = 0; incoming.defStage = 0; incoming.spdStage = 0; incoming.buffsUsed = 0;
         incoming.metalBrace = null; incoming.contactShield = null; incoming.counterTimer = 0; incoming.flurry = null; incoming.backstab = null; incoming.approach = null;
         triggerSwitchHazard(incoming, 'rival');

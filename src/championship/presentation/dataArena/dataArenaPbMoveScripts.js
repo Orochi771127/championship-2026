@@ -33,6 +33,16 @@ const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34],
  *   fireballHop: the fireball keeps the body through its rebound.
  */
 export const PB_MOVE_BODY = Object.freeze({
+  'pb-281': { key: 'suckerPunch', attachToSprite: true,
+    pose: { windup:'idle', release:'melee', holdKey:0.33 }, windup: { vanishStart:0.03, vanish:1.1 },
+    strike: { low:0.22, lean:0.35, hold:0.43, offX:12 }, after: { time:0.14 }, target: { topple:0.58 } },
+  'pb-292': { key: 'taunt', attachToSprite: true,
+    pose: { windup:'charge', release:'special', holdKey:0.22 }, windup: { lean:0.23, crouch:0.13 },
+    strike: { lean:-0.27, hold:0.20 }, after: { time:0.12 } },
+  'pb-294': { key:'throatChop', attachToSprite:true, impactFrame:true, impactStyle:'black',
+    pose:{ windup:'charge', release:'melee', holdKey:0.50 }, windup:{ lean:-0.18 },
+    dash:{ low:0.14, lean:0.28 }, strike:{ low:0.32, lean:0.50, offX:25, hold:0.48 },
+    after:{ time:0.16 }, target:{ topple:0.52 } },
   'pb-157': { key: 'kowtowCleave', attachToSprite: true, dim: 0.64, impactFrame: true, impactStyle: 'white',
     pose: { windup: 'charge', release: 'melee', holdKey: 0.42 }, windup: { squash: 0.34, lean: -0.54 },
     dash: { low: 0.42, lean: 0.55, afterimage: 0x992c35 }, ready: { low: 0.38 },
@@ -675,6 +685,104 @@ export function createPbMoveScripts(api) {
   };
 
   return Object.freeze({
+    suckerPunch: {
+      cast({ x,y }) {
+        live(0.29,(h,t,dt,g)=>{
+          for(let i=0;i<5;i++){
+            const a=i*2.4;
+            g.top.ellipse(x+Math.cos(a)*(9+8*t),y+Math.sin(a)*7-5*t,5+6*t,5+5*t)
+              .fill({color:i%2?0x593c66:0x39263f,alpha:(1-t)*0.8});
+          }
+        });
+      },
+      hit({x,y,angle,follow}){
+        const dx=Math.cos(angle),dy=Math.sin(angle);
+        live(0.69,(h,t,dt,g)=>{
+          const at=follow?.(),cx=(at?.x??x)-dx*13,cy=(at?.y??y)-dy*10-5;
+          if(h.age<0.17)for(let i=0;i<4;i++){
+            const a=angle+Math.PI+(i-1.5)*0.56;
+            g.top.moveTo(cx,cy).lineTo(cx+Math.cos(a)*(64+i*9),cy+Math.sin(a)*(64+i*9))
+              .stroke({color:0x522955,width:3,alpha:1-h.age/0.17});
+          }
+          if(h.age<0.13)px.puff(g.top,cx+dx*6,cy+11,12,0xf0dabb,1-h.age/0.13);
+          if(h.age<0.37){
+            for (let j=0;j<5;j++) {
+              const a=j*2.4,spread=10+8*h.age;
+              g.top.ellipse(cx+Math.cos(a)*spread,cy+Math.sin(a)*spread,6,5)
+                .fill({color:0x412547,alpha:0.86});
+            }
+            g.top.circle(cx,cy,17).stroke({color:0x37203e,width:6});
+            g.top.circle(cx,cy,13).stroke({color:0xb47cdf,width:4});
+            g.top.moveTo(cx-6,cy).lineTo(cx-2,cy-5).lineTo(cx+4,cy-3).lineTo(cx+3,cy+2)
+              .stroke({color:0xfaf0fa,width:3});
+            if(h.age>0.17)px.burst(g.top,cx,cy,24,12,0xa06ac4,0xf7dcff,0.95,angle);
+          }else for(let i=0;i<5;i++){
+            const a=i*2.4, k=(h.age-0.37)/0.32;
+            g.top.ellipse(cx-dx*18+Math.cos(a)*(9+10*k),cy+12+Math.sin(a)*7-8*k,7+k*4,5+k*4)
+              .fill({color:0x563c62,alpha:0.72*(1-k)});
+          }
+        });
+      }
+    },
+    taunt: {
+      cast({follow,foe,angle,windup}){
+        const dir=Math.cos(angle)>=0?1:-1;
+        live(windup+0.32,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=(at.waistX??at.x)+dir*25,y=(at.waistY??at.y)-4;
+          if(h.age<windup-0.18){
+            const wiggle=4*Math.sin(h.age*22);
+            g.top.poly([x-6*dir,y+8,x+4*dir,y+8,x+8*dir,y+2,x+(8+wiggle)*dir,y-13,x+(3+wiggle)*dir,y-17,x+dir,y-12,x+dir,y-4,x-6*dir,y-3])
+              .fill({color:0xcf283d}).stroke({color:0x6c2032,width:2});
+          }else{
+            for(let i=0;i<7;i++){
+              const a=(i-3)*0.37,reach=33-3*Math.abs(i-3);
+              g.top.poly([x,y-3+i*.8,x+dir*(12+Math.cos(a)*reach),y+Math.sin(a)*40,x+dir*9,y+4+i*.8])
+                .fill({color:i%2?0xcb243b:0xf2474c}).stroke({color:0x792437,width:1.5});
+            }
+            const dest=foe?.(), flight=(h.age-(windup-0.13))/0.13;
+            if(dest && flight>=0 && flight<1.15)for(let i=0;i<3;i++){
+              const u=flight-i*0.18;if(u<0||u>1)continue;
+              const sx=x+(dest.x-x)*u,sy=y+(dest.y-y)*u;
+              const a=Math.atan2(dest.y-y,dest.x-x),dx=Math.cos(a),dy=Math.sin(a);
+              g.top.poly([sx+dx*12,sy+dy*12,sx-dx*8-dy*6,sy-dy*8+dx*6,sx-dx*8+dy*6,sy-dy*8-dx*6]).fill({color:0xf24b51}).stroke({color:0x842235,width:2});
+            }
+          }
+        });
+      }
+    },
+    throatChop: {
+      cast({follow,angle,windup}){
+        const dir=Math.cos(angle)>=0?1:-1;
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=at.waistX??at.x,y=at.waistY??at.y;
+          g.top.poly([x-dir*10,y+17,x+dir*8,y-24,x+dir*16,y-31,x+dir*11,y-7,x-dir*4,y+18])
+            .fill({color:0x523960}).stroke({color:0x241a33,width:3});
+          g.top.moveTo(x-dir*6,y+12).lineTo(x+dir*12,y-22).stroke({color:0xafa2db,width:2});
+        });
+      },
+      release({follow}){
+        const from=follow?.();if(!from)return;
+        live(0.34,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          g.under.moveTo(from.x,from.footY).lineTo(at.x,at.footY).stroke({color:0xbba2bf,width:11,alpha:0.28*(1-t)});
+        });
+      },
+      hit({x,y,groundY,angle,caster,follow}){
+        const dir=Math.cos(angle)>=0?1:-1;
+        live(0.68,(h,t,dt,g)=>{
+          const target=follow?.(),sx=caster?.(),tx=target?.x??x,ty=(target?.footY??groundY)-13;
+          const ax=sx?.x??tx-dir*48,ay=(sx?.y??y)-19,k=Math.min(1,(1-t)*5);
+          const endX=ax+(tx-ax+dir*18)*k,endY=ay+(ty-ay)*k;
+          g.top.poly([ax-dir*4,ay-7,ax+dir*13,ay+2,endX,endY-3,endX+dir*5,endY-10,endX+dir*1,endY+4,ax+dir*15,ay+15,ax-dir*6,ay+4])
+            .fill({color:0x4c365f}).stroke({color:0x251c31,width:4});
+          g.top.moveTo(ax,ay-4).lineTo(ax+dir*16,ay+5).lineTo(endX,endY-1).stroke({color:0xb0a2cf,width:3});
+          if(h.age<0.10)px.burst(g.top,tx,ty,22,6,0xc1a8c6,0xfff9f1,1-h.age/0.10,angle);
+        });
+        addDecal({ x:x-dir*9,y:groundY,kind:'crack',radius:15,pal:'moon',life:4 });
+      }
+    },
     kowtowCleave: {
       cast({follow,angle,windup}) {
         live(windup,(h,t,dt,g)=>{

@@ -96,10 +96,30 @@ test('equipped moves are validated per body and every selectable move releases',
     testedMoveIds.add(id);
     const sim=createDataArenaSimulation({mode:'RELAY',partnerId,relayLoadouts:{[partnerId]:[id]},seed:19});
     // 1.3 s: the six former ultimates (PB324_PROMOTED_SKILLS) walk in and wind up to 0.62 s before they release.
-    run(sim,2.1);sim.drainEvents();sim.step({cast:0,autoAim:true});run(sim,1.3);
+    if (id === 'pb-281') sim.reviewPuppetRivals(true);
+    run(sim,2.1);
+    if (id === 'pb-281') {
+      const { player, rivals } = sim.getState();
+      assert.ok(sim.internals.beginCast(rivals[0], 'pb-013', player.x, player.y));
+    }
+    sim.drainEvents();sim.step({cast:0,autoAim:true});run(sim,1.3);
     assert.ok(sim.drainEvents().some(e=>e.type==='CAST_RELEASE'&&e.moveId===id),id);
     assert.equal(sim.getSnapshot().kit.moves[0].id,id);
   }
+});
+test('a failed ambush against an idle rival leaves both fighters in place', () => {
+  const id = 'pb-281';
+  const partnerId = Object.keys(RELAY_LOADOUTS).find(key => RELAY_LOADOUTS[key].includes(id));
+  const sim = createDataArenaSimulation({mode:'RELAY', partnerId, relayLoadouts:{[partnerId]:[id]}, seed:19});
+  sim.reviewPuppetRivals(true);
+  run(sim, 2.1);
+  sim.drainEvents();
+  const {player, rivals:[rival]} = sim.getState();
+  const before = [player.x, player.y, rival.x, rival.y, rival.hp];
+  sim.step({cast:0, autoAim:true});
+  const events = sim.drainEvents().filter(e => e.moveId === id);
+  assert.deepEqual(events.map(e => e.type), ['AMBUSH_FAILED']);
+  assert.deepEqual([player.x, player.y, rival.x, rival.y, rival.hp], before);
 });
 test('texture reuse preserves slot-local anchors and displacement', () => {
   const geometry={frames:{shared:{origin:[12,18],sourceSize:[32,32],scale:4}}};
