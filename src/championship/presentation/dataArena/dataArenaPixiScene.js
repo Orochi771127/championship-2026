@@ -36,7 +36,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
-import {starBacklight,positionStarLight,paintStarHealth} from '../starBattleLook.js';
+import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
 // its form stands in; then the plates scatter. The match itself never pauses.
@@ -89,13 +89,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const rollback = [];
   try {
   const PIXI = stage.PIXI;
+  const starLights = createStarBacklights(PIXI);
+  rollback.push(() => starLights.dispose());
   const generatedTextures = createDataArenaTextures(PIXI);
   if (!generatedTextures) throw new Error("DATA_ARENA_CANVAS_UNAVAILABLE");
+  rollback.push(() => generatedTextures.destroy());
   const relayTextures = sim.getState?.()?.gameMode === 'RELAY' ? createDataArenaRelayEffects(PIXI) : null;
   if(relayTextures)rollback.push(()=>relayTextures.destroy());
   const textures = {...generatedTextures, ...relayTextures, destroy:()=>{generatedTextures.destroy();relayTextures?.destroy();}};
   if(interactionArt)for(const[key,id]of[["ice","ICE"],["iceCracked","ICE_CRACKED"],["iceMelt","ICE_MELT"]])textures[key]=interactionArt.textures.get(interactionArt.manifest.ice[id][interactionArt.tier].src);
-  rollback.push(() => textures.destroy());
   const grid = sim.grid;
   const MAP = grid.map;
   const cell = grid.cell, worldWidth = grid.cols * cell, worldHeight = grid.rows * cell;
@@ -140,6 +142,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // in the world so they ride the camera. Since 2026-11-01 heavy hits hold the
   // drawn fighters 55 ms (drawing only; the simulation and input keep running).
   const numberLayer = new PIXI.Container({ label: "arena damage numbers" });
+  const conditionMarks = new PIXI.Graphics({ label: "arena condition symbols" });
+  numberLayer.addChild(conditionMarks);
   // Refinement pass 2: the delayed ground zones' baked sigils, drawn just over the telegraph lines.
   const zoneSigils = new PIXI.Container(); zoneSigils.label = "arena zone sigils";
   // SURVIVAL (P4 prototype): the storm outside the safe circle, over the field and under the damage numbers.
@@ -283,6 +287,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       rollback.push(() => texture.destroy(false));
     }
   }
+  if (environment?.detach) rollback.push(() => environment.detach());
   const environmentView = environment ? mountDataArenaEnvironment({ PIXI, environment, ground: groundChunks, objects, water, bridge, suppressedPropIds:new Set(grid.props.map(p=>p.id)) }) : null;
   const interactionView=mountDataArenaInteractionView({PIXI,grid,art:interactionArt,objects,ground:groundChunks,useHarborPatches:Boolean(environment&&MAP.stage&&!environment.manifest.cleanGround),floorOffset,propArt:environment?.propArt});
   // Speed reference for footwork and dashes: a line every four cells and edge
@@ -472,10 +477,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const hitTimes = new Map();
   const comboBeats = new Map();
   const gradeRenderer=stage.app?.renderer;
+  const gradeAuras = new Set();
+  function destroyGradeAuras() {
+    for (const aura of gradeAuras) aura.destroy();
+    gradeAuras.clear();
+  }
+  rollback.push(destroyGradeAuras);
   function createActorView(role, member, body) {
     const displayScale = landscapeRelay ? RELAY_FIELD_BODY_SCALE * (RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1) : 1;
     const roleHeight = ROLE_HEIGHT[role] * displayScale;
     const container = new PIXI.Container({ label: `arena ${role}` });
+    objects.addChild(container);
     const shadow = new PIXI.Sprite(textures.shadow);
     shadow.anchor.set(0.5); shadow.alpha = 0.8;
     const bundle = member?.art ? bundles.get(member.speciesId) : null;
@@ -559,18 +571,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
     const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: gradeRenderer}) : null;
     // The ring goes under the body, the foil (an additive copy of the frame) over it.
-    if (gradeAura) container.setChildIndex(gradeAura.ring, container.getChildIndex(sprite));
+    if (gradeAura) {
+      gradeAuras.add(gradeAura);
+      container.setChildIndex(gradeAura.ring, container.getChildIndex(sprite));
+    }
     // A slim follow bar under a rival's feet; its named bar lives in the HUD strip (Owner 2026-11-02).
     const healthGfx = landscapeRelay || role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
     const fiveStar=(role==='PLAYER' ? starOf(body.partnerId??member?.partnerId??partnerId) : (body.star??member?.star))===5;
-    const light=fiveStar?starBacklight(PIXI,container,container.getChildIndex(sprite)):null;
+    const light=fiveStar?starLights.add(container,container.getChildIndex(sprite)):null;
     let starAge=0;
     let healthShown = -1;
-    objects.addChild(container);
     const ringGfx = role === "PLAYER" ? new PIXI.Graphics() : null;
     if (ringGfx) container.addChildAt(ringGfx, 1);
     return {
+      destroy() {
+        if (gradeAuras.delete(gradeAura)) gradeAura.destroy();
+        container.destroy({ children: true });
+      },
       fiveStar, role, roleHeight, container, sprite, flashSprite, shadow, ringGfx, healthGfx, scale, controller, hasArt: Boolean(bundle),
       resetAction(){starAge=0;action.clear();reviewedArena?.reset();actionRequest=null;lastStrike=null;stage={id:null};},
       setHealth(share) {
@@ -610,11 +628,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           light.visible=!body.burrowed&&body.hp>0;
           positionStarLight(light,sprite.x,-lift-roleHeight*.48,roleHeight*.88,roleHeight,auraGrade==='UR'||body.grade==='UR',starAge,reducedMotion||!rich);
           starAge+=dtMs/1000;
-        }
-        if (gradeAura) {
-          const look = body.burrowed || body.hp <= 0 ? null : gradeAuraLook(auraGrade, elapsed * 1000, {reducedMotion});
-          const b = sprite.getLocalBounds(), width = Math.abs((b.maxX - b.minX) * sprite.scale.x);
-          gradeAura.sync(look, sprite, {x: sprite.x, y: 0, width}, {zIndex: 0, alpha, texel: 2});
         }
         if (body.burrowed) {
           sprite.visible = false;
@@ -927,6 +940,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 if (w.back) sprite.x -= sCos * w.back * e;
                 if (w.hop) { stage.lift = w.hop * e; sprite.y -= stage.lift; actionHop += stage.lift; }
                 if (w.camLift) stage.camLift = w.camLift * e;
+                if (w.fadeOut) {
+                  stage.alpha = clamp(1 - p / w.fadeOut, 0, 1);
+                  actionAlphaMult *= stage.alpha;
+                }
                 const vStart = w.vanishStart ?? 0;
                 if (w.vanish && p >= vStart && p < w.vanish) { actionAlphaMult = 0; stage.alpha = 0; }
                 if (w.shiftX || w.shiftY) {
@@ -1087,6 +1104,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 sprite.x += (stage.ax - body.x) * pinKeep; sprite.y += (stage.ay - body.y) * pinKeep;
                 const held = (st.lift ?? 0) * (1 - ke);
                 if (held) { stage.lift = held; sprite.y -= held; actionHop += held; }
+                if (st.emergeFromTarget) {
+                  const distance = st.emergeFromTarget * Math.max(0, 1 - t / 0.22);
+                  if (t < 0.16) actionAlphaMult *= clamp((t - 0.075) / 0.085, 0, 1);
+                  sprite.x -= sCos * distance;
+                  sprite.y -= Math.sin(stage.angle) * distance;
+                }
                 if (st.path) {
                   let px0 = st.path[0]?.ox ?? 0, py0 = st.path[0]?.oy ?? 0, hideNow = false;
                   for (let pi = 0; pi < st.path.length; pi++) {
@@ -1242,6 +1265,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const totalLift = lift + actionHop + knockHop;
         shadow.alpha = actionAlphaMult <= 0.01 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
       },
+      syncGradeAura() {
+        if (!gradeAura) return;
+        const look = sprite.visible && body.hp > 0 ? gradeAuraLook(auraGrade, elapsed * 1000, {reducedMotion}) : null;
+        const bounds = sprite.getLocalBounds();
+        const width = Math.abs((bounds.maxX - bounds.minX) * sprite.scale.x);
+        gradeAura.sync(look, sprite, {x: sprite.x, y: 0, width}, {zIndex: 0, alpha: sprite.alpha, texel: 2});
+      },
       stageLift: () => stage.lift ?? 0,
       stageOffX: () => stage.offX ?? 0,
       stageOffY: () => stage.offY ?? 0,
@@ -1296,6 +1326,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let bossView = null;
   const rivalViews = new Map();
   function statusTint(body, base) {
+    if (body.tauntFlashUntil > state.time) return 0xff6765;
     // With the status layer the body takes its look's tint in drawArenaStatus instead.
     if (statusFx) return base;
     if (body.root > 0) return 0xc8f4ff;
@@ -1981,7 +2012,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const bodyCenter = (target) => () => {
     if (!target || target.hp <= 0) return null;
     const cv = casterView(target.id);
-    return cv ? { x: cv.visualX(), y: cv.visualY() } : { x: target.x, y: target.y - 30 };
+    return { x: cv ? cv.visualX() : target.x, y: cv ? cv.visualY() : target.y - 30,
+      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y };
   };
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
@@ -2098,6 +2130,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               elementFx.surfWave?.({ follow: bodyFoot(rider), angle: event.angle ?? 0, moveId: event.moveId, durationSec: 0.65 });
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
+              const groundWave = event.moveId === 'pb-190' ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
               const hopBody = pbMoveBody(event.moveId);
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
@@ -2107,7 +2140,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
-                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
+                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);
@@ -2235,6 +2268,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RETURN_STRIKE_READY":
           floatText(event.x, event.y - 80, t("fct.counter"), "crit");
           break;
+        case "AMBUSH_FAILED":
+          floatText(event.x, event.y - 78, t("fct.ambushFailed"), "dodge");
+          break;
+        case "AMBUSH_LANDED":
+          floatText(event.x, event.y - 85, t("fct.ambushed"), "crit");
+          break;
+        case "TAUNTED":
+          floatText(event.x, event.y - 104, t("fct.taunted"), "statDown");
+          break;
         case "METAL_SOUND_CONTACT":
           if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
           break;
@@ -2249,6 +2291,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (event.gain.spd) floatText(event.x,event.y-73,t("fct.speedRoseSharply"),"statSpeed");
           } else if (event.moveId === "pb-178" && event.gain?.atk) floatText(event.x,event.y-82,t("fct.attackRose"),"statUp");
           else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
+          if (event.gain?.specialAttack) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
           if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
@@ -2378,6 +2421,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
+        case "GROUND_WAVE_LAND":
+          if (!reducedMotion) triggerImpactFrame(event.x,event.y-15,0.068,'white',{angle:event.angle});
+          break;
         case "SHOCKWAVE_START":
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "quakeSlam", radius: event.maxRadius ?? 180 });
           if (event.moveId === "arcField") {
@@ -2483,6 +2529,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           floatText(event.x, event.y - 54, "Clash!", "crit");
           camera.addTrauma(0.28);
+          if (event.kind === 'PAYBACK_CLASH') impactQueued = { at: elapsed + 0.18, wx: event.x, wy: event.y - 18, style: 'black', angle: 0 };
           if (event.kind === "LUNGE_CLASH" || event.kind === "HEAVY_CLASH") triggerImpactFrame(event.x, event.y - 16, 0.055);
           break;
         case "TEMP_PROP_SPAWN":
@@ -3130,6 +3177,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     view.container.alpha = 0.2 + 0.8*t;
   }
   function render(dtMs, ambientPaused = false) {
+    if (disposed) return;
     // One paused clock for particles, ice/fire, bridge lift, actors and scenery.
     // The authoritative simulation is paused by the screen as before.
     const observedFrameMs=dtMs;
@@ -3366,7 +3414,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
     }
-    for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.container.destroy({ children: true }); rivalViews.delete(id); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
+    for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.destroy(); rivalViews.delete(id); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
     if (!(state.mate.state === "ABSENT")) mateView.container.visible = true; else mateView.container.visible = false;
     // The impact frame's silhouette must not outlive the frame (the player's tint builds on its last value).
     if (impactSilhouette && !(impactFlashTimer > 0)) {
@@ -3398,6 +3446,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       if (impactStyle) particles.visible = shots.visible = shotGlow.visible = beams.visible = groundVfx.visible = marks.visible = zoneSigils.visible = cellFx.visible = numberLayer.visible = false;
     }
+    // The player's foil follows the final rendered pose, including hit-stop,
+    // vortex rotation and the separation applied to overlapping impact silhouettes.
+    playerView.syncGradeAura();
     if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus('player', state.player, playerView, 'PLAYER', 0);
     statusFx?.retireExcept(statusShown); statusShown.clear();
     // Run elementFx AFTER actor views update so follow() / visualX / visualY have zero 1-frame lag!
@@ -3708,6 +3759,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
+    conditionMarks.clear();
     const g = marks;
     g.blendMode = "add";
     g.clear();
@@ -3861,6 +3913,33 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
           }
           g.poly(pts).fill({ color: 0xc79bff, alpha: 0.2 }).stroke({ color: 0xffe066, width: 3, alpha: 0.95 });
+        }
+        if (body.tauntTurns > 0) {
+          const g = conditionMarks;
+          const x = body.x + 36, y = body.y - floorOffset(body.x, body.y) - (casterView(body.id)?.roleHeight ?? 76) - 24;
+          const size = 15 + 4 * Math.sin(elapsed * 8);
+          for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+            for (const [width, color] of [[10, 0x652031], [7, 0xffeddd], [5, 0xe32e43]]) {
+              g.moveTo(x + dx * size, y + dy * 2)
+                .quadraticCurveTo(x + dx * 2, y + dy * 2, x + dx * 2, y + dy * size)
+                .stroke({ width, color });
+            }
+          }
+        }
+        const muteLeft = body.silencedUntil - state.time;
+        if (muteLeft > 0 && muteLeft < 1.12) {
+          const x = body.x + 20, y = body.y - (casterView(body.id)?.roleHeight ?? 76) - 7;
+          const alpha = Math.min(1, muteLeft / 0.16);
+          g.poly([x-12,y-4,x-7,y-4,x+1,y-10,x+1,y+10,x-7,y+4,x-12,y+4])
+            .fill({color:0xf7f0ec,alpha}).stroke({color:0x513c4e,width:2,alpha});
+          g.moveTo(x+4,y-6).lineTo(x+13,y+6).moveTo(x+13,y-6).lineTo(x+4,y+6)
+            .stroke({color:0xd83441,width:3,alpha});
+        }
+        if (body.specialAttackStage > 0) {
+          const top = body.y - (casterView(body.id)?.roleHeight ?? 76);
+          const pulse = Math.sin(elapsed * 7) * 2;
+          g.poly([body.x-7,top+3,body.x-8,top-7,body.x-3,top-3,body.x+1,top-15-pulse,
+            body.x+4,top-5,body.x+9,top-9,body.x+6,top+2]).fill({color:0x68267c,alpha:0.88});
         }
         // Active Buff Aura ring at feet when atkStage or spdStage > 0
         if ((body.atkStage ?? 0) > 0 || (body.spdStage ?? 0) > 0) {
@@ -4118,7 +4197,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       for (const release of [() => atlas.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
         try { release(); } catch (error) { console.error("DATA_ARENA_SCENE_CLEANUP_FAILED", error); }
       }
+      destroyGradeAuras();
       root.destroy({ children: true, texture: false, textureSource: false });
+      starLights.dispose();
       for (const sprite of [...pool, ...cellPool]) if (!sprite.destroyed) sprite.destroy();
       for (const entry of [...shotPool, ...enemyPool]) for (const part of Object.values(entry)) if (part?.destroy && !part.destroyed) part.destroy();
       for (const chunk of chunks) chunk.texture.destroy(true);

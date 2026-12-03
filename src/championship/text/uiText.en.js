@@ -73,7 +73,7 @@ export const UI_COPY_EN = Object.freeze({
   "Pinch or scroll over the ranch to zoom": "Pinch or scroll over the ranch to switch between detail and overview",
   "輕觸夥伴查看": "Tap a partner to see it",
   "野生夥伴": "Wild Creatures",
-  "Save failed. Your partner is still on the memory card. Return Home again to retry.": "Save failed. Your partner is still on the memory card. Head back to the ranch again to retry.",
+  "HUNT_RESULT_SAVE_RETRY": "Save failed. Stay on this screen and choose Return to Ranch again to retry.",
   "Your home roster is full. Your partner remains on the memory card.": "Your ranch is full. The partner stays on the memory card.",
   "No partner in the roster.": "No partner yet.",
   "One cage per hex. Rank opens 14–20. Overfill is allowed; extra partners stress more easily.": "One cage per hex. Your rank opens 14 to 20 hexes. You may go over the suggested capacity, but partners then build up stress more easily.",

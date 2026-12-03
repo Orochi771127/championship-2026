@@ -543,14 +543,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     draw();
   }
 
-  function resize() {
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, Math.round(width * 0.82));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  }
-
   // Drawn ON DEMAND, never on a loop of its own.
   function draw() {
     if (disposed || globalThis.document?.hidden || !host.isConnected || host.closest?.("[hidden]")) return;
@@ -641,8 +633,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   canvas.addEventListener("pointerleave", onLeave);
   const restored = () => { if (!disposed) draw(); };
   canvas.addEventListener("webglcontextrestored", restored);
-  const observer = new ResizeObserver(() => { if (!disposed) { resize(); draw(); } });
-  observer.observe(host);
 
   // Text drawn before the UI font arrives is repainted once it has.
   const repaintFaces = () => {
@@ -660,7 +650,14 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     if (!disposed) host.dataset.cubeTextures = String(panels.length);
   });
 
-  resize();
+  // The widest battle-select host is 400 CSS pixels. Keep this on-demand
+  // canvas at its design resolution and let CSS scale it (also for picking).
+  // Resizing its backing store while WebKit lays out the host can both
+  // retrigger the host observer and leave the composited prism blank.
+  const width = 400, height = Math.round(width * 0.82);
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
   applyTurn();
   paint();
   draw();
@@ -708,7 +705,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
       if (disposed) return;
       disposed = true;
       stopSettling();
-      observer.disconnect();
       controls.dispose();
       globalThis.document?.removeEventListener?.("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("pointermove", onHover);

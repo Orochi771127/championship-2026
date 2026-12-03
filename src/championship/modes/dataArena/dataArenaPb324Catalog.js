@@ -240,6 +240,18 @@ export function pb324ToRelayMove(id, ultimate = false) {
 //   comboHits    a blow made of several strikes: [{share, knock?}, {dt, share, knock?}, ...] -- the first
 //                lands on contact, each next one `dt` seconds after the one before; shares add up to 1.
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-281': Object.freeze({ type: 'BLINK', windup: 0.12, range: 360, distance: 360, shadowStep: true, ambush: true, knockback: 38 }),
+  'pb-292': Object.freeze({ type: 'NOVA', windup: 0.62, range: 525, radius: 0, damage: 0, taunt: true }),
+  'pb-294': Object.freeze({ type: 'LUNGE', windup: 0.22, speed: 570, distance: 260, width: 54, singleDash: true,
+    standOff: 1.5, pinTarget: true, lungeKnock: 0, reboundSpeed: 0, silenceSeconds: 1.3, impactFrame: 'black' }),
+  'pb-157': Object.freeze({ type: 'LUNGE', windup: 0.39, singleDash: true, speed: 2450, distance: 510, width: 72,
+    passThrough: true, pinTarget: true, lungeKnock: 0, reboundSpeed: 0, impactFrame: 'white' }),
+  'pb-189': Object.freeze({ type: 'NOVA', windup: 0.84, selfBuff: Object.freeze({ specialAttack: 2 }), damage: 0 }),
+  'pb-190': Object.freeze({ type: 'NOVA', windup: 0.48, groundWave: true, radius: 1260, duration: 1.5, knockback: 195 }),
+  'pb-192': Object.freeze({ type: 'BLINK', windup: 0.45, distance: 540, shadowStep: true, critChance: 0.25, knockback: 75 }),
+  'pb-197': Object.freeze({ type: 'LUNGE', windup: 0.34, singleDash: true, speed: 750, distance: 430, width: 64,
+    standOff: 1.52, pinTarget: true, lungeKnock: 15, reboundSpeed: 135, retaliateWindow: 2 }),
+  'pb-217': Object.freeze({ type: 'BLINK', windup: 0.45, distance: 570, shadowStep: true, fleeingBonus: true, knockback: 54 }),
   'pb-019': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.14, speed: 1420, distance: 375, width: 62,
     standOff: 1.5, strikeDelay: 0.26, pinTarget: true, lungeKnock: 26, reboundSpeed: 145, flinchChance: 0.30, impactFrame: 'black' }),
   'pb-044': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.22, speed: 1280, distance: 405, width: 66,
@@ -564,11 +576,11 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Solar Beam: overhead sunbeam charge pillar (0.34s) -> sweeping thick solar beam carving curved scorch arc on ground.
   'pb-266': Object.freeze({ type: 'BOLT', speed: 920, windup: 0.34, range: 560, knockback: 118, noHoming: true, pierce: 0, radius: 42 }),
   // Spiky Shield: braced defensive guard + bold woody-tan thorny bramble arch & translucent mint dome + snap-open ring & parry glint.
-  'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
   // Spore: twin arching pale-yellow spore ribbons converging on foe -> descending yellow spore ring + floating Z sleep icons.
   'pb-274': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.14, range: 520, damage: 10, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
   // Synthesis: horizontal leafy branch grows along ground -> green nutrient motes flow inward -> celebratory upward hop.
-  'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfHeal: 'cleanse' }),
   // Vine Whip: bright-green tint + sprouting back vine buds -> 2 snappy whip lashes (2nd arched wave + white HS).
   'pb-307': Object.freeze({ type: 'BOLT', speed: 2400, windup: 0.22, range: 520, knockback: 72, noHoming: true, pierce: 0, radius: 28, burstShots: Object.freeze({ count: 2, dt: 0.26, marks: true }) }),
   // Wood Hammer: lifts colossal log hammer overhead while striding in -> huge clockwise slam + black HS + spiderweb cracks.

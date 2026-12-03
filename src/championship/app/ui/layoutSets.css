@@ -90,6 +90,27 @@
   :root[data-theme] body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-sponsors { grid-column: 1 / -1; order: 8; margin-top: 0; }
   :root[data-theme] body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-footer { grid-area: auto; grid-column: 1 / -1; order: 9; }
 }
+/* Only the mode picker spans the full menu. Opening a match list restores
+   the two-column picker/list layout. */
+.cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-pillar--arena { min-height: 44px; }
+@media (min-width: 700px), (orientation: landscape) and (min-width: 640px) {
+  :root[data-theme] body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"]
+    .cm-vs5-shell:has(> .cm-vs5-cube:not([hidden])):has(> .cm-vs5-matches[hidden]) {
+    grid-template-areas: "title quick" "cube cube" "sponsors sponsors" "footer footer";
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  }
+  :root[data-theme] body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"]
+    .cm-vs5-shell:has(> .cm-vs5-matches[hidden]) > .cm-vs5-cube { grid-area: cube; align-self: center; }
+  :root[data-theme] body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"]
+    .cm-vs5-shell:has(> .cm-vs5-matches[hidden]) .cm-vs5-pillars {
+    grid-area: quick; justify-self: end; grid-template-columns: none; grid-auto-flow: column;
+  }
+}
+@media (orientation: portrait) and (max-width: 699px) {
+  .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-shell:has(> .cm-vs5-matches[hidden]) > .cm-vs5-cube {
+    margin-block: auto;
+  }
+}
 /* The stake steppers were 32px keys. */
 .cm-vs5-sponsors__step { min-width: 40px; min-height: 40px; }
 
