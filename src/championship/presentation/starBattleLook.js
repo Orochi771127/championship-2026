@@ -15,7 +15,6 @@ export function paintStarHealth(g,x,y,fullWidth,hpWidth,height,seconds,still,low
   }
 }
 
-let texture;
 export function starLightCanvas() {
     const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;
     const ctx=canvas.getContext('2d');
@@ -26,10 +25,23 @@ export function starLightCanvas() {
     }
   return canvas;
 }
-export function starBacklight(PIXI,parent,index) {
-  texture??=PIXI.Texture.from(starLightCanvas());
-  const light=new PIXI.Sprite(texture);light.anchor.set(.5);parent.addChildAt(light,index);
-  return light;
+// Each mounted scene owns its generated texture. Replacing actors within the
+// scene only destroys sprites; final teardown releases the canvas source too.
+export function createStarBacklights(PIXI) {
+  let texture = null;
+  return {
+    add(parent, index) {
+      texture ??= PIXI.Texture.from(starLightCanvas(), true);
+      const light = new PIXI.Sprite(texture);
+      light.anchor.set(.5);
+      parent.addChildAt(light, index);
+      return light;
+    },
+    dispose() {
+      texture?.destroy(true);
+      texture = null;
+    }
+  };
 }
 export function positionStarLight(light,x,y,width,height,ur,age,still) {
   light.position.set(x,y); light.width=width*1.48; light.height=height*1.22;
