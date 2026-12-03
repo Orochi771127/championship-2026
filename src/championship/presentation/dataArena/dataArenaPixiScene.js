@@ -643,6 +643,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             reviewedArena.restrike?.(beat.t, beat.actionId);
             lastStrike = beat;
           }
+          const recovery = stage.cue?.combo?.recoverAfter;
+          if (recovery && beat?.final && beat.actionId === stage.id && !stage.recovered && state.time - beat.t >= recovery) {
+            // Release the reviewed attack clip as the fighter pulls the fist back.
+            reviewedArena.observe({ type: 'CAST_INTERRUPTED', actionId: beat.actionId });
+            stage.recovered = true;
+          }
           const vx=body.vx??0,vy=body.vy??0;
           const sample=reviewedArena.sample({time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
@@ -719,6 +725,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         let actionHop = 0;
         let actionAlphaMult = 1;
         let scriptTint = null;
+        let windupSheen = 0;
         // 2026-11-27 blind review: an authored source pose still moves its body (pull back, hurl,
         // chop); only its squash and lean are halved so the drawn pose keeps its shape.
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
@@ -834,6 +841,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (live && sa.releasedAt === null) {
               const p = clamp(Math.max(sa.anticipation ?? 0, (state.time - sa.startedAt) / Math.max(0.01, sa.windup)), 0, 1), e = p * p * (3 - 2 * p), w = cue.windup ?? {};
               if (w.tint) scriptTint = w.tint;
+              if (w.sheen) windupSheen = w.sheen * (0.3 + 0.7 * Math.sin(p * Math.PI * 2) ** 2);
               if (w.shake) sprite.x += Math.sin(elapsed * 95) * w.shake * (0.4 + 0.6 * e);
               if (w.sway) { const sw = Math.sin(elapsed * TAU / (w.sway.every ?? 0.4)); actionTilt += sw * (w.sway.tilt ?? 0.15); sprite.x += sw * (w.sway.shift ?? 0); }
               if (sd) {
@@ -1107,6 +1115,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const settle = stage.liftEnd * Math.max(0, 1 - t / 0.07);
               if (settle > 0) { sprite.y -= settle; actionHop += settle; }
             }
+            if (cue.axialTurnHz && (live || (stage.endAt !== null && state.time - stage.endAt < (cue.strike?.hold ?? 0)))) {
+              const phase = Math.cos((state.time - (stage.turnStart ??= state.time)) * TAU * cue.axialTurnHz);
+              const prior = sprite.scale.x;
+              sprite.scale.x *= (phase < 0 ? -1 : 1) * (0.55 + 0.45 * Math.abs(phase));
+              const tex = sprite.texture, trim = tex.trim ?? tex.orig;
+              const cx = trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width;
+              sprite.x += cx * (prior - sprite.scale.x);
+            }
             const bp = body.burstPulse;
             if (bp && state.time - bp.at < bp.dur) {
               const sw = Math.sin(Math.PI * clamp((state.time - bp.at) / Math.max(0.01, bp.dur), 0, 1));
@@ -1161,7 +1177,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // Slowed (Owner 2026-12-01: the frozen-gauge icon read as nothing): the body itself turns frost blue.
         const restTint = scriptTint ?? ((body.slow ?? 0) > 0 ? 0xbfe6ff : 0xffffff);
         sprite.tint = (flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
-        syncFlash((flash > 0.10 || blinkBright) && !reducedMotion, clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92));
+        const hurtFlash = flash > 0.10 || blinkBright;
+        syncFlash((hurtFlash || windupSheen > 0) && !reducedMotion,
+          hurtFlash ? clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92) : windupSheen);
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
         const totalLift = lift + actionHop + knockHop;
         shadow.alpha = actionAlphaMult <= 0.01 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
@@ -1169,6 +1187,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       stageLift: () => stage.lift ?? 0,
       stageOffX: () => stage.offX ?? 0,
       stageOffY: () => stage.offY ?? 0,
+      waistPoint() {
+        const tex = sprite.texture, trim = tex.trim ?? tex.orig;
+        const cx = (trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width) * sprite.scale.x;
+        const cy = (trim.y + trim.height * 0.58 - sprite.anchor.y * tex.orig.height) * sprite.scale.y;
+        const c = Math.cos(sprite.rotation), s = Math.sin(sprite.rotation);
+        return { waistX: container.x + sprite.x + cx * c - cy * s, waistY: container.y + sprite.y + cx * s + cy * c };
+      },
       visualX: () => container.position.x + sprite.x,
       visualY: () => container.position.y + sprite.y - 30 * displayScale,
       stageAlpha: () => stage.alpha ?? 1,
@@ -1955,7 +1980,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (recipient != null) hitTimes.set(recipient, event.t);
         const contact = event.contact;
         if (event.type === 'MOVE_CONTACT' && contact?.meleeCombo) {
-          comboBeats.set(contact.casterId, { t: event.t, actionId: contact.actionId });
+          comboBeats.set(contact.casterId, { t: event.t, actionId: contact.actionId, final: contact.final });
         }
       }
     }
@@ -1993,7 +2018,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const b = casterBody(event);
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
           elementFx.cast({ x: event.x, y: event.y - 30, moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
-            follow: () => { if (!b || b.hp <= 0) return null; const cv = casterView(b.id); return { x: cv ? cv.visualX() : b.x, y: cv ? cv.visualY() : (b.y - 30), footY: b.y }; }, foe: bodyCenter(castFoe) });
+            follow: () => { if (!b || b.hp <= 0) return null; const cv = casterView(b.id); return { ...(cv && pbMoveBody(event.moveId)?.axialTurnHz ? cv.waistPoint() : {}), x: cv ? cv.visualX() : b.x, y: cv ? cv.visualY() : (b.y - 30), footY: b.y }; }, foe: bodyCenter(castFoe) });
         } else if (event.type === 'CAST' && event.moveType !== 'LUNGE') { const at = releaseAt(event); elementFx.cast({ x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup }); }
         else if ((event.type === 'ULT_CAST' && !event.performance) ||
           (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId))) {
@@ -2007,14 +2032,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.055);
         } else if (event.type === 'CAST_RELEASE') {
           const at = releaseAt(event);
-          if (!atlasLunge) {
+          // A sustained move draws one release across the whole volley. Each projectile still owns its real contact.
+          if (!atlasLunge && !(event.burstIndex > 0 && pbMoveBody(event.moveId)?.sustainVolley)) {
             const look = elementFx.look?.(event.moveId);
             if (!pbMoveBody(event.moveId) && (look?.surfRider || (event.moveType === 'LUNGE' && look?.v2Archetype === 'DRAG_WAVE'))) {
               const rider = casterBody(event);
               elementFx.surfWave?.({ follow: bodyFoot(rider), angle: event.angle ?? 0, moveId: event.moveId, durationSec: 0.65 });
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
-              const hopCue = pbMoveBody(event.moveId)?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
+              const hopBody = pbMoveBody(event.moveId);
+              const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody),
@@ -2022,7 +2049,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
-                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), alpha: cv?.stageAlpha?.() ?? 1 };
+                  if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && hopBody?.axialTurnHz ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);
