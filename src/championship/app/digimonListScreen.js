@@ -662,6 +662,11 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       detail.append(element("p", "cm-digimon-empty", "No partner in the roster."));
       return;
     }
+    if(fusion?.sync?.(entry.instanceId)?.star===5 && Number.isSafeInteger(entry.identity?.recordIndex)){
+      const portrait=element("span","cm-partner-star-light");portrait.dataset.grade=entry.grade??"";
+      portrait.append(createActionPortrait({species:entry.identity.recordIndex,still:true}).element);
+      detail.append(portrait);
+    }
     appendCreatureDetail(detail, entry, { onBurstForm: onBurstForm ? (instanceId, form) => {
       const result = onBurstForm(instanceId, form);
       if (result?.ok && Array.isArray(result.entries)) { entries = result.entries; renderDetail(); }
@@ -697,6 +702,8 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       // encyclopedia's illustration stays in the encyclopedia). Loaded as the row scrolls in.
       const thumb = element("span", "cm-digimon-item__thumb");
       thumb.setAttribute("aria-hidden", "true");
+      const syncStar=fusion?.sync?.(entry.instanceId)?.star;
+      if(syncStar===5){thumb.classList.add("cm-partner-star-light");thumb.dataset.grade=entry.grade??"";}
       if (Number.isSafeInteger(entry.identity?.recordIndex)) thumb.append(createActionPortrait({ species: entry.identity.recordIndex, still: true }).element);
       const nameNode = element("span", "cm-digimon-item__name", entry.displayName, false);
       if (entry.bloodline) {
@@ -707,6 +714,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
         button.dataset.bloodline = entry.bloodline.family;
       }
       button.append(thumb, nameNode);
+      if(syncStar) button.append(starPips({star:syncStar,size:11}));
       button.addEventListener("click", () => {
         selectedIndex = index;
         closeEditor();

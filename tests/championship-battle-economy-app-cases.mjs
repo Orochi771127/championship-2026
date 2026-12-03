@@ -245,3 +245,36 @@ test("the wallet rejects a transaction calculated from a stale balance", () => {
   assert.throws(() => shop.applyBitsTransaction({ expectedBits: 1000, bits: -1 }), /INVALID_BITS/);
   assert.equal(shop.getBits(), 1000);
 });
+
+test("supernova alloy saves one owned partner and the inventory together", async () => {
+  const storage=memoryStorage(), app=createApp(storage);
+  const seed=JSON.parse(fs.readFileSync("qa/championship-full-qa-save.json","utf8"));
+  const [first,second]=[seed.creature.creatureId,"championship:2026:instance:0001"];
+  seed.progression.syncLevels={version:1,crystals:0,partners:{
+    [first]:{level:1,star:1,starPoints:3}, [second]:{level:30,star:4,starPoints:17}}};
+  storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY,JSON.stringify(seed));
+  await app.continueGame();
+  assert.equal(app.getCyberGachaFrame().supernovaAlloys,0);
+  seed.progression.cyberGacha.supernovaAlloys=3;
+  storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY,JSON.stringify(seed));
+  try {
+    await app.continueGame();
+    assert.equal(app.useSupernovaAlloy("missing",1).ok,false);
+    storage.failWrites=true;
+    assert.equal(app.useSupernovaAlloy(first,1).ok,false);
+    assert.equal(app.getSyncLevel(first).star,1);
+    assert.equal(app.getCyberGachaFrame().supernovaAlloys,3);
+    storage.failWrites=false;
+    assert.equal(app.useSupernovaAlloy(first,1).ok,true);
+    assert.equal(app.useSupernovaAlloy(first,1).ok,false);
+    assert.equal(app.getSyncLevel(first).starPoints,3);
+    assert.equal(app.getSyncLevel(second).starPoints,17);
+    assert.equal(app.useSupernovaAlloy(second,4).ok,true);
+    assert.equal(app.useSupernovaAlloy(second,5).ok,false);
+    await app.continueGame();
+    assert.equal(app.getSyncLevel(first).star,2);
+    assert.equal(app.getSyncLevel(second).starPoints,0);
+    assert.equal(app.getSyncLevel(second).cap,50);
+    assert.equal(app.getCyberGachaFrame().supernovaAlloys,1);
+  } finally { await app.dispose(); }
+});

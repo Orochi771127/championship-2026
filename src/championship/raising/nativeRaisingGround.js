@@ -1,3 +1,4 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 // Gameplay geometry only. No render assets or research payloads. The source
 // contains the numeric fields consumed by ARM9 ranch copy/query/spawn calls.
 import source from "../../data/championship/catalogs/raising-ground.r1.json" with {type:"json"};
@@ -82,7 +83,7 @@ export function findNativeRaisingOpenTile(ground,x,y,{centralBand=false,rng,pool
     for(const [tx,ty] of candidates)if(allowed(tx,ty))return {x:tx,y:ty,distance:radius};
     if(++radius>limit) {
       if(typeof rng?.next!=="function")throw new TypeError("RAISING_OPEN_TILE_RNG_REQUIRED");
-      radius=1;limit=ground.width;extra=1;y=Math.trunc(32766*rng.next(0x26+poolSlot)/102)%15+3;
+      radius=1;limit=ground.width;extra=1;y=Math.trunc(32766*rng.next(ranchActorChannel(0x26,poolSlot))/102)%15+3;
     }
   }
   throw new Error("RAISING_OPEN_TILE_SEARCH_EXHAUSTED");

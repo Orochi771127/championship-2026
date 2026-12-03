@@ -2,7 +2,7 @@ import {huntThreeProductionRequest} from './manifestBindings.mjs';
 import {verifiedExternalBytes} from './externalMapAssets.mjs';
 
 // Reuse the existing shared renderer, fixed projection and owned fallback path.
-export async function loadHuntThreeMap({stage,fieldArt,fieldSource,signal,onFallback=()=>{}}){
+export async function loadHuntThreeMap({stage,fieldArt,fieldSource,signal,sceneExtension=null,onFallback=()=>{}}){
   const fieldId=fieldArt?.getDiagnostics?.().fieldId;
   const request=huntThreeProductionRequest(globalThis.location,fieldId);
   if(!request)return null;
@@ -22,7 +22,7 @@ export async function loadHuntThreeMap({stage,fieldArt,fieldSource,signal,onFall
     const map=await createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,
       dracoDecoderPath:new URL('../../../../../node_modules/three/examples/jsm/libs/draco/',import.meta.url).href,
       stage,fieldArt,fieldId,manifest,baseUrl,enabled:true,
-      appearanceApproved:request.appearanceApproved,signal,onFallback});
+      appearanceApproved:request.appearanceApproved,sceneExtension,signal,onFallback});
     if(signal?.aborted){map?.dispose();return null;}
     return map;
   }catch(error){if(!signal?.aborted)onFallback(error);return null;}

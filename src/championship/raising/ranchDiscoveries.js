@@ -13,7 +13,7 @@ export function normalizeRanchDiscoveries(raw){
   const fail=()=>{throw new TypeError('INVALID_RANCH_DISCOVERIES');};
   if(raw.version!==1||!integer(raw.lastAt)||!integer(raw.carryMs,RANCH_DISCOVERY_INTERVAL_MS-1)
     ||!integer(raw.sequence,1000000000)||!integer(raw.collected,1000000000)||raw.collected>raw.sequence
-    ||!Array.isArray(raw.participants)||raw.participants.length>16||!Array.isArray(raw.pending)||raw.pending.length>RANCH_DISCOVERY_CAP)fail();
+    ||!Array.isArray(raw.participants)||!Array.isArray(raw.pending)||raw.pending.length>RANCH_DISCOVERY_CAP)fail();
   const participants=raw.participants.map(p=>{if(!idOk(p.id)||!idOk(p.cageId))fail();return Object.freeze({id:p.id,cageId:p.cageId});});
   if(new Set(participants.map(p=>p.id)).size!==participants.length)fail();
   const ids=new Set();

@@ -1076,7 +1076,8 @@ test("phase 8 / PbRank overhaul (Batch A+B+C): decluttered lobby/HUD, native ski
   // Batch A: Lobby & HUD declutter verification
   const screenSrc = readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
   const cssSrc = readFileSync(new URL("../src/championship/app/dataArena.css", import.meta.url), "utf8");
-  assert.ok(screenSrc.includes('t("ai.diff.heading")'), "lobby renders clean single-row AI difficulty selector");
+  // ARENA_PERSONALITY_20261201 (Owner 2026-12-01): no difficulty chips; the AI follows the tamer rank.
+  assert.ok(!screenSrc.includes('t("ai.diff.heading")') && screenSrc.includes("const arenaAiDifficulty = ()"), "lobby has no difficulty selector; the rank decides");
   assert.ok(!screenSrc.includes('t("v2.system.heading")'), "lobby removed developer V2/legacy toggle");
   assert.ok(!screenSrc.includes('t("tactical.heading")'), "lobby removed cluttered 8-pill Tactical Art bar");
   assert.ok(!screenSrc.includes('t("ai.settings.heading")'), "lobby removed granular AI developer toggle bar");
@@ -1576,7 +1577,7 @@ test("phase 15 / Combat Wave 4: STREAM_BEAM mouth/hand energy conduit in PixelFX
 
   // 2) Dramatic KO slow-mo finisher & time-scale integration
   assert.ok(sceneSrc.includes("koSlowMo = Math.max(koSlowMo, isFinalKo ? 0.44 : 0.22)"), "RIVAL_KO triggers dramatic slow-motion finisher");
-  assert.ok(sceneSrc.includes("getTimeScale() { return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; }"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
+  assert.ok(sceneSrc.includes("return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; }"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
   assert.ok(screenSrc.includes("const timeScale = scene.getTimeScale?.() ?? 1;"), "dataArenaScreen applies scene timeScale during PLAY");
 
   // 3) Live-QA CSS fixes: narrow portrait wide preset + landscape leftHand specificity override
@@ -1696,7 +1697,8 @@ test("phase 17 / Combat Wave 6: CPU vs CPU Spectator Mode (wide neutral camera, 
 
   // 3) Screen, Scene, CSS & bilingual text contracts for Spectator mode
   assert.ok(sceneSrc.includes("setSpectator(enabled)") && sceneSrc.includes("spectator: spectatorCamera"), "scene exposes setSpectator camera wiring");
-  assert.ok(screenSrc.includes('da-btn--spectate') && screenSrc.includes('da-spectator-bar'), "lobby spectate button and floating spectator pill bar exist");
+  // Owner 2026-12-01: the lobby spectate button is removed; the spectator engine and its bar remain in the source.
+  assert.ok(!screenSrc.includes('"da-btn da-btn--spectate"') && screenSrc.includes('da-spectator-bar'), "no lobby spectate button; the spectator bar code remains");
   assert.ok(screenSrc.includes('root.appendChild(spectatorBar)'), "spectator bar mounts on root so partner-switch buildHud() never wipes it");
   assert.ok(screenSrc.includes('const skipScoring = fromReplay || wasSpectator;'), "spectator matches skip PB-Rank RP, ranch rewards & sponsor settlement");
   assert.ok(screenSrc.includes('!(typeof spectatorMode !== "undefined" && spectatorMode)'), "spectator matches never stake sponsor contracts");
@@ -1742,7 +1744,9 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const coveredMoveIds = new Set();
   for (const pid of allPartnerIds) {
     const pool = RELAY_LOADOUTS[pid];
-    const own = relayOwnMoves(PILOT_SPECIES[pid] ?? RELAY_ROSTER.find((p) => p.id === pid).speciesIndex);
+    const own = { skills: [] }; // Owner 2026-12-01: 3v3 kits carry no original moves.
+    assert.ok(pool.every((mid) => !relayOwnMoveInfo(mid)), `${pid} 3v3 pool has no original move`);
+    void relayOwnMoves;
     assert.ok(Array.isArray(pool) && pool.length >= 12, `${pid} has a selectable skill pool (${pool?.length})`);
     assert.deepEqual(pool.slice(0, own.skills.length), [...own.skills], `${pid} lists its own original moves first`);
     for (const mid of pool.slice(own.skills.length)) {
@@ -1907,10 +1911,10 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   const { readFileSync } = await import("node:fs");
 
   // 1) Kits: the lion pilot opens with its own palm, fireball and blow; a rival carries its own ultimate.
+  // Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): 3v3 kits are pool moves only.
   const lion = relayKit("corona-cub");
-  assert.deepEqual(lion.moves.slice(0, 2), ["own-132", "own-133"], "fire-mane lion opens with its own moves");
-  assert.equal(lion.ultimate, "own-134", "fire-mane lion keeps its own ultimate");
-  assert.equal(relaySpeciesKit(113, "FIRE").ultimate, "own-255", "a rival species fights with its own ultimate");
+  assert.ok(lion.moves.every((id) => !relayOwnMoveInfo(id)) && !relayOwnMoveInfo(lion.ultimate), "fire-mane lion fights with pool moves in 3v3");
+  assert.ok(!relayOwnMoveInfo(relaySpeciesKit(113, "FIRE").ultimate), "a rival species fights with a pool ultimate in 3v3");
   const simSrc = readFileSync(new URL("../src/championship/modes/dataArena/dataArenaSimulation.js", import.meta.url), "utf8");
   assert.ok(simSrc.includes("const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;"), "rivals build their kit own-moves-first");
 

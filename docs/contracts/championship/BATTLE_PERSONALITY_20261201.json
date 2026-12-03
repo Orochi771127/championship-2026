@@ -1,0 +1,15 @@
+{
+  "id": "BATTLE_PERSONALITY_20261201",
+  "classification": "OWNER_APPROVED_ADAPTATION: the saved battle plan (作戰方針) also keeps an explicit ノーマルアタック (1), so a partner's personality plan never overrides a plan the player chose (Owner 2026-12-01, docs/coordination/OWNER_DIRECTION.md BATTLE_PERSONALITY_20261201)",
+  "supersedes": {
+    "contract": "docs/contracts/championship/WORLD_SURVIVAL_20261130.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "saveField": {
+    "path": "progression.battleTactics = { [instanceId]: 0 | 1 | 2 } (was 0 | 2; an absent id now means 'no plan: the personality decides' on the real-time clock)",
+    "migration": "none: older saves hold only 0 and 2 and load unchanged; the save key and schemaVersion are unchanged"
+  },
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "07ab5a7eaf0f6d5eca239b9e70bb4fcc8bf3e007a75306c05c73684fe9a4747d"
+  }
+}

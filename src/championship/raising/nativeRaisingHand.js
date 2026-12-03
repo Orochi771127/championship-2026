@@ -1,3 +1,4 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 // OVL18 0210C4D0 and 0210CA28. One input sample per existing native update;
 // screen coordinates are expressed in original pixels by the presentation seam.
 export function classifyNativeRaisingHand({held,elapsed,origin,pointer,admit,inside}) {
@@ -42,7 +43,7 @@ export function stepNativeRaisingStroke(stroke,held){
 // Its 7E wake check is personality-dependent on channel 76+poolSlot.
 export function nativeRaisingTapWakes(personality,poolSlot,rng){
   const chance=[40,10,80,10,40,40,80,80][personality]??0;
-  return rng.next(0x76+poolSlot)%100<chance;
+  return rng.next(ranchActorChannel(0x76,poolSlot))%100<chance;
 }
 
 export function enterNativeRaisingTap(tap){
@@ -54,8 +55,8 @@ export function enterNativeRaisingTap(tap){
 export function selectNativeRaisingTapReaction(tap,{healthy,previousState,personality,poolSlot},rng){
   if(!healthy||tap.count<3)return null;
   tap.count=0;
-  const trigger=rng.next(0x76+poolSlot)%100;
+  const trigger=rng.next(ranchActorChannel(0x76,poolSlot))%100;
   if(trigger>=50&&previousState!==4)return null;
-  const half=rng.next(0x56+poolSlot)%100<50?0:1;
+  const half=rng.next(ranchActorChannel(0x56,poolSlot))%100<50?0:1;
   return [[6,null],[4,4],[19,1],[3,null],[6,0],[null,null],[0,14],[24,8]][personality]?.[half]??null;
 }

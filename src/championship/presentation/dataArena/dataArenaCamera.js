@@ -11,11 +11,42 @@
 //  * gentle dynamic zoom: wider while threats crowd in or the guardian is up;
 //  * duel framing: with an opponent given, centre between the two (biased to the
 //    player) and widen just enough that both stay on screen;
-//  * trauma shake for close impacts, off with reduced motion or "shake off".
+//  * overview (Owner 2026-12-01, PB: 「一開始是全景」): while the round intro runs the whole arena is shown, then
+//    the view eases in to the fighters over ~1.4 s instead of snapping;
+//  * trauma shake for close impacts, off with reduced motion or "shake off";
+//  * HUD insets (screen px covered at the top, bottom, left and right, e.g. the touch pad): the bodies are framed in the
+//    free window between them; top and bottom the view may run past the art by the inset (a deck or bar covers it),
+//    sideways it stops at the art (nothing covers the strip beside a side pad).
 
 import { battleFxApproach, battleFxClampCentre } from "../battleFx/battleFxCamera.js";
+import { battleFocusViewport, BATTLE_PRELUDE_ZOOM_SHARE } from "../battleFocusViewport.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+const smoothStep = progress => {
+  const t = clamp(progress, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** Camera-only envelope on the existing performance clock. Concurrent performers keep the two-shot. */
+export function relayPerformanceShot(film) {
+  if (film?.cues.length !== 1) return null;
+  const cue = film.cues[0];
+  const evolution = cue.kind === "EVOLVE";
+  if (!evolution && cue.framing !== "SINGLE") return null;
+  const phase = film.elapsed / cue.duration;
+  const weight = evolution ? smoothStep(film.elapsed / 0.28)
+    : smoothStep(phase / 0.34) * (1 - smoothStep((phase - 0.50) / 0.42));
+  // Both reveals finish half a second before the wave. Reacquire the live frame in that remaining hold.
+  const handback = evolution ? smoothStep((film.elapsed - (cue.duration - .40)) / .36) : 0;
+  return { x: cue.x, y: cue.y, evolution, weight, handback, cue };
+}
+
+// Fraction of the prelude transform that keeps the live subjects inside this viewport axis.
+function safeAxisShare(low, high, scale, offset, extent) {
+  const start = low * scale + offset, end = high * scale + offset;
+  return Math.min(start < 0 ? low / (low - start) : 1, end > extent ? (extent - high) / (end - high) : 1);
+}
 
 /** Base zoom: about 1150 x 700 world px of view area, never narrower than 560 px. */
 export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
@@ -23,23 +54,156 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
   return clamp(Math.min(area, viewportWidth / 560), 0.42, 1.6);
 }
 
-export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null } = {}) {
+export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false } = {}) {
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
-  let boostScale = 1, boostTimer = 0, boostDuration = 0.45;
+  let heldEvolution = null, evolutionTail = null, areaScale = 1;
+  let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
+  let boostScale = 1, boostTimer = 0, boostDuration = 0.45, settle = 0;
+  const SETTLE_SECONDS = 1.4;
   let shakeEnabled = Boolean(shake) && !reducedMotion;
   return Object.freeze({
     setShake(enabled) { shakeEnabled = Boolean(enabled) && !reducedMotion; if (!shakeEnabled) trauma = 0; },
     /** Trauma in 0..1; displacement grows with its square. */
     addTrauma(amount) { if (shakeEnabled) trauma = Math.min(1, trauma + amount); },
+    /** QA observation: current shake strength (0..1). */
+    getTrauma() { return trauma; },
     /** Smooth spring-like zoom focus for Ultimates, Burst Evolution, Perfect Switch and K.O. */
     focusBoost(scale = 1.22, seconds = 0.45) {
-      if (reducedMotion) return;
+      if (reducedMotion || relayWide) return;
       boostScale = Math.max(boostScale, clamp(scale, 1, 1.32));
       boostDuration = Math.max(0.15, seconds);
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0 }) {
+    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+      const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
+      const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
+      const hudBottom = frameHud ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
+      const hudLeft = frameHud ? clamp(insets.left ?? 0, 0, viewport.width * 0.4) : 0;
+      const hudRight = frameHud ? clamp(insets.right ?? 0, 0, viewport.width * 0.4) : 0;
+      if (relayWide) {
+        const portraitMap = worldHeight > worldWidth;
+        const freeW = landscapeRelay ? viewport.width : Math.max(1, viewport.width - hudLeft - hudRight);
+        const freeH = landscapeRelay ? viewport.height : Math.max(1, viewport.height - hudTop - hudBottom);
+        const other = opponent ?? target;
+        let topOfBodies = Math.min(target.y - (target.airZ ?? 0) - 78, other.y - (other.airZ ?? 0) - 132) - Math.max(0, lift);
+        const danger = areaFrame && {
+          left: Math.min(target.x - 44, other.x - 44, areaFrame.left - 64),
+          right: Math.max(target.x + 44, other.x + 44, areaFrame.right + 64),
+          top: Math.min(topOfBodies, areaFrame.top - 64),
+          bottom: Math.max(target.y + 24, other.y + 24, areaFrame.bottom + 64)
+        };
+        if (landscapeRelay) {
+          if (fitWidth !== freeW || fitHeight !== freeH) {
+            fitWidth = freeW;
+            fitHeight = freeH;
+            areaScale = 1;
+            relayFit = Math.max(freeW / worldWidth, freeH / worldHeight);
+          }
+          // Cover the viewport with the native stage. Widen only when an outer foot or head
+          // needs it. Retain that wider framing when the fighters approach one another.
+          const spanX = Math.abs(target.x - other.x) + 88;
+          const spanY = Math.max(target.y, other.y) + 24 - topOfBodies;
+          relayFit = Math.min(relayFit, (freeW - 4) / spanX, (freeH - 4) / spanY);
+          // Two field tiles of escape space outside the tell.
+          const fit = danger ? Math.min((freeW - 8) / (danger.right - danger.left),
+            (freeH - 8) / (danger.bottom - danger.top)) / relayFit : 1;
+          const desired = areaFrame ? Math.min(.89, fit) : 1;
+          areaScale += (desired - areaScale) * battleFxApproach(dtMs, areaFrame ? 115 : 270);
+          areaScale = Math.min(areaScale, fit);
+          if (Math.abs(areaScale - 1) < 0.0002) areaScale = 1;
+          zoom = relayFit * areaScale;
+          if (Number.isFinite(visibleHeadY)) {
+            // The revealed cel can be taller than the combat body's nominal envelope.
+            // Reserve the overhead tracks in screen pixels without changing the stored wide zoom.
+            const bottom = danger?.bottom ?? Math.max(target.y, other.y) + 24;
+            zoom = Math.min(zoom, (freeH - 18) / Math.max(1, bottom - visibleHeadY));
+            topOfBodies = Math.min(topOfBodies, visibleHeadY - 14 / zoom);
+            if (danger) danger.top = Math.min(danger.top, topOfBodies);
+          }
+        } else {
+          const laneW = worldWidth * (portraitMap ? 0.80 : 0.87) + 96;
+          const laneH = worldHeight * (portraitMap ? 0.87 : 0.80) + 96;
+          zoom = Math.min(dataArenaBaseZoom(viewport.width, viewport.height), freeW / laneW, freeH / laneH);
+        }
+        const midX = opponent ? (target.x + opponent.x) / 2 : target.x;
+        const midY = opponent ? (target.y + opponent.y) / 2 : target.y;
+        const drift = overview ? 0 : 0.28;
+        const aimX = worldWidth / 2 + (midX - worldWidth / 2) * drift;
+        const aimY = worldHeight * (portraitMap ? 0.5 : 0.60) + (midY - worldHeight * (portraitMap ? 0.5 : 0.60)) * drift;
+        const k = battleFxApproach(dtMs, 310);
+        x += (aimX - x) * k; y += (aimY - y) * k;
+        // Clamp the smoothed centre against BOTH live bodies, even at opposite edges.
+        const dx = (freeW / 2 - 2) / zoom, dy = (freeH / 2 - 2) / zoom;
+        if (landscapeRelay) {
+          const halfW = freeW / (2 * zoom), halfH = freeH / (2 * zoom);
+          x = halfW <= worldWidth / 2 ? clamp(x, halfW, worldWidth - halfW) : worldWidth / 2;
+          y = halfH <= worldHeight / 2 ? clamp(y, halfH, worldHeight - halfH) : worldHeight / 2;
+        }
+        x = clamp(x, Math.max(target.x, other.x) + 44 - dx, Math.min(target.x, other.x) - 44 + dx);
+        const minY = Math.max(target.y, other.y) + 24 - dy;
+        const maxY = topOfBodies + dy;
+        y = minY <= maxY ? clamp(y, minY, maxY) : (minY + maxY) / 2;
+        if (danger) {
+          x = clamp(x, danger.right - dx, danger.left + dx);
+          y = clamp(y, danger.bottom - dy, danger.top + dy);
+        }
+        time += Math.max(0, dtMs);
+        trauma = Math.max(0, trauma - dtMs * 0.0016);
+        const amplitude = shakeEnabled ? Math.min(2, Math.min(viewport.width, viewport.height) * 0.004) * trauma * trauma : 0;
+        const ox = (viewport.width + hudLeft - hudRight) / 2 - x * zoom + amplitude * Math.sin(time * 0.047 + 1.3);
+        const oy = (viewport.height + hudTop - hudBottom) / 2 - y * zoom + amplitude * Math.sin(time * 0.071 + 4.1);
+        // Like specialPrelude, compose about the caster's projected stand AFTER solving
+        // the wide camera. The cinematic never feeds back into follow or the combat fit.
+        const shot = landscapeRelay && !reducedMotion ? performanceFocus : null;
+        let weight = shot?.weight ?? 0;
+        let anchorX = (shot?.x ?? 0) * weight, anchorY = (shot?.y ?? 0) * weight;
+        if (heldEvolution && heldEvolution.cue !== shot?.cue) {
+          evolutionTail = { ...heldEvolution, elapsed: 0 };
+          heldEvolution = null;
+        }
+        if (evolutionTail) {
+          evolutionTail.elapsed += Math.max(0, dtMs);
+          const tail = evolutionTail.weight * (1 - smoothStep(evolutionTail.elapsed / 360)) * (1 - weight);
+          anchorX += evolutionTail.x * tail;
+          anchorY += evolutionTail.y * tail;
+          weight += tail;
+          if (evolutionTail.elapsed >= 360) evolutionTail = null;
+        }
+        let totalZoom = zoom, screenX = ox, screenY = oy;
+        if (weight > 0) {
+          const shotView = battleFocusViewport({ width: viewport.width, height: viewport.height,
+            anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
+            zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
+          let share = 1;
+          const handback = shot?.handback ?? 1;
+          if (handback > 0) {
+            // The wide view already fits both bodies. Keep a little breathing room before
+            // returning control, even on an empty field; also protect any active tell.
+            const pad = 12 / zoom;
+            const bounds = danger ?? {
+              left: Math.min(target.x, other.x) - 44 - pad, right: Math.max(target.x, other.x) + 44 + pad,
+              top: topOfBodies - pad, bottom: Math.max(target.y, other.y) + 24 + pad
+            };
+            const safe = clamp(Math.min(
+              safeAxisShare(ox + zoom * bounds.left, ox + zoom * bounds.right, shotView.zoom, shotView.x, viewport.width),
+              safeAxisShare(oy + zoom * bounds.top, oy + zoom * bounds.bottom, shotView.zoom, shotView.y, viewport.height)
+            ), 0, 1);
+            share -= (1 - safe) * handback;
+          }
+          const scale = 1 + (shotView.zoom - 1) * share;
+          totalZoom *= scale;
+          screenX = ox * scale + shotView.x * share;
+          screenY = oy * scale + shotView.y * share;
+          if (shot?.evolution) {
+            heldEvolution = { cue: shot.cue, x: anchorX / weight, y: anchorY / weight, weight: weight * share };
+          }
+        }
+        return { zoom: totalZoom, x: screenX, y: screenY, centerX: (viewport.width / 2 - screenX) / totalZoom,
+          centerY: (viewport.height / 2 - screenY) / totalZoom, halfW: viewport.width / (2 * totalZoom),
+          halfH: viewport.height / (2 * totalZoom), trauma };
+      }
+      const banded = hudTop + hudBottom + hudLeft + hudRight > 0;
       const dtSec = Math.max(0, dtMs) / 1000;
       time += Math.max(0, dtMs);
       if (boostTimer > 0) {
@@ -53,21 +217,33 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // HUD chrome takes ~150 px at the top and ~90 px at the bottom; leave room for both bodies.
         const dx = Math.abs(opponent.x - target.x), dy = Math.abs(opponent.y - target.y);
         const padX = spectator ? 440 : 320, padY = spectator ? 320 : 240;
-        const fit = Math.min(viewport.width / (dx + padX), (viewport.height - (spectator ? 190 : 250)) / (dy + padY));
+        const fit = Math.min((banded ? Math.max(160, viewport.width - hudLeft - hudRight) : viewport.width) / (dx + padX), (banded ? Math.max(120, viewport.height - hudTop - hudBottom - 40) : viewport.height - (spectator ? 190 : 250)) / (dy + padY));
         wanted = clamp(Math.min(wanted, fit), Math.max(0.42, base * 0.42), wanted);
         // Centre the pair in the band between the top HUD (rival bar) and the bottom kit bar.
         const z = zoom ?? wanted;
         const bias = spectator ? 0.5 : 0.42;
         const yOff = spectator ? 30 : 55;
         focusX = target.x + (opponent.x - target.x) * bias; focusY = target.y + (opponent.y - target.y) * bias - yOff / z - clamp(lift, 0, 260) * 0.52; // tall sprites (the champion) clear the rival bar
-      }
+        // With HUD insets the centre of the free band replaces the fixed offset.
+        if (banded) { focusY += (yOff + (hudBottom - hudTop) / 2) / z; focusX += ((hudRight - hudLeft) / 2) / z; }
+      } else if (banded) { focusY += ((hudBottom - hudTop) / 2) / (zoom ?? wanted); focusX += ((hudRight - hudLeft) / 2) / (zoom ?? wanted); }
       if (boostTimer > 0 && boostScale > 1) {
         const env = Math.sin(clamp(boostTimer / boostDuration, 0, 1) * Math.PI * 0.5);
         wanted *= 1 + (boostScale - 1) * env;
       }
+      if (overview) {
+        // The whole arena in the free band (no wider than the art can fill when the view must be covered).
+        const art = artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight };
+        const bandW = Math.max(160, viewport.width - hudLeft - hudRight), bandH = Math.max(120, viewport.height - hudTop - hudBottom);
+        wanted = Math.min(bandW / art.width, bandH / art.height);
+        focusX = art.x + art.width / 2 + ((hudRight - hudLeft) / 2) / wanted;
+        focusY = art.y + art.height / 2 + ((hudBottom - hudTop) / 2) / wanted;
+        settle = SETTLE_SECONDS;
+      } else if (settle > 0) settle = Math.max(0, settle - dtSec);
+      const easing = settle > 0 && !overview;
       if(cover)wanted=Math.max(wanted,viewport.width/worldWidth,viewport.height/worldHeight);
       if (zoom === null) zoom = wanted;
-      else zoom += (wanted - zoom) * battleFxApproach(dtMs, reducedMotion ? 1400 : (boostTimer > 0 ? 220 : 520));
+      else zoom += (wanted - zoom) * battleFxApproach(dtMs, reducedMotion ? 1400 : easing ? 900 : (boostTimer > 0 ? 220 : 520));
       if(cover)zoom=Math.max(zoom,viewport.width/worldWidth,viewport.height/worldHeight);
       const look = (reducedMotion ? 0.18 : 0.34) * (spectator ? 0.2 : opponent ? 0.45 : 1);
       let lx = clamp(velocity.x * look, -170, 170), ly = clamp(velocity.y * look, -130, 130);
@@ -76,19 +252,21 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         lx += clamp((aim.x - target.x) * aimWeight, -110, 110);
         ly += clamp((aim.y - target.y) * aimWeight, -90, 90);
       }
-      const k = battleFxApproach(dtMs, reducedMotion ? 260 : 140);
+      const k = battleFxApproach(dtMs, reducedMotion ? 260 : overview || easing ? 420 : 140);
+      if (overview) { lx = ly = 0; }
       x += (focusX + lx - x) * k; y += (focusY + ly - y) * k;
       const halfW = viewport.width / (2 * zoom), halfH = viewport.height / (2 * zoom);
       // Keep the player well inside the frame even when the follow lags a dash (spectator frames both sides neutrally).
-      if (!spectator || !opponent) {
+      if ((!spectator || !opponent) && !overview && !easing) {
         const boxW = halfW * 0.62, boxH = halfH * 0.58;
         x = clamp(x, target.x - boxW, target.x + boxW); y = clamp(y, target.y - boxH, target.y + boxH);
       }
-      const placed = battleFxClampCentre({ cx: x, cy: y, halfW, halfH, art: artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight } });
+      const placed = battleFxClampCentre({ cx: x, cy: y, halfW, halfH, art: artBounds ?? { x: 0, y: 0, width: worldWidth, height: worldHeight },
+        ...(banded ? { over: { left: 0, right: 0, top: hudTop / zoom, bottom: hudBottom / zoom } } : {}) });
       x = placed.x; y = placed.y;
       // In a duel the bottom kit bar must never cover the player at the arena's south
       // edge: past the floor clamp, nudge the view down just enough (at most the bar).
-      if (opponent && !cover && !spectator) y = Math.min(placed.y + 110 / zoom, Math.max(y, target.y - (halfH - 110 / zoom)));
+      if (opponent && !cover && !spectator && !banded) y = Math.min(placed.y + 110 / zoom, Math.max(y, target.y - (halfH - 110 / zoom)));
       trauma = Math.max(0, trauma - (dtMs / 1000) * 1.6);
       const amplitude = shakeEnabled ? Math.min(viewport.width, viewport.height) * 0.018 * trauma * trauma : 0;
       const sx = amplitude * Math.sin(time * 0.047 + 1.3), sy = amplitude * Math.sin(time * 0.071 + 4.1);

@@ -1,0 +1,623 @@
+// World map survival: one visit to the mode, from the partner pick to leaving (batch 1, 2026-11-30).
+//
+// It owns what lasts across zones: the trip's world and route (worldRun), the fog of every zone
+// visited this trip, the HUD, the controls (WASD or arrows, and a stick under the left thumb), the
+// overview map, and the curtain that hides a zone change. Each zone is a worldZoneScene over the
+// hunt map; its battle comes from createZoneBattle (batch 2 replaces the placeholder).
+// One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
+
+import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
+import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
+import { createWorldGlobe } from './worldGlobe.js';
+import { createWorldRun } from './worldRun.js';
+import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
+import { createWorldFog } from './worldFog.js';
+import { mountZoneScene } from './worldZoneScene.js';
+import { createZoneBattle as fieldBattle } from './worldBattle.js';
+import { createWorldBattleFx } from './worldBattleFx.js';
+import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
+import { uiText as T } from '../text/uiText.js';
+import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
+import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
+import { mountWorldHud } from './worldHud.js';
+import { mountWorldBoonPick } from './worldBoonPick.js';
+import { mountWorldEventHud } from './worldEventHud.js';
+import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
+
+// Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
+// Batch 2 owns the real entry rules; this keeps eggs and babies off the pick for now.
+const FIGHTING_SPECIES = new Set(RELAY_ROSTER.map(entry => entry.speciesId));
+
+// Controls (Owner 2026-12-01, through batch 2): the player walks, dodges and picks the fight; the partner
+// fights by itself. 「手機版先做兩個指令＋一個閃避鍵」: tap an enemy (focus), recall, dodge. No strategy key
+// (「不要讓玩家站著發號施令」); the battle keeps its default.
+const DODGE_GLYPH = 'assets/production/ui/battle-glyphs-r1/skill_haste_64.webp', RECALL_GLYPH = 'assets/production/ui/battle-glyphs-r1/skill_guard_64.webp';
+const FALLBACK_SPECIES = Object.freeze({ PARTNER: 'species-034', MINION: 'species-061', ELITE: 'species-064', BOSS: 'species-187' });
+const CURTAIN_MS = 320;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+async function loadExpansions() {
+  return (await import('../../data/championship/catalogs/hunt-art-expansions-20261023.json', { with: { type: 'json' } })).default;
+}
+
+// A stand-in tamer until the tamer selection batch supplies the player's own (app.getTamerAvatar).
+function placeholderTamer(PIXI) {
+  const canvas = document.createElement('canvas'); canvas.width = 18; canvas.height = 26;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1c2a3a'; ctx.fillRect(5, 10, 8, 10); ctx.fillRect(5, 20, 3, 6); ctx.fillRect(10, 20, 3, 6);
+  ctx.fillStyle = '#ffd9a8'; ctx.fillRect(5, 3, 8, 7);
+  ctx.fillStyle = '#e8483a'; ctx.fillRect(4, 1, 10, 3); ctx.fillRect(12, 3, 4, 1);
+  ctx.fillStyle = '#3fd0ff'; ctx.fillRect(5, 12, 8, 2);
+  const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'nearest';
+  return { D: [texture, texture, texture], L: [texture, texture, texture], R: [texture, texture, texture], U: [texture, texture, texture], owned: [texture] };
+}
+
+/**
+ * A walking sheet: rows face down / left / right / up, three columns (the middle one stands).
+ * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px.
+ */
+async function loadTamerSheet(PIXI, avatar) {
+  const image = new Image(); image.src = avatar.url; await image.decode();
+  const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
+  const frames = { owned: [] };
+  ['D', 'L', 'R', 'U'].forEach((direction, row) => {
+    frames[direction] = [0, 1, 2].map(column => {
+      const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(image, originX + column * w, originY + row * h, w, h, 0, 0, w, h);
+      const texture = PIXI.Texture.from(canvas); texture.source.scaleMode = 'nearest';
+      frames.owned.push(texture);
+      return texture;
+    });
+  });
+  return frames;
+}
+
+const ensureStyles = (() => {
+  let loaded = null;
+  return () => loaded ??= new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = new URL('./worldMap.css', import.meta.url).href;
+    link.onload = () => resolve(); link.onerror = () => reject(new Error('WORLD_MAP_STYLES'));
+    document.head.append(link);
+  });
+})();
+
+/**
+ * ensureStage(host, signal) -> the shared Pixi stage, attached to host.
+ * candidates(): [{ instanceId, speciesId, name }] the partners the player may take.
+ * tamerAvatar: a walking sheet (see loadTamerSheet) or null for the stand-in.
+ * createZoneBattle: batch 2's battle factory; the placeholder until then.
+ */
+export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
+  tamerAvatar = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
+  await ensureStyles();
+  const lifetime = new AbortController(), { signal } = lifetime;
+  const root = document.createElement('section');
+  root.className = 'wm-root';
+  root.setAttribute('aria-label', T('大地圖'));
+  root.innerHTML = `
+    <div class="wm-stage"></div>
+    <div class="wm-hud" hidden>
+      <div class="wm-danger"><b data-danger></b><i><s></s></i></div>
+      <div class="wm-corner">
+        <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
+        <span class="wm-zone-name" data-zone></span>
+        <span class="wm-coins">◆ <span data-coins>0</span></span>
+        <span class="wm-banked" hidden>${T('已存入')} ◆ <span data-banked>0</span></span>
+      </div>
+      <div class="wm-actions">
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--recall" data-action="recall" title="Q"><img alt="" src="${RECALL_GLYPH}"><span>${T('召回')}</span></button>
+        <button type="button" class="cm-arcade-key wm-btn wm-btn--dodge" data-action="dodge" title="Space"><img alt="" src="${DODGE_GLYPH}"><span>${T('閃避')}</span></button>
+      </div>
+      <button type="button" class="cm-arcade-key wm-btn wm-btn--leave" data-action="leave" aria-label="${T('離開')}">✕</button>
+      <div class="wm-stick" hidden><span></span></div>
+      <div class="wm-warn" hidden></div>
+      <div class="wm-extract" hidden>
+        <b data-extract-text></b>
+        <div class="wm-extract__keys">
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--bank" data-action="bank">${T('存入')}</button>
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="extract">${T('撤離')}</button>
+        </div>
+      </div>
+    </div>
+    <div class="wm-pick">
+      <h2>${T('帶誰出發')}</h2>
+      <div class="wm-pick__list"></div>
+      <div class="wm-pick__foot"><button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="leave">${T('返回')}</button></div>
+    </div>
+    <div class="wm-overview" hidden>
+      <canvas class="wm-overview__map" width="640" height="800"></canvas>
+      <div class="wm-overview__legend"><i class="wm-key wm-key--here"></i>${T('這裡')} <i class="wm-key wm-key--boss"></i>${T('王')} <i class="wm-key wm-key--exit"></i>${T('撤離點')}</div>
+      <button type="button" class="cm-arcade-key wm-btn" data-action="close-overview">${T('返回')}</button>
+    </div>
+    <div class="wm-curtain" aria-hidden="true"><b></b></div>
+    <div class="wm-end" hidden><b></b><button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave">${T('返回')}</button></div>
+    <div class="wm-loading" hidden>${T('載入中…')}</div>`;
+  parent.append(root);
+  const pick = selector => root.querySelector(selector);
+  const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
+  // Supplies, the card hand, the trip level and the news lines (worldHud.js).
+  const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+  // Pick one boon of three (batch 3's roguelike rules); the fight waits while the player chooses.
+  // Map events (batch 3's worldEvents.js): the action key, the merchant's stall, the trial warning.
+  const eventHud = mountWorldEventHud({ hud, battle: () => battle, signal });
+  const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+  let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
+  // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
+  let loadout = {}, tripId = null, settled = false;
+  // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
+  function settleTrip(result, summary = null) {
+    // A soak (?worldSoak=1) is a measurement with a tamer that cannot fall: it never pays into the save.
+    if (soak) return;
+    if (settled || !battle || !run) return;
+    settled = true;
+    try { onTripEnd({ result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId }); }
+    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); }
+  }
+  const fogs = new Map(), terrains = new Map(), bundles = new Map();
+  let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
+  // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
+  const ticks = (frames, ms = 0) => new Promise(resolve => {
+    if (!stage) { resolve(); return; }
+    let count = 0, elapsed = 0;
+    const step = ticker => { count++; elapsed += ticker.deltaMS; if (count >= frames && elapsed >= ms) { stage.app.ticker.remove(step); resolve(); } };
+    stage.app.ticker.add(step);
+  });
+
+  async function close() {
+    if (closed) return; closed = true;
+    settleTrip('ABANDONED');
+    lifetime.abort();
+    if (stage) stage.app.ticker.remove(tick);
+    removeInput();
+    scene?.dispose(); scene = null;
+    zoneLife?.end(); zoneLife = null;
+    globe?.dispose(); globe = null;
+    for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
+    for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
+    fodderSheets.clear();
+    for (const [slot] of portraitSlots) clearActionPortrait(slot);
+    root.remove();
+    onExit();
+  }
+
+  // ---- Partner pick ------------------------------------------------------------------------
+  const list = pick('.wm-pick__list'), portraitSlots = [];
+  const choices = candidates().filter(entry => FIGHTING_SPECIES.has(entry?.speciesId));
+  if (!choices.length) choices.push({ instanceId: null, speciesId: FALLBACK_SPECIES.PARTNER, name: T('借用搭檔') });
+  for (const entry of choices) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'wm-pick__card';
+    button.dataset.instanceId = entry.instanceId ?? '';
+    // The partner stands in its own action animation, never the Dex illustration (Owner 2026-11-12).
+    button.innerHTML = '<span class="wm-pick__body"></span><b></b>';
+    button.querySelector('b').textContent = entry.name ?? entry.speciesId;
+    portraitSlots.push([button.querySelector('.wm-pick__body'), entry.speciesId]);
+    button.addEventListener('click', () => { if (!busy) void begin(entry); }, { signal });
+    list.append(button);
+  }
+  // Fitted after the cards are in the page: a box measured while detached reads 0 x 0, and the body
+  // then lands too big or too small. Every partner fills its own box the same way (actionPortraitFit).
+  for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
+
+  // ---- Art ----------------------------------------------------------------------------------
+  // Each character's art has its own lifetime: released when no zone needs it any more (a trip of
+  // sixteen zones would otherwise keep every species it ever met: batch 2's soak, 166 files). Aborting
+  // its signal also unloads its scoped textures; the trip's own signal ends them all.
+  const bundleLives = new Map(), partnerSpecies = new Set();
+  function linkedLife() {
+    const life = new AbortController(), stop = () => life.abort();
+    signal.addEventListener('abort', stop, { once: true });
+    return { life, end() { signal.removeEventListener('abort', stop); life.abort(); } };
+  }
+  async function bundleFor(speciesId) {
+    if (bundles.has(speciesId)) return bundles.get(speciesId);
+    const art = dataArenaArtRecord(speciesId);
+    if (!art) return null;
+    const owner = linkedLife();
+    try {
+      const bundle = await loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal });
+      bundles.set(speciesId, bundle); bundleLives.set(speciesId, owner);
+      return bundle;
+    } catch (error) { owner.end(); throw error; }
+  }
+  function releaseBundle(speciesId) {
+    try { bundles.get(speciesId)?.dispose?.(); } catch (error) { console.warn('WORLD_MAP_BUNDLE_RELEASE', error); }
+    bundles.delete(speciesId);
+    bundleLives.get(speciesId)?.end(); bundleLives.delete(speciesId);
+  }
+  /** Keep the partner (every form it has taken), the stand-ins, and what this zone's bodies wear. */
+  function releaseUnusedBundles() {
+    const keep = new Set([...partnerSpecies, ...Object.values(FALLBACK_SPECIES)]);
+    for (const unit of [battle.state.partner, ...battle.state.enemies]) if (!fodderOf(unit)) keep.add(speciesOf(unit));
+    for (const speciesId of [...bundles.keys()]) if (!keep.has(speciesId)) releaseBundle(speciesId);
+  }
+  // The battle's own species wins (a burst form changes it); the pick is the fallback for the partner.
+  const speciesOf = unit => unit.speciesId ?? (unit.kind === 'PARTNER' ? partner.speciesId : FALLBACK_SPECIES[unit.kind] ?? null);
+  // Fodder minions (worldFodderArt.js): plain CC0 sheets instead of a partner's bundle, per zone.
+  const fodderSheets = new Map(), fodderFacings = new Map(), fodderSkins = new Map();
+  let zoneMapId = null;
+  // One skin per minion species, per zone, kept for the whole trip (worldFodderArt.js).
+  const fodderOf = unit => { if (!fodderSkins.has(zoneMapId)) fodderSkins.set(zoneMapId, createFodderSkins(zoneMapId, run?.world.seed ?? 1)); return fodderSkins.get(zoneMapId).of(unit); };
+  async function preloadBodies() {
+    const units = [battle.state.partner, ...battle.state.enemies];
+    const skins = new Set(units.map(fodderOf).filter(Boolean));
+    for (const key of skins) if (!fodderSheets.has(key)) fodderSheets.set(key, await loadFodderSheet(PIXI, key));
+    partnerSpecies.add(speciesOf(battle.state.partner));
+    const wanted = new Set(units.filter(unit => !fodderOf(unit)).map(speciesOf).filter(Boolean));
+    for (const speciesId of wanted) await bundleFor(speciesId);
+  }
+  const art = {
+    speciesOf,
+    ready: unit => bundles.has(speciesOf(unit)),
+    bodyOf(unit) {
+      if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER' || fodderSheets.has(fodderOf(unit))) return null;
+      const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
+      if (!bundle) return null;
+      const actor = bundle.createActor({ side: 'main', animation: 0, reducedMotion: false });
+      return { actor, sprite: actor.sprite };
+    },
+    sheetHeight: unit => (fodderOf(unit) ? 30 : null),
+    sheetPose: (unit, time) => (fodderOf(unit) ? fodderAttackPose(unit, time) : null),
+    sheetTexture(unit, time) {
+      const skin = fodderOf(unit), sheet = skin ? fodderSheets.get(skin) : null;
+      if (sheet) {
+        const facing = fodderFacing(unit, fodderFacings.get(unit.id) ?? 'D');
+        fodderFacings.set(unit.id, facing);
+        return sheet[facing][fodderRow(unit, time)];
+      }
+      const moving = Math.hypot(unit.vx ?? 0, unit.vy ?? 0) > 4;
+      if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
+      return tamer[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
+    }
+  };
+
+  // ---- Zones --------------------------------------------------------------------------------
+  const terrainOf = zone => {
+    if (!terrains.has(zone.mapId)) terrains.set(zone.mapId, createWorldZoneTerrain(expansions.environments[zone.fieldId]));
+    return terrains.get(zone.mapId);
+  };
+  const fogOf = zone => { if (!fogs.has(zone.mapId)) fogs.set(zone.mapId, createWorldFog()); return fogs.get(zone.mapId); };
+  // A roomy spot near the middle of the start zone, away from every pack.
+  function startPoint(zone) {
+    const ground = terrainOf(zone), packs = zone.spawns?.packs ?? [];
+    let best = null, score = -Infinity;
+    for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
+      const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
+      if (!ground.fits(x, y, 24)) continue;
+      const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
+      const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;
+      if (value > score) { score = value; best = { x, y }; }
+    }
+    return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
+  }
+  async function enterZone(zone, entry, carry) {
+    fieldHud.reset(); boonPick.reset(); eventHud.reset();
+    zoneMapId = zone.mapId; fodderFacings.clear();
+    scene?.dispose(); scene = null;
+    // The zone's own signal: the map loader, its decoder and its fetches hang listeners on it, and
+    // ending it here takes them off (on the trip's signal they piled up, 2-5 a zone).
+    zoneLife?.end(); zoneLife = linkedLife();
+    // One frame for the GPU to let the old map go before the next one decodes (iPhone memory).
+    await ticks(1);
+    terrain = terrainOf(zone);
+    // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', ...(carry ? null : loadout) });
+    await preloadBodies();
+    signal.throwIfAborted();
+    releaseUnusedBundles();
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal: zoneLife.life.signal });
+    pick('[data-zone]').textContent = zoneName(zone.mapId);
+  }
+  async function curtainOver(text, work) {
+    busy = true;
+    curtain.querySelector('b').textContent = text;
+    curtain.classList.add('wm-curtain--shut');
+    await ticks(0, CURTAIN_MS);
+    try { await work(); } finally {
+      curtain.classList.remove('wm-curtain--shut');
+      busy = false;
+    }
+  }
+
+  async function begin(entry) {
+    busy = true;
+    pick('.wm-pick').hidden = true;
+    // The hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
+    // the loading, split open onto the first zone (worldGateFx.js).
+    const portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
+    try {
+      partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
+        profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
+        power: entry.instanceId ? powerOf(entry.instanceId) : 1, burst: entry.instanceId ? burstOf(entry.instanceId) : null };
+      stage = await ensureStage(stageHost, signal);
+      portal.progress(0.25);
+      expansions = await loadExpansions();
+      portal.progress(0.45);
+      tamer = tamerAvatar ? await loadTamerSheet(PIXI, tamerAvatar) : placeholderTamer(PIXI);
+      portal.progress(0.55);
+      // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
+      const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+      const world = buildTripWorld(expansions, { seed: tripSeed });
+      loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
+      run = createWorldRun(world, { startAt: startPoint });
+      // The mode's own globe (Owner 2026-12-01): between zones and for the overview. Without WebGL the
+      // hunt's gate carries zone changes and the flat overview stays.
+      try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
+      catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
+      fodderSkins.clear();
+      portal.progress(0.65);
+      await enterZone(run.zone, run.entry, null);
+      stage.app.ticker.add(tick);
+      hud.hidden = false;
+      bindInput();
+      void portal.open();
+    } catch (error) {
+      portal.dispose();
+      if (signal.aborted) return;
+      console.error('WORLD_MAP_OPEN_FAILED', error);
+      pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
+      pick('.wm-end').hidden = false;
+    } finally { busy = false; }
+  }
+
+  // ---- Input --------------------------------------------------------------------------------
+  const keys = new Set(), stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+  const stickView = pick('.wm-stick');
+  const onKey = event => {
+    if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
+    if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
+    // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
+    if (event.type === 'keydown' && !event.repeat && boonPick.key(key)) return;
+    // F: the map event the tamer stands at.
+    if (event.type === 'keydown' && !event.repeat && eventHud.key(key)) return;
+    // Space: dodge the way the keys point (or the last way walked); Q: recall the partner.
+    if (event.type === 'keydown' && key === ' ') { event.preventDefault(); if (!event.repeat) dodge(); return; }
+    if (event.type === 'keydown' && !event.repeat && key === 'q') { recall(); return; }
+    // Q R F: supplies; Z X C: cards, thrown at the mouse.
+    if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
+    if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+    event.preventDefault();
+    if (event.type === 'keydown') keys.add(key); else keys.delete(key);
+  };
+  const onPointerDown = event => {
+    if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    if (boonPick.open) return;
+    // A lifted card goes where the field is tapped.
+    if (fieldHud.tapField(event)) return;
+    const rect = root.getBoundingClientRect();
+    if (event.clientX - rect.left < rect.width * 0.5 && stick.id === null) {
+      stick.id = event.pointerId; stick.ox = event.clientX; stick.oy = event.clientY; stick.x = stick.y = 0;
+      stickView.hidden = false; stickView.style.left = `${event.clientX - rect.left}px`; stickView.style.top = `${event.clientY - rect.top}px`;
+      stickView.firstElementChild.style.transform = 'translate(-50%, -50%)';
+      return;
+    }
+    // A tap on an enemy makes it the partner's target; a tap on open ground clears it.
+    if (scene && battle) battle.focus(scene.enemyNear(scene.toWorld(event.clientX, event.clientY))?.id ?? null);
+  };
+  const onPointerMove = event => {
+    if (event.pointerType === 'mouse') fieldHud.pointAt(event.target === root || stageHost.contains(event.target) ? { x: event.clientX, y: event.clientY } : null);
+    if (event.pointerId !== stick.id) return;
+    const dx = event.clientX - stick.ox, dy = event.clientY - stick.oy, reach = 44, length = Math.hypot(dx, dy) || 1;
+    const pull = Math.min(reach, length);
+    stick.x = dx / length * pull / reach; stick.y = dy / length * pull / reach;
+    stickView.firstElementChild.style.transform = `translate(calc(-50% + ${stick.x * reach}px), calc(-50% + ${stick.y * reach}px))`;
+  };
+  const onPointerUp = event => { if (event.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; stickView.hidden = true; };
+  function bindInput() {
+    globalThis.addEventListener('keydown', onKey, { signal }); globalThis.addEventListener('keyup', onKey, { signal });
+    root.addEventListener('pointerdown', onPointerDown, { signal });
+    globalThis.addEventListener('pointermove', onPointerMove, { signal });
+    globalThis.addEventListener('pointerup', onPointerUp, { signal }); globalThis.addEventListener('pointercancel', onPointerUp, { signal });
+  }
+  function removeInput() { keys.clear(); stick.id = null; }
+  // QA soak (worldSoak.js) walks the tamer by itself.
+  let drive = null;
+  const inputVector = () => {
+    if (busy) return { x: 0, y: 0 };
+    if (drive) return drive;
+    let x = stick.x, y = stick.y;
+    if (keys.has('a') || keys.has('ArrowLeft')) x -= 1;
+    if (keys.has('d') || keys.has('ArrowRight')) x += 1;
+    if (keys.has('w') || keys.has('ArrowUp')) y -= 1;
+    if (keys.has('s') || keys.has('ArrowDown')) y += 1;
+    return { x: clamp(x, -1, 1), y: clamp(y, -1, 1) };
+  };
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    // Walking away mid-trip ends it like the hunt does: behind the gate, on a result (what is carried is lost).
+    if (action === 'leave') {
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
+      else if (!ending) void close();
+    }
+    else if (action === 'burst') battle?.burst?.();
+    else if (action === 'bank') battle?.bank?.();
+    else if (action === 'extract') battle?.leave?.();
+    else if (action === 'dodge') dodge();
+    else if (action === 'recall') recall();
+    else if (action === 'overview' && run) {
+      // The globe when there is one (drag to turn it); the flat grid sheet otherwise.
+      if (globe) { globe.update({ at: run.zone.mapId, been: run.visited(), marks: run.visited() }); globe.showOverview(); pick('.wm-overview').classList.add('wm-overview--globe'); }
+      else drawOverview();
+      pick('.wm-overview').hidden = false;
+    }
+    else if (action === 'close-overview') { pick('.wm-overview').hidden = true; pick('.wm-overview').classList.remove('wm-overview--globe'); globe?.hide(); }
+  }, { signal });
+
+  // ---- Overview map (Owner's reference: a grid of areas, each with its name) -------------------
+  function drawOverview() {
+    // The sheet takes the theme's own colours (ui/tokens.css), so it follows the arcade tone the player chose.
+    const css = getComputedStyle(root), tone = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    const ink = tone('--ax-ink', '#14141f'), ink2 = tone('--ax-ink-2', '#2a2a3d'), paper = tone('--ax-paper', '#fff8e7'), paper2 = tone('--ax-paper-2', '#f3e6c4');
+    const yellow = tone('--ax-yellow', '#ffd23f'), red = tone('--ax-red', '#ff4d5e'), green = tone('--ax-green', '#3ddc84'), font = tone('--font-ui', 'system-ui');
+    const canvas = pick('.wm-overview__map'), ctx = canvas.getContext('2d'), { cols, rows } = run.world.layout.grid;
+    const cell = Math.min((canvas.width - 40) / cols, (canvas.height - 40) / rows), ox = (canvas.width - cell * cols) / 2, oy = (canvas.height - cell * rows) / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const visited = new Set(run.visited()), center = zone => [ox + (zone.cell[0] + 0.5) * cell, oy + (zone.cell[1] + 0.5) * cell];
+    // Roads between joined zones: an ink line under a yellow one.
+    for (const [width, color] of [[12, ink], [6, yellow]]) {
+      ctx.lineWidth = width; ctx.strokeStyle = color; ctx.lineCap = 'round';
+      for (const zone of run.world.zones) for (const exit of zone.exits) {
+        const other = run.zoneOf(exit.toMap); if (!other || other.mapId < zone.mapId) continue;
+        ctx.beginPath(); ctx.moveTo(...center(zone)); ctx.lineTo(...center(other)); ctx.stroke();
+      }
+    }
+    for (const zone of run.world.zones) {
+      const x = ox + zone.cell[0] * cell + 8, y = oy + zone.cell[1] * cell + 8, size = cell - 16, seen = visited.has(zone.mapId), here = zone === run.zone;
+      // A paper card with an ink outline and a hard slab; unvisited zones are dark slabs.
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x, y + 6, size, size, 16); ctx.fill();
+      ctx.fillStyle = here ? yellow : seen ? paper : ink2; ctx.strokeStyle = ink; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(x, y, size, size, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = seen || here ? ink : paper2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.round(cell * 0.15)}px ${font}`;
+      ctx.fillText(seen ? zoneName(zone.mapId) : '?', x + size / 2, y + size * 0.44);
+      ctx.font = `900 ${Math.round(cell * 0.11)}px ${font}`;
+      ctx.fillText(T('難度 {n}', { n: zone.tier }), x + size / 2, y + size * 0.74);
+      if (zone.spawns.boss) { ctx.fillStyle = red; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); const bx = x + 20, by = y + 20;
+        ctx.moveTo(bx, by - 12); ctx.lineTo(bx + 12, by); ctx.lineTo(bx, by + 12); ctx.lineTo(bx - 12, by); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      if (zone.spawns.extraction) { ctx.fillStyle = green; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + size - 20, y + 20, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      if (here) {
+        const tx = x + battle.state.tamer.x / WORLD_ZONE_SIZE * size, ty = y + battle.state.tamer.y / WORLD_ZONE_SIZE * size;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+
+  // A coin or item reaching the tamer: the counter jumps and chimes (the game's own cm-fx sound),
+  // at most a few times a second however many coins arrive together.
+  let chimeAt = 0;
+  function collected() {
+    const counter = pick('.wm-coins');
+    counter.classList.remove('wm-coins--pop'); void counter.offsetWidth; counter.classList.add('wm-coins--pop');
+    const now = performance.now();
+    if (now - chimeAt < 140) return;
+    chimeAt = now;
+    try { counter.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'purchase' } })); } catch { /* sound is optional */ }
+  }
+
+  // ---- Dodge and recall ----------------------------------------------------------------------
+  const RECALL_SECONDS = 8;
+  let dodgeTotal = 2.2;
+  const shakeKey = key => { key.classList.remove('wm-shake'); void key.offsetWidth; key.classList.add('wm-shake'); };
+  const cueKey = (key, kind) => { try { key.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } })); } catch { /* sound is optional */ } };
+  function dodge() {
+    if (!battle || busy) return;
+    const way = inputVector(), key = pick('[data-action="dodge"]');
+    if (battle.dodge(way.x, way.y)) cueKey(key, 'snap');
+    // Cooling down: say so here. A wall in the way says so through DODGE_BLOCKED in the frame.
+    else if (battle.state.time < (battle.state.dodgeReadyAt ?? 0)) { shakeKey(key); cueKey(key, 'denied'); }
+  }
+  function recall() {
+    if (!battle || busy) return;
+    const key = pick('[data-action="recall"]');
+    if (battle.recall()) cueKey(key, 'toggle'); else { shakeKey(key); cueKey(key, 'denied'); }
+  }
+
+  // ---- The frame ----------------------------------------------------------------------------
+  let hudClock = 0, warnUntil = 0;
+  async function crossTo(step) {
+    if (step.type === 'WARP') {
+      await curtainOver('', async () => { battle.place(step.at.x, step.at.y); run.warped(); });
+      return;
+    }
+    const carry = battle.carryOut();
+    // Between zones: the field pulls back into the mode's globe, a light runs along this trip's path to the
+    // next zone while it loads, and the view zooms into it (worldGlobe.js). Without a globe: the hunt's gate.
+    busy = true;
+    const from = run.zone.mapId, work = async () => {
+      const { zone, entry } = run.cross(step.exit);
+      await enterZone(zone, entry, carry);
+    };
+    try {
+      if (globe) {
+        globe.update({ at: from, been: run.visited(), marks: run.visited() });
+        await globe.hop({ from, to: step.exit.toMap, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+      } else await crossWorldGate(`→ ${zoneName(step.exit.toMap)}`, work);
+    } finally { busy = false; }
+  }
+  // The way out (the hunt's end gate): it closes, its plate is the trip's result, and the mode leaves behind it.
+  let ending = false;
+  function endTrip(result, summary) {
+    if (ending) return;
+    ending = true; busy = true;
+    void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
+  }
+  function tick(ticker) {
+    if (closed || busy || !battle || !scene) return;
+    const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
+    if (!pick('.wm-overview').hidden) return;  // the overview pauses the trip
+    battle.step(dt, inputVector());
+    const events = battle.takeEvents();
+    for (const event of events) {
+      if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
+      else if (event.type === 'RUN_END') {
+        settleTrip(event.result, event.summary);
+        // What the player takes home, or what the fall cost, on the hunt's closed gate.
+        endTrip(event.result, event.summary);
+      } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') void preloadBodies();
+      else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
+      else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
+    }
+    if (warnUntil && state.time > warnUntil) { warnUntil = 0; pick('.wm-warn').hidden = true; hud.classList.remove('wm-hud--alarm'); }
+    scene.frame(dt, events);
+    fieldHud.frame(state, events, dt);
+    boonPick.frame(state);
+    eventHud.frame(state, events);
+    if (state.status === 'RUNNING') {
+      const step = run.check(state.tamer.x, state.tamer.y);
+      if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+    }
+    hudClock -= dt;
+    if (hudClock > 0) return;
+    hudClock = 0.1;
+    pick('[data-danger]').textContent = T('危險 {n}', { n: state.danger }); pick('.wm-danger s').style.width = `${state.dangerProgress * 100}%`;
+    pick('[data-coins]').textContent = state.coins;
+    // Dodge: a sweep empties as the key cools down. Recall: a ring runs down while the partner is called back.
+    const dodgeKey = pick('[data-action="dodge"]'), dodgeLeft = Math.max(0, (state.dodgeReadyAt ?? 0) - state.time);
+    dodgeKey.style.setProperty('--cd', String(dodgeTotal > 0 ? Math.min(1, dodgeLeft / dodgeTotal) : 0));
+    dodgeKey.classList.toggle('wm-btn--wait', dodgeLeft > 0);
+    const recallKey = pick('[data-action="recall"]'), recallLeft = Math.max(0, (state.recallUntil ?? 0) - state.time);
+    recallKey.style.setProperty('--fill', String(Math.min(1, recallLeft / RECALL_SECONDS)));
+    recallKey.dataset.on = String(recallLeft > 0);
+    recallKey.disabled = !(state.partner.hp > 0);
+    const burst = state.burst, burstKey = pick('[data-action="burst"]');
+    burstKey.hidden = !burst?.available;
+    if (burst?.available) {
+      burstKey.style.setProperty('--fill', String(Math.min(1, (burst.gauge ?? 0) / (burst.max || 1))));
+      burstKey.dataset.phase = burst.phase ?? 'NONE'; burstKey.disabled = burst.phase !== 'READY';
+    }
+    const out = state.extraction, panel = pick('.wm-extract');
+    panel.hidden = !out?.open;
+    if (out?.open) pick('[data-extract-text]').textContent = T('帶在身上 ◆{n}', { n: state.coins });
+    pick('[data-banked]').textContent = state.banked?.coins ?? 0;
+    pick('.wm-banked').hidden = !(state.banked?.coins > 0);
+    scene.drawMinimap(pick('.wm-minimap').getContext('2d'));
+  }
+
+  const session = Object.freeze({
+    close,
+    /** QA and tests: read-only views of the trip. */
+    get run() { return run; },
+    get battle() { return battle; },
+    get scene() { return scene; },
+    get busy() { return busy; },
+    get stage() { return stage; },
+    /** QA soak only: a steady move instead of the keys and stick, or null. */
+    setDrive(vector) { drive = vector ? { x: clamp(vector.x, -1, 1), y: clamp(vector.y, -1, 1) } : null; },
+    start: entry => begin(entry ?? choices[0])
+  });
+  // ?worldSoak=1: the phone check runs by itself (worldSoak.js, loaded only then).
+  if (soak) void import('./worldSoak.js').then(async ({ runWorldSoak, worldSoakInterrupted, showWorldSoakReport }) => {
+    const cut = worldSoakInterrupted();
+    if (cut) showWorldSoakReport({ rows: [], verdict: { flat: null }, interrupted: cut });
+    await runWorldSoak({ session });
+  }).catch(error => { if (!signal.aborted) console.error('WORLD_SOAK_FAILED', error); });
+  return session;
+}

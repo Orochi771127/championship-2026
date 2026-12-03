@@ -879,11 +879,11 @@ test('arena scene construction rolls back owned resources and preserves the orig
   const calls = [];
   const root = { parent: { removeChild() { calls.push('remove'); } }, destroy(options) { assert.equal(options.texture, false); calls.push('root'); } };
   const error = new Error('mount marker failed');
-  const env = { createArenaMoveAtlas: () => ({ dispose() { calls.push('moveAtlas'); } }), T: { STANDS: 1 }, createDataArenaTextures: () => ({ destroy() { calls.push('textures'); } }), console };
+  const env = { createStarBacklights: () => ({ dispose() { calls.push('backlights'); } }), createArenaMoveAtlas: () => ({ dispose() { calls.push('moveAtlas'); } }), T: { STANDS: 1 }, createDataArenaTextures: () => ({ destroy() { calls.push('textures'); } }), console };
   arenaRunSource(functionSource, env);
   assert.throws(() => env.mountDataArenaScene({ stage: { PIXI: {}, createSceneRoot: () => root, markScene() { throw error; } },
     sim: { grid: { map: { rects: [] }, cols: 2, rows: 2, cell: 64 } }, cast: {} }), (actual) => actual === error);
-  assert.deepEqual(calls, ['remove', 'root', 'textures']);
+  assert.deepEqual(calls, ['remove', 'root', 'textures', 'backlights']);
 });
 test('arena scene failed ground bake releases render textures, root and canvas mark', () => {
   const source = arenaReadSource(new URL('../src/championship/presentation/dataArena/dataArenaPixiScene.js', import.meta.url), 'utf8');
@@ -902,12 +902,12 @@ test('arena scene failed ground bake releases render textures, root and canvas m
   const error = new Error('GPU bake failed');
   const PIXI = { Container: Display, Graphics, Sprite: Display, RenderTexture: { create: () => ({ destroy() { calls.push('renderTexture'); } }) }, Matrix: class { translate() { return this; } } };
   // The burst shell (2026-11-02) is created with the scene and released with it.
-  const env = { createArenaMoveAtlas: () => ({ dispose() { calls.push('moveAtlas'); } }), T: { STANDS: 1 }, createDataArenaTextures: () => ({ destroy() { calls.push('textures'); } }), createDataArenaCamera: () => ({}), console,
+  const env = { createStarBacklights: () => ({ dispose() { calls.push('backlights'); } }), createArenaMoveAtlas: () => ({ dispose() { calls.push('moveAtlas'); } }), T: { STANDS: 1 }, createDataArenaTextures: () => ({ destroy() { calls.push('textures'); } }), createDataArenaCamera: () => ({}), console,
     createBattleBurstShell: () => ({ update() { return null; }, retire() {}, dispose() { calls.push('burstShell'); } }) };
   arenaRunSource(functionSource, env);
   assert.throws(() => env.mountDataArenaScene({ stage: { PIXI, createSceneRoot: () => root, markScene: () => () => calls.push('unmark'), app: { renderer: { render() { throw error; } } } },
     sim: { getState: () => ({}), grid: { map: { rects: [], flammable: [], pylons: [], gates: [], beacons: [], playerSpawn: [0, 0], rivalSpawn: [1, 1] }, cols: 2, rows: 2, cell: 64 } }, cast: {} }), (actual) => actual === error);
-  assert.deepEqual(calls, ['renderTexture', 'moveAtlas', 'burstShell', 'unmark', 'remove', 'textures']);
+  assert.deepEqual(calls, ['renderTexture', 'moveAtlas', 'burstShell', 'unmark', 'remove', 'textures', 'backlights']);
 });
 
 test('pilot impacts retain the actual action, projectile or lunge, caster and recipient', () => {

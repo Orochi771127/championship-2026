@@ -191,6 +191,7 @@ try{
   assert.ok(Object.values(report.openingSkillAudit.firstKind1BySlot).every(e=>Number.isFinite(e.clock)&&Number.isFinite(e.activeSeconds)));
   report.openingSkillAudit.observed=Object.keys(report.openingSkillAudit.firstKind1BySlot).length>0;
   assert.ok(report.openingSkillAudit.observed,'selected six-actor fixture must expose a real first skill launch within the bounded observation window');
+  // BATTLE_PERSONALITY_20261201: a personality may only delay the first skill (5-8 s), never bring it before 300 ticks.
   assert.ok(Object.values(report.openingSkillAudit.firstKind1BySlot).every(e=>e.clock>=300),'opening eligibility is not earlier than 300 active ticks');
   const vfxEvents=await page.evaluate(()=>__qaRecoveryDiagnostics().events.filter(e=>e.stage==='first-vfx-render'));
   assert.deepEqual(vfxEvents.map(e=>e.phase),['start','done'],'first visible Three render must return without error');

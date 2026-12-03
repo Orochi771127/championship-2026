@@ -100,6 +100,35 @@ export function createHuntGateCurtain({ doc = globalThis.document, text = value 
         button.focus?.({ preventScroll: true });
       });
     },
+    /**
+     * Any mode's result on the closed gate (the world map's trip end, 2026-12-01): a kicker, one big
+     * number, its label, short notes and a continue key. The hunt keeps showEmptyResult above.
+     * Resolves when the player taps continue (or after `autoMs`, when given).
+     */
+    showResult({ kicker, count, countLabel = '', notes = [], button, tone = '', autoMs = 0 } = {}) {
+      if (disposed || !node) return Promise.resolve(false);
+      const plate = node.querySelector('.cm-hunt-gate__plate');
+      const card = el(doc, 'div', 'cm-hunt-gate__result');
+      if (tone) card.dataset.tone = tone;
+      card.append(el(doc, 'p', 'cm-hunt-gate__kicker', kicker), el(doc, 'p', 'cm-hunt-gate__count', String(count)));
+      if (countLabel) card.append(el(doc, 'p', 'cm-hunt-gate__count-label', countLabel));
+      for (const note of notes) if (note) card.append(el(doc, 'p', 'cm-hunt-gate__note', note));
+      const key = el(doc, 'button', 'cm-hunt-gate__continue cm-screen-primary', button);
+      key.type = 'button';
+      card.append(key);
+      plate.replaceChildren(card);
+      node.dataset.phase = 'result';
+      node.setAttribute('role', 'dialog');
+      node.setAttribute('aria-modal', 'true');
+      node.setAttribute('aria-label', kicker);
+      return new Promise(resolve => {
+        let timer = null;
+        const done = () => { view.clearTimeout(timer); key.removeEventListener('click', done); resolve(true); };
+        key.addEventListener('click', done);
+        if (autoMs > 0) timer = view.setTimeout(done, autoMs);
+        key.focus?.({ preventScroll: true });
+      });
+    },
     /** Split the orb and open the iris onto the next screen, then remove the gate. */
     async open() {
       if (!node) return;

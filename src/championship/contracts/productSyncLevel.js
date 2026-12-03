@@ -65,7 +65,7 @@ export const STAR_LEVEL_STEP = 10;
 /** Points that fill the meter from this star to the next. */
 export const STAR_POINTS_NEEDED = deepFreeze({ 1: 6, 2: 10, 3: 16, 4: 24 });
 /** Points one fodder pays: its own species by grade, or a lower stage of the base's line. */
-export const STAR_FODDER_POINTS = deepFreeze({ SAME_SPECIES: { S: 4, A: 3, B: 2, C: 2 }, SAME_SPECIES_DEFAULT: 2, LOWER_STAGE: 1 });
+export const STAR_FODDER_POINTS = deepFreeze({ SAME_SPECIES: { UR: 5, S: 4, A: 3, B: 2, C: 2 }, SAME_SPECIES_DEFAULT: 2, LOWER_STAGE: 1 });
 /** A fodder that had stars of its own hands over this share of the points it had gathered. */
 export const STAR_CARRIED_SHARE = 0.5;
 const starOfValue = (value) => (Number.isSafeInteger(value) ? Math.max(1, Math.min(STAR_MAX, value)) : 1);

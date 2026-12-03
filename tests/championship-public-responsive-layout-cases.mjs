@@ -93,9 +93,12 @@ test('Hunt result composition reaches desktop without inheriting compact viewpor
   assert.ok(!rule.includes('--cm-menu-viewport'));
   return rule;
  };
- assert.match(ruleFor('.cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__body'),/grid-template-areas: "portrait species" "portrait name" "portrait note" "roster roster" "release release"/);
- for(const [selector,area] of [['.cm-vs2-result__portrait-card','portrait'],['.cm-vs2-result__species','species'],['.cm-vs2-result__name','name'],['.cm-vs2-result__body > .cm-vs2-result__note','note'],['.cm-vs2-result__roster','roster'],['.cm-vs2-result__release','release']])
+ assert.match(ruleFor('.cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__body'),/grid-template-areas: "portrait species" "portrait name" "portrait note" "roster roster" "scavenged scavenged"/);
+ for(const [selector,area] of [['.cm-vs2-result__portrait-card','portrait'],['.cm-vs2-result__species','species'],['.cm-vs2-result__name','name'],['.cm-vs2-result__naming-hint','note'],['.cm-vs2-result__roster','roster'],['.cm-vs2-result__scavenged','scavenged']])
   assert.ok(ruleFor(selector).includes(`grid-area: ${area}`),selector);
+ // The picker is a separate overlay below the page header; its actions must not scroll with the choices.
+ assert.match(source('vs2Styles.css'), /[.]cm-vs2-result > [.]cm-vs2-result__release\s*\{[^}]*grid-area:\s*2 \/ 1 \/ -1 \/ -1;[^}]*grid-template-rows:\s*minmax\(0, 1fr\) auto;/);
+ assert.match(source('vs2Styles.css'), /[.]cm-vs2-result__choices \{[^}]*overflow-y:\s*auto;/);
  assert.match(ruleFor('.cm-vs2-result__body > .cm-vs2-evidence'),/grid-column: 1 \/ -1/);
  assert.match(ruleFor('.cm-vs2-result__body > *'),/min-width: 0; max-width: 100%; overflow-wrap: anywhere/);
 });

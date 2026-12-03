@@ -119,7 +119,7 @@ export function scale2xRgba(data, w, h) {
 /**
  * Data Arena (relay) conditions -> looks, strongest first:
  *   sleep (催眠 Zzz), frozen (冰凍), electrified (麻痺), poisoned (中毒),
- *   burning (燒傷), slowed (緩速).
+ *   burning (燒傷). Slowed (緩速) has no icon: the arena tints the body and mists its feet.
  */
 export function dataArenaStatusLook(body) {
   if (!body) return null;
@@ -128,7 +128,7 @@ export function dataArenaStatusLook(body) {
   if (body.paralyze > 0) return 'electrified';
   if (body.poison > 0) return 'poisoned';
   if (body.burn > 0) return 'burning';
-  if (body.slow > 0) return 'slowed';
+  // Slowed draws no icon here (Owner 2026-12-01): the arena scene tints the body frost blue and rings its feet with mist.
   return null;
 }
 

@@ -100,7 +100,8 @@ export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn) {
  * [player, rival] bodies; effects call back into the simulation so HP, TP,
  * cooldowns and dashes keep their single owner.
  */
-export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }) {
+// `superCore: false` (the 3v3 trial, which follows the reference: no field objective) keeps the super core dormant.
+export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, superCore: superCoreOn = true }) {
   const theme = RELAY_FIELD_THEMES[map.battleFieldId] ?? null;
   const R = RELAY_ARENA_RULES;
   const zones = (map.arenaZones ?? []).map(([c, r], id) => ({ id, x: (c + 0.5) * map.cell, y: (r + 0.5) * map.cell, radius: R.zoneRadius }));
@@ -108,6 +109,29 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }
   const coreY = ((SUPER_CORE_TARGET[1] ?? Math.floor(map.rows / 2)) + 0.5) * map.cell;
   const superCore = { x: coreX, y: coreY, radius: R.superCoreRadius, phase: 'DORMANT', remaining: 0, cycle: -1, claimed: false, channel: 0 };
   const state = { kind: theme?.event ?? null, phase: 'DORMANT', remaining: R.firstWarning, cycle: -1, claimed: [false, false], channel: [0, 0], zones, superCore };
+  // Both footprints are public only while the two fissures are visible. The centre lane stays open.
+  if (map.basaltPilot) state.fissures = [];
+  function warnShelves() {
+    state.fissures = [[16, 16], [34, 22]].filter(([c, r]) =>
+      [c, c + 1].every(x => grid.surfaceAt((x + 0.5) * map.cell, (r + 0.5) * map.cell) === 'GROUND')
+    ).map(([col, row]) => ({ col, row, x: (col + 1) * map.cell, y: (row + 0.5) * map.cell }));
+  }
+  function raiseShelves() {
+    const events = [];
+    for (const site of state.fissures) {
+      const occupied = bodies().some(b => {
+        if (!b || b.hp <= 0) return false;
+        const dx = Math.max(0, Math.abs(b.x - site.x) - map.cell);
+        const dy = Math.max(0, Math.abs(b.y - site.y) - map.cell / 2);
+        return Math.hypot(dx, dy) <= (b.radius ?? 24) + 3;
+      });
+      if (!occupied) grid.spawnTemporaryProp({ col: site.col, row: site.row, basaltShelf: true,
+        owner: 'arena-vent', material: 'BASALT', hp: RELAY_COVER_MATERIALS.BASALT.hp,
+        weak: RELAY_COVER_MATERIALS.BASALT.weak, ttl: 10, events });
+    }
+    state.fissures = [];
+    for (const event of events) emit(event);
+  }
   let phaseKey = '', pressured = -1, corePhaseKey = '';
   const zoneAt = (body) => zones.find(z => Math.hypot(body.x - z.x, body.y - z.y) <= z.radius) ?? null;
   const live = (body) => body && body.hp > 0;
@@ -132,6 +156,7 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }
     emit({ type: 'ARENA_CLAIM', kind: state.kind, team, x: zone.x, y: zone.y, amount });
   }
   function stepSuperCore(dt, roundTime) {
+    if (!superCoreOn) return;
     let activeCycle = -1, cPhase = 'DORMANT', cRem = 0;
     for (let i = 0; i < R.superCoreTimes.length; i++) {
       const t0 = R.superCoreTimes[i];
@@ -181,11 +206,13 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects }
     const key = `${cycle}:${state.phase}`;
     if (key !== phaseKey) {
       phaseKey = key;
+      if (map.basaltPilot && state.phase === 'WARNING') warnShelves();
       if (state.phase === 'WARNING') emit({ type: 'ARENA_WARNING', kind: state.kind, zones: zones.map(z => ({ x: z.x, y: z.y, radius: z.radius })) });
       if (state.phase === 'ACTIVE') emit({ type: 'ARENA_ACTIVE', kind: state.kind });
     }
+    if (state.phase !== 'WARNING' && state.phase !== 'ACTIVE' && map.basaltPilot) state.fissures = [];
     if (state.phase !== 'ACTIVE') { state.channel = [0, 0]; return; }
-    if (state.kind === 'VENT' && pressured !== cycle) { pressured = cycle; pressure(); }
+    if (state.kind === 'VENT' && pressured !== cycle) { pressured = cycle; pressure(); if (map.basaltPilot) raiseShelves(); }
     bodies().forEach((body, team) => {
       const zone = live(body) ? zoneAt(body) : null;
       if (!state.claimed[team] && zone && state.kind !== 'UPDRAFT' && useful(body, team)) {

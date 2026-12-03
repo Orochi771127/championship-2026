@@ -6,11 +6,53 @@ import {nativeRaisingHeadings} from "./nativeRaisingGround.js";
 import {BATTLE_CHARACTER_PROFILES,BATTLE_SPECIES_ENTITIES} from '../../data/championship/battleCharacterProfiles.js';
 const mul=(a,b)=>Number(BigInt.asIntN(32,(BigInt(a)*BigInt(b)+2048n)>>12n));
 const tile=p=>p.slice(0,2).map(n=>Math.trunc((n>>12)/8)||0);
+const ranchTile=p=>p.slice(0,2).map(n=>Math.floor(n/32768));
 export function nativeRaisingPeerStopDistanceQ12(peer){
   const cell=BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[peer.speciesIndex]]?.cells[0];
   return cell?Math.trunc((cell[2]-cell[0])/2)*3*4096:null;
 }
-export function stepNativeRaisingMovement(input,environment) {
+// Product-only local steering. Preserve the destination and existing animation
+// speed; a temporary lane choice never becomes a new exploration waypoint.
+function ranchYieldStep(input, ground, peers, delta) {
+  const [x,y]=input.positionQ12, speed=Math.hypot(...delta.slice(0,2));
+  if(!speed)return delta;
+  const nearby=[];
+  const radius=9*4096;
+  for(const peer of peers){
+    if(peer.poolSlot===input.poolSlot||peer.detached||!peer.positionQ12||peer.positionQ12[2]>0)continue;
+    const dx=peer.positionQ12[0]-x,dy=peer.positionQ12[1]-y;
+    if(dx*dx+dy*dy>=(radius+6*4096)**2)continue;
+    // Leave room to approach an assigned food station between resting residents.
+    // Moving peers and ordinary walks keep the full passing distance.
+    const closeToStation=input.hasFood && input.mode===0 && peer.state===1 &&
+      Math.hypot(peer.positionQ12[0]-input.destinationQ12[0],peer.positionQ12[1]-input.destinationQ12[1])<=radius;
+    nearby.push({dx,dy,distance:Math.hypot(dx,dy),clearance:closeToStation?5*4096:radius,slot:peer.poolSlot});
+  }
+  if(!nearby.length)return delta;
+  const canTake=(sx,sy)=>{
+    if(ground.readTerrain(...ranchTile([x+sx,y+sy]))===1)return false;
+    return nearby.every(({dx,dy,distance,clearance})=>{
+      const projection=(sx*dx+sy*dy)/Math.hypot(sx,sy);
+      if(projection<=0)return true;
+      const approach=Math.min(projection,Math.max(speed*3,4*4096));
+      return Math.hypot(dx-approach*sx/Math.hypot(sx,sy),dy-approach*sy/Math.hypot(sx,sy))>=Math.min(clearance,distance);
+    });
+  };
+  if(canTake(delta[0],delta[1]))return delta;
+  // Try the same relative side for both partners, so head-on encounters
+  // naturally use opposite lanes. Try the other side if the floor is blocked.
+  for(const degrees of [55,85,-55,-85]){
+    const a=degrees*Math.PI/180;
+    const sx=Math.round(delta[0]*Math.cos(a)-delta[1]*Math.sin(a));
+    const sy=Math.round(delta[0]*Math.sin(a)+delta[1]*Math.cos(a));
+    if(canTake(sx,sy)&&ground.readTerrain(...ranchTile([x+sx*4,y+sy*4]))!==1)return [sx,sy,delta[2]];
+  }
+  const inFront=nearby.filter(({dx,dy})=>dx*delta[0]+dy*delta[1]>0);
+  if(inFront.some(p=>p.slot<input.poolSlot)&&canTake(-delta[0],-delta[1]))return [-delta[0],-delta[1],delta[2]];
+  return [0,0,0];
+}
+
+export function stepNativeRaisingMovement(input,environment,{ranchPeers=null}={}) {
   if(![0,1,2].includes(input.mode))throw new Error("RAISING_MOVEMENT_MODE_REQUIRES_TRACE");
   let {mode,ticks,threshold,angleQ12,desiredAngleQ12}=input;
   let position=[...input.positionQ12],destination=[...input.destinationQ12],direction=[0,0,0];
@@ -54,8 +96,11 @@ export function stepNativeRaisingMovement(input,environment) {
     if(remaining<=0)delta=[0,0,0];
     else if(length>remaining)delta=delta.map(n=>Math.trunc(n*remaining/length));
   }
-  const flipBits=delta[0]<0?0:1,candidate=position.map((n,i)=>(n+delta[i])|0);
-  if(environment.readTerrain(...tile(candidate))===1) {
+  if(ranchPeers)delta=ranchYieldStep(input,environment,ranchPeers,delta);
+  let flipBits=delta[0]<0?0:1;
+  if(ranchPeers&&delta[0]===0)flipBits=input.flipBits??1;
+  const candidate=position.map((n,i)=>(n+delta[i])|0);
+  if(environment.readTerrain(...(ranchPeers?ranchTile(candidate):tile(candidate)))===1) {
     if(mode===0){destination=candidate;mode=1;ticks=60;threshold=environment.readClearance(...tile(position));}
     else {desiredAngleQ12=angleQ12>180*4096?angleQ12-180*4096:angleQ12+180*4096;angleQ12=desiredAngleQ12;}
   } else position=candidate;

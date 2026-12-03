@@ -289,7 +289,7 @@ function runActionGate(combatant, slot, events, rng, allocateAction, session) {
   const ladder = buildMoveBucketsForCombatant(combatant);
   const decision = (session.normalFlow && chooseBattleAiOpeningSkill({
     policy:session.aiPolicy, clock:session.clock, launched:combatant.openingSkillLaunched,
-    combatant, buckets:ladder.buckets, rng
+    combatant, buckets:ladder.buckets, rng, personalityWired: session.aiPolicyBySlot?.[slot] === "ORIGINAL"
   })) || selectBattleAiAction({
     profileIndex: combatant.profileIndex,
     negativeStatusCode: combatant.statusCode,

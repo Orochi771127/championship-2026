@@ -27,6 +27,8 @@ export const TITLE_PARADE_SIZE = 4;
 export const TITLE_PARADE_WIDE_SIZE = 6;
 const TICK_HZ = 60;
 // The ranch board as raisingNativeScreenPixels sizes it (raisingRanchArtPlan productGrid).
+/** CSS px between the walkers' feet (the parade's ground line) and the top of the title menu, portrait. */
+export const TITLE_PARADE_MENU_GAP = 14;
 const RANCH_SIZING_FIELD = Object.freeze({ nativePixelWorldScale: 4, productGrid: Object.freeze({ sizingHeightNative: 192 }) });
 
 /**
@@ -189,6 +191,25 @@ export function installTitleParade({ doc = globalThis.document, view = globalThi
     if (!frame) { last = 0; frame = view.requestAnimationFrame(step); }
   }
 
+  // Portrait (Owner 2026-12-01): the walkers' feet must stand on the plaza floor, never on or behind the
+  // menu. The parade's ground line (its bottom) is kept a clear gap above the top of the title actions.
+  let groundChecked = -1;
+  function keepGroundAboveMenu(now) {
+    if (!host || now - groundChecked < 500) return;
+    groundChecked = now;
+    if (doc.body?.hasAttribute?.("data-landscape-entry")) { host.style.top = ""; return; }
+    const parent = host.offsetParent;
+    if (!parent) return;
+    // The menu is the start button before sign-in, then the continue / new-game actions.
+    const tops = [...title.querySelectorAll(".cm-title__login, .cm-title__actions .cm-button")]
+      .map((node) => node.getBoundingClientRect()).filter((rect) => rect.height > 0 && rect.width > 0).map((rect) => rect.top);
+    const menuTop = tops.length ? Math.min(...tops) : 0, box = parent.getBoundingClientRect();
+    if (!(menuTop > 0) || !(host.offsetHeight > 0)) return;
+    host.style.top = "";
+    const ground = host.getBoundingClientRect().bottom, limit = menuTop - TITLE_PARADE_MENU_GAP;
+    if (ground > limit) host.style.top = `${Math.round(limit - box.top - host.offsetHeight)}px`;
+  }
+
   function draw(walker) {
     const current = walker.art.frames[walker.frameIndex];
     if (walker.drawn === walker.frameIndex || !walker.ctx) return;
@@ -218,6 +239,7 @@ export function installTitleParade({ doc = globalThis.document, view = globalThi
       walker.button.style.left = `${(walker.x * 100).toFixed(3)}%`;
       walker.button.dataset.walking = walker.pause > 0 ? "false" : "true";
     }
+    keepGroundAboveMenu(now);
     frame = walkers.length ? view.requestAnimationFrame(step) : 0;
   }
 

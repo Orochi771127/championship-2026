@@ -175,7 +175,7 @@ function requireSession(session) {
  */
 export function createBattlePresentationSource({ session, step, arenaIndex = 0, getSpecialPrelude = () => null,
   getOpening = () => null, getNativeActor = () => null, getNativeLifecycle = () => null, getImpactEffects = () => [],
-  getArenaHazards = () => null, getBloodline = () => null, getBurst = () => null, getInstanceId = () => null } = {}) {
+  getArenaHazards = () => null, getBloodline = () => null, getGrade = () => null, getStar = () => 1, getBurst = () => null, getInstanceId = () => null } = {}) {
   requireSession(session);
   if (typeof step !== "function") {
     throw sourceError("REQUIRES_A_STEP_FUNCTION");
@@ -216,6 +216,9 @@ export function createBattlePresentationSource({ session, step, arenaIndex = 0, 
     // The session's combatants do not carry the owned partner's id; the runtime names it per slot.
     const instanceId=combatant?.instanceId??getInstanceId(slot);
     try{bloodline=instanceId?getBloodline(instanceId):null;}catch{bloodline=null;}
+    // Grade aura (Owner 2026-12-01): an owned partner's grade id (S/UR glow; others draw nothing).
+    let grade=null;
+    try{grade=instanceId?getGrade(instanceId):null;}catch{grade=null;}
     // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): a combatant may be shown as another species (its
     // burst form, or the 成熟期 a former 覺醒體/究極體 preset starts as). That species has its own art, so the
     // native cell sample of the fighting species is withheld and the shared sequence request drives it.
@@ -226,6 +229,8 @@ export function createBattlePresentationSource({ session, step, arenaIndex = 0, 
     return deepFreeze({...projected,
       ...(displayed ? {speciesId:`species-${String(displayed.recordIndex).padStart(3,"0")}`,displayName:speciesName(displayed.recordIndex,displayed.identifier)} : {}),
       ...(bloodline ? {bloodline:{family:bloodline.family,title:bloodline.title,color:bloodline.color}} : {}),
+      ...(instanceId && getStar(instanceId)===5 ? {star:5} : {}),
+      ...(typeof grade === 'string' ? {grade} : {}),
       ...(burst ? {burst:{phase:burst.phase,gauge:burst.gauge,gaugeMax:burst.gaugeMax,tier:burst.tier,form:burst.form,base:burst.base,
         wrapFrame:burst.wrapFrame,wrapFrames:burst.wrapFrames,phaseFrame:burst.phaseFrame,burstFrames:burst.burstFrames,weakFrames:burst.weakFrames,
         // Awakening raising (2026-11-02): the player's call window, the opponent warning, the tier-2 chain.

@@ -3,7 +3,7 @@
 // Pure, standalone, zero-DOM-dependency module matching Data Arena's exact input
 // contract (`moveX`, `moveY`, `aimX`, `aimY`, `fire`, `dash`, `guard`, `cast`,
 // `ult`, `autoAim`, `switchPartner`, `burst`, `overLimit`, `pause`).
-// Designed to plug into `dataArenaScreen.js` once the parallel VFX branch lands.
+// Wired into `dataArenaScreen.js` (2026-11-30); the 3v3 trial uses RELAY_FOUR_MOVE_GAMEPAD_BINDINGS.
 
 export const DEFAULT_GAMEPAD_DEADZONE = 0.18;
 export const DEFAULT_TRIGGER_THRESHOLD = 0.35;
@@ -38,7 +38,37 @@ export const DEFAULT_ARENA_GAMEPAD_BINDINGS = Object.freeze({
   ult: Object.freeze([STANDARD_BUTTONS.RB]),
   switchPartner: Object.freeze([STANDARD_BUTTONS.LB]),
   burst: Object.freeze([STANDARD_BUTTONS.BACK, STANDARD_BUTTONS.R3]),
+  pause: Object.freeze([STANDARD_BUTTONS.START]),
+  skill3: Object.freeze([]),
+  switch2: Object.freeze([]),
+  auto: Object.freeze([])
+});
+
+/** 3v3 with four moves, laid out as a console MOBA (Owner 2026-11-30: PC supports a pad): RT attack (held), X/Y/B/RB the
+ *  four moves, LB the power move, A dash, LT guard, D-pad left/right the two bench partners, View toggles Auto,
+ *  R3 the burst, Menu pauses. The D-pad does not move here (use with dpadMove: false). */
+export const RELAY_FOUR_MOVE_GAMEPAD_BINDINGS = Object.freeze({
+  fire: Object.freeze([STANDARD_BUTTONS.RT]),
+  dash: Object.freeze([STANDARD_BUTTONS.SOUTH]),
+  guard: Object.freeze([STANDARD_BUTTONS.LT]),
+  skill0: Object.freeze([STANDARD_BUTTONS.WEST]),
+  skill1: Object.freeze([STANDARD_BUTTONS.NORTH]),
+  skill2: Object.freeze([STANDARD_BUTTONS.EAST]),
+  skill3: Object.freeze([STANDARD_BUTTONS.RB]),
+  ult: Object.freeze([STANDARD_BUTTONS.LB]),
+  switchPartner: Object.freeze([STANDARD_BUTTONS.DPAD_LEFT]),
+  switch2: Object.freeze([STANDARD_BUTTONS.DPAD_RIGHT]),
+  auto: Object.freeze([STANDARD_BUTTONS.BACK]),
+  burst: Object.freeze([STANDARD_BUTTONS.R3]),
   pause: Object.freeze([STANDARD_BUTTONS.START])
+});
+
+/** Button names for the four-move layout, per controller family. */
+export const RELAY_FOUR_MOVE_PROMPTS = Object.freeze({
+  xbox: Object.freeze({ fire: 'RT', skill0: 'X', skill1: 'Y', skill2: 'B', skill3: 'RB', ult: 'LB', dash: 'A', guard: 'LT', switchPartner: '◀', switch2: '▶', auto: 'View', burst: 'R3', pause: 'Menu' }),
+  playstation: Object.freeze({ fire: 'R2', skill0: '□', skill1: '△', skill2: '○', skill3: 'R1', ult: 'L1', dash: '✕', guard: 'L2', switchPartner: '◀', switch2: '▶', auto: 'Create', burst: 'R3', pause: 'Options' }),
+  nintendo: Object.freeze({ fire: 'ZR', skill0: 'Y', skill1: 'X', skill2: 'A', skill3: 'R', ult: 'L', dash: 'B', guard: 'ZL', switchPartner: '◀', switch2: '▶', auto: '−', burst: 'R3', pause: '+' }),
+  generic: Object.freeze({ fire: 'RT', skill0: 'X', skill1: 'Y', skill2: 'B', skill3: 'RB', ult: 'LB', dash: 'A', guard: 'LT', switchPartner: '◀', switch2: '▶', auto: 'View', burst: 'R3', pause: 'Start' })
 });
 
 export const GAMEPAD_PROMPTS = Object.freeze({
@@ -119,7 +149,8 @@ export function createGamepadInputMapper({
   deadzone = DEFAULT_GAMEPAD_DEADZONE,
   triggerThreshold = DEFAULT_TRIGGER_THRESHOLD,
   bindings = DEFAULT_ARENA_GAMEPAD_BINDINGS,
-  preferredIndex = null
+  preferredIndex = null,
+  dpadMove = true
 } = {}) {
   const mergedBindings = { ...DEFAULT_ARENA_GAMEPAD_BINDINGS, ...bindings };
   const prevState = {
@@ -128,8 +159,11 @@ export function createGamepadInputMapper({
     skill0: false,
     skill1: false,
     skill2: false,
+    skill3: false,
     ult: false,
     switchPartner: false,
+    switch2: false,
+    auto: false,
     burst: false,
     pause: false
   };
@@ -162,6 +196,8 @@ export function createGamepadInputMapper({
         cast: null,
         ult: false,
         switchPartner: false,
+        switch2: false,
+        auto: false,
         burst: false,
         pause: false
       });
@@ -177,7 +213,7 @@ export function createGamepadInputMapper({
 
     // Left stick with D-pad fallback.
     let move = applyRadialDeadzone(axes[0] ?? 0, axes[1] ?? 0, deadzone);
-    if (move.magnitude === 0) {
+    if (move.magnitude === 0 && dpadMove) {
       const dx = (isButtonPressed(buttons, STANDARD_BUTTONS.DPAD_RIGHT, triggerThreshold) ? 1 : 0)
         - (isButtonPressed(buttons, STANDARD_BUTTONS.DPAD_LEFT, triggerThreshold) ? 1 : 0);
       const dy = (isButtonPressed(buttons, STANDARD_BUTTONS.DPAD_DOWN, triggerThreshold) ? 1 : 0)
@@ -201,9 +237,9 @@ export function createGamepadInputMapper({
       prevState[key] = down;
     }
 
-    const cast = rising.skill0 ? 0 : rising.skill1 ? 1 : rising.skill2 ? 2 : null;
+    const cast = rising.skill0 ? 0 : rising.skill1 ? 1 : rising.skill2 ? 2 : rising.skill3 ? 3 : null;
     const active = move.magnitude > 0 || hasManualAim || fire || cast !== null
-      || rising.dash || rising.guard || rising.ult || rising.switchPartner || rising.burst || rising.pause;
+      || rising.dash || rising.guard || rising.ult || rising.switchPartner || rising.switch2 || rising.auto || rising.burst || rising.pause;
 
     return Object.freeze({
       connected: true,
@@ -221,6 +257,8 @@ export function createGamepadInputMapper({
       cast,
       ult: rising.ult,
       switchPartner: rising.switchPartner,
+      switch2: rising.switch2,
+      auto: rising.auto,
       burst: rising.burst,
       pause: rising.pause
     });

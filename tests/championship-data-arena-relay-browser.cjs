@@ -16,16 +16,18 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
  await context.addInitScript(({origin,save})=>{if(location.origin===origin&&!localStorage.getItem('relayQaSeeded')){localStorage.setItem('championshipModernSave:v1',save);localStorage.setItem('relayQaSeeded','1');}},{origin,save});
  try {
-  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19');
+  await page.goto(origin+'/championship.html?arenaQa=1&arenaSeed=19&mode=RELAY&relay3v3=classic');
   await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false,null,{timeout:60000});
   await page.locator('#cm-opening-film video').evaluateAll(vs=>vs.forEach(v=>v.playbackRate=8));
   await page.click('#cm-login');await page.click('#cm-continue');
   await page.waitForSelector('#cm-root[data-active-screen="RAISING_HOME"]');
   await page.click('button[data-menu-id="SYSTEM"]');await page.click('[data-entry-id="battle"]');
-  const before=await page.evaluate(()=>localStorage.getItem('championshipModernSave:v1'));
+  const readSave=()=>page.evaluate(()=>localStorage.getItem('championshipModernSave:v1'));
+  const before=await readSave();
   await page.click('#cm-data-arena');
   await page.waitForSelector('.da-panel--select');
-  check('original entries preserved',await page.locator('.da-mode').count()===3);
+  const modes=await page.locator('.da-mode').evaluateAll(nodes=>nodes.map(node=>node.dataset.mode));
+  check('original entries preserved',['TOURNAMENT','HARBOR','RELAY'].every(id=>modes.includes(id)));
   await page.click('.da-mode[data-mode="RELAY"]');await page.locator('.da-partner').nth(1).click();
   await page.click('.da-panel--select .da-btn--primary');await page.click('.da-panel--brief .da-btn--primary');
   await page.waitForFunction(()=>window.__dataArenaQA?.state()==='PLAY',null,{timeout:60000});
@@ -37,8 +39,12 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
    if(o.state==='RESULT'){report.result=o.snap.result;break;}
    assert.equal(o.diag.frameFault,null);
    if(o.diag.scene.playerAnimation.phase==='WINDUP')windup=true;
-   if(o.diag.scene.playerAnimation.phase==='RECOVERY')recovery=true;
-   enemyCast ||= o.diag.scene.rivalAnimations.some(actor=>actor.phase==='WINDUP'||actor.phase==='RECOVERY');
+   // Native and reviewed clips call the post-release cells RELEASE; the alternate
+   // action sampler calls them RECOVERY. Require the matching combat event.
+   const animation=o.diag.scene.playerAnimation;
+   if(['RELEASE','RECOVERY'].includes(animation.phase) && o.events.some(e=>
+     e.type==='CAST_RELEASE' && e.team==='player' && e.actionId===animation.actionId))recovery=true;
+   enemyCast ||= o.diag.scene.rivalAnimations.some(actor=>['WINDUP','RELEASE','RECOVERY'].includes(actor.phase));
    if(o.events.some(e=>e.type==='RIVAL_HIT'||e.type==='SKILL_HIT'))hits=true;
    for(const e of o.events)if(['CAST_RELEASE','RELAY_SWITCH','PLAYER_HIT','RIVAL_HIT','RESULT'].includes(e.type)&&!report.events.some(x=>JSON.stringify(x)===JSON.stringify(e)))report.events.push(e);
    const d=decide({...o,snap:{...o.snap,gameMode:'TOURNAMENT'}},mem),want=new Set(['j']);
@@ -52,7 +58,7 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
    if(o.snap.relay.burst?.phase==='READY')await page.keyboard.press('b');
    if(!switched&&o.snap.time>12&&!o.snap.player.action){await page.keyboard.up('j');held.delete('j');await page.keyboard.press('x');}
    switched ||= o.snap.relay.active===1;
-   if(!shot&&hits&&o.snap.time>15){await page.screenshot({path:path.join(output,'desktop-combat.png')});shot=true;}
+   if(!shot&&hits&&o.snap.time>15){check('live combat preserves raising save bytes',before===await readSave());await page.screenshot({path:path.join(output,'desktop-combat.png')});shot=true;}
    await page.waitForTimeout(100);
   }
   for(const k of held)await page.keyboard.up(k);
@@ -61,6 +67,9 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
   check('rival cast drives its body animation',enemyCast);
   check('actual rival hit',hits);check('switch changes active member',switched);
   check('complete result',!!report.result);
+  // A judged match commits Sync EXP and victory rewards to the isolated fixture.
+  // A retry abandoned from Pause must not replay that settlement.
+  const settled=await readSave();
   const listeners=await page.evaluate(()=>__dataArenaQA.diagnostics().tickerListeners);
   await page.click('.da-panel--result .da-btn--primary');
   await page.waitForFunction(()=>__dataArenaQA.state()==='PLAY');
@@ -73,8 +82,10 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
   await page.keyboard.press('p');await page.locator('.da-panel--pause .da-btn--quiet').click();
   await page.waitForSelector('#cm-root[data-active-screen="BATTLE_SELECT"]');
   check('exit removes arena observer and DOM',await page.evaluate(()=>!window.__dataArenaQA&&!document.querySelector('.da-root')));
-  const after=await page.evaluate(()=>localStorage.getItem('championshipModernSave:v1'));
-  check('raising save byte unchanged during arena',before===after);
+  const after=await readSave();
+  report.save={duringMatchChecked:shot,settlementChanged:before!==settled,retryByteIdentical:settled===after};
+  check('live save comparison sampled',shot);
+  check('pause exit preserves settled save bytes',settled===after);
   check('no runtime errors',report.errors.length===0);
   report.completed=true;
  } catch(error){report.failure=error.stack;report.layout=await page.evaluate(()=>({width:innerWidth,scroll:document.querySelector('.da-root')?.scrollWidth,overflow:[...document.querySelectorAll('.da-root *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1).map(n=>({className:String(n.className),right:n.getBoundingClientRect().right,style:n.getAttribute('style')}))}));await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});process.exitCode=1;}

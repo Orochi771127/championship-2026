@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 809,
+    "registeredRuntimeBundles": 812,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -1877,6 +1877,20 @@
       "shippingReady": false,
       "scope": "666 move icons (species, original-character, learnable support and Data Arena moves), UNIFIED_MOVES_20261118 U2; no gameplay or commercial-rights claim",
       "count": 666
+    },
+    {
+      "assetId": "art:ui:move-icons-pb:r1",
+      "manifestPath": "assets/production/ui/move-icons-pb-r1/manifest.json",
+      "manifestSha256": "77e648fbbbcfdd25746e52a6c76e2bace2028ac26c59bb9410d9c9a2760e08ed",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "324 move icons for the 3v3 reference-style moves (pb-001..pb-324), 2026-11-30; no gameplay or commercial-rights claim",
+      "count": 324
     },
     {
       "assetId": "art:ui:tamer-emblems:r1",
@@ -8591,6 +8605,26 @@
       "productionStatus": "LOCAL_PLAYABLE_PILOT",
       "shippingStatus": "NOT_SHIPPING_READY",
       "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:characters:field-minions-cc0:r1",
+      "manifestPath": "assets/production/world-map/field-minions-cc0-r1/manifest.json",
+      "rightsStatus": "LICENSED",
+      "productionStatus": "OWNER_APPROVED_TRIAL",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:props:world-events:r2",
+      "manifestPath": "assets/production/props/world-events-r2/manifest.json",
+      "rightsStatus": "LICENSED",
+      "productionStatus": "OWNER_APPROVED_TRIAL",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
       "runtimeEligible": true,
       "shippingReady": false
     }

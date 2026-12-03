@@ -1,3 +1,4 @@
+import {starPips} from '../presentation/starEmblemArt.js';
 // Owner 2026-10-27: the bag, from the shop runtime's own frame: supplies the shop
 // sells and the partners' walks bring back (the discovery journal credits the
 // same records). No second inventory, no counts of its own.
@@ -7,6 +8,7 @@
 // the app's gacha frame, and every row has one 「立即使用 / 掛載」 key (drawn icons, no emoji) that opens
 // its picker inline (a partner, a cage or a personality). Every use goes through
 // the same app intents as the gachapon centre, which save before they answer.
+import {supplementArt} from '../presentation/shopGoodsUiArt.js';
 import { showChoiceDialog } from './uiDialog.js';
 import { RAISING_TOOL_SHOP_RECORDS } from '../shop/shopCatalog.js';
 import { uiText } from '../text/uiText.js';
@@ -32,9 +34,7 @@ export const BACKPACK_TABS = Object.freeze([
   Object.freeze({ id: 'supplies', title: '日常用品' }),
   Object.freeze({ id: 'chips', title: '超頻晶片' }),
   Object.freeze({ id: 'metals', title: '進化金屬' }),
-  Object.freeze({ id: 'automation', title: '自動模組' }),
-  // SUPPLEMENTS_20261118: partner supplements, bought with Bits here and given to a partner or the ranch.
-  Object.freeze({ id: 'tonics', title: '補品' })
+  Object.freeze({ id: 'automation', title: '自動模組' })
 ]);
 
 // Shop records behind the four Training tools (RAISING_TOOL_SHOP_RECORDS): using one picks the tool.
@@ -68,16 +68,18 @@ export function backpackSections(shopFrame) {
  * gacha frame. A mounted core or a placed royal cage stays listed so it can be managed.
  */
 export function backpackTabs(shopFrame, gachaFrame) {
-  const supplies = backpackSections(shopFrame).flatMap((section) => section.items.map((item) => ({
+  const supplies = backpackSections(shopFrame).filter(section=>section.category!=="HUNT_ITEMS").flatMap((section) => section.items.map((item) => ({
     kind: 'SUPPLY', id: `shop:${item.shopRecordIndex}`, name: item.name, owned: item.owned, shopRecordIndex: item.shopRecordIndex,
     category: section.category, tool: BACKPACK_SUPPLY_TOOLS[item.shopRecordIndex] ?? null,
     ...(item.tierBadge ? { tierBadge: item.tierBadge } : {})
   })));
+  if (gachaFrame?.supernovaAlloys > 0) supplies.push({kind:"STAR_ALLOY", id:"consumable:supernova-alloy",
+    name:"超新星合金", rarity:"UR", owned:gachaFrame.supernovaAlloys});
   // Skill imprint scrolls (SKILL_IMPRINT_SCROLL 2026-11-17) sit with the chips: blank and imprinted, each with its count.
   const scrolls = (gachaFrame?.scrolls ?? []).filter((scroll) => scroll.owned > 0).map((scroll) => ({ ...scroll, kind: 'SCROLL' }));
   const chips = [...scrolls, ...(gachaFrame?.chips ?? []).filter((chip) => chip.owned > 0 || chip.armed).map((chip) => ({ ...chip, chipKind: chip.kind, kind: 'CHIP' }))];
   const metals = (gachaFrame?.metals ?? []).filter((metal) => metal.owned > 0).map((metal) => ({ ...metal, kind: 'METAL' }));
-  const automation = (gachaFrame?.automation ?? []).filter((item) => item.owned > 0 || item.placed > 0)
+  const automation = (gachaFrame?.automation ?? []).filter((item) => item.owned > 0 || item.placed > 0 || mountedAt(item,gachaFrame).length>0)
     .map((item) => ({ ...item, automationKind: item.kind, kind: 'AUTOMATION' }));
   return Object.freeze({ supplies, chips, metals, automation });
 }
@@ -100,12 +102,15 @@ function key(doc, className, label, { primary = false, icon = null } = {}) {
 function itemArt(doc, item) {
   let src = null;
   try {
-    src = item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
+    if (item.kind === 'SUPPLY' && item.shopRecordIndex >= 53 && item.shopRecordIndex <= 82) {
+      src = `assets/production/items/hunt-cartridges-r1/cartridge-${item.shopRecordIndex}.png`;
+    } else src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
   } catch { src = null; }
   const frame = el(doc, 'span', 'cm-backpack__art');
   if (item.rarity) frame.dataset.rarity = item.rarity;
   if (src) {
     const img = doc.createElement('img');
+    img.addEventListener('error', () => { img.remove(); frame.dataset.placeholder='true'; }, {once:true});
     img.src = src; img.alt = ''; img.decoding = 'async';
     frame.append(img);
   } else frame.dataset.placeholder = 'true';
@@ -159,13 +164,17 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
   tab = 'supplies', partnerId = null, onLeave = () => {} } = {}) {
   const body = el(doc, 'div', 'cm-backpack');
   body.dataset.tab = tab;
-  const state = { tab, open: null, partner: partnerId, personality: null, slot: null, receipt: null, tonic: null };
+  const state = { tab: tab==='tonics'?'supplies':tab, detail:null, open: null, partner: partnerId, personality: null, slot: null, receipt: null, tonic: null };
 
   function paint() {
     const shopFrame = getShopFrame?.() ?? null, gacha = getGachaFrame?.() ?? null;
     const supplies = getSuppliesFrame?.() ?? null;
-    // The 補品 tab counts what is owned or carried; its shelf lists every supplement (paintTonics).
-    const tabs = { ...backpackTabs(shopFrame, gacha), tonics: (supplies?.items ?? []).filter((item) => item.owned > 0 || (item.carriedBy ?? []).length > 0) };
+    const tabs=backpackTabs(shopFrame,gacha);
+    const tonics=(supplies?.items??[]).filter(item=>item.owned>0||item.carriedBy?.length||item.activeUntil>supplies.now)
+      .map(item=>({...item,kind:"TONIC",supplyKind:item.kind,name:item.id}));
+    const bagItems={...tabs,supplies:[...tabs.supplies,...tonics]};
+    const listScroll=body.querySelector('.cm-backpack__list')?.scrollTop??0;
+    const scroll=body.closest?.("dialog")?.scrollTop;
     body.replaceChildren();
     body.dataset.tab = state.tab;
     const wallet = el(doc, 'p', 'cm-backpack__wallet', `${uiText('金幣')} ${formatNumber(shopFrame?.bits ?? 0)}`);
@@ -178,8 +187,8 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       button.dataset.tab = entry.id;
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(state.tab === entry.id));
-      button.append(el(doc, 'span', 'cm-backpack__tab-label', uiText(entry.title)), el(doc, 'span', 'cm-backpack__tab-count', formatNumber(tabs[entry.id].length)));
-      button.addEventListener('click', () => { state.tab = entry.id; state.open = null; state.receipt = null; paint(); });
+      button.append(el(doc, 'span', 'cm-backpack__tab-label', uiText(entry.title)), el(doc, 'span', 'cm-backpack__tab-count', formatNumber(bagItems[entry.id].length)));
+      button.addEventListener('click', () => { state.tab = entry.id; state.detail=null; state.tonic=null; state.open = null; state.receipt = null; paint(); });
       bar.append(button);
     }
     body.append(wallet, bar);
@@ -189,8 +198,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       receipt.setAttribute('role', 'status');
       body.append(receipt);
     }
-    if (state.tab === 'tonics') { paintTonics(supplies, gacha); return; }
-    const items = tabs[state.tab];
+    const items = bagItems[state.tab];
     const list = el(doc, 'ul', 'cm-backpack__list');
     list.setAttribute('role', 'tabpanel');
     if (!items.length) {
@@ -198,16 +206,63 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         : state.tab === 'automation' ? '還沒有自動化模組。到商店的轉蛋機轉轉看！' : '還沒有這類道具。到商店的轉蛋機轉轉看！')));
       return;
     }
-    for (const item of items) list.append(row(item, gacha));
+    let picked;
+    for(const item of items){
+      const cell=el(doc,'li','cm-bag-slot');
+      const pick=el(doc,'button','cm-bag-slot__key');
+      pick.type='button';pick.dataset.bagItem=item.id;
+      if (item.id === state.detail) picked = pick;
+      const name=item.kind==='SCROLL'?skillScrollName(item):uiText(item.name);
+      pick.setAttribute('aria-label',name+' ×'+item.owned);
+      pick.setAttribute('aria-expanded',String(state.detail===item.id));
+      pick.append(itemArt(doc,item),el(doc,'span','cm-bag-slot__name',name),el(doc,'b','cm-bag-slot__count','×'+item.owned));
+      pick.addEventListener('click',()=>{state.detail=item.id;state.open=null;state.tonic=null;paint();body.querySelector?.('.cm-bag-details')?.scrollIntoView?.({block:'nearest'});});
+      cell.append(pick);list.append(cell);
+    }
     body.append(list);
+    const selected=items.find(item=>item.id===state.detail);
+    if(selected){
+      const details=el(doc,'ul','cm-bag-details');
+      if(selected.kind==='STAR_ALLOY') {
+        const line=el(doc,'li','cm-alloy-picker',uiText('選一隻拍檔提升一星，保留現有融合進度。'));
+        const choices=el(doc,'div','cm-alloy-choices');
+        line.append(choices);
+        for (const partner of gacha.partners) {
+          const button=el(doc,'button','cm-backpack__partner',uiText('{name}　{n} 星',{name:partnerLabel(partner),n:partner.star}));
+          button.type='button'; button.disabled=partner.star>=5;
+          button.addEventListener('click',()=>{state.partner=partner.instanceId;state.open=partner.instanceId;paint();});
+          button.setAttribute('aria-pressed', String(state.open===partner.instanceId));
+          choices.append(button);
+        }
+        const target=gacha.partners.find(p=>p.instanceId===state.open);
+        if (target && target.star<5) {
+          const confirm=el(doc,'button','cm-backpack__use',uiText('使用 1 份　{name}　{n} → {next} 星',{name:partnerLabel(target),n:target.star,next:target.star+1}));
+          confirm.type='button';
+          confirm.addEventListener('click',()=>{
+            confirm.disabled=true;
+            const result=intents.useSupernovaAlloy?.(target.instanceId,target.star);
+            state.open=null;state.receipt={ok:!!result?.ok,text:result?.ok?uiText('已提升一星'):uiText(result?.reason??'SAVE_FAILED')};paint();
+          },{once:true});
+          const preview=el(doc,'span','cm-alloy-stars');
+          preview.append(starPips({star:target.star,size:14,doc}), ' → ', starPips({star:target.star+1,size:14,doc}));
+          line.append(preview,confirm);
+        }
+        details.append(line);
+      } else if(selected.kind==='TONIC')paintTonic(selected,supplies,gacha,details);
+      else details.append(row(selected,gacha));
+      const close=el(doc,'button','cm-bag-back',uiText('返回道具列表'));
+      close.type='button';close.addEventListener('click',()=>{const id=state.detail;state.detail=null;paint();
+        body.querySelector?.('.cm-bag-slot__key[data-bag-item="'+id+'"]')?.focus?.();});
+      body.append(details,close);
+      list.scrollTop=listScroll;
+      if(picked?.getBoundingClientRect) list.scrollTop+=picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4;
+    }
+    if(scroll!=null)body.closest("dialog").scrollTop=scroll;
   }
 
-  // 補品: every supplement is on the shelf with its price; a recovery one asks which partner, a ranch one starts at once.
-  function paintTonics(supplies, gacha) {
-    const list = el(doc, 'ul', 'cm-backpack__list');
-    list.setAttribute('role', 'tabpanel');
+  function paintTonic(item,supplies,gacha,list) {
     const say = (result, okText) => { state.receipt = { ok: Boolean(result?.ok), text: result?.ok ? okText : uiText(result?.reason ?? 'SAVE_FAILED') }; state.tonic = null; paint(); };
-    for (const item of supplies?.items ?? []) {
+    {
       const line = el(doc, 'li', 'cm-backpack__item cm-backpack__tonic');
       line.dataset.supply = item.id;
       // `value` is the supplement's own number with the talent 藥膳 in it, so the line says what it really gives.
@@ -218,21 +273,14 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         const left = Math.max(1, Math.ceil((item.activeUntil - supplies.now) / 60000));
         line.append(el(doc, 'span', 'cm-backpack__active', uiText('SUPPLY_ACTIVE_MINUTES', { minutes: formatNumber(left) })));
       }
-      // 熟客: the day's first unit is cheaper; the key shows the price this buy really costs.
-      const price = item.price ?? item.bits;
-      const buy = el(doc, 'button', 'cm-backpack__use', `${uiText('SUPPLY_BUY')} ${formatNumber(price)}`);
-      buy.type = 'button'; buy.dataset.buySupply = item.id; buy.dataset.price = String(price);
-      if (price < item.bits) buy.dataset.discount = String(item.bits - price);
-      buy.disabled = (supplies?.bits ?? 0) < price || item.owned >= 99;
-      buy.addEventListener('click', () => say(intents.buySupply?.(item.id, 1), `${uiText(item.id)} +1`));
       const use = el(doc, 'button', 'cm-backpack__use', uiText('SUPPLY_USE'));
       use.type = 'button'; use.dataset.useSupply = item.id;
       use.disabled = item.owned < 1;
       use.addEventListener('click', () => {
-        if (item.kind === 'RANCH') { say(intents.useSupply?.(item.id, null), `${uiText(item.id)} ${uiText('SUPPLY_STARTED')}`); return; }
+        if (item.supplyKind === 'RANCH') { say(intents.useSupply?.(item.id, null), `${uiText(item.id)} ${uiText('SUPPLY_STARTED')}`); return; }
         state.tonic = state.tonic === item.id ? null : item.id; state.receipt = null; paint();
       });
-      line.append(buy, use);
+      line.append(use);
       // A pre-battle supplement says who carries it, with a key to take it back.
       // 長效: one that lasts more than a battle says how many are left; once it has been through one it stays on.
       for (const { instanceId, battlesLeft = 1, whole = true } of item.carried ?? (item.carriedBy ?? []).map((id) => ({ instanceId: id }))) {
@@ -259,7 +307,6 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       }
       list.append(line);
     }
-    body.append(list);
   }
 
   function row(item, gacha) {

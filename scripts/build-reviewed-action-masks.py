@@ -50,6 +50,10 @@ def role_masks(entry, pages):
         if not ids:
             continue
         cut = {}
+        # Scale-invariant (2026-11-30): canvas px per source px relative to the role's own median density, so a
+        # uniform display-size change (density only, pixels untouched) leaves every mask unchanged. Dividing by
+        # the absolute density shrank small roles before the grid resample and blinded the gate to their flips.
+        dref = float(np.median([frames[aid]['density'] for aid in ids]))
         for aid in sorted(ids):
             f = frames[aid]
             key = path.parent / f['image']
@@ -57,7 +61,7 @@ def role_masks(entry, pages):
                 pages[key] = Image.open(key).convert('RGBA')
             x, y, w, h = f['frame']
             tx, ty = (f.get('trim') or [0, 0])[:2]
-            k = SCALE / f['density']  # canvas px per source px
+            k = SCALE * dref / f['density']  # canvas px per source px
             crop = pages[key].crop((x, y, x + w, y + h))
             crop = crop.resize((max(1, round(w * k)), max(1, round(h * k))), Image.BOX) if k != 1 else crop
             # top-left of the crop relative to the pivot, in canvas px
@@ -76,7 +80,7 @@ def role_masks(entry, pages):
             canvas.paste(crop.getchannel('A'), (round(half + ox), round(top + oy)))
             grid = np.asarray(canvas.resize((GRID, GRID), Image.BOX)) > 64
             masks[aid] = base64.b64encode(np.packbits(grid.ravel()).tobytes()).decode()
-        out[usage] = {'window': [half / SCALE, top / SCALE, bottom / SCALE], 'frames': masks}
+        out[usage] = {'window': [half / (SCALE * dref), top / (SCALE * dref), bottom / (SCALE * dref)], 'frames': masks}
     return out
 
 

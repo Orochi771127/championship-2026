@@ -1,4 +1,4 @@
-import { speciesNameForId } from "../text/zhHant.js";
+import { speciesNameForId, personalityName, specialSkillName } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
 import { appendOriginalCaptureFrame } from '../presentation/originalCaptureFrameArt.js';
 // VS3 -- Hunt Result presentation.
@@ -61,6 +61,9 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     element("h1", "cm-vs2-title", block.title || RESULT_TITLE),
     element("p", "cm-vs2-subtitle", block.outcomeLabel || RESULT_OUTCOME)
   );
+  const capacity = element("p", "cm-vs2-result__capacity");
+  capacity.setAttribute("aria-live", "polite");
+  copy.append(capacity);
   header.append(copy);
 
   const body = element("div", "cm-vs2-result__body");
@@ -100,14 +103,15 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     paintedKey = key;
     catchBody?.dispose();
     catchBody = null;
-    portrait.hidden = true;
+    showStillPortrait(speciesId);
     if (!speciesId) return;
     const body = createActionPortrait({ species: speciesId, width: 120, height: 104, className: "cm-vs2-catch__body", lazy: false });
     catchBody = body;
     // No motion set: nothing was started or attached, so there is nothing to release.
     if (body.element.dataset.state === "none") { catchBody = null; showStillPortrait(speciesId); return; }
     portrait.after(body.element);
-    void body.ready.then((shown) => { if (!shown && catchBody === body) { body.dispose(); catchBody = null; showStillPortrait(speciesId); } });
+    void body.ready.then((shown) => { if(shown && catchBody===body) portrait.hidden=true;
+      if (!shown && catchBody === body) { body.dispose(); catchBody = null; showStillPortrait(speciesId); } });
   }
   const nameField = element("label", "cm-vs2-result__name");
   nameField.append(element("span", "cm-vs2-result__name-label", "GIVEN NAME"));
@@ -117,6 +121,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   nameInput.maxLength = PRODUCT_GIVEN_NAME_MAX_LENGTH;
   nameInput.value = block.displayName ?? "";
   let presentedName = nameInput.value;
+  let namingId = block.wildId;
   nameInput.setAttribute("data-cm-name-edit", "");
   nameInput.setAttribute("aria-label", uiText("Given name"));
   nameInput.autocomplete = "off";
@@ -133,12 +138,8 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   paintPortrait(block.speciesId);
   const captureFrame = appendOriginalCaptureFrame(portraitCard);
   portraitCard.append(sweep);
-  body.append(
-    portraitCard,
-    species,
-    nameField,
-    element("p", "cm-vs2-result__note", "Name them, then return home. They will be waiting in the habitat.")
-  );
+  const namingHint = element("p", "cm-vs2-result__note cm-vs2-result__naming-hint", "Name them, then return home. They will be waiting in the habitat.");
+  body.append(portraitCard, species, nameField, namingHint);
   if (mode === VS2_PRESENTATION_MODES.DEVELOPER) {
     body.append(element(
       "p",
@@ -152,8 +153,10 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   roster.setAttribute("aria-label", uiText("Memory card and Home roster"));
   const releasePrompt = element("div", "cm-vs2-result__release");
   releasePrompt.setAttribute("role", "group");
-  releasePrompt.setAttribute("aria-label", uiText("Confirm release"));
-  body.append(roster, releasePrompt);
+  const choicesList = element("div", "cm-vs2-result__choices");
+  const promptActions = element("div", "cm-vs2-result__prompt-actions");
+  releasePrompt.append(choicesList, promptActions);
+  body.append(roster);
   // 拾荒 (TAMER_TALENTS_T4_20261118): the basic supplement this hunt turned up, already in the bag.
   const scavenged = element("p", "cm-vs2-result__note cm-vs2-result__scavenged");
   scavenged.hidden = true;
@@ -165,18 +168,25 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   home.type = "button";
   home.setAttribute("aria-label", uiText("Return to Raising Home"));
   footer.append(home);
-  let goRoster = null, goBattle = null;
-  if (typeof onAfterConfirm === "function") {
-    goRoster = element("button", "cm-vs2-action cm-vs2-action--jump", "LOOP_GO_ROSTER");
-    goRoster.type = "button";
-    goRoster.dataset.loopAction = "roster";
-    goBattle = element("button", "cm-vs2-action cm-vs2-action--jump", "LOOP_GO_BATTLE");
-    goBattle.type = "button";
-    goBattle.dataset.loopAction = "battle";
-    footer.append(goRoster, goBattle);
+  const goBattle = element("button", "cm-vs2-action cm-vs2-action--jump", "LOOP_GO_BATTLE");
+  goBattle.type = "button";
+  goBattle.dataset.loopAction = "battle";
+  const fuseMenu = element("button", "cm-vs2-action", "FUSE");
+  const releaseMenu = element("button", "cm-vs2-action", "RELEASE");
+  footer.append(goBattle, fuseMenu, releaseMenu);
+  let picker=null, detail=null, selectedBase=null;
+  let choiceError = "";
+  for(const [button,kind] of [[fuseMenu,"fusion"],[releaseMenu,"release"]]){
+    button.type="button";
+    button.addEventListener("click",()=>{
+      commitName();
+      nameInput.blur?.();
+      picker=kind; detail=null; selectedBase=null; choiceError="";
+      render(frameForRender);
+    });
   }
 
-  shell.append(header, body, footer);
+  shell.append(header, body, releasePrompt, footer);
   root.append(shell);
 
   function commitName() {
@@ -196,10 +206,14 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     commitName();
     source.intents.confirmHuntResult();
   });
-  goRoster?.addEventListener("click", () => confirmAndJump("roster"));
+
   goBattle?.addEventListener("click", () => confirmAndJump("battle"));
 
+  const rowPortraits=[];
+  function clearPortraits(){for(const item of rowPortraits.splice(0))item.dispose();}
+  let frameForRender=frame;
   function render(nextFrame) {
+    frameForRender=nextFrame;
     const next = nextFrame?.huntResult;
     if (!next) return;
     copy.querySelector(".cm-vs2-title").textContent = uiText(next.title);
@@ -208,14 +222,18 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     if (next.scavenged) { scavenged.textContent = uiText("拾荒：{item} ×1", { item: uiText(next.scavenged) }); scavenged.dataset.scavenged = next.scavenged; }
     species.textContent = speciesNameForId(next.speciesId, next.speciesLabel || next.displayName);
     paintPortrait(next.speciesId);
-    nameField.hidden = !next.speciesId;
-    if (document.activeElement !== nameInput) nameInput.value = next.displayName ?? "";
+    portraitCard.hidden = species.hidden = nameField.hidden = namingHint.hidden = !next.speciesId;
+    if (namingId !== next.wildId || document.activeElement !== nameInput) nameInput.value = next.displayName ?? "";
+    namingId = next.wildId;
     presentedName = next.displayName ?? "";
     error.textContent = uiText(next.commitError === "SAVE_FAILED"
-      ? "Save failed. Your partner is still on the memory card. Return Home again to retry."
+      ? "HUNT_RESULT_SAVE_RETRY"
       : next.commitError === "HOME_ROSTER_FULL" ? "Your home roster is full. Your partner remains on the memory card."
-      : next.commitError === "RANCH_CAPACITY_FULL" ? "牧場容量不足：放生一隻、提升馴獸師階級或擴充土地後再帶回家。" : "");
+      : next.commitError === "RANCH_CAPACITY_FULL" ? "牧場容量不足：放生一隻、提升馴獸師階級或擴充土地後再帶回家。" : choiceError);
     error.hidden = !error.textContent;
+    capacity.hidden = !next.ranchCapacity;
+    capacity.textContent=next.ranchCapacity ? uiText("牧場收納：已用 {used} / 最大 {max} G",next.ranchCapacity) : "";
+    clearPortraits();
     roster.replaceChildren();
     // With more than one catch, each one on the card can take the name plate
     // (Owner report 2026-10-05: only the first catch could be named).
@@ -229,26 +247,62 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       const label = `${uiText(row.kind === "CARD" ? "MEMORY CARD" : "HOME")} — ${row.displayName}`;
       const thumbnail = element('span', 'cm-vs2-result__thumbnail');
       // The partner itself, held on its first idle cell (Owner 2026-11-12).
-      if (row.speciesId) thumbnail.append(createActionPortrait({ species: row.speciesId, width: 40, height: 40, still: true }).element);
+      if (row.speciesId) {
+        const still=createActionPortrait({species:row.speciesId,width:40,height:40,still:true,lazy:false});
+        const image=hudArt?.getPortrait?.(row.speciesId);
+        const fallback=image?.src?element("img",""):element("span","cm-vs2-result__missing-portrait","◈");
+        if(image?.src){
+          fallback.alt="";
+          fallback.addEventListener("error", () => {
+            if (!fallback.hidden) fallback.replaceWith(element("span", "cm-vs2-result__missing-portrait", "◈"));
+          }, {once: true});
+          fallback.src=image.src;
+        }
+        thumbnail.append(fallback,still.element);
+        void still.ready.then(shown=>{
+          if(shown) {
+            fallback.hidden=true;
+            const missing = thumbnail.querySelector(".cm-vs2-result__missing-portrait");
+            if (missing) missing.hidden=true;
+          }
+        });
+        rowPortraits.push(still);
+      }
       line.append(thumbnail);
-      line.append(element("span", "", label));
+      const inspect=element("button","cm-vs2-action cm-vs2-result__inspect",label);
+      inspect.type="button";
+      inspect.setAttribute("aria-expanded", String(detail===row.key));
+      inspect.addEventListener("click",()=>{
+        detail=detail===row.key?null:row.key;
+        render(frameForRender);
+        const currentRow = roster.children[rowIndex];
+        currentRow?.querySelector(".cm-vs2-result__inspect")?.focus?.({preventScroll:true});
+        if (detail === row.key) currentRow?.querySelector(".cm-vs2-result__detail")?.scrollIntoView?.({block:"nearest"});
+      });
+      line.append(inspect);
+      if(detail===row.key){
+        line.append(element("p","cm-vs2-result__note cm-vs2-result__detail",[
+          row.grade ? uiText("資質 {grade}",row) : uiText("資質未揭露"), row.stats ? [personalityName(row.stats.personalityIndex), uiText("HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}",{hp:row.stats.maxHp,atk:row.stats.attack,def:row.stats.defense,wis:row.stats.wisdom,spd:row.stats.speed}),specialSkillName(row.stats.source12C),specialSkillName(row.stats.source130)].filter(Boolean).join(" · ") : uiText("性格與能力未揭露"), row.weightG==null?null:`${row.weightG} G`,row.level==null?null:`Lv.${row.level}`
+        ].filter(Boolean).join(" · ")));
+      }
       // Partner grade (LINE_FUSION_20261117): revealed here once caught; a partner with no grade shows "—".
       const grade = element("span", "cm-vs2-result__grade", "");
       grade.textContent = row.grade ?? "—";
       grade.dataset.grade = row.grade ?? "NONE";
       grade.title = uiText("PARTNER_GRADE");
       line.append(grade);
+      const meta = element("div", "cm-vs2-result__meta");
       // Wild instinct (AWAKENING_OVERDRIVE_20261109): a veteran elite or ancestral catch says so on its row.
       if (row.kind === "CARD" && (row.instinct === "ELITE" || row.instinct === "ANCESTOR")) {
         const badge = element("span", "cm-vs2-result__instinct", `WILD_INSTINCT_${row.instinct}`);
         badge.dataset.instinct = row.instinct;
         badge.title = uiText(`WILD_INSTINCT_${row.instinct}_NOTE`);
-        line.append(badge);
+        meta.append(badge);
       }
       if (row.kind === "CARD") {
         const valueTag = element("span", "cm-vs2-result__value-tag", row.canFuse ? "HUNT_TAG_FUSABLE" : "HUNT_TAG_NEW_ROLE");
         valueTag.dataset.role = row.canFuse ? "fusable" : "new";
-        line.append(valueTag);
+        meta.append(valueTag);
       }
       if (row.kind === "CARD" && catches > 1) {
         const pick = element("button", "cm-vs2-action cm-vs2-result__pick", row.selected ? "NAMING" : "NAME THIS ONE");
@@ -263,54 +317,71 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
           source.intents.selectHuntResultEntry(row.id);
           nameInput.focus?.({ preventScroll: false });
         });
-        line.append(pick);
+        meta.append(pick);
       }
-      const release = element("button", "cm-vs2-action", "RELEASE");
-      release.type = "button";
-      release.dataset.releaseKey = row.key;
-      release.setAttribute("aria-label", uiText(`Release ${label}`));
-      release.disabled = !row.canRelease || Boolean(next.pendingRelease) || Boolean(next.pendingFusion);
-      if (!row.canRelease) release.title = uiText("Release is not yet available for this resident.");
-      release.addEventListener("click", () => source.intents.requestHuntResultRelease(row.key));
-      // Same-line fusion (LINE_FUSION_20261117 P2): the EXP already staged for this partner, and the fuse key.
       if (row.fusionGain) {
         const gain = element("span", "cm-vs2-result__fusion-gain", "");
         gain.textContent = `+${row.fusionGain.amount.toLocaleString("en-US")} EXP`;
         gain.title = `Lv.${row.fusionGain.before.level} → Lv.${row.fusionGain.after.level}`;
-        line.append(gain);
+        meta.append(gain);
       }
-      if (row.canFuse) {
-        const fuse = element("button", "cm-vs2-action cm-vs2-result__fuse", "FUSE");
-        fuse.type = "button";
-        fuse.dataset.fuseKey = row.key;
-        fuse.setAttribute("aria-label", `${uiText("FUSE")} ${row.displayName}`);
-        fuse.disabled = Boolean(next.pendingRelease) || Boolean(next.pendingFusion);
-        fuse.addEventListener("click", () => source.intents.requestHuntResultFusion(row.key));
-        line.append(fuse);
-      }
-      line.append(release); roster.append(line);
+      if (meta.children.length) line.append(meta);
+      roster.append(line);
     }
-    releasePrompt.replaceChildren();
-    releasePrompt.hidden = !next.pendingRelease && !next.pendingFusion;
-    const locked = Boolean(next.pendingRelease) || Boolean(next.pendingFusion);
-    home.disabled = locked;
-    if (goRoster) goRoster.disabled = locked;
-    if (goBattle) goBattle.disabled = locked;
+    choicesList.replaceChildren();
+    promptActions.replaceChildren();
+    const locked = Boolean(next.pendingRelease || next.pendingFusion);
+    if(locked)picker=null;
+    releasePrompt.hidden = !locked && !picker;
+    body.hidden = footer.hidden = !releasePrompt.hidden;
+    releasePrompt.setAttribute("aria-label", uiText(next.pendingFusion || picker === "fusion" ? "FUSE" : "RELEASE"));
+    home.disabled = goBattle.disabled = fuseMenu.disabled = releaseMenu.disabled = locked || Boolean(picker);
+    if(picker){
+      const fusion=picker==="fusion";
+      const choices=(next.rows??[]).filter(row=>!fusion||row.kind==="CARD");
+      choicesList.append(element("p","",fusion?"選擇本次捕獲的融合素材":"選擇要放生的夥伴"));
+      if(fusion&&!choices.some(row=>row.canFuse)) choicesList.append(element("p","","目前沒有可接受素材的牧場夥伴"));
+      for(const row of choices){
+        const allowed=fusion?row.canFuse:row.canRelease;
+        const identity = [uiText(row.kind==="CARD"?"MEMORY CARD":"HOME"), row.displayName, row.grade, row.selected ? uiText("NAMING") : null].filter(Boolean).join(" · ");
+        const select=element("button","cm-vs2-action",identity + (allowed?"":" · " + uiText(fusion?"無合法受體":"已保留為融合受體")));
+        select.type="button";
+        select.disabled=!allowed;
+        select.dataset[fusion?"fuseKey":"releaseKey"]=row.key;
+        select.addEventListener("click",()=>{
+          select.disabled=true; picker=null; selectedBase=null;
+          if(fusion)source.intents.requestHuntResultFusion(row.key);
+          else source.intents.requestHuntResultRelease(row.key);
+          const latest=source.getFrame();
+          if(!latest.huntResult?.pendingFusion && !latest.huntResult?.pendingRelease) {
+            choiceError = fusion ? "無合法受體" : "已保留為融合受體";
+            render(latest);
+          }
+        });
+        choicesList.append(select);
+      }
+      const close=element("button","cm-vs2-action","CANCEL");
+      close.type="button";
+      close.addEventListener("click",()=>{picker=null;render(frameForRender);});
+      promptActions.append(close);
+    }
     if (next.pendingFusion) {
       // Pick the partner that takes the EXP; each choice shows what it gains. Numbers first, no sentences.
       const fusion = next.pendingFusion;
       releasePrompt.dataset.kind = "fusion";
-      releasePrompt.append(element("p", "cm-vs2-result__fusion-title", "FUSE"));
+      choicesList.append(element("p", "cm-vs2-result__fusion-title", [uiText("FUSE"),fusion.row.displayName,fusion.row.grade].filter(Boolean).join(" · ")));
+      if (!fusion.bases.some(base=>base.preview)) choicesList.append(element("p","","目前沒有可接受素材的牧場夥伴"));
       for (const warning of fusion.warnings) {
         const note = element("p", "cm-vs2-result__fusion-warning", "");
         note.textContent = warning.kind === "LEVEL" ? uiText("FUSION_LOSE_LEVEL", { level: warning.level })
           : uiText(warning.kind === "BURST" ? "FUSION_LOSE_BURST" : "FUSION_LOSE_BLOODLINE");
-        releasePrompt.append(note);
+        choicesList.append(note);
       }
       for (const base of fusion.bases) {
         const pick = element("button", "cm-vs2-action cm-vs2-result__fusion-base", "");
         pick.type = "button";
         pick.dataset.fusionBase = base.instanceId;
+        pick.setAttribute("aria-pressed", String(selectedBase === base.instanceId));
         const name = element("span", "cm-vs2-result__fusion-name", ""), gain = element("span", "cm-vs2-result__fusion-preview", "");
         name.textContent = base.displayName;
         const preview = base.preview;
@@ -322,22 +393,45 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
           : "";
         pick.append(name, gain);
         pick.disabled = !preview;
-        pick.addEventListener("click", () => source.intents.confirmHuntResultFusion(base.instanceId));
-        releasePrompt.append(pick);
+        pick.addEventListener("click", () => {selectedBase=base.instanceId;render(frameForRender);});
+        choicesList.append(pick);
+      }
+      const recipient=fusion.bases.find(base=>base.instanceId===selectedBase && base.preview);
+      if(recipient){
+        const fodder=[fusion.row.displayName, fusion.row.grade].filter(Boolean).join(" · ");
+        const confirm=element("button","cm-vs2-action cm-vs2-action--primary",uiText("確認融合：保留 {base}，消耗 {fodder}",{base:recipient.displayName,fodder}));
+        confirm.type="button";
+        confirm.addEventListener("click",()=>{
+          if(confirm.disabled || frameForRender.huntResult?.pendingFusion?.row.key !== fusion.row.key) return;
+          confirm.disabled=true;
+          selectedBase=null;
+          source.intents.confirmHuntResultFusion(recipient.instanceId, fusion.row.key);
+          if(source.getFrame().huntResult?.pendingFusion?.row.key === fusion.row.key) {
+            choiceError = "無合法受體";
+            source.intents.cancelHuntResultFusion();
+          }
+        });
+        promptActions.append(confirm);
       }
       const cancel = element("button", "cm-vs2-action", "CANCEL");
       cancel.type = "button";
       cancel.addEventListener("click", () => source.intents.cancelHuntResultFusion());
-      releasePrompt.append(cancel);
+      promptActions.append(cancel);
     } else delete releasePrompt.dataset.kind;
     if (next.pendingRelease) {
-      releasePrompt.append(element("p", "", `Release ${next.pendingRelease.displayName}?`));
+      const releaseRow = next.pendingRelease;
+      const identity = [uiText(releaseRow.kind === "CARD" ? "MEMORY CARD" : "HOME"), releaseRow.displayName, releaseRow.grade].filter(Boolean).join(" · ");
+      choicesList.append(element("p", "", "Release " + identity + "?"));
       const cancel = element("button", "cm-vs2-action", "CANCEL");
       const confirm = element("button", "cm-vs2-action", "CONFIRM RELEASE");
       cancel.type = confirm.type = "button";
       cancel.addEventListener("click", () => source.intents.cancelHuntResultRelease());
-      confirm.addEventListener("click", () => source.intents.confirmHuntResultRelease());
-      releasePrompt.append(cancel, confirm);
+      confirm.addEventListener("click", () => {
+        if (confirm.disabled || frameForRender.huntResult?.pendingRelease?.key !== releaseRow.key) return;
+        confirm.disabled = true;
+        source.intents.confirmHuntResultRelease();
+      });
+      promptActions.append(cancel, confirm);
     }
   }
 
@@ -349,6 +443,8 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   return Object.freeze({
     render,
     dispose() {
+      clearPortraits();
+      catchBody?.dispose();
       reveal.dispose();
       root.replaceChildren();
       root.className = "";

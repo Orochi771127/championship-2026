@@ -229,13 +229,25 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
       return {assetId:clip.frames[0].assetId,release:releaseFor(clip,0)};
     },
     observe(event) {
+      if (event?.type === 'CAST_INTERRUPTED') {
+        if (cast?.id === event.actionId) cast = null;
+        if (Number.isSafeInteger(event.actionId)) lastId = Math.max(lastId, event.actionId);
+        return;
+      }
       if (!['CAST','ULT_CAST','CAST_RELEASE'].includes(event?.type)||!Number.isSafeInteger(event.actionId)||!Number.isFinite(event.t)) return;
       if (event.actionId<lastId) return;
-      if(event.actionId>lastId) {lastId=event.actionId;cast={id:lastId,startedAt:event.t,releasedAt:null,angle:event.angle,moveId:event.moveId,moveType:event.moveType};}
+      if(event.actionId>lastId) {lastId=event.actionId;cast={id:lastId,startedAt:event.t,releasedAt:null,angle:event.angle,moveId:event.moveId,moveType:event.moveType,
+        // 3v3 trial (RELAY_3V3_PB_TRIAL_20261130): the scene may name the pose ('melee' | 'ranged' | 'special'); a set that
+        // lacks it falls back to the melee/ranged choice by move type. Absent, playback is exactly as before.
+        pose:['melee','ranged','special'].includes(event.pose)?event.pose:null,
+        // ...and may hold the fighter's own charge loop through the windup (a reference move that opens on Charge).
+        windupPose:event.windupPose==='charge'?'charge':null};}
       if(event.type==='CAST_RELEASE'&&cast?.releasedAt===null) cast.releasedAt=event.t;
     },
+    // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
+    restrike(time, actionId = cast?.id) {if(cast && cast.id === actionId && cast.releasedAt !== null && Number.isFinite(time)){cast.releasedAt=time;cast.finishedAt=null;}},
     reset() {cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
-    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false}) {
+    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null}) {
       if(!Number.isFinite(time))throw Error('REVIEWED_ARENA_TIME');
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
       if(hp<=0){if(!ko)koStarted=time;ko=true;cast=null;}
@@ -259,18 +271,36 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
       const aim=cast && Number.isFinite(cast.angle)?cast.angle:angle;
       direction=Number.isFinite(aim)&&cast?reviewedDirection(Math.cos(aim),Math.sin(aim),direction)
         :reviewedDirection(vx,vy,Math.abs(vx)+Math.abs(vy)<0.001?direction:facing>0?'R':'L');
-      if(hit&&!wasHurt){hurtStarted=time;hurtDirection=direction;}
+      if (completeMove && cast?.finishedAt != null && time > cast.finishedAt) cast = null;
+      if (Number.isFinite(hitTime) && (hurtStarted === null || hitTime > hurtStarted)) {
+        hurtStarted = hitTime;
+        hurtDirection = direction;
+      } else if (hit && !wasHurt && !Number.isFinite(hitTime)) { hurtStarted = time; hurtDirection = direction; }
       wasHurt=hit;
       let action='move',elapsed=0,holdFirst=Math.hypot(vx,vy)<2;
       const hurt=reviewedArenaClip(document,'hurt',hurtDirection);
       const hurtDuration=hurt?.frames.reduce((n,f)=>n+f.durationMs,0)??0;
       if(hurtStarted!==null && ((time-hurtStarted)*1000<hurtDuration||hit&&hurt?.neutralReturn)){
+        // A non-interrupting impact briefly shows the defender's hit key, then resumes the committed swing.
+        if (completeMove && cast?.releasedAt != null) cast.releasedAt += Math.min(dt, Math.max(0, time - cast.releasedAt));
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
       } else if(cast) {
-        const sourceCast=sourceBoundary(reviewedArenaClip(document,['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged',direction));
+        const typeAction=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
+        // The named pose is used only when its clip declares its release key; otherwise the type's clip keeps the
+        // release key on the release event (alignment beats variety).
+        const castAction=cast.pose&&sourceBoundary(reviewedArenaClip(document,cast.pose,direction))?cast.pose:typeAction;
+        // A sustained move (a beam) holds its release key while it lasts: the clip resumes from release when it ends.
+        if(hold&&cast.releasedAt!==null)cast.releasedAt=time;
+        const windupClip=cast.releasedAt===null&&cast.windupPose?reviewedArenaClip(document,cast.windupPose,direction):null;
+        if(windupClip){
+          const key='windup/'+cast.id+'/'+direction;if(stateKey!==key){stateKey=key;start=time;movePhaseMs=0;}
+          const sample=sampleReviewedClip(windupClip,reducedMotion?0:Math.max(0,(time-cast.startedAt)*1000));
+          return {...sample,release:null,direction,action:cast.windupPose,actionId:cast.id,phase:'WINDUP'};
+        }
+        const sourceCast=sourceBoundary(reviewedArenaClip(document,castAction,direction));
         if(cast.releasedAt===null && castId!==cast.id && !(sourceCast&&sourceCastId===cast.id)){cast=null;}
         else {
-          action=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
+          action=castAction;
           const clip=reviewedArenaClip(document,action,direction);
           const aligned=sourceBoundary(clip);
           const releaseStart=aligned?clip.frames.slice(0,clip.release.frameIndex).reduce((n,f)=>n+f.durationMs,0):clip?.frames[0]?.durationMs??0;
@@ -279,7 +309,23 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
           elapsed=cast.releasedAt===null?(aligned?Math.min(Math.max(0,time-cast.startedAt)*1000,Math.max(0,releaseStart-1e-6)):0)
             :releaseStart+(time-cast.releasedAt)*1000+(aligned?1e-7:0);
           holdFirst=cast.releasedAt===null&&!aligned;
-          if(cast.releasedAt!==null && elapsed>=(clip?.frames.reduce((n,f)=>n+f.durationMs,0)??0))cast=null;
+          if (cast.releasedAt !== null) {
+            const total = clip?.frames.reduce((n, f) => n + f.durationMs, 0) ?? 0;
+            if (completeMove && clip && sustainActionId === cast.id) {
+              // Allow the attack to travel. Reserve its final recovery key until contact or a miss.
+              const tail = clip.frames.at(-1).durationMs;
+              const beforeRecovery = Math.max(releaseStart, total - tail - 0.001);
+              if (elapsed > beforeRecovery) {
+                cast.releasedAt += (elapsed - beforeRecovery) / 1000;
+                elapsed = beforeRecovery;
+              }
+            } else if (elapsed >= total) {
+              if (completeMove && total > 0) {
+                elapsed = total - 0.001;
+                cast.finishedAt ??= time;
+              } else cast = null;
+            }
+          }
         }
       } else if(attack) {action='ranged';holdFirst=false;}
       if(!cast&&action!=='hurt'&&!attack){
@@ -294,8 +340,8 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
       if(!clip)return {missing:`arena/${direction}/${action}`,direction,actionId:cast?.id??null};
       if(action==='move')elapsed=movePhaseMs;
       else if(action==='idle'||!cast&&attack)elapsed=(time-start)*1000;
-      const sample=sampleReviewedClip(clip,reducedMotion?0:Math.max(0,elapsed),{holdFirst});
-      return {...withRelease(clip,sample),direction,action,actionId:cast?.id??null,phase:cast?(cast.releasedAt===null?'WINDUP':'RELEASE'):action.toUpperCase()};
+      const sample=sampleReviewedClip(clip,reducedMotion && !(completeMove && cast?.releasedAt != null)?0:Math.max(0,elapsed),{holdFirst});
+      return {...withRelease(clip,sample),direction,action,actionId:cast?.id??null,phase:completeMove&&action==='hurt'?'HURT':cast?(cast.releasedAt===null?'WINDUP':'RELEASE'):action.toUpperCase()};
     }
   });
 }

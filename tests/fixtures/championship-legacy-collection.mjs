@@ -1,10 +1,10 @@
 // Test-only historical save import. Never enables an unverified capture route.
 import assert from "node:assert/strict";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY } from "../../src/championship/app/championshipStandaloneSave.js";
-import { recordEnclosedCreature } from "../../src/championship/app/championshipRaisingProduction.js";
+import { recordEnclosedCreature, recordNativeGiftCreature } from "../../src/championship/app/championshipRaisingProduction.js";
 import { allocateRaisingInstanceIdentity } from "../../src/championship/raising/raisingInstanceIdentity.js";
 
-export async function restoreLegacyIndividual(app, storage, displayName = "Legacy", speciesId = "species-004") {
+export async function restoreLegacyIndividual(app, storage, displayName = "Legacy", speciesId = "species-004", nativeProfile = null) {
   const checkpoint = storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY);
   try {
     assert.equal(app.save().phase, "SAVED");
@@ -14,10 +14,11 @@ export async function restoreLegacyIndividual(app, storage, displayName = "Legac
     });
     const entry = {
       instanceId: allocated.instanceId, speciesId, displayName,
+      ...(nativeProfile ? {nativeProfile} : {}),
       enclosedAt: "2026-09-05T00:00:00.000Z", originGateId: app.getGates()[0].gateId,
       cageId: Object.values(saved.raising.assignments)[0]
     };
-    saved.raising = recordEnclosedCreature(saved.raising, entry);
+    saved.raising = (nativeProfile ? recordNativeGiftCreature : recordEnclosedCreature)(saved.raising, entry);
     saved.instanceIdentity = allocated.state;
     storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
     await app.continueGame();

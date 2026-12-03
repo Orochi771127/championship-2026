@@ -298,8 +298,8 @@ test('app 自動化: a core\'s hour is stored as one hour and its clock runs 30 
 
 test('the bag\'s supplement tab shows the price this buy costs, the battles left, and keeps a used one on', () => {
   const bag = source('src/championship/app/ranchBackpack.js');
-  assert.match(bag, /const price = item\.price \?\? item\.bits;/);
-  assert.match(bag, /buy\.disabled = \(supplies\?\.bits \?\? 0\) < price \|\| item\.owned >= 99;/);
+  const shop=source('src/championship/app/vs4Screens.js'); assert.ok(shop.includes('unitPriceBits:supplement.price??supplement.bits'));
+  assert.ok(shop.includes('buy.disabled = selectedLocked || full || shortBits > 0;'));
   assert.match(bag, /uiText\('SUPPLY_CARRIED_BATTLES', \{ name, n: formatNumber\(battlesLeft\) \}\)/);
   assert.match(bag, /off\.disabled = !whole;/);
   assert.match(source('src/championship/app/vs5Screens.js'), /gachaDrop\?\.talentBits > 0/);

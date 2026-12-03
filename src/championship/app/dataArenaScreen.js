@@ -14,7 +14,8 @@ import { moveIcon, moveIconSrc } from './moveIcons.js';
 import { createDataArenaSimulation } from "../modes/dataArena/dataArenaSimulation.js";
 import { DATA_ARENA_KITS, DATA_ARENA_MATE, DATA_ARENA_MAX_STEPS_PER_FRAME, DATA_ARENA_PARTNERS, DATA_ARENA_STEP_SECONDS, DATA_ARENA_TIMELINE,
   DATA_ARENA_TOURNAMENT } from "../modes/dataArena/dataArenaConfig.js";
-import { dataArenaUpgrade, previewDataArenaUpgrade } from "../modes/dataArena/dataArenaUpgrades.js";
+import { dataArenaUpgrade, previewDataArenaUpgrade, createArenaRandom } from "../modes/dataArena/dataArenaUpgrades.js";
+import { draftRivalTeam } from "../modes/dataArena/dataArenaRivalDraft.js";
 import { loadStylesheet } from './loadStylesheet.js';
 import { createLoadAttempt, LOAD_MAX_MS } from './loadWatchdog.js';
 import { gachaTicketImage } from "./cyberGachaIcons.js";
@@ -33,7 +34,8 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
+import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, partnerAbilityFor } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
@@ -46,12 +48,12 @@ import { bindOverLimitPress } from './ui/overLimitPress.js';
 import { OVER_LIMIT_RULES } from '../contracts/productAwakeningOverdrive.js';
 import { taxonomyText } from '../text/taxonomyText.js';
 import { taxonomyBadgeRow, resonanceStrip, taxonomyGlyph, TAXONOMY_COLORS, svgElement } from '../presentation/taxonomyBadgeArt.js';
-import { elementChartButton } from './elementChartModal.js';
+import { elementChartButton, withElementStrength, ELEMENT_TRIAL_STRENGTH } from './elementChartModal.js';
 import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.js';
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
 import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
-import { CONTROL_MODES, AI_DIFFICULTY_IDS, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
+import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
@@ -61,15 +63,18 @@ import { moveVfxChoreography } from "../presentation/vfx/moveVfxChoreography.js"
 import { moveVfxSignature } from "../presentation/vfx/moveVfxSignatures.js";
 import { loadMoveVfxPieceSprites, paintBakedPieceFrames } from "../presentation/vfx/moveVfxSetPieces.js";
 import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js";
+import { createGamepadInputMapper, GAMEPAD_PROMPTS, RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, RELAY_FOUR_MOVE_PROMPTS } from "./gamepadInputMapper.js";
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
-const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
+const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
 // Skill keys -> kit slot (moves 2-4). Slot 1 (the beam) is held: left mouse, 1 or J.
-const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2 });
+const SKILL_KEYS = Object.freeze({ Digit2: 0, KeyK: 0, Digit3: 1, KeyL: 1, KeyQ: 1, Digit4: 2, KeyE: 2, Digit5: 3, KeyV: 3 });
 const BEAM_KEYS = new Set(["Digit1", "KeyJ"]);
-const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4"]);
+const SLOT_KEYS = Object.freeze(["RMB·2", "Q·3", "E·4", "V·5"]);
+// The last few 3v3 opponents, kept across arena visits so the next match meets someone else.
+const RIVAL_DRAFT_MEMORY = { recent: [] };
 // Keyboard and mouse names only where a mouse plays; touch names the wheel's discs (Owner 2026-11-02).
 const KIT_KEYS = Object.freeze({ basic: "LMB·1", ult: "R" });
 const kitKey = (touch, slot) => touch ? (slot === "basic" ? t("kit.basic") : slot === "ult" ? t("kit.ult") : t("kit.slot", { n: slot + 1 }))
@@ -135,6 +140,41 @@ function button(className, text, onClick, signal) {
   node.addEventListener("click", onClick, { signal });
   return node;
 }
+// Original single-colour contours for the live RELAY controls. Skill and reserve artwork keep their own images.
+const RELAY_CONTROL_PATHS = {
+  attack: 'M4 10V6l2-2 3 1 2-3 3 1 2-1 3 2 2 6-2 5-2 2v5H7v-5l-4-4V9l3 1 3 3 2-2-3-3-2 2z',
+  dash: 'M1 7h8l-2 2H1zm2 5h5l-2 2H2zm7-8h5l6 8-10 8H5l10-8z',
+  guard: 'M12 2l8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5zm0 4v12c3-2 5-4 5-8V7z',
+  power: 'M13 1l-9 13h6l-1 9 11-15h-7z M3 3l4 2-2 3z M19 16l4 1-4 3z',
+  burst: 'M12 2l8 8-3 2-5-5-5 5-3-2zm0 8l9 6-9 7-9-7zm0 4l-4 2 4 3 4-3z',
+  pause: 'M5 3h5v18H5zm9 0h5v18h-5z',
+  MANUAL: 'M6 13V7c0-2 3-2 3 0v5h1V4c0-2 3-2 3 0v8h1V6c0-2 3-2 3 0v7h1V9c0-2 3-2 3 0v7l-4 6H9l-6-8c-1-2 1-4 3-1z',
+  AUTO: 'M11 2h2v3h5l3 3v11l-3 2H6l-3-2V8l3-3h5z M6 10v4h4v-4zm8 0v4h4v-4zm-6 7v1h8v-1z',
+  COMMANDER: 'M3 4l6 3 3-5 4 5 5-3-2 12H5zm2 14h14v3H5z',
+  swap: 'M2 8l5-5v3h13v4H7v3zm20 8l-5 5v-3H4v-4h13v-3z',
+  stick: 'M12 1l3 4H9zm11 11l-4 3V9zM12 23l-3-4h6zM1 12l4-3v6zm11-5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
+  skill: 'M12 2l9 10-9 10-9-10zm0 6l-4 4 4 4 4-4z'
+};
+function relayControlGlyph(node, kind, label, readout = '') {
+  node.setAttribute('aria-label', label);
+  node.title ||= label;
+  // Older controls update their label via textContent. Keep their live feedback and paint the symbol above it.
+  for (const child of [...node.childNodes]) if (child.nodeType === 3) child.remove();
+  let icon = node.querySelector('.da-control-glyph');
+  if (!icon) {
+    const template = document.createElement('template');
+    template.innerHTML = '<svg class="da-control-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd"></path></svg>';
+    icon = template.content.firstElementChild;
+    node.appendChild(icon);
+  }
+  icon.firstChild.setAttribute('d', RELAY_CONTROL_PATHS[kind]);
+  node.dataset.glyph = kind;
+  if (readout) {
+    let badge = node.querySelector('.da-glyph-readout');
+    if (!badge) { badge = el('span','da-glyph-readout'); node.appendChild(badge); }
+    badge.textContent = readout;
+  } else node.querySelector('.da-glyph-readout')?.remove();
+}
 /** Cooldown share for the pie mask; past half a turn the second half shows. */
 function setCool(node, value) {
   node.style.setProperty("--cool", value);
@@ -158,7 +198,7 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, sponsor = null, syncPowerOf = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -206,10 +246,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Plan A (Owner 2026-11-23): Manual Battle converges into ONE unified PB-Rank 3v3 real-time arena (RELAY + V2 PixelFX).
   // Legacy mode strings stay reachable only via an explicit ?mode= QA override.
   let gameMode = campaign ? "RELAY" : (urlMode ?? "RELAY");
+  const slotKeyLabel = slot => !campaign && gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const campaignCast = campaign ? campaign.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
-    ?? campaignCast?.[campaign.rivals.findIndex((r) => r.id === rivalId)]?.name ?? "";
+    ?? campaignCast?.[campaign.rivals.findIndex((r) => r.id === rivalId)]?.name
+    // 3v3 trial: a drafted rival is a roster partner (its id is the partner id).
+    ?? cast.partners.find((p) => p.partnerId === rivalId)?.name ?? "";
   // Entry rights (Owner 2026-11-02): partners raised on the ranch or lit in the
   // Dex fight; a thin save is lent practice partners. Tournament and harbor share three kits.
   const roster = (list) => list.map(({ id, speciesId }) => ({ id, speciesId }));
@@ -232,6 +275,27 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const entriesFor = (mode) => entryLists[mode] ?? entryLists.TOURNAMENT;
   const entryOf = (mode, id) => entriesFor(mode).find((row) => row.id === id) ?? null;
   let partnerPower = {};
+  // Trial: each held team member walks up to 8 % faster for its raised speed (once; nothing else reads it).
+  const relaySpeedScaleOf = () => {
+    if (typeof arenaSpeedOf !== "function") return {};
+    const scale = {};
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const v = Number(arenaSpeedOf(row.instanceId)); if (Number.isFinite(v) && v > 1) scale[row.id] = v; }
+    return Object.freeze(scale);
+  };
+  // Trial: each held team member's whole raising profile; members without one fight at their stage (simulation).
+  // ARENA_PERSONALITY_20261201: each held member's own personality (native word 018) for its auto play.
+  const relayPersonalitiesOf = () => {
+    if (typeof personalityOf !== "function") return {};
+    const out = {};
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const p = Number(personalityOf(row.instanceId)); if (Number.isInteger(p) && p >= 0 && p <= 8) out[row.id] = p; }
+    return Object.freeze(out);
+  };
+  const relayProfilesOf = () => {
+    if (typeof arenaProfileOf !== "function") return {};
+    const out = {};
+    for (const row of entriesFor("RELAY")) if (row.instanceId) { const prof = arenaProfileOf(row.instanceId); if (prof) out[row.id] = { life: prof.life, energy: prof.energy, melee: prof.melee, guard: prof.guard, ranged: prof.ranged, speed: prof.speed, resist: prof.resist ?? null, stage: prof.stage }; }
+    return Object.freeze(out);
+  };
   // Sync Level (Owner 2026-11-09): a ranch partner's level multiplies its entry power.
   const withSyncPower = (power) => {
     if (typeof syncPowerOf !== "function") return power;
@@ -256,12 +320,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // spotlight on the caster. DOM only; the arena keeps stepping underneath.
   const cutIn = juicyPresentationEnabled(document) ? createSkillCutInLayer({ host: field, spotlight: true }) : null;
   const hud = el("div", "da-hud");
+  const performanceStrip = el("div", "da-performance-strip");
+  performanceStrip.hidden = true;
+  performanceStrip.setAttribute("role", "status");
   const overlay = el("div", "da-overlay");
   // Menus and result cards wear the game's arcade paper (ui/tokens.css) under any theme.
   overlay.dataset.palette = "arcade";
   const touch = el("div", "da-touch");
   touch.hidden = true;
-  root.append(field, hud, touch, overlay);
+  root.append(field, hud, touch, performanceStrip, overlay);
+  if (!campaign) {
+    root.classList.add("da-standalone");
+    const rotateDuringPlay = el("div", "da-rotate-live");
+    rotateDuringPlay.setAttribute("role", "status");
+    rotateDuringPlay.append(el("strong", "da-title", t("relay.rotate")), el("span", "", t("relay.rotateLive")));
+    root.appendChild(rotateDuringPlay);
+  }
   // Mounted on <html>, not <body>: in landscape the product scales <body> into
   // its 9:16 frame (portraitFrame.js), and that transform would trap this
   // fixed full-viewport field inside the frame. The title stays framed below.
@@ -278,7 +352,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let bundleScope = null;
   let tickerCallback = null;
   let accumulator = 0;
-  let reviewFrozen = false, reviewCast = null;
+  let reviewFrozen = false, reviewCast = null, reviewInput = null;
   let paused = false;
   let qualityReloading = false;
   let matchId = 0;
@@ -287,8 +361,33 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // ------------------------------------------------------------------ input
   const keys = new Set();
   const latch = { dash: false, guard: false, tactical: false, surge: false, ride: false, cast: null, ult: false, castAuto: false, castAim: null, switchPartner: false, burst: false, overLimit: false };
-  let controlModePref = "MANUAL";
-  let aiDifficultyPref = "normal";
+  // RELAY_3V3_PB_TRIAL_20261130: the 3v3 plays the reference-style rules (fighters start on Auto, Auto -> Commander ->
+  // Manual, four moves, the player picks who comes in after a knock-out). Owner 2026-11-30 (「這個任務的所有都要上去」):
+  // they are the default; `?relay3v3=classic` still plays the earlier rules for comparison.
+  const relayRulesPref = (() => {
+    try {
+      const search = href ? (href.includes("?") ? href.slice(href.indexOf("?")) : "") : (globalThis.location?.search ?? "");
+      return new URLSearchParams(search).get("relay3v3") === "classic" ? "classic" : "pb";
+    } catch { return "pb"; }
+  })();
+  const relayTrial = relayRulesPref === "pb";
+  // The trial carries four moves a fighter (the reference's four buttons); the public rules three.
+  const kitSizeUi = () => (typeof relayTrial !== "undefined" && relayTrial ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE);
+  // Gamepad (Owner 2026-11-30: 「電腦版可以支援手把」): one mapper, polled with each simulation input. The 3v3 trial uses
+  // the four-move console-MOBA layout (RT attack, X/Y/B/RB moves, LB power move, A dash, LT guard, D-pad bench, View
+  // Auto, Menu pause). While a pad is in use the key hints read as its buttons; a keyboard key switches them back.
+  const gamepad = createGamepadInputMapper(relayTrial ? { bindings: RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, dpadMove: false } : {});
+  let padFamily = null;
+  const padPrompt = (kind) => padFamily ? ((relayTrial ? RELAY_FOUR_MOVE_PROMPTS : GAMEPAD_PROMPTS)[padFamily]?.[kind] ?? "") : "";
+  const padText = (label, kind) => padFamily ? `${String(label).replace(/\s+[A-Z]$/, "")} ${padPrompt(kind)}`.trim() : label;
+  let controlModePref = relayTrial ? "AUTO" : "MANUAL";
+  // ARENA_PERSONALITY_20261201 (Owner 2026-12-01: 「簡單中等高手也都可以取消」): no difficulty chips. The AI's skill follows
+  // the tamer rank (ranks 0-2 easy, 3-6 normal, 7-9 hard; skill 0.55 + 0.05 a rank inside the trial); variety comes from
+  // each rival's personality. `?arenaAi=easy|normal|hard` pins a band for QA.
+  const rankNow = () => { const r = Number(typeof tamerRankOf === "function" ? tamerRankOf() : 0); return Number.isSafeInteger(r) && r > 0 ? Math.min(9, r) : 0; };
+  const arenaAiDifficulty = () => ["easy", "normal", "hard"].includes(aiDifficultyParam) ? aiDifficultyParam : rankNow() <= 2 ? "easy" : rankNow() <= 6 ? "normal" : "hard";
+  const arenaAiSkill = () => ["easy", "normal", "hard"].includes(aiDifficultyParam) ? null : Math.min(1, 0.55 + 0.05 * rankNow());
+  let aiDifficultyPref = arenaAiDifficulty();
   let tacticalArtPref = "rallyCry";
   let aiSettingsPref = { ...DEFAULT_AI_SETTINGS };
   let moveSystemPref = (() => {
@@ -301,7 +400,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function cycleControlMode() {
     // Plan A (PbRank): crisp 1-tap toggle between Manual control and AI Auto/Spectator mode.
     const current = sim?.getControlMode?.() ?? controlModePref;
-    controlModePref = current === "MANUAL" ? "AUTO" : "MANUAL";
+    // Trial: Auto (it fights alone) -> Commander (it moves, you call) -> Manual (you move and call) -> Auto.
+    if (relayTrial) controlModePref = current === "AUTO" ? "COMMANDER" : current === "COMMANDER" ? "MANUAL" : "AUTO";
+    else controlModePref = current === "MANUAL" ? "AUTO" : "MANUAL";
     sim?.setControlMode?.(controlModePref);
     tactical(t(`relay.control.${controlModePref}`), { tone: "good", key: "control-mode", ms: 1600 });
   }
@@ -359,12 +460,39 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const manualTouch = touchActive && (pointed || (sticks.aim?.vector && Math.hypot(sticks.aim.vector.x, sticks.aim.vector.y) > 0.28));
     const autoAim = latch.castAuto || (!pointer.mouse && !manualTouch);
     const input = { moveX: mx, moveY: my, aimX, aimY, fire, dash: latch.dash, guard: latch.guard, tactical: latch.tactical, surge: latch.surge, ride: latch.ride, cast: latch.cast, ult: latch.ult, autoAim, switchPartner: latch.switchPartner, burst: latch.burst, overLimit: latch.overLimit };
+    const pad = gamepad.poll();
+    if (pad.connected && pad.active) {
+      setPadFamily(pad.family);
+      if (mx === 0 && my === 0 && (pad.moveX || pad.moveY)) { input.moveX = pad.moveX; input.moveY = pad.moveY; }
+      // Right stick aims by hand; without it a pad attack or move locks onto the nearest visible rival.
+      if (pad.hasManualAim) { input.aimX = body.x + pad.aimX * 320; input.aimY = body.y + pad.aimY * 320; input.autoAim = false; }
+      else if (pad.fire || pad.cast !== null || pad.ult) { const auto = sim.autoAimPoint(); input.aimX = auto.x; input.aimY = auto.y; input.autoAim = true; }
+      input.fire = input.fire || pad.fire; input.dash = input.dash || pad.dash; input.guard = input.guard || pad.guard;
+      input.ult = input.ult || pad.ult; input.burst = input.burst || pad.burst;
+      if (input.cast === null && pad.cast !== null && pad.cast < kitSizeUi()) input.cast = pad.cast;
+      if (pad.switchPartner) input.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
+      if (pad.switch2 && gameMode === "RELAY") input.switchPartner = relayTrial ? Number(switchButton2.dataset.targetSlot || 0) || "second" : "second";
+      if (pad.auto && gameMode === "RELAY") cycleControlMode();
+      if (pad.pause) togglePause(true);
+    }
     latch.dash = latch.guard = latch.tactical = latch.surge = latch.ride = latch.ult = latch.castAuto = false;
     latch.cast = null; latch.castAim = null; latch.switchPartner = false; latch.burst = false; latch.overLimit = false;
     return input;
   }
 
+  // Key hints follow the device in hand: a pad's buttons while it is used, the keyboard's once a key is pressed.
+  function setPadFamily(family) {
+    if (padFamily === family) return;
+    padFamily = family;
+    if (family) root.dataset.pad = family; else delete root.dataset.pad;
+    const kinds = ["skill0", "skill1", "skill2", "skill3"];
+    hudRefs.slots?.forEach((node, slot) => { const key = node.querySelector(".da-slot__key"); if (key) key.textContent = family ? padPrompt(kinds[slot]) : slotKeyLabel(slot); });
+    const ultKey = hudRefs.ult?.querySelector(".da-slot__key"); if (ultKey) ultKey.textContent = family ? padPrompt("ult") : "R";
+    const attackKey = hudRefs.attack?.querySelector(".da-attack__key"); if (attackKey) attackKey.textContent = family ? padPrompt("fire") : "LMB";
+    hudCache.clear?.();
+  }
   window.addEventListener("keydown", (event) => {
+    if (padFamily && GAME_KEYS.has(event.code)) setPadFamily(null);
     if (!GAME_KEYS.has(event.code)) return;
     const playing = root.dataset.state === "PLAY";
     if (event.code === "Escape" || event.code === "KeyP") {
@@ -380,26 +508,51 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!playing) return;
     event.preventDefault();
     if (event.repeat) return;
+    if (touchActive && !campaign && gameMode === "RELAY") {
+      touchActive = false;
+      touch.hidden = true;
+      root.dataset.input = "mouse";
+    }
     keys.add(event.code);
     if (event.code === "Space" || event.code.startsWith("Shift") || event.code === "Tab") latch.dash = true;
     if (event.code === "KeyG") latch.guard = true;
     if (event.code === "KeyT" && gameMode === "RELAY") cycleControlMode();
-    if (event.code in SKILL_KEYS) latch.cast = SKILL_KEYS[event.code];
-    if (event.code === "KeyR") latch.ult = true;
-    if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? "first" : true;
+    // Owner 2026-12-01 (「不顯示的自動鎖定…自己按著還是可以有指向」): a quick tap of a move key casts at the rival
+    // (hidden auto-lock); held past HOLD_AIM_MS it casts toward the mouse when let go.
+    if (holdAimMode()) {
+      if (event.code in SKILL_KEYS) keyHold.set(event.code, { cast: SKILL_KEYS[event.code], t: performance.now() });
+      if (event.code === "KeyR") keyHold.set(event.code, { cast: "ult", t: performance.now() });
+    } else {
+      if (event.code in SKILL_KEYS) latch.cast = SKILL_KEYS[event.code];
+      if (event.code === "KeyR") latch.ult = true;
+    }
+    if (event.code === "KeyX") latch.switchPartner = gameMode === "RELAY" ? (relayTrial ? Number(switchButton.dataset.targetSlot || 0) || "first" : "first") : true;
     // B taps the burst; holding it for the over-limit time calls the over-limit burst (AWAKENING_OVERDRIVE_20261109).
     if (event.code === "KeyB") { clearTimeout(burstKeyTimer); burstKeyTimer = setTimeout(() => { burstKeyTimer = null; latch.overLimit = true; }, OVER_LIMIT_RULES.holdMs); }
     if (event.code === "KeyF") { if (gameMode === "RELAY") latch.tactical = true; else latch.surge = true; }
-    if (event.code === "KeyC") { if (gameMode === "RELAY") latch.switchPartner = "second"; else latch.ride = true; }
+    if (event.code === "KeyC") { if (gameMode === "RELAY") latch.switchPartner = relayTrial ? Number(switchButton2.dataset.targetSlot || 0) || "second" : "second"; else latch.ride = true; }
   }, { signal, capture: true });
   let burstKeyTimer = null;
+  const HOLD_AIM_MS = 220;
+  const keyHold = new Map();
+  // The hidden auto-lock and hold-to-aim belong to the 3v3 trial only.
+  function holdAimMode() { return gameMode === "RELAY" && typeof relayTrial !== "undefined" && relayTrial; }
+  function releaseHold(code) {
+    const hold = keyHold.get(code);
+    if (!hold) return;
+    keyHold.delete(code);
+    if (root.dataset.state !== "PLAY") return;
+    if (hold.cast === "ult") latch.ult = true; else latch.cast = hold.cast;
+    latch.castAuto = performance.now() - hold.t < HOLD_AIM_MS || !pointer.mouse;
+  }
   window.addEventListener("keyup", (event) => {
     keys.delete(event.code);
+    releaseHold(event.code);
     if (event.code === "KeyB" && burstKeyTimer) { clearTimeout(burstKeyTimer); burstKeyTimer = null; latch.burst = true; }
   }, { signal, capture: true });
   window.addEventListener("blur", releaseInputs, { signal });
   function releaseInputs() {
-    keys.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, { dash:false, guard:false, tactical:false, surge:false, ride:false, cast:null, ult:false, castAuto:false, castAim:null, switchPartner:false, burst:false, overLimit:false }); held = basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
+    keys.clear(); keyHold.clear(); clearTimeout(burstKeyTimer); burstKeyTimer = null; Object.assign(latch, { dash:false, guard:false, tactical:false, surge:false, ride:false, cast:null, ult:false, castAuto:false, castAim:null, switchPartner:false, burst:false, overLimit:false }); held = basicOrigin = basicAim = null; pointer.fire = false; sticks.move = sticks.aim = null;
     basicPointerId = null;
     for (const node of touch.querySelectorAll('.is-pressed')) node.classList.remove('is-pressed');
     for (const knob of touch.querySelectorAll(".da-stick")) knob.hidden = true;
@@ -421,11 +574,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     pointer.x = (event.clientX - rect.left) / k; pointer.y = (event.clientY - rect.top) / k; pointer.mouse = true;
     if (touchActive) { touchActive = false; touch.hidden = true; root.dataset.input = 'mouse'; }
     if (event.button === 0) pointer.fire = true;
-    if (event.button === 2) latch.cast = 0;
+    if (event.button === 2) { if (holdAimMode()) keyHold.set("RMB", { cast: 0, t: performance.now() }); else latch.cast = 0; }
     field.setPointerCapture?.(event.pointerId);
   }, { signal });
-  field.addEventListener("pointerup", (event) => { if (event.button === 0) pointer.fire = false; }, { signal });
-  field.addEventListener("pointercancel", () => { pointer.fire = false; }, { signal });
+  field.addEventListener("pointerup", (event) => { if (event.button === 0) pointer.fire = false; if (event.button === 2) releaseHold("RMB"); }, { signal });
+  field.addEventListener("pointercancel", () => { pointer.fire = false; keyHold.delete("RMB"); }, { signal });
 
   // Touch: two floating sticks (left half moves, right half aims and fires) and buttons.
   const moveStick = makeStick("da-stick--move"), aimStick = makeStick("da-stick--aim");
@@ -433,7 +586,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const moveHint = el('div', 'da-move-hint', t('relay.touch.move'));
   moveHint.setAttribute('aria-hidden', 'true');
   const basicButton = button('da-tbtn da-tbtn--basic', '', () => {}, signal);
-  basicButton.append(el('span', 'da-tbtn__label', t('relay.touch.basic')), el('span', 'da-tbtn__meta', '0 TP'));
+  basicButton.append(el('span', 'da-tbtn__label', t('relay.touch.basic')), el('span', 'da-tbtn__meta', ''));
   basicButton.setAttribute('aria-label', t('relay.touch.attack'));
   basicButton.addEventListener('pointerdown', event => {
     event.preventDefault(); event.stopPropagation();
@@ -458,7 +611,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The player's call for a full burst gauge, beside the switch (awakening raising, 2026-11-02).
   const burstButton = button("da-tbtn da-tbtn--burst", t("relay.touch.burst"), () => {}, signal);
   const ultButton = button("da-tbtn da-tbtn--ult", t("touch.ult"), () => {}, signal);
-  const skillButtons = [0, 1, 2].map((slot) => button(`da-tbtn da-tbtn--skill da-tbtn--s${slot + 1}`, String(slot + 2), () => {}, signal));
+  const skillButtons = [0, 1, 2, 3].map((slot) => button(`da-tbtn da-tbtn--skill da-tbtn--s${slot + 1}`, String(slot + 2), () => {}, signal));
   // A tapped skill auto-aims at the nearest visible rival; a held one is pointed by hand (see aimGuide).
   const press = (key) => () => {
     if (key === "ult") latch.ult = true;
@@ -471,8 +624,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   for (const [node, key] of [[switchButton, "switch1"], [switchButton2, "switch2"], [burstButton, "burst"], [guardTouchButton, "guard"], [tacticalTouchButton, "tactical"], [dashButton, "dash"], [surgeButton, "surge"], [rideButton, "ride"], [ultButton, "ult"], ...skillButtons.map((node, slot) => [node, slot])]) {
     const fire = press(key), aimed = key === "ult" || key === "tactical" || typeof key === "number";
     // The burst key: a tap bursts, a long press or a double tap goes over the limit (AWAKENING_OVERDRIVE_20261109).
-    if (key === "burst") bindOverLimitPress(node, { holdMs: OVER_LIMIT_RULES.holdMs, doubleTapMs: OVER_LIMIT_RULES.doubleTapMs,
-      ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } });
+    if (key === "burst") signal.addEventListener("abort", bindOverLimitPress(node, { holdMs: OVER_LIMIT_RULES.holdMs, doubleTapMs: OVER_LIMIT_RULES.doubleTapMs,
+      tapSlop: e => !campaign && gameMode === "RELAY" && e.pointerType === "touch" && !isPortrait() ? 12 : null,
+      ready: () => root.dataset.state === "PLAY", onStandard: () => { latch.burst = true; tick(); }, onOverLimit: () => { latch.overLimit = true; tick(); } }), { once: true });
     else node.addEventListener("pointerdown", (event) => { event.preventDefault(); event.stopPropagation(); if (root.dataset.state === "PLAY") {
       if (aimed) held = { key, id: event.pointerId, ox: event.clientX, oy: event.clientY, aim: null }; else { fire(); tick(); }
       node.setPointerCapture?.(event.pointerId); node.classList.add("is-pressed"); } }, { signal });
@@ -513,13 +667,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   root.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "touch" || root.dataset.state !== "PLAY") return;
-    if (event.target.closest(".da-tbtn, .da-hud button, .da-overlay")) return;
+    if (event.target.closest(".da-tbtn, .da-hud button, .da-overlay, .da-rotate-live")) return;
     event.preventDefault();
     if (!touchActive) { touchActive = true; touch.hidden = false; root.dataset.input = 'touch'; }
     pointer.mouse = false;
     const rect = root.getBoundingClientRect();
     const left = event.clientX - rect.left < rect.width * 0.5;
     const isMove = touchLayout === "leftHand" ? !left : left;
+    // The "drag to move" ring is a first-time hint: it goes once the player has moved.
+    if (isMove && root.dataset.moved !== "1") root.dataset.moved = "1";
     const slot = isMove ? "move" : "aim";
     if (sticks[slot]) return;
     const visual = isMove ? moveStick : aimStick;
@@ -561,7 +717,34 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   // ------------------------------------------------------------------ HUD
   const hudRefs = {};
+  let controlBoxes = [], measureControlsAt = 0;
+  // Fade just the controls covering a fighter. Measure DOM layout infrequently,
+  // then intersect it with the sprites as actually drawn (including jumps and recovery).
+  function revealFightersUnderHud() {
+    if (gameMode !== "RELAY" || campaign || root.dataset.state !== "PLAY" || isPortrait()) return;
+    const now = performance.now();
+    if (now >= measureControlsAt) {
+      measureControlsAt = now + 250;
+      const box = field.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const sx = stage.screen.width / box.width, sy = stage.screen.height / box.height;
+      const nodes = root.querySelectorAll(".da-tbtn, .da-move-hint, .da-hud__vitals, .da-boss, .da-hud__timer, .da-hud__pause, .da-hud__mode, .da-tactical__line");
+      controlBoxes = [];
+      for (const node of nodes) {
+        const rect = node.getBoundingClientRect();
+        if (rect.width && rect.height) controlBoxes.push({ node, left: (rect.left - box.left) * sx,
+          top: (rect.top - box.top) * sy, right: (rect.right - box.left) * sx, bottom: (rect.bottom - box.top) * sy });
+      }
+    }
+    const fighters = scene.fighterScreenBounds({ includeVitals: true });
+    for (const box of controlBoxes) {
+      const covered = fighters.some(b => b.minX <= box.right + 3 && b.maxX >= box.left - 3
+        && b.minY <= box.bottom + 3 && b.maxY >= box.top - 3);
+      box.node.classList.toggle("da-over-fighter", covered);
+    }
+  }
   function buildHud() {
+    measureControlsAt = 0;
     hud.replaceChildren();
     const top = el("div", "da-hud__top");
     const left = el("div", "da-hud__vitals");
@@ -574,7 +757,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.mateFill = el("span", "da-bar__fill");
     const mateBar = el("div", "da-bar da-bar--mate"); mateBar.append(el("span", "da-bar__label", t("hud.mate")), hudRefs.mateFill);
     hudRefs.revives = el("span", "da-hud__revives");
-    left.append(hpBar, mateBar, hudRefs.revives);
+    const overheadVitals = !campaign && gameMode === "RELAY";
+    if (!overheadVitals) left.append(hpBar, mateBar);
+    left.appendChild(hudRefs.revives);
     const center = el("div", "da-hud__center");
     hudRefs.timer = el("div", "da-hud__timer");
     hudRefs.suddenDeath = el("div", "da-hud__sd");
@@ -618,7 +803,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     });
     hudRefs.bossTeam.append(...hudRefs.bossTeamRows);
     hudRefs.bossShield = el("span", "da-boss__shield");
-    hudRefs.boss.append(hudRefs.bossElement, hudRefs.bossName, bossBar, hudRefs.bossTeam, hudRefs.bossShield);
+    hudRefs.powerNotice = el("span", "da-power-notice");
+    hudRefs.powerNotice.hidden = true;
+    hudRefs.powerNotice.setAttribute("role", "status");
+
+    hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
     hudRefs.boss.hidden = true;
     const bottom = el("div", "da-hud__bottom");
     hudRefs.heatFill = el("span", "da-bar__fill");
@@ -627,31 +816,58 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.energy = el("div", "da-bar da-bar--energy"); hudRefs.energy.append(el("span", "da-bar__label", gameMode === "RELAY" ? "TP" : t("hud.energy")), hudRefs.energyFill);
     hudRefs.energyText = el("span", "da-bar__value"); hudRefs.energy.appendChild(hudRefs.energyText);
     const gauges = el("div", "da-gauges"); gauges.append(hudRefs.heat, hudRefs.energy);
-    if (gameMode === 'RELAY') left.appendChild(hudRefs.energy);
+    if (overheadVitals) hudRefs.energy.remove();
+    else if (gameMode === 'RELAY') left.appendChild(hudRefs.energy);
     // Kit: three skills (energy + cooldown) and the ultimate (charge). The beam is the heat gauge.
     hudRefs.slots = [];
     const kit = el("div", "da-kit");
     // A burst fighter uses its form's relay role (Owner 2026-11-08, BURST_TRUE_FORM_20261108).
     const currentPartner = sim?.getState().player.formPartnerId ?? sim?.getState().player.partnerId ?? partnerId;
     root.dataset.element = partnerElement(currentPartner);
-    const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner]) : DATA_ARENA_KITS[currentPartner];
+    const activeKit = gameMode === "RELAY" ? relayKit(currentPartner, relayLoadouts[currentPartner], kitSizeUi()) : DATA_ARENA_KITS[currentPartner];
     const kitMoves = activeKit?.moves ?? [];
     kitMoves.forEach((id, slot) => {
-      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = !pointer.mouse; } }, signal);
+      const node = button("da-slot", "", () => { if (root.dataset.state === "PLAY") { latch.cast = slot; latch.castAuto = holdAimMode() || !pointer.mouse; } }, signal);
       const cool = el("span", "da-slot__cool");
       const eff = el("span", "da-slot__eff");
       const rangeTag = el("span", "da-slot__range");
-      node.append(el("span", "da-slot__key", SLOT_KEYS[slot]), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
+      node.append(el("span", "da-slot__key", padFamily ? padPrompt(["skill0", "skill1", "skill2", "skill3"][slot]) : slotKeyLabel(slot)), ...arenaMoveIcon(id), el("span", "da-slot__name", moveName(id)), eff, rangeTag, cool);
       node.title = `${moveName(id)} — ${moveEffect(id)}`;
       hudRefs.slots.push(node);
       kit.appendChild(node);
     });
-    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = !pointer.mouse; } }, signal);
-    hudRefs.ult.append(el("span", "da-slot__key", "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
+    hudRefs.ult = button("da-slot da-slot--ult", "", () => { if (root.dataset.state === "PLAY") { latch.ult = true; latch.castAuto = holdAimMode() || !pointer.mouse; } }, signal);
+    hudRefs.ult.append(el("span", "da-slot__key", padFamily ? padPrompt("ult") : "R"), ...arenaMoveIcon(activeKit?.ultimate), el("span", "da-slot__name", moveName(activeKit?.ultimate ?? "")), el("span", "da-slot__eff"), el("span", "da-slot__range"), el("span", "da-slot__charge"), el('span', 'da-slot__meta'));
     kit.appendChild(hudRefs.ult);
-    for (const [slot, node] of skillButtons.entries()) node.firstChild.textContent = kitMoves[slot] ? moveName(kitMoves[slot]) : "";
+    // Touch keys show the move's icon where one exists (Owner 2026-11-30: 「招式有圖示，為什麼不直接用圖示」); the name stays
+    // as the key's accessible label and shows only for a move with no icon yet (an icon that fails to load removes
+    // itself and the name comes back).
+    for (const [slot, node] of skillButtons.entries()) {
+      const id = kitMoves[slot];
+      node.firstChild.textContent = id ? moveName(id) : "";
+      node.hidden = slot >= kitMoves.length;
+      node.querySelector(".da-tbtn__icon")?.remove();
+      node.classList.remove("has-icon");
+      if (id) node.setAttribute("aria-label", moveName(id));
+      const icon = gameMode === "RELAY" ? arenaMoveIcon(id)[0] : null;
+      if (icon) {
+        icon.className = "cm-move-icon da-tbtn__icon";
+        icon.loading = "eager";
+        icon.addEventListener("error", () => node.classList.remove("has-icon"), { once: true });
+        node.classList.add("has-icon");
+        node.insertBefore(icon, node.firstChild.nextSibling);
+      }
+    }
+    root.dataset.kit = String(kitMoves.length);
     ultButton.firstChild.textContent = t(gameMode === 'RELAY' ? 'relay.touch.ult' : 'touch.ult');
     hudRefs.dash = button("da-chip da-chip--dash", t("hud.dash"), () => { if (root.dataset.state === "PLAY") latch.dash = true; }, signal);
+    // Desktop 3v3: the attack is the bar's biggest key (art review 2026-11-30: the bar had no attack key). Held, it
+    // attacks the nearest rival like the touch attack key; the left mouse button on the field still aims by hand.
+    hudRefs.attack = button("da-chip da-chip--attack", "", () => {}, signal);
+    hudRefs.attack.append(el("span", "da-attack__name", t("relay.touch.basic")), el("span", "da-attack__key", padFamily ? padPrompt("fire") : "LMB"));
+    hudRefs.attack.hidden = gameMode !== "RELAY";
+    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; }, { signal });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) hudRefs.attack.addEventListener(type, () => { pointer.fire = false; }, { signal });
     hudRefs.guard = button("da-chip da-chip--guard", t("relay.guard"), () => { if (root.dataset.state === "PLAY") latch.guard = true; }, signal);
     hudRefs.guard.hidden = gameMode !== "RELAY";
     hudRefs.tacticalArt = button("da-chip da-chip--tactical", "", () => { if (root.dataset.state === "PLAY") latch.tactical = true; }, signal);
@@ -683,7 +899,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const resonance = sim?.getState().relay?.resonance ?? [];
     if (resonance.length) { hudRefs.resonance = resonanceStrip(resonance, {hint: false}); hudRefs.resonance.classList.add('da-hud__resonance'); hudRefs.team.appendChild(hudRefs.resonance); }
     left.appendChild(hudRefs.team);
-    bottom.append(hudRefs.switch, hudRefs.burst, hudRefs.controlMode, hudRefs.guard, hudRefs.tacticalArt, gauges, kit, hudRefs.dash, hudRefs.surge, hudRefs.ride);
+    bottom.append(hudRefs.switch, hudRefs.burst, hudRefs.controlMode, hudRefs.guard, hudRefs.tacticalArt, gauges, kit, hudRefs.dash, hudRefs.attack, hudRefs.surge, hudRefs.ride);
     hudRefs.banner = el("div", "da-banner");
     hudRefs.banner.hidden = true;
     // Track three: one tactical line under the rival strip (see tactical()).
@@ -693,6 +909,23 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.vignette = el("div", "da-vignette");
     hud.append(hudRefs.vignette, top, hudRefs.boss, hudRefs.tactical, hudRefs.banner, bottom);
     if (hudRefs.overLimit) hud.append(hudRefs.overLimit);
+    if (overheadVitals) {
+      for (const [node, kind, label] of [
+        [basicButton, 'attack', t('relay.touch.attack')], [guardTouchButton, 'guard', t('relay.guard')],
+        [dashButton, 'dash', t('touch.dash')], [ultButton, 'power', t('relay.touch.ult')],
+        [burstButton, 'burst', t('relay.touch.burst')], [pause, 'pause', t('hud.pause')],
+        [hudRefs.attack, 'attack', t('relay.touch.attack')], [hudRefs.burst, 'burst', t('relay.burst.button')],
+        [moveHint, 'stick', t('relay.touch.move')], [hudRefs.ult, 'power', moveName(activeKit?.ultimate ?? '')]
+      ]) relayControlGlyph(node, kind, label);
+      hudRefs.attack.title += ' (LMB)';
+      hudRefs.ult.title += ' (R)';
+      for (const [slot, node] of hudRefs.slots.entries()) {
+        node.setAttribute('aria-label', moveName(kitMoves[slot]));
+        node.title += ' (' + SLOT_KEYS[slot] + ')';
+        relayControlGlyph(node, 'skill', moveName(kitMoves[slot]));
+      }
+      for (const node of skillButtons) if (!node.hidden) relayControlGlyph(node, 'skill', node.getAttribute('aria-label'));
+    }
     hudCache.clear();
   }
   const hudCache = new Map();
@@ -710,6 +943,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (share < previous && !reducedMotion) hudRefs.bossFlash.animate?.([{ opacity: 0.85 }, { opacity: 0 }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
   };
   function updateHud() {
+    const film = sim.getState().relay?.performance;
+    const cues = film?.cues.filter(c => c.kind === "POWER" && film.elapsed < c.duration) ?? [];
+    const stripKey = cues.map(c => c.actionId).join(",");
+    if (performanceStrip.dataset.cues !== stripKey) {
+      performanceStrip.dataset.cues = stripKey;
+      performanceStrip.textContent = cues.map(c => t(c.side === "player" ? "relay.power.mine" : "relay.power.foe",
+        { move: moveName(c.moveId) })).join("　／　");
+      performanceStrip.hidden = !cues.length;
+    }
     const snap = sim.getSnapshot();
     const p = snap.player, m = snap.mate;
     put("hp", hudRefs.hpFill, width, Math.round((p.hp / p.maxHp) * 200) / 200);
@@ -719,7 +961,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("mateDown", hudRefs.mateFill.parentElement, (node, v) => node.classList.toggle("is-down", v), m.state === "DOWNED");
     put("revives", hudRefs.revives, text, t("hud.revives", { count: p.revives }));
     const objective = snap.objective;
-    const comboCount = snap.combo?.active && snap.combo.count >= 2 ? snap.combo.count : 0;
+    // 3v3 trial: the hit count rides on the body and the chain count over the caster; the corner capsule was a third
+    // number (and covered the AI button at 375 px), so it stays off (review 2026-11-30).
+    const comboCount = snap.relay?.rules === "pb" ? 0 : snap.combo?.active && snap.combo.count >= 2 ? snap.combo.count : 0;
     put("combo", hudRefs.combo, (node, count) => {
       node.hidden = count < 2;
       if (count >= 2) {
@@ -762,13 +1006,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const cm = snap.controlMode ?? controlModePref;
         if (hudRefs.controlMode) {
           put('controlMode', hudRefs.controlMode, (node, mode) => {
-            node.textContent = t(`relay.control.${mode}`);
+            const label = padText(t(`relay.control.${mode}`), 'auto');
+            if (!campaign) relayControlGlyph(node, mode, label); else node.textContent = label;
             node.dataset.controlMode = mode;
           }, cm);
         }
         if (hudRefs.touchControlMode) {
           put('touchControlMode', hudRefs.touchControlMode, (node, mode) => {
-            node.textContent = t(`relay.control.${mode}`).replace(/\s+[A-Z]$/, "");
+            const label = t(`relay.control.${mode}`).replace(/\s+[A-Z]$/, "");
+            if (!campaign) relayControlGlyph(node, mode, label); else node.textContent = label;
             node.dataset.controlMode = mode;
           }, cm);
         }
@@ -779,7 +1025,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         put('guardBtn', hudRefs.guard, (node, val) => {
           node.classList.toggle('is-active', val === 'active');
           node.classList.toggle('is-cooling', val.startsWith('cd|'));
-          node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${t('relay.guard')} ${Number(val.slice(3)).toFixed(1)}s` : t('relay.guard');
+          if (!campaign) relayControlGlyph(node, 'guard', padText(t('relay.guard'), 'guard'), val.startsWith('cd|') ? Number(val.slice(3)).toFixed(1) : '');
+          else node.textContent = val === 'active' ? t('relay.guard.active') : val.startsWith('cd|') ? `${padText(t('relay.guard'), 'guard')} ${Number(val.slice(3)).toFixed(1)}s` : padText(t('relay.guard'), 'guard');
         }, gKey);
         if (touchActive && guardTouchButton) {
           const gCool = p.guard.cooldown > 0 ? Math.min(1, Math.round((p.guard.cooldown / 3) * 40) / 40) : 0;
@@ -790,7 +1037,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             node.classList.toggle('is-cooling', st === 'cd');
             node.classList.toggle('is-ready', st === 'ready');
             const metaEl = node.querySelector('.da-tbtn__meta');
-            if (metaEl) metaEl.textContent = st === 'cd' ? `${Number(cdStr).toFixed(1)}s` : '';
+            if (metaEl) metaEl.textContent = st === 'cd' ? String(Math.ceil(Number(cdStr))) + (campaign ? 's' : '') : '';
           }, `${p.guard.active ? 'active' : p.guard.cooldown > 0 ? 'cd' : 'ready'}|${p.guard.cooldown}|${gCool}`);
         }
       }
@@ -850,7 +1097,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const [active, hp, label, shown, phase] = value.split('|');
           node.classList.toggle('is-active', active === '1'); node.classList.toggle('is-down', Number(hp) <= 0);
           node.children[1].textContent = label; node.children[2].style.setProperty('--hp', hp); node.children[3].textContent = shown;
-          node.dataset.burst = phase; node.title = `${label} ${member.hp}/${member.maxHp}`;
+          node.dataset.burst = phase; node.title = campaign ? `${label} ${member.hp}/${member.maxHp}` : label;
         }, `${index === snap.relay.active ? 1 : 0}|${share}|${name}|${state}|${member.burst?.phase ?? ''}`);
       });
       if (Array.isArray(snap.relay.rivalTeam)) {
@@ -873,6 +1120,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for (const [key, node] of [['burstBtn', hudRefs.burst], ['tburst', burstButton]])
         put(key, node, (n, value) => { const [phase, fill] = value.split('|'); n.dataset.burst = phase; n.hidden = phase === 'none'; n.style.setProperty('--burst', fill);
           n.classList.toggle('is-ready', phase === 'READY'); }, `${burstState}|${burstFill}`);
+      if (!campaign) {
+        burstButton.hidden = !snap.kit.burstReady;
+        hudRefs.burst.classList.toggle('da-unavailable', !snap.kit.burstReady);
+      }
       // The over-limit countdown, then the exhaustion it may end in.
       const overState = own?.phase === 'BURST' && own.overLimit ? 'over' : own?.phase === 'EXHAUSTED' ? 'exhausted' : 'none';
       const overLeft = overState === 'none' || !Number.isFinite(own.until) ? 0 : Math.max(0, Math.ceil(own.until - snap.time));
@@ -880,9 +1131,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         n.textContent = state === 'none' ? '' : uiText(state === 'exhausted' ? 'BATTLE_EXHAUSTED' : 'BATTLE_OVER_LIMIT_LEFT', { name: '', seconds: Number(left) }); }, `${overState}|${overLeft}`);
       if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.play('warn'); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
       if (!snap.relay.rivalBurst?.warn) rivalBurstWarned = false;
-      const cooldown = snap.relay.switchCooldown;
-      const label = cooldown > 0 ? `${t('relay.switch')} ${Math.ceil(cooldown)}s` : t('relay.switch');
-      put('switch', hudRefs.switch, text, label);
+      const choosing = snap.relay.choosing;
+      const cooldown = choosing ? 0 : snap.relay.switchCooldown;
+      // Trial: after a knock-out the bench keys glow until the automatic pick (prompt: RELAY_CHOOSE banner).
+      const label = cooldown > 0 ? `${padText(t('relay.switch'), 'switchPartner')} ${Math.ceil(cooldown)}s` : padText(t('relay.switch'), 'switchPartner');
+      put('switch', hudRefs.switch, (node,v) => campaign ? text(node,v) : relayControlGlyph(node, 'swap', v, cooldown > 0 ? String(Math.ceil(cooldown)) : ''), label);
+      put('switchChoose', hudRefs.switch, (node, v) => node.classList.toggle('is-choose', v), Boolean(choosing));
       const reserves = snap.relay.team
         .map((member, index) => ({ member, index }))
         .filter((entry) => entry.index !== snap.relay.active);
@@ -904,22 +1158,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const hpShare = Math.round(Math.max(0, member.hp) / Math.max(1, member.maxHp) * 20) / 20;
         const down = member.hp <= 0;
         const counters = !down && Boolean(rivalElement && ((memberTaxElement && elementMultiplierPercent(memberTaxElement, rivalElement) > 100) || (elKey === 'nature' && rivalElement === 'WATER')));
-        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : `${Math.round(member.tp)}TP`;
+        // Owner 2026-11-30 (portrait declutter): a bench key shows only what stops a switch - KO or the wait.
+        const metaText = down ? 'KO' : cooldown > 0 ? `${Math.ceil(cooldown)}s` : '';
         const coolShare = down ? 1 : Math.round(cooldown / DATA_ARENA_RELAY.switchCooldown * 40) / 40;
         put(`tswitch_${btnIdx}`, btn, (node, value) => {
-          const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl] = value.split('|');
+          const [slotStr, nameStr, metaStr, hpStr, downStr, advStr, elStr, artUrl, chooseStr] = value.split('|');
           node.dataset.targetSlot = slotStr;
           node.dataset.element = elStr;
           node.dataset.advantage = advStr;
           node.classList.toggle('is-down', downStr === '1');
           node.classList.toggle('is-cooling', cooldown > 0 || downStr === '1');
+          node.classList.toggle('is-choose', chooseStr === '1' && downStr !== '1');
           node.firstChild.textContent = nameStr;
-          node.querySelector('.da-tbtn__meta').textContent = metaStr;
+          if (!campaign) node.setAttribute('aria-label', [t('relay.switch'),nameStr,metaStr].filter(Boolean).join(' '));
+          node.querySelector('.da-tbtn__meta').textContent = campaign ? metaStr : metaStr === 'KO' ? '×' : metaStr.replace(/s$/, '');
           node.querySelector('.da-tbtn__reserve')?.style.setProperty('--reserve-hp', hpStr);
           // The switch key's round avatar: the partner's own body (artUrl carries its species).
           const avatar = node.querySelector('.da-tbtn__avatar');
           if (avatar && artUrl) setActionPortrait(avatar, artUrl, { still: true, lazy: false, floor: 0 });
-        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}`);
+        }, `${slotNo}|${pName}|${metaText}|${hpShare}|${down ? 1 : 0}|${counters ? 1 : 0}|${elKey}|${pArt}|${choosing ? 1 : 0}`);
         put(`tswitchCool_${btnIdx}`, btn, (node, value) => setCool(node, value), coolShare);
       });
     } else if (objective.id === "SURVIVAL") {
@@ -952,7 +1209,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     put("overheat", hudRefs.heat, (node, v) => { node.classList.toggle("is-overheat", v); node.firstChild.textContent = t(v ? "hud.overheat" : "hud.heat"); }, snap.laser.overheated);
     const dashReady = p.dashCharges > 0;
     const pips = "●".repeat(p.dashCharges) + "○".repeat(Math.max(0, p.dashMax - p.dashCharges));
-    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); node.textContent = `${t("hud.dash")} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
+    put("dash", hudRefs.dash, (node, v) => { node.classList.toggle("is-cooling", v.startsWith("0")); if (!campaign && gameMode === "RELAY") relayControlGlyph(node, "dash", t("hud.dash"), v.slice(2)); else node.textContent = `${t("hud.dash")}${padFamily ? ` ${padPrompt("dash")}` : ""} ${v.slice(2)}`; }, `${dashReady ? 1 : 0}|${pips}`);
     const surgeShare = m.state === "DOWNED" ? 1 : m.surgeCooldown / m.surgeMax;
     put("surge", hudRefs.surge, (node, v) => { node.classList.toggle("is-cooling", v > 0); node.style.setProperty("--cool", v.toFixed(2)); }, Math.round(surgeShare * 50) / 50);
     const riding = p.state === "RIDING" || p.state === "MOUNTING";
@@ -972,9 +1229,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const mu = gameMode === 'RELAY' ? snap.relay?.matchups?.moves?.[slot] ?? null : null;
       const effCode = mu?.effectiveness ?? 'NEUTRAL';
       const inRange = mu ? mu.inRange : true;
-      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}`;
+      const hudState = snap.relay?.moveStates?.[slot] ?? "";
+      const value = `${cool}|${move.ready ? 1 : 0}|${kit.energy >= move.energy ? 1 : 0}|${kit.casting === move.id ? 1 : 0}|${effCode}|${inRange ? 1 : 0}|${hudState}`;
       const apply = (node, v) => {
-        const [c, ready, energy, casting, eff, rng] = v.split("|");
+        const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
+        // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
+        node.classList.toggle("is-queued", hs === "QUEUED");
+        node.classList.toggle("is-blocked", hs === "SIGHT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
         node.classList.toggle("is-noenergy", energy === "0");
@@ -988,22 +1249,29 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           effEl.textContent = eff === "SUPER" ? t("relay.eff.SUPER") : eff === "RESIST" ? t("relay.eff.RESIST") : "";
         }
         const rangeEl = node.querySelector(".da-slot__range");
-        if (rangeEl) rangeEl.textContent = gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
-        if (effEl && rangeEl && rng === "0") effEl.textContent = ""; // show one clean bottom badge (OOR beats matchup to prevent crowding)
+        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT")
+          : gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
+        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
-      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? `${(Math.ceil(move.cooldown * 10) / 10).toFixed(1)}s` : `${move.energy} TP`);
+      // Touch discs: whole seconds while cooling, nothing when ready (TP shortage dims the disc instead of a number).
+      if (gameMode === 'RELAY' && touchActive) put(`tslotMeta${slot}`, skillButtons[slot].querySelector('.da-tbtn__meta'), text, move.cooldown > 0 ? String(Math.ceil(move.cooldown)) + (campaign ? 's' : '') : '');
     });
-    const ultReady = gameMode === 'RELAY' ? kit.energy >= DATA_ARENA_RELAY.ultimateTp && kit.ultimateCooldown <= 0 : kit.ult >= kit.ultMax;
+    const ultReady = gameMode === 'RELAY' ? kit.powerReady : kit.ult >= kit.ultMax;
+    if (gameMode === 'RELAY' && !campaign) {
+      ultButton.hidden = !ultReady;
+      hudRefs.ult.classList.toggle('da-unavailable', !ultReady);
+    }
     const ultMu = gameMode === 'RELAY' ? snap.relay?.matchups?.ultimate ?? null : null;
     const ultEff = ultMu?.effectiveness ?? 'NEUTRAL';
     const ultInRange = ultMu ? ultMu.inRange : true;
     const ultValue = `${gameMode === 'RELAY' ? Math.min(1, kit.energy / DATA_ARENA_RELAY.ultimateTp) : Math.round((kit.ult / kit.ultMax) * 40) / 40}|${ultReady ? 1 : 0}|${ultEff}|${ultInRange ? 1 : 0}`;
     if (gameMode === 'RELAY') {
       const meta = kit.ultimateCooldown > 0 ? `${Math.ceil(kit.ultimateCooldown)}s` : '80 TP';
-      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, meta);
-      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, meta);
+      put('ultMeta', hudRefs.ult.querySelector('.da-slot__meta'), text, campaign ? meta : kit.ultimateCooldown > 0 ? String(Math.ceil(kit.ultimateCooldown)) : String(DATA_ARENA_RELAY.ultimateTp));
+      put('ultCooling', hudRefs.ult, (node, v) => node.classList.toggle('is-cooling', v), kit.ultimateCooldown > 0);
+      put('tultMeta', ultButton.querySelector('.da-tbtn__meta'), text, kit.ultimateCooldown > 0 ? (campaign ? meta : String(Math.ceil(kit.ultimateCooldown))) : '');
       put('tultLabel', ultButton.firstChild, text, t('relay.touch.ult'));
       put('tultCooldown', ultButton, (node, value) => { setCool(node, value); node.classList.toggle('is-cooling', value > 0); }, Math.round(kit.ultimateCooldown / 12 * 50) / 50);
     }
@@ -1062,6 +1330,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   const TACTICAL_MERGE_MS = 1800;
   let tacticalLast = null, tacticalTimer = null;
+  /** ARENA_PERSONALITY_20261201: name the stepping-in rival's temper, so the player can read how it will fight. */
+  function rivalTemper() {
+    const id = sim?.getSnapshot?.()?.relay?.rivalPersonality ?? null;
+    if (id) tactical(t(`relay.temper.${id}`), { tone: 'warn', key: 'relay-temper', ms: 2600 });
+  }
   function tactical(message, { tone = "warn", key = message, ms = 2200 } = {}) {
     const strip = hudRefs.tactical;
     if (!strip) return;
@@ -1084,6 +1357,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       line.append(el("span", "da-tactical__mark"), el("span", "da-tactical__text", message), el("span", "da-tactical__count"));
       strip.appendChild(line);
       if (!reducedMotion) line.animate?.([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 180, delay: 60, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      measureControlsAt = 0;
       tacticalLast = { key, count: 1, at: now, node: line };
     }
     tacticalTimer = setTimeout(() => { for (const line of strip.querySelectorAll(".da-tactical__line")) line.remove(); tacticalLast = null; }, ms);
@@ -1151,6 +1425,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     };
   }
   function handleEvents(events) {
+    if (qa && events.length) {
+      qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
+      if (qaRecentEvents.length > 128) qaRecentEvents.splice(0, qaRecentEvents.length - 128);
+    }
     scene?.handleEvents(events);
     for (const event of events) {
       switch (event.type) {
@@ -1223,24 +1501,37 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_SPAWN': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
-        case 'TRAINER_CALLOUT': tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
+        case 'RELAY_CHOOSE': audio?.play('warn'); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
+        case 'TRAINER_CALLOUT': if (relayTrial && event.ultimate) break; tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
         case 'RELAY_PERFECT_SWITCH': audio?.play('perfect'); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
         case 'TRI_LINK_RUSH': audio?.play('roar'); banner(t('relay.triLink'), 'good', 1800); break;
         case 'SUPER_CORE_WARNING': audio?.play('warn'); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
-        case 'RELAY_INTRO': banner(t('relay.ready'), 'phase', 2000); break;
-        case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); break;
+        case 'RELAY_INTRO': {
+          // 3v3 trial: name the rival's style (流派) for this match.
+          // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
+          const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
+          // The AI player is just another player: its name only (its style stays inside its play).
+          const who = rs?.persona ? t(`relay.persona.given.${rs.persona.given}`) : null;
+          banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); rivalTemper(); break;
+        }
+        // 3v3 trial move chains: the count over the caster, numbers first.
+        case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
+          audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 }); break;
+        case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
+        // A rival swapping mid-fight names the incoming temper too (ARENA_PERSONALITY_20261201).
+        case 'RELAY_RIVAL_SWITCH': rivalTemper(); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
         case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
         // Burst evolution (2026-11-02): the call-out names the form.
         case 'BURST': audio?.play(event.side === 'player' ? 'pickup' : 'warn'); if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); }
-          banner(t(`relay.burst.${event.side}`, { name: speciesName(event.form) }), event.side === 'player' ? 'good' : 'warn', 1600); break;
+          if (!sim.getState().relay?.performance) banner(t(`relay.burst.${event.side}`, { name: speciesName(event.form) }), event.side === 'player' ? 'good' : 'warn', 1600); break;
         // The form's kit leaves with it.
         case 'BURST_END': if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); } break;
         // Stage three arena zones and cover (2026-10-28).
-        case 'ARENA_WARNING': audio?.play('warn'); tactical(t(`arena.${event.kind}.warn`), { tone: 'warn', ms: 2400 }); break;
-        case 'ARENA_ACTIVE': tactical(t(`arena.${event.kind}.active`), { tone: 'good' }); break;
+        case 'ARENA_WARNING': audio?.play('warn'); if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.warn`), { tone: 'warn', ms: 2400 }); break;
+        case 'ARENA_ACTIVE': if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.active`), { tone: 'good' }); break;
         case 'ARENA_CLAIM':
           audio?.play('pickup');
           // A cooldown cut belongs on the buttons it shortens, not beside the partner.
@@ -1248,8 +1539,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           toast(t(`arena.${event.kind}.claim`, { amount: event.amount }), { x: event.x, y: event.y - 60, tone: event.team === 0 ? 'good' : 'warn', key: `arena-claim-${event.team}` }); break;
         case 'EFFECTIVE': toast(t(`fct.${event.mult > 1 ? 'effective' : 'resisted'}.${event.target}`), { x: event.x, y: event.y - 64,
           tone: event.mult > 1 ? 'crit' : 'info', key: `effective-${event.target}-${event.mult > 1}`, gap: 700 }); break;
-        case 'ARENA_PRESSURE': tactical(t('arena.VENT.pressure'), { tone: 'warn', key: 'arena-pressure' }); break;
-        case 'PROP_DESTROYED': if (gameMode === 'RELAY') tactical(t('arena.coverBroken'), { tone: 'warn', key: 'cover-broken' }); break;
+        case 'ARENA_PRESSURE': if (sim.grid.map.basaltPilot) break; tactical(t('arena.VENT.pressure'), { tone: 'warn', key: 'arena-pressure' }); break;
+        case 'PROP_DESTROYED': if (gameMode === 'RELAY' && !sim.grid.map.basaltPilot) tactical(t('arena.coverBroken'), { tone: 'warn', key: 'cover-broken' }); break;
         case 'RELAY_END': releaseInputs(); break;
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
@@ -1351,8 +1642,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const spec = moveAudioSpec(event.moveId, event.team);
           const p = panOf(event.x);
           audio?.play("ultimate", { pan: p });
-          audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
-          ultCutIn(event);
+          if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
+          else audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
+          if (gameMode === "RELAY" && relayTrial) {
+            if (sim.getState().relay?.performance) break;
+            const label = hudRefs.powerNotice;
+            if (label) {
+              label.textContent = t(event.team === "player" ? "relay.power.mine" : "relay.power.foe", { move: moveName(event.moveId) });
+              label.hidden = false;
+              label.dataset.until = String(performance.now() + 950);
+            }
+          } else ultCutIn(event);
           break;
         }
         case "NOVA":
@@ -1517,7 +1817,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!sim || !scene) return;
     // Review stage (loopback QA): the clock only moves through __dataArenaQA.review.step().
     if (reviewFrozen) return;
+    // A pad's Menu button also resumes (the input is not built while paused).
+    if (paused && root.dataset.state === "PAUSE" && gamepad.poll().pause) togglePause(false);
     const started = performance.now();
+    if (hudRefs.powerNotice && !hudRefs.powerNotice.hidden && started >= Number(hudRefs.powerNotice.dataset.until)) hudRefs.powerNotice.hidden = true;
     const dtMs = Math.min(ticker.deltaMS, 250);
     if (root.dataset.state === "PLAY" && !paused && !document.hidden) {
       const timeScale = scene.getTimeScale?.() ?? 1;
@@ -1526,11 +1829,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const maxSteps = Math.max(DATA_ARENA_MAX_STEPS_PER_FRAME, Math.ceil(DATA_ARENA_MAX_STEPS_PER_FRAME * speedMult));
       let steps = 0;
       while (accumulator >= STEP_MS && steps < maxSteps) {
+        const filmBefore = sim.getState().relay?.performance;
         const inp = buildInput();
         replayRecorder?.record(inp);
         sim.step(inp);
         accumulator -= STEP_MS;
         steps++;
+        if (filmBefore !== sim.getState().relay?.performance) { accumulator = 0; break; }
+        if (paused) { accumulator = 0; break; } // a pad's Menu paused inside this frame: no further steps
         if (sim.getState().mode === "LEVEL_UP" || sim.getState().mode === "ENDED") { accumulator = 0; break; }
       }
       if (steps >= maxSteps) accumulator = 0; // drop time instead of spiralling
@@ -1553,24 +1859,77 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (replayProgressFill) replayProgressFill.style.transform = `scaleX(${replayPlayer.getProgress().ratio.toFixed(3)})`;
     } else accumulator = 0;
     const events = sim.drainEvents();
-    if(qa&&events.length){qaRecentEvents.push(...events.map(e=>({...e,matchId})));if(qaRecentEvents.length>128)qaRecentEvents.splice(0,qaRecentEvents.length-128);}
     if (events.length) handleEvents(events);
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
+    // Touch (3v3): tell the camera how much of the screen the top bars and the thumb pad cover, so the fighters are
+    // framed in the free window (art review 2026-11-30: the pad sat on the player). Measured twice a second.
+    const insetNow = performance.now();
+    if (scene.setHudInsets && (campaign || gameMode !== "RELAY") && !(root.__hudInsetAt > insetNow - 500)) {
+      root.__hudInsetAt = insetNow;
+      const canvasEl = root.querySelector(".cm-data-arena-canvas");
+      const box = canvasEl?.getBoundingClientRect();
+      if (gameMode === "RELAY" && touchActive && box) {
+        const shown = (node) => node && node.getClientRects().length > 0 && getComputedStyle(node).display !== "none";
+        const topNodes = [hudRefs.boss, root.querySelector(".da-hud__top"), ...root.querySelectorAll(".da-tbtn--switch, .da-tbtn--switch2")].filter(shown);
+        const pad = [...root.querySelectorAll(".da-touch__buttons .da-tbtn")].filter((node) => shown(node) && !/da-tbtn--(switch|burst)/.test(node.className));
+        const scale = (stage?.screen?.height ?? box.height) / box.height;
+        const top = topNodes.length ? Math.max(0, ...topNodes.map((node) => node.getBoundingClientRect().bottom - box.top)) : 0;
+        const padTop = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().top)) : box.bottom;
+        if (box.height > box.width) {
+          // Portrait: the pad sits in a bottom band; the control deck panel (the touch layer's ::before) may reach higher.
+          const deck = parseFloat(getComputedStyle(touch, "::before").height) || 0;
+          scene.setHudInsets({ top: top * scale, bottom: Math.max(0, box.bottom - padTop, deck) * scale });
+        } else {
+          // Landscape: the pad takes the right-hand side; frame the fighters left of it.
+          const padLeft = pad.length ? Math.min(...pad.map((node) => node.getBoundingClientRect().left)) : box.right;
+          const padRight = pad.length ? Math.max(...pad.map((node) => node.getBoundingClientRect().right)) : box.right;
+          const onLeft = pad.length && padLeft + padRight < box.left + box.right;
+          scene.setHudInsets({ top: top * scale, left: onLeft ? (padRight - box.left) * scale : 0, right: onLeft ? 0 : Math.max(0, box.right - padLeft) * scale });
+        }
+      } else if (gameMode === "RELAY" && relayTrial && box) {
+        const scale = (stage?.screen?.height ?? box.height) / box.height;
+        const bottom = root.querySelector(".da-hud__bottom")?.getBoundingClientRect();
+        const bar = hudRefs.boss?.getBoundingClientRect();
+        scene.setHudInsets({ top: Math.max(0, (bar?.bottom ?? box.top) - box.top) * scale,
+          bottom: bottom?.height ? Math.max(0, box.bottom - bottom.top) * scale : 0 });
+      } else scene.setHudInsets(null);
+    }
     scene.render(dtMs, paused || replayPaused || document.hidden);
+    revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
     frameCost.push(performance.now() - started);
     if (frameCost.length > 240) frameCost.shift();
   }
 
   // ------------------------------------------------------------------ assets
+  let pendingRivalDraft = null;
   async function loadCast(selectedPartnerId, owner) {
     owner.signal.throwIfAborted();
     const partner = cast.partners.find((p) => p.partnerId === selectedPartnerId);
     // A relay fighter's burst form (and each rival's) is drawn mid-match, so its art loads up front.
     const relayTeam = gameMode === 'RELAY' ? relayTeamIds(selectedPartnerId, relayReserveId, relayThirdId) : [];
-    const rivalCast = campaignCast ? campaignCast.filter(Boolean) : cast.rivals.slice(0, 3);
+    // 3v3 trial: the rival team is drafted here, before loading, so its art loads with the rest; the match gets the
+    // same draft (makeConfig, relayRivalDraftResult).
+    // Every match meets a different opponent (Owner 2026-11-30: 「每一局進去都可以有不一樣的對手」): a draft whose name or
+    // three fighters match the previous match's is drawn again (up to six tries).
+    const draftMemory = typeof RIVAL_DRAFT_MEMORY !== 'undefined' ? RIVAL_DRAFT_MEMORY : { recent: [] };
+    const teamKey = (d) => d?.rivals?.map((r) => r.speciesId).join(',') ?? '';
+    const seen = (d) => draftMemory.recent.some((p) => p.persona?.given === d.persona?.given || teamKey(p) === teamKey(d));
+    let nextDraft = null;
+    if (gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign) {
+      const base = (seed ?? Date.now()) >>> 0;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        nextDraft = draftRivalTeam({ random: createArenaRandom(((base * 2654435761) + 97 + attempt * 7919) >>> 0),
+          difficulty: arenaAiDifficulty(), playerTeam: relayTeam.map((id) => relayPartner(id)) });
+        if (!seen(nextDraft)) break;
+      }
+      if (nextDraft) draftMemory.recent = [nextDraft, ...draftMemory.recent].slice(0, 4);
+    }
+    pendingRivalDraft = nextDraft;
+    const draftCast = pendingRivalDraft ? pendingRivalDraft.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId)).filter(Boolean) : null;
+    const rivalCast = campaignCast ? campaignCast.filter(Boolean) : draftCast ?? cast.rivals.slice(0, 3);
     const rivalForms = gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
       return form === undefined ? null : cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null; }) : [];
     const candidates = (gameMode === 'RELAY' ? [...cast.partners.filter(p => relayTeam.includes(p.partnerId)), ...relayTeam.flatMap(relayBurstMembers), ...rivalCast, ...rivalForms] : gameMode === "TOURNAMENT" ? [partner, ...cast.rivals] : [partner, cast.mate, cast.boss]).filter((member) => member?.art);
@@ -1604,7 +1963,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   function mountScene() {
     scene?.dispose();
-    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt });
+    // Grade aura: the grade of the owned partner behind a roster id (a Dex-only or rental entry has none).
+    const partnerGradeOf = id => { const instanceId = entryOf(gameMode, id)?.instanceId ?? entryOf('RELAY', id)?.instanceId ?? null;
+      try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
+    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY" && !campaign });
     scene.setSpectator?.(spectatorMode);
     root.dataset.quality = quality;
     stage.setResolutionCap(quality === "low" ? 1 : Math.min(2, resolutionCap));
@@ -1662,9 +2024,54 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       return null;
     }
   }
+  const isPortrait = () => globalThis.innerHeight > globalThis.innerWidth;
+  // Journey and the other modes retain their own map-orientation preferences.
+  const usePortraitMap = () => isPortrait() && (Boolean(campaign) || (gameMode !== "RELAY"
+    && (!relayTrial || new URLSearchParams(globalThis.location?.search).get("relayLayout") === "portrait")));
+  const needsLandscape = () => isPortrait() && gameMode === "RELAY" && !campaign;
+  let previousPortrait = isPortrait();
+  let resumeAfterRotate = null;
+  globalThis.addEventListener?.("resize", () => {
+    const portrait = isPortrait();
+    if (portrait !== previousPortrait && gameMode === "RELAY" && !campaign && root.dataset.state === "PLAY") {
+      releaseInputs();
+      pointer.x = pointer.y = null;
+      pointer.mouse = false;
+    }
+    previousPortrait = portrait;
+    measureControlsAt = 0;
+    root.__hudInsetAt = -Infinity;
+    if (root.dataset.state === "ROTATE" && resumeAfterRotate && !needsLandscape()) {
+      const resume = resumeAfterRotate;
+      resumeAfterRotate = null;
+      resume();
+    }
+  }, { signal });
+  function waitForLandscape(resume, cancel) {
+    resumeAfterRotate = resume;
+    root.dataset.state = "ROTATE";
+    const panel = el("div", "da-panel da-rotate");
+    const prompt = el("h2", "da-title", t("relay.rotate"));
+    prompt.setAttribute("role", "status");
+    panel.append(prompt, button("da-btn", t("select.back"), () => {
+      resumeAfterRotate = null;
+      cancel();
+    }, signal));
+    showOverlay(panel);
+  }
   async function startMatch({ spectator = false } = {}) {
     if (startingMatch || qualityReloading || signal.aborted) return;
+    if (needsLandscape()) {
+      waitForLandscape(() => { void startMatch({ spectator }); }, showSelect);
+      return;
+    }
     startingMatch = true;
+    // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field -- after the
+    // guard, so a second tap while loading cannot change the field under the load already running.
+    if (gameMode === "RELAY" && !campaign && typeof relayTrial !== "undefined" && relayTrial && RELAY_MAP_IDS.length > 1) {
+      const others = RELAY_MAP_IDS.filter((id) => id !== relayArenaId);
+      relayArenaId = others[Math.floor(Math.random() * others.length)];
+    }
     if (typeof spectatorMode !== "undefined") {
       spectatorMode = Boolean(spectator) && gameMode === "RELAY" && !campaign;
       spectatorSpeed = 1;
@@ -1727,13 +2134,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
     const makeConfig = (rivalBoostPercent) => ({ seed: matchSeed, partnerId, quality, mode: gameMode,
       controlMode: (typeof spectatorMode !== "undefined" && spectatorMode) ? "AUTO" : (gameMode === "RELAY" && typeof controlModePref !== "undefined" ? controlModePref : "MANUAL"),
-      aiDifficulty: gameMode === "RELAY" && typeof aiDifficultyPref !== "undefined" ? aiDifficultyPref : "normal",
+      // The rank-led band is for the trial rules; the classic relay keeps its old "normal".
+      aiDifficulty: gameMode === "RELAY" ? (aiDifficultyPref = typeof relayTrial !== "undefined" && relayTrial ? arenaAiDifficulty() : "normal") : "normal",
       aiSettings: gameMode === "RELAY" && typeof aiSettingsPref !== "undefined" ? { ...aiSettingsPref } : null,
       tacticalArt: gameMode === "RELAY" && typeof tacticalArtPref !== "undefined" ? tacticalArtPref : null,
       moveSystem: gameMode === "RELAY" && typeof moveSystemPref !== "undefined" ? moveSystemPref : "legacy",
       partnerPower, rivalBoostPercent,
-      ...(gameMode==="RELAY"?{relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:globalThis.innerHeight>globalThis.innerWidth,
-      relayBurstPlans, relayManualBurst: true, relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign)}:{}) });
+      ...(gameMode==="RELAY"?{relayRules: typeof relayRulesPref !== "undefined" ? relayRulesPref : "classic",
+      relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
+      relayProfiles: typeof relayTrial !== "undefined" && relayTrial && typeof relayProfilesOf === "function" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:usePortraitMap(),
+      relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY", relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
+      relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
+      relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
+      relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
@@ -1794,6 +2208,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === "HARBOR") banner(t("phase.WARMUP"), "phase", 2200);
     else if (gameMode === "SURVIVAL") banner(t("survival.start"), "phase", 2200);
     else handleEvents(sim.drainEvents()); // the first ROUND_INTRO was queued at construction
+    // Loading can span a rotation. Hold only the initial countdown, before the ticker's first step.
+    if (needsLandscape()) {
+      waitForLandscape(() => { hideOverlay(); root.dataset.state = "PLAY"; field.focus?.({ preventScroll: true }); },
+        () => { void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); });
+      return;
+    }
     field.focus?.({ preventScroll: true });
   }
 
@@ -1817,11 +2237,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const partnerArt = (id) => cast.partners.find((p) => p.partnerId === id)?.art ?? null;
   const usableIds = (mode) => entriesFor(mode).filter(dataArenaEntryUsable).map((row) => row.id);
   const stageOf = (id) => relayPartner(id)?.generationIndex ?? 3;
-  function portrait(id, className = "da-partner__art") {
+  function portrait(id, className = "da-partner__art", { still = true } = {}) {
     const art = partnerArt(id);
     if (!art) return el("span", `${className} da-partner__art--fallback`);
     // The partner itself on its first idle cell (Owner 2026-11-12: the Database illustration stays in the Database).
-    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still: true, className: `${className} da-partner__body` }).element;
+    // A chosen 3v3 seat plays its idle loop (Owner 2026-12-01 「選了以後才是角色的動作動畫圖，要有待機用待機的動作」).
+    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still, className: `${className} da-partner__body`,
+      reducedMotion }).element;
     const img = el("img", className);
     img.alt = ""; img.decoding = "async"; img.loading = "lazy";
     img.addEventListener("error", () => img.replaceWith(el("span", `${className} da-partner__art--fallback`)), { once: true, signal });
@@ -2249,6 +2671,53 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       return box;
     }
 
+    // Owner 2026-12-01 (3v3 lobby: 「選角的時候不用寫他們是什麼族…頂多就是屬性跟陣營就好」「上面…下面有一次選角已經重複
+    // 了」「選擇的那個也可以小一點」): a partner shows only its element and faction marks; the three seats are small
+    // tiles (tap one to make it the seat the list fills), the chosen seat's moves open below, and the list under them
+    // is a grid of small portraits -- one place to pick, no second picker on the seats.
+    function partnerMarks(id, size = 18) {
+      const taxonomy = speciesTaxonomyForId((cast.partners.find((p) => p.partnerId === id) ?? relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesId);
+      const marks = el("span", "da-marks");
+      for (const key of [taxonomy?.element ? `element.${taxonomy.element}` : null, taxonomy?.faction ? `faction.${taxonomy.faction}` : null]) {
+        if (!key) continue;
+        const glyph = taxonomyGlyph(key, size);
+        glyph.style.setProperty("--tax-color", TAXONOMY_COLORS[key] ?? "#cbd5e1");
+        glyph.dataset.mark = key.split(".")[0];
+        const holder = el("span", "da-marks__one");
+        holder.title = taxonomyText(key);
+        holder.append(glyph);
+        marks.append(holder);
+      }
+      return marks;
+    }
+    function seatTile(id, seat, index) {
+      const tile = button("da-seat da-seat--tile", "", () => { if (fillSeat === index) return; fillSeat = index; openChips = null; tick(); refresh(); }, signal);
+      tile.dataset.seat = seat;
+      tile.dataset.partner = id ?? "";
+      tile.setAttribute("aria-pressed", String(fillSeat === index));
+      tile.setAttribute("aria-label", `${t(`seat.${seat}`)}${id ? `：${partnerName(id)}` : ""}`);
+      const label = el("span", "da-seat__label", t(`seat.badge.${seat}`));
+      if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
+      const art = el("span", "da-seat__art");
+      art.append(portrait(id, "da-seat__img", { still: false }));
+      const row = entryOf(gameMode, id);
+      const boost = el("span", "da-boost"); boost.dataset.entry = row?.entry ?? "";
+      tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18), boost);
+      return tile;
+    }
+    function seatKit(id, seat) {
+      const kit = el("section", "da-seat-kit");
+      kit.dataset.seat = seat;
+      kit.dataset.partner = id ?? "";
+      if (!id) { kit.append(el("p", "da-note", t("seat.empty"))); return kit; }
+      const taxonomy = speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === id)?.speciesId);
+      const head = el("div", "da-seat-kit__head");
+      const ab = partnerAbilityFor(id);
+      head.append(el("strong", "da-seat-kit__name", partnerName(id)), el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })),
+        elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
+      kit.append(head, skillChips(id));
+      return kit;
+    }
     function seatCard(id, seat) {
       const row = entryOf(gameMode, id);
       const card = el("article", "da-seat");
@@ -2264,7 +2733,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       title.append(el("span", "da-seat__stage", t(`relay.stage.${stageOf(id)}`)), el("strong", "da-seat__name", partnerName(id)));
       if (row) title.appendChild(entryTag(row.entry));
       const tags = el("div", "da-taxonomy");
-      tags.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy?.element ?? null));
+      // 3v3 trial: the chart and the matchup line give the trial's x2 / x0.5.
+      const strength = gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial ? ELEMENT_TRIAL_STRENGTH : null;
+      tags.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy?.element ?? null, { strength }));
       if (gameMode === "RELAY") {
         const ab = partnerAbilityFor(id);
         tags.appendChild(el("span", "da-entry da-entry--ability", t("ability.tag", { name: t(`ability.${ab.id}`) })));
@@ -2277,8 +2748,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // Badges, the matchup and the skill chips run the card's full width under the portrait row.
       card.append(art, body, change, tags);
       const matchup = taxonomy ? elementMatchup(taxonomy.element) : null;
-      if (matchup) card.append(el("p", "da-matchup", taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
-        beats: taxonomyText(`element.${matchup.beats}`), beatenBy: taxonomyText(`element.${matchup.beatenBy}`) })));
+      // Owner 2026-11-30: the 3v3 card shows the moves; the matchups live in the element chart (its button stays).
+      if (matchup && gameMode !== "RELAY") card.append(el("p", "da-matchup", withElementStrength(taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
+        beats: taxonomyText(`element.${matchup.beats}`), beatenBy: taxonomyText(`element.${matchup.beatenBy}`) }), strength)));
       if (gameMode === "RELAY") card.appendChild(skillChips(id));
       return card;
     }
@@ -2290,7 +2762,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     /** Relay loadout: three tappable skill slots and the power move; a slot opens its choices as chips. */
     function skillChips(id) {
-      const selected = relayKit(id, relayLoadouts[id]);
+      const selected = relayKit(id, relayLoadouts[id], kitSizeUi());
       const wrap = el("div", "da-chips");
       const slots = el("div", "da-chips__slots");
       selected.moves.forEach((moveId, slot) => {
@@ -2328,7 +2800,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const moves = [...selected.moves], other = moves.indexOf(moveId);
             if (other >= 0) moves[other] = moves[slot];
             moves[slot] = moveId;
-            relayLoadouts[id] = relayKit(id, moves).moves; records.setRelayLoadout(id, relayLoadouts[id]);
+            relayLoadouts[id] = relayKit(id, moves, kitSizeUi()).moves; records.setRelayLoadout(id, relayLoadouts[id]);
             openChips = null; tick(); refresh();
           };
           // Wave 8.1: Non-nested choice card (<div role="option">) so ▶ 預覽 button is 100% independently clickable & never clipped!
@@ -2370,7 +2842,49 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       return wrap;
     }
+    // Owner 2026-12-01 (「選擇出戰拍檔…用每一隻的圖鑑的立繪的頭部，像格鬥遊戲選角的大頭特寫，頭部邊邊用霧狀」): the
+    // 3v3 list shows a close-up of the partner's encyclopedia illustration, framed on the measured head box and
+    // feathered at the edges. An exception to the 11-12 "illustration only in the Dex" rule for this screen only;
+    // a partner without an illustration keeps its pixel portrait.
+    function headCloseUp(id) {
+      const speciesIndex = (relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesIndex;
+      const hero = databaseHeroPortrait(speciesIndex);
+      const face = hero ? databaseHeroFace(hero) : null;
+      if (!hero || !face) return null;
+      const [cx, cy, size] = face;
+      const k = 0.8 / size; // the head box fills 80 % of the tile
+      const head = el("span", "da-head");
+      const img = Object.assign(el("img", "da-head__img"), { alt: "", src: hero.src, loading: "lazy", decoding: "async", draggable: false });
+      img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
+      img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
+      img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
+      // Until the illustration arrives (a slow connection), the partner's pixel portrait holds the tile.
+      const placeholder = portrait(id, "da-head__pixel");
+      img.addEventListener("load", () => head.classList.add("is-loaded"), { once: true, signal });
+      img.addEventListener("error", () => img.remove(), { once: true, signal });
+      head.append(placeholder, img);
+      return head;
+    }
+    function partnerTile(row) {
+      const id = row.id;
+      const usable = dataArenaEntryUsable(row);
+      const card = button("da-partner da-partner--tile", "", () => pickFromList(row), signal);
+      card.setAttribute("role", "radio");
+      card.dataset.partner = id;
+      card.dataset.entry = row.entry;
+      const art = el("span", "da-partner__frame");
+      const head = usable ? headCloseUp(id) : null;
+      if (head) card.classList.add("has-head");
+      art.append(head ?? portrait(id), el("span", "da-partner__seat"));
+      const chosenInst = row.selectedInstance ?? null;
+      const name = usable ? (chosenInst?.displayName || partnerName(id)) : t("entry.unknownName");
+      card.setAttribute("aria-label", usable ? `${name} · ${t(`entry.${row.entry}`)}` : t("entry.lockedHint"));
+      const boost = el("span", "da-boost"); boost.dataset.entry = row.entry;
+      card.append(art, el("strong", "da-partner__name", name), ...(usable ? [partnerMarks(id, 16)] : []), boost);
+      return card;
+    }
     function partnerCard(row) {
+      if (gameMode === "RELAY") return partnerTile(row);
       const id = row.id, partner = DATA_ARENA_PARTNERS.find((p) => p.id === id) ?? relayPartner(id);
       const usable = dataArenaEntryUsable(row);
       const card = button("da-partner", "", () => pickFromList(row), signal);
@@ -2416,7 +2930,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const stats = el("span", "da-partner__stats");
       const meter = (label, value, max) => { const line = el("span", "da-meter"); line.append(el("span", "", label)); const bar = el("span", "da-meter__bar"); bar.style.setProperty("--v", Math.min(1, value / max).toFixed(2)); line.append(bar); return line; };
       stats.append(meter(t("stat.hp"), partner.hp, 140), meter(t("stat.laser"), partner.laserDps, 60), meter(t("stat.speed"), partner.speed, 280));
-      const own = gameMode === "RELAY" ? relayKit(id, relayLoadouts[id]) : DATA_ARENA_KITS[id];
+      const own = gameMode === "RELAY" ? relayKit(id, relayLoadouts[id], kitSizeUi()) : DATA_ARENA_KITS[id];
       const pills = el("span", "da-partner__skills");
       pills.setAttribute("aria-hidden", "true");
       pills.append(...(own?.moves ?? []).map((move) => el("span", "da-pill", moveName(move))),
@@ -2435,7 +2949,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         if (fillSeat === 0) partnerId = row.id;
         else if (fillSeat === 1) relayReserveId = row.id;
         else relayThirdId = row.id;
-        fillSeat = (fillSeat + 1) % 3;
+        // Stay on the chosen seat (its moves are open below); move on only while a seat is still empty.
+        const empty = [partnerId, relayReserveId, relayThirdId].findIndex((seatId) => !seatId);
+        if (empty >= 0) fillSeat = empty;
       }
       refresh();
     }
@@ -2534,7 +3050,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       eyebrow.textContent = t(`mode.${gameMode}`);
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
       intel.textContent = t(`intel.${gameMode}`);
-      maps.hidden = Boolean(campaign) || gameMode !== "RELAY";
+      // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
+      maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || (typeof relayTrial !== "undefined" && relayTrial);
       for (const node of maps.children) node.setAttribute("aria-checked", String(node.dataset.map === relayArenaId));
       // The dock: one ace seat in the tournament, the partner plus the fixed harbor mate, or the relay pair.
       const seats = el("div", "da-dock__seats");
@@ -2549,32 +3066,21 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         mate.append(art, body);
         seats.append(seatCard(partnerId, "first"), mate);
       } else {
-        seats.append(seatCard(partnerId, "first"), seatCard(relayReserveId, "reserve"), seatCard(relayThirdId, "third"));
+        const trio = [[partnerId, "first"], [relayReserveId, "reserve"], [relayThirdId, "third"]];
+        seats.classList.add("da-dock__seats--tiles");
+        seats.append(...trio.map(([id, seat], index) => seatTile(id, seat, index)));
         const swap = button("da-dock__swap", t("seat.swap"), () => { [partnerId, relayReserveId, relayThirdId] = [relayReserveId, relayThirdId, partnerId]; tick(); refresh(); }, signal);
         swap.setAttribute("aria-label", t("seat.swapLabel"));
         swap.disabled = !relayReserveId || !relayThirdId;
-        seats.insertBefore(swap, seats.children[1]);
+        const [activeId, activeSeat] = trio[fillSeat] ?? trio[0];
+        const kit = seatKit(activeId, activeSeat);
+        (kit.querySelector(".da-seat-kit__head") ?? kit).append(swap);
+        seats.append(kit);
       }
       const side = el("div", "da-dock__side");
       if (gameMode === "RELAY") {
         side.append(resonanceStrip(factionResonance(teamIds().map((id) => speciesTaxonomyForId(relayPartner(id)?.speciesId)?.faction))));
-        // Clean PbRank-style lobby selector: single-row AI difficulty only (zero bolted-on Tactical Arts or legacy toggles!).
-        const diffWrap = el("div", "da-tactical-bar");
-        const diffRow = el("div", "da-tactical-bar__row");
-        diffRow.append(el("span", "da-tactical-bar__label", t("ai.diff.heading")));
-        for (const lvl of AI_DIFFICULTY_IDS) {
-          const dbtn = button("da-chip-btn da-tactical-bar__diff", t(`ai.diff.${lvl}`), () => {
-            if (aiDifficultyPref === lvl) return;
-            aiDifficultyPref = lvl;
-            tick(); refresh();
-          }, signal);
-          dbtn.dataset.aiDifficulty = lvl;
-          dbtn.setAttribute("aria-checked", String(aiDifficultyPref === lvl));
-          dbtn.classList.toggle("is-active", aiDifficultyPref === lvl);
-          diffRow.appendChild(dbtn);
-        }
-        diffWrap.appendChild(diffRow);
-        side.appendChild(diffWrap);
+        // ARENA_PERSONALITY_20261201: the difficulty chips are gone; the AI follows the tamer rank (arenaAiDifficulty).
       }
       const rental = teamIds().some((id) => entryOf(gameMode, id)?.entry === "RENTAL");
       if (rental) side.append(el("p", "da-rental-note", t("entry.rentalHint")));
@@ -2610,13 +3116,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           kitPreview.appendChild(row);
         }
       }
+      note.hidden = gameMode === "RELAY";
       note.textContent = gameMode === "RELAY" ? t("relay.team", { names: team.map(partnerName).join("、") }) : gameMode === "TOURNAMENT" ? t("select.rivals", { names: cast.rivals.map((r) => r.name).join("、") }) : t("select.mate", { name: cast.mate.name });
       const entry = records.get().modes[gameMode] ?? { bestScore: 0, wins: 0, runs: 0 };
       best.textContent = t(gameMode === "TOURNAMENT" ? "select.best.T" : "select.best", { score: entry.bestScore.toLocaleString(), wins: entry.wins, runs: entry.runs });
       goal.textContent = t(entry.runs === 0 ? `goal.first.${gameMode}` : entry.wins === 0 ? `goal.win.${gameMode}` : 'goal.best', {score:entry.bestScore.toLocaleString()});
       start.disabled = gameMode === "RELAY" ? team.length < 3 : !partnerId;
-      spectate.hidden = Boolean(campaign) || gameMode !== "RELAY";
-      spectate.disabled = start.disabled;
       if (!drawer.hidden) renderDrawer();
     }
     const actions = el("div", "da-actions");
@@ -2631,11 +3136,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       else showBriefing();
     }, signal);
     start.dataset.autofocus = "1";
-    const spectate = button("da-btn da-btn--spectate", t("select.spectate"), () => {
-      commitSquadChoice();
-      void startMatch({ spectator: true });
-    }, signal);
-    actions.append(start, spectate, button("da-btn", t("select.back"), () => close(), signal));
+    // Owner 2026-12-01 (「AI觀戰拿掉」): the lobby no longer offers the AI-vs-AI spectate match; the in-match Auto key
+    // stays. The spectator engine is kept but unreachable from the lobby.
+    actions.append(start, button("da-btn", t("select.back"), () => close(), signal));
     // The head and the action bar stay put; only the body scrolls, with room
     // under its last card so the bar never covers it.
     const body = el("div", "da-panel__body");
@@ -2943,20 +3446,36 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const state = sim?.getState(); if (!state?.relay || !state.rivals[0]) return false; state.rivals[0].hp = 0; return true; },
         // Move filming (combat-skill polish workflow): stage caster and dummy, freeze the clock,
         // cast one move, then step the world a fixed slice at a time and shoot each frame.
+        setControlMode: (mode) => sim?.setControlMode?.(mode) ?? null,
         review: Object.freeze({
           stage({ moveId = null, ultimate = false, px = null, py = null, rx = null, ry = null } = {}) {
             const st = sim?.getState(); if (!st || !st.player || !st.rivals?.[0]) return false;
-            sim.reviewHoldRivals?.(true);
+            if (!st.reviewPuppetRivals) sim.reviewHoldRivals?.(true);
             const rival = st.rivals.find((r) => r.active && r.hp > 0) ?? st.rivals[0];
             if (Number.isFinite(px)) { st.player.x = px; st.player.y = py; }
             if (Number.isFinite(rx)) { rival.x = rx; rival.y = ry; }
             st.player.vx = st.player.vy = st.player.kbx = st.player.kby = 0; rival.vx = rival.vy = rival.kbx = rival.kby = 0;
             rival.hp = rival.maxHp = 99999; st.player.cast = null; st.player.recovery = 0;
+            // A clean stage: no shot, zone, beam or warning left over from the live match.
+            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0; }
+            st.projectiles.length = 0; st.zones.length = 0; st.telegraphs.length = 0; if (st.beams) st.beams.length = 0;
             if (moveId) st.player.kit = ultimate ? { ...st.player.kit, ultimate: moveId } : { ...st.player.kit, moves: [moveId, ...st.player.kit.moves.slice(1)] };
-            st.player.energy = 100; st.player.cooldowns = {};
+            st.player.energy = 100; st.player.cooldowns = {}; st.player.dashCharges = Math.max(1, st.player.dashCharges ?? 1); st.player.dashRecharge = 0; st.player.guardCooldown = 0;
             return { player: { x: st.player.x, y: st.player.y }, rival: { x: rival.x, y: rival.y }, kit: st.player.kit };
           },
           freeze(on) { reviewFrozen = Boolean(on); accumulator = 0; return reviewFrozen; },
+          // 3v3 trial filming: a puppet rival plays only the moves it is handed; effects can be switched off.
+          puppet(on) { const st = sim?.getState(); if (!st) return false; sim.reviewHoldRivals?.(false); return sim.reviewPuppetRivals?.(Boolean(on)) ?? false; },
+          rivalCast(moveId, ultimate = false) {
+            const st = sim?.getState(); const rival = st?.rivals.find((r) => r.active && r.hp > 0); if (!rival) return false;
+            rival.energy = 100; rival.cooldowns = {}; rival.cast = null; rival.recovery = 0;
+            return sim.internals.beginCast(rival, moveId, st.player.x, st.player.y, { ultimate: Boolean(ultimate) });
+          },
+          fx(on) { return scene?.setEffectsVisible?.(Boolean(on)) ?? false; },
+          /** 3v3 trial check: knock the active fighter out (the choose window and bench keys can be looked at). */
+          faint() { const st = sim?.getState(); if (!st?.player) return false; st.player.hp = 0; return true; },
+          /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */
+          input(next) { reviewInput = next && typeof next === "object" ? { ...next } : null; return true; },
           cast(slot = 0) { reviewCast = slot; return true; },
           /** Advance the world `seconds` in fixed steps (the cast, if queued, goes in on the first). */
           step(seconds = 0.05) {
@@ -2966,11 +3485,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               const st = sim.getState(), rival = st.rivals.find((r) => r.active && r.hp > 0) ?? st.rivals[0];
               const inp = { aimX: rival?.x ?? null, aimY: rival?.y ?? null, autoAim: true };
               if (reviewCast !== null) { if (reviewCast === "ult") inp.ult = true; else inp.cast = reviewCast; reviewCast = null; }
+              if (reviewInput) { const { once = false, ...held } = reviewInput; Object.assign(inp, held); if (once) reviewInput = null; }
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
               scene.render(STEP_MS, false);
             }
+            updateHud();
+            revealFightersUnderHud();
             const st = sim.getState();
             return { time: st.time, cast: st.player.cast?.moveId ?? null, hitStop: scene.getDiagnostics?.()?.hitStop ?? 0 };
           }

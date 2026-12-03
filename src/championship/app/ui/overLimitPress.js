@@ -4,7 +4,7 @@
 // tapping twice within doubleTapMs calls the over-limit burst. A single tap waits doubleTapMs for a second one
 // before it calls the standard burst. Enter / Space behave the same (hold the key for the over-limit burst).
 // DOM only: the caller decides what each call does.
-export function bindOverLimitPress(button, { holdMs, doubleTapMs, onStandard, onOverLimit, ready = () => true }) {
+export function bindOverLimitPress(button, { holdMs, doubleTapMs, onStandard, onOverLimit, ready = () => true, tapSlop = null }) {
   let holdTimer = null, tapTimer = null, held = false, pressing = false;
   const clear = () => { clearTimeout(holdTimer); holdTimer = null; button.classList.remove("is-charging"); };
   const fire = (call) => { clearTimeout(tapTimer); tapTimer = null; clear(); call(); };
@@ -25,8 +25,26 @@ export function bindOverLimitPress(button, { holdMs, doubleTapMs, onStandard, on
     tapTimer = setTimeout(() => { tapTimer = null; onStandard(); }, doubleTapMs);
   }
   const cancel = () => { if (pressing && !held) { pressing = false; clear(); } };
+  let contact = null;
+  const moved = event => {
+    if (contact && contact.id === event.pointerId && Math.hypot(event.clientX - contact.x, event.clientY - contact.y) > contact.slop) cancel();
+  };
+  const up = event => {
+    if (contact && event.pointerId !== contact.id) return;
+    moved(event);
+    contact = null;
+    release();
+  };
+  const cancelled = event => {
+    if (contact && event.pointerId !== contact.id) return;
+    if (contact && held) pressing = false;
+    contact = null;
+    cancel();
+  };
   const down = (event) => {
-    if (event.button > 0) return;
+    if (event.button > 0 || contact) return;
+    const slop = tapSlop?.(event);
+    if (Number.isFinite(slop)) contact = { id: event.pointerId, x: event.clientX, y: event.clientY, slop };
     event.preventDefault();
     try { button.setPointerCapture?.(event.pointerId); } catch { /* a pointer the browser no longer tracks: the press still counts */ }
     press();
@@ -37,13 +55,15 @@ export function bindOverLimitPress(button, { holdMs, doubleTapMs, onStandard, on
     if (event.type === "keydown") { if (!event.repeat) press(); } else release();
   };
   button.addEventListener("pointerdown", down);
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", cancel);
+  if (tapSlop) button.addEventListener("pointermove", moved);
+  button.addEventListener("pointerup", up);
+  button.addEventListener("pointercancel", cancelled);
   button.addEventListener("keydown", key);
   button.addEventListener("keyup", key);
   return () => {
     clear(); clearTimeout(tapTimer);
-    button.removeEventListener("pointerdown", down); button.removeEventListener("pointerup", release);
-    button.removeEventListener("pointercancel", cancel); button.removeEventListener("keydown", key); button.removeEventListener("keyup", key);
+    button.removeEventListener("pointerdown", down); button.removeEventListener("pointerup", up);
+    if (tapSlop) button.removeEventListener("pointermove", moved);
+    button.removeEventListener("pointercancel", cancelled); button.removeEventListener("keydown", key); button.removeEventListener("keyup", key);
   };
 }
