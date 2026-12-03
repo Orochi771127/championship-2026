@@ -36,7 +36,7 @@ import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
-import {starBacklight,positionStarLight,paintStarHealth} from '../starBattleLook.js';
+import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell closes over the 成熟期 for this long before
 // its form stands in; then the plates scatter. The match itself never pauses.
@@ -89,6 +89,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const rollback = [];
   try {
   const PIXI = stage.PIXI;
+  const starLights = createStarBacklights(PIXI);
+  rollback.push(() => starLights.dispose());
   const generatedTextures = createDataArenaTextures(PIXI);
   if (!generatedTextures) throw new Error("DATA_ARENA_CANVAS_UNAVAILABLE");
   const relayTextures = sim.getState?.()?.gameMode === 'RELAY' ? createDataArenaRelayEffects(PIXI) : null;
@@ -564,10 +566,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const healthGfx = landscapeRelay || role === "PLAYER" || role === "MATE" ? null : new PIXI.Graphics();
     if (healthGfx) container.addChild(healthGfx);
     const fiveStar=(role==='PLAYER' ? starOf(body.partnerId??member?.partnerId??partnerId) : (body.star??member?.star))===5;
-    const light=fiveStar?starBacklight(PIXI,container,container.getChildIndex(sprite)):null;
+    objects.addChild(container);
+    const light=fiveStar?starLights.add(container,container.getChildIndex(sprite)):null;
     let starAge=0;
     let healthShown = -1;
-    objects.addChild(container);
     const ringGfx = role === "PLAYER" ? new PIXI.Graphics() : null;
     if (ringGfx) container.addChildAt(ringGfx, 1);
     return {
@@ -4115,6 +4117,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         try { release(); } catch (error) { console.error("DATA_ARENA_SCENE_CLEANUP_FAILED", error); }
       }
       root.destroy({ children: true, texture: false, textureSource: false });
+      starLights.dispose();
       for (const sprite of [...pool, ...cellPool]) if (!sprite.destroyed) sprite.destroy();
       for (const entry of [...shotPool, ...enemyPool]) for (const part of Object.values(entry)) if (part?.destroy && !part.destroyed) part.destroy();
       for (const chunk of chunks) chunk.texture.destroy(true);

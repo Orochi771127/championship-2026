@@ -59849,7 +59849,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "cf07c931d629e6de376793764598843ee0f918b6b30ac2c1e306643493c9a0f3"
+        "sha256": "b8812885b5c29c6da1b77671ab7e6fec83894ea3c8a9aeda122a4ff092d5e4c9"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -60613,7 +60613,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "978d5d338c4523f650198ff050d63b3f046c344ea61a1616163d1e3c5cc45618"
+        "sha256": "2c92d597284105bc9f1081154aa74f5270305da76dc879fb8ecb16725bcc05f4"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -63389,7 +63389,7 @@
       },
       {
         "path": "src/championship/presentation/starBattleLook.js",
-        "sha256": "6f3d37caf0472ac5fedf5aa0e747ce482f7934a8e577a47c50cf32574a5cfecc"
+        "sha256": "d14567b941b217f89b3620b4bb5d56a13a485dd3f33576b56fc53e9a6c4889bd"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
