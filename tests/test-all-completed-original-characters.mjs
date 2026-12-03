@@ -130,7 +130,7 @@ test("all registered species have original custom names in SPECIES_NAMES_ZH", ()
     assert.notEqual(zhName, "未知數碼獸");
     // Verify it's not the old ROM name for key ones
     if (c.entityId === "m301_ankylomon") assert.equal(zhName, "錘尾龍");
-    if (c.entityId === "m303_ikkakumon") assert.equal(zhName, "破冰獸");
+    if (c.entityId === "m303_ikkakumon") assert.equal(zhName, "破冰吼");
     if (c.entityId === "m304_wizarmon") assert.equal(zhName, "符文師");
     if (c.entityId === "m305_woodmon") assert.equal(zhName, "枯木爺");
     if (c.entityId === "m402_anomalocarimon") assert.equal(zhName, "大螯蝦");
@@ -140,7 +140,7 @@ test("all registered species have original custom names in SPECIES_NAMES_ZH", ()
     if (c.entityId === "m001_zurumon") assert.equal(zhName, "星滴靈");
     if (c.entityId === "m501_vikemon") assert.equal(zhName, "拋錨王");
     if (c.entityId === "m502_valkyrimon") assert.equal(zhName, "金武神");
-    if (c.entityId === "m503_warglaymon") assert.equal(zhName, "戰暴龍");
+    if (c.entityId === "m503_warglaymon") assert.equal(zhName, "鋼爪王牌");
     if (c.entityId === "m541_dukemon") assert.equal(zhName, "白槍皇");
   }
 

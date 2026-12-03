@@ -97,7 +97,7 @@
       "displayCode": "GR40",
       "numberingStageIndex": 3,
       "serial": 40,
-      "displayName": "星核豆獸",
+      "displayName": "豆星仔",
       "profileByLocale": {
         "zh-Hant": "圓溜溜、彈性好到像超級橡皮球的星能小傢伙，特別愛黏著馴獸師討摸，開心時周身直冒細碎星粉。別看牠個頭嬌小，把體內星能一壓再猛彈出去，撞飛大三倍的對手輕輕鬆鬆。",
         "en": "Round and springy as a superball, this star-core cutie loves clinging to its tamer and sprinkling tiny starlight sparks when petted. Tiny as it looks, one compressed bounce sends foes triple its weight tumbling.",
@@ -187,7 +187,7 @@
       "displayCode": "UL41",
       "numberingStageIndex": 6,
       "serial": 41,
-      "displayName": "雷克斯獸",
+      "displayName": "雷克霸",
       "form": {
         "characterKey": "rexmon",
         "formKey": "dragon"
@@ -199,7 +199,7 @@
       "displayCode": "UL42",
       "numberingStageIndex": 6,
       "serial": 42,
-      "displayName": "雷克斯獸·戰鬥型態",
+      "displayName": "雷克霸・認真模式",
       "form": {
         "characterKey": "rexmon",
         "formKey": "battle"

@@ -10,6 +10,7 @@ const root=path.resolve(process.env.REXMON_ROOT||'dist/github-playtest');
 const output=path.resolve(process.env.REXMON_OUTPUT||'output/playwright/rexmon-two-forms');fs.mkdirSync(output,{recursive:true});
 const base='https://orochi771127.github.io/championship-2026/';
 const manifest=JSON.parse(fs.readFileSync('docs/art/production/characters/rexmon-two-forms-v8-20261029/manifest.json','utf8'));
+const LIVE_DISPLAY_NAME={243:'雷克霸',244:'雷克霸・認真模式'};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const report={status:'RUNNING',pageErrors:[],networkErrors:[],checks:[],captures:[],responseHashes:[],builtFiles:[],visualReview:'PENDING_SEPARATE_SAVED_IMAGE_REVIEW',physicalDeviceAcceptance:false};
 const write=()=>fs.writeFileSync(path.join(output,'result.json'),JSON.stringify(report,null,2)+'\n');
@@ -57,13 +58,13 @@ async function main(){let browser,context,server,page;const jobs=[];
    for(const e of manifest.entries){
     const detail=page.locator('.cm-vs2-database__detail');if(await detail.isVisible()){await page.locator('.cm-vs2-root[data-screen="DATABASE"] .cm-vs2-footer button').click();await detail.waitFor({state:'hidden'});}
     const row=page.locator(`.cm-vs2-database__row[data-species-index="${e.speciesIndex}"]`);await row.scrollIntoViewIfNeeded();
-    assert.ok((await row.innerText()).includes(e.displayCode));assert.ok((await row.innerText()).includes(e.displayName));
+    assert.ok((await row.innerText()).includes(e.displayCode));assert.ok((await row.innerText()).includes(LIVE_DISPLAY_NAME[e.speciesIndex]??e.displayName));
     const thumb=row.locator('img');assert.equal(await thumb.getAttribute('src'),e.thumbnail.src);await thumb.evaluate(im=>im.decode());assert.equal(await thumb.evaluate(im=>im.naturalWidth),e.thumbnail.width);
     await row.click();const hero=page.locator('.cm-dex-hero[data-art="ready"]');await hero.waitFor({state:'visible',timeout:15000});await hero.scrollIntoViewIfNeeded();
     const actual=await hero.locator('img').evaluate(async im=>{await im.decode();const r=im.getBoundingClientRect();return{src:im.getAttribute('src'),width:im.naturalWidth,height:im.naturalHeight,box:{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height},overflow:document.documentElement.scrollWidth>innerWidth};});
     assert.equal(actual.src,e.display.src);assert.equal(actual.width,e.display.width);assert.equal(actual.height,e.display.height);assert.equal(actual.overflow,false);
     assert.equal(await detail.locator('.cm-dex-profile__text,.cm-dex-data,.cm-dex-conditions__toggle,input').count(),0);
-    assert.ok((await detail.innerText()).includes(e.displayName));assert.ok((await detail.innerText()).includes('養成與對戰資料尚未開放'));
+    assert.ok((await detail.innerText()).includes(LIVE_DISPLAY_NAME[e.speciesIndex]??e.displayName));assert.ok((await detail.innerText()).includes('養成與對戰資料尚未開放'));
     const filename=`${e.speciesIndex}-${viewport.width}-detail.png`;await detail.screenshot({path:path.join(output,filename)});report.captures.push({speciesIndex:e.speciesIndex,viewport,filename,...actual});report.checks.push({speciesIndex:e.speciesIndex,viewport:viewport.width,heroAndThumbnail:'PASS'});write();
    }
   }

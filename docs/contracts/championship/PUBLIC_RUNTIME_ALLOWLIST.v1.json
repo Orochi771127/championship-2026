@@ -157380,7 +157380,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "968f91ede446a2d6e587fbb0db65eb81c98406be6c1e920898d869b096b5fa4f"
+      "sha256": "b88b4c8f2738ecac626607bfc28b6c73d0b172bbfe0a9c62c5f526a90f10ed5c"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157969,7 +157969,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "c46623ef8eb70b206e91c3b3f5337e742ff7a13f4a50c358b1fda21ef76a921f"
+      "sha256": "782af5f496334256049fd2768d80f443ca3d12392d5810b9234c5538da005aa9"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -159885,7 +159885,7 @@
     },
     {
       "path": "src/championship/presentation/vfx/moveVfxChoreography.js",
-      "sha256": "06e6dd7e05338120c862b86aa3e740cc04b3589ec5f6b28b382a009a20880cf6"
+      "sha256": "2e49971ba535af8859d863efa19051f6cc29c34db469fc2c0785c610901fc052"
     },
     {
       "path": "src/championship/presentation/vfx/moveVfxKit.js",
@@ -160405,7 +160405,7 @@
     },
     {
       "path": "src/championship/text/catalogs.zhHant.js",
-      "sha256": "c4a5c131a1b6abee1460453a511f10a4d48dc5e1686d6b673c334aeda5bf43d5"
+      "sha256": "6e302697cf69ca649b64d073a49d0bac5a90157e0f9fa4eebb8c6887d13bd80e"
     },
     {
       "path": "src/championship/text/cyberDungeonText.js",
@@ -160505,7 +160505,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.en.js",
-      "sha256": "f87d7d8afd8e28d2606d5e215e640629fb35be557498988350e623eb81862e74"
+      "sha256": "1eb23daf0a158a3759a39b2148e5501c28d83d7e83aa379b39e0daffa409c6b4"
     },
     {
       "path": "src/championship/text/raisingMessages.ja.js",
@@ -160521,7 +160521,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.zhHant.js",
-      "sha256": "e220b44176d9832e3c2c04f20bede9697d23a4fc01469c596ce4fb0a009f8bef"
+      "sha256": "1ec8b351af6feab0a27a5b0ca4c71e3e2895132f642f54b55bfbadc97a8ea47d"
     },
     {
       "path": "src/championship/text/skillCardText.js",
@@ -161863,33 +161863,6 @@
       ]
     },
     {
-      "path": "src/data/championship/catalogs/species-names.r1.json",
-      "sha256": "ff66fc0d6ba800e70864ffb483d09f40546f3e6cb679ac94afd3b3af3d920c6c",
-      "jsonFields": [
-        "authority",
-        "catalogKind",
-        "corroboration",
-        "coverage",
-        "excluded",
-        "file",
-        "identifier",
-        "language",
-        "mapping",
-        "name",
-        "nameStringIndex",
-        "recordCount",
-        "recordIndex",
-        "records",
-        "rule",
-        "schemaVersion",
-        "sha256",
-        "source",
-        "sourceEvidence",
-        "statNameStringStart",
-        "statNames"
-      ]
-    },
-    {
       "path": "src/data/championship/catalogs/tutorial-hunt-scene.r1.json",
       "sha256": "e3182e502aefa8b3666669c231377b0ff80f35ab52e1bf6e17d1913406601125",
       "jsonFields": [
@@ -162063,7 +162036,7 @@
     },
     {
       "path": "src/data/championship/database-illustrations.r1.json",
-      "sha256": "eb715ff857daea67fa4a2e9fa9ed997a04a24a3c9ca504c0c8cd72abd09d0fb0",
+      "sha256": "c1649925c6dbbbec08747c8aae367de9ad27a98d8aca1db12fed5aa4e4676aa8",
       "jsonFields": [
         "characterKey",
         "displayCode",
@@ -162343,7 +162316,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "8547e442777a85ca6aa9019575e5f8ce39d41c93b123f364bd39a46bd1b4df92",
+      "sha256": "c16876ae89273d2787038ebdfd70720c35d07779ec50c753220ec48b08a054d2",
       "jsonFields": [
         "absentSpeciesIndex",
         "authority",
@@ -162568,7 +162541,7 @@
     },
     {
       "path": "src/data/championship/reviewed-animation-selection.v1.json",
-      "sha256": "c6c94ef3681e3de7473f417cc3c2bc22e5ce0f25654703b4fe10f54201b988c2",
+      "sha256": "2b010002e151bdc60cf4e1f208473fa5bc47f0ce21dd155e1c9b3c6a8e00f2ce",
       "jsonFields": [
         "arenaGroundFromWalk",
         "artStyle",

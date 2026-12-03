@@ -101,8 +101,9 @@ test('clean PNG derivations retain every pixel-bearing and color chunk byte-for-
 
 test('pinned gameplay data retains all values; derived vendor module has identical executable code',async()=>{
  const recipe=JSON.parse(fs.readFileSync(path.join(root,'docs/contracts/championship/PUBLIC_PROGRAM_SOURCES.v1.json')));
- // 46 since 2026-10-28: the vendored supabase-js UMD build joined pixi as a VENDOR_DOCUMENTATION row.
- const descriptors=publicProgramData({root});assert.equal(descriptors.length,46);
+ // 45 since 2026-12-03: species-names.r1.json (ROM JP/EN trademark bank) removed from public web bundle.
+ const descriptors=publicProgramData({root});assert.equal(descriptors.length,45);
+ assert.equal(descriptors.some(row=>row.path==='src/data/championship/catalogs/species-names.r1.json'),false);
  for(const row of descriptors)assert.doesNotThrow(()=>assertPublicBytes(row.path,row.bytes,{jsonFields:row.jsonFields}));
  for(const row of recipe.sources.filter(row=>['NATIVE_GAMEPLAY','PRESENTATION_CONTRACT'].includes(row.kind))){
   const selected=descriptors.find(item=>item.path===row.path);assert.deepEqual(selected.bytes,fs.readFileSync(path.join(root,row.path)));

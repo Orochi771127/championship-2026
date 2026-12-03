@@ -1043,7 +1043,7 @@
       "frameCount": 378,
       "clipCount": 119,
       "displayCode": "GR40",
-      "displayName": "星核豆獸",
+      "displayName": "豆星仔",
       "playableIdentity": true,
       "replacesOriginal": true,
       "generalMirror": false,
@@ -1053,7 +1053,7 @@
       "detail": {
         "displayCode": "GR40",
         "speciesId": "species-237",
-        "displayName": "星核豆獸",
+        "displayName": "豆星仔",
         "path": "assets/production/characters/reviewed107-20261026/GR40/animation.public-v1-arenafill-20261118.json",
         "sha256": "5be852c32afce9fe8cdacba8d46595902d397854a97b95357a7f51205ea8848d",
         "frameCount": 263,
@@ -3292,7 +3292,7 @@
     {
       "speciesId": "species-244",
       "displayCode": "UL42",
-      "displayName": "雷克斯獸・戰鬥型態",
+      "displayName": "雷克霸・認真模式",
       "path": "assets/production/characters/chibi-pixel-20261123/UL42/animation.public-v1.json",
       "sha256": "959a3f434d5936a0994876cd87835d2203084b6ca2c91e5c47aefb355bf7b039",
       "frameCount": 588,
@@ -3306,7 +3306,7 @@
       "detail": {
         "displayCode": "UL42",
         "speciesId": "species-244",
-        "displayName": "雷克斯獸・戰鬥型態",
+        "displayName": "雷克霸・認真模式",
         "path": "assets/production/characters/reviewed-ultimate-20261030/UL42/animation.public-v1.json",
         "sha256": "cbf7967d4a06d763dab41fcc1797a189ad518702668757686333bfc347be9a1a",
         "frameCount": 51,
@@ -5664,7 +5664,7 @@
     {
       "speciesId": "species-140",
       "displayCode": "AW06",
-      "displayName": "天女獸",
+      "displayName": "罰單仙子",
       "path": "assets/production/characters/chibi-pixel-20261123/AW06/animation.public-v1.json",
       "sha256": "39c5041ce1f65ce3833b7840af1757fa894939d15fe45e24e4e326a8abd37621",
       "frameCount": 441,
@@ -5769,7 +5769,7 @@
     {
       "speciesId": "species-243",
       "displayCode": "UL41",
-      "displayName": "雷克斯獸",
+      "displayName": "雷克霸",
       "path": "assets/production/characters/chibi-pixel-20261123/UL41/animation.public-v1.json",
       "sha256": "d3f292a044b7b0ff47a38797b8a98e25b7145dca868e7590d4683cdab6e3b7a8",
       "frameCount": 492,

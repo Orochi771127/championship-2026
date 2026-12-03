@@ -37,7 +37,7 @@
       "speciesIndex": 230,
       "speciesId": "species-230",
       "entityId": "oc_celestyrant_battle_r10",
-      "displayNameZh": "天穹帝龍・戰鬥型態",
+      "displayNameZh": "天穹帝龍・認真模式",
       "displaySerial": 3,
       "baseSpeciesIndex": 222,
       "generationIndex": 6,
@@ -48,11 +48,11 @@
       "evolutionReady": true,
       "networkReady": true,
       "displayNameByLocale": {
-        "zh-Hant": "天穹帝龍・戰鬥型態",
-        "en": "Celestial Emperor Dragon · Battle Form",
-        "ja": "天穹帝竜・戦闘形態",
-        "th": "จักรพรรดิมังกรแห่งฟากฟ้า · ร่างต่อสู้",
-        "vi": "Thiên Khung Đế Long · Dạng Chiến Đấu"
+        "zh-Hant": "天穹帝龍・認真模式",
+        "en": "Celestial Emperor Dragon · Serious Mode",
+        "ja": "天穹帝竜・本気モード",
+        "th": "จักรพรรดิมังกรแห่งฟากฟ้า · โหมดจริงจัง",
+        "vi": "Thiên Khung Đế Long · Chế Độ Nghiêm Túc"
       },
       "profileByLocale": {
         "zh-Hant": "四足天帝龍切換成雙足直立的全力決戰姿態——黑甲包裹蒼藍身軀，雙翼展開如黑色戰旗，長尾仍保留龍族的狂野爆發力。平常極少解開這個型態，一旦站了起來，就代表這場仗必須徹底分出勝負。",
