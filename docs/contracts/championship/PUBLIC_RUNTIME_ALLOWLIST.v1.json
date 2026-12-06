@@ -157969,7 +157969,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "b3729c7aa0a624df93da687bd7db8f0d279dfe3488d73367ea4dad13f70c44f0"
+      "sha256": "97d581d674c1a38e33db8055b608581de6f236ab66318fbfd71c96b34c3b66e4"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -160169,7 +160169,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
-      "sha256": "90ad2d173a0c35463df72fbce792999b82a3152897d80aed4862f1a108fb19ac"
+      "sha256": "476b3414a838ca76fbada2c86b08201ab7cfff1fb91e7876b3a66dc8c1a112da"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",

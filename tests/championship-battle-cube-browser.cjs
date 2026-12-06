@@ -192,8 +192,9 @@ async function tapCanvas(page, fx, fy = 0.45) {
     await app.waitForSelector('[data-screen="RAISING_HOME"]');
     report.homeMenus=await app.locator('[data-menu-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.menuId));
     await openBattleFromRanch(app);
-    // P3 (Owner 2026-11-16): the real menu draws three pillars that hold the seven modes.
-    const APP_FACES=3,APP_BUTTONS=3+FACE_COUNT;
+    // P3 (Owner 2026-11-16): the real menu draws three pillars that hold the seven modes, plus the world map
+    // face (public since 2026-12-06) with its one mode.
+    const APP_FACES=4,APP_BUTTONS=4+FACE_COUNT+1;
     await app.waitForSelector(`[data-screen="BATTLE_SELECT"] [data-cube-textures="${APP_FACES}"]`);
     report.menuLayouts = [];
     for(const viewport of [...VIEWPORTS,{width:812,height:375},{width:1152,height:720}]){
