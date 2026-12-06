@@ -65,8 +65,8 @@ export const BATTLE_HUB_FACES = Object.freeze([
 ]);
 
 /**
- * The world map survival face (Owner 2026-11-30: 「對戰稜鏡新的一面」). Added to the hub faces only while
- * the mode is still being built and opened with ?worldMap=1; see worldMapEntryEnabled in app/main.js.
+ * The world map survival face (Owner 2026-11-30: 「對戰稜鏡新的一面」). Added to the hub faces;
+ * public since 2026-12-06 (?worldMap=0 hides it); see worldMapEntryEnabled in app/main.js.
  */
 export const BATTLE_WORLD_FACE = Object.freeze({ id: "HUB_WORLD", node: "product_hub_world", label: BATTLE_FACE_LABELS.HUB_WORLD, accent: "#3ddc84", glyph: "hexagon",
   options: Object.freeze(["WORLD_MAP"]) });

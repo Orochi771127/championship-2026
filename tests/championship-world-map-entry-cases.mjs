@@ -1,4 +1,4 @@
-// World map survival, batch 1: the way in from the battle prism, still hidden behind ?worldMap=1.
+// World map survival, batch 1: the way in from the battle prism (public since 2026-12-06; ?worldMap=0 hides it).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -26,9 +26,9 @@ test('the world face is its own pillar with one option, labelled in every locale
   } finally { setLocale(before); }
 });
 
-test('the face shows only with ?worldMap=1, and the menu routes it to the mode', () => {
+test('the face shows unless ?worldMap=0, and the menu routes it to the mode', () => {
   const main = source('src/championship/app/main.js'), menu = source('src/championship/app/vs5Screens.js');
-  assert.match(main, /const worldMapEntryEnabled = \(\) => \{ try \{ return new URLSearchParams\(location\.search\)\.get\("worldMap"\) === "1"/);
+  assert.match(main, /const worldMapEntryEnabled = \(\) => \{ try \{ return new URLSearchParams\(location\.search\)\.get\("worldMap"\) !== "0"; \} catch \{ return true; \} \};/);
   assert.match(main, /worldMapEntryEnabled\(\) \? \[\.\.\.prism\.BATTLE_HUB_FACES, prism\.BATTLE_WORLD_FACE\] : prism\.BATTLE_HUB_FACES/);
   assert.match(main, /onOpenWorldMap: worldMapEntryEnabled\(\) \? \(\) => void enterWorldMap\(\) : null,/);
   assert.match(main, /import\("\.\.\/worldMap\/worldMapSession\.js"\)/);
