@@ -69,3 +69,54 @@ test('a walk that keeps coming closer is never cut short, and a food walk waits 
   assert.equal(gaveUp,false);assert.ok(nativeRaisingMovementArrived(walker));
   assert.ok(RANCH_FOOD_WALK_STALL_FRAMES>RANCH_WALK_STALL_FRAMES);
 });
+
+// RANCH_GAP_YIELD_20261207 (Owner): two partners crossing the same gap from both ends used to block each other.
+// Two rooms (8 px tiles) split by a wall with one gap; one gives way, the other goes through, then the first.
+for(const gapTiles of [1,2]){
+  test(`two partners crossing a ${gapTiles}-tile gap from both ends both get through and keep their goals`,()=>{
+    const gapRows=new Set(Array.from({length:gapTiles},(_,i)=>4+i));
+    const g={pixelWidth:1024,readClearance:()=>4,readTerrain:(x,y)=>x<0||x>=20||y<0||y>=10||((x===9||x===10)&&!gapRows.has(y))?1:0};
+    const gapY=32+gapTiles*4;
+    let a={...actor(0,30,gapY,130),destinationQ12:[130*Q,gapY*Q,0]},b={...actor(1,130,gapY,30),destinationQ12:[30*Q,gapY*Q,0]};
+    let spacing=Infinity,arrived={a:null,b:null},gaveWay=false;
+    for(let frame=0;frame<900&&(arrived.a===null||arrived.b===null);frame++){
+      if(arrived.a===null){a=stepNativeRaisingMovement(a,g,{ranchPeers:[a,b]});if(nativeRaisingMovementArrived(a)){arrived.a=frame;a={...a,state:1};}}
+      if(arrived.b===null){b=stepNativeRaisingMovement(b,g,{ranchPeers:[a,b]});if(nativeRaisingMovementArrived(b)){arrived.b=frame;b={...b,state:1};}}
+      gaveWay||=a.ranchYieldTo!=null||b.ranchYieldTo!=null;
+      assert.equal(a.mode,0,'partner 0 never gives up its walk');assert.equal(b.mode,0,'partner 1 never gives up its walk');
+      spacing=Math.min(spacing,Math.hypot(a.positionQ12[0]-b.positionQ12[0],a.positionQ12[1]-b.positionQ12[1])/Q);
+    }
+    if(gapTiles===1)assert.ok(gaveWay,'in a one-lane gap one of them gives way');
+    assert.notEqual(arrived.a,null,'partner 0 gets through');
+    assert.notEqual(arrived.b,null,'partner 1 gets through');
+    assert.ok(spacing>=5,`bodies never overlap (closest ${spacing.toFixed(1)} px)`);
+  });
+}
+
+test('three or four partners crowding one gap from both sides all get through without giving up',()=>{
+  const g={pixelWidth:1024,readClearance:()=>4,readTerrain:(x,y)=>x<0||x>=20||y<0||y>=10||((x===9||x===10)&&y!==4)?1:0};
+  for(const crowd of [[[0,30,130],[1,130,30],[2,14,140]],[[2,30,130],[0,130,30],[1,14,140]],[[0,30,130],[1,130,30],[2,146,20]],
+    [[0,30,130],[1,130,30],[2,14,140],[3,146,20]]]){
+    let walkers=crowd.map(([slot,x,goal])=>actor(slot,x,36,goal));const arrived=walkers.map(()=>null);let spacing=Infinity;
+    for(let frame=0;frame<1200&&arrived.includes(null);frame++){
+      for(let i=0;i<walkers.length;i++){
+        if(arrived[i]!==null)continue;
+        walkers[i]=stepNativeRaisingMovement(walkers[i],g,{ranchPeers:walkers});
+        assert.equal(walkers[i].mode,0,`slot ${walkers[i].poolSlot} never gives up its walk`);
+        if(nativeRaisingMovementArrived(walkers[i])){arrived[i]=frame;walkers[i]={...walkers[i],state:1};}
+      }
+      for(let i=0;i<walkers.length;i++)for(let j=i+1;j<walkers.length;j++)
+        spacing=Math.min(spacing,Math.hypot(walkers[i].positionQ12[0]-walkers[j].positionQ12[0],walkers[i].positionQ12[1]-walkers[j].positionQ12[1])/Q);
+    }
+    assert.ok(!arrived.includes(null),`everyone gets through (${arrived})`);
+    assert.ok(spacing>=5,`bodies never overlap (closest ${spacing.toFixed(1)} px)`);
+  }
+});
+
+test('a stalled stroll toward a waypoint between pixels turns aside without throwing',()=>{
+  // Stroll waypoints come from the passage planner in pixels with fractions (e.g. 1242.4 px); the turn aside threw on them.
+  const g=ground(),sleeper={...actor(0,60,32,60),state:4};
+  let walker={...actor(1,40,32,61),destinationQ12:[60.4*Q,32.4*Q,0]},frames=0;
+  while(walker.mode===0&&frames<RANCH_WALK_STALL_FRAMES*3){walker=stepNativeRaisingMovement(walker,g,{ranchPeers:[sleeper,walker]});frames++;}
+  assert.equal(walker.mode,1,'the walk turns aside instead of waiting');
+});

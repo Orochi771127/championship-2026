@@ -3808,8 +3808,12 @@ export function createChampionshipStandaloneApp({
       return this.endDay()?.accepted===true;
     },
 
-    /** RANCH_CROWD_20261206: the most native frames the page clock may catch up in one drawn frame (see REALTIME_CATCHUP_FRAMES). */
-    naturalClockFrameLimit() { return realtime ? REALTIME_CATCHUP_FRAMES : Infinity; },
+    /** RANCH_CROWD_20261206: the most native frames the page clock may catch up in one drawn frame (see REALTIME_CATCHUP_FRAMES).
+     *  A real-time hunt counts every frame (one real minute, Owner 2026-11-10); its tick is only a counter. */
+    naturalClockFrameLimit() {
+      if (!realtime || (huntRealtime && screens.current() === CHAMPIONSHIP_SCREENS.HUNT_FIELD)) return Infinity;
+      return REALTIME_CATCHUP_FRAMES;
+    },
 
     advanceNaturalClock({ frames } = {}) {
       if (!Number.isSafeInteger(frames) || frames < 0 || frames > 120) throw new TypeError("INVALID_NATIVE_CLOCK_FRAME_COUNT");
