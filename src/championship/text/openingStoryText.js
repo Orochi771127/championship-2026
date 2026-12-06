@@ -23,7 +23,7 @@ const SOURCE = [
 const COPY = {
   'zh-Hant': ({creature:c,tournament:t}) => [
     `每四年才燃起一次戰火的\n${t}。`, `親手握住入場資格的那一刻，\n才算是真正獨當一面的${c}馴獸師。`,
-    `而今天，命運的入場券\n終於在你的螢幕前亮了起來。\n\n去奪下桂冠吧！\n${t}！`, '叮咚——信箱裡躺著一封新郵件。'],
+    `而今天，命運的入場券\n終於在你的螢幕前亮了起來。\n\n去奪下桂冠吧！\n${t}！`, '叮咚！信箱裡躺著一封新郵件。'],
   en: ({creature:c,tournament:t}) => [
     `Once every four years, the fires of\nthe ${t} ignite.`, `Holding that entry pass\nis the proof of a true ${c} tamer.`,
     `And today, your own ticket\nlights up before your eyes.\n\nGo seize the crown!\nThe ${t}!`, 'Ding! A new letter just landed in your inbox.'],

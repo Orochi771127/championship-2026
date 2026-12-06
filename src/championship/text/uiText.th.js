@@ -552,7 +552,7 @@ export const UI_COPY_TH = Object.freeze({
   "Exploration field. Drag empty ground to look around. Touch a creature to select it.": "พื้นที่สำรวจ ลากพื้นว่างเพื่อมองรอบๆ แตะสิ่งมีชีวิตเพื่อเลือก",
   "Rotatable world destination view": "มุมมองแผนที่โลกแบบหมุนได้",
   "World destination nodes": "จุดหมายปลายทางของโลก",
-  "DIGIMON CHAMPIONSHIP · 2026": "ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์เหนือสัญญาณรบกวน · 2026",
+  "DIGIMON CHAMPIONSHIP · 2026": "ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์ · 2026",
   "RAISING HOME": "ฟาร์มเพาะเลี้ยง",
   "Raising Home": "ฟาร์มเพาะเลี้ยง",
   "Training": "การดูแล",

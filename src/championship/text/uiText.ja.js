@@ -552,7 +552,7 @@ export const UI_COPY_JA = Object.freeze({
   "Exploration field. Drag empty ground to look around. Touch a creature to select it.": "ハントフィールド。空き地をドラッグして見回し、仲間をタッチして選択します。",
   "Rotatable world destination view": "回転可能なワールドマップ",
   "World destination nodes": "ワールドエリア拠点",
-  "DIGIMON CHAMPIONSHIP · 2026": "サイバーパートナー：ノイズの彼方のトーナメント · 2026",
+  "DIGIMON CHAMPIONSHIP · 2026": "サイバーパートナー：トーナメント · 2026",
   "RAISING HOME": "育成牧場",
   "Raising Home": "育成牧場",
   "Training": "育成",
