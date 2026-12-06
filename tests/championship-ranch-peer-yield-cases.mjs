@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stepNativeRaisingMovement,nativeRaisingMovementArrived} from '../src/championship/raising/nativeRaisingMovement.js';
+import {stepNativeRaisingMovement,nativeRaisingMovementArrived,RANCH_WALK_STALL_FRAMES,RANCH_FOOD_WALK_STALL_FRAMES} from '../src/championship/raising/nativeRaisingMovement.js';
 
 const Q=4096;
 const actor=(slot,x,y,goal)=>({poolSlot:slot, state:2, mode:0, ticks:100, threshold:0,
@@ -41,4 +41,31 @@ test('slot 16 reaches its food between two resting residents in at most 1200 upd
     for(const peer of residents)assert.ok(Math.hypot(...walker.positionQ12.slice(0,2).map((v,i)=>(v-peer.positionQ12[i])/Q))>=5);
   }
   assert.ok(nativeRaisingMovementArrived(walker),JSON.stringify(walker.positionQ12));
+});
+
+// RANCH_CROWD_20261206 (Owner 2026-12-06: partners bump, stop and stay stuck).
+test('two partners blocking each other in a one-tile lane both give up and finish their walks',()=>{
+  const g=ground(1);
+  let first=actor(0,40,4,95),second=actor(1,48,4,16);const finished=new Set();
+  for(let frame=0;frame<RANCH_WALK_STALL_FRAMES*3+120&&finished.size<2;frame++){
+    first=stepNativeRaisingMovement(first,g,{ranchPeers:[first,second]});
+    second=stepNativeRaisingMovement(second,g,{ranchPeers:[first,second]});
+    for(const [key,p] of [['first',first],['second',second]])if(nativeRaisingMovementArrived(p))finished.add(key);
+  }
+  assert.deepEqual([...finished].sort(),['first','second']);
+});
+
+test('a walk whose goal sits inside a sleeping partner gives up instead of waiting forever',()=>{
+  const g=ground(),sleeper={...actor(0,60,32,60),state:4};
+  let walker=actor(1,40,32,61),frames=0;
+  while(!nativeRaisingMovementArrived(walker)&&frames<RANCH_WALK_STALL_FRAMES*2+120){walker=stepNativeRaisingMovement(walker,g,{ranchPeers:[sleeper,walker]});frames++;}
+  assert.ok(nativeRaisingMovementArrived(walker),`still walking after ${frames} frames`);
+  assert.ok(Math.hypot(walker.positionQ12[0]-sleeper.positionQ12[0],walker.positionQ12[1]-sleeper.positionQ12[1])/Q>=8,'it never walked into the sleeper');
+});
+
+test('a walk that keeps coming closer is never cut short, and a food walk waits longer',()=>{
+  const g=ground();let walker=actor(0,4,32,60),frames=0,gaveUp=false;
+  while(!nativeRaisingMovementArrived(walker)&&frames<400){walker=stepNativeRaisingMovement(walker,g,{ranchPeers:[walker]});if(walker.mode!==0)gaveUp=true;frames++;}
+  assert.equal(gaveUp,false);assert.ok(nativeRaisingMovementArrived(walker));
+  assert.ok(RANCH_FOOD_WALK_STALL_FRAMES>RANCH_WALK_STALL_FRAMES);
 });

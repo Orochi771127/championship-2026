@@ -7,6 +7,12 @@ import {BATTLE_CHARACTER_PROFILES,BATTLE_SPECIES_ENTITIES} from '../../data/cham
 const mul=(a,b)=>Number(BigInt.asIntN(32,(BigInt(a)*BigInt(b)+2048n)>>12n));
 const tile=p=>p.slice(0,2).map(n=>Math.trunc((n>>12)/8)||0);
 const ranchTile=p=>p.slice(0,2).map(n=>Math.floor(n/32768));
+// RANCH_CROWD_20261206 (product-only, ranch only): a walk that has not come 1 px closer to its destination for
+// this many frames is treated like a native terrain obstruction (mode 1, 60 ticks), so two partners that block
+// each other, or one pushed back by the spacing pass, turn aside and pick a new activity instead of waiting forever.
+export const RANCH_WALK_STALL_FRAMES=60;
+export const RANCH_FOOD_WALK_STALL_FRAMES=120;
+const RANCH_PROGRESS_Q12=4096;
 export function nativeRaisingPeerStopDistanceQ12(peer){
   const cell=BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[peer.speciesIndex]]?.cells[0];
   return cell?Math.trunc((cell[2]-cell[0])/2)*3*4096:null;
@@ -22,6 +28,8 @@ function ranchYieldStep(input, ground, peers, delta) {
     if(peer.poolSlot===input.poolSlot||peer.detached||!peer.positionQ12||peer.positionQ12[2]>0)continue;
     const dx=peer.positionQ12[0]-x,dy=peer.positionQ12[1]-y;
     if(dx*dx+dy*dy>=(radius+6*4096)**2)continue;
+    // A partner on the far side of a wall or fence is not in the way (RANCH_CROWD_20261206).
+    if([0.25,0.5,0.75].some(s=>ground.readTerrain(...ranchTile([x+dx*s,y+dy*s]))===1))continue;
     // Leave room to approach an assigned food station between resting residents.
     // Moving peers and ordinary walks keep the full passing distance.
     const closeToStation=input.hasFood && input.mode===0 && peer.state===1 &&
@@ -104,9 +112,27 @@ export function stepNativeRaisingMovement(input,environment,{ranchPeers=null}={}
     if(mode===0){destination=candidate;mode=1;ticks=60;threshold=environment.readClearance(...tile(position));}
     else {desiredAngleQ12=angleQ12>180*4096?angleQ12-180*4096:angleQ12+180*4096;angleQ12=desiredAngleQ12;}
   } else position=candidate;
+  let ranchStall=0,ranchMark=null,ranchGoal=null;
+  if(ranchPeers&&mode===0){
+    const distance=Math.hypot(destination[0]-position[0],destination[1]-position[1]);
+    const sameGoal=Array.isArray(input.ranchGoal)&&input.ranchGoal[0]===destination[0]&&input.ranchGoal[1]===destination[1]&&Number.isFinite(input.ranchMark);
+    ranchGoal=[destination[0],destination[1]];
+    if(!sameGoal||distance<=input.ranchMark-RANCH_PROGRESS_Q12){ranchMark=distance;ranchStall=0;}
+    else {ranchMark=input.ranchMark;ranchStall=(input.ranchStall|0)+1;}
+    if(ranchStall>=(input.hasFood?RANCH_FOOD_WALK_STALL_FRAMES:RANCH_WALK_STALL_FRAMES)){
+      // Turn a quarter aside from the destination (the side follows the pool slot, so two partners facing each
+      // other step to opposite sides) and let the native recovery timer end the walk.
+      const toward=Math.trunc(battleAngleIndex(destination[1]-position[1],destination[0]-position[0])*360/65535);
+      const aside=((toward+((input.poolSlot|0)%2?90:270))%360+360)%360;
+      mode=1;ticks=60;threshold=environment.readClearance(...tile(position));destination=[...position];
+      angleQ12=aside*4096;desiredAngleQ12=angleQ12;ranchStall=0;ranchMark=null;ranchGoal=null;
+    }
+  }
   if(position[0]<0)position[0]=environment.pixelWidth*4096;
   else if(position[0]>environment.pixelWidth*4096)position[0]=0;
-  return {...input,positionQ12:position,destinationQ12:destination,directionQ12:direction,mode,ticks,threshold,angleQ12,desiredAngleQ12,flipBits};
+  const result={...input,positionQ12:position,destinationQ12:destination,directionQ12:direction,mode,ticks,threshold,angleQ12,desiredAngleQ12,flipBits};
+  if(ranchPeers)Object.assign(result,{ranchStall,ranchMark,ranchGoal});
+  return result;
 }
 export function nativeRaisingMovementArrived(actor) {
   return actor.mode===0 ? nativeVectorLengthQ12(actor.positionQ12.map((n,i)=>n-actor.destinationQ12[i]))<20480 : actor.ticks<=0;

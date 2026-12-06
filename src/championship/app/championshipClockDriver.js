@@ -65,7 +65,7 @@ export function createChampionshipClockDriver({
     frameRemainder = numerator % FRAME_DENOMINATOR;
     // An arcade evolution may play its native phase counts faster (rate 1..8);
     // the natural clock never takes the rate.
-    if (frames > 0){if(app.hasRaisingPresentation?.())app.advanceRaisingPresentation({frames:Math.min(120,frames*(app.raisingPresentationRate?.()??1))});else app.advanceNaturalClock({ frames });}
+    if (frames > 0){if(app.hasRaisingPresentation?.())app.advanceRaisingPresentation({frames:Math.min(120,frames*(app.raisingPresentationRate?.()??1))});else app.advanceNaturalClock({ frames: Math.min(frames, app.naturalClockFrameLimit?.() ?? Infinity) });}
   }
 
   ticker.add(tick);
