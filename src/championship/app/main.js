@@ -4523,7 +4523,11 @@ async function enterWorldMap() {
       // Sync Level and mood, counted once each (the core-loop contract); a learned burst form, or none.
       powerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
       burstOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
-      tamerAvatar: app.getTamerAvatar?.()?.walk ?? null,
+      // WORLD_TAMER_LOOK_20261207: which of the 16 Townspeople walkers the player walks as, kept in the mode's record.
+      tamerChoice: {
+        current: () => app.getWorldSurvival().record.tamer ?? null,
+        choose: (index) => { const chosen = app.setWorldTamer(index); if (chosen.ok) autosave.request(); else console.warn('WORLD_MAP_TAMER_FAILED', chosen.reason); return chosen; }
+      },
       zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
       // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
       // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).

@@ -12,6 +12,8 @@
 // peak points behind it (checked 2026-12-06 against character 2, whose hair trails behind the face).
 
 export const WORLD_TAMER_SHEET = 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png';
+/** The same 16 characters standing, full body, 4 x 4 cells of 64 x 64 in the walkers' order (the picker shows them). */
+export const WORLD_TAMER_PORTRAITS = 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png';
 export const WORLD_TAMER_COUNT = 16;
 export const WORLD_TAMER_DEFAULT = 4;
 const BLOCK = Object.freeze({ width: 54, height: 104, perRow: 4 });
@@ -23,4 +25,11 @@ export function worldTamerAvatar(index = WORLD_TAMER_DEFAULT, baseUrl = globalTh
   const url = baseUrl ? new URL(WORLD_TAMER_SHEET, baseUrl).href : WORLD_TAMER_SHEET;
   return Object.freeze({ index: pick, url, cellWidth: 18, cellHeight: 26, rows: WORLD_TAMER_ROWS,
     originX: (pick % BLOCK.perRow) * BLOCK.width, originY: Math.floor(pick / BLOCK.perRow) * BLOCK.height });
+}
+
+/** Where one character stands on the portraits sheet (64 x 64 cells, same order as the walkers). */
+export function worldTamerPortrait(index = WORLD_TAMER_DEFAULT, baseUrl = globalThis.document?.baseURI) {
+  const pick = Number.isInteger(index) && index >= 0 && index < WORLD_TAMER_COUNT ? index : WORLD_TAMER_DEFAULT;
+  const url = baseUrl ? new URL(WORLD_TAMER_PORTRAITS, baseUrl).href : WORLD_TAMER_PORTRAITS;
+  return Object.freeze({ index: pick, url, size: 64, x: (pick % 4) * 64, y: Math.floor(pick / 4) * 64, sheet: 256 });
 }

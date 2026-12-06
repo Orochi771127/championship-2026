@@ -49,7 +49,7 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
-import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
+import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,chooseWorldSurvivalTamer,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
 import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
   supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS} from '../contracts/productSupplements.js';
@@ -5405,6 +5405,17 @@ export function createChampionshipStandaloneApp({
     },
     /** World map mode: pay one finished trip (see settleWorldSurvival_). Safe to call twice with the same tripId. */
     settleWorldSurvivalTrip(request){requireSession();return settleWorldSurvival_(request);},
+    /** World map mode (WORLD_TAMER_LOOK_20261207): which of the 16 tamer looks the player walks as. Saved at once; a failed save changes nothing. */
+    setWorldTamer(index){
+      requireSession();
+      const next=chooseWorldSurvivalTamer(worldSurvival,index);
+      if(!next)return Object.freeze({ok:false,reason:'TAMER_INDEX'});
+      if(worldSurvival?.tamer===next.tamer)return Object.freeze({ok:true,tamer:next.tamer});
+      const status=savePort.save({...liveSaveRequest(revision+1),worldSurvival:next});
+      if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
+      worldSurvival=next;revision+=1;
+      return Object.freeze({ok:true,tamer:next.tamer});
+    },
     /** Journey practice series (TACTIC_PRACTICE_LOOP_20261116): the current series, or null. */
     getTacticPractice(){
       requireSession();
