@@ -65,8 +65,8 @@ test('five-language opening gift letters and egg naming use central terms withou
 test('the approved zh-Hant story is used verbatim, page by page, in the package order',()=>{
  setLocale('zh-Hant');
  const pages=openingPrologueChapter().beats.map(beat=>resolveOpeningStoryText(beat.text));
- assert.equal(pages[0],'每天都有數不清的片段掉進網線深處——旅途中隨手拍下的暮色、剛端上桌的晚飯香氣，還有凌晨兩點反覆打完又刪掉、始終沒勇氣寄出的那句話。');
- assert.equal(pages[8],'連線接通！嗨嗨，我是愛醬，從今天起就是你的專屬導覽員喔！');assert.equal(pages[9],'等、等等……貓居然開口說話了？！');
- assert.equal(pages[10],'哎呀，嚇到你啦？換成這個樣子，會不會比較好講話呢？');assert.equal(pages[12],'嘿嘿，那現在可以專心聽我帶路了嗎？');
- assert.equal(pages.at(-1),'前方的賽場有多艱險、裂隙深處藏著什麼真相，誰都說不準。但當你偏過頭，牠依然牢牢守在你腳邊。那麼——就從今天起，去寫下只屬於你們的故事吧。');
+ assert.equal(pages[0],'無數照片、訊息與說不出口的心聲，順著網線沉向深處。');
+ assert.equal(pages[8],'連線接通！嗨嗨，我是愛醬，以後就是你的專屬導覽員！');assert.equal(pages[9],'等、等等……貓居然開口說話了？！');
+ assert.equal(pages[10],'嚇到你啦？換成這個樣子，會不會比較好聊呢？');assert.equal(pages[12],'嘿嘿，那現在可以專心聽我帶路囉？');
+ assert.equal(pages.at(-1),'前路未知，裂隙未平，但牠始終守在你腳邊。該出發了！');
 });

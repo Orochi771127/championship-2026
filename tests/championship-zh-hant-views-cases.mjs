@@ -182,7 +182,7 @@ test("roster labels are Chinese and player names bypass UI translation and casin
     createDigimonListView({ root, entries: [{ displayName: name, identity: { speciesName: "亞古獸", familyBits: 0 } }] });
     assert.equal(root.querySelector(".cm-digimon-item__name").textContent, name);
     assert.equal(root.querySelector(".cm-digimon-detail__value").textContent, name);
-    assert.equal(root.querySelector(".cm-digimon-title").textContent, "夥伴名單");
+    assert.equal(root.querySelector(".cm-digimon-title").textContent, "拍檔名單");
   }
 });
 
@@ -260,7 +260,7 @@ test("Hunt Result translates failure/release UI without committing a displayed d
   releaseConfirm.click();
   releaseConfirm.click();
   assert.deepEqual(releases, ["card:wild-3", "confirmed"]);
-  assert.match(visibleCopy(root), /育成夥伴名單已滿/);
+  assert.match(visibleCopy(root), /育成拍檔名單已滿/);
   const input = root.querySelector("input"); input.value = "MiXeD小火"; input.listeners.input();
   assert.deepEqual(names, ["MiXeD小火"]);
 });

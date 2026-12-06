@@ -553,7 +553,7 @@ export const UI_COPY_EN = Object.freeze({
   "Waiting Room stays at the ranch entrance.": "The Waiting Room stays at the ranch entrance.",
   "Exploration field. Drag empty ground to look around. Touch a creature to select it.": "Hunt field. Drag open ground to look around. Tap a creature to select it.",
   "Rotatable world destination view": "Rotatable world map", "World destination nodes": "World regions",
-  "DIGIMON CHAMPIONSHIP · 2026": "Cable Partners: Championship Beyond the Noise · 2026",
+  "DIGIMON CHAMPIONSHIP · 2026": "Cyber Partner: Tournament · 2026",
   "RAISING HOME": "Raising Home", "Raising Home": "Raising Home", "Training": "Raising",
   "Spring": "Spring", "Summer": "Summer", "Autumn": "Autumn", "Winter": "Winter",
   "SPRING": "Spring", "SUMMER": "Summer", "AUTUMN": "Autumn", "WINTER": "Winter",
@@ -1107,7 +1107,7 @@ export const TEXT_EN = Object.freeze({
 
   "目前僅戰鬥文字支援日文；其餘介面使用繁體中文。": "Japanese currently applies to battle text only; other interface text stays in Traditional Chinese.",
   // ---- Shared words ---------------------------------------------------------
-  "數碼獸冠軍賽 — 2026": "Cable Partners: Championship Beyond the Noise — 2026",
+  "數碼獸冠軍賽 — 2026": "Cyber Partner: Tournament — 2026",
   "位元幣": "Bits",
   "{bits} 位元幣": "{bits} Bits",
   "持有 {bits} 位元幣": "You have {bits} Bits",

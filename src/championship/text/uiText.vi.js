@@ -552,7 +552,7 @@ export const UI_COPY_VI = Object.freeze({
   "Exploration field. Drag empty ground to look around. Touch a creature to select it.": "Khu vực săn bắt. Kéo khoảng trống để quan sát xung quanh, chạm vào sinh vật để chọn.",
   "Rotatable world destination view": "Bản đồ thế giới xoay được",
   "World destination nodes": "Các khu vực thế giới",
-  "DIGIMON CHAMPIONSHIP · 2026": "Cyber Partner: Giải Đấu Phía Sau Tạp Âm · 2026",
+  "DIGIMON CHAMPIONSHIP · 2026": "Cyber Partner: Giải đấu · 2026",
   "RAISING HOME": "Trang trại nuôi dưỡng",
   "Raising Home": "Trang trại nuôi dưỡng",
   "Training": "Nuôi dưỡng",
