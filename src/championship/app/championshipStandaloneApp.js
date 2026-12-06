@@ -232,6 +232,12 @@ export function evolutionStatChange(before, after) {
 // Owner 2026-11-10: a real-time hunt lasts one real minute; chrono cartridges add the rest.
 export const REALTIME_HUNT_BASE_MINUTES = 144;
 
+// RANCH_CROWD_20261206: in real time the world clock follows the device (syncRealtimeClock), so the page clock
+// may drop ranch frames on a slow device instead of catching every one up: catching up made each slow frame
+// slower still until the ranch stopped (1-2 fps with 22 partners). Under 15 fps the ranch walks slower instead.
+// The native clock (non-realtime) stays frame-exact.
+export const REALTIME_CATCHUP_FRAMES = 4;
+
 export function createChampionshipStandaloneApp({
   storage,
   playtestPolicy = null,
@@ -741,7 +747,10 @@ export function createChampionshipStandaloneApp({
   // copy is sixteen strings; the work being skipped is the clone and the
   // revalidation.
   let instanceListCache = null;
-  function currentInstanceIds() {
+  // RANCH_CROWD_20261206: the roster itself is cached the same way. listRaisingInstances returns a deep-frozen
+  // array of frozen entries, so sharing it is safe; the ranch's per-frame readers (exploration frame, glance,
+  // used G) read it, and getRaisingInstances hands out a fresh array of the same frozen entries.
+  function cachedRaisingInstances() {
     const sources = instanceSources();
     const cached = instanceListCache;
     if (cached
@@ -749,10 +758,14 @@ export function createChampionshipStandaloneApp({
       && cached.residents === sources.residents
       && cached.collection === sources.collection
       && cached.assignments === sources.assignments
-      && cached.interactions === sources.interactions) return cached.entries.slice();
-    const entries = listRaisingInstances(sources).map((entry) => entry.instanceId);
-    instanceListCache = { ...sources, entries };
-    return entries.slice();
+      && cached.interactions === sources.interactions) return cached.list;
+    const list = listRaisingInstances(sources);
+    instanceListCache = { ...sources, list, entries: list.map((entry) => entry.instanceId) };
+    return list;
+  }
+  function currentInstanceIds() {
+    cachedRaisingInstances();
+    return instanceListCache.entries.slice();
   }
 
   // PARTNER_STATS_BUDGET_20261201 (real-time ranch, outside the tutorial): a partner's grade lifts its bounds and its
@@ -790,8 +803,14 @@ export function createChampionshipStandaloneApp({
     }
   }
 
+  // RANCH_CROWD_20261206: while one clock tick advances several native frames the publication waits until
+  // the tick ends (the presentation draws once per tick anyway). An evolution start publishes at once.
+  let publishHold=0,publishPending=false,publishNow=false,tickLandBonusG=null;
   function publishRaising() {
     syncUnlockRank();
+    // A realtime tick publishes once after its frames (advanceNaturalClock); an evolution start goes out at once.
+    if(publishHold>0&&!publishNow){publishPending=true;return;}
+    publishPending=false;
     for(const listener of [...raisingListeners])try {listener();} catch { /* observers cannot change native state */ }
   }
 
@@ -1150,6 +1169,9 @@ export function createChampionshipStandaloneApp({
     // Training and care move the awakening conditions; refresh the ranch signs about once a second of play.
     burstCheckFrames+=frames;if(burstCheckFrames>=60){burstCheckFrames=0;refreshAwakeningSigns();}
     const ids=currentInstanceIds();
+    // RANCH_CROWD_20261206: the land cannot change inside one advance; reading it per partner per frame rebuilt
+    // and deep-froze the whole cage edit frame each time (a third of the ranch's time with 22 partners).
+    const landBonusG=tickLandBonusG??ranchLandBonusG();
     let priorMinutes=0,changed=false;
     for(let frame=1;frame<=frames;frame++) {
       advanceRaisingHand();
@@ -1165,10 +1187,21 @@ export function createChampionshipStandaloneApp({
           signals.set(food.cageInstanceId??food.cageDefinitionIndex,{search:previous.search||result.search,landed:previous.landed||result.landed});}
       }
       reconcileNativeFoodReservations(raisingActors.values(),raisingFoods);
+      // RANCH_CROWD_20261206: each partner read every other partner's profile and cage mates every frame (a list
+      // search per read: cubic in the partner count). This frame's reads come from one map; a partner's own entry
+      // is dropped after its step so later partners see its new profile, exactly as the direct reads did.
+      const frameProfiles=new Map(),profileOf=key=>{if(!frameProfiles.has(key))frameProfiles.set(key,raisingNativeProfile(key));return frameProfiles.get(key);};
+      const cageMates=new Map();
+      for(const entry of [...raisingActors].sort((a,b)=>a[1].poolSlot-b[1].poolSlot)){if(entry[1].detached)continue;
+        const home=entry[1].cageInstanceId??entry[1].cageDefinitionIndex;if(!cageMates.has(home))cageMates.set(home,[]);cageMates.get(home).push(entry);}
       for(const id of ids.sort((a,b)=>raisingPoolSlots[a]-raisingPoolSlots[b])) {
         const actor=nativeRaisingActor(id);
         if(!actor)continue;
-        const residents=[...raisingActors].filter(([,other])=>!other.detached&&(other.cageInstanceId??other.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot);
+        frameProfiles.delete(id);
+        // A partner created this frame is not in the grouping yet: read its cage mates directly, as before.
+        const grouped=cageMates.get(actor.cageInstanceId??actor.cageDefinitionIndex);
+        const residents=grouped?.some(([key,other])=>key===id&&other===actor)?grouped
+          :[...raisingActors].filter(([,other])=>!other.detached&&(other.cageInstanceId??other.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot);
         let ageDelta=age.ageDelta;
         if(realtime){
           ageDelta=takeAgeUnits(realtimeAge,id,realtimeAgeRate(nativeHuntSpeciesByIndex(actor.speciesIndex).generation,{starterEgg:isStarterEgg(id,raisingNativeProfile(id))})/60);
@@ -1181,7 +1214,7 @@ export function createChampionshipStandaloneApp({
           feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values(),ranchAvoidance:productLand}:null,
           // The playtest lifts the rank's evolution ceiling and cage capacity (Owner 2026-11-04).
           lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRankValue),minute:before.clockMinutes+minutes,season:before.season,
-            training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:ranchLandBonusG(),
+            training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:landBonusG,
             // ROADMAP_R2_20261118: evolution also asks for the partner's Sync Level; the playtest lifts it like the licence.
             // Read only when an evolution is really asked (a function, not a value: this context is built every step).
             syncLevel:playtestPolicy?.enabled===true?null:()=>syncLevelOf(id).level,
@@ -1193,8 +1226,8 @@ export function createChampionshipStandaloneApp({
             growthBonusPercent:talent('growthPercent')+(realtime?ranchSupplyGrowthPercent(tamerSupplies,realNowMs(),talent('supplementPercent')):0), // + 成長粉 while it runs (藥膳 makes it stronger)
             onJoin:()=>notifyNativeRaisingResidentAdded(actor,[...raisingActors.values()].filter(a=>!a.detached),{next:nextGameplayRandom}),
             getResidents:()=>[...raisingActors].filter(([,a])=>!a.detached&&(a.cageInstanceId??a.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot).map(([key])=>raisingNativeProfile(key)),
-            roster:[actor.speciesIndex,...ids.filter(other=>other!==id).map(other=>raisingNativeProfile(other).fields['000'])],
-            residents:residents.map(([other])=>raisingNativeProfile(other)),wasteCount:raisingWaste.filter(w=>w.present&&(w.cageInstanceId??w.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).length,
+            roster:[actor.speciesIndex,...ids.filter(other=>other!==id).map(other=>profileOf(other).fields['000'])],
+            residents:residents.map(([other])=>other===id?raisingNativeProfile(other):profileOf(other)),wasteCount:raisingWaste.filter(w=>w.present&&(w.cageInstanceId??w.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).length,
             rottenFoodCount:raisingFoods.filter(f=>f.present&&(f.cageInstanceId??f.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)&&f.freshness<=0).length,
             ...raisingDirtySignals.get(actor.cageInstanceId??actor.cageDefinitionIndex),spawnWaste:(species,position)=>spawnRaisingWaste(actor.cageDefinitionIndex,species,position,actor.cageInstanceId)}:null});
         if(result.changed) {writeRaisingNativeProfile(id,result.profile);changed=true;}
@@ -1206,7 +1239,8 @@ export function createChampionshipStandaloneApp({
         if(royalSleepStep(id,actor,ageDelta))changed=true;
         if(realtime&&realtimeRecoveryStep(id,actor,before.season))changed=true;
         if(result.landed){storeNativeRaisingPositions();savePort.markDirty();}
-        if(result.evolutionStarted){publishRaising();return;}
+        if(result.evolutionStarted){publishNow=true;try{publishRaising();}finally{publishNow=false;}return;}
+        frameProfiles.delete(id);
       }
       reconcileNativeFoodReservations(raisingActors.values(),raisingFoods);
       if(raisingGround)for(const actor of raisingActors.values())if(stepRanchConveyor(actor,raisingGround))changed=true;
@@ -2090,7 +2124,7 @@ export function createChampionshipStandaloneApp({
     return (productLand ? productRanchRankG(rank,base) : base)+ranchLandBonusG();
   }
   const partnerGOf=speciesId=>{const m=/species-(\d+)$/.exec(speciesId??'');return m?productPartnerG(Number(m[1])):0;};
-  function ranchUsedG(entries=listRaisingInstances(instanceSources())){
+  function ranchUsedG(entries=cachedRaisingInstances()){
     return entries.reduce((sum, entry)=>sum+partnerGOf(entry.speciesId),0);
   }
   function huntMemoryCapacityG(){
@@ -3299,13 +3333,13 @@ export function createChampionshipStandaloneApp({
     },
     getRaisingInstances() {
       requireSession();
-      return listRaisingInstances(instanceSources());
+      return cachedRaisingInstances().slice();
     },
 
     getRanchExplorationFrame() {
       if(tutorialBaseline||!raisingGround?.navigation)return null;
       const nav=raisingGround.navigation,state=raising?.nativeHome?.discoveries;
-      const instances=new Map(listRaisingInstances(instanceSources()).map(p=>[p.instanceId,p]));
+      const instances=new Map(cachedRaisingInstances().map(p=>[p.instanceId,p]));
       return Object.freeze({
         connections:nav.connections,boundaries:nav.boundaries.map(({id,reason})=>({id,reason})),
         pending:state?.pending.map(p=>({...p,name:instances.get(p.partnerId)?.displayName??null}))??[],
@@ -3774,6 +3808,9 @@ export function createChampionshipStandaloneApp({
       return this.endDay()?.accepted===true;
     },
 
+    /** RANCH_CROWD_20261206: the most native frames the page clock may catch up in one drawn frame (see REALTIME_CATCHUP_FRAMES). */
+    naturalClockFrameLimit() { return realtime ? REALTIME_CATCHUP_FRAMES : Infinity; },
+
     advanceNaturalClock({ frames } = {}) {
       if (!Number.isSafeInteger(frames) || frames < 0 || frames > 120) throw new TypeError("INVALID_NATIVE_CLOCK_FRAME_COUNT");
       if(new Date(now()).getTime()-discoveryCheckAt>=5000)settleDiscoveries();
@@ -3789,12 +3826,20 @@ export function createChampionshipStandaloneApp({
           return Object.freeze({ accepted: true, code: "HUNT_COUNTDOWN" });
         }
         let last = Object.freeze({ accepted: false, code: "NO_ELAPSED_FRAMES" });
-        for (let i = 0; i < frames; i++) {
-          const beforeFrame = requireSession().getRaisingHomeSnapshot();
-          advanceNativeRaising(1, beforeFrame);
-          last = Object.freeze({ accepted: true, code: "REALTIME" });
-          this.settleRaisingFrameMessages(beforeFrame.clockMinutes);
-          if (this.hasRaisingPresentation()) break;
+        publishHold++;
+        tickLandBonusG = ranchLandBonusG();
+        try {
+          for (let i = 0; i < frames; i++) {
+            const beforeFrame = requireSession().getRaisingHomeSnapshot();
+            advanceNativeRaising(1, beforeFrame);
+            last = Object.freeze({ accepted: true, code: "REALTIME" });
+            this.settleRaisingFrameMessages(beforeFrame.clockMinutes);
+            if (this.hasRaisingPresentation()) break;
+          }
+        } finally {
+          tickLandBonusG = null;
+          publishHold--;
+          if (publishHold === 0 && publishPending) publishRaising();
         }
         return last;
       }
@@ -4818,7 +4863,7 @@ export function createChampionshipStandaloneApp({
     },
     getRanchGlanceAction(){
       if(!session||tutorialBaseline)return null;
-      const homes=listRaisingInstances(instanceSources());
+      const homes=cachedRaisingInstances();
       const partnerLabel=(home)=>localizeSpeciesCodes(home.displayName??'')||speciesNameForId(home.speciesId);
       // Priority 1: partner with evolution conditions met but gated by Sync Level
       for(const home of homes){

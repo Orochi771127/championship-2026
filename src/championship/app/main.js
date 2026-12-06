@@ -3228,6 +3228,13 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
     globalThis.__championshipGachaQa = { grantTickets: (amount) => app.grantGachaTickets(amount, 'QA'), frame: () => app.getCyberGachaFrame() };
+  // Loopback review only (?ranchCrowdQa, RANCH_CROWD_20261206): every partner's state and position, so a crowded
+  // ranch can be checked for partners that stop walking. Public hosts never bind it.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("ranchCrowdQa"))
+    globalThis.__championshipRanchCrowdQa = { actors: () => app.getRaisingInstances().map((entry) => {
+      const actor = app.getRaisingActorFrame(entry.instanceId);
+      return actor ? { id: entry.instanceId, state: actor.state, mode: actor.mode, positionQ12: actor.positionQ12 ? [...actor.positionQ12] : null } : null;
+    }).filter(Boolean) };
   // Loopback review only (?gradeQa): read a partner's grade, so the S/UR aura can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gradeQa"))
     globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, starLights:()=>gradeQaRanchScene?.getDiagnostics?.()?.starLights??[], ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
