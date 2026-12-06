@@ -7,6 +7,7 @@
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
+import { worldTamerAvatar } from './worldTamerArt.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
 import { createWorldRun } from './worldRun.js';
@@ -40,7 +41,7 @@ async function loadExpansions() {
   return (await import('../../data/championship/catalogs/hunt-art-expansions-20261023.json', { with: { type: 'json' } })).default;
 }
 
-// A stand-in tamer until the tamer selection batch supplies the player's own (app.getTamerAvatar).
+// A drawn stand-in, used only if the tamer's sheet cannot load (worldTamerArt.js holds the real one).
 function placeholderTamer(PIXI) {
   const canvas = document.createElement('canvas'); canvas.width = 18; canvas.height = 26;
   const ctx = canvas.getContext('2d');
@@ -53,14 +54,15 @@ function placeholderTamer(PIXI) {
 }
 
 /**
- * A walking sheet: rows face down / left / right / up, three columns (the middle one stands).
- * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px.
+ * A walking sheet: four rows of facings, three columns (the middle one stands).
+ * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px, and rows: the facing of each row
+ * (default down / left / right / up).
  */
 async function loadTamerSheet(PIXI, avatar) {
   const image = new Image(); image.src = avatar.url; await image.decode();
   const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
   const frames = { owned: [] };
-  ['D', 'L', 'R', 'U'].forEach((direction, row) => {
+  (avatar.rows ?? ['D', 'L', 'R', 'U']).forEach((direction, row) => {
     frames[direction] = [0, 1, 2].map(column => {
       const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(image, originX + column * w, originY + row * h, w, h, 0, 0, w, h);
@@ -85,7 +87,7 @@ const ensureStyles = (() => {
 /**
  * ensureStage(host, signal) -> the shared Pixi stage, attached to host.
  * candidates(): [{ instanceId, speciesId, name }] the partners the player may take.
- * tamerAvatar: a walking sheet (see loadTamerSheet) or null for the stand-in.
+ * tamerAvatar: a walking sheet (see loadTamerSheet), or null for the default Townspeople walker (worldTamerArt.js).
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
@@ -338,7 +340,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       portal.progress(0.25);
       expansions = await loadExpansions();
       portal.progress(0.45);
-      tamer = tamerAvatar ? await loadTamerSheet(PIXI, tamerAvatar) : placeholderTamer(PIXI);
+      tamer = await loadTamerSheet(PIXI, tamerAvatar ?? worldTamerAvatar()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
       portal.progress(0.55);
       // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
       const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;

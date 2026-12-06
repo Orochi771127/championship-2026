@@ -162610,7 +162610,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "e4d3744bf60933ba5b4cdc52585f17aefbb98d2ad940ffd8f6a4e67c56e529da"
+      "sha256": "28d76dfd683c0bb941da29aacf17effcbc8a4a8e6470d15530f04fa865b34fe4"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -164635,6 +164635,14 @@
     {
       "path": "src/championship/presentation/starBattleLook.js",
       "sha256": "620a0d5887faabda22bc7b77d2e4b573870506e88338d11934e5368258c80093"
+    },
+    {
+      "path": "src/championship/worldMap/worldTamerArt.js",
+      "sha256": "3b072138bed83039f0e2754518c486b5dd191dd66592acb0db2d729357656567"
+    },
+    {
+      "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png",
+      "sha256": "11a30f2116c134b43cdf90539c57c6aa3a09e7e03bb5b251e856d436ec2bfb8e"
     }
   ],
   "assets": [
