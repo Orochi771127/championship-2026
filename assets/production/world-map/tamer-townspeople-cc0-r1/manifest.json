@@ -1,0 +1,71 @@
+{
+  "id": "art:characters:tamer-townspeople-cc0:r1",
+  "rightsStatus": "LICENSED",
+  "license": "CC0-1.0",
+  "licenseFile": "assets/production/world-map/tamer-townspeople-cc0-r1/LICENSE.txt",
+  "provenance": "Third-party pixel art by Screen Smith (Openmon project), \"Townspeople\" pack, itch.io page https://screensmith.itch.io/pokemon-style-characters-townspeople, released under CC0 1.0; downloaded 2026-11-30 through the free download. Copied unchanged: no recolour, no edit. The author states the sprites were generated with Retro Diffusion trained on commissioned sprites, and asks that their AI origin be disclosed: the game credits must say so.",
+  "sourceArchive": {
+    "file": "Townspeople.zip",
+    "bytes": 224340,
+    "sha256": "e07aa43feacf34ded7d1bf22642e1aa7620063c64473f02a4d24cdb490c301f1"
+  },
+  "ownerApproval": "Owner 2026-11-30 chose this pack for the tamer (16 four-direction walkers). 2026-12-06: asked why the game did not show the chosen characters and, told they had only been tried in the sandbox, answered 「好 交給你去自主處理」: put them in the game as they are, the world map using character 5 (index 4, red cap) until the tamer selection batch lets the player choose.",
+  "aiGenerated": true,
+  "aiTool": "Retro Diffusion (by the pack author, not by this project)",
+  "scope": "The tamer (the player character): the world map survival mode now; the tamer selection batch later. Not partners.",
+  "layout": {
+    "walk": {
+      "file": "townspeople-walk.png",
+      "block": [
+        54,
+        104
+      ],
+      "blocksPerRow": 4,
+      "characters": 16,
+      "cell": [
+        18,
+        26
+      ],
+      "rows": [
+        "down",
+        "left",
+        "right",
+        "up"
+      ],
+      "columns": "three walking frames, the middle one stands",
+      "worldPxPerArtPx": 2
+    },
+    "portraits": {
+      "file": "townspeople-portraits.png",
+      "cell": [
+        64,
+        64
+      ],
+      "columns": 4,
+      "characters": 16,
+      "order": "same as walk blocks"
+    }
+  },
+  "files": [
+    {
+      "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png",
+      "key": "walk",
+      "size": [
+        216,
+        416
+      ],
+      "sha256": "11a30f2116c134b43cdf90539c57c6aa3a09e7e03bb5b251e856d436ec2bfb8e",
+      "source": "Townspeople_Animations.png"
+    },
+    {
+      "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png",
+      "key": "portraits",
+      "size": [
+        256,
+        256
+      ],
+      "sha256": "f1e1e5b6f359020bccd22ecd19f367036ce036a2aed59efc4c14509ce70ae20a",
+      "source": "Townspeople_Trainers.png"
+    }
+  ]
+}

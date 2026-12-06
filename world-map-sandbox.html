@@ -74,7 +74,8 @@
           PIXI, seed: params.has("worldSeed") ? Number(params.get("worldSeed")) : null,
           ensureStage: async (canvasHost) => { shared ??= await createChampionshipPixiStage({ PIXI, canvasHost }); shared.attach(canvasHost); return shared; },
           candidates: () => [["species-034", "火甲龍"], ["species-061", "鋼鐵獅"], ["species-064", "雪原狼"], ["species-121", "夥伴 121"]].map(([speciesId, name]) => ({ instanceId: null, speciesId, name })),
-          tamerAvatar: tamerIndex === null ? null : { url: "./.tmp/world-map-tamer-trial/Townspeople_Animations.png", cellWidth: 18, cellHeight: 26, originX: (tamerIndex % 4) * 54, originY: Math.floor(tamerIndex / 4) * 104 },
+          // ?tamer=0..15 tries one of the 16 walkers; without it the session uses the default (worldTamerArt.js).
+          tamerAvatar: tamerIndex === null ? null : (await import("./src/championship/worldMap/worldTamerArt.js")).worldTamerAvatar(tamerIndex),
           zoneName: (id) => ZONES.find((zone) => zone.mapId === id)?.name ?? id,
           // ?bring=1: a trip that brings supplies, so the HUD's supply keys show.
           // ?soak=1: the phone check (worldSoak.js) runs by itself.
