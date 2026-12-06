@@ -329,3 +329,21 @@ test('REALTIME_V1: a hunt starts at 00:41 and 01:59, before the original 02:00 d
     } finally { await app.dispose(); }
   }
 });
+
+test('REALTIME_V1 catch-up cap: the ranch catches up at most four frames a drawn frame, a real-time hunt counts every frame', async () => {
+  const clock = {ms: at(13, 20)};
+  const {make} = harness(clock);
+  const app = make('REALTIME_V1');
+  try {
+    await app.newGame();
+    assert.equal(app.naturalClockFrameLimit(), 4);
+    app.openGate(); app.selectGate(app.getGates().find(g => g.biomeId === 'Grass').gateId); app.confirmGate(); await app.beginHunt();
+    assert.equal(app.getScreen(), 'HUNT_FIELD');
+    assert.equal(app.naturalClockFrameLimit(), Infinity, 'one real minute stays one real minute on a slow device');
+    const before = app.getHuntTimeState().remainingSeconds;
+    app.advanceNaturalClock({frames: 120});
+    assert.equal(before - app.getHuntTimeState().remainingSeconds, 2);
+    app.exitHunt();
+    assert.equal(app.naturalClockFrameLimit(), 4);
+  } finally { await app.dispose(); }
+});

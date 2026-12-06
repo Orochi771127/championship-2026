@@ -157809,7 +157809,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "dd3bece7f85e6c13d714d565b31fa6c234fd24506ddad0d6cb43e302dcd521ff"
+      "sha256": "8d72606c7dafa6d0eec5861d6857d20d108511e2d759507d315208ed9bc0e6d4"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -160257,7 +160257,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingMovement.js",
-      "sha256": "b744e73440a3f063afcc5b3109004648fe339153d454edb71065cd076dbdbeec"
+      "sha256": "4c59261340ea0b6758fa31ee648e7538b9e62e79a21eafd61062246d18367357"
     },
     {
       "path": "src/championship/raising/nativeRaisingOvernight.js",
