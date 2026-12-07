@@ -786,9 +786,9 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(255, 201, 60, 0.18);
-  border: 1px solid rgba(255, 201, 60, 0.45);
-  color: #ffe27a;
+  background: var(--ax-yellow);
+  border: 2px solid var(--ax-ink);
+  color: var(--ax-ink);
   font-size: calc(10.5px * var(--text-scale, 1));
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -801,8 +801,8 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #f2f8ff;
+  background: color-mix(in srgb, var(--ax-ink) 12%, transparent);
+  color: var(--ax-ink);
   font-size: calc(12px * var(--text-scale, 1));
   line-height: 1;
 }
