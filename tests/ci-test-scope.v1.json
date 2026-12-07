@@ -278,6 +278,7 @@
     "tests/championship-world-map-windup-cases.mjs",
     "tests/championship-world-map-fodder-cases.mjs",
     "tests/championship-world-map-tamer-cases.mjs",
+    "tests/championship-world-map-fog-cases.mjs",
     "tests/championship-world-map-soak-cases.mjs",
     "tests/championship-world-map-boon-pick-cases.mjs",
     "tests/championship-world-map-gate-cases.mjs",

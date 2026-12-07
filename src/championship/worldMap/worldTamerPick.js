@@ -58,7 +58,7 @@ export function mountWorldTamerPick({ host, current, onChoose, chip = null, onCl
     card.type = 'button'; card.className = 'wm-tamer';
     card.setAttribute('aria-label', `${T('馴獸師')} ${index + 1}`);
     card.innerHTML = '<span class="wm-tamer__art"></span>';
-    paintPortrait(card.firstElementChild, index, 80);
+    paintPortrait(card.firstElementChild, index, 64); // the 64 px portrait at 1:1 (whole px)
     card.addEventListener('click', () => select(index, true), { signal });
     grid.append(card); cards.push(card);
   }

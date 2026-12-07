@@ -12,7 +12,7 @@ import { projectionForManifest } from '../presentation/vs2/huntThree/projection.
 import { actorLocalQuad } from '../presentation/vs2/huntThree/actorBounds.mjs';
 import { reviewedMoveRate } from '../presentation/dataArena/dataArenaReviewedMotion.js';
 import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
-import { FOG_UNSEEN, FOG_VISIBLE } from './worldFog.js';
+import { FOG_UNSEEN, WORLD_SIGHT_TILES } from './worldFog.js';
 // The batched body layer, shared with the hunt since 2026-11-30 (it began here as worldActorLayer.mjs).
 import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
@@ -156,28 +156,59 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     label.anchor.set(0.5); label.position.set(band.ax, band.ay - liftAt(band.ax, band.ay) - 14); labels.addChild(label);
   }
 
-  let fogRevision = -1;
-  const fogShade = new Float32Array(WORLD_ZONE_TILES * WORLD_ZONE_TILES), fogBlur = new Float32Array(fogShade.length);
-  function paintFog() {
-    if (fogRevision === fog.revision) return;
-    fogRevision = fog.revision;
-    // Two box passes over the darkness soften the rim of what is in sight.
-    const size = WORLD_ZONE_TILES, data = fogPixels.data;
-    for (let i = 0; i < fog.state.length; i++) fogShade[i] = fog.state[i] === FOG_VISIBLE ? 0 : fog.state[i] === FOG_UNSEEN ? 236 : 132;
+  // The fog as drawn (FOG_SMOOTH_20261207). The rules keep their tile states (worldFog.js, updated every 0.12 s);
+  // the picture follows the watchers' exact positions every frame, so its rim glides instead of stepping a whole
+  // tile at a time (the Owner's phone recording: the dark edge jumped as the tamer and partner moved).
+  // Darkness per tile = the lesser of: what was explored (never seen 236, seen 132, eased in as sight sweeps over
+  // it) and the sight around each watcher (clear to R - 2.5 tiles, full dark by R + 1.5).
+  const size = WORLD_ZONE_TILES, R = WORLD_SIGHT_TILES, UNSEEN = 236, SEEN = 132;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const explored = new Float32Array(size * size);
+  {
+    // A zone entered again this trip starts from the tiles seen so far, with the old softened rim.
+    const raw = new Float32Array(explored.length), tmp = new Float32Array(explored.length);
+    for (let i = 0; i < raw.length; i++) raw[i] = fog.state[i] === FOG_UNSEEN ? 0 : 1;
     for (let pass = 0; pass < 2; pass++) {
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-        const i = y * size + x;
-        fogBlur[i] = (fogShade[i] * 2 + fogShade[x > 0 ? i - 1 : i] + fogShade[x < size - 1 ? i + 1 : i]) / 4;
-      }
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-        const i = y * size + x;
-        fogShade[i] = (fogBlur[i] * 2 + fogBlur[y > 0 ? i - size : i] + fogBlur[y < size - 1 ? i + size : i]) / 4;
-      }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = y * size + x; tmp[i] = (raw[i] * 2 + raw[x > 0 ? i - 1 : i] + raw[x < size - 1 ? i + 1 : i]) / 4; }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = y * size + x; raw[i] = (tmp[i] * 2 + tmp[y > 0 ? i - size : i] + tmp[y < size - 1 ? i + size : i]) / 4; }
     }
-    for (let i = 0; i < fog.state.length; i++) { const at = i * 4; data[at] = 6; data[at + 1] = 10; data[at + 2] = 18; data[at + 3] = fogShade[i]; }
+    explored.set(raw);
+    const data = fogPixels.data;
+    for (let i = 0; i < explored.length; i++) { const at = i * 4; data[at] = 6; data[at + 1] = 10; data[at + 2] = 18; data[at + 3] = UNSEEN - (UNSEEN - SEEN) * explored[i]; }
     fogContext.putImageData(fogPixels, 0, 0);
     fogTexture.source.update();
   }
+  let fogBox = null, fogEyes = null;
+  function paintFog(watchers) {
+    // Tile-space centres (a tile's centre is at +0.5), and the box this frame and the last one touch.
+    const eyes = watchers.map(unit => ({ x: unit.x / WORLD_TILE - 0.5, y: unit.y / WORLD_TILE - 0.5 })), reach = R + 2;
+    // Standing still uploads nothing (a phone pays for every texture upload).
+    const key = eyes.map(eye => `${Math.round(eye.x * 50)},${Math.round(eye.y * 50)}`).join(';');
+    if (key === fogEyes) return;
+    fogEyes = key;
+    let box = null;
+    for (const eye of eyes) {
+      const b = { x0: Math.floor(eye.x - reach), y0: Math.floor(eye.y - reach), x1: Math.ceil(eye.x + reach), y1: Math.ceil(eye.y + reach) };
+      box = box ? { x0: Math.min(box.x0, b.x0), y0: Math.min(box.y0, b.y0), x1: Math.max(box.x1, b.x1), y1: Math.max(box.y1, b.y1) } : b;
+    }
+    const dirty = box && fogBox ? { x0: Math.min(box.x0, fogBox.x0), y0: Math.min(box.y0, fogBox.y0), x1: Math.max(box.x1, fogBox.x1), y1: Math.max(box.y1, fogBox.y1) } : box ?? fogBox;
+    fogBox = box;
+    if (!dirty) return;
+    const x0 = Math.max(0, dirty.x0), y0 = Math.max(0, dirty.y0), x1 = Math.min(size - 1, dirty.x1), y1 = Math.min(size - 1, dirty.y1);
+    if (x1 < x0 || y1 < y0) return;
+    const data = fogPixels.data;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      let near = Infinity;
+      for (const eye of eyes) near = Math.min(near, Math.hypot(x - eye.x, y - eye.y));
+      const i = y * size + x;
+      explored[i] = Math.max(explored[i], 1 - smooth(R - 1, R + 1, near));
+      const remembered = UNSEEN - (UNSEEN - SEEN) * explored[i];
+      data[i * 4 + 3] = Math.min(remembered, UNSEEN * smooth(R - 2.5, R + 1.5, near));
+    }
+    fogContext.putImageData(fogPixels, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    fogTexture.source.update();
+  }
+  paintFog([]);
 
   // Camera: follows the tamer and looks a little ahead of the way they walk.
   const start = battle.state.tamer;
@@ -411,7 +442,9 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (age >= 1) { text.node.destroy(); texts.splice(i, 1); } else { text.node.y = text.y - age * 22; text.node.alpha = 1 - age * age; }
       }
       fogClock -= dt;
-      if (fogClock <= 0) { fogClock = 0.12; fog.update([state.tamer, state.partner].filter(unit => unit.hp > 0)); paintFog(); }
+      const watchers = [state.tamer, state.partner].filter(unit => unit.hp > 0);
+      if (fogClock <= 0) { fogClock = 0.12; fog.update(watchers); }
+      paintFog(watchers);
 
       const span = placeCamera(dt);
       view.transform.scale = camera.scale;
