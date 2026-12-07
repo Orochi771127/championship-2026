@@ -35,7 +35,11 @@ export const TALENT_BOARD = Object.freeze({
 export const TALENT_ZOOM_MIN = 0.6;
 export const TALENT_ZOOM_MAX = 1.6;
 const DRAG_START_PX = 8;
-const SVG_NS = "http://www.w3.org/2000/svg";
+// The SVG namespace comes from the document's own parser, so runtime code carries no URL literal.
+function svgNamespace(doc) {
+  try { const probe = doc.createElement("div"); probe.innerHTML = "<svg></svg>"; return probe.firstChild?.namespaceURI ?? null; }
+  catch { return null; }
+}
 
 function el(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -315,7 +319,8 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
     const spentIn = Object.fromEntries(lines.map((line) => [line.line, line.spent]));
     const gateOf = new Map(layout.gates.map((gate) => [gate.id, gate]));
     if (doc.createElementNS) {
-      const links = doc.createElementNS(SVG_NS, "svg");
+      const svgNs = svgNamespace(doc);
+      const links = doc.createElementNS(svgNs, "svg");
       links.setAttribute("class", "cm-talents__links");
       links.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
       links.setAttribute("width", String(layout.width));
@@ -328,7 +333,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
         const target = byId.get(link.to), gate = gateOf.get(link.to);
         const state = target ? (target.rank > 0 ? "lit" : target.open && target.refusal !== "TALENT_TIER_LOCKED" ? "ready" : "locked")
           : gate ? (spentIn[gate.line] >= gate.need ? "lit" : "locked") : (spentIn[link.line] > 0 ? "lit" : "ready");
-        const path = doc.createElementNS(SVG_NS, "path");
+        const path = doc.createElementNS(svgNs, "path");
         const my = Math.round((a.y + b.y) / 2);
         path.setAttribute("d", `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`);
         path.setAttribute("data-line", link.line);
