@@ -539,8 +539,11 @@ test('a loaded rare lure adds that partner to the live hunt, and the field knows
     await app.beginHunt();
     assert.equal(app.getHuntEntryError(), null);
     const actors = app.getHuntRuntime().getNativeEntryState().encounter.actors;
-    const added = actors.at(-1);
-    assert.equal(added.individual.fields['004'], actors.length - 1);
+    // The lured partner comes after every native actor; the herd (HUNT_HERDS_20261117) may add more after it.
+    const lureIndex = actors.findLastIndex(actor => !actor.herd);
+    const added = actors[lureIndex];
+    assert.ok(actors.slice(lureIndex + 1).every(actor => actor.herd));
+    assert.equal(added.individual.fields['004'], lureIndex);
     assert.equal(app.getHuntRareLure().speciesId, `species-${String(added.speciesIndex).padStart(3, '0')}`);
     assert.equal(app.getHuntRuntime().getWildCreatures().length, actors.length);
     assert.deepEqual(app.getHuntGachaBoosts(), ['chip:rare-bait']);

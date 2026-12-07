@@ -13,7 +13,10 @@ export function applyNativeRaisingGrowth(profile, actorFields, input, rng) {
   if((input.peerCount!==0 && (!Array.isArray(input.residents)||input.residents.length!==input.peerCount)) || !Number.isInteger(input.ageDelta) || input.ageDelta<0 || input.ageDelta>2
       || !Number.isInteger(input.baseUnit) || input.baseUnit<1)
     throw new TypeError("VERIFIED_RAISING_GROWTH_CONTEXT_REQUIRED");
-  let p=structuredClone(normalizeNativeIndividualProfile(profile));
+  // RANCH_CROWD_20261206: a profile is flat (two maps of numbers and a name), so a spread copy is the same as
+  // structuredClone at a fraction of the cost; an unchanged profile is handed back without a second validation.
+  const base=normalizeNativeIndividualProfile(profile);
+  let p={version:base.version,fields:{...base.fields},narrowFields:{...base.narrowFields},name:base.name};
   let f=p.fields;const a={...actorFields}, events=[];
   const {state,ageDelta:d,baseUnit:unit,generation,mode,minute,ranchSize,effects}=input;
   if(state!==5 && signed(f["008"])>0) {
@@ -95,5 +98,7 @@ export function applyNativeRaisingGrowth(profile, actorFields, input, rng) {
     f["13c"]=0;f["188"]=0;
   }
   if(a["41c"]===0 && a["428"]>unit*48 && f["18c"]>a["428"]-unit*48)a["41c"]=1;
-  return {profile:normalizeNativeIndividualProfile(p),actorFields:a,phase,events};
+  const same=p.name===base.name&&Object.keys(base.fields).every(key=>p.fields[key]===base.fields[key])
+    &&Object.keys(base.narrowFields).every(key=>p.narrowFields[key]===base.narrowFields[key]);
+  return {profile:same?base:normalizeNativeIndividualProfile(p),actorFields:a,phase,events};
 }

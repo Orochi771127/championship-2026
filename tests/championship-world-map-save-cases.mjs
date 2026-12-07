@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 import {
-  createWorldSurvival, normalizeWorldSurvival, settleWorldSurvival, worldSurvivalBring,
+  createWorldSurvival, normalizeWorldSurvival, settleWorldSurvival, worldSurvivalBring, chooseWorldSurvivalTamer,
   WORLD_SURVIVAL_KIT, WORLD_SURVIVAL_MAPS, WORLD_SURVIVAL_SHOP_LOOT, WORLD_SURVIVAL_SUPPLY
 } from '../src/championship/contracts/productWorldSurvival.js';
 import { worldTripPayout } from '../src/championship/worldMap/worldExtraction.js';
@@ -126,4 +126,29 @@ test('the save file is the one the newest contract pins, and a save without the 
   const again = make();
   await again.continueGame();
   assert.deepEqual(again.getWorldSurvival().record, createWorldSurvival());
+});
+
+test('the tamer look (WORLD_TAMER_LOOK_20261207): one of 16, kept through trips and reloads, nothing else changes', async () => {
+  assert.equal(normalizeWorldSurvival({ tamer: 7 })?.tamer, 7, 'a record that holds only the look is kept');
+  for (const bad of [-1, 16, 2.5, '3', null]) assert.equal(normalizeWorldSurvival({ tamer: bad }), null, `tamer ${String(bad)} is dropped`);
+  assert.equal(chooseWorldSurvivalTamer(null, 16), null);
+  assert.equal('tamer' in createWorldSurvival(), false, 'absent until chosen');
+  const chosen = chooseWorldSurvivalTamer(null, 9);
+  const settled = settleWorldSurvival(chosen, worldTripPayout({ result: 'EXTRACTED', level: 1, kills: 0, banked: { coins: 0, items: {} }, spent: {} }), { tripId: 't' });
+  assert.equal(settled.state.tamer, 9, 'a trip keeps the look');
+
+  const { app, data, make } = await bootApp();
+  assert.equal(app.getWorldSurvival().record.tamer, undefined);
+  assert.deepEqual(app.setWorldTamer(20), { ok: false, reason: 'TAMER_INDEX' });
+  const bitsBefore = app.getShopFrame().bits;
+  assert.deepEqual(app.setWorldTamer(11), { ok: true, tamer: 11 });
+  assert.equal(JSON.parse([...data.values()][0]).progression.worldSurvival.tamer, 11, 'saved at once');
+  assert.equal(app.getShopFrame().bits, bitsBefore);
+  assert.equal(app.getWorldSurvival().record.trips, 0);
+  const reloaded = make();
+  await reloaded.continueGame();
+  assert.equal(reloaded.getWorldSurvival().record.tamer, 11);
+  const paid = reloaded.settleWorldSurvivalTrip({ payout: worldTripPayout({ result: 'DEFEATED', level: 1, kills: 0, banked: { coins: 0, items: {} }, spent: {} }), tripId: 'look-trip' });
+  assert.equal(paid.ok, true);
+  assert.equal(reloaded.getWorldSurvival().record.tamer, 11);
 });

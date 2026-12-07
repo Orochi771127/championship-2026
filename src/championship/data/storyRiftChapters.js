@@ -100,10 +100,10 @@ export const STORY_RIFT_COPY = freezeDeep({
     "TITLE_PROLOGUE": "序章：網線之海",
     "TITLE_FIRST_RESONANCE": "第一次共鳴",
     "TITLE_CHAPTER1": "第一章：初遇裂縫",
-    "PRO_T1_SEA": "無數留在網路上的話語——爭吵、嘆息、微弱的期盼——日夜奔流，在暗處匯成一片看不見的海。",
+    "PRO_T1_SEA": "無數留在網路上的爭吵、嘆息與微弱期盼日夜奔流，在暗處匯成一片看不見的海。",
     "PRO_T2_WORLD": "千萬次演算後，這片海在網線最深處結出大地與微風，誕生了會呼吸的「網線拍檔世界」。",
-    "PRO_T3_NOISE": "可失控的怨念卻凝成雜訊，撕開次元裂縫。每四年舉辦一次的拍檔錦標賽，再次向馴獸師發出召集令。",
-    "PRO_T4_INVITE": "{tamer}，終端亮起了微光。你已取得參賽資格——握緊拍檔的手，去修補這座快被撕裂的世界吧。",
+    "PRO_T3_NOISE": "可失控的怨念凝成雜訊、撕開次元裂縫。每四年舉辦一次的拍檔錦標賽，再次向馴獸師發出召集令。",
+    "PRO_T4_INVITE": "{tamer}，終端亮起了微光。你已取得參賽資格，握緊拍檔的手，去修補這座快被撕裂的世界吧。",
     "FR_PARTNER_HELLO": "{tamer}！{tamer}！你終於來啦！",
     "FR_NAVI_WELCOME": "歡迎進駐專屬飼育籠，{tamer} 馴獸師！從今天起，這裡就是你跟 {partner} 的牧場基地囉！",
     "FR_NAVI_BEFORE": "不過在闖進狩獵場追查裂縫、拚錦標賽之前，有一件事比什麼都急！",
@@ -113,8 +113,8 @@ export const STORY_RIFT_COPY = freezeDeep({
     "C1_ECHO_2": "為什麼沒有人看見我…",
     "C1_ECHO_3": "明明我也很努力了啊…",
     "C1_ECHO_VOICE": "……沒人看我一眼。要是拿了冠軍，就會有人記住我了嗎……",
-    "C1_PARTNER_GROWL": "嗚——！站後面！那股聲音……聽起來好痛、好難過……",
-    "C1_NAVI_ALARM": "緊急警報！雜訊飆破臨界值——{tamer}，那是次元裂縫！快退後！",
+    "C1_PARTNER_GROWL": "嗚……！站後面！那股聲音聽起來好痛、好難過……",
+    "C1_NAVI_ALARM": "緊急警報！雜訊飆破臨界值！{tamer}，那是次元裂縫，快退後！",
     "C1_NAVI_EXPLAIN": "那是沒被接住的情緒凝成的雜訊。一旦撕開空間，漏出來的全是人們吞進肚裡的話。",
     "C1_CHOICE_PROMPT": "裂縫裡細碎的哭聲還沒停。你打算怎麼做？",
     "C1_OPT_REACH": "朝那道發抖的聲音伸出手",
@@ -126,7 +126,7 @@ export const STORY_RIFT_COPY = freezeDeep({
     "C1_ECHO_FADE": "……真的，有人在聽嗎……",
     "C1_NAVI_DIRECT": "裂縫暫時縮回去了，但雜訊源頭還在野外。去狩獵場淨化它、在賽場證明自己吧！",
     "C1_PARTNER_READY": "走吧，{tamer}！順著風，我們把那個聲音找回來！",
-    "C1_NARR_CLOSE": "那道暗紫色的裂縫在午後微風裡慢慢合攏。只是你心裡清楚——它絕不會只開這一次。"
+    "C1_NARR_CLOSE": "那道暗紫色裂縫在午後微風裡慢慢合攏，只是你心裡清楚，它絕不會只開這一次。"
   },
   "en": {
     "SPEAKER_NAVI": "Tournament Guide NAVI",

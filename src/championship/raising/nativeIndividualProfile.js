@@ -14,7 +14,15 @@ const NARROW = Object.freeze({"03c":255,"03d":255,"044":255,"046":65535,"194":65
 const exact = (v, keys) => v && typeof v === "object" && !Array.isArray(v)
   && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v,k));
 
+// RANCH_CROWD_20261206: a profile this function returned is deep-frozen and already valid, so it is handed back
+// as is (only the species check runs again). The ranch normalizes every partner several times a frame.
+const NORMALIZED = new WeakSet();
+
 export function normalizeNativeIndividualProfile(value, speciesId = null) {
+  if (value && typeof value === "object" && NORMALIZED.has(value)) {
+    if (speciesId !== null && speciesId.replace(/^championship:creature:/, "") !== `species-${String(value.fields["000"]).padStart(3,"0")}`) throw new TypeError("NATIVE_INDIVIDUAL_SPECIES_MISMATCH");
+    return value;
+  }
   if (!exact(value, ["version","fields","narrowFields","name"]) || value.version !== 1
     || !exact(value.fields, NATIVE_INDIVIDUAL_WORDS) || !exact(value.narrowFields, Object.keys(NARROW))
     || typeof value.name !== "string" || value.name.length > 5 || value.name.includes("\0")) {
@@ -26,7 +34,9 @@ export function normalizeNativeIndividualProfile(value, speciesId = null) {
   if (!isKnownSpeciesIndex(f["000"]) || f["018"] > 8 || f["058"] < 1 || f["058"] > 32767 || f["050"] > f["058"]
     || f["054"] > f["05c"] || f["05c"] > 32767) throw new TypeError("INVALID_NATIVE_INDIVIDUAL_VITALS");
   if (speciesId !== null && speciesId.replace(/^championship:creature:/, "") !== `species-${String(f["000"]).padStart(3,"0")}`) throw new TypeError("NATIVE_INDIVIDUAL_SPECIES_MISMATCH");
-  return deepFreeze({version:1, fields:{...f}, narrowFields:{...value.narrowFields}, name:value.name});
+  const normalized = deepFreeze({version:1, fields:{...f}, narrowFields:{...value.narrowFields}, name:value.name});
+  NORMALIZED.add(normalized);
+  return normalized;
 }
 
 export function nativeIndividualProfile(individual, speciesId = null) {

@@ -33,6 +33,7 @@
   "herds": {
     "record": "HUNT_HERDS_P3_20261117",
     "count": "added = clamp(round(native count x 0.4), 2, 6), never past 20 partners in all (a lured partner counts toward the 20, not toward the share)",
+    "countSupersededBy": "HUNT_SPAWN_CLUSTERS_20261130 (docs/coordination/OWNER_DIRECTION.md): added = clamp(round(native count x 2), 12, 20), never past 32 in all",
     "species": "only species already out natively; the species with the fewest partners first, a tie to the higher table weight, then to the earlier actor; a species only the rare lure called is not filled",
     "order": "native generation -> rare lure -> herd -> wild instincts -> spawn spread",
     "individuals": "createNativeHuntIndividual + updateNativeHuntIndividual + AI and position initialisation from the same continuing hunt RNG, after every native and lured draw; the native and lured actors are byte-identical with the herd on or off",

@@ -341,6 +341,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const glanceDismiss = button("int-rh2-glance__dismiss", "×", "RANCH_GLANCE_DISMISS");
   glance.append(glanceGo, glanceDismiss);
   let activeGlance = null, dismissedGlanceKey = null, lastGlanceKey = null;
+  const GLANCE_READ_MS = 500;
+  let glanceReadAt = -Infinity, glanceRead = null;
   const glanceActionKey = (action) => action ? `${action.kind}:${action.partnerId ?? ""}:${action.amount ?? action.count ?? action.need ?? ""}` : null;
   glanceGo.addEventListener("click", () => {
     if (!activeGlance) return;
@@ -762,7 +764,11 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.mailbox?.activeId
     );
     if (blocked) { writeHidden(glance, true); return; }
-    const action = getGlanceAction();
+    // RANCH_CROWD_20261206: the hint reads every partner (fusion fodder, levels); twice a second is enough for a
+    // hint, and the ranch publishes every frame.
+    const clock = root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now();
+    if (clock - glanceReadAt >= GLANCE_READ_MS || clock < glanceReadAt) { glanceReadAt = clock; glanceRead = getGlanceAction(); }
+    const action = glanceRead;
     const key = glanceActionKey(action);
     if (!action || !key || key === dismissedGlanceKey) {
       activeGlance = null;

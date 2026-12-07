@@ -211,8 +211,8 @@ const mountBattleVfxThreeOverlay = async (options) =>
   (await import("../presentation/vs5/createBattleVfxThreeOverlay.js")).mountBattleVfxThreeOverlay(options);
 // The mode prism settles on the app's one Pixi ticker, never a loop of its own.
 // Owner 2026-11-16 (P3): the prism shows three pillars — 征途, 錦標賽, 連線 — that hold the original modes.
-// World map survival (Owner 2026-11-30): its prism face shows only with ?worldMap=1 while the mode is being built.
-const worldMapEntryEnabled = () => { try { return new URLSearchParams(location.search).get("worldMap") === "1"; } catch { return false; } };
+// World map survival (Owner 2026-11-30): public since 2026-12-06 (Owner: 好); ?worldMap=0 hides its prism face for QA.
+const worldMapEntryEnabled = () => { try { return new URLSearchParams(location.search).get("worldMap") !== "0"; } catch { return true; } };
 const mountBattleSelectThreePresentation = async (options) => {
   const prism = await import("../presentation/vs5/createBattleSelectThreePresentation.js");
   const faces = worldMapEntryEnabled() ? [...prism.BATTLE_HUB_FACES, prism.BATTLE_WORLD_FACE] : prism.BATTLE_HUB_FACES;
@@ -3228,6 +3228,13 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
     globalThis.__championshipGachaQa = { grantTickets: (amount) => app.grantGachaTickets(amount, 'QA'), frame: () => app.getCyberGachaFrame() };
+  // Loopback review only (?ranchCrowdQa, RANCH_CROWD_20261206): every partner's state and position, so a crowded
+  // ranch can be checked for partners that stop walking. Public hosts never bind it.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("ranchCrowdQa"))
+    globalThis.__championshipRanchCrowdQa = { actors: () => app.getRaisingInstances().map((entry) => {
+      const actor = app.getRaisingActorFrame(entry.instanceId);
+      return actor ? { id: entry.instanceId, state: actor.state, mode: actor.mode, positionQ12: actor.positionQ12 ? [...actor.positionQ12] : null } : null;
+    }).filter(Boolean) };
   // Loopback review only (?gradeQa): read a partner's grade, so the S/UR aura can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gradeQa"))
     globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, starLights:()=>gradeQaRanchScene?.getDiagnostics?.()?.starLights??[], ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
@@ -4516,7 +4523,11 @@ async function enterWorldMap() {
       // Sync Level and mood, counted once each (the core-loop contract); a learned burst form, or none.
       powerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
       burstOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
-      tamerAvatar: app.getTamerAvatar?.()?.walk ?? null,
+      // WORLD_TAMER_LOOK_20261207: which of the 16 Townspeople walkers the player walks as, kept in the mode's record.
+      tamerChoice: {
+        current: () => app.getWorldSurvival().record.tamer ?? null,
+        choose: (index) => { const chosen = app.setWorldTamer(index); if (chosen.ok) autosave.request(); else console.warn('WORLD_MAP_TAMER_FAILED', chosen.reason); return chosen; }
+      },
       zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
       // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
       // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).

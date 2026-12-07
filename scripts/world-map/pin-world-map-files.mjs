@@ -35,6 +35,11 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldGateFx.js', entry: true },
   { path: 'src/championship/worldMap/worldGlobe.js', entry: true },
   { path: 'src/championship/worldMap/worldEventHud.js', entry: true },
+  { path: 'src/championship/worldMap/worldTamerArt.js', entry: true },
+  { path: 'src/championship/worldMap/worldTamerPick.js', entry: true },
+  // The tamer's 16 CC0 walkers (2026-12-06) and the same 16 standing, for the picker (2026-12-07).
+  { path: 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png', entry: false },
+  { path: 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/axolotl.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/axolotl-blue.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/bamboo.png', entry: false },

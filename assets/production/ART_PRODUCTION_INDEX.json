@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 824,
+    "registeredRuntimeBundles": 825,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8621,6 +8621,16 @@
     {
       "assetId": "art:props:world-events:r2",
       "manifestPath": "assets/production/props/world-events-r2/manifest.json",
+      "rightsStatus": "LICENSED",
+      "productionStatus": "OWNER_APPROVED_TRIAL",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:characters:tamer-townspeople-cc0:r1",
+      "manifestPath": "assets/production/world-map/tamer-townspeople-cc0-r1/manifest.json",
       "rightsStatus": "LICENSED",
       "productionStatus": "OWNER_APPROVED_TRIAL",
       "shippingStatus": "NOT_SHIPPING_READY",

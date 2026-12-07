@@ -7,6 +7,8 @@
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
+import { worldTamerAvatar } from './worldTamerArt.js';
+import { mountWorldTamerPick } from './worldTamerPick.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
 import { createWorldRun } from './worldRun.js';
@@ -40,7 +42,7 @@ async function loadExpansions() {
   return (await import('../../data/championship/catalogs/hunt-art-expansions-20261023.json', { with: { type: 'json' } })).default;
 }
 
-// A stand-in tamer until the tamer selection batch supplies the player's own (app.getTamerAvatar).
+// A drawn stand-in, used only if the tamer's sheet cannot load (worldTamerArt.js holds the real one).
 function placeholderTamer(PIXI) {
   const canvas = document.createElement('canvas'); canvas.width = 18; canvas.height = 26;
   const ctx = canvas.getContext('2d');
@@ -53,14 +55,15 @@ function placeholderTamer(PIXI) {
 }
 
 /**
- * A walking sheet: rows face down / left / right / up, three columns (the middle one stands).
- * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px.
+ * A walking sheet: four rows of facings, three columns (the middle one stands).
+ * avatar: { url, cellWidth, cellHeight, originX, originY } in sheet px, and rows: the facing of each row
+ * (default down / left / right / up).
  */
 async function loadTamerSheet(PIXI, avatar) {
   const image = new Image(); image.src = avatar.url; await image.decode();
   const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
   const frames = { owned: [] };
-  ['D', 'L', 'R', 'U'].forEach((direction, row) => {
+  (avatar.rows ?? ['D', 'L', 'R', 'U']).forEach((direction, row) => {
     frames[direction] = [0, 1, 2].map(column => {
       const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(image, originX + column * w, originY + row * h, w, h, 0, 0, w, h);
@@ -85,11 +88,13 @@ const ensureStyles = (() => {
 /**
  * ensureStage(host, signal) -> the shared Pixi stage, attached to host.
  * candidates(): [{ instanceId, speciesId, name }] the partners the player may take.
- * tamerAvatar: a walking sheet (see loadTamerSheet) or null for the stand-in.
+ * tamerAvatar: a walking sheet (see loadTamerSheet) that overrides the player's choice, or null.
+ * tamerChoice: { current(): 0..15 | null, choose(index) -> { ok } } (WORLD_TAMER_LOOK_20261207): which of the 16
+ *   Townspeople walkers the player walks as. Never chosen: the picker opens before the partner pick. Null: no picker.
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
+  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -123,6 +128,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     </div>
     <div class="wm-pick">
       <h2>${T('帶誰出發')}</h2>
+      <button type="button" class="wm-tamer-chip" data-action="tamer" hidden aria-label="${T('換馴獸師')}"><span class="wm-tamer-chip__walk"></span><b>${T('馴獸師')}</b><small>${T('換馴獸師')}</small></button>
       <div class="wm-pick__list"></div>
       <div class="wm-pick__foot"><button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="leave">${T('返回')}</button></div>
     </div>
@@ -185,6 +191,18 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     onExit();
   }
 
+  // ---- Tamer look (WORLD_TAMER_LOOK_20261207) ------------------------------------------------
+  const tamerChip = pick('.wm-tamer-chip');
+  const tamerPick = tamerChoice ? mountWorldTamerPick({ host: root, chip: tamerChip, signal,
+    current: () => tamerChoice.current?.() ?? null, onChoose: index => tamerChoice.choose(index),
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    onClosed: () => { pick('.wm-pick').hidden = false; } }) : null;
+  if (tamerPick) {
+    tamerChip.hidden = false;
+    tamerChip.addEventListener('click', () => { if (busy) return; pick('.wm-pick').hidden = true; tamerPick.open(); }, { signal });
+  }
+  const chosenTamer = () => tamerAvatar ?? worldTamerAvatar(tamerChoice?.current?.() ?? undefined);
+
   // ---- Partner pick ------------------------------------------------------------------------
   const list = pick('.wm-pick__list'), portraitSlots = [];
   const choices = candidates().filter(entry => FIGHTING_SPECIES.has(entry?.speciesId));
@@ -203,6 +221,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   // Fitted after the cards are in the page: a box measured while detached reads 0 x 0, and the body
   // then lands too big or too small. Every partner fills its own box the same way (actionPortraitFit).
   for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
+  // A first visit chooses the tamer before the partner (after the fit above: a hidden box measures 0 x 0).
+  if (tamerPick && !soak && (tamerChoice.current?.() ?? null) === null) { pick('.wm-pick').hidden = true; tamerPick.open({ first: true }); }
 
   // ---- Art ----------------------------------------------------------------------------------
   // Each character's art has its own lifetime: released when no zone needs it any more (a trip of
@@ -338,7 +358,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       portal.progress(0.25);
       expansions = await loadExpansions();
       portal.progress(0.45);
-      tamer = tamerAvatar ? await loadTamerSheet(PIXI, tamerAvatar) : placeholderTamer(PIXI);
+      tamer = await loadTamerSheet(PIXI, chosenTamer()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
       portal.progress(0.55);
       // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
       const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
