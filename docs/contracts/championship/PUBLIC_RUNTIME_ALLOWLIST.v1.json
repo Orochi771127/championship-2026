@@ -168478,6 +168478,66 @@
       "sha256": "868e0c630b501f562aa8811ef7fa1904417c817662b63c0cdeeaa918edc61158",
       "width": 81,
       "height": 96
+    },
+    {
+      "id": "art:arena:pb-parts:arc-contact",
+      "src": "assets/production/data-arena/pb-pixel-parts/arc-contact.json",
+      "sha256": "a788aaa11443ea3bf14bd46f3f2867cdefbbc9b133f32f8c40f25fc99d5df8fc"
+    },
+    {
+      "id": "art:arena:pb-parts:blades",
+      "src": "assets/production/data-arena/pb-pixel-parts/blades.json",
+      "sha256": "a73422b4f67c73e8039e2b0c50b3022d6be1196eadfde4af70f3fb19d78b0ea3"
+    },
+    {
+      "id": "art:arena:pb-parts:burrow",
+      "src": "assets/production/data-arena/pb-pixel-parts/burrow.json",
+      "sha256": "b970af68065434b8cb94dccfda87486208f38351d18160371ac4b7d76c968286"
+    },
+    {
+      "id": "art:arena:pb-parts:fangs",
+      "src": "assets/production/data-arena/pb-pixel-parts/fangs.json",
+      "sha256": "3b603fd5d5ed4de135cc34cab62dadb3d6620ed15fe43c1da00ece2327f1e422"
+    },
+    {
+      "id": "art:arena:pb-parts:firebird",
+      "src": "assets/production/data-arena/pb-pixel-parts/firebird.json",
+      "sha256": "c658767b45c8b4742522744aba709f084526eec322fc6b327e0d5c163ca70d29"
+    },
+    {
+      "id": "art:arena:pb-parts:foliage",
+      "src": "assets/production/data-arena/pb-pixel-parts/foliage.json",
+      "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9"
+    },
+    {
+      "id": "art:arena:pb-parts:motion-ink",
+      "src": "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
+      "sha256": "600d84b1045048568df8f813bd5cecbf83e8f833be4ea568dbe7c2913d3f0a30"
+    },
+    {
+      "id": "art:arena:pb-parts:petals",
+      "src": "assets/production/data-arena/pb-pixel-parts/petals.json",
+      "sha256": "972b6f7a2b6fb7071c118a9e3d1ca91b83a29b49122ba19aaaea7c19fef92580"
+    },
+    {
+      "id": "art:arena:pb-parts:rocks",
+      "src": "assets/production/data-arena/pb-pixel-parts/rocks.json",
+      "sha256": "04008157f8fad7499a17f730ffec23dbb09d0b651de0eb49bb6560d6176e7b68"
+    },
+    {
+      "id": "art:arena:pb-parts:seeds",
+      "src": "assets/production/data-arena/pb-pixel-parts/seeds.json",
+      "sha256": "1b1c759f4ea471578b81d591ba2bc93b8bcfac06f2c2d158783e9f6215319670"
+    },
+    {
+      "id": "art:arena:pb-parts:spores",
+      "src": "assets/production/data-arena/pb-pixel-parts/spores.json",
+      "sha256": "06723d35ca1efaef538f83d3a7412d826a5b4bbe8167c55092f4ed6fed71ab05"
+    },
+    {
+      "id": "art:arena:pb-parts:wind",
+      "src": "assets/production/data-arena/pb-pixel-parts/wind.json",
+      "sha256": "c8f09f3f98141d617df1a8a5c57687ba388c47512ab0ed4d5ecc332791dac374"
     }
   ]
 }
