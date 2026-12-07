@@ -359,6 +359,7 @@
     "tests/championship-opening-hatch-order-cases.mjs",
     "tests/championship-opening-state-cases.mjs",
     "tests/championship-opening-story-cases.mjs",
+    "tests/championship-orientation-policy-cases.mjs",
     "tests/championship-original-location-art-cases.mjs",
     "tests/championship-original-map-bindings-cases.mjs",
     "tests/championship-original-music-cases.mjs",

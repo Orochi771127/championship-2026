@@ -43,6 +43,30 @@ export function isCageLandscapeLayout({width,height,activeScreen,hidden=false}) 
   return Number.isFinite(width)&&Number.isFinite(height)&&width>=COMPACT_LANDSCAPE_MIN_WIDTH&&height>=320
     &&width>=height+160&&activeScreen==='CAGE_EDIT'&&!hidden;
 }
+// Orientation policy A (Owner 2026-12-07): on a phone every page is designed upright. A sideways
+// layout that already exists is kept and must not break; any other page shows the 9:16 frame when
+// held sideways. Only the Data Arena relay needs the phone turned (dataArenaScreen.js needsLandscape).
+// Desktop windows have their own layout set. Every screen and full-screen mode is listed here, so a
+// new one cannot fall into the frame unnoticed (the world map did until 2026-12-07).
+//   upright    designed upright; sideways shows its own landscape layout where one exists, else the frame
+//   any        lays itself out on the whole window, upright, sideways and desktop; never framed
+//   landscape  plays only sideways; upright shows a turn-the-phone notice
+export const ORIENTATION_POLICY = Object.freeze({
+  screens: Object.freeze({
+    RAISING_HOME:'upright', SHOP:'upright', DATABASE:'upright', MEDALS:'upright', CAGE_EDIT:'upright',
+    DIGIMON_LIST:'upright', SCHEDULE:'upright', HELP:'upright', TAMER_INFO:'upright',
+    GATE_SELECT:'upright', HUNT_LOADOUT:'upright', HUNT_FIELD:'upright', HUNT_RESULT:'upright',
+    BATTLE_SELECT:'upright', CHAMPIONSHIP:'upright', BATTLE_FIELD:'upright', BATTLE_RESULT:'upright'
+  }),
+  // Modes mounted beside #cm-root, which they hide: no screen rule can see them, so each names its root.
+  modes: Object.freeze({
+    WORLD_MAP: Object.freeze({entry:'enterWorldMap', selector:'.wm-root', phone:'any'}),
+    // The relay forces landscape itself; its lobby and journey stages take either orientation.
+    DATA_ARENA: Object.freeze({entry:'enterDataArena', selector:'.da-root', phone:'any', relay:'landscape'})
+  })
+});
+const OWN_VIEWPORT_SELECTOR = Object.values(ORIENTATION_POLICY.modes)
+  .filter(mode=>mode.phone==='any').map(mode=>mode.selector).join(',');
 // Entry owns a dedicated art-and-controls composition, not a stretched scene.
 export function isLandscapeEntryLayout({width,height,hidden=false}) {
   // 640 (was 720 until 2026-11-11): a 667x375 phone held sideways fell back to the upright
@@ -303,7 +327,9 @@ export function mountPortraitFrame({window:win=globalThis.window,document:doc=gl
     // Opening forms own native DOM geometry, including short keyboard and
     // compact landscape viewports. Never fit their input into the legacy frame.
     const openingVisible=!!opening&&!opening.hidden&&!!title&&!title.hidden;
-    sideways=!openingVisible&&!(portraitRotation&&!portraitRotation.waiting)&&!entry&&!battle&&!menu&&!compactMenu&&!cage&&!desktop&&!browse&&!hunt&&(keyboard?inputBaseline.sideways:width>height);
+    // A full-screen mode with its own layout (the world map) fills the window in every orientation.
+    const ownViewport=!!doc.querySelector?.(OWN_VIEWPORT_SELECTOR);
+    sideways=!openingVisible&&!ownViewport&&!(portraitRotation&&!portraitRotation.waiting)&&!entry&&!battle&&!menu&&!compactMenu&&!cage&&!desktop&&!browse&&!hunt&&(keyboard?inputBaseline.sideways:width>height);
     if(!hasInput&&!keyboard)inputBaseline=null;
     body.toggleAttribute('data-portrait-frame',sideways);
     if(!sideways){for(const name of properties)body.style.removeProperty(name);revealInput();return;}

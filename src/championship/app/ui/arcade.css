@@ -611,7 +611,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   box-shadow: 0 3px 0 var(--ax-ink), 0 8px 18px rgb(10 10 20 / 0.22);
 }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell {
-  --key-size: clamp(36px, calc((100 * var(--cm-vw, 1vw) - 64px) / 8), 44px);
+  /* 52px = the toolbar's 8px sides, the rail's padding, border, gaps and the 5px group step: at least 40px from a 375px phone (UI audit 2026-12-07). */
+  --key-size: clamp(36px, calc((100 * var(--cm-vw, 1vw) - 52px) / 8), 44px);
   flex: 0 0 auto;
   width: var(--key-size);
   min-width: var(--key-size);

@@ -29,7 +29,9 @@ export const READING_SHEETS = Object.freeze([
 ]);
 export const HUD_SHEETS = Object.freeze([
   'src/championship/app/dataArena.css', 'src/championship/app/facilityBattleMobile.css',
-  'src/championship/app/huntMobile.css', 'src/championship/app/raisingHomeHud.css'
+  'src/championship/app/huntMobile.css', 'src/championship/app/raisingHomeHud.css',
+  // The world map's live HUD (orientation policy A, 2026-12-07).
+  'src/championship/worldMap/worldMap.css'
 ]);
 
 const SIZE = /(font-size\s*:\s*)(\d+(?:\.\d+)?px)(\s*(?:!important)?\s*[;}])/g;
