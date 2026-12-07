@@ -72,7 +72,7 @@ const portrait = (src, className = "cm-journey__face") => {
  */
 export function createJourneyScreen(host) {
   const root = el("section", "cm-journey");
-  root.dataset.palette = "arcade";
+  // THEME_TONES_20261208: no palette pin; Journey wears the tone chosen in Settings like every arcade screen.
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-label", t("title"));
   let tab = host.prefill?.tab ?? "TOWER", candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;

@@ -2033,3 +2033,14 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-performance-strip:not([hidden]) { top: calc(var(--score-top) + 57px); }
   }
 }
+
+/* Lobby keys at least 40px tall (UI audit 2026-12-07: the element chart and the swap were 32px, all partners 38px). */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .cm-element-chart-button { min-height: 40px; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__head .da-dock__swap { height: 40px; }
+.da-root .da-panel--select .da-chip-btn { min-height: 40px; }
+/* A move name over two lines splits evenly (龍焰極／光束), never one character alone on the second line. */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name { text-wrap: balance; }
+/* On narrow cards the corner tag (+10% / 85%) ran into the seat tag: on squad cards it moves to the bottom corner,
+   on a chosen list card it steps below the seat tag. */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile > .da-boost { top: auto; bottom: -9px; right: -4px; z-index: 1; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile:not([data-seat=""])[data-seat] > .da-boost { top: 25px; }

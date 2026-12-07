@@ -3,7 +3,7 @@
 // Title menu, partner list, schedule, help, badges, settings, backpack, journal, Journey,
 // championship and the end-of-day ceremony: every page the first five slices do not open.
 'use strict';
-const { ranchSpec, rosterSpec, qaSave, markExit, home, reveal, systemEntry, STATUS, SAVE_KEY } = require('./viewport-health-slices.cjs');
+const { ranchSpec, rosterSpec, qaSave, markExit, home, reveal, systemEntry, continueWith, STATUS, SAVE_KEY } = require('./viewport-health-slices.cjs');
 
 const PAGE_BASE = ['#cm-root', '.cm-status-bar', '.cm-toolbar'];
 const shown = (locator, timeout = 6000) => locator.first().waitFor({ state: 'visible', timeout }).then(() => true, () => false);
@@ -312,8 +312,50 @@ async function slice6(run, { repo }) {
   });
 }
 
+// ---- Slice 7: the world map (orientation policy A, 2026-12-07) ------------------------------
+// It hides #cm-root and lays itself out, so it must fill the window upright, sideways and on a
+// desktop, never the 9:16 frame (it did until 2026-12-07: 219x390 on an 844x390 phone), and its
+// HUD corners must not collide on a short sideways screen.
+async function slice7(run, { repo }) {
+  const { page } = run;
+  if (!(await run.step('qa-save', () => continueWith(run, qaSave(repo))))) return;
+  const whole = { selector: '.wm-root', minRatio: 0.98 };
+  await run.step('world-map', async () => {
+    await home(run);
+    await run.tap('.cm-toolbar__quick-entry[data-quick-id="battle"]', { state: 'world-pick', what: '對戰' });
+    await run.waitScreen('BATTLE_SELECT');
+    await page.locator('.cm-vs5-cube__canvas').first().waitFor({ state: 'visible', timeout: 20000 });
+    for (let turn = 0; turn < 8; turn++) {
+      if (await page.locator('.cm-vs5-prism__caption').getAttribute('data-face-id') === 'HUB_WORLD') break;
+      await run.tap('.cm-vs5-prism__turn--next', { state: 'world-pick', what: '下一個模式' });
+      await run.settle(450);
+    }
+    await run.tap('.cm-vs5-cube__canvas', { state: 'world-pick', what: '大地圖' });
+    await page.waitForFunction(() => document.querySelector('.wm-tamers:not([hidden]), .wm-pick:not([hidden])'), null, { timeout: 45000 });
+    await run.settle(1200);
+    if (await page.locator('.wm-tamers:not([hidden])').count()) {
+      await run.check('world-tamer', { scope: ['.wm-root'], primary: ['.wm-tamers button'], mustSee: [{ selector: '[data-tamer-ok]' }], areas: [whole] });
+      await page.locator('.wm-tamers .wm-tamer').first().click();
+      await page.locator('[data-tamer-ok]').click();
+      await page.locator('.wm-pick:not([hidden])').waitFor({ state: 'visible', timeout: 10000 });
+      await run.settle(600);
+    }
+    await run.check('world-pick', { scope: ['.wm-root'], primary: ['.wm-pick button'], mustSee: [{ selector: '.wm-pick [data-action="leave"]', role: 'exit' }], areas: [whole] });
+    await page.locator('.wm-pick__card').first().click();
+    await page.locator('.wm-hud:not([hidden])').waitFor({ state: 'visible', timeout: 90000 });
+    await page.waitForFunction(() => !document.querySelector('.wm-loading:not([hidden])') && !document.querySelector('.wm-curtain--shut'), null, { timeout: 60000 }).catch(() => {});
+    await run.settle(2500);
+    // The skill cards are a fanned drag hand: they overlap one another and peek 10px past the bottom edge by
+    // design (a touch lifts the card). They are only checked as one group against the rest of the HUD.
+    await run.check('world-hud', { scope: ['.wm-root'], exclude: ['.wm-card'],
+      groups: { corner: '.wm-corner', danger: '.wm-danger', actions: '.wm-actions', leave: '.wm-root .wm-btn--leave', hand: '.wm-card' },
+      primary: ['.wm-hud button'], mustSee: [{ selector: '.wm-root .wm-btn--leave', role: 'exit' }], areas: [whole] });
+  });
+}
+
 const EXTRA_SLICES = Object.freeze({
-  6: { title: '標題選單、夥伴名單、賽程、說明、徽章、設定、背包、征途、錦標賽與結束今天', run: slice6, evidence: ['roster', 'schedule', 'help', 'medals', 'settings', 'backpack', 'journey', 'championship'] }
+  6: { title: '標題選單、夥伴名單、賽程、說明、徽章、設定、背包、征途、錦標賽與結束今天', run: slice6, evidence: ['roster', 'schedule', 'help', 'medals', 'settings', 'backpack', 'journey', 'championship'] },
+  7: { title: '大地圖：選馴獸師、帶誰出發、場內 HUD（直立、橫向、電腦都要鋪滿）', run: slice7, evidence: ['world-tamer', 'world-pick', 'world-hud'] }
 });
 
 module.exports = { EXTRA_SLICES };

@@ -1149,7 +1149,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 .cm-vs5-speed {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 56px);
-  right: 12px;
+  right: max(12px, env(safe-area-inset-right, 0px));
   z-index: 30;
   pointer-events: auto;
   min-width: 48px;

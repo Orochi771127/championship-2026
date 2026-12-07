@@ -37,8 +37,9 @@ const repo = path.resolve(__dirname, '..', '..');
 
 // Console messages that come from the loopback QA environment, not from the build players get:
 // loopback loads the local review hunt-map manifests (src/championship/app/main.js
-// ORIGINAL_HUNT_ART_MANIFEST_URL), the approved public URL loads the polished ones.
-const ENVIRONMENT_CONSOLE = [/Hunt field art\/world mismatch/];
+// ORIGINAL_HUNT_ART_MANIFEST_URL), the approved public URL loads the polished ones; and the battle
+// stages read review shadows (bm03GroundShadows.js, loopback only) kept in the local art store, not in git.
+const ENVIRONMENT_CONSOLE = [/Hunt field art\/world mismatch/, /stage-review-20261007\/fields\/field_bm\d+_01\/shadows\.json/];
 
 function parseArgs(argv) {
   const args = {};
@@ -77,7 +78,8 @@ class Run {
     }
     this.page.setDefaultTimeout(15000);
     this.page.on('pageerror', error => this.errors.push(String(error?.message ?? error)));
-    this.page.on('console', message => { if (message.type() === 'error') this.errors.push(message.text()); });
+    // A failed load names no file in its text; keep the address so the report says what was missing.
+    this.page.on('console', message => { if (message.type() === 'error') this.errors.push(/^Failed to load resource/.test(message.text()) && message.location()?.url ? `${message.text()} — ${message.location().url.replace(/^https?:\/\/[^/]+/, '')}` : message.text()); });
   }
 
   async close() { await this.context?.close().catch(() => {}); }
@@ -213,7 +215,7 @@ async function main() {
   const wanted = args.viewports ? String(args.viewports).split(',') : null;
   const viewports = VIEWPORTS.filter(v => !wanted || wanted.includes(v.id) || wanted.includes(`${v.width}x${v.height}`))
     .map(v => ({ ...v, evidence: ['desktop-laptop', 'portrait-pro', 'landscape-pro'].includes(v.id) }));
-  const sliceIds = args.slices ? String(args.slices).split(',').map(Number) : [1, 2, 3, 4, 5, 6];
+  const sliceIds = args.slices ? String(args.slices).split(',').map(Number) : [1, 2, 3, 4, 5, 6, 7];
   const evidenceStates = new Set(String(args['evidence-states'] ?? '').split(',').filter(Boolean));
   for (const slice of sliceIds) for (const state of SLICES[slice]?.evidence ?? []) evidenceStates.add(`${slice}:${state}`);
   fs.mkdirSync(out, { recursive: true });

@@ -23,7 +23,7 @@ export const UNZOOMED_SHEETS = Object.freeze(['src/championship/app/opening.css'
 
 export function viewportSheets() {
   const out = [];
-  for (const dir of ['src/championship/app', 'src/championship/app/ui']) {
+  for (const dir of ['src/championship/app', 'src/championship/app/ui', 'src/championship/worldMap']) {
     for (const name of fs.readdirSync(path.join(repo, dir))) {
       const file = `${dir}/${name}`;
       if (name.endsWith('.css') && !UNZOOMED_SHEETS.includes(file) && name !== 'tokens.css') out.push(file);

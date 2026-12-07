@@ -42,6 +42,12 @@ function healthProbe(spec) {
   const label = el => { const t = textOf(el); return t ? `${describe(el)}「${t.slice(0, 24)}」` : describe(el); };
   const visible = el => {
     if (!el || !el.isConnected) return false;
+    // The body of a closed <details> is not drawn (its ::details-content slot is hidden), though its boxes still
+    // report a position; only the summary shows.
+    for (let d = el.parentElement?.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])')) {
+      const summary = d.querySelector(':scope > summary');
+      if (!summary || !summary.contains(el)) return false;
+    }
     const own = getComputedStyle(el);
     if (own.visibility !== 'visible') return false;
     let opacity = 1;

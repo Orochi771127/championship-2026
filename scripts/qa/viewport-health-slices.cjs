@@ -24,7 +24,9 @@ const RANCH_GROUPS = Object.freeze({
   quick: '.cm-toolbar__quick:not([hidden]) .cm-toolbar__quick-entry',
   rail: '.cm-toolbar__rail'
 });
-const QUICK = ['hunt', 'battle', 'shop', 'database'].map(id => ({ selector: `.cm-toolbar__quick-entry[data-quick-id="${id}"]` }));
+// The four destinations, or the Go key that unfolds them (the ranch folds them behind 出發 since 2026-11):
+// either one on screen means the player can reach them (a 2026-12-07 audit found 62 false UNREACHABLE).
+const QUICK = ['hunt', 'battle', 'shop', 'database'].map(id => ({ selector: `.cm-toolbar__quick-entry[data-quick-id="${id}"], .cm-toolbar__quick-toggle[aria-expanded="false"]` }));
 const MENUS = ['MANAGEMENT', 'SYSTEM'].map(id => ({ selector: `button.cm-toolbar__cell[data-menu-id="${id}"]` }));
 const EXIT_TEXT = /^(?:[<‹←＜]\s*)?(?:返回|關閉|離開|完成|確定|好|取消|×|✕|✖|╳|X)/;
 
@@ -688,14 +690,21 @@ async function slice4(run, { repo }) {
     await page.locator('.cm-vs5-cube__canvas').first().waitFor({ state: 'visible', timeout: 15000 });
   };
   // The mode prism (2026-11-09) has no key row: turn it with its arrow keys until the
-  // mode faces the player, then tap the prism, as a player does.
-  const battleFace = async (face, state, what) => {
+  // mode faces the player, then tap the prism, as a player does. Since 2026-11-16 the faces are
+  // pillars (HUB_*) that list their modes under the caption: tap the mode there too.
+  const HUB_OF = { JOURNEY: 'HUB_JOURNEY', FREE_BATTLE: 'HUB_JOURNEY', PRACTICE_BATTLE: 'HUB_JOURNEY', CHAMPIONSHIP: 'HUB_TOURNAMENT',
+    TITLE_MATCH: 'HUB_TOURNAMENT', LINK_BATTLE: 'HUB_LINK', PASSWORD_BATTLE: 'HUB_LINK', WORLD_MAP: 'HUB_WORLD' };
+  const battleFace = async (mode, state, what) => {
+    const faceId = async () => page.locator('.cm-vs5-prism__caption').getAttribute('data-face-id');
+    const pillar = HUB_OF[mode];
     for (let turn = 0; turn < 8; turn++) {
-      if (await page.locator('.cm-vs5-prism__caption').getAttribute('data-face-id') === face) break;
+      if ([mode, pillar].includes(await faceId())) break;
       await run.tap('.cm-vs5-prism__turn--next', { state, what: '下一個模式' });
       await run.settle(450);
     }
-    await run.tap('.cm-vs5-cube__canvas', { state, what });
+    const onPillar = await faceId() === pillar;
+    await run.tap('.cm-vs5-cube__canvas', { state, what: onPillar ? pillar : what });
+    if (onPillar) await run.tap(`.cm-vs5-hub__option[data-option="${mode}"]`, { state, what });
   };
   const battleSpec = (extra = {}) => ({
     groups: { status: STATUS, title: '.cm-vs5-header, .cm-vs2-header', footer: '.cm-vs5-footer, .cm-screen-footer', ...(extra.groups ?? {}) },
@@ -704,7 +713,7 @@ async function slice4(run, { repo }) {
     lists: extra.lists ?? [], exclude: extra.exclude ?? [] });
   await run.step('battle-menu', async () => {
     await battleMenu();
-    await run.check('battle-menu', battleSpec({ mustSee: [{ selector: '.cm-vs5-exit', role: 'exit' }, { selector: '#cm-data-arena' }, { selector: '.cm-vs5-match__enter' }] }));
+    await run.check('battle-menu', battleSpec({ mustSee: [{ selector: '.cm-vs5-exit', role: 'exit' }, { selector: '#cm-data-arena' }, { selector: '.cm-vs5-cube__canvas' }] }));
     await battleFace('FREE_BATTLE', 'battle-free', '自由對戰');
     await run.check('battle-free', battleSpec({ lists: [{ container: '.cm-vs5-root, .cm-vs5-shell', item: '.cm-vs5-match__enter', covers: ['.cm-vs5-footer', '.cm-screen-footer'] }] }));
   });
@@ -735,9 +744,11 @@ async function slice4(run, { repo }) {
     await run.tap('.cm-vs5-action--primary', { state: 'battle-field', what: '決定出戰' });
     await run.waitScreen('BATTLE_FIELD', 30000);
     await run.settle(4000);
-    await run.check('battle-field', { groups: { status: STATUS, top: '.cm-vs5-hud, .cm-vs5-fighters, .cm-vs5-scoreboard', bottom: '.cm-vs5-caption, .cm-vs5-info' },
+    // The tamer skill cards are a fanned swipe-up hand that peeks past the bottom edge by design; they are
+    // checked as one group against the HUD instead of card by card.
+    await run.check('battle-field', { groups: { status: STATUS, top: '.cm-vs5-hud, .cm-vs5-fighters, .cm-vs5-scoreboard', bottom: '.cm-vs5-caption, .cm-vs5-info', hand: '.cm-skill-card' },
       allowOverlap: [['top', 'bottom']], stage: { hud: [STATUS, '.cm-vs5-hud', '.cm-vs5-fighters', '.cm-vs5-scoreboard', '.cm-vs5-caption', '.cm-vs5-info'] },
-      exclude: ['canvas'], primary: [] });
+      exclude: ['canvas', '.cm-skill-card'], primary: [] });
     // A special's cut-in strip lasts 650 ms: catch one if the match plays one.
     const cutIn = await page.locator('.cm-cutin').first().waitFor({ state: 'visible', timeout: 60000 }).then(() => true, () => false);
     if (cutIn) {
@@ -779,14 +790,28 @@ async function slice4(run, { repo }) {
   await run.step('arena-lobby', async () => {
     await battleMenu();
     await run.tap('#cm-data-arena', { state: 'arena-lobby', what: '數據競技場' });
-    await page.locator('.da-mode').first().waitFor({ state: 'visible', timeout: 20000 });
+    // The 2026-12 lobby opens straight on the relay team (no mode cartridges): wait for its start key.
+    await page.locator('.da-btn--primary').first().waitFor({ state: 'visible', timeout: 30000 });
     const lobby = () => ({ scope: ['.da-root'], groups: { panel: '.da-panel', status: STATUS }, allowOverlap: [['panel', 'status']],
-      primary: ['.da-btn', '.da-mode', '.da-partner'], mustSee: [{ selector: '.da-btn--primary' }, { selector: '.da-btn:not(.da-btn--primary)', role: 'exit' }],
+      primary: ['.da-btn', '.da-mode', '.da-partner', '.da-chip-btn', '.da-skill'], mustSee: [{ selector: '.da-btn--primary' }, { selector: '.da-btn:not(.da-btn--primary)', role: 'exit' }],
       lists: [{ container: '.da-panel__body, .da-panel', item: '.da-partner, .da-mode', covers: ['.da-actions'] }] });
     await run.check('arena-lobby', lobby());
-    await run.tap('.da-mode[data-mode="RELAY"]', { state: 'arena-relay', what: '接力對戰' });
-    await run.check('arena-relay', lobby());
+    if (await page.locator('.da-mode[data-mode="RELAY"]').first().isVisible().catch(() => false)) {
+      await run.tap('.da-mode[data-mode="RELAY"]', { state: 'arena-relay', what: '接力對戰' });
+      await run.check('arena-relay', lobby());
+    }
     await run.tap('.da-btn--primary', { state: 'arena-briefing', what: '出戰' });
+    // Orientation policy A (2026-12-07): the relay is landscape only. Held upright, the phone shows the
+    // turn-sideways notice instead of the match; that notice is what an upright check verifies.
+    if (run.viewport.kind === 'portrait') {
+      await page.waitForFunction(() => document.querySelector('.da-rotate, .da-overlay .da-btn--primary'), null, { timeout: 20000 });
+      if (!(await page.locator('.da-rotate').first().isVisible().catch(() => false))) await page.locator('.da-overlay .da-btn--primary').first().click();
+      await page.locator('.da-rotate').first().waitFor({ state: 'visible', timeout: 20000 });
+      await run.settle(600);
+      await run.check('arena-rotate', { scope: ['.da-root'], primary: ['.da-rotate .da-btn'], mustSee: [{ selector: '.da-rotate .da-title' }, { selector: '.da-rotate .da-btn', role: 'exit' }] });
+      await run.tap('.da-rotate .da-btn', { state: 'arena-rotate', what: '返回' });
+      return;
+    }
     await page.locator('.da-overlay .da-btn--primary').first().waitFor({ state: 'visible', timeout: 20000 });
     await run.check('arena-briefing', { scope: ['.da-overlay'], primary: ['.da-overlay .da-btn'], mustSee: [{ selector: '.da-overlay .da-btn--primary' }] });
     await page.locator('.da-overlay .da-btn--primary').first().click();
