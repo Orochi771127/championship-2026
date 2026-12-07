@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   COMMERCIAL_CURATED_CODES,
+  DEFAULT_IP_HYGIENE_PATTERNS,
   DEFAULT_ROSTER_POLICY_MODE,
   ROSTER_POLICY_MODES,
   WEB_DEMO_CURATED_CODES,
@@ -43,7 +44,7 @@ test('commercial_curated and web_demo policies resolve every listed display code
 test('roster policy speciesIndices plugs directly into validateAsyncPvpSnapshot allowlist enforcement', () => {
   const demo = resolveRosterPolicy(ROSTER_POLICY_MODES.WEB_DEMO);
   const allowedSp = Array.from(demo.speciesIndices)[0];
-  const disallowedSp = 140; // 天女獸 — not in web_demo
+  const disallowedSp = 140; // 罰單仙子 — not in web_demo
 
   const legalStats = (sp) => asyncPvpStatCeilings(sp, 10).map((max) => Math.max(1, Math.floor(max * 0.7)));
   const allowedSnap = createAsyncPvpSnapshot({
@@ -63,15 +64,22 @@ test('roster policy speciesIndices plugs directly into validateAsyncPvpSnapshot 
   assert.ok(check.errors.some((e) => e.code === 'DISALLOWED_SPECIES'));
 });
 
-test('auditRosterIpHygiene accurately detects remaining flagged zh-Hant species names without modifying data', () => {
+test('auditRosterIpHygiene enforces zero flagged zh-Hant species names across the entire roster', () => {
   const fullAudit = auditRosterIpHygiene();
   assert.ok(fullAudit.scannedCount >= 225);
-  assert.ok(fullAudit.flaggedCount > 0, 'detects remaining legacy names such as GR40 星核豆獸 / 天女獸 / 機暴龍');
-  const codes = new Set(fullAudit.flaggedNames.map((f) => f.displayCode));
-  assert.equal(codes.has('GR40'), true, `expected GR40 (${resolveSpeciesDisplayNameZh(237)}) to be flagged for pre-Steam rename`);
+  assert.equal(fullAudit.flaggedCount, 0, `unexpected legacy IP names: ${JSON.stringify(fullAudit.flaggedNames)}`);
+  assert.equal(resolveSpeciesDisplayNameZh(230), '天穹帝龍・認真模式');
+  assert.equal(resolveSpeciesDisplayNameZh(237), '豆星仔');
+  assert.equal(resolveSpeciesDisplayNameZh(243), '雷克霸');
+  assert.equal(resolveSpeciesDisplayNameZh(244), '雷克霸・認真模式');
 
-  // Scoped audit on curated list only reports the small subset needing rename before release.
+  // Verify the hygiene patterns themselves still catch legacy terms so the guard cannot become vacuous.
+  for (const forbidden of ['天女獸', '機暴龍', '天穹帝龍・戰鬥型態', '金甲龍', '番長獅', '木偶王']) {
+    assert.ok(DEFAULT_IP_HYGIENE_PATTERNS.some((re) => re.test(forbidden)), `pattern must flag ${forbidden}`);
+  }
+
+  // Scoped audit on curated list also reports zero flagged names.
   const curatedAudit = auditRosterIpHygiene({ codes: COMMERCIAL_CURATED_CODES });
   assert.equal(curatedAudit.scannedCount, COMMERCIAL_CURATED_CODES.length);
-  assert.ok(curatedAudit.flaggedCount < fullAudit.flaggedCount);
+  assert.equal(curatedAudit.flaggedCount, 0);
 });

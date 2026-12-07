@@ -6,8 +6,16 @@
 //   most once per cooldownSeconds, so moving a partner back and forth earns nothing extra.
 // - Point gains (native kinds 0..10) are levelled: each point's best cage gives counterBestGain, the other
 //   cages scale with it, so no family needs twice the training of another.
+// - POINT_CAGE_NO_HP_20261201 (Owner 2026-12-01): a cage whose original training is a faction or race point
+//   (FAMILY_UP) no longer costs HP per training, so a partner can live there and still go to battle at full HP.
+//   Stat cages (STAT_UP) and resistance cages (RESIST_UP) keep the cost; food, stress and illness costs stay.
 import {NATIVE_RAISING_LIFECYCLE_RULES as rules} from './nativeRaisingLifecycle.js';
 import {AWAKENING_TRAINING_RULES, BURST_CONDITION_FIELDS, BURST_CONDITION_IDS} from '../contracts/productBurstEvolution.js';
+import cageDefinitions from '../../data/championship/catalogs/cage-definitions.r1.json' with {type: 'json'};
+
+/** Cage definitions that train a faction or race point: their trainings cost no HP on the real-time ranch. */
+export const HP_FREE_TRAINING_CAGES = Object.freeze(cageDefinitions.records
+  .filter(record => record.effect?.kind === 'FAMILY_UP').map(record => record.cageIndex));
 
 const POINT_KINDS = 11;
 /** Native training kind (0..10, field 0x100 + 4 kind) of each point condition id. */
@@ -55,12 +63,28 @@ export function recommendedCages(conditionId, {limit = 3} = {}) {
     .sort((a, b) => b.gain - a.gain || a.definition - b.definition).slice(0, limit).map(entry => Object.freeze(entry)));
 }
 
+// PARTNER_STATS_BUDGET_20261201 (Owner 2026-12-01: resistances fold into defence): on the real-time ranch every
+// resistance gain (native kinds 11..15) also trains defence (kind 19) by the same amount. The resistance itself still
+// rises, for the auto battle and the 3v3 element tag.
+const RESIST_KINDS = new Set([11, 12, 13, 14, 15]);
+const DEFENCE_KIND = 19;
+const withDefence = (program) => {
+  const extra = program.commands.filter(([kind, delta]) => RESIST_KINDS.has(kind) && delta > 0).map(([, delta]) => [DEFENCE_KIND, delta]);
+  return extra.length ? Object.freeze({...program, commands: Object.freeze([...program.commands, ...extra].map(c => Object.freeze([...c])))}) : program;
+};
+/** Every cage's real-time programs: the product overlay or the original, with resistance gains also training defence. */
+export const REALTIME_CAGE_PROGRAMS = Object.freeze(Object.fromEntries(rules.cages.map((cage, definition) => {
+  const programs = programsOf(cage, definition), folded = programs.map(withDefence);
+  // A cage with no resistance gain keeps its own (frozen) program list.
+  return [definition, folded.every((program, i) => program === programs[i]) ? programs : Object.freeze(folded)];
+})));
+
 export const TRAINING_COOLDOWN_FRAMES = AWAKENING_TRAINING_RULES.cooldownSeconds * 60;
 export const TRAINING_DWELL_FRAMES = AWAKENING_TRAINING_RULES.dwellSeconds * 60;
 /** The policy the REALTIME_V1 ranch passes to its actors (dueMinimumFrames: the after-match minimum). */
 export const REALTIME_TRAINING_POLICY = Object.freeze({cooldownFrames: TRAINING_COOLDOWN_FRAMES, dwellFrames: TRAINING_DWELL_FRAMES,
   dueMinimumFrames: AWAKENING_TRAINING_RULES.afterMatchMinimumSeconds * 60, pointScale: TRAINING_POINT_SCALE,
-  cagePrograms: PRODUCT_CAGE_PROGRAMS});
+  cagePrograms: REALTIME_CAGE_PROGRAMS, hpFreeCages: HP_FREE_TRAINING_CAGES});
 
 /**
  * One frame of a partner's real-time training clock (fields on the actor: trainingCooldown, trainingDwell,

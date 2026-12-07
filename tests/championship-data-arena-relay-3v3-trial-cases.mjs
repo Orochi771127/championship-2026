@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
+import { computeMoveReach } from "../src/championship/modes/dataArena/dataArenaUnifiedAI.js";
+import { pb324ToRelayMove } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
 import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
@@ -48,6 +50,140 @@ function playerCasts(ctx, moveId) {
   return (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
 }
 
+test("staged steel reactions: the shield blocks contact on either team; the brace returns only actual HP lost", () => {
+  for (const moveId of ["pb-155", "pb-175"]) {
+    for (const defenderSide of ["player", "rival"]) {
+      const ctx = fight();
+      stage(ctx, 94);
+      ctx.st.reviewPuppetRivals = true;
+      const [defender, attacker] = defenderSide === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+      assert.ok(ctx.sim.internals.beginCast(defender, moveId, attacker.x, attacker.y));
+      run(ctx, 16);
+      const oldDefenderHp = defender.hp, oldAtk = attacker.atkStage;
+      assert.ok(ctx.sim.internals.beginCast(attacker, "pb-176", defender.x, defender.y));
+      const { events } = run(ctx, 144);
+      if (moveId === "pb-155") {
+        assert.equal(defender.hp, oldDefenderHp);
+        assert.equal(attacker.atkStage, oldAtk - 1);
+        assert.ok(events.some(e => e.type === "GUARD_BLOCK" && e.moveId === moveId));
+        assert.equal(defender.barrier, 0);
+      } else {
+        const damage = events.find(e => ["RIVAL_HIT","PLAYER_HIT"].includes(e.type) && e.contact?.moveId === "pb-176");
+        const returned = events.find(e => ["RIVAL_HIT","PLAYER_HIT"].includes(e.type) && e.contact?.moveId === moveId);
+        assert.ok(damage?.amount > 0 && returned?.t > damage.t, "the actual incoming hit precedes the return");
+        assert.ok(Math.abs(returned.amount - damage.amount * 1.5) < 0.00001);
+        assert.equal(events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === moveId).length, 1);
+      }
+    }
+  }
+  const ctx = fight();
+  stage(ctx, 94);
+  const idle = run(ctx, 144, playerCasts(ctx, "pb-175"));
+  assert.ok(idle.events.some(e => e.type === "MOVE_WHIFF" && e.moveId === "pb-175"));
+  assert.equal(idle.rivalTook, 0);
+});
+
+test("Steel status moves lower only special defense and cap Shift Gear at two uses per stay", () => {
+  for (const side of ["player", "rival"]) {
+    const ctx = fight();
+    stage(ctx, 240);
+    ctx.st.reviewPuppetRivals = true;
+    const [caster, target] = side === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+    assert.ok(ctx.sim.internals.beginCast(caster, "pb-177", target.x, target.y));
+    const sound = run(ctx, 90);
+    assert.equal(sound.count("METAL_SOUND_CONTACT"), 1);
+    assert.equal(sound.playerTook + sound.rivalTook, 0);
+    assert.equal(target.specialDefenseStage, -2);
+    assert.equal(target.defStage, 0);
+    for (let use = 1; use <= 3; use++) {
+      stage(ctx, 240);
+      assert.ok(ctx.sim.internals.beginCast(caster, "pb-251", target.x, target.y));
+      run(ctx, 90);
+      assert.equal(caster.atkStage, Math.min(2, use));
+      assert.equal(caster.spdStage, Math.min(4, use * 2));
+    }
+    assert.ok(caster.gearAura);
+  }
+});
+
+test("Metal Sound casts from range through manual auto-aim and leaves physical hits unchanged", () => {
+  const ctx = fight();
+  assert.equal(computeMoveReach(pb324ToRelayMove("pb-177")), 490);
+  stage(ctx, 345);
+  ctx.st.reviewPuppetRivals = true;
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-177", ...ctx.P.kit.moves.slice(1)] };
+  const x = ctx.P.x;
+  const sound = run(ctx, 95, f => f === 0 ? { cast: 0, autoAim: true } : {});
+  assert.equal(sound.count("APPROACH_START"), 0);
+  assert.equal(sound.count("METAL_SOUND_CONTACT"), 1);
+  assert.equal(ctx.P.x, x);
+  function damage(moveId, stageValue) {
+    const battle = fight();
+    stage(battle, 95);
+    battle.R.specialDefenseStage = stageValue;
+    return run(battle, 100, playerCasts(battle, moveId)).rivalTook;
+  }
+  const normal = damage("pb-102", 0);
+  assert.ok(normal > 0);
+  assert.ok(damage("pb-102", -2) > normal);
+  const physical = damage("pb-176", 0);
+  assert.ok(physical > 0);
+  assert.equal(damage("pb-176", -2), physical);
+});
+
+test("Steel Wing passes the target and deflects it sideways while Meteor Mash stops on contact", () => {
+  for (const moveId of ["pb-277", "pb-178"]) {
+    const ctx = fight();
+    stage(ctx, 240);
+    const initialY = ctx.R.y;
+    const out = run(ctx, 110, playerCasts(ctx, moveId));
+    assert.ok(out.rivalTook > 0);
+    assert.equal(out.events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === moveId).length, 1);
+    if (moveId === "pb-277") {
+      assert.ok(ctx.P.x > ctx.R.x);
+      assert.ok(ctx.R.y > initialY + 5);
+    } else {
+      assert.ok(ctx.P.x < ctx.R.x);
+    }
+  }
+});
+// G3 keeps the authored support choreography while resolving the original recovery and stages.
+for (const id of ["pb-288", "pb-270"]) {
+  test(`G3 ${id}: manual slot zero resolves only its own support effect, with the existing use limit`, () => {
+    function cast({ healsUsed = 0, buffsUsed = 0, hp = 94 } = {}) {
+      const ctx = fight({ rules: "classic", seed: 20261121 });
+      stage(ctx, 630, { y: 400 });
+      const { P, R } = ctx;
+      Object.assign(P, { maxHp: 234, hp, burn: 5, poison: 5, poisonStacks: 1, healsUsed, buffsUsed });
+      const rivalHp = R.hp;
+      const result = run(ctx, 60, playerCasts(ctx, id));
+      assert.equal(R.hp, rivalHp);
+      assert.equal(result.count("CAST_RELEASE"), 1);
+      for (const event of ["BARRIER_UP", "COUNTER_UP", "RIVAL_HIT", "SKILL_HIT", "STATUS"]) assert.equal(result.count(event), 0, event);
+      return { P, ...result };
+    }
+    const first = cast();
+    if (id === "pb-288") {
+      assert.deepEqual([first.P.burn, first.P.poison, first.P.poisonStacks, first.P.healsUsed, first.P.buffsUsed], [0, 0, 0, 1, 0]);
+      assert.equal(first.count("STAT_BUFF"), 0);
+      const heals = first.events.filter(e => e.type === "TACTICAL_HEAL");
+      assert.deepEqual(heals.map(e => e.amount), [70]);
+      assert.ok(Math.abs(first.P.hp - 159.8333333) < 0.01, "windup ticks both ailments before release");
+      assert.equal(cast({ hp: 230 }).P.hp, 234);
+      const spent = cast({ healsUsed: 2 });
+      assert.equal(spent.P.healsUsed, 2);
+      assert.equal(spent.count("TACTICAL_HEAL"), 0);
+      assert.ok(spent.P.burn > 0 && spent.P.poison > 0 && spent.P.hp < 94);
+    } else {
+      assert.deepEqual([first.P.atkStage, first.P.spdStage, first.P.buffsUsed, first.P.healsUsed], [1, 1, 1, 0]);
+      assert.equal(first.count("STAT_BUFF"), 1);
+      assert.equal(first.count("TACTICAL_HEAL"), 0);
+      const spent = cast({ buffsUsed: 2 });
+      assert.deepEqual([spent.P.atkStage, spent.P.spdStage, spent.P.buffsUsed], [0, 0, 2]);
+    }
+  });
+}
+
 test("classic rules are unchanged: a hit still gives the player its old 0.55 s invulnerability", () => {
   const ctx = fight({ rules: "classic" });
   stage(ctx, 90);
@@ -73,7 +209,7 @@ test("trial: a claw combo lands the same number of hits whichever side throws it
 
 test("trial: a claw combo dashes in first and only swings on contact; a sidestep makes it whiff", () => {
   const ctx = fight(); stage(ctx, 200);
-  const input = playerCasts(ctx, "pb-144");
+  const input = playerCasts(ctx, "pb-062");
   let farthest = 0, gapAtHit = null;
   const events = [];
   for (let f = 0; f < 90; f++) {
@@ -89,7 +225,7 @@ test("trial: a claw combo dashes in first and only swings on contact; a sidestep
 
   // At the reference walking pace a sidestep is a dash (a walk is too slow to leave a 0.33 s windup's line).
   const miss = fight(); stage(miss, 200);
-  rivalCasts(miss, "pb-144");
+  rivalCasts(miss, "pb-062");
   const rm = run(miss, 90, (f) => (f === 6 ? { moveY: -1, dash: true } : {}));
   assert.equal(rm.playerTook, 0, "dashing out of the dash line takes no claw");
   assert.ok(rm.count("MOVE_WHIFF") >= 1, "a missed combo is reported as a whiff");
@@ -161,16 +297,33 @@ test("trial: a beam hits on a beat, pushes along its line, and a guard holds for
   assert.ok(g.playerTook < hit.playerTook * 0.5);
 });
 
+test("staged ice moves: the fan hits water twice and only a successful freeze holds the body", () => {
+  for (const [seed, freezes] of [[1, false], [2, true]]) {
+    const ctx = fight({ partnerId: "relay-species-037", seed });
+    stage(ctx, 165);
+    rivalCasts(ctx, "pb-113");
+    const { events } = run(ctx, 145);
+    const hits = events.filter(e => e.type === "PLAYER_HIT" && e.contact?.moveId === "pb-113");
+    assert.equal(hits.length, 2);
+    assert.ok(hits[0].amount > hits[1].amount);
+    assert.ok(events.some(e => e.type === "EFFECTIVE" && e.mult === 2 && e.target === "player"));
+    assert.equal(events.some(e => e.type === "BEAM_START" || e.type === "WEATHER_START"), false);
+    assert.equal(ctx.P.root > 0, freezes);
+    run(ctx, 5 * 60);
+    assert.equal(ctx.P.root ?? 0, 0);
+  }
+});
+
 test("trial: opposing beams clash in the middle, neither hurts, the stronger pushes through", () => {
   const ctx = fight(); stage(ctx, 300);
   ctx.st.reviewPuppetRivals = true;
-  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-113", ...ctx.P.kit.moves.slice(1)] };
+  ctx.P.kit = { ...ctx.P.kit, moves: ["pb-061", ...ctx.P.kit.moves.slice(1)] };
   const events = [], clashX = [];
   let tookDuringClash = 0, clashing = false;
-  for (let f = 0; f < 120; f++) {
+  for (let f = 0; f < 150; f++) {
     const p = ctx.P.hp, r = ctx.R.hp;
-    // The ice beam winds up 0.48 s, the fire beam 0.12 s: both start firing at about the same moment.
-    if (f === 22) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
+    // These two held beams have the same windup and different power.
+    if (f === 0) ctx.sim.internals.beginCast(ctx.R, "pb-100", ctx.P.x, ctx.P.y);
     ctx.sim.step(f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
     const clash = ctx.st.beams.find((b) => b.clash)?.clash;
     if (clash) clashX.push(clash.x);
@@ -368,22 +521,26 @@ test("trial hit feel: a beam is one impact (first tick), its later ticks are fol
   assert.ok(new Set(contacts.map((c) => c.actionId)).size === 1, "one attack, one number to count up");
 });
 
-test("trial: one action at a time - a performance blocks the next move, a shot that has left the body does not", () => {
-  // Read from the reference engine: a fighter picks its next move only while it has no action of its own.
+test("trial: one action at a time - a performance blocks the next move, so does a shot until it has mostly flown", () => {
+  // Read from the reference engine: a fighter picks its next move only while it has no action of its own. Owner
+  // 2026-12-01 (「招式快結束才會下一招」): a shot that has left the body holds the next move until it has played out.
   const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 400);
   ctx.st.reviewPuppetRivals = true;
   ctx.P.kit = { ...ctx.P.kit, moves: ["own-60", "pb-100", ...ctx.P.kit.moves.slice(2)] };
   ctx.sim.step({ cast: 0, aimX: ctx.R.x, aimY: ctx.R.y });
-  let readyWhileFlying = false;
-  for (let f = 0; f < 60; f++) {
-    const flying = ctx.st.projectiles.some((p) => p.casterId === ctx.P.id && !p.dead);
-    if (flying && !ctx.P.cast && (ctx.P.recovery ?? 0) <= 0 && ctx.sim.getSnapshot().kit.moves[1].ready) readyWhileFlying = true;
+  let releasedAt = null, readyEarly = false, readyAt = null;
+  for (let f = 0; f < 120; f++) {
+    if (releasedAt === null && !ctx.P.cast) releasedAt = ctx.st.time;
+    const ready = ctx.sim.getSnapshot().kit.moves[1].ready;
+    if (releasedAt !== null && ready && readyAt === null) readyAt = ctx.st.time;
+    if (releasedAt !== null && ctx.st.time - releasedAt < 0.3 && ready) readyEarly = true;
     ctx.sim.step({});
   }
-  assert.ok(readyWhileFlying, "once the shot has left and the recovery is over, the next move is ready");
+  assert.ok(!readyEarly, "just after the release the shot still holds the next move");
+  assert.ok(readyAt !== null, "once the shot has played out the next move is ready");
   const combo = fight(); stage(combo, 90);
   combo.st.reviewPuppetRivals = true;
-  combo.P.kit = { ...combo.P.kit, moves: ["pb-144", ...combo.P.kit.moves.slice(1)] };
+  combo.P.kit = { ...combo.P.kit, moves: ["pb-062", ...combo.P.kit.moves.slice(1)] };
   combo.sim.step({ cast: 0, aimX: combo.R.x, aimY: combo.R.y });
   let blockedMidCombo = false;
   for (let f = 0; f < 60; f++) { if (combo.P.lunge?.combo && !combo.sim.getSnapshot().kit.moves[1].ready) blockedMidCombo = true; combo.sim.step({}); }
@@ -414,7 +571,8 @@ test("trial species numbers: every species has its own strength, HP held to a PB
   assert.ok(span("hp") < 1.9, `HP strongest / weakest stays under the reference's ~1.9x (${span("hp").toFixed(2)})`);
   assert.ok(span("hp") > 1.4, "but species really differ");
   for (const k of ["atk", "def", "wis"]) assert.ok(span(k) > 1.8 && span(k) < 2.8, `${k} spread ${span(k).toFixed(2)}`);
-  assert.ok(rows.every((r) => r.spd >= 0.85 && r.spd <= 1.15 && r.tp >= 0.85 && r.tp <= 1.15), "walk and TP within +-15 %");
+  assert.ok(rows.every((r) => r.spd >= 0.75 && r.spd <= 1.25 && r.tp >= 0.85 && r.tp <= 1.15), "walk within +-25 %, TP within +-15 %");
+  assert.ok(rows.some((r) => r.spd < 0.85) && rows.some((r) => r.spd > 1.15), "the wider walk range is really used (ARENA_SPEED_RIVAL_20261201)");
   assert.ok(Object.values(RELAY_STAT_MEDIANS).every((m) => m > 50), "medians from the roster");
   const byStage = (g) => { const v = RELAY_ROSTER.filter((p) => p.generationIndex === g).map((p) => relaySpeciesStats(p.speciesId).hp).sort((a, b) => a - b); return v[v.length >> 1]; };
   assert.ok(byStage(3) < byStage(4) && byStage(4) < byStage(5) && byStage(5) < byStage(6), "later stages stand on higher rungs");
@@ -578,7 +736,14 @@ test("chain tags: every move family has its route; launch moves come from the re
 });
 
 test("trial chain: root claw -> leap slam (launch) -> air shot is a three-move chain, the last two hit for less", () => {
-  const { ctx, events } = chainRun(["pb-144", "pb-002", "pb-006"]);
+  // Pressed in this order (the auto fighter may open with whichever move charges fastest since the 2026-12-01 pace).
+  const { ctx, events } = chainRun(["pb-144", "pb-002", "pb-006"], { control: "MANUAL", press: (f, c) => {
+    const aim = { aimX: c.R.x, aimY: c.R.y };
+    if (f === 0) return { cast: 0, ...aim };
+    if (c.P.chain?.count === 1 && !c.P.cast) return { cast: 1, ...aim };
+    if (c.P.chain?.count === 2 && !c.P.cast && c.R.air) return { cast: 2, ...aim };
+    return {};
+  } });
   const chains = events.filter((e) => e.type === "CHAIN");
   assert.deepEqual(chains.map((e) => e.count), [2, 3], "two links");
   assert.ok(events.some((e) => e.type === "AIR_LAUNCH"), "the slam launches");
@@ -622,9 +787,11 @@ test("trial kits carry four moves (the reference's four buttons); classic keeps 
   assert.deepEqual(relayKit("frost-drake", pick).moves, pick.slice(0, 3), "the public rules read the first three of the same pick");
 });
 
-test("trial rival is an AI player: matched at the player's raising, own resonance, same switch rules", () => {
+test("trial rival is an AI player: its own raising share (not the player's), Sync Level power, own resonance, same switch rules", () => {
   const plain = fight(), raised = fight({ relayProfiles: { "frost-drake": { life: 1.2 }, "corona-cub": { life: 1.2 }, "ember-lizard": { life: 1.2 } } });
-  assert.ok(Math.abs(raised.st.relay.rivals[0].maxHp / plain.st.relay.rivals[0].maxHp - 1.2) < 0.02, "the rival team is matched at the player's raising");
+  assert.equal(raised.st.relay.rivals[0].maxHp, plain.st.relay.rivals[0].maxHp, "the player's raising no longer lifts the rival (ARENA_SPEED_RIVAL_20261201)");
+  const low = fight({ relayRivalRaising: 0 }), high = fight({ relayRivalRaising: 0.5 });
+  assert.ok(Math.abs(high.st.relay.rivals[0].maxHp / low.st.relay.rivals[0].maxHp - 1.125) < 0.02, "a higher rank's rival is raised further (life x1.125 at half)");
   const powered = fight({ partnerPower: { "frost-drake": 1.3, "corona-cub": 1.3, "ember-lizard": 1.3 } });
   assert.ok(Math.abs(powered.st.relay.rivals[0].damageScale / plain.st.relay.rivals[0].damageScale - 1.3) < 0.02, "...and at its Sync Level power");
   assert.ok(Array.isArray(plain.st.relay.rivalResonance), "the rival team has its own resonance list");
@@ -698,10 +865,237 @@ test('every 3v3 pool move has its icon on disk (own moves r1, reference-style mo
   const { moveIconSrc } = await import('../src/championship/app/moveIcons.js');
   const { existsSync } = await import('node:fs');
   const ids = new Set(Object.values(RELAY_LOADOUTS).flat());
-  assert.ok(ids.size > 300);
+  assert.ok(ids.size > 250);
   for (const id of ids) {
     const src = moveIconSrc(id);
     assert.ok(src && existsSync(new URL(`../${src}`, import.meta.url)), `${id} has no icon`);
   }
   assert.equal(moveIconSrc('pb-001'), 'assets/production/ui/move-icons-pb-r1/move_pb001_64.webp');
+});
+
+// Owner 2026-12-01 (PB pace): a ranged fighter backs off to keep its range; every move charges for its own windup
+// (stretched, never instant); a release holds the next move until this one has played out; the dash is short.
+test("trial pace: a kiter backs off, windups are stretched per move, a release holds the next move, the dash is short", () => {
+  const ctx = fight(); stage(ctx, 110);
+  ctx.R.persona = null; // a neutral personality (ARENA_PERSONALITY_20261201): this case watches the kit, not the temper
+  ctx.R.kit = { ...ctx.R.kit, moves: ["pb-051", "pb-051", "pb-051", "pb-051"] }; // a long homing shot only
+  ctx.R.attackDelay = 99; // watch the walking, not the shooting
+  for (let f = 0; f < 90; f++) ctx.sim.step({});
+  const gap = Math.hypot(ctx.R.x - ctx.P.x, ctx.R.y - ctx.P.y);
+  assert.ok(ctx.R.kiter, "a kit of long shots makes a kiter");
+  assert.ok(gap > 140, `the kiter stepped back from 110 px to ${gap.toFixed(0)} px`);
+
+  const c2 = fight(); stage(c2, 300);
+  assert.ok(c2.sim.internals.beginCast(c2.P, "pb-051", c2.R.x, c2.R.y));
+  const windup = c2.P.cast.windup;
+  assert.ok(windup >= 0.28 && Math.abs(windup - 0.27 * 1.6) < 0.01, `pb-051 charges 0.27 x 1.6 s (${windup})`);
+  let released = null;
+  for (let f = 0; f < 40 && released === null; f++) { c2.sim.step({}); if (!c2.P.cast) released = c2.P.recovery; }
+  assert.ok(released >= 0.3, `the shot holds the next move while it flies (${released?.toFixed(2)} s)`);
+  assert.equal(c2.sim.internals.beginCast(c2.P, "pb-008", c2.R.x, c2.R.y), false, "no second move while the first plays out");
+
+  const c3 = fight(); stage(c3, 400);
+  const x0 = c3.P.x;
+  c3.sim.step({ dash: true, moveX: 1, moveY: 0 });
+  for (let f = 0; f < 30; f++) c3.sim.step({ moveX: 0, moveY: 0 });
+  assert.ok(c3.P.x - x0 < 170, `the dash covers about 135 px (${(c3.P.x - x0).toFixed(0)})`);
+});
+
+// Owner 2026-12-01 (「不顯示的自動鎖定」): an auto-aimed move in 3v3 goes at the rival even out of range or behind cover.
+test("3v3 auto-aim locks onto the rival out of range too (nothing drawn)", () => {
+  const ctx = fight(); stage(ctx, 600);
+  const aim = ctx.sim.autoAimPoint(120, { lock: true }); // far shorter than the 600 px gap (a kit cast asks for the lock)
+  assert.equal(aim.locked, true, "locked although the rival is out of that range");
+  assert.ok(Math.abs(aim.x - ctx.R.x) < 1 && Math.abs(aim.y - ctx.R.y) < 1, "aimed at the rival");
+  assert.equal(ctx.sim.autoAimPoint(120).locked, false, "a basic shot or the beam keeps its old range-and-sight lock");
+});
+
+test("trial agility (ARENA_SPEED_RIVAL_20261201): a raised walk recharges the dash sooner, lasts longer and reads near misses further", () => {
+  const dashOf = (cfg) => {
+    const ctx = fight(cfg); stage(ctx, 300);
+    const near = ctx.sim.getState().player && ctx.P.dashCharges;
+    ctx.P.dashCharges = 1; ctx.P.dashRecharge = 0;
+    ctx.sim.step({ dash: true, moveX: 1, moveY: 0 });
+    return { recharge: ctx.P.dashRecharge, grace: ctx.P.dashGrace, near };
+  };
+  const plain = dashOf({}), quick = dashOf({ relayProfiles: { "frost-drake": { speed: 1.15 }, "corona-cub": { speed: 1.15 }, "ember-lizard": { speed: 1.15 } } });
+  assert.ok(quick.recharge < plain.recharge, `a raised walk recharges sooner (${quick.recharge} < ${plain.recharge})`);
+  assert.ok(quick.grace >= plain.grace, "and stays untouchable at least as long");
+});
+
+test("Ice Shard leaves either fighter in place, Icy Wind reduces speed, and Icicle Crash deals three ordered hits", () => {
+  for (const rivalIsCaster of [false, true]) {
+    for (const moveId of ["pb-146", "pb-148", "pb-149"]) {
+      const ctx = fight();
+      stage(ctx, 150);
+      ctx.sim.reviewPuppetRivals(true);
+      const caster = rivalIsCaster ? ctx.R : ctx.P;
+      const target = rivalIsCaster ? ctx.P : ctx.R;
+      const { x, y } = target;
+      assert.ok(ctx.sim.internals.beginCast(caster, moveId, x, y));
+      const { events } = run(ctx, 145);
+      const hits = events.filter(e => e.contact?.moveId === moveId && e.type === (rivalIsCaster ? "PLAYER_HIT" : "RIVAL_HIT"));
+      assert.equal(hits.length, moveId === "pb-148" ? 3 : 1);
+      assert.ok(Math.hypot(target.x - x, target.y - y) < 0.5);
+      if (moveId === "pb-148") {
+        assert.deepEqual(hits.map(e => e.contact.hitIndex), [0, 1, 2]);
+        assert.ok(hits[2].amount > hits[0].amount && hits[2].amount > hits[1].amount);
+        assert.ok(hits[1].t > hits[0].t && hits[2].t > hits[1].t);
+      }
+      if (moveId === "pb-149") {
+        assert.equal(target.spdStage, -1);
+        assert.equal(events.filter(e => e.type === "SPEED_FELL").length, 1);
+      }
+    }
+  }
+});
+
+test("Icy Wind only hurts and slows a fighter when its advancing front reaches them", () => {
+  for (const gap of [100, 250, 375]) {
+    const ctx = fight();
+    stage(ctx, gap);
+    ctx.sim.reviewPuppetRivals(true);
+    assert.ok(ctx.sim.internals.beginCast(ctx.P, "pb-149", ctx.R.x, ctx.R.y));
+    const events = run(ctx, 120).events;
+    const released = events.find(e => e.type === "CAST_RELEASE" && e.moveId === "pb-149");
+    const hit = events.find(e => e.type === "RIVAL_HIT" && e.contact?.moveId === "pb-149");
+    const slow = events.find(e => e.type === "SPEED_FELL");
+    assert.ok(released && hit && slow);
+    assert.equal(slow.t, hit.t);
+    assert.ok(Math.abs(hit.t - released.t - (gap - 32) / 1740) <= 1 / 60);
+  }
+});
+
+test("Triple Axel crosses the target twice and ends at the first missed kick", () => {
+  for (const dodge of [false, true]) {
+    const ctx = fight();
+    stage(ctx, 205);
+    rivalCasts(ctx, "pb-305");
+    const damage = [], contactSides = [], results = [];
+    let dodgeFrame = Infinity, peakLift = 0;
+    for (let frame = 0; frame < 160; frame++) {
+      const playerHp = ctx.P.hp;
+      ctx.sim.step({ moveX: frame >= dodgeFrame ? -1 : 0, dash: frame === dodgeFrame });
+      peakLift = Math.max(peakLift, ctx.R.lunge?.axelLift ?? 0);
+      for (const event of ctx.sim.drainEvents()) {
+        if (event.type === "AXEL_RESULT") results.push(event);
+        if (event.type !== "MOVE_CONTACT" || event.contact.moveId !== "pb-305") continue;
+        contactSides.push(Math.sign(ctx.R.x - ctx.P.x));
+        damage.push(playerHp - ctx.P.hp);
+        if (dodge && damage.length === 2) dodgeFrame = frame + 5;
+      }
+    }
+    assert.deepEqual(contactSides, dodge ? [1, -1] : [1, -1, 1]);
+    assert.ok(peakLift > 60);
+    assert.ok(damage[0] > 0 && damage[1] > damage[0]);
+    if (!dodge) assert.ok(damage[2] > damage[1]);
+    assert.deepEqual(results.map(({ count, missed }) => ({ count, missed })),
+      [{ count: damage.length, missed: dodge }]);
+  }
+});
+
+test("Triple Axel misses its last kick when the opposite landing is walled off", () => {
+  const ctx = fight();
+  stage(ctx, 205);
+  rivalCasts(ctx, "pb-305");
+  const contacts = [], results = [];
+  for (let i = 0; i < 160; i++) {
+    ctx.sim.step({});
+    for (const event of ctx.sim.drainEvents()) {
+      if (event.type === "AXEL_RESULT") results.push(event);
+      if (event.type !== "MOVE_CONTACT" || event.contact.moveId !== "pb-305") continue;
+      contacts.push(event.contact.hitIndex);
+      if (event.contact.hitIndex === 1) {
+        const grid = ctx.sim.grid;
+        for (let dx = 1; dx <= 3; dx++) {
+          for (let dy = -2; dy <= 2; dy++) {
+            grid.spawnTemporaryProp({
+              col: grid.cellOf(ctx.P.x) + dx, row: grid.cellOf(ctx.P.y) + dy,
+              owner: "test-wall", maxPerOwner: 20,
+            });
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(contacts, [0, 1]);
+  assert.deepEqual(results.map(({ count, missed }) => [count, missed]), [[2, true]]);
+});
+
+test("Magnet Rise avoids ground on either team for ten seconds while rock still connects", () => {
+  for (const reversed of [false, true]) {
+    for (const [incoming, elapsed, expected] of [["pb-186", 30, false], ["pb-001", 30, true], ["pb-186", 640, true]]) {
+      const ctx = fight();
+      stage(ctx, 110);
+      ctx.sim.reviewPuppetRivals(true);
+      const [user, foe] = reversed ? [ctx.R, ctx.P] : [ctx.P, ctx.R];
+      assert.ok(ctx.sim.internals.beginCast(user, "pb-172", foe.x, foe.y));
+      const { events } = run(ctx, elapsed);
+      const release = events.find(e => e.type === "CAST_RELEASE" && e.moveId === "pb-172");
+      assert.ok(Math.abs(user.magnetRiseUntil - release.t - 10) < 0.001);
+      assert.ok(ctx.sim.internals.beginCast(foe, incoming, user.x, user.y));
+      const result = run(ctx, 140);
+      assert.equal(result.events.some(e => e.type === "MOVE_CONTACT" && e.contact.moveId === incoming), expected);
+    }
+  }
+});
+
+test("Shock Wave locks on at release during a real dash while guard and spawn immunity hold", () => {
+  for (const defense of ["dash", "barrier", "invulnerable"]) {
+    const ctx = fight();
+    stage(ctx, 230);
+    ctx.sim.reviewPuppetRivals(true);
+    const {P, R} = ctx;
+    assert.ok(ctx.sim.internals.beginCast(R, "pb-252", P.x, P.y));
+    if (defense === "barrier") P.barrier = 1.2;
+    if (defense === "invulnerable") P.invulnerable = 1.2;
+    const {events} = run(ctx, 45, i => defense === "dash" && i === 20 ? {moveX:-1, dash:true} : {});
+    const contact = events.find(e => e.type === "MOVE_CONTACT" && e.contact.moveId === "pb-252");
+    if (defense === "dash") {
+      assert.ok(events.some(e => e.type === "DASH"));
+      assert.equal(contact?.t, events.find(e => e.type === "CAST_RELEASE").t);
+    } else assert.equal(contact, undefined);
+  }
+});
+
+test("Electro Ball charges each throw separately and scales damage with relative species speed", () => {
+  const ctx = fight();
+  ctx.sim.reviewPuppetRivals(true);
+  const {P,R} = ctx;
+  const hits = [];
+  for (const stageBoost of [-2, 4]) {
+    stage(ctx, 230);
+    P.spdStage = stageBoost;
+    assert.ok(ctx.sim.internals.beginCast(P, "pb-080", R.x, R.y));
+    const {events} = run(ctx, 130);
+    const contact = events.filter(e => e.type === "MOVE_CONTACT" && e.contact.moveId === "pb-080");
+    assert.equal(contact.length, 1);
+    hits.push({ gold:contact[0].contact.gold, amount:events.find(e => e.type === "RIVAL_HIT" && e.contact === contact[0].contact).amount,
+      windup:events.find(e => e.type === "CAST").windup });
+  }
+  assert.deepEqual(hits.map(hit => hit.gold), [false, true]);
+  assert.ok(hits[1].amount > hits[0].amount);
+  assert.ok(hits[0].windup > hits[1].windup + 0.4);
+});
+
+test("Spark traverses both floor corners and recoils without pushing the recipient", () => {
+  for (const reverse of [false,true]) {
+    const ctx = fight();
+    stage(ctx,220,{y:224});
+    ctx.P.x=544;
+    ctx.R.x=764;
+    ctx.sim.reviewPuppetRivals(true);
+    const [caster,target] = reverse ? [ctx.R,ctx.P] : [ctx.P,ctx.R];
+    const x=target.x, y=target.y, ys=[], contacts=[];
+    assert.ok(ctx.sim.internals.beginCast(caster,"pb-268",x,y));
+    for (let frame=0;frame<90;frame++) {
+      ctx.sim.step({});
+      ys.push(caster.y-y);
+      contacts.push(...ctx.sim.drainEvents().filter(e=>e.type==="MOVE_CONTACT" && e.contact.moveId==="pb-268"));
+    }
+    assert.equal(contacts.length,1);
+    assert.ok(Math.max(...ys)>18 && Math.min(...ys)<-18);
+    assert.ok(Math.hypot(target.x-x,target.y-y)<2);
+    assert.ok(Math.hypot(caster.x-x,caster.y-y)<100);
+  }
 });

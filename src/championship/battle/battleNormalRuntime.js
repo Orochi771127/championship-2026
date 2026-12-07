@@ -4,10 +4,12 @@ import {normalBattleSpeedScalar,normalBattleTargetSelector,normalBattlePersonali
   updateNormalBattleGeometry,stepNormalBattlePosition,stepNormalBattleApproach,
   stepNormalBattleWait,stepNormalBattleLaunch,updateNormalBattleTeam,selectBattlePursuitTarget,
   stepBattlePursuit,finishBattleTargetedAction} from './battleNormalFlow.js';
+import {battleStyleOf} from '../contracts/productBattleStyle.js';
+import {actionInterrupted} from './battleTurnStates.js';
 import {getBattleCatalogRecord} from './battleCatalogs.js';
 import {buildMoveBucketsForCombatant} from './battleMoveBuckets.js';
 import {negativeStatusActionGate} from './battleStatus.js';
-import {BATTLE_AI_ADAPTATION_V1,stepBattleAiApproach,stepBattleAiLaunchPose} from './battleAiAdaptation.js';
+import {BATTLE_AI_ADAPTATION_V1,battleAiOpeningSkillTicks,choosePartnerRoleAction,choosePartnerRoleTarget,stepBattleAiApproach,stepBattleAiLaunchPose} from './battleAiAdaptation.js';
 import {battleAngleIndex} from './battleNativeMath.js';
 import {BATTLE_SPECIES_MOVEMENT} from '../../data/championship/battleCharacterProfiles.js';
 
@@ -45,6 +47,8 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
     m.writeU32(actors.address(slot),0x78+launchIndex*4,0);
     if(c.committedAction===action)c.committedAction=c.launchSlots.find(Boolean)??0;
   }
+  const styleOf = c => battleStyleOf({speciesId:c.speciesId, specialSkills:[c.source12C,c.source130]});
+  const aimingAt = (slots, target) => slots.filter(i => session.slots[i].currentHp > 0 && targetSlot(i) === target).length;
   function chooseOrdinary(slot){
     const c=session.slots[slot],bucket=buildMoveBucketsForCombatant(c).buckets[4],roll=session.rng.next(216);
     // Original reads the unused +C0 slot even when count is zero. Its stale
@@ -78,20 +82,36 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
         if(selectNormalBattleTarget(opposing,12,session.rng)===null)setState(c,13);
         return null;
       }
+      if (session.aiPolicy === BATTLE_AI_ADAPTATION_V1 && session.clock >= battleAiOpeningSkillTicks(c, session.aiPolicyBySlot?.[slot] === 'ORIGINAL')) {
+        const style = styleOf(c);
+        const teammates = team.slots.filter(i => i !== slot);
+        const available = opponents.filter(i => session.slots[i].currentHp > 0 && !actionInterrupted(session.slots[i]));
+        const enemy = choosePartnerRoleTarget(style, opponents[selected], available, session.slots, i => aimingAt(teammates,i));
+        selected = opponents.indexOf(enemy);
+      }
       return {targetSlot:opponents[selected],selector,allySlots:team.slots,targeted:{group2Guard:team.guard40,group4Guard:team.guard50,
         positiveEffectCode:c.field160,roster:team.slots.map((i,j)=>({currentHp:session.slots[i].currentHp,positiveEffectCode:session.slots[i].field160,
           metric44:team.metric44[j],metric54:team.metric54[j]}))}};
+    },
+    roleDecision(slot, selection, buckets, costs) {
+      if (session.aiPolicy !== BATTLE_AI_ADAPTATION_V1) return null;
+      const allies = selection.allySlots.map(i => session.slots[i]);
+      const enemies = teams[1-Math.floor(slot/3)].slots;
+      return choosePartnerRoleAction({style:styleOf(session.slots[slot]), actor:session.slots[slot],
+        allies, threats:selection.allySlots.map(i => aimingAt(enemies,i)), styles:allies.map(styleOf),
+        buckets, costs, clock:session.clock, personalityWired:session.aiPolicyBySlot?.[slot] === 'ORIGINAL'});
     },
     commitDecision(slot,decision,selection){
       const c=session.slots[slot],old=targetSlot(slot),next=selection.targetSlot;
       if(old>=0&&old!==next)session.slots[old].field1E=(session.slots[old].field1E-1)<<16>>16;
       session.slots[next].field1E=(session.slots[next].field1E+1)<<16>>16;
       m.writeU32(actors.address(slot),0x5c,actors.address(next));
+      if (decision.role) c.nextRoleChoice = session.clock + 180;
       c.pendingDecision=decision;
       if(decision.primaryQ12!==undefined){c.field184=decision.primaryQ12;c.field188=decision.secondaryQ12;}
       c.pendingTargetSlot=decision.target?.kind==='SELF'?slot:Number.isInteger(decision.target?.index)?selection.allySlots[decision.target.index]:next;
       setState(c,decision.state);
-      emit(slot,'SELECTED',{state:c.state,targetSlot:next,actionTarget:c.pendingTargetSlot,moveId:decision.action?.actionId??decision.actionId??null,decisionId:c.pendingDecisionId??null});
+      emit(slot,'SELECTED',{...(decision.role ? {role:decision.role} : {}),state:c.state,targetSlot:next,actionTarget:c.pendingTargetSlot,moveId:decision.action?.actionId??decision.actionId??null,decisionId:c.pendingDecisionId??null});
     },
     stepState(slot,gate){
       const c=session.slots[slot];

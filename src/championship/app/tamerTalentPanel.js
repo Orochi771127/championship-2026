@@ -1,3 +1,4 @@
+import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 // The tamer talent tree (OWNER_APPROVED_ADAPTATION 2026-11-17, TAMER_TALENTS_20261117), drawn as a tree
 // (TALENT_TREE_20261118, Owner 2026-11-18: 「樹狀圖…有圖片人家點一下會發亮這樣，然後按著才會顯示那個天賦的功能作用」
 // and 「太多字了太複雜了…直覺的系統」).
@@ -60,6 +61,36 @@ export function createTamerTalentPanel({ frame, learn, respec, doc = globalThis.
     if (node.keystone) return { name, effect: talentKeystoneText(node.id), note };
     // What it gives at the rank it has (one rank's worth before it is learned); the pips say how far it can go.
     return { name, effect: talentEffectText(node, Math.max(1, node.rank)), note };
+  }
+
+  function showNewRoutes(previousLine) {
+    const tree = root.querySelector(".cm-talents__tree");
+    if (!tree?.getBoundingClientRect || !doc.createElementNS) return;
+    const source = tree.querySelector('[data-lit="now"]');
+    if (!source) return;
+    const locked = new Set([...previousLine.nodes,...previousLine.keystones]
+      .filter(node => node.refusal === "TALENT_TIER_LOCKED").map(node => node.id));
+    const targets = [...tree.querySelectorAll('[data-state="ready"]')].filter(key => locked.has(key.dataset.learn));
+    if (!targets.length) return;
+    const bounds = tree.getBoundingClientRect();
+    const center = element => {
+      const box = element.getBoundingClientRect();
+      return [box.left-bounds.left+box.width/2,box.top-bounds.top+box.height/2];
+    };
+    const [sx,sy] = center(source);
+    const svg = svgElement("svg");
+    svg.setAttribute("class","cm-constellation-flow"); svg.setAttribute("aria-hidden","true");
+    for (const [index,target] of targets.entries()) {
+      // The shared point gate immediately below this tier is its prerequisite.
+      const gate = target.parentElement.nextElementSibling;
+      if (!gate?.classList.contains("cm-talents__gate")) continue;
+      const [gx,gy] = center(gate), [tx,ty] = center(target);
+      const path = doc.createElementNS(svg.namespaceURI,"path");
+      path.setAttribute("d",`M${sx} ${sy} H${gx} V${gy} V${ty} H${tx}`);
+      path.setAttribute("pathLength","1"); svg.append(path);
+      target.dataset.unlocked="now"; target.style.setProperty("--star-delay",`${400+index*85}ms`);
+    }
+    tree.prepend(svg);
   }
 
   function render() {
@@ -144,8 +175,12 @@ export function createTamerTalentPanel({ frame, learn, respec, doc = globalThis.
         const pips = el(doc, "span", "cm-talents__pips");
         for (let index = 0; index < node.max; index += 1) { const pip = el(doc, "i"); pip.dataset.on = String(index < node.rank); pips.append(pip); }
         key.append(pips);
+        if (state === "locked" || state === "soon") {
+          const lock = tamerEmblem("lock-rank", {size:14, doc});
+          if (lock) {lock.classList.add("cm-constellation-lock");key.append(lock);}
+        }
         // tap learns; a press held past TALENT_HOLD_MS reads instead, and its release does not learn
-        const release = () => { clearTimer(holdTimer); holdTimer = null; if (held && reading === node.id) read(null); };
+        const release = () => { clearTimer(holdTimer); holdTimer = null; };
         key.addEventListener("pointerdown", () => { held = false; clearTimer(holdTimer); holdTimer = setTimer(() => { held = true; read(node); requestArcadeFx(key, "open"); }, TALENT_HOLD_MS); });
         for (const type of ["pointerup", "pointerleave", "pointercancel"]) key.addEventListener(type, release);
         key.addEventListener("pointerenter", (event) => { if (event?.pointerType === "mouse") read(node); });
@@ -155,14 +190,16 @@ export function createTamerTalentPanel({ frame, learn, respec, doc = globalThis.
         key.addEventListener("click", () => {
           if (held) { held = false; return; }
           confirming = false;
-          if (state !== "ready" && state !== "lit-ready") { requestArcadeFx(key, "denied"); key.dataset.shake = "true"; read(node); return; }
+          if (state !== "ready" && state !== "lit-ready") { read(node); return; }
+          read(node);
+          if (!root.contains(key)) return;
           const result = learn?.(node.id);
           message = result?.ok ? "" : talentText(result?.reason ?? "SAVE_FAILED");
           if (result?.ok) justLit = node.id;
           render();
           justLit = null;
-          // the sparks fly from the node that was lit (the tree was redrawn, so from its new key)
-          if (result?.ok) requestArcadeFx(Array.from(root.querySelectorAll("button")).find((fresh) => fresh.dataset?.learn === node.id) ?? root, node.rank + 1 >= node.max ? "levelup" : "sparkle");
+          if(result?.ok) showNewRoutes(line);
+
         });
         return key;
       };

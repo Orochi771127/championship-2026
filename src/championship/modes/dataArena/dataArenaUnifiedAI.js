@@ -106,6 +106,7 @@ export function suddenDeathMultiplier(roundTime, totalSeconds) {
 /** Effective engagement reach (in world px) for a Data Arena move. */
 export function computeMoveReach(move) {
   if (!move) return 0;
+  if (move.soundCone || move.windCone) return move.range;
   if (move.type === "LUNGE") return (move.distance ?? 240) + 40;
   if (move.type === "NOVA") return (move.radius ?? 140) + 18;
   if (move.type === "BARRIER") return (move.radius ?? 76) + 220;
@@ -369,7 +370,7 @@ export function pickUnifiedMove({
       score *= 1.35;
     }
     if (move.type === "LUNGE" && dist > 180) score *= 0.55;
-    if (move.type === "NOVA" && dist > (move.radius ?? 140) + 20) score *= 0.5;
+    if (move.type === "NOVA" && !move.soundCone && !move.windCone && dist > (move.radius ?? 140) + 20) score *= 0.5;
     if (move.type === "ZONE" && Math.hypot(foe?.vx ?? 0, foe?.vy ?? 0) < 120) score *= 1.3;
     // Wave 2: Punish actively guarding/shielded foes with Guard-Break archetypes!
     if ((foe?.guardTimer > 0 || foe?.barrier > 0) && ["GUARD_BREAK_SLAM", "LEAP_SLAM", "GRAB_SLAM", "TELEKINESIS_SLAM"].includes(arch)) {

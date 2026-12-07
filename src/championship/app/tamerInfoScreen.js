@@ -198,7 +198,7 @@ export function tamerCompletionPercent(count,total){
  * @param {() => void} [options.onExit]
  */
 export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null,
-  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,renderOnline=null,onExit,landCells=null } = {}) {
+  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
   if (!root) throw new TypeError("Tamer Info requires a root element");
 
   root.replaceChildren();
@@ -207,9 +207,12 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
   root.dataset.originalScenes = TAMER_INFO_SCENES.join(",");
 
   const rank=Number.isInteger(tamerRank)?NATIVE_RAISING_LIFECYCLE_RULES.ranks[tamerRank]:null;
+  const capacityUsage = Number.isSafeInteger(ranchCapacity?.used) && ranchCapacity.used >= 0
+    && Number.isSafeInteger(ranchCapacity?.max) && ranchCapacity.max > 0
+    ? ranchCapacity : null;
   const values = {
     money: Number.isInteger(walletBits) ? Math.min(walletBits, TAMER_INFO_MONEY_CAP) : null,
-    have:rank?.capacity??null,
+    have:Number.isSafeInteger(ranchCapacity?.max)?ranchCapacity.max:rank?.capacity??null,
     // Owner 2026-11-04: with the product economy the cell count is the land bought with diamonds, not the rank.
     cage:Number.isInteger(landCells)?landCells:rank?slotCountForTamerRank(tamerRank):null,
     // The licence names the furthest natural stage at this rank under the product's growth rules.
@@ -237,7 +240,6 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     shell.append(card);
   }
   // Owner 2026-10-28: friends and the account panel open from the licence; the ROM field table below stays as it is.
-  // Owner 2026-10-29: the brag card joins them on top; the passport and community dock follow the table ("bottom").
   if (typeof renderOnline === "function") renderOnline(shell, "top");
 
   const table = element("dl", "cm-tamer-fields");
@@ -258,7 +260,14 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
       cell.dataset.state = "SOURCED";
       cell.dataset.source = field.source??'trainerName';
       const suffix=['title','guid','win'].includes(field.id)?' %':field.id==='have'?' G':'';
-      cell.textContent = field.id==='name'?String(value):uiText((field.digits ? padToWidth(value, field.digits) : String(value))+suffix);
+      if (field.id === "have" && capacityUsage) {
+        const {used,max} = capacityUsage;
+        const percent = Math.round(100 * used / max);
+        cell.dataset.source = "productRanchCapacity";
+        cell.textContent = uiText("{used} / {total} G ({percent}%)", {used,total:max,percent});
+      } else {
+        cell.textContent = field.id==='name'?String(value):uiText((field.digits ? padToWidth(value, field.digits) : String(value))+suffix);
+      }
     } else {
       // Drawn at the ROM's width so the screen keeps its shape, but never as a
       // number -- an unsourced counter must not read as a real total. The name,
@@ -292,7 +301,6 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
   footer.append(back);
 
   shell.append(table, rankUnlockPanel(Number.isInteger(tamerRank) ? tamerRank : 0), note);
-  if (typeof renderOnline === "function") renderOnline(shell, "bottom");
   shell.append(footer);
   root.append(shell);
 

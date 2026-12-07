@@ -1,0 +1,17 @@
+Tamer walking sprites and portraits (art:characters:tamer-townspeople-cc0:r1)
+
+Source: "Townspeople" asset pack by Screen Smith, part of the Openmon project
+(itch.io: https://screensmith.itch.io/pokemon-style-characters-townspeople), Townspeople.zip,
+downloaded 2026-11-30 through the free download.
+
+Licence, as stated on that page (checked 2026-12-06):
+  These sprites are released under a CC0 License. Use them however you want, no attribution needed.
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+AI disclosure, required by the author:
+  These sprites were generated with Retro Diffusion using a set of commissioned sprites as
+  training data. They are released under CC0 meaning no attribution is needed but you will
+  need to disclose they are AI generated.
+
+So: AI-generated third-party art, CC0. The game's credits must say the tamer sprites are AI generated.
+The files here are copied unchanged from the archive.

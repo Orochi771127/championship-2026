@@ -23,7 +23,7 @@ const EXPECTED_MASTERS = Object.freeze({
   35: Object.freeze({"speciesIndex": 35, "speciesId": "species-035", "displayCode": "GR02", "src": "assets/production/database-handpainted-r1-20261015/species-035.291db6a498c8bdbd.png", "width": 1536, "height": 1024, "sha256": "291db6a498c8bdbd5e5b2196c8f9a629ec44a1ba55674e103dc596e6827fe6d4", "styleBatch": "HANDPAINTED_R1_20261015", "name": "穿山甲"}),
   62: Object.freeze({"speciesIndex": 62, "speciesId": "species-062", "displayCode": "GR38", "src": "assets/production/database-handpainted-r1-20261015/species-062.ad0745c733532dc2.png", "width": 1254, "height": 1254, "sha256": "ad0745c733532dc288c5143194e9020e35cd071e74347e7a3851911db136e52d", "styleBatch": "HANDPAINTED_R1_20261015", "name": "小仙狐"}),
 
-  189: Object.freeze({"speciesIndex": 189, "speciesId": "species-189", "displayCode": "UL06", "src": "assets/production/database-handpainted-r1-20261015/species-189.8c9cac7746647500.png", "width": 1324, "height": 1188, "sha256": "8c9cac7746647500066880fbd869e188d1f3c83fb1ea3069c5e1d3ba8798ee64", "styleBatch": "HANDPAINTED_R1_20261015", "name": "戰暴龍"}),
+  189: Object.freeze({"speciesIndex": 189, "speciesId": "species-189", "displayCode": "UL06", "src": "assets/production/database-handpainted-r1-20261015/species-189.8c9cac7746647500.png", "width": 1324, "height": 1188, "sha256": "8c9cac7746647500066880fbd869e188d1f3c83fb1ea3069c5e1d3ba8798ee64", "styleBatch": "HANDPAINTED_R1_20261015", "name": "鋼爪王牌"}),
   9: Object.freeze({"speciesIndex":9,"speciesId":"species-009","displayCode":"B102","src":"assets/production/database-portraits-b1-20261014/B102.eb7c0e50feb53dc2.png","width":1323,"height":1189,"sha256":"eb7c0e50feb53dc2eb16a12f0457de8911318011aea08526fea2a184472a7f72","name":"叮噹豆"}),
   10: Object.freeze({"speciesIndex":10,"speciesId":"species-010","displayCode":"B103","src":"assets/production/database-portraits-b1-20261014/B103.db66d79eb40c3768.png","width":1312,"height":1199,"sha256":"db66d79eb40c3768b2addfa247c82d7ca2d749f5ba52d9c96778a5787cc53824","name":"星豆芽"}),
 
@@ -102,7 +102,7 @@ function assertMeasured(snapshot, species, size = null) {
   assert.equal(snapshot.art, 'ready'); assert.equal(snapshot.complete, true); assert.equal(snapshot.hidden, false);
   assert.deepEqual(snapshot.natural, [expected.width ?? 1254, expected.height ?? 1254]); assert.equal(snapshot.objectFit, 'contain');
   assert.deepEqual(snapshot.padding, [24, 24, 24, 24]);
-  if (species === 117) assert.equal(snapshot.title, '天馬獸');
+  if (species === 117) assert.equal(snapshot.title, '挑騎馬');
   if (expected.name) assert.equal(snapshot.title,expected.name,'Exact species name binding');
   assert.equal(snapshot.documentOverflow, false, 'Document-level horizontal overflow');
   assert.ok(snapshot.imageRect.width > 0 && snapshot.imageRect.height > 0);
@@ -414,14 +414,15 @@ async function main() {
     await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();
     const decline = page.locator('dialog[open] [data-action="decline"]');
     await decline.waitFor({ state: 'visible', timeout: 15000 }); await decline.click(); await decline.waitFor({ state: 'hidden' });
-    await page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]').waitFor({ state: 'visible' });
+    const systemButton=page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]:visible');
+    await require("./browser-qa-output.cjs").waitForRaisingControl(page,systemButton);
     const registration = () => page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('championshipModernSave:v1'));
       return { registeredSpecies: saved?.progression?.registeredSpecies ?? [], starter: saved?.creature?.speciesId ?? null };
     }); // Read-only observation of this disposable profile, never an imported save.
     evidence.registrationBefore = await registration();
     assert.deepEqual(evidence.registrationBefore.registeredSpecies,[],'Normal new game must not manufacture any registration');
-    await page.locator('button.cm-toolbar__cell[data-menu-id="SYSTEM"]').click();
+    await systemButton.click();
     await page.locator('.cm-toolbar :is(.cm-toolbar__menu:not([hidden]), .cm-toolbar__quick:not([hidden])) button[data-entry-id="database"]').click();
     await page.locator('#cm-root[data-active-screen="DATABASE"]').waitFor();
     await page.locator('.cm-vs2-database__stage').selectOption('');
@@ -648,7 +649,7 @@ async function selfTest() {
   assert.deepEqual(sizePlan(256, [24, 24, 24, 24]), { size: 256, width: 304, height: 304 });
   assert.throws(() => sizePlan(80, [24, 24, 24, 24])); assert.throws(() => sizePlan(128, [0, 0, 0, 0]));
   const fitFixture = silhouetteFixture;
-  const valid = { speciesIndex: 117, displayCode: 'MA58', rowState: 'UNDISCOVERED', title: '天馬獸', src: new URL(EXPECTED[117].src, PUBLIC_BASE).href,
+  const valid = { speciesIndex: 117, displayCode: 'MA58', rowState: 'UNDISCOVERED', title: '挑騎馬', src: new URL(EXPECTED[117].src, PUBLIC_BASE).href,
     art: 'ready', complete: true, hidden: false, natural: [EXPECTED[117].width, EXPECTED[117].height], objectFit: 'contain', padding: [24, 24, 24, 24], documentOverflow: false,
     ...fitFixture(117, 128, 128) };
   assertMeasured(valid, 117, 128);

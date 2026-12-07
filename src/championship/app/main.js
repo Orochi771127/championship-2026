@@ -1,6 +1,8 @@
+import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
 import { speciesTaxonomyForId } from '../contracts/speciesTaxonomy.js';
+import { arenaRivalCompletion } from '../contracts/productArenaProfile.js';
 import {huntThreeProductionRequest} from '../presentation/vs2/huntThree/manifestBindings.mjs';
 import { resolveFriendsPlaytestPolicy } from './friendsPlaytestPolicy.js';
 // Owner 2026-11-10: the friends mode is off on the public site and a hidden switch elsewhere (friendsPlaytestPolicy.js).
@@ -83,9 +85,6 @@ import { createTamerInfoView } from "./tamerInfoScreen.js";
 import { createOpeningPresentation } from './openingPresentation.js';
 import { createOpeningFilm } from './openingFilm.js';
 import { lookupSpeciesIdentity } from "./phase1ProductCreatures.js";
-// The cartridge's own Japanese species names, recovered from txt_list_txt.dat
-// at species index + 33. See scripts/build-species-names.py.
-import speciesNames from "../../data/championship/catalogs/species-names.r1.json" with { type: "json" };
 import { TOOLBAR_MODES, createChampionshipToolbar } from "./championshipToolbar.js";
 import {
   createRuntimeMapArtFieldLoader,
@@ -212,9 +211,12 @@ const mountBattleVfxThreeOverlay = async (options) =>
   (await import("../presentation/vs5/createBattleVfxThreeOverlay.js")).mountBattleVfxThreeOverlay(options);
 // The mode prism settles on the app's one Pixi ticker, never a loop of its own.
 // Owner 2026-11-16 (P3): the prism shows three pillars — 征途, 錦標賽, 連線 — that hold the original modes.
+// World map survival (Owner 2026-11-30): public since 2026-12-06 (Owner: 好); ?worldMap=0 hides its prism face for QA.
+const worldMapEntryEnabled = () => { try { return new URLSearchParams(location.search).get("worldMap") !== "0"; } catch { return true; } };
 const mountBattleSelectThreePresentation = async (options) => {
   const prism = await import("../presentation/vs5/createBattleSelectThreePresentation.js");
-  return prism.mountBattleSelectThreePresentation({ ...options, faces: prism.BATTLE_HUB_FACES, ticker: pixiStage?.app?.ticker ?? null });
+  const faces = worldMapEntryEnabled() ? [...prism.BATTLE_HUB_FACES, prism.BATTLE_WORLD_FACE] : prism.BATTLE_HUB_FACES;
+  return prism.mountBattleSelectThreePresentation({ ...options, faces, ticker: pixiStage?.app?.ticker ?? null });
 };
 const mountGateSelectThreePresentation = async (options) =>
   (await import("../presentation/vs2/createGateSelectThreePresentation.js")).mountGateSelectThreePresentation(options);
@@ -267,6 +269,9 @@ const loadBattleRuntime = async () => {
   const team = list => { const plans = (list ?? []).map(planOf); while (plans.length < 3) plans.push(null); return plans; };
   // Cyber Gachapon: an owned partner's metal bloodline badge rides its battle plate.
   return options => create({ aiPolicy: BATTLE_AI_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
+    // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
+    getStar: id => app?.getPartnerStar?.(id),
+    getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -357,6 +362,8 @@ const ARENA_HAZARDS_REVIEW = ["localhost", "127.0.0.1", "[::1]", "::1"].includes
 // Loopback review QA for arena hazards: heat/water/place at a slot and read the
 // hazard snapshot. Bound where a Free/Practice runtime is prepared.
 // The hazard layer loads only for that review, so public builds never carry it.
+// Loopback grade review (?gradeQa): the last ranch Three scene, for its grade-aura readout.
+let gradeQaRanchScene=null;
 const loadArenaHazards = async () => ARENA_HAZARDS_REVIEW
   ? (await importLocalReviewModule("../battle/battleArenaHazards.js")).createBattleArenaHazards : null;
 function exposeArenaHazardsQa(runtime) {
@@ -367,7 +374,8 @@ function exposeArenaHazardsQa(runtime) {
 }
 // Free and Practice battles run the original personality wiring (2026-10-05):
 // personality picks the target selector and temper threshold, the team policy
-// picks the AI profile. Every other mode keeps the baseline. ?battlePolicy=baseline
+// picks the AI profile. Since 2026-12-01 (BATTLE_PERSONALITY_20261201) title and
+// password matches run it too; the link battle keeps the baseline (both ends must agree). ?battlePolicy=baseline
 // returns these two modes to the baseline so the two can be compared.
 const FREE_PRACTICE_PERSONALITY_POLICY =
   new URLSearchParams(globalThis.location?.search ?? "").get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
@@ -1124,7 +1132,8 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const field=ranchThreeField(manifest,plan,{pitch:RANCH_VIEW_PITCH});
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
-          getBloodline:id=>app.getPartnerBloodline?.(id)??null});
+          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
+        gradeQaRanchScene=threeScene;
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
           getDiagnostics:()=>({assetId:'art:cage:three-20261021',three:threeScene.getDiagnostics()}),
@@ -1892,7 +1901,7 @@ async function mountBattleSelect() {
         styleChip:battleStyleChip(entry?.battleStyle),
         badges:entry?.speciesId?taxonomyBadgeRow(speciesTaxonomyForId(entry.speciesId)):null};},
     getPracticeSelection:async()=>({candidates:await app.getBattlePartyCandidates(null)}),
-    setBattleTactic:(instanceId,tactic)=>app.setBattleTactic(instanceId,tactic),
+
     getPasswordSelection:async()=>({maxLength:PRODUCT_BATTLE_CODE_MAX_LENGTH,candidates:await app.getPasswordTeamCandidates(),
       createPassword:instanceIds=>app.createTeamPassword(instanceIds)}),
     getLinkSelection:async()=>({
@@ -1928,6 +1937,7 @@ async function mountBattleSelect() {
     onOpenChampionship() { app.openChampionship(); },
     onOpenDataArena: enterDataArena,
     onOpenJourney: (prefill = null) => void openJourney(prefill),
+    onOpenWorldMap: worldMapEntryEnabled() ? () => void enterWorldMap() : null,
     onGoHunt: () => { if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); expeditionSource?.intents.openGate(); },
     async onEnter(recordIndex,playerInstanceIds,mode,selectedArena=null) {
       // Battle simulation uses this existing Application's ticker. Do not
@@ -1957,7 +1967,8 @@ async function mountBattleSelect() {
       }
       if(mode==='PASSWORD_BATTLE'){
         const party=await app.preparePasswordBattle(playerInstanceIds);if(!party.ok)return party;
-        const prepared=(await loadBattleRuntime())({mode:4,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],rng:party.rngPreparation.rng});
+        const prepared=(await loadBattleRuntime())({mode:4,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],rng:party.rngPreparation.rng,
+          personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY});
         try{
           prepared.choosePasswordBattle({arenaIndex:party.arenaIndex});prepared.startMatch();
           const attemptId=`battle:${app.getBattleEconomyState().nextSequence}`;
@@ -1978,7 +1989,10 @@ async function mountBattleSelect() {
       const party=await app.prepareBattleParty(recordIndex,playerInstanceIds,{sync:{capped:true}});
       if(!party.ok)return party;
       const rngPreparation=app.prepareBattleRng();
-      const prepared = (await loadBattleRuntime())({ schedule: app.getBattleSchedule(), mode:1, battleType:0,playerIndividuals:party.individuals,rng:rngPreparation.rng });
+      // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」): title matches run the original personality
+      // wiring too (target selector and temper by personality, the AI profile by plan or personality), like Free/Practice.
+      const prepared = (await loadBattleRuntime())({ schedule: app.getBattleSchedule(), mode:1, battleType:0,playerIndividuals:party.individuals,rng:rngPreparation.rng,
+        personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY });
       try {
         prepared.chooseMatch(recordIndex);
         // Build before charging. startMatch creates the session but never ticks
@@ -2050,10 +2064,10 @@ async function openJourney(prefill = null) {
         frame: () => app.getTacticPractice(),
         start: (id) => app.startTacticPractice(id),
         end: () => app.endTacticPractice(),
-        tacticOf: (id) => app.getBattleTactic(id),
+
         tendencyOf: (id) => app.getPartnerTrainingTendency?.(id) ?? null,
         tpOf: (id) => app.getTacticPracticeTp(id),
-        setTactic: (id, value) => app.setBattleTactic(id, value),
+
         challenge: () => startSparBout(),
         text: tacticRecordText,
         foeKey: tacticPracticeFoeKey,
@@ -2926,7 +2940,7 @@ async function mountCurrentScreen() {
         if (result.ok) autosave?.request('rename');
         return result.ok ? { ...result, entries: projectRoster() } : result;
       },
-      // UNIFIED_MOVES_20261118: learn a Data Arena move for the auto battle (local battles only).
+      // Pre-update saves may have a local-battle extra move to inspect or unequip.
       arenaMoves: typeof app.getArenaMoveLearning === 'function' ? {
         get: instanceId => app.getArenaMoveLearning(instanceId),
         learn(instanceId, moveId) { const result = app.learnArenaMove(instanceId, moveId); if (result.ok) autosave?.request('arena-move'); return result; }
@@ -3025,6 +3039,7 @@ async function mountCurrentScreen() {
         titleCount:app.getBattleBadges().filter(id=>id>=0&&id<61).length,
         // Owner 2026-11-04: the cage field shows the land opened with diamonds (product economy).
         landCells:app.getCageEditFrame?.()?.land?.capacity??null,
+        ranchCapacity:app.getRanchCapacity?.()??null,
         registeredCount:app.getDatabaseFrame().registeredCount,
         battleRecord:app.getTitleProgress().record??null,
         tamerRank: app.getTamerRank?.() ?? null,
@@ -3213,6 +3228,16 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
     globalThis.__championshipGachaQa = { grantTickets: (amount) => app.grantGachaTickets(amount, 'QA'), frame: () => app.getCyberGachaFrame() };
+  // Loopback review only (?ranchCrowdQa, RANCH_CROWD_20261206): every partner's state and position, so a crowded
+  // ranch can be checked for partners that stop walking. Public hosts never bind it.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("ranchCrowdQa"))
+    globalThis.__championshipRanchCrowdQa = { actors: () => app.getRaisingInstances().map((entry) => {
+      const actor = app.getRaisingActorFrame(entry.instanceId);
+      return actor ? { id: entry.instanceId, state: actor.state, mode: actor.mode, positionQ12: actor.positionQ12 ? [...actor.positionQ12] : null } : null;
+    }).filter(Boolean) };
+  // Loopback review only (?gradeQa): read a partner's grade, so the S/UR aura can be checked.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gradeQa"))
+    globalThis.__championshipGradeQa = { grade: (id) => app.getPartnerGrade?.(id) ?? null, starLights:()=>gradeQaRanchScene?.getDiagnostics?.()?.starLights??[], ranch: () => gradeQaRanchScene?.getDiagnostics?.()?.gradeAuras ?? null };
   // Loopback review only (?syncQa): crystal points and feeding, so the level-up panel can be checked.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("syncQa"))
     globalThis.__championshipSyncQa = { grant: (n) => app.grantSyncCrystals(n), feed: (id, n) => app.feedSyncCrystals(id, n), level: (id) => app.getSyncLevel(id), partners: () => app.getBattlePartyCandidates(null),
@@ -3278,6 +3303,7 @@ function openBackpack({ tab = 'supplies', partnerId = null } = {}) {
     tab, partnerId,
     intents: {
       buySupply: (id, quantity) => app.buySupply(id, quantity),
+      useSupernovaAlloy:(id,star)=>app.useSupernovaAlloy(id,star),
       useSupply: (id, instanceId) => app.useSupply(id, instanceId),
       unequipSupply: (id, instanceId) => app.unequipSupply(id, instanceId),
       useItem: (itemId, instanceId, options) => app.gachaUseItem(itemId, instanceId, options),
@@ -3479,9 +3505,6 @@ async function returnToTitle(source = 'save-and-quit') {
 function projectRoster() {
   const snapshot = app.getSnapshot();
   if (!snapshot) return [];
-  const NAME_BY_INDEX = projectRoster.speciesNameIndex ??= new Map(
-    speciesNames.records.map((record) => [record.recordIndex, record.name])
-  );
   const build = ({ instanceId, displayName, speciesId, profile, source }) => {
     const identity = lookupSpeciesIdentity(productEntities, speciesId);
     return {
@@ -3509,7 +3532,7 @@ function projectRoster() {
       identity: identity && {
         ...identity,
         // Eggs (0..7) and the four past the run carry no name; absent, not blank.
-        speciesName: speciesName(identity.recordIndex, NAME_BY_INDEX.get(identity.recordIndex) ?? null),
+        speciesName: speciesName(identity.recordIndex, null),
         familyOrdinal: identity.familyBits === 0 ? null : 32-Math.clz32((identity.familyBits & -identity.familyBits)>>>0)
       }
     };
@@ -4308,17 +4331,10 @@ function onlineLobbies() {
   });
 }
 // Tamer Info's product blocks (Owner 2026-10-28/29): above the ROM field table the
-// brag card and the friends / account keys; below it the passport and the dock.
+// brag card and the friends / account keys. The full passport lives in Settings.
 let tamerOnlineDisposers = [];
 function disposeTamerOnline() { for (const dispose of tamerOnlineDisposers.splice(0)) { try { dispose(); } catch { /* already gone */ } } }
-function renderTamerOnline(shell, slot = 'top') {
-  if (slot === 'bottom') {
-    // Showing Tamer Info never signs in to a configured cloud; a passport button does.
-    const panel = createPassportPanel(); panel.mount(shell, { eager: false });
-    const dock = createSocialLinkDock({ variant: 'full' }); shell.append(dock.element);
-    tamerOnlineDisposers.push(() => panel.dispose(), () => dock.dispose());
-    return;
-  }
+function renderTamerOnline(shell) {
   disposeTamerOnline();
   shell.append(bragButton(button => openTamerBragCard({ trigger: button })));
   const row = document.createElement('div'); row.className = 'cm-tamer-online';
@@ -4336,6 +4352,17 @@ function renderTamerOnline(shell, slot = 'top') {
     const open = panel.element.hidden; panel.render(); panel.element.hidden = !open; talents.setAttribute('aria-expanded', String(open));
     if (open) panel.element.scrollIntoView?.({ block: 'start' });
   });
+  const glyphs = [
+    [friends, 'M3 5h18v14H3z M6 14c1-3 5-3 6 0 M8 9h2 M14 9h4 M14 13h4'],
+    [account, 'M6 15a4 4 0 0 1-1-8 6 6 0 0 1 11-1 4 4 0 0 1 4 7 M6 16h10l-3-3 M18 20H8l3 3'],
+    [talents, 'M4 17l6-7 5 2 5-7 M10 6v8 M6 10h8 M18 5h4 M20 3v4']
+  ];
+  for (const [button, shape] of glyphs) {
+    const icon = svgElement('svg');
+    icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true');
+    const stroke = document.createElementNS(icon.namespaceURI,'path');
+    stroke.setAttribute('d',shape); icon.append(stroke); button.prepend(icon);
+  }
   row.append(talents); shell.append(panel.element);
   tamerOnlineDisposers.push(() => panel.dispose());
 }
@@ -4466,6 +4493,55 @@ function relabelChrome() {
 // ---- Data Arena entry (OWNER_APPROVED_ADAPTATION 2026-10-15) ----------------
 // Battle owns the entry; the existing arena temporarily borrows the shared
 // stage. Its close callback restores the same menu and its keyboard focus.
+/** The world map survival mode over the battle menu, like the Data Arena (worldMap/worldMapSession.js). */
+let worldMapSession = null;
+async function enterWorldMap() {
+  if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
+  worldMapSession = "OPENING";
+  stopRanchTitlePreload();
+  clockDriver?.setActive(false);
+  root.inert = true;
+  const restore = () => {
+    worldMapSession = null;
+    root.hidden = false; root.inert = false;
+    clockDriver?.setActive(true);
+    if (app) recordSessionScreenMounted(app.getScreen());
+    syncMusic();
+  };
+  try {
+    const [{ openWorldMap }, { worldTripPayout }, PIXI, names] = await Promise.all([import("../worldMap/worldMapSession.js"), import("../worldMap/worldExtraction.js"), loadPixiModule(),
+      import("../worldMap/worldLayoutPlanner.js").then(module => new Map(module.ZONES.map(zone => [zone.mapId, zone.name])))]);
+    const speciesKey = id => String(id ?? "").replace(/^championship:creature:/, "");
+    worldMapSession = await openWorldMap({
+      PIXI,
+      // ?worldSoak=1 (QA): the phone check runs ten zones by itself and shows a table (worldSoak.js).
+      soak: (() => { try { return new URLSearchParams(location.search).get("worldSoak") === "1"; } catch { return false; } })(),
+      ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
+      candidates: () => app.getRaisingInstances().map(entry => ({ instanceId: entry.instanceId, speciesId: speciesKey(entry.speciesId),
+        name: entry.displayName || (juicySpeciesIndex(entry.speciesId) === null ? speciesKey(entry.speciesId) : speciesName(juicySpeciesIndex(entry.speciesId))) })),
+      profileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
+      // Sync Level and mood, counted once each (the core-loop contract); a learned burst form, or none.
+      powerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
+      burstOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
+      tamerAvatar: app.getTamerAvatar?.()?.walk ?? null,
+      zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
+      // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
+      // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
+      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null }),
+      onTripEnd: ({ summary, visited, danger, instanceId, tripId }) => {
+        const paid = app.settleWorldSurvivalTrip({ instanceId, payout: worldTripPayout(summary), visited, danger, tripId });
+        if (paid.ok) autosave.request(); else console.warn('WORLD_MAP_SETTLE_FAILED', paid.reason);
+        return paid;
+      },
+      onExit: restore
+    });
+    root.hidden = true;
+  } catch (error) {
+    console.warn("WORLD_MAP_OPEN_FAILED", error);
+    restore();
+  }
+}
+
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
@@ -4504,6 +4580,9 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       progress: app.getDataArenaProgress?.() ?? null,
       // Awakening raising (2026-11-02): a relay entry from the ranch bursts into the form its partner learned.
       burstPlanOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
+      // Grade aura (Owner 2026-12-01): S gold, UR rainbow on the player's own partner.
+      starOf: id=>app.getPartnerStar(id),
+      gradeOf: (instanceId) => app.getPartnerGrade?.(instanceId)?.grade ?? null,
       // Sync Level (Owner 2026-11-09): ranch partners fight at their level and earn Sync EXP.
       // Mood (Owner 2026-11-16) rides on the same multiplier: +-4 % at most.
       syncPowerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
@@ -4511,6 +4590,12 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaSpeedOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId)?.speed ?? 1,
       // ...and its whole 3v3 profile (life, energy, melee, guard, ranged, speed; stage included).
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
+      // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
+      rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
+      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
+      personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
+      tamerRankOf: () => app.getTamerRank?.() ?? 0,
+      aiDifficultyParam: arenaParams.get("arenaAi"),
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },

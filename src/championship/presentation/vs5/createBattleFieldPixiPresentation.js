@@ -63,7 +63,7 @@ import {createBm03GroundShadows} from '../bm03GroundShadows.js';
 import {createBattleContactShadows,battleContactEllipse,drawBattleContactFallback} from './battleContactShadows.js';
 import {createBattleCastShadows,battleArenaTint,battleIdleBreath} from './battleArenaLight.js';
 import {stepFacingTurn} from '../grounding/facingTurn.js';
-import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets} from '../battleFx/battleFxCamera.js';
+import {createBattleFxCamera,clampBattleCameraToMap,battleFxFreezePace,battleFxApproach,createBattleFxSteadyInsets,battleFxReferenceSubject} from '../battleFx/battleFxCamera.js';
 import {createAutoMoveAtlas} from '../battleFx/autoMoveAtlas.js';
 import {createBattleFxEventTracker} from '../battleFx/battleFxEvents.js';
 import {createBattleFxLayer, battleFxStasisTint} from '../battleFx/battleFxLayer.js';
@@ -71,6 +71,8 @@ import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
+import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
+import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
   letterbox: 0x072f5e,
@@ -340,6 +342,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const slotInfos = new Map();
   let pendingDtMs = 0;
   let layoutDtMs = 0;
+  // Grade aura clock (S gold / UR rainbow breathe and turn on it).
+  let gradeAuraMs = 0;
   const motionEvents = [];
   let lastStandProjection = null;
   let lastCamera = null;
@@ -374,6 +378,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const nativeFrameMs = 1000 * 560190 / 33513982;
   let lastViewport = { width: 0, height: 0 };
   const actors = new Map();
+  const starLights = createStarBacklights(stage.PIXI);
   let focusPlacement = null;
   let fieldPlacement = null;
   // The followed prelude zoom (1 = level) and the stand it closes on.
@@ -420,6 +425,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
+        entry.starLight?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(combatant.slot);
         actors.delete(combatant.slot);
         entry = null;
@@ -443,7 +449,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
         specialPrelude:Boolean(focus)});
       if (motion?.geometry.blank) {
-        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;
+        sprite.visible=false;if(entry.flashSprite)entry.flashSprite.visible=false;if(entry.statusGlow)entry.statusGlow.visible=false;entry.gradeAura?.hide();if(entry.starLight)entry.starLight.visible=false;
         if(statusFx&&(statusQa[combatant.slot]||combatant.status?.code)){statusFx.hide(combatant.slot);statusShown.add(combatant.slot);}
         rendered.add(combatant.slot);continue;
       }
@@ -522,6 +528,12 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         const bodyW = Math.max(8, (based ? (motion.baseBounds[2] - motion.baseBounds[0]) * packedScale / resolution : trim.width) * scale);
         const cue = burstShell.update(combatant.slot, {x, y:y - lift - bodyH / 2, width:bodyW, height:bodyH, zIndex:y + 0.5, burst:combatant.burst, color:combatant.bloodline?.color ?? GACHA_BLOODLINES[combatant.burst?.bloodline]?.color ?? null});
         if (cue === 'BURST') director?.shake?.(0.7);
+        // Tier-2 halo descent (BURST_TIER2_HALO_20261130): a rising chime per landed ring, a whoosh for the pillar.
+        else if (cue) {
+          impactAudio?.playBurstHalo?.(cue.startsWith('RING:') ? Number(cue.slice(5)) : 'pillar');
+          // A light bump as each hoop lands, a little more for the pillar.
+          director?.shake?.(cue === 'PILLAR' ? 0.3 : 0.12);
+        }
         shellSlots.add(combatant.slot);
       }
       // Down remains a session fact; original effect/return-to-idle timing is separate.
@@ -582,6 +594,17 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
           left:x-bodyWidth/2, right:x+bodyWidth/2, bottom:y, spread:entry.spreadX});
+        // Grade look (Owner 2026-12-01): an owned S partner's gold foil, a UR partner's prism foil, and a ring at its feet.
+        if(combatant.star===5 && !combatant.down && sprite.visible){
+          if(!entry.starLight) entry.starLight=starLights.add(actorLayer,actorLayer.getChildIndex(sprite));
+          if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
+          entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
+          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,combatant.grade==='UR',
+            (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');
+        } else if(entry.starLight) entry.starLight.visible=false;
+        const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
+        if (auraLook && !entry.gradeAura) entry.gradeAura = createPixiGradeAura(stage.PIXI, actorLayer, {label:'battle grade look', renderer:stage.app.renderer});
+        entry.gradeAura?.sync(auraLook, sprite, {x, y, width:bodyWidth}, {zIndex:sprite.zIndex, alpha:sprite.alpha, texel:2});
         // Status ailment: the loop round the body, then the body's own tint and glow.
         const statusCode = statusQa[combatant.slot] || (combatant.status?.code ?? 0);
         if (statusFx && statusCode && !held) {
@@ -695,6 +718,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     const dtMs = pendingDtMs;
     pendingDtMs = 0;
     layoutDtMs = dtMs;
+    gradeAuraMs += dtMs;
 
     letterbox.clear();
     graphic.clear();
@@ -727,7 +751,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     if (fxLayer && fieldArt) {
       const events = [...tracker.consume(view), ...motionEvents, ...moveQaEvents(view, dtMs)];
       camera = director.update({dtMs, viewport:{width:rect.width, height:rect.height}, art:artRect,
-        subjects:[...slotInfos.values()], points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
+        subjects:[...slotInfos.values()].map(s => battleFxReferenceSubject(s, nativeScale)), points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
       autoMoveAtlas.update(view, artRect, nativeScale, dtMs, events, slotInfos);
       fxContext = {autoMoveAtlas, artRect, canvasRect, nativeScale, localTeam, opening:view.opening, viewport:{width:rect.width, height:rect.height}, insets,
         slotInfo:slot => slotInfos.get(slot) ?? null,
@@ -880,6 +904,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         entry.actor.sprite.destroy();
         entry.flashSprite?.destroy();
         entry.statusGlow?.destroy();
+        entry.starLight?.destroy();entry.gradeAura?.destroy();
         statusFx?.retire(slot);
       }
       actors.clear();
@@ -963,7 +988,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const shadowDisposal=groundShadows?.dispose();
       contactShadows?.dispose();
       castShadows?.dispose();
+      for (const entry of actors.values()) entry.gradeAura?.destroy();
       scene.destroy({ children: true });
+      starLights.dispose();
       actors.clear();
       disposal=Promise.allSettled([...(ownsInputs
         ?[fieldArt?.dispose(),characterRoster?.dispose(),effectArt?.dispose()]:[]),shadowDisposal]);

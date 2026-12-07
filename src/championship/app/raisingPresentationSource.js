@@ -10,7 +10,7 @@ import toolbarContract from "../../../docs/contracts/championship/CHAMPIONSHIP_T
 import { projectWorldClockDisplay } from "../time/championshipWorldClock.js";
 import { getCageDefinition } from "../cage/productCageCatalog.js";
 import { raisingDisplayName, cageName } from "../text/zhHant.js";
-import {nativeHuntToolSpecies} from '../hunt/capture/nativeHuntToolRules.js';
+import {isKnownSpeciesIndex,productPartnerG} from '../contracts/productSpeciesData.js';
 
 export const RAISING_PRESENTATION_CONTRACT_VERSION = "INT_RH2_RUNTIME_PRESENTATION_CONTRACT/v1";
 
@@ -241,7 +241,8 @@ export function createRaisingPresentationSource(app) {
         // Awakening raising: {form, tier, percent, glow, ready} while a form is still to learn.
         awakening: awakeningSigns[member.creatureId] ?? null,
         displayCapacityG: /^championship:creature:species-\d{3}$/.test(member.speciesId)
-          ? nativeHuntToolSpecies(Number(member.speciesId.slice(-3))).displayCapacityG : null,
+          && isKnownSpeciesIndex(Number(member.speciesId.slice(-3)))
+          ? productPartnerG(Number(member.speciesId.slice(-3))) : null,
         nativeCageDefinition: app.getRaisingActorFrame?.(member.creatureId)?.cageDefinitionIndex ?? null,
         nativeCageMapDefinition: app.getRaisingActorFrame?.(member.creatureId)?.cageMapDefinitionIndex ?? null,
         nativeCageName: (()=>{const frame=app.getRaisingActorFrame?.(member.creatureId),definition=frame?.cageMapDefinitionIndex??frame?.cageDefinitionIndex;

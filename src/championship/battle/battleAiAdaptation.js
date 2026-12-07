@@ -123,10 +123,22 @@ export function stepBattleAiLaunchPose(c, h, memo) {
 // asset waits, hitstop and exclusive presentations. 300 ticks is the first
 // tick at/after five seconds at the established 33513982/560190 Hz cadence.
 export const BATTLE_AI_OPENING_SKILL_TICKS = Math.ceil(5 * 33513982 / 560190);
+// BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, 「差異也要明顯」): under the original
+// personality wiring (+0x18 set) a cautious personality waits longer before that first skill - 膽小 6 s, 悠閒 / 冷靜
+// 8 s; the rest keep the five seconds. Never earlier than five: a first skill at 2-4 s left the battle's 3D effects
+// unrendered for about 40 s in the full-map gate (the effects are still loading), so no personality may undercut it.
+// Only when it is willing to spend; never energy, cost or damage.
+export const BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY = Object.freeze([5, 5, 5, 8, 5, 8, 5, 6]);
+const ticksOf = (seconds) => Math.ceil(seconds * 33513982 / 560190);
+/** The opening-skill wait of a combatant, in battle ticks. */
+export function battleAiOpeningSkillTicks(combatant, personalityWired = false) {
+  const s = BATTLE_AI_OPENING_SKILL_SECONDS_BY_PERSONALITY[combatant?.field18];
+  return personalityWired && Number.isFinite(s) ? Math.max(BATTLE_AI_OPENING_SKILL_TICKS, ticksOf(s)) : BATTLE_AI_OPENING_SKILL_TICKS;
+}
 
 /** Called only at the existing legal decision gate, never from a new timer. */
-export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng}) {
-  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < BATTLE_AI_OPENING_SKILL_TICKS
+export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, buckets, rng, personalityWired = false}) {
+  if (policy !== BATTLE_AI_ADAPTATION_V1 || launched || clock < battleAiOpeningSkillTicks(combatant, personalityWired)
     || combatant.statusCode || combatant.pendingField24 > 0 || combatant.currentHp <= 0) return null;
   // A willingness-to-spend adaptation, NOT extra energy. Native initialization
   // still rechecks and charges the exact cost and owns target/range/locks/hits.
@@ -138,4 +150,68 @@ export function chooseBattleAiOpeningSkill({policy, clock, launched, combatant, 
   const {state, action} = choices[roll % choices.length];
   return {decision:'ACTION', state, action, roll, reserve:combatant.metricLimit,
     evidence:'OWNER_APPROVED_OPENING_SKILL_2026_10_22'};
+}
+
+
+// Local auto-battle roles choose among actions the individual already owns.
+// State, range, timing, TP debit and contact remain with the normal battle runtime.
+export function choosePartnerRoleAction({style, actor, allies, threats, styles, buckets, costs, clock, personalityWired}) {
+  if (!style || actor.statusCode || actor.pendingField24 > 0 || actor.currentHp <= 0 ||
+      clock < battleAiOpeningSkillTicks(actor, personalityWired) || clock < (actor.nextRoleChoice ?? 0)) return null;
+
+  const skills = [actor.source12C, actor.source130].filter(id => Number.isFinite(costs[id]) && costs[id] <= actor.metricLimit);
+  const ratio = c => c.currentHp / Math.max(1, c.maxHp);
+  const living = allies.map((c, index) => ({c, index})).filter(({c}) => c.currentHp > 0 && !(c.flags9A & 2));
+  const aid = (id, index) => ({decision:'TARGETED_ACTION', state:7, actionId:id, target:{index}, role:style});
+  const attack = (state, action) => action ? {decision:'ACTION', state, action, role:style} : null;
+  const ordinary = () => attack(4, buckets[4][0]);
+  if (style === 'SUPPORT') {
+    const wounded = living.filter(({c}) => ratio(c) <= 0.68).sort((a,b) => ratio(a.c) - ratio(b.c));
+    if (wounded.length) {
+      const heals = skills.filter(id => id >= 2 && id <= 7);
+      const group = heals.filter(id => id >= 5).sort((a,b) => a-b);
+      const single = heals.filter(id => id <= 4).sort((a,b) => a-b);
+      const id = (wounded.length > 1 ? group.at(-1) : single.at(-1)) ?? heals.at(-1);
+      if (id) return aid(id, wounded[0].index);
+    }
+    // A partner with a recovery skill needs its TP when it goes down.
+    if (skills.some(id => id === 28 || id === 29) || skills.some(id => id >= 2 && id <= 7)) return ordinary();
+  }
+  if (style === 'DEFENSE' || style === 'SPEED') {
+    const guard = style === 'DEFENSE';
+    const id = skills.find(id => guard ? id === 12 || id === 13 : id === 14 || id === 15);
+    const candidates = living.filter(({c,index}) => !c.field160 &&
+      (guard ? threats[index] > 0 || ratio(c) < 0.75 : ['ATTACK','SKILL'].includes(styles[index])));
+    const priority = ({c,index}) => guard ? threats[index] + 1 - ratio(c) : (styles[index] === 'ATTACK' ? 2 : 1) + ratio(c);
+    candidates.sort((a,b) => priority(b) - priority(a));
+    if (id && candidates.length) return aid(id,candidates[0].index);
+  }
+  if (style === 'ATTACK') return ordinary();
+  if (style === 'SKILL') {
+    const ready = [5,6].flatMap(state => buckets[state].filter(a => a.costField48 <= actor.metricLimit).map(action => ({state,action})));
+    const low = actor.metricLimit * 3 < actor.metricBase;
+    ready.sort((a,b) => (low ? a.action.costField48 - b.action.costField48 : 0) || b.action.power - a.action.power);
+    if (ready.length) return attack(ready[0].state,ready[0].action);
+  }
+  return null;
+}
+
+
+/** The original recovery handler spends this partner's TP if it gets back up. */
+export function preserveRecoveryBudget(decision, actor, buckets, costs) {
+  const spend = decision.action?.costField48 ?? 0;
+  if (!spend || !buckets[4]?.length) return decision;
+  const recovery = [actor.source12C, actor.source130].find(id => (id === 28 || id === 29) && costs[id] <= actor.metricLimit);
+  if (!recovery || actor.metricLimit - spend >= costs[recovery]) return decision;
+  return {decision:'ACTION', state:4, action:buckets[4][0], role:'SUPPORT'};
+}
+
+
+/** Keep the personality's target on ties. Only a living, targetable opponent can replace it. */
+export function choosePartnerRoleTarget(style, fallback, enemies, slots, alliesAimingAt) {
+  if (style !== 'ATTACK' && style !== 'SPEED' || !enemies.length) return fallback;
+  const rank = style === 'ATTACK' ? alliesAimingAt : i => 1 - slots[i].currentHp / Math.max(1,slots[i].maxHp);
+  let best = enemies.includes(fallback) ? fallback : enemies[0];
+  for (const enemy of enemies) if (rank(enemy) > rank(best)) best = enemy;
+  return best;
 }

@@ -1,3 +1,4 @@
+import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount } from './ranchPixelIndicators.js';
 import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
@@ -230,7 +231,7 @@ export async function mountRaisingFieldPixiPresentation({
   // Tactile cocoon (AWAKENING_OVERDRIVE_20261109): the closed shell waits for the player's three taps (the DOM key
   // sends cm-cocoon-tap; each crack is announced as cm-cocoon), and finishes by itself after 4 s without a tap.
   const crestLayer=new PIXI.Container({label:'awakening crests'});crestLayer.eventMode='passive';fxLayer.addChild(crestLayer);
-  const awakeningShell=createBattleBurstShell({PIXI:stage.PIXI,layer:fxLayer,reducedMotion});
+  const awakeningShell=createBattleBurstShell({PIXI:stage.PIXI,layer:fxLayer,backLayer:actorLayer,reducedMotion});
   const crests=new Map(),ceremonies=new Map();
   const awakeningSpecies=index=>`championship:creature:species-${String(index).padStart(3,'0')}`;
   // While its ceremony runs, a partner keeps the 成熟期 (then its tier-1 form) on screen until the form is revealed.
@@ -255,7 +256,6 @@ export async function mountRaisingFieldPixiPresentation({
     for(const id of [via,ceremony.form].filter(Boolean))Promise.resolve(characterBundle?.ensureSpecies?.(id)).catch(()=>{});
     return true;
   }
-  function crestHex(g,r){const points=[];for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;points.push(Math.cos(a)*r,Math.sin(a)*r);}return g.poly(points);}
   function drawAwakeningCrests(covered){
     const now=performance.now(),live=new Set();
     for(const resident of source.getFrame().residents){
@@ -269,14 +269,16 @@ export async function mountRaisingFieldPixiPresentation({
         g.on('pointertap',event=>{event.stopPropagation();startAwakening(id);});crestLayer.addChild(g);crests.set(id,g);
       }
       const visible=entry.visibleGeometry,head=entry.root.toGlobal({x:visible?visible.x+visible.width/2:0,y:visible?visible.y:-90});
-      const ready=sign.ready,beat=reducedMotion||prefersReducedMotion()?0:Math.sin(now/(ready?110:420)),r=ready?16+2*beat:10;
-      const local=crestLayer.toLocal(head);g.position.set(local.x,local.y-(ready?16:12));
-      g.clear();
-      if(ready){g.circle(0,0,r+12).fill({color:0xffd34d,alpha:.18+.12*beat});g.circle(0,0,r+7+3*beat).stroke({color:0xfff3b0,width:2,alpha:.75});}
-      crestHex(g,r+5).fill({color:ready?0xfff3b0:0xffd34d,alpha:ready?.45+.25*beat:.2});
-      crestHex(g,r).fill({color:ready?0xffd34d:0x2a1e3f}).stroke({color:ready?0xffffff:0xffd34d,width:ready?3:2});
-      if(ready)crestHex(g,r*.45).fill({color:0xffffff});
-      else g.moveTo(0,-(r+3)).arc(0,0,r+3,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,sign.percent/100)).stroke({color:0xffd34d,width:2});
+      const ready = sign.ready;
+      const local = crestLayer.toLocal(head);
+      g.position.set(local.x, local.y - (ready ? 16 : 12));
+      const progress = ready ? 'ready' : sign.percent;
+      if (g.crestProgress !== progress) {
+        g.crestProgress = progress;
+        g.clear();
+        drawRanchCrest(g, ready, sign.percent);
+      }
+      g.alpha = ready && !reducedMotion && !prefersReducedMotion() ? .88 + .12*Math.sin(now/110) : 1;
     }
     for(const [id,g] of crests)if(!live.has(id)){g.destroy();crests.delete(id);}
   }
@@ -316,7 +318,8 @@ export async function mountRaisingFieldPixiPresentation({
         const burst=cocoon&&cocoon.crack<COCOON_RULES.taps?{phase:'COCOON',tier:c.tier,crack:cocoon.crack,crackFrame:cocoon.frame}
           :c.frame<c.wrapFrames?{phase:'WRAP',tier:c.tier,wrapFrame:c.frame,wrapFrames:c.wrapFrames}
           :{phase:'BURST',tier:c.tier,phaseFrame:c.frame-c.wrapFrames};
-        awakeningShell.update(id,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),zIndex:1e6,burst,color:c.color});
+        // The far half of the tier-2 rings sits just behind the partner (actorLayer shares fxLayer's coordinates).
+        awakeningShell.update(id,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y),zIndex:1e6,backZIndex:entry.root.zIndex-0.5,burst,color:c.color});
       }
       if(c.frame>c.wrapFrames+40){awakeningShell.retire(id);ceremonies.delete(id);}
     }
@@ -1487,58 +1490,23 @@ export async function mountRaisingFieldPixiPresentation({
 
   function drawTreatment(entry,treatment,covered) {
     if(!entry.treatmentGlyph){entry.treatmentGlyph=new PIXI.Graphics();entry.treatmentGlyph.eventMode='none';entry.root.addChild(entry.treatmentGlyph);}
-    const g=entry.treatmentGlyph;g.clear();g.visible=Boolean(treatment)&&!covered;
-    if(!g.visible)return;
-    // Independent vector treatment surface. The application supplies the
-    // original success/failure frame and lifetime; this draw consumes no RNG.
-    const y=-(entry.nativeSizing?.height??28)-8,phase=treatment.frame;
-    if(treatment.success){
-      const radius=7+(phase%4)*2;
-      g.circle(0,y,radius).stroke({color:0xcffff0,width:1.5,alpha:1-(phase%4)*0.15});
-      g.rect(-2,y-7,4,14).fill(0x50d6a5).rect(-7,y-2,14,4).fill(0x50d6a5);
-    } else {g.circle(-5+phase,y-2,5).fill({color:0xc4c9d0,alpha:0.8}).circle(3+phase,y+1,6).fill({color:0x7a8596,alpha:0.8});}
+    const g = entry.treatmentGlyph;
+    g.visible = Boolean(treatment) && !covered;
+    if (!g.visible) return;
+    if (entry.treatmentSuccess !== treatment.success) {
+      entry.treatmentSuccess = treatment.success;
+      g.clear();
+      drawRanchPixels(g, EMOTE_ICONS[treatment.success ? 'treated' : 'failed'], 2, -9, -9);
+    }
+    g.y = -(entry.nativeSizing?.height ?? 28) - 8;
+    g.alpha = 1 - (treatment.frame % 4) * 0.1;
   }
 
   // Owner 2026-10-27: a partner heading to look at a newly opened passage
-  // shows a small "!" bubble. Vector only, presentation only, no RNG.
+  // shows a small pixel "!" bubble.
   // Partner life (Owner 2026-10-28): a tapped partner squashes, hops and shows
   // its mood; partners who meet show 🎵 (friends) or ⚡ (rivals) together; a
   // find shows a gift. Pixel icons are drawn here, so no emoji font is needed.
-  const EMOTE_PALETTE={K:0x2a1e3f,R:0xff4d6d,P:0xff9fb0,W:0xffffff,Y:0xffd23f,O:0xff8c42,B:0x9b5a2e,N:0x7a5cff,C:0x37b8ff,G:0x46c463,T:0x2fd6b4};
-  const EMOTE_ICONS={
-    heart:['.KK...KK.','KRRK.KRRK','KRWRKRRRK','KRRRRRRRK','.KRRRRRK.','..KRRRK..','...KRK...','....K....'],
-    note:['....KKK..','....KNNK.','....KNKK.','....KN...','....KN...','.KKKKN...','KNNNKN...','KNNNNK...','.KKKK....'],
-    sparkle:['....K....','...KYK...','...KYK...','.KKYWYKK.','KYYWWWYYK','.KKYWYKK.','...KYK...','...KYK...','....K....'],
-    meat:['.....KK..','....KWWK.','..KKKWWK.','.KOOBKKK.','KOOOOBK..','KOPOOBK..','KOOOOBK..','.KOOBK...','..KKK....'],
-    bolt:['....KKK.','...KYYK.','..KYYK..','.KYYKKK.','KYYYYYYK','.KKKYYK.','...KYK..','..KYK...','..KK....'],
-    gift:['..K...K..','.KRK.KRK.','..KRKRK..','KKKKKKKKK','KRRRYRRRK','KKKKYKKKK','.KRRYRRK.','.KRRYRRK.','.KKKKKKK.'],
-    smile:['..KKKKK..','.KYYYYYK.','KYYKYKYYK','KYYYYYYYK','KYKYYYKYK','KYYKKKYYK','.KYYYYYK.','..KKKKK..'],
-    question:['..KKKKK..','.KCCCCCK.','KCCKKKCCK','.KK..KCCK','....KCCK.','...KCCK..','...KKKK..','...KCCK..','...KKKK..']
-  };
-  // Owner 2026-11-16: a tapped partner shows one of many faces for its mood. Faces are 11x11
-  // pixel art drawn here (no emoji font); the event's own sequence number picks the face, so
-  // repeated taps vary without any random draw.
-  const FACE=(...rows)=>['...KKKKK...','.KKYYYYYKK.','.KYYYYYYYK.',...rows,'.KKYYYYYKK.','...KKKKK...'];
-  Object.assign(EMOTE_ICONS,{
-    faceSmile:FACE('KYYKYYYKYYK','KYKYKYKYKYK','KPYYYYYYYPK','KYYKYYYKYYK','KYYYKKKYYYK','.KYYYYYYYK.'),
-    faceGrin:FACE('KYYYYYYYYYK','KYYKYYYKYYK','KYYKYYYKYYK','KYKKKKKKKYK','KYKWWWWWKYK','.KYKKKKKYK.'),
-    faceLaugh:FACE('KYYKYYYKYYK','KYKYKYKYKYK','KCYYYYYYYCK','KCKKKKKKKCK','KYKRRRRRKYK','.KYKKKKKYK.'),
-    faceWink:FACE('KYYYYYYKYYK','KYKKKYYKYYK','KPYYYYYYYPK','KYYKYYYKYYK','KYYYKKKYYYK','.KYYYYYYYK.'),
-    faceTongueWink:FACE('KYYYYYYKYYK','KYKKKYYKYYK','KYYYYYYYYYK','KYYKKKKKYYK','KYYYKRRKYYK','.KYYYKKYYK.'),
-    faceTongueSquint:FACE('KYKYYYYYKYK','KYYKYYYKYYK','KYKYYYYYKYK','KYYKKKKKYYK','KYYYKRRKYYK','.KYYYKKYYK.'),
-    faceKiss:FACE('KYYYYYYYYYK','KYYKYYYKYYK','KPYYYYYYYPK','KYYYYKYYYYK','KYYYKYKYYYK','.KYYYKYYYK.'),
-    faceHeartEyes:FACE('KYRYRYRYRYK','KYRRRYRRRYK','KYYRYYYRYYK','KYKYYYYYKYK','KYYKKKKKYYK','.KYYYYYYYK.'),
-    faceStarEyes:FACE('KYYOYYYOYYK','KYOOOYOOOYK','KYYOYYYOYYK','KYKKKKKKKYK','KYKRRRRRKYK','.KYKKKKKYK.'),
-    faceBlush:FACE('KYYKYYYKYYK','KYKYKYKYKYK','KPPYYYYYPPK','KYYYKYKYYYK','KYYYYKYYYYK','.KYYYYYYYK.'),
-    faceYum:FACE('KYYKYYYKYYK','KYKYKYKYKYK','KYYYYYYYYYK','KYKYYYYYKYK','KYYKKKKKKYK','.KYYYYYRRK.'),
-    faceDrool:FACE('KYYYYYYYYYK','KYKKYYYKKYK','KYYYYYYYYYK','KYYYKKKYYYK','KYYYKRKYYYK','.KYYYKCYYK.'),
-    faceYawn:FACE('KYYYYYYYYYK','KYKKYYYKKYK','KYYYYYYYYYK','KYYYKKKYYYK','KYYKRRRKYYK','.KYYKKKYYK.'),
-    faceSleepy:FACE('KYYYYYYYYYK','KYKKYYYKKYK','KYYYYYYWCYK','KYYYYYYCCYK','KYYYKKKYYYK','.KYYYYYYYK.'),
-    faceSweat:FACE('KYKKYYYCCYK','KYYYYYYCCYK','KYYKYYYKYYK','KYYYYYYYYYK','KYYYKKKYYYK','.KYKYYYKYK.'),
-    faceTeary:FACE('KYYYYYYYYYK','KYKKYYYKKYK','KYKWYYYKWYK','KYCYYYYYCYK','KYCYKKKYCYK','.KYYYYYYYK.'),
-    faceTearSmile:FACE('KYYKYYYKYYK','KYKYKYKYKYK','KYYYYYYYCYK','KYKYYYYYKCK','KYYKKKKKYYK','.KYYYYYYYK.'),
-    faceDevil:['KK.KKKKK.KK','KNKNNNNNKNK','.KNNNNNNNK.','KNKKNNNKKNK','KNNKNNNKNNK','KNNNNNNNNNK','KNKNNNNNKNK','KNNKKKKKNNK','.KNNNNNNNK.','.KKNNNNNKK.','...KKKKK...']
-  });
   const MOOD_FACES={
     love:['faceHeartEyes','faceKiss','faceBlush','heart'],
     happy:['faceGrin','faceLaugh','faceWink','faceTongueWink','faceTongueSquint','faceSmile','note'],
@@ -1550,28 +1518,10 @@ export async function mountRaisingFieldPixiPresentation({
     gloomy:['faceTearSmile','faceSweat','faceTeary']
   };
   const moodFace=(mood,seq=0)=>{const faces=MOOD_FACES[mood]??MOOD_FACES.calm;return faces[Math.abs(seq|0)%faces.length];};
-  // Owner 2026-11-03: the 9x9 anger and sleep pixels read as a pink die and a scribble, so these
-  // two are vector marks. Anger: four bright-red arcs bowing in to the centre (the anime vein),
-  // inked outline, white sheen. Sleep: three outlined ice-blue Zs climbing small to large.
-  const VECTOR_EMOTES=new Set(['anger','zzz']);
-  function drawAngerVein(g,r=14){
-    // Each quadrant's arc is centred on that quadrant's outer corner, so its belly faces the middle.
-    const arcs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>{const cx=sx*r,cy=sy*r,start=Math.atan2(-sy,-sx)-0.44;return [cx,cy,start,start+0.88];});
-    // Ink outline, bright red body, then a thin white sheen on the inner edge.
-    for(const [width,color,alpha,k] of [[10,0x1a0f24,1,.86],[6.2,0xef4444,1,.86],[1.7,0xffffff,.9,.8]])
-      for(const [cx,cy,a0,a1] of arcs){
-        g.moveTo(cx+Math.cos(a0)*r*k,cy+Math.sin(a0)*r*k);
-        g.arc(cx,cy,r*k,a0,a1).stroke({color,width,alpha,cap:'round',join:'round'});
-      }
-  }
-  function drawZ(g,x,y,size,{fill=0xbfe9ff,ink=0x14243f}={}){
-    const pts=[x,y,x+size,y,x,y+size,x+size,y+size];
-    for(const [width,color] of [[size*.42+2.6,ink],[size*.42,fill]])g.poly(pts,false).stroke({color,width,cap:'round',join:'round'});
-  }
-  function drawZzz(g){drawZ(g,-14,2,6);drawZ(g,-5,-6,8.5);drawZ(g,5,-16,11,{fill:0xffffff});}
   function createEmote(icon,label=null){
-    const vector=VECTOR_EMOTES.has(icon);
-    const px=3,rows=EMOTE_ICONS[icon]??EMOTE_ICONS.smile,w=vector?32:Math.max(...rows.map(r=>r.length))*px,h=vector?32:rows.length*px,pad=6;
+    const rows = EMOTE_ICONS[icon] ?? EMOTE_ICONS.smile;
+    const px = icon === 'zzz' || icon === 'anger' ? 2 : 3;
+    const w = Math.max(...rows.map(row => row.length)) * px, h = rows.length * px, pad = 6;
     const bubble=new PIXI.Container({label:'partner emote '+icon});bubble.eventMode='none';
     const box=new PIXI.Graphics(),bw=w+pad*2,bh=h+pad*2;
     // Pixel-stepped corners and a two-pixel tail, the bubble's anchor at the tail tip.
@@ -1579,13 +1529,17 @@ export async function mountRaisingFieldPixiPresentation({
       .rect(-bw/2+4,-bh-4,bw-8,bh-4).rect(-bw/2+2,-bh-2,bw-4,bh-8).fill({color:0xffffff})
       .rect(-4,-6,8,2).rect(-2,-4,4,2).rect(-1,-2,2,2).fill({color:0x2a1e3f}).rect(-2,-6,4,2).fill({color:0xffffff});
     const art=new PIXI.Graphics();
-    if(icon==='anger'){drawAngerVein(art);art.position.set(0,-bh-6+pad+h/2);bubble.pulse=art;}
-    else if(icon==='zzz'){drawZzz(art);art.position.set(0,-bh-6+pad+h/2+2);}
-    else{rows.forEach((row,y)=>[...row].forEach((ch,x)=>{const c=EMOTE_PALETTE[ch];if(c!==undefined)art.rect(x*px,y*px,px,px).fill({color:c});}));
-      art.position.set(-w/2,-bh-6+pad);}
+    drawRanchPixels(art, rows, px);
+    art.pivot.set(w/2, h/2);
+    art.position.set(0, -bh-6+pad+h/2);
+    if (icon === 'anger') bubble.pulse = art;
     bubble.addChild(box,art);bubble.art=art;
-    if(label){const text=new PIXI.Text({text:label,style:{fontFamily:'Tahoma, "Noto Sans TC", sans-serif',fontSize:13,fontWeight:'bold',fill:0xff4d6d,stroke:{color:0xffffff,width:3}}});
-      text.anchor.set(0,1);text.position.set(bw/2-2,-bh+2);bubble.addChild(text);}
+    if (label) {
+      const count = new PIXI.Graphics();
+      drawRanchCount(count, label);
+      count.position.set(Math.round(bw/2)-2, -bh+2);
+      bubble.addChild(count);
+    }
     return bubble;
   }
   function showPartnerEmote(entry,icon,{ms=1700,label=null}={}){
@@ -1673,7 +1627,11 @@ export async function mountRaisingFieldPixiPresentation({
     if(!asleep){if(entry.sleepZ){entry.sleepZ.visible=false;}return;}
     if(!entry.sleepZ||entry.sleepZ.destroyed){
       entry.sleepZ=new PIXI.Container({label:'partner sleep zzz'});entry.sleepZ.eventMode='none';
-      for(const [size,fill] of [[6,0xbfe9ff],[8.5,0xd7f2ff],[11,0xffffff]]){const z=new PIXI.Graphics();drawZ(z,-size/2,-size/2,size,{fill});entry.sleepZ.addChild(z);}
+      for (const px of [1, 1.5, 2]) {
+        const z = new PIXI.Graphics();
+        drawRanchPixels(z, EMOTE_ICONS.sleepZ, px, -3*px, -4*px);
+        entry.sleepZ.addChild(z);
+      }
       emoteLayer.addChild(entry.sleepZ);entry.sleepStart=performance.now();
     }
     const bubble=entry.sleepZ;bubble.visible=true;
@@ -1689,15 +1647,18 @@ export async function mountRaisingFieldPixiPresentation({
     });
   }
   function drawPassageVisit(entry,visiting,covered) {
-    if(!entry.visitGlyph){if(!visiting)return;entry.visitGlyph=new PIXI.Graphics();entry.visitGlyph.eventMode='none';entry.root.addChild(entry.visitGlyph);}
-    const g=entry.visitGlyph;g.clear();g.visible=Boolean(visiting)&&!covered;
-    if(!g.visible){entry.visitPhase=0;return;}
-    entry.visitPhase=(entry.visitPhase??0)+1;
-    const bob=reducedMotion?0:Math.round(Math.sin(entry.visitPhase/9)*2);
-    const y=-(entry.nativeSizing?.height??28)-20+bob;
-    g.roundRect(-8,y-9,16,18,5).fill(0xffffff).stroke({color:0x14141f,width:2});
-    g.poly([-3,y+9,3,y+9,0,y+13]).fill(0xffffff).stroke({color:0x14141f,width:2});
-    g.rect(-1.5,y-5,3,8).fill(0xff4d5e).circle(0,y+6,1.8).fill(0xff4d5e);
+    if (!entry.visitGlyph) {
+      if (!visiting) return;
+      entry.visitGlyph = new PIXI.Graphics();
+      entry.visitGlyph.eventMode = 'none';
+      drawRanchPixels(entry.visitGlyph, EMOTE_ICONS.passage, 2, -7, -10);
+      entry.root.addChild(entry.visitGlyph);
+    }
+    entry.visitGlyph.visible = Boolean(visiting) && !covered;
+    if (!entry.visitGlyph.visible) { entry.visitPhase = 0; return; }
+    entry.visitPhase = (entry.visitPhase ?? 0) + 1;
+    const bob = reducedMotion ? 0 : Math.round(Math.sin(entry.visitPhase / 9) * 2);
+    entry.visitGlyph.y = -(entry.nativeSizing?.height ?? 28) - 20 + bob;
   }
 
   function drawFood() {

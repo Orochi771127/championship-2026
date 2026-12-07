@@ -16,7 +16,10 @@ const output=require('./browser-qa-output.cjs')('owned-battle');fs.mkdirSync(out
   await page.locator('[data-screen="RAISING_HOME"]').waitFor();
   // The battle entry sits in the quick dock, which folds behind the Go key (Owner 2026-11-16): unfold it, as a player would.
   await page.waitForSelector(".int-rh2-field-host[data-load-state='ready']",{timeout:90000}).catch(()=>{});
-  {const fold=page.locator('.cm-toolbar__quick-toggle[aria-expanded="false"]');if(await fold.isVisible().catch(()=>false))await fold.click();}
+  // The fixture's title day can announce check-in after the field becomes ready.
+  await page.addLocatorHandler(page.locator('.int-rh2-lifecycle').getByRole('button',{name:'確認',exact:true}),
+    button=>button.click());
+  {const fold=page.locator('.cm-toolbar__quick-toggle[aria-expanded="false"]');if(await fold.count())await fold.click();}
   await page.locator('.cm-toolbar__quick-entry[data-quick-id="battle"]').click();
   // The battle menu is a mode prism (2026-11-09) and title matches follow the weekly time slots (2026-11-10): pick the
   // title face through its accessible key and take the first match that is open; with none open, a Free Battle.

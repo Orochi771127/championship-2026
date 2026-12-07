@@ -7,6 +7,7 @@
 // aria-disabled, which the arcade sound bus answers with its denied cue. The
 // dock reads nothing from the save and writes nothing anywhere.
 
+import { menuExtraGlyph } from "./ui/menuEntryGlyphs.js";
 import { resolveSocialLinks } from "../config/socialLinksConfig.js";
 import { socialText } from "../text/socialText.js";
 
@@ -24,9 +25,11 @@ export function createSocialLinkDock({ doc = globalThis.document, links = resolv
     if (role) key.setAttribute("role", role);
     const name = socialText(link.id);
     const glyph = el("span", "cm-social-key__glyph", link.glyph); glyph.setAttribute("aria-hidden", "true");
+    if (variant === "menu") glyph.replaceChildren(menuExtraGlyph(doc, link.id === "discord" ? "gamepad" : link.id));
     const text = el("span", "cm-social-key__text");
     text.append(el("strong", "cm-social-key__name", name), el("small", "cm-social-key__sub", link.href ? socialText(`${link.id}Sub`) : socialText("soon")));
     const go = el("span", "cm-social-key__go", link.href ? "↗" : "⏳"); go.setAttribute("aria-hidden", "true");
+    if (variant === "menu" && !link.href) go.replaceChildren(menuExtraGlyph(doc, "waiting"));
     key.append(glyph, text, go);
     if (link.href) {
       key.href = link.href; key.target = "_blank"; key.rel = "noopener noreferrer";

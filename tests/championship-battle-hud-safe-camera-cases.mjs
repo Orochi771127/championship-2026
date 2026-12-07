@@ -167,6 +167,6 @@ test('the pre-battle screen builds no native <select>; plans and arenas are pres
   const screens = fs.readFileSync(new URL('../src/championship/app/vs5Screens.js', import.meta.url), 'utf8');
   assert.doesNotMatch(screens, /element\(\s*['"]select['"]/, 'no select element is created');
   assert.doesNotMatch(screens, /element\(\s*['"]option['"]/, 'no option element is created');
-  assert.match(screens, /cm-vs5-tactic__option/);
+  assert.doesNotMatch(screens, /cm-vs5-tactic__option/);
   assert.match(screens, /cm-vs5-arena-chip/);
 });

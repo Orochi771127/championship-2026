@@ -22,7 +22,8 @@ class Element {
     this.style = { setProperty() {}, removeProperty() {} };
     this.classList = { add: name => { this.className += ` ${name}`; } };
   }
-  append(...nodes) { this.children.push(...nodes); }
+  append(...nodes) { for(const node of nodes)node.parentNode=this; this.children.push(...nodes); }
+  remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(child=>child!==this);this.parentNode=null;}
   prepend(...nodes) { this.children.unshift(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute(key, value) { this.attributes[key] = String(value); }
@@ -181,7 +182,7 @@ test("roster labels are Chinese and player names bypass UI translation and casin
     createDigimonListView({ root, entries: [{ displayName: name, identity: { speciesName: "亞古獸", familyBits: 0 } }] });
     assert.equal(root.querySelector(".cm-digimon-item__name").textContent, name);
     assert.equal(root.querySelector(".cm-digimon-detail__value").textContent, name);
-    assert.equal(root.querySelector(".cm-digimon-title").textContent, "夥伴名單");
+    assert.equal(root.querySelector(".cm-digimon-title").textContent, "拍檔名單");
   }
 });
 
@@ -218,16 +219,28 @@ test('Tamer Info uses separate completion and win-percentage rounding and preser
   assert.equal(value('battle'),'0003');assert.equal(value('win'),'067 %');assert.equal(value('have'),'088 G');
 });
 
+test("Tamer's existing capacity tile reports actual occupancy including expansion; it does not cap overflow at 100%", t => {
+  const root = useDocument(t);
+  const capacity = () => root.querySelectorAll(".cm-tamer-field__value").find(row => row.dataset.fieldId === "have");
+  for (const [used,max,expected] of [[109,136,"109 / 136 G (80%)"],[109,144,"109 / 144 G (76%)"],[0,144,"0 / 144 G (0%)"],[149,144,"149 / 144 G (103%)"]]) {
+    createTamerInfoView({root,tamerRank:0,ranchCapacity:{used,max}});
+    assert.equal(capacity().textContent,expected);
+    assert.equal(capacity().dataset.source,"productRanchCapacity");
+  }
+});
+
 test("Hunt Result translates failure/release UI without committing a displayed default name", t => {
   const root = useDocument(t);
   const block = {
     title: "HUNT RESULT", outcomeLabel: "ON MEMORY CARD", speciesId: "species-034",
     speciesLabel: "SPECIES 034", displayName: "火甲龍", commitError: "SAVE_FAILED",
-    rows: [{ kind: "CARD", key: "card:wild-3", displayName: "HUNT", canRelease: true }]
+    ranchCapacity: {used:128,max:292},
+    rows: [{ kind: "CARD", key: "card:wild-3", displayName: "HUNT", grade: "C", canRelease: true }]
   };
   const names = [], releases = []; let home = 0;
   const source = { getFrame: () => ({ screen: "HUNT_RESULT", huntResult: block }), intents: {
-    setHuntResultName: name => names.push(name), confirmHuntResult: () => home++, requestHuntResultRelease: key => releases.push(key)
+    setHuntResultName: name => names.push(name), confirmHuntResult: () => home++, requestHuntResultRelease: key => releases.push(key),
+    confirmHuntResultRelease: () => releases.push("confirmed")
   } };
   const view = createHuntResultView({ root, source });
   assert.equal(root.querySelector(".cm-vs2-result__species").textContent, "火甲龍");
@@ -235,10 +248,19 @@ test("Hunt Result translates failure/release UI without committing a displayed d
   buttonWithText(root, "返回牧場").click();
   assert.equal(home, 1); assert.deepEqual(names, []);
   buttonWithText(root, "放生").click();
+  assert.deepEqual(releases, []);
+  root.querySelectorAll("button").find(button=>button.dataset.releaseKey==="card:wild-3").click();
   assert.deepEqual(releases, ["card:wild-3"]);
   view.render({ huntResult: { ...block, commitError: "HOME_ROSTER_FULL", pendingRelease: block.rows[0] } });
-  assert.match(visibleCopy(root), /要放生「HUNT」嗎？/);
-  assert.match(visibleCopy(root), /育成夥伴名單已滿/);
+  assert.match(visibleCopy(root), /要放生「記憶卡 · HUNT · C」嗎？/);
+  const capacity = root.querySelector(".cm-vs2-result__capacity");
+  assert.equal(capacity.hidden, false);
+  assert.equal(capacity.textContent, "牧場收納：已用 128 / 最大 292 G");
+  const releaseConfirm = buttonWithText(root, "確認放生");
+  releaseConfirm.click();
+  releaseConfirm.click();
+  assert.deepEqual(releases, ["card:wild-3", "confirmed"]);
+  assert.match(visibleCopy(root), /育成拍檔名單已滿/);
   const input = root.querySelector("input"); input.value = "MiXeD小火"; input.listeners.input();
   assert.deepEqual(names, ["MiXeD小火"]);
 });
@@ -257,7 +279,7 @@ test("Hunt Result lets every catch on the memory card take the name plate", t =>
   const source = { getFrame: () => ({ screen: "HUNT_RESULT", huntResult: block }), intents: {
     setHuntResultName: name => calls.push(["name", name]), selectHuntResultEntry: id => calls.push(["select", id]),
     confirmHuntResult() {}, requestHuntResultRelease() {} } };
-  createHuntResultView({ root, source });
+  const view = createHuntResultView({ root, source });
   const picks = root.querySelectorAll("button").filter(button => button.dataset.nameKey);
   assert.deepEqual(picks.map(button => button.dataset.nameKey), ["card:wild-1", "card:wild-2"], "each catch on the card can be named; a Home resident cannot");
   assert.deepEqual(picks.map(button => button.textContent), ["命名中", "命名"]);
@@ -270,6 +292,9 @@ test("Hunt Result lets every catch on the memory card take the name plate", t =>
   input.value = "小亞";
   picks[1].click();
   assert.deepEqual(calls, [["name", "小亞"], ["select", "wild-2"]], "what was typed is kept for the first catch before the plate moves");
+  document.activeElement = input;
+  view.render({huntResult: {...block, wildId: "wild-2", displayName: rows[1].displayName}});
+  assert.equal(input.value, rows[1].displayName, "a focused name field follows the individual when its owner changes");
 });
 
 test("Hunt result projection distinguishes an unnamed card entry from a user name matching a label", () => {
@@ -278,13 +303,18 @@ test("Hunt result projection distinguishes an unnamed card entry from a user nam
       { kind: "CARD", id: "wild-2", key: "card:wild-2", displayName: "HUNT" }] };
   const cards = [{ wildId: "wild-1", speciesId: "species-034", displayName: null },
     { wildId: "wild-2", speciesId: "species-034", displayName: "HUNT" }];
+  raw.rows.push({kind:"HOME", id:"pet", key:"home:pet", displayName:"布丁"});
+  raw.pendingFusion = {row:raw.rows[0], bases:[{instanceId:"pet", displayName:"布丁"}]};
   const before = JSON.stringify({ raw, cards });
   const source = sourceFor("HUNT_RESULT", {
     getHuntResult: () => raw, getHuntRuntime: () => ({ getOnCardEntries: () => cards }), getRaisingInstances: () => []
   });
   const frame = source.getFrame().huntResult;
+  assert.equal(frame.wildId, "wild-1");
   assert.equal(frame.displayName, "火甲龍");
-  assert.deepEqual(frame.rows.map(row => row.displayName), ["火甲龍", "HUNT"]);
+  assert.deepEqual(frame.rows.map(row => row.displayName), ["火甲龍", "HUNT", "布丁"]);
+  assert.equal(frame.pendingFusion.row.displayName, "火甲龍");
+  assert.equal(frame.pendingFusion.bases[0].displayName, "布丁");
   assert.equal(JSON.stringify({ raw, cards }), before);
 });
 
@@ -293,7 +323,7 @@ test("Hunt Result offers same-line fusion: a fuse key, the bases with what each 
   const root = useDocument(t);
   const rows = [
     { kind: "CARD", id: "wild-1", key: "card:wild-1", speciesId: "species-034", displayName: "亞古獸", canRelease: true, canFuse: true, selected: true, grade: "A" },
-    { kind: "HOME", id: "home-1", key: "home:home-1", speciesId: "species-087", displayName: "角暴龍", canRelease: false, canFuse: false, grade: null,
+    { kind: "HOME", id: "home-1", key: "home:home-1", speciesId: "species-087", displayName: "鐵頭角龍", canRelease: false, canFuse: false, grade: null,
       fusionGain: { amount: 1140, before: { level: 12 }, after: { level: 13 } } },
     { kind: "HOME", id: "home-2", key: "home:home-2", speciesId: "species-079", displayName: "風刃狼", canRelease: true, canFuse: false, grade: null }
   ];
@@ -302,25 +332,53 @@ test("Hunt Result offers same-line fusion: a fuse key, the bases with what each 
   const calls = [];
   const intents = { setHuntResultName() {}, selectHuntResultEntry() {}, confirmHuntResult() {}, requestHuntResultRelease() {},
     requestHuntResultFusion: key => calls.push(["request", key]), cancelHuntResultFusion: () => calls.push(["cancel"]),
-    confirmHuntResultFusion: id => calls.push(["confirm", id]) };
+    confirmHuntResultFusion: (id, key) => calls.push(["confirm", id, key]) };
   const view = createHuntResultView({ root, source: { getFrame: () => ({ screen: "HUNT_RESULT", huntResult: block }), intents } });
   const fuseKeys = () => root.querySelectorAll("button").filter(button => button.dataset.fuseKey);
-  assert.deepEqual(fuseKeys().map(button => [button.dataset.fuseKey, button.textContent]), [["card:wild-1", "融合"]], "only a row that can be fused has the key");
+  assert.equal(fuseKeys().length,0);
+  buttonWithText(root,"融合").click();
+  assert.deepEqual(fuseKeys().map(button=>button.dataset.fuseKey),["card:wild-1"]);
   assert.deepEqual(root.querySelectorAll("span").filter(span => span.className === "cm-vs2-result__fusion-gain").map(span => span.textContent), ["+1,140 EXP"]);
   fuseKeys()[0].click();
   assert.deepEqual(calls, [["request", "card:wild-1"]]);
   view.render({ screen: "HUNT_RESULT", huntResult: { ...block, pendingFusion: { row: rows[0], warnings: [{ kind: "LEVEL", level: 12 }, { kind: "BLOODLINE" }],
-    bases: [{ instanceId: "home-1", displayName: "角暴龍", line: 0.6,
+    bases: [{ instanceId: "home-1", displayName: "鐵頭角龍", line: 0.6,
       preview: { amount: 684, before: { level: 12 }, after: { level: 12 } } }] } } });
   const bases = root.querySelectorAll("button").filter(button => button.dataset.fusionBase);
   assert.deepEqual(bases.map(button => button.dataset.fusionBase), ["home-1"]);
   const spans = name => root.querySelectorAll("span").filter(span => span.className === name).map(span => span.textContent);
-  assert.deepEqual(spans("cm-vs2-result__fusion-name"), ["角暴龍"]);
+  assert.deepEqual(spans("cm-vs2-result__fusion-name"), ["鐵頭角龍"]);
   assert.deepEqual(spans("cm-vs2-result__fusion-preview"), ["Lv.12 → Lv.12 · +684 EXP · ×0.6"]);
   assert.deepEqual(root.querySelectorAll("p").filter(p => p.className === "cm-vs2-result__fusion-warning").map(p => p.textContent), ["失去 Lv.12 拍檔", "失去血統"]);
   assert.ok(fuseKeys().every(button => button.disabled), "one choice at a time");
   bases[0].click();
-  assert.deepEqual(calls.at(-1), ["confirm", "home-1"]);
+  assert.deepEqual(calls,[["request","card:wild-1"]]);
+  root.querySelectorAll("button").find(button=>button.textContent.startsWith("確認融合")).click();
+  assert.deepEqual(calls.at(-1), ["confirm", "home-1", "card:wild-1"]);
+});
+
+test("a rejected choice between two identically named cards leaves the result usable", t => {
+  const root = useDocument(t);
+  const rows = ["C", "A"].map((grade, i) => ({
+    key: `card:wild-${i}`, id: `wild-${i}`, kind: "CARD", displayName: "火甲龍",
+    canFuse: true, grade, selected: i === 0
+  }));
+  const frame = {screen: "HUNT_RESULT", huntResult: {title: "HUNT RESULT", rows}};
+  const requests = [];
+  createHuntResultView({root, source: {
+    getFrame: () => frame, intents: {requestHuntResultFusion: key => requests.push(key)}
+  }});
+  const menu = buttonWithText(root, "融合");
+  menu.click();
+  const options = root.querySelectorAll("button").filter(button => button.dataset.fuseKey);
+  assert.match(options[0].textContent, /火甲龍.*C.*命名中/);
+  assert.match(options[1].textContent, /火甲龍.*A/);
+  options[1].click();
+  assert.deepEqual(requests, ["card:wild-1"]);
+  assert.equal(root.querySelector(".cm-vs2-result__release").hidden, true);
+  assert.equal(root.querySelector(".cm-vs2-footer").hidden, false);
+  assert.equal(menu.disabled, false);
+  assert.match(visibleCopy(root), /無合法受體/);
 });
 
 test("the talent tree is drawn: icons with pips, tap lights, press-and-hold reads, and it sends learn / respec", async t => {
@@ -369,7 +427,7 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   assert.deepEqual([reading().dataset.empty, textOf(reading())], ["false", "記憶擴充+16 G 記憶卡"]);
   memory.listeners.pointerup(); memory.click();
   assert.deepEqual(calls, [], "the release of a hold is not a tap");
-  assert.equal(reading().dataset.empty, "true");
+  assert.equal(reading().dataset.empty, "false", "the description remains readable after releasing a hold");
   // tap: one rank
   keys()[3].click();
   assert.deepEqual(calls, [["learn", "hunter.memory"]]);

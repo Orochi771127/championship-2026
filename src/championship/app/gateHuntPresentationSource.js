@@ -310,6 +310,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     return {
       title: result.title,
       outcomeLabel: result.outcomeLabel,
+      wildId: result.wildId,
       speciesId: result.speciesId,
       speciesLabel: result.speciesLabel,
       displayName: selected ? selected.displayName ?? speciesNameForId(selected.speciesId) : result.displayName,
@@ -319,6 +320,14 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       collectionCount: result.collectionCount,
       commitError: result.commitError ?? null,
       rows,
+      ranchCapacity: result.ranchCapacity,
+      pendingFusion: result.pendingFusion ? {
+        ...result.pendingFusion,
+        row: rows.find(row => row.key === result.pendingFusion.row.key) ?? result.pendingFusion.row,
+        bases: result.pendingFusion.bases.map(base => ({
+          ...base, displayName: rows.find(row => row.kind === "HOME" && row.id === base.instanceId)?.displayName ?? base.displayName
+        }))
+      } : null,
       pendingRelease: rows.find(row => row.key === result.pendingRelease?.key) ?? result.pendingRelease ?? null,
       note: "On-card entries commit through the existing app save authority when returning Home."
     };
@@ -337,7 +346,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       huntResult: screen === CHAMPIONSHIP_SCREENS.HUNT_RESULT ? huntResultBlock() : null,
       shop: screen === CHAMPIONSHIP_SCREENS.SHOP ? (() => {
         const shop = app.getShopFrame();
-        return { ...shop, listings: shop.listings.map(row => ({
+        return { ...shop, supplements:app.getSuppliesFrame?.()?.items??[], listings: shop.listings.map(row => ({
           ...row, displayName: getHuntCatalogItem(row.productItemId)?.displayName ?? row.displayName
         })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}) };
       })() : null,
@@ -472,6 +481,11 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       app.renameDatabaseInstance(instanceId, displayName);
       committed("rename");
       return commit();
+    },
+    buySupply(id) {
+      const receipt=app.buySupply(id,1);
+      if(receipt.ok)committed("purchase");
+      commit();return receipt;
     },
     buyShopItem(shopRecordIndex, quantity = 1) {
       const receipt = app.buyShopItem(shopRecordIndex, quantity);
@@ -644,7 +658,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     // LINE_FUSION_20261117 P2: fuse a catch or a saved partner into a saved partner of its own line.
     requestHuntResultFusion(key) { app.requestHuntResultFusion(key); return commit(); },
     cancelHuntResultFusion() { app.cancelHuntResultFusion(); return commit(); },
-    confirmHuntResultFusion(baseId) { app.confirmHuntResultFusion(baseId); return commit(); },
+    confirmHuntResultFusion(baseId, sourceKey) { app.confirmHuntResultFusion(baseId, sourceKey); return commit(); },
     useHuntChrono() {
       app.useHuntChrono?.();
       return commit();

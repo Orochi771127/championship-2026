@@ -64,6 +64,13 @@ export const BATTLE_HUB_FACES = Object.freeze([
     options: Object.freeze(["LINK_BATTLE", "PASSWORD_BATTLE"]) })
 ]);
 
+/**
+ * The world map survival face (Owner 2026-11-30: 「對戰稜鏡新的一面」). Added to the hub faces;
+ * public since 2026-12-06 (?worldMap=0 hides it); see worldMapEntryEnabled in app/main.js.
+ */
+export const BATTLE_WORLD_FACE = Object.freeze({ id: "HUB_WORLD", node: "product_hub_world", label: BATTLE_FACE_LABELS.HUB_WORLD, accent: "#3ddc84", glyph: "hexagon",
+  options: Object.freeze(["WORLD_MAP"]) });
+
 export const BATTLE_CUBE_FACE_EVIDENCE = "ROM_VERIFIED";
 export const BATTLE_CUBE_SOURCE_MODEL = "battle_menu/launcher13.nsbmd";
 /** Which face sits where round the prism is the product's choice. */
@@ -536,14 +543,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     draw();
   }
 
-  function resize() {
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, Math.round(width * 0.82));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  }
-
   // Drawn ON DEMAND, never on a loop of its own.
   function draw() {
     if (disposed || globalThis.document?.hidden || !host.isConnected || host.closest?.("[hidden]")) return;
@@ -634,8 +633,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   canvas.addEventListener("pointerleave", onLeave);
   const restored = () => { if (!disposed) draw(); };
   canvas.addEventListener("webglcontextrestored", restored);
-  const observer = new ResizeObserver(() => { if (!disposed) { resize(); draw(); } });
-  observer.observe(host);
 
   // Text drawn before the UI font arrives is repainted once it has.
   const repaintFaces = () => {
@@ -653,7 +650,14 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     if (!disposed) host.dataset.cubeTextures = String(panels.length);
   });
 
-  resize();
+  // The widest battle-select host is 400 CSS pixels. Keep this on-demand
+  // canvas at its design resolution and let CSS scale it (also for picking).
+  // Resizing its backing store while WebKit lays out the host can both
+  // retrigger the host observer and leave the composited prism blank.
+  const width = 400, height = Math.round(width * 0.82);
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
   applyTurn();
   paint();
   draw();
@@ -701,7 +705,6 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
       if (disposed) return;
       disposed = true;
       stopSettling();
-      observer.disconnect();
       controls.dispose();
       globalThis.document?.removeEventListener?.("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("pointermove", onHover);

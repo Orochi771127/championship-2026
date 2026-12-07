@@ -1,3 +1,5 @@
+import {supplementArt} from "../presentation/shopGoodsUiArt.js";
+import {SUPPLY_STACK_MAX} from "../contracts/productSupplements.js";
 import { createRanchRowPurchasePrompt } from './ranchRowPurchasePrompt.js';
 import { moveIcon } from './moveIcons.js';
 import { createHexWorldBoard, hexFootprintIcon } from './hexWorldEditor.js';
@@ -49,7 +51,7 @@ import { landExpansionPrice } from '../gacha/diamondRewards.js';
 import { huntFamilyActions, huntFamilyBadge, huntFamilyDescription, huntFamilyEntries, huntFamilyLadder, huntFamilyMeta, huntFamilyName, huntFamilyReceiptText, shopUnlockText } from './huntToolFamilyCards.js';
 
 const CATEGORY_LABELS = Object.freeze({
-  TRAINING_GOODS: "養成用品",
+  TRAINING_GOODS: "日常用品",
   HUNT_ITEMS: "狩獵工具",
   PLUGINS: "外掛",
   CAGES: "籠子設施"
@@ -285,12 +287,19 @@ export function createShopView({ root, source }) {
   buy.addEventListener("click", () => {
     if (!selectedRow || selectedFamily) return;
     const now = globalThis.performance?.now?.() ?? Date.now();
-    if (lastBuy.record === selectedRow.shopRecordIndex && now - lastBuy.at < 220) return;
-    lastBuy = { at: now, record: selectedRow.shopRecordIndex };
+    const record=selectedRow.supplement?.id??selectedRow.shopRecordIndex;
+    if (lastBuy.record === record && now - lastBuy.at < 220) return;
+    lastBuy = { at: now, record };
+    if(selectedRow.supplement){
+      const receipt=source.intents.buySupply(record);
+      status.textContent=receipt.ok?uiText("已購買「{item}」，持有 {owned}/{max}。",{item:uiText(record),owned:receipt.owned,max:SUPPLY_STACK_MAX}):uiText(receipt.reason);
+      return;
+    }
     source.intents.buyShopItem(selectedRow.shopRecordIndex, 1);
   });
 
   function productName(row) {
+    if(row.supplement)return uiText(row.supplement.id);
     return uiText(shopItemName(row.shopRecordIndex)
       ?? shopGoodsPresentation(row.shopRecordIndex)?.name
       ?? getHuntCatalogItem(row.productItemId)?.displayName
@@ -298,6 +307,10 @@ export function createShopView({ root, source }) {
   }
 
   function appendProductArt(host, row, { detailView = false } = {}) {
+    if(row.supplement){
+      const img=element("img","cm-vs2-shop__art-img");img.src=supplementArt(row.supplement.id);img.alt="";
+      host.replaceChildren(img);host.dataset.hasArt="true";return;
+    }
     const goods = shopGoodsPresentation(row.shopRecordIndex);
     const imageSrc = shopCageUiImage(row.shopRecordIndex);
     host.replaceChildren();
@@ -339,6 +352,10 @@ export function createShopView({ root, source }) {
         lockedFamilies.add(family.familyId);
       }
       entries.push({ key: `locked:${row.shopRecordIndex}`, row, family: null, locked: true });
+    }
+    if(activeCategory==="TRAINING_GOODS")for(const supplement of shop.supplements??[]){
+      entries.push({key:supplement.id,row:{supplement,category:activeCategory,owned:supplement.owned,
+        maxOwned:SUPPLY_STACK_MAX,unitPriceBits:supplement.price??supplement.bits}});
     }
     return entries;
   }
@@ -508,7 +525,7 @@ export function createShopView({ root, source }) {
     const selectedName = selectedFamily ? huntFamilyName(selectedFamily) : productName(selectedRow);
     appendProductArt(detailArt, selectedRow, { detailView: true });
     detailName.textContent = uiText(selectedName);
-    detailDescription.textContent = shopItemDescription(selectedRow);
+    detailDescription.textContent = selectedRow.supplement?uiText(selectedRow.supplement.id+":effect",{value:selectedRow.supplement.value}):shopItemDescription(selectedRow);
     const cageDefinition = selectedRow.category === "CAGES" ? listCageDefinitions().find((entry) => entry.shopRecordIndex === selectedRow.shopRecordIndex) : null;
     detailSynergy.textContent = cageDefinition ? cageSynergyLabel(cageDefinition.moduleId) : "";
     detailSynergy.hidden = !cageDefinition;

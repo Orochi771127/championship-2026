@@ -164,10 +164,16 @@
   box-shadow: 0 4px 0 var(--ax-white-sh);
   transition: transform var(--ax-t-hover) var(--ax-spring), box-shadow var(--ax-t-hover) var(--ax-spring);
 }
-:root[data-theme="arcade"] .cm-toolbar__group[data-prominent="true"] .cm-toolbar__entry:nth-child(1) { background: var(--ax-orange); box-shadow: 0 4px 0 var(--ax-orange-sh); }
-:root[data-theme="arcade"] .cm-toolbar__group[data-prominent="true"] .cm-toolbar__entry:nth-child(2) { background: var(--ax-red); box-shadow: 0 4px 0 var(--ax-red-sh); color: #fff; }
-:root[data-theme="arcade"] .cm-toolbar__group[data-prominent="true"] .cm-toolbar__entry:nth-child(3) { background: var(--ax-yellow); box-shadow: 0 4px 0 var(--ax-yellow-sh); }
-:root[data-theme="arcade"] .cm-toolbar__group[data-prominent="true"] .cm-toolbar__entry:nth-child(2) .cm-toolbar__entry-hint { color: rgba(255, 255, 255, 0.9); }
+/* One colour pair per destination, shared by the menu and the ranch shortcuts. */
+:root[data-theme="arcade"] .cm-toolbar [data-entry-id="hunt"] { --key-face: #aed3bc; --key-shade: #739883; }
+:root[data-theme="arcade"] .cm-toolbar [data-entry-id="battle"] { --key-face: #e8afa3; --key-shade: #b37d72; }
+:root[data-theme="arcade"] .cm-toolbar [data-entry-id="shop"] { --key-face: #f1d695; --key-shade: #b69c65; }
+:root[data-theme="arcade"] .cm-toolbar [data-entry-id="database"] { --key-face: #c8bfdf; --key-shade: #9488ad; }
+:root[data-theme="arcade"] .cm-toolbar__menu .cm-toolbar__entry:is([data-entry-id="hunt"], [data-entry-id="battle"], [data-entry-id="shop"], [data-entry-id="database"]) {
+  background: var(--key-face);
+  color: var(--ax-ink);
+  box-shadow: 0 4px 0 var(--key-shade);
+}
 :root[data-theme="arcade"] .cm-toolbar__entry:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ax-white-sh); }
 @media (hover: hover) and (pointer: fine) {
   :root[data-theme="arcade"] .cm-toolbar__entry:hover:not(:disabled) { transform: translateY(-2px) rotate(-0.5deg); }
@@ -337,11 +343,11 @@
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-icon { display: none; }
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-label { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.1; }
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-hint { display: none; }
-:root[data-theme="arcade"] .cm-toolbar__quick-entry[data-quick-id="hunt"]     { --key-face: var(--ax-orange); --key-shade: var(--ax-orange-sh); }
-:root[data-theme="arcade"] .cm-toolbar__quick-entry[data-quick-id="battle"]   { --key-face: var(--ax-red);    --key-shade: var(--ax-red-sh); --key-ink: #fff; text-shadow: 0 2px 0 rgba(20, 20, 31, 0.55); }
-:root[data-theme="arcade"] .cm-toolbar__quick-entry[data-quick-id="shop"]     { --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh); }
-:root[data-theme="arcade"] .cm-toolbar__quick-entry[data-quick-id="database"] { --key-face: var(--ax-purple); --key-shade: var(--ax-purple-sh); --key-ink: #fff; text-shadow: 0 2px 0 rgba(20, 20, 31, 0.55); }
-
+body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry :is(.cm-toolbar__entry-label,.cm-toolbar__entry-hint) { display: none; }
+body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .cm-toolbar__entry-glyph {
+  position: static; display: inline-flex; width: 30px; height: 30px; align-self: center; justify-self: center; pointer-events: none;
+}
+.cm-toolbar__quick-entry .cm-toolbar__entry-glyph svg { width: 100%; height: 100%; }
 /* ---- Screens: titles on the stage, paper cards below ------------------------------ */
 :root[data-theme="arcade"] :is(.cm-vs2-title, .cm-vs5-title) {
   color: #fff;
@@ -551,6 +557,41 @@
 /* The wallet keeps its 44 px keys but drops the heavy outline. */
 :root[data-theme="arcade"] body:has(#cm-root) .cm-status-bar[data-screen] .cm-status-bar__currencies { border-width: 2px; box-shadow: var(--ax-hl), 0 3px 0 var(--ax-ink); }
 
+/* Draw slim plates inside the original hit areas so the match shortcut stay easy to tap. */
+:root[data-theme="arcade"] body:has(#cm-root) .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__matches {
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme="arcade"] body:has(#cm-root) .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__matches::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  width: auto;
+  transform: none;
+  margin-block: auto;
+  height: min(100%, max(27px, 1.6em));
+  box-sizing: border-box;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid var(--ax-ink);
+  border-radius: inherit;
+  background: var(--ax-cyan);
+  box-shadow: var(--ax-hl), 0 2px 0 var(--ax-ink);
+}
+
+:root[data-theme="arcade"] .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__matches-word::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 5px;
+  vertical-align: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
 /* The rail: one slim pill of round icon keys. */
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] { align-items: center; }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] > .cm-toolbar__rail {
@@ -655,7 +696,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 116px;
+  width: max-content;
+  min-width: 54px;
   margin: 0;
   pointer-events: none;
 }

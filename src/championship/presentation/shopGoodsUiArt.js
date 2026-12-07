@@ -54,3 +54,7 @@ export function huntToolIconPresentation(tool, baseUrl) {
     || (Number.isSafeInteger(tool.shopRecordIndex) && tool.shopRecordIndex !== item.shopRecordIndex)) return null;
   return shopGoodsPresentation(item.shopRecordIndex, baseUrl);
 }
+
+export function supplementArt(id) {
+  return 'assets/production/partner-supplements-r1/' + id.slice('supply:'.length) + '.png';
+}

@@ -22,7 +22,7 @@ const deferred = () => {
 };
 const flush = async () => { for (let i = 0; i < 80; i++) await Promise.resolve(); };
 
-function fixture({loads = {}, hangingDisposals = []} = {}) {
+function fixture({loads = {}, hangingDisposals = [], viewport = {}} = {}) {
   const calls = {requests: [], resources: [], mounts: 0, added: 0, removed: 0, exits: 0, panels: [], errors: [], warnings: []};
   const lifetime = new AbortController(), timers = new Set(), listeners = new Set();
   const node = (tag = 'div', className = '', text = '') => ({
@@ -54,11 +54,12 @@ function fixture({loads = {}, hangingDisposals = []} = {}) {
   };
   const root = node();
   const env = {
-    lifetime, signal: lifetime.signal, root, field: {}, cast, stage: null, scene: null, environment: null, interactionArt: null,
+    ...viewport, lifetime, signal: lifetime.signal, root, field: {}, cast, stage: null, scene: null, environment: null, interactionArt: null,
     qaRecentEvents: [], qa: false, bundles: new Map(), bundleScope: null, tickerCallback: null,
     audio: null, sim: null, result: null, paused: false, qualityReloading: false, accumulator: 0, cutIn: null,
     partnerId: 'relay-species-047', partnerPower: {}, relayReserveId: null, relayThirdId: null, relayArenaId: 1, relayLoadouts: {},
     relayTeamIds: id => [id], relayBurstMembers: () => [], burstFormsFor: () => [], relayBurstPlanOf: () => undefined,
+    relayProfilesOf: () => ({'relay-species-047': {passiveSkillII: 'passive:SPEED_BOOST'}}),
     // Journey zone stage (2026-11-10): none here, so the arena's own rivals load.
     campaign: null, campaignCast: null,
     gameMode: 'RELAY', quality: 'low', resolutionCap: 2, href: 'http://localhost/championship.html', sponsor: null, staked: null,
@@ -80,7 +81,10 @@ function fixture({loads = {}, hangingDisposals = []} = {}) {
     loadDataArenaEnvironment: options => load('environment', options),
     loadDataArenaInteractionArt: options => load('interaction', options),
     loadOriginalVfxCellArt: options => load('effects', options),
-    createDataArenaSimulation: () => ({grid: {map: {}}, drainEvents: () => []}),
+    createDataArenaSimulation: options => {
+      calls.simulationOptions = options;
+      return {grid: {map: {}}, drainEvents: () => []};
+    },
     createDataArenaAudio: () => makeResource('audio'),
     mountScene() { calls.mounts++; env.scene = makeResource('scene'); },
     selectDataArenaMusic: () => 'arena', music: {setScene() {}},
@@ -104,6 +108,57 @@ function fixture({loads = {}, hangingDisposals = []} = {}) {
     resources(kind) { return calls.resources.filter(value => value.kind === kind); }
   };
 }
+
+test('portrait entry can be cancelled and repeated resize events launch exactly one horizontal match', async () => {
+  let resize;
+  const f = fixture({viewport: {innerWidth: 375, innerHeight: 812,
+    addEventListener(type, callback) { if (type === 'resize') resize = callback; }}});
+  await f.env.startMatch();
+  assert.equal(f.env.root.dataset.state, 'ROTATE');
+  assert.equal(f.env.sim, null);
+  f.calls.panels.at(-1).children[1].onClick();
+  Object.assign(f.env, {innerWidth: 812, innerHeight: 375});
+  resize();
+  assert.equal(f.env.root.dataset.state, 'SELECT');
+  assert.equal(f.calls.requests.length, 0);
+  Object.assign(f.env, {innerWidth: 375, innerHeight: 812});
+  resize();
+  await f.env.startMatch();
+  Object.assign(f.env, {innerWidth: 812, innerHeight: 375});
+  resize();
+  resize();
+  await flush();
+  assert.equal(f.env.root.dataset.state, 'PLAY', String(f.calls.errors.at(-1)?.[1] ?? ''));
+  assert.equal(f.calls.mounts, 1);
+  assert.equal(f.calls.added, 1);
+  assert.equal(f.calls.simulationOptions.relayProfiles['relay-species-047'].passiveSkillII, 'passive:SPEED_BOOST');
+  await f.env.close();
+});
+
+test('rotating while arena art loads holds the first countdown and resumes the same simulation', async () => {
+  const art = deferred();
+  let resize, resource;
+  const f = fixture({viewport: {innerWidth: 812, innerHeight: 375,
+    addEventListener(type, callback) { if (type === 'resize') resize = callback; }},
+    loads: {environment(value) { resource = value; return art.promise; }}});
+  const run = f.env.startMatch();
+  await flush();
+  const sim = f.env.sim;
+  assert.ok(sim);
+  Object.assign(f.env, {innerWidth: 375, innerHeight: 812});
+  resize();
+  art.resolve(resource);
+  await run;
+  assert.equal(f.env.root.dataset.state, 'ROTATE');
+  Object.assign(f.env, {innerWidth: 812, innerHeight: 375});
+  resize();
+  resize();
+  assert.equal(f.env.root.dataset.state, 'PLAY');
+  assert.equal(f.env.sim, sim);
+  assert.equal(f.calls.mounts, 1);
+  assert.equal(f.listeners.size, 1);
+  await f.env.close();
+});
 
 for (const kind of ['stage', 'character', 'environment', 'interaction', 'effects']) {
   test('arena deadline recovers a pending ' + kind + ' loader and disposes late owned success', async () => {

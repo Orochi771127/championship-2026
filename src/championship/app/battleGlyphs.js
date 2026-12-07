@@ -8,7 +8,7 @@ export const BATTLE_GLYPH_BASE = 'assets/production/ui/battle-glyphs-r1/';
 export const battleGlyphSrc = (key) => `${BATTLE_GLYPH_BASE}${key}_64.webp`;
 
 /** Battle style (productBattleStyle.js) -> glyph key; the same three serve the move classes. */
-export const STYLE_GLYPHS = Object.freeze({ ATTACK: 'style_attack', SKILL: 'style_skill', SUPPORT: 'style_support' });
+export const STYLE_GLYPHS = Object.freeze({ ATTACK: 'style_attack', SKILL: 'style_skill', SUPPORT: 'style_support', DEFENSE: 'skill_guard', SPEED: 'skill_haste' });
 
 /**
  * Negative status runtime code (the battle's one negative-status slot) -> glyph key. The looks follow

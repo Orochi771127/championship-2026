@@ -208,7 +208,7 @@ export function createSponsorContractStrip(source, busy = () => false) {
   return strip;
 }
 
-export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenChampionship, onOpenDataArena, onOpenJourney=null, onGoHunt=null, mountCube, menuCopy, getPartySelection, getModeMatches, getPracticeSelection, getPasswordSelection, getLinkSelection, setBattleTactic=null, arenaChoices=[], tutorial=null, onlineLobby=null, prefill=null, gachaBeacons=null, describeMember=null, speciesBody=null, sponsorContracts=null }) {
+export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenChampionship, onOpenDataArena, onOpenJourney=null, onOpenWorldMap=null, onGoHunt=null, mountCube, menuCopy, getPartySelection, getModeMatches, getPracticeSelection, getPasswordSelection, getLinkSelection, arenaChoices=[], tutorial=null, onlineLobby=null, prefill=null, gachaBeacons=null, describeMember=null, speciesBody=null, sponsorContracts=null }) {
   if (!Array.isArray(matches)) throw new TypeError("The Battle menu requires a resolved match list");
   if (typeof onEnter !== "function") throw new TypeError("The Battle menu requires an onEnter intent");
 
@@ -310,9 +310,11 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       }, true)
     );
     if (typeof onOpenDataArena === 'function') {
-      pillars.append(mkPillar('arena', pCopy.arenaTitle, pCopy.arenaSub, (ev) => {
-        if (!entering) void onOpenDataArena(arenaNode ?? ev.currentTarget);
-      }));
+      const arena = mkPillar('arena', pCopy.arenaTitle, pCopy.arenaSub, () => {
+        if (!entering) void onOpenDataArena(arena);
+      });
+      arena.id = 'cm-data-arena';
+      pillars.append(arena);
     }
     // CORE_LOOP_ENTRIES_20261130: the dungeon pillar is drawn only while its copy is passed in.
     if (typeof onOpenJourney === 'function' && pCopy.dungeonTitle) {
@@ -323,7 +325,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     header.append(pillars);
     matchOnlyNodes.push(pillars);
   }
-  if (typeof onOpenDataArena === 'function') {
+  if (typeof onOpenDataArena === 'function' && !menuCopy?.pillars) {
     const arena = actionButton('');
     arena.id = 'cm-data-arena';
     arena.classList.add('cm-vs5-data-arena', 'cm-vs5-data-arena--side');
@@ -381,6 +383,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if(cubeDisposed||entering)return;
     if(id==='CHAMPIONSHIP'){onOpenChampionship?.();return;}
     if(id==='JOURNEY'){onOpenJourney?.();return;}
+    if(id==='WORLD_MAP'){onOpenWorldMap?.();return;}
     if(id==='PRACTICE_BATTLE'&&getPracticeSelection){modeRequest++;await choosePractice();return;}
     if(id==='PASSWORD_BATTLE'&&getPasswordSelection){modeRequest++;await choosePassword();return;}
     if(id==='LINK_BATTLE'&&getLinkSelection){modeRequest++;await chooseLink();return;}
@@ -402,7 +405,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     section.append(stage);
     const mounted = mountCube({
       host: stage,
-      available: new Set([...(onOpenJourney?['JOURNEY']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
+      available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
       onSelect:id=>{void selectMode(id);}
     });
     if (mounted && typeof mounted.then === "function") {
@@ -430,32 +433,6 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
   entryNotice.hidden = true;
   const partyPanel=element('section','cm-vs5-party');partyPanel.hidden=true;
   let selectedMatch=null,selectedIds=[];
-  // The battle plan (作戰方針): the original team-setup menu's three rows in
-  // their order, so the stored value is the row (0 / 1 / 2, default 1).
-  const tactics=new Map();
-  // Owner 2026-11-03: one tap per choice -- three lit capsules instead of a
-  // native <select> (which opened the system wheel on a phone).
-  function tacticPicker(entry,name){
-    if(typeof setBattleTactic!=='function')return null;
-    const group=element('div','cm-vs5-tactic');
-    group.setAttribute('role','radiogroup');group.setAttribute('aria-label',`${name} · ${uiText('作戰方針')}`);
-    group.append(element('span','cm-vs5-tactic__label','作戰方針'));
-    const buttons=[];
-    const paint=()=>{const value=tactics.get(entry.instanceId)??entry.tactic??1;group.dataset.value=String(value);
-      buttons.forEach((button,index)=>{button.setAttribute('aria-checked',String(index===value));button.tabIndex=index===value?0:-1;});};
-    [['必殺優先','special'],['普通攻擊','normal'],['支援優先','support']].forEach(([text,kind],value)=>{
-      const button=element('button','cm-vs5-tactic__option');button.type='button';button.dataset.value=String(value);button.dataset.kind=kind;
-      button.setAttribute('role','radio');
-      button.append(element('i','cm-vs5-tactic__glyph'),element('span','cm-vs5-tactic__text',text));
-      button.addEventListener('click',()=>{if(setBattleTactic(entry.instanceId,value)?.ok!==false)tactics.set(entry.instanceId,value);paint();});
-      buttons.push(button);group.append(button);
-    });
-    // Arrow keys move along the three, as a radio group does.
-    group.addEventListener('keydown',event=>{const step=event.key==='ArrowRight'||event.key==='ArrowDown'?1:event.key==='ArrowLeft'||event.key==='ArrowUp'?-1:0;
-      if(!step)return;event.preventDefault();const current=Number(group.dataset.value??1),next=(current+step+3)%3;buttons[next].click();buttons[next].focus();});
-    paint();
-    return group;
-  }
   function arenaSelector(){
     const node=element('div','cm-vs5-arena-choice');
     node.append(element('span','cm-vs5-arena-choice__label','對戰場地'));
@@ -522,18 +499,6 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const arena=mode==='FREE_BATTLE'?arenaSelector():null;if(arena)partyPanel.append(arena.node);
     const controls=[];
     const confirm=actionButton('決定',{primary:true});confirm.disabled=true;
-    // Owner 2026-11-09: the plan lives in the partner's own card. Choosing a partner
-    // opens its three plan capsules under its row; dropping it folds them away.
-    // Only Free Battle and Practice read the plan; a title match would not.
-    const renderTactics=()=>{
-      for(const [entry,,card,plan] of controls){
-        const picked=selectedIds.includes(entry.instanceId);
-        card.dataset.picked=String(picked);
-        if(picked&&mode==='FREE_BATTLE'&&!plan.firstChild){const picker=tacticPicker(entry,memberName(entry));if(picker)plan.append(picker);}
-        if(!picked)plan.replaceChildren();
-        plan.hidden=!plan.firstChild;
-      }
-    };
     for(const entry of candidates){
       // The name stays the button's own text (its accessible name); the face,
       // badges and meters sit beside it.
@@ -551,13 +516,12 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       }
       button.addEventListener('click',()=>{
         selectedIds=selectedIds.includes(entry.instanceId)?selectedIds.filter(id=>id!==entry.instanceId):[...selectedIds,entry.instanceId];
-        for(const [c,b] of controls){const picked=selectedIds.includes(c.instanceId);b.setAttribute('aria-pressed',String(picked));b.disabled=!c.admission.ok||(!picked&&selectedIds.length>=limit);}
-        confirm.disabled=selectedIds.length===0;renderTactics();
+        for(const [c,b,card] of controls){const picked=selectedIds.includes(c.instanceId);card.dataset.picked=String(picked);b.setAttribute('aria-pressed',String(picked));b.disabled=!c.admission.ok||(!picked&&selectedIds.length>=limit);}
+        confirm.disabled=selectedIds.length===0;
       });
       const card=element('div','cm-vs5-party-card');card.dataset.picked='false';
-      const plan=element('div','cm-vs5-party-card__plan');plan.hidden=true;
-      card.append(button,plan);
-      controls.push([entry,button,card,plan]);partyPanel.append(card);
+      card.append(button);
+      controls.push([entry,button,card]);partyPanel.append(card);
     }
     if(!candidates.some(c=>c.admission.ok)){
       partyPanel.append(element('p','cm-vs5-entry-notice','目前沒有符合這場比賽條件的拍檔。'));
@@ -603,7 +567,6 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       for(const team of [0,1]){const button=actionButton(uiText('{team} 隊',{team:team===0?'A':'B'}));button.setAttribute('aria-label',uiText('{name} {team} 隊',{name,team:team===0?'A':'B'}));
         button.addEventListener('click',()=>{if(button.disabled)return;const ids=teams[team],at=ids.indexOf(entry.instanceId);if(at<0)ids.push(entry.instanceId);else ids.splice(at,1);refresh();});
         controls.push({button,entry,team});row.append(button);}
-      if(entry.admission.ok){const picker=tacticPicker(entry,name);if(picker)row.append(picker);}
       partyPanel.append(row);
     }
     if(candidates.filter(c=>c.admission.ok).length<2)partyPanel.append(element('p','cm-vs5-entry-notice','練習對戰需要至少兩隻可以參賽的拍檔。'));

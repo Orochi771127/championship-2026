@@ -19,8 +19,8 @@ const profileWith = (values) => {
   return {fields};
 };
 
-test('grades land on S 5 %, A 20 %, B 35 %, C 40 % within 1 %', () => {
-  const counts = {S: 0, A: 0, B: 0, C: 0}, n = 100000;
+test('grades land on UR 1 %, S 4 %, A 20 %, B 35 %, C 40 % within 1 %', () => {
+  const counts = {UR: 0, S: 0, A: 0, B: 0, C: 0}, n = 100000;
   for (let i = 0; i < n; i++) counts[gradeFromNoise(instinctNoise(0x50, i, 7, 280, 18, 18, 18, 18, 3))]++;
   for (const {id, weight} of PARTNER_GRADES) assert.ok(Math.abs(counts[id] / n * 100 - weight) < 1, `${id} ${counts[id]}`);
 });
@@ -31,8 +31,8 @@ test('the same individual always rolls the same grade, an elite or ancestral one
   for (let i = 0; i < 400; i++) {
     const keyed = salt => instinctNoise(salt, i, 20);
     const plain = rollPartnerGrade(keyed), elite = rollPartnerGrade(keyed, {instinct: 'ELITE'}), ancestor = rollPartnerGrade(keyed, {instinct: 'ANCESTOR'});
-    assert.ok(['S', 'A'].includes(elite.grade) && ['S', 'A'].includes(ancestor.grade));
-    if (plain.grade === 'S' || plain.grade === 'A') assert.deepEqual(elite, plain);
+    assert.ok(['UR', 'S', 'A'].includes(elite.grade) && ['UR', 'S', 'A'].includes(ancestor.grade));
+    if (['UR', 'S', 'A'].includes(plain.grade)) assert.deepEqual(elite, plain);
     for (const graded of [plain, elite]) {
       const [lo, hi] = PARTNER_GRADES.find(g => g.id === graded.grade).q;
       assert.equal(graded.q.length, 6);
@@ -81,4 +81,22 @@ test('grades are saved with the Sync record and survive EXP, rebirth and a reloa
   assert.equal(partnerGradeOf(state, 'old'), null, 'a partner from before grades has none');
   const broken = normalizeSyncLevels({version: 1, partners: {p2: {level: 3, exp: 0, rebirths: 0, grade: {grade: 'S', q: 'high'}}}, crystals: 0});
   assert.deepEqual(broken.partners.p2, {level: 3, exp: 0, rebirths: 0}, 'an unknown grade shape is dropped, the level kept');
+});
+
+test('UR (Owner 2026-12-01): above S, its quality past 100, kept by a save, and a rainbow aura where S is gold', async () => {
+  const {normalizePartnerGrade} = await import('../src/championship/contracts/productLineFusion.js');
+  const {gradeAuraLook, GRADE_AURA_RAINBOW} = await import('../src/championship/presentation/gradeAura.js');
+  assert.equal(PARTNER_GRADES[0].id, 'UR');
+  assert.deepEqual(normalizePartnerGrade({grade: 'UR', q: [100, 105, 110, 115, 120, 101]}), {grade: 'UR', q: [100, 105, 110, 115, 120, 101]});
+  assert.equal(normalizePartnerGrade({grade: 'UR', q: [99, 105, 110, 115, 120, 101]}), null);
+  assert.equal(gradeAuraLook('A'), null);
+  assert.equal(gradeAuraLook({grade: 'C'}), null);
+  const s = gradeAuraLook('S', 0, {reducedMotion: true});
+  assert.equal(s.kind, 1);
+  assert.equal(s.ring, 0xffd66e);
+  const seen = new Set();
+  for (let ms = 0; ms < 3600; ms += 720) seen.add(gradeAuraLook('UR', ms).ring);
+  assert.ok([...seen].every(c => GRADE_AURA_RAINBOW.includes(c)) && seen.size === 5, 'the UR ring turns through the rainbow');
+  assert.equal(gradeAuraLook('UR', 1234).kind, 2);
+  assert.equal(gradeAuraLook('UR', 1234, {reducedMotion: true}).time, 0, 'reduced motion holds the foil still');
 });

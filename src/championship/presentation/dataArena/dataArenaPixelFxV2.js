@@ -712,7 +712,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
   function drawHeroEffect(h, dtStep) {
     const t = clamp(h.age / h.life, 0, 1);
-    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx }); return; }
+    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
 
@@ -1269,10 +1269,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0 }) {
+    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0, foe = null }) {
       const script = scriptFor(moveId);
       // A staged move shows only its own windup: no generic charge when its script has none.
-      if (script) { script.cast?.({ x, y, follow, angle, windup }); stats.casts++; return; }
+      if (script) { script.cast?.({ x, y, follow, angle, windup, foe }); stats.casts++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       // The charge is visible for the whole windup: an orb grows in the hand until the release (2026-11-26 blind review).
@@ -1399,6 +1399,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const pal = paletteHex(pk);
+      const custom = scriptFor(moveId)?.beam;
+      if (custom) return custom({ followStart, followEnd, durationSec });
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;

@@ -73,6 +73,17 @@
   background: var(--c-surface-3);
 }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art :is(img, .cm-facility-thumb) { width: 100%; height: 100%; object-fit: cover; }
+:root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art:has(> .cm-vs2-shop__art-img) {
+  position: relative;
+}
+:root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art > img.cm-vs2-shop__art-img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 58%;
+  height: 78%;
+  object-fit: scale-down;
+}
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art .cm-shop-goods-icon { width: 58%; height: 78%; background-size: contain; box-shadow: none; background-color: transparent; }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__name { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__name strong { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.2; }
@@ -983,17 +994,21 @@
   height: 28px;
   filter: drop-shadow(0 2px 0 rgba(20, 20, 31, 0.18));
 }
+:root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="destination"] {
+  justify-items: center; align-content: center; gap: 2px; padding: 5px 4px;
+}
+:root body .cm-toolbar__menu .cm-toolbar__entry-glyph[data-placement="destination"] { width: 27px; height: 27px; }
 /* Only the title line runs beside the badge; the hint keeps the full width. */
 :root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="badge"] .cm-toolbar__entry-label { padding-right: 32px; }
 :root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"] {
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 22px minmax(0, 1fr);
   align-items: center;
-  column-gap: 6px;
+  column-gap: 4px;
 }
-:root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"] .cm-toolbar__entry-glyph { grid-row: 1 / span 2; width: 18px; height: 18px; color: var(--glyph-tint, currentColor); }
-:root[data-theme="arcade"] .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"] { --glyph-tint: #6a3df0; }
-:root[data-theme="arcade"] .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"]:is([data-entry-id="saveQuit"]) { --glyph-tint: #e0364a; }
-:root[data-theme="arcade"] .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"]:is([data-entry-id="account"], [data-entry-id="friends"]) { --glyph-tint: #1f8fd6; }
+:root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry[data-glyph="prefix"] { padding-inline: 6px; }
+:root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"] .cm-toolbar__entry-glyph {
+  grid-row: 1 / span 2; width: 22px; height: 22px;
+}
 :root body .cm-toolbar__menu .cm-toolbar__entry-label { font-weight: 900; }
 :root body .cm-toolbar__menu .cm-toolbar__entry-hint { font-size: calc(12px * var(--text-scale, 1)); line-height: 1.3; }
 :root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry { min-height: 52px; }
@@ -1045,7 +1060,7 @@
 .cm-backpack__mounted::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px #bbf7d0; }
 .cm-backpack__flag { justify-self: start; padding: 0 6px; border-radius: 999px; background: #d1fae5; color: #065f46; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
 .cm-backpack__count { grid-area: count; justify-self: end; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
-.cm-backpack__use { grid-area: use; justify-self: end; white-space: nowrap; }
+.cm-backpack__item > .cm-backpack__use { grid-area: use; justify-self: end; white-space: nowrap; }
 /* 補品 (SUPPLEMENTS_20261118): name and count on the first line, what it does under it, the two keys on their own line. */
 .cm-backpack__tonic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
 .cm-backpack__tonic > .cm-backpack__name { font-weight: 900; }
@@ -2049,9 +2064,9 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 4px 0 var(--ax-ink);
   }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion :is(.int-rh2-companion__nav, .int-rh2-companion__close):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ax-ink); }
-  /* HP, TP and capacity share one row: the card is two rows tall. */
+  /* HP and TP share the available width. */
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion > .int-rh2-vitals {
-    grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr) max-content max-content;
+    grid-template-columns: repeat(2, max-content minmax(0, 1fr));
     column-gap: 6px;
     row-gap: 5px;
     align-items: center;
@@ -2081,9 +2096,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 /* -- 1b) Owner 2026-11-16: a slim nameplate, not a slab. --------------------
    Portrait phones: three short rows on a slightly see-through card. Row one is
    the picture, the name and four round keys (chip/metal boost, previous, next,
-   close); row two is the chips -- place, race habitat, mood with its hearts and
-   the crowded warning -- across the whole card; row three is thin HP/TP bars and
-   the capacity tag. The boost keeps its label for screen readers; the field
+   close); row two holds status icons and alerts. Row three holds the HP and TP bars. The boost keeps its label for screen readers; the field
    stays visible around the card. */
 @media (max-width: 600px) {
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion {
@@ -2127,9 +2140,6 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__place { flex: 0 0 auto; max-width: 100%; min-width: 0; padding: 0 7px; border-width: 1.5px; font-size: calc(11px * var(--text-scale, 1)); line-height: 1.5; }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__place::before { margin-right: 3px; font-size: calc(8px * var(--text-scale, 1)); }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__ranch-icon { width: 13px; height: 13px; }
-  :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__mood:not([hidden]) { flex: 0 0 auto; padding: 0 5px; border-width: 1.5px; line-height: 1.5; }
-  :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__mood-emoji { font-size: calc(11px * var(--text-scale, 1)); }
-  :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__hearts { transform: scale(0.85); transform-origin: left center; }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__more { min-width: 12px; font-size: 0; gap: 0; }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__actions { gap: 4px; }
   /* Round keys: one size for boost, previous, next and close. */
@@ -2148,7 +2158,6 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion :is(.int-rh2-companion__nav, .int-rh2-companion__close, .int-rh2-companion__boost):active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.12), 0 1px 0 var(--ax-ink); transition-duration: 45ms; }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__boost:not([hidden]) { display: grid; place-items: center; gap: 0; align-self: center; background: var(--ax-yellow); }
-  :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__boost-icon { width: 17px; height: 17px; }
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__boost-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* Thin meters: label, slim trough, number inside; capacity a small tag. */
   :root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion > .int-rh2-vitals { column-gap: 5px; row-gap: 0; padding-inline: 2px; }
@@ -3088,18 +3097,11 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 /* Partner life (Owner 2026-10-28): mood chip, stroll finds, walk log.
    The badge waits for its flying item (championshipToolbar landToolStock). */
 .int-rh2-root .int-rh2-companion__place-row { grid-area: place; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
-/* The place keeps its words; the mood chip is the emote and hearts (its words
-   are the chip's title and accessible name). */
-.int-rh2-root .int-rh2-companion__place-row > .int-rh2-companion__place { flex: 0 0 auto; }
+.int-rh2-root .int-rh2-companion__place-row > :is(.int-rh2-companion__place, .int-rh2-companion__habitat) { display: none; }
 .int-rh2-root .int-rh2-companion__mood:not([hidden]) {
-  position: relative; display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
-  padding: 1px 8px; border: 2px solid var(--ax-ink, #14141f); border-radius: 999px;
-  background: #fff4fa; color: var(--ax-ink, #14141f); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; white-space: nowrap;
+  display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px;
 }
-.int-rh2-root .int-rh2-companion__mood[data-habitat="cozy"] { background: #e9fff6; }
-.int-rh2-root .int-rh2-companion__mood[data-mood="unwell"],
-.int-rh2-root .int-rh2-companion__mood[data-habitat="poor"] { background: #fff0ec; }
-.int-rh2-root .int-rh2-companion__mood-emoji { font-size: calc(13px * var(--text-scale, 1)); line-height: 1; }
+.int-rh2-root .int-rh2-companion__mood :is(svg, img) { display: block; }
 /* Owner 2026-11-04: evolution held back by a full cage, named on the card. */
 .int-rh2-root .int-rh2-companion__crowded:not([hidden]) {
   display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0;
@@ -3107,26 +3109,8 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   background: #fff3c4; color: #6b3a00; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .int-rh2-root .int-rh2-companion__mood-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.int-rh2-root .int-rh2-companion__hearts { display: inline-flex; gap: 1px; }
-.int-rh2-root .int-rh2-companion__hearts i {
-  width: 8px; height: 8px; background: #f1c9d8;
-  clip-path: polygon(50% 100%, 0 40%, 0 15%, 20% 0, 50% 20%, 80% 0, 100% 15%, 100% 40%);
-}
-.int-rh2-root .int-rh2-companion__hearts i.is-full { background: #ff4d6d; }
-/* Owner 2026-11-16: the mood score's tier, five small bars that climb like a signal. */
-.int-rh2-root .int-rh2-companion__mood-meter { display: inline-flex; align-items: flex-end; gap: 1px; height: 10px; margin: 0 2px; }
-.int-rh2-root .int-rh2-companion__mood-meter[hidden] { display: none; }
-.int-rh2-root .int-rh2-companion__mood-meter i { width: 3px; border-radius: 1px; background: #d6d0c2; }
-.int-rh2-root .int-rh2-companion__mood-meter i:nth-child(1) { height: 4px; }
-.int-rh2-root .int-rh2-companion__mood-meter i:nth-child(2) { height: 5.5px; }
-.int-rh2-root .int-rh2-companion__mood-meter i:nth-child(3) { height: 7px; }
-.int-rh2-root .int-rh2-companion__mood-meter i:nth-child(4) { height: 8.5px; }
-.int-rh2-root .int-rh2-companion__mood-meter i:nth-child(5) { height: 10px; }
-.int-rh2-root .int-rh2-companion__mood[data-tier="superb"] .int-rh2-companion__mood-meter i.is-on { background: #f59e0b; }
-.int-rh2-root .int-rh2-companion__mood[data-tier="good"] .int-rh2-companion__mood-meter i.is-on { background: #22c55e; }
-.int-rh2-root .int-rh2-companion__mood[data-tier="normal"] .int-rh2-companion__mood-meter i.is-on { background: #38bdf8; }
-.int-rh2-root .int-rh2-companion__mood[data-tier="low"] .int-rh2-companion__mood-meter i.is-on { background: #fb923c; }
-.int-rh2-root .int-rh2-companion__mood[data-tier="awful"] .int-rh2-companion__mood-meter i.is-on { background: #ef4444; }
+.int-rh2-root .int-rh2-companion__hearts { display: inline-flex; align-items: center; gap: 1px; }
+.int-rh2-companion__goal > svg { flex: 0 0 auto; vertical-align: middle; margin-inline-end: 3px; }
 
 .cm-stroll-toast {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 236px); z-index: 60;
@@ -4179,3 +4163,26 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-backpack__partners > .cm-backpack__partner[aria-checked="true"] { background: #ffe38a !important; border-color: #b45309 !important; }
 /* Wallet keys keep a 44 px touch target at every width, even for a short figure such as "0" (844x390 landscape). */
 :root body:has(#cm-root) .cm-status-bar[data-screen="RAISING_HOME"] :is(.cm-status-bar__bits, .cm-status-bar__diamond) { min-width: var(--cm-touch); justify-content: center; }
+
+/* The six values and their progress use the bounds of this individual. */
+.cm-digimon-root .cm-digimon-stat[data-group="growth"],
+:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-row="arena-move"] { grid-column: 1 / -1; }
+.cm-digimon-root .cm-digimon-stat[data-group="growth"] { order: 2; }
+.cm-digimon-root .cm-digimon-stat--raise .cm-raise { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr); gap: 12px; }
+.cm-raise__overview, .cm-raise__overview .cm-raise__read { display: grid; justify-items: center; align-content: center; gap: 4px; }
+.cm-raise__overview .cm-raise__hex { width: min(100%, 112px); height: auto; }
+.cm-raise__axis { font: 700 calc(8px * var(--text-scale, 1)) system-ui, sans-serif; fill: #474156; }
+.cm-raise__overview .cm-raise__stage { text-align: center; line-height: 1.35; }
+.cm-growth-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 14px; }
+.cm-growth-stat { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1px 4px; font-variant-numeric: tabular-nums; }
+.cm-growth-stat > span:first-child, .cm-growth-stat small { font-size: .75em; }
+.cm-growth-stat__meter { align-self: center; height: 5px; border-radius: 3px; background: linear-gradient(to right,var(--bar,#3468a0) var(--progress),#e2e6eb var(--progress)); }
+.cm-growth-stat[data-axis="HP"], .cm-growth-stat[data-axis="SPD"] { --bar: #31836a; }
+.cm-growth-stat[data-axis="ATK"] { --bar: #bc5b31; }
+.cm-growth-stat[data-axis="WIS"] { --bar: #8658a0; }
+.cm-species-moves { display: grid; gap: 4px; }
+.cm-species-move { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.cm-species-move small { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.cm-species-move--legacy { border-top: 1px solid #ced4de; padding-top: 4px; }
+.cm-style-chip[data-style="DEFENSE"] { color: #1b537d; background: #d8ecfc; }
+.cm-style-chip[data-style="SPEED"] { color: #205b45; background: #dcf5e8; }

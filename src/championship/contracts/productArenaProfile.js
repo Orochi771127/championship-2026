@@ -26,14 +26,20 @@
 //   ATK  060  damage of close-range moves x (1 + 0.25 c)
 //   DEF  064  damage taken                / (1 + 0.20 c)
 //   WIS  068  damage of ranged moves      x (1 + 0.25 c)
-//   SPD  06c  movement and cooldowns      x (1 + 0.08 c)
+//   SPD  06c  walking, dash and dodge     x (1 + 0.15 c)   (ARENA_SPEED_RIVAL_20261201: was 0.08)
 //
 // The stage bonus multiplies life and both damages: 成熟期 +5 %, the fifth stage +10 %, 究極體 +15 %.
+//
+// ARENA_SPEED_RIVAL_20261201 (Owner 2026-12-01, 「都同意」): the AI rival no longer copies the player's raising.
+// It fights at a raising share of its own that grows with the tamer rank (arenaRivalCompletion), the same share in
+// every stat, and at its own species' stage.
 //
 // The Sync Level keeps its own multiplier (productSyncLevel.syncArenaPower) and the mood its own; neither is
 // counted here, so nothing is counted twice. Pure: numbers in, numbers out. Nothing is saved.
 
 import { deepFreeze } from "./championshipContracts.js";
+import { normalizePartnerGrade } from "./productLineFusion.js";
+import { GRADE_SHIFT_SHARE } from "./productPartnerStats.js";
 
 export const ARENA_PROFILE_RECORD = "CORE_LOOP_CONVERGENCE_20261130";
 
@@ -44,8 +50,14 @@ export const ARENA_PROFILE_STATS = deepFreeze([
   { id: "ATK", value: "060", bound: 2, job: "melee", gain: 0.25 },
   { id: "DEF", value: "064", bound: 3, job: "guard", gain: 0.2 },
   { id: "WIS", value: "068", bound: 4, job: "ranged", gain: 0.25 },
-  { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.08 }
+  { id: "SPD", value: "06c", bound: 5, job: "speed", gain: 0.15 }
 ]);
+/** The AI rival's raising share by tamer rank: base + perRank x rank, at most max. */
+export const ARENA_RIVAL_RAISING = deepFreeze({ base: 0.1, perRank: 0.045, max: 0.5 });
+/** Resistance words in native order (070 heat, 074 cold, 078 light, 07c dark, 080 thunder). */
+export const ARENA_RESIST_AXES = Object.freeze(["HEAT", "COLD", "LIGHT", "DARK", "THUNDER"]);
+/** The most a fully raised resistance takes off a hit of its elements. */
+export const ARENA_RESIST_CUT = 0.1;
 /** Generation index -> the share its stage adds to life and damage (1-3: none). */
 export const ARENA_STAGE_BONUS = deepFreeze({ 4: 0.05, 5: 0.1, 6: 0.15 });
 
@@ -69,20 +81,33 @@ export function arenaStageBonus(generation) {
  * hold: it fights at its stage alone). `life`, `melee`, `ranged`, `speed` and `energy` multiply; `guard` divides
  * the damage taken. `raised` is the mean completion, for one glance on a card.
  */
-export function arenaPartnerProfile({ fields = null, generation = 3 } = {}) {
+export function arenaPartnerProfile({ fields = null, generation = 3, grade = null } = {}) {
   const stage = arenaStageBonus(generation);
   const completion = {};
   const factor = {};
+  // PARTNER_STATS_BUDGET_20261201: the grade is the individual's own values. Its bounds already sit higher, which the
+  // completion cannot see, so the 3v3 multiplies each stat by 1 + 0.15 x q / 100 as well (S about +13-15 %).
+  const q = normalizePartnerGrade(grade)?.q ?? null;
+  const individual = {};
+  for (const [i, stat] of ARENA_PROFILE_STATS.entries()) individual[stat.job] = 1 + (q ? GRADE_SHIFT_SHARE * q[i] / 100 : 0);
   for (const stat of ARENA_PROFILE_STATS) {
     const c = fields ? arenaStatCompletion({
       value: word(fields, stat.value), upper: word(fields, hex(0xa8 + stat.bound * 8)), lower: word(fields, hex(0xac + stat.bound * 8))
     }) : 0;
     completion[stat.id] = round4(c);
-    factor[stat.job] = 1 + stat.gain * c;
+    factor[stat.job] = (1 + stat.gain * c) * individual[stat.job];
+  }
+  // The five resistances (heat 070, cold 074, light 078, dark 07c, thunder 080; bounds 6..10): each takes up to 10 % off
+  // its two elements in the 3v3 (PARTNER_STATS_BUDGET_20261201, resistances folded into defence).
+  const resist = {};
+  for (const [i, id] of ARENA_RESIST_AXES.entries()) {
+    const at = 6 + i;
+    resist[id] = fields ? round4(arenaStatCompletion({ value: word(fields, hex(0x70 + i * 4)), upper: word(fields, hex(0xa8 + at * 8)), lower: word(fields, hex(0xac + at * 8)) })) : 0;
   }
   return deepFreeze({
     stage: round4(stage),
     completion,
+    resist,
     raised: round4(ARENA_PROFILE_STATS.reduce((sum, stat) => sum + completion[stat.id], 0) / ARENA_PROFILE_STATS.length),
     life: round4(stage * factor.life),
     melee: round4(stage * factor.melee),
@@ -91,4 +116,18 @@ export function arenaPartnerProfile({ fields = null, generation = 3 } = {}) {
     speed: round4(factor.speed),
     energy: round4(factor.energy)
   });
+}
+
+/** The AI rival's raising share (0..ARENA_RIVAL_RAISING.max) at a tamer rank; an unknown rank reads as rank 0. */
+export function arenaRivalCompletion(rank) {
+  const r = Number.isSafeInteger(rank) && rank > 0 ? rank : 0;
+  return round4(Math.min(ARENA_RIVAL_RAISING.max, ARENA_RIVAL_RAISING.base + ARENA_RIVAL_RAISING.perRank * r));
+}
+
+/** A profile with the same completion in every stat (the AI rival's), without the stage: the caller adds its own. */
+export function arenaTierProfile(completion = 0) {
+  const c = Math.max(0, Math.min(1, Number.isFinite(completion) ? completion : 0));
+  const factor = Object.fromEntries(ARENA_PROFILE_STATS.map((stat) => [stat.job, round4(1 + stat.gain * c)]));
+  return deepFreeze({ completion: round4(c), life: factor.life, melee: factor.melee, ranged: factor.ranged, guard: factor.guard,
+    speed: factor.speed, energy: factor.energy });
 }

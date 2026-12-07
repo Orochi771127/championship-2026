@@ -21,8 +21,8 @@ import {speciesName} from '../src/championship/text/zhHant.js';
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const manifest=read('docs/art/production/characters/rexmon-two-forms-v8-20261029/manifest.json');
-const FORMS=[[243,'dragon','雷克斯獸','UL41',41,'989c4b8054b3822931cfa14019affa0c3c1a8e27343e11296086f264ab334d9b','abb20ebf88014e118f334e98991619118d2cbef15f21d30ad449ae7aa0512c41'],
-  [244,'battle','雷克斯獸·戰鬥型態','UL42',42,'b0655ca5a2c5bfe2413e4340df69e8bdf7fb38e5c6eaa0ace654a75ae4709039','2a08062def998dbf3508de290bba67546dcae67e4d15dac71f77b8fd1e15de4a']];
+const FORMS=[[243,'dragon','雷克霸','UL41',41,'989c4b8054b3822931cfa14019affa0c3c1a8e27343e11296086f264ab334d9b','abb20ebf88014e118f334e98991619118d2cbef15f21d30ad449ae7aa0512c41','雷克斯獸'],
+  [244,'battle','雷克霸・認真模式','UL42',42,'b0655ca5a2c5bfe2413e4340df69e8bdf7fb38e5c6eaa0ace654a75ae4709039','2a08062def998dbf3508de290bba67546dcae67e4d15dac71f77b8fd1e15de4a','雷克斯獸·戰鬥型態']];
 const ids=FORMS.map(f=>f[0]);
 
 test('two forms of one character take fresh IDs, unique names and the next ultimate codes',()=>{
@@ -112,10 +112,10 @@ test('selected art matches the v8 pack manifest, the public selection and the bu
   assert.equal(manifest.artPack.designVersion,'rexmon-v8');assert.equal(manifest.character.sameCharacter,true);assert.equal(manifest.character.stage,'ultimate');
   assert.deepEqual(manifest.entries.map(e=>e.speciesIndex),ids);
   const allow=read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json'),input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
-  for(const [i,[id,form,name,code,serial,main,turnaround]] of FORMS.entries()){
+  for(const [i,[id,form,name,code,serial,main,turnaround,manifestName]] of FORMS.entries()){
     const record=manifest.entries[i],hero=databaseHeroPortrait(id);
     assert.equal(record.master.sha256,main);assert.equal(record.turnaround.sha256,turnaround);assert.equal(record.turnaround.use,'DESIGN_REFERENCE_ONLY_NOT_RUNTIME');
-    assert.deepEqual([record.displayName,record.form.formKey,record.displayCode,record.serial],[name,form,code,serial]);
+    assert.deepEqual([record.displayName,record.form.formKey,record.displayCode,record.serial],[manifestName,form,code,serial]);
     for(const [role,asset] of [['display',hero],['thumbnail',hero.thumbnail]]){
       const bytes=fs.readFileSync(asset.src);assert.equal(sha(bytes),asset.sha256);assert.equal(bytes.length,record[role].bytes);
       for(const key of ['src','sha256','width','height'])assert.equal(asset[key],record[role][key]);

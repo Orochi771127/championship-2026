@@ -4,6 +4,8 @@ import {createRanchCastShadows} from './ranchCastShadows.js';
 import {attachRanchActorLight,createRanchActorLightState,ranchRimDirection,updateRanchActorLightState} from './ranchActorLight.js';
 import {createRanchSelectionRing,createRanchBloodlineRings,ranchSelectionRingPlacement,RANCH_SELECTION_RING,RANCH_BLOODLINE_RING} from './ranchSelectionRing.js';
 import {createRanchDecalFloorGrid,ranchDecalFloorHeight} from './ranchDecalFloor.js';
+import {starLightCanvas} from './starBattleLook.js';
+import {createRanchGradeAuras} from './ranchGradeAura.js';
 import {createCm07Ambient} from './cm07Ambient.js';
 import {loadSupportMetadata,validateSupportGeometry,supportCandidateMeshes,eligibleSupportOwner,encodeProjectedTriangle,projectedTriangleTouchesBox,SUPPORT_MAX_TRIANGLES} from './ranchPhysicalSupport.js';
 import {CONTACT_HEIGHT_FIELDS,transformContactTriangles,contactHeightAtPoint,loadLogicalBridges,logicalContactHeightAtPoint,projectedContactIntersections,canonicalContactNativeCoordinate} from './ranchContactHeight.js';
@@ -39,7 +41,7 @@ const INDUSTRIAL_FIELDS = new Set();
  * The native simulation, pointer targets, camera pan/zoom and save stay owned
  * by the existing presenter. No requestAnimationFrame or new game authority.
  */
-export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null }) {
+export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null,getGrade=null,getStar=null }) {
   const supportFieldIds=new Set(['field_cm02_01','field_cm09_01','field_cm19_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
   if(!supportAudit&&placements.some(p=>supportFieldIds.has(p.fieldId))){
     const supportResponse=await fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal});
@@ -115,6 +117,26 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const sharedActorRimDir={value:new THREE.Vector2(-0.7071,0.7071)};
   const selectionRing=createRanchSelectionRing(scene,{view});
   const bloodlineRings=createRanchBloodlineRings(scene,{view,getBloodline:typeof getBloodline==='function'?getBloodline:()=>null});
+  // Grade aura (Owner 2026-12-01): S gold / UR rainbow glow behind an owned partner.
+  const starLights=new Map();
+  let starTexture=null;
+  function ranchStarLight(id,mesh){
+    let light=starLights.get(id);
+    if(!mesh?.visible || getStar?.(id)!==5){
+      if(light){scene.remove(light);light.material.dispose();starLights.delete(id);}
+      return;
+    }
+    if(!light){
+      starTexture??=new THREE.CanvasTexture(starLightCanvas());
+      light=new THREE.Sprite(new THREE.SpriteMaterial({map:starTexture,transparent:true,depthWrite:false,toneMapped:false}));
+      scene.add(light);starLights.set(id,light);
+    }
+    light.material.opacity=getGrade?.(id)==='UR' ? .15 : .23;
+    light.position.copy(mesh.position);light.translateZ(-.01);
+    light.scale.set(mesh.scale.x*1.25,mesh.scale.y*1.15,1);
+    light.renderOrder=mesh.renderOrder-1;light.visible=true;
+  }
+  const gradeAuras=createRanchGradeAuras(scene,{view,getGrade:typeof getGrade==='function'?getGrade:()=>null,reducedMotion:()=>prefersReducedMotion()});
   const modelBitmaps=new Set();
   const lavaMaterials=new Set(), dynamicShaders=new Set(), smokeNodes=[];
   // HD-2D enhancer (Owner 2026-10-27): one shared clock for every themed cage material.
@@ -1053,7 +1075,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         s.node.rotation.y=(sceneClock*0.35+s.offset)%(Math.PI*2);
       }
     }
-    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();castShadows.reset();groundTouch.begin();
+    for(const light of starLights.values())light.visible=false;
+    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();gradeAuras.reset();castShadows.reset();groundTouch.begin();
     for(const item of sprites.values())item.seen=false;
     const castEnabled=currentQualityTier()!=='saver'&&!softwareRenderer;
     if(castEnabled&&!sunShadeTried)buildSunShade();
@@ -1065,6 +1088,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       groundShadows.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
       selectionRing.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
       bloodlineRings.sync(id,entry,bounds,pixelScale,sprites.get(id)?.seen===true,view);
+      ranchStarLight(id,sprites.get(id)?.seen?sprites.get(id).mesh:null);
+      gradeAuras.sync(id,sprites.get(id)?.seen===true?sprites.get(id):null,entry,bounds,pixelScale,view);
       const spriteItem=sprites.get(id);
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});
@@ -1080,6 +1105,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       entry.texture.dispose();entry.material.dispose();textures.delete(source);
     }
     bloodlineRings.prune();bloodlineRings.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});
+    for(const [id,light] of starLights)if(!light.visible)ranchStarLight(id,null);
+    gradeAuras.prune();gradeAuras.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});
     selectionRing.prune();selectionRing.animate(effectiveDeltaMS,{still:covered||prefersReducedMotion()});castShadows.prune();groundShadows.prune();
     renderer.render(scene,camera);frames++;lastRenderMs=performance.now()-start;
     // Diagnostics ride on the canvas. Each write is a DOM mutation (style invalidation and a
@@ -1101,7 +1128,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     return true;
   }
   function dispose(){
-    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
+    if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();gradeAuras.dispose();for(const [id] of starLights)ranchStarLight(id,null);starTexture?.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
     cm07Ambient?.dispose();cm07Ambient=null;
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;
     for(const material of authoredDepthMaterials)material.dispose();authoredDepthMaterials.clear();
@@ -1193,6 +1220,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     return {x:best.x,y:best.y};
   }
-  return {render,dispose,groundHeight,pickGroundNative,getDiagnostics:()=>({groundTouch:groundTouch.diagnostics(),autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
+  return {render,dispose,groundHeight,pickGroundNative,getDiagnostics:()=>({groundTouch:groundTouch.diagnostics(),autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),gradeAuras:gradeAuras.diagnostics(),starLights:[...starLights].filter(([,s])=>s.visible).map(([id,s])=>({id,opacity:s.material.opacity})),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
 }
 

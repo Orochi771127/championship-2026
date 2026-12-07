@@ -23,7 +23,7 @@ import {HUNT_INSTINCT_GLOW,HUNT_ACTOR_SHADOW,huntContactEnvelope,huntSoftContact
 
 // Caller provides a hash-verified manifest and an explicit appearance approval,
 // authored actor support resolver and already-owned Pixi nodes. No gameplay API.
-export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,baseUrl,fieldArt,stage,enabled=false,reviewHarness=false,appearanceApproved=false,fieldId,manifest,resolveSupport,signal,onFallback=()=>{}}) {
+export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,baseUrl,fieldArt,stage,enabled=false,reviewHarness=false,appearanceApproved=false,fieldId,manifest,resolveSupport,sceneExtension=null,signal,onFallback=()=>{}}) {
   const {app}=stage;
   reviewHarness=reviewHarness===true && ['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname);
   const baked=manifest?.schema==='HUNT_THREE_MAP.v1';
@@ -54,7 +54,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
   const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.map??'hm02'});
-  let active=true, view=null, pass=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, waterShimmer=null, geometryRelease=null;
+  let active=true, view=null, pass=null, extension=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, waterShimmer=null, geometryRelease=null;
   const controller=new AbortController(), resourceDisposer=createResourceDisposer(), batches=new Set(),cleanupErrors=[];
   const cleanup=(label,callback)=>{try{callback();}catch(error){cleanupErrors.push(`${label}: ${error?.message??error}`);}};
   const onAbort=()=>dispose();
@@ -79,7 +79,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     if(!active)return;active=false;
     cleanup('abort',()=>controller.abort(new DOMException('Pilot disposed','AbortError')));
     cleanup('abort listener',()=>signal?.removeEventListener('abort',onAbort));
-    cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);
+    cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);cleanup('scene extension',()=>extension?.dispose?.());
     cleanup('context listener',()=>offLost?.());
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
     actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
@@ -188,7 +188,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       const {center,halfWidth,halfHeight}=map.viewport(view,app.screen.width,app.screen.height);
       camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfHeight;camera.bottom=-halfHeight;
       camera.position.set(...center.map((v,i)=>v+500*map.eye[i]));camera.up.set(...map.up);camera.lookAt(...center);camera.updateProjectionMatrix();
-      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});waterShimmer?.update({now});
+      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});waterShimmer?.update({now});extension?.update?.({now,view,camera});
       ambientLife.update({now,center,halfWidth,halfHeight,pixelRatio:(view.transform?.scale??1)*app.renderer.resolution});
       if(actorLightUniforms){camera.updateMatrixWorld();const rim=huntRimDirection(camera,sun.position.toArray(),sun.target.position.toArray());actorLightUniforms.hmActorRimDir.value.set(rim[0],rim[1]);}
       const nextSize=`${app.screen.width}:${app.screen.height}:${app.renderer.resolution}`;
@@ -207,6 +207,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       renderer.setScissorTest(true);renderer.autoClear=false;
       try{shaderGuard.draw(()=>renderer.render(scene,camera));}finally{renderer.autoClear=true;}
     }});
+    // A caller may add its own objects to this scene (the world map mode's bodies, 2026-11-30).
+    // The hunt passes none, so nothing here runs for it; whatever is added is the caller's to dispose.
+    if(typeof sceneExtension==='function')extension=sceneExtension({THREE,scene,map,sun,manifest,fieldId,actorLightUniforms});
   } catch(error){fail(error);return null;}
   // Dust puffs (huntActorMotion.js records: world x/y, age) as soft decals on the ground under
   // the nearest partner's support height; the Pixi layer is hidden while this one draws them.

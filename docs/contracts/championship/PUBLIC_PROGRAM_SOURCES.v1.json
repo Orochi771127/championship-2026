@@ -3,7 +3,7 @@
   "sources": [
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
-      "sha256": "d80ed00c964928da89345b949ed29602631b7d1ffaa3b5c25b016570b5a46251",
+      "sha256": "e39264e9791ecae7c4dc4f2b69b0fbf12c0480e4a2341a5ea76a568ab03932ac",
       "kind": "PRESENTATION_CONTRACT",
       "jsonFields": [
         "0",
@@ -19,6 +19,7 @@
         "aspect",
         "authority",
         "bands",
+        "battleEffectOwnership",
         "characterSpecies",
         "clock",
         "clockPolicy",
@@ -34,8 +35,10 @@
         "evidence",
         "field",
         "fields",
+        "fiveStarBacklight",
         "frame",
         "frames",
+        "gradeAura",
         "height",
         "hp",
         "hudFields",
@@ -58,6 +61,7 @@
         "originalCharacterDisplay",
         "originalParityClaim",
         "player",
+        "presentation",
         "referenceHeight",
         "referenceWidth",
         "remaining",
@@ -66,6 +70,7 @@
         "resource",
         "runtimeSource",
         "scale",
+        "scenes",
         "schemaVersion",
         "scope",
         "script",
@@ -1438,34 +1443,6 @@
       ]
     },
     {
-      "path": "src/data/championship/catalogs/species-names.r1.json",
-      "sha256": "ff66fc0d6ba800e70864ffb483d09f40546f3e6cb679ac94afd3b3af3d920c6c",
-      "kind": "NATIVE_GAMEPLAY",
-      "jsonFields": [
-        "authority",
-        "catalogKind",
-        "corroboration",
-        "coverage",
-        "excluded",
-        "file",
-        "identifier",
-        "language",
-        "mapping",
-        "name",
-        "nameStringIndex",
-        "recordCount",
-        "recordIndex",
-        "records",
-        "rule",
-        "schemaVersion",
-        "sha256",
-        "source",
-        "sourceEvidence",
-        "statNameStringStart",
-        "statNames"
-      ]
-    },
-    {
       "path": "src/data/championship/catalogs/tutorial-hunt-scene.r1.json",
       "sha256": "e3182e502aefa8b3666669c231377b0ff80f35ab52e1bf6e17d1913406601125",
       "kind": "NATIVE_GAMEPLAY",
@@ -1547,7 +1524,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "8547e442777a85ca6aa9019575e5f8ce39d41c93b123f364bd39a46bd1b4df92",
+      "sha256": "c16876ae89273d2787038ebdfd70720c35d07779ec50c753220ec48b08a054d2",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "absentSpeciesIndex",

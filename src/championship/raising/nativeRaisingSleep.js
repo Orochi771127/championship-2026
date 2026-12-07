@@ -1,8 +1,9 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 // OVL18 02118240 / 021182B4. Numeric Main sequence 13 belongs to the actor.
 import {PRODUCT_RAISING_LIFECYCLE_RULES as rules} from '../contracts/productSpeciesData.js';
 import {nativeHuntSpeciesByIndex} from '../hunt/capture/nativeHuntSources.js';
 import {normalizeNativeIndividualProfile} from './nativeIndividualProfile.js';
-const draw=(rng,poolSlot,max)=>Math.trunc((max-1)*rng.next(0x26+poolSlot)/102);
+const draw=(rng,poolSlot,max)=>Math.trunc((max-1)*rng.next(ranchActorChannel(0x26,poolSlot))/102);
 export function enterNativeRaisingSleep(profile,poolSlot,rng,{fromTreatment=false}={}) {
   const p=structuredClone(normalizeNativeIndividualProfile(profile)),s=rules.species[p.fields['000']];
   if(!fromTreatment){p.fields['178']=s.sleepMin+draw(rng,poolSlot,s.sleepMax-s.sleepMin);p.fields['17c']=0;}

@@ -1076,7 +1076,8 @@ test("phase 8 / PbRank overhaul (Batch A+B+C): decluttered lobby/HUD, native ski
   // Batch A: Lobby & HUD declutter verification
   const screenSrc = readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
   const cssSrc = readFileSync(new URL("../src/championship/app/dataArena.css", import.meta.url), "utf8");
-  assert.ok(screenSrc.includes('t("ai.diff.heading")'), "lobby renders clean single-row AI difficulty selector");
+  // ARENA_PERSONALITY_20261201 (Owner 2026-12-01): no difficulty chips; the AI follows the tamer rank.
+  assert.ok(!screenSrc.includes('t("ai.diff.heading")') && screenSrc.includes("const arenaAiDifficulty = ()"), "lobby has no difficulty selector; the rank decides");
   assert.ok(!screenSrc.includes('t("v2.system.heading")'), "lobby removed developer V2/legacy toggle");
   assert.ok(!screenSrc.includes('t("tactical.heading")'), "lobby removed cluttered 8-pill Tactical Art bar");
   assert.ok(!screenSrc.includes('t("ai.settings.heading")'), "lobby removed granular AI developer toggle bar");
@@ -1576,7 +1577,7 @@ test("phase 15 / Combat Wave 4: STREAM_BEAM mouth/hand energy conduit in PixelFX
 
   // 2) Dramatic KO slow-mo finisher & time-scale integration
   assert.ok(sceneSrc.includes("koSlowMo = Math.max(koSlowMo, isFinalKo ? 0.44 : 0.22)"), "RIVAL_KO triggers dramatic slow-motion finisher");
-  assert.ok(sceneSrc.includes("getTimeScale() { return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; }"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
+  assert.ok(sceneSrc.includes("return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; }"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
   assert.ok(screenSrc.includes("const timeScale = scene.getTimeScale?.() ?? 1;"), "dataArenaScreen applies scene timeScale during PLAY");
 
   // 3) Live-QA CSS fixes: narrow portrait wide preset + landscape leftHand specificity override
@@ -1586,7 +1587,7 @@ test("phase 15 / Combat Wave 4: STREAM_BEAM mouth/hand energy conduit in PixelFX
 
 test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10 Signature Passive Abilities in combat", async () => {
   const { DATA_ARENA_RANKS, pbRankForPoints, applyPbRankMatch, sanitizeDataArenaRecords, createDataArenaRecordStore } = await import("../src/championship/modes/dataArena/dataArenaSave.js");
-  const { DATA_ARENA_ABILITIES, partnerAbilityFor } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const { DATA_ARENA_ABILITIES, ARENA_PASSIVE_SKILL_II_POOL, equippedArenaPassiveSkillII } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
   const { RELAY_ROSTER } = await import("../src/championship/modes/dataArena/dataArenaRelayRoster.js");
   const { arenaText } = await import("../src/championship/text/dataArenaText.js");
 
@@ -1619,12 +1620,15 @@ test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10
   const san = sanitizeDataArenaRecords(JSON.parse(savedJson));
   assert.equal(san.rank.rp, store.get().rank.rp, "rank survives sanitizeDataArenaRecords");
 
-  // 2) Every partner in the entire RELAY roster maps to one of the 10 signature abilities with copy
-  assert.equal(Object.keys(DATA_ARENA_ABILITIES).length, 10, "10 canonical passive abilities defined");
-  for (const p of RELAY_ROSTER) {
-    const ab = partnerAbilityFor(p);
-    assert.ok(ab && DATA_ARENA_ABILITIES[ab.id], `${p.id} maps to valid passive ability (${ab?.id})`);
-    assert.ok(arenaText(`ability.${ab.id}`).length > 0, `ability.${ab.id} copy exists`);
+  // 2) Ten optional passives. A species or legacy numeric skill never grants one.
+  assert.equal(ARENA_PASSIVE_SKILL_II_POOL.length, 10);
+  for (const option of ARENA_PASSIVE_SKILL_II_POOL) {
+    assert.equal(option.slot, "II");assert.equal(option.mode, "PASSIVE");
+    assert.strictEqual(equippedArenaPassiveSkillII(option.id), DATA_ARENA_ABILITIES[option.abilityId]);
+    assert.ok(arenaText(`ability.${option.abilityId}`).length > 0);
+  }
+  for(const value of [undefined,null,0,12,31,"earth","STURDY","passive:UNKNOWN","__proto__",...RELAY_ROSTER.map(p=>p.id)]) {
+    assert.equal(equippedArenaPassiveSkillII(value),null);
   }
 
   // 3) Live combat checks: STURDY survives lethal hit at 1 HP; REGENERATOR heals 18% on switch-out; INTIMIDATE lowers foe damage!
@@ -1633,7 +1637,13 @@ test("phase 16 / Combat Wave 5: PB-Rank Bronze->Champion ladder persistence & 10
   const lightP = RELAY_ROSTER.find((p) => p.element === "light");
   assert.ok(earthP && natureP && lightP, "earth, nature, and light roster partners exist");
 
-  const sim = startRelayFight({ partnerId: earthP.id, relayReserveId: natureP.id, relayThirdId: lightP.id, moveSystem: "v2", controlMode: "MANUAL" });
+  const unassigned=startRelayFight({partnerId:earthP.id,moveSystem:"v2"});
+  const bare=unassigned.getState().player;bare.invulnerable=0;bare.hp=bare.maxHp;
+  unassigned.internals.hurtPlayer(9999,"TEST",bare.x,bare.y);
+  assert.ok(bare.hp<=0,"An unassigned earth partner no longer inherits Sturdy");
+  assert.ok(!unassigned.drainEvents().some(e=>e.type==="ABILITY_PROC"));
+  const sim = startRelayFight({ partnerId: earthP.id, relayReserveId: natureP.id, relayThirdId: lightP.id, moveSystem: "v2", controlMode: "MANUAL",
+    relayProfiles:{[earthP.id]:{passiveSkillII:"passive:STURDY"},[natureP.id]:{passiveSkillII:"passive:REGENERATOR"},[lightP.id]:{passiveSkillII:"passive:INTIMIDATE"}} });
   const st = sim.getState();
   st.player.invulnerable = 0;
   st.player.hp = st.player.maxHp;
@@ -1696,7 +1706,8 @@ test("phase 17 / Combat Wave 6: CPU vs CPU Spectator Mode (wide neutral camera, 
 
   // 3) Screen, Scene, CSS & bilingual text contracts for Spectator mode
   assert.ok(sceneSrc.includes("setSpectator(enabled)") && sceneSrc.includes("spectator: spectatorCamera"), "scene exposes setSpectator camera wiring");
-  assert.ok(screenSrc.includes('da-btn--spectate') && screenSrc.includes('da-spectator-bar'), "lobby spectate button and floating spectator pill bar exist");
+  // Owner 2026-12-01: the lobby spectate button is removed; the spectator engine and its bar remain in the source.
+  assert.ok(!screenSrc.includes('"da-btn da-btn--spectate"') && screenSrc.includes('da-spectator-bar'), "no lobby spectate button; the spectator bar code remains");
   assert.ok(screenSrc.includes('root.appendChild(spectatorBar)'), "spectator bar mounts on root so partner-switch buildHud() never wipes it");
   assert.ok(screenSrc.includes('const skipScoring = fromReplay || wasSpectator;'), "spectator matches skip PB-Rank RP, ranch rewards & sponsor settlement");
   assert.ok(screenSrc.includes('!(typeof spectatorMode !== "undefined" && spectatorMode)'), "spectator matches never stake sponsor contracts");
@@ -1742,7 +1753,9 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const coveredMoveIds = new Set();
   for (const pid of allPartnerIds) {
     const pool = RELAY_LOADOUTS[pid];
-    const own = relayOwnMoves(PILOT_SPECIES[pid] ?? RELAY_ROSTER.find((p) => p.id === pid).speciesIndex);
+    const own = { skills: [] }; // Owner 2026-12-01: 3v3 kits carry no original moves.
+    assert.ok(pool.every((mid) => !relayOwnMoveInfo(mid)), `${pid} 3v3 pool has no original move`);
+    void relayOwnMoves;
     assert.ok(Array.isArray(pool) && pool.length >= 12, `${pid} has a selectable skill pool (${pool?.length})`);
     assert.deepEqual(pool.slice(0, own.skills.length), [...own.skills], `${pid} lists its own original moves first`);
     for (const mid of pool.slice(own.skills.length)) {
@@ -1907,10 +1920,10 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   const { readFileSync } = await import("node:fs");
 
   // 1) Kits: the lion pilot opens with its own palm, fireball and blow; a rival carries its own ultimate.
+  // Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): 3v3 kits are pool moves only.
   const lion = relayKit("corona-cub");
-  assert.deepEqual(lion.moves.slice(0, 2), ["own-132", "own-133"], "fire-mane lion opens with its own moves");
-  assert.equal(lion.ultimate, "own-134", "fire-mane lion keeps its own ultimate");
-  assert.equal(relaySpeciesKit(113, "FIRE").ultimate, "own-255", "a rival species fights with its own ultimate");
+  assert.ok(lion.moves.every((id) => !relayOwnMoveInfo(id)) && !relayOwnMoveInfo(lion.ultimate), "fire-mane lion fights with pool moves in 3v3");
+  assert.ok(!relayOwnMoveInfo(relaySpeciesKit(113, "FIRE").ultimate), "a rival species fights with a pool ultimate in 3v3");
   const simSrc = readFileSync(new URL("../src/championship/modes/dataArena/dataArenaSimulation.js", import.meta.url), "utf8");
   assert.ok(simSrc.includes("const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;"), "rivals build their kit own-moves-first");
 
@@ -1995,4 +2008,57 @@ test("phase 21 / original moves return: own moves first, original shapes, own ef
   assert.ok(sceneSrc.includes("originalFx?.update(dt * 1000);"));
   assert.ok(v2Src.includes("ownsBurst") && v2Src.includes('if (!crisp && (pk === "fire"'), "PixelFX drops its cloud puffs over original cells");
   assert.ok(screenSrc.includes("const el10Tag = (id) =>"), "lobby cards tag own moves with their element");
+});
+
+test("passive Skill II belongs to a saved individual, never their species or native special move slots", async () => {
+  const { normalizeSyncLevels, equippedPassiveSkillIIOf } = await import("../src/championship/contracts/productSyncLevel.js");
+  const { scrollCanHold } = await import("../src/championship/gacha/skillScrolls.js");
+  const raw={version:1,partners:{
+    old:{level:1}, a:{level:1,passiveSkillII:"passive:FLASH_FIRE"},
+    other:{level:1}, invalid:{level:1,passiveSkillII:"FLASH_FIRE"}, numeric:{level:1,passiveSkillII:12}
+  }};
+  const loaded=normalizeSyncLevels(JSON.parse(JSON.stringify(normalizeSyncLevels(raw))));
+  assert.equal(equippedPassiveSkillIIOf(loaded,"a"),"passive:FLASH_FIRE");
+  for(const id of ["old","other","invalid","numeric","missing"])assert.equal(equippedPassiveSkillIIOf(loaded,id),null);
+  assert.equal(scrollCanHold("SSR",12),true);assert.equal(scrollCanHold("SSR","passive:FLASH_FIRE"),true);
+});
+
+test("only explicitly slotted passive Speed Boost changes walk stages, including after switching off and back", () => {
+  const shadow=RELAY_ROSTER.find(p=>p.element==="shadow"),other=RELAY_ROSTER.find(p=>p.element==="water");
+  const watch=(sim,n)=>{for(let i=0;i<n;i++)sim.step({});return sim.drainEvents().filter(e=>e.type==="ABILITY_PROC"&&e.side==="player"&&e.abilityId==="SPEED_BOOST");};
+  for(const passiveSkillII of [null,14,"passive:SPEED_BOOST"]){
+    const sim=startRelayFight({partnerId:shadow.id,relayReserveId:other.id,relayRivalDraft:false,relayProfiles:{[shadow.id]:{passiveSkillII}}});
+    sim.reviewHoldRivals(true);
+    assert.equal(watch(sim,362).length,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+    assert.equal(sim.getState().player.spdStage??0,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+    sim.getState().relay.switchCooldown=0;sim.step({switchPartner:2});
+    assert.equal(watch(sim,362).length,0);
+    sim.getState().relay.switchCooldown=0;sim.step({switchPartner:1});
+    assert.equal(watch(sim,362).length,passiveSkillII==="passive:SPEED_BOOST"?1:0);
+  }
+});
+
+
+test("an equipped passive stays with the individual through tier-two burst", () => {
+  const original = "relay-species-087", form = "relay-species-189", speed = "passive:SPEED_BOOST";
+  for (const owner of [original, form]) {
+    const sim = startRelayFight({
+      partnerId: original, relayRules: "pb", moveSystem: "v2", relayFieldControls: true,
+      relayManualBurst: true, relayRivalDraft: false, relayArenaId: "field_bm03_01",
+      relayBurstPlans: { [original]: { via: 169, form: 189, tier: 2 } },
+      relayProfiles: { [owner]: { passiveSkillII: speed } }
+    });
+    sim.reviewHoldRivals(true);
+    const s = sim.getState();
+    s.relay.team[s.relay.active].burst.phase = "READY";
+    sim.step({ burst: true });
+    for (let i = 0; i < 144; i++) sim.step({});
+    assert.equal(s.player.formPartnerId, form, "the evolved form is active");
+    assert.equal(s.relay.performance, null, "the battle has resumed");
+    s.player.speedBoostTimer = 5.99;
+    sim.drainEvents();
+    sim.step({});
+    assert.equal(sim.drainEvents().filter(e => e.type === "ABILITY_PROC" &&
+      e.side === "player" && e.abilityId === "SPEED_BOOST").length, owner === original ? 1 : 0);
+  }
 });

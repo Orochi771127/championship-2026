@@ -5,6 +5,16 @@ import { RELAY_ROSTER, relayPartner } from './dataArenaRelayRoster.js';
 import { RELAY_POOL_MOVE_ELEMENT, relayOwnMove, relayOwnMoveInfo, relayOwnUltimateStandIn, relaySpeciesKit } from './dataArenaRelayKits.js';
 import { RELAY_PALETTE_ELEMENT } from './dataArenaRelayElements.js';
 import { pb324Move, pb324PartnerKit, pb324ToRelayMove } from './dataArenaPb324Catalog.js';
+import {SPECIAL_SKILL_II_PASSIVES, getPassiveSkillII} from '../../gacha/skillScrolls.js';
+
+import { BURST_BATTLE_RULES } from '../../contracts/productBurstEvolution.js';
+
+// Both the field-control freeze and the sprite timeline end on the last scatter frame.
+export const RELAY_BURST_WRAP_SECONDS = 0.6;
+export const RELAY_BURST_CHAIN_SECONDS = BURST_BATTLE_RULES.chainFrames / 60;
+export const RELAY_BURST_SCATTER_SECONDS = 0.5;
+export const relayBurstRevealSeconds = burst => RELAY_BURST_WRAP_SECONDS + (burst?.via != null ? RELAY_BURST_CHAIN_SECONDS : 0);
+export const relayBurstPerformanceSeconds = burst => relayBurstRevealSeconds(burst) + RELAY_BURST_SCATTER_SECONDS;
 
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,
@@ -271,7 +281,7 @@ export function relayMove(id, ultimate = false) {
 /** 0=south, then southeast/east/northeast/north/northwest/west/southwest. */
 export function relayFacing8(angle) { return (Math.round((Math.PI / 2 - angle) / (Math.PI / 4)) + 8) % 8; }
 
-// Combat Wave 5: Signature Passive Abilities mapped cleanly across every partner element/species.
+// Optional passive Skill II pool. These ids are separate from native move records.
 export const DATA_ARENA_ABILITIES = Object.freeze({
   FLASH_FIRE: Object.freeze({ id: "FLASH_FIRE", element: "fire", palette: "fire" }),
   WATER_ABSORB: Object.freeze({ id: "WATER_ABSORB", element: "water", palette: "water" }),
@@ -284,21 +294,7 @@ export const DATA_ARENA_ABILITIES = Object.freeze({
   GUTS: Object.freeze({ id: "GUTS", element: "physical", palette: "fire" }),
   NATURAL_CURE: Object.freeze({ id: "NATURAL_CURE", element: "neutral", palette: "light" })
 });
-const ABILITY_BY_ELEMENT = Object.freeze({
-  fire: "FLASH_FIRE",
-  water: "WATER_ABSORB",
-  storm: "VOLT_ABSORB",
-  frost: "THICK_FAT",
-  earth: "STURDY",
-  nature: "REGENERATOR",
-  light: "INTIMIDATE",
-  shadow: "SPEED_BOOST",
-  physical: "GUTS"
-});
-export function partnerAbilityFor(partnerOrElement) {
-  const el = typeof partnerOrElement === "string"
-    ? (relayPartner(partnerOrElement)?.element ?? partnerOrElement)
-    : (partnerOrElement?.element ?? relayPartner(partnerOrElement?.partnerId ?? partnerOrElement?.id)?.element ?? "neutral");
-  const key = ABILITY_BY_ELEMENT[String(el ?? "").toLowerCase()] ?? "NATURAL_CURE";
-  return DATA_ARENA_ABILITIES[key];
+export const ARENA_PASSIVE_SKILL_II_POOL = SPECIAL_SKILL_II_PASSIVES;
+export function equippedArenaPassiveSkillII(id) {
+  return DATA_ARENA_ABILITIES[getPassiveSkillII(id)?.abilityId] ?? null;
 }

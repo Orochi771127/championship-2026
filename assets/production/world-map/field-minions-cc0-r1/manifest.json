@@ -1,0 +1,681 @@
+{
+  "id": "art:characters:field-minions-cc0:r1",
+  "rightsStatus": "LICENSED",
+  "license": "CC0-1.0",
+  "licenseFile": "assets/production/world-map/field-minions-cc0-r1/LICENSE.txt",
+  "provenance": "Third-party pixel art released under CC0 1.0 by pixel-boy (itch.io page https://pixel-boy.itch.io/ninja-adventure-asset-pack, asset pack v2, downloaded 2026-12-01 through the free download). Copied unchanged: no recolour, no edit. Attribution is not required; the source is recorded here.",
+  "sourceArchive": {
+    "file": "Ninja Adventure - Asset Pack.zip",
+    "bytes": 94022790,
+    "sha256": "95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15"
+  },
+  "ownerApproval": "Owner 2026-12-01: asked for plain fodder monsters in a style near ours (「有沒有那種很平凡的小怪能拿來用」), approved downloading for a trial and then 「好照這樣做」 for the recommendation: these as the world map's minions, elites and bosses stay the game's own partners.",
+  "aiGenerated": false,
+  "scope": "World map survival mode minions only (field fodder), every zone. Not partners, not capturable, not shown in the Dex.",
+  "layout": {
+    "cell": [
+      16,
+      16
+    ],
+    "columns": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "rows": "four walking frames, the first also stands",
+    "worldPxPerArtPx": 2
+  },
+  "files": [
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl.png",
+      "key": "axolotl",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8286f472bf46e2b9e3fea4bf15a368dc30b15ef0d780b095e5df023a2b6bd26c",
+      "source": "Actor/Monster/Axolot/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl-blue.png",
+      "key": "axolotl-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "cb36fe161b395be510d2844011ead66b20868a931d0df60bedafdd4ff267d47b",
+      "source": "Actor/Monster/AxolotBlue/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo.png",
+      "key": "bamboo",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "89563b60160c261861b445cd93803beea5e68df21fd032b68c89622421fe7e9b",
+      "source": "Actor/Monster/Bamboo/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo-yellow.png",
+      "key": "bamboo-yellow",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "801a87dbc1c33ea154383f9fd78112e99d5ac3e417601316a61666f190aff4f3",
+      "source": "Actor/Monster/BambooYellow/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-blue.png",
+      "key": "bat-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e08c320590ca7b2052d15b76159740f99f2d929e3444e81eeeebacf6ea5ade4c",
+      "source": "Actor/Monster/BlueBat/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-yellow.png",
+      "key": "bat-yellow",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "849e18c465ca93d146e94793f490fea7596831a0abbdcc53015a2124b906e6a2",
+      "source": "Actor/Monster/YellowsBat/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bear.png",
+      "key": "bear",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f4da7b71149dbf9ad90b17106692c9747f1a332704514aee17bd0563db41c686",
+      "source": "Actor/Monster/Bear/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast.png",
+      "key": "beast",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60",
+      "source": "Actor/Monster/Beast/Beast.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast-grey.png",
+      "key": "beast-grey",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ceb63bbcbed353c7326f4c79e59b4a992062186a51a37ee6fe6805a5b5b986cd",
+      "source": "Actor/Monster/Beast2/Beast2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly.png",
+      "key": "butterfly",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "2bce0109569bb24454c78636e93cf97dbae40bbef645af0bc175e62ded0e818c",
+      "source": "Actor/Monster/Butterfly/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly-blue.png",
+      "key": "butterfly-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "35855c05086fa6ff5f161ed8ed6ac640cfc6d0234bbc418fafda329d0cf23a1e",
+      "source": "Actor/Monster/ButterflyBlue/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops.png",
+      "key": "cyclops",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "1f72bfeb41ed428faafe25aa6326185cd97874455a913f8849cefcfae5c0fd94",
+      "source": "Actor/Monster/Cyclope/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops-green.png",
+      "key": "cyclops-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0c19d96910e89f264b4c2b48dd2fee5ff995eaedea12494dd808dd22b920cbbb",
+      "source": "Actor/Monster/Cyclope2/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon.png",
+      "key": "dragon",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ce4b37aedb75fc928d5847b2863974165b13cdafea721b5def1c932d00300222",
+      "source": "Actor/Monster/Dragon/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon-yellow.png",
+      "key": "dragon-yellow",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "4c64533f4b3b339876700b650bb0dcd745bdaf676db36234678e1ca93f8b1a60",
+      "source": "Actor/Monster/DragonYellow/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye.png",
+      "key": "eye",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "21c7de8b33acd7817f2994530baed80e5ef7db632f2bfb7790295a4c3ef1b603",
+      "source": "Actor/Monster/Eye/Eye.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye-red.png",
+      "key": "eye-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f9951eee54e220064860653626170ee1752a7df4e631f21004f67a267f0d723b",
+      "source": "Actor/Monster/Eye2/Eye2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish.png",
+      "key": "fish",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "3e15a411964666746113bc245f9dfd9a5b34c0c8f6f5ef20588bf98c5f7f178e",
+      "source": "Actor/Monster/Fish/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish-red.png",
+      "key": "fish-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7c0b7f575eb65d50ac0ee03cab3fc52ce5a40e55cf09a6cd12341307018f0232",
+      "source": "Actor/Monster/FishRed/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame.png",
+      "key": "flame",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "5c1a5e3fd4d42df6f18c81efb55bfa35e11d7958b604a70073e43ab92a1621b0",
+      "source": "Actor/Monster/Flam/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame-blue.png",
+      "key": "flame-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d6cc9b3211972f1191501993147570cfa34f24ebf36425040b33f44785c12df3",
+      "source": "Actor/Monster/Flam2/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-green.png",
+      "key": "heart-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "73e41abf5dcea6d2e2e235a712976a77a438ea145483ae5f940571d01ca0c5a4",
+      "source": "Actor/Monster/HeartGreen/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-red.png",
+      "key": "heart-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "45abe604b4ecf84a3255fa60178d0f1db0a0ac7b22c66a95727660d33cf282eb",
+      "source": "Actor/Monster/HeartRed/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-green.png",
+      "key": "kappa-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "fefcd6bb32dd6e310318cc37afc40fad6d0ea7af7502a8ec013598daa7e462c6",
+      "source": "Actor/Monster/KappaGreen/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-red.png",
+      "key": "kappa-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f655c14259e8783f1e308c6de624b80f53611c1f8ccfbffa0b3a274b9a55da22",
+      "source": "Actor/Monster/KappaRed/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-green.png",
+      "key": "lantern-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "12f24ada89ffcb72aeac97237bb5e2986659c6d9246f16aea62af5dd64a069b2",
+      "source": "Actor/Monster/LanternGreen/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-red.png",
+      "key": "lantern-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "835ba536895ac67d0a008f6266840d698ed3a428f5ab47c0330a5820bc0061e8",
+      "source": "Actor/Monster/LanternRed/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva.png",
+      "key": "larva",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d5b48434cc16031ce42e69bb7ff5206906d8973bdacf43376deb42f26f92afbe",
+      "source": "Actor/Monster/Larva/Larva.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva-blue.png",
+      "key": "larva-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ec5375594e7cfbacd586f6621e9f64dd68ddb1a12e630a12e87737f6fd060bff",
+      "source": "Actor/Monster/Larva2/Larva2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard.png",
+      "key": "lizard",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "1fb229e99e2d102995e5ab69499637589a275530905e2fe56d83181643de4f30",
+      "source": "Actor/Monster/Lizard/Lizard.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard-dark.png",
+      "key": "lizard-dark",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d469ac50a92500e1e1511fa6fa0abaf9a6c00acae1b66159d29dcd9ec4d40dd2",
+      "source": "Actor/Monster/Lizard2/Lizard2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole.png",
+      "key": "mole",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "368cb529700b3aa2a0f429d031fa7e6863ea22cf49c1711f8cd59169eca83819",
+      "source": "Actor/Monster/Mole/Mole.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole-grey.png",
+      "key": "mole-grey",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e7410854dbb44e3d443facbe0107c00e03274905327e7fb5379ce72a82479b20",
+      "source": "Actor/Monster/Mole2/Mole2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc.png",
+      "key": "mollusc",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "6f51dfc125cbe67bc7dfe5e19f55a8cbd15d0520b1e899ff7ca428040b901521",
+      "source": "Actor/Monster/Mollusc/Mollusc.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc-green.png",
+      "key": "mollusc-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "431509938937828d039ed3f094840bb217261269fcb6106a68e0729a1c45568d",
+      "source": "Actor/Monster/Mollusc2/Mollusc2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse.png",
+      "key": "mouse",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "66fcd638348dc32c5944a277f99e9d41cad6dccac2196fd9a066f33580b65d38",
+      "source": "Actor/Monster/Mouse/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse-black.png",
+      "key": "mouse-black",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "028fd1abf873e7dbafc4bdafa12a13bda7f2a5c92307fafdb4e660264c7e53e4",
+      "source": "Actor/Monster/MouseBlack/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom.png",
+      "key": "mushroom",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "21e40fad5ef2a0ddff9ef3f131341697a1bc6858741e7e4d72a713bf33ff3921",
+      "source": "Actor/Monster/Mushroom/mushroom.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom-blue.png",
+      "key": "mushroom-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "66a3fe294eb5272a26b20ed4d893988eba0f09f654aa13eed442b9844df4ebc3",
+      "source": "Actor/Monster/Mushroom2/mushroom2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus.png",
+      "key": "octopus",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f005e6113e548edcdb5d85fbbaa1f58ad18d33942acfa13fa6af46635e51c926",
+      "source": "Actor/Monster/Octopus/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-blue.png",
+      "key": "octopus-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "66145251d4f75f98b19d3c6a9ab1474c849b4c3c36c0f09dedb905fe3071eb06",
+      "source": "Actor/Monster/Octopus2/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-green.png",
+      "key": "octopus-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0e1595e5f389fe5506ad5a7d9473f9742e358965b86bd3b28cfbefebc7c70a19",
+      "source": "Actor/Monster/GreenOctopus/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl.png",
+      "key": "owl",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "aa0f2a30768f8c1ca24a4597c9ac62c23f4b4466d08019a12385b2a89002c41e",
+      "source": "Actor/Monster/Owl/Owl.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl-dark.png",
+      "key": "owl-dark",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d94dc8b6edf6ba7d74169b3c59b5aa638d8149556a91d11fcc646008bb528cbd",
+      "source": "Actor/Monster/Owl2/Owl2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/panda.png",
+      "key": "panda",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "a371c22f647baf7a2b844ab247a2ae9fa6694fde86e781d2ced690f7b039f8a2",
+      "source": "Actor/Monster/Panda/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon.png",
+      "key": "racoon",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "5773470304490e06b65f96fc86209ef08195b063a90fae9c6aca6df80cba3390",
+      "source": "Actor/Monster/Racoon/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon-gold.png",
+      "key": "racoon-gold",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0f6230f4acf188baaa73b1f35b9b0f91b2d739939ad13d33bdd2b72c58efe38a",
+      "source": "Actor/Monster/GoldRacoon/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile.png",
+      "key": "reptile",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "2840f2dc5d0232154649ecf157919b69ef7ec0adfd1a5c622ab3d599b64f7746",
+      "source": "Actor/Monster/Reptile/Reptile.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile-green.png",
+      "key": "reptile-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "6f93b54dc5ba99a0f16a8bd6ba5d3c0d0eae633b399a64d4764c5d312a61f65e",
+      "source": "Actor/Monster/Reptile2/Reptile2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex.png",
+      "key": "rex",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d2daade44603df77c499182c2d300babe405dbe4738dbb5ae383bb2a5d341bc7",
+      "source": "Actor/Monster/TRex/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex-grey.png",
+      "key": "rex-grey",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c4ce8309a8f50abc1fdc92ad841180059c9d5ebbe357e4b4b0103a049a18c7b5",
+      "source": "Actor/Monster/Grey Trex/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull.png",
+      "key": "skull",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "6d2e9470a95303610de245e172c39d039aca53c74dbea56f4075fe8d8e92857f",
+      "source": "Actor/Monster/Skull/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull-blue.png",
+      "key": "skull-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "96de65faae2f8ab07d2b1c2485849d676d5535e48178cb31b09ff07536079404",
+      "source": "Actor/Monster/SkullBlue/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime.png",
+      "key": "slime",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ed2f8eba4550cf54476ab3eb9d36eaf4feb2462e5dc01c7223567c40a261b971",
+      "source": "Actor/Monster/Slime/Slime.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-blue.png",
+      "key": "slime-blue",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "b8d94ab5357a546d4a5a9e546c3123ddc40d11bc85b5ffcd43d3321b2b9f8375",
+      "source": "Actor/Monster/Slime3/Slime3.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-bog.png",
+      "key": "slime-bog",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "9cc692f8d34dceb8bf3b6b661eab8f113d85e19320400cd96198111a11ff671f",
+      "source": "Actor/Monster/Slime4/Slime4.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-green.png",
+      "key": "slime-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "56ebbd12194b042e0813de880074de3d8600173e9c4f9a63a11615c8b632a69e",
+      "source": "Actor/Monster/Slime2/Slime2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake.png",
+      "key": "snake",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ae74cfa2a1ad659c3fd5b602fa6a10a3b845c2dea33b96c0dd9990c8f88c0f9a",
+      "source": "Actor/Monster/Snake/Snake.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-green.png",
+      "key": "snake-green",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "b6fcef2a60b1b79005f59962d4f5c25928fc902cfbc430be4ed0bf4232d0e2f0",
+      "source": "Actor/Monster/Snake2/Snake2.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-lime.png",
+      "key": "snake-lime",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d1bad1ccc7ead780ab8e6e6d931afa4431feeca4fc24a6f8c9e8ca626fe3b089",
+      "source": "Actor/Monster/Snake3/Snake3.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-red.png",
+      "key": "snake-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e61b74a27ec754779aefa96af1b5c2ec92556438555e1f5baae7790b695ee7f1",
+      "source": "Actor/Monster/Snake4/Snake4.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-red.png",
+      "key": "spider-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0cebb91df803f6a75466c7c5fd2bc2a1163c9ac4be555953012dad61c5ba9be4",
+      "source": "Actor/Monster/SpiderRed/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-yellow.png",
+      "key": "spider-yellow",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "1df9ac720adfec896c9affcaf5a0b9ffa4ca20ba27612e47a0f0e13a3f2c56e2",
+      "source": "Actor/Monster/SpiderYellow/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit.png",
+      "key": "spirit",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "044a4ca59820177ebe827f69af3f094efbeaab586d1044507d7ba0e652b2a0d9",
+      "source": "Actor/Monster/Spirit/SpriteSheet.png"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit-red.png",
+      "key": "spirit-red",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "3f6990200d52c1a4e9312ea66d742ec1e21c543e81c91d2ff3b2db30c9b994e4",
+      "source": "Actor/Monster/Spirit2/SpriteSheet.png"
+    }
+  ]
+}

@@ -15,6 +15,8 @@ import { prefersReducedMotion } from '../presentation/presentationPreferences.js
 import { playCeremony } from '../presentation/ceremony/ceremonyRunner.js';
 import { buildEvolve } from '../presentation/ceremony/ceremonyScenes.js';
 import { taxonomyGlyph, TAXONOMY_COLORS } from '../presentation/taxonomyBadgeArt.js';
+import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
+import { partnerCardIcon } from './ui/partnerCardIcon.js';
 import { starEmblem, starLevelGauge } from '../presentation/starEmblemArt.js';
 import { tamerEmblem } from '../presentation/tamerEmblemArt.js';
 import { taxonomyText } from '../text/taxonomyText.js';
@@ -194,15 +196,17 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   // Owner 2026-10-28: mood emote, habitat fit and affection hearts read from the
   // partner's own fields (ranchPartnerLife.js); hidden while partner life is off.
   const moodChip = node('span', 'int-rh2-companion__mood');
+  const homeIcon = node('span', 'int-rh2-companion__home-icon');
   const moodEmoji = node('span', 'int-rh2-companion__mood-emoji');
   const moodLabel = node('span', 'int-rh2-companion__mood-label');
   const moodHearts = node('span', 'int-rh2-companion__hearts');
   moodHearts.setAttribute('aria-hidden', 'true');
-  // Owner 2026-11-16: five segments for the mood score's tier (ranchPartnerLife.js).
+  // The expression reads the overall tier independently of the current care need.
   const moodMeter = node('span', 'int-rh2-companion__mood-meter');
   moodMeter.setAttribute('aria-hidden', 'true');
-  moodMeter.append(...Array.from({ length: 5 }, () => node('i')));
-  moodChip.append(moodEmoji, moodLabel, moodMeter, moodHearts); moodChip.hidden = true;
+  moodChip.id = 'int-rh2-partner-status';
+  companionCopy.setAttribute('aria-describedby', moodChip.id);
+  moodChip.append(homeIcon, moodEmoji, moodLabel, moodMeter, moodHearts); moodChip.hidden = true;
   // Owner 2026-10-29: a race habitat lights its chip beside the place label.
   const habitatChip = node('span', 'cm-habitat-chip int-rh2-companion__habitat'); habitatChip.hidden = true;
   // Owner 2026-11-04: a cage too full for the next form says so here instead of evolution silently waiting.
@@ -215,7 +219,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const levelChip = node('span', 'int-rh2-companion__evolve-level'); levelChip.hidden = true;
   const fusionChip = node('span', 'int-rh2-companion__fusion'); fusionChip.hidden = true;
   const goalChip = node('span', 'int-rh2-companion__goal'); goalChip.hidden = true;
-  placeRow.append(placeChip, starsChip, fusionChip, goalChip, moodChip, habitatChip, levelChip, crowdedChip);
+  const goalLabel = node('span');
+  placeRow.append(placeChip, starsChip, moodChip, fusionChip, goalChip, habitatChip, levelChip, crowdedChip);
   const more = node("span", "int-rh2-companion__more", "詳細");
   more.setAttribute("aria-hidden", "true");
 
@@ -270,8 +275,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   // the bag opens on its chips with this partner already chosen.
   const boost = node('button', 'int-rh2-companion__boost');
   boost.type = 'button';
-  // A CSS-drawn spark, not a system emoji (the gachapon rule).
-  boost.append(node('span', 'int-rh2-companion__boost-icon'), node('span', 'int-rh2-companion__boost-label', uiText('使用晶片／進化金屬催化')));
+  boost.append(menuEntryGlyph(document, 'backpack'), node('span', 'int-rh2-companion__boost-label', uiText('使用晶片／進化金屬催化')));
   boost.dataset.action = 'partner-boost';
   boost.addEventListener('click', () => {
     const id = companion.dataset.creatureId;
@@ -337,6 +341,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const glanceDismiss = button("int-rh2-glance__dismiss", "×", "RANCH_GLANCE_DISMISS");
   glance.append(glanceGo, glanceDismiss);
   let activeGlance = null, dismissedGlanceKey = null, lastGlanceKey = null;
+  const GLANCE_READ_MS = 500;
+  let glanceReadAt = -Infinity, glanceRead = null;
   const glanceActionKey = (action) => action ? `${action.kind}:${action.partnerId ?? ""}:${action.amount ?? action.count ?? action.need ?? ""}` : null;
   glanceGo.addEventListener("click", () => {
     if (!activeGlance) return;
@@ -590,6 +596,14 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   }
 
   let lastRosterKey = null;
+  function paintStatusIcon(slot, kind, label) {
+    if (slot.dataset.icon !== kind) {
+      slot.replaceChildren(partnerCardIcon(kind));
+      slot.dataset.icon = kind;
+    }
+    if (slot.title !== label) slot.title = label;
+  }
+
   function paintPartnerMood(partner) {
     writeHidden(moodChip, !partner);
     writeHidden(habitatChip, !partner?.raceHabitat);
@@ -631,24 +645,32 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       habitatChip.replaceChildren(glyph, label);
       habitatChip.title = taxonomyText('habitat.desc');
     }
-    if (!partner) return;
+    if (!partner) {
+      if (moodChip.title) {
+        moodChip.title = '';
+        moodChip.removeAttribute('aria-label');
+        writeText(moodLabel, '');
+      }
+      return;
+    }
     const mood = PARTNER_MOODS[partner.mood] ?? PARTNER_MOODS.calm, habitat = PARTNER_HABITATS[partner.habitat] ?? PARTNER_HABITATS.neutral;
     writeData(moodChip, 'mood', partner.mood); writeData(moodChip, 'habitat', partner.habitat);
     const heartsChanged = moodChip.dataset.hearts !== String(partner.hearts) || moodHearts.childElementCount !== 5;
     writeData(moodChip, 'hearts', partner.hearts);
-    writeText(moodEmoji, partner.habitat === 'cozy' ? habitat.emoji + mood.emoji : mood.emoji);
-    writeText(moodLabel, uiText(partner.habitat === 'cozy' ? habitat.label : mood.label));
-    if (heartsChanged) moodHearts.replaceChildren(...Array.from({ length: 5 }, (_, i) => node('i', i < partner.hearts ? 'is-full' : '')));
+    paintStatusIcon(homeIcon, PARTNER_HABITATS[partner.habitat] ? partner.habitat : 'neutral', uiText(habitat.label));
+    paintStatusIcon(moodEmoji, PARTNER_MOODS[partner.mood] ? partner.mood : 'calm', uiText(mood.label));
+    if (heartsChanged) moodHearts.replaceChildren(...Array.from({ length: 5 }, (_, i) => partnerCardIcon(i < partner.hearts ? 'heart-full' : 'heart-empty', 12)));
     const tier = PARTNER_MOOD_TIERS.find((t) => t.id === partner.moodTier) ?? null;
     writeData(moodChip, 'tier', tier?.id ?? '');
     writeHidden(moodMeter, !tier);
-    [...moodMeter.children].forEach((segment, i) => segment.classList.toggle('is-on', Boolean(tier) && i < tier.segments));
+    if (tier) paintStatusIcon(moodMeter, tier.id, uiText(tier.label));
     let description = uiText('{mood}・{habitat}・親密度 {affection}/100', { mood: uiText(mood.label), habitat: uiText(habitat.label), affection: partner.affection });
     if (tier) {
       const reasons = (partner.moodReasons ?? []).map((key) => uiText(PARTNER_MOOD_REASONS[key] ?? key));
       description += '・' + (reasons.length ? uiText('{tier}：{reasons}', { tier: uiText(tier.label), reasons: reasons.join(uiText('、')) }) : uiText(tier.label));
     }
-    if (moodChip.title !== description) { moodChip.title = description; moodChip.setAttribute('aria-label', description); }
+    writeText(moodLabel, description);
+    if (moodChip.getAttribute('aria-label') !== description) { moodChip.title = description; moodChip.setAttribute('aria-label', description); }
   }
 
   function paintDetail(resident) {
@@ -742,7 +764,11 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.mailbox?.activeId
     );
     if (blocked) { writeHidden(glance, true); return; }
-    const action = getGlanceAction();
+    // RANCH_CROWD_20261206: the hint reads every partner (fusion fodder, levels); twice a second is enough for a
+    // hint, and the ranch publishes every frame.
+    const clock = root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now();
+    if (clock - glanceReadAt >= GLANCE_READ_MS || clock < glanceReadAt) { glanceReadAt = clock; glanceRead = getGlanceAction(); }
+    const action = glanceRead;
     const key = glanceActionKey(action);
     if (!action || !key || key === dismissedGlanceKey) {
       activeGlance = null;
@@ -851,7 +877,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
               ? uiText('EVOLUTION_PIN_CHIP_LTE', { target, label: uiText(gap.labelKey), max: gap.target })
               : uiText('EVOLUTION_PIN_CHIP_GAP', { target, label: uiText(gap.labelKey), gap: gap.gap }))
             : uiText('EVOLUTION_PIN_CHIP_READY', { target });
-      writeText(goalChip, goalText);
+      if (!goalChip.childElementCount) goalChip.append(partnerCardIcon('goal', 16), goalLabel);
+      writeText(goalLabel, goalText);
     }
     placeCard(resident);
     if (!resident) closeDetail(); else paintDetail(resident);

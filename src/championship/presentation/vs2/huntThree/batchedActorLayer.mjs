@@ -16,6 +16,7 @@
 // Nothing in the hunt uses it until a caller creates one; the hunt's own actor path is unchanged.
 
 const QUAD_INDEX = [0, 1, 2, 0, 2, 3];
+const FLAT_LIFT = 0.15;          // units (1 unit = 32 world px): how far above the ground a decal's depth is taken
 
 function shadowBlob(THREE) {
   const size = 32, canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
@@ -118,9 +119,12 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
     /**
      * texture: the Pixi texture of the body's current frame. quad: its four corners in body-local
      * world px, ground at y = 0, as [[x0,y0],[x0,y1],[x1,y1],[x1,y0]] (x1 < x0 when mirrored).
-     * shadow: {radiusX, radiusY, color, alpha} or null.
+     * shadow: {radiusX, radiusY, color, alpha} or null. groundTint: false for a picture whose light is already
+     * drawn in (a rendered 3D prop), so the ground's colour does not tint its lower part. flat: lay the picture
+     * on the ground instead of standing it up (quad in world px round worldX/worldY): a decal such as a spring,
+     * which bodies on it draw over.
      */
-    add({ texture, quad, worldX, worldY, worldZ = 0, groundHeight = 0, alpha = 1, color = 0xffffff, shadow = null }) {
+    add({ texture, quad, worldX, worldY, worldZ = 0, groundHeight = 0, alpha = 1, color = 0xffffff, shadow = null, groundTint = true, flat = false }) {
       if (disposed) return;
       if (shadow && shadeCount < capacity * 2) {
         const at = shadeCount++, p = shade.set.position, uv = shade.set.uv, c = shade.set.color;
@@ -143,11 +147,13 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
       const top = Math.min(quad[0][1], quad[1][1]), bottom = Math.max(quad[0][1], quad[1][1]), tall = Math.max(1e-6, bottom - top);
       tint.set(color);
       for (let i = 0; i < 4; i++) {
-        const [dx, dy] = quad[i], vertex = map.actorVertex({ worldX, worldY, worldZ, supportOffsetY: 0, groundHeight }, dx, dy), k = at * 4 + i;
+        const [dx, dy] = quad[i], k = at * 4 + i;
+        const vertex = flat ? map.ground(worldX + dx, worldY + dy, groundHeight + 0.004) : map.actorVertex({ worldX, worldY, worldZ, supportOffsetY: 0, groundHeight }, dx, dy);
         position.setXYZ(k, vertex[0], vertex[1], vertex[2]);
         uv.setXY(k, i < 2 ? u0 : u1, i === 0 || i === 3 ? v0 : v1);
         paint.setXYZW(k, tint.r, tint.g, tint.b, alpha);
-        foot.setX(k, groundHeight); rise.setX(k, (bottom - dy) / tall);
+        // A decal's depth is pulled toward the eye by FLAT_LIFT, or the bumps of the map's ground cut it.
+        foot.setX(k, flat ? groundHeight + FLAT_LIFT : groundHeight); rise.setX(k, groundTint && !flat ? (bottom - dy) / tall : 1);
       }
     },
     end() {

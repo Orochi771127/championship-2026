@@ -755,10 +755,27 @@
 .cm-vs2-result__pick[aria-pressed="true"] { border-color: var(--c-accent); color: var(--c-accent-strong); }
 .cm-vs2-result__thumbnail { display: grid; grid-template-rows: minmax(0, 1fr); width: 40px; height: 40px; flex: 0 0 auto; background: center / contain no-repeat; image-rendering: pixelated; }
 .cm-vs2-result__thumbnail img { display: block; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
-.cm-vs2-result__release { position: sticky; bottom: 0; padding: var(--sp-3); border-top: 1px solid var(--c-line-1); background: var(--c-surface-bar); }
-.cm-vs2-result__release button { min-height: var(--target); margin: 4px; }
-/* Same-line fusion (LINE_FUSION_20261117 P2): pick the partner that takes the EXP. */
-.cm-vs2-result__release[data-kind="fusion"] { display: grid; gap: 4px; max-height: calc(46 * var(--cm-dvh, 1dvh)); overflow-y: auto; }
+.cm-vs2-result > [hidden] { display: none !important; }
+.cm-vs2-result > .cm-vs2-result__release {
+  grid-area: 2 / 1 / -1 / -1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--sp-3);
+  padding-bottom: max(var(--sp-3), var(--safe-bottom));
+  background: var(--c-surface-bar);
+}
+.cm-vs2-result__choices, .cm-vs2-result__prompt-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+.cm-vs2-result__choices { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.cm-vs2-result__prompt-actions { border-top: 1px solid var(--c-line-1); padding: var(--sp-2) 4px 0; }
+.cm-vs2-result__release .cm-vs2-action { width: 100%; min-width: 0; min-height: var(--target); height: auto; white-space: normal; overflow-wrap: anywhere; }
+.cm-vs2-result__fusion-base[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 1px; }
+.cm-vs2-result__release .cm-vs2-result__fusion-preview { white-space: normal; }
 .cm-vs2-result__fusion-title { margin: 0; font-weight: 900; }
 .cm-vs2-result__fusion-warning { margin: 0; color: #b45309; font-weight: 800; font-size: calc(13px * var(--text-scale, 1)); }
 .cm-vs2-result__fusion-base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; width: calc(100% - 8px); text-align: left; }
@@ -1366,13 +1383,13 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen="G
   body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-body--gate > .cm-vs2-evidence { grid-column: 1 / -1; }
 }
 
-body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__body { grid-template-columns: minmax(160px, 0.8fr) minmax(0, 1.2fr); grid-template-areas: "portrait species" "portrait name" "portrait note" "roster roster" "release release"; gap: 12px; padding: 12px; align-items: start; }
+body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__body { grid-template-columns: minmax(160px, 0.8fr) minmax(0, 1.2fr); grid-template-areas: "portrait species" "portrait name" "portrait note" "roster roster" "scavenged scavenged"; gap: 12px; padding: 12px; align-items: start; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__portrait-card { grid-area: portrait; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__species { grid-area: species; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__name { grid-area: name; }
-body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__body > .cm-vs2-result__note { grid-area: note; }
+body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__naming-hint { grid-area: note; }
+body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__scavenged { grid-area: scavenged; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__roster { grid-area: roster; }
-body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__release { grid-area: release; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__body > .cm-vs2-evidence { grid-column: 1 / -1; }
 body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-result__body > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-medals__grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
@@ -1637,6 +1654,11 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 /* Wild instinct on a hunt result row (AWAKENING_OVERDRIVE_20261109). */
 .cm-vs2-result__grade { flex: 0 0 auto; min-width: 22px; margin-left: 6px; padding: 1px 5px; border-radius: 6px; text-align: center; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; color: #cbd5e1; background: rgba(148, 163, 184, .22); }
 .cm-vs2-result__grade[data-grade="S"] { color: #2a1800; background: linear-gradient(90deg, #ffd34d, #fb7185); box-shadow: 0 0 8px rgba(255, 211, 77, .65); }
+/* UR (Owner 2026-12-01): the gacha UR rainbow, slowly turning; still under reduced motion. */
+.cm-vs2-result__grade[data-grade="UR"] { color: #1a0a24; background: linear-gradient(90deg, #ff5fd2, #ffd23f, #3ddc84, #38f0ff, #a259ff, #ff5fd2); background-size: 200% 100%;
+  box-shadow: 0 0 8px rgba(255, 95, 210, .6), 0 0 14px rgba(56, 240, 255, .35); animation: cm-grade-ur-sheen 3.2s linear infinite; }
+@keyframes cm-grade-ur-sheen { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-vs2-result__grade[data-grade="UR"] { animation: none; } }
 .cm-vs2-result__grade[data-grade="A"] { color: #0c1a2a; background: linear-gradient(90deg, #7dd3fc, #a78bfa); }
 .cm-vs2-result__grade[data-grade="B"] { color: #052e1a; background: #86efac; }
 .cm-vs2-result__grade[data-grade="C"] { color: #e2e8f0; background: #64748b; }
@@ -1735,3 +1757,48 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 .cm-dex-move-card__type[data-class]::before { content: ""; display: inline-block; width: 1.35em; height: 1.35em; margin-right: 3px; vertical-align: -0.32em; background: center / contain no-repeat; }
 .cm-dex-move-card__type[data-class="ATTACK"]::before { background-image: url("../../../assets/production/ui/battle-glyphs-r1/style_attack_64.webp"); }
 .cm-dex-move-card__type[data-class="SKILL"]::before { background-image: url("../../../assets/production/ui/battle-glyphs-r1/style_skill_64.webp"); }
+
+[data-screen="HUNT_RESULT"] .cm-vs2-result__row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:.4rem; min-width:0; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail { grid-area:1 / 1; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__inspect { grid-area:1 / 2; min-width:0; text-align:start; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__grade { grid-area:1 / 3; margin:0; }
+[data-screen="HUNT_RESULT"] :is(.cm-vs2-result__detail,.cm-vs2-result__meta) { grid-column:1 / -1; min-width:0; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__detail { max-width:none; overflow-wrap:anywhere; text-align:start; padding:.35em .5em; border-radius:var(--r-tag); }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__meta { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__pick { margin-inline-start:auto; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__row button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail { display:grid; flex:0 0 42px; place-items:center; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail > * { grid-area:1/1; max-width:42px; }
+[data-screen="HUNT_RESULT"] .cm-vs2-footer { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+[data-screen="HUNT_RESULT"] .cm-vs2-footer > p { grid-column:1/-1; }
+#cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result .cm-vs2-footer button { min-width:0; min-height:44px; white-space:normal; }
+[data-screen="HUNT_RESULT"] :is(.cm-vs2-result__note,.cm-vs2-result__grade:not([data-grade="UR"],[data-grade="S"],[data-grade="A"],[data-grade="B"],[data-grade="C"])) { color:var(--ax-ink); background:var(--ax-paper); }
+#cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result :is(.cm-vs2-subtitle,.cm-vs2-result__capacity) {
+  display:block; justify-self:start; width:fit-content; max-width:100%; margin:4px 0 0; padding:2px 7px;
+  border-radius:var(--r-tag); color:var(--ax-ink); background:var(--ax-paper); text-shadow:none;
+  overflow-wrap:anywhere; font-size:var(--fs-body-sm); line-height:var(--lh-body-sm);
+}
+#cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result :is(.cm-vs2-result__species,.cm-vs2-result__name-label) {
+  color:var(--ax-paper); text-shadow:0 1px 2px var(--ax-ink);
+}
+body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen="HUNT_RESULT"] .cm-vs2-result__capacity { grid-column:2; }
+@media(max-width:374px){ [data-screen="HUNT_RESULT"] .cm-vs2-footer { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail { position:relative; overflow:hidden; }
+[data-screen="HUNT_RESULT"] .cm-original-capture-frame .cm-vs2-catch__body { position:absolute; inset:34px; width:auto; height:auto; z-index:3; }
+[data-screen="HUNT_RESULT"] .cm-original-capture-frame .cm-vs2-result__portrait { z-index:3; }
+[data-screen="HUNT_RESULT"] .cm-vs2-result__thumbnail > [hidden],
+[data-screen="HUNT_RESULT"] .cm-vs2-result__body > [hidden] { display:none; }
+
+#cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result__capacity[hidden] { display:none; }
+@media (max-height:700px) and (orientation:portrait) {
+  #cm-root[data-screen="HUNT_RESULT"] .cm-original-capture-frame {
+    width:176px; height:176px; padding:26px;
+  }
+  #cm-root[data-screen="HUNT_RESULT"] .cm-original-capture-frame .cm-vs2-catch__body { inset:26px; }
+  #cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result :is(.cm-vs2-footer,.cm-vs2-result__prompt-actions) button { min-height:56px; }
+}
+@media (orientation:landscape) and (max-height:460px) {
+  #cm-root[data-screen="HUNT_RESULT"] .cm-vs2-result .cm-vs2-subtitle {
+    position:static; width:fit-content; height:auto; clip-path:none; white-space:normal;
+  }
+}

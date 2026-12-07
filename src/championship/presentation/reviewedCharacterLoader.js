@@ -287,7 +287,7 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
           getSnapshot:()=>current??actor.nativeFramePresenter.getSnapshot()}:null,
         battleAnimator,reviewedArena:{referenceHeight:[...geometry.values()][0]?.referenceHeight??null,partial:entry.partialArena===true,
           castAttachment(event){const socket=arenaPlayback.castAttachment(event);return socket?{...socket,geometry:geometry.get(socket.assetId),mirrorX:document.frames[socket.assetId]?.mirrorX===true}:null;},
-          observe:event=>arenaPlayback.observe(event),restrike:time=>arenaPlayback.restrike(time),reset:()=>arenaPlayback.reset(),sample(state){
+          observe:event=>arenaPlayback.observe(event),restrike:(time, id)=>arenaPlayback.restrike(time, id),reset:()=>arenaPlayback.reset(),sample(state){
           const sample=arenaPlayback.sample(state);if(sample.fallbackSequenceId!==undefined){
             current=null;actor.controller?.setAnimation(sample.fallbackSequenceId);restoreBaselineAnchor();return sample;
           }

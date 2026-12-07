@@ -44,18 +44,19 @@ export function applyProductTrainingGains(profile,gains){
   }
   return {profile:normalizeNativeIndividualProfile(p),commands};
 }
-export function applyNativeCageEntryConditions(profile,{definition,season,level=0},rng){
-  let p=profile;for(const [kind,delta] of rules.cages[definition].commands)if(kind!==6)p=applyNativeTrainingCommand(p,{kind:22+kind,delta,season,level},rng).profile;
+// `hpFree` (real-time ranch only, POINT_CAGE_NO_HP_20261201): skip the HP cost (condition kind 1 = native kind 23).
+export function applyNativeCageEntryConditions(profile,{definition,season,level=0,hpFree=false},rng){
+  let p=profile;for(const [kind,delta] of rules.cages[definition].commands)if(kind!==6&&!(hpFree&&kind===1))p=applyNativeTrainingCommand(p,{kind:22+kind,delta,season,level},rng).profile;
   return p;
 }
-export function enterNativeRaisingTraining(profile,{definition,season,level=0,stressed=false,growthPercent=100,pointScale=null,programs=null},rng){
+export function enterNativeRaisingTraining(profile,{definition,season,level=0,stressed=false,growthPercent=100,pointScale=null,programs=null,hpFree=false},rng){
   let roll=rng.next(definition+3)%100,program=null;
   // `programs` is the real-time ranch's product overlay (productTrainingPolicy.js); native play passes none.
   for(const candidate of programs??rules.cages[definition].programs){if(roll<candidate.weight){program=candidate;break;}roll-=candidate.weight;}
   if(!program)return {profile,commands:null};
   let p=profile;const commands=[];
   for(const [kind,delta] of program.commands){const result=applyNativeTrainingCommand(p,{kind,delta,season,level,growthPercent,pointScale},rng);p=result.profile;commands.push({kind,delta:result.delta,outcome:result.outcome});}
-  p=applyNativeCageEntryConditions(p,{definition,season,level},rng);
+  p=applyNativeCageEntryConditions(p,{definition,season,level,hpFree},rng);
   if(commands.length){p=structuredClone(p);if((p.fields['008']|0)<=0)p.fields['040']=Math.min(100,p.fields['040']+3);if(stressed)p.fields['040']=Math.min(100,p.fields['040']+3);p=normalizeNativeIndividualProfile(p);}
   return {profile:p,commands};
 }

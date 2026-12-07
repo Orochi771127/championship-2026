@@ -1,5 +1,109 @@
 # Championship Owner Direction
 
+<!-- record-id: BATTLE_PERSONALITY_20261201 -->
+## 2026-12-01 — Personality in the ordinary auto battle
+
+Owner: 「這些要影響一般對戰」, then 「做完記得要在自我審查一下，沒問題就推送合併到正式服」.
+
+The training budget, the grade shift and the defence from resistance cages already reach the ordinary auto battle through the individual's own stats. For personality, the original already holds traced wiring (2026-10-05, `battleRosterSource.originalPersonalityFields`): personality picks the target selector and the temper threshold, and policy 3 takes each personality's AI profile (`BATTLE_PERSONALITY_POLICY_PROFILE`: 任性 急躁 大膽 special first, 悠閒 冷靜 support first, 坦率 熱血 膽小 normal). It ran in Free and Practice battles only.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- Title matches and password matches now run that original wiring too (`personalityPolicy` ORIGINAL; `?battlePolicy=baseline` still compares). The link battle keeps the baseline, since both ends must agree.
+- Real-time clock: a partner whose player set no plan fights with its personality's plan from that table. The match pick, a ranch drill and the saved plan still come first; a chosen ノーマルアタック is now saved, so the personality never overrides it. The automatic cage habit (CAGE_ECO) no longer sets the plan. The native clock keeps the old default.
+- The improved AI's first skill waits longer for a cautious personality under that wiring: 膽小 6 s, 悠閒 / 冷靜 8 s; the rest keep 5 s. A first try at 2–4 s for 急躁 / 熱血 / 大膽 was withdrawn: in the full-map gate a skill that early left the battle's 3D effects unrendered for about 40 s (they are still loading), so no personality may come before the original five seconds. No energy, cost, damage or timer of the original changes.
+- Measured with `node scripts/qa/battle-personality-measure.mjs` (Practice, same species, stats and seeds): the support-first 悠閒 and 冷靜 make 11–13 attacks a match against 22–40 and their matches run 50–60 % longer; 大膽 attacks most (40).
+
+Self-review of the 2026-12-01 batches (an independent reviewer read the diffs) found and fixed: the 3v3 resistance cut had detached the rival's guard division; the classic relay's difficulty had followed the rank; 任性 / 悠閒 could stand idle (the basic now counts only moves they will use); a rival swap did not name its temper; a gachapon boost above the upper bound could be scaled away (it now rides on top); the main partner could fight before its grade shift was stored (every read goes through the rule); the points readout could show 102.
+
+Code: `src/championship/app/main.js`, `championshipStandaloneApp.js`, `championshipStandaloneSave.js`, `src/championship/battle/battleAiAdaptation.js`, `battleSession.js`; tests `tests/championship-battle-personality-plan-cases.mjs`, `tests/championship-battle-tactics-cases.mjs`.
+
+<!-- record-id: ARENA_PERSONALITY_20261201 -->
+## 2026-12-01 — 3v3: personality is a play style; no difficulty chips; resistances cut their elements
+
+Owner: 「個性影響對戰中Ai的行為跟判斷如何？」; on the proposal 「性格就照你說的，然後那個差異也要明顯」; and 「對戰的那個簡單中等高手也都可以取消」. The Owner had also asked Codex on 2026-11-30 for a 3v3 personality proof; that run made no change (read-only environment), and its constraints are kept here: the individual's own personality word, decision preferences only, explicit player input always wins.
+
+`OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules (`src/championship/modes/dataArena/dataArenaPersonality.js`):
+
+- **Personality = how the AI plays, never its numbers.** The player's partner uses its own word 018 in auto play (manual play is untouched; a trainer call-out still goes first); each rival rolls one from the match seed (stable on a replay) and the screen names it when it steps in (「熱血：貼身猛攻」). 坦率 standard; 任性 only its two favourite moves; 急躁 acts at once, closes to 180 px, never hides; 悠閒 slow, keeps 55 % TP, stands off; 熱血 closes to 120 px and walks in before attacking, all in below 40 % HP; 冷靜 dodges and guards most, answers the foe's own move at once; 大膽 presses to 150 px, rarely dodges or guards; 膽小 keeps 320 px, dodges a lot, runs to 460 px below 35 % HP. No damage, speed, TP or RNG knob exists.
+- **No difficulty chips.** The AI follows the tamer rank: ranks 0–2 easy, 3–6 normal, 7–9 hard bands, the rival's skill 0.55 + 0.05 a rank. `?arenaAi=easy|normal|hard` pins a band for QA.
+- **Resistances in the 3v3.** Each of the five resistances takes up to 10 % off a hit of its two elements (`TAXONOMY_RESISTANCE_AXES`); the rival at its own raising share in all five.
+- Measured with `node scripts/qa/arena-personality-measure.mjs` (same seeds, rivals neutral or mirrored): 熱血 and 大膽 spend about twice 坦率's time within 200 px; 膽小 hurt stands furthest; 任性 casts least and uses the fewest moves; 冷靜 makes the most perfect dodges; 大膽 and 悠閒 dash least.
+
+Code: `dataArenaPersonality.js`, `dataArenaSimulation.js`, `src/championship/app/dataArenaScreen.js`, `main.js`, `championshipStandaloneApp.js` (`getPartnerPersonality`), `src/championship/contracts/productArenaProfile.js` (`resist`), `src/championship/text/dataArenaText.js`; test `tests/championship-arena-personality-cases.mjs`.
+
+<!-- record-id: PARTNER_STATS_BUDGET_20261201 -->
+## 2026-12-01 — Partner stats: grade as individual values, a 100-point training budget, resistances train defence
+
+Owner: 「我本來是想說像寶可夢那樣，他們每一隻都有本身的個體質，然後都可以在訓練那個六角形…可能最多就100點吧…HP練滿然後相對應的另一個點數就會比較少」; 「資質當然就是越好的本身個體值更高」; on the proposals: single stat at most 50, existing partners scaled back proportionally, resistances folded into defence (all the recommended options), then 「你覺不錯也可以喔…玩起來是不是真的有感覺才是重要的」.
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch outside the tutorial (`src/championship/contracts/productPartnerStats.js`):
+
+- **Species** keeps its native bounds (recomputed from the species, never stored as truth by this rule).
+- **Grade = individual values.** Both bounds of each of the six stats move up by floor(0.15 × q / 100 × native upper) for that stat's quality q: C +0–5 %, B 5–10 %, A 10–13 %, S 13–15 %, UR 15–18 %, kept after full training. This replaces the 2026-11-17 head start on the real-time ranch. The 3v3 multiplies each stat by the same 1 + 0.15 × q / 100. Applied only to bounds the rule recognises (native, or native moved up together); reversible.
+- **Training budget.** A stat's training points are 50 × its share of its (shifted) range: at most 50 in one stat, 100 in all six. Above 100 every share is scaled by 100 / total (largest remainder first), so training one stat further takes from the others. Saves are scaled the same way when loaded.
+- **Resistances fold into defence.** On the real-time ranch every resistance gain also trains defence by the same amount; the cage card names 防禦上升 first. The −10 % element tag in the 3v3 comes with the next batch.
+
+Code: `productPartnerStats.js`, `src/championship/app/championshipStandaloneApp.js` (reads and writes go through the rule; the catch skips the old head start), `src/championship/raising/productTrainingPolicy.js` (`REALTIME_CAGE_PROGRAMS`), `src/championship/contracts/productArenaProfile.js`, `src/championship/presentation/cageUiArt.js`; test `tests/championship-partner-stats-budget-cases.mjs`.
+<!-- record-id: WORLD_MAP_SURVIVAL_20261130 -->
+## 2026-11-30 — World map survival: the sixteen hunt maps as one zone world
+
+The Owner asked whether the hunt maps could be joined into a big map for a new mode, approved the plan in `docs/planning/WORLD_MAP_SURVIVAL_PLAN_2026-11-30_ZH_TW.md`, and handed it over: 「那就交給你自主開發跟選skill來製作，如果地圖你建議重新做的話也可以」. `OWNER_APPROVED_ADAPTATION`; a new product mode, not a reconstruction of original behaviour.
+
+The Owner's one-line description: Diablo-style monster hunting and loot, the battles of PB Ranked, and the extraction battle royale of Mecha Break. Structure and feel are taken from the references; art, names and number tables are not.
+
+Decisions, in the Owner's words where given:
+
+- **The hunt maps are reused, never changed.** 「我是指拿狩獵地圖的檔案來使用，但狩獵模式的地圖不要改喔」. The new mode reads the hunt map files; the hunt mode's maps, data and behaviour stay as they are. Exits, warp points and markers belong to the new mode's own layer.
+- **A battle royale without the poison circle.** 「有點像把3v3的戰鬥做成大逃殺但沒毒霧生存，這裡有寶箱可以開，然後怪會再隨機地點群聚，會主動攻擊，可以在這裡練等然後拿金幣」. AI player teams roam the map and can be fought.
+- **The tamer is on the map.** 「玩家的代表人物也會在地圖上，如果玩家的人物被擊倒也會輸」. Movement is WASD on a computer and a virtual stick on a phone. The tamer sprite comes from free online assets with a licence that allows commercial use.
+- **One partner, AI-controlled.** 「改成一隻就好，就是玩家跟一隻搭檔」. The player gives orders (attack a target, guard the owner, a protective or an aggressive strategy) and may tap the partner's move buttons. Burst evolution is allowed.
+- **Losing costs the whole trip.** 「只要訓練家被打倒就會失去所有打到的金錢跟道具，然後結束這個模式」. Supplements and tamer card items exist in the mode. Rewards count only after an extraction point.
+- **The longer the stay, the stronger the monsters.** 「要讓玩家能夠知難而退」. Elites and bosses have weaker monsters around them that gang up on the player.
+- **Big bosses.** 「很大隻的王會用範圍招式要閃招，然後會調比較好的道具或裝備」.
+- **Entry.** A new face on the battle prism.
+- **Every trip is random.** 「地圖連結的排放跟怪物的位置跟撤離能不能每次都隨機產生」. The zone arrangement and its links, the monster packs and the extraction points are generated per trip from a seed. The start zone and the rule that distance from the start raises difficulty stay fixed, and every generated world passes the same checks as the layout draft.
+- **Bosses move between trips and AI players hunt them too.** 「每一局的王是隨機在某些地圖出現，然後那局有Ai玩家也會去打王，所以在王那邊就會要注意打王跟被別人攻擊」. A boss's area attacks hit everyone in them, AI teams included.
+- **Three tiers of enemy.** 「盡量讓小怪佔用資源少，可以多一點小怪，然後小怪招式可以另外做可能就是那種彈幕的啊，就是小怪招式不用很華麗」. Minions are cheap to draw and to think, come in numbers and attack with plain bullet patterns. 「菁英跟王的招要有前搖 然後範圍技 並且有魄力像動作遊戲的王那樣，暗黑破壞神那種」. Elites and bosses wind up, mark an area and land with weight.
+- **The tamer sprite.** The Owner chose `screensmith.itch.io/pokemon-style-characters-townspeople` (free; the page states a CC0 release; sixteen four-direction walkers, 18x26 cells, walking only; the page says the sprites were generated with Retro Diffusion and asks users to disclose that). Hurt and knocked-down frames are ours to add. Store disclosure of AI-generated art follows each store's rule at release.
+- **The player picks the tamer at the start of a new game.** 「馴獸師角色其實應該要新遊戲開始時，前面在開頭的時候就要讓玩家做選擇，並且在馴獸師介面也要有顯示然後進到這個新模式的時候就是前面選了誰就是直接使用」. A game-wide setting saved with the game, shown on the tamer screen and read by this mode. Built as its own batch.
+- **Fog of war and a minimap.** The Owner asked for a shaded, not fully visible, unexplored area 「有點像DoTA的畫面」 and a simple minimap at the top right.
+- **No move buttons (2026-12-01).** 「這模式角色全交給Ai按鍵先不用有招式，因為玩家只有控制馴獸師」. This replaces the earlier "may tap the partner's move buttons": the partner picks and casts every move itself. The player moves the tamer and keeps the tamer's own actions (cards, supplies) and the orders (strategy, a tapped target, burst).
+
+Adopted as defaults the Owner did not object to: a boss's reward drops on the ground for whoever picks it up; three boss zones and three extraction zones per trip, one extraction within two zones of the start, shown by zone on the overview map; the partner's EXP is kept on a defeat; supplements brought in are only reduced by what was used; the fog resets every trip and only the visited zones are saved.
+
+Measured on 2026-11-30 and accepted with the plan: the first version neither remakes the maps nor joins them seamlessly. The maps use three camera angles (51°, 52°, 55°), hm01 and hm08 are baked pictures, the board edges are straight cuts, and one map costs 30–80 MB, so four at once would exceed what the iPhone web app survives. Zones are joined by exits with a curtain. Ten maps are walkable as they are; hm09, hm13, hm14 and hm15 are split by cliffs and get warp points from the new mode; water is walkable but slow.
+
+Not decided: the equipment system (options go to the Owner before batch 3), and whether the tamer sprite is recoloured or restyled away from the pack's look.
+
+Batch 1 adds one optional extension point to the hunt map loader (`createHuntThreeMap.mjs`, `loadHuntThreeMap.mjs`, parameter `sceneExtension`, absent by default) so the mode's own body layer can join that scene. The hunt passes none; its maps, data and behaviour are unchanged, and a test asserts the hunt does not use it.
+
+Batches: 0 layout sketch, tamer candidates and a one-zone prototype; 1 the walkable world; 2 combat; 2b danger level, elites and bosses; 3 items, chests, AI teams, extraction and the save contract; 4 art, motion and sound; 5 acceptance and release.
+
+<!-- record-id: ARENA_SPEED_RIVAL_20261201 -->
+## 2026-12-01 — 3v3: the rival stops copying the player's raising; speed becomes dodging
+
+Owner, on the plan to make the partner profile count in the 3v3: 「都同意」. Earlier the same day: 「現在速度會影響走路速度我覺得這個很重要，因為在打架的時候你速度快就可以閃招式」.
+
+`OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules only:
+
+- The AI rival no longer averages the player's raising profile. It fights at a raising share of its own, the same in every stat: 0.10 + 0.045 per tamer rank, at most 0.50 (`arenaRivalCompletion`), at its own species' stage bonus, and still at the Sync Level power of the player's three.
+- Speed: species walk now spans ±25 % (was ±15 %) and is read from the species' speed against its own other stats, amplified x3.5 (Owner: 「像寶可夢耿鬼的速度就很快」; read against the roster, every 究極體 out-walked every 成長期); a fully raised SPD adds +15 % (was +8 %). Fastest raised against slowest walks about 1.9x as fast. The player's agility (species walk x raised walk, held to 0.8–1.25) divides the dash recharge, lengthens the dash's untouchable time (x0.9–1.25) and widens the near-miss reach. A perfect dodge also gives back 8 TP. The existing perfect-dodge sound, ring and burst play as before.
+
+Code: `src/championship/contracts/productArenaProfile.js`, `src/championship/modes/dataArena/dataArenaSimulation.js`, `dataArenaSpeciesStats.js`, `src/championship/app/dataArenaScreen.js`, `main.js`; tests `tests/championship-arena-profile-cases.mjs`, `tests/championship-data-arena-relay-3v3-trial-cases.mjs`.
+
+Next on this plan (decided 2026-12-01, not built yet): a 100-point training budget (at most 50 in one stat; existing partners scaled back proportionally), resistances folded into defence (resistance cages train DEF points plus a −10 % tag for their element), and the partner screen rebuilt around one hexagon (tags as icons, the tendency drill removed, the evolution compass behind a button).
+<!-- record-id: POINT_CAGE_NO_HP_20261201 -->
+## 2026-12-01 — Point cages cost no HP per training
+
+Owner: 「籠子訓練我想不要每次都扣HP好了，因為我想要讓籠子變成可以把角色長期養在裡面…我的意思是那種加陣營點數的或是種族點數的。如果是訓練用的，就是加攻擊加防禦那些都可以保持原樣。」
+
+`OWNER_APPROVED_ADAPTATION`, real-time ranch only (the NATIVE clock keeps the traced writers):
+
+- A cage whose original training is a faction or race point (`FAMILY_UP` in `cage-definitions.r1.json`: 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 22, 29, 31, 32, 33) no longer takes HP per training. The zoo, the ranch and the royal maps never did.
+- Stat cages (`STAT_UP`) and resistance cages (`RESIST_UP`) keep the original HP cost. The food, stress and illness steps of every cage are unchanged.
+
+Code: `src/championship/raising/productTrainingPolicy.js` (`HP_FREE_TRAINING_CAGES`), `nativeRaisingTraining.js` (`hpFree`), `nativeRaisingActor.js`; test `tests/championship-awakening-raising-cases.mjs`.
 <!-- record-id: HUNT_SPAWN_CLUSTERS_20261130 -->
 ## 2026-11-30 — Hunt: up to 32 wild partners, gathered in a few big clusters
 

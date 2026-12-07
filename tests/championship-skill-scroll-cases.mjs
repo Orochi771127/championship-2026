@@ -16,8 +16,8 @@ const owning = (scrolls) => normalizeCyberGacha({version: 1, scrolls});
 // A small deterministic generator for rate checks.
 const lcg = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 
-test('the catalogue: two blanks, 13 standard imprints, 30 holo imprints; the standard grade holds basic skills only', () => {
-  assert.equal(SKILL_SCROLLS.length, 2 + 13 + 30);
+test('the catalogue: two blanks, 13 standard imprints, 30 native and 10 passive holo imprints; the standard grade holds basic skills only', () => {
+  assert.equal(SKILL_SCROLLS.length, 2 + 13 + 30 + 10);
   assert.equal(SKILL_SCROLL_BASIC_SKILLS.length, 13);
   assert.ok(scrollCanHold('SR', 3) && !scrollCanHold('SR', 4), '治癒 β is basic, 治癒 γ is not');
   assert.ok(scrollCanHold('SSR', 29) && !scrollCanHold('SR', 29), 'only the holo scroll holds 復活 β');

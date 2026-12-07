@@ -212,7 +212,7 @@ function catchWild(runtime, id) {
 
 /** The QA ranch with partner 2 turned into `species`, so a catch of that species has a base of its line. */
 async function huntApp(species) {
-  const {data, cages, make} = harness();
+  const {data, storage, cages, make} = harness();
   const first = make();
   await first.newGame(); first.save();
   const save = JSON.parse(createFullQaSaveText(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), {cageIds: cages.map(e => e.cageId)}));
@@ -225,7 +225,7 @@ async function huntApp(species) {
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
   const app = make();
   await app.continueGame();
-  return {app, saved: () => JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY))};
+  return {app, storage, saved: () => JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY))};
 }
 
 test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by the Home commit', async () => {
@@ -234,7 +234,7 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
   let species;
   try { species = speciesIndexOf((await enterHunt(scout.app)).getWildCreatures().sort((a, b) => a.maxHp - b.maxHp)[0]); }
   finally { await scout.app.dispose(); }
-  const {app, saved} = await huntApp(species);
+  const {app, storage, saved} = await huntApp(species);
   try {
     const runtime = await enterHunt(app);
     const wild = runtime.getWildCreatures().filter(actor => speciesIndexOf(actor) === species).sort((a, b) => a.maxHp - b.maxHp)[0];
@@ -245,6 +245,13 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
     let result = app.getHuntResult();
     const card = result.rows.find(row => row.kind === 'CARD');
     assert.equal(card.canFuse, true);
+    assert.equal(app.requestHuntResultFusion(card.key), true);
+    assert.equal(app.requestHuntResultFusion(card.key), false, 'a second request cannot replace the pending source');
+    assert.equal(app.confirmHuntResultFusion(idOf(2), 'card:not-selected'), false);
+    assert.equal(app.confirmHuntResultFusion('absent-recipient'), false);
+    assert.equal(app.cancelHuntResultFusion(), true);
+    assert.deepEqual(app.getHuntResult().rows.find(row => row.key === card.key), card);
+    assert.deepEqual(saved(), saveBefore);
     assert.equal(app.requestHuntResultFusion(card.key), true);
     result = app.getHuntResult();
     // The same species pays in full; a saved partner that is a higher stage of the catch takes it at 0.6.
@@ -257,6 +264,7 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
     assert.equal(app.confirmHuntResult(), app.getScreen(), 'Home is held while a fusion is being chosen');
     assert.equal(app.getHuntResult().pendingFusion.row.key, card.key);
     assert.equal(app.confirmHuntResultFusion(idOf(2)), true);
+    assert.equal(app.confirmHuntResultFusion(idOf(2)), false, 'a repeated confirmation consumes nothing');
     result = app.getHuntResult();
     assert.equal(result.rows.some(row => row.kind === 'CARD'), false, 'the catch left the memory card');
     const base = result.rows.find(row => row.id === idOf(2));
@@ -264,6 +272,13 @@ test('a catch fused on the Hunt Result never comes Home, and its EXP is paid by 
     assert.equal(base.canRelease, false, 'a partner promised EXP can no longer be released on this screen');
     assert.deepEqual(saved(), saveBefore, 'nothing is written before the Home commit');
     assert.deepEqual(levelOf(app.getSyncLevel(idOf(2))), {level: 5, exp: 0, next: syncExpRequired(5)});
+    storage.failing = true;
+    await app.confirmHuntResult();
+    assert.equal(app.getHuntResult().commitError, 'SAVE_FAILED');
+    assert.equal(app.getHuntResult().pendingFusion, null);
+    assert.deepEqual(saved(), saveBefore);
+    assert.deepEqual(app.getHuntResult().rows.find(row => row.id === idOf(2)).fusionGain, base.fusionGain);
+    storage.failing = false;
     await app.confirmHuntResult();
     assert.deepEqual(app.getRaisingInstances().map(entry => entry.instanceId), before, 'no new resident');
     assert.deepEqual(levelOf(app.getSyncLevel(idOf(2))), {level: preview.after.level, exp: preview.after.exp, next: preview.after.next});

@@ -106643,7 +106643,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW01/animation.public-v1.json",
-      "sha256": "30bd7c2d83daece148c3ece45615e3ef3b31909234605277555bb913570268a8",
+      "sha256": "d8b7583e785d8f3478ca6db6d1b7f9b795c2590b52b02e59c6a738b656429d5f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -106703,7 +106703,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW02/animation.public-v1.json",
-      "sha256": "30a11c8edeb1439df10ea9a3f49698bd4b69c18af12fa15289e0f2f6df0c6ca9",
+      "sha256": "ea9e60ddd9b45d3ee8605fd09825a4183d288b2163f61bbb21a679533d28a6fd",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -106771,7 +106771,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW03/animation.public-v1.json",
-      "sha256": "a48c4b5ff1b4e6a78a42b6b6423e941ea8cd0060bb47c693e329042f9e4ed5a0",
+      "sha256": "036da30acf77efeee6eb301c529d30ee3cc9e02974eb9f23e7613c1be7afbe34",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -106835,7 +106835,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW04/animation.public-v1.json",
-      "sha256": "a5656d7f01baf43958de63ecf90d6773c7e7f6fef48872dce6d509ed4182f76e",
+      "sha256": "d02863c569c0f260723c923ee46404edc7a8cf7dcf49d91cd0d85c7fc05a4d7b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -106899,7 +106899,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW05/animation.public-v1.json",
-      "sha256": "d61000d45be6d0426092b8568c9eba6364b6048c94fe36d2474d0ca65a14aabc",
+      "sha256": "0eba3e0ac8dd93d63a4afb66ae3e4fdfa2c1ae572670164ba15a12e42a64d0f1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -106963,7 +106963,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW06/animation.public-v1.json",
-      "sha256": "279c04a67cf0bc1e58480916f477ebe1f3be12224c9be68772bddf44952ebd73",
+      "sha256": "39c5041ce1f65ce3833b7840af1757fa894939d15fe45e24e4e326a8abd37621",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107027,7 +107027,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW07/animation.public-v1.json",
-      "sha256": "1f19de5f382b6e5458a03798219ee7f9c6512953729e75b2166dad85eac66a5d",
+      "sha256": "f81c3b811f5654f003ea1f7baaee0c7b56a24185b83f839257a481e6c4530039",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107087,7 +107087,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW08/animation.public-v1.json",
-      "sha256": "46e01d7343d0dfaf2ac8ac777d8fba158237b943e64fdc1555b6dcddce6f4893",
+      "sha256": "e28f07f03e7607dd19f0b6b685939113aa75d2435143a602c4474170019c7e7a",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107151,7 +107151,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW09/animation.public-v1.json",
-      "sha256": "568f7eb4a33083c168de9bcfc5ff8cfe426e860b59d99d2093f83deeed4b53c5",
+      "sha256": "b7e56b8bd272170a1c6ccc80cf42617fb5917d9a620fc0043757678cabefba38",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107210,7 +107210,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW10/animation.public-v1.json",
-      "sha256": "26ebd8393b3e336f563c5787fdb4a5bbb06c83ca81db790bd0e752b4c296ceff",
+      "sha256": "cfb2799bb6903e249442b868adbc6ea7fee94fc9e767a603699cd819296cfb46",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107270,7 +107270,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW11/animation.public-v1.json",
-      "sha256": "7147569f9b050dcf7bdf7a6e2a6a83bf677ef7f3aa533f398eb6bade552f4de0",
+      "sha256": "e0ef1b8f88c9fc0fce06e94e8308147efb4dfce8c5aa94b83e35af8965e65157",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107338,7 +107338,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW12/animation.public-v1.json",
-      "sha256": "8b1beddaf23313d3c88e22a1630f0e239ba682f60f9490b1789ed94662aa8e7d",
+      "sha256": "0f4f69dde0f3c1a090a23038c74e0a1d543b3865ea96e80b8f2aa226a2bba57b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107406,7 +107406,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW13/animation.public-v1.json",
-      "sha256": "be845575ea91fbc898ecc3d386777ac6e988fe7ac2f3c68f16c961b757e800af",
+      "sha256": "9bd72b35b1070e230642ce9e8f0da51495fa3309e48ac41c76802f0fe64e08b1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107466,7 +107466,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW14/animation.public-v1.json",
-      "sha256": "fc5b853006227a987413f74c24dc5d02ac72a6764580c20e9c0be55cb3a3b6fc",
+      "sha256": "e539273393f251fbff0521e5c7fe560728b14a8b47818e1741fbf1af35340615",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107530,7 +107530,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW15/animation.public-v1.json",
-      "sha256": "f075a938a7b327be6d4767c94ca7a9707ac5aea8f0776a0e9d9ac4de3ed46996",
+      "sha256": "92cc05544e1dd85c3bf7959744c8f90c40aebca882c3a3da22f818091ff452e1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107598,7 +107598,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW16/animation.public-v1.json",
-      "sha256": "9b32e0a3e7ea5430ee2b412f40dd421347993e53cb5221eda50a0e39b175ad4a",
+      "sha256": "511e96e0ebfbf51a4dbf66065892169b515544afd884311449cc033f0ae3dae6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107662,7 +107662,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW17/animation.public-v1.json",
-      "sha256": "d65817aff07d6e4fef7733c22cd86436ab911c97dfc28c99c79f7cf2b1a5af5a",
+      "sha256": "c6c053a6562c822b04a09a55a7ab48f9f2ea00b658fe01602a074bc4f0b488db",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107726,7 +107726,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW18/animation.public-v1.json",
-      "sha256": "ceeb879bfdd09c35aaa0d8cab7e9e624540dd81f3cd42e36f87a3f142aa84edf",
+      "sha256": "2606afbdce9e5f4c0cc954184a7f02a7eb33fa5c36f89554f81b72df2aee5b4f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107794,7 +107794,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW19/animation.public-v1.json",
-      "sha256": "efe37aed2368fd7d099242e7351ef1c91aceb9046ad19030a09c995551ac1aaa",
+      "sha256": "443d6c6478eedb194aebda03a0325c21499d526a72d61239af7d31f39a5b4202",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107857,7 +107857,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW20/animation.public-v1.json",
-      "sha256": "ac078ca6df6c5dd2adcb7124c64a01b2eb00c5706bb6d1daf701941b1df9bdec",
+      "sha256": "6873e881e66bd0661c7e6605eb6c4bab4e6c952a4b7ce152cbb05de876e76c58",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107916,7 +107916,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW21/animation.public-v1.json",
-      "sha256": "9d0e8dc540d602a8ce99d6aa0a3100f3dc2a9f3ac6dcb2f91456861867fbe1ef",
+      "sha256": "48aa8e7018713cc3b0f38955587e15442b192e18800453748e60a2e738a92804",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -107976,7 +107976,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW22/animation.public-v1.json",
-      "sha256": "72e02510dfcbbb3633c894ced03421725935aff3f29e009c144ac8f659c59a85",
+      "sha256": "2d2b770c4257001704b79732e6806cd4354ba593cbf37ae275e63acccce3168b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108044,7 +108044,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW23/animation.public-v1.json",
-      "sha256": "000d1b4c36e7eed5ab7474d20daf71e237a7cc6b357a4ef94f206899f54aafa2",
+      "sha256": "3d02ea3c3b1c1b438419768846ab97063ef6ea5bb664a72860869620d96508e2",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108112,7 +108112,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW24/animation.public-v1.json",
-      "sha256": "72b2cd54c9ddc2069132daf74690d62487a6f2026f3c8b552d464bf548bcb7ff",
+      "sha256": "5cb5c502c5ab2b8016bb568441df10e8f6d028727f925707d19670107551a863",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108171,7 +108171,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW25/animation.public-v1.json",
-      "sha256": "cf29652e44932a48edd75a79f371745bbbe2fcd1dc80b8928e97510b6f0ffb2e",
+      "sha256": "0fc338adabe57ccb37cf53fdbc6a5c7b379b89e102167a8f4965450e0f3f0bfd",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108235,7 +108235,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW26/animation.public-v1.json",
-      "sha256": "ca54d63d80b8d854c971e96d5a6f636b5b7fc106230bffe604e670f4431672c7",
+      "sha256": "894bd3e95957e51d66f5ed05f1f5126ea214bd9af12124058de53dc3f9ae79aa",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108299,7 +108299,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW27/animation.public-v1.json",
-      "sha256": "85b906b9187187cffe8e2a0948cb2b46eca569b80be85d11e586c73fc1cc3a75",
+      "sha256": "3d8411dc7e96dcf5e6ed55d2f890bef4499bffa23450a322f3da89ec5fc6a8a0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108363,7 +108363,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW28/animation.public-v1.json",
-      "sha256": "e798b7284f7c8da687ab93586239bb7b6db13255cb935c0c53d25c4dab07b2de",
+      "sha256": "7e5fbfe3a44e47d38ebf0b95183d7945f2d9b8ed7f5e1b243a5afab690b40c46",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108435,7 +108435,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW29/animation.public-v1.json",
-      "sha256": "44fc8718d1650aadf956d8ddebb8c8b7808ae82f447cf38d2084fdb03821f20f",
+      "sha256": "da3a5fe3d30429c3f30257a020e294439e6374b2a2660cdbfbf385da878f1d12",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108498,7 +108498,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW30/animation.public-v1.json",
-      "sha256": "99433a782d08830e28f8ebad1aaefdcfc25dfe9720b8e021c3c4b97b2b22216d",
+      "sha256": "095a8fdeec099cb809eaa1dd1721edea6ceb34704b3b83fad9b98f618ad27415",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108562,7 +108562,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW31/animation.public-v1.json",
-      "sha256": "d2e42d4c1cbab4015602f2030a747b0c2d1bba4e4fd6f6e3c5f6ac7528cdd9e1",
+      "sha256": "66647a6cc69f1946fa4b68ee8a4695fe8687076f3ca0959625e7152e7dfaeda1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108638,7 +108638,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW32/animation.public-v1.json",
-      "sha256": "d6496739bb70717477ed9dbf3b44f000c39d5161cf866bd18abeafc75bfa7351",
+      "sha256": "83029b293d7b5a006a3aa966b9ae623024d7fa63fe2564c531d051e2f2784971",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108702,7 +108702,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW33/animation.public-v1.json",
-      "sha256": "10a65fb38743bafc44d5f3d3276cc17ffdd4b8d78a841dc4c258cbc99b3b1494",
+      "sha256": "d62c1e0cdf2e5fa51aec3b5c3cda1f1e3fee92cdbd9d721642be43b8920dd2ee",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108766,7 +108766,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW34/animation.public-v1.json",
-      "sha256": "fbc88ad99a4a524b58c851cbe6360d911523ee76613e2973a890843143225267",
+      "sha256": "3c24baa74a3615462ef3b24a57c5e14697628a6317ce45cedcd8ba97bd59d3cf",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108830,7 +108830,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW35/animation.public-v1.json",
-      "sha256": "d07f044f538dd881fd7c16f566d7e0b0ca704269348a8ac2345f67ba014311cd",
+      "sha256": "4865e3eb8fe16c6d528edfbff9daef4214b2b99455ada24e227e275d3f427806",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108894,7 +108894,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW36/animation.public-v1.json",
-      "sha256": "82665f17360fdfac0bec39c81123226c38adb428b495b4d1e39740e708f77b5b",
+      "sha256": "83a99821a1a635f18918618c6cdfc14c291a5ceecd70b74a1538e4baf1b49c95",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -108958,7 +108958,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW37/animation.public-v1.json",
-      "sha256": "b3aec2f22bf10b925bcd6525f367a99a9687fd03e9d93f540c749fc566747f65",
+      "sha256": "509bb581a6ed2324e89b56e23f61f1f64d81e77c6e88b64004cd06a947f190b9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109030,7 +109030,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW38/animation.public-v1.json",
-      "sha256": "baae3060aab35397013835e9cd485bc9a1ea10b0755632db1cdd7b51c0a23b8e",
+      "sha256": "34164d729f96dff539902eeb5c394c264bf31c25e0a1443b18b3fdc588ebe042",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109098,7 +109098,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW39/animation.public-v1.json",
-      "sha256": "3f0d0c384bfd9f0836b2c675420dfba6c7ca5f63180721fc5dc8cbcca450d123",
+      "sha256": "2814fc893539a38ab26d730d9ca690862ea3376bf10249c731db10e3aef49e25",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109170,7 +109170,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW40/animation.public-v1.json",
-      "sha256": "2d248c6a345c236688d943da4c3eb8a56753b32fd142ee5bab91cbeccefc030f",
+      "sha256": "611cc26aa3b3ee01a9bf29c9bd5338b732128526b7ab2f68a4fa4a09d9858ca0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109238,7 +109238,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW41/animation.public-v1.json",
-      "sha256": "720bcfaa3bf771d261a38b20b1458323fd9f3d28ebd71202dd026decb8b6636f",
+      "sha256": "77b3580fc92643d37fc8894816642455e2f34c61f16a5fae3c13fa6f1b623c14",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109302,7 +109302,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW42/animation.public-v1.json",
-      "sha256": "d33abc28f9b70c4a736c32e10ea508c3e93323b6bf441c8e15c27dad633a99e3",
+      "sha256": "62cbeae2debef3434840a19414aadb496f6ad281d7fa3dc82209c4964b2581f1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109374,7 +109374,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW43/animation.public-v1.json",
-      "sha256": "e4df8b8c866cc1bff341108230d2fd06d6c6a236225d7ea391ffd5ca0262f7cb",
+      "sha256": "4ce01d7aa69410fe7cff3b3b85f6838be052463a8fe36629759eb1b4f4171c21",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109442,7 +109442,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW44/animation.public-v1.json",
-      "sha256": "bcf86746f869621e769307da34bd05a7b6c0f6fc543bffa73108d9162c0c94e2",
+      "sha256": "3521c345212f180fe729a743b63f305a806830f9a4970f2a62e2b67cf168adcf",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109506,7 +109506,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW45/animation.public-v1.json",
-      "sha256": "aea85182a2009b350158725dcb49dadf5c1c5bacf3fcc9f07878ba0391298f5a",
+      "sha256": "58a569fb46c7904199eafeaed7e2b3dc1ea4ab4e8c020a472a5b272e8b0278f8",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109566,7 +109566,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW46/animation.public-v1.json",
-      "sha256": "67ba47cbe664cb7e50e56ec90e3304474b8e002637e8f3f302be39980fce24ee",
+      "sha256": "8d8cabbac185667907c8fd40f48fd87dcdb0001687ec89ae954642164484a8aa",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109630,7 +109630,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW47/animation.public-v1.json",
-      "sha256": "2b94f74d67821fdc8a446abf2939b3812abee345cc5732725516c399a0cff163",
+      "sha256": "8b73c58b3f1d5c59955dd492fe44ee199ae4afa317929d2205b6df82d22bdda4",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109698,7 +109698,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW48/animation.public-v1.json",
-      "sha256": "15d152bfa6d35577934cae03798865bc032ac0305c17104e371c582811a9e91c",
+      "sha256": "ab2e3f30fb606c228f27fd0b56e56f6dc9318ac4c58993c40d917e6773672b5b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109758,7 +109758,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW49/animation.public-v1.json",
-      "sha256": "e53df0e1003f2d15ac71e394f3ca53eb237076f1410afc1d5d21bb1e1d77e7ee",
+      "sha256": "76867f1d6dcfb3ee270b74e9bda8f86a67f5556b54cd754806ba2b1a40400610",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109822,7 +109822,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW50/animation.public-v1.json",
-      "sha256": "47973fb5717a0ae2da7348bcda25c104eedf0c1247de2dc8ee07a14dc2e16231",
+      "sha256": "42e2f22d9171b7e147b5d7472e17428b28b4f70ff786d20737c40c146bf2451e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109886,7 +109886,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW51/animation.public-v1.json",
-      "sha256": "2459e9cac62cc354e9a46dde7c6ed3bd28d88c6725feeb0e1a2000f21c64d503",
+      "sha256": "6d87ab3c010b4fc56f9198d3ec373474d08516bb3b6a3bf43f26c30675dc7cc8",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -109950,7 +109950,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW52/animation.public-v1.json",
-      "sha256": "c08624963fbc0e2456af5aaa89fdf5d67c97ddc6d3c367edcec89d229a792404",
+      "sha256": "91f10b656d69e424f6d8529658cc5dddff4674f9415e3ed25979223edb0e0f9e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110014,7 +110014,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/AW53/animation.public-v1.json",
-      "sha256": "ef5b7832e78622172211b074c6487093ca29e4003cd449cabd6ef5cf10b167ea",
+      "sha256": "d4b8f6b46c5af0fbeedac3d05b4a0471ac067fc213fe47fe3a87d0876603fc9d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110082,7 +110082,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR01/animation.public-v1.json",
-      "sha256": "20065d0ac45b3d3530270bc9b35ab8d4ab245f59528dcfd79b4a5a9dd813c4cc",
+      "sha256": "df552016a381b8b8232cfed10814d2c478fc6ae951c3623d48b1cd20dd5c3093",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110138,7 +110138,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR02/animation.public-v1.json",
-      "sha256": "43c01f03a327d0f3549a6b8aca3b62cf55fe79cf6a3a58f772ce1e12958a7c8e",
+      "sha256": "6ad42082fdb569ee29eda1e1b21fe157992f99327854aeb16e545dfc6805c261",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110194,7 +110194,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR03/animation.public-v1.json",
-      "sha256": "df414f56eb78c4f8eca28ffd6840af6fd97ec4ffd25a2fb96a664e5a8a7532df",
+      "sha256": "77bc05b07d81e193258d64bc2e1d4e90dfd687a419ed417eb1c83bf890c8383b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110250,7 +110250,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR04/animation.public-v1.json",
-      "sha256": "4a75d772aaf743f3394984902759b61c8c6c06e6d8aa700d34b3882fa26af640",
+      "sha256": "5aed0eebe3fed42380e4007c975d3c162fd026b2dd51c8a8cec54a5433a24066",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110306,7 +110306,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR05/animation.public-v1.json",
-      "sha256": "81c34cf3cc9117718cb2383272c1216cbe40efcd6080a655d06fe9b839fff014",
+      "sha256": "c504066c5b048bb43b039906608bd93930d87214a3497dfd3c544852a23e915d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110362,7 +110362,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR06/animation.public-v1.json",
-      "sha256": "948078dbef32ebccb14266f5635dd92d484f20612a65a75883c21209eb197793",
+      "sha256": "483989a5530d57ca36cd3c4d977c43d3a8961a1daa38e9e55cb81aeba992ac39",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110418,7 +110418,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR07/animation.public-v1.json",
-      "sha256": "df4ff4e92080c4d080599b682b320085016dc66fecc891b57fc294af948d050d",
+      "sha256": "6c16ebb1954f98107246af48c821fa61b814971efdb75609f9f104865bf80aab",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110474,7 +110474,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR08/animation.public-v1.json",
-      "sha256": "7087244a3a6cbb109009e99bd8888381de77d724f0561d56833720a0045e0756",
+      "sha256": "20916293cf593e5f4d90f7051a389bbd98f9be0682e55727cabc635600df83a7",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110534,7 +110534,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR09/animation.public-v1.json",
-      "sha256": "ccb33bb126168f1a0592f8200b16f7a29903382b94436ff24114e7af3f88b715",
+      "sha256": "2dc8043a075b7a67b85b3355e267411245619b848e93e9e3f5f9a490bc642671",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110590,7 +110590,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR10/animation.public-v1.json",
-      "sha256": "5af52e4b38f5c6be2b0fed02489cafc3cd29b7b12a135840a1aa33a1d39df60d",
+      "sha256": "f50da3ddd74bba391e26ec27b3df980f4f5613384098dba52e86441afcc0e7e2",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110646,7 +110646,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR11/animation.public-v1.json",
-      "sha256": "6d4a194ac8daf0f1775c70a46bc25399899fc8527c36c031b40ef60eee59f207",
+      "sha256": "82cfa62185f09a891feaba9b6fba2fb7d3a8e186537f0257907c6277854eb983",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110697,7 +110697,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR12/animation.public-v1.json",
-      "sha256": "d0512db3503c4519d9bf36354c819792956ae3a9a4a9c1085fe5ee6d15d9a6cb",
+      "sha256": "264e93bb55e78bb69b83274a8ace79c890e9d37ba18d5b5564045ead277b26c7",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110753,7 +110753,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR13/animation.public-v1.json",
-      "sha256": "599f66d85bd13e004874dc404924fd829a3aba9bb1449de411d607816f087ace",
+      "sha256": "95e23c929528c1044dd45cad979293cd241c92f368287f5ece2a54d0f207d998",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110809,7 +110809,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR14/animation.public-v1.json",
-      "sha256": "33e05066359534db307685ced4aa25f1f04b5223dc6f0d954caa9e7d4769e7f4",
+      "sha256": "a5c6e288015f1249d3db1db73e3d96eddc041a70267b1b608802f9f1906fc48c",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110869,7 +110869,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR15/animation.public-v1.json",
-      "sha256": "9f4cc250876a3cb90e3cf430c68a491133867d5dc120b79fce224b2d038ec683",
+      "sha256": "642dafb79298f8616eb1c28a5ff358bbca7b096330a2d6cbfb93cff03d722565",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110925,7 +110925,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR16/animation.public-v1.json",
-      "sha256": "79ffe54efded9f14e60b547ff96c9f31576fd889d689d99e444a9de2a44aac20",
+      "sha256": "e508dfb4e2060196eee9a8fbb15d43500cacd86e496cfeb02079ca8c39d8ae74",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -110981,7 +110981,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR17/animation.public-v1.json",
-      "sha256": "9e3e83a206b7a617f0666e73e287d9cd49407b1a764513be464ee649e2f81961",
+      "sha256": "48887f57c2f4579d6cd2248265eda649bf16abed7c12e6328b4ec4a1343c9053",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111037,7 +111037,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR18/animation.public-v1.json",
-      "sha256": "be323620ca976e0a000af32dd61c8666fb615a5780854780cdeb90da7087a110",
+      "sha256": "cbdf3a85645c6dafb1665c98d306252dafedbd0f3d01624b7c024e77160677a6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111093,7 +111093,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR19/animation.public-v1.json",
-      "sha256": "0d4fcd0cef57bd6ea82a3785445da35dec83e8695a880ba5a004321de934b769",
+      "sha256": "492db046f0270e416c84451d51b8bd69fd38557c1566f02991b9dc9cf9c9975d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111149,7 +111149,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR20/animation.public-v1.json",
-      "sha256": "3c304de03b240d03bfb798342127dfc27581f730c93efea3ecbc64c08b7a8eaf",
+      "sha256": "be6461a836135e2e53c234aaf818f845cbc4ddd5042c3137e8f75f87d43e7057",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111205,7 +111205,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR21/animation.public-v1.json",
-      "sha256": "591b4a54bb43b48790d3f4244a91f85f4249f78b9f5a4cae82bdaecc7c1d5ecd",
+      "sha256": "95c6f5c01406fbcbbf472663f50f895131aa250e8f6a6a6a63a970a52212f10a",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111261,7 +111261,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR22/animation.public-v1.json",
-      "sha256": "ff16aa5db523ca2e4dc358400d3c7c07dddbc019eb2290b0f20315b7bb2c34c2",
+      "sha256": "ea762560c20eac4b82aea9b34cf06b2b8d3765c6a0fd2516feb1218a311c07cc",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111317,7 +111317,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR23/animation.public-v1.json",
-      "sha256": "b85685a813c291375d72d56f272383664fd43615089f9ac2d42d30e66ef8cfe9",
+      "sha256": "19af8e2667231eac9f0fece8d56521b4085ccdad48ce91700263096fdc6dfdb2",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111377,7 +111377,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR24/animation.public-v1.json",
-      "sha256": "1102c8ba80af34cc39255869d81e33a5325e7e472ef36cbbe07f62460d9963bf",
+      "sha256": "5c3fd596c4e6beac161216658bdcf03d6bf65f2a6536c238154a47f8efa4bd65",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111433,7 +111433,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR25/animation.public-v1.json",
-      "sha256": "0cf38cb0d985280f827a48c315e75a2a7ac5064519fbd4e644e3e12fd834b6bd",
+      "sha256": "26089c3510039a0198e8975e3096e3291931073311a87d99df9b2ec64e49427a",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111484,7 +111484,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR26/animation.public-v1.json",
-      "sha256": "2d4b51177be1e53b8c8f615eb16220de324a785145ac7d00ad128968ba19ebc5",
+      "sha256": "3e7c7713440e3df54c789702bbfc4ceea82ba7c88747a61a13b82b9089787280",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111540,7 +111540,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR27/animation.public-v1.json",
-      "sha256": "02b1eb3f60b9be19577b205bd24a15526fed12f3a52a0f8fef290a49a28c5fa4",
+      "sha256": "ca7b5f308be76c4788d652ba6fa48d60bd525c809d27736b65b822f665f5a207",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111591,7 +111591,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR28/animation.public-v1.json",
-      "sha256": "dabd0043bace043ff0a32ee4f9aabadc2db0e25ef56e668f2826537d081dc689",
+      "sha256": "99ec5a60dd098f30fa38d514b2cdd419135cb236fa45e28a29302f6e03089568",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111647,7 +111647,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR29/animation.public-v1.json",
-      "sha256": "663fa6bfc9eb7b4840422fc478ee4c07be76649418bdd452cd40685b97fd5b5e",
+      "sha256": "3c8df79373c2af422e20d7f6bac613549381172ea856a45a1e8f23265cdc314e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111703,7 +111703,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR30/animation.public-v1.json",
-      "sha256": "d97e6a3a114c8550442c0dee25efa1a5beae3c392da62d6fb4c2e1233c679b14",
+      "sha256": "8a3438916b03562af15da24643f98b66604372164b8ddcd41f728a74470a2f89",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111754,7 +111754,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR31/animation.public-v1.json",
-      "sha256": "5b0eefa8646baafe32b35a904678824d74ed50cfe91da7431f8d9fd56d601d13",
+      "sha256": "af44e5cbe673937733be0ab43554cfa41e441d3da66ff866733e305264194f5f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111805,7 +111805,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR32/animation.public-v1.json",
-      "sha256": "b5392262a80ee2c31ba405fde069c5f28ccea9a17e1a9fab428a0876f1464931",
+      "sha256": "59f6d022d76b9fb889a60dc19ecbe78d4c218915cb4584383ba137a2980a9229",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111861,7 +111861,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR33/animation.public-v1.json",
-      "sha256": "768dccf80efdfacfcb4e8b898cd4c5b674241f8be58cd6e25e0e87e9ef445146",
+      "sha256": "9f7995f83a98a7df07ad98e80e4bf6f37848ea90b2dc515f600ae3f37a62aba0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111912,7 +111912,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR34/animation.public-v1.json",
-      "sha256": "dcf0c36439045af2389e3bf73eb3ac5d5548623b0b97eb3367ab84f86efdab9a",
+      "sha256": "48fed7343653fb7275c20ff7d5c3abcc764a051a5d423df5ecee0394c4a7f46b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -111972,7 +111972,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR35/animation.public-v1.json",
-      "sha256": "51704ebac26a2d378f8432167e1c20adcab13448f00327a52d7569492ac14219",
+      "sha256": "0e1bbbeb6a0f960eb35e8d9901150dc2638b0ecaa608beb8441009b63ac47641",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112028,7 +112028,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR36/animation.public-v1.json",
-      "sha256": "109a0219905c307398da698e3cbda0db013dadb56bf6b442359d7f216d7b235c",
+      "sha256": "bae8e6610714068d2b26d30439d41e85d9618daf0ee5df967061f2e2b62234b1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112079,7 +112079,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR37/animation.public-v1.json",
-      "sha256": "3d84c85c14a1fb2c73fbb55058ce818fe122306b124a659bbd419b9941bbd725",
+      "sha256": "cb996b6cacf664f1df6b5176c7fb020c188f76fe29a018989e915fc92bf00058",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112135,7 +112135,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR38/animation.public-v1.json",
-      "sha256": "df632ae799e8f1a90c807a7416ea54ea5c2e85edfd9751476c55c297ba0d286d",
+      "sha256": "94bc47d8346062586920bdb80b61806df11156fed04202271c012c03f25f7856",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112191,7 +112191,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR39/animation.public-v1.json",
-      "sha256": "25c3ca1bd8bd3acb26bdf9b7534f3d4b3e2a6d55f442f24fa2292c45f6a1ecb3",
+      "sha256": "f7e3ea59883206f183ddba09114071353c40caef6aad780f6c35d24c99f037a5",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112247,7 +112247,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR40/animation.public-v1.json",
-      "sha256": "2c5f5f07c93be3c85a6352d0b67a6a569a54edea0b270dfb08a164c03de96201",
+      "sha256": "04c4664d982ddd6e39e32b5abe6fef8c1613662ca92843ec9382db0017782839",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112298,7 +112298,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/GR41/animation.public-v1.json",
-      "sha256": "cd50b263d9e6db6b59b8d1e56fa15e36f9fe90e58c1bb5a5b64c51bd62622994",
+      "sha256": "79320b059964bf675b8dfdaa7e655f1e819a4a8f00f0dbd0632ed0376f43a0ec",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112349,7 +112349,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA01/animation.public-v1.json",
-      "sha256": "5e9268d4cccb2820644277ad1679f08de06646bce0e354af536a1c3436fa6d4d",
+      "sha256": "0b1eafd315056b833dd2148582830074a802c57a05926472de9c6a8944bcd514",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112409,7 +112409,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA02/animation.public-v1.json",
-      "sha256": "d36684384e03d05009d0f651f747661e0fb4fd25c29a328ce7150cc698766584",
+      "sha256": "24dce06873fe89940dc8c2b65ca84e25daf6f745f51195b3a16eb34579118d84",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112465,7 +112465,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA03/animation.public-v1.json",
-      "sha256": "0bfd4f7713b8c35db2781324c1c23bb48191514640285086a32fc90151cb9ec8",
+      "sha256": "ce4f083dda4f09744b76490e93615f95ed49f4e10c84391dbf98c5f514cf2876",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112525,7 +112525,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA04/animation.public-v1.json",
-      "sha256": "69a0b60ed2740bad85a302e71abc64fe81b54c5f3b055233b63d79f9e1688ed1",
+      "sha256": "f168d0c6b00d183403402698df9f5092e2babf09c766e974722022c0c42b79ef",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112585,7 +112585,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA05/animation.public-v1.json",
-      "sha256": "3f8ea05cddee0a4a0b31975e59bd17982168810f48bc918d938a65ae5e62f91c",
+      "sha256": "ff1af7e4732c792f303852f90d021a69f6490ec9b2d46c67f1d72fac6f2b3013",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112641,7 +112641,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA06/animation.public-v1.json",
-      "sha256": "5bbd746d2306e72329445bf172276183a4e69d32fbacbda170149a4c2910aaf5",
+      "sha256": "b667c18a2902dd6dd64fb6e302f414963acd8dbbdb5e8e381a6ee4449a85e6b3",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112697,7 +112697,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA07/animation.public-v1.json",
-      "sha256": "095d723649d9062883053cc6395b5a4e2bdcbaccd8b55ca4fee43874a82762b0",
+      "sha256": "4aba81b2bcac47f1d82dc729b949027cf4c3e58884d83c2ad46a31e9eb4680e9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112757,7 +112757,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA08/animation.public-v1.json",
-      "sha256": "43029bad9f94c4cf39cd251756f0e1f0c0a058969f95ac0052b627e827ec71ad",
+      "sha256": "4cdc5b2f312e5aea3daa47d71ba665a619595a20278e1033f9c2f941cd1aeafe",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112817,7 +112817,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA09/animation.public-v1.json",
-      "sha256": "11cf9a76438463518a022200ee20dd1ad1d4f33e396fa5c647551dae4db52379",
+      "sha256": "0d128e19cd3a0c2141def3dbc31d1e3d216a24751e06408aa2a06c194487130b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112873,7 +112873,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA10/animation.public-v1.json",
-      "sha256": "810c8af0160a7c14a4714944c47744161c311dadd9bbef7cfd34ea8914069c00",
+      "sha256": "9dead5f685f317c8c274535d2d31e2f9c9fe88495712764dfd95baab07d84ff6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112933,7 +112933,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA11/animation.public-v1.json",
-      "sha256": "68536234b05fe9524276888403130a3125d7e792f4df8e61208da79eae215c6c",
+      "sha256": "e239a9a261c53031719ec722bebc7dab1de5cba81e810bbd63262b5ff384dcbd",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -112993,7 +112993,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA12/animation.public-v1.json",
-      "sha256": "0f7c1e96bc9bf79234996edc0487fb925002179e3b35e347e11c3d78ae6e98a0",
+      "sha256": "8a4343ef5da98b45309ee3e641d8ce96834c71b15189635d4228b9c81f2fc66c",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113053,7 +113053,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA13/animation.public-v1.json",
-      "sha256": "7253edb344a01db4f5599f17c3dc2d20b61e2bf983f0b454904f7a537887266b",
+      "sha256": "5e080abb1818298a2389eded48d19d98e4ba4f2acf11cc09e714ba463d148a08",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113113,7 +113113,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA14/animation.public-v1.json",
-      "sha256": "e396dde25cca4012cf79f6c18604b93c1ce4a48c0a48259de80467ed97a677fd",
+      "sha256": "31230922e4dba5d8a4b155f360c6cd56e270f5782c6ee7a1a1700be56c9c2038",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113173,7 +113173,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA15/animation.public-v1.json",
-      "sha256": "849a48b83fa393880316efa5a2df7e9bd6ba8b6d2a98f1600e73bd64f2418a8e",
+      "sha256": "cd29c4c2eca9226876b4109ac37545982b5c9ce1f88c568d816ad25e519833c0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113233,7 +113233,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA16/animation.public-v1.json",
-      "sha256": "2fd74c3ecb3c00957f4208118e8db7e0358e166b88cf2b50a005c74b10fe6ee7",
+      "sha256": "20954faec005962121b180b56c93aad9c4ab43785e618592d0347bff54b88030",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113293,7 +113293,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA17/animation.public-v1.json",
-      "sha256": "72665ed2b3dc5c36bbf3289fba6a8b42fe2b99fb3781c954c13de9f4566e97a5",
+      "sha256": "437e39fddcd166e48a638e2936f04f02707808638933ced05dabc415b577eed9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113348,7 +113348,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA18/animation.public-v1.json",
-      "sha256": "a2aa28908e4943f1444acb12065366c2131e71c4b7fd4f246c18cf1ccf6fd53a",
+      "sha256": "59ba793f57ea3fed47df4b08e971ba435cffbf7a0d982b51bcc713304c200729",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113412,7 +113412,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA19/animation.public-v1.json",
-      "sha256": "cf338a980e4fe054fafb55dd979aa6f48c126635d3dc812e24c45a32a34dac47",
+      "sha256": "54d8d20fab71faf45441ba25efaef4f69b22bbaf8a1f9db5f5fe75c65cb0c146",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113472,7 +113472,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA20/animation.public-v1.json",
-      "sha256": "68623bdd7c38bae364430bc48fa5f662e6ce03e06431a2dd483a42fa676cc489",
+      "sha256": "07e2cab82d2aad23fdbe060fb71bd3925b0793e427d625e085693d7dfb6199a9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113532,7 +113532,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA21/animation.public-v1.json",
-      "sha256": "4c7dc2c81c09660acb821fda082fed755363b49afa36109024760b15b75e5f6d",
+      "sha256": "05b4c8fb8e1fea99bf90eeb6b5aaf47183ce858311e72c2f8ddcf8a5e3917450",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113592,7 +113592,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA22/animation.public-v1.json",
-      "sha256": "f802bdaafac6101e8c7a32aa55b6bd642bf2a14f3efe9036bfd5a295ca1695a4",
+      "sha256": "c1e1bfc9b99ef388aa47b58217f00e6c6e171d2131c66088f66c3f08ac0f5d42",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113648,7 +113648,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA23/animation.public-v1.json",
-      "sha256": "c706fd8ea4e2a797feb3f09533fcdd959b58a5392debd1aa75bf72bb938336c8",
+      "sha256": "97b15a3e5265d6937425d90c05d63620cc9a897ffae8b67854425d33f71e8027",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113708,7 +113708,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA24/animation.public-v1.json",
-      "sha256": "71d5aced26447e556375f589dd045edbd155f9079fde488cf2086f8ad9b48b27",
+      "sha256": "f58f909e0be260d0c8bef1c3b2ffa532d66d1192935c87724cbd2babdc67004d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113763,7 +113763,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA25/animation.public-v1.json",
-      "sha256": "577e6ee74b388a2934ccb8ba08b43637e6c488495979bb510765a1f8dc9e7e40",
+      "sha256": "c245c39584a07c501da04e9c165b2f2ab6b961d9e0b508e2c018d3975864be65",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113819,7 +113819,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA26/animation.public-v1.json",
-      "sha256": "0211e214a3057a4769bc6fbd3b6202847d751662b720a632fac3db4eedecd1a6",
+      "sha256": "9644d3145a8f21f74fda87d87a796cef3de125b597a6c1d066835691068c9aea",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113874,7 +113874,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA27/animation.public-v1.json",
-      "sha256": "e9f9325bfddd4ffb749c192252cf50a3eff94c5fdeb112f8105081fa6dec4a30",
+      "sha256": "3bdefec7aefbf04c43ddd80eb0af719faf3d5d93271a0be85c765e361f3943ab",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -113942,7 +113942,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA28/animation.public-v1.json",
-      "sha256": "4dd5f6673cc766716ca8700cf04073aa24cfb7abbb2f369a34dd94a9c1c31d73",
+      "sha256": "d4b821000676e0646a50deebc4adb65ae8563afaa1e53b795350f3f3a4616e23",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114002,7 +114002,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA29/animation.public-v1.json",
-      "sha256": "cbd5916e3a880a8e7284e1114b00c7fef0d56410e4ba81f63c45cf8a224747a9",
+      "sha256": "99a43b8cbfb7d29063d642587c8c4ef8ec9e5b1a6b959fd95d2ca895050ae680",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114062,7 +114062,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA30/animation.public-v1.json",
-      "sha256": "cb9c0965e58bc707c72071d248582d0e3f8ba1603c062d5135014cbce50d245a",
+      "sha256": "bc72987807731641484a4598b7bcbe498d4d3cda6b214f6375fc4f648a92785a",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114121,7 +114121,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA31/animation.public-v1.json",
-      "sha256": "7274b626d5f8b45a07fbbb82a96975fbe99fc9251d60e19e8c0de22e23f34be5",
+      "sha256": "de948ac825814e94c91b16db8e6419e8d468c0e8a8ea7a745ddf4c384695a601",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114181,7 +114181,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA32/animation.public-v1.json",
-      "sha256": "01f9fa5403ed2e7759215449079cf5004f4a352661767f9433d28561482334d6",
+      "sha256": "4d992d748177e2070b1df7549dab1c695189db0450ea5a9c3d29252070294c6f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114241,7 +114241,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA33/animation.public-v1.json",
-      "sha256": "2420605f0513c18d3fa07823f0ba566e7b79016692bac093aa0c45dce6256905",
+      "sha256": "55a72337def3e031d6c415526879ea8cad76a65053380ec10d6f0fb658900bf4",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114301,7 +114301,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA34/animation.public-v1.json",
-      "sha256": "4315d02a4f62e24ee78cf4daa605ddd28b3d9cff0abd83e53449c194e07b4f91",
+      "sha256": "bd085c6a252b9ad073728c1e9afa48d04cfbeb6d5013e5a582d60f12f5073aed",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114361,7 +114361,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA35/animation.public-v1.json",
-      "sha256": "fa034348892df27648e293f44eacc7c6daf2f59fee41114965b801aca525fcf7",
+      "sha256": "1313d16da03b5b6c6ed453f61f03204f20b9f7187841acc3aef472628886de2b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114421,7 +114421,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA36/animation.public-v1.json",
-      "sha256": "57fa5dc0c8bbe15fdc4753fa8cf701387d3ceda5417242cea6b4da4f54a43601",
+      "sha256": "0bb6b08dcf28beb905eab437992385f8a14a7f3cd3f3bbd6eff6d2c02f237603",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114477,7 +114477,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA37/animation.public-v1.json",
-      "sha256": "f909f60d278924bdad87985f9dffdd66edd4e3d4d20b45e0b9456bfdb0acd791",
+      "sha256": "8b294081573328e0aa0fd3f8ac56f1cc006d7b1eefaf85c34373e0d15bdfe7dc",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114532,7 +114532,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA38/animation.public-v1.json",
-      "sha256": "a9222e7f8bac0eb8dec11dbaf645aad7934ba9e40ee202a8558f2bedf9d3ea34",
+      "sha256": "2de48d0b030f87d295ebee15ad33dab0e1071ad9786944c3e3e100a87c9f34a2",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114592,7 +114592,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA39/animation.public-v1.json",
-      "sha256": "f1a04ae1323da8a594fd5fde8bc3dacec0084473d3b12f502043c808e387c316",
+      "sha256": "05cf8467721b05b7a226d9ec0e455eb702777a14c7c3a1f6f2b338e0ef492273",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114652,7 +114652,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA40/animation.public-v1.json",
-      "sha256": "bf36a83a313676d5241b2302a70a8ee65b079eb4b1cbe29ddcf5a292b7dfdeaf",
+      "sha256": "f8c98048e47044ae57ace82839e97aed5f6cb7f24f831219143416fb2beaae73",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114712,7 +114712,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA41/animation.public-v1.json",
-      "sha256": "a226a004bab19806581bac426b1352d0be13dc3d4935aa0281fb673b6eb7c82d",
+      "sha256": "a9973345ed752279cea62f6f07d2af1f92b41df75036fdcc9b4a46b4a84df439",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114772,7 +114772,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA42/animation.public-v1.json",
-      "sha256": "f1959764fef896932ae269042e92d79a73792e5e3963651cf0061f5ed0425815",
+      "sha256": "c8d77dee57a07acb9e346a0b1c5f7dc494f2f6524edaee6e176305b9eba35ca1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114832,7 +114832,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA43/animation.public-v1.json",
-      "sha256": "b449b2a2c1e0a8eead9b6941a51f4a1c9351d9af69583cc2d280e7204badd27b",
+      "sha256": "181f9b81fc8791f378b5a355befc50d51813d9ed5df95c4bf59d56d3c35d97c8",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114892,7 +114892,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA44/animation.public-v1.json",
-      "sha256": "4a6b6b3c9088fec387ffea82641e4fc5814f12c78b38c9df914194408c2571aa",
+      "sha256": "1f4288c57e3484ed473d960680af0070f9e2229d07c31c51f868394eae0c0179",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -114952,7 +114952,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA45/animation.public-v1.json",
-      "sha256": "a50149dcad1f6c8e3d609f292ae821e4e5b4265258eb796062626d3a38deac50",
+      "sha256": "dbaea74b2ac93d3ef027cce5fd8f736007890025af44e7ffe396e8098b228716",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115012,7 +115012,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA46/animation.public-v1.json",
-      "sha256": "df465c64de7fb29dde12cb39fafc4572f9f97a58474fffdd3be92b977685a184",
+      "sha256": "0588d8fa943d1bb13076f4e00e42c8ae1f890d7ea9e3683dfc14ac6686b28928",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115068,7 +115068,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA47/animation.public-v1.json",
-      "sha256": "b354a9338d2abfb3aefc1eef9fc5622a1406c898281be6eee8ac7e0cded852f0",
+      "sha256": "a8925a120974a4c446cc6b9e83a86628e7b0a75d7ef068f65bbc4d087689e501",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115124,7 +115124,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA48/animation.public-v1.json",
-      "sha256": "b54dc40ed9ca5e154113ab24fcb81be36d3589704d0fd7164930e102c4478b78",
+      "sha256": "333234068a0b1974289d0dd63f00d4a32ecd4c44f2879809f5fd4c2b3d9ebc37",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115179,7 +115179,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA49/animation.public-v1.json",
-      "sha256": "1d71f9a5cfbf9ac85862421c820c40dd65dcb82792aaa1947db673e03c7adfa8",
+      "sha256": "c4ae2ef94764691af787a82a58faa8124ca9235178b5a618759a64abde622bc4",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115243,7 +115243,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA50/animation.public-v1.json",
-      "sha256": "a630aac388d70a15f8e96438844c571721ac1d65ffe164215764fb286ef57c66",
+      "sha256": "538da97ed46e6354218a24dd328e79e8d7dc5d641ddbb10ea2c2a1119e507940",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115299,7 +115299,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA51/animation.public-v1.json",
-      "sha256": "183bdff9c8aca6a04ea0beb982814bb66eee48e4f5bcbe37e74a953dfb73c140",
+      "sha256": "ebc7947342e82aba4b8cccf2d8d71cb710879e36297543a85bd453dd1b2de3b1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115359,7 +115359,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA52/animation.public-v1.json",
-      "sha256": "e1219308637560f08fc54cce443295d3422ae5c8302680f6ee55d7c2cda7be09",
+      "sha256": "9151f6db571ed113cb5ad5d16d84dc7f50238bf6ed0da8e85308988a537f5ed6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115415,7 +115415,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA53/animation.public-v1.json",
-      "sha256": "87e0ba0a9a060706d364be41922942e6e0b0689bd5db0c6ba4812bdb75b44082",
+      "sha256": "ba17321e7d2a5edea306975b70d148b0a3fbe6c327b2b86285f4b4f836271341",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115470,7 +115470,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA54/animation.public-v1.json",
-      "sha256": "54ef3b809b15940166c7a36dc4be7cd667e8c66779163d11ae56263433e3517f",
+      "sha256": "96f432c4764ee02cc371ed84d145cc88cd140f3d341ee15cd4fbd67fc7c1505f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115530,7 +115530,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA55/animation.public-v1.json",
-      "sha256": "9473df0c6b812bac8e7cae69a60d8d36ac6843a82b8042616ce56cb9bd9a7433",
+      "sha256": "4d4c3dd51510cbfa944dd84e62938cf4b0103747ce179c13853bff96faab156e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115590,7 +115590,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA56/animation.public-v1.json",
-      "sha256": "d3fb9c5eb92bac5462964e2d0cec676e891974907460d7739343e6dd007370a3",
+      "sha256": "05ba293da2e48b0660f0258e92e34192a04435ecde3e65b7a445e6f9c66e000d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115646,7 +115646,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA57/animation.public-v1.json",
-      "sha256": "19df0ba05f0f79d09c5b2c09d13559f90fd8334ab2504769a5dd9bb1ba8db551",
+      "sha256": "c98ff9b86c40eb94a084558bec805cf1c74153d32c1306011f72ea2a51d56e8d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115701,7 +115701,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA58/animation.public-v1.json",
-      "sha256": "48c62a1f7a872ae749d9d1ae32aa0d63c02d7fd4fa5b5e89c1c1306b83cfe632",
+      "sha256": "85b1277fd7f3dfe995a487c7fd2275d2ae5f45beeccf6a5ed3d08f08754ea43f",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115761,7 +115761,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA59/animation.public-v1.json",
-      "sha256": "cc351c4cbb54369671477a2581e987588175ca0cafe8eee7df674758e6368468",
+      "sha256": "edffe2359e86df7e82c2bd56f54bab5df24ab1af4688197bb8a3bfff0df7bce7",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115825,7 +115825,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA60/animation.public-v1.json",
-      "sha256": "c492ec297ce320ce64487844f996ac1a105c53aded0435510693f198cfc3e166",
+      "sha256": "e4c737738ee5b00f0f8ce7b5d1dc69182b6a8dd83bba0589ea55d932d599eca1",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115885,7 +115885,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA61/animation.public-v1.json",
-      "sha256": "4df5477dc638f65e749674791b7a0e4aa1e4133afd7758f49e3eb6b2405bbebe",
+      "sha256": "5131fea6d0ac01d4797eb45df189f2d8919acd4a5b6dbbe0ff514793ff007372",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -115945,7 +115945,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA62/animation.public-v1.json",
-      "sha256": "5a93405aa91190226a99290b51cbef9629f0d4de78fe1bdc971688eea2f8d487",
+      "sha256": "6a417c38ff2611f6a4d98ff8785f2464ccdec35053398557f64f56cee240c30b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116001,7 +116001,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA63/animation.public-v1.json",
-      "sha256": "e8a07e284ffd46ac1792dfd5add1bccb09c31b9262a03070f612215456a517a3",
+      "sha256": "b8c35858de2192eb5bff15e6192ec2e82764e2b7c8ab2abfc299d4f42c0302b2",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116061,7 +116061,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA64/animation.public-v1.json",
-      "sha256": "dc6a8a2a18f7a2e54ff2fe4bd05304d14916c67dcd49fdb6b4569dd004339627",
+      "sha256": "3dc00bd36b6559892a65c5dae1e085ca525a93da0b98682a6474694a94137bed",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116121,7 +116121,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA65/animation.public-v1.json",
-      "sha256": "2e92a6bff4e4c4e04f8a962f4f19aad4bae36dfaf68ed28407934832a13385d4",
+      "sha256": "17415594151437fe80d193d5c4651656187889cdbda9a38a70eb1db507dfd3b0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116181,7 +116181,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA66/animation.public-v1.json",
-      "sha256": "cf1875430fab41388ad750bc0040439410b044a60cc8b0d932810af447154e31",
+      "sha256": "d4f05cc2889705a32fb85debdcc4f4941503eaece2bb2fe02ee0991861c2dacd",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116237,7 +116237,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA67/animation.public-v1.json",
-      "sha256": "64959ab8a76a5581fb2d998f9d71eaa9fbc22703a1f5527bdb2e1ad568f991c2",
+      "sha256": "a5c63375982c2e0740c8d09ec4d5e5262bb4c3432b086bb8939a68d6748023c9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116301,7 +116301,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA68/animation.public-v1.json",
-      "sha256": "331bd1ba34d3eac1ece00fdc6c74b6df92c61363b3c3dd9b539f57d552608640",
+      "sha256": "ca18f238d98be75d027ec19971a8eb2a2cf8b09114c4e33eb0739c3b1d74a75b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116361,7 +116361,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/MA69/animation.public-v1.json",
-      "sha256": "cd5833833c1ac00b6abce1a105e705faff1573449127a6c8a919dba184721e83",
+      "sha256": "9c4a481438700a4d9d048327bbbe0d8afb71ad4c9bd4d4d4b7e07d62116b96b6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116421,7 +116421,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL01/animation.public-v1.json",
-      "sha256": "8cbe2642dab4a57db7cc598fd733c93a7364752684ae104538f51d14737c9749",
+      "sha256": "a7e54aef0f0255b3ad05244be4625d7495c9fba3579ad86a6955502580515788",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116493,7 +116493,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL02/animation.public-v1.json",
-      "sha256": "67141ad6403a0e23ca75f0d576e8131917215c02c43aa4dded06d77806da2184",
+      "sha256": "4d13772f15a4d81344577924ae3ac5a899bd3b56a6248f24532b20ef652fa166",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116565,7 +116565,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL03/animation.public-v1.json",
-      "sha256": "8867f8027b69c2e44924d9a7f27aa9b85125b4613d7116a2e98482da6fef3bf7",
+      "sha256": "a350c65aadce912396e750183aa7f91fbf05ac000bacd439b66db9a16d5eab14",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116633,7 +116633,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL04/animation.public-v1.json",
-      "sha256": "45408872d3e1ff0e66d14f77acc3087ce1d4e77946fbed4500c472b476db1931",
+      "sha256": "b4ee91f87597696b5af019f525dd77cffb5e7dbac8ea291f21f4921fb5067be0",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116701,7 +116701,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL05/animation.public-v1.json",
-      "sha256": "926cd73ca1d00d7fd1aca7630776c941b2013687bf201b400b5f566b3f8ab95c",
+      "sha256": "2d9856a7bca31ca9ca89b0d626e474e68af6bb1ee2c87b3b9546d3cedac333eb",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116769,7 +116769,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL06/animation.public-v1.json",
-      "sha256": "bd90857e20363da5543d5125316ae150b2b1e6e19bd03c267ae5d7672f020d37",
+      "sha256": "64eec482cd6b731fafd85439069260903ffde20039ea31e357d917e09e7552b9",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116837,7 +116837,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL07/animation.public-v1.json",
-      "sha256": "c797aecca4169964306b89bcd9e779869fb8ff6425c72bb4bdbb1b2912f6fa0a",
+      "sha256": "2d304aaee1c1c86a8e094838cfd793c1aec881b73785c0b6d8eeea7b8d809632",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116905,7 +116905,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL08/animation.public-v1.json",
-      "sha256": "098652ecccaf3d9b748244f0db41a5ab69733ae988dff5d363dbc159873d1585",
+      "sha256": "0b2db723008e3157e35f5024590d917b7f8d933436a6d2cb692a46390f1da041",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -116977,7 +116977,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL09/animation.public-v1.json",
-      "sha256": "42b6fb43e17a91c4197db2621035309b31b530c50bcfa3e44bb2c88c41613bee",
+      "sha256": "ac5c0c2a75d36d6f0e3cea71fac506dc152b7a371e52539b335e88f6cef8c377",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117049,7 +117049,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL10/animation.public-v1.json",
-      "sha256": "12e7fc6b34ecd9d6e939d10e58571081ab14800ecbfea4ebdb23cb895c090afe",
+      "sha256": "6878d6a4fe4bd5b09f4a290849d0b141926e93c36c50779e404b800acba21f6d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117125,7 +117125,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL11/animation.public-v1.json",
-      "sha256": "ac0bc3666d485581f36d9a7ea6a3e1ee6fb014367a9c2bef12f9a710de00f490",
+      "sha256": "0e07b9eb7d826047a16b9d9e0fdb3566af33fff1e5d4d823199f307952287006",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117193,7 +117193,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL12/animation.public-v1.json",
-      "sha256": "8b14e8599bf382374ea3afe2b7dd01dfdcb5cf73e53beb47191003a4f3b7b310",
+      "sha256": "393ec64b25cc89990ab398175aa3f3fa236d3d06eb193113584982aa369ecad6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117261,7 +117261,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL13/animation.public-v1.json",
-      "sha256": "6c647d409e8a50ea2240d2aa134c2c37c936605948574d84dcdce17d4d1aa9c1",
+      "sha256": "1a7d264192911d1e1a437e1501220dd821729e44871a70e72ded9983f8567e44",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117341,7 +117341,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL14/animation.public-v1.json",
-      "sha256": "aa8b8d37238650bae4ba53e6a06d7991aec659cc43e18bfb3f0235d9550bd522",
+      "sha256": "e7f72e7aedb0dffe14c3da42eb7184c75ff3174924e456004c99ded5732c6c71",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117409,7 +117409,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL15/animation.public-v1.json",
-      "sha256": "9abcb3b0d391aeeca60362c5c026830993d10487f1fa8612bce5efc3615e66e8",
+      "sha256": "c099ee467de69f12b0b952debd0fb1bec0d4970aad3a7c6571f9247916fa94f3",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117481,7 +117481,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL16/animation.public-v1.json",
-      "sha256": "8f71da8693baee43c60e1f14bb1545f0fec4777b5e558a5fe3bb85604dcbb54c",
+      "sha256": "20ab9a8d172c3efd9e7bc98a33fe877f6a8c09b2540b7611a4a8056c6b4d806e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117545,7 +117545,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL17/animation.public-v1.json",
-      "sha256": "e2eaecc3d6345b5db0e00fab62c6c1b7a1c36e3665583ac3ea059dbf60948e83",
+      "sha256": "57e9db0b61e5b932fe10b315cd7cd576028056b9bd01a9f4e8761e6f5f3ddecd",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117617,7 +117617,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL18/animation.public-v1.json",
-      "sha256": "fb4854dbb6d57a6f312c6e7a8bba396b88281499d0c0d025591b503fd3288bc7",
+      "sha256": "6c20e8361dfa7db23043c4064a9777e315a17c4d17ab5aa636a126190b943937",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117689,7 +117689,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL19/animation.public-v1.json",
-      "sha256": "b6d9bab3c4b1c9e1b8aa599b849f017a0c5a0e97fbf7edd6794f6c593b83168c",
+      "sha256": "2ad6aa60a68f7ea06c921db4d4533c76aa4914f25420fa668c4db4585e50051e",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117761,7 +117761,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL20/animation.public-v1.json",
-      "sha256": "fd0e8818da9f817345d7c9f11fa7bb8f0424afed0ff1313d1fe9db5f9df276f9",
+      "sha256": "e524bee7694e9b23166c34a2c177d5bd946626328115a332984e634b94868e23",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117829,7 +117829,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL21/animation.public-v1.json",
-      "sha256": "bf89cacaf8289869116b3c3f1c8a9c2c7f42b58019591bf41cd292a27ae95b92",
+      "sha256": "1a5f035b1aa7748380db8fcb31985c3bbbc96e88eabdf6cf2823614a5b4dd312",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117897,7 +117897,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL22/animation.public-v1.json",
-      "sha256": "8440ffc171f72c8b14bdcb87490768ab3f93af7b67eae410af1291a61c3db6b6",
+      "sha256": "bfa0a5ebf5d9f067269444e44f612191f5a17fe158979856cc21c4f8593c3e6b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -117965,7 +117965,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL23/animation.public-v1.json",
-      "sha256": "5e980ec91e0090bc2ccdc1848b308755a70f2de2754c76a34f8274664517d8a0",
+      "sha256": "dd6529c82b8e3f8a0fb0ea1848ef13d134027776f01ee8816369257e61fab852",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118029,7 +118029,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL24/animation.public-v1.json",
-      "sha256": "9e277085cc11741571afdd4404fb2e3421752e1ec7f17bdbaf6048040d26746a",
+      "sha256": "a98a6707c7d96bef93e6a0b34fc6084844853c1cb71fc87b2655f4cc0087c100",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118097,7 +118097,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL25/animation.public-v1.json",
-      "sha256": "a25693a8cae05773cd16449e63b8219a9c7e668c741a5bd8842ac762554c6e8a",
+      "sha256": "1db5a4dc6d4fb0972f48451d6b8d8451ce82f31e7e529443cc682cfaed02e344",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118169,7 +118169,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL26/animation.public-v1.json",
-      "sha256": "7ea8783d2f4ffe50f70ea60f7c74251a6a471ca1a8b71c59f8736bdccfe2749c",
+      "sha256": "77d94100bd34650d9cd2b58834f08ef9021c3245886c26622a9e43f8f88b7818",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118241,7 +118241,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL27/animation.public-v1.json",
-      "sha256": "71d8275cdc8edde40a1cfdecccbb0ceb77e9cba28729047df11be5a23aa711cc",
+      "sha256": "cb373b6500ba62ac494487dc269a6da22f2c24ae1ef2c7db2abc4d6832811321",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118309,7 +118309,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL28/animation.public-v1.json",
-      "sha256": "284f623e340290001e359d65899e9e7a472fb5b8055e33427c38a734e2577b7d",
+      "sha256": "d0964688d7a312141c6c3819314134895b1c5a665fe3b854d9d8ba3f751b44ae",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118377,7 +118377,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL29/animation.public-v1.json",
-      "sha256": "9ba6ad2a2c3c48fc03574bd7d813e3bf29c315fb3a085a89a163e256b584383f",
+      "sha256": "77495c2f4ff15343c3f14e0811dbdfecf34c15134656664c2801583b2e0a01ef",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118449,7 +118449,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL30/animation.public-v1.json",
-      "sha256": "ee8c08a45f252c62f6daae7a3ed98826c0621183f80be92a12b2a33e49326ea0",
+      "sha256": "146515cf65e8b9671657850274350c0d9cb0f851588774b9481a6ca235ddde4d",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118513,7 +118513,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL31/animation.public-v1.json",
-      "sha256": "063432ea16dfaeee6be1810b39150ce54640f8dbe2ee1a7e43396c7a75fde1e3",
+      "sha256": "f2812484c1b2199730ab3ac6f90fe021cd024404699bf5683613d900de21eca6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118585,7 +118585,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL32/animation.public-v1.json",
-      "sha256": "88dd42dd6581edad01a68fcb3854d30255edc29d206f8c880750a6eedff8eb2a",
+      "sha256": "ab42f99582a157863e6d0ce7eb011f756adf9b7e8c2b06978c6b2025510d832b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118657,7 +118657,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL33/animation.public-v1.json",
-      "sha256": "9c60474b757674d367b974c033112847634eafd2ec080e6b5ee5b10055338f3f",
+      "sha256": "b746c8636e41c2fa74124a569da97eaa62f2f751814eef92dc1f63739d54af07",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118725,7 +118725,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL34/animation.public-v1.json",
-      "sha256": "d0a14806a88d860cf725ba29fa1d29ac2ab83c30919c20c18afd5065bf5ead5c",
+      "sha256": "988f843c7b6757ffc4129c2f242cbed2419ea0981b50919416402e722b566b96",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118793,7 +118793,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL35/animation.public-v1.json",
-      "sha256": "09f3acbcc24a40827972a10f5e7f294451cb5b79aa46e51beba45cd927229e96",
+      "sha256": "6d9bb9c2541656b75fca1d6147badf434440e7c8d441c7dbbf89ca7e81625d82",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118861,7 +118861,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL36/animation.public-v1.json",
-      "sha256": "82ec80b831ef33d7180a150cd85208fe825906754a3004661b8ba9ceeee0b1e0",
+      "sha256": "dad644b10260a0fa4d959d4c6d9026b35e329b9641ddc49b83e8ec9b985fd64b",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -118941,7 +118941,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL37/animation.public-v1.json",
-      "sha256": "33170ef5d586e87e58f92f2d9cd46a65e9c1f1fb1ad64782cb5aa96d2ea144d0",
+      "sha256": "86622c22d89c8ec922acedb4d30521088e9d8384eb118e86a9b231a717d60bd5",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -119009,7 +119009,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL38/animation.public-v1.json",
-      "sha256": "647bf765c82a0c43324c08f11f4f11558399ec06e707b6ee342d34d72b97b950",
+      "sha256": "0454e1302a8a0748ef6c1859c68f864d5f1a9bf6b7075086f5f4e190d21c57ac",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -119081,7 +119081,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL39/animation.public-v1.json",
-      "sha256": "dbad6fbeaa2e6ed6b299064e6a832976eed203a43b2eb6e505a4487c7264e462",
+      "sha256": "736e91e2a79ce799137100f57b755f0331a6ea5e048af87cb8f787df93837ea6",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -119149,7 +119149,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL40/animation.public-v1.json",
-      "sha256": "8f8d714d4015be3f618063967cc371297c575f5f4e1bab818ced532204ead12d",
+      "sha256": "3e850904865071b61bbe44deda51efae9648ee83a2a2eca6032d78eff3845e50",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -119221,7 +119221,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL41/animation.public-v1.json",
-      "sha256": "70cf63ff8e2ca1c4f62484df13bf7426d96f3ce0fe7e92ed2716b39b11339d28",
+      "sha256": "d3f292a044b7b0ff47a38797b8a98e25b7145dca868e7590d4683cdab6e3b7a8",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -119293,7 +119293,7 @@
     },
     {
       "path": "assets/production/characters/chibi-pixel-20261123/UL42/animation.public-v1.json",
-      "sha256": "95eb1a04cb849ef0d67b35afd036feb3d20750930d8278895ab91c355c7fc64e",
+      "sha256": "959a3f434d5936a0994876cd87835d2203084b6ca2c91e5c47aefb355bf7b039",
       "jsonFields": [
         "action",
         "alignSourceEvent",
@@ -136533,35 +136533,35 @@
     },
     {
       "path": "assets/production/items/digital-metals-r1/beta_ore_160.webp",
-      "sha256": "d8785e51d528badd4e4c7f91272c3a4f5580ffcd8ccad7ac45cfbb232e922999"
+      "sha256": "8f6eaa6720f514d77a49f2f77d06729af78eb8fe4400265180fe25b2e8b3e02e"
     },
     {
       "path": "assets/production/items/digital-metals-r1/beta_shard_160.webp",
-      "sha256": "153938609476111f2efc914f11ab9652259931e934d2ff33ef4403530d3bb99a"
+      "sha256": "ff0bee2c94c562def3574d0057f48ef542d587715e169f0e25d80802f8966a31"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_alloy_160.webp",
-      "sha256": "541b093deb8e07bc23db6c1cc8e776d7a19531b3c5a023c7e194e19b5c040def"
+      "sha256": "e70b498eb54a0cd808c42750ea89913c0add0451c075d0ea952e255601a39b52"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_alloy_shard_160.webp",
-      "sha256": "a0634d32b1295eb53bfae6bcd09515f19ef0c26234de5a50c4d45722337cf6c0"
+      "sha256": "f952de72112150095317d36b439db4cacac4068aea6cf059509efed34ec7fea7"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_metal_160.webp",
-      "sha256": "d9d7fb909aa767797b0c15b64851f8cf80c402c675f72cf05ba529baa3d4baac"
+      "sha256": "26cbabb36d5385d039ad5f534519d3227311dd96f180fb1d1778b527f73ff3bb"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_metal_shard_160.webp",
-      "sha256": "7529587bd664c90e1bc55dfc4cdc14b792f073d9749833aa09fc62e0766b0534"
+      "sha256": "9c1c676e7eaed3da67deb0ad27638d82b36060362560f45d126c8032e850d7ea"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_ore_160.webp",
-      "sha256": "7113335f44978be952c03abe25083ce76e83f2ce0a5db8b2d53a283312e236ed"
+      "sha256": "f34f69500eaa637d475acbe6290a6facf7e72330856ff7c7046e282a00e0bac7"
     },
     {
       "path": "assets/production/items/digital-metals-r1/chrono_ore_shard_160.webp",
-      "sha256": "f07f909fd756a51a22a7886936b11451097538e3a4e3f624e193b6f88fad0092"
+      "sha256": "3568aee21eea6dd05f35158cc0b340090b52a2c83693fba5e125e2e02fa4fae6"
     },
     {
       "path": "assets/production/items/digital-metals-r1/decoy_doll_160.webp",
@@ -136569,11 +136569,11 @@
     },
     {
       "path": "assets/production/items/digital-metals-r1/emma_metal_160.webp",
-      "sha256": "e2c48d3d0cd0258c8f80f1b656dd594b6323a677c590b10b1d7851f4df414c63"
+      "sha256": "53871585a33f85d21ff66290c9ff95c823401f51e631e6aa704dac7c59e6e059"
     },
     {
       "path": "assets/production/items/digital-metals-r1/emma_shard_160.webp",
-      "sha256": "ee278e57dc5f17772d6bb06f1289862d161ba3c93b9b01b4ea9a391899251ed0"
+      "sha256": "b708e3b2bd090e8a12ecd8eec49dc35661f0fe3b13e0827cefe101e38963c34e"
     },
     {
       "path": "assets/production/items/digital-metals-r1/hunt_ammo_160.webp",
@@ -136605,11 +136605,11 @@
     },
     {
       "path": "assets/production/items/digital-metals-r1/supernova_metal_160.webp",
-      "sha256": "49b8c7d8da31e87764b02b87472eac18496a379f6e70fe22bb8ff0d0779de463"
+      "sha256": "063633ba8a09f3ea8ee0d25f664d0f359f4cffe1a4c22dad2d35d3a61259d555"
     },
     {
       "path": "assets/production/items/digital-metals-r1/supernova_shard_160.webp",
-      "sha256": "0468bff2c85b8c7267daa2de6d37f5b80ce4f8d0f4ebadf73e5c2154edb72c0c"
+      "sha256": "fd172a5d4c36e4b286a7cbaddd4bf04b2e7940b3e22e332dd5e086ffbb66660f"
     },
     {
       "path": "assets/production/items/digital-metals-r1/tactical_bomb_160.webp",
@@ -137638,6 +137638,38 @@
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
       "sha256": "f947373710ccbefae320428e05d902b4992e7e2e04eaf213094308306e5227d8"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/gale.png",
+      "sha256": "c820a7cae9266e0ce2d4ee68cd27035b0248559b2fab37afea27092c42ec6905"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/growth.png",
+      "sha256": "671a06ddd6b235964454fc212dbff9022382c6027085f693c890e203fbca2ffd"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/guard.png",
+      "sha256": "b64ee4491d402578aeb4308c34222fb81bad0939616f2fdfd41f413f83559465"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/power.png",
+      "sha256": "4996499edb2ae9107c0527522503814607ea049a1b40e95851a4b9fa044691e2"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/sleep.png",
+      "sha256": "7eb44779ca4226c5e2257fe37a1a0ddb9d048aff31f6e3ed93d53230ef34fbe6"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/snack.png",
+      "sha256": "0480760cc5c2c47e3a0c4b16c24c2877cc0206f2bdabc1b825bbb5eb62c54a91"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/sync.png",
+      "sha256": "2110a1284e5f1532b2f887d63bcd41c8b3f516c242904b9bdf8b77af6344f136"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/vigor.png",
+      "sha256": "7b2ebe90735b6792137fb8cd2cc717d7a536eb77d2bc77b53ccacd4b07a4af6f"
     },
     {
       "path": "assets/production/public-media-clean-20261017/currency-hud-r1/bits-24.png",
@@ -157348,11 +157380,11 @@
     },
     {
       "path": "championship.html",
-      "sha256": "221135cac02c65de4831aa048df4c1af560db59c6d1ca19b2f72f8c599fd131c"
+      "sha256": "0f12ca3c21c93f44a3c824a5e9920602dba241dec6b5f864ca6524f658bbf5ee"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
-      "sha256": "d80ed00c964928da89345b949ed29602631b7d1ffaa3b5c25b016570b5a46251",
+      "sha256": "e39264e9791ecae7c4dc4f2b69b0fbf12c0480e4a2341a5ea76a568ab03932ac",
       "jsonFields": [
         "0",
         "1",
@@ -157367,6 +157399,7 @@
         "aspect",
         "authority",
         "bands",
+        "battleEffectOwnership",
         "characterSpecies",
         "clock",
         "clockPolicy",
@@ -157382,8 +157415,10 @@
         "evidence",
         "field",
         "fields",
+        "fiveStarBacklight",
         "frame",
         "frames",
+        "gradeAura",
         "height",
         "hp",
         "hudFields",
@@ -157406,6 +157441,7 @@
         "originalCharacterDisplay",
         "originalParityClaim",
         "player",
+        "presentation",
         "referenceHeight",
         "referenceWidth",
         "remaining",
@@ -157414,6 +157450,7 @@
         "resource",
         "runtimeSource",
         "scale",
+        "scenes",
         "schemaVersion",
         "scope",
         "script",
@@ -157712,11 +157749,11 @@
     },
     {
       "path": "src/championship/app/battleGlyphs.js",
-      "sha256": "32568edfcaea45bad1233ac0b7673c3e6ee78832f8b6319cfead43944801967d"
+      "sha256": "bb5af84a813c101fbcd23ae938ea16490c0e3acbfc967f0b528c83deb5103256"
     },
     {
       "path": "src/championship/app/battlePresentationSource.js",
-      "sha256": "563f1db6ab8d24e7cdcfa7f23f10dacb320458d4a222626b2ec767c63656ad18"
+      "sha256": "387e78762db56a08f71bf1183248ccd77c66f6399a38298e02c48c12cb5ff9d2"
     },
     {
       "path": "src/championship/app/battleResultDiagnosis.js",
@@ -157728,7 +157765,7 @@
     },
     {
       "path": "src/championship/app/battleRuntime.js",
-      "sha256": "3a2e452f023483328c7c45d4fabe7899c7d7a3adefd44b076930f56567016623"
+      "sha256": "44ce2c0b2c82c1c11cfad8cb96f5adf9ea915598c6b8f3da8e78e9c121ce4ac0"
     },
     {
       "path": "src/championship/app/battleSkillHand.js",
@@ -157752,11 +157789,11 @@
     },
     {
       "path": "src/championship/app/championshipClockDriver.js",
-      "sha256": "7f91200101476eee360cfbbbd1cf0d6577991e6b0793b5cc0f782b44707a4427"
+      "sha256": "a54066a78feca73a006c870bb4e11c1209b9e8da54bde7a9abd4a3414e3dbafb"
     },
     {
       "path": "src/championship/app/ChampionshipPersistentSavePort.js",
-      "sha256": "23b2c7f8a10d3b9b7e0505b2321e4d32da76597736b3d2158537f56a67709d96"
+      "sha256": "9563f07d9b5783855e7c74d43e74876d96d709f016ecea3347b3362c1ab387a8"
     },
     {
       "path": "src/championship/app/championshipRaisingProduction.js",
@@ -157772,7 +157809,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "20a71039387e08040287d50b42b26cc7345e79da261672fbe693c33e24aaaeef"
+      "sha256": "86f8b9c5b02f7b8adc281ac811328cf398d25c3a75a05687bccf8dd1a4bad312"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157780,7 +157817,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneSave.js",
-      "sha256": "8108888fd1ed2dd5f2aecb84838b101aecf99bd158fd53c27981b9bfa1b3fe28"
+      "sha256": "07ab5a7eaf0f6d5eca239b9e70bb4fcc8bf3e007a75306c05c73684fe9a4747d"
     },
     {
       "path": "src/championship/app/championshipStatusBar.js",
@@ -157792,7 +157829,7 @@
     },
     {
       "path": "src/championship/app/championshipToolbar.js",
-      "sha256": "5550950612b82f871d644ded2ce4998df2528f8c3d8bec587afa32e6632737ac"
+      "sha256": "a11c2fa8126cd7eeb7a4c128bd62bc48bdefb583741e1a7a06e62a181a337549"
     },
     {
       "path": "src/championship/app/codeClipboard.js",
@@ -157800,7 +157837,7 @@
     },
     {
       "path": "src/championship/app/cyberGacha.css",
-      "sha256": "6571d6e4274462a3dcd24646de8059d0ec8d35ff11187c30efdd1d7a4d973b0c"
+      "sha256": "355f29e7d609042a42d20954f3ea9341d155bdc588a9fd299d14dcc7dd0324ec"
     },
     {
       "path": "src/championship/app/cyberGachaIcons.js",
@@ -157812,15 +157849,15 @@
     },
     {
       "path": "src/championship/app/cyberGachaView.js",
-      "sha256": "035898eb70a4c2d3de143f55ced97f7bdc74c4c190214884e7f9c58ee9f363f7"
+      "sha256": "a14acefd895ab25f7dfb25771feb567b177a973f3f52bdec863ca63f4d6d2980"
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "113a7db26976cc6a68a19b31888ca0961ab95576e79fe6f32def5da30b76b39b"
+      "sha256": "39e2d5be621616171e46995a4e36fee43a2289786338a3e1aa4f67ad4ff9e562"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "fd3a8d7a2599e828c8caf0200952bff31372dc66032540d1324dc0209d1bc005"
+      "sha256": "69d483b37518f0ec7c69564bb2cf46b1bfc858736902a30eb5477bc5bb143078"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -157828,7 +157865,7 @@
     },
     {
       "path": "src/championship/app/digimonListScreen.js",
-      "sha256": "8d1f310bd96aa7ffb9c6d71815706f86aba70a956f4e2dca949e57d1e1eea801"
+      "sha256": "2455dadec0dab73ee93b3e8b16ff1175c2dd265812af85d6f720cf005a823637"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -157856,7 +157893,7 @@
     },
     {
       "path": "src/championship/app/gateHuntPresentationSource.js",
-      "sha256": "d46da043b311237265ab117a69d423970bfbc7ebbde94a2c87f0489f5a88a528"
+      "sha256": "16f81cbaf35c8598e1c6105fed500772adcb784297d9559eaa08289acca863bd"
     },
     {
       "path": "src/championship/app/helpScreen.js",
@@ -157912,11 +157949,11 @@
     },
     {
       "path": "src/championship/app/intRh2Styles.css",
-      "sha256": "268400b21419abf58a2c1b083271a52ab3901fbcc238ae626b3c8737056daa9f"
+      "sha256": "4fb474e58e6942bdbcc12582dafa5d6446015491f4e40b0ad4df8c4132e9330c"
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "b5db177dbb8259d00ccc38e45579e8c04864386d2bca4de17833c221825b0d1a"
+      "sha256": "ac9bdcd06d18dbd47c2fe29e7894e7c4dea26edf32a264788324671d29a10648"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -157932,7 +157969,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "fe93ae5b28fd3ef692f7108499f25320594c7b6cf89fa9758548910d539ef84a"
+      "sha256": "97d581d674c1a38e33db8055b608581de6f236ab66318fbfd71c96b34c3b66e4"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157980,7 +158017,7 @@
     },
     {
       "path": "src/championship/app/onlineAccountPanel.js",
-      "sha256": "54ab75971621fc0c60dc26c2944b927abefd4b8b1b6879f9774b365660f66d92"
+      "sha256": "3541d28f159a0798ad0a51987ff85a19f95bf2c2efda08a98ec2090f3d42abc9"
     },
     {
       "path": "src/championship/app/onlineBattleLobby.js",
@@ -158040,19 +158077,19 @@
     },
     {
       "path": "src/championship/app/raisingHomeP1RView.js",
-      "sha256": "93746a6c26e205d4333d2e414f95a1263e9650dd425604107a701612cd16599f"
+      "sha256": "df4d69bfd58b453f033d4bf22c0f3d2fc8d98f72d4f4d8051f16820f6084e39b"
     },
     {
       "path": "src/championship/app/raisingPresentationSource.js",
-      "sha256": "4736217d6aea4d5f5e104c39e814a5e48cfffb37fd9fa45f81ac3a44af3ebd13"
+      "sha256": "077031e377243d4a32fbaf3961af3098b56aba296631bccaf98cf394e9cb80ba"
     },
     {
       "path": "src/championship/app/ranchBackpack.js",
-      "sha256": "af2e6cce4774163e3d4b7732840d27501d64e81b18ecfd1b86cd1d4e70d8be8e"
+      "sha256": "ab8fb042c688de37d03cdb219d70a902f07a8fd233821da9c3d797c28bbab937"
     },
     {
       "path": "src/championship/app/ranchDiscoveryJournal.js",
-      "sha256": "d51dba1b8dc2ea2bf072d0ccb302b600a1b613cd13e9069e77183dc893b7a58e"
+      "sha256": "e5c983deaf42fec521b058211db8aee9a8eb3c210c090805f491ce62376d6acd"
     },
     {
       "path": "src/championship/app/ranchExpansionPreview.js",
@@ -158116,7 +158153,7 @@
     },
     {
       "path": "src/championship/app/socialLinkDock.js",
-      "sha256": "e302288dc844c91e7e5bce65557daff26c2b27b99cbc6b8e567fce2b21920a93"
+      "sha256": "2a005ce936df0ce1862d98414ed001667531ecbe0451998b203278d4697d8e07"
     },
     {
       "path": "src/championship/app/storageDurability.js",
@@ -158132,19 +158169,19 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "67ae47a84aa0935a68df1d2fd8f162321f48586dc7705a1dd7e81bfe0b44ee7b"
+      "sha256": "b7b389fce82f6898a8449da9d077da786bf3e3a796f42fbed0eb86bf094f91d5"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
-      "sha256": "a2b035398fd80c30b53822fe4a5c8ef4b14babc59faa5b123b43c9a37ce5ede6"
+      "sha256": "f831a6aa40b9dcca2fb388b9122860cc0cf308b780d75cd3463ad02216111c88"
     },
     {
       "path": "src/championship/app/tamerTalentPanel.js",
-      "sha256": "61bd15ee480d1d7f9472fde9575d691122dc44930436e5b38212cfd387ec90bf"
+      "sha256": "c2c15ab8722c6e6af3025d0d2e114e4861cfd74625f422a3ddbb8aa182f4f206"
     },
     {
       "path": "src/championship/app/titleParade.js",
-      "sha256": "5758e664e9d980eb1a593b03088b0c0b9a422ee113f367680543c4535375d032"
+      "sha256": "e76afcb804690d44330bdc343bb2dfff878bd69cf28cd04ffecbd58058fddeef"
     },
     {
       "path": "src/championship/app/trainingLabels.css",
@@ -158160,7 +158197,7 @@
     },
     {
       "path": "src/championship/app/ui/arcade.css",
-      "sha256": "b066dacbb7011d2a4c485cd1a6ee6b822e44ca49fa6b520d5765651378a66ea6"
+      "sha256": "81a8eff685080469d0fdfc29b33b1aad8a0eae3a1cb405aea49fbff8732adc81"
     },
     {
       "path": "src/championship/app/ui/arcadeFx.js",
@@ -158192,7 +158229,7 @@
     },
     {
       "path": "src/championship/app/ui/huntGateCurtain.js",
-      "sha256": "2f49b5eef8e62a378120ba5d1d3d81a1458d3e8f021f5d19d950782662363c79"
+      "sha256": "975fdab9ed4b181d1e7c1f3cfb8b93734b80ca4d789630f59cf6a490171828f0"
     },
     {
       "path": "src/championship/app/ui/journey.css",
@@ -158204,7 +158241,7 @@
     },
     {
       "path": "src/championship/app/ui/layoutSets.css",
-      "sha256": "a0b896c652f85a81b85f9a63c1aec43188b8330d6ea4734b3d6267cdd4b72f3c"
+      "sha256": "f3ff146ed140ba45512bcba97a51902b54b2edcdfba767c9b1fef99e5125dece"
     },
     {
       "path": "src/championship/app/ui/loadingWalker.js",
@@ -158212,7 +158249,11 @@
     },
     {
       "path": "src/championship/app/ui/menuEntryGlyphs.js",
-      "sha256": "31521e2c00ff5f6b1abb2985f803050ab18bb083cca6ace80bfc1a3930f08754"
+      "sha256": "89d12ff075f123b342341801d019ea26c4940a46870258c9fe923b00e1035a5b"
+    },
+    {
+      "path": "src/championship/app/ui/partnerCardIcon.js",
+      "sha256": "4474b2562405ecab84d0b9a2c87ccd26904635f50017b2d0c789b5e193419b19"
     },
     {
       "path": "src/championship/app/ui/online.css",
@@ -158220,11 +158261,11 @@
     },
     {
       "path": "src/championship/app/ui/overLimitPress.js",
-      "sha256": "5e3de64724b0a7c3602d247aa4babbe10f057e99da24584361fec72ed86a107a"
+      "sha256": "7009cb37c8a4f585ea81f7a84cc888cbef097007306f9398d06d87d7c21641d4"
     },
     {
       "path": "src/championship/app/ui/screenLayout.css",
-      "sha256": "1d2cfda495e1286dabf11b2e2f6edab7041cbe27872e04ea0b37b22ba3ac47aa"
+      "sha256": "e407a1eced957a388c12e7f6d348e5bab7c341ff1402d7dc303156ad2b5d1723"
     },
     {
       "path": "src/championship/app/ui/settings.css",
@@ -158232,7 +158273,7 @@
     },
     {
       "path": "src/championship/app/ui/social.css",
-      "sha256": "897fa0d5e7a6e3c252e2abaac0a494a126fdbe5dbe541654a0bb3b0de8d56e3e"
+      "sha256": "65a8d367709ede4df47fc502b88ab660a641a56647e772441a04cf7fb4a518fd"
     },
     {
       "path": "src/championship/app/ui/storyTheater.css",
@@ -158252,7 +158293,7 @@
     },
     {
       "path": "src/championship/app/ui/taxonomy.css",
-      "sha256": "c4fe728bb6c92b0110e3062f696d688731f857f4cdfbb08f0a1c5db8e0f95c22"
+      "sha256": "abe0ceb381f3c393712d9fa828f4a4b6628028e8d0f56bf1260b5a534773e099"
     },
     {
       "path": "src/championship/app/ui/tokens.css",
@@ -158272,23 +158313,23 @@
     },
     {
       "path": "src/championship/app/vs2Styles.css",
-      "sha256": "615ded445e4428f036aaf5752715cec7127461cc2112b120e57fd4be2ec4b925"
+      "sha256": "9fb5dfc8357b49867a09c2de2e474a3ca5b89dfe7f574bf0f5348e6666a90e07"
     },
     {
       "path": "src/championship/app/vs3Screens.js",
-      "sha256": "1044a5cc0823018438221cb68d455ddbb550c9fa387b489490b0386e790ef84a"
+      "sha256": "d04bc6410cf6cd2fad2965a2fee8f4bdc9f62de297e2995af14e377d83236070"
     },
     {
       "path": "src/championship/app/vs4Screens.js",
-      "sha256": "32f7e3b6dfc1c6c872d13ce6e8a69a798c2380b429a69d3c564897a7a390b9c8"
+      "sha256": "e264d29746420da8e238f4af440ea08d1c8f24900bbb2babc100f70590f4ed6f"
     },
     {
       "path": "src/championship/app/vs5Screens.js",
-      "sha256": "9904198d46b813c5de9efa79c3e8d7f96fd65805d88ea16e61f9f368827e198c"
+      "sha256": "b6d598e00209c3e47b29a12c81c09662b4781764e9e01c5bf99ff691cd932c48"
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "841eba4ab96bddde87f161505ce036941902048b7ffb8cc9681e3e9956f5f7db"
+      "sha256": "a6c5757e5f7b078154cb956ca781aef04a7be4837687f249b4799240ac06ce7f"
     },
     {
       "path": "src/championship/app/waveRunField.js",
@@ -158308,7 +158349,7 @@
     },
     {
       "path": "src/championship/battle/battleAiAdaptation.js",
-      "sha256": "42666ada1a1d95e65fb11dcdedfd14838b524ad57c7e1d331c5e4c1aeef56b57"
+      "sha256": "41bf222320506cf788d1f5dfa39e6bdc853594a19eb60dca3e0241d08cf42985"
     },
     {
       "path": "src/championship/battle/battleBurst.js",
@@ -158412,7 +158453,7 @@
     },
     {
       "path": "src/championship/battle/battleNormalRuntime.js",
-      "sha256": "cfcd493914f5d0e447b49c523cc2ccadeede477aaed84bd11dc03e4ac6e48250"
+      "sha256": "128d539e2af9c3c721c5fe705f7866041fd827fc2a07edebfe52ea7d1d9d3854"
     },
     {
       "path": "src/championship/battle/battleOpeningPhase.js",
@@ -158456,7 +158497,7 @@
     },
     {
       "path": "src/championship/battle/battleSession.js",
-      "sha256": "9eb7bec9da5b866e494ebcbc8ec2f9a19b001940dc59f10bb23e8251d2294654"
+      "sha256": "cde0311a357eae85b1eb24f35076097a8c5cba3e12570cf6ba3f75f03189bea7"
     },
     {
       "path": "src/championship/battle/battleSkillCards.js",
@@ -158604,7 +158645,7 @@
     },
     {
       "path": "src/championship/contracts/productArenaProfile.js",
-      "sha256": "4ba593df0145c257d80e2e2062d541d0a7058de3284c922fbb70fc7cc327bee4"
+      "sha256": "9e7707a2de76a4b249b25cd483fa7804fe7d0adfdf09465896986123087d5912"
     },
     {
       "path": "src/championship/contracts/productAwakeningOverdrive.js",
@@ -158612,7 +158653,7 @@
     },
     {
       "path": "src/championship/contracts/productBattleStyle.js",
-      "sha256": "120b12968962631a6fa8c85200c99d77d1066b4fee071566cb9cf1e668cb5791"
+      "sha256": "451a0e35407ea7a83844f236c1428af42e25d4593e61ce97b6457d24bb29a878"
     },
     {
       "path": "src/championship/contracts/productBattleTransport.js",
@@ -158640,15 +158681,23 @@
     },
     {
       "path": "src/championship/contracts/productLineFusion.js",
-      "sha256": "4e95e90b7e426c11ce5bd2ab3f1161e4a7103e172bd64921673d2a8529227903"
+      "sha256": "6c004d75c7b4f293a957a3f971421b661ce1f76040e9930fbf20ce877d707515"
     },
     {
       "path": "src/championship/contracts/productOriginalSpecies.js",
       "sha256": "ae215f63ae1b764941575074e32191d6631500e394ef7753fa687ae3fee716ec"
     },
     {
+      "path": "src/championship/contracts/productPartnerStats.js",
+      "sha256": "67a56308d0ab7cec0f7af164315c341545b7fdd8db1f16db9d8d760d82a56b01"
+    },
+    {
       "path": "src/championship/contracts/productPartnerTendency.js",
       "sha256": "57e57e225863c701b36bef83639afaf6ccd3055838a6895adee1a78d855c25f8"
+    },
+    {
+      "path": "src/championship/contracts/productWorldSurvival.js",
+      "sha256": "20412b35b1a71dd25a0beda98d45fb5828edccbf8c2751ab2693dd644e561809"
     },
     {
       "path": "src/championship/contracts/productPasswordTransport.js",
@@ -158668,7 +158717,7 @@
     },
     {
       "path": "src/championship/contracts/productSyncLevel.js",
-      "sha256": "c3c43674ad287eaf08141c01982490e552ea421a3972e4ddb6cfdd3b6ca6fdf8"
+      "sha256": "9f5bdaca0016471c5d825ca8df1fd228b1638a1ca86ebe18a039b3cbb16ec0c2"
     },
     {
       "path": "src/championship/contracts/productTacticPractice.js",
@@ -158680,7 +158729,7 @@
     },
     {
       "path": "src/championship/contracts/productTamerTalents.js",
-      "sha256": "90e577eb44589f44c2ca1e771259f14dd8a7ac56f21d8a0c047a132a6d1d48ea"
+      "sha256": "b976b059084339f2e30fbc8ab3e34b7ccb40e0c7d02e2430254f0c8dc73ca15a"
     },
     {
       "path": "src/championship/contracts/productWaveRun.js",
@@ -158692,7 +158741,7 @@
     },
     {
       "path": "src/championship/data/monsterVisualAnchors218.js",
-      "sha256": "8fe2270dc9164cd6cf2433f0ffc4c998fa7ff5a7bd8609b0d3db9f89b941d9b2"
+      "sha256": "253d7b5bcde4d6671fa102d68477ccea8c3d552c934c9696e1e2a6094d7664b8"
     },
     {
       "path": "src/championship/data/storyRiftChapters.js",
@@ -158784,7 +158833,7 @@
     },
     {
       "path": "src/championship/gacha/cyberGacha.js",
-      "sha256": "f794d5908813b4f2aa5ecd3be73e138f134259204e5e734ea4a50a91e0ec7a42"
+      "sha256": "5d377914aaaa1f990c214f488395f2b48ecbf69851f272d70e2632752d9552f3"
     },
     {
       "path": "src/championship/gacha/diamondRewards.js",
@@ -158800,7 +158849,7 @@
     },
     {
       "path": "src/championship/gacha/skillScrolls.js",
-      "sha256": "7b5907e312f271ab1a794e7df6c4c55e55578633a51b84a9016a4d04ef8b59e6"
+      "sha256": "b2b44dcbdd789cb8d9505c27c6e66788b931c71dd162f383538cdf5a5a8becb0"
     },
     {
       "path": "src/championship/gate/gateAdmission.js",
@@ -159040,7 +159089,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaGrid.js",
-      "sha256": "20580bd2b387991ad0ecc9ace5c0f8379c83ef64258bd508f31ce9c6cfd2d9c5"
+      "sha256": "c93963cc73f79bdf173afe7686176ff303f27e0ee09ed3580e8940d32acf7a22"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaMoveCatalogV2.js",
@@ -159052,19 +159101,23 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "dcfdd8f2a3ef37b5479b1f590f2468db1d8fa97647797d0a4547fb3789205c9a"
+      "sha256": "cf7c8d03bbef1e06ab14018a6bcdbffa3576891b5526f44ef986830b175485ab"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
       "sha256": "3188c98c521f119fd6b821f299bb45e3a1e68c5c5455167e215c1e5d9a9be581"
     },
     {
+      "path": "src/championship/modes/dataArena/dataArenaPersonality.js",
+      "sha256": "aa3f4775a8a0b31216df2c38b0b0528af2b953dec65878909d7dcbbc2857d883"
+    },
+    {
       "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-      "sha256": "97f56b58a45a4b657b6fea17a7ab9fed52a4a27d1fa3c0a9581c496ccf871add"
+      "sha256": "4b51a769683e23c34dabd99088a8d67f93fafc5ac70587ea0dc3ded77dedce56"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
-      "sha256": "311428031e0f53a226d2c86b0f22c4ab04f61c5b5e349ea69d3c5a799ff532be"
+      "sha256": "bd647e217c7123e5b74b97608dd769c0d9674a1e27d12e31e138273ceca9345f"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayElements.js",
@@ -159072,11 +159125,11 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayKits.js",
-      "sha256": "7e4fa58f1e750eae5d9b590dd352220b9ecfcfc739a28c4e8b756059bf669280"
+      "sha256": "5a72ae7aeed68eb99868cfbb416d6168dd65cbf01dc96b53998a44a1288a6662"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
-      "sha256": "8476d5e3591304a7fcd416a282b31782020c777299398237eca9e18e12c9db98"
+      "sha256": "bd783e6bc6bffa25e8ef1672bc0a05882e5817b5bb9abd75537a45e1f33a9be6"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayRoster.js",
@@ -159092,7 +159145,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "d7511e94a7782430918c9e54ce44ef4f6af6e0a5c298fca6799350adcce0fb0d"
+      "sha256": "e9d8fcc610ff494b709562cdf73c817aedecb9e211f468c27b0019d0fc51dd5e"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159104,7 +159157,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaUnifiedAI.js",
-      "sha256": "713f57563208c58eece9e3fd137f642cb2e1ed20164a220b11d2a526367e5471"
+      "sha256": "d4fe6c57bc6a9e77332325152993756d20a9f40f350a1c1c12aed5282bd7af0d"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaUpgrades.js",
@@ -159192,7 +159245,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxCamera.js",
-      "sha256": "2b063e1f78bd9280b775c36bdc1b6cd69a51ba9fc2d241f859a737b8d928ef48"
+      "sha256": "3d94e0f2e5ebe4f59ecfea94a00c193cae2c53ee441a435ff65c8f0207544ed4"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxEvents.js",
@@ -159200,7 +159253,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-      "sha256": "be43323188583894e47550252440fd4257dea8cf0ea3acee318dd3404d1a75da"
+      "sha256": "3a5e8c262aaf6929e7179d188958fd75cbdd69d51c3dd2e2e673cf4619b375b8"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -159216,11 +159269,11 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleImpactAudio.js",
-      "sha256": "d730974e4df4591d16a937332fb998e448e61311d41a3195087b4e169e811ba2"
+      "sha256": "6a882a807c6c63ca2220dcf3a30df188735e8cc2c37bfa21e2abe8f263ce02c9"
     },
     {
       "path": "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
-      "sha256": "320e73df416be33ce19518f3bf629a089daf3ae4910ea78e7335632bb2b3d62d"
+      "sha256": "915a97906d88882baed642bd4a4a4339058f6bff42f54c8089b221ae0786eae9"
     },
     {
       "path": "src/championship/presentation/battleFx/moveVfxThemes.js",
@@ -159244,7 +159297,7 @@
     },
     {
       "path": "src/championship/presentation/cageUiArt.js",
-      "sha256": "54d3329f4e04d567c398691f19b59208bca14fd53424225beb9276ce403b7ea4"
+      "sha256": "3944c5ae393721a34d1c0e5d0204a22de02e52d59ea1ce05cecf3b3e03f55aa3"
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
@@ -159284,7 +159337,7 @@
     },
     {
       "path": "src/championship/presentation/combatMoveAudioEngine.js",
-      "sha256": "1c7f25db8e0c679902c9616a1965272043b5108fa6cc7da393474a3789395ee7"
+      "sha256": "b3b7d61c5452d16c70301dee06f4b2ea3aab9078596773f9238a2a3dc5d3f9eb"
     },
     {
       "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -159296,7 +159349,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
-      "sha256": "c4fbe5835a0b59dd7e3a9f25cb343d7db60a3c2e35dc44463f51debc4bcd4798"
+      "sha256": "fd71914336f7751dad0d313e98bbd4bb5a04b7657279e5c322dd9eea8241376a"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
@@ -159332,19 +159385,19 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbMoveScripts.js",
-      "sha256": "1fe3fc6ba87d8c621d6162bcedc00c5caf2f3be702f91ac9b77588e5f5e62f74"
+      "sha256": "504fc0278d2e27ba93d9bb199cc2d03547645f8b0272c2f0a10e3ad640d720f9"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-      "sha256": "4d0f1740df342a9070f2891b1be6bc16beff318a45174ff67b6c62f70f8d24d9"
+      "sha256": "04d2eaaa369e43c30543948be847416fcf8bcf6235038f9c3c03cc7d9e2071ee"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "b772b0b98397bbfeed0757a6cc4da0cb45f39ce599a9ddf3daebbfc16f8d60ce"
+      "sha256": "b8aeeda98916cdadf369819373de3aacc5b9fb823f67f52ab41d5b3cb5006035"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "73ec85709f6e39d59d5c14c28a095a45a4e0f608931fae12af20d60e41bf3f15"
+      "sha256": "cf022f9619639858fb30dc5feafba1b1b85c2a6b0fdad57f4ff9c9509b4fb985"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -159352,7 +159405,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
-      "sha256": "893bcb7ca2e23b30f686e6add4bf023a975dbfed68172341ae89e65ad06ce8b5"
+      "sha256": "0b0f7980691544813bf9d0b7938475617f44321b828addf13631c489b5d3c577"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
@@ -159391,6 +159444,18 @@
       "sha256": "90b647adfa62808f8892e77fe84c84017cc9dd6441c98bb7f90a515ff4153122"
     },
     {
+      "path": "src/championship/presentation/grounding/actorFootprint.js",
+      "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
+    },
+    {
+      "path": "src/championship/presentation/grounding/facingTurn.js",
+      "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
+    },
+    {
+      "path": "src/championship/presentation/grounding/sunShade.js",
+      "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
+    },
+    {
       "path": "src/championship/presentation/highlight/createHighlightBurstThree.js",
       "sha256": "b74cf8b563c4c471711b98d34f2c701caffbadb51e7404d3104588cd93aa37e9"
     },
@@ -159420,7 +159485,11 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "2903af7b9b3c79d6b213c2fb22ece6293ecfdd0e2fabfd0cd5fdf98c24cbff2d"
+      "sha256": "4284c08ac8f0ecd71a8852672377c3d168058df6c406bbd5b7824a35dac0f45e"
+    },
+    {
+      "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
+      "sha256": "ea0be8f0251e3258a0ecb208a41ab3052dd1856f73cf005e884cf9c8ab0a5b27"
     },
     {
       "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -159448,7 +159517,7 @@
     },
     {
       "path": "src/championship/presentation/juicy/actionPortrait.js",
-      "sha256": "1b31f9f1b63070d8b74dfd14f5a0b4b66287ec2487796486f66485a7b1472a2d"
+      "sha256": "3b4d29cd26cf223e624f3837b15d5b479f4c5192db66b9698f74c86ac3c37685"
     },
     {
       "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
@@ -159647,6 +159716,10 @@
       "sha256": "4f4cba250bb7aaaf9a56eecbc8c953a77bba0a85bdd15283f2b0d9a0ecd88319"
     },
     {
+      "path": "src/championship/presentation/ranchGroundContact.js",
+      "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
+    },
+    {
       "path": "src/championship/presentation/ranchGroundShadows.js",
       "sha256": "9702997e5dee7406fdbc847c991423b57ddb3c840299a2b54925ea863fdcadea"
     },
@@ -159676,7 +159749,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "314bf0f49255b23f9fe07caaf52ad38bd35fa75d31f8c83972d9d3d6aa22ece3"
+      "sha256": "29d19c9530713125358ce25cbb1fa49ceaab9b5cf41652b0d732e38a1a6a30d7"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159684,11 +159757,11 @@
     },
     {
       "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-      "sha256": "2728a1d79b8dcd6e120985c9d27b39d44d27c615aa6bc980f2716a08c2cb5414"
+      "sha256": "093bda539661575ae59feaa104471539f88d2b1e287065d1780150ba176e693d"
     },
     {
       "path": "src/championship/presentation/reviewedCharacterLoader.js",
-      "sha256": "735dfcad3af891a41baa546f376d33a6265af5526ae91058538b11114da971a5"
+      "sha256": "b2dc30b250b2c116fe80d347e5b96de391705cd5ff97ea3f142a088a4790890d"
     },
     {
       "path": "src/championship/presentation/reviewedSelection.js",
@@ -159704,7 +159777,7 @@
     },
     {
       "path": "src/championship/presentation/shopGoodsUiArt.js",
-      "sha256": "d97f8a7b1d6190604e696a1d7485bd0554297d2833eaa160b490b89f04674292"
+      "sha256": "8c8fbaf00e5418b1db69cdda43430c609a6d3513735a5c2c63c814b4d884c79d"
     },
     {
       "path": "src/championship/presentation/stageBodySize.js",
@@ -159712,7 +159785,7 @@
     },
     {
       "path": "src/championship/presentation/starEmblemArt.js",
-      "sha256": "2f6aeae52e6f086f8aa4bb4d486d0e70ed811ce6e6aab867de33329b20926a1b"
+      "sha256": "ae2e2590ae46c753c6c8c48bb26200bfe059a5769e458b981f85491cb542c4a0"
     },
     {
       "path": "src/championship/presentation/story/HybridStoryDirector.js",
@@ -159764,7 +159837,7 @@
     },
     {
       "path": "src/championship/presentation/taxonomyBadgeArt.js",
-      "sha256": "45a17e135d67143d9309d15d86762bd79b976cfd073eda40d9f6785d7fd2d1e1"
+      "sha256": "33fe277b0f400049494b8d5c7853ca598879df959ae384a19eebecbb60ce7da1"
     },
     {
       "path": "src/championship/presentation/threeRendererRelease.js",
@@ -159812,7 +159885,7 @@
     },
     {
       "path": "src/championship/presentation/vfx/moveVfxChoreography.js",
-      "sha256": "06e6dd7e05338120c862b86aa3e740cc04b3589ec5f6b28b382a009a20880cf6"
+      "sha256": "2e49971ba535af8859d863efa19051f6cc29c34db469fc2c0785c610901fc052"
     },
     {
       "path": "src/championship/presentation/vfx/moveVfxKit.js",
@@ -159991,12 +160064,8 @@
       "sha256": "2df9de39a4074c09ff1ff312ff6e39184723a6b8a2445b35e402c576e10adf65"
     },
     {
-      "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-      "sha256": "56eac6a11b402f64ca1f93372b47b10bdad2beb6e8fc282905d8c8defec65d7f"
-    },
-    {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "29405080a7c12d06ed81f5d02f732571a79113ba7d97e9f24629b057f9c46343"
+      "sha256": "23364a4a9f39fa28b916c61203ca0423b665e2db0f34cfd01f4228442137ce1f"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -160040,7 +160109,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/loadHuntThreeMap.mjs",
-      "sha256": "5acdd41bd1f94d306c29eba30ce12d6481b6e13fdf37b2f0d60db4414fd35958"
+      "sha256": "36d7ed816d79da50610bed1e9e1caf032d80a533e7a319724bd3d8d3c03a854f"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
@@ -160075,8 +160144,16 @@
       "sha256": "8e426fd7d06cb383efab0f343f830205e025ab9f6f5721630ddf3ea8800e72c4"
     },
     {
+      "path": "src/championship/presentation/vs5/battleArenaLight.js",
+      "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
+    },
+    {
       "path": "src/championship/presentation/vs5/battleBurstShell.js",
-      "sha256": "4ed237a5b5c417e48baf93a71cd69f0be37b88dcaa638f2bc801f4550bf79004"
+      "sha256": "df687a2b97db2bc15b9f3bde9b84c7d207656a5a85c63e9b6129e376220575c7"
+    },
+    {
+      "path": "src/championship/presentation/vs5/battleContactShadows.js",
+      "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
     },
     {
       "path": "src/championship/presentation/vs5/battleCubeArt.js",
@@ -160088,11 +160165,11 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "b4e4137d1fb87c4610fe33dd3259111aab269cc411eb30ae8da475c2eae08144"
+      "sha256": "a6e044b8fedb91835354ab9cdf3234f5c9b42ad3349f4e4d7e312081d7929553"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
-      "sha256": "f41099ec99829734eb7a2bebd9bb297ca81fdd3baacda16159c682ff49d01075"
+      "sha256": "476b3414a838ca76fbada2c86b08201ab7cfff1fb91e7876b3a66dc8c1a112da"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",
@@ -160120,19 +160197,19 @@
     },
     {
       "path": "src/championship/raising/nativeIndividualEvolution.js",
-      "sha256": "1b6a3e69a2cd2a4ac5ebd781816b7e11965bd2025a287c41606130a0460e802f"
+      "sha256": "fa0ac69713a69c2229ea72ca98cc998339cad6d6009d3584565b287cc3b47921"
     },
     {
       "path": "src/championship/raising/nativeIndividualProfile.js",
-      "sha256": "1d425d94cae5c647a2dfef4ffdf03e5f67d1e88806bc6024e55357b11eb6128d"
+      "sha256": "7f1bbcb55a54b64de155c512f5816eeba60b7ef4fa4bb8a083386f6bdd9b19a9"
     },
     {
       "path": "src/championship/raising/nativeRaisingActivity.js",
-      "sha256": "c6e20575932761d3cead012087b5e8938c6ec3ee2b5df852c8452692f2f7eb03"
+      "sha256": "c2c8f07512b0d73dbfafa3d20a0ffde322bb3fbed39a41dfe3e0f182d232a81e"
     },
     {
       "path": "src/championship/raising/nativeRaisingActor.js",
-      "sha256": "964d5f4d329c6cc204d55b0669012323901ca9c939fea6547670ce5093f70b9d"
+      "sha256": "2185583a2465fe1f522e7b5ae15eb3b9ea42cfd74db229973d21bf1383edae17"
     },
     {
       "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -160140,7 +160217,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingCare.js",
-      "sha256": "7d90f4e393d79fb13a1a8668bee6573d1c976165e0b14926d440aac06d281c4e"
+      "sha256": "868d16317fd1297521e8c70bde836ce5e1ea6ef5f056a2aa2b08b7562d0f3b3c"
     },
     {
       "path": "src/championship/raising/nativeRaisingCarry.js",
@@ -160156,19 +160233,19 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingGround.js",
-      "sha256": "c0163aadbd8cdd90266b615366297ca9654f3b5c841e95bf4e8cf4c2d91ab538"
+      "sha256": "e669d320cdf3c4c9e13004fc46403e8a621ef8950a7dcf82ca5130cba2f5ed67"
     },
     {
       "path": "src/championship/raising/nativeRaisingGrowth.js",
-      "sha256": "6b678ed5a622fe11318422ae1a11542d39d044c72e648b912ff05461df6a417c"
+      "sha256": "805beac1ff876f61c5a93c4fe130ab397090e336e8b53e710494277516e80531"
     },
     {
       "path": "src/championship/raising/nativeRaisingHand.js",
-      "sha256": "fa2b572bee78ab15f414579233f75c7d3ff6b6c2f775baff8ece58a128efc951"
+      "sha256": "ac946664613db6103714d12fb122dede5aae2551edc37500d2d9cba835686bbf"
     },
     {
       "path": "src/championship/raising/nativeRaisingHomeState.js",
-      "sha256": "269fd87725427171b502da138b7aaac384375337efc75ee80349dbfed7246e4a"
+      "sha256": "75a41b012fc63008c767565f8310e903430ea38b3a4bc8d71454bf5d60eebf89"
     },
     {
       "path": "src/championship/raising/nativeRaisingLifecycle.js",
@@ -160180,11 +160257,11 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingMovement.js",
-      "sha256": "c98823935ac22f63e6bcd83e8dcff649ee4c6484bf5195752c266ac48b4d6a2d"
+      "sha256": "4c59261340ea0b6758fa31ee648e7538b9e62e79a21eafd61062246d18367357"
     },
     {
       "path": "src/championship/raising/nativeRaisingOvernight.js",
-      "sha256": "dc51e1f68eb9462138a4b73646624144840a349d47d7e24ae2fb1babd63c9466"
+      "sha256": "0c14875786444f4dd58e4a52a388d2bee6722b290478fc20a2b72a61f4e637b4"
     },
     {
       "path": "src/championship/raising/nativeRaisingRanchRing.js",
@@ -160196,7 +160273,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingSleep.js",
-      "sha256": "52dc7b5334a5bc14457a37e242dbdeea6d31a85344fda4879b7b10f0c7c3d82c"
+      "sha256": "8af8af0519977a4f9a3db81c98472ca3a6647b661dba9922d889e270d2c3330e"
     },
     {
       "path": "src/championship/raising/nativeRaisingStarter.js",
@@ -160204,7 +160281,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingTraining.js",
-      "sha256": "7090724b782e58df61c594afa6d0124e2a2d5b1d29e23a111c1c60aa109d680f"
+      "sha256": "cb145b645f39436f45d5da38186fa346a140f337cf570b25eaea774e587d0a73"
     },
     {
       "path": "src/championship/raising/nativeRaisingTreatment.js",
@@ -160220,15 +160297,19 @@
     },
     {
       "path": "src/championship/raising/productGrowthPolicy.js",
-      "sha256": "d838ec0431c1e0073bb561a5bb8e8d1023af5b7c5b3c924fb302bbcaa7fa13c5"
+      "sha256": "82eaf3e54c272ee8e10eeb9835846afd3c913a5c84ea4aaa21e11702bff6bd61"
     },
     {
       "path": "src/championship/raising/productOpenEvolution.js",
       "sha256": "a4f4c9288e3f686d9690b30ac2c44096daf0eb1fa551b0a45675f78d7910a037"
     },
     {
+      "path": "src/championship/raising/productRanchCapacity.js",
+      "sha256": "e905989d75babd0d56e02900669239aeb00c0a55ccab3253ecbccaa8f819b767"
+    },
+    {
       "path": "src/championship/raising/productTrainingPolicy.js",
-      "sha256": "630e341bdb2b035c34ff09b2233a5ea4a71c7874b62fd8062c3291d4be987bcd"
+      "sha256": "ec68a25b4954720a708d0da8982eb6154dfbd86f81b1e439d67134c27e38483d"
     },
     {
       "path": "src/championship/raising/raisingGroundReview.js",
@@ -160247,12 +160328,16 @@
       "sha256": "9bcaf9873fc5431ad25df2ae395e042ad8c7a2d88b6d3b6e0764694f0600e3ad"
     },
     {
+      "path": "src/championship/raising/ranchActorSlots.js",
+      "sha256": "e11dbfae4247938118ab1427598e184fce517ece01175ae99229c5feb59011c1"
+    },
+    {
       "path": "src/championship/raising/ranchConveyor.js",
       "sha256": "2c6320434433788904300094530553e7a699d83536cd94f6825a6011aba3eac6"
     },
     {
       "path": "src/championship/raising/ranchDiscoveries.js",
-      "sha256": "429a0ee79e95e0ffc0679478c6c159e679a929fe24b8c027c0b1424587188a67"
+      "sha256": "a82b178a92e28d6ddc97410a7cf630bce99c442838b52ac93ca3f24ace1e8652"
     },
     {
       "path": "src/championship/raising/ranchExplorationWalk.js",
@@ -160280,7 +160365,7 @@
     },
     {
       "path": "src/championship/text/aiChanStoryText.js",
-      "sha256": "163f349a556fe1fd4a4e106fede2146839399ea93f48d69b909ddf31fc0acd80"
+      "sha256": "bd059e5d23bb24fe57f07de495864d4abd879efd82e0e7b82bc9255f92bdf582"
     },
     {
       "path": "src/championship/text/battleMoveNames.js",
@@ -160292,7 +160377,7 @@
     },
     {
       "path": "src/championship/text/battleStyleText.js",
-      "sha256": "41af95f4fa937f62be7e88110bdf01a1780c7f74a20d1f32dc87115141818105"
+      "sha256": "9e3ba9f896d7487ae1595ba593e707c16f3e95e8a966914e4bb84480138c3bea"
     },
     {
       "path": "src/championship/text/battleTransportText.js",
@@ -160320,7 +160405,7 @@
     },
     {
       "path": "src/championship/text/catalogs.zhHant.js",
-      "sha256": "869a2b8f68caeeed952ce7456384e349c359a0f71a980a22f798294fad0f823f"
+      "sha256": "6e302697cf69ca649b64d073a49d0bac5a90157e0f9fa4eebb8c6887d13bd80e"
     },
     {
       "path": "src/championship/text/cyberDungeonText.js",
@@ -160332,7 +160417,7 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "31a99b64c1345c468f4e1cb4651d7c27edc30fc048e78eb711d03c9ede0d2d08"
+      "sha256": "a514ff4a849ccc279e8d5f279e6b1d0d864b6f07ecc37cbab33c4ccfc50bba47"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -160340,19 +160425,19 @@
     },
     {
       "path": "src/championship/text/gameText.en.js",
-      "sha256": "08745daa3be3908ee30cb1398776066a390365333a877367c71ebe6999278722"
+      "sha256": "199033eec4f2262f696c6445b813ef44ffafeadc93dc5d61524e1025790f6a51"
     },
     {
       "path": "src/championship/text/gameText.ja.js",
-      "sha256": "bb97e4e1efa145f0a512dd028a6b87956e367e972918fdd56b6d13cb3e9eaf17"
+      "sha256": "0aa2dbe29bed895cf80c081222e70603871f384c28a16c122c7be00a4f9a6a54"
     },
     {
       "path": "src/championship/text/gameText.th.js",
-      "sha256": "c0d00ca7626ed9966e97828ef7890b79ac62c8fa1d4012c52e9d3f7af74092e7"
+      "sha256": "e953de425801ad1a54c8dc1df9ebf7c0f9f15dd1b3f6cea2233e548f93378d2e"
     },
     {
       "path": "src/championship/text/gameText.vi.js",
-      "sha256": "9a3e74f7986de6233aac9e8048fcc546640529bc7e09aaa3507b1ab942e48d94"
+      "sha256": "e56b4d3d8c9b3ce7c6fe8730eb1492548192f084e0ffb005f040f3075434058a"
     },
     {
       "path": "src/championship/text/growthStageTerms.js",
@@ -160392,7 +160477,7 @@
     },
     {
       "path": "src/championship/text/onlineText.js",
-      "sha256": "021b905d3ce6ada74e0433ee8e00a05b6ca13a6cce1e138a07498d15e440c00b"
+      "sha256": "2096c5e096efb974d54318764ab1fd90fb27beb72a2a412244574a475d83b703"
     },
     {
       "path": "src/championship/text/openEvolutionText.js",
@@ -160408,7 +160493,7 @@
     },
     {
       "path": "src/championship/text/openingStoryText.js",
-      "sha256": "7bbc1c85a2458a1c50e91b6afa7402bdd81eaa45d3941f6841a9c07bab53d184"
+      "sha256": "724240e41ce5ff8d431235167ff67656c87c9e884298b70d590b5557d718b606"
     },
     {
       "path": "src/championship/text/partnerTendencyText.js",
@@ -160420,7 +160505,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.en.js",
-      "sha256": "f87d7d8afd8e28d2606d5e215e640629fb35be557498988350e623eb81862e74"
+      "sha256": "1eb23daf0a158a3759a39b2148e5501c28d83d7e83aa379b39e0daffa409c6b4"
     },
     {
       "path": "src/championship/text/raisingMessages.ja.js",
@@ -160436,7 +160521,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.zhHant.js",
-      "sha256": "e220b44176d9832e3c2c04f20bede9697d23a4fc01469c596ce4fb0a009f8bef"
+      "sha256": "1ec8b351af6feab0a27a5b0ca4c71e3e2895132f642f54b55bfbadc97a8ea47d"
     },
     {
       "path": "src/championship/text/skillCardText.js",
@@ -160456,7 +160541,7 @@
     },
     {
       "path": "src/championship/text/tacticRecordText.js",
-      "sha256": "65c1f4d709536a4feb4473762c992f86de3ff4dc7e39ff58326d2900e21af05e"
+      "sha256": "3fb06ef3748b668da51088dd8174e54e57155f2fa25e2cfcd6112df309ed85b2"
     },
     {
       "path": "src/championship/text/tamerTalentText.js",
@@ -160468,43 +160553,43 @@
     },
     {
       "path": "src/championship/text/tutorialMessages.en.js",
-      "sha256": "00ae4cce1bfd5a13fe5c910da85f3ad30452a5115c1617dbf9675244be06f87b"
+      "sha256": "053ae1f50105f0a9707a66426ccaed415e9de6986e21f388c8b4ca7e8f80d2ea"
     },
     {
       "path": "src/championship/text/tutorialMessages.ja.js",
-      "sha256": "9113fdcd849e49acb4fce56b0cdac5215f25e1c59e582dc23fe70179e04e3659"
+      "sha256": "4b02496390735c938b16cf190954f1f4be6e402b8c5899321e022d5fa13b5e29"
     },
     {
       "path": "src/championship/text/tutorialMessages.th.js",
-      "sha256": "d89b108ee43dcf8ef2a010b9cd70f6c80eb06a1cbba6749f5c84628d26f9d163"
+      "sha256": "e57d9aaa605142a63013c808e227e9fb087269aadef8c2442d375deb97ccdf02"
     },
     {
       "path": "src/championship/text/tutorialMessages.vi.js",
-      "sha256": "7976826f1c3cf6118db6771238934d5a1e7a859ef4d31c9fb5221202d0e9da5c"
+      "sha256": "ed61029ad37db84b29d3436d0451662614539e23ec8189befeae7e4fc6ba5cb7"
     },
     {
       "path": "src/championship/text/tutorialMessages.zhHant.js",
-      "sha256": "4b08d5d8e911f3eba1ed1fdc2499d54361d31bde560b85d30d4829b1447def66"
+      "sha256": "e32340cda76660620a557af8ea4a33462e209a272f7446685a31dde218b9efe4"
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "6241d874e85059fa48ef78f761fb01e0991de08be4f380e1d4b93d5806dab2e2"
+      "sha256": "0c546c66ba79a53d1d9059914e70392ccef137c897134e0b2777b51ae05fa703"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "43f6ce8b34517f4e6769a07af5e093e3f95f9d28e3d56f1fd2fb8b233fec9c05"
+      "sha256": "d46f271ff3073a3366af10a26feb225a5afa56039a92706828a7d63339a74f41"
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "09efa648ed723e6c66b21553223033790f8a1462d45d4bd2b2cc5b7d842e4560"
+      "sha256": "bcbc0e46229b2fdef24b10e3b367b8dde4c84a5871ac7449df968e1cd6b75a34"
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "14ab1620f7ec6dcaf264a40d1a73e3b68ae408a08436410badbb2725009e6b8d"
+      "sha256": "3c6efc157dedaf9764052a5464b6908e9b58963606d95d886dd2744754df411d"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "3063cce3438ba603d91aacf1cb6c869555d8202425a81cb707208a1af2240563"
+      "sha256": "01f8f2a9bd1b15ae82f16feba1f16821091bb5b3547a65483cd3b1a50b13991d"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -160516,7 +160601,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "6757770aded75e08539261947fba32e297e30cd1d646ff5a062667ca8ca0f6e1"
+      "sha256": "2e90a90d7a472f4dca8a45c120d0df9900da7ed8a9aa91707a1e99589c7357ee"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
@@ -161778,33 +161863,6 @@
       ]
     },
     {
-      "path": "src/data/championship/catalogs/species-names.r1.json",
-      "sha256": "ff66fc0d6ba800e70864ffb483d09f40546f3e6cb679ac94afd3b3af3d920c6c",
-      "jsonFields": [
-        "authority",
-        "catalogKind",
-        "corroboration",
-        "coverage",
-        "excluded",
-        "file",
-        "identifier",
-        "language",
-        "mapping",
-        "name",
-        "nameStringIndex",
-        "recordCount",
-        "recordIndex",
-        "records",
-        "rule",
-        "schemaVersion",
-        "sha256",
-        "source",
-        "sourceEvidence",
-        "statNameStringStart",
-        "statNames"
-      ]
-    },
-    {
       "path": "src/data/championship/catalogs/tutorial-hunt-scene.r1.json",
       "sha256": "e3182e502aefa8b3666669c231377b0ff80f35ab52e1bf6e17d1913406601125",
       "jsonFields": [
@@ -161863,7 +161921,7 @@
     },
     {
       "path": "src/data/championship/data-arena-relay-kits.v1.json",
-      "sha256": "ab6aca2032ad7efb29d30b7ebd0d921f02cf7340509e8b90ce5f2ae8983c8111",
+      "sha256": "4c79871a1f267f4f884eae6ecdd0d51c9d38babaadb4c2e72e14914484538837",
       "jsonFields": [
         "authority",
         "generator",
@@ -161885,7 +161943,7 @@
     },
     {
       "path": "src/data/championship/data-arena-relay-roster.v1.json",
-      "sha256": "47dfb3bd8731c852f4089bf65ef770438657e4d53b3dcfa42d4c8a7579e5da03",
+      "sha256": "93c0e351ac5d5572aa1c3ffb467891deb8032b257fda981bd722998896e60bca",
       "jsonFields": [
         "body",
         "element",
@@ -161978,7 +162036,7 @@
     },
     {
       "path": "src/data/championship/database-illustrations.r1.json",
-      "sha256": "eb715ff857daea67fa4a2e9fa9ed997a04a24a3c9ca504c0c8cd72abd09d0fb0",
+      "sha256": "c1649925c6dbbbec08747c8aae367de9ad27a98d8aca1db12fed5aa4e4676aa8",
       "jsonFields": [
         "characterKey",
         "displayCode",
@@ -162001,7 +162059,7 @@
     },
     {
       "path": "src/data/championship/database-original-profiles.r1.json",
-      "sha256": "841de8ea9390d49e92842090f30e27c5cd301abc3eea0613766529f9afb27b5b",
+      "sha256": "a4a923c12b138e2689eb610ddbc72144b49c08949e69ae8e54084dd8be8a6723",
       "jsonFields": [
         "classification",
         "displayCode",
@@ -162146,7 +162204,7 @@
     },
     {
       "path": "src/data/championship/product-burst-evolution.r1.json",
-      "sha256": "aa1bea3ca6592fb8f3a336ac4fed2cef3897d553e6d073a612904fbba33bd354",
+      "sha256": "542019dfe676b0135eea0a5072deedd343c00cf6e9b967357f05976a7bfffaf6",
       "jsonFields": [
         "1",
         "2",
@@ -162258,7 +162316,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "8547e442777a85ca6aa9019575e5f8ce39d41c93b123f364bd39a46bd1b4df92",
+      "sha256": "c16876ae89273d2787038ebdfd70720c35d07779ec50c753220ec48b08a054d2",
       "jsonFields": [
         "absentSpeciesIndex",
         "authority",
@@ -162449,7 +162507,7 @@
     },
     {
       "path": "src/data/championship/raising-contact-footprints.v1.json",
-      "sha256": "a6738deab038842507c0e62f33d0c31fc18559f716a4e95bd0e0ec224a58d18a",
+      "sha256": "c638b4ebb9c1caf9e5525f4c917ce90e2b3c7a2baffd95c70e46e19f16d9060e",
       "jsonFields": [
         "default",
         "depth",
@@ -162483,7 +162541,7 @@
     },
     {
       "path": "src/data/championship/reviewed-animation-selection.v1.json",
-      "sha256": "ad625313459c45b1612084dfa9ce4196fd793e546787a911ada9a6b24cff1c7e",
+      "sha256": "2b010002e151bdc60cf4e1f208473fa5bc47f0ce21dd155e1c9b3c6a8e00f2ce",
       "jsonFields": [
         "arenaGroundFromWalk",
         "artStyle",
@@ -162551,28 +162609,92 @@
       ]
     },
     {
-      "path": "src/championship/presentation/grounding/actorFootprint.js",
-      "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
+      "path": "src/championship/worldMap/worldMapSession.js",
+      "sha256": "28d76dfd683c0bb941da29aacf17effcbc8a4a8e6470d15530f04fa865b34fe4"
     },
     {
-      "path": "src/championship/presentation/vs5/battleContactShadows.js",
-      "sha256": "73dd04db078da111ae730bae768989a5d4a8f2de69367b29072095dbf41913b0"
+      "path": "src/championship/worldMap/worldLayoutPlanner.js",
+      "sha256": "e52fc407529e3091fbd60fad4b422f489a023ee0cb947b903c5170ac7d75af35"
     },
     {
-      "path": "src/championship/presentation/vs5/battleArenaLight.js",
-      "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
+      "path": "src/championship/worldMap/worldRun.js",
+      "sha256": "fa40f7236bbd825dc1bd4bc70a0082a380f772392398ea1e38261e1f4924a2c5"
     },
     {
-      "path": "src/championship/presentation/ranchGroundContact.js",
-      "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
+      "path": "src/championship/worldMap/worldZoneTerrain.js",
+      "sha256": "7ec4afc4d9592b05eb086cbb7e490eb4c16296b54227151fbf45511e45c80763"
     },
     {
-      "path": "src/championship/presentation/grounding/sunShade.js",
-      "sha256": "14b590def135d6fbb7295db08dce81b5bc2d4cbe5c1d9ffa723de5acab5729a0"
+      "path": "src/championship/worldMap/worldFog.js",
+      "sha256": "b51d4687bcbce615b142555b23fa31f70f181c6aac99b1252b728a0b170df0d8"
     },
     {
-      "path": "src/championship/presentation/grounding/facingTurn.js",
-      "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
+      "path": "src/championship/worldMap/worldZoneScene.js",
+      "sha256": "7e19278430cb5fbaa1942a5190668de1d9e89c8d4eb87d2ed3605ec1fcac82ce"
+    },
+    {
+      "path": "src/championship/worldMap/worldBulletLayer.mjs",
+      "sha256": "56b12df2bc4ec92daeedeb9e4521d65e6ec61f85811644bb1fd912011e9ee765"
+    },
+    {
+      "path": "src/championship/worldMap/worldMap.css",
+      "sha256": "bff43c3822176c3773a8fe09e1ce2058dfdc1294cdb71984466400c048d2604e"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattle.js",
+      "sha256": "91f4719d0f0224134f60388a90ca2d9ef5a7a6c4056c16ee3eaa8757a7bc8ec6"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleAi.js",
+      "sha256": "5730bb8408874945d34b48afafd0f67a46fb3d50c52edb42ae118ad1bd2d578c"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleFx.js",
+      "sha256": "b031de0a20a85015c6618b3df49e76b3369f65e89c37c71791f37efa21d1a7be"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleMoves.js",
+      "sha256": "884a8ee9c09e787d13649c4ac822cf6249cabf185df57d0d602ddc34c8bab36d"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleNav.js",
+      "sha256": "4af3550defba62dc906338e6b7f5bbc2a9392e01805e18d6b83ba344df1516ab"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleRoster.js",
+      "sha256": "b934005cef77252ab7e785759d80e9e16d3f1fa450ad00326b9f4db0c1990ceb"
+    },
+    {
+      "path": "src/championship/worldMap/worldBattleRules.js",
+      "sha256": "428d53376b9f2994c58c70244cf107944a9d69d26a8c9e7b9b75527838b9b080"
+    },
+    {
+      "path": "src/championship/worldMap/worldBehavior.js",
+      "sha256": "004fa653be6979aa81eee657597b60ea4898d8f61e027db9fe387547d858fcc4"
+    },
+    {
+      "path": "src/championship/worldMap/worldExtraction.js",
+      "sha256": "d9b865a2e7e984245f49343ab6fadcddc2295f2c14960b45050f72dbbc7800d3"
+    },
+    {
+      "path": "src/championship/worldMap/worldItems.js",
+      "sha256": "fe7ac592e63461d45524122baa857264b00b201fb3d8a770648d5e199b6d9398"
+    },
+    {
+      "path": "src/championship/worldMap/worldRandom.js",
+      "sha256": "df25f53fb10628478d1c5f8ee885e4915b7ac77d1870d27980e237e2930a26b2"
+    },
+    {
+      "path": "src/championship/worldMap/worldTeams.js",
+      "sha256": "35cb1edebd15052b9ccfcf943797dc514a5ad9fe167196149630ab4412594be1"
+    },
+    {
+      "path": "src/championship/worldMap/worldLootFx.js",
+      "sha256": "cfae300bfb278df57da3bb876929b383b40dd3615c3b42d27a16f2e1168c28b1"
+    },
+    {
+      "path": "src/championship/worldMap/worldHud.js",
+      "sha256": "6bb4cf74f33447afa2b16a1f5927ac630485b91063dc09e460a4b0d606147a9a"
     },
     {
       "path": "src/championship/app/gamepadInputMapper.js",
@@ -162580,7 +162702,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaChain.js",
-      "sha256": "3b75d9e3e84ef13913a896c09dd08f94dbb146c23290a5a372d611a4617ff23b"
+      "sha256": "3684fc481ab07c366a0f582ed831cd552e3964a9edd7ddd89070e1971610debe"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRivalDraft.js",
@@ -162588,7 +162710,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
-      "sha256": "e0f92a36629f18bded6649947291c6b8e56bfb468d7fa17bbf2cc30d730f71d1"
+      "sha256": "455f234b96f351263c3ce9dce021b1dbb3f54a7052af37f726c906cc7af2a80b"
     },
     {
       "path": "assets/production/ui/move-icons-pb-r1/move_pb054_64.webp",
@@ -163885,6 +164007,642 @@
     {
       "path": "assets/production/ui/move-icons-pb-r1/move_pb274_64.webp",
       "sha256": "374c8122f20fd04441049202b12a9af915c5a7e61899b3feccd220f3fbbe55bc"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
+      "sha256": "188e289a524d9281a1f738c7b353b1ce2b93a50d201950f94e69b3010c820eed"
+    },
+    {
+      "path": "src/championship/worldMap/worldWindupPose.js",
+      "sha256": "981c1248a360984eff4b2fda5a089f449cd17e4d7bbc7dd99b0fd3d2d500ef03"
+    },
+    {
+      "path": "src/championship/worldMap/worldFodderArt.js",
+      "sha256": "fef423bf3c1dbacbd254b822f119d448b23dc9f10e2a4f48ab27fb0d64305f35"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime.png",
+      "sha256": "ed2f8eba4550cf54476ab3eb9d36eaf4feb2462e5dc01c7223567c40a261b971"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom.png",
+      "sha256": "21e40fad5ef2a0ddff9ef3f131341697a1bc6858741e7e4d72a713bf33ff3921"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole.png",
+      "sha256": "368cb529700b3aa2a0f429d031fa7e6863ea22cf49c1711f8cd59169eca83819"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon.png",
+      "sha256": "5773470304490e06b65f96fc86209ef08195b063a90fae9c6aca6df80cba3390"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake.png",
+      "sha256": "ae74cfa2a1ad659c3fd5b602fa6a10a3b845c2dea33b96c0dd9990c8f88c0f9a"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast.png",
+      "sha256": "7c79c8ddf253c50e5e38172704d61b777d1cd2d15d09189b6d63585553080e60"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl.png",
+      "sha256": "8286f472bf46e2b9e3fea4bf15a368dc30b15ef0d780b095e5df023a2b6bd26c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/axolotl-blue.png",
+      "sha256": "cb36fe161b395be510d2844011ead66b20868a931d0df60bedafdd4ff267d47b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo.png",
+      "sha256": "89563b60160c261861b445cd93803beea5e68df21fd032b68c89622421fe7e9b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bamboo-yellow.png",
+      "sha256": "801a87dbc1c33ea154383f9fd78112e99d5ac3e417601316a61666f190aff4f3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-blue.png",
+      "sha256": "e08c320590ca7b2052d15b76159740f99f2d929e3444e81eeeebacf6ea5ade4c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bat-yellow.png",
+      "sha256": "849e18c465ca93d146e94793f490fea7596831a0abbdcc53015a2124b906e6a2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/bear.png",
+      "sha256": "f4da7b71149dbf9ad90b17106692c9747f1a332704514aee17bd0563db41c686"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/beast-grey.png",
+      "sha256": "ceb63bbcbed353c7326f4c79e59b4a992062186a51a37ee6fe6805a5b5b986cd"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly.png",
+      "sha256": "2bce0109569bb24454c78636e93cf97dbae40bbef645af0bc175e62ded0e818c"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/butterfly-blue.png",
+      "sha256": "35855c05086fa6ff5f161ed8ed6ac640cfc6d0234bbc418fafda329d0cf23a1e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops.png",
+      "sha256": "1f72bfeb41ed428faafe25aa6326185cd97874455a913f8849cefcfae5c0fd94"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/cyclops-green.png",
+      "sha256": "0c19d96910e89f264b4c2b48dd2fee5ff995eaedea12494dd808dd22b920cbbb"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon.png",
+      "sha256": "ce4b37aedb75fc928d5847b2863974165b13cdafea721b5def1c932d00300222"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/dragon-yellow.png",
+      "sha256": "4c64533f4b3b339876700b650bb0dcd745bdaf676db36234678e1ca93f8b1a60"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye.png",
+      "sha256": "21c7de8b33acd7817f2994530baed80e5ef7db632f2bfb7790295a4c3ef1b603"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/eye-red.png",
+      "sha256": "f9951eee54e220064860653626170ee1752a7df4e631f21004f67a267f0d723b"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish.png",
+      "sha256": "3e15a411964666746113bc245f9dfd9a5b34c0c8f6f5ef20588bf98c5f7f178e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/fish-red.png",
+      "sha256": "7c0b7f575eb65d50ac0ee03cab3fc52ce5a40e55cf09a6cd12341307018f0232"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame.png",
+      "sha256": "5c1a5e3fd4d42df6f18c81efb55bfa35e11d7958b604a70073e43ab92a1621b0"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/flame-blue.png",
+      "sha256": "d6cc9b3211972f1191501993147570cfa34f24ebf36425040b33f44785c12df3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-green.png",
+      "sha256": "73e41abf5dcea6d2e2e235a712976a77a438ea145483ae5f940571d01ca0c5a4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/heart-red.png",
+      "sha256": "45abe604b4ecf84a3255fa60178d0f1db0a0ac7b22c66a95727660d33cf282eb"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-green.png",
+      "sha256": "fefcd6bb32dd6e310318cc37afc40fad6d0ea7af7502a8ec013598daa7e462c6"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/kappa-red.png",
+      "sha256": "f655c14259e8783f1e308c6de624b80f53611c1f8ccfbffa0b3a274b9a55da22"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-green.png",
+      "sha256": "12f24ada89ffcb72aeac97237bb5e2986659c6d9246f16aea62af5dd64a069b2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lantern-red.png",
+      "sha256": "835ba536895ac67d0a008f6266840d698ed3a428f5ab47c0330a5820bc0061e8"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva.png",
+      "sha256": "d5b48434cc16031ce42e69bb7ff5206906d8973bdacf43376deb42f26f92afbe"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/larva-blue.png",
+      "sha256": "ec5375594e7cfbacd586f6621e9f64dd68ddb1a12e630a12e87737f6fd060bff"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard.png",
+      "sha256": "1fb229e99e2d102995e5ab69499637589a275530905e2fe56d83181643de4f30"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/lizard-dark.png",
+      "sha256": "d469ac50a92500e1e1511fa6fa0abaf9a6c00acae1b66159d29dcd9ec4d40dd2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mole-grey.png",
+      "sha256": "e7410854dbb44e3d443facbe0107c00e03274905327e7fb5379ce72a82479b20"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc.png",
+      "sha256": "6f51dfc125cbe67bc7dfe5e19f55a8cbd15d0520b1e899ff7ca428040b901521"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mollusc-green.png",
+      "sha256": "431509938937828d039ed3f094840bb217261269fcb6106a68e0729a1c45568d"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse.png",
+      "sha256": "66fcd638348dc32c5944a277f99e9d41cad6dccac2196fd9a066f33580b65d38"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mouse-black.png",
+      "sha256": "028fd1abf873e7dbafc4bdafa12a13bda7f2a5c92307fafdb4e660264c7e53e4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/mushroom-blue.png",
+      "sha256": "66a3fe294eb5272a26b20ed4d893988eba0f09f654aa13eed442b9844df4ebc3"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus.png",
+      "sha256": "f005e6113e548edcdb5d85fbbaa1f58ad18d33942acfa13fa6af46635e51c926"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-blue.png",
+      "sha256": "66145251d4f75f98b19d3c6a9ab1474c849b4c3c36c0f09dedb905fe3071eb06"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/octopus-green.png",
+      "sha256": "0e1595e5f389fe5506ad5a7d9473f9742e358965b86bd3b28cfbefebc7c70a19"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl.png",
+      "sha256": "aa0f2a30768f8c1ca24a4597c9ac62c23f4b4466d08019a12385b2a89002c41e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/owl-dark.png",
+      "sha256": "d94dc8b6edf6ba7d74169b3c59b5aa638d8149556a91d11fcc646008bb528cbd"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/panda.png",
+      "sha256": "a371c22f647baf7a2b844ab247a2ae9fa6694fde86e781d2ced690f7b039f8a2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/racoon-gold.png",
+      "sha256": "0f6230f4acf188baaa73b1f35b9b0f91b2d739939ad13d33bdd2b72c58efe38a"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile.png",
+      "sha256": "2840f2dc5d0232154649ecf157919b69ef7ec0adfd1a5c622ab3d599b64f7746"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/reptile-green.png",
+      "sha256": "6f93b54dc5ba99a0f16a8bd6ba5d3c0d0eae633b399a64d4764c5d312a61f65e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex.png",
+      "sha256": "d2daade44603df77c499182c2d300babe405dbe4738dbb5ae383bb2a5d341bc7"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/rex-grey.png",
+      "sha256": "c4ce8309a8f50abc1fdc92ad841180059c9d5ebbe357e4b4b0103a049a18c7b5"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull.png",
+      "sha256": "6d2e9470a95303610de245e172c39d039aca53c74dbea56f4075fe8d8e92857f"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/skull-blue.png",
+      "sha256": "96de65faae2f8ab07d2b1c2485849d676d5535e48178cb31b09ff07536079404"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-blue.png",
+      "sha256": "b8d94ab5357a546d4a5a9e546c3123ddc40d11bc85b5ffcd43d3321b2b9f8375"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-bog.png",
+      "sha256": "9cc692f8d34dceb8bf3b6b661eab8f113d85e19320400cd96198111a11ff671f"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/slime-green.png",
+      "sha256": "56ebbd12194b042e0813de880074de3d8600173e9c4f9a63a11615c8b632a69e"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-green.png",
+      "sha256": "b6fcef2a60b1b79005f59962d4f5c25928fc902cfbc430be4ed0bf4232d0e2f0"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-lime.png",
+      "sha256": "d1bad1ccc7ead780ab8e6e6d931afa4431feeca4fc24a6f8c9e8ca626fe3b089"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/snake-red.png",
+      "sha256": "e61b74a27ec754779aefa96af1b5c2ec92556438555e1f5baae7790b695ee7f1"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-red.png",
+      "sha256": "0cebb91df803f6a75466c7c5fd2bc2a1163c9ac4be555953012dad61c5ba9be4"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spider-yellow.png",
+      "sha256": "1df9ac720adfec896c9affcaf5a0b9ffa4ca20ba27612e47a0f0e13a3f2c56e2"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit.png",
+      "sha256": "044a4ca59820177ebe827f69af3f094efbeaab586d1044507d7ba0e652b2a0d9"
+    },
+    {
+      "path": "assets/production/world-map/field-minions-cc0-r1/spirit-red.png",
+      "sha256": "3f6990200d52c1a4e9312ea66d742ec1e21c543e81c91d2ff3b2db30c9b994e4"
+    },
+    {
+      "path": "src/championship/worldMap/worldSoak.js",
+      "sha256": "3e61d1f4e3210b8ba18b7b5fa61dfc839c921fef33fbd9ceca128615f25ca7f5"
+    },
+    {
+      "path": "src/championship/worldMap/worldBoons.js",
+      "sha256": "f8af81530291904db0cc530c096e05d3d82e940d2c5c686dad397dd5fa0b9b79"
+    },
+    {
+      "path": "src/championship/worldMap/worldBoonPick.js",
+      "sha256": "a368feab372091e553c5a3bf37cb05ec82e4f08aa762cec5926a62da6a55855d"
+    },
+    {
+      "path": "src/championship/presentation/gradeAura.js",
+      "sha256": "b29aa365128563fd9637905a8674a24eab3f2192c4781c53a66609700d595ad1"
+    },
+    {
+      "path": "src/championship/presentation/ranchGradeAura.js",
+      "sha256": "365d020c0cd907b27c2495ebf1de646c644399ff76d7f01b2668028731fa7db5"
+    },
+    {
+      "path": "src/championship/worldMap/worldGateFx.js",
+      "sha256": "e49387f19e4022356ecb52a11a4cd085dd26273d14fb0703c27a0a6b9fc3aca5"
+    },
+    {
+      "path": "src/championship/worldMap/worldGlobe.js",
+      "sha256": "b879d4df0357fc1755b58266b4f21105562d03ab205bb07dcfa87f10d53c8625"
+    },
+    {
+      "path": "src/championship/worldMap/worldEvents.js",
+      "sha256": "991834d14d792503de55b76ecd88ce691b54f0874e785b3d973f0d7e2db71fc6"
+    },
+    {
+      "path": "assets/production/props/world-events-r2/world-events.png",
+      "sha256": "764a30abf87334b3a3bfab51edf745b5b2dfbc5b93b115157b7adfdb87866672"
+    },
+    {
+      "path": "src/championship/worldMap/worldEventHud.js",
+      "sha256": "6b64a95d5b13a8aa3da03ca206f5144c4931a486694af666c6506e6f8ee6d519"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-53.png",
+      "sha256": "7a560e2005e55dfb4b447705f934e1027d6df291ee69c942ae97fde73b46d7bd"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-54.png",
+      "sha256": "62844809d4fe5ecea98e033fc73cdf212ec9e21c832ed558b908bb8388842060"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-55.png",
+      "sha256": "b280f82d0838572dc9940904dbcef3f34be4a47f5c1bf29e2f9b33b873df9085"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-56.png",
+      "sha256": "a06ac81af2372e10ab8bcb1241a0b7a18def1c48776fa617176da36e0c9f1018"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-57.png",
+      "sha256": "8b604b7f77644bf16bcb2f8b73ccd74b28027838a084adfe9c9a48bae12fd7dc"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-58.png",
+      "sha256": "b5ea59d7923c7dfeae4484ed94dc0ddf39e3077ebdac98517ad7ef730af705b7"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-59.png",
+      "sha256": "04fd87741571c6b1a2f67dc2d702a5f5a73cbc51da5d348a0d35fa03a30c4c36"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-60.png",
+      "sha256": "2664e6f7e05b0f24d22c7e8b1ef116865ca1a03e1218961734e5c96cbc9e82f3"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-61.png",
+      "sha256": "537406b04ec14c8007da60a591568d5db41bed01132bc11fc68524cf076a7980"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-62.png",
+      "sha256": "f618f381c7f4897e7b195ea0ee0ed46f34cf1f99e17bcb75f379f63a196ce80e"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-63.png",
+      "sha256": "c994fe8b6fb53c0b75155cb0f6be8509c7e5c986cd632540e8b1d3a9a56816cb"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-64.png",
+      "sha256": "8b9db2332350d57c47b423b9f3d90d46cca27390e4103b2b8bd73dfb218f563e"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-65.png",
+      "sha256": "f5097646439bb07d01f9907caabc758954802480736fe21c29558aa25cfac9e1"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-66.png",
+      "sha256": "bebe6f967653c95dc7a0795e89066f350c2d7f57d54a10fef78708ebc6a3e97c"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-67.png",
+      "sha256": "71de59ff0f0c34776dcd908805b8a5c852219677cb9e17a4d808041f4bb379e0"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-68.png",
+      "sha256": "d8686f4939f7578e63403b21edc48fd88fba43d38e21fdfe43f45a2e63ce77f7"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-69.png",
+      "sha256": "2c3674bf3305a35d767d385d6aa420446ec16abe971968a08e14c4efdbf7b1de"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-70.png",
+      "sha256": "6b1ac23a42a33f7f2b243f5252565ea5d0b6f9139057bb82dc4a240d29ce101c"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-71.png",
+      "sha256": "e0ca08532645690b3616a01e4f1cb5aeb172cf93367eae86dd605dd917b940ed"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-72.png",
+      "sha256": "166752fc3b033de0ad2116c14e8604be00604502b17661072770569993ec5659"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-73.png",
+      "sha256": "2376d54e434f8d7df4c3290572442e03231c827a89cc1c271b827cb1443cc7a5"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-74.png",
+      "sha256": "746f5ee0af83e83be4ab9d07d83d133a047fe949b70a7889814d38e2dc323f9e"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-75.png",
+      "sha256": "72e2b62aec3fb92e2dde671447ea1dc726eab5fcaf9a8ec1ed6f141080197c7e"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-76.png",
+      "sha256": "63e56206d6949b39a1245236aa97487f96846956e437c635efd8f41e59845dea"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-77.png",
+      "sha256": "21f890f7dfadad0f33a0b1436ee96628c4e9a4f7d81fdee464a447a8ce8e3e00"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-78.png",
+      "sha256": "cbccaeda486b76067470569938e7a4d81c975b3c7d0d6719fd2d4d47af436c07"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-79.png",
+      "sha256": "e7126f2cc0871d67470054a6711c73c8fb54d0c1d647c11e14d8f5614428896a"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-80.png",
+      "sha256": "1c21f204ab62ddfa5d6e79f97719be1d2ac1eec85d5ed5c34dabe70f5f3496de"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-81.png",
+      "sha256": "939b1527a8d9dab21a8ca7eeda66b00b4fbeebcbc682cd31faf0ed10468878b9"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-82.png",
+      "sha256": "b6e9b37c919669fed7b8a252f225005c74bb9b04e39233c7480f583bd8c1467c"
+    },
+    {
+      "path": "assets/production/items/star-alloy/supernova-alloy.png",
+      "sha256": "b6ec297d59c567e13dc65240363cfd1e3553b54eb6e9e191824519ddf2956510"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-01.png",
+      "sha256": "bc98b3c93db3ae7b7650b84791f6dfed3c72f769d5f61ace1878a1f2ca9b4922"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-02.png",
+      "sha256": "a717f0f386901cd971c34681ea879a644f16af3e472c1625322866062fc33952"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-03.png",
+      "sha256": "68fd31f744cf23ac8d53bc7c60af2551f172cbacc8c78613402c00fc746aa506"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-04.png",
+      "sha256": "75b7e99e33eff9550d1f92354e689812773c6a6ba03b7175b1fbdf61def37abd"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-05.png",
+      "sha256": "1371533bbbabd9bb0e9f0da1ad02435dc6847727c4c09a8d024d33c9bc515380"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-06.png",
+      "sha256": "c73d3a3a555af12f90f2aec2178067ac9c3778a85ca06370d2a56db5f2059139"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-07.png",
+      "sha256": "d63a351739ea5d0c977601d8a8bf2c2d238bf95765452bd95a93b307547584a3"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-08.png",
+      "sha256": "fcf62ab43f2b4b785ee91331ad754b9dd4881f471274b1f6f4aa8345ad04f741"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-09.png",
+      "sha256": "32ecf39dac2932db86566fdb899214ac568109b2163fc44ac7690f3aa4369131"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-10.png",
+      "sha256": "647609fba2dbe76631d45232b8174a2f116fc0151e50b1f52c8756f8713764fa"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-11.png",
+      "sha256": "e637bd2c2b7a4c25cc5708ad624a09f3a474fed1d7d4603fed276b515debad8c"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-12.png",
+      "sha256": "ba217dcc01ba46c9ff1a6a755e7dee2cf4a5f7e7b886a108bf579bb3636bb0fc"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-13.png",
+      "sha256": "13980e1dc3155f7378683459d4031abfd031fb4234a57daffe9bd447b906c0c3"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-14.png",
+      "sha256": "abd315e25454e0281639945b43919ca1e85ce6f091dcb48e9576eeafafd8e4e3"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-15.png",
+      "sha256": "d2799590ab37d014faa33cab01cd56982079f3018b5a32a44147f91601f07d92"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-16.png",
+      "sha256": "a6b2a925ff0976388022cc860ba1563bb6e8a527683aaa50249e00941cb4eab1"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-17.png",
+      "sha256": "96f8ec94ec42397201ff5429ca4e1ed61f124b0c07c2cb6963ab3196fc119afb"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-18.png",
+      "sha256": "26f2c98e10d498a161b6fd065de9516531145e5f834c387b4746fb65b05902e5"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-19.png",
+      "sha256": "3b4e8f053be11bfc00404d568c762730d4b93ca1f16a339ce1b3f946e857b227"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-20.png",
+      "sha256": "beb58146ae1730d70f9ce74ceea50af8f4e9b748e80d9404602acd58e98926d7"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-21.png",
+      "sha256": "9c84a523e18a1b9b89ab5d41b00a82488436804871346b502f7c1d178900a3af"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-22.png",
+      "sha256": "7249748babdb684b308a062e9a0d67c3fdf1f672578ea4a8eed4188ec056b22b"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-23.png",
+      "sha256": "67f4fbd76fef759e5f62e3e734740ae1fb7786f4f610705b770fda1004a4a2fc"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-24.png",
+      "sha256": "53e162835403e6bf0f7f6259846ef5fafa2f4b8437f6285a77a5e770db2d9b3a"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-25.png",
+      "sha256": "40d25e8da00e5dbeb8d980b7c5244be854b46951c0ca1ce68902f18a5adf62b2"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-26.png",
+      "sha256": "274f0abd0f96ec08069140db875e64da08181419dc51c254c093d7392c4f2b14"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-27.png",
+      "sha256": "7ce60706ca2d59160c1f6885b0910f49e1e5b2a052c0dc8ecfabfcfc866a56e4"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-28.png",
+      "sha256": "dcc93cb792066119dd44531392a010b771b17f5d85335ee242aaed9c88e47d4a"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-29.png",
+      "sha256": "dd687f9273773fdbbc9fd95a17760665df7bd60974c8369fae3a60e7e10a9fcb"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-30.png",
+      "sha256": "64249783b4b82a86878c6d4043589d58ce6038fc5acb45e3472f67f11a9e6c45"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-31.png",
+      "sha256": "de1724e309b00fb067d69c5c811ce0fae5511ca2bb1ca7c7927e156c48e60a62"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-32.png",
+      "sha256": "a436d1f295ee8cf9541bc732e926174d19147859268d9005b75c48007bdfbc06"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-33.png",
+      "sha256": "361fafafb3fb97fcd5bdcb0fe5806bef8750e67e183157e776352d77a42c7bc2"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-34.png",
+      "sha256": "e882ebd1d1f8de0579012ebc96151472f240d43445f8d2af1813587d12523877"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-35.png",
+      "sha256": "3be586bc1a11e924360ffd882d766cce5351b26f0bb9a68cb1afccc4a63ac805"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-36.png",
+      "sha256": "e399e5255fdcecf5114846856faee793034a06b72a833e64037a6862aa2436a1"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-37.png",
+      "sha256": "87a94a91886273cd93f7db7d0813542441c4f60650e4226fd2ffd3104e00e03a"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-38.png",
+      "sha256": "14dd09a08b400b2320ebaecad88f086b4deace882ccbf2f039a8b5c0ebcd0897"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-39.png",
+      "sha256": "7ea27fff99135e67d9a47028a1554ac8b0c251dbf093eb7e5b543f191a29b8c1"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-40.png",
+      "sha256": "586567734ef488b9bac189447ef61ed9402bcc41a8294f9e5d84aba1844f6afc"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-41.png",
+      "sha256": "4d14934c64cce5754fbcf0e0004f5d8dde19d9eaca9942d6c6a646e8e009094e"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-42.png",
+      "sha256": "7a06dc3f13086ca4a1d96360883d3f2e7d0e3973620efe48a67df00b30a256dd"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-43.png",
+      "sha256": "fbab7cdb5cc2f0d5ffb7e17e47f8f1bb8a46468f1f6c3e28d657d6b160545f2c"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-44.png",
+      "sha256": "b2187e5729a1aa5e13978b6f44df97a726ca80cdc7d3baaac7f2644dea094c7b"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-45.png",
+      "sha256": "0d7329211ce8029bcd4c8ec4c532b232b80f30f47b7de0d28c0b458fd3f192df"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-46.png",
+      "sha256": "e5d88436c6ccb2e27d182891a3362b380d8d3dc89cf70f71d7d590aa5a5f24b0"
+    },
+    {
+      "path": "assets/production/items/world-equipment-r1/equipment-47.png",
+      "sha256": "78fed0ff8c408673cc819587180e53018e28e3ffc96c4aa77673e98a4975ab15"
+    },
+    {
+      "path": "src/championship/presentation/starBattleLook.js",
+      "sha256": "620a0d5887faabda22bc7b77d2e4b573870506e88338d11934e5368258c80093"
+    },
+    {
+      "path": "src/championship/worldMap/worldTamerArt.js",
+      "sha256": "3b072138bed83039f0e2754518c486b5dd191dd66592acb0db2d729357656567"
+    },
+    {
+      "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png",
+      "sha256": "11a30f2116c134b43cdf90539c57c6aa3a09e7e03bb5b251e856d436ec2bfb8e"
     }
   ],
   "assets": [

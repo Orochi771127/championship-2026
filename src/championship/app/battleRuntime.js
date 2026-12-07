@@ -929,6 +929,8 @@ export function createBattleRuntime(options = {}) {
           return ok;}});
       source = createBattlePresentationSource({ session, step: stepMatch, getOpening:opening.snapshot, arenaIndex, getSpecialPrelude,
         ...(typeof options.getBloodline === 'function' ? {getBloodline:options.getBloodline} : {}),
+        getStar: options.getStar,
+        ...(typeof options.getGrade === 'function' ? {getGrade:options.getGrade} : {}),
         getBurst:slot=>burst.snapshot(slot,session.frame),
         getInstanceId:slot=>roster[slot]?.instanceId??null,
         getArenaHazards:()=>arenaHazards?.snapshot()??null,

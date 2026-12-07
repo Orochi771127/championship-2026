@@ -34,15 +34,14 @@ import {OVERDRIVE_RULES,overdriveHeatAt,overdriveCooling,resolveOverdriveTrainin
 import {localDayNumber} from '../time/realtimeClock.js';
 import {spreadHuntActors} from '../hunt/capture/productHuntSpawnSpread.js';
 import {applyProductTrainingGains} from '../raising/nativeRaisingTraining.js';
-import {inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
+import {normalizeCyberGacha,inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
 import {REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
-  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,evolutionLevelShort} from '../contracts/productSyncLevel.js';
+  boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
-import {RELAY_ROSTER} from '../modes/dataArena/dataArenaRelayRoster.js';
-import {RELAY_ELEMENT_KITS} from '../modes/dataArena/dataArenaRelayKits.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
+import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
   TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX}
@@ -50,7 +49,8 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
-import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,applyRecoverySupply,
+import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
+import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
   supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS} from '../contracts/productSupplements.js';
 import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponents,towerOpponentSpecies,towerRewards,towerNextFloor,
@@ -102,7 +102,8 @@ import {
   renameEnclosedCreature
 } from "./championshipRaisingProduction.js";
 import { deserializeChampionshipModernSave, normalizeBattleTactics, BATTLE_TACTIC_DEFAULT, createChampionshipSaveId } from "./championshipStandaloneSave.js";
-import { normalizePartnerTendencies, resolveEffectiveBattleTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
+import { BATTLE_PERSONALITY_POLICY_PROFILE } from "./battleRosterSource.js";
+import { normalizePartnerTendencies, tendencyToTactic, tendencyForCageEcology, PARTNER_TENDENCY_KINDS } from "../contracts/productPartnerTendency.js";
 import { ranchEcologyType } from "../cage/ranchEcology.js";
 import { createChampionshipPersistentSavePort } from "./ChampionshipPersistentSavePort.js";
 import {normalizeNativeIndividualProfile} from '../raising/nativeIndividualProfile.js';
@@ -148,6 +149,8 @@ import {createRanchRaisingGround as createNativeRaisingGround,ranchRaisingSpawnP
 import {createNativeRaisingFood,stepNativeRaisingFood,foodVisualQuarter,nativeRaisingFeast,reconcileNativeFoodReservations} from "../raising/nativeRaisingFood.js";
 import {separateNativeRaisingGroundActors} from '../raising/nativeGroundSpacing.js';
 import {stepRanchConveyor} from '../raising/ranchConveyor.js';
+import {productRanchRankG} from '../raising/productRanchCapacity.js';
+import {NATIVE_RANCH_SLOTS} from '../raising/ranchActorSlots.js';
 import {PRODUCT_RANCH_GRID,PRODUCT_WAITING_ROOM_SLOT,productGridCell,productPlacementCells,repairProductRanchPlacements} from '../cage/productRanchGrid.js';
 import {ownedModuleCount} from '../cage/cageInventory.js';
 import {WAITING_ROOM_MODULE} from '../cage/nativeRanchLayout.js';
@@ -228,6 +231,12 @@ export function evolutionStatChange(before, after) {
 
 // Owner 2026-11-10: a real-time hunt lasts one real minute; chrono cartridges add the rest.
 export const REALTIME_HUNT_BASE_MINUTES = 144;
+
+// RANCH_CROWD_20261206: in real time the world clock follows the device (syncRealtimeClock), so the page clock
+// may drop ranch frames on a slow device instead of catching every one up: catching up made each slow frame
+// slower still until the ranch stopped (1-2 fps with 22 partners). Under 15 fps the ranch walks slower instead.
+// The native clock (non-realtime) stays frame-exact.
+export const REALTIME_CATCHUP_FRAMES = 4;
 
 export function createChampionshipStandaloneApp({
   storage,
@@ -434,17 +443,21 @@ export function createChampionshipStandaloneApp({
   // boundary is not a place the player can lose a run by closing the tab.
   let championshipRun=null;
   let freeBattleMenu=null;
-  // Each partner's battle plan (作戰方針): instance id -> 0 or 2; absent = 1.
+  // Retain pre-update plans on save round trips; live battles only read training and personality.
   let battleTactics={};
   let trainingTendencies={};
-  const matchTacticOverrides=new Map();
+  // BATTLE_PERSONALITY_20261201 (Owner 2026-12-01: 「這些要影響一般對戰」, real-time clock): a partner with no plan of its
+  // own fights by its personality, through the original's own table (battleRosterSource BATTLE_PERSONALITY_POLICY_PROFILE:
+  // 任性 急躁 大膽 special first, 悠閒 冷靜 support first, the rest normal).
+  // an explicit ranch drill can shape the AI before a match.
+  function personalityBattlePlan(instanceId){
+    const p=raisingNativeProfile(instanceId)?.fields?.['018'];
+    return Number.isInteger(p)&&p>=0&&p<BATTLE_PERSONALITY_POLICY_PROFILE.length?BATTLE_PERSONALITY_POLICY_PROFILE[p]:BATTLE_TACTIC_DEFAULT;
+  }
   function effectiveBattleTactic(instanceId){
-    return resolveEffectiveBattleTactic({
-      manualTactic:matchTacticOverrides.has(instanceId)?matchTacticOverrides.get(instanceId):null,
-      trainingTendency:trainingTendencies[instanceId]??null,
-      legacyTactic:Object.hasOwn(battleTactics,instanceId)?battleTactics[instanceId]:null,
-      defaultTactic:BATTLE_TACTIC_DEFAULT
-    });
+    const habit = trainingTendencies[instanceId];
+    const training = !realtime || habit?.source === 'RANCH_DRILL' ? tendencyToTactic(habit) : null;
+    return training ?? (realtime ? personalityBattlePlan(instanceId) : BATTLE_TACTIC_DEFAULT);
   }
   function shapePartnerTendencyFromCage(instanceId,cageDefinitionIndex){
     const current=trainingTendencies[instanceId];
@@ -496,6 +509,9 @@ export function createChampionshipStandaloneApp({
   // WAVE_RUN_20261118: the story or challenge run between waves (progression.waveRun), the wave battle being fought,
   // and the last finished run for the screen that reports it.
   let waveRun=null,pendingWave=null,lastWaveFinish=null,waveRunSerial=0;
+  // WORLD_SURVIVAL_20261130: what the world map mode keeps between trips (progression.worldSurvival). A trip in
+  // progress is never saved.
+  let worldSurvival=null;
   // 拾荒: what the last hunt's end turned up, for the hunt end gate and the Hunt Result (not saved; the bag is).
   let lastHuntScavenge=null;
   // OWNER_APPROVED_ADAPTATION 2026-11-10: Journey (tower and patrol pod).
@@ -731,7 +747,10 @@ export function createChampionshipStandaloneApp({
   // copy is sixteen strings; the work being skipped is the clone and the
   // revalidation.
   let instanceListCache = null;
-  function currentInstanceIds() {
+  // RANCH_CROWD_20261206: the roster itself is cached the same way. listRaisingInstances returns a deep-frozen
+  // array of frozen entries, so sharing it is safe; the ranch's per-frame readers (exploration frame, glance,
+  // used G) read it, and getRaisingInstances hands out a fresh array of the same frozen entries.
+  function cachedRaisingInstances() {
     const sources = instanceSources();
     const cached = instanceListCache;
     if (cached
@@ -739,23 +758,64 @@ export function createChampionshipStandaloneApp({
       && cached.residents === sources.residents
       && cached.collection === sources.collection
       && cached.assignments === sources.assignments
-      && cached.interactions === sources.interactions) return cached.entries.slice();
-    const entries = listRaisingInstances(sources).map((entry) => entry.instanceId);
-    instanceListCache = { ...sources, entries };
-    return entries.slice();
+      && cached.interactions === sources.interactions) return cached.list;
+    const list = listRaisingInstances(sources);
+    instanceListCache = { ...sources, list, entries: list.map((entry) => entry.instanceId) };
+    return list;
+  }
+  function currentInstanceIds() {
+    cachedRaisingInstances();
+    return instanceListCache.entries.slice();
   }
 
+  // PARTNER_STATS_BUDGET_20261201 (real-time ranch, outside the tutorial): a partner's grade lifts its bounds and its
+  // training is held to 100 points (contracts/productPartnerStats.js). Reads see the rule at once; writes store it.
+  const partnerStatRulesOn=()=>realtime&&!tutorialBaseline;
+  const partnerStatCache=new WeakMap();
+  let partnerGradeState=undefined,partnerGradeKeys=new Map();
+  function partnerGradeEntry(instanceId){
+    if(partnerGradeState!==syncLevels){partnerGradeState=syncLevels;partnerGradeKeys=new Map();}
+    if(!partnerGradeKeys.has(instanceId)){const grade=partnerGradeOf(syncLevels,instanceId);
+      partnerGradeKeys.set(instanceId,{grade,key:grade?`${grade.grade}:${grade.q.join(',')}`:''});}
+    return partnerGradeKeys.get(instanceId);
+  }
+  function partnerStatProfile(instanceId,profile){
+    if(!profile||!partnerStatRulesOn())return profile;
+    const {grade,key}=partnerGradeEntry(instanceId),cached=partnerStatCache.get(profile);
+    if(cached&&cached.key===key)return cached.profile;
+    const ruled=applyPartnerStatRules(profile,grade),out=ruled===profile?profile:normalizeNativeIndividualProfile(ruled);
+    partnerStatCache.set(profile,{key,profile:out});partnerStatCache.set(out,{key,profile:out});
+    return out;
+  }
   function raisingNativeProfile(instanceId) {
-    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return creature.nativeProfile ?? null;
-    return raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null;
+    if(instanceId===creature?.creatureId && raising?.assignments[instanceId]) return partnerStatProfile(instanceId,creature.nativeProfile ?? null);
+    return partnerStatProfile(instanceId,raising?.collection.find(entry=>entry.instanceId===instanceId)?.nativeProfile ?? null);
+  }
+  /** Store the stat rules on every partner (a loaded save, or after grades change); only changed records are written. */
+  function applyPartnerStatRulesToAll(){
+    if(!partnerStatRulesOn()||!raising)return;
+    const ids=[...(creature?.creatureId&&raising.assignments?.[creature.creatureId]?[creature.creatureId]:[]),...raising.collection.map(entry=>entry.instanceId)];
+    for(const id of ids){
+      const raw=id===creature?.creatureId?creature?.nativeProfile:raising.collection.find(entry=>entry.instanceId===id)?.nativeProfile;
+      if(!raw)continue;
+      const ruled=partnerStatProfile(id,raw);
+      if(ruled!==raw)writeRaisingNativeProfile(id,ruled);
+    }
   }
 
+  // RANCH_CROWD_20261206: while one clock tick advances several native frames the publication waits until
+  // the tick ends (the presentation draws once per tick anyway). An evolution start publishes at once.
+  let publishHold=0,publishPending=false,publishNow=false,tickLandBonusG=null;
   function publishRaising() {
     syncUnlockRank();
+    // A realtime tick publishes once after its frames (advanceNaturalClock); an evolution start goes out at once.
+    if(publishHold>0&&!publishNow){publishPending=true;return;}
+    publishPending=false;
     for(const listener of [...raisingListeners])try {listener();} catch { /* observers cannot change native state */ }
   }
 
   function writeRaisingNativeProfile(instanceId,profile,{markDirty=true}={}) {
+    profile=partnerStatProfile(instanceId,profile);
     registeredSpeciesValue = registerNativeBookSpecies(registeredSpeciesValue, profile.fields["000"]);
     const speciesId=`species-${String(profile.fields["000"]).padStart(3,"0")}`;
     if(instanceId===creature?.creatureId) creature=Object.freeze({...creature,speciesId,nativeProfile:profile});
@@ -1070,11 +1130,13 @@ export function createChampionshipStandaloneApp({
       const actor=raisingActors.get(id);if(actor)interruptNativeRaisingFeeding(actor,raisingFoods,{next:nextGameplayRandom});
       delete raisingPoolSlots[id];raisingActors.delete(id);
     }
-    for(const id of ids.sort((a,b)=>(raisingPoolSlots[a]??16)-(raisingPoolSlots[b]??16))) {
+    for(const id of ids.sort((a,b)=>(raisingPoolSlots[a]??Number.MAX_SAFE_INTEGER)-(raisingPoolSlots[b]??Number.MAX_SAFE_INTEGER))) {
       let profile=raisingNativeProfile(id);if(!profile)continue;
       if(raisingPoolSlots[id]===undefined) {
-        const used=new Set(Object.values(raisingPoolSlots)),slot=Array.from({length:16},(_,i)=>i).find(i=>!used.has(i));
-        if(slot===undefined)throw new Error("NATIVE_RAISING_POOL_FULL");raisingPoolSlots[id]=slot;
+        const used=new Set(Object.values(raisingPoolSlots));
+        let slot=0;while(used.has(slot))slot++;
+        if(!productLand&&slot>=NATIVE_RANCH_SLOTS)throw new Error("NATIVE_RAISING_POOL_FULL");
+        raisingPoolSlots[id]=slot;
       }
       const actor=nativeRaisingActor(id);if(actor.positionQ12)continue;
       let definition=profile.fields["014"];
@@ -1107,6 +1169,9 @@ export function createChampionshipStandaloneApp({
     // Training and care move the awakening conditions; refresh the ranch signs about once a second of play.
     burstCheckFrames+=frames;if(burstCheckFrames>=60){burstCheckFrames=0;refreshAwakeningSigns();}
     const ids=currentInstanceIds();
+    // RANCH_CROWD_20261206: the land cannot change inside one advance; reading it per partner per frame rebuilt
+    // and deep-froze the whole cage edit frame each time (a third of the ranch's time with 22 partners).
+    const landBonusG=tickLandBonusG??ranchLandBonusG();
     let priorMinutes=0,changed=false;
     for(let frame=1;frame<=frames;frame++) {
       advanceRaisingHand();
@@ -1122,10 +1187,21 @@ export function createChampionshipStandaloneApp({
           signals.set(food.cageInstanceId??food.cageDefinitionIndex,{search:previous.search||result.search,landed:previous.landed||result.landed});}
       }
       reconcileNativeFoodReservations(raisingActors.values(),raisingFoods);
+      // RANCH_CROWD_20261206: each partner read every other partner's profile and cage mates every frame (a list
+      // search per read: cubic in the partner count). This frame's reads come from one map; a partner's own entry
+      // is dropped after its step so later partners see its new profile, exactly as the direct reads did.
+      const frameProfiles=new Map(),profileOf=key=>{if(!frameProfiles.has(key))frameProfiles.set(key,raisingNativeProfile(key));return frameProfiles.get(key);};
+      const cageMates=new Map();
+      for(const entry of [...raisingActors].sort((a,b)=>a[1].poolSlot-b[1].poolSlot)){if(entry[1].detached)continue;
+        const home=entry[1].cageInstanceId??entry[1].cageDefinitionIndex;if(!cageMates.has(home))cageMates.set(home,[]);cageMates.get(home).push(entry);}
       for(const id of ids.sort((a,b)=>raisingPoolSlots[a]-raisingPoolSlots[b])) {
         const actor=nativeRaisingActor(id);
         if(!actor)continue;
-        const residents=[...raisingActors].filter(([,other])=>!other.detached&&(other.cageInstanceId??other.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot);
+        frameProfiles.delete(id);
+        // A partner created this frame is not in the grouping yet: read its cage mates directly, as before.
+        const grouped=cageMates.get(actor.cageInstanceId??actor.cageDefinitionIndex);
+        const residents=grouped?.some(([key,other])=>key===id&&other===actor)?grouped
+          :[...raisingActors].filter(([,other])=>!other.detached&&(other.cageInstanceId??other.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot);
         let ageDelta=age.ageDelta;
         if(realtime){
           ageDelta=takeAgeUnits(realtimeAge,id,realtimeAgeRate(nativeHuntSpeciesByIndex(actor.speciesIndex).generation,{starterEgg:isStarterEgg(id,raisingNativeProfile(id))})/60);
@@ -1135,10 +1211,10 @@ export function createChampionshipStandaloneApp({
           }
         }
         const result=stepNativeRaisingActor(actor,raisingNativeProfile(id),{ageDelta,rng:{next:nextGameplayRandom},
-          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values()}:null,
+          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values(),ranchAvoidance:productLand}:null,
           // The playtest lifts the rank's evolution ceiling and cage capacity (Owner 2026-11-04).
           lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRankValue),minute:before.clockMinutes+minutes,season:before.season,
-            training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:ranchLandBonusG(),
+            training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:landBonusG,
             // ROADMAP_R2_20261118: evolution also asks for the partner's Sync Level; the playtest lifts it like the licence.
             // Read only when an evolution is really asked (a function, not a value: this context is built every step).
             syncLevel:playtestPolicy?.enabled===true?null:()=>syncLevelOf(id).level,
@@ -1150,8 +1226,8 @@ export function createChampionshipStandaloneApp({
             growthBonusPercent:talent('growthPercent')+(realtime?ranchSupplyGrowthPercent(tamerSupplies,realNowMs(),talent('supplementPercent')):0), // + 成長粉 while it runs (藥膳 makes it stronger)
             onJoin:()=>notifyNativeRaisingResidentAdded(actor,[...raisingActors.values()].filter(a=>!a.detached),{next:nextGameplayRandom}),
             getResidents:()=>[...raisingActors].filter(([,a])=>!a.detached&&(a.cageInstanceId??a.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).sort((a,b)=>a[1].poolSlot-b[1].poolSlot).map(([key])=>raisingNativeProfile(key)),
-            roster:[actor.speciesIndex,...ids.filter(other=>other!==id).map(other=>raisingNativeProfile(other).fields['000'])],
-            residents:residents.map(([other])=>raisingNativeProfile(other)),wasteCount:raisingWaste.filter(w=>w.present&&(w.cageInstanceId??w.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).length,
+            roster:[actor.speciesIndex,...ids.filter(other=>other!==id).map(other=>profileOf(other).fields['000'])],
+            residents:residents.map(([other])=>other===id?raisingNativeProfile(other):profileOf(other)),wasteCount:raisingWaste.filter(w=>w.present&&(w.cageInstanceId??w.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).length,
             rottenFoodCount:raisingFoods.filter(f=>f.present&&(f.cageInstanceId??f.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)&&f.freshness<=0).length,
             ...raisingDirtySignals.get(actor.cageInstanceId??actor.cageDefinitionIndex),spawnWaste:(species,position)=>spawnRaisingWaste(actor.cageDefinitionIndex,species,position,actor.cageInstanceId)}:null});
         if(result.changed) {writeRaisingNativeProfile(id,result.profile);changed=true;}
@@ -1163,7 +1239,8 @@ export function createChampionshipStandaloneApp({
         if(royalSleepStep(id,actor,ageDelta))changed=true;
         if(realtime&&realtimeRecoveryStep(id,actor,before.season))changed=true;
         if(result.landed){storeNativeRaisingPositions();savePort.markDirty();}
-        if(result.evolutionStarted){publishRaising();return;}
+        if(result.evolutionStarted){publishNow=true;try{publishRaising();}finally{publishNow=false;}return;}
+        frameProfiles.delete(id);
       }
       reconcileNativeFoodReservations(raisingActors.values(),raisingFoods);
       if(raisingGround)for(const actor of raisingActors.values())if(stepRanchConveyor(actor,raisingGround))changed=true;
@@ -1374,7 +1451,7 @@ export function createChampionshipStandaloneApp({
   // The level is read from the save and, once per rebirth, cut to 30 %. A
   // battle copy of the individual carries the boost; finishMatch takes it off.
   function syncState(){return syncLevels??(syncLevels=createSyncLevelState());}
-  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function syncProfileOf(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function syncLevelOf(instanceId){
     const rebirths=Math.max(0,((syncProfileOf(instanceId)?.narrowFields?.['03c']??0)<<24)>>24);
     const seen=normalizeSyncLevels(syncLevels).partners[instanceId]?.rebirths??0;
@@ -1601,6 +1678,43 @@ export function createChampionshipStandaloneApp({
     return Object.freeze({ok:true,finished:lastWaveFinish});
   }
 
+  /**
+   * WORLD_SURVIVAL_20261130: one finished world map trip, paid once. `payout` is worldMap/worldExtraction.js
+   * worldTripPayout(summary): Bits and items the trip banked, and the supplements of the player's own it used.
+   * Everything goes through its own owner (wallet and item caps, the supplement bag, Sync and tamer EXP) and is
+   * written with the mode's record in one save; when that save fails, nothing has changed.
+   */
+  function settleWorldSurvival_({instanceId=null,payout=null,visited=[],danger=0,tripId=null}={}){
+    const settled=settleWorldSurvival(worldSurvival,payout,{tripId,visited,danger});
+    if(settled.duplicate)return Object.freeze({ok:true,duplicate:true,record:settled.state});
+    const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
+      allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
+    const bits=Math.max(0,Math.min(settled.bits,BITS_WALLET_CAP-candidate.getBits()));
+    if(bits>0)candidate.creditBits(bits);
+    const items={};
+    for(const [record,count] of Object.entries(settled.shop)){
+      const index=Number(record),room=Math.max(0,getShopRecord(index).maxOwned-candidate.toSave().quantities[index]),got=Math.min(count,room);
+      if(got>0){candidate.receiveNativeGift(index,got);items[index]=got;}
+    }
+    const before={syncLevels,lastSyncGains,tamerTalents,lastTamerGain,tamerSupplies};
+    let supplies=suppliesState(),vigor=0;
+    const owed=settled.supplies[WORLD_SURVIVAL_SUPPLY.id]??0;
+    if(owed>0){const added=addSupply(supplies,WORLD_SURVIVAL_SUPPLY.id,owed);supplies=added.state;vigor=added.added;}
+    for(let n=owed;n<0;n++){const spent=spendSupply(supplies,WORLD_SURVIVAL_SUPPLY.id);if(!spent)break;supplies=spent;vigor--;}
+    tamerSupplies=supplies;
+    // The partner that went earns one battle's Sync EXP for the whole trip, kept whether or not the tamer got out.
+    const fought=(payout?.battle?.kills??0)>0&&instanceId&&syncProfileOf(instanceId);
+    const gains=fought?grantBattleSync([instanceId],{kind:'ARENA',won:payout.extracted===true}):[];
+    const status=savePort.save({...liveSaveRequest(revision+1),worldSurvival:settled.state,shop:candidate.toSave()});
+    if(status.phase!=='SAVED'){
+      savePort.discardPendingWrite();({syncLevels,lastSyncGains,tamerTalents,lastTamerGain,tamerSupplies}=before);
+      return Object.freeze({ok:false,reason:'SAVE_FAILED'});
+    }
+    worldSurvival=settled.state;revision+=1;commitWaveShop(candidate);publishRaising();
+    return Object.freeze({ok:true,duplicate:false,record:settled.state,
+      paid:Object.freeze({bits,unpaidBits:settled.bits-bits,items:Object.freeze(items),vigor,kit:Object.freeze({...settled.kit}),gains})});
+  }
+
   function settleSparBout(attemptId,won){
     const spar=pendingSpar;
     if(!spar||spar.attemptId!==attemptId)return null;
@@ -1622,15 +1736,17 @@ export function createChampionshipStandaloneApp({
   // Every pull, synthesis or item use is one durable save before it is shown,
   // the same rule as a playtest cage purchase: no prize exists until it is saved.
   function gachaState(){return cyberGacha??(cyberGacha=grantGachaWelcome(null).state);}
-  function gachaProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function gachaProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   function gachaShopCandidate(){
     return createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
   }
-  function commitGacha({state,friends=friendsPlaytest,shopCandidate=null}){
+  function commitGacha({state,friends=friendsPlaytest,shopCandidate=null,updatedSync=null}){
     const status=savePort.save({...liveSaveRequest(revision+1),cyberGacha:state,friendsPlaytest:friends,
+      ...(updatedSync ? {syncLevels:updatedSync} : {}),
       shop:(shopCandidate??shop)?(shopCandidate??shop).toSave():null});
     if(status.phase!=='SAVED'){savePort.discardPendingWrite();return false;}
+    if(updatedSync) syncLevels=updatedSync;
     cyberGacha=state;friendsPlaytest=friends;revision+=1;
     if(shopCandidate){
       shop=createShopRuntime({snapshot:shopCandidate.toSave(),huntInventory,allowRepeatedCages:playtestPolicy?.enabled===true,
@@ -1995,8 +2111,8 @@ export function createChampionshipStandaloneApp({
     return families.find(f=>f.productItemId===itemId&&f.tier>=0)??families.filter(f=>f.tier>=0).at(-1)??families[0];
   }
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09): the ranch holds partners up to its capacity in G -- the rank's
-  // capacity plus the land bonus (memoryGPerTier per expansion, the same G the memory card gains) -- and never more
-  // than the 16 native slots. The playtest lifts the rank as it does for evolution.
+  // capacity plus the land bonus (8 G per expansion). Product play has a separate early
+  // ranch budget for keeping fusion fodder; per-cage evolution and the Hunt card are unchanged.
   function ranchLandBonusG(){
     let land=null;try{land=cageEdit?.getFrame(...cageEditArgs())?.landCapacity??null;}catch{land=null;}
     return Number.isFinite(land)?landExpansionTier(land)*LAND_EXPANSION.memoryGPerTier:0;
@@ -2004,9 +2120,13 @@ export function createChampionshipStandaloneApp({
   function ranchCapacityG(){
     if(Number.isSafeInteger(ranchCapacityOverrideG))return ranchCapacityOverrideG;
     const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRankValue|0));
-    return PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity+ranchLandBonusG();
+    const base=PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity;
+    return (productLand ? productRanchRankG(rank,base) : base)+ranchLandBonusG();
   }
   const partnerGOf=speciesId=>{const m=/species-(\d+)$/.exec(speciesId??'');return m?productPartnerG(Number(m[1])):0;};
+  function ranchUsedG(entries=cachedRaisingInstances()){
+    return entries.reduce((sum, entry)=>sum+partnerGOf(entry.speciesId),0);
+  }
   function huntMemoryCapacityG(){
     // HUNT_TOOL_TIERS_20261103: the one memory card grows past the three ROM sizes (128 → 256 G).
     const card=Math.max(maxGFromInventory(huntInventory),shop?.memoryCardCapacityG?.()??0);
@@ -2020,7 +2140,7 @@ export function createChampionshipStandaloneApp({
   // A 成熟期 partner earns burst forms by the former evolution conditions or by an SSR/UR metal; the record is
   // saved under progression.burstEvolution. A partner saved as a former 覺醒體/究極體 returns to its 成熟期.
   function burstState(){return burstEvolution??(burstEvolution=withBurstMigrated(createBurstEvolutionState()));}
-  function partnerProfile(instanceId){return instanceId===creature?.creatureId?creature.nativeProfile??null:raisingNativeProfile(instanceId);}
+  function partnerProfile(instanceId){return instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile??null):raisingNativeProfile(instanceId);}
   /** The egg a new game starts with, before it is ever reborn (it hatches in 30 s; time/realtimeClock.js). */
   function isStarterEgg(id,profile){return id===creature?.creatureId&&(profile?.fields?.['000']??8)<8&&((((profile.narrowFields?.['03c']??0)<<24)>>24)===0);}
   function partnerIds(){return [...new Set([...(creature?.creatureId?[creature.creatureId]:[]),...(raising?.collection??[]).map(e=>e.instanceId)])];}
@@ -2238,7 +2358,7 @@ export function createChampionshipStandaloneApp({
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
       interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
-      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
+      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
     };
@@ -2518,6 +2638,7 @@ export function createChampionshipStandaloneApp({
     // never dropped, so nothing is paid twice); a run saved between waves resumes there.
     {const saved_=normalizeWaveRun(saved.progression.waveRun);
       waveRun=saved_&&saved_.status==='FIGHTING'&&saved_.wave>0?normalizeWaveRun({...saved_,status:'REST'}):saved_;pendingWave=null;lastWaveFinish=null;}
+    worldSurvival=normalizeWorldSurvival(saved.progression.worldSurvival);
     journey = saved.progression.journey===undefined?null:normalizeJourney(saved.progression.journey);pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;
     migrateLegacyBurstPartners();
     if (realtime) {
@@ -2528,6 +2649,7 @@ export function createChampionshipStandaloneApp({
       if (!(realtimeLastMs <= realNowMs())) realtimeLastMs = realNowMs();
       syncRealtimeClock(realNowMs(), { rollForward: true });
     }
+    applyPartnerStatRulesToAll();
     raisingHand=null;raisingActors.clear();raisingAgeRemainder=0;
     instanceIdentity = candidate.identity;
     selectedCreatureId = null;
@@ -2547,7 +2669,7 @@ export function createChampionshipStandaloneApp({
     freeBattleMenu=saved.progression.freeBattleMenu??null;
     battleTactics=normalizeBattleTactics(saved.progression.battleTactics);
     trainingTendencies=normalizePartnerTendencies(saved.progression.trainingTendencies);
-    matchTacticOverrides.clear();
+
     initializeNativeRaisingHome({tutorialBoundary});
     selectedDatabaseSpeciesIndex = null;
     resetExpedition();
@@ -2804,7 +2926,7 @@ export function createChampionshipStandaloneApp({
       nativeOpening=opening;
       cyberGacha=grantGachaWelcome(null).state;
       burstEvolution=withBurstMigrated(createBurstEvolutionState());
-      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};matchTacticOverrides.clear();
+      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};
       tutorialBaseline=null;tutorialPendingOpening=null;tutorialOfferEligible=opening!==null;
       registeredSpeciesValue = Object.freeze([]);
       battleEconomy = createBattleEconomyState();
@@ -3206,15 +3328,18 @@ export function createChampionshipStandaloneApp({
 
     getInstanceIdentityState() { return instanceIdentity; },
 
+    getRanchCapacity() {
+      return Object.freeze({used:ranchUsedG(),max:ranchCapacityG(),landBonus:ranchLandBonusG()});
+    },
     getRaisingInstances() {
       requireSession();
-      return listRaisingInstances(instanceSources());
+      return cachedRaisingInstances().slice();
     },
 
     getRanchExplorationFrame() {
       if(tutorialBaseline||!raisingGround?.navigation)return null;
       const nav=raisingGround.navigation,state=raising?.nativeHome?.discoveries;
-      const instances=new Map(listRaisingInstances(instanceSources()).map(p=>[p.instanceId,p]));
+      const instances=new Map(cachedRaisingInstances().map(p=>[p.instanceId,p]));
       return Object.freeze({
         connections:nav.connections,boundaries:nav.boundaries.map(({id,reason})=>({id,reason})),
         pending:state?.pending.map(p=>({...p,name:instances.get(p.partnerId)?.displayName??null}))??[],
@@ -3596,7 +3721,7 @@ export function createChampionshipStandaloneApp({
       if(!q.effectApplied&&effect){
         if(effect.kind===3)requireShop().receiveNativeGift(effect.value,effect.extra);
         else if(effect.kind===2){
-          if(this.getRaisingInstances().length>=16)return false;
+          if(productLand ? ranchUsedG()+productPartnerG(effect.value)>ranchCapacityG() : this.getRaisingInstances().length>=NATIVE_RANCH_SLOTS)return false;
           const profile=nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(effect.value),rng:{next:nextGameplayRandom}}));
           const allocation=allocateRaisingInstanceIdentity(instanceIdentity,instanceSources());
           raising=recordNativeGiftCreature(raising,{instanceId:allocation.instanceId,speciesId:`species-${String(effect.value).padStart(3,'0')}`,
@@ -3683,6 +3808,13 @@ export function createChampionshipStandaloneApp({
       return this.endDay()?.accepted===true;
     },
 
+    /** RANCH_CROWD_20261206: the most native frames the page clock may catch up in one drawn frame (see REALTIME_CATCHUP_FRAMES).
+     *  A real-time hunt counts every frame (one real minute, Owner 2026-11-10); its tick is only a counter. */
+    naturalClockFrameLimit() {
+      if (!realtime || (huntRealtime && screens.current() === CHAMPIONSHIP_SCREENS.HUNT_FIELD)) return Infinity;
+      return REALTIME_CATCHUP_FRAMES;
+    },
+
     advanceNaturalClock({ frames } = {}) {
       if (!Number.isSafeInteger(frames) || frames < 0 || frames > 120) throw new TypeError("INVALID_NATIVE_CLOCK_FRAME_COUNT");
       if(new Date(now()).getTime()-discoveryCheckAt>=5000)settleDiscoveries();
@@ -3698,12 +3830,20 @@ export function createChampionshipStandaloneApp({
           return Object.freeze({ accepted: true, code: "HUNT_COUNTDOWN" });
         }
         let last = Object.freeze({ accepted: false, code: "NO_ELAPSED_FRAMES" });
-        for (let i = 0; i < frames; i++) {
-          const beforeFrame = requireSession().getRaisingHomeSnapshot();
-          advanceNativeRaising(1, beforeFrame);
-          last = Object.freeze({ accepted: true, code: "REALTIME" });
-          this.settleRaisingFrameMessages(beforeFrame.clockMinutes);
-          if (this.hasRaisingPresentation()) break;
+        publishHold++;
+        tickLandBonusG = ranchLandBonusG();
+        try {
+          for (let i = 0; i < frames; i++) {
+            const beforeFrame = requireSession().getRaisingHomeSnapshot();
+            advanceNativeRaising(1, beforeFrame);
+            last = Object.freeze({ accepted: true, code: "REALTIME" });
+            this.settleRaisingFrameMessages(beforeFrame.clockMinutes);
+            if (this.hasRaisingPresentation()) break;
+          }
+        } finally {
+          tickLandBonusG = null;
+          publishHold--;
+          if (publishHold === 0 && publishPending) publishRaising();
         }
         return last;
       }
@@ -3987,15 +4127,20 @@ export function createChampionshipStandaloneApp({
       const staged = stagedHuntFusionSync(), stagedBases = new Set((huntResult.fusions ?? []).map((fusion) => fusion.baseId));
       const basesFor = (species, selfId = null) => Number.isSafeInteger(species)
         ? homes.filter((home) => home.instanceId !== selfId && fusionLineOf(home.instanceId, species) > 0) : [];
+      function resultStats(profile){
+        const index=profile?.fields?.['000'];
+        if(!Number.isInteger(index)||!nativeHuntSpeciesByIndex(index)?.generation)return null;
+        return projectNativeIndividualStats(profile);
+      }
       const rows = [
         ...(huntRuntime?.getOnCardEntries() ?? []).map((entry) => Object.freeze({
-          key: `card:${entry.wildId}`, kind: "CARD", id: entry.wildId, speciesId: entry.speciesId,
+          key: `card:${entry.wildId}`, kind: "CARD", stats:resultStats(entry.nativeProfile), weightG:partnerGOf(entry.speciesId), id: entry.wildId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId), canRelease: true,
           canFuse: basesFor(entry.nativeProfile?.fields?.['000']).length > 0,
           instinct: huntInstincts.get(entry.wildId) ?? 'NORMAL', grade: huntGrades.get(entry.wildId)?.grade ?? null,
           selected: entry.wildId === huntResult.wildId })),
         ...homes.map((entry) => Object.freeze({
-          key: `home:${entry.instanceId}`, kind: "HOME", id: entry.instanceId, speciesId: entry.speciesId,
+          key: `home:${entry.instanceId}`, kind: "HOME", stats:resultStats(raisingNativeProfile(entry.instanceId)), weightG:partnerGOf(entry.speciesId), id: entry.instanceId, speciesId: entry.speciesId,
           displayName: entry.displayName ?? speciesDisplayName(entry.speciesId),
           grade: partnerGradeOf(syncLevels, entry.instanceId)?.grade ?? null,
           level: syncOf(staged.state, entry.instanceId).level, fusionGain: staged.gains.get(entry.instanceId) ?? null,
@@ -4021,7 +4166,7 @@ export function createChampionshipStandaloneApp({
               displayName: home.displayName ?? speciesDisplayName(home.speciesId), preview: preview?.summary ? Object.freeze({ ...preview.summary, inherit }) : null });
           })) });
       }
-      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion,
+      return Object.freeze({ ...huntResult, rows: Object.freeze(rows), pendingFusion, ranchCapacity:{used:ranchUsedG(homes),max:ranchCapacityG()},
         pendingRelease: rows.find((row) => row.key === huntResult.pendingReleaseKey) ?? null });
     },
 
@@ -4566,6 +4711,19 @@ export function createChampionshipStandaloneApp({
     },
 
 
+    useSupernovaAlloy(instanceId, expectedStar) {
+      const state = gachaState();
+      if (!state.supernovaAlloys || !this.getRaisingInstances().some(p => p.instanceId === instanceId))
+        return {ok:false, reason:"無可用合金或拍檔"};
+      const current = syncOf(syncLevels, instanceId);
+      if (current.star !== expectedStar || current.star >= STAR_MAX)
+        return {ok:false, reason:"星等已變更或已達五星"};
+      const next = grantStarPoints(syncLevels, instanceId, current.starNeed);
+      const inventory = normalizeCyberGacha({...state, supernovaAlloys:state.supernovaAlloys - 1});
+      if (!commitGacha({state:inventory, updatedSync:next.state})) return {ok:false, reason:"SAVE_FAILED"};
+      publishRaising(); publishScreens();
+      return {ok:true, star:next.gain.after.star};
+    },
     getCyberGachaFrame(){
       requireSession();
       const state=gachaState();
@@ -4573,9 +4731,10 @@ export function createChampionshipStandaloneApp({
         const profile=gachaProfile(entry.instanceId),index=profile?.fields['000']??null;
         const species=Number.isInteger(index)?nativeHuntSpeciesByIndex(index):null;
         // displayName/speciesId/source let the views show the partner as everywhere else (raisingDisplayName), not its raw native name.
-        return Object.freeze({instanceId:entry.instanceId,name:profile?.name||entry.displayName,speciesIndex:index,
+        return Object.freeze({instanceId:entry.instanceId,name:profile?.name||entry.displayName,speciesIndex:index,star:syncOf(syncLevels,entry.instanceId).star,
           displayName:entry.displayName??null,speciesId:entry.speciesId??null,source:entry.source??null,
           generation:species?.generation??null,inRanch:raisingActors.has(entry.instanceId),
+          passiveSkillII:equippedPassiveSkillIIOf(syncLevels,entry.instanceId),
           stats:profile?projectNativeIndividualStats(profile):null,bloodline:gachaBloodlineOf(state,entry.instanceId),
           levelGate:evolutionLevelNeed(entry.instanceId,index),
           // GACHA_FULL_EFFECTS_20261109: each evolution route with what it still lacks (the catalyst picks one).
@@ -4583,7 +4742,7 @@ export function createChampionshipStandaloneApp({
             .map(route=>({ruleIndex:route.ruleIndex,target:route.target,unmetCount:route.unmetCount,
               unmet:route.unmet.map(row=>({kind:row.kind,field:row.field,need:row.need,current:row.current}))})):[]});
       });
-      return deepFreeze({tickets:state.tickets,diamonds:friendsPlaytest?.diamonds??null,bits:shop?.getBits()??0,
+      return deepFreeze({supernovaAlloys:state.supernovaAlloys??0,tickets:state.tickets,diamonds:friendsPlaytest?.diamonds??null,bits:shop?.getBits()??0,
         pity:state.pity,pityMax:GACHA_PITY_MAX,pulls:state.pulls,machines:GACHA_MACHINES,
         chips:GACHA_CHIPS.map(chip=>({...chip,owned:state.chips[chip.id]??0,
           armed:state.armed.hunt?.includes(chip.id)===true||state.armed.bounty===chip.id})),
@@ -4708,7 +4867,7 @@ export function createChampionshipStandaloneApp({
     },
     getRanchGlanceAction(){
       if(!session||tutorialBaseline)return null;
-      const homes=listRaisingInstances(instanceSources());
+      const homes=cachedRaisingInstances();
       const partnerLabel=(home)=>localizeSpeciesCodes(home.displayName??'')||speciesNameForId(home.speciesId);
       // Priority 1: partner with evolution conditions met but gated by Sync Level
       for(const home of homes){
@@ -4947,22 +5106,22 @@ export function createChampionshipStandaloneApp({
     /** The cards the tamer owns, for the talent tree and the hand. */
     getOwnedSkillCards(){return session?ownedSkillCards(talentState()):Object.freeze([]);},
     /** Sync Level of one partner: { level, exp, next } (OWNER_APPROVED_ADAPTATION 2026-11-09). */
+    getPartnerStar(instanceId){return syncLevels?.partners?.[instanceId]?.star ?? 1;},
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
-    /**
-     * UNIFIED_MOVES_20261118: the Data Arena moves a partner may learn for the auto battle -- its element pool in the
-     * arena (the moves that fill its arena kit, ultimate included) -- and the one it learned. Local battles only.
-     */
+    /** ARENA_PERSONALITY_20261201: the partner's native personality index (word 018), or null. */
+    getPartnerPersonality(instanceId){const p=raisingNativeProfile(instanceId)?.fields?.['018'];return Number.isInteger(p)?p:null;},
+    /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
+    getPartnerTrainingPoints(instanceId){const fields=raisingNativeProfile(instanceId)?.fields;return fields?partnerTrainingPoints(fields):null;},
+    /** Old saves may carry one extra arena move in local battles. */
     getArenaMoveLearning(instanceId){
-      const speciesIndex=raisingNativeProfile(instanceId)?.fields?.['000'];
-      const element=RELAY_ROSTER.find(p=>p.speciesIndex===speciesIndex)?.element??null,kit=RELAY_ELEMENT_KITS[element];
-      const options=kit?[...new Set([...kit.moves,kit.ultimate])].filter(id=>arenaMoveRecordIndex(id)!==null):[];
-      return Object.freeze({element,options:Object.freeze(options),learned:learnedArenaMoveOf(syncLevels,instanceId)});
+      return Object.freeze({learned:learnedArenaMoveOf(syncLevels,instanceId)});
     },
-    /** Learn one of those moves (or forget it with null); the learned move joins the partner's moves in local battles. */
+    /** Retire an extra move that was learned before the picker was removed. */
     learnArenaMove(instanceId,moveId){
-      if(moveId!==null&&!this.getArenaMoveLearning(instanceId).options.includes(moveId))return {ok:false,reason:'NOT_LEARNABLE'};
+      if(moveId!==null)return {ok:false,reason:'NOT_LEARNABLE'};
+      if(!learnedArenaMoveOf(syncLevels,instanceId))return {ok:true,learned:null};
       syncLevels=recordLearnedArenaMove(syncState(),instanceId,moveId);savePort.markDirty();publishRaising();
       return {ok:true,learned:learnedArenaMoveOf(syncLevels,instanceId)};
     },
@@ -4978,7 +5137,8 @@ export function createChampionshipStandaloneApp({
       // The species lookup throws for an index it does not know; the partner list must still open, at no stage bonus.
       const index=Number(fields['000']);let generation=3;
       if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
-      return arenaPartnerProfile({fields,generation});
+      const profile=arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
+      return Object.freeze({...profile,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId)});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){
@@ -5241,6 +5401,14 @@ export function createChampionshipStandaloneApp({
       if(reason==='CLEARED'&&waveRun.status!=='CLEARED')return Object.freeze({ok:false,reason:'NOT_CLEARED'});
       return endWaveRun(waveRun,reason);
     },
+    /** World map mode: its record and what a trip may take along (the vigor drinks owned and the mode's own kit). */
+    getWorldSurvival(){
+      requireSession();
+      const vigorOwned=supplyOwned(suppliesState(),WORLD_SURVIVAL_SUPPLY.id);
+      return Object.freeze({record:normalizeWorldSurvival(worldSurvival)??createWorldSurvival(),bring:Object.freeze(worldSurvivalBring(worldSurvival,{vigorOwned})),vigorOwned});
+    },
+    /** World map mode: pay one finished trip (see settleWorldSurvival_). Safe to call twice with the same tripId. */
+    settleWorldSurvivalTrip(request){requireSession();return settleWorldSurvival_(request);},
     /** Journey practice series (TACTIC_PRACTICE_LOOP_20261116): the current series, or null. */
     getTacticPractice(){
       requireSession();
@@ -5265,7 +5433,7 @@ export function createChampionshipStandaloneApp({
     getTacticPracticeTp(instanceId){
       requireSession();
       let profile=null;
-      try{profile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);}catch{profile=null;}
+      try{profile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);}catch{profile=null;}
       const f=profile?.fields;
       return f&&Number.isFinite(f['054'])&&Number.isFinite(f['05c'])?Object.freeze({current:f['054'],max:f['05c']}):null;
     },
@@ -5787,7 +5955,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const profile=instanceId?gachaProfile(instanceId):null;
       if(!profile)return gachaRefusal('UNKNOWN_INDIVIDUAL');
-      const done=imprintGachaScroll(gachaState(),{grade,profile,slot});
+      const done=imprintGachaScroll(gachaState(),{grade,profile,slot,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId)});
       if(!done.ok)return gachaRefusal(done.reason);
       if(!commitGacha({state:done.state}))return gachaRefusal('SAVE_FAILED');
       return gachaReceipt({ok:true,kind:'IMPRINT',itemId:`scroll:blank:${grade}`,scrollId:done.scrollId,instanceId,skill:done.skill,slot:done.slot});
@@ -5797,12 +5965,20 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const profile=instanceId?gachaProfile(instanceId):null;
       if(!profile)return gachaRefusal('UNKNOWN_INDIVIDUAL');
-      const done=engraveGachaScroll(gachaState(),{scrollId,profile,slot,instanceId});
+      const passiveSkillII=equippedPassiveSkillIIOf(syncLevels,instanceId);
+      const done=engraveGachaScroll(gachaState(),{scrollId,profile,slot,instanceId,passiveSkillII});
       if(!done.ok)return gachaRefusal(done.reason);
+      const updatedSync=done.passive?writePassiveSkillII(syncLevels,instanceId,done.skill)
+        :done.slot==='130'&&passiveSkillII?writePassiveSkillII(syncLevels,instanceId,null):null;
+      if(done.passive){
+        if(!commitGacha({state:done.state,updatedSync}))return gachaRefusal('SAVE_FAILED');
+        publishRaising();
+        return gachaReceipt({ok:true,kind:'ENGRAVE',itemId:scrollId,scrollId,instanceId,skill:done.skill,slot:done.slot,replaced:done.replaced});
+      }
       const nextProfile=normalizeNativeIndividualProfile(done.profile,this.resolveRaisingInstance(instanceId).speciesId);
       const before={creature,raising,registered:registeredSpeciesValue};
       writeRaisingNativeProfile(instanceId,nextProfile,{markDirty:false});
-      if(!commitGacha({state:done.state})){
+      if(!commitGacha({state:done.state,updatedSync})){
         creature=before.creature;raising=before.raising;registeredSpeciesValue=before.registered;return gachaRefusal('SAVE_FAILED');
       }
       publishRaising();
@@ -5814,19 +5990,8 @@ export function createChampionshipStandaloneApp({
 
     getFreeBattleMatches(){return listNativeFreeBattleMatches(freeBattleMenu);},
 
-    /** The partner's effective battle plan: match manual choice > ranch training tendency > legacy battleTactics > default (1). */
+    /** Autonomous AI policy for the current individual. */
     getBattleTactic(instanceId){return effectiveBattleTactic(instanceId);},
-
-    setBattleTactic(instanceId,tactic){
-      requireSession();
-      if(![0,1,2].includes(tactic))return Object.freeze({ok:false,reason:'TACTIC_INVALID'});
-      if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
-      matchTacticOverrides.set(instanceId,tactic);
-      const next={...battleTactics};
-      if(tactic===BATTLE_TACTIC_DEFAULT)delete next[instanceId];else next[instanceId]=tactic;
-      battleTactics=normalizeBattleTactics(next);savePort.markDirty();
-      return Object.freeze({ok:true,instanceId,tactic});
-    },
 
     /** Per-individual reversible ranch training tendency (`ENDURANCE` | `SKILL`) or null. */
     getPartnerTrainingTendency(instanceId){
@@ -5840,8 +6005,6 @@ export function createChampionshipStandaloneApp({
         return this.clearPartnerTrainingTendency(instanceId);
       }
       if(!PARTNER_TENDENCY_KINDS.includes(kind))return Object.freeze({ok:false,reason:'TENDENCY_INVALID'});
-      // A new ranch drill takes effect cleanly for this individual without touching any other individual.
-      matchTacticOverrides.delete(instanceId);
       const next={...trainingTendencies,[instanceId]:{kind,source,...(cageEcology?{cageEcology}:{})}};
       trainingTendencies=normalizePartnerTendencies(next);savePort.markDirty();
       return Object.freeze({ok:true,instanceId,tendency:trainingTendencies[instanceId],tactic:effectiveBattleTactic(instanceId)});
@@ -5850,7 +6013,7 @@ export function createChampionshipStandaloneApp({
     clearPartnerTrainingTendency(instanceId){
       requireSession();
       if(!this.getRaisingInstances().some(entry=>entry.instanceId===instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
-      matchTacticOverrides.delete(instanceId);
+
       const next={...trainingTendencies};
       delete next[instanceId];
       trainingTendencies=normalizePartnerTendencies(next);savePort.markDirty();
@@ -5941,7 +6104,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       const {championshipPasswordProfileAdmission}=await loadPasswordBattle();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         return Object.freeze({...entry,admission:championshipPasswordProfileAdmission(nativeProfile)});
       });
     },
@@ -5957,7 +6120,7 @@ export function createChampionshipStandaloneApp({
       const owned=new Set(this.getRaisingInstances().map(entry=>entry.instanceId)),profiles=[];
       for(const instanceId of instanceIds){
         const nativeProfile=!owned.has(instanceId)?null
-          :instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+          :instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         const admission=championshipPasswordProfileAdmission(nativeProfile);
         if(!admission.ok)return admission;
         profiles.push(nativeProfile);
@@ -6019,7 +6182,7 @@ export function createChampionshipStandaloneApp({
     async getBattlePartyCandidates(recordIndex) {
       const {battlePartyAdmission}=await loadBattleParty();
       return this.getRaisingInstances().map(entry=>{
-        const nativeProfile=entry.instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(entry.instanceId);
+        const nativeProfile=entry.instanceId===creature?.creatureId?partnerStatProfile(entry.instanceId,creature.nativeProfile):raisingNativeProfile(entry.instanceId);
         // BATTLE_STYLE_V1 (2026-11-16): 攻擊／技能／支援, read from the species' moves and its two special skills.
         return Object.freeze({...entry,tactic:this.getBattleTactic(entry.instanceId),battleStyle:battleStyleOfProfile(nativeProfile),
           admission:battlePartyAdmission(nativeProfile,recordIndex,{burstForms:partnerBurstForms(entry.instanceId)})});
@@ -6229,7 +6392,7 @@ export function createChampionshipStandaloneApp({
         const entry=candidates.find(c=>c.instanceId===instanceId);
         if(!entry)return {ok:false,reason:'UNKNOWN_INDIVIDUAL',message:'選擇的拍檔已不在目前名冊。'};
         if(!entry.admission.ok)return entry.admission;
-        const nativeProfile=instanceId===creature?.creatureId?creature.nativeProfile:raisingNativeProfile(instanceId);
+        const nativeProfile=instanceId===creature?.creatureId?partnerStatProfile(instanceId,creature.nativeProfile):raisingNativeProfile(instanceId);
         buildOwnedBattleCreature({instanceId,nativeProfile});
         // A 成熟期 admitted to a 覺醒體/究極體 match bursts into the form that admitted it.
         const fitting=nativeBattleQualification(nativeProfile,condition)?null:burstFormFitting(nativeProfile,condition,partnerBurstForms(instanceId));
@@ -6710,15 +6873,14 @@ export function createChampionshipStandaloneApp({
           assignments: candidateRaising.assignments, interactions: candidateRaising.interactions };
         // Native pool 02061BB4 has 16 slots. A confirmed release is staged in
         // this same Home transaction; failure cannot remove a saved individual.
-        if (listRaisingInstances(sources).length + entries.length > 16) {
+        if (!productLand&&listRaisingInstances(sources).length + entries.length > NATIVE_RANCH_SLOTS) {
           huntResult = Object.freeze({ ...huntResult, commitError: "HOME_ROSTER_FULL" });
           publishScreens(); return screens.current();
         }
         // GACHA_FULL_EFFECTS_20261109: the ranch's capacity in G decides how many come home (release one, rank up or expand).
-        const ranchUsedG = listRaisingInstances(sources).reduce((sum, entry) => sum + partnerGOf(entry.speciesId), 0)
-          + entries.reduce((sum, entry) => sum + partnerGOf(entry.speciesId), 0);
-        if (ranchUsedG > ranchCapacityG()) {
-          huntResult = Object.freeze({ ...huntResult, commitError: "RANCH_CAPACITY_FULL", ranchG: Object.freeze({ used: ranchUsedG, max: ranchCapacityG() }) });
+        const wouldUseG = ranchUsedG(listRaisingInstances(sources)) + ranchUsedG(entries);
+        if (wouldUseG > ranchCapacityG()) {
+          huntResult = Object.freeze({ ...huntResult, commitError: "RANCH_CAPACITY_FULL", ranchG: Object.freeze({ used: wouldUseG, max: ranchCapacityG() }) });
           publishScreens(); return screens.current();
         }
         let candidateBurst = burstState(), candidateGacha = cyberGacha, candidateSync = syncLevels;
@@ -6739,7 +6901,8 @@ export function createChampionshipStandaloneApp({
           // LINE_FUSION_20261117: the grade's head start, inside the individual's own bounds, before the elite gain.
           const grade = huntGrades.get(entry.wildId) ?? null;
           if (grade) {
-            nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
+            // PARTNER_STATS_BUDGET_20261201: on the real-time ranch the grade lifts the bounds instead (applied when read).
+            if (!partnerStatRulesOn()) nativeProfile = applyGradeHeadStart(nativeProfile, grade).profile;
             candidateSync = recordPartnerGrade(candidateSync ?? createSyncLevelState(), allocation.instanceId, grade);
           }
           if (instinct === 'ELITE') {
@@ -6852,7 +7015,7 @@ export function createChampionshipStandaloneApp({
 
     /** LINE_FUSION_20261117 P2: ask to fuse a catch or a saved partner; the result then lists the bases of its line. */
     requestHuntResultFusion(key) {
-      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey) return false;
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive || huntResult?.pendingReleaseKey || huntResult?.pendingFusionKey) return false;
       const row = this.getHuntResult()?.rows?.find((entry) => entry.key === key);
       if (!row?.canFuse) return false;
       huntResult = Object.freeze({ ...huntResult, pendingFusionKey: key });
@@ -6868,8 +7031,9 @@ export function createChampionshipStandaloneApp({
      * a catch leaves the memory card now, a saved partner leaves with the released ones, and the base's Sync
      * EXP is paid in that same save. A fused partner is not written into the native release history.
      */
-    confirmHuntResultFusion(baseId) {
+    confirmHuntResultFusion(baseId, sourceKey = huntResult?.pendingFusionKey) {
       if (screens.current() !== CHAMPIONSHIP_SCREENS.HUNT_RESULT || huntCommitActive) return false;
+      if (!sourceKey || sourceKey !== huntResult?.pendingFusionKey) return false;
       const pending = this.getHuntResult()?.pendingFusion, base = pending?.bases.find((entry) => entry.instanceId === baseId);
       if (!pending?.row.canFuse || !base?.preview) return false;
       const row = pending.row;

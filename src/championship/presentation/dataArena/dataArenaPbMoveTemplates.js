@@ -10,6 +10,8 @@
 //
 // Presentation only; pure ASCII; zero setTimeout/setInterval/requestAnimationFrame.
 
+import { PB_MOVE_TUNING } from "../../modes/dataArena/dataArenaPb324Catalog.js";
+
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const snap2 = (v) => Math.round(v * 0.5) * 2;
@@ -342,8 +344,1012 @@ export function createPbTemplateEngine(api, px) {
     }
   }
 
+  // Outline the teeth on both sides of each rim; the axle and three spokes rotate over the actor.
+  function gearWheel(g, x, y, radius, teeth, angle, charge, small, alpha) {
+    const rim = [], metal = charge > 0.6 ? 0x87dfff : 0x98a7b4;
+    const deep = charge > 0.6 ? 0x357ba7 : 0x435160;
+    for (let i = 0; i < teeth * 4; i++) {
+      const a = angle + TAU * i / (teeth * 4);
+      const r = radius * (i % 4 === 1 || i % 4 === 2 ? 1 : 0.85);
+      rim.push(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    g.poly(rim).stroke({ color: deep, width: radius * 0.23, alpha });
+    g.poly(rim).stroke({ color: metal, width: radius * 0.10, alpha });
+    g.circle(x, y, radius * 0.69).stroke({ color: metal, width: 2, alpha });
+    for (let i = 0; i < 3; i++) {
+      const a = angle + TAU * i / 3;
+      g.moveTo(x + Math.cos(a) * radius * 0.21, y + Math.sin(a) * radius * 0.21)
+        .lineTo(x + Math.cos(a) * radius * 0.68, y + Math.sin(a) * radius * 0.68)
+        .stroke({ color: deep, width: radius * 0.15, alpha });
+    }
+    g.circle(x, y, radius * 0.23).stroke({ color: metal, width: 3, alpha });
+    if (small) g.circle(x, y, radius * 0.15).fill({ color: charge > 0.75 ? 0xadf6ff : 0xe45938, alpha });
+  }
+
+  function shiftWheels(follow, duration, releasing) {
+    live(duration, (h, t, dt, g) => {
+      const at = follow?.();
+      if (!at) return;
+      const x = at.waistX ?? at.x, y = (at.waistY ?? at.y) - 10;
+      const angle = (releasing ? 3.5 : 0) + (releasing ? 0.8 : 3.5) * t;
+      const charge = releasing ? 1 : clamp((t - 0.54) / 0.4, 0, 1);
+      const size = releasing ? Math.max(0, 1 - t * 1.65) : Math.min(1, 0.5 + t * 5);
+      const fade = releasing ? Math.max(0, 1 - t * 1.6) : 1;
+      if (size > 0.04) {
+        gearWheel(g.top, x - 8, y, 31 * size, 10, angle, charge, false, fade);
+        gearWheel(g.top, x + 26, y - 27 - (releasing ? 14 * t : 0), 17 * size, 6, -angle * 10 / 6, charge, true, fade);
+      }
+      if (!releasing && t > 0.38) {
+        for (let i = 0; i < 4; i++) {
+          const p = (t * 8 + i * 0.27) % 1, dx = (i - 1.8) * 9;
+          g.top.moveTo(x + 13 + dx * p, y - 17 - 39 * p)
+            .lineTo(x + 13 + dx * (p + 0.18), y - 27 - 44 * p)
+            .stroke({ color: i % 2 ? 0xffaa3b : 0xffe595, width: 2, alpha: 1 - p });
+        }
+      }
+      const ring = releasing ? 24 + 66 * t : 21 + t * 5;
+      if (releasing || t > 0.35) g.under.ellipse(at.x, at.footY + 2, ring, ring * 0.38)
+        .stroke({ color: 0x60b8f7, width: releasing ? 4 - 2*t : 2, alpha: releasing ? 1-t : 0.64 });
+    });
+  }
+
+  function sendSoundWaves(follow, angle, count) {
+    const at = follow?.();
+    if (!at) return;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const startX = (at.waistX ?? at.x) + dx * 24, startY = (at.waistY ?? at.y) + dy * 24;
+    live(1.49, (h, t, dt, g) => {
+      for (let i = 0; i < count; i++) {
+        const time = h.age - i * 0.105;
+        if (time < 0 || time > 0.94) continue;
+        const travel = time * 530, height = 11 + travel * 0.18;
+        const cx = startX + dx * travel, cy = startY + dy * travel;
+        const alpha = clamp((0.94 - time) * 8, 0, 1);
+        for (let j = 0; j < 3; j++) {
+          const a = -1.15 + j * 0.81;
+          for (let k = 0; k <= 6; k++) {
+            const phase = a + k * 0.11;
+            const forward = height * 0.4 * Math.cos(phase), side = height * Math.sin(phase);
+            const x = cx + dx * forward - dy * side, y = cy + dy * forward + dx * side;
+            if (!k) g.top.moveTo(x,y);
+            else g.top.lineTo(x,y);
+          }
+        }
+        g.top.stroke({color: 0x344553, width: 3, alpha});
+        for (let j = 0; j < 3; j++) {
+          const a = -0.98 + j * 0.81;
+          const ex = cx + dx * height * 0.4 * Math.cos(a) - dy * height * Math.sin(a);
+          const ey = cy + dy * height * 0.4 * Math.cos(a) + dx * height * Math.sin(a);
+          g.top.moveTo(ex + dx,ey + dy).lineTo(ex + dx - dy * height * 0.21,ey + dy + dx * height * 0.21);
+        }
+        g.top.stroke({color: 0xeaf4f9, width: 1.7, alpha});
+      }
+    });
+  }
+
+  function crossCut(x, y, groundY, angle) {
+    const direction = Math.cos(angle) < 0 ? -1 : 1;
+    live(0.48, (h,t,dt,g) => {
+      const alpha = 1-t, size = 22 + 5 * Math.min(1,t*5);
+      for (const slant of [-1,1]) {
+        const w = slant * size * direction;
+        g.top.poly([x-w,y-size,x+4,y-4,x+w,y+size,x-4,y+3])
+          .fill({color:t < 0.46 ? 0xf6fcff : 0xc2d0db,alpha})
+          .stroke({color:0x63778a,width:1.6,alpha});
+      }
+      g.under.ellipse(x,groundY+3,22+34*t,7+12*t).stroke({color:0xa8b2bb,width:2,alpha});
+    });
+  }
+
+  function drawJaws(g, x, y, opening, crush, alpha) {
+    const w = crush ? 43 : 19, n = crush ? 7 : 4;
+    if (crush) {
+      // The interior follows the lips. Leave the corners and the caster clear of the mask.
+      g.top.poly([x-w*0.8,y-opening,x+w*0.78,y-opening,x+w*0.90,y-opening*0.4,
+        x+w*0.77,y+opening,x-w*0.76,y+opening,x-w*0.89,y+opening*0.36])
+        .fill({color:0x260e29,alpha:alpha*0.94});
+    }
+    for (const side of [-1, 1]) {
+      const edge = y + side * opening, lip = crush ? 12 : 6;
+      g.top.poly([x-w,edge, x-w*0.76,edge+side*lip, x-w*0.12,edge+side*(lip+4),
+        x+w*0.59,edge+side*lip, x+w,edge+side*3, x+w*0.74,edge-side*2, x-w*0.7,edge-side*2])
+        .fill({ color: crush ? 0xb53945 : 0x753290, alpha }).stroke({ color: 0x301037, width: 2, alpha });
+      g.top.moveTo(x-w*0.82,edge+side*4).lineTo(x-w*0.14,edge+side*(lip-1)).lineTo(x+w*0.66,edge+side*5)
+        .stroke({ color: crush ? 0xff866a : 0xd088fa, width: 3, alpha });
+      for (let i = 0; i < n; i++) {
+        const tooth = x + w * (-0.75 + 1.5*i/(n-1)), depth = (crush ? 15 : 8) - (i % 2)*3;
+        g.top.poly([tooth-3,edge, tooth+3,edge, tooth-1,edge-side*depth])
+          .fill({ color: crush ? 0x9fdf56 : 0xffdbf2, alpha });
+      }
+    }
+  }
+
+  // A crystal's lit face, shadow face and ridge share their tip even as it drops or grows.
+  function iceShard(g, x, y, w, h, lean, alpha) {
+    g.poly([x-w,y-h*0.20,x+lean,y-h,x+2,y,x-w,y-h*0.20]).fill({ color: 0x78c7fb, alpha });
+    g.poly([x+2,y,x+lean,y-h,x+w,y-h*0.27]).fill({ color: 0x3778bd, alpha });
+    g.moveTo(x-w,y-h*0.20).lineTo(x+lean,y-h).lineTo(x+2,y)
+      .stroke({ width: 1.6, color: 0xe5fcff, alpha });
+  }
+  function iceMist(g,x,y,w,alpha) {
+    g.ellipse(x,y,w,w*0.21).fill({color:0xc0e5f5,alpha});
+    g.ellipse(x+w*0.23,y-3,w*0.65,w*0.14).fill({color:0xe2f6fc,alpha});
+  }
+  function star(g,x,y,r,alpha) {
+    g.moveTo(x-r,y).lineTo(x+r,y).moveTo(x,y-r*1.35).lineTo(x,y+r*1.35)
+      .stroke({color:0xf1fcff,width:2,alpha});
+  }
+  function iceDart(g,x,y,angle,length,width,alpha) {
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    const tail=[x-dx*length,y-dy*length], tip=[x+dx*length,y+dy*length];
+    const left=[x-dy*width,y+dx*width],right=[x+dy*width,y-dx*width];
+    g.poly([...tail,...left,...tip,...right]).fill({color:0x63b7eb,alpha})
+      .stroke({color:0x27649c,width:2.5,alpha});
+    g.poly([...tail,...right,...tip]).fill({color:0xd9f8ff,alpha});
+    g.moveTo(...tail).lineTo(...tip).stroke({color:0xf2fdff,width:1.6,alpha});
+  }
+  function axelBlade(g, x, floor, direction, size, sweep, alpha) {
+    const width = size * 0.77, centerY = floor - size * 0.27;
+    function ribbon(outer, thickness, color) {
+      const edge = [], inner = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20, angle = -2.15 + 2.64 * sweep * t;
+        const inset = thickness * Math.sin(Math.PI * t * 0.75);
+        edge.push(x + direction * width * outer * Math.cos(angle), centerY + size * outer * Math.sin(angle));
+        inner.unshift(x + direction * width * (outer - inset) * Math.cos(angle), centerY + size * (outer - inset) * Math.sin(angle));
+      }
+      g.poly([...edge, ...inner]).fill({color, alpha});
+    }
+    ribbon(1, 0.28, 0x204e78);
+    ribbon(0.97, 0.20, 0x7bc9f0);
+    ribbon(0.92, 0.10, 0xf1fcff);
+    ribbon(0.78, 0.055, 0xb2edff);
+  }
+  function axelSpark(g, x, y, radius, alpha) {
+    const points = [], core = [];
+    for (let j = 0; j < 16; j++) {
+      const angle = j * Math.PI / 8;
+      const length = j % 2 ? 0.19 : j % 4 ? 0.68 : 1;
+      points.push(x + Math.cos(angle) * radius * length, y + Math.sin(angle) * radius * length);
+      core.push(x + Math.cos(angle) * radius * length * 0.69, y + Math.sin(angle) * radius * length * 0.69);
+    }
+    g.poly(points).fill({color:0x82d2f6, alpha}).stroke({color:0x437ca9, width:2, alpha});
+    g.poly(core).fill({color:0xf7ffff, alpha});
+  }
+  function electricBranch(layer, x, y, endX, endY, phase, jitter, color, width, alpha) {
+    const dx = endX - x, dy = endY - y, len = Math.hypot(dx, dy) || 1;
+    layer.moveTo(x, y);
+    for (let j = 1; j <= 8; j++) {
+      const p = j / 8, offset = Math.sin(p * Math.PI) * Math.cos(j * 2.32 + phase) * jitter;
+      layer.lineTo(x + dx * p - dy / len * offset, y + dy * p + dx / len * offset);
+    }
+    layer.stroke({color, width, alpha});
+  }
+  function electricCorona(g,x,y,rx,ry,count,age,alpha,color,core) {
+    for (let j=0;j<count;j++) {
+      const a=j*TAU/count+Math.sin(j*1.7)*0.17, dx=Math.cos(a)*rx,dy=Math.sin(a)*ry;
+      const phase=j*2.1+Math.floor(age*18);
+      electricBranch(g,x+dx*0.20,y+dy*0.20,x+dx,y+dy,phase,6,color,5,alpha);
+      electricBranch(g,x+dx*0.20,y+dy*0.20,x+dx,y+dy,phase,6,core,2.0,alpha);
+      electricBranch(g,x+dx*0.54,y+dy*0.54,x+dx*0.82-dy*0.21,y+dy*0.82+dx*0.21,phase+2,4,color,2.2,alpha);
+    }
+  }
+  function electricOrb(g, x, y, floor, radius, gold, age, alpha) {
+    const outer = gold ? 0xe0a525 : 0x3376ba, inner = gold ? 0xffdc46 : 0x76c9ff;
+    g.under.ellipse(x, floor, radius*0.79, radius*0.23).fill({color:0x3b405b,alpha:alpha*0.30});
+    g.top.ellipse(x, y, radius, radius*0.94).fill({color:outer,alpha});
+    g.top.ellipse(x-radius*0.15, y-radius*0.18, radius*0.75, radius*0.67).fill({color:inner,alpha});
+    g.top.ellipse(x-radius*0.21, y-radius*0.19, radius*0.42, radius*0.40).fill({color:0xffef8e,alpha});
+    for (let j=0;j<6;j++) {
+      const a = age*5+j*TAU/6, end = a+0.72;
+      electricBranch(g.top, x+Math.cos(a)*radius*0.85, y+Math.sin(a)*radius*0.84,
+        x+Math.cos(end)*radius*1.25, y+Math.sin(end)*radius*1.20,
+        j+age*25, radius*0.19, gold ? 0xffffbd : 0xc7efff, 2.2, alpha);
+    }
+  }
+  const electricPerformances = {
+    spark: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.(); if(!at)return;
+          const bx=at.waistX??at.x,by=at.waistY??at.y;
+          const swell=Math.sin(t*Math.PI*0.6);
+          g.add.ellipse(bx,by,15+24*swell,13+23*swell).fill({color:0xd2ef43,alpha:0.29*swell});
+          electricCorona(g.top,bx,by,18+15*t,16+15*t,5,h.age,0.75*t,0xd1e936,0xffffa6);
+          for(let j=0;j<5;j++){
+            const a=j*TAU/5+t*3,r=18+6*t, x=(at.waistX??at.x),y=(at.waistY??at.y);
+            electricBranch(g.top,x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a+0.8)*r,y+Math.sin(a+0.8)*r,
+              h.age*29+j,4,0xe8ed5a,2,t);
+          }
+        });
+      },
+      release({follow}) {
+        const cells=[];
+        live(1.10,(h,t,dt,g)=>{
+          const at=follow?.(),last=cells.at(-1);
+          if(at && h.age < 0.53 && (!last || Math.hypot(at.x-last.x,at.footY-last.y)>6))
+            cells.push({x:at.x,y:at.footY,born:h.age});
+          if(at && h.age<0.30 && cells.length>1){
+            const bx=at.waistX??at.x,by=at.waistY??at.y;
+            g.add.ellipse(bx,by,27,17).fill({color:0xdeff3f,alpha:0.30});
+            electricCorona(g.top,bx,by,26,18,5,h.age,0.88,0xe1ed36,0xffffab);
+          }
+          for(let i=1;i<cells.length;i++){
+            const prev=cells[i-1],p=cells[i],age=h.age-p.born;
+            if(age>0.54)continue;
+            const a=1-age/0.54;
+            g.under.moveTo(prev.x,prev.y-2).lineTo(p.x,p.y-2).stroke({color:0xacc629,width:6,alpha:a*0.78});
+            g.top.moveTo(prev.x,prev.y-10).lineTo(p.x,p.y-10).stroke({color:0xfff88b,width:2.4,alpha:a});
+          }
+        });
+        return true;
+      },
+      hit({x,y,groundY,follow}) {
+        live(0.63,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y},radius=19+25*Math.sin(Math.min(1,t*1.4)*Math.PI/2);
+          electricCorona(g.top,at.x,at.y,radius,radius*0.90,8,h.age,clamp((1-t)*2,0,1),0xe1e534,0xfeffa6);
+        });
+        live(5.8,(h,t,dt,g)=>{
+          if(h.age<0.74){
+            const p=h.age/0.74,r=23+p*72, vertices=[];
+            for(let j=0;j<8;j++)vertices.push(x+Math.cos(j*TAU/8)*r,groundY+Math.sin(j*TAU/8)*r*0.41);
+            g.under.poly(vertices).stroke({color:0xf5fa61,width:6*(1-p)+1.5,alpha:Math.min(1,(1-p)*2)});
+          }
+          for(let j=0;j<7;j++){
+            const a=j*2.4;
+            electricBranch(g.under,x-7,groundY,x-7+Math.cos(a)*(14+j),groundY+Math.sin(a)*9,
+              j,2,0x443b3f,1.6,Math.min(0.8,(1-t)*5));
+          }
+        });
+      }
+    },
+    electroBall: {
+      cast({windup,follow,angle}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();
+          if (!at) return;
+          const size=(at.gold?28:23)*(0.17+0.83*Math.min(1,t*1.25));
+          const send=clamp((t-0.82)/0.18,0,1);
+          electricOrb(g, (at.waistX??at.x)+Math.cos(angle)*(-28+50*send),
+            (at.waistY??at.y)-32+13*send,at.footY,size,at.gold,h.age,Math.min(1,t*9));
+        });
+      },
+      projectile({follow,life}) {
+        live(life,(h,t,dt,g)=>{
+          const at=follow?.(); if(!at){h.age=h.life;return;}
+          const r=at.gold?28:23, dx=Math.cos(at.angle),dy=Math.sin(at.angle);
+          for(let j=-1;j<=1;j++){
+            const x=at.x-dx*(38-7*Math.abs(j)),y=at.y-15-dy*30+j*8;
+            electricBranch(g.top,x,y,at.x-dx*6,at.y-15+j*5,h.age*31+j,3,at.gold?0xffda48:0x70bffa,4,0.83);
+          }
+          electricOrb(g,at.x,at.y-15,at.footY,r,at.gold,h.age,1);
+        });
+      },
+      hit({x,y,groundY,follow}) {
+        const gold=Boolean(follow?.()?.gold), rim=gold?0xffbf38:0x459eec, core=gold?0xfff4a4:0xd5f8ff;
+        live(0.61,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y,footY:groundY},rise=Math.min(1,h.age/0.12);
+          const r=(gold?50:42)*(0.42+0.58*rise),alpha=clamp((0.61-h.age)/0.24,0,1);
+          electricCorona(g.top,at.x,at.y,r,r*0.95,9,h.age,alpha,rim,core);
+          if(h.age<0.34)electricOrb(g,at.x-7,at.y+5,at.footY,r*(0.37-0.19*t),gold,h.age,alpha);
+          g.under.ellipse(at.x,at.footY,19+t*70,6+t*24).stroke({color:rim,width:4*(1-t)+1.5,alpha});
+        });
+        live(3.5,(h,t,dt,g)=>{
+          if (h.age<1.2) for(let j=0;j<7;j++) {
+            const a=j*TAU/7,hue=h.age<0.25?0xffec8c:0x76baf3;
+            electricBranch(g.under,x,groundY,x+Math.cos(a)*(18+j),groundY+Math.sin(a)*9,
+              j+Math.floor(h.age*16),3,hue,2.1,1-h.age/1.2);
+          }
+          g.under.ellipse(x+4,groundY,5,2.4).fill({color:0x483f43,alpha:Math.min(0.80,(1-t)*5)});
+        });
+      }
+    },
+    shockWave: {
+      cast({follow, angle, windup}) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          const shoulder = -17 + 31 * clamp((t-0.64)/0.36,0,1);
+          const x = (at.waistX ?? at.x) + Math.cos(angle)*shoulder, y = (at.waistY ?? at.y) - 8;
+          electricBranch(g.top,x,y,x+Math.cos(angle)*8,y-4,t*12,3,0xffed86,2.5,t);
+        });
+      },
+      hit({x, y, caster}) {
+        const at = caster?.();
+        if (!at) return;
+        const dx = x-at.x, dy = y-(at.waistY ?? at.y), len = Math.hypot(dx,dy) || 1;
+        const sx = (at.waistX ?? at.x)+dx/len*19, sy = (at.waistY ?? at.y)+dy/len*19-4;
+        live(0.27,(h,t,dt,g) => {
+          const fade = clamp((1-t)/0.35,0,1), phase = Math.floor(h.age*40);
+          const ex=x,ey=y;
+          electricCorona(g.top,ex,ey,26+5*Math.sin(t*Math.PI),30,7,h.age,fade,0xffda56,0xffffe1);
+          for (const side of [-1,1]) {
+            const bend=5+7*Math.sin(h.age*42);
+            const mx=(sx+x)*0.5-dy/len*side*bend,my=(sy+y)*0.5+dx/len*side*bend;
+            for (const [color,width] of [[0xcf9a22,10],[0xffe779,7],[0xffffe8,3.6]]) {
+              electricBranch(g.top,sx,sy,mx,my,phase,7,color,width,fade);
+              electricBranch(g.top,mx,my,x,y,phase+1,6,color,width,fade);
+            }
+          }
+        });
+      }
+    },
+    thunder: {
+      cast({follow, windup, angle}) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = (at.waistX ?? at.x) + Math.cos(angle) * 14, y = (at.waistY ?? at.y) - 15;
+          electricBranch(g.top, x, y, x + 8, y - 14, h.age * 45, 4, 0xffef8a, 2.2, Math.min(1,t*6));
+        });
+      },
+      release({foe, follow}) {
+        // The placement callback supplies the real fixed zone. The cast release has a moving body follower.
+        if (follow) return true;
+        const at = foe?.();
+        if (!at) return true;
+        const x = at.x, ground = at.footY, top = ground - 145;
+        live(1.20, (h,t,dt,g) => {
+          const age = h.age, opacity = clamp(age / 0.16, 0, 1) * clamp((0.94-age) / 0.18, 0, 1);
+          for (let j = 0; j < 8; j++) {
+            const cx = x + (j - 3.5) * 14, cy = top - 11 * Math.sin((j + 0.3) * Math.PI / 8);
+            g.top.ellipse(cx,cy,22+4*Math.cos(j),13+(j%3)*2).fill({color:j%3 ? 0x493c5a : 0x342d48, alpha:opacity});
+            g.top.ellipse(cx-2,cy-4,13,5).fill({color:0x715b7c,alpha:opacity*0.68});
+          }
+          if(age<0.55){
+            const pulse=(0.5+0.5*Math.sin(age*34))*clamp(age/0.42,0,1);
+            g.add.ellipse(x,top,31,10).fill({color:0xffdfae,alpha:0.31*pulse});
+            electricBranch(g.top,x-17,top+3,x+19,top-4,age*37,4,0xffedaf,3,0.85*pulse);
+          }
+          if (age < 0.55) {
+            const side = Math.floor(age * 12) % 3 - 1;
+            electricBranch(g.top, x + side*11, top+2, x+side*20, top+22, age*72,5,0xffe787,2.3,opacity);
+            return;
+          }
+          const p = clamp((age-0.55)/0.59,0,1), alpha = clamp((1-p)*1.7,0,1);
+          const flare=clamp((0.49-(age-0.55))/0.23,0,1);
+          const wide=0.72+0.46*flare;
+          // Broad illuminated sides taper into the forked channel and reveal the ground on the way out.
+          for(const side of [-1,1]) {
+            const wing=[x+side*5,top+1,x+side*21,top+40,x+side*10,ground-66,x+side*47,ground-12,
+              x+side*59,ground+2,x+side*19,ground-3,x,ground-55,x+side*8,top+38];
+            g.top.poly(wing).fill({color:0xffefab,alpha:0.77*flare});
+            g.add.ellipse(x+side*12,ground-48,31,58).fill({color:0xffe699,alpha:0.28*flare});
+          }
+          for(const side of [-1,1])electricBranch(g.top,x+side*5,top+6,x+side*24,ground-1,1.4+side,14,0xffdc5c,5,flare);
+          electricCorona(g.top,x,ground-23,50,42,9,h.age,flare,0xffdd64,0xffffdd);
+          for (const [width,color] of [[25*wide,0xb9a6c8],[19*wide,0xffda4b],[12*wide,0xffffd2],[6*wide,0xffffff]]) {
+            electricBranch(g.top,x,top+4,x,ground-3,1.3,19,color,width,alpha);
+          }
+          electricBranch(g.top,x-8,(top+ground)*0.5,x-22,ground-13,2.7,7,0xffe779,2.4,alpha);
+          g.under.ellipse(x,ground,28+p*68,9+p*25).stroke({color:0xf9d93d,width:4.5-2*p,alpha});
+        });
+        live(8.8, (h,t,dt,g) => {
+          if (h.age < 0.56) return;
+          const alpha = Math.min(0.91,(1-t)*8);
+          g.under.poly([x-32,ground+6,x-24,ground-1,x-6,ground-6,x+4,ground-5,x-7,ground+1,x-17,ground+5])
+            .fill({color:0x30262b,alpha});
+        });
+        return true;
+      }
+    },
+    discharge: {
+      cast({follow, windup}) {
+        live(windup, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+          const r = t < 0.73 ? 12 + 25 * t / 0.73 : 37 - (t - 0.73) / 0.27 * 30;
+          for (let j = 0; j < 7; j++) {
+            const a = j * TAU / 7 + h.age * 3;
+            electricBranch(g.top, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.72,
+              x + Math.cos(a + 0.62) * r, y + Math.sin(a + 0.62) * r * 0.72,
+              h.age * 24 + j, 3, t < 0.82 ? 0xffef7a : 0x926b32, 2.5, 0.94);
+          }
+        });
+      },
+      release({follow}) {
+        const at = follow?.();
+        if (!at) return;
+        const x = at.x, y = at.footY;
+        live(0.46, (h, t, dt, g) => {
+          for (let j = 0; j < 10; j++) {
+            const a = j * TAU / 10 + 0.14 * Math.cos(j * 4), r = (93 + (j % 4) * 11) * Math.min(1, 0.16 + t * 7);
+            const dx = Math.cos(a) * r, dy = Math.sin(a) * r * 0.49;
+            const color = t < 0.5 ? 0xffdd36 : 0xf18a25, alpha = Math.min(1, (1 - t) * 3);
+            electricBranch(g.top, x, y - 18, x + dx, y + dy, j + Math.floor(h.age * 24), 8, color, 4.5, alpha);
+            electricBranch(g.top, x + dx * 0.44, y - 10 + dy * 0.44, x + dx * 0.83 - dy * 0.33,
+              y + dy * 0.88 + dx * 0.10, j, 4, color, 2.4, alpha);
+          }
+        });
+        live(5.8, (h, t, dt, g) => {
+          if (h.age < 0.25) return;
+          if (h.age < 1.15) for (let j = 0; j < 10; j++) {
+            const a = j * TAU / 10 + 0.14 * Math.cos(j * 4), r = 93 + (j % 4) * 11;
+            electricBranch(g.under, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.49, j, 5,
+              0x394454, 1.9, Math.min(0.7, 1.15 - h.age));
+          }
+          const alpha = Math.min(0.68, (1 - t) * 8);
+          g.under.ellipse(x, y, 10, 4).fill({color: 0x4e4141, alpha});
+          for (let j = 0; j < 7; j++) g.under.ellipse(x + Math.cos(j * 2.4) * (14 + j * 2),
+            y + Math.sin(j * 2.4) * 11, 2.2, 1.4).fill({color: 0x41404a, alpha});
+        });
+        return true;
+      },
+      hit({x, y, caster}) {
+        const at = caster?.();
+        if (!at) return;
+        live(0.31, (h, t, dt, g) => {
+          const sx = at.waistX ?? at.x, sy = at.waistY ?? at.y;
+          const phase = Math.floor(h.age * 26);
+          electricBranch(g.top, sx, sy, x, y, phase, 13, 0xf4b023, 7, 1 - t);
+          electricBranch(g.top, sx, sy, x, y, phase, 13, 0xffffbb, 2.5, 1 - t);
+        });
+      }
+    },
+    magnetRise: {
+      cast({follow, windup}) {
+        live(windup, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          for (const side of [-1, 1]) {
+            const x = at.x + side * 10, y = at.footY;
+            const flicker = Math.sin(h.age * 46);
+            g.top.moveTo(x, y - 2).lineTo(x + side * 8, y - 5)
+              .lineTo(x + side * 4, y - 8 + flicker * 3).lineTo(x + side * 10, y - 12)
+              .stroke({color: 0xffe58a, width: 2, alpha: 0.45 + t * 0.5});
+          }
+        });
+      },
+      release({follow}) {
+        live(0.50, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) return;
+          const alpha = Math.sin(Math.PI * t);
+          for (const side of [-1, 1]) {
+            const x = (at.waistX ?? at.x) + side * 18;
+            const y = (at.waistY ?? at.y) - 7 - t * 5;
+            const color = side < 0 ? 0xfc5d5a : 0x58acff;
+            g.top.moveTo(x - 3, y + 3).lineTo(x, y - 5).lineTo(x + 3, y - 2)
+              .stroke({color, width: 3.5, alpha});
+            g.add.ellipse(x, y, 6, 8).fill({color, alpha: 0.24 * alpha});
+          }
+        });
+        return true;
+      }
+    }
+  };
+  const icePerformances = {
+    tripleAxel: {
+      cast({follow, windup}) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          g.under.ellipse(at.x, at.footY, 14+11*t, 4+3*t).stroke({color:0xbce5f3,width:2,alpha:0.85*t});
+          star(g.top, at.x+8, at.footY-3, 8*t, t);
+        });
+      },
+      release({follow, angle}) {
+        const at = follow?.();
+        if (!at) return;
+        const start = {x:at.x, y:at.footY}, c = Math.cos(angle), s = Math.sin(angle);
+        let end = start, blade = null;
+        live(2.62, (h,t,dt,g) => {
+          const cur = follow?.();
+          if (cur && !cur.axelIndex && !cur.axelPending && h.age < 0.30) end = {x:cur.x, y:cur.footY};
+          const dx = end.x - start.x, dy = end.y - start.y, alpha = Math.min(1,(1-t)*4);
+          g.under.moveTo(start.x,start.y)
+            .quadraticCurveTo(start.x+dx*0.52-s*33,start.y+dy*0.52+c*33,end.x,end.y)
+            .stroke({color:0xa7d8e7,width:3,alpha:0.82*alpha});
+          if (dx*dx + dy*dy > 900 && alpha > 0.08) {
+            g.under.moveTo(start.x,start.y+2)
+              .quadraticCurveTo(start.x+dx*0.58-s*39,start.y+dy*0.58+c*39,end.x,end.y+1)
+              .stroke({color:0x6594ac,width:1.6,alpha:0.65*alpha});
+          }
+          if (cur?.axelLift > 4) {
+            const x = cur.waistX ?? cur.x, y = cur.waistY ?? cur.y;
+            for (let j=0; j<2; j++) {
+              const points = [];
+              for (let k=0; k<=12; k++) {
+                const a = h.age*18 + k*0.27 + j*Math.PI;
+                points.push(x+Math.cos(a)*29, y+Math.sin(a)*10-k*0.7);
+              }
+              g.top.poly(points,false).stroke({color:j?0xc8f0ff:0x528db7,width:j?2.6:4,alpha:0.91});
+            }
+          }
+          if (cur?.axelAim && cur.axelLeft < 0.18) {
+            const last = cur.axelIndex === 2, direction = cur.facing >= 0 ? 1 : -1;
+            blade = {x:cur.axelAim.aimX-direction*(last?24:15), y:cur.axelAim.aimY,
+              direction, size:last?96:61, sweep:clamp(0.1+(0.18-cur.axelLeft)/0.15,0.1,1), at:h.age};
+          }
+          if (blade) {
+            const fade = clamp(1 - Math.max(0,h.age-blade.at-0.10)/0.21,0,1);
+            if (fade>0) axelBlade(g.top, blade.x, blade.y, blade.direction, blade.size, blade.sweep, fade);
+          }
+        });
+      },
+      hit({x,y,groundY,angle,follow,hitIndex=0,final=false}) {
+        const radius = final ? 58 : hitIndex === 1 ? 38 : 20;
+        const duration = final ? 0.59 : hitIndex === 1 ? 0.35 : 0.22;
+        live(duration,(h,t,dt,g) => {
+          const target = follow?.() ?? {x,y};
+          const grow = clamp(h.age/(final?0.25:0.075),0,1);
+          const fade = clamp((1-t)/(final?0.36:0.42),0,1);
+          axelSpark(g.top, target.x, target.y, radius*(0.15+0.85*grow)*Math.sqrt(fade), fade);
+          if (hitIndex === 0) axelBlade(g.top, x-Math.cos(angle)*11, groundY, Math.cos(angle)<0?-1:1, 34, 1, fade);
+          iceMist(g.under,x+Math.cos(angle)*8,groundY+2,12+11*t,0.24*fade);
+        });
+        if (!final) return;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const spikes = [[-43,-9,13,63,-18],[-31,8,11,78,-13],[-17,-12,17,48,-16],
+          [-4,6,12,88,-7],[11,-11,14,65,8],[25,6,13,81,20],[39,-7,11,59,24],[50,6,9,42,27]];
+        live(1.42,(h,t,dt,g) => {
+          if (h.age < 0.17) return;
+          const surface = clamp((h.age-0.17)/0.15,0,1);
+          const fade = clamp((1-t)/0.22,0,1);
+          g.under.ellipse(x+c*7,groundY+s*7,65*surface,19*surface)
+            .fill({color:0x78aecb,alpha:0.60*fade}).stroke({color:0xc3ebff,width:2,alpha:0.77*fade});
+          for (const [d,offset,w,height,lean] of spikes) {
+            const rise = clamp((h.age-0.20-Math.abs(d)*0.0014)/0.18,0,1);
+            if (rise > 0) iceShard(g.top,x+c*d-s*offset,groundY+s*d+c*offset*0.65,w*rise,height*rise*(0.85+0.15*fade),lean*c*rise,fade);
+          }
+        });
+      }
+    },
+    iceFang: {
+      cast({ follow, angle, windup }) {
+        live(windup, (h,t,dt,g) => {
+          const at = follow?.();
+          if (!at) return;
+          const c = Math.cos(angle), x = at.waistX ?? at.x, y = at.waistY ?? at.y;
+          g.top.moveTo(x-c*28,y+7).quadraticCurveTo(x-c*22,y-24,x+c*4,y-21)
+            .stroke({color:0xa6ecff,width:2.5,alpha:t});
+        });
+      },
+      release({follow,foe}) {
+        live(0.68,(h,t,dt,g)=>{
+          const at=follow?.(), target=foe?.();
+          if(!at||!target||Math.hypot(at.x-target.x,at.y-target.y)>113)return;
+          h.reachedAt??=h.age;
+          const p=clamp((h.age-h.reachedAt)/0.22,0,1), opening=22-17*p;
+          if(p>=1)return;
+          for(const side of [-1,1]){
+            const y=target.y+side*opening;
+            g.top.moveTo(target.x-22,y).quadraticCurveTo(target.x,y+side*4,target.x+22,y)
+              .stroke({color:0x82d9ff,width:4,alpha:0.96});
+            for(let j=0;j<4;j++){
+              const x=target.x-16+j*10;
+              g.top.poly([x-4,y,x+4,y,x+1,y-side*(8+j%2*3)]).fill(0xe9fcff).stroke({color:0x548fc1,width:1.2});
+            }
+          }
+        });
+      },
+      hit({x,y,follow}) {
+        live(0.53,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y};
+          if(h.age<0.20) {
+            const k=h.age/0.20;
+            for(const side of [-1,1]) {
+              const edge=at.y+side*(9+6*k);
+              g.top.moveTo(at.x-28,edge).lineTo(at.x+26,edge).stroke({color:0x65bced,width:4,alpha:1-k});
+              for(let j=0;j<4;j++) {
+                const tx=at.x-20+j*13;
+                g.top.poly([tx-5,edge,tx+6,edge,tx,edge-side*13]).fill({color:0xe4faff,alpha:1-k});
+              }
+            }
+            star(g.top,at.x,at.y,49*(1-k),0.97);
+          }
+          for(let j=0;j<7;j++){
+            const a=j*TAU/7;
+            iceShard(g.top,at.x+Math.cos(a)*(16+8*t),at.y+Math.sin(a)*22,6,20+5*(j%3),Math.cos(a)*14,1-t*t);
+          }
+        });
+      }
+    },
+    icePunch: {
+      cast({follow,angle,windup}) {
+        live(windup+0.45,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const c=Math.cos(angle),s=Math.sin(angle),u=Math.min(1,h.age/windup);
+          const x=(at.waistX??at.x)+c*(18+u*16), y=(at.waistY??at.y)+s*17-8;
+          if (h.age<windup) {
+            g.add.ellipse(x,y,18+10*u,12+7*u).fill({color:0x87dfff,alpha:0.25*u});
+            star(g.top,x,y,12+10*u,0.95*u);
+          }
+          for(let j=-2;j<=2;j++){
+            const a=angle+j*0.28, dx=Math.cos(a),dy=Math.sin(a),r=11+21*u;
+            g.top.poly([x-dy*5,y+dx*5,x+dx*r,y+dy*r,x+dy*5,y-dx*5])
+              .fill({color:j%2?0xa0e1ff:0xd3f7ff,alpha:0.93}).stroke({color:0x5285b4,width:1.3});
+          }
+        });
+      },
+      release({follow}) {
+        let prev=null;const samples=[];
+        live(3.15,(h,t,dt,g)=>{
+          const at=follow?.();
+          if(at&&h.age<0.47&&(!prev||Math.hypot(prev.x-at.x,prev.y-at.footY)>12)){
+            prev={x:at.x,y:at.footY};samples.push(prev);
+          }
+          const a=Math.min(1,(1-t)*7);
+          for(const [i,p] of samples.entries()){
+            g.under.ellipse(p.x,p.y+2,17,6).fill({color:i%3?0x74b4d5:0x578bb7,alpha:a*0.77});
+            g.under.moveTo(p.x-10,p.y+2).lineTo(p.x-1,p.y-3).lineTo(p.x+10,p.y-1)
+              .stroke({color:0xc6f4ff,width:1.8,alpha:a*0.80});
+          }
+        });
+      },
+      hit({x,y,groundY}) {
+        live(0.46,(h,t,dt,g)=>{
+          for(let j=0;j<11;j++){
+            const a=j*2.4,r=(13+j%3*6)*t;
+            iceShard(g.top,x+Math.cos(a)*r,y+Math.sin(a)*r+10*t*t,4,9+j%7,Math.cos(a)*8,1-t);
+          }
+          star(g.add,x,y,29*(1-t),1-t);
+        });
+        live(3.05,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*5);
+          for(let j=0;j<8;j++){
+            const a=j*2.4,flight=Math.min(1,h.age/(0.25+j%4*0.065));
+            const cx=x+Math.cos(a)*(12+29*flight), cy=groundY+Math.sin(a)*(5+11*flight);
+            iceShard(flight<1?g.top:g.under,cx,cy-Math.sin(flight*Math.PI)*(15+j%3*11),
+              6+j%4,11+j%3*4,Math.cos(a)*6,0.90*fade);
+          }
+        });
+      }
+    },
+    iceShardShot: {
+      cast({follow,angle,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=at.waistX??at.x, y=(at.waistY??at.y)-43;
+          const turn=Math.max(0,(t-0.64)/0.36);
+          const direction=-Math.PI/2+Math.atan2(Math.sin(angle+Math.PI/2),Math.cos(angle+Math.PI/2))*turn;
+          iceDart(g.top,x+Math.cos(angle)*turn*10,y,direction,20+13*t,9+3*t,Math.min(1,t*7));
+        });
+      },
+      projectile({follow,angle,life=0.75}) {
+        live(life,(h,t,dt,g)=>{
+          const at=follow?.();if(!at){h.age=h.life;return;}
+          const fraction=Math.min(1,h.age/0.24);
+          const x=at.x,y=at.y-42*(1-fraction*fraction);
+          const a=angle+(Math.cos(angle)<0?-1:1)*fraction*0.28, c=Math.cos(a),s=Math.sin(a);
+          g.top.moveTo(x-c*79,y-s*79).lineTo(x,y).stroke({color:0xd9faff,width:4,alpha:0.85});
+          iceDart(g.top,x,y,a,34,11,1);
+        });
+      },
+      hit({x,y,groundY,follow}) {
+        live(0.77,(h,t,dt,g)=>{
+          const at=follow?.()??{x,y};
+          if(h.age<0.29){
+            const u=h.age/0.29;
+            for(let i=0;i<9;i++){
+              const a=i*TAU/9, r=(39+i%3*7)*(0.60+0.4*Math.sin(u*Math.PI));
+              const c=Math.cos(a),s=Math.sin(a),w=6.5*(1-u)+1;
+              g.top.poly([x-s*w,y+c*w,x+c*r,y+s*r,x+s*w,y-c*w]).fill({color:0xd3f5ff,alpha:1-u})
+                .stroke({color:0x438dc5,width:1.8,alpha:1-u});
+            }
+            g.under.ellipse(x,groundY,29+53*u,10+15*u).stroke({color:0x82ccff,width:5-3*u,alpha:1-u});
+            g.under.ellipse(x,groundY,26+51*u,8+15*u).stroke({color:0xe6fcff,width:2,alpha:1-u});
+          }
+          iceShard(g.top,at.x-10,at.y-13,9,21,-6,1-t*t);
+        });
+      }
+    },
+    iceSpinner: {
+      cast({follow,windup}) {
+        const at=follow?.();if(!at)return;
+        live(windup+0.23,(h,t,dt,g)=>{
+          const fade=Math.min(1,h.age*12,(1-t)*5);
+          g.under.ellipse(at.x,at.footY,25+7*t,8+2*t).stroke({color:0xe4fbff,width:2+5*Math.sin(t*Math.PI),alpha:fade});
+        });
+      },
+      release({follow}) {
+        const cells=[];let prev=null;
+        live(0.85,(h,t,dt,g)=>{
+          const at=follow?.();
+          if(at&&h.age<0.41&&(!prev||Math.hypot(at.x-prev.x,at.footY-prev.y)>9)){
+            prev={x:at.x,y:at.footY,born:h.age};cells.push(prev);
+          }
+          for(const [j,cell] of cells.entries()){
+            const age=h.age-cell.born;
+            if(age>0.32)continue;
+            g.under.ellipse(cell.x,cell.y+(j%3-1)*4,2.8,1.8).fill({color:0xe8fbff,alpha:1-age/0.32});
+          }
+        });
+      },
+      hit({x,y,groundY,caster}) {
+        const at=caster?.()??{x,footY:groundY};
+        live(0.55,(h,t,dt,g)=>{
+          if(t<0.48)for(let j=0;j<11;j++){
+            const a=j*TAU/11,r=(35+17*t);
+            g.top.moveTo(x+Math.cos(a)*r*0.37,y+Math.sin(a)*r*0.37)
+              .lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r).stroke({color:0xebfcff,width:3,alpha:1-t});
+          }
+          for(const mult of [0.55,1])g.under.ellipse(at.x,at.footY,(31+t*45)*mult,(11+t*16)*mult)
+            .stroke({color:0xf0fbff,width:3-t,alpha:1-t});
+        });
+      }
+    },
+    icicleCrash: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=at.x,y=at.waistY??at.y,alpha=Math.min(1,t*9,(1-t)*6);
+          for(const [w,c] of [[20,0x376d9d],[14,0x75c9ff],[5,0xe1faff]]){
+            g.top.moveTo(x,y).lineTo(x,y-680).stroke({width:w,color:c,alpha});
+          }
+          g.under.ellipse(x,at.footY,31,10).stroke({color:0xd9eef2,width:2,alpha});
+        });
+      },
+      release({foe}) {
+        const at=foe?.();if(!at)return;
+        const x=at.x, y=at.footY??at.y;
+        live(1.65,(h,t,dt,g)=>{
+          for(const [idx,drop] of [0.22,0.52,0.93].entries()){
+            const dx=[-21,23,0][idx], height=idx===2?63:39, w=idx===2?17:10;
+            const u=clamp((h.age-drop)/0.14,0,1),landed=u>=1,fade=clamp((1.48-h.age)/0.13,0,1);
+            if(!fade)continue;
+            const tip=y-143+(143+idx%2*4)*u*u;
+            const hgt=landed?height*0.60:height;
+            g.top.poly([x+dx,tip,x+dx-w,tip-hgt*0.8,x+dx-w*0.55,tip-hgt,x+dx,tip-hgt*0.88,x+dx+w*0.6,tip-hgt,x+dx+w,tip-hgt*0.78])
+              .fill({color:0x8acef3,alpha:fade}).stroke({color:0x477da6,width:2,alpha:fade});
+            g.top.poly([x+dx,tip,x+dx-2,tip-hgt*0.75,x+dx+w*0.6,tip-hgt]).fill({color:0xe2f6ff,alpha:fade});
+          }
+        });
+      },
+      hit({x,y,groundY,hitIndex=0,final=false}) {
+        live(final?0.70:0.26,(h,t,dt,g)=>{
+          for(let j=0;j<(final?13:7);j++){
+            const a=j*2.4,spread=(final?40:20)*(1-t);
+            g.top.moveTo(x,y).lineTo(x+Math.cos(a)*spread,y+Math.sin(a)*spread)
+              .stroke({color:j%2?0xe8fbff:0x80c8f1,width:1+4*(1-t),alpha:1-t});
+          }
+          if(final){
+            for(let j=0;j<2;j++)g.under.ellipse(x,groundY,(28+55*t)*(1-j*0.26),(10+16*t)*(1-j*0.26)).stroke({color:0xc9effb,width:2.5,alpha:1-t});
+            for(let j=0;j<16;j++){
+              const a=j*2.4,r=(19+j%4*8)*t;
+              iceShard(g.top,x+Math.cos(a)*r,groundY-50*Math.sin(t*Math.PI)+Math.sin(a)*r*0.4,3+j%3,6+j%5,-2,1-t);
+            }
+          }
+        });
+        if(final)live(3.7,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*8);
+          g.under.ellipse(x,groundY+2,51,16).fill({color:0x84bed5,alpha:0.50*fade});
+          for(let j=0;j<9;j++)iceShard(g.under,x+Math.cos(j*2.4)*(18+3*j),groundY+Math.sin(j*2.4)*12,5,7+j%5,j%3-1,fade*0.86);
+        });
+      }
+    },
+    icyWind: {
+      cast({follow,angle,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const c=Math.cos(angle),s=Math.sin(angle);
+          const x=(at.waistX??at.x)+c*32,y=(at.waistY??at.y)+s*20-8;
+          g.add.ellipse(x,y,13+t*10,8+t*6).fill({color:0xa1ecff,alpha:0.24*t});
+          for(let i=0;i<7;i++){
+            const a=i*TAU/7+h.age*8,r=4+17*(1-t);
+            star(g.top,x+r*Math.cos(a),y+r*Math.sin(a)*0.75,3+3*t,0.92);
+          }
+          star(g.top,x,y,6+11*t,0.96);
+        });
+      },
+      release({follow,foe,angle}) {
+        const start=follow?.(), target=foe?.();if(!start||!target)return;
+        const c=Math.cos(angle),s=Math.sin(angle);
+        const reach=Math.min(485,Math.hypot(target.x-start.x,target.y-start.y)+78);
+        live(1.04,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const x=(at.waistX??at.x)+c*32,y=(at.waistY??at.y)+s*20-8;
+          const fade=Math.min(1,h.age*24,(1-t)*6),span=Math.min(reach,h.age*PB_MOVE_TUNING["pb-149"].windCone);
+          for (let j=1;j<=6;j++) {
+            const u=(j+(h.age*5)%1)/7, along=span*u, drift=Math.sin(j*2.4-h.age*8)*u*27;
+            g.add.ellipse(x+c*along-s*drift,y+s*along+c*drift*0.6,10+u*24,4+u*9)
+              .fill({color:0xa7e2f3,alpha:(0.18+u*0.08)*fade});
+          }
+          star(g.add,x,y,10,0.46*fade);
+          for(let j=0;j<13;j++){
+            const side=(j-6)/6,pts=[];
+            for(let k=0;k<=10;k++){
+              const u=k/10,r=u*span,bend=u*(side*82+Math.sin(u*13-h.age*13+j*0.79)*18);
+              pts.push(x+c*r-s*bend,y+s*r+c*bend*0.67+u*u*5);
+            }
+            g.top.poly(pts,false).stroke({color:j%3?0xd3eff8:0x66aac5,width:3+(j%3)*1.25,alpha:fade*(0.55+0.14*(j%3))});
+            const u=(h.age*1.8+j*0.21)%1,bend=u*side*78;
+            const bx=x+c*u*span-s*bend, by=y+s*u*span+c*bend*0.67;
+            iceDart(g.top,bx,by,angle+side*0.32,3+j%4,2+j%2,0.93*fade);
+          }
+        });
+        live(2.7,(h,t,dt,g)=>{
+          for(let j=-2;j<=2;j++){
+            const ax=start.x+c*61-s*j*5,ay=start.footY+s*61+c*j*3;
+            const fade=Math.min(1,(1-t)*4)*0.84;
+            for(let k=1;k<=5;k++){
+              const u=k/6,d=(reach-52)*u,side=(j*5+Math.sin(k*2.4+j)*11)*u;
+              if(61+d>32+h.age*PB_MOVE_TUNING["pb-149"].windCone)continue;
+              const cx=ax+c*d-s*side,cy=ay+s*d+c*side;
+              const bend=Math.sin(k*3.1+j)*10;
+              g.under.moveTo(cx-c*(18+3*k)-s*bend,cy-s*(18+3*k)+c*bend*0.6).lineTo(cx,cy)
+                .lineTo(cx+c*(9+2*k)-s*(j*5+bend),cy+s*(9+2*k)+c*(j*4+bend))
+                .stroke({color:0xc2e8f3,width:2.1,alpha:fade});
+              if ((k+j)%3===0) iceShard(g.under,cx,cy,4,5,2,fade);
+            }
+          }
+        });
+      },
+      hit({x,groundY}) {
+        live(3.55,(h,t,dt,g)=>{
+          const fade=Math.min(1,(1-t)*6);
+          for(let j=0;j<8;j++){const a=j*TAU/8;iceShard(g.under,x+Math.cos(a)*27,groundY+Math.sin(a)*10,3.5,4+j%4,2,0.8*fade);}
+        });
+      }
+    },
+    auroraVeil: {
+      release({follow}) {
+        live(0.88,(h,t,dt,g)=>{
+          const at=follow?.(); if(!at)return;
+          const colors=[0xc27aff,0x6fdbff,0x89f4a6];
+          const rise=Math.min(1,t/0.32), close=Math.max(0,(t-0.34)/0.66);
+          for(let i=0;i<3;i++){
+            const y=at.footY-4-(37+i*21)*rise*(1-close*close), r=32+54*rise*(1-close);
+            for(let half=0;half<2;half++){
+              const layer=half?g.under:g.top, pts=[];
+              for(let edge=0;edge<2;edge++)for(let j=0;j<=12;j++){
+                const u=(edge?12-j:j)/12, a=(half+u)*Math.PI;
+                const curl=a+t*4.5+i*0.82;
+                pts.push(at.x+r*Math.cos(a),y+12*Math.sin(a)+(19-7*close)*Math.sin(curl)+edge*(5+7*Math.sin(t*Math.PI)));
+              }
+              layer.poly(pts).fill({color:colors[i],alpha:0.91*Math.min(1,t*11,(1-t)*8)});
+            }
+          }
+        });
+      }
+    },
+    avalanche: {
+      release({foe}) {
+        const at=foe?.(); if(!at)return;
+        const x=at.x,y=at.footY??at.y;
+        live(0.93,(h,t,dt,g)=>{
+          const fallHead=Math.min(1,h.age/0.34), bottom=y-230+230*fallHead*fallHead;
+          const density=Math.min(1,h.age*14,Math.max(0,(0.56-h.age)*8));
+          if(density>0) {
+            for(let row=0;row<6;row++){
+              const cy=bottom-row*19, width=35+7*Math.sin(row*2+h.age*11);
+              g.top.ellipse(x+4*Math.cos(row),cy,width,22).fill({color:row%2?0xf3faff:0xe4edf4,alpha:density*(0.83-row*0.06)});
+            }
+          }
+          for(let i=0;i<12;i++){
+            const fall=(h.age-i*0.023)/0.32;
+            if(fall<0||fall>1)continue;
+            const dx=Math.sin(i*13.2)*29;
+            const sy=y-185+fall*fall*170;
+            iceMist(g.top,x+dx,sy-17,17,0.32);
+            iceShard(g.top,x+dx,sy,8+i%7,16+i%16,2+i%4,0.96);
+          }
+          if(h.age>0.32)iceMist(g.under,x,y+2,39+28*t,0.42*(1-t));
+        });
+      },
+      hit({x,groundY}) {
+        live(0.80,(h,t,dt,g)=>{
+          g.under.ellipse(x,groundY,24+45*t,8+13*t).stroke({color:0xccecff,width:2,alpha:(1-t)*0.8});
+          for(let i=0;i<7;i++){
+            const a=i*TAU/7, dx=Math.cos(a)*29;
+            iceShard(Math.sin(a)<0?g.under:g.top,x+dx,groundY+Math.sin(a)*10,12,(56+23*Math.cos(i))*Math.min(1,t*8),dx*0.36,1-t*t);
+          }
+        });
+      }
+    },
+    blizzard: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{const at=follow?.();if(at)star(g.add,at.waistX??at.x,at.waistY??at.y,15*Math.sin(t*Math.PI),0.85);});
+      },
+      release({foe,angle=0}) {
+        const at=foe?.(); if(!at)return;
+        const x=at.x,y=at.footY??at.y, facing=Math.cos(angle)<0?-1:1;
+        live(2.66,(h,t,dt,g)=>{
+          const fade=Math.min(1,h.age*8,(1-t)*8);
+          for(let i=0;i<8;i++){
+            const phase=h.age*(2.2+i%3*0.25)+i*1.8, layer=i%3?g.top:g.under;
+            const cy=y-230+i*44+29*Math.sin(phase);
+            const ribbon=[];
+            for(let edge=0;edge<2;edge++)for(let j=0;j<=28;j++){
+              const u=(edge?28-j:j)/28, a=u*14-phase*2.4;
+              const width=(9+17*(0.5+0.5*Math.sin(a*0.8+i)))*(0.65+0.35*Math.cos(phase));
+              ribbon.push(x+(u-0.5)*2400*facing,cy+19*Math.sin(a)+edge*width);
+            }
+            layer.poly(ribbon).fill({color:i%2?0xf1faff:0xc3def0,alpha:fade*(0.33+0.19*(1+Math.sin(phase)))});
+            for(let j=0;j<4;j++){
+              const sx=x+(((phase*115+j*281)%1100)-550)*facing;
+              star(layer,sx,cy+21*Math.cos(phase+j),3+j%3,fade*0.85);
+            }
+          }
+        });
+        live(5.6,(h,t,dt,g)=>{
+          for(let i=0;i<20;i++){
+            if(h.age<0.18+i*0.075)break;
+            const a=i*2.40, r=22+24*Math.sqrt(i);
+            iceMist(g.under,x+Math.cos(a)*r*1.65,y+Math.sin(a)*r*0.68,9+i%7,0.72*Math.min(1,(1-t)*8));
+          }
+        });
+      },
+      hit({x,groundY,hitIndex=0}) {
+        live(0.50,(h,t,dt,g)=>{
+          if(hitIndex===5)g.under.ellipse(x,groundY,26+74*t,8+19*t).stroke({color:0xd5f5ff,width:5*(1-t)+1,alpha:1-t});
+          for(let j=0;j<4;j++) iceShard(g.top,x+(j-1.5)*12,groundY-4+(j%2)*5,6,13+hitIndex*6+8*(j%2),(j-1.5)*3,(1-t)*0.87);
+        });
+      }
+    },
+    freezeDry: {
+      release({follow,foe,angle=0}) {
+        const start=follow?.(),end=foe?.();if(!start||!end)return;
+        const sx=start.waistX??start.x,sy=start.waistY??start.y,dx=end.x-sx,dy=(end.footY??end.y)-sy;
+        const side=Math.cos(angle)<0?-1:1;
+        live(3.50,(h,t,dt,g)=>{
+          for(let row=0;row<6;row++){
+            const u=(row+1)/6, grow=Math.min(1,Math.max(0,(h.age-u*0.47)*8)), fade=Math.min(1,(1-t)*4);
+            if(!grow)continue;
+            for(let j=-1;j<=1;j++){
+              const lateral=j*u*37;
+              const x=sx+dx*u-Math.sin(angle)*lateral, y=sy+dy*u+Math.cos(angle)*lateral*0.53;
+              const r=(6+u*16)*grow;
+              g.under.ellipse(x,y,r,r*0.34).fill({color:0x3c74b4,alpha:0.64*fade});
+              iceMist(g.under,x+Math.sin(h.age*4+row)*6,y-3,r*1.24,0.37*fade);
+              if(h.age<2.16)g.top.poly([x-r,y-2,x-r*0.68,y-9-r*0.49,x+r*0.48,y-13-r*0.63,x+r*side,y-2])
+                .fill({color:0x73c7e8,alpha:0.28*grow}).stroke({color:0xb7e6ef,width:1,alpha:0.40*grow});
+            }
+          }
+        });
+      },
+      hit({x,y}) { live(0.23,(h,t,dt,g)=>star(g.add,x,y,12*(1-t),1-t)); }
+    },
+    hail: {
+      cast({follow,windup}) {
+        live(windup+0.31,(h,t,dt,g)=>{
+          const at=follow?.();if(!at)return;
+          const up=Math.max(0,(h.age-windup)/0.31), sz=Math.min(1,h.age/0.42)*(1-up*0.65)*24;
+          const x=at.x+up*31,y=(at.waistY??at.y)-42-up*up*112;
+          if(!up) {
+            for(const r of [28,38])g.under.ellipse(at.x,at.footY,r,r*0.31).stroke({color:0xace8fa,width:1.7,alpha:0.55});
+          } else {
+            g.top.moveTo(at.x,(at.waistY??at.y)-40).quadraticCurveTo(at.x+3,y+12,x,y).stroke({color:0xacf1ff,width:2,alpha:1-up});
+            if(up>0.7)for(let i=0;i<10;i++){
+              const a=i*TAU/10,r=11+(up-0.7)*92;
+              g.add.moveTo(x+Math.cos(a)*r*0.40,y+Math.sin(a)*r*0.40).lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r).stroke({color:0xd2f5ff,width:2,alpha:0.86});
+            }
+          }
+          g.top.poly([x,y-sz,x+sz,y-sz*0.38,x,y+sz*0.16,x-sz,y-sz*0.38]).fill(0xc5f3ff);
+          g.top.poly([x-sz,y-sz*0.38,x,y+sz*0.16,x,y+sz,x-sz,y+sz*0.45]).fill(0x599edd);
+          g.top.poly([x,y+sz*0.16,x+sz,y-sz*0.38,x+sz,y+sz*0.45,x,y+sz]).fill(0x3473b6);
+          for(let i=0;i<4;i++) {const a=i*Math.PI/2+h.age*7;star(g.add,x+Math.cos(a)*(sz+7),y+Math.sin(a)*sz*0.64,2.5,1-up);}
+        });
+      }
+    },
+    iceBeam: {
+      cast({follow,angle=0,windup}) {
+        live(windup,(h,t,dt,g)=>{const at=follow?.();if(at)star(g.add,(at.waistX??at.x)+Math.cos(angle)*26,(at.waistY??at.y)+Math.sin(angle)*20,3+8*t,0.96);});
+      },
+      beam({followStart,followEnd,durationSec}) {
+        let lastA=null,lastB=null;
+        live(durationSec+0.62,(h,t,dt,g)=>{
+          const a=followStart(),b=followEnd();
+          if(a&&b){lastA=a;lastB=b;}
+          if(!lastA||!lastB)return;
+          if(a&&b)for(const [off,width,color] of [[-3,2.4,0x76c9fd],[3,2.4,0xaae7ff],[0,2.1,0xffffff]]){
+            g.top.moveTo(a.x,a.y+off).lineTo(b.x,b.y+off).stroke({width,color,alpha:0.96});
+          }
+          for(let i=1;i<=7;i++){
+            const u=i/8;iceShard(g.under,lastA.x+(lastB.x-lastA.x)*u,lastA.y+(lastB.y-lastA.y)*u+15+(i%3)*2,2,4+i%3,1,0.68*Math.min(1,(1-t)*2.5));
+          }
+        });
+        return true;
+      },
+      hit({x,y}) { live(0.14,(h,t,dt,g)=>star(g.top,x,y,9*(1-t),1-t)); }
+    }
+  };
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
+    const performance = icePerformances[spec.key] ?? electricPerformances[spec.key];
+    if (performance) return performance;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
     const tmpl = spec.template;
 
@@ -353,6 +1359,38 @@ export function createPbTemplateEngine(api, px) {
 
     return Object.freeze({
       cast({ follow, angle = 0, windup = 0.32 }) {
+        if (spec.shadowStrike) {
+          const at=follow?.();
+          if (at && spec.shadowStrike==="slash") live(windup+0.32,(h,t,dt,g)=>{
+            if(h.age<windup*0.46)return;
+            const k=(h.age-windup*0.46)/(windup*0.54+0.32);
+            for(let i=0;i<6;i++){
+              const a=i*2.4, x=at.x+Math.cos(a)*(5+9*k), y=at.y+Math.sin(a)*7-8*k;
+              g.top.ellipse(x,y,5+5*k,6+5*k).fill({color:i%2?0x66516a:0x493849,alpha:0.77*(1-k)});
+            }
+          });
+          return;
+        }
+        if (spec.jaw) {
+          if (spec.jaw === "crush") live(windup, (h,t,dt,g) => {
+            const at = follow?.();
+            if (!at) return;
+            for (let i = 0; i < 3; i++) {
+              const p = (t+i/3)%1, x = (at.waistX ?? at.x) + Math.cos(angle)*(19+i*3), y = (at.waistY ?? at.y)+p*24;
+              g.top.poly([x,y-7,x+3,y+1,x,y+4,x-2,y+1]).fill({color:0x753c89,alpha:1-p*0.6});
+            }
+          });
+          return;
+        }
+        if (spec.soundWaves) return sendSoundWaves(follow, angle, spec.soundWaves);
+        if (spec.wingCut) {
+          const at = follow?.();
+          if (at) live(0.8,(h,t,dt,g) => {
+            g.under.ellipse(at.x,at.footY + 2,12 + 5*t,4 + 3*t).fill({color:0xac865a,alpha:0.54*(1-t)});
+          });
+          return;
+        }
+        if (spec.gearPair) return shiftWheels(follow, windup, false);
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.();
           if (!at) return;
@@ -397,7 +1435,32 @@ export function createPbTemplateEngine(api, px) {
         });
       },
 
-      release({ follow, angle = 0 }) {
+      release({ follow, foe, angle = 0 }) {
+        if (spec.shadowStrike) return;
+        if (spec.jaw) {
+          const crush = spec.jaw === "crush";
+          live(crush ? 0.66 : 0.46, (h,t,dt,g) => {
+            const at = follow?.(), target = foe?.();
+            if (!at || !target || Math.hypot(at.x-target.x, at.y-target.y) > 125) return;
+            drawJaws(g,target.x,target.y-4,crush ? 26 : 14,crush,Math.min(1,h.age*14));
+          });
+          return;
+        }
+        if (spec.soundWaves) return;
+        if (spec.wingCut) {
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          live(0.62,(h,t,dt,g) => {
+            const at = follow?.();
+            if (!at) return;
+            for (const side of [-1,1]) {
+              const x = (at.waistX ?? at.x) - dx * 22 - dy * side * 8;
+              const y = (at.waistY ?? at.y) - dy * 22 + dx * side * 8;
+              g.top.moveTo(x,y).lineTo(x-dx*26,y-dy*26).stroke({color:0xd8e9f4,width:1.5,alpha:0.62*(1-t)});
+            }
+          });
+          return;
+        }
+        if (spec.gearPair) return shiftWheels(follow, 0.54, true);
         if (tmpl === "SELF_BUFF_AURA") {
           live(0.55, (h, t, dt, g) => {
             const at = follow?.();
@@ -493,6 +1556,51 @@ export function createPbTemplateEngine(api, px) {
       },
 
       hit({ x, y, groundY = y, angle = 0, heavy = false }) {
+        if(spec.shadowStrike){
+          const slash=spec.shadowStrike==="slash",dx=Math.cos(angle),dy=Math.sin(angle);
+          if(slash) live(1.90,(h,t,dt,g)=>{
+            for(let i=0;i<4;i++) g.under.moveTo(x+i*7-12,groundY+4).lineTo(x+i*7-6,groundY-5-i%2*4)
+              .stroke({color:0x332a3c,width:3,alpha:Math.min(1,(1-t)*6)});
+          });
+          live(0.49,(h,t,dt,g)=>{
+            if(h.age<0.16)brush.burst(g.top,x,y,46,10,0xd1adc9,0xfffdf4,1-h.age/0.16,angle);
+            if(slash){
+              brush.slash(g.top,x+dx*17,y+dy*17,39,angle,1.65,8,0x633679,0xe4b6eb,1-t);
+
+            }else{
+              const emerge=Math.min(1,Math.max(0,(h.age-0.09)/0.25));
+              brush.slash(g.top,x-dx*(8+19*emerge),y-6-dy*19*emerge,33,angle+Math.PI,1.4,8,0x48275e,0xcca2df,1-t);
+              if(h.age>0.13)for(let i=0;i<3;i++){
+                const px=x+(i-1)*10, py=y-28-10*Math.sin(Math.PI*t)-4*(i%2);
+                g.top.moveTo(px,py).lineTo(px+(i-1)*3,py-6).stroke({color:0xb9e4ed,width:3,alpha:1-t});
+              }
+              for(let i=0;i<6;i++){
+                const d=i-2.5,bx=x-dx*8+d*7, by=y-4;
+                g.top.poly([bx-3,by,bx+d*3,by-(30+9*Math.cos(d))*Math.min(1,(1-t)*3),bx+4,by])
+                  .fill({color:i%2?0x52225f:0x78327f,alpha:1-t});
+              }
+            }
+          });
+          return;
+        }
+        if (spec.jaw) {
+          const crush = spec.jaw === "crush";
+          live(crush ? 0.67 : 0.43, (h,t,dt,g) => {
+            const open = Math.max(0,1-h.age/0.075), alpha = Math.min(1,(1-t)*4);
+            drawJaws(g,x,y-4,(crush ? 24 : 12)*open+(crush ? 8 : 4),crush,alpha);
+            if (crush && t > 0.42) {
+              const k = (t-0.42)/0.58;
+              g.under.ellipse(x,groundY+2,24+58*k,9+23*k).stroke({color:0x9b5551,width:5-2*k,alpha});
+              brush.crater(g.under,x,groundY+2,24+13*k,0x51434a,0x9e806a,alpha*0.78,2);
+              for(let i=0;i<6;i++) {
+                const a=i*2.4, dx=Math.cos(a)*(12+31*k), dy=Math.sin(a)*9*k-22*Math.sin(k*Math.PI);
+                g.top.rect(x+dx,groundY+dy,7+i%4,6).fill({color:0x725147,alpha});
+              }
+            } else if (!crush && t < 0.34) brush.burst(g.top,x,y,17,7,0x893caf,0xe9bcf8,1-t/0.34,0);
+          });
+          return;
+        }
+        if (spec.wingCut) return crossCut(x,y,groundY,angle);
         const big = heavy || tmpl === "LEAP_SLAM" || tmpl === "SKY_DROP" || tmpl === "GUARD_BREAK_SMASH" || tmpl === "RECOIL_CHARGE" || tmpl === "GROUND_ERUPT";
         const dustPuffs = Array.from({ length: big ? 7 : 5 }, (_, i) => {
           const a = (i / (big ? 7 : 5)) * TAU + 0.35;
@@ -588,6 +1696,153 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  "pb-014": Object.freeze({
+    key: "auroraVeil", template: "SELF_BUFF_AURA", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { lean: -0.26, pump: { count: 1, amount: 0.25 } }, strike: { lean: 0.41, squash: 0.30, low: 0.22, hold: 0.45 }, after: { time: 0.18 } }
+  }),
+  "pb-016": Object.freeze({
+    key: "avalanche", template: "GROUND_ERUPT", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { ownsZoneFx: true, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { lean: -0.14, crouch: 0.08 }, strike: { lean: 0.18, low: 0.10, hold: 0.44 }, after: { time: 0.18 } }
+  }),
+  "pb-022": Object.freeze({
+    key: "blizzard", template: "GROUND_ERUPT", palette: "ice",
+    body: { ownsZoneFx: true, weatherFinisher: true, dim: 2.55, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 1.05 },
+      windup: { lean: -0.18, hop: 13, crouch: 0.18 }, strike: { lean: 0.19, low: 0.13, hold: 1.05 }, after: { time: 0.18 } }
+  }),
+  "pb-113": Object.freeze({
+    key: "freezeDry", template: "BEAM_STREAM", palette: "ice", impactFrame: "first", impactStyle: ["white","black"],
+    body: { ownsZoneFx: true, stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 1.7 },
+      windup: { lean: -0.09, crouch: 0.17 }, strike: { lean: 0.39, low: 0.25, hold: 1.75 }, after: { time: 0.18 } }
+  }),
+  "pb-125": Object.freeze({
+    key: "hail", template: "SELF_BUFF_AURA", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.32 },
+      windup: { crouch: 0.30, lean: 0.20 }, strike: { lean: -0.36, lift: 9, hold: 0.26 }, after: { time: 0.18 } }
+  }),
+  "pb-268": Object.freeze({
+    key: "spark", template: "DASH_STRIKE", palette: "thunder", impactFrame: true, impactStyle: ["white","black"],
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.19 },
+      windup: { crouch: 0.26, lean: -0.18 }, dash: { low: 0.17, lean: 0.42 },
+      strike: { lean: 0.25, hold: 0.14 }, after: { time: 0.21 } }
+  }),
+  "pb-080": Object.freeze({
+    key: "electroBall", template: "ORB_SHOT", palette: "thunder", impactFrame: true, impactStyle: "white",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.26 },
+      windup: { lean: -0.24, crouch: 0.12 }, strike: { lean: 0.36, low: 0.17, hold: 0.21 }, after: { time: 0.23 } }
+  }),
+  "pb-252": Object.freeze({
+    key: "shockWave", template: "BEAM_STREAM", palette: "thunder", impactFrame: true, impactStyle: "white",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.26 },
+      windup: { lean: -0.32, crouch: 0.16 }, strike: { lean: 0.42, low: 0.15, hold: 0.20 }, after: { time: 0.18 } }
+  }),
+  "pb-295": Object.freeze({
+    key: "thunder", template: "GROUND_ERUPT", palette: "thunder", impactFrame: true, impactStyle: ["white","black"],
+    body: { scriptedGround: true, weatherFinisher: true, dim: 0.77, stationaryPose: true, attachToSprite: true,
+      pose: { windup: "charge", release: "special", holdKey: 0.70 }, windup: { lean: -0.17, crouch: 0.08 },
+      strike: { lean: -0.10, hold: 0.68 }, after: { time: 0.20 } }
+  }),
+  "pb-055": Object.freeze({
+    key: "discharge", template: "SELF_BUFF_AURA", palette: "thunder", impactFrame: true, impactStyle: "black",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.25 },
+      windup: { crouch: 0.22, lean: -0.09, tint: 0xffe68a }, strike: { lean: 0.20, hold: 0.19 }, after: { time: 0.22 } }
+  }),
+  "pb-172": Object.freeze({
+    key: "magnetRise", template: "SELF_BUFF_AURA", palette: "thunder",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.22 },
+      windup: { crouch: 0.12 }, strike: { lean: -0.08, hold: 0.18 }, after: { time: 0.14 } }
+  }),
+  "pb-305": Object.freeze({
+    key:"tripleAxel",template:"DASH_STRIKE",palette:"ice",impactFrame:"final",impactStyle:"white",
+    body:{axelCross:true,plantFeet:true,attachToSprite:true,pose:{windup:"charge",release:"melee",holdKey:0.20},
+      windup:{crouch:0.015,lean:-0.045},dash:{low:0.10,lean:0.12},combo:{jab:6,lean:0.21},
+      strike:{hold:0.15},after:{time:0.14}}
+  }),
+  "pb-144": Object.freeze({
+    key: "iceFang", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.24 },
+      windup: { lean: -0.13, tint: 0xc2efff }, dash: { low: 0.09, lean: 0.12 },
+      strike: { lean: 0.13, hold: 0.23, free: true }, after: { time: 0.19 } }
+  }),
+  "pb-145": Object.freeze({
+    key: "icePunch", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: ["white","black"],
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.22 },
+      windup: { crouch: 0.18, lean: -0.28 }, dash: { low: 0.13, lean: 0.38 },
+      strike: { lean: 0.44, hold: 0.18 }, after: { time: 0.34 } }
+  }),
+  "pb-146": Object.freeze({
+    key: "iceShardShot", template: "ORB_SHOT", palette: "ice",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.24 },
+      windup: { lean: -0.29, lift: 6 }, strike: { lean: 0.25, low: 0.23, hold: 0.19 }, after: { time: 0.14 } }
+  }),
+  "pb-147": Object.freeze({
+    key: "iceSpinner", template: "DASH_STRIKE", palette: "ice", impactFrame: true, impactStyle: "white",
+    body: { axialTurnHz: 4.5, attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.23 },
+      windup: { crouch: 0.17 }, dash: { low: 0.13, lean: 0.13 },
+      strike: { lean: 0.20, hold: 0.19 }, after: { time: 0.19 } }
+  }),
+  "pb-148": Object.freeze({
+    key: "icicleCrash", template: "GROUND_ERUPT", palette: "ice", impactFrame: "final", impactStyle: "black",
+    body: { ownsZoneFx: true, dim: 1.22, stationaryPose: true, pose: { windup: "charge", release: "special", holdKey: 0.52 },
+      windup: { crouch: 0.12, lean: -0.14 }, strike: { lean: -0.18, hold: 0.56 }, after: { time: 0.16 } }
+  }),
+  "pb-149": Object.freeze({
+    key: "icyWind", template: "BEAM_STREAM", palette: "ice",
+    body: { plantFeet: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.80 },
+      windup: { crouch: 0.22 }, strike: { lean: 0.33, hold: 0.81 }, after: { time: 0.23 } }
+  }),
+  "pb-143": Object.freeze({
+    key: "iceBeam", template: "BEAM_STREAM", palette: "ice",
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.65 },
+      windup: { lean: -0.21, crouch: 0.12 }, strike: { lean: 0.32, low: 0.14, hold: 0.70 }, after: { time: 0.18 } }
+  }),
+  "pb-192": Object.freeze({
+    key: "nightSlash", template: "DASH_STRIKE", palette: "moon", shadowStrike: "slash",
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.26 },
+      windup: { fadeOut: 0.68 }, strike: { lean: 0.26, hold: 0.28 }, after: { time: 0.13 } }
+  }),
+  "pb-217": Object.freeze({
+    key: "pursuit", template: "DASH_STRIKE", palette: "moon", shadowStrike: "claws",
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.23 },
+      windup: { squash: 0.55, lean: -0.46, tintTo: 0x493455, vanishStart: 0.52, vanish: 1.1 },
+      strike: { low: 0.16, lean: 0.18, emergeFromTarget: 38, hold: 0.29 }, after: { time: 0.12 } }
+  }),
+  "pb-019": Object.freeze({
+    key: "bite", template: "DASH_STRIKE", palette: "moon", jaw: "nip", impactFrame: true, impactStyle: ["white","black"],
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.16 },
+      windup: { lean: -0.08 }, dash: { arc: 11, lean: 0.29, afterimage: 0x8242b8 },
+      ready: { low: 0.13, lean: 0.26 }, strike: { lean: 0.29, low: 0.10, hold: 0.29 }, after: { hop: 15, time: 0.20 } }
+  }),
+  "pb-044": Object.freeze({
+    key: "crunch", template: "DASH_STRIKE", palette: "dragon", jaw: "crush",
+    body: { attachToSprite: true, pose: { windup: "charge", release: "melee", holdKey: 0.25 },
+      windup: { hop: 39, lean: -0.12 }, dash: { glide: 38, lean: 0.30, afterimage: 0xd37c57 },
+      ready: { hop: 25, lean: 0.16 }, strike: { lift: 29, lean: 0.25, hold: 0.40 }, after: { hop: 29, time: 0.28 },
+      target: { lift: { height: 16, up: 0.12, hang: 0.06, down: 0.17 } } }
+  }),
+  "pb-177": Object.freeze({
+    key: "metalSound", template: "CRESCENT_WAVE", palette: "metal", soundWaves: 6,
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "idle", release: "idle", holdKey: 0.12 },
+      windup: { shake: 0.95 }, strike: { lean: 0.025, hold: 0.30 } }
+  }),
+  "pb-277": Object.freeze({
+    key: "steelWing", template: "DASH_STRIKE", palette: "metal", wingCut: true, impactFrame: true, impactStyle: "black",
+    body: { attachToSprite: true, pose: { windup: "idle", release: "melee", holdKey: 0.14 },
+      windup: { back: 8, hop: 35, silverWing: true }, dash: { silverWing: true, afterimage: 0xe77842, lean: 0.19, glide: 18, bob: { count: 2, height: 5 }},
+      strike: { lift: 40, lean: 0.12, hold: 0.24 }, after: { hop: 16, time: 0.22 } }
+  }),
+  "pb-251": Object.freeze({
+    key: "shiftGear", template: "SELF_BUFF_AURA", palette: "metal", gearPair: true,
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "idle", release: "idle", holdKey: 0.22 },
+      windup: { shake: 1.2, lean: -0.035 }, strike: { tint: 0xc9f3ff, hold: 0.22 } }
+  }),
+  "pb-132": Object.freeze({
+    key: "apexLeap", template: "LEAP_SLAM", palette: "metal", scale: 1.22,
+    impactFrame: true, impactStyle: "black",
+    body: { pose: { windup: "charge", release: "melee", holdKey: 0.21 }, windup: { hop: 25, crouch: 0.26 },
+      dash: { arc: 180, lean: 0.32 }, strike: { squash: 0.32, hold: 0.21 }, after: { hop: 9, time: 0.16 } }
+  }),
   // ---- Batch 6A: Ground (declarative lobbed mud glob)
   // Mud Bomb: stationary head-toss lobs a shaded brown mud ball in a low arc with droplet trail -> black impact -> 20+ mud droplets + lingering mud glob & ground smear.
   "pb-185": Object.freeze({

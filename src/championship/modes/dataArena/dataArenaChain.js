@@ -41,7 +41,7 @@ export function chainTags(moveId) {
   const tags = [];
   if (m && (m.damage ?? 0) > 0) {
     const mech = String(m.mechanic ?? '').split(':').at(-1);
-    if ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0) tags.push('LAUNCH');
+    if ((PB324_BY_ID[moveId]?.hitFeel?.launch ?? 0) > 0 && !m.noLaunch) tags.push('LAUNCH');
     if (PULL.has(mech)) tags.push('PULL');
     if (m.effect === 'ROOT') tags.push('ROOT');
     if (RUSH.has(mech)) tags.push('RUSH');

@@ -38,6 +38,18 @@ test('a body fits its box standing on the floor, and a close-up keeps the head u
   assert.ok(close.footY < 0, 'the feet fall below the box');
 });
 
+test('a snug fit sizes the body by the sequence it loops, not by the reach of its other moves', () => {
+  // Idle stands 40 tall; an attack lunges 60 forward and a leap rises to 160.
+  const frames = new Map([[0, [{ox: -20, oy: -40, w: 40, h: 40}]], [3, [{ox: -20, oy: -160, w: 100, h: 160}]]]);
+  const motion = {density: 1, bounds: {left: -20, right: 80, top: -160, bottom: 0}, sequences: frames};
+  const loose = actionPortraitFit(motion, {width: 84, height: 84});
+  const snug = actionPortraitFit(motion, {width: 84, height: 84, snug: 0});
+  assert.ok(Math.abs(loose.scale - 84 * 0.94 * 0.9 / 160) < 1e-9, 'the whole reach is fitted by default (reduced below 1x)');
+  assert.equal(snug.scale, 1.5, 'idle alone: 84 * 0.94 * 0.9 / 40 = 1.78, down to the half step');
+  assert.ok(40 * snug.scale <= 84 * 0.94, 'the idle body still fits above the floor');
+  assert.equal(actionPortraitFit(motion, {width: 84, height: 84, snug: 9}).scale, loose.scale, 'an unknown sequence falls back');
+});
+
 test('a species with no motion here leaves the box empty, never an illustration', async () => {
   const doc = fakeDocument();
   const portrait = createActionPortrait({doc, species: 'species-054', baseUrl: 'https://example.invalid/'});
@@ -64,7 +76,7 @@ test('one portrait per slot: the same species keeps the running one, another rep
 
 test('the brag card carries the partner species and draws its action frame, never the illustration', async () => {
   const {normalizeBragCardData, loadBragCardPartnerFrame} = await import('../src/championship/presentation/tamerBragCardGenerator.js');
-  const data = normalizeBragCardData({tamerName: 'A', partner: {name: '角暴龍', attributeIndex: 1, portraitSpecies: 'species-159', role: 'winner'}}, 'zh-Hant');
+  const data = normalizeBragCardData({tamerName: 'A', partner: {name: '鐵頭角龍', attributeIndex: 1, portraitSpecies: 'species-159', role: 'winner'}}, 'zh-Hant');
   assert.equal(data.partner.portraitSpecies, 'species-159');
   assert.equal(normalizeBragCardData({partner: {name: 'x', portraitSpecies: 'database/hero.webp'}}, 'zh-Hant').partner.portraitSpecies, null);
   // No motion at this location: no frame (the card then draws its crest), and no image is fetched.

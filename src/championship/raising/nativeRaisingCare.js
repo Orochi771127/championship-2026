@@ -1,3 +1,4 @@
+import {ranchActorChannel} from './ranchActorSlots.js';
 // OVL18 0211837C / 02116348 / 0211490C. Rules over an existing individual.
 // Callers supply actual food, native animation frame and original RNG channel.
 // This module owns no inventory, clock, actor loop or persistent storage.
@@ -77,11 +78,11 @@ export function applyNativeFoodFrame(profile, { generation, satietyMaximum, food
 export function applyNativeMedicine(profile, { kind, generation, poolSlot, mode, rng }) {
   const p = copy(profile), f = p.fields;
   int(kind, 0, 1, "MEDICINE_KIND"); int(generation, 0, 6, "GENERATION");
-  int(poolSlot, 0, 15, "POOL_SLOT"); int(mode, 0, 0xffffffff, "MODE");
+  int(poolSlot, 0, Number.MAX_SAFE_INTEGER, "POOL_SLOT"); int(mode, 0, 0xffffffff, "MODE");
   if (!rng || typeof rng.next !== "function") throw new TypeError("RAISING_MEDICINE_RNG_REQUIRED");
   const condition = kind === 0 ? "134" : "138";
   if (f[condition] === 0) return { profile, success:false, reaction:22, hasCondition:false, channel:null };
-  const channel = 0x66 + poolSlot;
+  const channel = ranchActorChannel(0x66,poolSlot);
   const roll = int(rng.next(channel), 0, 0x7fffffff, "RNG_VALUE") % 100;
   const success = roll < (mode === 6 ? 100 : treatmentChance[kind][generation]);
   if (success) {

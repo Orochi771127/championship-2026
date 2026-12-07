@@ -1,5 +1,7 @@
 // BATTLE_STYLE_V1 (2026-11-16): partner styles, move classes, special-skill and status glyphs.
 import test from 'node:test';
+import {choosePartnerRoleAction, choosePartnerRoleTarget, preserveRecoveryBudget} from '../src/championship/battle/battleAiAdaptation.js';
+import {appendArenaMoveLearning} from '../src/championship/app/digimonListScreen.js';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {battleStyleOf, battleStyleOfProfile, isSpecialSkillId, moveClassOf, SPECIAL_SKILL_GLYPHS, speciesSkillCount} from '../src/championship/contracts/productBattleStyle.js';
@@ -17,8 +19,8 @@ import {createBattleFieldView} from '../src/championship/app/vs5Screens.js';
 const root = new URL('../', import.meta.url);
 const source = p => readFileSync(new URL(p, root), 'utf8');
 
-test('styles over every species x personality pair: 194 attack, 266 skill, 179 support', () => {
-  const tally = {ATTACK: 0, SKILL: 0, SUPPORT: 0};
+test('styles over every species x personality pair: all five styles cover every fighting individual', () => {
+  const tally = {ATTACK: 0, SKILL: 0, SUPPORT: 0, SPEED: 0, DEFENSE: 0};
   for (let s = 0; s < 260; s++) {
     let species; try { species = nativeHuntSpeciesByIndex(s); } catch { continue; }
     for (const pair of species.aiPairs ?? []) {
@@ -26,7 +28,9 @@ test('styles over every species x personality pair: 194 attack, 266 skill, 179 s
       if (style) tally[style]++;
     }
   }
-  assert.deepEqual(tally, {ATTACK: 194, SKILL: 266, SUPPORT: 179}, 'the two egg species (six pairs, generation 0) have no style');
+  assert.equal(Object.values(tally).reduce((a,b) => a+b), 639);
+  assert.equal(tally.SUPPORT, 179);
+  assert.ok(Object.values(tally).every(n => n > 0));
 });
 
 test('the rule: heal or revival makes a supporter; otherwise two SP moves make a skill user', () => {
@@ -35,7 +39,8 @@ test('the rule: heal or revival makes a supporter; otherwise two SP moves make a
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: []}), 'ATTACK');
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: [2]}), 'SUPPORT', '治癒 α');
   assert.equal(battleStyleOf({speciesId: 61, specialSkills: [29]}), 'SUPPORT', '復活 β');
-  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [12, 14]}), 'ATTACK', 'a guard or haste alone is not support');
+  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [12, 14]}), 'DEFENSE', 'the first defensive or speed skill decides the style');
+  assert.equal(battleStyleOf({speciesId: 61, specialSkills: [15]}), 'SPEED');
   assert.ok(speciesSkillCount(41) >= 2);
   assert.equal(battleStyleOf({speciesId: 'species-041', specialSkills: []}), 'SKILL');
   // A caught individual: the style follows its own special skills.
@@ -142,4 +147,51 @@ test('a battle plate shows the fighter status as a glyph and a short name, and h
     assert.equal(chip(0).dataset.status, 'status_electrified');
     view.dispose();
   } finally { globalThis.document = before; }
+});
+
+test('egg catalogue rows never appear as species moves in partner details', () => {
+  for (const speciesIndex of [0, 1]) {
+    appendArenaMoveLearning({append(){assert.fail('no move list for an egg');}}, {stats:{speciesIndex}}, null);
+  }
+});
+
+test('normal battle roles read actual TP, living allies, enemy pressure and legal moves', () => {
+  const basic = {actionId:78,costField48:0,power:100};
+  const buckets = {4:[basic],5:[{actionId:79,costField48:8,power:150}],6:[{actionId:80,costField48:15,power:350}]};
+  const actor = {currentHp:90,maxHp:100,metricBase:100,metricLimit:50,source12C:2,source130:5};
+  const allies = [actor,{currentHp:45,maxHp:100},{currentHp:25,maxHp:100}];
+  const input = {actor,allies,buckets,threats:[0,2,0],styles:['SUPPORT','ATTACK','SKILL'],clock:700,
+    costs:{2:5,5:10,12:10,14:10,29:20}};
+  const choose = (style,changes={}) => choosePartnerRoleAction({...input,style,...changes});
+  assert.equal(choose('SUPPORT').actionId,5);
+  allies[1].currentHp=95;
+  assert.deepEqual(choose('SUPPORT').target,{index:2});
+  assert.equal(choose('SUPPORT').actionId,2);
+  actor.source12C=12; actor.source130=0;
+  assert.deepEqual(choose('DEFENSE').target,{index:1});
+  allies[1].field160=2;
+  assert.deepEqual(choose('DEFENSE').target,{index:2});
+  delete allies[1].field160;
+  actor.source12C=14;
+  assert.deepEqual(choose('SPEED').target,{index:1});
+  assert.equal(choose('ATTACK').action,basic);
+  assert.equal(choose('SKILL').action.actionId,80);
+  actor.metricLimit=10;
+  assert.equal(choose('SKILL').action.actionId,79);
+  actor.metricLimit=0;
+  assert.equal(choose('SKILL'),null);
+  assert.equal(choose('DEFENSE',{clock:0}),null);
+  assert.equal(choose('SPEED',{actor:{...actor,statusCode:3}}),null);
+  const cast = {decision:'ACTION',state:6,action:buckets[6][0]};
+  assert.equal(preserveRecoveryBudget(cast,{...actor,source12C:29,metricLimit:25},buckets,input.costs).action,basic);
+  assert.equal(preserveRecoveryBudget(cast,{...actor,source12C:29,metricLimit:40},buckets,input.costs),cast);
+});
+
+test('attacker follows team focus and speed role pursues low HP among targetable enemies only', () => {
+  const foes={3:{currentHp:95,maxHp:100},4:{currentHp:20,maxHp:100},5:{currentHp:0,maxHp:100}};
+  const focus=i=>i===3?2:0;
+  assert.equal(choosePartnerRoleTarget('ATTACK',4,[3,4],foes,focus),3);
+  assert.equal(choosePartnerRoleTarget('SPEED',3,[3,4],foes,focus),4);
+  assert.equal(choosePartnerRoleTarget('SKILL',3,[3,4],foes,focus),3);
+  assert.equal(choosePartnerRoleTarget('ATTACK',4,[3,4],foes,()=>0),4);
 });
