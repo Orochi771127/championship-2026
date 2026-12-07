@@ -7,6 +7,7 @@
      the tone set in Settings; only the reveal stage below keeps its deep-space plates. */
   --g-ink: var(--ax-ink); --g-slate: var(--ax-paper); --g-slate-2: var(--ax-white); --g-text: var(--ax-ink); --g-muted: var(--c-text-3);
   --g-soft: var(--c-text-2); --g-cyan: var(--ax-cyan); --g-amber: var(--ax-orange); --g-yellow: var(--ax-yellow);
+  --g-cyan-text: color-mix(in srgb, var(--ax-cyan-sh) 70%, var(--ax-ink)); /* small cyan text, >= 5:1 on paper in every tone */
   --gacha-r: #2fd8ff; --gacha-sr: #b45cff; --gacha-ssr: #ffc93c; --gacha-ur: #ff5fd2;
   --g-outline: 0 2px 0 var(--g-ink), 2px 0 0 var(--g-ink), -2px 0 0 var(--g-ink), 0 -2px 0 var(--g-ink),
     1.4px 1.4px 0 var(--g-ink), -1.4px 1.4px 0 var(--g-ink), 1.4px -1.4px 0 var(--g-ink), -1.4px -1.4px 0 var(--g-ink);
@@ -119,7 +120,7 @@
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, .12), 0 5px 0 var(--g-ink); }
 .cm-gacha__pity[data-ready="true"] { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .12), 0 5px 0 var(--g-ink), 0 0 0 3px var(--g-yellow); }
 .cm-gacha__pity-icon { flex: none; width: 24px; height: 24px; }
-.cm-gacha__pity-title { font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; color: var(--ax-orange-sh); }
+.cm-gacha__pity-title { font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; color: var(--c-warning); }
 .cm-gacha__pity-bar { position: relative; flex: 1 1 auto; width: 18px; min-height: 30px; border: 2px solid var(--g-ink); border-radius: 9px;
   background: var(--ax-ink-2); overflow: hidden; }
 .cm-gacha__pity-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transition: height .45s cubic-bezier(.34, 1.56, .64, 1);
@@ -148,7 +149,7 @@
 .cm-gacha__furnace-img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 0 14px rgba(255, 140, 30, .6)); }
 .cm-gacha__slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; flex: none; padding-bottom: 4px; }
 .cm-gacha__slot { aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 4px; border: 3px solid var(--g-ink);
-  border-radius: 14px; background: var(--ax-paper-2); color: var(--ax-cyan-sh); font: inherit; cursor: pointer;
+  border-radius: 14px; background: var(--ax-paper-2); color: var(--g-cyan-text); font: inherit; cursor: pointer;
   box-shadow: inset 0 4px 0 color-mix(in srgb, var(--ax-ink) 16%, transparent), 0 4px 0 var(--g-ink); }
 .cm-gacha__slot[data-rarity] { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rarity) 45%, var(--ax-paper-2)), var(--ax-paper-2) 72%); }
 .cm-gacha__slot .cm-gacha-icon { width: 100%; height: 100%; background: none; }
@@ -376,7 +377,7 @@
    A tile's first effect, the use panel's whole list, the personality choice, the
    supply riding with a premium R chip and the coin bags. */
 .cm-gacha__tile-effect { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font-size: calc(10px * var(--text-scale, 1)); font-weight: 800; line-height: 1.3; color: var(--ax-cyan-sh); text-align: center; overflow-wrap: anywhere; }
+  font-size: calc(10px * var(--text-scale, 1)); font-weight: 800; line-height: 1.3; color: var(--g-cyan-text); text-align: center; overflow-wrap: anywhere; }
 .cm-gacha__effects { display: grid; gap: 3px; margin: 0; padding: 7px 10px; list-style: none; border: 2px solid var(--g-ink);
   border-radius: 10px; background: var(--g-slate-2); font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 800; line-height: 1.4; color: var(--g-text); }
 .cm-gacha__effects > li::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0;
@@ -488,7 +489,7 @@
 .cm-gacha__reward-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .cm-gacha__reward { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; border: 2px solid var(--g-ink); border-radius: 10px;
   background: var(--g-slate); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
-.cm-gacha__reward strong { color: var(--ax-cyan-sh); font-variant-numeric: tabular-nums; }
+.cm-gacha__reward strong { color: var(--g-cyan-text); font-variant-numeric: tabular-nums; }
 .cm-gacha__reward--empty { justify-content: center; color: var(--g-muted); }
 .cm-gacha__claim { align-self: stretch; }
 .cm-gacha__founder { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px; border: 3px solid var(--g-ink);
@@ -533,7 +534,7 @@
 .cm-gacha__route-name { font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
 .cm-gacha__route-gap { font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; color: var(--c-gold-strong); }
 .cm-gacha__route[data-selected="true"] .cm-gacha__route-gap { color: var(--g-ink); }
-.cm-gacha__route-go { grid-column: 1 / -1; font-size: calc(10.5px * var(--text-scale, 1)); font-weight: 800; color: var(--ax-cyan-sh); }
+.cm-gacha__route-go { grid-column: 1 / -1; font-size: calc(10.5px * var(--text-scale, 1)); font-weight: 800; color: var(--g-cyan-text); }
 .cm-gacha__route[data-selected="true"] .cm-gacha__route-go { color: var(--g-ink); }
 .cm-gacha__use-result, .cm-gacha__use-armed { margin: 0; font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 900; text-align: center; }
 .cm-gacha__use-armed { color: var(--c-success); }

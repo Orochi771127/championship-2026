@@ -10,6 +10,8 @@
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   background: var(--ax-stage);
   color: var(--ax-white);
+  /* Small cyan text: the tone's cyan shade deepened toward ink, >= 5:1 on every paper in all three tones. */
+  --cm-journey-cyan-text: color-mix(in srgb, var(--ax-cyan-sh) 70%, var(--ax-ink));
   font-family: var(--font-ui);
   animation: cm-journey-in 220ms ease-out both;
 }
@@ -115,7 +117,7 @@
   color: var(--ax-yellow); font-size: var(--fs-label, 12px); font-weight: 900; }
 .cm-journey__pour-unlock > span { color: var(--ax-white); }
 .cm-journey__pour-side { display: grid; justify-items: end; gap: 6px; }
-.cm-journey__pour-purse { display: inline-flex; align-items: center; gap: 4px; color: var(--ax-cyan-sh); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__pour-purse { display: inline-flex; align-items: center; gap: 4px; color: var(--cm-journey-cyan-text); font-weight: 900; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) {
   .cm-journey__feed-row[data-feed-target="tamer"] { grid-template-columns: auto minmax(0, 1fr); }
   .cm-journey__pour-side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: stretch; }
@@ -196,9 +198,9 @@
 .cm-journey__bout-line { grid-column: 1 / -1; color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cm-journey__memory { margin: 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ax-yellow) 30%, var(--ax-white)); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-yellow-sh); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
 /* P2: the rule line and the TP the partner carries into the next bout. */
-.cm-journey__practice-rule { margin: 0; color: var(--ax-cyan-sh); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; text-align: center; }
+.cm-journey__practice-rule { margin: 0; color: var(--cm-journey-cyan-text); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; text-align: center; }
 .cm-journey__tp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
-.cm-journey__tp-label { color: var(--ax-cyan-sh); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__tp-label { color: var(--cm-journey-cyan-text); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
 .cm-journey__tp-bar { position: relative; height: 10px; overflow: hidden; border-radius: 999px; background: var(--ax-ink-2); }
 .cm-journey__tp-bar > i { position: absolute; inset: 0; transform-origin: left center; background: linear-gradient(90deg, var(--ax-blue), var(--ax-cyan)); }
 
@@ -259,7 +261,7 @@
 .cm-journey__wave-debrief-title { flex: 1 1 auto; color: var(--ax-ink); font-size: var(--fs-body, 15px); font-weight: 900; }
 .cm-journey__wave-debrief-best { padding: 2px 8px; border-radius: 999px; background: var(--ax-yellow); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: var(--fs-label, 12px); font-weight: 900; }
 .cm-journey__wave-debrief-close { min-width: 30px; min-height: 30px; padding: 0; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-white); color: var(--ax-ink); font-size: var(--fs-label, 12px); font-weight: 900; cursor: pointer; }
-.cm-journey__wave-debrief-status { margin: 0; color: var(--ax-cyan-sh); font-size: var(--fs-body-sm, 14px); font-weight: 800; }
+.cm-journey__wave-debrief-status { margin: 0; color: var(--cm-journey-cyan-text); font-size: var(--fs-body-sm, 14px); font-weight: 800; }
 .cm-journey__wave-debrief[data-status="DEFEATED"] .cm-journey__wave-debrief-status { color: var(--c-warning); }
 .cm-journey__wave-debrief-stats { display: flex; flex-wrap: wrap; gap: 6px; }
 .cm-journey__wave-debrief-pill { padding: 3px 10px; border-radius: 999px; background: var(--ax-white); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: var(--fs-label, 12px); font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -327,7 +329,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px;
   border-radius: 12px; border: 2px solid var(--ax-ink); background: color-mix(in srgb, var(--ax-cyan) 20%, var(--ax-white)); color: var(--ax-ink); box-shadow: 0 3px 0 var(--ax-ink); cursor: pointer;
 }
-.cm-dungeon__door-side { font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; color: var(--ax-cyan-sh); }
+.cm-dungeon__door-side { font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; color: var(--cm-journey-cyan-text); }
 .cm-dungeon__door-kind { font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; }
 .cm-dungeon__door-cta { font-size: calc(11.5px * var(--text-scale, 1)); padding: 2px 8px; border-radius: 999px; background: var(--ax-cyan); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-weight: 900; }
 .cm-dungeon__events { display: flex; flex-direction: column; gap: 8px; }
