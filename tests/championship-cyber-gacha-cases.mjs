@@ -284,7 +284,10 @@ test('arcade armour keys, a whole tab badge and plates that read on any skin', (
   assert.match(css, /\.cm-gacha-key \{[^}]*white-space: nowrap/s, 'key labels never wrap into an orphan glyph');
   assert.match(css, /\.cm-vs2-shop__tab\[data-gacha-tickets\] \{ overflow: visible/);
   assert.match(css, /\.cm-vs2-shop__tabs\[data-gacha\] \{ padding-top: 10px; overflow: visible/);
-  assert.match(css, /\.cm-gacha__plate \{[^}]*background: var\(--g-slate\); color: #dbeeff/s);
+  assert.match(css, /\.cm-gacha__plate \{[^}]*background: var\(--g-slate\); color: var\(--g-soft\)/s);
+  // THEME_TONES_20261208: the centre's plates follow the Settings tone; the reveal keeps its night plates.
+  assert.match(css, /\.cm-gacha \{[^}]*--g-slate: var\(--ax-paper\)[^}]*--g-text: var\(--ax-ink\)/s);
+  assert.match(css, /\.cm-gacha__reveal \{ --g-slate: #1e2235;[^}]*--g-text: #f2f8ff;[^}]*--g-soft: #dbeeff; \}/);
   assert.match(css, /\.cm-gacha__reveal \{[^}]*background: radial-gradient\(circle at 50% 35%, #1e2942 0%, #0b0e17 100%\)/s);
   assert.match(css, /padding-bottom: 88px/, 'lists scroll clear of the footer');
   const view = source('src/championship/app/cyberGachaView.js');
