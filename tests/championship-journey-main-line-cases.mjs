@@ -96,10 +96,20 @@ test("the route: every mark inside the map and clear of its neighbours, in portr
   for (const zone of ZONES) {
     const marks = points.map((point) => [point, journeyZoneRoutePoint(zone, point)]);
     for (const [point, mark] of marks) for (const v of [mark.x, mark.y, mark.lx, mark.ly]) assert.ok(v >= 6 && v <= 94, `${zone} ${point} ${v}`);
-    // the smallest phone map (325 x 487 portrait, 420 x 280 on its side): 52 px medallions never touch
+    // the smallest phone map (325 x 487 portrait; 336 x 224 on its side, measured at 667 x 375): marks never touch.
+    // On its side each mark is a box: a stage 52 px, the boss 60 px, a chapter or the goal 44 px.
+    const side = (point) => (point === 6 ? 60 : typeof point === "number" ? 52 : 44);
     for (const [i, [pa, a]] of marks.entries()) for (const [pb, b] of marks.slice(i + 1)) {
+      // the side stories are drawn in zone 2 only
+      if (zone !== 2 && (String(pa).startsWith("side") || String(pb).startsWith("side"))) continue;
       assert.ok(Math.hypot((a.x - b.x) * 3.25, (a.y - b.y) * 4.87) >= 60, `${zone} ${pa}/${pb} portrait`);
-      assert.ok(Math.hypot((a.lx - b.lx) * 4.2, (a.ly - b.ly) * 2.8) >= 56, `${zone} ${pa}/${pb} landscape`);
+      const reach = (side(pa) + side(pb)) / 2;
+      assert.ok(Math.abs(a.lx - b.lx) * 3.36 >= reach || Math.abs(a.ly - b.ly) * 2.24 >= reach, `${zone} ${pa}/${pb} landscape`);
+    }
+    for (const [point, mark] of marks) {
+      const half = side(point) / 2;
+      assert.ok(mark.lx * 3.36 >= half && (100 - mark.lx) * 3.36 >= half && mark.ly * 2.24 >= half && (100 - mark.ly) * 2.24 >= half,
+        `${zone} ${point} inside the landscape frame`);
     }
     assert.equal(journeyZoneRoutePath(zone).match(/Q/g).length, JOURNEY_ZONE_ROUTE_POINTS.length - 1);
     assert.equal(journeyZoneRoutePath(zone, "portrait", 3).match(/Q/g).length, 3, "the walked part stops at the last cleared stage");

@@ -28,12 +28,19 @@ export const JOURNEY_ZONE_CHAPTERS = deepFreeze({
 /**
  * The route on a portrait map, in percent of the map (x from the left, y from the top), climbing from the lead
  * point at the bottom to the end point at the top. Even zones are drawn mirrored so no two maps look the same.
- * On a short landscape screen the same route runs left to right (landscape: x = 100 - y, y = x drawn 20% toward
- * the middle, so the stars and the pin over a stage at the top or bottom stay inside a 3:2 frame a phone shows).
+ * On a short landscape screen the route runs left to right on its own two rows (LANDSCAPE): a phone's 3:2 frame is
+ * about 336 x 224 px, too short for the portrait zigzag turned on its side, so the stages alternate between a top
+ * and a bottom row and a mark never touches its neighbour (52 px stages, a 60 px boss, 44 px chapters).
  */
 const ROUTE = deepFreeze({
   lead: [50, 92], 1: [25, 80], 2: [66, 70], 3: [33, 58], 4: [72, 47], 5: [36, 35], 6: [62, 22], end: [42, 9],
   side1: [84, 86], side2: [12, 66]
+});
+// [lx, ly] in percent of the landscape map, for an odd zone; an even zone flips it top to bottom. The side stories
+// exist only in zone 2 (even), so theirs are written so that the flip puts them in the free corners.
+const LANDSCAPE = deepFreeze({
+  lead: [8, 50], 1: [20, 26], 2: [31, 74], 3: [42, 26], 4: [53, 74], 5: [64, 26], 6: [76, 72], end: [91, 40],
+  side1: [8, 86], side2: [91, 14]
 });
 export const JOURNEY_ZONE_ROUTE_POINTS = Object.freeze(["lead", 1, 2, 3, 4, 5, 6, "end"]);
 
@@ -42,8 +49,8 @@ export function journeyZoneRoutePoint(zone, point) {
   const base = ROUTE[point];
   if (!base) return null;
   const mirror = Number(zone) % 2 === 0;
-  const x = mirror ? 100 - base[0] : base[0], y = base[1];
-  return Object.freeze({ x, y, lx: 100 - y, ly: Math.round((50 + (x - 50) * 0.8) * 10) / 10 });
+  const x = mirror ? 100 - base[0] : base[0], y = base[1], [lx, ly] = LANDSCAPE[point];
+  return Object.freeze({ x, y, lx, ly: mirror ? 100 - ly : ly });
 }
 
 /**
