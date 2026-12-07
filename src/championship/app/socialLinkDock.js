@@ -27,7 +27,7 @@ export function createSocialLinkDock({ doc = globalThis.document, links = resolv
     const glyph = el("span", "cm-social-key__glyph", link.glyph); glyph.setAttribute("aria-hidden", "true");
     if (variant === "menu") glyph.replaceChildren(menuExtraGlyph(doc, link.id === "discord" ? "gamepad" : link.id));
     const text = el("span", "cm-social-key__text");
-    text.append(el("strong", "cm-social-key__name", name), el("small", "cm-social-key__sub", link.href ? socialText(`${link.id}Sub`) : socialText("soon")));
+    text.append(el("strong", "cm-social-key__name", variant === "menu" ? socialText(`${link.id}Short`) : name), el("small", "cm-social-key__sub", link.href ? socialText(`${link.id}Sub`) : socialText("soon")));
     const go = el("span", "cm-social-key__go", link.href ? "↗" : "⏳"); go.setAttribute("aria-hidden", "true");
     if (variant === "menu" && !link.href) go.replaceChildren(menuExtraGlyph(doc, "waiting"));
     key.append(glyph, text, go);
@@ -36,6 +36,7 @@ export function createSocialLinkDock({ doc = globalThis.document, links = resolv
       key.setAttribute("aria-label", `${name} — ${socialText("newTab")}`);
     } else {
       key.type = "button"; key.setAttribute("aria-disabled", "true");
+      if (variant === "menu") key.setAttribute("aria-label", `${name} — ${socialText("soon")}`);
       key.addEventListener("click", () => { status.hidden = false; status.textContent = socialText("soonNotice", { name }); });
     }
     grid.append(key);

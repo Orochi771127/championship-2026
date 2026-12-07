@@ -1010,6 +1010,8 @@
   grid-row: 1 / span 2; width: 22px; height: 22px;
 }
 :root body .cm-toolbar__menu .cm-toolbar__entry-label { font-weight: 900; }
+/* Two-line labels split evenly (好友與／名片), never one character alone on the last line on an iPhone (UI audit 2026-12-07). */
+:root body .cm-toolbar__menu .cm-toolbar__entry-label, .cm-vs5-pillar__sub { text-wrap: balance; }
 :root body .cm-toolbar__menu .cm-toolbar__entry-hint { font-size: calc(12px * var(--text-scale, 1)); line-height: 1.3; }
 :root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry { min-height: 52px; }
 :root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry-hint { display: none; }
@@ -2204,6 +2206,10 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   object-fit: contain;
 }
 :root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-item__name { min-width: 0; overflow: hidden; font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+/* The sync stars sit under the name, not beside it: five pips in the row left a three-character name as "迪…" (UI audit 2026-12-07). */
+:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-item__button:not([hidden]):has(> .cm-stars) { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-content: center; }
+:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-item__button:has(> .cm-stars) > .cm-digimon-item__thumb { grid-row: 1 / span 2; }
+:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-item__button > .cm-stars { justify-self: start; }
 
 .cm-digimon-stat { display: contents; }
 :root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-detail {
@@ -2334,10 +2340,11 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   gap: 2px;
   min-width: 0;
   padding: 8px 10px;
-  border: 2px solid var(--ax-ink);
+  /* Read-only facts: a soft tile, not a key. The ink border and hard shadow belong to things you can press (UI audit 2026-12-07). */
+  border: 2px solid rgba(20, 20, 31, 0.14);
   border-radius: 12px;
   background: #fff;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 3px 0 var(--ax-ink);
+  box-shadow: none;
 }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > :is(dt, dd) { margin: 0; padding: 0; border: 0; text-align: start; }
 :root[data-theme="arcade"] body .cm-tamer-root .cm-tamer-field > dt { color: #6a6280; font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; }

@@ -38,7 +38,7 @@
 
 /* Tabs */
 .cm-journey__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); }
-.cm-journey__tab { min-height: 36px; border: 0; border-radius: 999px; background: none; color: #c9c3ff; font: 800 calc(13px * var(--text-scale, 1))/1 var(--font-ui); cursor: pointer; }
+.cm-journey__tab { min-height: 40px; border: 0; border-radius: 999px; background: none; color: #c9c3ff; font: 800 calc(13px * var(--text-scale, 1))/1 var(--font-ui); cursor: pointer; }
 .cm-journey__tab[aria-selected="true"] { background: linear-gradient(180deg, #fff, #dfe7fb); color: #14141f; box-shadow: 0 2px 0 #14141f; }
 
 /* Tower */
@@ -127,6 +127,9 @@
   .cm-journey__scroll { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
   .cm-journey__pod, .cm-journey__tabs { grid-column: 1; }
   .cm-journey__body { grid-column: 2; grid-row: 1 / span 3; }
+  /* Four tabs in a third of a 667px screen broke as 故事模/式: two by two instead (UI audit 2026-12-07). */
+  .cm-journey__tabs:not(:has(> :nth-child(5))) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px; }
+  .cm-journey__tab { white-space: nowrap; }
 }
 :root[data-motion="reduced"] .cm-journey { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-journey { animation: none; } }

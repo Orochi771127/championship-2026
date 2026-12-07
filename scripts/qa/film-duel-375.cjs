@@ -1,4 +1,4 @@
-// Deterministic 375x812 portrait PB-Rank Data Arena duel & staged-move QA runner.
+// Deterministic 375px-phone (812x375, held sideways) PB-Rank Data Arena duel & staged-move QA runner.
 // Runs live 1v1 AI-vs-AI duel FIRST (real spacing, dodges, guards, frame timing),
 // then measures staged showcase moves centered in open arena space (knockback, separation,
 // impact-frame cleanliness, guard-block honeycomb shield).
@@ -14,8 +14,10 @@ if (!origin || !outDir) {
 }
 
 const repo = process.cwd();
-const W = +(process.env.W || 375);
-const H = +(process.env.H || 812);
+// The relay plays only sideways (orientation policy A, 2026-12-07; dataArenaScreen.js needsLandscape):
+// held upright a phone shows the turn-sideways notice, so the duel is filmed on the same phone turned, 812x375.
+const W = +(process.env.W || 812);
+const H = +(process.env.H || 375);
 const SEED = +(process.env.SEED || 19);
 const DUEL_SEC = +(process.env.DUEL_SEC || 8);
 const MOVES = (process.env.MOVES || "pb-127,pb-256").split(",").filter(Boolean);
