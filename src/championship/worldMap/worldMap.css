@@ -225,7 +225,7 @@
   transition: transform var(--ax-t-hover) var(--ax-spring), box-shadow var(--ax-t-hover) var(--ax-spring); }
 .wm-tamer:active { transform: translateY(3px); box-shadow: var(--ax-hl), 0 1px 0 var(--ax-ink); transition-duration: var(--ax-t-press); }
 .wm-tamer[aria-pressed="true"] { background: #fff3c4 var(--ax-dots); box-shadow: var(--ax-hl), 0 4px 0 var(--ax-ink), 0 0 0 4px #ffcf4a; }
-.wm-tamer__art { display: block; width: 80px; height: 80px; max-width: 100%; max-height: 100%; image-rendering: pixelated; background-repeat: no-repeat; }
+.wm-tamer__art { display: block; width: 64px; height: 64px; max-width: 100%; max-height: 100%; image-rendering: pixelated; background-repeat: no-repeat; }
 .wm-tamers__foot { display: flex; gap: 14px; justify-content: center; }
 @media (max-width: 400px) { .wm-tamer__art { transform: scale(.85); } }
 @media (max-height: 500px) {
