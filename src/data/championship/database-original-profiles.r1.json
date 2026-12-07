@@ -19,7 +19,7 @@
       "speciesId": "species-009",
       "displayCode": "B102",
       "textByLocale": {
-        "zh-Hant": "圓滾滾的金屬殼裡藏著清脆小鈴，聽見腳步聲就會「叮噹」回一聲。要是半夜牧場無故響鈴，別緊張——多半是牠在跟路過的野蟲打招呼。",
+        "zh-Hant": "圓滾滾的金屬殼裡藏著清脆小鈴，聽見腳步聲就會「叮噹」回一聲。要是半夜牧場無故響鈴，別緊張，多半是牠在跟路過的野蟲打招呼。",
         "en": "A crisp little bell hides inside its round metal shell, chiming back at every passing footstep. If you hear mysterious jingling after dark, relax — it's just saying hi to a passing bug.",
         "ja": "丸い金属の殻に澄んだ鈴を隠し持ち、足音が聞こえると「ちりん」と返事をする。夜中に牧場で鈴が鳴っても慌てないで――通りすがりの虫に挨拶しているだけ。",
         "th": "ซ่อนกระดิ่งเสียงใสไว้ในเปลือกโลหะกลม ๆ พอได้ยินเสียงฝีเท้าจะส่งเสียง 'กริ๊ง' ตอบกลับ ถ้ากลางคืนได้ยินเสียงกระดิ่งดังเองไม่ต้องตกใจ—มันแค่ทักทายแมลงที่เดินผ่าน",
@@ -55,7 +55,7 @@
       "speciesId": "species-012",
       "displayCode": "B105",
       "textByLocale": {
-        "zh-Hant": "水滴身子外頭總繞著一團小雲霧，想躲藏時會把霧拉厚蓋住眼睛——可惜屁股還露在外頭。早起餵食時最容易在水槽邊撞見牠。",
+        "zh-Hant": "水滴身子外頭總繞著一團小雲霧，想躲藏時會把霧拉厚蓋住眼睛，可惜屁股還露在外頭。早起餵食時最容易在水槽邊撞見牠。",
         "en": "A wisp of morning mist trails around its teardrop body. When shy, it pulls the fog down over its eyes to hide — completely forgetting its round rear is still sticking straight out.",
         "ja": "水滴の体のまわりにいつも小さな霧をまとっている。照れると霧で目を隠すけれど、丸いお尻は丸見えのまま。朝のえさやり時に水槽のそばでよく出会う。",
         "th": "รอบร่างหยดน้ำมีกลุ่มหมอกบางลอยคลออยู่เสมอ เวลาเขินจะดึงหมอกลงมาปิดตาซ่อนตัว—แต่ดันลืมไปว่าก้นกลม ๆ ยังโผล่เด่นอยู่ข้างนอก เจอตัวบ่อยสุดแถวอ่างน้ำตอนเช้า",
@@ -79,7 +79,7 @@
       "speciesId": "species-013",
       "displayCode": "B107",
       "textByLocale": {
-        "zh-Hant": "軟呼呼的身子頂著一簇小火苗，高興起來會原地滾成一顆紅通通的湯圓。剛孵出來的新手馴獸師最怕牠興奮過度——一不小心就會把乾草墊烤出焦味。",
+        "zh-Hant": "軟呼呼的身子頂著一簇小火苗，高興起來會原地滾成一顆紅通通的湯圓。剛孵出來的新手馴獸師最怕牠興奮過度，一不小心就會把乾草墊烤出焦味。",
         "en": "A squishy little puffball topped with a dancing flame; get it excited and it rolls across the floor like a glowing red dumpling. Rookie tamers learn fast to keep dry straw well out of reach!",
         "ja": "もちもちの体に小さな炎をのせ、嬉しくなると真っ赤なお団子みたいにその場で転げ回る。駆け出しテイマーが最初に学ぶのは「干し草のそばで興奮させないこと」。",
         "th": "ตัวนุ่มนิ่มมีเปลวไฟจิ๋วปักอยู่บนหัว พอตื่นเต้นจะกลิ้งเป็นลูกชิ้นไฟสีแดงไปทั่วฟาร์ม บทเรียนแรกของเทมเมอร์มือใหม่คืออย่าปล่อยให้มันคึกใกล้กองฟางแห้งเด็ดขาด!",
@@ -223,7 +223,7 @@
       "speciesId": "species-025",
       "displayCode": "B207",
       "textByLocale": {
-        "zh-Hant": "標準的貓派作風——陌生人伸手就彈開兩步，偏要自己盯著你觀察半天。一旦點頭認可你，就會大搖大擺跳上膝蓋，把喉嚨的呼嚕引擎開到最大檔。",
+        "zh-Hant": "標準的貓派作風：陌生人伸手就彈開兩步，偏要自己盯著你觀察半天。一旦點頭認可你，就會大搖大擺跳上膝蓋，把喉嚨的呼嚕引擎開到最大檔。",
         "en": "Classic cat logic: springs back two paces if a stranger reaches out, insisting on sizing you up first. Once you pass inspection, it leaps straight into your lap with its purr engine cranked to max.",
         "ja": "筋金入りの猫気質で、初対面の相手が手を伸ばすと二歩飛び退いてじっくり観察する。合格点を出せば堂々と膝の上へ飛び乗り、喉のゴロゴロエンジンを全開にする。",
         "th": "นิสัยแมวแท้ร้อยเปอร์เซ็นต์ คนแปลกหน้ายื่นมือมาก็ดีดตัวหนีสองก้าวแล้วนั่งจ้องจับผิดก่อน แต่พอมันยอมรับเมื่อไร จะกระโดดขึ้นตักเปิดเครื่องครางหึ่ง ๆ เต็มกำลังทันที",
@@ -463,7 +463,7 @@
       "speciesId": "species-044",
       "displayCode": "GR13",
       "textByLocale": {
-        "zh-Hant": "平常老老實實啃葉子、慢吞吞在樹枝間挪步，對氣流變化敏銳得像活體氣象台。別笑牠現在走得慢——每個老練的蟲系馴獸師都知道，這傢伙羽化後有多兇。",
+        "zh-Hant": "平常老老實實啃葉子、慢吞吞在樹枝間挪步，對氣流變化敏銳得像活體氣象台。別笑牠現在走得慢，每個老練的蟲系馴獸師都知道，這傢伙羽化後有多兇。",
         "en": "Quietly munches leaves and inches along twigs, yet senses subtle air currents like a living barometer. Laugh at its crawl all you want — every veteran bug tamer knows how lethal it gets after pupation.",
         "ja": "普段はおとなしく葉をかじってゆっくり這うが、気流のわずかな乱れを読む生きた気象台。のろまだと笑うのは素人だけ――熟練の虫使いほど、羽化後の恐ろしさを知っている。",
         "th": "วัน ๆ เคี้ยวใบไม้คลานต้วมเตี้ยมตามกิ่งไม้ แต่จับทิศทางลมแม่นราวกับสถานีอุตุนิยมวิทยา อย่าเพิ่งหัวเราะที่มันช้า—เทมเมอร์สายแมลงทุกคนรู้ดีว่าพอลอกคราบแล้วมันดุขนาดไหน",
@@ -523,7 +523,7 @@
       "speciesId": "species-064",
       "displayCode": "GR18",
       "textByLocale": {
-        "zh-Hant": "額頭頂著一撮烈日般的紅毛，正義感爆棚到有點中二。看到有人偷懶或耍賴就會衝上去說教，不過鼓勵人的時候倒是很乾脆——一記熱呼呼的碰拳直接塞到你手裡。",
+        "zh-Hant": "額頭頂著一撮烈日般的紅毛，正義感爆棚到有點中二。看到有人偷懶或耍賴就會衝上去說教，不過鼓勵人的時候倒是很乾脆，一記熱呼呼的碰拳直接塞到你手裡。",
         "en": "Crowned with a blazing red mane and a slightly dramatic streak of justice. Quick to lecture slackers, yet equally quick with encouragement — usually delivered via a sizzling fist bump straight to your palm.",
         "ja": "太陽のような赤いタテガミをなびかせる正義感の塊。サボる仲間を見ればすぐ説教が始まるが、励ますときはまっすぐで、熱々のグータッチ一発で元気を分けてくれる。",
         "th": "หน้าผากประดับแผงขนไฟสีแดงเพลิง พกความรักความยุติธรรมมาเกินร้อย เจอใครอู้ซ้อมเป็นต้องพุ่งไปเทศน์ แต่เวลาให้กำลังใจก็ตรงไปตรงมา—ยื่นหมัดอุ่น ๆ มาชนทีเดียวจบ",
@@ -607,7 +607,7 @@
       "speciesId": "species-051",
       "displayCode": "GR25",
       "textByLocale": {
-        "zh-Hant": "據說專吃惡夢填肚子的怪萌幻獸，睡覺時鼻頭還會冒出淡紫色泡泡。牧場裡有牠在，夜裡特別安靜——就是隔天早上牠常吃太撐，抱著圓滾滾的肚子賴床。",
+        "zh-Hant": "據說專吃惡夢填肚子的怪萌幻獸，睡覺時鼻頭還會冒出淡紫色泡泡。牧場裡有牠在，夜裡特別安靜，就是隔天早上牠常吃太撐，抱著圓滾滾的肚子賴床。",
         "en": "Rumor says this dreamy oddball snacks on nightmares, blowing faint lavender bubbles as it naps. Keeps ranch nights blissfully peaceful — though it often sleeps in clutching a stuffed round belly.",
         "ja": "悪夢を食べてお腹を満たすという不思議な幻獣で、居眠り中は鼻先に薄紫の泡が浮かぶ。おかげで牧場の夜はぐっすり静か――ただし翌朝は食べ過ぎてお腹を抱え寝坊しがち。",
         "th": "ลือกันว่าเป็นสัตว์มายาที่กินฝันร้ายเป็นอาหาร เวลานอนมีฟองสีม่วงจางผุดที่ปลายจมูก มีมันอยู่ในฟาร์มกลางคืนจะหลับสนิท—ติดแค่ตอนเช้ามันชอบอิ่มแปล้จนกอดพุงนอนตื่นสาย",
@@ -847,7 +847,7 @@
       "speciesId": "species-075",
       "displayCode": "MA07",
       "textByLocale": {
-        "zh-Hant": "枯槁樹皮底下藏著驚人的抓地力與生命力，偽裝成老枯木一站就是半天。老獵人進森林前都會先敲敲樹幹打聲招呼——免得把睡午覺的枯木爺給吵醒了。",
+        "zh-Hant": "枯槁樹皮底下藏著驚人的抓地力與生命力，偽裝成老枯木一站就是半天。老獵人進森林前都會先敲敲樹幹打聲招呼，免得把睡午覺的枯木爺給吵醒了。",
         "en": "Beneath rough gnarled bark hides astonishing grip and ancient vitality; stands motionless as dead timber for hours. Veteran hunters tap old tree trunks politely before entering the woods — nobody wants to wake it mid-nap.",
         "ja": "節くれだった樹皮の下に驚異の生命力を秘め、枯れ木になりきって半日微動だにしない。ベテランハンターは森へ入る前、昼寝を起こさぬよう古木を軽くノックして挨拶する。",
         "th": "ใต้เปลือกไม้แห้งกร้านซ่อนพลังชีวิตอันมหาศาล ยืนนิ่งปลอมตัวเป็นตอไม้ตายได้เป็นครึ่งวัน นักล่ารุ่นเก๋าเข้าป่าทีไรต้องเคาะลำต้นทักทายก่อน—กลัวไปปลุกตอนมันงีบกลางวันเข้า",
@@ -859,7 +859,7 @@
       "speciesId": "species-076",
       "displayCode": "MA08",
       "textByLocale": {
-        "zh-Hant": "生在雷雲之上的自由飛龍，雙翼一振連暴雨都能硬生生劈開一道晴空。最討厭有人拿繩索或規矩框住牠，唯有真心把牠當對等夥伴的人，才叫得動牠降落。",
+        "zh-Hant": "生在雷雲之上的自由飛龍，雙翼一振連暴雨都能硬生生劈開一道晴空。最討厭有人拿繩索或規矩框住牠，唯有真心把牠當對等拍檔的人，才叫得動牠降落。",
         "en": "A sky-born wind dragon whose wingbeats slice straight through thunderheads to reveal clear blue skies. Hates leashes and rigid rules; only a tamer who treats it as an equal partner can call it down from the clouds.",
         "ja": "雷雲のさらに上を舞う自由奔放な飛竜で、一羽ばたきで嵐の雲を真っ二つに裂く。縄や決まり事を何より嫌い、対等な相棒として向き合うテイマーの呼び声にだけ翼を畳む。",
         "th": "มังกรเวหาผู้รักอิสระเหนือเมฆฝน กระพือปีกทีเดียวผ่าเมฆพายุจนเห็นฟ้าใส เกลียดเชือกผูกและกฎเกณฑ์ตายตัวที่สุด มีเพียงเทมเมอร์ที่ปฏิบัติกับมันอย่างเท่าเทียมเท่านั้นที่เรียกมันลงมาได้",
@@ -883,7 +883,7 @@
       "speciesId": "species-078",
       "displayCode": "MA10",
       "textByLocale": {
-        "zh-Hant": "一對粗壯鋼爪配著外露巨牙，在荒野裡光靠雙手就能撕裂鋼板。脾氣火爆愛找強者單挑，卻極度看重決鬥規矩——要是你能正面扛下牠一爪，牠立刻把你當生死之交。",
+        "zh-Hant": "一對粗壯鋼爪配著外露巨牙，在荒野裡光靠雙手就能撕裂鋼板。脾氣火爆愛找強者單挑，卻極度看重決鬥規矩：要是你能正面扛下牠一爪，牠立刻把你當生死之交。",
         "en": "Massive iron claws and jutting fangs let this rugged wasteland oni rip steel plates barehanded. Hot-tempered and always hunting worthy duels — survive one clean slash head-on and you've earned its fierce loyalty for life.",
         "ja": "無骨な鉄の双爪と突き出た大牙だけで、荒野の鋼板すら素手で引き裂く戦鬼。気性が荒く強者との一騎打ちに目がないが、正面から一撃を受け止めた相手には熱い信義で応える。",
         "th": "กรงเล็บเหล็กอันใหญ่โตคู่กับเขี้ยวยาวแหลม ช่วยให้ยักษ์นักรบแห่งแดนเถื่อนตัวนี้ฉีกแผ่นเหล็กได้ด้วยมือเปล่า อารมณ์ร้อนชอบท้าดวลยอดฝีมือ แต่ถ้าคุณรับกรงเล็บมันได้ตรง ๆ มันจะนับถือคุณเป็นสหายร่วมเป็นร่วมตาย",
@@ -1051,7 +1051,7 @@
       "speciesId": "species-090",
       "displayCode": "MA24",
       "textByLocale": {
-        "zh-Hant": "背著巨型水鼓到處巡演的沼澤活寶，打著打著就會順手敲起歡快節拍。別被滑稽舞步騙了——牠那記重低音水波震下去，對手連站都站不穩。",
+        "zh-Hant": "背著巨型水鼓到處巡演的沼澤活寶，打著打著就會順手敲起歡快節拍。別被滑稽舞步騙了，牠那記重低音水波震下去，對手連站都站不穩。",
         "en": "A cheerful swamp showman hauling a massive tide drum everywhere, pounding upbeat rhythms right in the middle of a fight. Don't let the goofy dance fool you — one bass wave knocks rivals clean off balance.",
         "ja": "巨大な潮太鼓を背負って各地を練り歩く沼のムードメーカー。戦闘中でもノリノリでリズムを刻むが、陽気な踊りに油断すると重低音の水波で足元ごと吹き飛ばされる。",
         "th": "ตัวสร้างสีสันประจำบึงที่แบกกลองคลื่นใบยักษ์ติดหลัง สู้ไปก็เคาะจังหวะสนุก ๆ ไปด้วย อย่าหลงกลท่าเต้นตลกเชียว—คลื่นเบสหนัก ๆ ทีเดียวทำเอาคู่ต่อสู้ยืนไม่อยู่",
@@ -1267,7 +1267,7 @@
       "speciesId": "species-103",
       "displayCode": "MA42",
       "textByLocale": {
-        "zh-Hant": "尾尖套著閃亮神聖環的靈貓戰士，別被牠嬌小體型騙了——那記近身貓拳打在重甲上都能震出內傷。眼力極尖，總能一眼拆穿對手的假動作。",
+        "zh-Hant": "尾尖套著閃亮神聖環的靈貓戰士，別被牠嬌小體型騙了，那記近身貓拳打在重甲上都能震出內傷。眼力極尖，總能一眼拆穿對手的假動作。",
         "en": "A nimble feline fighter sporting a glowing ring at its tail tip. Don't judge by size — one close-range paw strike rattles heavy armor straight to the bone, and its sharp eyes never fall for feints.",
         "ja": "尻尾の先に神聖なリングを下げた俊敏な猫戦士。小柄な見た目に油断すると痛い目を見る――近接猫パンチ一発で重装甲の芯まで響かせ、相手のフェイントも完全に見切る。",
         "th": "นักสู้แมวสุดปราดเปรียวที่มีวงแหวนศักดิ์สิทธิ์คล้องปลายหาง อย่าประมาทขนาดตัวเชียว—หมัดแมวระยะประชิดทีเดียวสั่นสะเทือนทะลุเกราะหนา แถมสายตาคมจับท่าหลอกได้หมด",
@@ -1339,7 +1339,7 @@
       "speciesId": "species-110",
       "displayCode": "MA48",
       "textByLocale": {
-        "zh-Hant": "全身燃燒著熾紅羽焰的火禽，展翅俯衝時活像一顆墜地流星。在冰天雪地的賽場裡格外搶手——光站在場上，就能把對手的冰系攻勢直接蒸發掉一半。",
+        "zh-Hant": "全身燃燒著熾紅羽焰的火禽，展翅俯衝時活像一顆墜地流星。在冰天雪地的賽場裡格外搶手，光站在場上，就能把對手的冰系攻勢直接蒸發掉一半。",
         "en": "A blazing firebird whose diving silhouette blazes like a falling comet. Huge crowd favorite on icy arenas — just stepping onto the field melts half the opponent's frost strategy on contact.",
         "ja": "燃え盛る紅蓮の翼で空を裂き、急降下する姿はまさに隕石そのもの。氷雪アリーナでは引っ張りだこの存在で、リングに立つだけで相手の氷系戦術を半分溶かしてしまう。",
         "th": "นกเพลิงที่แผ่ปีกไฟแดงฉาน โฉบดิ่งทีไรเหมือนอุกกาบาตพุ่งชนโลก เนื้อหอมสุด ๆ ในสนามน้ำแข็ง แค่ยืนในสนามก็ละลายแผนสายน้ำแข็งของฝ่ายตรงข้ามหายไปแล้วครึ่งหนึ่ง",
@@ -1387,7 +1387,7 @@
       "speciesId": "species-111",
       "displayCode": "MA52",
       "textByLocale": {
-        "zh-Hant": "把自己偽裝成苔蘚岩石的食蟲獵手，連老練採集者都常一腳踩進牠的伏擊圈。不過牠講究禮尚往來——進林子前順手替牠清掉枯葉，牠會大發慈悲讓你借道。",
+        "zh-Hant": "把自己偽裝成苔蘚岩石的食蟲獵手，連老練採集者都常一腳踩進牠的伏擊圈。不過牠講究禮尚往來：進林子前順手替牠清掉枯葉，牠會大發慈悲讓你借道。",
         "en": "Disguises itself as mossy stone so convincingly even veteran foragers stumble into its ambush ring. Plays fair, though — clear a few dead leaves off its turf first and it politely lets you pass.",
         "ja": "苔むした岩そっくりに化ける食虫ハンターで、熟練の採集家すらうっかり縄張りを踏んでしまう。ただし礼儀には律儀で、森に入る前へ枯れ葉を払ってやれば静かに道を開ける。",
         "th": "นักล่าพืชกินแมลงที่พรางตัวเป็นก้อนหินตะไคร่ได้เนียนจนนักสำรวจรุ่นเก๋ายังเผลอเหยียบกับดัก ทว่ามีน้ำใจนักกีฬา—แค่ช่วยปัดใบไม้แห้งให้ก่อนเข้าป่า มันจะยอมเปิดทางให้อย่างสงบ",
@@ -1411,7 +1411,7 @@
       "speciesId": "species-113",
       "displayCode": "MA54",
       "textByLocale": {
-        "zh-Hant": "渾身燒著滾燙純火的熱血份子，情緒完全藏不住——高興時火苗竄高兩公尺，挨罵就縮成一團小火球。千萬別把牠跟水系拍檔關在同一個狹窄房間裡。",
+        "zh-Hant": "渾身燒著滾燙純火的熱血份子，情緒完全藏不住，高興時火苗竄高兩公尺，挨罵就縮成一團小火球。千萬別把牠跟水系拍檔關在同一個狹窄房間裡。",
         "en": "Pure walking flame wearing every emotion on its sleeve — flares six feet tall when hyped, shrinks into a grumpy fireball when scolded. Strongly advise against bunking it with water partners in tight rooms!",
         "ja": "純粋な炎そのものが体になった熱血漢で、機嫌が一目でわかる――喜ぶと炎が二メートル伸び、叱られるとちんまり丸くなる。水系パートナーと狭い部屋へ同居させるのは厳禁。",
         "th": "ตัวตนแห่งเปลวไฟบริสุทธิ์ที่เก็บอารมณ์ไม่เคยมิด—ดีใจทีไฟลุกสูงสองเมตร โดนดุก็หดเหลือลูกไฟจิ๋ว คำเตือนเด็ดขาดคืออย่าจับไปขังห้องแคบกับพาร์ตเนอร์สายน้ำเชียว!",
@@ -1963,7 +1963,7 @@
       "speciesId": "species-164",
       "displayCode": "AW36",
       "textByLocale": {
-        "zh-Hant": "個頭只有半公尺出頭，體重卻重得能壓垮木地板的超高密度鋼豆。千萬別因為牠矮小就掉以輕心——上一位嘲笑牠身高的重裝巨獸，現在還在場外數星星。",
+        "zh-Hant": "個頭只有半公尺出頭，體重卻重得能壓垮木地板的超高密度鋼豆。千萬別因為牠矮小就掉以輕心，上一位嘲笑牠身高的重裝巨獸，現在還在場外數星星。",
         "en": "Barely two feet tall yet dense enough to crack wooden floors on impact. Mock its height at your own peril — the last towering bruiser who laughed is still counting stars outside the ring.",
         "ja": "背丈は五十センチほどなのに、うっかり乗ると木の床が抜けるほどの超高密度ボディ。背の低さをからかって返り討ちにあった巨漢ファイターが、今も場外で星を数えている。",
         "th": "สูงแค่ครึ่งเมตรนิด ๆ แต่น้ำหนักอัดแน่นขนาดเหยียบพื้นไม้หักได้ อย่าประมาทความเตี้ยเชียว—ยักษ์เกราะหนักคนล่าสุดที่หัวเราะเยาะส่วนสูงมัน ป่านนี้ยังนอนนับดาวอยู่นอกสนาม",
@@ -2047,7 +2047,7 @@
       "speciesId": "species-171",
       "displayCode": "AW43",
       "textByLocale": {
-        "zh-Hant": "乍看像隻巨型毛絨絨玩偶熊，其實體內藏著連覺醒級攻擊都能彈開的怪力。最喜歡給難過的人一個差點讓人喘不過氣的大熊抱——雖然有點痛，但真的超療癒。",
+        "zh-Hant": "乍看像隻巨型毛絨絨玩偶熊，其實體內藏著連覺醒級攻擊都能彈開的怪力。最喜歡給難過的人一個差點讓人喘不過氣的大熊抱，雖然有點痛，但真的超療癒。",
         "en": "Looks like an oversized plush teddy bear until it bats an Awakened finisher aside barehanded. Loves wrapping sad friends in rib-creaking bear hugs — slightly breathless, wildly comforting.",
         "ja": "巨大なぬいぐるみクマにしか見えないのに、覚醒級の大技すら素手で弾き返す怪力の持ち主。落ち込んだ人へ贈る特大ハグは少し息苦しいけれど、不思議と心がじんわり軽くなる。",
         "th": "มองเผิน ๆ เหมือนตุ๊กตาหมีขนฟูตัวเบ้อเริ่ม แต่ซ่อนแรงช้างสารที่ปัดไม้ตายระดับตื่นพลังกระเด็นได้ด้วยมือเปล่า ชอบแจกกอดหมีแน่นจนแทบหายใจไม่ออก—เจ็บนิดหน่อยแต่ฮีลใจสุด ๆ",
@@ -2071,7 +2071,7 @@
       "speciesId": "species-173",
       "displayCode": "AW45",
       "textByLocale": {
-        "zh-Hant": "雙肩扛著兩門巨型光砲、背後展開太陽金翼的重火力猛男。打法極度直球豪邁——管你對面設了幾層機關陷阱，先全彈齊射把場地轟平再慢慢聊。",
+        "zh-Hant": "雙肩扛著兩門巨型光砲、背後展開太陽金翼的重火力猛男。打法極度直球豪邁：管你對面設了幾層機關陷阱，先全彈齊射把場地轟平再慢慢聊。",
         "en": "Twin shoulder mega-cannons plus blazing solar wings define its straight-ahead philosophy. Elaborate enemy traps? Clever feints? Fire every barrel at once, flatten the whole field, and sort it out afterward.",
         "ja": "両肩の大型ビーム砲と黄金の太陽翼が象徴する、超直球の火力番長。敵の罠も小賢しい策略も関係なし――まずは全弾発射でフィールドごと更地にしてから話を始めるタイプ。",
         "th": "แบกปืนลำแสงยักษ์สองกระบอกบนบ่าคู่กับปีกสุริยันสีทอง สายบุกตรงไปตรงมา—ไม่สนว่าศัตรูวางกับดักไว้กี่ชั้น สาดกระสุนหมดแม็กถล่มสนามให้เรียบก่อนแล้วค่อยคุยกันทีหลัง",
@@ -2167,7 +2167,7 @@
       "speciesId": "species-222",
       "displayCode": "UL02",
       "textByLocale": {
-        "zh-Hant": "黑甲覆著蒼藍巨軀的四足帝龍，平時極少主動插手世俗紛爭。唯有當整片網格瀕臨失衡時，牠才會降臨戰場——既以無匹威壓止戈，也替還願回頭的人留下一線轉機。",
+        "zh-Hant": "黑甲覆著蒼藍巨軀的四足帝龍，平時極少主動插手世俗紛爭。唯有當整片網格瀕臨失衡時，牠才會降臨戰場，以無匹威壓止戈，也替還願回頭的人留下一線轉機。",
         "en": "A four-legged azure emperor clad in midnight plate that rarely meddles in minor feuds. Only when the entire grid teeters out of balance does it descend — halting chaos with overwhelming majesty while leaving room for redemption.",
         "ja": "黒鎧に蒼い巨躯を包む四足の帝竜。普段は些細な争いに一切口を出さない。ただ世界全体の均衡が崩れかけたときだけ舞い降り、圧倒的な威厳で争いを止め、やり直す余地を残す。",
         "th": "จักรพรรดิมังกรสี่ขาสีฟ้าครามในเกราะดำที่แทบไม่ยุ่งเรื่องวุ่นวายทางโลก จะลงสนามเฉพาะยามสมดุลกริดใกล้พังทลาย—ทั้งสยบศึกด้วยบารมีอันไร้เทียมทานและเปิดทางให้ผู้ที่อยากกลับตัว",
@@ -2263,7 +2263,7 @@
       "speciesId": "species-194",
       "displayCode": "UL10",
       "textByLocale": {
-        "zh-Hant": "兩顆長得像戰劍般的巨型獠牙就是牠的名片，音速突襲快到對手連格擋都來不及舉起。荒野規則在牠這裡很簡單——扛得住我第一撲，你才有資格當我對手。",
+        "zh-Hant": "兩顆長得像戰劍般的巨型獠牙就是牠的名片，音速突襲快到對手連格擋都來不及舉起。荒野規則在牠這裡很簡單：扛得住我第一撲，你才有資格當我對手。",
         "en": "Two sword-long saber fangs serve as its calling card, lunging past the sound barrier before guards come up. Simple wilderness code: survive its opening pounce and you've earned a proper fight.",
         "ja": "剣のように長い二本のサーベル牙が名刺代わりの猛獣。防御が間に合う前に音速で懐へ飛び込む。荒野の掟はシンプル――最初の一撃を耐え切れば、対等なライバルと認めてくれる。",
         "th": "เขี้ยวยาวดั่งดาบคู่คือนามบัตรประจำตัว พุ่งเข้าประชิดเร็วเหนือเสียงก่อนศัตรูจะทันตั้งการ์ด กฎป่าของมันง่ายนิดเดียว—ถ้ารับการพุ่งขย้ำดอกแรกไหว คุณถึงมีสิทธิ์เป็นคู่ต่อสู้ของมัน",
@@ -2287,7 +2287,7 @@
       "speciesId": "species-216",
       "displayCode": "UL12",
       "textByLocale": {
-        "zh-Hant": "蒼藍銀甲鑲著金曜刃刺的聖狼之王，奔馳起來如同一道貼地斬過的銀色閃電。高冷外表下藏著極致的護短——只要搭檔往前踏一步，牠早已先把前方的暗箭全數斬落。",
+        "zh-Hant": "蒼藍銀甲鑲著金曜刃刺的聖狼之王，奔馳起來如同一道貼地斬過的銀色閃電。高冷外表下藏著極致的護短：只要拍檔往前踏一步，牠早已先把前方的暗箭全數斬落。",
         "en": "Azure-silver plate edged with golden blades turns this wolf king into a ground-skimming flash of silver lightning. Ice-cool outside, fiercely protective within — by the time its tamer steps forward, every ambush ahead is already cut down.",
         "ja": "蒼銀の甲冑と金刃をまとった聖狼王。地を這う銀の稲妻のように敵陣を駆け抜ける。クールに見えて極度の相棒思いで、テイマーが一歩踏み出す前に進路の伏兵をすでに斬り伏せている。",
         "th": "ราชันย์หมาป่าในเกราะเงินสีครามประดับใบมีดทอง วิ่งทะยานดุจสายฟ้าสีเงินเรียดพื้น ภายนอกเย็นชาแต่หวงคู่หูสุดขีด—แค่เทมเมอร์ก้าวเท้าออกไป ภัยซุ่มโจมตีข้างหน้าก็ถูกมันฟันเรียบไปแล้ว",
@@ -2359,7 +2359,7 @@
       "speciesId": "species-198",
       "displayCode": "UL18",
       "textByLocale": {
-        "zh-Hant": "胸前嵌著巨型黃金鐘盤的時空主宰，連因果的滴答聲都逃不過牠的校準。平日冷酷無情地修剪所有異常枝節，唯獨偶爾會對不顧一切想救回夥伴的傻瓜，網開一面撥慢一秒指針。",
+        "zh-Hant": "胸前嵌著巨型黃金鐘盤的時空主宰，連因果的滴答聲都逃不過牠的校準。平日冷酷無情地修剪所有異常枝節，唯獨偶爾會對不顧一切想救回拍檔的傻瓜，網開一面撥慢一秒指針。",
         "en": "A golden-armored sovereign with a colossal clock face across its chest, calibrating cause and effect down to the tick. Ruthlessly prunes rogue timeline anomalies — yet occasionally nudges a hand back one second for fools fighting to save a friend.",
         "ja": "胸に巨大な黄金時計を嵌め込んだ時空の主宰。因果の針を一秒の狂いもなく校正する。異常な枝葉は冷徹に刈り取るが、仲間を救うため無茶をするお人好しには一度だけ針を遅らせてくれる。",
         "th": "ผู้คุมกาลเวลาที่ฝังหน้าปัดนาฬิกาทองคำยักษ์ไว้กลางอก ปรับจังหวะเหตุและผลอย่างแม่นยำ ตัดแต่งสิ่งแปลกปลอมอย่างไร้เยื่อใย ทว่าบางครั้งก็ยอมหมุนเข็มช้าลงหนึ่งวินาทีให้คนบ้าบิ่นที่สู้เพื่อช่วยเพื่อน",
@@ -2575,7 +2575,7 @@
       "speciesId": "species-214",
       "displayCode": "UL36",
       "textByLocale": {
-        "zh-Hant": "蒼藍重甲綴滿金紋鰭刺的深海霸主，一道高壓龍息足以貫穿千丈海流。生性高傲得很少給人好臉色，唯有陪牠在驚濤駭浪裡殺過幾個來回的夥伴，才見過牠真正的笑容。",
+        "zh-Hant": "蒼藍重甲綴滿金紋鰭刺的深海霸主，一道高壓龍息足以貫穿千丈海流。生性高傲得很少給人好臉色，唯有陪牠在驚濤駭浪裡殺過幾個來回的拍檔，才見過牠真正的笑容。",
         "en": "Deep-sea sovereign draped in cobalt plate and gold fins whose pressurized breath drills straight through ocean trenches. Haughty with strangers, saving its rare genuine grin for allies who've survived wild storms together.",
         "ja": "蒼い重甲に金紋のヒレを輝かせる深海の覇者。高圧の竜息は千丈の海流すら一直線に貫く。普段は気位が高く近寄りがたいが、大嵐を共に乗り越えた相棒にだけは豪快な笑顔を見せる。",
         "th": "จ้าวทะเลลึกในเกราะสีครามประดับครีบทอง ลมหายใจแรงดันสูงทะลวงกระแสน้ำลึกนับพันวาได้ นิสัยเย่อหยิ่งไม่ค่อยยิ้มให้คนแปลกหน้า มีเพียงสหายที่ฝ่าคลื่นยักษ์มาด้วยกันเท่านั้นที่เคยเห็นรอยยิ้มแท้จริงของมัน",
@@ -2587,7 +2587,7 @@
       "speciesId": "species-215",
       "displayCode": "UL37",
       "textByLocale": {
-        "zh-Hant": "優雅如盛開紅玫瑰的花之女王，別被她高貴微笑迷惑——腰間那兩條帶刺長藤抽起來可是又快又狠。打完架她會順手拂去花瓣上的灰塵，讓整座賽場只留下一陣清雅花香。",
+        "zh-Hant": "優雅如盛開紅玫瑰的花之女王，別被她高貴微笑迷惑，腰間那兩條帶刺長藤抽起來可是又快又狠。打完架她會順手拂去花瓣上的灰塵，讓整座賽場只留下一陣清雅花香。",
         "en": "Graceful as a blooming crimson rose, though anyone fooled by that regal smile quickly meets twin thorny whips snapping like lightning. Once the dust settles, she brushes off her petals and leaves only sweet fragrance behind.",
         "ja": "大輪の紅薔薇のように気高い花の女王。優美な微笑みに油断した相手へ、腰の茨鞭が稲妻の速さで飛ぶ。勝負がつくと花びらの埃をさらりと払い、戦場へ気品ある香りだけを残していく。",
         "th": "ราชินีบุปผาผู้สง่างามดุจกุหลาบแดงเบ่งบาน อย่าหลงรอยยิ้มอ่อนหวานเชียว—แส้เถาหนามคู่ข้างเอวฟาดได้เร็วและเจ็บแสบไม่แพ้ใคร จบศึกเธอจะปัดฝุ่นออกจากกลีบดอก ทิ้งไว้เพียงกลิ่นหอมละมุนทั่วสนาม",
