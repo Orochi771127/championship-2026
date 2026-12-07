@@ -58274,7 +58274,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "4c0fe22f7af71522bf846ef1076162c2c141b08be1d6fd44a451bf67c1468ed1"
+        "sha256": "dfbe5e94c6ce0de0bd4d7c02c3f682145ede9848cb8bd889d6edc53344eddab3"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -59462,11 +59462,11 @@
       },
       {
         "path": "src/championship/hunt/capture/productHuntHerds.js",
-        "sha256": "6ae48fb9a2e64c08e119c79116fde7f4a07b3bb62125ef34a4ad5b051aa292b1"
+        "sha256": "5e09f6d070efb22f374ae6e57c44cb8d70c89ecc19775b5d91587fb76e3f7f72"
       },
       {
         "path": "src/championship/hunt/capture/productHuntSpawnSpread.js",
-        "sha256": "fa26e62ce60cc2429795332ae985f1d2a46df39bb265f36b6c7a0a2366452135"
+        "sha256": "3de153e7436ce4a09420fea44a7497cb8aa16c94d218cb27ec05b0c2ce0815ee"
       },
       {
         "path": "src/championship/hunt/capture/ropeLassoGesture.js",
@@ -60462,7 +60462,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "d95bd086928a3fdc9a12ec2fd0034f10faaaa61b9d937276b81fa9c00155aff8"
+        "sha256": "b9cec64dd1c44db67c80d17a48a6342dd9857d22d95a48baade3588c3d01ae13"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -60530,7 +60530,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-        "sha256": "32a83114fecc32315d8b0a825620cf803c4a95592b3d3f93deb4ca45c1d9dd91"
+        "sha256": "23364a4a9f39fa28b916c61203ca0423b665e2db0f34cfd01f4228442137ce1f"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",

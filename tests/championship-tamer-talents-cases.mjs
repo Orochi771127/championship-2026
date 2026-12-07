@@ -123,8 +123,8 @@ test('the wired effects change what the rules work out, inside their caps', () =
   const required = syncExpRequired(20);
   assert.equal(fusionExp({required, grade: 'B', line: 1, bonusPercent: 30}), Math.round(required * 0.25 * 1.3));
   assert.equal(fusionExp({required, grade: 'B', line: 1, carried: 100, bonusPercent: 30}), Math.round(required * 0.25 * 1.3) + 50);
-  // 群聚嗅覺: one more partner a rank, never past twenty.
-  assert.deepEqual([huntHerdCount(8, 8, 3), huntHerdCount(16, 16, 3), huntHerdCount(19, 19, 3)], [6, 4, 1]);
+  // 群聚嗅覺: one more partner a rank, never past 32 (HUNT_SPAWN_CLUSTERS_20261130).
+  assert.deepEqual([huntHerdCount(8, 8, 3), huntHerdCount(12, 12, 3), huntHerdCount(16, 16, 3), huntHerdCount(31, 31, 3)], [19, 20, 16, 1]);
 });
 
 // ---- The application ----
