@@ -382,7 +382,8 @@ test("a rejected choice between two identically named cards leaves the result us
 });
 
 test("the talent tree is drawn: icons with pips, tap lights, press-and-hold reads, and it sends learn / respec", async t => {
-  // TAMER_TALENTS_20261117, redrawn as a tree by TALENT_TREE_20261118 (Owner 2026-11-18: icons, tap to light, hold to read).
+  // TAMER_TALENTS_20261117, redrawn as a tree by TALENT_TREE_20261118 (Owner 2026-11-18: icons, tap to light, hold to read),
+  // and as one web of all four lines by JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Owner 2026-12-08).
   const root = useDocument(t);
   const { createTamerTalentPanel, TALENT_HOLD_MS, talentNodeState } = await import("../src/championship/app/tamerTalentPanel.js");
   const node = (id, tier, key, per, extra = {}) => ({ id, tier, key, per, max: 3, cost: 1, rank: 0, gate: tier === 1 ? 0 : tier === 2 ? 6 : 14, open: true, refusal: null, ...extra });
@@ -400,16 +401,20 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   // this document's elements keep only their own text: read a part with everything under it
   const textOf = part => [part.textContent, ...part.querySelectorAll("*").map(n => n.textContent)].join("");
   // glance: no sentence. The level, the gauge and the points are art with accessible names.
-  assert.equal(panel.element.dataset.layout, "tree");
+  assert.equal(panel.element.dataset.layout, "web");
   assert.equal(byClass("cm-tamer-badge")[0].attributes["aria-label"], "馴獸師 Lv.12");
   assert.equal(byClass("cm-talents__bar")[0].attributes["aria-label"], "300 / 1,011 EXP");
   assert.deepEqual([byClass("cm-talents__points")[0].attributes["aria-label"], textOf(byClass("cm-talents__points")[0])], ["點數 13 / 15", "13"]);
   const tabs = byClass("cm-talents__tab");
   assert.deepEqual(tabs.map(tab => [tab.dataset.line, tab.attributes["aria-pressed"]]), [["hunter", "true"], ["trader", "false"]]);
-  // the tree: keystone on top, then tier 3, 2, 1; each node is an icon with pips and a state, never a row of text
+  // the web: every line at once, each read from its keystone down to tier 1; each node is an icon with pips and a state
   const keys = () => byClass("cm-talents__node");
   assert.deepEqual(keys().map(key => [key.dataset.learn, key.dataset.state, key.attributes["aria-disabled"]]),
-    [["hunter.keenEye", "soon", "true"], ["hunter.swift", "soon", "true"], ["hunter.herdSense", "locked", "true"], ["hunter.memory", "lit-ready", "false"]]);
+    [["hunter.keenEye", "soon", "true"], ["hunter.swift", "soon", "true"], ["hunter.herdSense", "locked", "true"], ["hunter.memory", "lit-ready", "false"],
+      ["trader.haggle", "ready", "false"]]);
+  assert.equal(byClass("cm-talents__board").length, 1, "one board for the whole web");
+  assert.deepEqual(byClass("cm-talents__hub").map(hub => [hub.dataset.line, hub.dataset.lit]), [["hunter", "true"], ["trader", "false"]]);
+  assert.deepEqual(byClass("cm-talents__zoom-key").map(key => [key.dataset.talentZoom, key.attributes["aria-label"]]), [["in", "放大"], ["out", "縮小"]]);
   assert.equal(keys()[0].dataset.keystone, "true");
   const pips = key => key.querySelectorAll("i").map(pip => pip.dataset.on);
   assert.deepEqual([pips(keys()[3]), pips(keys()[0])], [["true", "true", "false"], ["false"]]);
@@ -437,9 +442,10 @@ test("the talent tree is drawn: icons with pips, tap lights, press-and-hold read
   assert.equal(textOf(reading()), "群聚嗅覺+1 隻群體層級未開");
   keys()[0].click();
   assert.equal(textOf(reading()), "慧眼未開放");
-  // another line
+  // another line: its key glides the web to that branch; nothing is hidden
   byClass("cm-talents__tab")[1].click();
-  assert.deepEqual(keys().map(key => key.dataset.learn), ["trader.haggle"]);
+  assert.deepEqual(byClass("cm-talents__tab").map(tab => tab.attributes["aria-pressed"]), ["false", "true"]);
+  assert.equal(keys().length, 5);
   // reset: asks once more, and its price is a crystal and a number
   const reset = () => root.querySelectorAll("button").find(button => button.className === "cm-talents__respec");
   assert.equal(reset().textContent, "重置天賦");

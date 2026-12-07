@@ -2050,7 +2050,13 @@ async function openJourney(prefill = null) {
       campaign: () => app.getCampaignFrame(),
       sweep: (zone, stage) => app.sweepCampaignStage(zone, stage),
       challengeZone: (zone, stage) => void startZoneStage(zone, stage),
-      openStory: () => openStoryFromJourney(),
+      // JOURNEY_MAIN_LINE_20261208: the story rides on the zone maps; a chapter plays on the ranch and comes back.
+      openStory: (request) => openStoryFromJourney(request),
+      story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
+      // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tamer hub opens the talent web and switches the builds.
+      learnTalent: (id) => app.learnTamerTalent(id),
+      respecTalents: () => app.respecTamerTalents(),
+      switchPreset: (slot) => app.switchTamerTalentPreset(slot),
       // WAVE_RUN_20261118: the challenge's waves start here and come back here.
       wave: {
         frame: () => app.getWaveRun(),
@@ -2132,8 +2138,12 @@ function closeJourney() {
   journeyView = null; root.inert = false;
   if (app) recordSessionScreenMounted(app.getScreen());
 }
-/** The story map plays on the ranch: leave the battle menu, then open it once the ranch stage is up. */
-function openStoryFromJourney() {
+/**
+ * The story plays on the ranch: leave the battle menu, then play once the ranch stage is up. From a zone map
+ * (JOURNEY_MAIN_LINE_20261208) a chapter plays at once, or the rift chart opens, and the Journey comes back to
+ * the same zone when the chapter ends, is refused or the chart is closed.
+ */
+function openStoryFromJourney({ chapterId = null, zone = null, map = false } = {}) {
   closeJourney();
   app.leaveScreen();
   let tries = 0;
@@ -2142,12 +2152,36 @@ function openStoryFromJourney() {
     // the two loads do not peak together on iOS (2026-11-16); after ~4 s open anyway.
     const ranchReady = mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME && view?.isPlayable !== false;
     if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME && view?.storyStage && (ranchReady || tries >= 26)) {
-      document.dispatchEvent(new CustomEvent(STORY_CHAPTER_OPEN_EVENT, { detail: { source: 'journey' } }));
+      void playFromJourney({ chapterId, zone, map });
       return;
     }
     if (++tries < 60) setTimeout(attempt, 150);
+    else returnToJourney(zone);
   };
   setTimeout(attempt, 150);
+}
+async function playFromJourney({ chapterId, zone, map }) {
+  const back = () => returnToJourney(zone);
+  if (map || !chapterId) {
+    const opened = await openStoryMap({ chapterId: chapterId ?? STORY_FIRST_CHAPTER_ID, source: 'journey', onClosed: back });
+    if (!opened) back();
+    return;
+  }
+  let result = null;
+  try {
+    result = STORY_VN_CHAPTERS[chapterId] ? await playVnChapter(chapterId, { source: 'journey' }) : await playStoryChapter(chapterId, { source: 'journey' });
+  } catch (error) { console.warn('Journey chapter unavailable', error); }
+  if (!result || result.outcome === 'refused' || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
+  back();
+}
+/** Back to the Journey's main line, on `zone`, from the ranch (a chapter that ended or a chart that closed). */
+function returnToJourney(zone) {
+  const prefill = Object.freeze({ tab: 'ZONES', ...(Number.isInteger(zone) ? { zone } : {}) });
+  const screen = app.getScreen();
+  if (screen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) { void openJourney(prefill); return; }
+  if (screen !== CHAMPIONSHIP_SCREENS.RAISING_HOME) return; // somewhere else on purpose: never pull the player away
+  pendingJourney = prefill;
+  app.openBattle();
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
 async function startZoneStage(zone, stage) {
@@ -3717,7 +3751,7 @@ function storyNodeSeen(node) {
   if (node.seenWith === 'opening') return true;
   return Boolean(node.seenKey) && settings.store.get()[node.seenKey] === true;
 }
-async function openStoryMap({ chapterId = null, source = 'menu' } = {}) {
+async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null } = {}) {
   if (storyRun || storyMap?.isBusy) return false;
   const refusal = await storyStageReady();
   if (refusal) {
@@ -3734,10 +3768,12 @@ async function openStoryMap({ chapterId = null, source = 'menu' } = {}) {
     castPortrait: species => Number.isSafeInteger(species) ? { species } : null,
     partner: { name: partner?.name ?? '', portrait: partner?.portrait ?? null },
     guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
+    closeKey: source === 'journey' ? 'MAP_CLOSE_JOURNEY' : 'MAP_CLOSE',
     onPlay: (next, node) => node?.vnChapterId === 'vn3-hub' ? openUnionHub({ source: 'map' }) : node?.vnChapterId ? playVnChapter(node.vnChapterId, { source: 'map' }) : playStoryChapter(next, { source: 'map' }),
     onClose: () => {
       recoveryDiagnostics.record('STORY', { source, stage: 'map-closed' });
       if (app) recordSessionScreenMounted(app.getScreen());
+      onClosed?.();
     } });
   recoveryDiagnostics.record('STORY', { source, stage: 'map' });
   const opened = storyMap.open({ chapterId });
@@ -4346,7 +4382,9 @@ function renderTamerOnline(shell) {
   // TAMER_TALENTS_20261117: the tamer level and talent tree open in place under the profile; the ROM layout is untouched.
   const talents = document.createElement('button'); talents.type = 'button'; talents.className = 'cm-online__button'; talents.dataset.onlineAction = 'open-talents';
   talents.textContent = talentText('open'); talents.setAttribute('aria-expanded', 'false');
-  const panel = createTamerTalentPanel({ frame: () => app.getTamerTalentFrame(), learn: id => app.learnTamerTalent(id), respec: () => app.respecTamerTalents() });
+  const panel = createTamerTalentPanel({ frame: () => app.getTamerTalentFrame(), learn: id => app.learnTamerTalent(id), respec: () => app.respecTamerTalents(),
+    // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the partner on the ranch stands at the root of the talent web.
+    partner: () => storyPartner(view?.storyStage?.getFrame?.() ?? null)?.portrait ?? null });
   panel.element.hidden = true;
   talents.addEventListener('click', () => {
     const open = panel.element.hidden; panel.render(); panel.element.hidden = !open; talents.setAttribute('aria-expanded', String(open));

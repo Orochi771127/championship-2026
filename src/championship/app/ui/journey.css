@@ -13,11 +13,12 @@
   /* Small cyan text: the tone's cyan shade deepened toward ink, >= 5:1 on every paper in all three tones. */
   --cm-journey-cyan-text: color-mix(in srgb, var(--ax-cyan-sh) 70%, var(--ax-ink));
   font-family: var(--font-ui);
-  animation: cm-journey-in 220ms ease-out both;
+  /* backwards, not both: a held transform would make this box the containing block of the fixed talent sheet. */
+  animation: cm-journey-in 220ms ease-out backwards;
 }
 @keyframes cm-journey-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .cm-journey__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-bottom: 8px; }
-.cm-journey__back { min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: calc(14px * var(--text-scale, 1)); }
+.cm-journey__back { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: calc(14px * var(--text-scale, 1)); }
 .cm-journey__title { margin: 0; text-align: center; font-size: calc(24px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.12em; color: var(--ax-white);
   text-shadow: 0 3px 0 var(--ax-ink); }
 .cm-journey__crystals { padding: 4px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink); box-shadow: 0 2px 0 var(--ax-ink);
@@ -39,14 +40,14 @@
 .cm-journey__pod-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Keys */
-.cm-journey__key { min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__key { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
 .cm-journey__key--primary { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); --key-ink: var(--ax-ink); }
 .cm-journey__key:disabled { opacity: 0.55; }
 
 /* Tabs: a dark well on the stage; the chosen tab is a paper face. */
 .cm-journey__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 999px;
   background: color-mix(in srgb, var(--ax-ink) 42%, transparent); box-shadow: inset 0 0 0 2px var(--ax-ink); }
-.cm-journey__tab { min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--ax-white); font: 800 calc(13px * var(--text-scale, 1))/1 var(--font-ui); cursor: pointer; }
+.cm-journey__tab { min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--ax-white); font: 800 calc(13px * var(--text-scale, 1))/1 var(--font-ui); cursor: pointer; }
 .cm-journey__tab[aria-selected="true"] { background: var(--ax-paper); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); }
 
 /* Tower */
@@ -135,8 +136,9 @@
   .cm-journey__scroll { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
   .cm-journey__pod, .cm-journey__tabs { grid-column: 1; }
   .cm-journey__body { grid-column: 2; grid-row: 1 / span 3; }
-  /* Four tabs in a third of a 667px screen broke as 故事模/式: two by two instead (UI audit 2026-12-07). */
-  .cm-journey__tabs:not(:has(> :nth-child(5))) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px; }
+  /* Four tabs in a third of a 667px screen broke as 故事模/式: two by two instead (UI audit 2026-12-07). Three tabs
+     (JOURNEY_MAIN_LINE_20261208) fit in one row. */
+  .cm-journey__tabs:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px; }
   .cm-journey__tab { white-space: nowrap; }
 }
 :root[data-motion="reduced"] .cm-journey { animation: none; }
@@ -152,13 +154,6 @@
 .cm-journey__zone-chip:disabled { opacity: 0.45; cursor: default; }
 .cm-journey__zone-no { color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; }
 .cm-journey__zone-stars { color: var(--c-gold-strong); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; }
-.cm-journey__path { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; padding: 12px 8px; border-radius: 16px;
-  background: radial-gradient(80% 60% at 50% 50%, color-mix(in srgb, var(--ax-cyan) 16%, transparent), transparent 70%), var(--ax-paper-2); }
-/* Second row runs right to left, so the path snakes 1-2-3 / 6-5-4. */
-.cm-journey__path > .cm-journey__stage:nth-child(4) { grid-column: 3; grid-row: 2; }
-.cm-journey__path > .cm-journey__stage:nth-child(5) { grid-column: 2; grid-row: 2; }
-.cm-journey__path > .cm-journey__stage:nth-child(6) { grid-column: 1; grid-row: 2; }
-.cm-journey__path::before { content: ""; position: absolute; inset: 30% 14% 30% 14%; border: 2px dashed color-mix(in srgb, var(--ax-cyan-sh) 55%, transparent); border-left: 0; border-radius: 0 40px 40px 0; pointer-events: none; }
 .cm-journey__stage { position: relative; display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border: 0; border-radius: 14px; background: var(--ax-white); color: var(--ax-ink); font: inherit; cursor: pointer;
   box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink); }
 .cm-journey__stage:disabled { opacity: 0.4; cursor: default; }
@@ -170,13 +165,6 @@
   text-shadow: 0 1px 0 var(--ax-ink), 1px 0 0 var(--ax-ink), -1px 0 0 var(--ax-ink), 0 -1px 0 var(--ax-ink); }
 .cm-journey__stage[data-stars="0"] .cm-journey__stage-stars { color: color-mix(in srgb, var(--ax-ink) 25%, transparent); text-shadow: none; }
 .cm-journey__stage > .cm-journey__mark { position: absolute; top: -8px; right: -4px; }
-
-/* Story chapters card on the zones tab. */
-.cm-journey__story { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
-  background: color-mix(in srgb, var(--ax-pink) 22%, var(--ax-white)); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink); }
-.cm-journey__story-text { display: grid; gap: 2px; min-width: 0; }
-.cm-journey__story-text > strong { font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; }
-.cm-journey__story-text > span { color: var(--c-text-2); font-size: calc(12px * var(--text-scale, 1)); }
 
 /* Desktop and wide tablets: the Journey reads as one centred column, not a page-wide strip. */
 .cm-journey > * { width: min(100%, 880px); justify-self: center; }
@@ -225,7 +213,7 @@
 
 /* WAVE_RUN_20261118: 故事模式 / 挑戰模式 lead the tabs; six tabs sit in two rows of three on a phone. */
 .cm-journey__tabs:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 18px; }
-.cm-journey__tab[data-tab="STORY"]:not([aria-selected="true"]), .cm-journey__tab[data-tab="CHALLENGE"]:not([aria-selected="true"]) { color: var(--ax-yellow); }
+.cm-journey__tab[data-tab="CHALLENGE"]:not([aria-selected="true"]) { color: var(--ax-yellow); }
 .cm-journey__tab[data-tab="FEED"]:not([aria-selected="true"]), .cm-journey__tab[data-tab="ZONES"]:not([aria-selected="true"]), .cm-journey__tab[data-tab="PRACTICE"]:not([aria-selected="true"]) { color: color-mix(in srgb, var(--ax-white) 86%, transparent); }
 .cm-journey__wave { display: grid; gap: 10px; }
 /* The mode's hero card is a coloured slab, like the battle lobby's mode faces. */
@@ -245,7 +233,6 @@
 .cm-journey__squad-tactic-keys { display: flex; gap: 4px; }
 .cm-journey__tactic-pill { min-height: 30px; padding: 0 8px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-white); color: var(--ax-ink); font: 800 var(--fs-label, 12px)/1 var(--font-ui); cursor: pointer; }
 .cm-journey__tactic-pill[aria-pressed="true"] { background: var(--ax-cyan); box-shadow: 0 2px 0 var(--ax-ink); }
-.cm-journey__side-tag { justify-self: start; margin: 0; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ax-pink) 34%, var(--ax-white)); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: var(--fs-label, 12px); font-weight: 900; }
 .cm-journey__wave-loot { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: var(--ax-paper-2); color: var(--ax-ink);
   font: 900 calc(15px * var(--text-scale, 1))/1 var(--font-ui); }
 .cm-journey__wave-icon { width: 32px; height: 32px; object-fit: contain; }
@@ -337,3 +324,151 @@
   align-self: flex-end; background: transparent; border: 2px solid var(--ax-red);
   color: var(--c-danger); border-radius: 8px; padding: 5px 10px; font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; cursor: pointer;
 }
+
+/* ---- JOURNEY_MAIN_LINE_20261208 (Owner 2026-12-08): the main line is a map, the tamer is a hub ---- */
+.cm-journey > .cm-journey__sheet { width: auto; justify-self: stretch; align-self: stretch; }
+.cm-journey__glyph { display: block; width: 20px; height: 20px; fill: currentColor; stroke: var(--ax-ink); stroke-width: 1.5; stroke-linejoin: round; }
+/* The zone's header: its name, the chest's stars, and the rift chart key. */
+.cm-journey__map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cm-journey__map-name { display: grid; flex: 1 1 auto; min-width: 0; }
+.cm-journey__map-name > strong { overflow: hidden; font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.cm-journey__map-chest { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; background: var(--ax-white); color: var(--ax-ink);
+  box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__map-chest > .cm-journey__glyph { color: var(--ax-yellow); }
+.cm-journey__map-chest[data-open="true"] { background: color-mix(in srgb, var(--ax-yellow) 40%, var(--ax-white)); }
+.cm-journey__chart { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; white-space: nowrap;
+  --key-face: var(--ax-purple); --key-shade: var(--ax-purple-sh); --key-ink: var(--ax-white); }
+/* The map: the zone's own terrain in an ink frame, a dotted route, the stages and chapters on it. */
+.cm-journey__field { display: grid; gap: 10px; align-items: start; }
+.cm-journey__map { position: relative; justify-self: center; width: min(100%, calc(60 * var(--cm-dvh, 1dvh) * 2 / 3)); aspect-ratio: 2 / 3; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(70% 50% at 50% 50%, color-mix(in srgb, var(--ax-green) 26%, transparent), transparent 75%), var(--ax-paper-2); box-shadow: 0 4px 0 var(--ax-ink); }
+.cm-journey__map::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--ax-ink), inset 0 0 26px color-mix(in srgb, var(--ax-ink) 35%, transparent); pointer-events: none; }
+.cm-journey__map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cm-journey__route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cm-journey__route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cm-journey__route-trail { stroke: var(--ax-white); stroke-width: 5; stroke-dasharray: 0.5 9; filter: drop-shadow(0 1px 0 var(--ax-ink)); }
+.cm-journey__route-walked { stroke: var(--ax-yellow); stroke-width: 5; filter: drop-shadow(0 1px 0 var(--ax-ink)); }
+.cm-journey__route path[data-orientation="landscape"] { display: none; }
+.cm-journey__spot { position: absolute; z-index: 1; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+/* A stage is a round medallion: the zone's lead monster, its number on a plate, its stars on top. */
+.cm-journey__map .cm-journey__stage { display: block; width: 52px; height: 52px; padding: 0; border-radius: 50%; background: var(--ax-white); }
+.cm-journey__map .cm-journey__stage[data-boss="zone"] { width: 60px; height: 60px; }
+.cm-journey__map .cm-journey__stage > .cm-journey__face { position: absolute; inset: 4px; width: auto; height: auto; border-radius: 50%; }
+.cm-journey__map .cm-journey__stage-no { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); padding: 0 6px; border-radius: 999px; background: var(--ax-ink); color: var(--ax-white);
+  font-size: calc(11px * var(--text-scale, 1)); line-height: 16px; white-space: nowrap; }
+.cm-journey__map .cm-journey__stage-stars { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0; white-space: nowrap; }
+.cm-journey__map .cm-journey__stage > .cm-journey__mark { top: -6px; right: -10px; padding: 2px; border-radius: 50%; }
+.cm-journey__mark > .cm-journey__glyph { width: 14px; height: 14px; }
+.cm-journey__map .cm-journey__stage:disabled { opacity: 1; filter: grayscale(0.85) brightness(0.8); }
+.cm-journey__map .cm-journey__stage[aria-pressed="true"] { outline: 4px solid var(--ax-orange); outline-offset: 2px; }
+/* A chapter is a book: bright when open, gold when read, a pulse of light while it waits unread. */
+.cm-journey__chapter { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: var(--ax-pink); color: var(--ax-white); cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink); }
+.cm-journey__chapter > .cm-journey__glyph { width: 24px; height: 24px; }
+.cm-journey__chapter[data-kind="side"] { background: var(--ax-purple); }
+.cm-journey__chapter[data-state="cleared"] { background: color-mix(in srgb, var(--ax-yellow) 70%, var(--ax-white)); color: var(--ax-ink); }
+.cm-journey__chapter[data-state="locked"] { background: var(--ax-paper-2); color: color-mix(in srgb, var(--ax-ink) 45%, transparent); }
+.cm-journey__chapter-no { position: absolute; right: -8px; bottom: -8px; min-width: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--ax-white); color: var(--ax-ink);
+  box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(11px * var(--text-scale, 1)); line-height: 20px; text-align: center; white-space: nowrap; }
+.cm-journey__chapter > .cm-emblem { position: absolute; left: -6px; top: -6px; }
+.cm-journey__chapter[data-unread="true"] { animation: cm-journey-unread 1100ms ease-out infinite alternate; }
+@keyframes cm-journey-unread { from { box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink), 0 0 0 0 color-mix(in srgb, var(--ax-yellow) 0%, transparent); }
+  to { box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink), 0 0 0 7px color-mix(in srgb, var(--ax-yellow) 75%, transparent); } }
+.cm-journey__goal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ax-white); color: var(--ax-yellow); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 3px 0 var(--ax-ink); }
+.cm-journey__goal > .cm-journey__glyph { width: 28px; height: 28px; }
+.cm-journey__goal[data-open="true"] { background: color-mix(in srgb, var(--ax-yellow) 45%, var(--ax-white)); }
+/* The red pin over the stage to play next: it drops in once and stays still. */
+.cm-journey__pin { z-index: 2; top: max(calc(var(--y) - 64px), 18px); width: 36px; height: 36px; color: var(--ax-red); pointer-events: none; animation: cm-journey-pin 560ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.cm-journey__pin > .cm-journey__glyph { width: 100%; height: 100%; stroke-width: 1.6; }
+.cm-journey__pin path + path { fill: var(--ax-white); }
+@keyframes cm-journey-pin { from { translate: 0 -18px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.cm-journey__stage-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__face--small { width: 34px; height: 34px; }
+@media (min-width: 720px) and (min-height: 521px) {
+  /* A definite map column: a percentage width inside an auto column resolves to nothing. */
+  .cm-journey__field { grid-template-columns: min(48%, calc(60 * var(--cm-dvh, 1dvh) * 2 / 3)) minmax(0, 1fr); }
+}
+/* A short landscape screen turns the map on its side: the same route, read left to right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-journey__map { width: 100%; aspect-ratio: 3 / 2; }
+  .cm-journey__map-art { inset: auto; left: 50%; top: 50%; width: 66.667%; height: 150%; transform: translate(-50%, -50%) rotate(90deg); }
+  .cm-journey__route path[data-orientation="portrait"] { display: none; }
+  .cm-journey__route path[data-orientation="landscape"] { display: inline; }
+  .cm-journey__spot { left: var(--lx); top: var(--ly); }
+  .cm-journey__pin { top: max(calc(var(--ly) - 50px), 14px); width: 28px; height: 28px; }
+}
+
+/* The tamer hub: the level (or overdrive) station, the talent card, the three builds, the workshop to come. */
+.cm-journey__feed { gap: 10px; }
+.cm-journey__feed-row[data-feed-target="overdrive"] { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; border: 2px solid var(--ax-ink); border-radius: 16px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--ax-yellow) 30%, var(--ax-white)), color-mix(in srgb, var(--ax-pink) 22%, var(--ax-white)), color-mix(in srgb, var(--ax-cyan) 28%, var(--ax-white)));
+  box-shadow: 0 3px 0 var(--ax-ink); }
+@media (max-width: 420px) {
+  .cm-journey__feed-row[data-feed-target="overdrive"] { grid-template-columns: auto minmax(0, 1fr); }
+  .cm-journey__feed-row[data-feed-target="overdrive"] .cm-journey__pour-side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: stretch; }
+}
+.cm-journey__od-badges { display: grid; justify-items: center; gap: 4px; }
+.cm-journey__od-medal { display: grid; place-items: center; align-content: center; width: 46px; height: 46px; border-radius: 50%; line-height: 1; color: var(--ax-ink);
+  background: conic-gradient(from 200deg, var(--ax-yellow), var(--ax-pink), var(--ax-cyan), var(--ax-yellow)); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); }
+.cm-journey__od-medal > small { font-size: calc(9px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__od-medal > b { font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__od-medal[data-pop="true"] { animation: cm-star-stamp 560ms var(--ease-spring, cubic-bezier(0.2, 1.4, 0.4, 1)) backwards; }
+.cm-journey__od-gauge .cm-journey__pour-fill { background: linear-gradient(90deg, var(--ax-yellow), var(--ax-pink) 55%, var(--ax-cyan)); }
+.cm-journey__od-gain { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 1px 9px; border-radius: 999px; background: var(--ax-ink-2); color: var(--ax-yellow);
+  font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__od-crown { width: 16px; height: 16px; }
+.cm-journey__card-title { font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__talent-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 12px; border: 2px solid var(--ax-ink); border-radius: 16px;
+  background: radial-gradient(1px 1px at 21% 31%, color-mix(in srgb, var(--ax-white) 70%, transparent) 90%, transparent) 0 0/41px 37px, linear-gradient(160deg, var(--ax-purple-sh), color-mix(in srgb, var(--ax-blue-sh) 50%, var(--ax-ink)));
+  color: var(--ax-white); box-shadow: 0 3px 0 var(--ax-ink); }
+.cm-journey__talent-card > .cm-journey__card-title { grid-column: 1 / -1; text-shadow: 0 2px 0 var(--ax-ink); }
+.cm-journey__talent-lines { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-journey__talent-line { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px 2px 2px; border-radius: 999px; background: color-mix(in srgb, var(--line-face, var(--ax-cyan)) 45%, var(--ax-ink));
+  box-shadow: inset 0 0 0 2px var(--line-face, var(--ax-cyan)); font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__talent-line > .cm-talent-icon { width: 28px; height: 28px; }
+.cm-journey__talent-line[data-line="hunter"] { --line-face: var(--ax-green); } .cm-journey__talent-line[data-line="breeder"] { --line-face: var(--ax-pink); }
+.cm-journey__talent-line[data-line="commander"] { --line-face: var(--ax-blue); } .cm-journey__talent-line[data-line="trader"] { --line-face: var(--ax-yellow); }
+.cm-journey__talent-points { display: inline-flex; align-items: center; gap: 5px; color: var(--ax-yellow); font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cm-journey__talent-orb { display: block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--ax-white) 0 12%, var(--ax-yellow) 13% 70%, var(--ax-orange) 72%); box-shadow: 0 0 0 2px var(--ax-ink); }
+.cm-journey__talent-open { position: relative; display: grid; grid-column: 1 / -1; }
+.cm-journey__dot { position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--ax-red); color: var(--ax-white);
+  box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; line-height: 24px; text-align: center; }
+.cm-journey__od-plus { position: absolute; right: 16px; top: -12px; padding: 2px 10px; border-radius: 999px; background: var(--ax-yellow); color: var(--ax-ink);
+  box-shadow: inset 0 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; animation: cm-journey-plus 900ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes cm-journey-plus { from { translate: 0 28px; opacity: 0; } 55% { translate: 0 -6px; opacity: 1; } to { translate: 0 0; opacity: 1; } }
+.cm-journey__preset-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--ax-paper-2); }
+.cm-journey__presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cm-journey__preset { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 6px; min-height: 56px; padding: 4px 6px; border-radius: 14px;
+  --key-face: var(--ax-white); --key-shade: var(--ax-white-sh); --key-ink: var(--ax-ink); }
+.cm-journey__preset[aria-pressed="true"] { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); }
+.cm-journey__preset[data-lock] { opacity: 0.7; }
+.cm-journey__preset > .cm-talent-icon { width: 28px; height: 28px; }
+.cm-journey__preset-no { font-size: calc(18px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__preset-spent, .cm-journey__preset-lock { grid-column: 1 / -1; font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; white-space: nowrap; }
+.cm-journey__preset-empty { display: block; width: 22px; height: 22px; border: 2px dashed color-mix(in srgb, var(--ax-ink) 50%, transparent); border-radius: 50%; }
+.cm-journey__workshop { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 12px; border: 2px dashed color-mix(in srgb, var(--ax-ink) 45%, transparent);
+  border-radius: 16px; background: color-mix(in srgb, var(--ax-ink) 8%, var(--ax-paper-2)); color: var(--c-text-2); }
+.cm-journey__workshop > .cm-emblem { grid-row: 1 / 3; }
+.cm-journey__workshop > strong { font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__workshop-soon { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
+/* The talent web over the Journey: one sheet, the build keys in its header. */
+.cm-journey__sheet { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 8px; overflow-y: auto; overscroll-behavior: contain;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, var(--ax-purple-sh), var(--ax-ink) 42%); animation: cm-journey-in 200ms ease-out backwards; }
+.cm-journey__sheet-head { display: flex; align-items: center; gap: 8px; width: min(100%, 880px); justify-self: center; }
+.cm-journey__sheet-title { flex: 1 1 auto; min-width: 0; color: var(--ax-white); font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; text-shadow: 0 2px 0 var(--ax-ink); white-space: nowrap; }
+.cm-journey__sheet-head .cm-journey__presets { grid-template-columns: repeat(3, 52px); gap: 6px; }
+.cm-journey__sheet-head .cm-journey__preset { min-height: 44px; padding: 2px; }
+.cm-journey__sheet-head :is(.cm-journey__preset-spent, .cm-journey__preset-lock) { display: none; }
+.cm-journey__sheet > .cm-talents { width: min(100%, 880px); justify-self: center; margin: 0; box-sizing: border-box; }
+.cm-journey__sheet .cm-talents__board { height: max(260px, calc(100 * var(--cm-dvh, 1dvh) - 360px)); }
+/* A short landscape screen: the readouts, line keys and reading on the left, the web filling the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-journey__sheet > .cm-talents { grid-template-columns: minmax(232px, 38%) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); height: 100%; min-height: 0; }
+  .cm-journey__sheet .cm-talents > :is(.cm-talents__head, .cm-talents__tabs, .cm-talents__reading) { grid-column: 1; }
+  .cm-journey__sheet .cm-talents > .cm-talents__foot { grid-column: 1; grid-row: 4; align-self: end; }
+  .cm-journey__sheet .cm-talents > .cm-talents__board { grid-column: 2; grid-row: 1 / -1; height: auto; min-height: 200px; }
+  .cm-journey__sheet .cm-talents__tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+:root[data-motion="reduced"] :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__od-medal, .cm-journey__sheet) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__od-medal, .cm-journey__sheet) { animation: none; } }

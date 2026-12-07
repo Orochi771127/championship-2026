@@ -73,12 +73,12 @@ export const BATTLE_MENU_LABELS_TH = Object.freeze({
 });
 
 export const BATTLE_FACE_TAGLINES_TH = Object.freeze({
-  HUB_JOURNEY: "เนื้อเรื่อง · ท้าทาย · หอคอย",
+  HUB_JOURNEY: "เส้นทางหลัก · หอคอย · เทมเมอร์",
   HUB_TOURNAMENT: "แมตช์ฉายา · ถ้วย",
   HUB_LINK: "ห้องสู้ซิงก์ · ท้าทีมป้องกัน",
   HUB_WORLD: "เอาตัวรอดในป่า · ถอนตัว",
   WORLD_MAP: "เอาตัวรอดในป่า · ถอนตัว",
-  JOURNEY: "เนื้อเรื่อง ท้าทาย หอคอย ลาดตระเวน",
+  JOURNEY: "เส้นทางหลัก หอคอย เทมเมอร์",
   CHAMPIONSHIP: "ถ้วยหลายรอบ ชิงเหรียญรางวัล",
   TITLE_MATCH: "แข่งตามปฏิทิน ชิงตำแหน่ง",
   FREE_BATTLE: "เลือกคู่ต่อสู้ได้อย่างอิสระ",

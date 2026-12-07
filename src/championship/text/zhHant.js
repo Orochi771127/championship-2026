@@ -190,12 +190,12 @@ export const BATTLE_FACE_LABELS = deepFreeze({
 
 /** One line under each battle-menu prism face (Owner 2026-11-09). */
 export const BATTLE_FACE_TAGLINES = deepFreeze({
-  HUB_JOURNEY: "故事・挑戰・同步之塔",
+  HUB_JOURNEY: "主線・同步之塔・馴獸師",
   HUB_TOURNAMENT: "頭銜賽・冠軍賽",
   HUB_LINK: "房間同步・防守隊挑戰",
   HUB_WORLD: "野外生存・撤離",
   WORLD_MAP: "野外生存・撤離",
-  JOURNEY: "故事・挑戰・同步之塔・巡航",
+  JOURNEY: "主線・同步之塔・馴獸師",
   CHAMPIONSHIP: "多輪盃賽・奪取獎牌",
   TITLE_MATCH: "依行事曆開賽・贏得頭銜",
   FREE_BATTLE: "挑選對手・自由開戰",

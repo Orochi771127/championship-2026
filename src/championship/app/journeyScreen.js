@@ -1,8 +1,8 @@
 // Journey (征途) screen -- OWNER_APPROVED_ADAPTATION 2026-11-10.
 //
 // One prism face holds the product's progression instead of new menu modes:
-// the patrol pod, the Sync Tower and crystal feeding (the six zones and story
-// nodes come next). DOM only; every number comes from the app through the
+// the patrol pod, the main line (six zones with the story chapters on their
+// routes, JOURNEY_MAIN_LINE_20261208), the Sync Tower and the tamer hub. DOM only; every number comes from the app through the
 // injected host, and every action goes back through it -- this view never
 // grants, saves or starts anything itself.
 
@@ -12,7 +12,12 @@ import { uiText } from "../text/uiText.js";
 import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
-import { journeyTabShown, retiredJourneyTabs } from "../contracts/productJourney.js";
+import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
+import { journeyZoneStoryNodes, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneFocusChapter, journeyChapterNeeds,
+  journeyZoneMapSrc } from "../data/journeyZoneRoutes.js";
+import { createTamerTalentPanel } from "./tamerTalentPanel.js";
+import { talentText } from "../text/tamerTalentText.js";
+import { svgElement } from "../presentation/taxonomyBadgeArt.js";
 import { cyberDungeonText } from "../text/cyberDungeonText.js";
 import { factionResonance, speciesTaxonomyForId } from "../contracts/speciesTaxonomy.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
@@ -49,6 +54,29 @@ const portrait = (src, className = "cm-journey__face") => {
   }
   return frame;
 };
+// JOURNEY_MAIN_LINE_20261208: the map's own small marks, drawn in ink (original shapes, no text).
+const GLYPHS = Object.freeze({
+  book: ["M12 6.6C9.9 5 7 4.4 3 4.6v13.9c4-.2 6.9.4 9 2z", "M12 6.6c2.1-1.6 5-2.2 9-2v13.9c-4-.2-6.9.4-9 2z"],
+  pin: ["M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 13.5 7.5 13.5s7.5-8.1 7.5-13.5A7.5 7.5 0 0 0 12 1.5z", "M12 6.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z"],
+  chest: ["M3 10.5h18v8.3c0 .7-.6 1.2-1.2 1.2H4.2c-.7 0-1.2-.5-1.2-1.2z", "M4 10.5V8.3A4.3 4.3 0 0 1 8.3 4h7.4A4.3 4.3 0 0 1 20 8.3v2.2z", "M10.6 11.5h2.8v4h-2.8z"],
+  crown: ["M2.5 8.5l5 4.2L12 4.5l4.5 8.2 5-4.2-2.2 10.5H4.7z"]
+});
+function glyph(name, className) {
+  const svg = svgElement("svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", `cm-journey__glyph${className ? ` ${className}` : ""}`);
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of GLYPHS[name] ?? []) { const path = svgElement("path"); path.setAttribute("d", d); svg.append(path); }
+  return svg;
+}
+/** Put a map mark on its route point (portrait and short-landscape positions, in percent). */
+function placeOnMap(node, point) {
+  if (!point) return node;
+  node.classList.add("cm-journey__spot");
+  node.style.setProperty("--x", `${point.x}%`); node.style.setProperty("--y", `${point.y}%`);
+  node.style.setProperty("--lx", `${point.lx}%`); node.style.setProperty("--ly", `${point.ly}%`);
+  return node;
+}
 
 /**
  * @param {object} host
@@ -75,7 +103,7 @@ export function createJourneyScreen(host) {
   // THEME_TONES_20261208: no palette pin; Journey wears the tone chosen in Settings like every arcade screen.
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-label", t("title"));
-  let tab = host.prefill?.tab ?? "TOWER", candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
+  let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
   let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
   // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
   // theirs that is still open keeps its tab until it is finished.
@@ -158,12 +186,12 @@ export function createJourneyScreen(host) {
   }
 
   function paintTabs() {
-    // WAVE_RUN_20261118: the two wave modes lead the row; the tower, crystals, zones and sparring stay as they were.
-    const entries = [];
-    if (host.dungeon) entries.push(["DUNGEON", cyberDungeonText("tab")]);
+    // JOURNEY_MAIN_LINE_20261208: three tabs, the main line first, then the tower and the tamer. A retired mode's
+    // tab comes back only while a run of its own is open (or with ?modes=all), after the three.
+    const entries = [["ZONES", t("zones")], ["TOWER", t("tower")], ["FEED", t("feed")]];
     if (host.wave && typeof host.openStory === "function") entries.push(["STORY", host.wave.text("mode.story")]);
     if (host.wave) entries.push(["CHALLENGE", host.wave.text("mode.challenge")]);
-    entries.push(["TOWER", t("tower")], ["FEED", t("feed")], ["ZONES", t("zones")]);
+    if (host.dungeon) entries.push(["DUNGEON", cyberDungeonText("tab")]);
     if (host.practice) entries.push(["PRACTICE", host.practice.text("practice.tab")]);
     tabs.replaceChildren(...entries.filter(([id]) => tabShown(id)).map(([id, label]) => {
       const key = button("cm-journey__tab", label, () => { tab = id; paint(); });
@@ -286,67 +314,237 @@ export function createJourneyScreen(host) {
   // of text (MECHANICS_AS_GAME_NOT_TEXT_20261118): the tamer's level badge, a wide EXP gauge, the crystal purse
   // and one key that pours what the next level still needs. A pour sends crystals flying into the gauge, the
   // gauge fills, a level gained pops the badge with the level-up cue, and a rank it opens is announced.
+  //
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tab is the tamer's hub. At Lv.50 the same station pours into the
+  // 超載認證 (each level one more talent point), a card opens the talent web, three keys switch the talent builds,
+  // and the crystal workshop holds its place for the next batch. Lv.50 is never a grey dead page.
   let lastPour = null;
   function paintFeed() {
     const frame = host.frame(), tamer = host.tamer?.() ?? null;
     const panel = el("div", "cm-journey__feed");
-    panel.append(el("p", "cm-journey__hint", t("feed.hint")));
     if (tamer) {
-      const row = el("div", "cm-journey__feed-row cm-journey__pour");
-      row.dataset.feedTarget = "tamer";
-      const top = tamer.next === 0, need = top ? 0 : tamer.next - tamer.exp, pour = Math.min(need, frame.crystals);
-      const ratio = top ? 1 : tamer.exp / tamer.next;
-      const badge = tamerLevelBadge({ level: tamer.level, size: 56 });
-      const gauge = el("span", "cm-journey__pour-gauge");
-      gauge.dataset.top = String(top);
-      const fill = el("i", "cm-journey__pour-fill");
-      fill.style.transform = `scaleX(${ratio})`;
-      gauge.append(fill, el("b", "cm-journey__pour-exp", top ? syncText("level.max") : `${tamer.exp.toLocaleString()} / ${tamer.next.toLocaleString()}`));
-      const text = el("span", "cm-journey__feed-text");
-      text.append(el("strong", "", t("feed.tamer")), gauge);
-      // The next level that opens a shop and gate rank, drawn as a padlock, the level and the rank's name.
-      if (tamer.unlock?.nextLevel) {
-        const lock = el("span", "cm-journey__pour-unlock");
-        const icon = tamerEmblem("lock-level", { size: 18 });
-        if (icon) lock.append(icon);
-        lock.append(el("b", "", `Lv.${tamer.unlock.nextLevel}`), el("span", "", tamerRankName(tamer.unlock.nextRank) ?? ""));
-        text.append(lock);
+      const overdrive = tamer.overdrive?.open === true;
+      const station = overdrive ? overdriveStation(frame, tamer) : pourStation(frame, tamer, panel);
+      panel.append(station.row);
+      const talents = talentCard(tamer);
+      panel.append(talents.card);
+      const presets = presetKeys(() => paint());
+      if (presets) {
+        const card = el("div", "cm-journey__preset-card");
+        card.append(el("strong", "cm-journey__card-title", t("preset.title")), presets);
+        panel.append(card);
       }
-      const purse = el("span", "cm-journey__pour-purse");
-      const crystal = tamerEmblem("exp-crystal", { size: 22 });
-      if (crystal) purse.append(crystal);
-      purse.append(el("b", "", frame.crystals.toLocaleString()));
-      const label = top ? t("feed.max") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
-      const key = button("cm-journey__key cm-arcade-key", label, () => {
-        const before = { ratio, level: tamer.level, unlockRank: tamer.unlock?.rank ?? null };
-        const result = host.feedTamer?.(pour);
-        if (result?.ok) {
-          say(t("feed.done", { before: result.gain.before.level, after: result.gain.after.level, spent: result.spent.toLocaleString() }));
-          lastPour = { ...before, leveled: result.gain.after.level > result.gain.before.level };
-        }
-        paint();
-      });
-      key.disabled = top || pour <= 0;
-      key.dataset.journeyAction = "feed";
-      key.dataset.feedAmount = String(pour);
-      const side = el("span", "cm-journey__pour-side");
-      side.append(purse, key);
-      row.append(badge, text, side);
-      panel.append(row);
+      if (overdrive) {
+        const workshop = el("div", "cm-journey__workshop");
+        workshop.dataset.journeyCard = "workshop";
+        workshop.dataset.locked = "true";
+        const lock = tamerEmblem("lock-rank", { size: 22 });
+        if (lock) workshop.append(lock);
+        workshop.append(el("strong", "", t("workshop.title")), el("span", "cm-journey__workshop-soon", t("workshop.soon")));
+        panel.append(workshop);
+      }
       if (lastPour) {
         // The pay-off, on the freshly painted station: crystals fly, the gauge fills from where it stood.
         const pourNow = lastPour; lastPour = null;
+        const { fill, ratio, purse, gauge, badge, row } = station;
         fill.style.transition = "none";
         fill.style.transform = `scaleX(${pourNow.leveled ? 0 : pourNow.ratio})`;
         requestFrame(() => { fill.style.transition = ""; fill.style.transform = `scaleX(${ratio})`; });
         requestFrame(() => flyEmblems({ from: purse, to: gauge, kind: "exp-crystal", count: 8 }));
         if (pourNow.leveled) badge.dataset.pop = "true";
         requestArcadeFx(row, pourNow.leveled ? "levelup" : "sparkle");
+        if (pourNow.overdrive && pourNow.leveled) {
+          // Each overdrive level is one talent point: a +1 chip lands on the talent card and its dot pops.
+          talents.card.dataset.gain = "true";
+          talents.card.append(el("b", "cm-journey__od-plus", `+${pourNow.levels}`));
+        }
         const opened = tamer.unlock?.rank ?? null;
         if (opened !== null && pourNow.unlockRank !== null && opened > pourNow.unlockRank) announceUnlock(opened);
       }
-    }
+    } else panel.append(el("p", "cm-journey__hint", t("feed.hint")));
     body.replaceChildren(panel);
+  }
+  /** Lv.1-49: the tamer's own pour station (one crystal, one EXP). */
+  function pourStation(frame, tamer, panel) {
+    panel.append(el("p", "cm-journey__hint", t("feed.hint")));
+    const row = el("div", "cm-journey__feed-row cm-journey__pour");
+    row.dataset.feedTarget = "tamer";
+    const top = tamer.next === 0, need = top ? 0 : tamer.next - tamer.exp, pour = Math.min(need, frame.crystals);
+    const ratio = top ? 1 : tamer.exp / tamer.next;
+    const badge = tamerLevelBadge({ level: tamer.level, size: 56 });
+    const gauge = el("span", "cm-journey__pour-gauge");
+    gauge.dataset.top = String(top);
+    const fill = el("i", "cm-journey__pour-fill");
+    fill.style.transform = `scaleX(${ratio})`;
+    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? syncText("level.max") : `${tamer.exp.toLocaleString()} / ${tamer.next.toLocaleString()}`));
+    const text = el("span", "cm-journey__feed-text");
+    text.append(el("strong", "", t("feed.tamer")), gauge);
+    // The next level that opens a shop and gate rank, drawn as a padlock, the level and the rank's name.
+    if (tamer.unlock?.nextLevel) {
+      const lock = el("span", "cm-journey__pour-unlock");
+      const icon = tamerEmblem("lock-level", { size: 18 });
+      if (icon) lock.append(icon);
+      lock.append(el("b", "", `Lv.${tamer.unlock.nextLevel}`), el("span", "", tamerRankName(tamer.unlock.nextRank) ?? ""));
+      text.append(lock);
+    }
+    const purse = el("span", "cm-journey__pour-purse");
+    const crystal = tamerEmblem("exp-crystal", { size: 22 });
+    if (crystal) purse.append(crystal);
+    purse.append(el("b", "", frame.crystals.toLocaleString()));
+    const label = top ? t("feed.max") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
+    const key = button("cm-journey__key cm-arcade-key", label, () => {
+      const before = { ratio, level: tamer.level, unlockRank: tamer.unlock?.rank ?? null };
+      const result = host.feedTamer?.(pour);
+      if (result?.ok) {
+        say(t("feed.done", { before: result.gain.before.level, after: result.gain.after.level, spent: result.spent.toLocaleString() }));
+        lastPour = { ...before, leveled: result.gain.after.level > result.gain.before.level };
+      }
+      paint();
+    });
+    key.disabled = top || pour <= 0;
+    key.dataset.journeyAction = "feed";
+    key.dataset.feedAmount = String(pour);
+    const side = el("span", "cm-journey__pour-side");
+    side.append(purse, key);
+    row.append(badge, text, side);
+    return { row, fill, ratio, purse, gauge, badge };
+  }
+  /** Lv.50: the 超載認證. The same station, a prism gauge, and an OD medal beside the Lv.50 badge. */
+  function overdriveStation(frame, tamer) {
+    const od = tamer.overdrive, top = od.level >= od.max, need = top ? 0 : od.next - od.exp, pour = Math.min(need, frame.crystals);
+    const ratio = top ? 1 : od.exp / Math.max(1, od.next);
+    const row = el("div", "cm-journey__feed-row cm-journey__pour cm-journey__overdrive");
+    row.dataset.feedTarget = "overdrive";
+    row.dataset.top = String(top);
+    const badges = el("span", "cm-journey__od-badges");
+    const medal = el("span", "cm-journey__od-medal");
+    medal.setAttribute("aria-label", t("od.level", { n: od.level }));
+    medal.append(el("small", "", "OD"), el("b", "", String(od.level)));
+    badges.append(tamerLevelBadge({ level: tamer.level, size: 48 }), medal);
+    const gauge = el("span", "cm-journey__pour-gauge cm-journey__od-gauge");
+    gauge.dataset.top = String(top);
+    const fill = el("i", "cm-journey__pour-fill");
+    fill.style.transform = `scaleX(${ratio})`;
+    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? t("od.max") : `${od.exp.toLocaleString()} / ${od.next.toLocaleString()}`));
+    const text = el("span", "cm-journey__feed-text");
+    const gain = el("span", "cm-journey__od-gain", top ? t("od.done") : t("od.point"));
+    if (top) gain.prepend(glyph("crown", "cm-journey__od-crown"));
+    text.append(el("strong", "", t("od.title")), gauge, gain);
+    const purse = el("span", "cm-journey__pour-purse");
+    const gem = tamerEmblem("exp-crystal", { size: 22 });
+    if (gem) purse.append(gem);
+    purse.append(el("b", "", frame.crystals.toLocaleString()));
+    const label = top ? t("od.done") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
+    const key = button("cm-journey__key cm-arcade-key", label, () => {
+      const result = host.feedTamer?.(pour);
+      if (result?.ok) {
+        say(t("od.pourDone", { before: result.gain.before.level, after: result.gain.after.level, spent: result.spent.toLocaleString() }));
+        lastPour = { ratio, unlockRank: null, overdrive: true, leveled: result.gain.levels > 0, levels: result.gain.levels };
+      }
+      paint();
+    });
+    key.disabled = top || pour <= 0;
+    key.dataset.journeyAction = "overdrive";
+    key.dataset.feedAmount = String(pour);
+    const side = el("span", "cm-journey__pour-side");
+    side.append(purse, key);
+    row.append(badges, text, side);
+    return { row, fill, ratio, purse, gauge, badge: medal };
+  }
+  /** The talent web at a glance: four line emblems with their points, spent / total, a red dot for points left. */
+  function talentCard(tamer) {
+    const card = el("div", "cm-journey__talent-card");
+    card.dataset.free = String(tamer.free);
+    const lines = el("span", "cm-journey__talent-lines");
+    for (const line of tamer.lines ?? []) {
+      const chip = el("span", "cm-journey__talent-line");
+      chip.dataset.line = line.line;
+      chip.setAttribute("aria-label", `${talentText(`line.${line.line}`)} ${talentText("line.spent", { spent: line.spent })}`);
+      chip.append(talentIcon(`line-${line.line}`, { size: 30 }), el("b", "", String(line.spent)));
+      lines.append(chip);
+    }
+    const points = el("span", "cm-journey__talent-points");
+    points.setAttribute("aria-label", talentText("points", { free: tamer.free, points: tamer.points }));
+    points.append(el("i", "cm-journey__talent-orb"), el("b", "", t("talents.spent", { spent: tamer.spent, points: tamer.points })));
+    const open = button("cm-journey__go cm-arcade-key", t("talents.open"), () => openTalentSheet());
+    open.dataset.journeyAction = "open-talents";
+    // The red dot sits beside the key, not in it: the arcade key clips what spills over its edge.
+    const openWrap = el("span", "cm-journey__talent-open");
+    openWrap.append(open);
+    if (tamer.free > 0) {
+      const dot = el("b", "cm-journey__dot", String(tamer.free));
+      dot.setAttribute("aria-label", t("talents.free", { free: tamer.free }));
+      openWrap.append(dot);
+    }
+    card.append(el("strong", "cm-journey__card-title", t("talents.title")), lines, points, openWrap);
+    return { card };
+  }
+  /** Three keys for the talent builds: the line a build leans on as its icon, a padlock on a slot not open yet. */
+  function presetKeys(onSwitched) {
+    const presets = host.tamer?.()?.presets;
+    if (!presets || typeof host.switchPreset !== "function") return null;
+    const row = el("div", "cm-journey__presets");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", t("preset.title"));
+    for (const slot of presets.slots) {
+      const n = slot.slot + 1;
+      const key = button("cm-journey__preset cm-arcade-key", "", () => {
+        if (slot.active) return;
+        const result = slot.lock ? { ok: false, reason: "TALENT_PRESET_LOCKED" } : host.switchPreset(slot.slot);
+        if (result?.ok) { say(t("preset.switched", { n })); requestArcadeFx(key, "toggle"); }
+        else { say(slot.lock ? t(`preset.${slot.lock}`) : t(`preset.${result?.reason ?? "SAVE_FAILED"}`) || t("preset.SAVE_FAILED")); requestArcadeFx(key, "denied"); }
+        onSwitched();
+      });
+      key.dataset.presetSlot = String(slot.slot);
+      key.setAttribute("aria-pressed", String(slot.active));
+      if (slot.lock) {
+        key.dataset.lock = slot.lock;
+        const lock = tamerEmblem("lock-rank", { size: 18 });
+        if (lock) key.append(lock);
+        key.append(el("b", "cm-journey__preset-no", String(n)), el("span", "cm-journey__preset-lock", t(`preset.${slot.lock}`)));
+      } else {
+        if (slot.line) key.append(talentIcon(`line-${slot.line}`, { size: 28 }));
+        else key.append(el("i", "cm-journey__preset-empty"));
+        key.append(el("b", "cm-journey__preset-no", String(n)), el("span", "cm-journey__preset-spent", slot.spent > 0 ? String(slot.spent) : t("preset.empty")));
+      }
+      const what = slot.lock ? t(`preset.${slot.lock}`) : slot.line ? `${talentText(`line.${slot.line}`)} ${slot.spent}` : t("preset.empty");
+      key.setAttribute("aria-label", `${t("preset.slot", { n })}・${what}`);
+      row.append(key);
+    }
+    return row;
+  }
+  /** The talent web over the Journey: the same panel as the ranch's, with the build keys on top. */
+  let talentSheet = null;
+  function openTalentSheet() {
+    if (talentSheet || !host.tamer) return;
+    const sheet = el("div", "cm-journey__sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label", t("talents.title"));
+    const bar = el("header", "cm-journey__sheet-head");
+    const shut = button("cm-journey__key cm-arcade-key", t("sheet.close"), () => closeTalentSheet());
+    shut.dataset.journeyAction = "close-talents";
+    const leadPartner = () => {
+      const entry = candidates.find((c) => c.instanceId === team[0]) ?? candidates[0] ?? null;
+      return entry ? host.describe?.(entry)?.portrait ?? null : null;
+    };
+    const panel = createTamerTalentPanel({ frame: () => host.tamer?.() ?? null, learn: (id) => host.learnTalent?.(id) ?? { ok: false, reason: "SAVE_FAILED" },
+      respec: () => host.respecTalents?.() ?? { ok: false, reason: "SAVE_FAILED" }, partner: leadPartner });
+    const keys = () => {
+      const row = presetKeys(() => { panel.render(); keys(); });
+      bar.replaceChildren(el("strong", "cm-journey__sheet-title", t("talents.title")), ...(row ? [row] : []), shut);
+    };
+    keys();
+    sheet.append(bar, panel.element);
+    root.append(sheet);
+    talentSheet = { sheet, panel };
+    shut.focus?.({ preventScroll: true });
+  }
+  function closeTalentSheet() {
+    if (!talentSheet) return;
+    talentSheet.panel.dispose();
+    talentSheet.sheet.remove();
+    talentSheet = null;
+    paint();
   }
 
   // After the station is painted: a short timer, not a frame callback (the app has one ticker and this is not it).
@@ -368,13 +566,16 @@ export function createJourneyScreen(host) {
 
   function stars(n) { return "★".repeat(n) + "☆".repeat(3 - n); }
 
+  // JOURNEY_MAIN_LINE_20261208: a zone is a map. Its six stages sit on a dotted route over the zone's own terrain
+  // (a cropped Blender hunt-map render), the story chapters ride on the same route (one before the first stage,
+  // zone 1's second after its boss), a red pin marks the stage to play next, and the rift chart opens from the
+  // zone's header. A chapter plays on the ranch and the Journey comes back to this zone afterwards.
   function paintZones() {
     const frame = host.campaign();
     if (selectedZone === null) selectedZone = [...frame.zones].reverse().find((z) => z.open)?.zone ?? 1;
     const zone = frame.zones[selectedZone - 1];
     if (selectedStage === null || !zone.stages[selectedStage - 1]?.open) selectedStage = [...zone.stages].reverse().find((st) => st.open)?.stage ?? 1;
     const panel = el("div", "cm-journey__zones");
-    panel.append(el("p", "cm-journey__side-tag", uiText("DATA_ARENA_SIDE_TAG")));
     const strip = el("div", "cm-journey__zone-strip");
     strip.setAttribute("role", "tablist");
     for (const z of frame.zones) {
@@ -395,17 +596,51 @@ export function createJourneyScreen(host) {
       legend.append(chip);
     }
     panel.append(strip, legend);
-    // Story chapters ride along the zones instead of a menu mode of their own.
-    if (typeof host.openStory === "function") {
-      const story = el("div", "cm-journey__story");
-      const text = el("div", "cm-journey__story-text");
-      text.append(el("strong", "", t("story.title")), el("span", "", t("story.hint")));
-      const open = button("cm-journey__key cm-arcade-key", t("story.open"), () => host.openStory());
-      open.dataset.journeyAction = "story";
-      story.append(text, open);
-      panel.append(story);
+    const story = typeof host.openStory === "function" ? host.story?.() ?? null : null;
+    // The zone's header: its number and name, the chest's stars, and the rift chart (the whole story) as a key.
+    const head = el("div", "cm-journey__map-head");
+    const name = el("span", "cm-journey__map-name");
+    name.append(el("span", "cm-journey__zone-no", t("zone.label", { zone: zone.zone })), el("strong", "", t(`zone.${zone.zone}`)));
+    const chest = el("span", "cm-journey__map-chest");
+    chest.dataset.open = String(Boolean(zone.chest));
+    chest.setAttribute("aria-label", zone.chest ? t("zone.chestOpen") : t("zone.chest", { diamonds: 150, tickets: 2 }));
+    chest.append(glyph("chest"), el("b", "", t("map.chest", { stars: zone.stars, total: frame.chestStars })));
+    head.append(name, chest);
+    if (story) {
+      const chart = button("cm-journey__chart cm-arcade-key", t("map.starMap"), () => host.openStory({ map: true, zone: zone.zone, chapterId: journeyZoneFocusChapter(zone.zone, story) }));
+      chart.dataset.journeyAction = "star-map";
+      head.append(chart);
     }
-    const path = el("div", "cm-journey__path");
+    panel.append(head);
+    const map = el("div", "cm-journey__map");
+    map.dataset.zone = String(zone.zone);
+    const art = journeyZoneMapSrc(zone.zone);
+    if (art) {
+      const image = el("img", "cm-journey__map-art");
+      Object.assign(image, { src: art, alt: "", decoding: "async" });
+      image.addEventListener("error", () => image.remove(), { once: true });
+      map.append(image);
+    }
+    // The route: dotted all the way, solid gold as far as the stages already cleared.
+    const cleared = zone.stages.filter((st) => st.stars > 0).length;
+    const route = svgElement("svg");
+    route.setAttribute("class", "cm-journey__route");
+    route.setAttribute("viewBox", "0 0 100 100");
+    route.setAttribute("preserveAspectRatio", "none");
+    route.setAttribute("aria-hidden", "true");
+    for (const orientation of ["portrait", "landscape"]) {
+      for (const [kind, through] of [["trail", null], ["walked", cleared > 0 ? cleared : null]]) {
+        if (kind === "walked" && through === null) continue;
+        const path = svgElement("path");
+        path.setAttribute("d", journeyZoneRoutePath(zone.zone, orientation, through));
+        path.setAttribute("class", `cm-journey__route-${kind}`);
+        path.setAttribute("data-orientation", orientation);
+        path.setAttribute("vector-effect", "non-scaling-stroke");
+        route.append(path);
+      }
+    }
+    map.append(route);
+    const frontier = [...zone.stages].reverse().find((st) => st.open)?.stage ?? 1;
     for (const st of zone.stages) {
       const node = button("cm-journey__stage", "", () => { selectedStage = st.stage; paint(); });
       node.dataset.stage = `${zone.zone}-${st.stage}`;
@@ -413,19 +648,57 @@ export function createJourneyScreen(host) {
       node.setAttribute("aria-pressed", String(st.stage === selectedStage));
       node.disabled = !st.open;
       if (st.boss) node.dataset.boss = st.stage === 6 ? "zone" : "mid";
-      node.append(el("span", "cm-journey__stage-no", `${zone.zone}-${st.stage}`), portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face"),
+      node.append(portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face"), el("span", "cm-journey__stage-no", `${zone.zone}-${st.stage}`),
         el("span", "cm-journey__stage-stars", stars(st.stars)));
-      if (st.boss) node.append(el("b", "cm-journey__mark cm-journey__mark--guardian", t(st.stage === 6 ? "stage.boss" : "stage.mid")));
-      path.append(node);
+      if (st.boss) {
+        const mark = el("b", "cm-journey__mark cm-journey__mark--guardian");
+        mark.append(glyph("crown"));
+        mark.setAttribute("aria-label", t(st.stage === 6 ? "stage.boss" : "stage.mid"));
+        node.append(mark);
+      }
+      map.append(placeOnMap(node, journeyZoneRoutePoint(zone.zone, st.stage)));
     }
-    panel.append(path);
+    // The story on the route. A chapter not open yet says which one comes first, and stays on the map.
+    const chapters = story ? journeyZoneStoryNodes(zone.zone, story) : [];
+    for (const chapter of chapters) {
+      const key = button("cm-journey__chapter", "", () => {
+        if (chapter.state === "locked") { say(t("chapter.needPrev", { n: journeyChapterNeeds(chapter) })); requestArcadeFx(key, "denied"); return; }
+        host.openStory({ chapterId: chapter.play.vnChapterId ?? chapter.play.chapterId, zone: zone.zone });
+      });
+      key.dataset.chapter = chapter.id;
+      key.dataset.kind = chapter.kind;
+      key.dataset.state = chapter.state;
+      key.dataset.journeyAction = "chapter";
+      if (chapter.unread) key.dataset.unread = "true";
+      key.setAttribute("aria-label", `${chapter.kind === "side" ? t("map.side") : t("map.chapter", { n: chapter.number })}・${t(`chapter.${chapter.state}`)}`);
+      key.append(glyph("book"), el("b", "cm-journey__chapter-no", chapter.kind === "side" ? t("map.side") : String(chapter.number)));
+      if (chapter.state === "locked") { const lock = tamerEmblem("lock-rank", { size: 14 }); if (lock) key.append(lock); }
+      map.append(placeOnMap(key, chapter.point));
+    }
+    // The route's end: zone 1 ends on chapter 2; the others end on the zone chest.
+    if (!chapters.some((chapter) => chapter.at === "end")) {
+      const goal = el("span", "cm-journey__goal");
+      goal.dataset.open = String(Boolean(zone.chest));
+      goal.setAttribute("role", "img");
+      goal.setAttribute("aria-label", t("map.chest", { stars: zone.stars, total: frame.chestStars }));
+      goal.append(glyph("chest"));
+      map.append(placeOnMap(goal, journeyZoneRoutePoint(zone.zone, "end")));
+    }
+    const pin = el("span", "cm-journey__pin");
+    pin.setAttribute("role", "img");
+    pin.setAttribute("aria-label", `${t("map.here")} ${zone.zone}-${frontier}`);
+    pin.append(glyph("pin"));
+    map.append(placeOnMap(pin, journeyZoneRoutePoint(zone.zone, frontier)));
     const st = zone.stages[selectedStage - 1];
     const detail = el("div", "cm-journey__detail");
+    const title = el("p", "cm-journey__stage-title");
+    title.append(portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face cm-journey__face--small"), el("b", "", `${zone.zone}-${st.stage}`),
+      el("span", "cm-journey__stage-stars", stars(st.stars)));
     const rewards = el("div", "cm-journey__rewards");
     rewards.append(el("span", "cm-journey__rewards-title", t("tower.rewards")), el("span", "cm-journey__reward", t("tower.crystals", { value: st.rewards.crystals.toLocaleString() })));
     if (st.rewards.tickets) rewards.append(el("span", "cm-journey__reward", t("tower.tickets", { value: st.rewards.tickets })));
     if (st.stars > 0) rewards.dataset.claimed = "true";
-    detail.append(rewards, el("p", "cm-journey__team-title", zone.chest ? t("zone.chestOpen") : t("zone.chest", { diamonds: 150, tickets: 2 })));
+    detail.append(title, rewards);
     const actions = el("div", "cm-journey__pod-actions");
     const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), () => host.challengeZone(zone.zone, st.stage));
     go.dataset.journeyAction = "zone";
@@ -439,7 +712,9 @@ export function createJourneyScreen(host) {
     sweep.disabled = st.stars < 3 || frame.sweepsLeft <= 0;
     actions.append(go, sweep);
     detail.append(actions);
-    panel.append(detail);
+    const field = el("div", "cm-journey__field");
+    field.append(map, detail);
+    panel.append(field);
     body.replaceChildren(panel);
   }
 
@@ -553,9 +828,9 @@ export function createJourneyScreen(host) {
   function paintStoryMode() {
     const w = host.wave, panel = el("div", "cm-journey__wave cm-journey__wave--story");
     const card = el("div", "cm-journey__wave-card");
-    card.append(waveArt("wave-flag", "cm-journey__wave-art"), el("strong", "cm-journey__wave-title", w.text("mode.story")),
-      el("span", "cm-journey__wave-chip", w.text("waveOf", { n: 1, total: 3 })));
-    const open = button("cm-journey__go cm-arcade-key", t("story.open"), () => host.openStory());
+    // JOURNEY_MAIN_LINE_20261208: off the row (its chapters ride on the zone maps); with ?modes=all it opens the chart.
+    card.append(waveArt("wave-flag", "cm-journey__wave-art"), el("strong", "cm-journey__wave-title", w.text("mode.story")));
+    const open = button("cm-journey__go cm-arcade-key", t("map.starMap"), () => host.openStory({ map: true }));
     open.dataset.journeyAction = "story-mode";
     panel.append(card, open);
     body.replaceChildren(panel);
@@ -931,7 +1206,7 @@ export function createJourneyScreen(host) {
 
   function paint() {
     if (disposed) return;
-    if (!tabShown(tab)) tab = "TOWER";
+    if (!tabShown(tab)) tab = JOURNEY_HOME_TAB;
     root.dataset.tab = tab;
     paintPod();
     paintTabs();
@@ -970,6 +1245,6 @@ export function createJourneyScreen(host) {
   return Object.freeze({
     node: root,
     refresh: paint,
-    dispose() { disposed = true; root.remove(); }
+    dispose() { disposed = true; talentSheet?.panel.dispose(); talentSheet = null; root.remove(); }
   });
 }

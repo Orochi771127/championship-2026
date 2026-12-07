@@ -20,6 +20,11 @@ const ROWS = {
   'learn': ['+1', '+1', '+1', '+1', '+1'],
   // TALENT_TREE_20261118: the tree's only words beside names.
   'hint': ['點一下點亮・按住看作用', 'Tap to light · hold to read', 'タップで点灯・長押しで効果', 'แตะเพื่อเปิด · กดค้างเพื่ออ่าน', 'Chạm để thắp · giữ để xem'],
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the talent web (drag, pinch or the zoom keys) and its root.
+  'board': ['天賦星盤', 'Talent web', '天賦星盤', 'กระดานพรสวรรค์', 'Bàn thiên phú'],
+  'zoom.in': ['放大', 'Zoom in', '拡大', 'ขยาย', 'Phóng to'],
+  'zoom.out': ['縮小', 'Zoom out', '縮小', 'ย่อ', 'Thu nhỏ'],
+  'overdrive': ['超載 {level}', 'Overdrive {level}', '超過 {level}', 'โอเวอร์ไดรฟ์ {level}', 'Siêu tải {level}'],
   'either': ['二選一', '1 of 2', '二択', '1 จาก 2', '1 trong 2'],
   'tier.gate': ['本線已投入 {spent} / {gate}', 'Spent in this line {spent} / {gate}', 'このライン投入 {spent} / {gate}', 'ใช้ในสายนี้ {spent} / {gate}', 'Đã dùng ở nhánh này {spent} / {gate}'],
   'rank': ['{rank} / {max}', '{rank} / {max}', '{rank} / {max}', '{rank} / {max}', '{rank} / {max}'],
