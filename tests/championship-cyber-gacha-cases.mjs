@@ -129,7 +129,7 @@ function harness(random) {
   const make = (policy = null) => createChampionshipStandaloneApp({storage, locks: null, cages, playtestPolicy: policy,
     catalog: read('src/data/championship/catalogs/creature-species.r1.json'), gachaRandom: random,
     rngClock: () => ({hour: 13, minute: 20, second: 50}), now: () => '2026-10-29T00:00:00.000Z'});
-  return {data, cages, make};
+  return {data, cages, make, storage};
 }
 
 test('the app saves each pull, metal use and bloodline before showing it, and reloads them', async () => {
@@ -443,7 +443,7 @@ test('the rare lure calls the field rarest candidate into a prepared entry, afte
 });
 
 async function qaApp(chips, random = Math.random, extra = {}) {
-  const {data, cages, make} = harness(random);
+  const {data, cages, make, storage} = harness(random);
   const first = make();
   await first.newGame();
   first.save();
@@ -453,7 +453,7 @@ async function qaApp(chips, random = Math.random, extra = {}) {
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
   const app = make();
   await app.continueGame();
-  return {app, saved: () => JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY))};
+  return {app, make, storage, saved: () => JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY))};
 }
 
 test('the app loads and takes back cartridges, reshapes a personality and pays coin bags, saving each step', async () => {
@@ -539,11 +539,58 @@ test('a loaded rare lure adds that partner to the live hunt, and the field knows
     await app.beginHunt();
     assert.equal(app.getHuntEntryError(), null);
     const actors = app.getHuntRuntime().getNativeEntryState().encounter.actors;
-    const added = actors.at(-1);
-    assert.equal(added.individual.fields['004'], actors.length - 1);
+    // The lured partner comes after every native actor; the herd (HUNT_HERDS_20261117) may add more after it.
+    const lureIndex = actors.findLastIndex(actor => !actor.herd);
+    const added = actors[lureIndex];
+    assert.ok(actors.slice(lureIndex + 1).every(actor => actor.herd));
+    assert.equal(added.individual.fields['004'], lureIndex);
     assert.equal(app.getHuntRareLure().speciesId, `species-${String(added.speciesIndex).padStart(3, '0')}`);
     assert.equal(app.getHuntRuntime().getWildCreatures().length, actors.length);
     assert.deepEqual(app.getHuntGachaBoosts(), ['chip:rare-bait']);
     assert.deepEqual(app.getGachaTacticalSlots('HUNT'), [], 'the cartridge was used up by this hunt');
   } finally { await app.dispose(); }
+});
+
+test('Arena passive II uses a real scroll, survives reload, copies without moving and never alters native words', async () => {
+  const skill = 'passive:SPEED_BOOST', scroll = 'scroll:SSR:' + skill;
+  const {app, make, storage, saved} = await qaApp({}, Math.random,
+    {scrolls: {[scroll]:1, 'scroll:blank:SSR':1, 'scroll:SSR:28':1}});
+  let reload;
+  const write = storage.setItem;
+  try {
+    const roster = app.getCyberGachaFrame().partners.filter(row => app.getArenaPartnerProfile(row.instanceId));
+    assert.ok(roster.length >= 2);
+    const [first, second] = roster;
+    const id = first.instanceId, other = second.instanceId;
+    const native = first.stats;
+    const frame = (app, id) => app.getCyberGachaFrame().partners.find(row => row.instanceId === id);
+    assert.equal(app.getArenaPartnerProfile(id).passiveSkillII, null);
+    assert.equal(app.gachaEngraveScroll(scroll,id,'12c').reason, 'INVALID_SLOT');
+    if (native.source130) assert.equal(app.gachaEngraveScroll(scroll,id).reason, 'CHOOSE_SLOT');
+    const original = saved();
+    storage.setItem = () => {throw new Error('test write failure');};
+    assert.equal(app.gachaEngraveScroll(scroll,id,'130').reason, 'SAVE_FAILED');
+    assert.deepEqual(saved(),original);
+    assert.equal(frame(app,id).passiveSkillII,null);
+    storage.setItem = write;
+    assert.equal(app.gachaEngraveScroll(scroll,id,'130').ok,true);
+    assert.deepEqual(frame(app,id).stats,native);
+    assert.equal(app.getArenaPartnerProfile(id).passiveSkillII,skill);
+    assert.equal(app.getArenaPartnerProfile(other).passiveSkillII,null);
+    assert.equal(app.getCyberGachaFrame().scrolls.some(row=>row.id===scroll),false);
+    const copied = app.gachaImprintScroll(id,'SSR','130');
+    assert.equal(copied.ok,true);
+    assert.equal(copied.scrollId,scroll);
+    assert.equal(app.gachaEngraveScroll(scroll,id,'130').reason,'SKILL_DUPLICATE');
+    assert.equal(app.gachaEngraveScroll(scroll,other,'130').ok,true);
+    await app.dispose();
+    reload=make();
+    await reload.continueGame();
+    for (const who of [id,other]) assert.equal(reload.getArenaPartnerProfile(who).passiveSkillII,skill);
+    assert.deepEqual(frame(reload,id).stats,native);
+    assert.equal(reload.gachaEngraveScroll('scroll:SSR:28',id,'130').ok,true);
+    assert.equal(reload.getArenaPartnerProfile(id).passiveSkillII,null);
+    assert.equal(frame(reload,id).stats.source130,28);
+    assert.equal(reload.getArenaPartnerProfile(other).passiveSkillII,skill);
+  } finally {storage.setItem=write; await (reload ?? app).dispose();}
 });
