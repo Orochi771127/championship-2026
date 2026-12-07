@@ -8,6 +8,9 @@
 // Pure rules. What a trip pays is worked out by worldMap/worldExtraction.js
 // (worldTripPayout); the app applies Bits, items and experience through their own
 // owners and writes this record in the same save.
+//
+// WORLD_TAMER_LOOK_20261207: `tamer` (0..15, absent until chosen) is which of the 16 Townspeople walkers
+// (worldMap/worldTamerArt.js) the player walks as. It is a look only: it changes no rule.
 
 import { deepFreeze } from './championshipContracts.js';
 
@@ -23,6 +26,11 @@ export const WORLD_SURVIVAL_SUPPLY = deepFreeze({ id: 'supply:vigor', bring: 5 }
 /** Raising medicines found on a trip, by shop record. */
 export const WORLD_SURVIVAL_SHOP_LOOT = deepFreeze({ 'shop:wound': 2, 'shop:medicine': 3 });
 export const WORLD_SURVIVAL_LIMITS = deepFreeze({ count: 999999, bits: 99999999, danger: 10, level: 20, tripId: 48 });
+
+/** How many tamer looks there are (worldMap/worldTamerArt.js WORLD_TAMER_COUNT). */
+export const WORLD_SURVIVAL_TAMERS = 16;
+const tamerOf = value => (Number.isInteger(value) && value >= 0 && value < WORLD_SURVIVAL_TAMERS ? value : null);
+const withTamer = (record, tamer) => (tamer === null ? record : { ...record, tamer });
 
 const whole = (value, max) => (Number.isSafeInteger(value) && value > 0 ? Math.min(max, value) : 0);
 
@@ -46,8 +54,16 @@ export function normalizeWorldSurvival(value) {
     kit, visited,
     lastTrip: typeof value.lastTrip === 'string' && /^[\w:.-]{1,48}$/.test(value.lastTrip) ? value.lastTrip : null
   };
-  const empty = !out.trips && !out.extractions && !out.defeats && !out.bossKills && !visited.length && !Object.keys(kit).length;
-  return empty ? null : out;
+  const tamer = tamerOf(value.tamer);
+  const empty = !out.trips && !out.extractions && !out.defeats && !out.bossKills && !visited.length && !Object.keys(kit).length && tamer === null;
+  return empty ? null : withTamer(out, tamer);
+}
+
+/** The record with the player's chosen tamer look; null when the index is not one of the 16. */
+export function chooseWorldSurvivalTamer(state, index) {
+  const tamer = tamerOf(index);
+  if (tamer === null) return null;
+  return { ...(normalizeWorldSurvival(state) ?? createWorldSurvival()), tamer };
 }
 
 /**
@@ -94,5 +110,5 @@ export function settleWorldSurvival(state, payout, { tripId = null, visited = []
     kit, visited: WORLD_SURVIVAL_MAPS.filter(mapId => seen.has(mapId)),
     lastTrip: typeof tripId === 'string' && /^[\w:.-]{1,48}$/.test(tripId) ? tripId : record.lastTrip
   };
-  return { state: next, duplicate: false, bits, supplies, shop, kit: kitChange };
+  return { state: withTamer(next, tamerOf(record.tamer)), duplicate: false, bits, supplies, shop, kit: kitChange };
 }

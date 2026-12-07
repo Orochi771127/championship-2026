@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-import { WORLD_TAMER_SHEET, WORLD_TAMER_COUNT, WORLD_TAMER_DEFAULT, worldTamerAvatar } from '../src/championship/worldMap/worldTamerArt.js';
+import { WORLD_TAMER_SHEET, WORLD_TAMER_PORTRAITS, WORLD_TAMER_COUNT, WORLD_TAMER_DEFAULT, worldTamerAvatar, worldTamerPortrait } from '../src/championship/worldMap/worldTamerArt.js';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url));
 const folder = WORLD_TAMER_SHEET.slice(0, WORLD_TAMER_SHEET.lastIndexOf('/'));
@@ -41,5 +41,31 @@ test('every one of the 16 walkers has its own block inside the 216 x 416 sheet; 
 
 test('the session falls back to the default walker, and to the drawn stand-in only if the sheet fails', () => {
   const session = read('src/championship/worldMap/worldMapSession.js').toString();
-  assert.match(session, /loadTamerSheet\(PIXI, tamerAvatar \?\? worldTamerAvatar\(\)\)\.catch\(/);
+  assert.match(session, /loadTamerSheet\(PIXI, chosenTamer\(\)\)\.catch\(error => \{[^}]*return placeholderTamer\(PIXI\); \}\)/);
+});
+
+test('the picker (WORLD_TAMER_LOOK_20261207): standing pictures in the walkers\' order, wired to the save, first visit first', () => {
+  const portraits = manifest.files.find(file => file.path === WORLD_TAMER_PORTRAITS);
+  assert.ok(portraits, 'the portraits sheet is listed in its manifest');
+  assert.equal(createHash('sha256').update(read(WORLD_TAMER_PORTRAITS)).digest('hex'), portraits.sha256);
+  const cells = new Set();
+  for (let i = 0; i < WORLD_TAMER_COUNT; i++) { const p = worldTamerPortrait(i, 'http://x/'); assert.ok(p.x + p.size <= p.sheet && p.y + p.size <= p.sheet); cells.add(`${p.x},${p.y}`); }
+  assert.equal(cells.size, WORLD_TAMER_COUNT);
+  assert.equal(worldTamerPortrait(42, 'http://x/').index, WORLD_TAMER_DEFAULT);
+  // Both sheets are published; the picker module ships as an entry.
+  const pins = read('scripts/world-map/pin-world-map-files.mjs').toString();
+  for (const file of [WORLD_TAMER_PORTRAITS, 'src/championship/worldMap/worldTamerPick.js']) assert.ok(pins.includes(file), file);
+  // The session: the player's choice unless the sandbox overrides it; the picker opens first when nothing was chosen (never in a soak).
+  const session = read('src/championship/worldMap/worldMapSession.js').toString();
+  assert.match(session, /const chosenTamer = \(\) => tamerAvatar \?\? worldTamerAvatar\(tamerChoice\?\.current\?\.\(\) \?\? undefined\)/);
+  assert.match(session, /loadTamerSheet\(PIXI, chosenTamer\(\)\)\.catch\(/);
+  assert.match(session, /if \(tamerPick && !soak && \(tamerChoice\.current\?\.\(\) \?\? null\) === null\) \{[^}]*tamerPick\.open\(\{ first: true \}\)/);
+  const main = read('src/championship/app/main.js').toString();
+  assert.match(main, /current: \(\) => app\.getWorldSurvival\(\)\.record\.tamer \?\? null/);
+  assert.match(main, /app\.setWorldTamer\(index\)/);
+  // Copy in every locale.
+  for (const locale of ['en', 'ja', 'th', 'vi']) {
+    const text = read(`src/championship/text/uiText.${locale}.js`).toString();
+    for (const key of ['選你的馴獸師', '換馴獸師']) assert.ok(text.includes(`"${key}":`), `${locale} ${key}`);
+  }
 });
