@@ -94,7 +94,7 @@ const ensureStyles = (() => {
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
+  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -130,7 +130,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <h2>${T('帶誰出發')}</h2>
       <button type="button" class="wm-tamer-chip" data-action="tamer" hidden aria-label="${T('換馴獸師')}"><span class="wm-tamer-chip__walk"></span><b>${T('馴獸師')}</b><small>${T('換馴獸師')}</small></button>
       <div class="wm-pick__list"></div>
-      <div class="wm-pick__foot"><button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="leave">${T('返回')}</button></div>
+      <div class="wm-pick__foot"><button type="button" class="cm-arcade-key wm-btn wm-overclock" data-overclock aria-pressed="false" hidden><b></b><small></small></button><button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="leave">${T('返回')}</button></div>
     </div>
     <div class="wm-overview" hidden>
       <canvas class="wm-overview__map" width="640" height="800"></canvas>
@@ -154,6 +154,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
   let loadout = {}, tripId = null, settled = false;
+  // Batch B: talent and 超頻協議 perks for every zone of the trip (loadout's bring and hand go to the first zone only).
+  let perks = null;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
   function settleTrip(result, summary = null) {
     // A soak (?worldSoak=1) is a measurement with a tamer that cannot fall: it never pays into the save.
@@ -223,6 +225,32 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
   // A first visit chooses the tamer before the partner (after the fit above: a hidden box measures 0 x 0).
   if (tamerPick && !soak && (tamerChoice.current?.() ?? null) === null) { pick('.wm-pick').hidden = true; tamerPick.open({ first: true }); }
+
+  // ---- 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) -----------------------------
+  // A Lv.50 tamer may stake crystals on the trip: wild partners +40 %, an extraction pays its Bits twice and the stake
+  // back twice. The key only arms it; the stake is spent as the trip starts (begin).
+  const overclockKey = pick('[data-overclock]');
+  let overclockArmed = false;
+  function paintOverclock() {
+    const frame = soak ? null : overclock?.frame?.() ?? null;
+    overclockKey.hidden = !frame?.open;
+    if (!frame?.open) { overclockArmed = false; return; }
+    const blocked = Boolean(frame.reason);
+    if (blocked) overclockArmed = false;
+    overclockKey.disabled = blocked;
+    overclockKey.dataset.reason = frame.reason ?? '';
+    overclockKey.setAttribute('aria-pressed', String(overclockArmed));
+    overclockKey.querySelector('b').textContent = overclock.text('overclock.key', { crystals: frame.crystals.toLocaleString() });
+    overclockKey.querySelector('small').textContent = blocked ? overclock.text(`reason.${frame.reason}`)
+      : overclock.text('overclock.terms', { enemy: frame.enemyPercent, left: frame.left, daily: frame.daily });
+  }
+  overclockKey.addEventListener('click', () => {
+    if (busy || overclockKey.disabled) return;
+    overclockArmed = !overclockArmed;
+    paintOverclock();
+    try { overclockKey.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'toggle' } })); } catch { /* sound is optional */ }
+  }, { signal });
+  paintOverclock();
 
   // ---- Art ----------------------------------------------------------------------------------
   // Each character's art has its own lifetime: released when no zone needs it any more (a trip of
@@ -326,7 +354,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', ...(carry ? null : loadout) });
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, ...(carry ? null : loadout) });
     await preloadBodies();
     signal.throwIfAborted();
     releaseUnusedBundles();
@@ -363,7 +391,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
       const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
       const world = buildTripWorld(expansions, { seed: tripSeed });
+      if (overclock && !soak) { if (!overclockArmed || !overclock.start().ok) overclock.clear(); overclockArmed = false; }
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
+      perks = loadout.perks ?? null; delete loadout.perks;
       run = createWorldRun(world, { startAt: startPoint });
       // The mode's own globe (Owner 2026-12-01): between zones and for the overview. Without WebGL the
       // hunt's gate carries zone changes and the flat overview stays.

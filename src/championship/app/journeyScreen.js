@@ -26,6 +26,7 @@ import { talentIcon } from "../presentation/talentIconArt.js";
 import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
 import { buildCapture } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
+import { supplementArt } from "../presentation/shopGoodsUiArt.js";
 import { findEvolutionGateCrossings } from "./battleResultDiagnosis.js";
 import { tamerRankName } from "../text/zhHant.js";
 import { RANK_UNLOCKS } from "./rankUnlocks.js";
@@ -69,6 +70,14 @@ function glyph(name, className) {
   for (const d of GLYPHS[name] ?? []) { const path = svgElement("path"); path.setAttribute("d", d); svg.append(path); }
   return svg;
 }
+// JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the workshop shows the game's own item art for each offer.
+const WORKSHOP_ART = Object.freeze({
+  "ticket:gacha": "assets/production/ui/cyber-gacha-r1/gacha_ticket.webp",
+  "scroll:blank:SR": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp"
+});
+const workshopArt = (choice) => WORKSHOP_ART[choice] ?? (choice.startsWith("supply:") ? supplementArt(choice) : null);
+/** One workshop choice's short name: a supplement's own name, the scroll's or the offer's. */
+const workshopChoiceName = (choice) => choice.startsWith("supply:") ? uiText(choice) : t(`workshop.item.${choice}`);
 /** Put a map mark on its route point (portrait and short-landscape positions, in percent). */
 function placeOnMap(node, point) {
   if (!point) return node;
@@ -90,10 +99,11 @@ function placeOnMap(node, point) {
  * @param {() => object} host.claimPatrol
  * @param {() => object} host.quickPatrol
  * @param {(id: string, amount: number) => object} host.feed
- * @param {(floor: number, ids: string[]) => Promise<object>} host.challenge
+ * @param {(floor: number, ids: string[], overclock?: boolean) => Promise<object>} host.challenge
  * @param {() => void} host.onClose
  * @param {() => object} host.campaign                     app.getCampaignFrame()
- * @param {(zone: number, stage: number) => void} host.challengeZone   opens the Data Arena stage
+ * @param {(zone: number, stage: number, overclock?: boolean) => Promise<object>|void} host.challengeZone   opens the Data Arena stage
+ * @param {object} [host.workshop]   the Lv.50 結晶工坊 and 超頻協議 (Batch B): frame/buy/overclock
  * @param {(zone: number, stage: number) => object} host.sweep
  * @param {object} [host.practice]   the practice series (TACTIC_PRACTICE_LOOP_20261116): frame/start/end/tacticOf/setTactic/challenge/text/downloadLog
  * @param {{floor?: number, team?: string[], autoStart?: boolean, tab?: string, zone?: number}} [host.prefill]
@@ -105,6 +115,10 @@ export function createJourneyScreen(host) {
   root.setAttribute("aria-label", t("title"));
   let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
   let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
+  // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
+  // chosen item and the last purchase (its effect plays on the freshly painted card).
+  const overclockArmed = { TOWER: false, ZONE: false };
+  let workshopChoice = null, lastWorkshopBuy = null;
   // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
   // theirs that is still open keeps its tab until it is finished.
   const retiredTabs = host.retiredTabs ?? retiredJourneyTabs(globalThis.location?.search ?? "");
@@ -303,9 +317,10 @@ export function createJourneyScreen(host) {
     const go = button("cm-journey__go cm-arcade-key", t("tower.challenge", { floor: selectedFloor }), () => void start(selectedFloor));
     go.dataset.journeyAction = "challenge";
     go.disabled = busy || team.length === 0 || !info.open;
+    const overclock = info.open ? overclockChip("TOWER") : null;
 
     if (eligible.length === 0) detail.append(emptyTeamCard(), go);
-    else detail.append(roster, teamResonanceBanner(team), go);
+    else detail.append(roster, teamResonanceBanner(team), ...(overclock ? [overclock] : []), go);
     panel.append(detail);
     body.replaceChildren(panel);
   }
@@ -318,6 +333,100 @@ export function createJourneyScreen(host) {
   // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tab is the tamer's hub. At Lv.50 the same station pours into the
   // 超載認證 (each level one more talent point), a card opens the talent web, three keys switch the talent builds,
   // and the crystal workshop holds its place for the next batch. Lv.50 is never a grey dead page.
+  /** A refusal code as a short line (the workshop's and 超頻協議's own codes have their words; others pass through). */
+  function reasonText(reason) {
+    if (!reason) return "";
+    const line = t(`reason.${reason}`);
+    return line || uiText(reason);
+  }
+
+  // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): a key on the tower floor and the zone stage. It only
+  // arms the next run; the stake is spent when that run starts. Hidden below Lv.50, greyed out with its reason.
+  function overclockChip(mode) {
+    const frame = host.workshop?.overclock?.(mode) ?? null;
+    if (!frame?.open) { overclockArmed[mode] = false; return null; }
+    const blocked = Boolean(frame.reason);
+    if (blocked) overclockArmed[mode] = false;
+    const chip = button("cm-journey__overclock cm-arcade-key", "", () => {
+      overclockArmed[mode] = !overclockArmed[mode];
+      chip.setAttribute("aria-pressed", String(overclockArmed[mode]));
+      requestArcadeFx(chip, "toggle");
+    });
+    chip.dataset.journeyAction = "overclock";
+    chip.dataset.mode = mode;
+    chip.setAttribute("aria-pressed", String(overclockArmed[mode]));
+    chip.disabled = busy || blocked;
+    if (blocked) chip.dataset.reason = frame.reason;
+    const crown = glyph("crown", "cm-journey__overclock-mark");
+    chip.append(crown, el("b", "", t("overclock.key", { crystals: frame.crystals.toLocaleString() })),
+      el("small", "", blocked ? reasonText(frame.reason) : t("overclock.terms", { enemy: frame.enemyPercent, left: frame.left, daily: frame.daily })));
+    return chip;
+  }
+
+  // 結晶工坊 (Batch B): three weekly offers bought with crystals. Each shows its item art, what is left this week
+  // and its price; the supply offer has a strip of items to choose from. A purchase smelts on the card.
+  function workshopCard() {
+    const frame = host.workshop?.frame?.() ?? null;
+    if (!frame?.open) return null;
+    const card = el("section", "cm-journey__workshop");
+    card.dataset.journeyCard = "workshop";
+    const top = el("div", "cm-journey__workshop-head");
+    top.append(el("strong", "cm-journey__card-title", t("workshop.title")), el("span", "cm-journey__workshop-reset", t("workshop.reset", { days: frame.daysLeft })));
+    card.append(top);
+    const list = el("div", "cm-journey__offers");
+    for (const offer of frame.offers) {
+      const item = el("article", "cm-journey__offer");
+      item.dataset.offer = offer.id;
+      if (offer.left <= 0) item.dataset.soldOut = "true";
+      if (offer.choices.length > 1 && !offer.choices.includes(workshopChoice)) workshopChoice = offer.choices[0];
+      const choice = offer.choices.length > 1 ? workshopChoice : offer.choices[0];
+      const art = el("span", "cm-journey__offer-art");
+      const image = el("img");
+      Object.assign(image, { src: workshopArt(choice), alt: "", decoding: "async", loading: "lazy" });
+      image.addEventListener("error", () => image.remove(), { once: true });
+      art.append(image);
+      const name = el("b", "cm-journey__offer-name", workshopChoiceName(choice));
+      const left = el("span", "cm-journey__offer-left", t("workshop.left", { left: offer.left, weekly: offer.weekly }));
+      const buy = button("cm-journey__offer-buy cm-arcade-key", t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
+        if (busy) return;
+        const result = host.workshop.buy(offer.id, choice);
+        if (!result?.ok) { requestArcadeFx(buy, "denied"); say(reasonText(result?.reason)); return; }
+        lastWorkshopBuy = { offerId: offer.id };
+        say(t("workshop.got", { name: workshopChoiceName(choice) }));
+        paint();
+      });
+      buy.dataset.journeyAction = "workshop-buy";
+      buy.disabled = busy || offer.left <= 0 || !offer.affordable;
+      item.append(art, name, left, buy);
+      if (offer.choices.length > 1) {
+        const strip = el("div", "cm-journey__offer-choices");
+        strip.setAttribute("role", "radiogroup");
+        strip.setAttribute("aria-label", t("workshop.pick"));
+        for (const option of offer.choices) {
+          const key = button("cm-journey__offer-choice", "", () => { workshopChoice = option; paint(); });
+          key.setAttribute("role", "radio");
+          key.setAttribute("aria-checked", String(option === choice));
+          key.setAttribute("aria-label", workshopChoiceName(option));
+          key.title = workshopChoiceName(option);
+          key.dataset.choice = option;
+          const thumb = el("img");
+          Object.assign(thumb, { src: workshopArt(option), alt: "", decoding: "async", loading: "lazy" });
+          key.append(thumb, el("span", "", t(`workshop.short.${option}`)));
+          strip.append(key);
+        }
+        item.append(strip);
+      }
+      list.append(item);
+    }
+    card.append(list);
+    if (lastWorkshopBuy) {
+      const bought = list.querySelector(`[data-offer="${lastWorkshopBuy.offerId}"]`);
+      lastWorkshopBuy = null;
+      if (bought) { bought.dataset.pop = "true"; requestFrame(() => requestArcadeFx(bought, "gacha-smelt")); }
+    }
+    return card;
+  }
+
   let lastPour = null;
   function paintFeed() {
     const frame = host.frame(), tamer = host.tamer?.() ?? null;
@@ -334,15 +443,8 @@ export function createJourneyScreen(host) {
         card.append(el("strong", "cm-journey__card-title", t("preset.title")), presets);
         panel.append(card);
       }
-      if (overdrive) {
-        const workshop = el("div", "cm-journey__workshop");
-        workshop.dataset.journeyCard = "workshop";
-        workshop.dataset.locked = "true";
-        const lock = tamerEmblem("lock-rank", { size: 22 });
-        if (lock) workshop.append(lock);
-        workshop.append(el("strong", "", t("workshop.title")), el("span", "cm-journey__workshop-soon", t("workshop.soon")));
-        panel.append(workshop);
-      }
+      const workshop = overdrive ? workshopCard() : null;
+      if (workshop) panel.append(workshop);
       if (lastPour) {
         // The pay-off, on the freshly painted station: crystals fly, the gauge fills from where it stood.
         const pourNow = lastPour; lastPour = null;
@@ -700,9 +802,16 @@ export function createJourneyScreen(host) {
     if (st.stars > 0) rewards.dataset.claimed = "true";
     detail.append(title, rewards);
     const actions = el("div", "cm-journey__pod-actions");
-    const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), () => host.challengeZone(zone.zone, st.stage));
+    const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
+      const overclock = overclockArmed.ZONE;
+      overclockArmed.ZONE = false;
+      const result = await host.challengeZone(zone.zone, st.stage, overclock);
+      if (result?.ok === false && !disposed) { say(reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
+    });
     go.dataset.journeyAction = "zone";
     go.disabled = !st.open;
+    const overclock = st.open ? overclockChip("ZONE") : null;
+    if (overclock) detail.append(overclock);
     const sweep = button("cm-journey__key cm-arcade-key", `${t("stage.sweep")}・${t("stage.sweepLeft", { n: frame.sweepsLeft })}`, () => {
       const result = host.sweep(zone.zone, st.stage);
       if (result?.ok) say(t("sweep.got", { value: result.crystals.toLocaleString() }));
@@ -1223,8 +1332,10 @@ export function createJourneyScreen(host) {
     if (busy || !team.length) { if (!team.length) say(t("tower.pick")); return; }
     busy = true; paint();
     try {
-      const result = await host.challenge(floor, [...team]);
-      if (result?.ok === false) say(result.message ?? result.reason ?? "");
+      const overclock = overclockArmed.TOWER;
+      overclockArmed.TOWER = false;
+      const result = await host.challenge(floor, [...team], overclock);
+      if (result?.ok === false) say(result.message ?? reasonText(result.reason));
     } finally { busy = false; if (!disposed) paint(); }
   }
 

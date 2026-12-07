@@ -34,7 +34,7 @@ export function separateNativeHuntGroundActors(actors,environment){
   return result;
 }
 
-export function createNativeHuntFieldControls({ records,wildIds,environment,rng,loadout,consumeItem,maxCardG,night=false,onChange=()=>{},boosts=null,ropeLedger=null }) {
+export function createNativeHuntFieldControls({ records,wildIds,environment,rng,loadout,consumeItem,maxCardG,night=false,onChange=()=>{},boosts=null,ropeLedger=null,talents=null }) {
   if (!rng?.next || !loadout?.getSelectedEquipment || typeof consumeItem!=="function") throw Error("NATIVE_HUNT_CONTROL_AUTHORITIES_REQUIRED");
   const actors=records.map((r,i)=>createNativeWildActor(r,wildIds[i]));
   let activeTool="HAND", pointer=null, stroke=null, closure=null, rope=null, selectedWildId=null, strokePending=false, ropeTrail=[], ropeSnap=null;
@@ -53,6 +53,13 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
   // once and keeps +captureStatPercent on its four stats; after that the rope is an ordinary rope.
   let sureCharges=boosts?.sureCapture===true?1:0;
   const sureStatPercent=Number.isSafeInteger(boosts?.captureStatPercent)&&boosts.captureStatPercent>0?boosts.captureStatPercent:0;
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: hunter talents (the app passes none in the tutorial or a replay).
+  // 繩索保養 gives back that share of a pull's wear; 穩手 makes a paralysis last longer (no RNG read); 連獵: the same
+  // species roped again within its window wears nothing and calls onChainCapture (the app adds the seconds).
+  const ropeKeep=Number.isFinite(talents?.ropeWearPercent)?Math.max(0,Math.min(90,-talents.ropeWearPercent)):0;
+  const paralysisPercent=Number.isFinite(talents?.paralysisPercent)&&talents.paralysisPercent>0?Math.min(100,talents.paralysisPercent):0;
+  const chainFrames=Number.isFinite(talents?.chainHunt?.windowSeconds)?Math.round(talents.chainHunt.windowSeconds*1000/FRAME_MS):0;
+  let ropeCarry=0,chain=null;
   const ages=Array(20).fill(0);
   const nextChannel=channel=>rng.next(channel), wildRandom=max=>nativeWildRandom(max,nextChannel);
   const emit=value=>{notice=value;onChange();};
@@ -207,9 +214,10 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     frame++;
     // Actor requests from the previous tool update precede the next tool tick.
     for(const a of actors){
-      const stun=a.shotShakeTicks,at=slow&&!a.bound&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12];
+      const stun=a.shotShakeTicks,at=slow&&!a.bound&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
+      if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
       if(stunRate>1&&a.shotShakeTicks>stun)a.shotShakeTicks=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate));
       if(at&&a.positionQ12&&!a.bound)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
       watch(a,before);
@@ -219,7 +227,12 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     separateNativeHuntGroundActors(actors,environment);
     for(const event of tactics.observe(actors,{shotItemIndex:equipped("SHOT")?.nativeItemIndex??null}))if(event.kind==="GUARD_BROKEN")emit("GUARD_BROKEN");
     // A chain that ends on the card pays out once: lure -> disable -> rope.
-    for(const a of actors)if(a.cardState==="ON_CARD"&&!tactics.combo(a)){const combo=tactics.settle(a);if(combo.rank)emit(combo.rank==="PERFECT"?"PERFECT_COMBO":"GOOD_COMBO");else if(combo.imprint)emit("DATA_IMPRINT");}
+    for(const a of actors)if(a.cardState==="ON_CARD"&&!tactics.combo(a)){
+      if(chainFrames&&!a.tutorialScripted){ // 連獵: one more of the species just caught, inside the window
+        if(chain&&chain.speciesIndex===a.speciesIndex&&frame<=chain.until){talents.onChainCapture?.(a.speciesIndex);emit("CHAIN_HUNT");}
+        chain={speciesIndex:a.speciesIndex,until:frame+chainFrames};
+      }
+      const combo=tactics.settle(a);if(combo.rank)emit(combo.rank==="PERFECT"?"PERFECT_COMBO":"GOOD_COMBO");else if(combo.imprint)emit("DATA_IMPRINT");}
     consumables.tick(pointer,activeTool);
     // A break can remove the rope before pointer-up; release still ends the gesture.
     if(pointer?.released && (!['ROPE_PULL','ROPE_STROKE'].includes(pointer.kind)
@@ -272,6 +285,12 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
         terrainCrossed:next.rope.band!=="SLACK"&&huntRopeCrossesBlocked(anchor,pointer.q12,blockedPixel)});
       const sure=sureCharges>0&&!a.tutorialScripted&&rope.state.controllerState!==6;
       if(sure)rope.state=Object.freeze({...rope.state,durability:before.durability});
+      else if(rope.state.controllerState!==6&&!a.tutorialScripted&&!overstretched&&rope.state.durability<before.durability){
+        const loss=before.durability-rope.state.durability;
+        if(chainFrames&&chain&&chain.speciesIndex===a.speciesIndex&&frame<=chain.until)rope.state=Object.freeze({...rope.state,durability:before.durability});
+        else if(ropeKeep){ropeCarry+=loss*ropeKeep/100;const back=Math.min(loss,Math.floor(ropeCarry));ropeCarry-=back;
+          if(back)rope.state=Object.freeze({...rope.state,durability:rope.state.durability+back});}
+      }
       if(rope.state.controllerState!==6&&!a.tutorialScripted)ropeLedger?.setWear?.(rope.itemId,rope.state.durability/rope.full);
       if(sure){
         sureCharges=0;a.currentHp=0;a.gachaSureCaught=true;

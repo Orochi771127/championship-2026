@@ -132,7 +132,16 @@ const ROWS = {
   'ks.commander.triColor': ['三色共鳴：攻防 114%・獎勵 125%', 'Tri-core: attack and defence 114%, rewards 125%', 'トライ共鳴：攻防 114%・報酬 125%', 'ไตรคอร์: โจมตี/ป้องกัน 114% รางวัล 125%', 'Tam sắc: công thủ 114%, thưởng 125%'],
   'ks.trader.bountyHunter': ['賞金信標加成 +50%', 'Bounty beacon bonus +50%', '賞金ビーコン効果 +50%', 'โบนัสบีคอนเงินรางวัล +50%', 'Thưởng đèn hiệu +50%'],
   // T6 (TAMER_TALENTS_T6_20261118)
-  'ks.breeder.inherit': ['融合：素材較強的能力 +1', 'Fusion: +1 where the fodder is better', '融合：素材が上の能力 +1', 'หลอมรวม: +1 ในค่าที่วัตถุดิบดีกว่า', 'Dung hợp: +1 chỉ số nguyên liệu hơn']
+  'ks.breeder.inherit': ['融合：素材較強的能力 +1', 'Fusion: +1 where the fodder is better', '融合：素材が上の能力 +1', 'หลอมรวม: +1 ในค่าที่วัตถุดิบดีกว่า', 'Dung hợp: +1 chỉ số nguyên liệu hơn'],
+  // Batch B (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the four nodes and four keystones wired in this batch.
+  'key.ropeWearPercent': ['{value}% 繩索耗損', '{value}% rope wear', 'ロープ消耗 {value}%', 'สึกหรอเชือก {value}%', 'Hao mòn dây {value}%'],
+  'key.tamerSpeedPercent': ['{value}% 大地圖步速', '{value}% world-map walk speed', 'ワールド移動速度 {value}%', 'ความเร็วเดินแผนที่โลก {value}%', 'Tốc chạy bản đồ {value}%'],
+  'key.paralysisPercent': ['{value}% 麻痺時間', '{value}% paralysis time', '麻痺時間 {value}%', 'เวลาอัมพาต {value}%', 'Thời gian tê liệt {value}%'],
+  'key.openingAwakening': ['{value}% 開場爆裂量表', '{value}% opening burst gauge', '開幕バースト {value}%', 'เกจระเบิดเปิดศึก {value}%', 'Thanh bùng nổ mở trận {value}%'],
+  'ks.hunter.keenEye': ['狩獵時 UR・S・A 腳下發光', 'UR/S/A glow underfoot in a hunt', '狩りで UR・S・A の足元が光る', 'UR・S・A เรืองแสงใต้เท้าตอนล่า', 'UR・S・A phát sáng dưới chân khi săn'],
+  'ks.hunter.chainHunt': ['20 秒內再抓同種：不耗繩・+5 秒', 'Same kind within 20 s: no rope wear, +5 s', '20 秒内に同種：ロープ消耗なし・+5 秒', 'ชนิดเดิมใน 20 วิ: เชือกไม่สึก +5 วิ', 'Cùng loài trong 20 giây: dây không mòn, +5 giây'],
+  'ks.breeder.extract': ['融合可萃取：素材變補品', 'Fusion can extract: fodder become tonics', '融合で抽出：素材がサプリに', 'หลอมแบบสกัด: วัตถุดิบกลายเป็นของบำรุง', 'Dung hợp chiết xuất: nguyên liệu thành thuốc bổ'],
+  'ks.trader.peddler': ['3 個補品換 1 個高級', '3 tonics → 1 premium', 'サプリ 3 個 → 高級 1 個', 'ของบำรุง 3 → พรีเมียม 1', '3 thuốc bổ → 1 cao cấp']
 };
 
 export const TAMER_TALENT_COPY = deepFreeze(Object.fromEntries(LOCALES.map((locale, i) =>

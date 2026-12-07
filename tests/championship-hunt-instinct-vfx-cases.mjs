@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
-import {HUNT_INSTINCT_GLOW, HUNT_ACTOR_SHADOW} from '../src/championship/presentation/vs2/huntThree/actorShadows.mjs';
+import {HUNT_INSTINCT_GLOW, HUNT_GRADE_GLOW, HUNT_ACTOR_SHADOW, huntWildGlow} from '../src/championship/presentation/vs2/huntThree/actorShadows.mjs';
 
 const read = path => readFileSync(path, 'utf8');
 
@@ -12,7 +12,13 @@ test('instinct glow: the footprint shadow takes the tier colour, nothing fancier
   assert.notEqual(HUNT_INSTINCT_GLOW.ELITE.color, HUNT_INSTINCT_GLOW.ANCESTOR.color);
   assert.ok(HUNT_INSTINCT_GLOW.ELITE.opacity > HUNT_ACTOR_SHADOW.contactOpacity, 'the glow reads at a glance');
   const three = read('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs');
-  assert.match(three, /const glow=HUNT_INSTINCT_GLOW\[wild\.instinct\]/);
+  // 慧眼 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) lights a graded partner's footprint the same way;
+  // the instinct colour wins, and an ungraded normal partner keeps the black shadow.
+  assert.match(three, /const glow=huntWildGlow\(wild\)/);
+  assert.equal(huntWildGlow({instinct: 'ELITE', keenGrade: 'S'}), HUNT_INSTINCT_GLOW.ELITE);
+  assert.equal(huntWildGlow({keenGrade: 'A'}), HUNT_GRADE_GLOW.A);
+  assert.equal(huntWildGlow({}), null);
+  assert.equal(huntWildGlow({keenGrade: 'B'}), null);
   assert.match(three, /shadow\.material\.color\.setHex\(glow\?glow\.color:0x02070a\)/);
   assert.match(three, /hide\(node\.instinctAura\)/, 'the 2D fallback mark is hidden over the 3D scene');
   assert.ok(!existsSync(new URL('../src/championship/presentation/vs2/huntThree/instinctAura.mjs', import.meta.url)), 'no outline, sigil or sparks');

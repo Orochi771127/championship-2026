@@ -52,8 +52,8 @@ test('a node needs its tier open, a free point and a wired effect; a rank is one
   assert.equal(talentRefusal(state, 'hunter.memory', 0), 'TALENT_NO_POINTS');
   assert.equal(talentRefusal(state, 'hunter.herdSense', 10), 'TALENT_TIER_LOCKED', 'tier two opens at six points in the line');
   assert.equal(talentRefusal(state, 'nope', 10), 'TALENT_UNKNOWN');
-  const closed = TALENT_NODES.find(node => !TALENT_WIRED_KEYS.has(node.key));
-  assert.equal(talentRefusal(state, closed.id, 99), 'TALENT_NOT_OPEN', 'a node whose effect is not wired cannot take a point');
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B wired the last four nodes: every node now takes a point.
+  assert.deepEqual(TALENT_NODES.filter(node => !TALENT_WIRED_KEYS.has(node.key)).map(node => node.id), []);
   for (const id of ['hunter.memory', 'hunter.memory', 'hunter.memory', 'hunter.breath', 'hunter.breath', 'hunter.breath']) state = learnTalent(state, id, 10);
   assert.equal(talentRefusal(state, 'hunter.memory', 10), 'TALENT_MAX');
   assert.equal(talentSpentInLine(state, 'hunter'), 6); assert.equal(talentSpent(state), 6);
@@ -75,8 +75,9 @@ test('a line takes one of its two keystones at 22 points, and a respec gives eve
   const full = {version: 1, level: 50, exp: 0, respecs: 0, keystones: {},
     nodes: Object.fromEntries(TALENT_NODES.filter(node => node.line === 'hunter').map(node => [node.id, node.max]))};
   assert.equal(talentSpentInLine(full, 'hunter'), 27);
-  assert.equal(keystoneRefusal(full, 'hunter.keenEye', 76), 'TALENT_NOT_OPEN', 'keystones open in a later batch');
-  assert.equal(chooseKeystone(full, 'hunter.keenEye', 76), null);
+  assert.equal(keystoneRefusal(full, 'hunter.keenEye', 26), 'TALENT_NO_POINTS', 'four more points than the 27 spent');
+  assert.equal(keystoneRefusal(full, 'hunter.keenEye', 76), null, 'Batch B opened the last keystones');
+  assert.deepEqual(chooseKeystone(full, 'hunter.keenEye', 76).keystones, {hunter: 'hunter.keenEye'});
   const saved = normalizeTamerTalents({...full, keystones: {hunter: 'hunter.keenEye', breeder: 'hunter.chainHunt'}});
   assert.deepEqual(saved.keystones, {hunter: 'hunter.keenEye'}, 'a keystone of another line is dropped');
   assert.equal(talentSpentInLine(saved, 'hunter'), 31);
@@ -163,10 +164,9 @@ test('the tree frame shows the level, the points worked out and why each node ca
     const memory = frame.lines[0].nodes.find(node => node.id === 'hunter.memory');
     assert.deepEqual([memory.rank, memory.max, memory.open, memory.refusal], [0, 3, true, null]);
     assert.equal(frame.lines[0].nodes.find(node => node.id === 'hunter.herdSense').refusal, 'TALENT_TIER_LOCKED');
-    assert.equal(frame.lines[0].nodes.find(node => node.id === 'hunter.swift').refusal, 'TALENT_NOT_OPEN');
-    // T5 opened the first keystones: one that is not wired yet says so, an open one is still behind its 22 points.
-    assert.ok(frame.lines.every(line => line.keystones.every(key => key.refusal === (key.open ? 'TALENT_TIER_LOCKED' : 'TALENT_NOT_OPEN'))));
-    assert.ok(frame.lines.some(line => line.keystones.some(key => !key.open)));
+    assert.equal(frame.lines[0].nodes.find(node => node.id === 'hunter.swift').refusal, 'TALENT_TIER_LOCKED');
+    // Batch B opened every keystone: each is behind its 22 points.
+    assert.ok(frame.lines.every(line => line.keystones.every(key => key.open && key.refusal === 'TALENT_TIER_LOCKED')));
   } finally { await app.dispose(); }
 });
 
@@ -180,7 +180,7 @@ test('learning a node is one save: a failed save spends nothing; a respec return
     assert.deepEqual(app.learnTamerTalent('hunter.memory'), {ok: false, reason: 'SAVE_FAILED'});
     storage.failing = false;
     assert.equal(app.getTamerTalentFrame().spent, 0); assert.deepEqual(saved(), before);
-    assert.deepEqual(app.learnTamerTalent('hunter.swift'), {ok: false, reason: 'TALENT_NOT_OPEN'});
+    assert.deepEqual(app.learnTamerTalent('hunter.swift'), {ok: false, reason: 'TALENT_TIER_LOCKED'});
     assert.deepEqual(app.learnTamerTalent('hunter.memory'), {ok: true, id: 'hunter.memory'});
     assert.equal(saved().progression.tamerTalents.nodes['hunter.memory'], 1);
     assert.deepEqual(app.respecTamerTalents(), {ok: true, cost: 0});

@@ -879,13 +879,23 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   const fusionConfirm = element("button", "cm-screen-primary", "CONFIRM FUSE");
   fusionConfirm.type = "button";
   fusionActions.append(fusionCancel, fusionConfirm);
-  fusionPanel.append(fusionTitle, fusionList, fusionViz, fusionPreview, fusionActions);
+  // 萃取 (the breeder keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): those given up become supplements
+  // in the bag instead of the base's EXP. A key beside the list; only shown with the keystone.
+  const fusionExtract = element("button", "cm-digimon-fusion__extract", "FUSION_EXTRACT");
+  fusionExtract.type = "button";
+  fusionExtract.hidden = true;
+  fusionExtract.setAttribute("aria-pressed", "false");
+  fusionExtract.addEventListener("click", () => { fusionExtracting = !fusionExtracting; renderFusion(); requestArcadeFx(fusionExtract, "toggle"); });
+  fusionPanel.append(fusionTitle, fusionList, fusionExtract, fusionViz, fusionPreview, fusionActions);
   const fusionMessage = element("p", "cm-digimon-rename__message");
   fusionMessage.setAttribute("role", "status");
-  let fusionPicked = [];
+  let fusionPicked = [], fusionExtracting = false;
   let starCeremony = null, starUpGained = 0;
+  /** The supplements an extraction gives, counted: "活力飲 ×2、同步錠 ×1". */
+  const extractList = (ids) => [...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
+    .map(([id, n]) => `${uiText(id)} ×${n}`).join("、");
   const number = (value) => Number(value).toLocaleString("en-US");
-  function closeFusion() { fusionPanel.hidden = true; fusionPicked = []; }
+  function closeFusion() { fusionPanel.hidden = true; fusionPicked = []; fusionExtracting = false; }
   function renderFusion() {
     const entry = entries[selectedIndex], frame = entry ? fusion?.candidates?.(entry.instanceId) : null;
     fusionList.replaceChildren();
@@ -919,6 +929,17 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       fusionList.append(row);
     }
     if (!(frame?.fodders ?? []).length) fusionList.append(element("p", "cm-digimon-fusion__empty", "FUSION_NO_FODDER"));
+    const extractOpen = Boolean(entry && fusion?.extractOpen?.());
+    if (!extractOpen) fusionExtracting = false;
+    fusionExtract.hidden = !extractOpen;
+    fusionExtract.setAttribute("aria-pressed", String(fusionExtracting));
+    if (fusionExtracting) {
+      const extracted = fusionPicked.length ? fusion?.preview?.(entry.instanceId, fusionPicked, { extract: true }) : null;
+      fusionConfirm.disabled = !extracted?.extract?.length;
+      fusionViz.hidden = true;
+      fusionPreview.textContent = extracted?.extract?.length ? uiText("FUSION_EXTRACT_PREVIEW", { items: extractList(extracted.extract) }) : "";
+      return;
+    }
     const preview = entry && fusionPicked.length ? fusion?.preview?.(entry.instanceId, fusionPicked) : null;
     fusionConfirm.disabled = !preview;
     fusionViz.hidden = !preview?.stars;
@@ -982,9 +1003,21 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   fusionConfirm.addEventListener("click", () => {
     const entry = entries[selectedIndex];
     if (!entry || !fusionPicked.length) return;
-    const result = fusion?.fuse?.(entry.instanceId, [...fusionPicked]);
+    const extracting = fusionExtracting;
+    const result = fusion?.fuse?.(entry.instanceId, [...fusionPicked], extracting ? { extract: true } : undefined);
     closeFusion();
     if (!result?.ok) { fusionMessage.textContent = uiText(result?.reason === "SAVE_FAILED" ? "FUSION_SAVE_FAILED" : result?.reason ?? "FUSION_NO_FODDER"); return; }
+    if (result.extract) {
+      // 萃取: the base keeps its EXP; the receipt lists what went into the bag, with the smelt cue.
+      fusionMessage.textContent = uiText("FUSION_EXTRACTED", { items: extractList(result.extract) });
+      requestArcadeFx(fusionMessage, "gacha-smelt");
+      if (Array.isArray(result.entries)) {
+        entries = result.entries;
+        selectedIndex = Math.max(0, entries.findIndex((row) => row.instanceId === entry.instanceId));
+      }
+      renderList(); renderDetail(); refreshControls();
+      return;
+    }
     // 傳承: the receipt names what the base took, as the preview did.
     fusionMessage.textContent = `${entry.displayName ?? ""} Lv.${result.gain.before.level} → Lv.${result.gain.after.level} · +${number(result.gain.amount)} EXP`
       + (fusionStarText(result.gain.stars) ? ` · ${fusionStarText(result.gain.stars)}` : "")
