@@ -551,7 +551,7 @@ export async function mountHuntFieldPixiPresentation({
       const facing = nativeFrame ? (nativeFrame.flipX ? -1 : 1) : (wild.facing === "left" ? -1 : 1);
       node.scale.x = stepFacingTurn(node.turn ??= {}, facing, now, { instant: reducedFx() || nativeFrame?.facingLocked === true }) * size;
       node.scale.y = (nativeFrame?.flipY ? -1 : 1) * size;
-      drawInstinctAura(node, wild.instinct ?? null, now);
+      drawInstinctAura(node, wild.instinct ?? null, now, wild.keenGrade ?? null);
       const contact = huntContactShadow(wild.speciesId, nativeFrame, wild.worldZ ?? 0, node.contactShadowArt);
       if (contact) {
         const key = JSON.stringify(contact.ellipses);
@@ -589,8 +589,10 @@ export async function mountHuntFieldPixiPresentation({
   // Wild instinct mark, 2D fallback (HUNT_INSTINCT_VFX_20261110). Owner 2026-11-10: not fancy -- the ground under
   // the feet glows in the tier's colour (veteran elite red-orange, ancestral violet), like the 3D scene's footprint.
   const INSTINCT_GLOW = { ELITE: 0xff2a10, ANCESTOR: 0x9a5cff };
-  function drawInstinctAura(node, instinct, now) {
-    const color = INSTINCT_GLOW[instinct];
+  // 慧眼 (Batch B): a graded partner's ground glows gold (UR, S) or silver (A) the same way; an instinct's colour wins.
+  const GRADE_GLOW = { UR: 0xffe066, S: 0xffb81c, A: 0xd9e3ee };
+  function drawInstinctAura(node, instinct, now, keenGrade = null) {
+    const color = INSTINCT_GLOW[instinct] ?? GRADE_GLOW[keenGrade];
     if (!color) { if (node.instinctAura) { node.instinctAura.destroy(); node.instinctAura = null; } return; }
     if (!node.instinctAura) {
       node.instinctAura = new PIXI.Graphics(); node.instinctAura.eventMode = "none"; node.instinctAura.label = "wild instinct";

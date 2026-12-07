@@ -2153,11 +2153,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
       return createDataArenaSimulation(cfg);
     };
-    sim = makeSim(0);
+    // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): an overclocked zone stage fights stronger rivals.
+    const campaignBoost = campaign?.rivalBoost?.() ?? 0;
+    sim = makeSim(campaignBoost);
     if (typeof replayPlayer !== "undefined") replayPlayer = null;
     if (typeof clearReplayUi === "function") clearReplayUi();
     if (typeof replayRecorder !== "undefined" && typeof createRelayReplayRecorder === "function") {
-      replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(0)) : null;
+      replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(campaignBoost)) : null;
     }
     if (typeof lastReplay !== "undefined") lastReplay = null;
     staked = null;

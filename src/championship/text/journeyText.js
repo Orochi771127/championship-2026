@@ -46,6 +46,15 @@ export const JOURNEY_COPY = deepFreeze({
     'preset.title': '流派', 'preset.slot': '流派 {n}', 'preset.empty': '空', 'preset.LV50': 'Lv.50 開放', 'preset.OD5': '超載 5 開放', 'preset.switched': '已換成流派 {n}',
     'preset.TALENT_PRESET_LOCKED': '尚未開放', 'preset.TALENT_PRESET_OVER_POINTS': '點數不足以載入', 'preset.TALENT_PRESET_SAME': '使用中', 'preset.SAVE_FAILED': '存檔失敗，沒有變更',
     'workshop.title': '結晶工坊', 'workshop.soon': '即將開放',
+    'workshop.reset': '{days} 天後重置', 'workshop.left': '本週 {left}/{weekly}', 'workshop.buy': '{crystals} 結晶', 'workshop.got': '{name} 入手！', 'workshop.pick': '選擇品項',
+    'workshop.item.ticket:gacha': '轉蛋券', 'workshop.item.scroll:blank:SR': '拓印卷',
+    'workshop.short.supply:power-hi': '力量', 'workshop.short.supply:guard-hi': '鐵壁', 'workshop.short.supply:gale-hi': '疾風', 'workshop.short.supply:sync-hi': '同步',
+    'workshop.short.supply:growth-hi': '成長', 'workshop.short.supply:snack-hi': '零食', 'workshop.short.scroll:blank:SR': '拓印',
+    'overclock.key': '超頻協議 {crystals}', 'overclock.terms': '敵 +{enemy}%・今日 {left}/{daily}', 'overclock.paid': '超頻成功！+{crystals} 結晶',
+    'overclock.paidBits': '超頻成功！+{crystals} 結晶・+{bits} 位元幣', 'overclock.lost': '超頻失敗・押金沒收',
+    'reason.OVERCLOCK_LOCKED': 'Lv.50 開放', 'reason.OVERCLOCK_DAILY': '今日已用完', 'reason.OVERCLOCK_UNKNOWN': '無法超頻', 'reason.CRYSTALS_SHORT': '結晶不足',
+    'reason.WORKSHOP_LOCKED': 'Lv.50 開放', 'reason.WORKSHOP_UNKNOWN': '沒有這項商品', 'reason.WORKSHOP_SOLD_OUT': '本週已售完', 'reason.WORKSHOP_STACK_FULL': '持有已滿',
+    'reason.WORKSHOP_NOT_AVAILABLE': '現在無法兌換', 'reason.SAVE_FAILED': '存檔失敗，沒有變更',
     'result.clear': '第 {floor} 層攻略成功', 'result.fail': '第 {floor} 層挑戰失敗', 'result.next': '乘勝追擊：第 {floor} 層', 'result.retry': '再次挑戰第 {floor} 層'
   },
   en: {
@@ -89,6 +98,15 @@ export const JOURNEY_COPY = deepFreeze({
     'preset.title': 'Builds', 'preset.slot': 'Build {n}', 'preset.empty': 'Empty', 'preset.LV50': 'Opens at Lv.50', 'preset.OD5': 'Opens at OD 5', 'preset.switched': 'Build {n} in use',
     'preset.TALENT_PRESET_LOCKED': 'Not open yet', 'preset.TALENT_PRESET_OVER_POINTS': 'Not enough points', 'preset.TALENT_PRESET_SAME': 'In use', 'preset.SAVE_FAILED': 'Save failed, unchanged',
     'workshop.title': 'Crystal workshop', 'workshop.soon': 'Coming soon',
+    'workshop.reset': 'Resets in {days}d', 'workshop.left': 'This week {left}/{weekly}', 'workshop.buy': '{crystals} crystals', 'workshop.got': 'Got {name}!', 'workshop.pick': 'Choose an item',
+    'workshop.item.ticket:gacha': 'Gacha ticket', 'workshop.item.scroll:blank:SR': 'Imprint scroll',
+    'workshop.short.supply:power-hi': 'Power', 'workshop.short.supply:guard-hi': 'Guard', 'workshop.short.supply:gale-hi': 'Gale', 'workshop.short.supply:sync-hi': 'Sync',
+    'workshop.short.supply:growth-hi': 'Growth', 'workshop.short.supply:snack-hi': 'Snack', 'workshop.short.scroll:blank:SR': 'Scroll',
+    'overclock.key': 'Overclock {crystals}', 'overclock.terms': 'Foes +{enemy}% · today {left}/{daily}', 'overclock.paid': 'Overclock won! +{crystals} crystals',
+    'overclock.paidBits': 'Overclock won! +{crystals} crystals · +{bits} Coins', 'overclock.lost': 'Overclock lost · stake gone',
+    'reason.OVERCLOCK_LOCKED': 'Opens at Lv.50', 'reason.OVERCLOCK_DAILY': 'Used up today', 'reason.OVERCLOCK_UNKNOWN': 'Cannot overclock', 'reason.CRYSTALS_SHORT': 'Not enough crystals',
+    'reason.WORKSHOP_LOCKED': 'Opens at Lv.50', 'reason.WORKSHOP_UNKNOWN': 'No such offer', 'reason.WORKSHOP_SOLD_OUT': 'Sold out this week', 'reason.WORKSHOP_STACK_FULL': 'Holding the most already',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'Not available now', 'reason.SAVE_FAILED': 'Save failed, unchanged',
     'result.clear': 'Floor {floor} cleared', 'result.fail': 'Floor {floor} not cleared', 'result.next': 'Press on: floor {floor}', 'result.retry': 'Retry floor {floor}'
   },
   ja: {
@@ -132,6 +150,15 @@ export const JOURNEY_COPY = deepFreeze({
     'preset.title': 'ビルド', 'preset.slot': 'ビルド {n}', 'preset.empty': '空き', 'preset.LV50': 'Lv.50 で解放', 'preset.OD5': '超過 5 で解放', 'preset.switched': 'ビルド {n} に変更',
     'preset.TALENT_PRESET_LOCKED': '未開放', 'preset.TALENT_PRESET_OVER_POINTS': 'ポイント不足', 'preset.TALENT_PRESET_SAME': '使用中', 'preset.SAVE_FAILED': '保存失敗、変更なし',
     'workshop.title': '結晶工房', 'workshop.soon': '近日公開',
+    'workshop.reset': 'あと {days} 日でリセット', 'workshop.left': '今週 {left}/{weekly}', 'workshop.buy': '結晶 {crystals}', 'workshop.got': '{name} を入手！', 'workshop.pick': '品目を選ぶ',
+    'workshop.item.ticket:gacha': 'ガチャ券', 'workshop.item.scroll:blank:SR': '拓印巻',
+    'workshop.short.supply:power-hi': 'パワー', 'workshop.short.supply:guard-hi': 'ガード', 'workshop.short.supply:gale-hi': '疾風', 'workshop.short.supply:sync-hi': 'シンクロ',
+    'workshop.short.supply:growth-hi': '成長', 'workshop.short.supply:snack-hi': 'おやつ', 'workshop.short.scroll:blank:SR': '拓印',
+    'overclock.key': 'オーバークロック {crystals}', 'overclock.terms': '敵 +{enemy}%・本日 {left}/{daily}', 'overclock.paid': 'オーバークロック成功！結晶 +{crystals}',
+    'overclock.paidBits': 'オーバークロック成功！結晶 +{crystals}・コイン +{bits}', 'overclock.lost': 'オーバークロック失敗・賭け金没収',
+    'reason.OVERCLOCK_LOCKED': 'Lv.50 で解放', 'reason.OVERCLOCK_DAILY': '本日分は使用済み', 'reason.OVERCLOCK_UNKNOWN': 'オーバークロック不可', 'reason.CRYSTALS_SHORT': '結晶が足りない',
+    'reason.WORKSHOP_LOCKED': 'Lv.50 で解放', 'reason.WORKSHOP_UNKNOWN': 'その品目はない', 'reason.WORKSHOP_SOLD_OUT': '今週は売り切れ', 'reason.WORKSHOP_STACK_FULL': '所持数が上限',
+    'reason.WORKSHOP_NOT_AVAILABLE': '今は交換できない', 'reason.SAVE_FAILED': '保存失敗、変更なし',
     'result.clear': '{floor} 階攻略成功', 'result.fail': '{floor} 階の挑戦失敗', 'result.next': '勢いのまま：{floor} 階へ', 'result.retry': '{floor} 階に再挑戦'
   },
   th: {
@@ -175,6 +202,15 @@ export const JOURNEY_COPY = deepFreeze({
     'preset.title': 'บิลด์', 'preset.slot': 'บิลด์ {n}', 'preset.empty': 'ว่าง', 'preset.LV50': 'เปิดที่ Lv.50', 'preset.OD5': 'เปิดที่ OD 5', 'preset.switched': 'ใช้บิลด์ {n}',
     'preset.TALENT_PRESET_LOCKED': 'ยังไม่เปิด', 'preset.TALENT_PRESET_OVER_POINTS': 'แต้มไม่พอ', 'preset.TALENT_PRESET_SAME': 'ใช้อยู่', 'preset.SAVE_FAILED': 'บันทึกล้มเหลว ไม่เปลี่ยน',
     'workshop.title': 'โรงคริสตัล', 'workshop.soon': 'เร็วๆ นี้',
+    'workshop.reset': 'รีเซ็ตใน {days} วัน', 'workshop.left': 'สัปดาห์นี้ {left}/{weekly}', 'workshop.buy': '{crystals} คริสตัล', 'workshop.got': 'ได้รับ {name}!', 'workshop.pick': 'เลือกไอเทม',
+    'workshop.item.ticket:gacha': 'ตั๋วกาชา', 'workshop.item.scroll:blank:SR': 'ม้วนประทับ',
+    'workshop.short.supply:power-hi': 'พลัง', 'workshop.short.supply:guard-hi': 'เกราะ', 'workshop.short.supply:gale-hi': 'สายลม', 'workshop.short.supply:sync-hi': 'ซิงก์',
+    'workshop.short.supply:growth-hi': 'เติบโต', 'workshop.short.supply:snack-hi': 'ขนม', 'workshop.short.scroll:blank:SR': 'ม้วน',
+    'overclock.key': 'โอเวอร์คล็อก {crystals}', 'overclock.terms': 'ศัตรู +{enemy}% · วันนี้ {left}/{daily}', 'overclock.paid': 'โอเวอร์คล็อกสำเร็จ! +{crystals} คริสตัล',
+    'overclock.paidBits': 'โอเวอร์คล็อกสำเร็จ! +{crystals} คริสตัล · +{bits} เหรียญ', 'overclock.lost': 'โอเวอร์คล็อกล้มเหลว · เสียเงินเดิมพัน',
+    'reason.OVERCLOCK_LOCKED': 'เปิดที่ Lv.50', 'reason.OVERCLOCK_DAILY': 'วันนี้ใช้ครบแล้ว', 'reason.OVERCLOCK_UNKNOWN': 'โอเวอร์คล็อกไม่ได้', 'reason.CRYSTALS_SHORT': 'คริสตัลไม่พอ',
+    'reason.WORKSHOP_LOCKED': 'เปิดที่ Lv.50', 'reason.WORKSHOP_UNKNOWN': 'ไม่มีสินค้านี้', 'reason.WORKSHOP_SOLD_OUT': 'สัปดาห์นี้หมดแล้ว', 'reason.WORKSHOP_STACK_FULL': 'ถือครบจำนวนสูงสุดแล้ว',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'แลกตอนนี้ไม่ได้', 'reason.SAVE_FAILED': 'บันทึกล้มเหลว ไม่มีการเปลี่ยนแปลง',
     'result.clear': 'ผ่านชั้นที่ {floor}', 'result.fail': 'ชั้นที่ {floor} ไม่ผ่าน', 'result.next': 'บุกต่อ: ชั้น {floor}', 'result.retry': 'ท้าชั้น {floor} อีกครั้ง'
   },
   vi: {
@@ -218,6 +254,15 @@ export const JOURNEY_COPY = deepFreeze({
     'preset.title': 'Lối chơi', 'preset.slot': 'Lối chơi {n}', 'preset.empty': 'Trống', 'preset.LV50': 'Mở ở Lv.50', 'preset.OD5': 'Mở ở OD 5', 'preset.switched': 'Đang dùng lối chơi {n}',
     'preset.TALENT_PRESET_LOCKED': 'Chưa mở', 'preset.TALENT_PRESET_OVER_POINTS': 'Thiếu điểm', 'preset.TALENT_PRESET_SAME': 'Đang dùng', 'preset.SAVE_FAILED': 'Lưu lỗi, không đổi',
     'workshop.title': 'Xưởng tinh thể', 'workshop.soon': 'Sắp mở',
+    'workshop.reset': 'Làm mới sau {days} ngày', 'workshop.left': 'Tuần này {left}/{weekly}', 'workshop.buy': '{crystals} tinh thể', 'workshop.got': 'Nhận {name}!', 'workshop.pick': 'Chọn vật phẩm',
+    'workshop.item.ticket:gacha': 'Vé gacha', 'workshop.item.scroll:blank:SR': 'Cuộn in dấu',
+    'workshop.short.supply:power-hi': 'Lực', 'workshop.short.supply:guard-hi': 'Thủ', 'workshop.short.supply:gale-hi': 'Gió', 'workshop.short.supply:sync-hi': 'Đồng bộ',
+    'workshop.short.supply:growth-hi': 'Lớn', 'workshop.short.supply:snack-hi': 'Bánh', 'workshop.short.scroll:blank:SR': 'Cuộn',
+    'overclock.key': 'Ép xung {crystals}', 'overclock.terms': 'Địch +{enemy}% · hôm nay {left}/{daily}', 'overclock.paid': 'Ép xung thắng! +{crystals} tinh thể',
+    'overclock.paidBits': 'Ép xung thắng! +{crystals} tinh thể · +{bits} Xu', 'overclock.lost': 'Ép xung thua · mất tiền cược',
+    'reason.OVERCLOCK_LOCKED': 'Mở ở Lv.50', 'reason.OVERCLOCK_DAILY': 'Hôm nay đã hết lượt', 'reason.OVERCLOCK_UNKNOWN': 'Không thể ép xung', 'reason.CRYSTALS_SHORT': 'Không đủ tinh thể',
+    'reason.WORKSHOP_LOCKED': 'Mở ở Lv.50', 'reason.WORKSHOP_UNKNOWN': 'Không có món này', 'reason.WORKSHOP_SOLD_OUT': 'Tuần này đã hết', 'reason.WORKSHOP_STACK_FULL': 'Đã giữ tối đa',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'Hiện không đổi được', 'reason.SAVE_FAILED': 'Lưu thất bại, không đổi',
     'result.clear': 'Đã qua tầng {floor}', 'result.fail': 'Chưa qua tầng {floor}', 'result.next': 'Thừa thắng: tầng {floor}', 'result.retry': 'Thử lại tầng {floor}'
   }
 });

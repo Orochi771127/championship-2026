@@ -38,8 +38,25 @@ export const SUPPLEMENTS = deepFreeze([
   { id: "supply:power", kind: "BATTLE", bits: 600, effect: { steps: { "084": 1 } } },
   { id: "supply:guard", kind: "BATTLE", bits: 600, effect: { steps: { "088": 1 } } },
   { id: "supply:gale", kind: "BATTLE", bits: 600, effect: { steps: { "090": 1 } } },
-  { id: "supply:sync", kind: "BATTLE", bits: 1000, effect: { syncExpPercent: 50 } }
+  { id: "supply:sync", kind: "BATTLE", bits: 1000, effect: { syncExpPercent: 50 } },
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Batch B): the 高級 kinds of plan 6.1 -- the effect x1.5, a curve step
+  // still a whole step (+1 becomes +2). Never on the shop shelf: they come from the 結晶工坊, 萃取 and 行商.
+  // `premium` names the basic kind; a partner never carries a basic and its 高級 kind together.
+  { id: "supply:snack-hi", kind: "RECOVERY", bits: 600, premium: "supply:snack", effect: { affection: 8 } },
+  { id: "supply:growth-hi", kind: "RANCH", bits: 1200, premium: "supply:growth", effect: { growthPercent: 23, hours: 2 } },
+  { id: "supply:power-hi", kind: "BATTLE", bits: 900, premium: "supply:power", effect: { steps: { "084": 2 } } },
+  { id: "supply:guard-hi", kind: "BATTLE", bits: 900, premium: "supply:guard", effect: { steps: { "088": 2 } } },
+  { id: "supply:gale-hi", kind: "BATTLE", bits: 900, premium: "supply:gale", effect: { steps: { "090": 2 } } },
+  { id: "supply:sync-hi", kind: "BATTLE", bits: 1500, premium: "supply:sync", effect: { syncExpPercent: 75 } },
+  // 高資質誘餌 (結晶工坊 only): set from the bag, used up by the next hunt -- S/A grades twice as likely there.
+  { id: "supply:grade-lure", kind: "HUNT", bits: 2000, workshop: true, effect: { gradeHighPercent: 100 } }
 ]);
+/** On the Bits shelf: the basic kinds only. */
+export const supplyOnShelf = (id) => { const entry = byId.get(id); return Boolean(entry && !entry.premium && !entry.workshop); };
+/** The basic kind of a supplement (itself for a basic one). */
+export const supplyBase = (id) => byId.get(id)?.premium ?? id;
+/** The 高級 kind of a basic supplement, or null. */
+export function supplyPremiumOf(id) { return SUPPLEMENTS.find((entry) => entry.premium === id)?.id ?? null; }
 /** Pre-battle supplements one partner carries into a battle (the talent 補給帶 makes it two). */
 export const SUPPLY_BATTLE_SLOTS = 1;
 export const SUPPLY_BATTLE_SLOTS_MAX = 2;
@@ -69,12 +86,14 @@ export function normalizeTamerSupplies(value) {
     const until = value.ranch?.[id];
     if (byId.get(id).kind === "RANCH" && Number.isSafeInteger(until) && until > 0) state.ranch[id] = until;
   }
+  // A 高資質誘餌 set for the next hunt (one at a time).
+  if (value.lure === "supply:grade-lure") state.lure = value.lure;
   for (const [instanceId, list] of Object.entries(value.armed ?? {})) {
     if (typeof instanceId !== "string" || !instanceId || instanceId.length > 120 || !Array.isArray(list)) continue;
     const kept = [];
     for (const item of list) {
       if (kept.length >= SUPPLY_BATTLE_SLOTS_MAX) break;
-      if (byId.get(item?.id)?.kind !== "BATTLE" || kept.some((entry) => entry.id === item.id)) continue;
+      if (byId.get(item?.id)?.kind !== "BATTLE" || kept.some((entry) => supplyBase(entry.id) === supplyBase(item.id))) continue;
       // `battles` is what it had when it was put on: one that has already been through a battle is not whole.
       const battlesLeft = whole(item.battlesLeft, 1, SUPPLY_BATTLES_MAX);
       kept.push({ id: item.id, battlesLeft, battles: whole(item.battles, battlesLeft, SUPPLY_BATTLES_MAX) });
@@ -106,7 +125,8 @@ export function armSupply(state, instanceId, id, { slots = SUPPLY_BATTLE_SLOTS, 
   if (!entry || entry.kind !== "BATTLE") return { ok: false, reason: "SUPPLY_NOT_BATTLE" };
   if (typeof instanceId !== "string" || !instanceId) return { ok: false, reason: "UNKNOWN_INDIVIDUAL" };
   const carried = current.armed[instanceId] ?? [];
-  if (carried.some((item) => item.id === id)) return { ok: false, reason: "SUPPLY_ALREADY_ACTIVE" };
+  // One of a kind: a basic and its 高級 kind count as the same (plan 6.2, no stacking).
+  if (carried.some((item) => supplyBase(item.id) === supplyBase(id))) return { ok: false, reason: "SUPPLY_ALREADY_ACTIVE" };
   let next = spendSupply(current, id);
   if (!next) return { ok: false, reason: "SUPPLY_NONE_OWNED" };
   const room = whole(slots, SUPPLY_BATTLE_SLOTS, SUPPLY_BATTLE_SLOTS_MAX), lasts = whole(battles, 1, SUPPLY_BATTLES_MAX);
@@ -168,7 +188,7 @@ export function settleArmedSupplies(state, instanceIds = []) {
 }
 
 /** The basic supplements a hunt may turn up (the trader talent 拾荒): the three that cost 400 Bits or less. */
-export const SUPPLY_SCAVENGE_POOL = Object.freeze(SUPPLEMENTS.filter((entry) => entry.bits <= 400).map((entry) => entry.id));
+export const SUPPLY_SCAVENGE_POOL = Object.freeze(SUPPLEMENTS.filter((entry) => entry.bits <= 400 && supplyOnShelf(entry.id)).map((entry) => entry.id));
 /**
  * One hunt's scavenge: `chanceRoll` under `percent` finds one basic supplement, `pickRoll` says which (both in
  * [0, 1)). Returns the new bag and the id, or null when nothing is found or the bag already holds 99 of it.
@@ -205,7 +225,7 @@ export function supplyDiscount(state, id, { day = null, discountPercent = 0 } = 
  */
 export function supplyPurchase(state, id, quantity, bits, { day = null, discountPercent = 0 } = {}) {
   const entry = byId.get(id);
-  if (!entry) return { ok: false, reason: "SUPPLY_UNKNOWN" };
+  if (!entry || !supplyOnShelf(id)) return { ok: false, reason: "SUPPLY_UNKNOWN" };
   if (!Number.isSafeInteger(quantity) || quantity < 1) return { ok: false, reason: "SUPPLY_INVALID_QUANTITY" };
   if (supplyOwned(state, id) + quantity > SUPPLY_STACK_MAX) return { ok: false, reason: "SUPPLY_STACK_FULL" };
   const discount = supplyDiscount(state, id, { day, discountPercent }), cost = entry.bits * quantity - discount;
@@ -266,6 +286,65 @@ export function startRanchSupply(state, id, nowMs, { morningMs = null } = {}) {
 
 /** Training growth the running ranch supplements add, in percent (0 when none runs). */
 export function ranchSupplyGrowthPercent(state, nowMs, bonusPercent = 0) {
-  return ranchSupplyActive(state, "supply:growth", nowMs) ? supplyBoosted(getSupplement("supply:growth").effect.growthPercent, bonusPercent) : 0;
+  // The 高級 成長粉 does not add to a running basic one: the larger runs.
+  const running = ["supply:growth-hi", "supply:growth"].find((id) => ranchSupplyActive(state, id, nowMs));
+  return running ? supplyBoosted(getSupplement(running).effect.growthPercent, bonusPercent) : 0;
 }
 export function ranchSupplyNightCalm(state, nowMs) { return ranchSupplyActive(state, "supply:sleep", nowMs); }
+
+// ---- JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Batch B): 高資質誘餌, 行商 and 萃取 ----
+
+/** Set the 高資質誘餌 for the next hunt: one leaves the bag. Refused while one is already set. */
+export function setHuntLure(state, id) {
+  const entry = byId.get(id), current = normalizeTamerSupplies(state);
+  if (!entry || entry.kind !== "HUNT") return { ok: false, reason: "SUPPLY_UNKNOWN" };
+  if (current.lure) return { ok: false, reason: "SUPPLY_ALREADY_ACTIVE" };
+  const spent = spendSupply(current, id);
+  if (!spent) return { ok: false, reason: "SUPPLY_NONE_OWNED" };
+  return { ok: true, state: { ...spent, lure: id } };
+}
+
+/** The hunt that starts takes the set lure: its S/A share and the bag without it (0 and the same bag when none). */
+export function takeHuntLure(state) {
+  const current = normalizeTamerSupplies(state);
+  if (!current.lure) return { state: current, gradeHighPercent: 0, id: null };
+  const { lure, ...rest } = current;
+  return { state: rest, gradeHighPercent: byId.get(lure)?.effect?.gradeHighPercent ?? 0, id: lure };
+}
+
+/** 行商 (the trader keystone): three of one basic kind become one of its 高級 kind. */
+export const SUPPLY_PEDDLE_COST = 3;
+export function peddleSupply(state, id) {
+  const premium = supplyPremiumOf(id), current = normalizeTamerSupplies(state);
+  if (!premium) return { ok: false, reason: "SUPPLY_NO_PREMIUM" };
+  if ((current.owned[id] ?? 0) < SUPPLY_PEDDLE_COST) return { ok: false, reason: "SUPPLY_NONE_OWNED" };
+  if ((current.owned[premium] ?? 0) >= SUPPLY_STACK_MAX) return { ok: false, reason: "SUPPLY_STACK_FULL" };
+  const owned = { ...current.owned, [premium]: (current.owned[premium] ?? 0) + 1 };
+  if (owned[id] === SUPPLY_PEDDLE_COST) delete owned[id]; else owned[id] -= SUPPLY_PEDDLE_COST;
+  return { ok: true, state: { ...current, owned }, id: premium };
+}
+
+/**
+ * 萃取 (the breeder keystone): what one partner given up as material becomes instead of Sync EXP. The higher its
+ * grade, the better: C 元氣飲, B 親密零食, A 同步飲, S a 高級 curve supplement, UR a 高級 同步飲. A curve supplement
+ * follows the partner's strongest of attack (084), defense (088) and speed (090).
+ */
+export const SUPPLY_EXTRACT = deepFreeze({ C: "supply:vigor", B: "supply:snack", A: "supply:sync", UR: "supply:sync-hi",
+  S: { "084": "supply:power-hi", "088": "supply:guard-hi", "090": "supply:gale-hi" } });
+export function extractSupplyFor(grade, fields = {}) {
+  const pick = SUPPLY_EXTRACT[grade] ?? SUPPLY_EXTRACT.C;
+  if (typeof pick === "string") return pick;
+  const lean = ["084", "088", "090"].reduce((best, key) => ((fields?.[key] | 0) > (fields?.[best] | 0) ? key : best), "084");
+  return pick[lean];
+}
+/** The bag with one supplement for each extracted partner (a full stack keeps what it has). */
+export function extractSupplies(state, grades = [], fieldsList = []) {
+  let next = normalizeTamerSupplies(state);
+  const got = [];
+  grades.forEach((grade, i) => {
+    const id = extractSupplyFor(grade, fieldsList[i]), added = addSupply(next, id, 1);
+    next = added.state;
+    if (added.added) got.push(id);
+  });
+  return { state: next, got };
+}

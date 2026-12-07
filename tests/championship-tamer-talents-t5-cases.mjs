@@ -118,7 +118,7 @@ test('app: a keystone is taken through the tree in one save and rides the comman
     assert.equal(app.getBattleCommander(1).triColor, false, 'rank 0 counts six commander points: no keystone in a title match');
     const hunter = app.learnTamerTalent('trader.bountyHunter');
     assert.equal(hunter.ok, true, `${hunter.reason} with ${app.getTamerTalentFrame().free} points free`);
-    assert.equal(app.learnTamerTalent('trader.peddler').reason, 'TALENT_NOT_OPEN');
+    assert.equal(app.learnTamerTalent('trader.peddler').reason, 'TALENT_KEYSTONE_TAKEN', 'a line takes one of its two');
   } finally { await app.dispose(); }
   assert.equal(hasKeystone(commanderCappedTalents(maxed(lineNodes('commander'), {commander: 'commander.triColor'}), 9), 'commander.triColor'), true, 'rank 9 counts the whole line');
 });

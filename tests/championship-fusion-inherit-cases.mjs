@@ -23,7 +23,7 @@ const profile = () => ({fields: {'058': 100, '050': 80, '05c': 20, '054': 20, '0
 test('傳承 is an open keystone with a line of copy in five languages', () => {
   assert.ok(TALENT_WIRED_KEYSTONES.has('breeder.inherit') && talentOpen('breeder.inherit'));
   for (const locale of Object.keys(TAMER_TALENT_COPY)) assert.ok(talentKeystoneText('breeder.inherit', locale).length > 0, locale);
-  assert.equal(talentOpen('breeder.extract'), false);
+  assert.equal(talentOpen('breeder.extract'), true, 'Batch B opened 萃取 beside it');
 });
 
 test('each stat the fodder is better at gives the base one unit, inside the upper bound; HP and TP raise their current value too', () => {

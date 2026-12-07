@@ -22,6 +22,7 @@
 // Pure: numbers in, numbers out. The saved record lives at progression.tamerTalents.
 
 import { deepFreeze } from "./championshipContracts.js";
+import { normalizeWorkshop } from "./productCrystalWorkshop.js";
 
 export const TAMER_LEVEL_MAX = 50;
 export const TALENT_LINES = Object.freeze(["hunter", "breeder", "commander", "trader"]);
@@ -125,16 +126,24 @@ export const TALENT_WIRED_KEYS = new Set([
   // T7 (TAMER_TALENTS_T7_20261118)
   "ammoSavePercent",
   // WAVE_RUN_20261118: the wave field's magnet
-  "dropMagnet"
+  "dropMagnet",
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the last four nodes. 疾步 is read where the tamer really walks,
+  // the world map (the hunt field has no walking tamer: its view is panned by hand).
+  "ropeWearPercent", "paralysisPercent", "openingAwakening", "tamerSpeedPercent"
 ]);
 // T5 (TAMER_TALENTS_T5_20261118): the first keystones. A line takes one of its two.
 // T6 (TAMER_TALENTS_T6_20261118) adds the breeder's 傳承.
-export const TALENT_WIRED_KEYSTONES = new Set(["commander.pureFaction", "commander.triColor", "trader.bountyHunter", "breeder.inherit"]);
+// JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B wires the last four: every line now offers both of its keystones.
+export const TALENT_WIRED_KEYSTONES = new Set(["commander.pureFaction", "commander.triColor", "trader.bountyHunter", "breeder.inherit",
+  "hunter.keenEye", "hunter.chainHunt", "breeder.extract", "trader.peddler"]);
 /** What the wired keystones are worth, in one place for the rules, the copy and the tests. */
 export const KEYSTONE_RULES = deepFreeze({
   pureFactionPercent: 50,             // 純色陣營: three of one faction make that resonance's own bonus half as large again
   triColor: { attackPercent: 114, defensePercent: 114, rewardPercent: 125 }, // 三色指揮: 108 / 108 / 115 become these
-  bountyHunterPercent: 50             // 賞金獵人: the bounty beacon's extra Bits half as large again
+  bountyHunterPercent: 50,            // 賞金獵人: the bounty beacon's extra Bits half as large again
+  keenEyeGrades: ["UR", "S", "A"],     // 慧眼: these grades glow under a wild partner's feet during a hunt (gold, silver)
+  chainHunt: { windowSeconds: 20, bonusSeconds: 5 }, // 連獵: the same species again within 20 s -- no rope wear, +5 s
+  peddleCost: 3                        // 行商: three of a basic supplement become one 高級
 });
 export function talentOpen(id) {
   const entry = nodeById.get(id);
@@ -213,6 +222,9 @@ export function normalizeTamerTalents(value) {
     if (presets.some(Boolean)) state.presets = presets;
   }
   if (active > 0) state.activePreset = active;
+  // Batch B: the 結晶工坊's weekly count and the 超頻協議's daily count (only once used).
+  const workshop = normalizeWorkshop(value.workshop);
+  if (workshop) state.workshop = workshop;
   return state;
 }
 function presetGateOpen(lv, od, slot) {

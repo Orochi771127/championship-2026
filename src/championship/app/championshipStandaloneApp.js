@@ -1,7 +1,7 @@
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
-  grantGachaWelcome,grantGachaTickets,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalBoostEffect,
+  grantGachaWelcome,grantGachaTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalBoostEffect,
   inscribesBloodline,catalystRarityForGeneration,spendGachaItem,fuseGachaShards,shardFusionTarget,GACHA_SHARD_FUSION_COST,settleGachaBattleWin,takeArmedHuntChips,gachaBloodlineOf,claimGachaReward} from '../gacha/cyberGacha.js';
 import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
@@ -48,13 +48,15 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
   feedTamerOverdrive,tamerOverdriveToMax,tamerOverdriveRequired,TAMER_OVERDRIVE_MAX,TALENT_PRESET_SLOTS,talentPresetLock,talentPresetRefusal,
   switchTalentPreset,talentPresetBuild,talentBuildLine,activeTalentPreset}
   from '../contracts/productTamerTalents.js';
+import {OVERCLOCK_RULES,startOverclock,overclockWinPay,overclockFrame,buyWorkshopOffer,workshopFrame} from '../contracts/productCrystalWorkshop.js';
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
 import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,chooseWorldSurvivalTamer,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
 import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
-  supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS} from '../contracts/productSupplements.js';
+  supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS,
+  supplyOnShelf,supplyPremiumOf,setHuntLure,takeHuntLure,peddleSupply,extractSupplies,SUPPLY_PEDDLE_COST} from '../contracts/productSupplements.js';
 import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponents,towerOpponentSpecies,towerRewards,towerNextFloor,
   clearTowerFloor,patrolStatus,claimPatrol,quickPatrol} from '../contracts/productJourney.js';
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
@@ -376,7 +378,23 @@ export function createChampionshipStandaloneApp({
   let confirmedGateId = null;
   let huntRuntime = null;
   // Wild instinct of this hunt's wild partners by wildId (AWAKENING_OVERDRIVE_20261109); cleared at the Home commit.
-  let huntInstincts = new Map(), huntGrades = new Map();
+  let huntInstincts = new Map(), huntGrades = new Map(), lastHuntGradeLure = false;
+  /**
+   * JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: what the hunter talents do on the field. 繩索保養 and 穩手 are
+   * shares; 連獵 (keystone) adds its seconds for each same-species capture inside its window.
+   */
+  function huntFieldTalents(){
+    const chainHunt=hasKeystone(talentState(),'hunter.chainHunt');
+    return Object.freeze({ropeWearPercent:talent('ropeWearPercent'),paralysisPercent:talent('paralysisPercent'),
+      ...(chainHunt?{chainHunt:KEYSTONE_RULES.chainHunt,onChainCapture:()=>addHuntSeconds(KEYSTONE_RULES.chainHunt.bonusSeconds)}:{})});
+  }
+  /** More hunt time, as the chrono cartridge gives it: real seconds turned into hunt minutes. */
+  function addHuntSeconds(seconds){
+    const minutes=Math.round(seconds*REALTIME_HUNT_BASE_MINUTES/60);
+    if(huntRealtime)huntRealtime.limitMinutes+=minutes;
+    if(huntDeadlineMinute!==null)huntDeadlineMinute=Math.min(huntDeadlineMinute+minutes,DAY_END_MINUTES);
+    publishScreens();
+  }
   let huntDeadlineMinute = null;
   let huntEntryError = null;
   // The Shop owns the inventory; the loadout only reads it.
@@ -1572,12 +1590,43 @@ export function createChampionshipStandaloneApp({
     const state=normalizeSyncLevels(syncState());syncLevels={...state,crystals:Math.min(1e9,state.crystals+amount)};
     return amount;
   }
+  // ---- 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) ----
+  // The run in flight that was overclocked. Memory only: the stake is spent when it starts, so a reload loses both.
+  let pendingOverclock=null;
+  function workshopContext(){
+    const state=talentState();
+    return {level:state.level,crystals:normalizeSyncLevels(syncState()).crystals,workshop:state.workshop??null,day:journeyLocalDay()};
+  }
+  function overclockPercentFor(mode){return pendingOverclock?.mode===mode?OVERCLOCK_RULES.enemyPercent:0;}
+  /** Spend the stake and count the day's run in one save; the next run of `mode` is overclocked. */
+  function beginOverclock(mode){
+    if(!session||tutorialBaseline)return Object.freeze({ok:false,reason:'OVERCLOCK_LOCKED'});
+    const started=startOverclock(workshopContext(),mode);
+    if(!started.ok)return Object.freeze({ok:false,reason:started.reason});
+    const sync=normalizeSyncLevels(syncState()),candidateSync={...sync,crystals:sync.crystals-started.spent};
+    const candidateTalents={...talentState(),workshop:started.workshop};
+    const status=savePort.save({...liveSaveRequest(revision+1),syncLevels:candidateSync,tamerTalents:candidateTalents});
+    if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
+    syncLevels=candidateSync;tamerTalents=candidateTalents;revision+=1;
+    pendingOverclock=Object.freeze({mode});
+    return Object.freeze({ok:true,mode,spent:started.spent,crystals:candidateSync.crystals});
+  }
+  /** The overclocked run's end: a win pays the stake back twice and the run's own crystals and Bits again. */
+  function settleOverclock(mode,won,{crystals=0,bits=0}={}){
+    if(pendingOverclock?.mode!==mode)return null;
+    pendingOverclock=null;
+    if(!won)return Object.freeze({won:false,crystals:0,bits:0});
+    const pay=overclockWinPay({crystals,bits}),state=normalizeSyncLevels(syncState());
+    syncLevels={...state,crystals:Math.min(1e9,state.crystals+pay.crystals)};
+    return Object.freeze({won:true,...pay});
+  }
   /** A finished tower floor: the climb, and on a first clear its crystals, tickets and guardian diamonds. */
   function settleTowerFloor(attemptId,won){
     const tower=pendingTower;
     if(!tower||tower.attemptId!==attemptId)return null;
     pendingTower=null;
-    if(!won){lastTowerResult=Object.freeze({attemptId,floor:tower.floor,won:false,rewards:null,next:tower.floor,team:tower.team});return lastTowerResult;}
+    if(!won){const overclock=settleOverclock('TOWER',false);if(overclock)savePort.markDirty();
+      lastTowerResult=Object.freeze({attemptId,floor:tower.floor,won:false,rewards:null,next:tower.floor,team:tower.team,overclock});return lastTowerResult;}
     const cleared=clearTowerFloor(journeyState(),tower.floor,tower.team);
     journey=cleared.state;
     const rewards=cleared.rewards;
@@ -1591,8 +1640,9 @@ export function createChampionshipStandaloneApp({
       if(paid?.ok&&paid.granted)diamonds=paid.granted;
       else if(tickets&&!commitGacha({state:gacha}))tickets=0;
     }
+    const overclock=settleOverclock('TOWER',true,{crystals:paidCrystals}); // 超頻協議: the stake twice, the floor's crystals again
     savePort.markDirty();
-    lastTowerResult=Object.freeze({attemptId,floor:tower.floor,won:true,team:tower.team,
+    lastTowerResult=Object.freeze({attemptId,floor:tower.floor,won:true,team:tower.team,overclock,
       rewards:rewards?Object.freeze({...rewards,crystals:paidCrystals,tickets,diamonds}):null,next:tower.floor<TOWER_FLOORS?tower.floor+1:null});
     return lastTowerResult;
   }
@@ -1689,9 +1739,12 @@ export function createChampionshipStandaloneApp({
   function settleWorldSurvival_({instanceId=null,payout=null,visited=[],danger=0,tripId=null}={}){
     const settled=settleWorldSurvival(worldSurvival,payout,{tripId,visited,danger});
     if(settled.duplicate)return Object.freeze({ok:true,duplicate:true,record:settled.state});
+    // 超頻協議: getting out pays the stake back twice and the banked Bits again; a knock-out or walking away pays nothing.
+    const beforeOverclock={syncLevels,pendingOverclock};
+    const overclock=settleOverclock('WORLD',payout?.extracted===true,{bits:settled.bits});
     const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
-    const bits=Math.max(0,Math.min(settled.bits,BITS_WALLET_CAP-candidate.getBits()));
+    const bits=Math.max(0,Math.min(settled.bits+(overclock?.bits??0),BITS_WALLET_CAP-candidate.getBits()));
     if(bits>0)candidate.creditBits(bits);
     const items={};
     for(const [record,count] of Object.entries(settled.shop)){
@@ -1710,11 +1763,12 @@ export function createChampionshipStandaloneApp({
     const status=savePort.save({...liveSaveRequest(revision+1),worldSurvival:settled.state,shop:candidate.toSave()});
     if(status.phase!=='SAVED'){
       savePort.discardPendingWrite();({syncLevels,lastSyncGains,tamerTalents,lastTamerGain,tamerSupplies}=before);
+      ({syncLevels,pendingOverclock}=beforeOverclock);
       return Object.freeze({ok:false,reason:'SAVE_FAILED'});
     }
     worldSurvival=settled.state;revision+=1;commitWaveShop(candidate);publishRaising();
-    return Object.freeze({ok:true,duplicate:false,record:settled.state,
-      paid:Object.freeze({bits,unpaidBits:settled.bits-bits,items:Object.freeze(items),vigor,kit:Object.freeze({...settled.kit}),gains})});
+    return Object.freeze({ok:true,duplicate:false,record:settled.state,overclock,
+      paid:Object.freeze({bits,unpaidBits:Math.max(0,settled.bits+(overclock?.bits??0)-bits),items:Object.freeze(items),vigor,kit:Object.freeze({...settled.kit}),gains})});
   }
 
   function settleSparBout(attemptId,won){
@@ -2321,6 +2375,17 @@ export function createChampionshipStandaloneApp({
     return inherited.gains.length?Object.freeze({profile:normalizeNativeIndividualProfile(inherited.profile),gains:Object.freeze(inherited.gains.map(gain=>Object.freeze({...gain})))}):null;
   }
   /** Validate a ranch fusion and work out what it pays. */
+  /** 萃取 (Batch B): the bag with one supplement for each partner given up, chosen by its grade and best stat. */
+  function fusionExtractOf(ids){
+    const grades=ids.map(id=>{const g=partnerGradeOf(syncLevels,id);return typeof g==='string'?g:g?.grade??'C';});
+    return extractSupplies(suppliesState(),grades,ids.map(id=>syncProfileOf(id)?.fields??{}));
+  }
+  /** The Sync records without these partners (they leave the ranch with nothing paid to the base). */
+  function withoutSyncRecords(state,ids){
+    const current=normalizeSyncLevels(state),partners={...current.partners};
+    for(const id of ids)delete partners[id];
+    return {...current,partners};
+  }
   function partnerFusionPlan(baseId,fodderIds){
     if(!syncProfileOf(baseId))return {ok:false,reason:'UNKNOWN_INDIVIDUAL'};
     const ids=Array.isArray(fodderIds)?[...fodderIds]:[];
@@ -5088,7 +5153,8 @@ export function createChampionshipStandaloneApp({
       if(!session||tutorialBaseline||![0,1,2,5].includes(mode))return null;
       const state=commanderTalentsFor({capped:mode===0||mode===1}),read=key=>talentValue(state,key);
       const commander={lumenPercent:read('resonanceLumenPercent'),ironPercent:read('resonanceIronPercent'),riftPercent:read('resonanceRiftPercent'),
-        openingTpPercent:read('openingTpPercent'),lowHpDefensePercent:read('lowHpDefensePercent'),ultimatePercent:read('ultimatePercent')};
+        openingTpPercent:read('openingTpPercent'),lowHpDefensePercent:read('lowHpDefensePercent'),ultimatePercent:read('ultimatePercent'),
+        openingAwakening:read('openingAwakening')}; // 蓄能 (Batch B): the burst gauge starts that many points up
       // The commander's keystone (TAMER_TALENTS_T5_20261118); the rank cap drops it with the rest of the line.
       const pureFaction=hasKeystone(state,'commander.pureFaction'),triColor=hasKeystone(state,'commander.triColor');
       return Object.values(commander).some(value=>value>0)||pureFaction||triColor?Object.freeze({...commander,pureFaction,triColor}):null;
@@ -5182,6 +5248,61 @@ export function createChampionshipStandaloneApp({
               lead:campaignRivals(zone.zone,stage)[2].speciesId,rewards:{...campaignRewards(zone.zone,stage)}};})}))});
     },
     /** The Data Arena set-up for one open zone stage; the next arena result settles it. */
+    // ---- 結晶工坊 and 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) ----
+    /** The workshop's three weekly offers with what is left this week, the crystals and the days to Monday. */
+    getWorkshopFrame(){
+      if(!session)return null;
+      const context=workshopContext();
+      return Object.freeze({...workshopFrame(context),crystals:context.crystals,level:context.level});
+    },
+    /**
+     * Buy one `choice` of `offerId` with crystals: the crystals, the week's count and the item (a gacha ticket, a blank
+     * 拓印卷 or a supplement) are written in one save; a failed save changes nothing.
+     */
+    buyWorkshopOffer(offerId,choice){
+      requireSession();
+      if(tutorialBaseline||battleTransactionActive||battleEconomy.active||huntCommitActive)return Object.freeze({ok:false,reason:'WORKSHOP_NOT_AVAILABLE'});
+      const bought=buyWorkshopOffer(workshopContext(),offerId,choice);
+      if(!bought.ok)return Object.freeze({ok:false,reason:bought.reason});
+      const sync=normalizeSyncLevels(syncState()),candidateSync={...sync,crystals:sync.crystals-bought.spent};
+      const candidateTalents={...talentState(),workshop:bought.workshop};
+      const extra={};
+      if(choice==='ticket:gacha'){
+        const grant=grantGachaTickets(gachaState(),1);
+        if(grant.granted!==1)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
+        extra.cyberGacha=grant.state;
+      }else if(choice.startsWith('scroll:')){
+        const gacha=gachaState(),held=gacha.scrolls?.[choice]??0;
+        if(held>=GACHA_STACK_CAP)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
+        extra.cyberGacha={...gacha,scrolls:{...(gacha.scrolls??{}),[choice]:held+1}};
+      }else{
+        const added=addSupply(suppliesState(),choice,1);
+        if(added.added!==1)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
+        extra.tamerSupplies=added.state;
+      }
+      const status=savePort.save({...liveSaveRequest(revision+1),syncLevels:candidateSync,tamerTalents:candidateTalents,...extra});
+      if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
+      syncLevels=candidateSync;tamerTalents=candidateTalents;revision+=1;
+      if(extra.cyberGacha)cyberGacha=extra.cyberGacha;
+      if(extra.tamerSupplies)tamerSupplies=extra.tamerSupplies;
+      publishRaising();publishScreens();
+      return Object.freeze({ok:true,offerId,choice,spent:bought.spent,crystals:candidateSync.crystals});
+    },
+    /** The 超頻協議 key for one mode ('TOWER' | 'ZONE' | 'WORLD'): price, runs left today and why it cannot start. */
+    getOverclockFrame(mode){
+      if(!session)return null;
+      return Object.freeze({...overclockFrame(workshopContext(),mode),armed:pendingOverclock?.mode===mode});
+    },
+    /** Spend the stake: the run of `mode` that starts now is overclocked. Call it once the run is ready to start. */
+    startOverclock(mode){const started=beginOverclock(mode);if(started.ok)publishScreens();return started;},
+    /** How much stronger the enemies of `mode` are this run (0 when it is not overclocked). */
+    getOverclockPercent(mode){return overclockPercentFor(mode);},
+    /** A run of `mode` starts without the protocol: an earlier one that never reached its end is forgotten. */
+    clearOverclock(mode){if(pendingOverclock?.mode===mode)pendingOverclock=null;},
+    /** What a world-map trip takes along from the tamer: 疾步's walking speed and the trip's 超頻協議. */
+    getWorldTripPerks(){
+      return Object.freeze({tamerSpeed:session&&!tutorialBaseline?talent('tamerSpeedPercent')/100:0,enemyPercent:overclockPercentFor('WORLD')});
+    },
     beginCampaignStage(zone,stage){
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
       if(!stageOpen(journeyState().campaign,zone,stage))return {ok:false,reason:'STAGE_LOCKED'};
@@ -5208,9 +5329,11 @@ export function createChampionshipStandaloneApp({
       const paid=recorded.chest?payDiamondRewards([Object.freeze({key:`dia:zone:${pending.zone}`,kind:'ZONE',value:pending.zone,amount:recorded.chest.diamonds})],{state:gacha}):null;
       if(paid?.ok&&paid.granted)diamonds=paid.granted;
       else if(tickets&&!commitGacha({state:gacha}))tickets=0;
+      // 超頻協議: only the fight it was bought for; the arena's retry key fights the stage again at its own strength.
+      const overclock=settleOverclock('ZONE',stars>0,{crystals});
       savePort.markDirty();publishRaising();
       return Object.freeze({zone:pending.zone,stage:pending.stage,stars,best:starsOf(recorded.campaign,pending.zone,pending.stage),
-        firstClear:Boolean(recorded.firstClear),crystals,tickets,diamonds,chest:Boolean(recorded.chest)});
+        firstClear:Boolean(recorded.firstClear),crystals,tickets,diamonds,chest:Boolean(recorded.chest),overclock});
     },
     /** Sweep a three-star stage for crystal points (ten a day). */
     sweepCampaignStage(zone,stage){
@@ -5533,10 +5656,15 @@ export function createChampionshipStandaloneApp({
       const state=suppliesState(),nowMs=realNowMs(),deal=supplyDeal();
       // `price` is what the next unit costs (熟客 takes its share off the day's first); `carried` says how many settled
       // battles each carried one has left and whether it is still whole (only a whole one comes off again).
+      // Batch B: `shop` is false for the 高級 kinds and the 高資質誘餌 (never on the Bits shelf); `peddle` is the 高級 kind
+      // three of a basic one become with the trader keystone 行商; `lure` is the 高資質誘餌 set for the next hunt.
+      const peddler=hasKeystone(talentState(),'trader.peddler');
       return Object.freeze({bits:shop?shop.getBits():0,now:nowMs,slots:supplyCarry().slots,battles:supplyCarry().battles,
+        lure:state.lure??null,peddleCost:SUPPLY_PEDDLE_COST,
         items:Object.freeze(SUPPLEMENTS.map(entry=>{
           const carried=Object.keys(state.armed).map(id=>({id,item:armedSupplyItems(state,id).find(item=>item.id===entry.id)})).filter(row=>row.item);
           return Object.freeze({id:entry.id,kind:entry.kind,bits:entry.bits,price:entry.bits-supplyDiscount(state,entry.id,deal),value:supplyValue(entry.id,talent('supplementPercent')),
+            shop:supplyOnShelf(entry.id),premium:Boolean(entry.premium),peddle:peddler?supplyPremiumOf(entry.id):null,
             owned:supplyOwned(state,entry.id),activeUntil:ranchSupplyActive(state,entry.id,nowMs)?state.ranch[entry.id]:null,
             carriedBy:Object.freeze(carried.map(row=>row.id)),
             carried:Object.freeze(carried.map(row=>Object.freeze({instanceId:row.id,battlesLeft:row.item.battlesLeft,whole:row.item.whole})))});
@@ -5561,6 +5689,14 @@ export function createChampionshipStandaloneApp({
       const entry=getSupplement(id),spent=spendSupply(suppliesState(),id);
       if(!entry)return Object.freeze({ok:false,reason:'SUPPLY_UNKNOWN'});
       if(!spent)return Object.freeze({ok:false,reason:'SUPPLY_NONE_OWNED'});
+      if(entry.kind==='HUNT'){
+        // 高資質誘餌: set for the next hunt (one at a time); the hunt that starts takes it.
+        const set=setHuntLure(suppliesState(),id);
+        if(!set.ok)return Object.freeze({ok:false,reason:set.reason});
+        if(!commitSupplies(set.state))return Object.freeze({ok:false,reason:'SAVE_FAILED'});
+        publishRaising();publishScreens();
+        return Object.freeze({ok:true,id,lure:true});
+      }
       if(entry.kind==='BATTLE'){
         // Put on a partner for its next settled owned-party battle; a supplement it already carried returns to the bag.
         if(!syncProfileOf(instanceId))return Object.freeze({ok:false,reason:'UNKNOWN_INDIVIDUAL'});
@@ -5586,6 +5722,17 @@ export function createChampionshipStandaloneApp({
       if(!commitSupplies(spent)){creature=before.creature;raising=before.raising;return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
       publishRaising();publishScreens();
       return Object.freeze({ok:true,id,instanceId});
+    },
+    /** 行商 (the trader keystone, Batch B): three of a basic supplement become one of its 高級 kind, in one save. */
+    peddleSupply(id){
+      requireSession();
+      if(tutorialBaseline||battleTransactionActive||battleEconomy.active||huntCommitActive)return Object.freeze({ok:false,reason:'SUPPLY_NOT_AVAILABLE'});
+      if(!hasKeystone(talentState(),'trader.peddler'))return Object.freeze({ok:false,reason:'TALENT_NOT_OPEN'});
+      const traded=peddleSupply(suppliesState(),id);
+      if(!traded.ok)return Object.freeze({ok:false,reason:traded.reason});
+      if(!commitSupplies(traded.state))return Object.freeze({ok:false,reason:'SAVE_FAILED'});
+      publishRaising();publishScreens();
+      return Object.freeze({ok:true,id:traded.id,from:id,owned:supplyOwned(tamerSupplies,traded.id)});
     },
     /** Take a carried pre-battle supplement off a partner, back into the bag. */
     unequipSupply(id,instanceId){
@@ -5675,8 +5822,12 @@ export function createChampionshipStandaloneApp({
       return Object.freeze({base:Object.freeze({instanceId:baseId,...syncLevelOf(baseId)}),max:FUSION_MAX_FODDER,fodders:Object.freeze(fodders)});
     },
     /** What fusing `fodderIds` (in order, at most five) into `baseId` would pay; null when the choice is not valid. */
-    previewPartnerFusion(baseId,fodderIds){
+    /** Whether the breeder keystone 萃取 is learned (the fusion panel shows its key). */
+    canExtractFusion(){return Boolean(session)&&!tutorialBaseline&&hasKeystone(talentState(),'breeder.extract');},
+    previewPartnerFusion(baseId,fodderIds,{extract=false}={}){
       const plan=partnerFusionPlan(baseId,fodderIds);
+      // 萃取 (the breeder keystone, Batch B): the supplement each one would become instead of the base's EXP.
+      if(extract)return plan.ok&&hasKeystone(talentState(),'breeder.extract')?Object.freeze({extract:Object.freeze(fusionExtractOf(plan.ids).got)}):null;
       // `inherit` lists the stats 傳承 would raise ([] without the keystone).
       return plan.ok?Object.freeze({...plan.fused.summary,inherit:plan.inherit?.gains??Object.freeze([])}):null;
     },
@@ -5685,8 +5836,9 @@ export function createChampionshipStandaloneApp({
      * history), their Sync records go, the base's Sync EXP is paid, and the Dex keeps every registered species.
      * A failed save changes nothing.
      */
-    fusePartners(baseId,fodderIds){
+    fusePartners(baseId,fodderIds,{extract=false}={}){
       requireSession();
+      if(extract&&!hasKeystone(talentState(),'breeder.extract'))return Object.freeze({ok:false,reason:'TALENT_NOT_OPEN'});
       if(![CHAMPIONSHIP_SCREENS.RAISING_HOME,CHAMPIONSHIP_SCREENS.DIGIMON_LIST].includes(screens.current()))return Object.freeze({ok:false,reason:'FUSION_NOT_AVAILABLE'});
       if(battleTransactionActive||battleEconomy.active||huntCommitActive||tutorialBaseline)return Object.freeze({ok:false,reason:'FUSION_NOT_AVAILABLE'});
       if([...raisingActors.values()].some(actor=>actor.evolution))return Object.freeze({ok:false,reason:'EVOLUTION_RUNNING'});
@@ -5697,17 +5849,21 @@ export function createChampionshipStandaloneApp({
       const residents=plan.ids.filter(id=>before.residents.some(entry=>entry.residentId===id));
       const candidateSnapshot=residents.length?stageRaisingResidentRelease(before,residents):before;
       // 傳承: the base's raised stats are written with the fusion, in this one save (put back if it fails).
+      // 萃取 instead: no EXP and no 傳承 for the base; each one given up becomes one supplement in the bag.
       const beforeInherit={creature,raising,registered:registeredSpeciesValue};
-      if(plan.inherit)writeRaisingNativeProfile(baseId,plan.inherit.profile,{markDirty:false});
+      const extracted=extract?fusionExtractOf(plan.ids):null;
+      if(plan.inherit&&!extracted)writeRaisingNativeProfile(baseId,plan.inherit.profile,{markDirty:false});
       let candidateRaising=raising;
       for(const id of plan.ids)candidateRaising=releaseRaisingMembership(candidateRaising,id);
       const candidateBook=retainOwnedBookSpecies(registeredSpeciesValue,creature,candidateRaising.collection);
       const tamerPaid=withTamerExp(talentState(),plan.ids.length*TAMER_EXP.FUSION);
+      const candidateSync=extracted?withoutSyncRecords(syncState(),plan.ids):plan.fused.state;
       const status=savePort.save({...liveSaveRequest(revision+1),snapshot:candidateSnapshot,raising:candidateRaising,
-        syncLevels:plan.fused.state,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook});
+        syncLevels:candidateSync,tamerTalents:tamerPaid.state,registeredSpecies:candidateBook,...(extracted?{tamerSupplies:extracted.state}:{})});
       if(status.phase!=='SAVED'){savePort.discardPendingWrite();creature=beforeInherit.creature;raising=beforeInherit.raising;registeredSpeciesValue=beforeInherit.registered;
         return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
-      raising=candidateRaising;syncLevels=plan.fused.state;registeredSpeciesValue=candidateBook;revision+=1;
+      raising=candidateRaising;syncLevels=candidateSync;registeredSpeciesValue=candidateBook;revision+=1;
+      if(extracted)tamerSupplies=extracted.state;
       for(const waiting of raisingActors.values())waiting.evolutionChecked=false; // R2: the fused level may open an evolution
       tamerTalents=tamerPaid.state;lastTamerGain=tamerPaid.gain;
       if(residents.length)requireSession().commitRaisingResidentRelease(residents,before.revision);
@@ -5719,6 +5875,7 @@ export function createChampionshipStandaloneApp({
       storeNativeRaisingHome();savePort.markDirty();
       publishRaising();publishScreens();
       // `gain` has the preview's own shape, so what a fusion pays can be compared with what its preview showed.
+      if(extracted)return Object.freeze({ok:true,extract:Object.freeze([...extracted.got]),fused:Object.freeze([...plan.ids]),inherit:Object.freeze([])});
       const inherit=plan.inherit?.gains??Object.freeze([]);
       return Object.freeze({ok:true,gain:Object.freeze({...plan.fused.summary,inherit}),fused:Object.freeze([...plan.ids]),inherit});
     },
@@ -6025,6 +6182,18 @@ export function createChampionshipStandaloneApp({
 
     /** The partner the rare-lure cartridge called into this hunt, or null. */
     getHuntRareLure(){return screens.current()===CHAMPIONSHIP_SCREENS.HUNT_FIELD?lastHuntRareLure:null;},
+    /**
+     * 慧眼 (the hunter keystone, Batch B): wild id -> 'UR' | 'S' | 'A' for the partners whose grade glows under their
+     * feet this hunt; null without the keystone, off the field and in the tutorial.
+     */
+    getHuntKeenGrades(){
+      if(screens.current()!==CHAMPIONSHIP_SCREENS.HUNT_FIELD||tutorialBaseline||!hasKeystone(talentState(),'hunter.keenEye'))return null;
+      const shown=new Map();
+      for(const [wildId,row] of huntGrades)if(KEYSTONE_RULES.keenEyeGrades.includes(row?.grade))shown.set(wildId,row.grade);
+      return shown;
+    },
+    /** Did this hunt start with a 高資質誘餌? (the field readout names it) */
+    getHuntGradeLure(){return screens.current()===CHAMPIONSHIP_SCREENS.HUNT_FIELD&&lastHuntGradeLure;},
 
     getFreeBattleMatches(){return listNativeFreeBattleMatches(freeBattleMenu);},
 
@@ -6720,10 +6889,14 @@ export function createChampionshipStandaloneApp({
         huntInstincts = new Map((entry?.encounter.actors ?? []).map((actor, i) => [`${gate.gateId}:native-wild:${i}`, actor.instinct]));
         // LINE_FUSION_20261117: every wild partner carries a hidden grade S/A/B/C, revealed on the result screen. Product
         // noise keyed by the individual's own native values (salt 0x50..0x56); the native RNG is never read.
+        // 高資質誘餌 (Batch B, from the 結晶工坊): a lure set from the bag adds its S/A share to 識貨 for this hunt only;
+        // it leaves the bag once the field is entered. The tutorial and capture replays never take one.
+        const gradeLure = huntCaptureReplay === null && !tutorialBaseline ? takeHuntLure(suppliesState()) : null;
         huntGrades = new Map((entry?.encounter.actors ?? []).map((actor, i) => {
           const f = actor.individual.fields;
           return [`${gate.gateId}:native-wild:${i}`, rollPartnerGrade((salt) => instinctNoise(salt, i, actor.speciesIndex,
-            f['058'], f['060'], f['064'], f['068'], f['06c'], f['018']), { instinct: actor.instinct, highPercent: talent('gradeHighPercent') })];
+            f['058'], f['060'], f['064'], f['068'], f['06c'], f['018']), { instinct: actor.instinct,
+            highPercent: talent('gradeHighPercent') + (gradeLure?.gradeHighPercent ?? 0) })];
         }));
         lastHuntRareLure = entry?.rareLure ? Object.freeze({ speciesId:`species-${String(entry.rareLure.speciesIndex).padStart(3, "0")}` }) : null;
         const world = createHuntWorld(gate, entry);
@@ -6742,6 +6915,7 @@ export function createChampionshipStandaloneApp({
               const spent=requireShop().consumeHuntItem(id,n);if(spent.ok&&getHuntCatalogItem(id)?.equipmentClass==='ROPE')savePort.markDirty();return spent;},
             ropeLedger:{wear:id=>requireShop().getRopeWear(id),setWear:(id,fraction)=>requireShop().setRopeWear(id,fraction),
               emergencyBits:id=>emergencyRopeFamily(id)?.emergencyBits??null},onChange:publishScreens,
+            ...(huntCaptureReplay===null&&!tutorialBaseline?{talents:huntFieldTalents()}:{}),
             ...(armed.chips.length ? {boosts} : {})} : null,
           fieldActor:{ actorId:"championship:2026:actor:tamer", displayName:"Tamer" } });
         if (!candidateRuntime || candidateRuntime.world !== world) throw Error("HUNT_ENTRY_RUNTIME_INVALID");
@@ -6751,6 +6925,8 @@ export function createChampionshipStandaloneApp({
         if (requireShop().getBits() !== admission.walletBits) throw Error("HUNT_ENTRY_WALLET_CHANGED");
         screens.enter(CHAMPIONSHIP_SCREENS.HUNT_FIELD);
         if (entry) { gameplayRng = entry.rng; huntPersistentState = entry.persistentState; }
+        if (gradeLure?.id) { tamerSupplies = gradeLure.state; savePort.markDirty(); }
+        lastHuntGradeLure = Boolean(gradeLure?.id);
         huntRuntime = candidateRuntime;
         huntDeadlineMinute = entry ? Math.min(requireSession().getRaisingHomeSnapshot().clockMinutes + 480 + (boosts.extraSeconds ?? 0), DAY_END_MINUTES) : null;
         // Real time: the hunt's own countdown, no 22:00 cut. Owner 2026-11-10: one real minute (144 hunt minutes at

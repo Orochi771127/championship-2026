@@ -887,6 +887,9 @@ export function createBattleRuntime(options = {}) {
       })});
       // Burst true form (Owner 2026-11-08): each slot remembers the species and maximum it was built with; a
       // preset's 成熟期 becomes that species (moves, element, HP) before anything copies the opening stats.
+      // 蓄能 (the commander talent, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): the tamer's side starts with that
+      // many gauge points. getBattleCommander gives it only where commander talents act (never link or password).
+      burst.boostTeam(localTeamIndex,options.commander?.openingAwakening);
       builtForm=session.slots.map(c=>c?{speciesId:c.speciesId,maxHp:c.maxHp}:null);
       session.slots.forEach((c,slot)=>{const target=burst.species(slot);if(c&&target!==null)becomeSpecies(slot,target);});
       // Taxonomy adaptation (Owner 2026-10-29): both teams, before the actors copy the opening stats.

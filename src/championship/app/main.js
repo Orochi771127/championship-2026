@@ -565,6 +565,23 @@ function showStrollToast(entry) {
   clearTimeout(showStrollToast.timer);
   showStrollToast.timer = setTimeout(() => toast.classList.remove('is-shown'), 2800);
 }
+/** One short status line in the shared toast (超頻協議's pay, a workshop refusal). */
+function showGameToast(text, ms = 3200) {
+  if (!text) return;
+  let toast = document.querySelector('.cm-stroll-toast');
+  if (!toast) { toast = document.createElement('div'); toast.className = 'cm-stroll-toast'; toast.setAttribute('role', 'status'); document.body.append(toast); }
+  toast.textContent = text;
+  toast.classList.remove('is-shown'); void toast.offsetWidth; toast.classList.add('is-shown');
+  clearTimeout(showStrollToast.timer);
+  showStrollToast.timer = setTimeout(() => toast.classList.remove('is-shown'), ms);
+}
+/** 超頻協議's end of a run as one line: the pay of a win, or the stake lost. */
+function overclockLine(overclock) {
+  if (!overclock) return null;
+  if (!overclock.won) return journeyText('overclock.lost');
+  return overclock.bits ? journeyText('overclock.paidBits', { crystals: overclock.crystals.toLocaleString(), bits: overclock.bits.toLocaleString() })
+    : journeyText('overclock.paid', { crystals: overclock.crystals.toLocaleString() });
+}
 function flyStrollFind(from, target, icon, onLand) {
   const box = target.getBoundingClientRect(), to = { x: box.left + box.width / 2, y: box.top + box.height * 0.42 };
   const token = document.createElement('span');
@@ -1801,7 +1818,7 @@ function showSponsorNotice(escrow, refusal) {
   clearTimeout(showStrollToast.timer);
   showStrollToast.timer = setTimeout(() => toast.classList.remove('is-shown'), 3600);
 }
-async function enterPreparedBattle(prepared, attemptId, enter) {
+async function enterPreparedBattle(prepared, attemptId, enter, overclockMode = null) {
   const previous = { runtime: battleRuntime, attemptId: battleAttemptId, progress: battleProgressBefore };
   battleRuntime = prepared;
   battleAttemptId = attemptId;
@@ -1820,7 +1837,15 @@ async function enterPreparedBattle(prepared, attemptId, enter) {
     if (accepted) previous.runtime?.dispose();
     // A sponsor contract that took its stake with this match may strengthen the foe (AWAKENING_OVERDRIVE_20261109).
     const escrow = accepted ? app.getSponsorEscrow?.() : null;
-    if (escrow?.attemptId === attemptId && escrow.foeBoostPercent > 0) prepared.setFoeBoostPercent?.(escrow.foeBoostPercent);
+    // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the stake is spent only once the match is accepted.
+    let overclockBoost = 0;
+    if (accepted && overclockMode) {
+      const started = app.startOverclock(overclockMode);
+      if (started.ok) overclockBoost = app.getOverclockPercent(overclockMode);
+      else showGameToast(journeyText(`reason.${started.reason}`));
+    }
+    const foeBoost = Math.min(100, (escrow?.attemptId === attemptId ? escrow.foeBoostPercent || 0 : 0) + overclockBoost);
+    if (foeBoost > 0) prepared.setFoeBoostPercent?.(foeBoost);
     if (accepted) showSponsorNotice(escrow?.attemptId === attemptId ? escrow : null, app.takeSponsorRefusal?.() ?? null);
     return result;
   } finally {
@@ -2046,10 +2071,16 @@ async function openJourney(prefill = null) {
       // ROADMAP_R1_20261118: the crystals feed the tamer, not a partner.
       tamer: () => app.getTamerTalentFrame?.() ?? null,
       feedTamer: (amount) => app.feedTamerCrystals(amount),
-      challenge: (floor, ids) => startTowerFloor(floor, ids),
+      challenge: (floor, ids, overclock) => startTowerFloor(floor, ids, overclock),
       campaign: () => app.getCampaignFrame(),
       sweep: (zone, stage) => app.sweepCampaignStage(zone, stage),
-      challengeZone: (zone, stage) => void startZoneStage(zone, stage),
+      challengeZone: (zone, stage, overclock) => startZoneStage(zone, stage, overclock),
+      // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the Lv.50 結晶工坊 and the 超頻協議 keys.
+      workshop: {
+        frame: () => app.getWorkshopFrame?.() ?? null,
+        buy: (offerId, choice) => { const bought = app.buyWorkshopOffer(offerId, choice); if (bought.ok) autosave?.request('crystal-workshop'); return bought; },
+        overclock: (mode) => app.getOverclockFrame?.(mode) ?? null
+      },
       // JOURNEY_MAIN_LINE_20261208: the story rides on the zone maps; a chapter plays on the ranch and comes back.
       openStory: (request) => openStoryFromJourney(request),
       story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
@@ -2184,15 +2215,21 @@ function returnToJourney(zone) {
   app.openBattle();
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
-async function startZoneStage(zone, stage) {
+async function startZoneStage(zone, stage, overclock = false) {
   const begun = app.beginCampaignStage(zone, stage);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
   if (!arenaButton) return { ok: false, reason: 'DATA_ARENA_UNAVAILABLE' };
+  // 超頻協議: the stake is spent as the stage opens; the rivals read the boost when the arena builds the match.
+  app.clearOverclock?.('ZONE');
+  if (overclock) {
+    const started = app.startOverclock('ZONE');
+    if (!started.ok) return started;
+  }
   closeJourney();
   const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
   return enterDataArena(arenaButton, {
-    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title }),
+    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0 }),
     onCampaignResult: (result) => {
       const settled = app.settleCampaignStage(result);
       autosave?.request('campaign-stage');
@@ -2201,6 +2238,8 @@ async function startZoneStage(zone, stage) {
       if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
       if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
       if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
+      const overclock = overclockLine(settled.overclock);
+      if (overclock) lines.push(overclock);
       return { stars: settled.stars, lines };
     },
     reopen: { tab: 'ZONES', zone }
@@ -2264,9 +2303,10 @@ async function startDungeonCombat() {
 }
 
 /** A tower floor, fought like a Free Battle against that floor's original presets. */
-async function startTowerFloor(floor, ids) {
+async function startTowerFloor(floor, ids, overclock = false) {
   if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started)
     return { ok: false, reason: "BATTLE_NOT_READY", message: "遊戲場景尚未就緒，請返回牧場後重試。" };
+  app.clearOverclock?.('TOWER');
   const party = await app.prepareTowerBattle(floor, ids);
   if (!party.ok) return party;
   const prepared = (await loadBattleRuntime())({ mode: 2, battleType: 0, playerIndividuals: party.individuals, rng: party.rngPreparation.rng,
@@ -2275,7 +2315,8 @@ async function startTowerFloor(floor, ids) {
     prepared.chooseFreeBattle({ presetIndices: party.presetIndices, arenaIndex: party.arenaIndex }); prepared.startMatch(); exposeArenaHazardsQa(prepared);
     const attemptId = `battle:${app.getBattleEconomyState().nextSequence}`;
     closeJourney();
-    return await enterPreparedBattle(prepared, attemptId, () => app.enterTowerBattle({ attemptId, playerInstanceIds: ids, rngPreparation: party.rngPreparation }));
+    return await enterPreparedBattle(prepared, attemptId, () => app.enterTowerBattle({ attemptId, playerInstanceIds: ids, rngPreparation: party.rngPreparation }),
+      overclock ? 'TOWER' : null);
   } catch (error) { prepared.dispose(); console.warn(`TOWER_BATTLE_PREPARE: ${error.message}`); return { ok: false, reason: 'BATTLE_NOT_READY' }; }
 }
 
@@ -2722,6 +2763,7 @@ async function mountBattleResult() {
   const syncPanel=syncGains?syncGainPanelFor(syncGains):null;
   // Journey tower (Owner 2026-11-10): this attempt's floor, and a key to the next one (or a retry).
   const tower=tutorial?null:(entry=>entry&&receipt&&entry.attemptId===(receipt.attemptId??null)?entry:null)(app.getLastTowerResult?.());
+  if(tower?.overclock)showGameToast(overclockLine(tower.overclock),4200);
   // Journey practice series (TACTIC_PRACTICE_LOOP_20261116): this attempt's bout, recorded with what the partner did.
   const sparSettled=tutorial?null:(entry=>entry&&receipt&&entry.attemptId===(receipt.attemptId??null)?entry:null)(app.getLastSparResult?.());
   let sparRecord=null;
@@ -2987,10 +3029,12 @@ async function mountCurrentScreen() {
       // LINE_FUSION_20261117 P2: saved partners of the same line feed this partner's Sync EXP, in one save.
       fusion: {
         candidates: (instanceId) => app.getFusionCandidates(instanceId),
-        preview: (instanceId, fodderIds) => app.previewPartnerFusion(instanceId, fodderIds),
+        preview: (instanceId, fodderIds, options) => app.previewPartnerFusion(instanceId, fodderIds, options),
         sync: (instanceId) => app.getSyncLevel(instanceId), // R3: stars, cap and meter for the roster line
-        fuse(instanceId, fodderIds) {
-          const result = app.fusePartners(instanceId, fodderIds);
+        // 萃取 (Batch B): the breeder keystone turns the fusion into supplements for the bag.
+        extractOpen: () => app.canExtractFusion?.() === true,
+        fuse(instanceId, fodderIds, options) {
+          const result = app.fusePartners(instanceId, fodderIds, options);
           return result.ok ? { ...result, entries: projectRoster() } : result;
         }
       },
@@ -3340,6 +3384,7 @@ function openBackpack({ tab = 'supplies', partnerId = null } = {}) {
       useSupernovaAlloy:(id,star)=>app.useSupernovaAlloy(id,star),
       useSupply: (id, instanceId) => app.useSupply(id, instanceId),
       unequipSupply: (id, instanceId) => app.unequipSupply(id, instanceId),
+      peddleSupply: (id) => app.peddleSupply(id),
       useItem: (itemId, instanceId, options) => app.gachaUseItem(itemId, instanceId, options),
       reshape: (instanceId, personality) => app.gachaReshapePersonality(instanceId, personality),
       imprintScroll: (instanceId, grade, slot) => app.gachaImprintScroll(instanceId, grade, slot),
@@ -4569,10 +4614,18 @@ async function enterWorldMap() {
       zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
       // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
       // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
-      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null }),
+      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null, perks: app.getWorldTripPerks?.() ?? null }),
+      // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the pick screen's 超頻協議 key; the stake is spent as the trip starts.
+      overclock: {
+        frame: () => app.getOverclockFrame?.('WORLD') ?? null,
+        start: () => { const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
+        clear: () => app.clearOverclock?.('WORLD'),
+        text: (key, vars) => journeyText(key, vars)
+      },
       onTripEnd: ({ summary, visited, danger, instanceId, tripId }) => {
         const paid = app.settleWorldSurvivalTrip({ instanceId, payout: worldTripPayout(summary), visited, danger, tripId });
         if (paid.ok) autosave.request(); else console.warn('WORLD_MAP_SETTLE_FAILED', paid.reason);
+        if (paid.ok && paid.overclock) showGameToast(overclockLine(paid.overclock), 4200);
         return paid;
       },
       onExit: restore

@@ -170,7 +170,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
     const shopFrame = getShopFrame?.() ?? null, gacha = getGachaFrame?.() ?? null;
     const supplies = getSuppliesFrame?.() ?? null;
     const tabs=backpackTabs(shopFrame,gacha);
-    const tonics=(supplies?.items??[]).filter(item=>item.owned>0||item.carriedBy?.length||item.activeUntil>supplies.now)
+    const tonics=(supplies?.items??[]).filter(item=>item.owned>0||item.carriedBy?.length||item.activeUntil>supplies.now||supplies.lure===item.id)
       .map(item=>({...item,kind:"TONIC",supplyKind:item.kind,name:item.id}));
     const bagItems={...tabs,supplies:[...tabs.supplies,...tonics]};
     const listScroll=body.querySelector('.cm-backpack__list')?.scrollTop??0;
@@ -266,21 +266,37 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       const line = el(doc, 'li', 'cm-backpack__item cm-backpack__tonic');
       line.dataset.supply = item.id;
       // `value` is the supplement's own number with the talent 藥膳 in it, so the line says what it really gives.
-      line.append(el(doc, 'span', 'cm-backpack__name', uiText(item.id)),
+      const name = el(doc, 'span', 'cm-backpack__name', uiText(item.id));
+      // Batch B: a 高級 kind (the crystal workshop's, or three basic ones traded with 行商) wears its badge.
+      if (item.premium) name.prepend(el(doc, 'span', 'cm-backpack__rarity', uiText('SUPPLY_PREMIUM')));
+      line.append(name,
         el(doc, 'span', 'cm-backpack__effect', uiText(`${item.id}:effect`, { value: formatNumber(item.value ?? 0) })),
         el(doc, 'span', 'cm-backpack__count', `×${formatNumber(item.owned)}`));
       if (item.activeUntil) {
         const left = Math.max(1, Math.ceil((item.activeUntil - supplies.now) / 60000));
         line.append(el(doc, 'span', 'cm-backpack__active', uiText('SUPPLY_ACTIVE_MINUTES', { minutes: formatNumber(left) })));
       }
+      // The 高資質誘餌 is set for the next hunt (one at a time) and says so until that hunt takes it.
+      const lureSet = item.supplyKind === 'HUNT' && supplies?.lure === item.id;
+      if (lureSet) line.append(el(doc, 'span', 'cm-backpack__active', uiText('SUPPLY_LURE_SET')));
       const use = el(doc, 'button', 'cm-backpack__use', uiText('SUPPLY_USE'));
       use.type = 'button'; use.dataset.useSupply = item.id;
-      use.disabled = item.owned < 1;
+      use.disabled = item.owned < 1 || (item.supplyKind === 'HUNT' && Boolean(supplies?.lure));
       use.addEventListener('click', () => {
         if (item.supplyKind === 'RANCH') { say(intents.useSupply?.(item.id, null), `${uiText(item.id)} ${uiText('SUPPLY_STARTED')}`); return; }
+        if (item.supplyKind === 'HUNT') { say(intents.useSupply?.(item.id, null), `${uiText(item.id)} ${uiText('SUPPLY_LURE_SET')}`); return; }
         state.tonic = state.tonic === item.id ? null : item.id; state.receipt = null; paint();
       });
       line.append(use);
+      // 行商 (the trader keystone): three of a basic kind become its 高級 kind.
+      if (item.peddle) {
+        const cost = supplies?.peddleCost ?? 3;
+        const trade = el(doc, 'button', 'cm-backpack__use', uiText('SUPPLY_PEDDLE', { n: formatNumber(cost) }));
+        trade.type = 'button'; trade.dataset.peddleSupply = item.id;
+        trade.disabled = item.owned < cost;
+        trade.addEventListener('click', () => say(intents.peddleSupply?.(item.id), `${uiText(item.peddle)} +1`));
+        line.append(trade);
+      }
       // A pre-battle supplement says who carries it, with a key to take it back.
       // 長效: one that lasts more than a battle says how many are left; once it has been through one it stays on.
       for (const { instanceId, battlesLeft = 1, whole = true } of item.carried ?? (item.carriedBy ?? []).map((id) => ({ instanceId: id }))) {

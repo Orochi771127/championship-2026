@@ -51,9 +51,13 @@ export function insideWorldMark(mark, body, margin = 0) {
  * Optional: world (buildTripWorld(), lets AI teams travel between zones), bring
  * (supplements taken into the trip), hand (tamer card ids), roster (species override).
  */
-export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES }) {
+export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES, perks = null }) {
   // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
   const mods = fillWorldMods(emptyWorldMods(), carry?.boons);
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B, for the whole trip (every zone): the talent 疾步 makes the tamer
+  // walk faster (on top of the boons), and the 超頻協議 makes every wild partner stronger in HP and attack.
+  if (perks?.tamerSpeed > 0) mods.tamerSpeed += Math.min(0.15, perks.tamerSpeed);
+  const overclock = perks?.enemyPercent > 0 ? 1 + Math.min(100, perks.enemyPercent) / 100 : 1;
   const random = createWorldRandom(seed);
   const nav = createWorldNav(terrain);
   const species = roster ?? worldZoneRoster(zone.mapId);
@@ -576,11 +580,11 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const spot = terrain.nearestOpen(x, y, base.radius, 8) ?? { x, y };
     const element = worldSpeciesElement(speciesId);
     const body = makeBody(kind, 'W', spot.x, spot.y, {
-      speciesId, radius: base.radius, speed: base.speed, guard: base.guard, element, attackScale: scale.attack,
+      speciesId, radius: base.radius, speed: base.speed, guard: base.guard, element, attackScale: scale.attack * overclock,
       pack: packIndex, slot, homeX: spot.x, homeY: spot.y, wander: random.next() * TAU, sleep: true,
       bulletColor: ELEMENT_COLOR[element] ?? 0xff5a4a, attackAt: {}, nextAttackAt: 0, lastAttack: null, phase: 0, combo: 0
     });
-    body.maxHp = body.hp = Math.round(base.hp * scale.hp * (1 + mods.enemyHp) * (1 + WORLD_EVENT_RULES.cursed.enemyHpPerCurse * state.curses));
+    body.maxHp = body.hp = Math.round(base.hp * scale.hp * overclock * (1 + mods.enemyHp) * (1 + WORLD_EVENT_RULES.cursed.enemyHpPerCurse * state.curses));
     body.thinkAt = state.time + random.next() * base.think;
     if (kind === 'MINION') {
       body.style = worldMinionStyle(speciesId, rules.rushShare);

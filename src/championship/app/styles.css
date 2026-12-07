@@ -1130,6 +1130,10 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 
 .cm-digimon-fusion__preview { margin: 0; min-height: 1.4em; font-weight: 900; font-variant-numeric: tabular-nums; }
 .cm-digimon-fusion__empty { margin: 0; }
+/* 萃取 (Batch B): the key that turns the fusion into supplements; on = the pink face. */
+.cm-digimon-fusion__extract:not([hidden]) { justify-self: start; min-height: 44px; padding: 4px 14px; border: 2px solid #14141f; border-radius: 999px; background: #fff; color: #14141f;
+  font: inherit; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; box-shadow: 0 3px 0 #14141f; cursor: pointer; }
+.cm-digimon-fusion__extract[aria-pressed="true"] { background: #ff8ccf; box-shadow: inset 0 0 0 2px #fff, 0 3px 0 #14141f; }
 /* Tamer talent tree (TAMER_TALENTS_20261117): level and points on top, four lines of nodes, numbers first. */
 /* ---- The talent tree (TALENT_TREE_20261118): icons on a trunk, tap to light, hold to read ---- */
 .cm-talents { --talent-line: #56e3c2; display: grid; gap: 10px; margin: 10px 0 0; padding: 12px; border: 3px solid #0e101a; border-radius: 18px;

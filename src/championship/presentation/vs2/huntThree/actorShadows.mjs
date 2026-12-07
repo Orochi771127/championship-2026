@@ -10,6 +10,15 @@ export const HUNT_INSTINCT_GLOW = Object.freeze({
   ELITE: Object.freeze({color: 0xff2a10, opacity: 0.9}),
   ANCESTOR: Object.freeze({color: 0x9a5cff, opacity: 0.9})
 });
+// 慧眼 (the hunter keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): the same footprint glow for a grade --
+// UR and S gold, A silver. An instinct's own colour wins where both apply (an elite is graded A or better anyway).
+export const HUNT_GRADE_GLOW = Object.freeze({
+  UR: Object.freeze({color: 0xffe066, opacity: 0.9}),
+  S: Object.freeze({color: 0xffb81c, opacity: 0.85}),
+  A: Object.freeze({color: 0xd9e3ee, opacity: 0.8})
+});
+/** The footprint glow a wild partner shows: its instinct's, else its 慧眼 grade's, else none. */
+export const huntWildGlow = (wild) => HUNT_INSTINCT_GLOW[wild?.instinct] ?? HUNT_GRADE_GLOW[wild?.keenGrade] ?? null;
 
 export const HUNT_ACTOR_SHADOW = Object.freeze({
   contactOpacity: 0.45, contactFeather: 1.3, segments: 24, midRing: 0.55, midAlpha: 0.75,

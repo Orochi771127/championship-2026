@@ -19,7 +19,7 @@ import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntWaterShimmer} from './waterShimmer.mjs';
 import {releaseGeometryCopiesOnUpload} from './geometryRelease.mjs';
 import {createBatchedActorLayer} from './batchedActorLayer.mjs';
-import {HUNT_INSTINCT_GLOW,HUNT_ACTOR_SHADOW,huntContactEnvelope,huntSoftContactVertices,huntCastShadowReach,huntCastShadowVertices,createHuntCastShadowMaterial} from './actorShadows.mjs';
+import {huntWildGlow,HUNT_ACTOR_SHADOW,huntContactEnvelope,huntSoftContactVertices,huntCastShadowReach,huntCastShadowVertices,createHuntCastShadowMaterial} from './actorShadows.mjs';
 
 // Caller provides a hash-verified manifest and an explicit appearance approval,
 // authored actor support resolver and already-owned Pixi nodes. No gameplay API.
@@ -248,7 +248,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   }
   // A partner the player is not interacting with, on dry ground, with no instinct glow, and drawable from its atlas page.
   function batchable({wild,node,sprite},next,touched){
-    if(touched.has(wild.wildId)||wild.bound||HUNT_INSTINCT_GLOW[wild.instinct])return false;
+    if(touched.has(wild.wildId)||wild.bound||huntWildGlow(wild))return false;
     if(!sprite?.visible||!node?.visible)return false;
     const t=sprite.texture;if(!t?.frame||!t.source?.resource||(t.rotate&&t.rotate!==12))return false;
     return huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY)!=='water';
@@ -350,7 +350,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           }else core.visible=false;shadow.material.opacity=HUNT_ACTOR_SHADOW.contactOpacity*fade*(measured?1:footprint.alpha);
           // Wild instinct (Owner 2026-11-10, HUNT_INSTINCT_VFX_20261110): no outline, sigil or sparks -- the
           // footprint itself glows in the tier's colour (veteran elite red-orange, ancestral violet).
-          const glow=HUNT_INSTINCT_GLOW[wild.instinct];
+          const glow=huntWildGlow(wild);
           shadow.material.color.setHex(glow?glow.color:0x02070a);
           if(glow){shadow.material.opacity=glow.opacity*fade*(measured?1:footprint.alpha);core.visible=false;}
           // Layer 2: the current frame cast along the map's sun, like its props.

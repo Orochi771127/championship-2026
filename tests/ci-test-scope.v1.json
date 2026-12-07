@@ -590,7 +590,9 @@
     "tests/product-species-extensions-cases.mjs",
     "tests/raising-appearance-frame.test.mjs",
     "tests/championship-journey-main-line-cases.mjs",
-    "tests/championship-tamer-overdrive-cases.mjs"
+    "tests/championship-tamer-overdrive-cases.mjs",
+    "tests/championship-crystal-workshop-cases.mjs",
+    "tests/championship-tamer-endgame-b-cases.mjs"
   ],
   "localReference": {
     "tests/championship-scene-music-browser.mjs": "Requires real Playwright Chromium and a same-job loopback server; explicitly runs the Scene music actual-browser workflow with native media decoding, production Settings/transport, and controlled normal-game Raising/Battle/Data Arena flows.",

@@ -13,7 +13,10 @@ const profile = fields => ({fields: {'050': 120, '058': 300, '054': 10, '05c': 4
 test('the shelf: two that recover, two that run on the ranch, four carried into a battle', () => {
   assert.deepEqual(SUPPLEMENTS.map(s => [s.id, s.kind, s.bits]),
     [['supply:vigor', 'RECOVERY', 150], ['supply:snack', 'RECOVERY', 400], ['supply:growth', 'RANCH', 800], ['supply:sleep', 'RANCH', 300],
-      ['supply:power', 'BATTLE', 600], ['supply:guard', 'BATTLE', 600], ['supply:gale', 'BATTLE', 600], ['supply:sync', 'BATTLE', 1000]]);
+      ['supply:power', 'BATTLE', 600], ['supply:guard', 'BATTLE', 600], ['supply:gale', 'BATTLE', 600], ['supply:sync', 'BATTLE', 1000],
+      // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the 高級 kinds and the 高資質誘餌, never on the Bits shelf.
+      ['supply:snack-hi', 'RECOVERY', 600], ['supply:growth-hi', 'RANCH', 1200], ['supply:power-hi', 'BATTLE', 900],
+      ['supply:guard-hi', 'BATTLE', 900], ['supply:gale-hi', 'BATTLE', 900], ['supply:sync-hi', 'BATTLE', 1500], ['supply:grade-lure', 'HUNT', 2000]]);
   assert.equal(getSupplement('supply:nope'), null);
 });
 
@@ -69,7 +72,7 @@ test('ranch supplements run on real time: growth for two hours (extended from it
   assert.equal(startRanchSupply(null, 'supply:sleep', now).reason, 'SUPPLY_NO_EFFECT', 'needs the next morning');
   assert.equal(startRanchSupply(null, 'supply:vigor', now).reason, 'SUPPLY_NOT_RANCH');
   assert.equal(ranchSupplyActive(null, 'supply:growth', now), false);
-  assert.equal(SUPPLY_STACK_MAX, 99); assert.equal(SUPPLEMENT_IDS.length, 8);
+  assert.equal(SUPPLY_STACK_MAX, 99); assert.equal(SUPPLEMENT_IDS.length, 15);
 });
 
 // ---- The application ----
@@ -128,7 +131,7 @@ test('a recovery supplement writes the partner and leaves the bag in one save; a
     assert.equal(profileOf(saved())['020'], 45);
     await app.dispose();
     reloaded = make(); await reloaded.continueGame();
-    assert.deepEqual(reloaded.getSuppliesFrame().items.map(item => item.owned), [0, 0, 0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(reloaded.getSuppliesFrame().items.map(item => item.owned), new Array(15).fill(0));
   } finally { await (reloaded ?? app).dispose(); }
 });
 

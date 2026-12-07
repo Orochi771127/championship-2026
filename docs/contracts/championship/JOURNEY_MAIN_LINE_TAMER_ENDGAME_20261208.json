@@ -1,19 +1,46 @@
 {
   "id": "JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208",
-  "classification": "OWNER_APPROVED_ADAPTATION: Batch A of the Owner's 2026-12-08 authorisation (征途架構整合＋馴獸師 Lv.50 滿級結晶與天賦終局循環). A product layout and a product endgame; no original gameplay rule, ROM boundary or battle number changes",
+  "classification": "OWNER_APPROVED_ADAPTATION: Batches A and B of the Owner's 2026-12-08 authorisation (征途架構整合＋馴獸師 Lv.50 滿級結晶與天賦終局循環). A product layout and a product endgame; no original gameplay rule, ROM boundary or battle number changes",
   "authority": {
-    "owner": "Owner construction authorisation 2026-12-08, Batch A only; Batch B (crystal workshop, keystones and nodes) waits for the Owner's acceptance of Batch A",
-    "ownerFollowUp": "2026-12-08 「能不能把天賦跟關卡路線做成類似這樣」: the talent tree becomes one draggable, zoomable web with the partner at its root, and each zone becomes an illustrated map with a dotted route and a pin on the next stage. Layout principles only; every picture is the game's own"
+    "owner": "Owner construction authorisation 2026-12-08 for Batches A and B",
+    "ownerFollowUp": "2026-12-08 「能不能把天賦跟關卡路線做成類似這樣」: the talent tree becomes one draggable, zoomable web with the partner at its root, and each zone becomes an illustrated map with a dotted route and a pin on the next stage. Layout principles only; every picture is the game's own",
+    "ownerHandover": "2026-12-08 「我能不能交給你，舊存檔損壞也沒關係，因為這遊戲還沒有上架，所以現在都還在測試」: Claude accepts Batch A itself, ships it, then builds and ships Batch B; old-save compatibility is no longer a red line"
   },
   "journey": {
-    "tabs": ["ZONES", "TOWER", "FEED"],
+    "tabs": [
+      "ZONES",
+      "TOWER",
+      "FEED"
+    ],
     "home": "ZONES (where the Journey opens and where a hidden tab falls back to)",
-    "retired": ["DUNGEON", "STORY", "CHALLENGE", "PRACTICE"],
+    "retired": [
+      "DUNGEON",
+      "STORY",
+      "CHALLENGE",
+      "PRACTICE"
+    ],
     "qaEscape": "?modes=all draws every retired tab again",
     "zoneChapters": {
-      "1": ["chapter1-first-rift (before 1-1)", "vn1-c1 (after the 1-6 boss)"],
-      "2": ["vn1-c2 (before 2-1)", "side stories vn1-s1, vn1-s2"],
-      "3": ["vn1-c3"], "4": ["vn1-c4"], "5": ["vn1-c5"], "6": ["vn1-c6"]
+      "1": [
+        "chapter1-first-rift (before 1-1)",
+        "vn1-c1 (after the 1-6 boss)"
+      ],
+      "2": [
+        "vn1-c2 (before 2-1)",
+        "side stories vn1-s1, vn1-s2"
+      ],
+      "3": [
+        "vn1-c3"
+      ],
+      "4": [
+        "vn1-c4"
+      ],
+      "5": [
+        "vn1-c5"
+      ],
+      "6": [
+        "vn1-c6"
+      ]
     },
     "locks": "none added: a chapter opens as the story map opens it (storyRiftChapter1Seen and the story:vn1:* reward ledger), a zone opens as the campaign opens it; neither reads the other",
     "playback": "a chapter plays on the ranch (its story stage), then the Journey reopens on the same zone; the rift chart opens from each zone's header and returns the same way when it is closed (its close key then reads MAP_CLOSE_JOURNEY, 返回征途); a ranch that never comes up returns the player after ~9 s",
@@ -30,9 +57,18 @@
     "talentPoints": "min(level, 49) + 2 x title rank (18) + registered (8 or 9) + overdrive (20 at most) = 96 at most; the whole tree costs 125, so a build still chooses",
     "presets": {
       "slots": 3,
-      "opens": ["always", "tamer Lv.50", "overdrive 5"],
+      "opens": [
+        "always",
+        "tamer Lv.50",
+        "overdrive 5"
+      ],
       "switch": "free; the build leaving is kept in its slot and the slot's build becomes the active one",
-      "refusals": ["TALENT_PRESET_LOCKED", "TALENT_PRESET_SAME", "TALENT_PRESET_OVER_POINTS", "TALENT_PRESET_UNKNOWN"],
+      "refusals": [
+        "TALENT_PRESET_LOCKED",
+        "TALENT_PRESET_SAME",
+        "TALENT_PRESET_OVER_POINTS",
+        "TALENT_PRESET_UNKNOWN"
+      ],
       "respec": "unchanged: respecTalents clears the active build only, first free, then 500 crystal points"
     },
     "unchanged": [
@@ -53,6 +89,62 @@
     "tests/championship-journey-main-line-cases.mjs",
     "tests/championship-talent-tree-cases.mjs",
     "tests/championship-core-loop-entries-cases.mjs",
-    "tests/championship-zh-hant-views-cases.mjs"
-  ]
+    "tests/championship-zh-hant-views-cases.mjs",
+    "tests/championship-crystal-workshop-cases.mjs",
+    "tests/championship-tamer-endgame-b-cases.mjs",
+    "tests/championship-supplements-cases.mjs",
+    "tests/championship-tamer-talents-cases.mjs"
+  ],
+  "batchB": {
+    "crystalWorkshop": {
+      "opensAt": "tamer Lv.50 (the Journey's tamer tab, below the builds)",
+      "offers": [
+        {
+          "id": "ticket",
+          "crystals": 15000,
+          "weekly": 3,
+          "gives": "one gacha ticket (the same ticket the gacha gives)"
+        },
+        {
+          "id": "supply",
+          "crystals": 8000,
+          "weekly": 5,
+          "gives": "one 高級 supplement (power-hi, guard-hi, gale-hi, sync-hi, growth-hi, snack-hi) or one blank 拓印卷 SR; one shared count"
+        },
+        {
+          "id": "lure",
+          "crystals": 20000,
+          "weekly": 2,
+          "gives": "one 高資質誘餌 (supply:grade-lure): the next hunt's S/A share +100%"
+        }
+      ],
+      "week": "ISO week of the player's local date; resets on Monday",
+      "never": "no diamonds, no gacha odds, no native individual is touched; the 高級 kinds and the lure are never on the Bits shelf"
+    },
+    "overclockProtocol": {
+      "modes": [
+        "TOWER (Sync Tower floor)",
+        "ZONE (main-line zone stage)",
+        "WORLD (world map trip)"
+      ],
+      "stake": "5,000 crystal points, spent when the run starts (tower: once the match is accepted; zone: as the stage opens; world: as the trip starts)",
+      "enemies": "+40%: the tower foe boost, the zone rivals' rivalBoostPercent, the world map's wild HP and attack",
+      "win": "the stake back twice (10,000) plus the run's own crystals or Bits again; never tickets or diamonds",
+      "loss": "the stake is gone",
+      "daily": "3 runs a local day, every mode together",
+      "memoryOnly": "the armed run is held in memory; a reload forgets it with its stake already spent"
+    },
+    "wired": {
+      "hunter.keenEye": "UR/S/A wild partners glow underfoot in a hunt (gold, amber, silver)",
+      "hunter.chainHunt": "the same species again within 20 s: no rope wear and +5 s; the window refreshes",
+      "breeder.extract": "the fusion panel's 萃取 key: those given up become supplements by grade (C vigor, B snack, A sync, S power/guard/gale by their best stat, UR sync-hi) instead of the base's EXP",
+      "trader.peddler": "three of a basic supplement become its 高級 kind (the bag's 3→1 key)",
+      "hunter.ropeCare": "rope wear -10% a rank (a carried fraction refunds a whole use)",
+      "hunter.swift": "the world-map tamer walks +5% a rank (15% at most, on top of the boons)",
+      "hunter.steady": "a paralysed wild partner stays paralysed +10% longer a rank",
+      "commander.charge": "the burst gauge starts +2 points a rank in modes 0, 1, 2 and 5 (title matches still capped by rank)"
+    },
+    "saveField": "tamerTalents.workshop = { week?, bought?: { ticket?, supply?, lure? }, ocDay?, ocUsed? }; tamerSupplies.lure = the set lure id; new supplement ids in tamerSupplies.owned",
+    "fairness": "link, password and friend battles read no talent and offer no overclock; feedSyncCrystals stays disabled"
+  }
 }

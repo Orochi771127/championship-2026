@@ -1,0 +1,158 @@
+// Crystal Workshop and Overclock Protocol -- OWNER_APPROVED_ADAPTATION 2026-12-08
+// (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208, Batch B1).
+//
+// NOT original behaviour. Past Lv.50 (and past the 超載認證 drain) Sync crystals keep a use:
+//
+//   結晶工坊  weekly exchanges that reset each ISO week (Monday, the player's local date):
+//               轉蛋券 15,000 x3 | 高級補給 or 拓印卷 8,000 x5 (one shared count) | 高資質誘餌 20,000 x2
+//   超頻協議  5,000 crystals switch on a hard, well-paid modifier for ONE run of the Sync Tower, a main-line zone
+//             stage or the world map. The crystals are spent when the run starts, win or lose.
+//
+// Neither touches the gachapon odds, diamonds or a native individual: a ticket is the same ticket the gacha
+// already gives, a scroll the same blank scroll, and a supplement acts only on a battle copy.
+// The workshop record lives inside progression.tamerTalents (normalizeTamerTalents keeps it).
+//
+// Pure: numbers in, numbers out.
+
+import { deepFreeze } from "./championshipContracts.js";
+
+export const WORKSHOP_LEVEL = 50;
+/**
+ * 超頻協議: the stake is spent when the run starts. Enemies are `enemyPercent` stronger (the tower's foe boost, the
+ * zone rivals' boost, the world map's HP and attack). A win pays the stake back twice (`stakeBack`) and the run's own
+ * crystals and Bits `rewardPercent` (never tickets or diamonds). `daily` runs a local day, so it cannot be farmed.
+ */
+export const OVERCLOCK_RULES = deepFreeze({ crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3 });
+export const OVERCLOCK_MODES = Object.freeze(["TOWER", "ZONE", "WORLD"]);
+/** One shared weekly count per offer; `choices` are what one purchase may be. */
+export const WORKSHOP_OFFERS = deepFreeze([
+  { id: "ticket", crystals: 15000, weekly: 3, choices: ["ticket:gacha"] },
+  { id: "supply", crystals: 8000, weekly: 5,
+    choices: ["supply:power-hi", "supply:guard-hi", "supply:gale-hi", "supply:sync-hi", "supply:growth-hi", "supply:snack-hi", "scroll:blank:SR"] },
+  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] }
+]);
+const offerById = new Map(WORKSHOP_OFFERS.map((offer) => [offer.id, offer]));
+export function getWorkshopOffer(id) { return offerById.get(id) ?? null; }
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const WEEK = /^\d{4}-W\d{2}$/;
+const count = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0);
+
+/** The ISO week ("2026-W50") of a local date written YYYY-MM-DD; null for anything else. */
+export function isoWeekOf(day) {
+  const match = typeof day === "string" ? DAY.exec(day) : null;
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
+  const weekday = date.getUTCDay() || 7; // Monday 1 .. Sunday 7
+  date.setUTCDate(date.getUTCDate() + 4 - weekday); // the Thursday of this week names its year
+  const year = date.getUTCFullYear();
+  const week = Math.ceil(((date - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, "0")}`;
+}
+
+/** Whole days left before the next Monday (1..7) for a local date; 0 when the date is not valid. */
+export function workshopDaysLeft(day) {
+  const match = typeof day === "string" ? DAY.exec(day) : null;
+  if (!match) return 0;
+  const weekday = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay() || 7;
+  return 8 - weekday;
+}
+
+/** The saved record, cleaned; null when there is nothing worth keeping (an old save stays as it was). */
+export function normalizeWorkshop(value) {
+  if (!value || typeof value !== "object") return null;
+  const state = {};
+  if (typeof value.week === "string" && WEEK.test(value.week)) {
+    const bought = {};
+    for (const offer of WORKSHOP_OFFERS) {
+      const n = Math.min(offer.weekly, count(value.bought?.[offer.id]));
+      if (n) bought[offer.id] = n;
+    }
+    if (Object.keys(bought).length) Object.assign(state, { week: value.week, bought });
+  }
+  // 超頻協議: the local day and how many runs it has started (OVERCLOCK_RULES.daily a day).
+  const used = Math.min(OVERCLOCK_RULES.daily, count(value.ocUsed));
+  if (used && typeof value.ocDay === "string" && DAY.test(value.ocDay)) Object.assign(state, { ocDay: value.ocDay, ocUsed: used });
+  return Object.keys(state).length ? state : null;
+}
+
+/** How many of `offerId` were bought in `week` (a record from another week counts as none). */
+export function workshopBought(workshop, offerId, week) {
+  const current = normalizeWorkshop(workshop);
+  return current && current.week === week ? current.bought[offerId] ?? 0 : 0;
+}
+
+/** Why `choice` of `offerId` cannot be bought now, or null. */
+export function workshopRefusal({ level = 1, crystals = 0, workshop = null, day = null } = {}, offerId, choice) {
+  if (level < WORKSHOP_LEVEL) return "WORKSHOP_LOCKED";
+  const offer = offerById.get(offerId), week = isoWeekOf(day);
+  if (!offer || !offer.choices.includes(choice) || !week) return "WORKSHOP_UNKNOWN";
+  if (workshopBought(workshop, offerId, week) >= offer.weekly) return "WORKSHOP_SOLD_OUT";
+  if (!Number.isSafeInteger(crystals) || crystals < offer.crystals) return "CRYSTALS_SHORT";
+  return null;
+}
+
+/**
+ * Buy one `choice` of `offerId`: the next workshop record, the crystals spent and what to grant (one item).
+ * The caller pays the grant and writes both in one save.
+ */
+export function buyWorkshopOffer(context, offerId, choice) {
+  const reason = workshopRefusal(context, offerId, choice);
+  if (reason) return { ok: false, reason };
+  const offer = offerById.get(offerId), week = isoWeekOf(context.day);
+  const current = normalizeWorkshop(context.workshop) ?? {};
+  const bought = current.week === week ? { ...current.bought } : {};
+  bought[offerId] = (bought[offerId] ?? 0) + 1;
+  return { ok: true, workshop: { ...current, week, bought }, spent: offer.crystals, grant: { id: choice, quantity: 1 } };
+}
+
+/** Each offer with what is left this week, for the screen. */
+export function workshopFrame({ level = 1, crystals = 0, workshop = null, day = null } = {}) {
+  const week = isoWeekOf(day);
+  return Object.freeze({
+    open: level >= WORKSHOP_LEVEL, week, daysLeft: workshopDaysLeft(day),
+    offers: Object.freeze(WORKSHOP_OFFERS.map((offer) => {
+      const bought = week ? workshopBought(workshop, offer.id, week) : 0;
+      return Object.freeze({ id: offer.id, crystals: offer.crystals, weekly: offer.weekly, left: offer.weekly - bought,
+        choices: offer.choices, affordable: crystals >= offer.crystals });
+    }))
+  });
+}
+
+/** Overclocked runs started on local `day` (a record of another day counts as none). */
+export function overclockUsed(workshop, day) {
+  const current = normalizeWorkshop(workshop);
+  return current?.ocDay === day ? current.ocUsed : 0;
+}
+
+/** Why an overclocked run of `mode` cannot start now, or null. */
+export function overclockRefusal({ level = 1, crystals = 0, workshop = null, day = null } = {}, mode) {
+  if (level < WORKSHOP_LEVEL) return "OVERCLOCK_LOCKED";
+  if (!OVERCLOCK_MODES.includes(mode) || typeof day !== "string" || !DAY.test(day)) return "OVERCLOCK_UNKNOWN";
+  if (overclockUsed(workshop, day) >= OVERCLOCK_RULES.daily) return "OVERCLOCK_DAILY";
+  if (!Number.isSafeInteger(crystals) || crystals < OVERCLOCK_RULES.crystals) return "CRYSTALS_SHORT";
+  return null;
+}
+
+/** Start one overclocked run: the next workshop record and the stake. The caller spends both in one save. */
+export function startOverclock(context, mode) {
+  const reason = overclockRefusal(context, mode);
+  if (reason) return { ok: false, reason };
+  const current = normalizeWorkshop(context.workshop) ?? {};
+  return { ok: true, workshop: { ...current, ocDay: context.day, ocUsed: overclockUsed(current, context.day) + 1 }, spent: OVERCLOCK_RULES.crystals };
+}
+
+/** What an overclocked win pays on top of `crystals` and `bits` the run paid by itself. */
+export function overclockWinPay({ crystals = 0, bits = 0 } = {}) {
+  const extra = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.floor(value * (OVERCLOCK_RULES.rewardPercent - 100) / 100) : 0);
+  return { crystals: OVERCLOCK_RULES.stakeBack + extra(crystals), bits: extra(bits) };
+}
+
+/** The overclock key's frame for one mode. */
+export function overclockFrame(context, mode) {
+  const used = overclockUsed(context?.workshop, context?.day);
+  return Object.freeze({ mode, open: (context?.level ?? 1) >= WORKSHOP_LEVEL, crystals: OVERCLOCK_RULES.crystals,
+    left: Math.max(0, OVERCLOCK_RULES.daily - used), daily: OVERCLOCK_RULES.daily, enemyPercent: OVERCLOCK_RULES.enemyPercent,
+    stakeBack: OVERCLOCK_RULES.stakeBack, rewardPercent: OVERCLOCK_RULES.rewardPercent, reason: overclockRefusal(context ?? {}, mode) });
+}

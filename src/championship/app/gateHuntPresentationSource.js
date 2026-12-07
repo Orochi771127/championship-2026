@@ -346,7 +346,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       huntResult: screen === CHAMPIONSHIP_SCREENS.HUNT_RESULT ? huntResultBlock() : null,
       shop: screen === CHAMPIONSHIP_SCREENS.SHOP ? (() => {
         const shop = app.getShopFrame();
-        return { ...shop, supplements:app.getSuppliesFrame?.()?.items??[], listings: shop.listings.map(row => ({
+        return { ...shop, supplements:(app.getSuppliesFrame?.()?.items??[]).filter(item=>item.shop!==false), listings: shop.listings.map(row => ({
           ...row, displayName: getHuntCatalogItem(row.productItemId)?.displayName ?? row.displayName
         })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}) };
       })() : null,
@@ -719,7 +719,9 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         captureAvailability: runtime.getCaptureAvailability(),
         visibleChunks: projected?.visibleChunks ?? runtime.getVisibleChunks(viewportWidth, viewportHeight),
         player: runtime.getPlayer(),
-        wildCreatures: runtime.getWildCreatures(),
+        // 慧眼 (Batch B): the graded partners carry `keenGrade`, which the renderers show as a gold or silver glow.
+        wildCreatures: ((wilds, keen) => keen?.size ? wilds.map((wild) => keen.has(wild.wildId) ? { ...wild, keenGrade: keen.get(wild.wildId) } : wild)
+          : wilds)(runtime.getWildCreatures(), app.getHuntKeenGrades?.()),
         enclosure: runtime.getEnclosureStroke(),
         tools:runtime.getToolState?.() ?? null,
         objects: world.objects,
