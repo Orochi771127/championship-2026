@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 825,
+    "registeredRuntimeBundles": 826,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8761,6 +8761,17 @@
       "runtimeEligible": true,
       "shippingReady": false,
       "sourceArchiveSha256": "8c59ff8fe5989e877ed337f736ebde9077637e3cc68db590ee3dc4db3ef83b08"
+    },
+    {
+      "assetId": "art:journey:zone-maps:r1",
+      "manifestPath": "assets/production/journey/zone-maps-r1/manifest.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "Crops of the hunt maps' own Blender day renders (art:hunt:three-fallback:20261023) as Journey zone map backdrops"
     }
   ]
 }

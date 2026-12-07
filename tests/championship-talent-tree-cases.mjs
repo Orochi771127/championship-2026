@@ -7,7 +7,8 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {TALENT_NODES, TALENT_KEYSTONES, TALENT_LINES} from '../src/championship/contracts/productTamerTalents.js';
 import {TALENT_ICON_BASE, talentIconSrc, talentIcon} from '../src/championship/presentation/talentIconArt.js';
-import {TALENT_HOLD_MS, talentNodeState} from '../src/championship/app/tamerTalentPanel.js';
+import {TALENT_HOLD_MS, talentNodeState, talentBoardLayout, TALENT_BOARD, TALENT_ZOOM_MIN, TALENT_ZOOM_MAX} from '../src/championship/app/tamerTalentPanel.js';
+import {TALENT_TIER_GATE, TALENT_KEYSTONE_GATE} from '../src/championship/contracts/productTamerTalents.js';
 import {talentText} from '../src/championship/text/tamerTalentText.js';
 
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -74,7 +75,7 @@ test('three layers: a glance of art, a tap that lights, a hold that reads', () =
   assert.match(panel, /key\.addEventListener\("focus", \(\) => read\(node\)\);/, 'the keyboard reads a node by focusing it');
   assert.doesNotMatch(panel, /requestAnimationFrame/);
   const css = source('src/championship/app/styles.css');
-  for (const rule of ['.cm-talents__tree::before {', '.cm-talents__row::before {', '.cm-talents__node[data-state="soon"] > .cm-talent-icon {', '.cm-talents__node[data-lit="now"]::after {',
+  for (const rule of ['.cm-talents__board {', '.cm-talents__links path[data-state="lit"] {', '.cm-talents__node[data-state="soon"] > .cm-talent-icon {', '.cm-talents__node[data-lit="now"]::after {',
     '@keyframes cm-talent-ready', '.cm-talents__reading {', '.cm-talents__gate-fill {', '-webkit-touch-callout: none;',
     ':root[data-motion="reduced"] :is(.cm-talents__node > .cm-talent-icon, .cm-talents__node::after, .cm-talents__orb) { animation: none; }']) assert.ok(css.includes(rule), rule);
   // what loops is a glow, never a move: a node a player presses does not travel under the finger
@@ -89,4 +90,45 @@ test('the only new words are a hint, a choice mark and the gate label, in five l
   }
   assert.ok([...talentText('hint', null, 'zh-Hant')].length <= 12);
   assert.equal(talentText('either', null, 'zh-Hant'), '二選一');
+});
+
+// JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Owner 2026-12-08, 「能不能把天賦跟關卡路線做成類似這樣」): the four lines are one
+// web with the partner at its root. A dragged, pinched, zoomed board; the layout itself is a pure function of the lines.
+test('the web: every node has its own place, none overlap, the four branches never cross, all inside the board', () => {
+  const lines = TALENT_LINES.map(line => ({ line, keystoneGate: TALENT_KEYSTONE_GATE,
+    nodes: TALENT_NODES.filter(node => node.line === line).map(node => ({ id: node.id, tier: node.tier, gate: TALENT_TIER_GATE[node.tier] })),
+    keystones: TALENT_KEYSTONES.filter(key => key.line === line).map(key => ({ id: key.id })) }));
+  const layout = talentBoardLayout(lines);
+  const ids = [...TALENT_NODES.map(node => node.id), ...TALENT_KEYSTONES.map(key => key.id)];
+  assert.deepEqual(Object.keys(layout.nodes).sort(), [...ids].sort(), 'every talent and keystone is on the web once');
+  const r = TALENT_BOARD.node / 2;
+  const marks = [...Object.entries(layout.nodes).map(([id, p]) => ({ id, ...p, r })), { id: 'root', ...layout.root, r: 50 },
+    ...Object.entries(layout.hubs).map(([line, p]) => ({ id: `hub:${line}`, ...p, r: 29 })), ...layout.gates.map(gate => ({ ...gate, r: 14 }))];
+  for (const [i, a] of marks.entries()) {
+    assert.ok(a.x - a.r >= 0 && a.x + a.r <= layout.width && a.y - a.r >= 0 && a.y + a.r <= layout.height, `${a.id} inside the board`);
+    for (const b of marks.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r + 8, `${a.id} clear of ${b.id}`);
+  }
+  const span = line => { const xs = Object.values(layout.nodes).filter(p => p.line === line).map(p => p.x); return [Math.min(...xs), Math.max(...xs)]; };
+  for (const [left, right] of TALENT_LINES.slice(1).map((line, i) => [TALENT_LINES[i], line])) assert.ok(span(left)[1] + TALENT_BOARD.node < span(right)[0], `${left} and ${right} do not cross`);
+  // each branch climbs: tier 1 nearest the root, the keystones at the tip, a gate between each step
+  for (const line of TALENT_LINES) {
+    const y = tier => Math.max(...TALENT_NODES.filter(node => node.line === line && node.tier === tier).map(node => layout.nodes[node.id].y));
+    const tip = Math.max(...TALENT_KEYSTONES.filter(key => key.line === line).map(key => layout.nodes[key.id].y));
+    assert.ok(layout.root.y > layout.hubs[line].y && layout.hubs[line].y > y(1) && y(1) > y(2) && y(2) > y(3) && y(3) > tip, line);
+    assert.deepEqual(layout.gates.filter(gate => gate.line === line).map(gate => gate.need), [TALENT_TIER_GATE[2], TALENT_TIER_GATE[3], TALENT_KEYSTONE_GATE]);
+  }
+  // every link joins two marks that exist, and the root reaches all four hubs
+  const known = new Set(['root', ...Object.keys(layout.hubs).map(line => `hub:${line}`), ...ids, ...layout.gates.map(gate => gate.id)]);
+  for (const link of layout.links) assert.ok(known.has(link.from) && known.has(link.to), `${link.from} -> ${link.to}`);
+  assert.deepEqual(layout.links.filter(link => link.from === 'root').map(link => link.to), TALENT_LINES.map(line => `hub:${line}`));
+  assert.ok(TALENT_ZOOM_MIN < 1 && TALENT_ZOOM_MAX > 1);
+});
+
+test('the web moves under a finger only on its own board: pointer drag and pinch, never the page', () => {
+  const panel = source('src/championship/app/tamerTalentPanel.js'), css = source('src/championship/app/styles.css');
+  assert.match(panel, /if \(dragged\) \{ dragged = false; return; \} \/\/ the end of a drag across the web is not a tap/);
+  assert.match(panel, /board\.addEventListener\("wheel", \(event\) => \{/);
+  assert.match(/\.cm-talents__board \{[^}]*\}/.exec(css)[0], /touch-action: none;/);
+  assert.match(css, /\.cm-talents__zoom-key \{ width: 44px; height: 44px;/);
+  for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) for (const key of ['board', 'zoom.in', 'zoom.out']) assert.ok(talentText(key, null, locale).length > 0, `${locale} ${key}`);
 });

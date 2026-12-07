@@ -7,9 +7,10 @@ import { RETIRED_JOURNEY_TABS, retiredJourneyTabs, journeyTabShown } from "../sr
 
 const source = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("three Journey tabs are off the row; the tower, the feed, the zones and the story stay", () => {
-  assert.deepEqual([...RETIRED_JOURNEY_TABS], ["DUNGEON", "CHALLENGE", "PRACTICE"]);
-  for (const id of ["TOWER", "FEED", "ZONES", "STORY"]) assert.equal(journeyTabShown(id), true, id);
+// JOURNEY_MAIN_LINE_20261208 (Owner 2026-12-08): the story joins the zones' routes, so its own tab leaves the row too.
+test("four Journey tabs are off the row; the zones, the tower and the tamer stay", () => {
+  assert.deepEqual([...RETIRED_JOURNEY_TABS], ["DUNGEON", "STORY", "CHALLENGE", "PRACTICE"]);
+  for (const id of ["TOWER", "FEED", "ZONES"]) assert.equal(journeyTabShown(id), true, id);
   for (const id of RETIRED_JOURNEY_TABS) assert.equal(journeyTabShown(id), false, id);
 });
 
@@ -29,7 +30,7 @@ test("?modes=all shows every tab again; any other address keeps them off", () =>
 test("the Journey row, the dungeon pillar and the partner card's practice shortcut all read the same list", () => {
   const journey = source("src/championship/app/journeyScreen.js");
   assert.match(journey, /entries\.filter\(\(\[id\]\) => tabShown\(id\)\)/);
-  assert.match(journey, /if \(!tabShown\(tab\)\) tab = "TOWER";/);
+  assert.match(journey, /if \(!tabShown\(tab\)\) tab = JOURNEY_HOME_TAB;/);
   assert.match(journey, /journeyTabShown\(id, \{ retired: retiredTabs, openRuns: openRunTabs\(\) \}\)/);
   const main = source("src/championship/app/main.js");
   assert.match(main, /retiredJourneyTabs\(globalThis\.location\?\.search \?\? ''\)\.includes\('DUNGEON'\) \? \{\} : \{\s*dungeonTitle:/);

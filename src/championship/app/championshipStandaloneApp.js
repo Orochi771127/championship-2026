@@ -44,7 +44,9 @@ import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FOD
 import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
-  TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX}
+  TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX,
+  feedTamerOverdrive,tamerOverdriveToMax,tamerOverdriveRequired,TAMER_OVERDRIVE_MAX,TALENT_PRESET_SLOTS,talentPresetLock,talentPresetRefusal,
+  switchTalentPreset,talentPresetBuild,talentBuildLine,activeTalentPreset}
   from '../contracts/productTamerTalents.js';
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
@@ -1508,7 +1510,7 @@ export function createChampionshipStandaloneApp({
   /** Points to spend: worked out, never stored. The friends playtest opens the whole tree. */
   function talentPointsNow(){
     return playtestPolicy?.enabled===true?TALENT_TREE_POINTS
-      :tamerTalentPoints({level:talentState().level,rank:tamerRankValue,registered:registeredSpeciesValue.length});
+      :tamerTalentPoints({level:talentState().level,rank:tamerRankValue,registered:registeredSpeciesValue.length,overdrive:talentState().overdriveLevel??0});
   }
   /** A talent's summed effect, 0 with nothing learned. Password, link and online battles never read it. */
   function talent(key,state=tamerTalents){return state?talentValue(state,key):0;}
@@ -5505,20 +5507,24 @@ export function createChampionshipStandaloneApp({
      * comes from fusing its own kind and from battles; the crystals raise the tamer (feedTamerCrystals).
      */
     feedSyncCrystals(){return Object.freeze({ok:false,reason:'CRYSTALS_FEED_TAMER'});},
-    /** Pour crystals into the tamer: one crystal, one tamer EXP, in one save; nothing is spent past Lv.50. */
+    /**
+     * Pour crystals into the tamer: one crystal, one tamer EXP, in one save. At Lv.50 they pour into the 超載認證
+     * instead (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208); nothing is spent past overdrive 20.
+     */
     feedTamerCrystals(amount){
       requireSession();
       if(tutorialBaseline)return Object.freeze({ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'});
       const sync=normalizeSyncLevels(syncState());
-      if(tamerExpToMax(talentState())<=0)return Object.freeze({ok:false,reason:'TAMER_LEVEL_MAX'});
-      const fed=feedTamerCrystals(talentState(),sync.crystals,amount);
+      const overdrive=tamerExpToMax(talentState())<=0;
+      if(overdrive&&tamerOverdriveToMax(talentState())<=0)return Object.freeze({ok:false,reason:'TAMER_OVERDRIVE_MAX'});
+      const fed=overdrive?feedTamerOverdrive(talentState(),sync.crystals,amount):feedTamerCrystals(talentState(),sync.crystals,amount);
       if(!fed)return Object.freeze({ok:false,reason:'NO_CRYSTALS'});
       const candidateSync={...sync,crystals:sync.crystals-fed.spent};
       const status=savePort.save({...liveSaveRequest(revision+1),tamerTalents:fed.state,syncLevels:candidateSync});
       if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
-      tamerTalents=fed.state;syncLevels=candidateSync;lastTamerGain=fed.gain;revision+=1;
+      tamerTalents=fed.state;syncLevels=candidateSync;if(!overdrive)lastTamerGain=fed.gain;revision+=1;
       applyProgression();publishRaising();publishScreens();
-      return Object.freeze({ok:true,spent:fed.spent,gain:fed.gain,crystals:candidateSync.crystals});
+      return Object.freeze({ok:true,spent:fed.spent,gain:fed.gain,crystals:candidateSync.crystals,...(overdrive?{overdrive:true}:{})});
     },
     // ---- Supplements (SUPPLEMENTS_20261118) ----
     /** The supplement shelf and bag: price, how many are owned and which ranch supplements are running. */
@@ -5599,6 +5605,15 @@ export function createChampionshipStandaloneApp({
       return Object.freeze({level:state.level,exp:state.exp,next:state.level>=TAMER_LEVEL_MAX?0:tamerExpRequired(state.level),levelMax:TAMER_LEVEL_MAX,
         points,spent,free:Math.max(0,points-spent),respecCost:talentRespecCost(state),crystals:normalizeSyncLevels(syncLevels).crystals,
         lastGain:lastTamerGain,
+        // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the 超載認證 past Lv.50 and the three talent builds.
+        overdrive:Object.freeze({level:state.overdriveLevel??0,exp:state.overdriveExp??0,max:TAMER_OVERDRIVE_MAX,
+          next:state.level>=TAMER_LEVEL_MAX&&(state.overdriveLevel??0)<TAMER_OVERDRIVE_MAX?tamerOverdriveRequired(state.overdriveLevel??0):0,
+          open:state.level>=TAMER_LEVEL_MAX}),
+        presets:Object.freeze({active:activeTalentPreset(state),slots:Object.freeze(Array.from({length:TALENT_PRESET_SLOTS},(_,slot)=>{
+          const build=talentPresetBuild(state,slot);
+          return Object.freeze({slot,active:slot===activeTalentPreset(state),lock:talentPresetLock(state,slot),
+            spent:talentSpent({...state,...build}),line:talentBuildLine(state,build),refusal:talentPresetRefusal(state,slot,points)});
+        }))}),
         // R1b: the rank the shop and the gates open at, and the next level that opens one more (null at the top).
         unlock:(()=>{const rank=unlockRank(),next=rank<TAMER_LEVEL_RANK_MAX?rank+1:null;
           return Object.freeze({rank,titleRank:tamerRankValue,levelRank:tamerLevelRank(state.level),nextRank:next,nextLevel:next===null?null:tamerLevelForRank(next)});})(),
@@ -5621,6 +5636,18 @@ export function createChampionshipStandaloneApp({
       if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
       tamerTalents=next;revision+=1;applyProgression();publishRaising();publishScreens(); // 殺價 reaches the shop at once
       return Object.freeze({ok:true,id});
+    },
+    /** Put the talent build in use away and take out another slot's: free, in one save (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208). */
+    switchTamerTalentPreset(slot){
+      requireSession();
+      if(tutorialBaseline)return Object.freeze({ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'});
+      const state=talentState(),points=talentPointsNow(),refusal=talentPresetRefusal(state,slot,points);
+      if(refusal)return Object.freeze({ok:false,reason:refusal});
+      const next=switchTalentPreset(state,slot,points);
+      const status=savePort.save({...liveSaveRequest(revision+1),tamerTalents:next});
+      if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
+      tamerTalents=next;revision+=1;applyProgression();publishRaising();publishScreens();
+      return Object.freeze({ok:true,slot});
     },
     /** Every point back, keystones included: the first is free, then 500 crystals. */
     respecTamerTalents(){

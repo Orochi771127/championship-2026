@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "kind": "MAP_ART_CROP_V1",
+  "assetId": "art:journey:zone-maps:r1",
+  "family": "JOURNEY",
+  "authority": "JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Owner 2026-12-08: stage route as an illustrated map)",
+  "sourceAssetId": "art:hunt:three-fallback:20261023",
+  "method": "Crop and Lanczos downscale of the hunt maps' own Blender top-down day renders; no repaint, no new drawing.",
+  "rightsStatus": "ORIGINAL_CREATED",
+  "memoryPolicy": "ONE_ZONE_LOADED_AT_A_TIME",
+  "gameplayBinding": "NONE_DECORATIVE_BACKDROP",
+  "frames": [
+    {
+      "zone": 1,
+      "src": "assets/production/journey/zone-maps-r1/zone1.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "5b9e6bf761f64c2ecd6f9242d498b073b1660381cf74c85ceaf7385cc1445ed5",
+      "bytes": 55160,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm04-day.webp",
+        "sha256": "e906bf3ab728de0e4418fde50ddc3913bfeeb468ee796a80f60d9b47c5230568",
+        "crop": {
+          "x": 480,
+          "y": 0,
+          "width": 1920,
+          "height": 2880
+        },
+        "content": "forest glades"
+      }
+    },
+    {
+      "zone": 2,
+      "src": "assets/production/journey/zone-maps-r1/zone2.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "7f08008c61b92ac6d54d186c9303d04167f88f944c293633511f8b4026c670d9",
+      "bytes": 30540,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm06-day.webp",
+        "sha256": "dddb73b6fb35c160320f50cc02a0011c090f6ac20e6bc604fed1db6d700d6b75",
+        "crop": {
+          "x": 0,
+          "y": 480,
+          "width": 1600,
+          "height": 2400
+        },
+        "content": "beach bay, lower left"
+      }
+    },
+    {
+      "zone": 3,
+      "src": "assets/production/journey/zone-maps-r1/zone3.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "3b7da228aff011cd2eefb0b318902a3ab71fab0367df1c4be668beec6d9f56a9",
+      "bytes": 83574,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm15-day.webp",
+        "sha256": "a7f0985eed2141cc8d4b62d547649ffb3fa14fd11263ff27bcdce5978f52121e",
+        "crop": {
+          "x": 720,
+          "y": 0,
+          "width": 1920,
+          "height": 2880
+        },
+        "content": "lava river"
+      }
+    },
+    {
+      "zone": 4,
+      "src": "assets/production/journey/zone-maps-r1/zone4.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "d485fab4f30f07447e054318d81792fba8acd41d8ca0ec47556f2b387f91cb05",
+      "bytes": 38648,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm13-day.webp",
+        "sha256": "5af493ad64f6c26df811498dd9b6e3d44184a332d297d35122149d24c0b4aaaf",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 2880
+        },
+        "content": "frozen lake"
+      }
+    },
+    {
+      "zone": 5,
+      "src": "assets/production/journey/zone-maps-r1/zone5.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "4acd17a26352d47d31c59bb943914e2cedde004a37d0d74b7d82c2a6624fd861",
+      "bytes": 39358,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm17-day.webp",
+        "sha256": "7d9fdacac204115f841d3ca7ae9703d9920c86a3353f8b696a893c0963dc6ef8",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 2880
+        },
+        "content": "desert oasis"
+      }
+    },
+    {
+      "zone": 6,
+      "src": "assets/production/journey/zone-maps-r1/zone6.webp",
+      "width": 600,
+      "height": 900,
+      "sha256": "178072152fa735fbaece3d321a184172e173747ec4f2d4d8a65c518f0acb0504",
+      "bytes": 31780,
+      "source": {
+        "src": "assets/production/hunt/three-fallback-20261023/hm14-day.webp",
+        "sha256": "7fd73d53841e0576f3bd9eb4c2f9a97b0fdffd3f1a74c0f8bcffc8130bf9e14a",
+        "crop": {
+          "x": 480,
+          "y": 0,
+          "width": 1920,
+          "height": 2880
+        },
+        "content": "stone court cliffs"
+      }
+    }
+  ]
+}

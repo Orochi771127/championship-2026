@@ -77,14 +77,28 @@ test('app: crystals go to the tamer in one save, raise the points to spend, and 
   } finally { await app.dispose(); }
 });
 
-test('app: a partner no longer takes crystals, and a tamer at Lv.50 keeps them', async () => {
+test('app: a partner no longer takes crystals, and a tamer at Lv.50 pours them into the overdrive', async () => {
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: Lv.50 no longer keeps the crystals; they raise the 超載認證.
   const {app, saved} = await feedApp({version: 1, level: TAMER_LEVEL_MAX, exp: 0, nodes: {}, keystones: {}, respecs: 0}, 900);
   try {
     assert.deepEqual(app.feedSyncCrystals(PARTNER, 100), {ok: false, reason: 'CRYSTALS_FEED_TAMER'});
     assert.equal(app.getSyncLevel(PARTNER).level, 1);
-    assert.equal(app.feedTamerCrystals(100).reason, 'TAMER_LEVEL_MAX');
+    const fed = app.feedTamerCrystals(100);
+    assert.deepEqual([fed.ok, fed.overdrive, fed.spent, fed.crystals], [true, true, 100, 800]);
+    assert.deepEqual([app.getTamerTalentFrame().overdrive.level, app.getTamerTalentFrame().overdrive.exp], [0, 100]);
+    assert.equal(app.getJourneyFrame().crystals, 800);
+    assert.deepEqual([saved().progression.syncLevels.crystals, saved().progression.tamerTalents.overdriveExp], [800, 100]);
+  } finally { await app.dispose(); }
+});
+
+test('app: a tamer at overdrive 20 keeps the crystals', async () => {
+  const {app, saved} = await feedApp({version: 1, level: TAMER_LEVEL_MAX, exp: 0, nodes: {}, keystones: {}, respecs: 0, overdriveLevel: 20}, 900);
+  try {
+    assert.equal(app.feedTamerCrystals(100).reason, 'TAMER_OVERDRIVE_MAX');
     assert.equal(app.getJourneyFrame().crystals, 900);
-    assert.equal(saved().progression.syncLevels.crystals, 900);
+    const frame = app.getTamerTalentFrame();
+    assert.deepEqual([frame.overdrive.level, frame.overdrive.next], [20, 0]);
+    assert.equal(frame.points, 95, 'the full QA save: 49 + 18 (rank 9) + 8 (Dex) + 20 (overdrive)');
   } finally { await app.dispose(); }
 });
 

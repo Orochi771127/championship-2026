@@ -73,12 +73,12 @@ export const BATTLE_MENU_LABELS_JA = Object.freeze({
 });
 
 export const BATTLE_FACE_TAGLINES_JA = Object.freeze({
-  HUB_JOURNEY: "ストーリー・チャレンジ・塔",
+  HUB_JOURNEY: "主線・塔・テイマー",
   HUB_TOURNAMENT: "称号戦・大会",
   HUB_LINK: "ルーム同期・防衛隊チャレンジ",
   HUB_WORLD: "野外サバイバル・撤退",
   WORLD_MAP: "野外サバイバル・撤退",
-  JOURNEY: "ストーリー・チャレンジ・塔・巡航",
+  JOURNEY: "主線・シンクロの塔・テイマー",
   CHAMPIONSHIP: "連戦カップでメダル獲得",
   TITLE_MATCH: "日程の大会で称号を獲得",
   FREE_BATTLE: "好きな相手と自由に対戦",

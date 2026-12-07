@@ -33,7 +33,13 @@ const COUNT_MAX = 1e9;
 // practice series leave the Journey row. Their rules, saves and tests stay as they were. A run that is still open
 // keeps its tab until the player finishes it, so nothing a player holds is settled for them. `?modes=all` shows
 // every tab again (QA and a quick way back).
-export const RETIRED_JOURNEY_TABS = Object.freeze(["DUNGEON", "CHALLENGE", "PRACTICE"]);
+// JOURNEY_MAIN_LINE_20261208 (Owner authorisation 2026-12-08): the story tab leaves the row too. Its chapters ride
+// on the main-line zone maps (data/journeyZoneRoutes.js) and the rift chart opens from there.
+export const RETIRED_JOURNEY_TABS = Object.freeze(["DUNGEON", "STORY", "CHALLENGE", "PRACTICE"]);
+/** The Journey row as the player sees it, in order: the main line first. */
+export const JOURNEY_TABS = Object.freeze(["ZONES", "TOWER", "FEED"]);
+/** Where a Journey opens and where a hidden tab falls back to. */
+export const JOURNEY_HOME_TAB = "ZONES";
 /** The tabs off the row for this page address. */
 export function retiredJourneyTabs(search = "") {
   try { if (new URLSearchParams(String(search ?? "")).get("modes") === "all") return Object.freeze([]); } catch { /* not a query string */ }

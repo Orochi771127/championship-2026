@@ -79,7 +79,7 @@ const NAVI_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l
 export function createStoryChapterMap({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false,
   nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
-  onPlay = async () => null, onClose = () => {}
+  onPlay = async () => null, onClose = () => {}, closeKey = "MAP_CLOSE"
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
   const vt = (key, params) => storyVnText(key, locale, { partner: partner.name, ...params }) ?? key;
@@ -105,7 +105,7 @@ export function createStoryChapterMap({
   const subtitle = doc.createElement("p"); subtitle.className = "cm-story-map__subtitle"; subtitle.textContent = t("MAP_SUBTITLE");
   const progress = doc.createElement("p"); progress.className = "cm-story-map__progress";
   const close = doc.createElement("button"); close.type = "button"; close.className = "cm-story-map__close"; close.dataset.storyMapAction = "close";
-  close.textContent = t("MAP_CLOSE"); close.dataset.sfx = "back";
+  close.textContent = t(closeKey === "MAP_CLOSE_JOURNEY" ? "MAP_CLOSE_JOURNEY" : "MAP_CLOSE"); close.dataset.sfx = "back";
   const copy = doc.createElement("div"); copy.className = "cm-story-map__head-copy"; copy.append(kicker, title, subtitle);
   head.append(copy, progress, close);
 

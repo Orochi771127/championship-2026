@@ -1,0 +1,58 @@
+{
+  "id": "JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208",
+  "classification": "OWNER_APPROVED_ADAPTATION: Batch A of the Owner's 2026-12-08 authorisation (征途架構整合＋馴獸師 Lv.50 滿級結晶與天賦終局循環). A product layout and a product endgame; no original gameplay rule, ROM boundary or battle number changes",
+  "authority": {
+    "owner": "Owner construction authorisation 2026-12-08, Batch A only; Batch B (crystal workshop, keystones and nodes) waits for the Owner's acceptance of Batch A",
+    "ownerFollowUp": "2026-12-08 「能不能把天賦跟關卡路線做成類似這樣」: the talent tree becomes one draggable, zoomable web with the partner at its root, and each zone becomes an illustrated map with a dotted route and a pin on the next stage. Layout principles only; every picture is the game's own"
+  },
+  "journey": {
+    "tabs": ["ZONES", "TOWER", "FEED"],
+    "home": "ZONES (where the Journey opens and where a hidden tab falls back to)",
+    "retired": ["DUNGEON", "STORY", "CHALLENGE", "PRACTICE"],
+    "qaEscape": "?modes=all draws every retired tab again",
+    "zoneChapters": {
+      "1": ["chapter1-first-rift (before 1-1)", "vn1-c1 (after the 1-6 boss)"],
+      "2": ["vn1-c2 (before 2-1)", "side stories vn1-s1, vn1-s2"],
+      "3": ["vn1-c3"], "4": ["vn1-c4"], "5": ["vn1-c5"], "6": ["vn1-c6"]
+    },
+    "locks": "none added: a chapter opens as the story map opens it (storyRiftChapter1Seen and the story:vn1:* reward ledger), a zone opens as the campaign opens it; neither reads the other",
+    "playback": "a chapter plays on the ranch (its story stage), then the Journey reopens on the same zone; the rift chart opens from each zone's header and returns the same way when it is closed (its close key then reads MAP_CLOSE_JOURNEY, 返回征途); a ranch that never comes up returns the player after ~9 s",
+    "mapArt": "assets/production/journey/zone-maps-r1: crops of the hunt maps' own Blender day renders (art:hunt:three-fallback:20261023), one loaded at a time; on a short landscape screen the map turns on its side and the route is drawn 20% toward the middle so a top or bottom stage keeps its stars and the pin inside the frame"
+  },
+  "tamerEndgame": {
+    "overdrive": {
+      "opensAt": "tamer Lv.50",
+      "levels": "overdriveLevel 0..20",
+      "costToNext": "15000 + 5000 x overdriveLevel crystal points (15,000 for the first, 110,000 for the twentieth, 1,250,000 in all)",
+      "pour": "the Journey's tamer pour key at Lv.50 pours into the overdrive; a pour never spends past OD20",
+      "reward": "+1 talent point per overdrive level"
+    },
+    "talentPoints": "min(level, 49) + 2 x title rank (18) + registered (8 or 9) + overdrive (20 at most) = 96 at most; the whole tree costs 125, so a build still chooses",
+    "presets": {
+      "slots": 3,
+      "opens": ["always", "tamer Lv.50", "overdrive 5"],
+      "switch": "free; the build leaving is kept in its slot and the slot's build becomes the active one",
+      "refusals": ["TALENT_PRESET_LOCKED", "TALENT_PRESET_SAME", "TALENT_PRESET_OVER_POINTS", "TALENT_PRESET_UNKNOWN"],
+      "respec": "unchanged: respecTalents clears the active build only, first free, then 500 crystal points"
+    },
+    "unchanged": [
+      "feedSyncCrystals stays disabled (Owner 2026-11-18 R1): crystals never pour into a partner's level",
+      "every reader of the build (talentValue, hasKeystone, battleTalents, commanderCappedTalents) reads the active nodes and keystones as before",
+      "commanderCappedTalents still caps the commander line by title rank, overdrive points included",
+      "online, password and link battles read no talent and no overdrive (the commander is read for modes 0, 1, 2 and 5 only)"
+    ]
+  },
+  "saveField": {
+    "path": "tamerTalents = { version: 1, level, exp, nodes, keystones, respecs, overdriveLevel?: 1..20, overdriveExp?: >0, activePreset?: 1..2, presets?: [null | {name?, nodes, keystones}] x 3 }",
+    "migration": "none: the new fields are written only when they differ from their default, so a save without them loads and writes back unchanged; version stays 1; an overdrive below Lv.50 and a preset in a slot that is not open are cleaned on load",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js is not edited: it already passes tamerTalents through normalizeTamerTalents"
+  },
+  "tests": [
+    "tests/championship-tamer-overdrive-cases.mjs",
+    "tests/championship-crystals-feed-tamer-cases.mjs",
+    "tests/championship-journey-main-line-cases.mjs",
+    "tests/championship-talent-tree-cases.mjs",
+    "tests/championship-core-loop-entries-cases.mjs",
+    "tests/championship-zh-hant-views-cases.mjs"
+  ]
+}

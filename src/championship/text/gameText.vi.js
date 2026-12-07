@@ -73,12 +73,12 @@ export const BATTLE_MENU_LABELS_VI = Object.freeze({
 });
 
 export const BATTLE_FACE_TAGLINES_VI = Object.freeze({
-  HUB_JOURNEY: "Cốt truyện · Thử thách · Tháp",
+  HUB_JOURNEY: "Tuyến chính · Tháp · Tamer",
   HUB_TOURNAMENT: "Trận danh hiệu · cúp",
   HUB_LINK: "Phòng đồng bộ · Thách đội thủ",
   HUB_WORLD: "Sinh tồn hoang dã · Rút lui",
   WORLD_MAP: "Sinh tồn hoang dã · Rút lui",
-  JOURNEY: "Cốt truyện, Thử thách, Tháp, Tuần tra",
+  JOURNEY: "Tuyến chính, Tháp, Tamer",
   CHAMPIONSHIP: "Cúp nhiều vòng, giành huy chương",
   TITLE_MATCH: "Giải theo lịch, giành danh hiệu",
   FREE_BATTLE: "Tự chọn đối thủ để đấu",

@@ -86,12 +86,12 @@ export const BATTLE_MENU_LABELS_EN = Object.freeze({
 });
 
 export const BATTLE_FACE_TAGLINES_EN = Object.freeze({
-  HUB_JOURNEY: "Story, Challenge & Sync Tower",
+  HUB_JOURNEY: "Main line, Sync Tower & Tamer",
   HUB_TOURNAMENT: "Title matches and cups",
   HUB_LINK: "Room Auto-Battle & Defense Teams",
   HUB_WORLD: "Wilds · Survive & Extract",
   WORLD_MAP: "Wilds · Survive & Extract",
-  JOURNEY: "Story, Challenge, Tower & Patrol",
+  JOURNEY: "Main line, Tower & Tamer",
   CHAMPIONSHIP: "Multi-round cups for medals",
   TITLE_MATCH: "Calendar fixtures for titles",
   FREE_BATTLE: "Pick any rival and fight",

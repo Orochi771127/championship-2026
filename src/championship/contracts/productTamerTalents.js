@@ -4,9 +4,14 @@
 // NOT original behaviour. The original tamer has only the title rank. The product adds a tamer level 1..50 with
 // its own EXP, and a tree of four lines (hunter, breeder, commander, trader). Points are WORKED OUT, never stored:
 //
-//   points = (level - 1) + 2 x title rank + floor(registered species / 25)        (about 76 at the top)
+//   points = (level - 1) + 2 x title rank + floor(registered species / 25) + overdrive   (about 76, 96 with overdrive)
 //
-// and the save keeps only where they were spent. A whole tree costs 124, so a tamer has to choose.
+// and the save keeps only where they were spent. A whole tree costs 125, so a tamer has to choose.
+//
+// JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Owner authorisation 2026-12-08): past Lv.50 crystals pour into the
+// 超載認證 (overdrive, 0..20, each level one more point) and a tamer keeps three talent builds (presets). The build
+// in use is always the top-level nodes/keystones, so every reader (talentValue, hasKeystone, the commander cap)
+// is unchanged; the other builds wait in `presets`. New fields are written only when they are not the default.
 // Each line has three tiers of three nodes (a rank costs one point; tiers open at 6 and 14 points spent in the
 // line) and two keystones of which one may be taken (4 points, at 22 points in the line).
 //
@@ -139,6 +144,36 @@ export function talentOpen(id) {
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? Math.min(value, COUNT_MAX) : 0);
 const level = (value) => (Number.isSafeInteger(value) ? Math.max(1, Math.min(TAMER_LEVEL_MAX, value)) : 1);
 
+// ---- 超載認證 and talent presets (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) ----
+export const TAMER_OVERDRIVE_MAX = 20;
+export const TAMER_OVERDRIVE_BASE = 15000;
+export const TAMER_OVERDRIVE_STEP = 5000;
+export const TALENT_PRESET_SLOTS = 3;
+export const TALENT_PRESET_NAME_MAX = 24;
+/** What opens a preset slot: the first always, the second at Lv.50, the third at overdrive 5. */
+export const TALENT_PRESET_GATE = deepFreeze([null, "LV50", "OD5"]);
+export const TALENT_PRESET_OVERDRIVE_GATE = 5;
+/** Crystals that raise the overdrive from `overdrive` to `overdrive + 1`: 15,000 + 5,000 per level (110,000 for the last). */
+export function tamerOverdriveRequired(overdrive) {
+  const od = Number.isFinite(overdrive) ? Math.max(0, Math.min(TAMER_OVERDRIVE_MAX - 1, Math.floor(overdrive))) : 0;
+  return TAMER_OVERDRIVE_BASE + TAMER_OVERDRIVE_STEP * od;
+}
+const overdriveLevel = (value) => Math.min(TAMER_OVERDRIVE_MAX, count(value));
+/** The nodes and the keystones of one build, cleaned the same way as the build in use. */
+function cleanBuild(value) {
+  const nodes = {}, keystones = {};
+  for (const entry of TALENT_NODES) {
+    const rank = value?.nodes?.[entry.id];
+    if (Number.isSafeInteger(rank) && rank > 0) nodes[entry.id] = Math.min(entry.max, rank);
+  }
+  for (const line of TALENT_LINES) {
+    const chosen = keystoneById.get(value?.keystones?.[line]);
+    if (chosen && chosen.line === line) keystones[line] = chosen.id;
+  }
+  return { nodes, keystones };
+}
+function presetName(value) { return typeof value?.name === "string" ? value.name.slice(0, TALENT_PRESET_NAME_MAX) : ""; }
+
 export function createTamerTalentState() {
   return { version: 1, level: 1, exp: 0, nodes: {}, keystones: {}, respecs: 0 };
 }
@@ -154,19 +189,37 @@ export function normalizeTamerTalents(value) {
   const base = createTamerTalentState();
   if (!value || typeof value !== "object" || value.version !== 1) return base;
   const lv = level(value.level);
+  const build = cleanBuild(value);
   const state = { version: 1, level: lv, exp: lv >= TAMER_LEVEL_MAX ? 0 : Math.min(count(value.exp), tamerExpRequired(lv) - 1),
-    nodes: {}, keystones: {}, respecs: count(value.respecs) };
-  for (const entry of TALENT_NODES) {
-    const rank = value.nodes?.[entry.id];
-    if (Number.isSafeInteger(rank) && rank > 0) state.nodes[entry.id] = Math.min(entry.max, rank);
-  }
-  for (const line of TALENT_LINES) {
-    const chosen = keystoneById.get(value.keystones?.[line]);
-    if (chosen && chosen.line === line) state.keystones[line] = chosen.id;
-  }
+    nodes: build.nodes, keystones: build.keystones, respecs: count(value.respecs) };
   const daily = normalizeDaily(value.daily);
   if (daily) state.daily = daily;
+  // 超載認證 exists only at Lv.50; an old save (no fields) stays exactly as it was.
+  const od = lv >= TAMER_LEVEL_MAX ? overdriveLevel(value.overdriveLevel) : 0;
+  const odExp = lv >= TAMER_LEVEL_MAX && od < TAMER_OVERDRIVE_MAX ? Math.min(count(value.overdriveExp), tamerOverdriveRequired(od) - 1) : 0;
+  if (od > 0) state.overdriveLevel = od;
+  if (odExp > 0) state.overdriveExp = odExp;
+  const wanted = value.activePreset;
+  const active = Number.isSafeInteger(wanted) && wanted > 0 && wanted < TALENT_PRESET_SLOTS && presetGateOpen(lv, od, wanted) ? wanted : 0;
+  if (Array.isArray(value.presets)) {
+    // The build in use is the top level: its own slot keeps only a name. A slot with nothing in it is null.
+    const presets = [];
+    for (let slot = 0; slot < TALENT_PRESET_SLOTS; slot++) {
+      const raw = value.presets[slot], name = presetName(raw);
+      const kept = raw && typeof raw === "object" && slot !== active ? cleanBuild(raw) : { nodes: {}, keystones: {} };
+      const empty = Object.keys(kept.nodes).length === 0 && Object.keys(kept.keystones).length === 0;
+      presets.push(empty && !name ? null : { ...(name ? { name } : {}), nodes: kept.nodes, keystones: kept.keystones });
+    }
+    if (presets.some(Boolean)) state.presets = presets;
+  }
+  if (active > 0) state.activePreset = active;
   return state;
+}
+function presetGateOpen(lv, od, slot) {
+  const gate = TALENT_PRESET_GATE[slot];
+  if (gate === "LV50") return lv >= TAMER_LEVEL_MAX;
+  if (gate === "OD5") return lv >= TAMER_LEVEL_MAX && od >= TALENT_PRESET_OVERDRIVE_GATE;
+  return slot === 0;
 }
 
 /**
@@ -184,10 +237,14 @@ export function tamerDailyExp(state, day, kind) {
   return amount > 0 ? { state: { ...current, daily }, amount } : { state: current, amount: 0 };
 }
 
-/** Points a tamer has to spend: worked out from the level, the title rank and the Dex, never stored. */
-export function tamerTalentPoints({ level: lv = 1, rank = 0, registered = 0 } = {}) {
-  return (level(lv) - 1) + 2 * Math.max(0, Math.min(9, count(rank))) + Math.floor(count(registered) / 25);
+/** Points a tamer has to spend: worked out from the level, the title rank, the Dex and the overdrive, never stored. */
+export function tamerTalentPoints({ level: lv = 1, rank = 0, registered = 0, overdrive = 0 } = {}) {
+  const tamerLevel = level(lv);
+  return (tamerLevel - 1) + 2 * Math.max(0, Math.min(9, count(rank))) + Math.floor(count(registered) / 25)
+    + (tamerLevel >= TAMER_LEVEL_MAX ? overdriveLevel(overdrive) : 0);
 }
+/** The most points the formula can give: 49 + 18 + 9 (232 species) + 20 = 96. */
+export const TAMER_TALENT_POINTS_MAX = tamerTalentPoints({ level: TAMER_LEVEL_MAX, rank: 9, registered: 232, overdrive: TAMER_OVERDRIVE_MAX });
 
 /** Points spent in one line (keystone included), and in all. */
 export function talentSpentInLine(state, line) {
@@ -285,6 +342,91 @@ export function feedTamerCrystals(state, crystals, amount) {
   if (spend <= 0) return null;
   const fed = grantTamerExp(state, spend * TAMER_CRYSTAL_EXP);
   return { state: fed.state, spent: spend, gain: fed.gain };
+}
+
+// ---- 超載認證: crystals past Lv.50 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) ----
+//
+// At Lv.50 the crystals no longer go to waste: they pour into the overdrive, 0..20. Each level is one more talent
+// point. A level costs 15,000 + 5,000 x level crystals (1,250,000 for all twenty); nothing is spent past 20.
+/** Crystals still missing from `state` to overdrive 20 (0 below Lv.50 and at the top). */
+export function tamerOverdriveToMax(state) {
+  const current = normalizeTamerTalents(state);
+  if (current.level < TAMER_LEVEL_MAX) return 0;
+  const od = current.overdriveLevel ?? 0;
+  let left = 0;
+  for (let step = od; step < TAMER_OVERDRIVE_MAX; step++) left += tamerOverdriveRequired(step) - (step === od ? current.overdriveExp ?? 0 : 0);
+  return left;
+}
+/**
+ * Pour up to `amount` of the `crystals` held into the overdrive. Only at Lv.50, and never more than it can still
+ * use. Returns the new state, the crystals spent and the level gain, or null when nothing can be poured.
+ */
+export function feedTamerOverdrive(state, crystals, amount) {
+  const current = normalizeTamerTalents(state);
+  if (current.level < TAMER_LEVEL_MAX) return null;
+  const spend = Math.min(count(Math.round(amount)), count(crystals), tamerOverdriveToMax(current));
+  if (spend <= 0) return null;
+  const beforeLevel = current.overdriveLevel ?? 0, beforeExp = current.overdriveExp ?? 0;
+  let od = beforeLevel, exp = beforeExp, left = spend;
+  while (left > 0 && od < TAMER_OVERDRIVE_MAX) {
+    const need = tamerOverdriveRequired(od) - exp;
+    if (left < need) { exp += left; left = 0; break; }
+    left -= need; od += 1; exp = 0;
+  }
+  if (od >= TAMER_OVERDRIVE_MAX) exp = 0;
+  const next = normalizeTamerTalents({ ...current, overdriveLevel: od, overdriveExp: exp });
+  return { state: next, spent: spend, gain: deepFreeze({ amount: spend, before: { level: beforeLevel, exp: beforeExp },
+    after: { level: od, exp, next: od >= TAMER_OVERDRIVE_MAX ? 0 : tamerOverdriveRequired(od) }, levels: od - beforeLevel }) };
+}
+
+// ---- Talent presets (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) ----
+//
+// Three builds; the one in use is the top-level nodes/keystones. Switching is free and keeps `respecs`: the build
+// in use goes back to its slot and the chosen slot's build comes out. Changing a build is learning (free points)
+// or a respec (the first free, then 500 crystals), as before.
+/** Why a slot cannot be used: "LV50", "OD5", "UNKNOWN", or null when it is open. */
+export function talentPresetLock(state, slot) {
+  if (!Number.isSafeInteger(slot) || slot < 0 || slot >= TALENT_PRESET_SLOTS) return "UNKNOWN";
+  const current = normalizeTamerTalents(state);
+  return presetGateOpen(current.level, current.overdriveLevel ?? 0, slot) ? null : TALENT_PRESET_GATE[slot];
+}
+export function talentPresetUnlocked(state, slot) { return talentPresetLock(state, slot) === null; }
+/** The slot in use (0 for an old save). */
+export function activeTalentPreset(state) { return normalizeTamerTalents(state).activePreset ?? 0; }
+/** The build kept in `slot` (the one in use comes from the top level). */
+export function talentPresetBuild(state, slot) {
+  const current = normalizeTamerTalents(state);
+  if (slot === (current.activePreset ?? 0)) return { nodes: { ...current.nodes }, keystones: { ...current.keystones } };
+  const kept = current.presets?.[slot];
+  return kept ? { nodes: { ...kept.nodes }, keystones: { ...kept.keystones } } : { nodes: {}, keystones: {} };
+}
+/** Why switching to `slot` is refused; null when it can be done. */
+export function talentPresetRefusal(state, slot, points) {
+  const lock = talentPresetLock(state, slot);
+  if (lock === "UNKNOWN") return "TALENT_PRESET_UNKNOWN";
+  if (lock) return "TALENT_PRESET_LOCKED";
+  const current = normalizeTamerTalents(state);
+  if (slot === (current.activePreset ?? 0)) return "TALENT_PRESET_SAME";
+  if (talentSpent({ ...current, ...talentPresetBuild(current, slot) }) > count(points)) return "TALENT_PRESET_OVER_POINTS";
+  return null;
+}
+/** Put the build in use away and take out `slot`'s. Free. Null when refused. */
+export function switchTalentPreset(state, slot, points) {
+  if (talentPresetRefusal(state, slot, points)) return null;
+  const current = normalizeTamerTalents(state), active = current.activePreset ?? 0;
+  const presets = Array.from({ length: TALENT_PRESET_SLOTS }, (_, index) => current.presets?.[index] ?? null);
+  const incoming = talentPresetBuild(current, slot);
+  const activeName = presetName(presets[active]), incomingName = presetName(presets[slot]);
+  presets[active] = { ...(activeName ? { name: activeName } : {}), nodes: { ...current.nodes }, keystones: { ...current.keystones } };
+  presets[slot] = incomingName ? { name: incomingName, nodes: {}, keystones: {} } : null;
+  return normalizeTamerTalents({ ...current, nodes: incoming.nodes, keystones: incoming.keystones, presets, activePreset: slot });
+}
+/** The line a build leans on most (null when nothing is spent); ties go to the tree's own order. */
+export function talentBuildLine(state, build) {
+  const current = normalizeTamerTalents({ ...normalizeTamerTalents(state), ...build });
+  let best = null, bestSpent = 0;
+  for (const line of TALENT_LINES) { const spent = talentSpentInLine(current, line); if (spent > bestSpent) { best = line; bestSpent = spent; } }
+  return best;
 }
 
 // ---- The tamer's level also opens the shop and the gates (ROADMAP_R1B_20261118) ----
