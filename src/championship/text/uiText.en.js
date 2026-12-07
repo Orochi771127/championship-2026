@@ -796,6 +796,8 @@ export const TEXT_EN = Object.freeze({
   "危險 {n}": "Danger {n}",
   "大地圖總覽": "World overview",
   "離開": "Leave",
+  "選你的馴獸師": "Choose your tamer",
+  "換馴獸師": "Change",
   "帶誰出發": "Who comes along?",
   "這裡": "Here",
   "王": "Boss",

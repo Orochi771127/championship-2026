@@ -157809,7 +157809,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "8d72606c7dafa6d0eec5861d6857d20d108511e2d759507d315208ed9bc0e6d4"
+      "sha256": "4c0fe22f7af71522bf846ef1076162c2c141b08be1d6fd44a451bf67c1468ed1"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157969,7 +157969,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "97d581d674c1a38e33db8055b608581de6f236ab66318fbfd71c96b34c3b66e4"
+      "sha256": "95f5a3a2c487110b9002e38878849c1a8ccda2a9b4d8e7f0c0c7e934aacaf171"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158697,7 +158697,7 @@
     },
     {
       "path": "src/championship/contracts/productWorldSurvival.js",
-      "sha256": "20412b35b1a71dd25a0beda98d45fb5828edccbf8c2751ab2693dd644e561809"
+      "sha256": "abbd7ecf3c11a6acafe6073b5a4294061a9fe79a5539fea4b42f976977ff285b"
     },
     {
       "path": "src/championship/contracts/productPasswordTransport.js",
@@ -160573,11 +160573,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "0c546c66ba79a53d1d9059914e70392ccef137c897134e0b2777b51ae05fa703"
+      "sha256": "9a3531b2688b2ccc911d5ebd854a5cf5c6ef87d6277319a5b704ae8beab6f8b7"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "d46f271ff3073a3366af10a26feb225a5afa56039a92706828a7d63339a74f41"
+      "sha256": "ffe4a7195c011edc14520ecc73043070a99dff23b8e0748ef5302c4f7a3984b4"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -160585,11 +160585,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "3c6efc157dedaf9764052a5464b6908e9b58963606d95d886dd2744754df411d"
+      "sha256": "afd879f4e9744f11795de288bc60fb368471078f79022eee641b3787696e50c7"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "01f8f2a9bd1b15ae82f16feba1f16821091bb5b3547a65483cd3b1a50b13991d"
+      "sha256": "27d128d2042eeef7ee8e8c1717b997d086e79916d2694c7b6954220c9b3c779c"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -162610,7 +162610,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "28d76dfd683c0bb941da29aacf17effcbc8a4a8e6470d15530f04fa865b34fe4"
+      "sha256": "eb1e20e55645b34deb9225e6ac95b063131a2af2d578f56fd821e83fd05b38a8"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -162638,7 +162638,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "bff43c3822176c3773a8fe09e1ce2058dfdc1294cdb71984466400c048d2604e"
+      "sha256": "a06a9ffc1f0d76edd8b251d6003b58f0f3139fe336a890aec5e455b785dca715"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -164638,11 +164638,19 @@
     },
     {
       "path": "src/championship/worldMap/worldTamerArt.js",
-      "sha256": "3b072138bed83039f0e2754518c486b5dd191dd66592acb0db2d729357656567"
+      "sha256": "78255e9f0b3dedb5d8dc329016dfc4d534ff95ee294ba70e44c172e051bc05bb"
     },
     {
       "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png",
       "sha256": "11a30f2116c134b43cdf90539c57c6aa3a09e7e03bb5b251e856d436ec2bfb8e"
+    },
+    {
+      "path": "src/championship/worldMap/worldTamerPick.js",
+      "sha256": "7adcdfe30aeaf74983ad750438c7c419f8250e1778dd21d59b2ffb3bd9c5e133"
+    },
+    {
+      "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png",
+      "sha256": "f1e1e5b6f359020bccd22ecd19f367036ce036a2aed59efc4c14509ce70ae20a"
     }
   ],
   "assets": [

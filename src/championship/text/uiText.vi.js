@@ -958,6 +958,8 @@ export const TEXT_VI = Object.freeze({
   "危險 {n}": "Nguy hiểm {n}",
   "大地圖總覽": "Toàn cảnh bản đồ",
   "離開": "Rời đi",
+  "選你的馴獸師": "Chọn huấn luyện viên",
+  "換馴獸師": "Đổi",
   "帶誰出發": "Mang ai theo?",
   "這裡": "Ở đây",
   "王": "Trùm",
