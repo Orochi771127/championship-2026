@@ -162638,7 +162638,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "a06a9ffc1f0d76edd8b251d6003b58f0f3139fe336a890aec5e455b785dca715"
+      "sha256": "322ae1752d597afa9f858c586e4ea83e6fe67fa67a2c9246fa736f760654662a"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -164646,7 +164646,7 @@
     },
     {
       "path": "src/championship/worldMap/worldTamerPick.js",
-      "sha256": "7adcdfe30aeaf74983ad750438c7c419f8250e1778dd21d59b2ffb3bd9c5e133"
+      "sha256": "aaf6c8985edbc83948f80997cad4b6becfb1c98dc6dd99a7dbd0f70d84ba1cb0"
     },
     {
       "path": "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png",
