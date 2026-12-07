@@ -52,7 +52,7 @@ export const ONLINE_COPY = Object.freeze({
     rewardTitle: "🎁 首次綁定見面禮！", rewardBody: "恭喜升級正式馴獸師！聯盟準備了一份見面禮送給你！", rewardAmount: "+{bits} 位元幣", rewardVia: "綁定方式：{provider}",
     rewardSimNote: "本機體驗預覽：正式連線後首次綁定即可領取入帳。", rewardClaim: "開心收下！", rewardDone: "已收下 {bits} 位元幣並存入錢包！",
     rewardAlready: "這個帳號或牧場已經領過首次綁定見面禮囉。", rewardSaveFailed: "獎勵已確認，但寫入存檔失敗：{reason}。稍後重新開啟面板即可補領。",
-    arbiterTitle: "📱 本機牧場 vs. ☁️ 雲端牧場", arbiterBody: "偵測到兩邊的培育進度不同，請親自選擇要保留哪一份——未選中的那份絕不會被擅自覆蓋。",
+    arbiterTitle: "📱 本機牧場 vs. ☁️ 雲端牧場", arbiterBody: "偵測到兩邊的培育進度不同，請親自選擇要保留哪一份，未選中的那份絕不會被擅自覆蓋。",
     arbiterLocal: "📱 本機目前進度", arbiterCloud: "☁️ 雲端帳號進度", arbiterIncoming: "🔑 引繼碼傳入進度",
     arbiterName: "馴獸師", arbiterRank: "階級", arbiterDays: "天數", arbiterBits: "位元幣", arbiterRoster: "拍檔數量", arbiterUpdated: "最後更新", arbiterDevice: "裝置",
     arbiterDaysValue: "第 {n} 天", arbiterRosterValue: "{n} 隻", arbiterMore: "較多", arbiterNewer: "較新",

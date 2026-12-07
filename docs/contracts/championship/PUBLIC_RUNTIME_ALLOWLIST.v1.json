@@ -160405,7 +160405,7 @@
     },
     {
       "path": "src/championship/text/catalogs.zhHant.js",
-      "sha256": "6e302697cf69ca649b64d073a49d0bac5a90157e0f9fa4eebb8c6887d13bd80e"
+      "sha256": "179547d24707f4ba057f328eb628ba1ed1ca89c7fd8d498ecf019bbcb7629684"
     },
     {
       "path": "src/championship/text/cyberDungeonText.js",
@@ -160477,7 +160477,7 @@
     },
     {
       "path": "src/championship/text/onlineText.js",
-      "sha256": "2096c5e096efb974d54318764ab1fd90fb27beb72a2a412244574a475d83b703"
+      "sha256": "b6e21a6f7efdaec69fd362f2f75c410ea9374c09835c6f77cc7712bfe69156d9"
     },
     {
       "path": "src/championship/text/openEvolutionText.js",
@@ -160521,7 +160521,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.zhHant.js",
-      "sha256": "1ec8b351af6feab0a27a5b0ca4c71e3e2895132f642f54b55bfbadc97a8ea47d"
+      "sha256": "94bb3a7766dfa064745568a554a225126870a7d2f2782538b1de33be9a63d2cb"
     },
     {
       "path": "src/championship/text/skillCardText.js",
@@ -160601,7 +160601,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "2e90a90d7a472f4dca8a45c120d0df9900da7ed8a9aa91707a1e99589c7357ee"
+      "sha256": "abfdf98d42d964ba6bf5408ed7f341bca4420f43ec541d62778ff8c3b87e2b44"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
@@ -162036,7 +162036,7 @@
     },
     {
       "path": "src/data/championship/database-illustrations.r1.json",
-      "sha256": "c1649925c6dbbbec08747c8aae367de9ad27a98d8aca1db12fed5aa4e4676aa8",
+      "sha256": "648d8bc3e4c8f9c536fbdb42098d951a3f1af59becb8c2d27b95e5315cedfe20",
       "jsonFields": [
         "characterKey",
         "displayCode",
@@ -162059,7 +162059,7 @@
     },
     {
       "path": "src/data/championship/database-original-profiles.r1.json",
-      "sha256": "a4a923c12b138e2689eb610ddbc72144b49c08949e69ae8e54084dd8be8a6723",
+      "sha256": "ccc43e5303bb4697179c2674a94eb62a299c7a59087c914d679b45511ba65aeb",
       "jsonFields": [
         "classification",
         "displayCode",
@@ -162316,7 +162316,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "c16876ae89273d2787038ebdfd70720c35d07779ec50c753220ec48b08a054d2",
+      "sha256": "436188fb811edb24c3fb8c4a1078392e48a4c8ffa2da74c636b30d867bbba068",
       "jsonFields": [
         "absentSpeciesIndex",
         "authority",

@@ -96,8 +96,8 @@ test('the Bits zoo and ranch no longer promise auto-care in any language', () =>
       }
     }
     setLocale('zh-Hant');
-    assert.equal(shopItemDescription(115), '熱鬧的草原生態棲地，空間稍微擁擠。建議容納 4 隻夥伴。（可加掛自動化模組）');
-    assert.equal(shopItemDescription(116), '空間寬廣舒適的大型草原棲地。建議容納 8 隻夥伴。（可加掛自動化模組）');
+    assert.equal(shopItemDescription(115), '熱鬧的草原生態棲地，空間稍微擁擠。建議容納 4 隻拍檔。（可加掛自動化模組）');
+    assert.equal(shopItemDescription(116), '空間寬廣舒適的大型草原棲地。建議容納 8 隻拍檔。（可加掛自動化模組）');
   } finally { setLocale('zh-Hant'); }
 });
 
