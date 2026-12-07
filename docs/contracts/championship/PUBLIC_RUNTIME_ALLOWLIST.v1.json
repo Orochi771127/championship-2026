@@ -158745,7 +158745,7 @@
     },
     {
       "path": "src/championship/data/storyRiftChapters.js",
-      "sha256": "34edd20d7946041a52193c0088ed10582ea8b82a53e9fe78cb558538b9549cc4"
+      "sha256": "ceac77b5fdce733db0cc32fdbdc9664c4f642bcee2a2b36a5730c6411c1b2a1c"
     },
     {
       "path": "src/championship/data/storyRiftMap.js",
@@ -160533,7 +160533,7 @@
     },
     {
       "path": "src/championship/text/storyVnText.js",
-      "sha256": "065f9f1f8961f2117920774ae80e286a8a147a863d717a0223514c9f90e0de02"
+      "sha256": "1c7550e682bfbd39fcb4f09374731f198481e45ca456ca965dad6eea078d4246"
     },
     {
       "path": "src/championship/text/syncLevelText.js",
