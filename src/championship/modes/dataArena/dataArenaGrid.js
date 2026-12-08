@@ -54,6 +54,8 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
   const cooled = new Float32Array(count); // seconds of crust left on a lava cell
   const cooledWarned = new Uint8Array(count);
   const propIndex = new Int16Array(count); propIndex.fill(-1);
+  // Jump channels of the island tide (relay BM04): open water a walker may step into to jump to the next platform.
+  const hop = new Uint8Array(count);
   // A monotonically increasing revision of everything navigation reads.
   let navRevision = 1;
   let fireTimer = 0;
@@ -133,7 +135,11 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
   function blocksMove(i, kind) {
     if (i < 0 || i >= count) return true;
     if (isSolid(i)) return true;
-    if (isWaterTerrain(i) && ice[i] <= 0) return kind !== "swimmer" && kind !== "forced";
+    if (isWaterTerrain(i) && ice[i] <= 0) {
+      // Fliers cross open water (island tide, Owner 2026-12-08 Q1 = C); a walker ready to jump may step into a channel.
+      if (kind === "hopper") return !hop[i];
+      return kind !== "swimmer" && kind !== "forced" && kind !== "flier";
+    }
     return false;
   }
 
@@ -143,6 +149,8 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
 
   const blocksLaser = (i) => i < 0 || i >= count || isSolid(i);
 
+  // A temporary prop remembers what each cell was, so a wall raised on a platform gives the platform back.
+  const underOf = (prop, ci) => prop.under?.get(ci) ?? T.GROUND;
   function propAtCell(i) { const pi=propIndex[i]; return pi>=0 ? props[pi] : null; }
   function propAt(x,y) { const c=cellOf(x),r=cellOf(y); return inBounds(c,r) ? propAtCell(index(c,r)) : null; }
   function propVisualState(prop) {
@@ -172,7 +180,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     }
     if (prop.hp===0) {
       prop.destroyed=true;
-      for(const i of prop.cells) {terrain[i]=T.GROUND;if(prop.temporary)propIndex[i]=-1;if(prop.charred)scorch[i]=255;}
+      for(const i of prop.cells) {terrain[i]=prop.temporary?underOf(prop,i):T.GROUND;if(prop.temporary)propIndex[i]=-1;if(prop.charred)scorch[i]=255;}
       navRevision++;
       events?.push({type:"PROP_DESTROYED",id:prop.id,x,y,charred:prop.charred,material:prop.material,temporary:Boolean(prop.temporary)});
     }
@@ -180,6 +188,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
   }
   const TEMP_PROP_MATERIALS = Object.freeze({
     STONE: { weak: ["water", "nature"], combustible: false, burnDps: 0 },
+    CORAL: { weak: ["earth", "nature", "physical"], combustible: false, burnDps: 0 },
     ICE: { weak: ["fire", "earth"], combustible: false, burnDps: 0 },
     WOOD: { weak: ["fire", "frost"], combustible: true, burnDps: 14 },
     METAL: { weak: ["fire", "earth"], combustible: false, burnDps: 0 },
@@ -191,7 +200,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
    * Raise a temporary 1x1 destructible cover pillar / elemental shield wall.
    * Blocks movement, line-of-sight and projectiles until destroyed or its TTL expires.
    */
-  function spawnTemporaryProp({ col, row, basaltShelf = false, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, maxPerOwner = 2, events = null } = {}) {
+  function spawnTemporaryProp({ col, row, width = 1, height = 1, basaltShelf = false, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, maxPerOwner = 2, events = null } = {}) {
     if (!inBounds(col, row)) return null;
     const i = index(col, row);
     if ((terrain[i] !== T.GROUND && terrain[i] !== T.STAGE) || propIndex[i] >= 0) return null;
@@ -199,6 +208,15 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     if (basaltShelf) {
       if (!inBounds(col + 1, row) || terrain[i + 1] !== T.GROUND || propIndex[i + 1] >= 0) return null;
       cells.push(i + 1);
+    } else if (width > 1 || height > 1) {
+      // A wider wall (the island tide's coral walls): every cell must be open ground.
+      for (let r = row; r < row + height; r++) for (let c = col; c < col + width; c++) {
+        if (c === col && r === row) continue;
+        if (!inBounds(c, r)) return null;
+        const ci = index(c, r);
+        if ((terrain[ci] !== T.GROUND && terrain[ci] !== T.STAGE) || propIndex[ci] >= 0) return null;
+        cells.push(ci);
+      }
     }
     if (owner && maxPerOwner > 0) {
       const owned = props.filter((p) => p.temporary && !p.destroyed && p.owner === owner);
@@ -206,7 +224,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
         const oldest = owned.shift();
         oldest.destroyed = true;
         oldest.ttl = 0;
-        for (const ci of oldest.cells) { terrain[ci] = T.GROUND; propIndex[ci] = -1; }
+        for (const ci of oldest.cells) { terrain[ci] = underOf(oldest, ci); propIndex[ci] = -1; }
         navRevision++;
         const ox = (oldest.col + oldest.width / 2) * cell, oy = (oldest.row + oldest.height / 2) * cell;
         events?.push({ type: "TEMP_PROP_EXPIRE", id: oldest.id, x: ox, y: oy, material: oldest.material });
@@ -217,7 +235,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     const resolvedWeak = weak ?? matCfg.weak;
     const prop = {
       id: `temp-${nextTempPropId++}`,
-      col, row, width: cells.length, height: 1, basaltShelf,
+      col, row, width: basaltShelf ? 2 : Math.max(1, width), height: basaltShelf ? 1 : Math.max(1, height), basaltShelf,
       material: mat,
       element: element ?? null,
       owner: owner ?? null,
@@ -230,6 +248,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
       ttl,
       maxTtl: ttl,
       cells,
+      under: new Map(cells.map((ci) => [ci, terrain[ci]])),
       destroyed: false,
       charred: false,
       hits: 0
@@ -238,9 +257,36 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
     props.push(prop);
     for (const ci of cells) { propIndex[ci] = pi; terrain[ci] = T.SOLID; }
     navRevision++;
-    const x = (col + 0.5) * cell, y = (row + 0.5) * cell;
+    // Events keep the first cell's centre for 1x1 pillars and shelves; a wider wall reports its middle.
+    const wide = !basaltShelf && (prop.width > 1 || prop.height > 1);
+    const x = (col + (wide ? prop.width / 2 : 0.5)) * cell, y = (row + (wide ? prop.height / 2 : 0.5)) * cell;
     events?.push({ type: "TEMP_PROP_SPAWN", id: prop.id, col, row, x, y, material: mat, element: prop.element, owner: prop.owner, ttl });
     return prop;
+  }
+  /** Lower every standing temporary prop of `owner` (the island tide's walls sink with the tide; nothing breaks). */
+  function retractTemporaryProps(owner, events = null) {
+    let lowered = 0;
+    for (const prop of props) {
+      if (!prop.temporary || prop.destroyed || prop.owner !== owner) continue;
+      prop.destroyed = true;
+      prop.ttl = 0;
+      prop.retracted = true;
+      for (const ci of prop.cells) { terrain[ci] = underOf(prop, ci); propIndex[ci] = -1; }
+      lowered++;
+      const x = (prop.col + prop.width / 2) * cell, y = (prop.row + prop.height / 2) * cell;
+      events?.push({ type: "TEMP_PROP_SINK", id: prop.id, x, y, material: prop.material, owner });
+    }
+    if (lowered) navRevision++;
+    return lowered;
+  }
+  /** Set the terrain of many cells at once (the island tide). Navigation rebuilds once. */
+  function setTerrainCells(cells, kind) {
+    for (const i of cells) if (i >= 0 && i < count && propIndex[i] < 0) terrain[i] = kind;
+    navRevision++;
+  }
+  function setHopCells(cells, on) {
+    for (const i of cells) if (i >= 0 && i < count) hop[i] = on ? 1 : 0;
+    navRevision++;
   }
   function damagePropsInRadius(x,y,radius,amount,events,cause="IMPACT",element=null) {
     let hit=0;
@@ -537,7 +583,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
       if (prop.ttl <= 0) {
         prop.destroyed = true;
         prop.ttl = 0;
-        for (const ci of prop.cells) { terrain[ci] = T.GROUND; propIndex[ci] = -1; }
+        for (const ci of prop.cells) { terrain[ci] = underOf(prop, ci); propIndex[ci] = -1; }
         navRevision++;
         const x = (prop.col + prop.width / 2) * cell, y = (prop.row + prop.height / 2) * cell;
         events.push({ type: "TEMP_PROP_EXPIRE", id: prop.id, x, y, material: prop.material });
@@ -585,15 +631,16 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
       if (!prop.temporary || prop.destroyed) continue;
       prop.destroyed = true;
       prop.ttl = 0;
-      for (const ci of prop.cells) { terrain[ci] = T.GROUND; propIndex[ci] = -1; }
+      for (const ci of prop.cells) { terrain[ci] = underOf(prop, ci); propIndex[ci] = -1; }
     }
   }
 
   return Object.freeze({
     resetDynamic, map,
-    cols, rows, cell, count, terrain, flammable, fire, wet, ash, ice, scorch, props, charge, chargeTeam,
+    cols, rows, cell, count, terrain, flammable, fire, wet, ash, ice, scorch, props, charge, chargeTeam, hop,
     naturalIce, iceIntegrity, refreeze, cooled,
-    propAtCell, propAt, propVisualState, damageProp, damagePropsInRadius, spawnTemporaryProp,
+    propAtCell, propAt, propVisualState, damageProp, damagePropsInRadius, spawnTemporaryProp, retractTemporaryProps,
+    setTerrainCells, setHopCells,
     index, inBounds, cellOf,
     get navRevision() { return navRevision; },
     get burningCount() { return burningCount; },

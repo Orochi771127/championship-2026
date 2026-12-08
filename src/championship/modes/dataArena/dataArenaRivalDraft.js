@@ -153,7 +153,7 @@ export function draftRivalTeam({ random, difficulty = 'normal', playerTeam = [],
   }
   const rivals = picked.map((p, i) => Object.freeze({
     id: p.id, speciesId: p.speciesId, kit: 'draft', moves: Object.freeze(draftRivalMoves(p.id, style, random)),
-    hp: 720, speed: p.speed, radius: 26, preferredRange: style.ai.kite ? 420 : 340, canSwim: p.canSwim === true, champion: i === 2,
+    hp: 720, speed: p.speed, radius: 26, preferredRange: style.ai.kite ? 420 : 340, canSwim: p.canSwim === true, canFly: p.canFly === true, champion: i === 2,
     style: style.ai
   }));
   const persona = draftPersona(random);

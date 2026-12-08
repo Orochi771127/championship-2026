@@ -415,7 +415,10 @@ test('lava publishes both footprints, skips occupied ground and restores collisi
   assert.ok(prop.destroyed && ray(prop.col)===82);
   assert.equal(grid.surfaceAt(east.x-16,east.y),'GROUND');
   for (const field of RELAY_MAP_IDS.filter(f=>f!=='field_bm03_01')) {
-    assert.deepEqual(relayBattleMap(field,false,true,true),relayBattleMap(field,false,true,false));
+    // The island field only marks its tide on (Owner 2026-12-08); its authored terrain is the same.
+    const on=relayBattleMap(field,false,true,true), off=relayBattleMap(field,false,true,false);
+    assert.equal(on.tidePilot, field==='field_bm04_01');
+    assert.deepEqual({...on,tidePilot:false},off);
   }
 });
 

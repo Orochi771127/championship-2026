@@ -37,6 +37,7 @@ import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, REL
 import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
+import { createRelayTide } from './dataArenaRelayTide.js';
 import {
   CONTROL_MODES, normalizeControlMode, AI_DIFFICULTIES, normalizeAiDifficulty, DEFAULT_AI_SETTINGS, normalizeAiSettings, GUARD_RULES, suddenDeathMultiplier,
   threatOfShot, detectIncomingThreat, pbRankInterceptDodge, pbRankCornerWaypoint, pbRankSpacingVector,
@@ -257,6 +258,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const events = [];
   const emit = (event) => { event.t = state.time; events.push(event); return event; };
   let relayArena = null; // RELAY stage three timed zones; created with the relay match below.
+  let relayTide = null; // The island tide (BM04, standalone 3v3); created with the relay match below.
   let nextId = 1;
   let nextActionId = 1;
 
@@ -267,7 +269,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   const player = {
     partnerId, formPartnerId: null, speciesId: partner.speciesId, facing8: 2, recovery: 0, action: null,
-    canSwim: partner.canSwim === true,
+    canSwim: partner.canSwim === true, canFly: partner.canFly === true,
     id: nextId++, x: playerSpawn.x, y: playerSpawn.y, vx: 0, vy: 0, radius: DATA_ARENA_PLAYER.radius,
     hp: partner.hp, maxHp: partner.hp, state: "NORMAL", stateTime: 0, facing: startFacing,
     invulnerable: 0, dashGrace: 0, dashTimer: 0, dashDirX: 1, dashDirY: 0, dashCharges: 1, dashRecharge: 0,
@@ -360,7 +362,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   player.dashCharges = stat.dashCharges;
 
   // ------------------------------------------------------------------ movement
-  const movementKind = (body) => body.canSwim === true ? "swimmer" : "walker";
+  // Island tide (Owner 2026-12-08 Q1 = C): winged partners fly over the flood; a walker not just landed may step
+  // into a jump channel between platforms ("hopper"), which starts the jump.
+  const movementKind = (body) => body.canSwim === true ? "swimmer"
+    : relayTide && body.canFly === true ? "flier"
+    : relayTide && !body.hop && !body.sink && state.time >= (body.hopReadyAt ?? 0) ? "hopper" : "walker";
+  const tideProfile = (body) => body.canSwim === true ? "swimmer" : body.canFly === true ? "flier" : "walker";
   function blocked(x, y, radius, kind) {
     if (x - radius < 0 || y - radius < 0 || x + radius > worldWidth || y + radius > worldHeight) return true;
     const c0 = grid.cellOf(x - radius), c1 = grid.cellOf(x + radius), r0 = grid.cellOf(y - radius), r1 = grid.cellOf(y + radius);
@@ -810,6 +817,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   /** Advance a push. Solids stop it; a fast stop is a wall slam. Water does not stop it. */
   function stepKnock(body) {
+    if (relayTide && (body.hop || body.sink)) { body.kbx = body.kby = 0; return; } // in the air or under the water
     if (body.selfDash) {
       // A staged self dash (Agility): equal time per path leg, straight legs, forced movement (it stops at walls).
       const sd = body.selfDash; sd.t += DT;
@@ -863,6 +871,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return field.direction(body.x, body.y);
   }
   function moveBody(body, dx, dy, kind) {
+    if (relayTide && (body.hop || body.sink)) return; // a jump or a sink carries the body itself
     const radius = body.radius * 0.8;
     if (dx && !blocked(body.x + dx, body.y, radius, kind)) body.x += dx;
     else if (dx) body.vx *= 0.3;
@@ -1174,6 +1183,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     player.stateTime += DT;
     if (pbRules && stepHomeRun(player)) return;
     if (pbRules && player.air) { player.vx = player.vy = 0; return; }
+    if (relayTide && (player.hop || player.sink)) { player.vx = player.vy = 0; return; }
     player.invulnerable = Math.max(0, player.invulnerable - DT);
     player.dashGrace = Math.max(0, player.dashGrace - DT);
     player.hitFlash = Math.max(0, player.hitFlash - DT);
@@ -1660,7 +1670,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0 || body.beam) ? 0 : 1 - (body.slow ?? 0))
     * ((body.paralyze ?? 0) > 0 ? AILMENT_RULES.paralyzeMoveScale : 1)
     * (body.cast ? (body === player ? DATA_ARENA_ENERGY.playerCastMove : DATA_ARENA_ENERGY.rivalCastMove) : 1)
-    * (relayArena?.speedScale(body) ?? 1) * (body.hitstun > 0 ? 0 : 1) * (relayMode ? speedStageMultiplier(body.spdStage ?? 0) : 1);
+    * (relayArena?.speedScale(body) ?? 1) * (body.hitstun > 0 ? 0 : 1) * (relayMode ? speedStageMultiplier(body.spdStage ?? 0) : 1)
+    * (relayTide && body.swimming ? relayTide.rules.swimSpeed : 1);
 
   function kitMoveIds(caster) { return caster.kit.moves; }
 
@@ -1747,7 +1758,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function rescueFromWalls() {
     for (const body of [player, state.rivals[0]]) {
       if (!body || body.lunge) continue;
-      const kind = movementKind(body), r = body.radius * 0.8;
+      // The island tide sinks and pulls back a walker in deep water itself (Owner 2026-12-08 Q2 = a).
+      if (relayTide && (body.hop || body.sink || grid.surfaceAt(body.x, body.y) === "WATER")) continue;
+      // ...and a push may carry a walker over the platform's edge: only solids count as walls here.
+      const kind = relayTide ? "forced" : movementKind(body), r = body.radius * 0.8;
       if (grid.blocksMoveAt(grid.cellOf(body.x), grid.cellOf(body.y), kind)) {
         const safe = grid.nearestSafeCell(body.x, body.y);
         if (safe) { body.x = safe.x; body.y = safe.y; body.kbx = body.kby = 0; }
@@ -1832,6 +1846,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const move = moveFor(moveId);
     if (!move || caster.cast || caster.lunge || caster.beam || (caster.sleep ?? 0) > 0 || (relayMode && (caster.root > 0 || (caster.recovery > 0 && !chainCanLink(caster, moveId) && !slashFollowup(caster, moveId))))) return false;
     if (pbRules && (moveInPlay(caster) || caster.homeRun || caster.air)) return false;
+    if (relayTide && (caster.hop || caster.sink)) return false;
+    if (tideUrgent(caster)) return false;
     if (artRestricted(caster, moveId) || remainingCooldown(caster, moveId) > 0) return false;
     return caster.energy >= (move.energy ?? 0);
   }
@@ -1844,6 +1860,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Trial: the power move obeys the same rules as any move - not while another is being performed, not while
     // running home, not in the air, not under hit-stun or a beam (review 2026-11-30: it slipped past them all).
     if (ultimate && pbRules && (caster.beam || moveInPlay(caster) || caster.homeRun || caster.air || (caster.hitstun ?? 0) > 0)) return false;
+    if (ultimate && relayTide && (caster.hop || caster.sink || tideUrgent(caster))) return false;
     const angle = Math.atan2(aimY - caster.y, aimX - caster.x);
     const range = move.range ?? move.distance ?? 0;
     const reach = Math.min(range || Infinity, distance(aimX, aimY, caster.x, caster.y));
@@ -4836,7 +4853,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide"
       ? { moves: ["pb-311", "pb-285", "pb-316"], ultimate: pb324PartnerKit(rivalSpeciesIdx, rivalEl10).ultimate }
       : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, kitSize), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
-    return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,
+    return { id: nextId++, rival: true, canSwim:definition.canSwim===true, canFly:definition.canFly===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,
       x: spawn.x, y: spawn.y, vx: 0, vy: 0, kbx: 0, kby: 0, radius: definition.radius, hp: Math.round(definition.hp * rivalBoost), maxHp: Math.round(definition.hp * rivalBoost),
       speed: definition.speed, preferredRange: definition.preferredRange, tier: tierRule, damageScale: tierRule.damage * rivalBoost * (relayMode ? 0.62 : 1),
       energy: DATA_ARENA_ENERGY.max, energySpentAt: -Infinity, cooldowns: Object.create(null), ult: 0, cast: null, lunge: null,
@@ -4952,6 +4969,86 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     return best;
   }
 
+  // ------------------------------------------------------------------ island tide (relay BM04)
+  /** While the tide warns, a walker off the platforms heads for the nearest one (a swimmer or a flier need not). */
+  function tideRefuge(body) {
+    if (!relayTide || body.canSwim || body.canFly || body.hop || body.sink) return null;
+    // Once the tide is in, the water itself keeps a walker on the platforms (and the channels are for jumping).
+    if (relayTide.state.phase !== "WARNING") return null;
+    if (relayTide.platformAt(body.x, body.y, body.radius * 0.8)) return null;
+    const spot = relayTide.nearestPlatformPoint(body.x, body.y, body.radius);
+    if (!spot || spot.distance < 2) return null;
+    body.approach = null; // a scripted run-in would otherwise keep the walker off the platforms
+    return { x: (spot.x - body.x) / spot.distance, y: (spot.y - body.y) / spot.distance };
+  }
+  /** The tide is about to come in: an AI walker off the platforms starts nothing new and heads for safety. */
+  function tideUrgent(body) {
+    return Boolean(relayTide && relayTide.state.phase === "WARNING" && relayTide.state.remaining < 1.6
+      && (body !== player || state.controlMode !== "MANUAL") && tideRefuge(body));
+  }
+  /** Once per step, after every move: jumps and sinks advance, fliers rise with the water, a walker in deep water
+   *  either jumps the channel it walked into or sinks and is pulled back to the nearest platform (Q2 = a). */
+  function tideBodies() {
+    const R = relayTide.rules, tide = relayTide.state;
+    for (const body of [player, state.rivals[0]]) {
+      if (!body) continue;
+      const side = body === player ? "player" : "rival";
+      const flyWanted = body.canFly === true && !body.canSwim && (tide.phase === "WARNING" || tide.phase === "FLOOD" || tide.level > 0.05);
+      body.flyLift = clamp((body.flyLift ?? 0) + (flyWanted ? 2.5 : -2.5) * DT, 0, 1);
+      body.swimming = body.canSwim === true && grid.surfaceAt(body.x, body.y) === "WATER";
+      if (body.hp <= 0 || (body !== player && !body.active)) { body.hop = null; body.sink = null; continue; }
+      if (body.hop) {
+        const h = body.hop;
+        h.t += DT;
+        const k = Math.min(1, h.t / h.dur), e = k * k * (3 - 2 * k);
+        body.x = h.fromX + (h.toX - h.fromX) * e; body.y = h.fromY + (h.toY - h.fromY) * e;
+        body.airZ = 4 * R.hopHeight * k * (1 - k);
+        if (k >= 1) {
+          body.hop = null; body.airZ = 0; body.vx = body.vy = 0;
+          body.hopReadyAt = state.time + R.hopCooldown;
+          emit({ type: "TIDE_LAND", side, x: body.x, y: body.y });
+        }
+        continue;
+      }
+      if (body.sink) {
+        body.sink.t += DT;
+        if (body.sink.t >= R.sinkSeconds) {
+          const spot = (tide.flooded ? relayTide.nearestPlatformPoint(body.x, body.y, body.radius) : null)
+            ?? grid.nearestSafeCell(body.x, body.y) ?? { x: body.x, y: body.y };
+          const fromX = body.x, fromY = body.y;
+          const damage = Math.max(1, Math.round((body.maxHp ?? body.hp) * R.sinkDamageShare));
+          body.x = spot.x; body.y = spot.y; body.vx = body.vy = body.kbx = body.kby = 0;
+          body.hp = Math.max(1, body.hp - damage);
+          if (body === player) state.stats.damageTaken += damage;
+          body.invulnerable = Math.max(body.invulnerable ?? 0, R.sinkInvulnerable);
+          body.sink = null;
+          body.hopReadyAt = state.time + R.hopCooldown;
+          emit({ type: "TIDE_PULL", side, x: body.x, y: body.y, fromX, fromY, damage });
+        }
+        continue;
+      }
+      if (body.canSwim === true || body.canFly === true) continue;
+      if (grid.surfaceAt(body.x, body.y) !== "WATER") continue;
+      // A walker in deep water: it jumps the channel it walked into, or (pushed in, or anywhere else) it sinks.
+      const pushed = Math.hypot(body.kbx ?? 0, body.kby ?? 0) > 40;
+      const landing = !pushed && state.time >= (body.hopReadyAt ?? 0) ? relayTide.hopLanding(body.x, body.y) : null;
+      body.lunge = null; body.kbx = body.kby = 0;
+      if (landing) {
+        body.hop = { t: 0, dur: R.hopSeconds, fromX: body.x, fromY: body.y, toX: landing.x, toY: landing.y, platform: landing.platform };
+        body.airZ = 0;
+        body.vx = (landing.x - body.x) / R.hopSeconds; body.vy = (landing.y - body.y) / R.hopSeconds;
+        if (Math.abs(body.vx) > 1) body.facing = Math.sign(body.vx);
+        emit({ type: "TIDE_HOP", side, x: body.x, y: body.y, toX: landing.x, toY: landing.y });
+      } else {
+        body.cast = null; removeTelegraph(`cast:${body.id}`);
+        body.vx = body.vy = 0;
+        body.sink = { t: 0, fromX: body.x, fromY: body.y };
+        body.invulnerable = Math.max(body.invulnerable ?? 0, R.sinkSeconds + 0.1);
+        emit({ type: "TIDE_SINK", side, x: body.x, y: body.y });
+      }
+    }
+  }
+
   // A vent warning and a raised shelf are public to both sides on the same tick.
   // Use the existing corner waypoint and flow field when the shelf blocks the current firing line.
   function lavaSteer(body, foe, field) {
@@ -5047,6 +5144,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     if (pbRules && stepHomeRun(rival)) return;
     if (pbRules && rival.air) { rival.vx = rival.vy = 0; rival.dodge = null; rival.dashTimer = 0; return; }
+    if (relayTide && (rival.hop || rival.sink)) { rival.dodge = null; rival.dashTimer = 0; return; }
     // Trial chain: inside a link window the rival takes the next move on the route at once (no attack wait).
     if (pbRules && rival.chain && (!map.basaltPilot || hasSight(rival.x, rival.y, player.x, player.y))) {
       const link = chainLinkChoice(rival);
@@ -5163,6 +5261,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (grid.burningAt(rival.x, rival.y)) { ax += (rival.x - player.x) / d; ay += (rival.y - player.y) / d; }
     const detour = lavaSteer(rival, player, rival.field);
     if (detour) { ax = detour.x; ay = detour.y; }
+    const refuge = tideRefuge(rival);
+    if (refuge) { ax = refuge.x; ay = refuge.y; }
     const length = Math.hypot(ax, ay);
     if (length > 1) { ax /= length; ay /= length; }
     const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1) * trialWalk * trialSpeciesWalk(rival)
@@ -5172,7 +5272,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
     moveBody(rival, rival.vx * DT, rival.vy * DT, movementKind(rival));
     stepKnock(rival);
-    if (!rival.canSwim && grid.surfaceAt(rival.x, rival.y) === "WATER") {
+    if (!relayTide && !rival.canSwim && grid.surfaceAt(rival.x, rival.y) === "WATER") {
       const bank = grid.nearestSafeCell(rival.x, rival.y);
       if (bank) { rival.x = bank.x; rival.y = bank.y; damageRival(rival, 12, "WATER"); emit({ type: "RIVAL_SPLASH", x: rival.x, y: rival.y }); chain("DROWN", rival.x, rival.y); }
     }
@@ -5533,6 +5633,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       const detour = lavaSteer(player, rival, ai.field);
       if (detour) { ax = detour.x; ay = detour.y; }
+      const refuge = tideRefuge(player);
+      if (refuge) { ax = refuge.x; ay = refuge.y; }
       if (grid.burningAt(player.x, player.y)) { ax += (player.x - rival.x) / d; ay += (player.y - rival.y) / d; }
       const len = Math.hypot(ax, ay);
       if (len > 1) { ax /= len; ay /= len; }
@@ -5785,7 +5887,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (index < 0) return false;
     if (!forced && pbRules && !completing) {
-      if (moveInPlay(player) || player.homeRun || player.air || isCaptured(player) || player.hp <= 0) return false;
+      if (moveInPlay(player) || player.homeRun || player.air || player.hop || player.sink || isCaptured(player) || player.hp <= 0) return false;
       beginRecall(player, index);
       player.recall.perfect = isPerfectSwitchWindow();
       return true;
@@ -5811,7 +5913,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     partner = relayPartner(entry.partnerId);
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
     for (const key of relayFields) player[key] = entry[key];
-    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
+    Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, canFly: partner.canFly === true,
+      hop: null, sink: null, hopReadyAt: 0, flyLift: 0, swimming: false, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
       state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       tauntTurns: 0, tauntFlashUntil: 0, silencedUntil: 0, slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,
@@ -5830,6 +5933,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       emit({ type: "ABILITY_PROC", side: "player", abilityId: "INTIMIDATE", x: player.x, y: player.y });
     }
     if (player.ai) { player.ai.calledMove = null; player.ai.goal = null; player.ai.threatSeen.clear(); }
+    if (relayTide && player.ai) player.ai.field = createFlowField(grid, tideProfile(player));
     triggerSwitchHazard(player, 'player');
     // Owner 2026-12-08 「新換的那一支要從一開始的位置出現」: under the trial rules the one coming in starts on the
     // player's own end, a knock-out replacement too (before the switch events, so they name where it appears).
@@ -6023,6 +6127,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (const r of relay.rivals) if ((r.tagShield ?? 0) > 0) r.tagShield = Math.max(0, r.tagShield - DT);
     if (relay.rivalSwitchCooldown > 0) relay.rivalSwitchCooldown = Math.max(0, relay.rivalSwitchCooldown - DT);
     relayArena?.step(DT, t.roundTime);
+    relayTide?.step(DT, t.roundTime);
     if (resonant('LUMEN') && player.hp > 0 && t.roundTime - relay.regenAt >= TAXONOMY_RESONANCE.LUMEN.regenSeconds) {
       relay.regenAt = t.roundTime;
       if (player.hp < player.maxHp) { player.hp = Math.min(player.maxHp, player.hp + player.maxHp * TAXONOMY_RESONANCE.LUMEN.regenPercent / 100); emit({ type: 'RESONANCE_REGEN', x: player.x, y: player.y }); }
@@ -6372,10 +6477,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const gridEvents = [];
     grid.step(DT, gridEvents);
     for (const event of gridEvents) { event.t = state.time; events.push(event); }
-    // A body standing on melted ice drops into the water.
-    if (!["RIDING","MOUNTING","DOWNED","DEFEATED","FALLING"].includes(player.state)
+    // A body standing on melted ice drops into the water. On the island tide the tide's own rules do this.
+    if (relayTide) tideBodies();
+    else if (!["RIDING","MOUNTING","DOWNED","DEFEATED","FALLING"].includes(player.state)
       && !player.canSwim && grid.surfaceAt(player.x, player.y) === "WATER") startFall();
-    for(const rival of state.rivals)if(rival.active&&rival.hp>0&&!rival.canSwim&&grid.surfaceAt(rival.x,rival.y)==="WATER") {
+    if (!relayTide) for(const rival of state.rivals)if(rival.active&&rival.hp>0&&!rival.canSwim&&grid.surfaceAt(rival.x,rival.y)==="WATER") {
       const bank=grid.nearestSafeCell(rival.x,rival.y);
       if(bank){rival.x=bank.x;rival.y=bank.y;rival.kbx=rival.kby=0;rival.lunge=null;damageRival(rival,12,"WATER");emit({type:"RIVAL_SPLASH",x:rival.x,y:rival.y});}
     }
@@ -6511,6 +6617,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         refillDash: (body, team) => { if (team === 0) { player.dashCharges = stat.dashCharges; player.dashRecharge = 0; } },
         triLinkRush: (_body, _team, superCore) => triggerTriLinkRush(superCore.x, superCore.y) } });
     state.relay.arena = relayArena.state;
+    if (map.tidePilot) {
+      relayTide = createRelayTide({ map, grid, emit, bodies: () => [player, state.rivals[0]] });
+      state.relay.tide = relayTide.state;
+      // Swimmers and fliers find their way over the water; walkers through the jump channels.
+      player.ai.field = createFlowField(grid, tideProfile(player));
+      for (const rival of allRivals) rival.field = createFlowField(grid, tideProfile(rival));
+    }
     state.phaseId = 'RELAY';
     emit({ type: 'RELAY_INTRO' });
   }
