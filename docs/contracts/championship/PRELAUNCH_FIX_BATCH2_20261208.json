@@ -74,14 +74,15 @@
     "tests/championship-public-trademark-guard-cases.mjs (any-form rule)"
   ],
   "acceptance": {
-    "testCi": "4,568 / 4,568 (full run 4,559 pass; the one file that failed after merging main #391/#392 imported the old digimonListScreen.js path and passes 9/9 after the import was renamed)",
+    "testCi": "4,574 / 4,574 on the final tree (after merging main #390-#392; the burst stage test merged from main imports partnerListScreen.js)",
     "locale": "check-locale-coverage: missing 0, interpolatedZhTemplates 0",
     "checks": "apply-text-scale --check, apply-viewport-units --check, check-active-css (28 sheets), validate:preload (477 startup modules), pin-world-map-files --check: all pass",
-    "playtest": "build:playtest --external-characters: 6,533 files, 766,845,256 bytes (731 MiB, under 1 GB); validate:playtest --external-characters and assert-public-payload pass",
+    "playtest": "build:playtest --external-characters on the final tree: 6,533 files, 766,852,832 bytes (731 MiB, under 1 GB); validate:playtest --external-characters and assert-public-payload pass",
     "releaseGate": "assert-public-payload --release: RELEASE_BLOCKED as intended, 495 files (441 visual, 54 audio, 4,593,738 bytes): INTERNAL_FAITHFUL_BASELINE 353, LICENSED_RUNTIME_NOT_APPROVED 142",
-    "trademark": "build-neutral-pages NEUTRAL_CANDIDATE_PASSED; independent scan of dist/github-playtest-neutral with TRADEMARK_PATTERN: 0 hits in 6,533 files (1,366 text files); the 4 Nintendo gamepad-id checks are allowed",
+    "trademark": "build-neutral-pages NEUTRAL_CANDIDATE_PASSED on the final tree; independent scan of dist/github-playtest-neutral with TRADEMARK_PATTERN: 0 hits in 6,533 files (1,366 text files); the 4 Nintendo gamepad-id checks are allowed",
     "soak": "25 cycles: page nodes 841, listeners 304, intervals 4 and live WebGL 5 flat from cycle 1 to 25; JS heap 70.16 MB at cycle 1, 78.71 MB at cycle 25, flattening",
     "viewportHealth": "six viewports x slices 1,2,4,6 on port 8845: 564 states pass; 7 flagged, 6 of them identical on main (ranch card round keys 38px on phones, a truncated name, management menu LIST_CUT against the quick bar, measured identical on main), 1 a headless no-GPU miss that passes 29/29 with --gpu",
-    "themes": "arcade, cyber, breeze at 390x844: ranch and shop, 0 overflow, 0 page errors"
+    "themes": "arcade, cyber, breeze at 390x844: ranch and shop, 0 overflow, 0 page errors",
+    "browserGates": "ui-audit-browser no longer mounts the unreachable classic theme (its sheet left with PL-017): 45 cases pass; the alternate-form QA sidecar pins the new alternate-form-qa.html and builds and validates"
   }
 }
