@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {isCompactLandscapeMenuLayout,mountPortraitFrame} from '../src/championship/app/portraitFrame.js';
 import {makeView} from './helpers/dex-conditions-ui-fixture.mjs';
-const screens=['SHOP','DATABASE','BATTLE_SELECT','CHAMPIONSHIP','DIGIMON_LIST','SCHEDULE','TAMER_INFO','HELP','GATE_SELECT','HUNT_LOADOUT','HUNT_RESULT','MEDALS'];
+const screens=['SHOP','DATABASE','BATTLE_SELECT','CHAMPIONSHIP','PARTNER_LIST','SCHEDULE','TAMER_INFO','HELP','GATE_SELECT','HUNT_LOADOUT','HUNT_RESULT','MEDALS'];
 const sizes=[[640,320],[667,375],[720,320],[844,390],[932,430],[1023,420],[1024,419],[1366,320]];
 function compactLandscapeRules(css) {
  return (css.replace(/\/\*[\s\S]*?\*\//g,'').match(/body\[data-landscape-menu\][^{]*\{[^}]*\}/g)??[]).join('\n');
@@ -95,7 +95,7 @@ test('loaded candidate stylesheet gives bounded scrolling and reachable controls
  assert.match(candidate,/\.cm-medals__grid \{ grid-template-columns: repeat\(auto-fill, minmax\(120px, 1fr\)\)/);
  assert.match(candidate,/\.cm-sheet__panel \{ max-height: calc\(var\(--cm-menu-viewport-height/);
  assert.equal([...candidate.matchAll(/display:/g)].length,1,'only the always-present header copy changes display');
- assert.match(candidate,/\.cm-vs2-header__copy \{ display: grid/);
+ assert.match(candidate,/\.cm-vs2-header__copy(?::where\(:not\(\[hidden\]\)\))? \{ display: grid/);
  assert.doesNotMatch(candidate,/HUNT_FIELD|BATTLE_FIELD|BATTLE_RESULT|CAGE_EDIT/,'no playable geometry overrides');
 });
 

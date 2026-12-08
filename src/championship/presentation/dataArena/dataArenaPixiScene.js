@@ -31,7 +31,8 @@ import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '
 import { pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan,
-  RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds } from '../../modes/dataArena/dataArenaRelay.js';
+  RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds,
+  RELAY_SWAP_LAND_SECONDS } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
 import { createBattleBurstShell, BATTLE_BURST_SHELL_CHAIN_FRAMES } from '../vs5/battleBurstShell.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
@@ -80,7 +81,7 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
  return scale;
 }
 
-export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1 }) {
+export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, sound = null }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
   const rollback = [];
@@ -185,19 +186,29 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
     }
   }
+  /** Sound and camera for the shell's own beats, as in the auto battle (BURST_TIER2_HALO_20261130): the shell blowing
+   *  open shakes the view; in a tier-2 chain each landing hoop chimes a step higher and the light pillar whooshes.
+   *  Owner 2026-12-08: 「爆裂進化I跟II的特效都要完整呈現」. */
+  function burstCue(cue, body) {
+    if (!cue) return;
+    const pan = clamp((body.x / Math.max(1, worldWidth)) * 2 - 1, -0.6, 0.6);
+    if (cue === 'BURST') { camera.addTrauma(0.45); sound?.cue?.('burst', { pan }); return; }
+    sound?.cue?.(cue === 'PILLAR' ? 'haloPillar' : `haloRing${Math.max(0, Math.min(4, Number(cue.slice(5)) | 0))}`, { pan });
+    camera.addTrauma(cue === 'PILLAR' ? 0.3 : 0.12);
+  }
   /** The shell for one fighter from its burst record (relay): wrap, then scatter; a short shatter when it ends. */
   function drawArenaBurstShell(key, body, burst, role, view) {
     const height = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, centerY = body.y - floorOffset(body.x, body.y) - height * 0.5;
     const shape = { x: body.x, y: centerY, width: height * 0.8, height, zIndex: body.y + 0.5, color: GACHA_BLOODLINES[burst?.bloodline]?.color ?? null };
     const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = relayBurstRevealSeconds(burst);
     if (burst?.phase === 'BURST' && since < reveal) {
-      // The wrap runs 0.6 s; a tier-2 chain adds its halo descent (shell frames 72 onward).
+      // The wrap runs its full 72 frames (1.2 s); a tier-2 chain adds its halo descent (shell frames 72 onward).
       const chain = BATTLE_BURST_SHELL_CHAIN_FRAMES, frames = burst.via != null ? 72 + chain : 72;
       const wrapFrame = since < RELAY_BURST_WRAP_SECONDS ? since / RELAY_BURST_WRAP_SECONDS * 72
         : 72 + (since - RELAY_BURST_WRAP_SECONDS) / RELAY_BURST_CHAIN_SECONDS * chain;
-      burstShell.update(key, { ...shape, burst: { phase: 'WRAP', tier: burst.tier, wrapFrame, wrapFrames: frames } });
+      burstCue(burstShell.update(key, { ...shape, burst: { phase: 'WRAP', tier: burst.tier, wrapFrame, wrapFrames: frames } }), body);
     } else if (burst?.phase === 'BURST' && since < relayBurstPerformanceSeconds(burst)) {
-      burstShell.update(key, { ...shape, burst: { phase: 'BURST', tier: burst.tier, phaseFrame: (since - reveal) * 60 } });
+      burstCue(burstShell.update(key, { ...shape, burst: { phase: 'BURST', tier: burst.tier, phaseFrame: (since - reveal) * 60 } }), body);
     } else if (burst?.phase === 'WEAK' && state.time - (burst.until - 5) < ARENA_BURST_SHATTER_SECONDS) {
       burstShell.update(key, { ...shape, burst: { phase: 'WEAK', tier: burst.tier, phaseFrame: (state.time - (burst.until - 5)) * 60 } });
     } else burstShell.retire(key);
@@ -1233,8 +1244,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         } else if (!((body.vortexHeld ?? 0) > 0)) {
           sprite.rotation = actionTilt;
         }
-        if (landscapeRelay && (state.relay?.performance?.cues.some(c => c.side === (body === state.player ? 'player' : 'rival'))
-          || (body.action?.ultimate && body.cast?.ultimate))) {
+        if (state.relay?.performance?.cues.some(c => c.side === (body === state.player ? 'player' : 'rival'))
+          || (landscapeRelay && body.action?.ultimate && body.cast?.ultimate)) {
           sprite.scale.set(stageScaleX, stageScaleY);
         }
         if (poseTilt) sprite.rotation = poseTilt;
@@ -1347,7 +1358,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       stageAlpha: () => stage.alpha ?? 1,
       camLift: () => (stage.cue?.skyDrop ? 0 : Math.max(stage.lift ?? 0, stage.camLift ?? 0)),
       diagnostics: () => ({ displayScale, roleHeight, sequenceId: sequence, frameIndex: controller?.getSnapshot().sourceFrameIndex ?? null,
-        draw: { x: sprite.x, y: sprite.y, rotation: sprite.rotation, scaleX: sprite.scale.x, scaleY: sprite.scale.y },
+        draw: { x: sprite.x, y: sprite.y, rotation: sprite.rotation, scaleX: sprite.scale.x, scaleY: sprite.scale.y, alpha: sprite.alpha, visible: sprite.visible },
+        shown: { x: container.x, y: container.y, scale: container.scale.x, alpha: container.alpha, visible: container.visible },
         speciesId: member?.speciesId, facing8: body.facing8 ?? null, slotPreserved: Boolean(currentPlacement), anchor: currentPlacement?.anchor ?? null, actionId: motion?.actionId??motion?.id ?? null, phase: motion?.phase ?? null, moveId: motion?.moveId ?? null,
         reviewed:reviewedArena?{clipId:reviewedSample?.clipId??motion?.clipId,direction:reviewedSample?.direction??motion?.direction,assetId:reviewedSample?.assetId??motion?.assetId,terminal:(reviewedSample??motion)?.terminal??false,missing:reviewedSample?.missing??null,partial,native:partial&&!onReviewed}:null })
     };
@@ -1981,8 +1993,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
   let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false, impactHiddenObjects = null;
-  let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10, tetherTimer = 0;
-  let tamerCalloutLeft = 0, tamerCalloutRight = 0, wallFlashLeft = 0, wallFlashRight = 0;
+  let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10;
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
   let impactStyle = null, impactAngle = 0, impactSide = null, impactMoveId = null;
   const hazardVisualDelayUntil = { player: 0, rival: 0 };
@@ -2150,6 +2161,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
     }
     for (const event of events) {
+      if (deferToLanding(event)) continue;
       const confirmed = event.contact;
       const atlasContact = !purePixelFx && confirmed && atlas.ready(confirmed.moveId, 'contact');
       if (event.type === 'MOVE_CONTACT' && atlasContact) {
@@ -2378,7 +2390,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
           if (event.gain?.specialAttack) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
-          if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
         case "TACTICAL_HEAL":
           if (!pbMoveBody(event.moveId)) {
@@ -2411,7 +2422,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "FLURRY_START":
           puff(event.x, event.y, 0xd8d0c0, 3, 0.85);
-          if (event.side === "player") tamerCalloutLeft = 1.0; else tamerCalloutRight = 1.0;
           break;
         case "ZONE_TRANSFORM":
           if (purePixelFx) {
@@ -2608,9 +2618,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "APPROACH_START":
           puff(event.x, event.y, 0xc8bfae, 3, 0.9);
           break;
-        case "TRAINER_CALLOUT":
-          tamerCalloutLeft = 1.25;
-          break;
         case "CLASH":
           elementFx?.clash?.({ x: event.x, y: event.y - 16, tint: 0xffe97a });
           if (!purePixelFx) {
@@ -2735,7 +2742,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const tagView = event.side === 'rival' ? rivalViews.get(tagger?.id) : playerView;
           const fx = relayLook(tagger?.kit?.moves?.[0] ?? 'waterShot', event.side === 'rival' ? 'rival' : 'player');
           const tint = event.perfect ? 0xffe066 : fx.tint;
-          if (tagView?.sprite) {
+          // A filmed send-in has its own landing burst; the dash trail and hit spark would bury the newcomer.
+          const sentIn = event.sentIn === true;
+          if (tagView?.sprite && !sentIn) {
             afterimage(event.x - (tagger.facing || 1) * 44, event.y, tagger.facing, tagView.sprite, tint);
             afterimage(event.x - (tagger.facing || 1) * 22, event.y, tagger.facing, tagView.sprite, tint);
           }
@@ -2743,11 +2752,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             for (let i = 0; i < 3; i++) ring(event.x, event.y - 12, (event.radius ?? 135) * (0.55 + i * 0.22), tint, 0.36 + i * 0.08);
             burst(event.x, event.y - 16, { count: event.perfect ? 22 : 14, speed: event.perfect ? 340 : 250, tint, life: 0.48 });
           }
-          elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
+          if (!sentIn) elementFx?.hit({ x: event.x, y: event.y - 20, groundY: event.y, moveId: tagger?.kit?.moves?.[0] ?? 'waterShot', speciesId: tagger?.speciesId, heavy: true });
           camera.focusBoost?.(event.perfect ? 1.22 : 1.14, 0.38);
           camera.addTrauma(event.perfect ? 0.42 : 0.25);
           hitStop = Math.max(hitStop, reducedMotion ? 0 : event.perfect ? 0.075 : 0.045);
-          floatText(event.x, event.y - 64, event.perfect ? t("relay.perfectSwitchShort") : t("relay.tagShockwave"), "crit");
+          // In a send-in close-up the screen's switch caption already sits there; two labels would overlap.
+          if (!sentIn) floatText(event.x, event.y - 64, event.perfect ? t("relay.perfectSwitchShort") : t("relay.tagShockwave"), "crit");
           break;
         }
         case "RELAY_PERFECT_SWITCH":
@@ -2799,7 +2809,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (state.relay?.performance) break; // The existing shell runs on its own performance clock.
           camera.focusBoost?.(1.22, 0.48);
           hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.065);
-          if (event.side === "player") tetherTimer = 1.65;
           triggerImpactFrame(event.x, event.y - 24, 0.062);
           ring(event.x, event.y - 24, 130, 0xffe066, 0.48);
           burst(event.x, event.y - 24, { count: 22, speed: 320, tint: 0xffe066, life: 0.55 });
@@ -3269,11 +3278,63 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function relayDeployment(view, body) {
     if (!relayMode || state.relayRules !== 'pb') return;
     const opening = state.tournament?.status === 'INTRO';
-    const progress = body.recall ? 1 - (state.time - body.recall.start) / (body.recall.end - body.recall.start)
+    const film = state.relay?.performance;
+    const side = body === state.player ? 'player' : 'rival';
+    const swap = film?.cues.find(c => c.kind === 'SWAP' && c.side === side);
+    // A send-in: the body forms inside the light column and is whole on the landing beat.
+    const progress = swap ? (film.elapsed - 0.2) / (RELAY_SWAP_LAND_SECONDS - 0.2)
+      : body.recall ? 1 - (state.time - body.recall.start) / (body.recall.end - body.recall.start)
       : opening ? state.time / 0.25 : body.deployedAt != null ? (state.time - body.deployedAt) / 0.25 : 1;
     const t = clamp(progress, 0, 1);
     view.container.scale.set(0.35 + 0.65*t);
-    view.container.alpha = 0.2 + 0.8*t;
+    view.container.alpha = swap ? t : 0.2 + 0.8*t;
+  }
+  // Send-in film beats (Owner 2026-12-08 「換隻的特效都要完整呈現…換隻的時候，新換的那一支要從一開始的位置出現」):
+  // a light column comes down on the newcomer's own end as the film starts and the body forms inside it; on the landing
+  // beat the column bursts, and the tag-in shockwave, shield and perfect-switch flash (held until then) burst with it.
+  const DEFERRED_AT_LANDING = new Set(['RELAY_TAG_BURST', 'RELAY_PERFECT_SWITCH', 'DEPLOY_SHIELD']);
+  const sendIns = new Map();
+  const landingQueue = [];
+  const swapCueFor = (film, side) => film?.cues.find(c => c.kind === 'SWAP' && c.side === side) ?? null;
+  const panOf = x => clamp((x / Math.max(1, worldWidth)) * 2 - 1, -0.6, 0.6);
+  function deferToLanding(event) {
+    if (!DEFERRED_AT_LANDING.has(event.type)) return false;
+    const film = state.relay?.performance;
+    const cue = swapCueFor(film, event.side ?? event.team ?? 'player');
+    if (!cue || film.elapsed >= RELAY_SWAP_LAND_SECONDS) return false;
+    landingQueue.push({ cue, event });
+    return true;
+  }
+  function stepSendIns(film) {
+    for (const cue of film?.cues ?? []) {
+      if (cue.kind !== 'SWAP' || sendIns.has(cue)) continue;
+      sendIns.set(cue, { landed: false });
+      const body = cue.side === 'player' ? state.player : state.rivals.find(r => r.active && r.hp > 0) ?? state.rivals[0];
+      const paletteKey = elementFx?.look?.(body?.kit?.moves?.[0])?.paletteKey ?? 'light';
+      if (!(purePixelFx && elementFx.sendIn?.({ x: cue.x, y: cue.y, paletteKey, life: cue.duration, landAt: RELAY_SWAP_LAND_SECONDS }))) {
+        ring(cue.x, cue.y, 64, 0xffffff, 0.5);
+      }
+      sound?.cue?.('surge', { pan: panOf(cue.x) });
+    }
+    for (const [cue, entry] of sendIns) {
+      const live = Boolean(film?.cues.includes(cue));
+      if (!entry.landed && (!live || film.elapsed >= RELAY_SWAP_LAND_SECONDS)) {
+        entry.landed = true;
+        camera.addTrauma(0.32);
+        sound?.cue?.('capture', { pan: panOf(cue.x) });
+        if (!purePixelFx) {
+          for (let i = 0; i < 2; i++) ring(cue.x, cue.y - 10, 70 + i * 40, 0xffffff, 0.4 + i * 0.1);
+          burst(cue.x, cue.y - 30, { count: 16, speed: 280, tint: 0xffffff, life: 0.5 });
+        }
+      }
+      if (!live) sendIns.delete(cue);
+    }
+    const ready = landingQueue.filter(item => !film?.cues.includes(item.cue) || film.elapsed >= RELAY_SWAP_LAND_SECONDS);
+    if (!ready.length) return;
+    for (const item of ready) landingQueue.splice(landingQueue.indexOf(item), 1);
+    for (const { event } of ready) if (event.type === 'RELAY_TAG_BURST') sound?.move?.({ archetype: 'SHOCKWAVE_RING', element: 'light' });
+    // They burst where the newcomer was set down.
+    handleEvents(ready.map(item => ({ ...item.event, x: item.cue.x, y: item.cue.y, sentIn: true })));
   }
   function render(dtMs, ambientPaused = false) {
     if (disposed) return;
@@ -3282,6 +3343,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const observedFrameMs=dtMs;
     const film = state.relay?.performance;
     const performanceMs = ambientPaused ? 0 : dtMs;
+    // A send-in film holds the fight but its own light column (and any smoke already in the air) keeps playing.
+    const swapOnly = Boolean(film?.cues.length) && film.cues.every(c => c.kind === 'SWAP');
+    const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs) / 1000);
+    stepSendIns(film);
     if (film) dtMs = 0;
     if(ambientPaused)dtMs=0;
     const realDt = Math.min(0.1, observedFrameMs / 1000);
@@ -3300,16 +3365,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relayRules === 'pb' && hitStop > 0.13) hitStop = 0.13;
     if (hitStop > 0) hitStop = Math.max(0, hitStop - realDt);
     if (impactFlashTimer > 0) impactFlashTimer = Math.max(0, impactFlashTimer - realDt);
-    if (tetherTimer > 0) tetherTimer = Math.max(0, tetherTimer - dt);
-    if (tamerCalloutLeft > 0) tamerCalloutLeft = Math.max(0, tamerCalloutLeft - dt);
-    if (tamerCalloutRight > 0) tamerCalloutRight = Math.max(0, tamerCalloutRight - dt);
-    if (wallFlashLeft > 0) wallFlashLeft = Math.max(0, wallFlashLeft - dt);
-    if (wallFlashRight > 0) wallFlashRight = Math.max(0, wallFlashRight - dt);
     if (relayMode) {
-      for (const shot of state.projectiles) {
-        if (shot.x < 105) wallFlashLeft = 0.38;
-        if (shot.x > worldWidth - 105) wallFlashRight = 0.38;
-      }
       if (!reducedMotion && frameCount % 6 === 0) {
         if (state.player.approach) puff(state.player.x, state.player.y + 4, 0xc8bfae, 2, 0.75);
         for (const r of state.rivals) if (r.active && r.approach) puff(r.x, r.y + 4, 0xc8bfae, 2, 0.75);
@@ -3440,7 +3496,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       : state.mode === "VICTORY_POSE" || state.result?.outcome === "VICTORY" || relayWinner === 'player' ? DATA_ARENA_SEQUENCES.WIN
       : state.laser.firing || player.cast || player.lunge || player.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK
       : Math.hypot(player.vx, player.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
-    const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && Math.floor(elapsed * 14) % 2 === 0;
+    // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
+    const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
     const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
     playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: player.x, y: riding ? mate.y - 2 : player.y, facing: player.facing, flash: player.hitFlash,
       alpha: blink ? 0.35 : 1, lift: riding ? 44 : (player.airZ ?? 0), seq: playerSeq, sink });
@@ -3505,7 +3562,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const seq = rival.hp <= 0 ? DATA_ARENA_SEQUENCES.DOWN : rival.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
         : relayWinner === 'rival' ? DATA_ARENA_SEQUENCES.WIN
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
-      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
       if (landscapeRelay && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
@@ -3551,7 +3608,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus('player', state.player, playerView, 'PLAYER', 0);
     statusFx?.retireExcept(statusShown); statusShown.clear();
     // Run elementFx AFTER actor views update so follow() / visualX / visualY have zero 1-frame lag!
-    elementFx?.update(dt * 1000);
+    elementFx?.update(fxDt * 1000);
 
     // Enemies.
     const seen = new Set();
@@ -3649,7 +3706,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     drawMarks();
     drawStorm();
     atlas.endFrame(dt * 1000);
-    updateParticles(dt);
+    updateParticles(fxDt);
     updatePbRankEffects(dt);
     if (!(impactFlashTimer > 0 && impactStyle)) updateNumbers(dt);
     for (let i = ghosts.length - 1; i >= 0; i--) {
@@ -3997,7 +4054,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         arcPath(g, self.x, self.y - 16, self.barrierRadius ?? 64, self.barrierAngle - half, self.barrierAngle + half).stroke({ width: 7, color: 0xffe066, alpha: 0.85 });
       }
     }
-    // Rivals' 360-degree Protect Dome & Counter Riposte stance + Stat-stage aura + Entry Hazards + Sideline Tamers
+    // Rivals' 360-degree Protect Dome & Counter Riposte stance + Stat-stage aura + Entry Hazards
     if (relayMode) {
       for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
         if (body !== self && body.barrier > 0 && !(elementFx && body.contactShield)) {
@@ -4096,10 +4153,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           g.roundRect(dx - 15, dy - 27, 30 * hpShare, 3, 1.5).fill({ color: 0x38bdf8, alpha: 0.95 });
         }
       }
-      // Entry Hazard Crystal Spikes on player (west) or rival (east) side
+      // Entry Hazard Crystal Spikes on each side's own end (which end is the player's changes per match).
       const drawHazardSide = (side, layers) => {
         if (!(layers > 0) || elapsed < (hazardVisualDelayUntil[side] ?? 0)) return;
-        const baseX = side === "player" ? worldWidth * 0.26 : worldWidth * 0.74;
+        const playerEast = (grid.map.playerSpawn?.[0] ?? 0) >= (grid.map.rivalSpawn?.[0] ?? grid.map.bossSpawn?.[0] ?? 0);
+        const baseX = (side === "player") === playerEast ? worldWidth * 0.74 : worldWidth * 0.26;
         const baseY = worldHeight * 0.5;
         const count = layers * 4;
         for (let i = 0; i < count; i++) {
@@ -4123,35 +4181,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           g.circle(sw.x, sw.y, Math.max(8, sw.radius - 10)).stroke({ color: 0xffffff, width: 1.5, alpha: (1 - p) * 0.55 });
         }
       }
-      // Sideline Original Tamers (left = player tamer, right = rival tamer) + Hex Protective Forcefield Wall
-      const drawSidelineTamer = (x, y, primary, accent, cheering, wallFlash) => {
-        const bob = reducedMotion ? 0 : Math.sin(elapsed * 4) * 1.5;
-        const lift = cheering > 0 ? -4 : 0;
-        g.ellipse(x, y + 14, 15, 6).fill({ color: 0x090d16, alpha: 0.45 });
-        // Stylized original pixel-clean tamer torso, visor cap & calling arm
-        g.roundRect(x - 8, y - 8 + bob + lift, 16, 18, 4).fill({ color: primary }).stroke({ color: 0x0f172a, width: 2 });
-        g.circle(x, y - 16 + bob + lift, 8).fill({ color: 0xfde0c4 }).stroke({ color: 0x0f172a, width: 2 });
-        g.roundRect(x - 9, y - 24 + bob + lift, 18, 6, 3).fill({ color: accent }).stroke({ color: 0x0f172a, width: 1.5 });
-        if (cheering > 0) {
-          const dir = x < worldWidth * 0.5 ? 1 : -1;
-          g.moveTo(x + dir * 7, y - 2 + lift).lineTo(x + dir * 20, y - 14 + lift).stroke({ color: accent, width: 3.5 });
-          g.circle(x + dir * 22, y - 16 + lift, 6).stroke({ color: 0xffe066, width: 2, alpha: 0.9 });
-        }
-        // Shimmering hexagonal forcefield wall when opposing attacks approach the sideline!
-        if (wallFlash > 0) {
-          const wx = x < worldWidth * 0.5 ? x + 28 : x - 28;
-          const a = clamp(wallFlash / 0.35, 0, 1) * 0.8;
-          for (let row = -2; row <= 2; row++) {
-            const hx = wx + (row % 2 === 0 ? 0 : (x < worldWidth * 0.5 ? 10 : -10));
-            const hy = y + row * 24;
-            const hex = [];
-            for (let i = 0; i < 6; i++) { const ang = (i * TAU) / 6; hex.push(hx + Math.cos(ang) * 14, hy + Math.sin(ang) * 14); }
-            g.poly(hex).fill({ color: 0x7fe9ff, alpha: 0.16 * a }).stroke({ color: 0xb8f4ff, width: 2, alpha: a });
-          }
-        }
-      };
-      drawSidelineTamer(38, worldHeight * 0.5, 0x0ea5e9, 0xffe066, tamerCalloutLeft, wallFlashLeft);
-      drawSidelineTamer(worldWidth - 38, worldHeight * 0.5, 0xdc2626, 0xc79bff, tamerCalloutRight, wallFlashRight);
+      // Owner 2026-12-08: 「把那個兩個訓練師小人也都拿掉」. No tamer figures stand at the field's
+      // left and right edges any more, and with them go their cheering arm and the hex wall in front.
     }
     // Precision 0.5 s Guard: amber hexagonal shield + golden guard gauge over guarding fighters.
     for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
@@ -4166,17 +4197,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       g.poly(hex).fill({ color: 0xffb72b, alpha: 0.24 }).stroke({ color: 0xffe066, width: 3.5, alpha: 0.95 });
       g.circle(cx, cy, r * 0.72).stroke({ color: 0xffffff, width: 1.8, alpha: 0.65 });
       arcPath(g, cx, cy, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * frac).stroke({ color: 0xffd166, width: 4, alpha: 0.95 });
-    }
-    // Awakening Rainbow Tether from sideline Tamer anchor during Burst Evolution!
-    if (relayMode && tetherTimer > 0) {
-      const anchorX = Math.max(40, self.x - 180), anchorY = Math.min(worldHeight - 36, self.y + 150);
-      const colors = [0xff5c8a, 0xffd166, 0x5affc8, 0x6ff7ff, 0xb18cff];
-      const alpha = clamp(tetherTimer / 0.5, 0, 1) * 0.75;
-      for (let i = 0; i < colors.length; i++) {
-        const off = (i - 2) * 3.5;
-        g.moveTo(anchorX + off, anchorY).lineTo(self.x + off * 0.6, self.y - 28).stroke({ color: colors[i], width: 2.8, alpha });
-      }
-      g.circle(anchorX, anchorY, 18).stroke({ color: 0xffe066, width: 3, alpha });
     }
     if (!statusFx) for (const body of [self, ...state.rivals]) if (body.root > 0) g.ellipse(body.x, body.y, 30, 12).stroke({ width: 4, color: 0xc8f4ff, alpha: 0.9 });
     for (const scan of state.scans) {

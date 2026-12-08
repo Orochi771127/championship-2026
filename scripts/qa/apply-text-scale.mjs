@@ -13,6 +13,11 @@
 //   node scripts/qa/apply-text-scale.mjs [--check]
 //
 // --check exits 1 when a listed sheet still has a literal pixel size (used by the settings cases).
+//
+// Prelaunch batch 2 (PL-012, 2026-12-08): the opening, onboarding and tutorial sheets joined the
+// list, and rem sizes count too (the root font size never follows the preference). Rules on the
+// title (#cm-title, its install dialog) and the opening (#cm-opening, .cm-opening*: prologue, letter,
+// egg choice, naming) stay exactly as they are: both are protected zero-diff surfaces (Owner).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +29,11 @@ export const READING_SHEETS = Object.freeze([
   'src/championship/app/ui/journey.css', 'src/championship/app/ui/juicyShowcase.css', 'src/championship/app/ui/online.css',
   'src/championship/app/ui/taxonomy.css', 'src/championship/app/ui/arcade.css', 'src/championship/app/ui/arcadeMotion.css',
   'src/championship/app/ui/ceremony.css', 'src/championship/app/styles.css', 'src/championship/app/vs2Styles.css',
-  'src/championship/app/vs5Styles.css', 'src/championship/app/intRh2Styles.css', 'src/championship/app/daylightSkin.css',
-  'src/championship/app/medalCollection.css'
+  'src/championship/app/vs5Styles.css', 'src/championship/app/intRh2Styles.css',
+  'src/championship/app/medalCollection.css',
+  // PL-012: the first-run flow follows the reading size too (daylightSkin.css left the list with
+  // PL-017: it is no longer linked anywhere).
+  'src/championship/app/onboarding.css', 'src/championship/app/opening.css', 'src/championship/app/interactiveTutorial.css'
 ]);
 export const HUD_SHEETS = Object.freeze([
   'src/championship/app/dataArena.css', 'src/championship/app/facilityBattleMobile.css',
@@ -34,17 +42,33 @@ export const HUD_SHEETS = Object.freeze([
   'src/championship/worldMap/worldMap.css'
 ]);
 
-const SIZE = /(font-size\s*:\s*)(\d+(?:\.\d+)?px)(\s*(?:!important)?\s*[;}])/g;
+const SIZE = /(font-size\s*:\s*)(\d+(?:\.\d+)?(?:px|rem))(\s*(?:!important)?\s*[;}])/g;
 // font shorthand: [style/weight tokens] <size>px[/line-height] <family>
-const SHORTHAND = /(\bfont\s*:\s*(?:[a-z0-9-]+\s+|var\([^)]*\)\s+)*)(\d+(?:\.\d+)?px)(?=\s*(?:\/|\s)\s*[^;{}]+[;}])/g;
+const SHORTHAND = /(\bfont\s*:\s*(?:[a-z0-9-]+\s+|var\([^)]*\)\s+)*)(\d+(?:\.\d+)?(?:px|rem))(?=\s*(?:\/|\s)\s*[^;{}]+[;}])/g;
+// The title and the opening keep their own sizes (title and opening zero-diff, Owner).
+export const PROTECTED_SELECTOR = /#cm-title\b|\.cm-install\b|#cm-opening\b|\.cm-opening/;
 
+/** The sheet cut into [text, kept] pieces: a kept piece is a whole rule on the title. */
+function pieces(source) {
+  const masked = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  const out = []; let last = 0;
+  for (const rule of masked.matchAll(/([^{}]*)\{[^{}]*\}/g)) {
+    const selectorStart = rule.index + rule[1].lastIndexOf(';') + 1;
+    if (!PROTECTED_SELECTOR.test(masked.slice(selectorStart, rule.index + rule[1].length))) continue;
+    out.push([source.slice(last, selectorStart), false], [source.slice(selectorStart, rule.index + rule[0].length), true]);
+    last = rule.index + rule[0].length;
+  }
+  out.push([source.slice(last), false]);
+  return out;
+}
 export function scaleSheet(source, variable) {
   const scaled = px => `calc(${px} * var(${variable}, 1))`;
-  return source.replace(SIZE, (_, head, px, tail) => `${head}${scaled(px)}${tail}`)
-    .replace(SHORTHAND, (_, head, px) => `${head}${scaled(px)}`);
+  return pieces(source).map(([text, kept]) => kept ? text : text.replace(SIZE, (_, head, px, tail) => `${head}${scaled(px)}${tail}`)
+    .replace(SHORTHAND, (_, head, px) => `${head}${scaled(px)}`)).join('');
 }
 export function literalSizes(source) {
-  return [...source.matchAll(SIZE), ...source.matchAll(SHORTHAND)].length;
+  return pieces(source).filter(([, kept]) => !kept)
+    .reduce((sum, [text]) => sum + [...text.matchAll(SIZE)].length + [...text.matchAll(SHORTHAND)].length, 0);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

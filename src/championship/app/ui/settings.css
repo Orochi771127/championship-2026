@@ -27,7 +27,7 @@ dialog.cm-settings {
 dialog.cm-settings::backdrop { background: var(--c-scrim); }
 dialog.cm-settings[open] { animation: cm-fade var(--dur-base) var(--ease-out); }
 
-.cm-settings__panel {
+.cm-settings__panel:where(:not([hidden])) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
@@ -267,7 +267,7 @@ dialog.cm-settings[data-view="list"] .cm-settings__back { visibility: hidden; }
 .cm-theme-preview__half { display: grid; grid-template-rows: 10px 1fr 12px; gap: 5px; padding: 6px; background: var(--bg-pattern), var(--c-ground); }
 .cm-theme-preview__bar { position: relative; border-radius: 3px; background: var(--c-surface-bar); box-shadow: inset 0 0 0 1px var(--c-line-1); }
 .cm-theme-preview__bits { position: absolute; right: 3px; top: 2px; width: 16px; height: 6px; border-radius: 3px; background: var(--c-gold); }
-.cm-theme-preview__card { display: grid; align-content: center; gap: 4px; padding: 5px; border-radius: 4px; background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-1); }
+.cm-theme-preview__card:where(:not([hidden])) { display: grid; align-content: center; gap: 4px; padding: 5px; border-radius: 4px; background: var(--c-surface-1); box-shadow: inset 0 0 0 1px var(--c-line-1); }
 .cm-theme-preview__line { height: 4px; border-radius: 2px; background: var(--c-text-2); }
 .cm-theme-preview__line--short { width: 60%; background: var(--c-text-3); }
 .cm-theme-preview__meter { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--c-stat-hp) 64%, var(--c-surface-3) 64%); }
@@ -420,7 +420,7 @@ dialog.cm-settings[data-view="list"] .cm-settings__back { visibility: hidden; }
 
 /* ---- Tablets and desktops: a panel with the list beside the page ------------ */
 @media (min-width: 768px) {
-  dialog.cm-settings { display: grid; place-items: center; }
+  dialog.cm-settings:where(:not([hidden])) { display: grid; place-items: center; }
   dialog.cm-settings:not([open]) { display: none; }
   .cm-settings__panel {
     width: min(960px, calc(100% - 48px));
@@ -433,8 +433,8 @@ dialog.cm-settings[data-view="list"] .cm-settings__back { visibility: hidden; }
   .cm-settings__body { grid-template-columns: 280px minmax(0, 1fr); }
   .cm-settings__nav,
   .cm-settings__content { grid-area: auto; display: grid; }
-  dialog.cm-settings[data-view="list"] .cm-settings__content,
-  dialog.cm-settings[data-view="detail"] .cm-settings__nav { display: grid; }
+  dialog.cm-settings[data-view="list"] .cm-settings__content:where(:not([hidden])),
+  dialog.cm-settings[data-view="detail"] .cm-settings__nav:where(:not([hidden])) { display: grid; }
   .cm-settings__back { visibility: hidden; }
   .cm-settings__nav { padding: var(--sp-4); border-right: 1px solid var(--c-line-1); background: var(--c-ground-raised); }
   .cm-settings__content { padding: var(--sp-5) var(--sp-6) var(--sp-8); }
@@ -489,7 +489,7 @@ dialog.cm-settings[data-view="list"] .cm-settings__back { visibility: hidden; }
   .cm-vs5-cube__note,
   .cm-cage-board-hint,
   .cm-schedule-footer,
-  .cm-digimon-controls-note,
+  .cm-partner-controls-note,
   .cm-highlight__hint
 ) { display: none; }
 :root[data-hud="compact"] .cm-vs2-field__hint[data-kind="instruction"] { display: none; }

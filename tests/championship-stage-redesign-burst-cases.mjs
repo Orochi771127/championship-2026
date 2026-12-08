@@ -9,6 +9,7 @@ import table from '../src/data/championship/product-burst-evolution.r1.json' wit
 import {BURST_RULES,burstFormsFor,burstBasesFor,burstTierForRank,burstMultiplier,evaluateBurstConditions,normalizeBurstEvolution,
   createBurstEvolutionState,unlockBurstForms,forgetBurstUnlocks,earnedBurstForms,metalUnlockableForms,legacyBurstMigration} from '../src/championship/contracts/productBurstEvolution.js';
 import {projectDatabaseBurst} from '../src/championship/database/databaseBurstEvolution.js';
+import {awakeningHints} from '../src/championship/app/partnerListScreen.js';
 import {fuseGachaShards,shardFusionTarget,normalizeCyberGacha,GACHA_METALS} from '../src/championship/gacha/cyberGacha.js';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
@@ -25,29 +26,43 @@ const profileOf = (index, change = {}, narrow = {}) => {
   p.fields['000'] = index; Object.assign(p.fields, change); Object.assign(p.narrowFields, narrow); return p;
 };
 
-test('every 成熟期 bursts into its own former routes; every 覺醒體/究極體 is reached by one to three 成熟期', () => {
+test('every 成熟期 bursts into visually-coherent zero-dead-end routes; every 覺醒體/究極體 is reached within balanced fan-in', () => {
   assert.equal(spawnSync(process.execPath, ['scripts/build-product-burst-evolution.mjs', '--check'], {encoding: 'utf8'}).status, 0, 'table is current');
   assert.deepEqual({...BURST_RULES.tierMultiplier}, {1: 1.4, 2: 1.7});
   assert.equal(BURST_RULES.oncePerBattle, true);
   for (const base of native(4)) {
     const forms = burstFormsFor(base);
-    assert.ok(forms.some(f => f.tier === 1), `${base} has a tier-1 form`);
+    const t1s = forms.filter(f => f.tier === 1), t2s = forms.filter(f => f.tier === 2);
+    assert.ok(t1s.length >= 1, `${base} has a tier-1 form`);
     for (const f of forms) {
       assert.equal(gen(f.form), f.tier === 1 ? 5 : 6);
       assert.equal(f.thresholds.length, 26);
-      if (f.tier === 2) assert.ok(forms.some(t => t.tier === 1 && t.form === f.via), `${base}: ${f.form} comes through its tier-1 ${f.via}`);
+      if (f.tier === 2) assert.ok(t1s.some(t => t.form === f.via), `${base}: ${f.form} comes through its tier-1 ${f.via}`);
+    }
+    for (const t1 of t1s) {
+      assert.ok(t2s.some(t2 => t2.via === t1.form), `${base}: tier-1 ${t1.form} must lead to a tier-2 form (zero dead-ends)`);
     }
   }
-  for (const form of [...native(5), ...native(6)]) {
+  for (const form of native(5)) {
     const bases = burstBasesFor(form), nativeBases = bases.filter(b => b < 224);
-    assert.ok(nativeBases.length >= 1 && nativeBases.length <= 3, `${form}: ${bases}`);
-    // A playable original (Owner 2026-11-03) takes a capped form only when it is that original's only form.
-    for (const b of bases.filter(b => b > 230)) if (bases.length > 3) assert.equal(burstFormsFor(b).filter(f => f.tier === 1).length, 1, `${form}: ${b}`);
+    assert.ok(nativeBases.length >= 1 && nativeBases.length <= 4, `tier-1 ${form}: ${bases}`);
   }
-  // Playable original 成熟期 follow every native base, each with at least one tier-1 form.
+  for (const form of native(6)) {
+    const bases = burstBasesFor(form), nativeBases = bases.filter(b => b < 224);
+    assert.ok(nativeBases.length >= 1 && nativeBases.length <= 5, `tier-2 ${form}: ${bases}`);
+  }
+  // Playable original 成熟期 follow every native base, each with zero dead-end tier-1 forms.
   const originalBases = table.bases.slice(native(4).length).map(entry => entry.base);
   assert.deepEqual(originalBases, [232, 234, 235, 236, 240]);
-  for (const base of originalBases) assert.ok(burstFormsFor(base).some(f => f.tier === 1), `${base} has a tier-1 form`);
+  for (const base of originalBases) {
+    const forms = burstFormsFor(base), t1s = forms.filter(f => f.tier === 1), t2s = forms.filter(f => f.tier === 2);
+    assert.ok(t1s.length >= 1, `${base} has a tier-1 form`);
+    for (const t1 of t1s) assert.ok(t2s.some(t2 => t2.via === t1.form), `original ${base}: tier-1 ${t1.form} must reach tier-2`);
+  }
+  // Regression for Owner screenshot: #92 金角鹿 -> #163 音速狼 must lead to #209 銀狼爵 (never a dead-end).
+  const deerForms = burstFormsFor(92);
+  assert.ok(deerForms.some(f => f.tier === 1 && f.form === 163), '金角鹿 has 音速狼 tier-1');
+  assert.ok(deerForms.some(f => f.tier === 2 && f.via === 163 && f.form === 209), '金角鹿 音速狼 leads to 銀狼爵 tier-2');
   assert.deepEqual([...burstBasesFor(229)], [...burstBasesFor(211)], 'the alternate battle form rides on its base form');
   assert.deepEqual([...burstBasesFor(230)], [...burstBasesFor(222)]);
   assert.equal(table.bases.length, native(4).length + 5);
@@ -104,13 +119,19 @@ test('a saved 覺醒體/究極體 returns to its 成熟期 ancestor, or the firs
   assert.equal(legacyBurstMigration(profileOf(34)), null);
 });
 
-test('encyclopedia: a 成熟期 lists its burst forms and conditions; a form lists its 成熟期; names wait for registration', () => {
+test('encyclopedia: a 成熟期 lists its burst forms and conditions; a form lists its 成熟期; names and tier-2 prerequisites wait for registration', () => {
   const base = projectDatabaseBurst(72, {registeredSpecies: [72]});
   assert.equal(base.kind, 'BASE');
   assert.ok(base.forms.every(f => f.revealed === false && Array.isArray(f.conditions)));
+  assert.ok(base.forms.filter(f => f.tier === 2).every(f => f.viaRevealed === false));
   assert.ok(base.forms.every(f => f.conditions.every(c => ['GTE', 'LTE'].includes(c.operator))));
+  const t1Form = base.forms.find(f => f.tier === 1).formSpeciesIndex;
+  const partial = projectDatabaseBurst(72, {registeredSpecies: [72, t1Form]});
+  assert.equal(partial.forms.find(f => f.formSpeciesIndex === t1Form).revealed, true);
+  assert.equal(partial.forms.find(f => f.tier === 2 && f.viaSpeciesIndex === t1Form).viaRevealed, true);
+  assert.equal(partial.forms.find(f => f.tier === 2 && f.viaSpeciesIndex === t1Form).revealed, false);
   const shown = projectDatabaseBurst(72, {fullView: true});
-  assert.ok(shown.forms.every(f => f.revealed));
+  assert.ok(shown.forms.every(f => f.revealed && f.viaRevealed));
   const form = projectDatabaseBurst(base.forms[0].formSpeciesIndex, {registeredSpecies: [72]});
   assert.equal(form.kind, 'FORM');
   assert.ok(form.bases.some(b => b.baseSpeciesIndex === 72 && b.revealed));
@@ -180,5 +201,34 @@ test('a save holding 究極體 partners loads them as 成熟期 with those forms
     assert.equal(stored.migrated, true);
     assert.equal(stored.version, 2);
     assert.equal(stored.energy[target.instanceId][used.target], 30);
+  } finally { await app.dispose(); }
+});
+
+test('awakening path hides unlearned & unregistered form names as ???? and reveals them once learned/registered', async () => {
+  const maskedHints = awakeningHints({learned: false, ready: false, viaMet: false, via: 138, viaRevealed: false, rows: [], gates: []}, {formName: id => `SP_${id}`});
+  assert.deepEqual(maskedHints, [{key: 'AWAKENING_HINT_VIA', values: {name: '????'}}]);
+  const shownHints = awakeningHints({learned: false, ready: false, viaMet: false, via: 138, viaRevealed: true, rows: [], gates: []}, {formName: id => `SP_${id}`});
+  assert.deepEqual(shownHints, [{key: 'AWAKENING_HINT_VIA', values: {name: 'SP_138'}}]);
+
+  const {data, cages, make} = harness();
+  const first = make();
+  await first.newGame();
+  first.save();
+  const saved = JSON.parse(createFullQaSaveText(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), {cageIds: cages.map(e => e.cageId)}));
+  // Put a fresh #92 金角鹿 in the ranch with no awakened forms registered in the encyclopedia.
+  saved.raising.collection[0].speciesId = 'species-092';
+  saved.raising.collection[0].nativeProfile.fields['000'] = 92;
+  saved.progression.registeredSpecies = [92];
+  delete saved.progression.burstEvolution;
+  await first.dispose();
+  data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
+  const app = make();
+  await app.continueGame();
+  try {
+    const id = saved.raising.collection[0].instanceId;
+    const view = app.getPartnerAwakening(id);
+    assert.ok(view && view.forms.length === 4, '金角鹿 has 2 tier-1 + 2 tier-2 forms');
+    assert.ok(view.forms.every(f => f.revealed === false), 'unregistered & unlearned forms stay masked');
+    assert.ok(view.forms.filter(f => f.tier === 2).every(f => f.viaRevealed === false), 'tier-2 prerequisites stay masked until discovered');
   } finally { await app.dispose(); }
 });

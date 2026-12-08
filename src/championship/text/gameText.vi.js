@@ -95,5 +95,5 @@ export const BATTLE_PRISM_LABELS_VI = Object.freeze({
   next: "Chế độ sau"
 });
 
-export const UNKNOWN_DIGIMON_VI = "Sinh vật chưa biết";
+export const UNKNOWN_PARTNER_VI = "Sinh vật chưa biết";
 export const DIGI_EGG_VI = "Trứng";

@@ -45,14 +45,14 @@ test('the Dex keeps the illustration; HUD art and the Data Arena select no longe
     ['src/championship/app/raisingHomeP1RView.js', /actionPortraits\?\.set\?\.\(portraitSlot,resident\?\.speciesId/],
     ['src/championship/app/vs5Screens.js', /speciesBody\(\{species,still:true\}\)/],
     ['src/championship/app/vs5Screens.js', /hudArt\?\.setActionPortrait\?\.\(miniImage,next\.speciesId/],
-    ['src/championship/app/digimonListScreen.js', /createActionPortrait\(\{ species: entry\.identity\.recordIndex, still: true \}\)/],
+    ['src/championship/app/partnerListScreen.js', /createActionPortrait\(\{ species: entry\.identity\.recordIndex, still: true \}\)/],
     // Owner 2026-12-01: the 3v3 seat plays its idle loop (still is the default, off for a chosen seat).
     ['src/championship/app/dataArenaScreen.js', /createActionPortrait\(\{ species: art\.speciesId, still,/],
     ['src/championship/app/journeyScreen.js', /createActionPortrait\(\{ species: src\.species, still: true \}\)/],
     ['src/championship/app/ui/syncGainPanel.js', /createActionPortrait\(\{ species: portrait\.species/],
     ['src/championship/presentation/juicy/skillCutIn.js', /sequence: ACTION_PORTRAIT_SEQUENCES\.attack/],
     ['src/championship/presentation/ceremony/ceremonyScenes.js', /sequence: ACTION_PORTRAIT_SEQUENCES\.cheer/]]) assert.match(source(file), pattern, file);
-  for (const file of ['src/championship/app/main.js', 'src/championship/app/digimonListScreen.js'])
+  for (const file of ['src/championship/app/main.js', 'src/championship/app/partnerListScreen.js'])
     assert.doesNotMatch(source(file), /databaseHeroPortrait\(/, `${file} no longer reaches for the Database illustration`);
   // The one exception (Owner 2026-12-01 「選擇出戰拍檔…用每一隻的圖鑑的立繪的頭部」): the 3v3 partner list shows a head
   // close-up of the illustration, framed on the measured head box; the seats keep the animated body.

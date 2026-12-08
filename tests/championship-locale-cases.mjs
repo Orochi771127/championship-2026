@@ -284,7 +284,8 @@ test("coverage: every display string in the source and catalog record is transla
     assert.equal(report.byLocale[loc].catalogGaps, 0, `${loc} has catalog gaps`);
   }
   // One template still builds zh-Hant around values: the rope names in the hunt catalog.
-  assert.deepEqual(report.interpolatedZh.map((entry) => entry.file), ["src/championship/hunt/loadout/huntEquipmentCatalog.js"]);
+  // PL-015 (prelaunch batch 2): the hunt tool names are written out, so no source assembles shown Chinese.
+  assert.deepEqual(report.interpolatedZh.map((entry) => entry.file), []);
   for (const grade of ["基礎", "強化", "高階", "頂級"]) for (const tier of ["α", "β", "γ"]) assert.ok(TEXT_EN[`${grade}捕捉繩 ${tier}`], `${grade}捕捉繩 ${tier}`);
 });
 

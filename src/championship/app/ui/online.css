@@ -53,7 +53,7 @@
 .cm-online__friend-name { margin: 0; font-weight: 900; font-size: calc(15px * var(--text-scale, 1)); }
 .cm-online__friend-meta, .cm-online__friend-seen { margin: 0; font-size: calc(12px * var(--text-scale, 1)); color: var(--c-text-3); overflow-wrap: anywhere; }
 .cm-online__friend-side { display: flex; flex-direction: column; gap: 6px; flex: none; }
-.cm-online__card { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-accent-line); background: var(--c-accent-soft); }
+.cm-online__card:where(:not([hidden])) { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-accent-line); background: var(--c-accent-soft); }
 .cm-online__team { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cm-online__team .cm-online__label { width: 100%; }
 :root body .cm-online .cm-online__member { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 2px solid rgba(190, 236, 226, 0.4); background: rgba(18, 28, 23, 0.9); color: #eaf5f2; font-weight: 800; font-size: calc(13px * var(--text-scale, 1)); cursor: pointer; box-shadow: none; }
@@ -67,7 +67,7 @@
    check 2026-11-01). Inside the drawer they take the theme's own surface and ink. */
 :root body .cm-online-drawer .cm-online__button.cm-online__button--ghost { background: var(--c-surface-1); border-color: var(--c-line-3); color: var(--c-text-1); }
 .cm-online-drawer :is(.cm-online__hint, .cm-online__label, .cm-online__empty, .cm-online__pending) { color: var(--c-text-3); }
-.cm-online-drawer__panel { display: grid; gap: 10px; }
+.cm-online-drawer__panel:where(:not([hidden])) { display: grid; gap: 10px; }
 /* Settings page placement */
 .cm-settings__block .cm-online { box-shadow: none; border-width: 2px; }
 /* Tamer Info placement */

@@ -871,15 +871,15 @@ body[data-landscape-entry] #cm-opening .cm-opening__egg-grid { grid-template-col
   border-radius: 5px;
   background: var(--ob-gold);
   color: var(--ob-ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   font-weight: 900;
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
 .cm-tutorial-guidance .cm-guide-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.cm-tutorial-guidance .cm-guide-meta { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ob-cyan); font-size: 11px; font-weight: 900; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-tutorial-guidance .cm-guide-line { font-size: 13px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
-.cm-tutorial-guidance button { min-height: 40px; padding: 4px 10px; font-size: 12px; white-space: normal; }
+.cm-tutorial-guidance .cm-guide-meta { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ob-cyan); font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-tutorial-guidance .cm-guide-line { font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.cm-tutorial-guidance button { min-height: 40px; padding: 4px 10px; font-size: calc(12px * var(--text-scale, 1)); white-space: normal; }
 .cm-tutorial-guidance button[data-tutorial-action="exit"] { --key-face: rgba(23, 34, 62, 0.95); --key-shade: #050811; border-color: rgba(168, 189, 216, 0.45); color: var(--ob-text-2); }
 
 dialog.cm-dialog[data-variant="tutorial-guide"] {
@@ -906,13 +906,13 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__panel {
   box-shadow: inset 0 0 40px rgba(62, 232, 255, 0.14);
 }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__title { display: none; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__panel { display: flex; flex-direction: column; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__panel:where(:not([hidden])) { display: flex; flex-direction: column; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-head:where(:not([hidden])) { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-head .cm-guide-badge { width: 56px; height: 56px; border-radius: 15px; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-who { display: grid; gap: 3px; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-name { margin: 0; color: var(--ob-cyan); font-size: 13px; font-weight: 900; letter-spacing: 0.1em; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-lesson { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--ob-text-2); font-size: 12px; font-weight: 800; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-progress { display: flex; gap: 3px; margin-left: auto; align-self: flex-start; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-who:where(:not([hidden])) { display: grid; gap: 3px; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-name { margin: 0; color: var(--ob-cyan); font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.1em; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-lesson:where(:not([hidden])) { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--ob-text-2); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-progress:where(:not([hidden])) { display: flex; gap: 3px; margin-left: auto; align-self: flex-start; }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-progress i { width: 8px; height: 8px; border-radius: 2px; background: rgba(168, 189, 216, 0.25); }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-progress i[data-state="done"] { background: rgba(62, 232, 255, 0.6); }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-guide-progress i[data-state="current"] { background: var(--ob-gold); box-shadow: 0 0 6px var(--ob-gold); }
@@ -927,8 +927,8 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__message {
   line-height: 1.6;
   white-space: pre-line;
 }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__actions { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; margin-top: 16px; }
-dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action { min-height: 50px; padding: 6px 10px; font-size: 15px; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__actions:where(:not([hidden])) { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; margin-top: 16px; }
+dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action { min-height: 50px; padding: 6px 10px; font-size: calc(15px * var(--text-scale, 1)); }
 dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action--secondary { --key-face: rgba(23, 34, 62, 0.95); --key-shade: #050811; border-color: rgba(168, 189, 216, 0.45); color: var(--ob-text-2); }
 dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 420ms var(--ob-spring) both; }
 
@@ -945,7 +945,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   border: 3px solid var(--ob-gold);
   border-radius: 16px;
   box-shadow: 0 0 0 4px rgba(20, 20, 31, 0.65), 0 0 18px 4px rgba(255, 210, 63, 0.75), 0 0 0 9999px rgba(3, 6, 16, 0.38);
-  animation: ob-spot 1.2s ease-in-out infinite;
+  animation: ob-spot 1.2s var(--ease-loop) infinite;
 }
 .cm-guide-spotlight[data-shape="point"] .cm-guide-spotlight__frame { border-radius: 50%; }
 .cm-guide-spotlight__arrow {
@@ -957,7 +957,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   background: var(--ob-gold);
   clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%);
   filter: drop-shadow(0 3px 0 var(--ob-ink));
-  animation: ob-arrow 0.9s ease-in-out infinite;
+  animation: ob-arrow 0.9s var(--ease-loop) infinite;
 }
 .cm-guide-spotlight[data-arrow="below"] .cm-guide-spotlight__arrow { top: calc(var(--spot-y) + var(--spot-h) + 8px); transform: rotate(180deg); animation-name: ob-arrow-up; }
 @keyframes ob-spot { 50% { transform: scale(1.06); } }
@@ -977,10 +977,10 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   background: linear-gradient(90deg, #13203f, #0a1024);
   color: var(--ob-text);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .cm-tamer-code__label { color: var(--ob-text-2); font-weight: 800; }
-.cm-tamer-code__value { color: var(--ob-gold); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: 16px; font-weight: 900; letter-spacing: 0.08em; }
+.cm-tamer-code__value { color: var(--ob-gold); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.08em; }
 .cm-tamer-code__guest { margin-left: auto; padding: 1px 8px; border: 1.5px solid rgba(61, 220, 132, 0.6); border-radius: 999px; color: #8ff0b9; font-weight: 900; }
 
 /* ---- Ai-chan (Owner 2026-11-02) -------------------------------------------------
@@ -1016,7 +1016,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   display: none;
   place-items: center;
   color: #0b4f63;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 900;
 }
 .cm-ai-chan[data-failed="true"] .cm-ai-chan__fallback { display: grid; }
@@ -1028,7 +1028,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   border-radius: 16px;
   background: rgba(9, 15, 31, 0.82);
   color: #3ee8ff;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   letter-spacing: 0.2em;
 }
 .cm-choice__body .cm-ai-chan--avatar { flex-shrink: 0; border: 2px solid rgba(20, 20, 31, 0.6); border-radius: 12px; }

@@ -336,9 +336,9 @@
 .cm-vs5-root[data-screen][data-screen] :is(
   .cm-vs5-match, .cm-vs5-fighter, .cm-vs5-log, .cm-vs5-cube__face, .cm-vs5-party, .cm-vs5-result__body
 ),
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
   .cm-championship-entry, .cm-championship-round, .cm-championship-prize, .cm-championship-notice,
-  .cm-digimon-item__button, .cm-digimon-detail, .cm-help-topic, .cm-help-detail,
+  .cm-partner-item__button, .cm-partner-detail, .cm-help-topic, .cm-help-detail,
   .cm-schedule-day, .cm-schedule-fixture, .cm-schedule-detail, .cm-tamer-card
 ) {
   border: 0;
@@ -355,7 +355,7 @@
 .cm-vs2-root[data-screen][data-screen] :is(.cm-vs2-shop__tab, .cm-vs2-shop__item, .cm-vs2-gate, .cm-vs2-member, .cm-vs2-loadout__option, .cm-vs2-database__row)[aria-pressed="true"],
 .cm-vs2-root[data-screen][data-screen] :is(.cm-vs2-shop__tab, .cm-vs2-shop__item, .cm-vs2-gate, .cm-vs2-member, .cm-vs2-loadout__option, .cm-vs2-database__row)[aria-selected="true"],
 .cm-vs5-root[data-screen][data-screen] :is(.cm-vs5-match, .cm-vs5-fighter, .cm-vs5-cube__face)[aria-pressed="true"],
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root) :is(.cm-championship-entry, .cm-digimon-item__button, .cm-help-topic, .cm-schedule-fixture)[aria-pressed="true"] {
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root) :is(.cm-championship-entry, .cm-partner-item__button, .cm-help-topic, .cm-schedule-fixture)[aria-pressed="true"] {
   background: linear-gradient(180deg, #fff8e2 0%, #ffe09a 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -383,8 +383,8 @@
   .cm-vs2-destination .cm-vs2-kicker, .cm-vs2-destination__fee, .cm-vs2-loadout__empty, .cm-vs2-preview__name
 ),
 .cm-vs5-root[data-screen][data-screen] :is(.cm-vs5-fighter__name, .cm-vs5-log__line, .cm-vs5-log__detail),
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root) :is(
-  .cm-championship-entry__name, .cm-championship-entry__reason, .cm-digimon-detail__value, .cm-help-detail__body
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root) :is(
+  .cm-championship-entry__name, .cm-championship-entry__reason, .cm-partner-detail__value, .cm-help-detail__body
 ) {
   color: #14415c;
   text-shadow: none;
@@ -393,7 +393,7 @@
 /* Screen headings and the back rail: pills, not plates. */
 .cm-vs2-root[data-screen][data-screen] :is(.cm-vs2-action, .cm-vs2-back),
 .cm-vs5-root[data-screen][data-screen] .cm-vs5-action,
-:is(.cm-championship-root, .cm-digimon-root) :is(.cm-championship-action, .cm-digimon-control) {
+:is(.cm-championship-root, .cm-partner-root) :is(.cm-championship-action, .cm-partner-control) {
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffffff 0%, #dcf1ff 100%);
@@ -434,8 +434,8 @@
   .cm-vs2-shop__row, .cm-vs2-shop__tab, .cm-vs2-database__row, .cm-vs2-loadout__option,
   .cm-vs2-gate, .cm-vs2-member, .cm-vs2-cage-tray__item
 ),
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root) :is(
-  .cm-championship-entry, .cm-digimon-item__button, .cm-help-topic, .cm-schedule-fixture
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root) :is(
+  .cm-championship-entry, .cm-partner-item__button, .cm-help-topic, .cm-schedule-fixture
 ) {
   border: 0;
   border-radius: 3px;
@@ -453,8 +453,8 @@
 .cm-vs2-root[data-screen][data-screen] :is(
   .cm-vs2-shop__row, .cm-vs2-shop__tab, .cm-vs2-database__row, .cm-vs2-loadout__option, .cm-vs2-gate, .cm-vs2-member
 ):is([aria-pressed="true"], [aria-selected="true"], [data-selected="true"]),
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root) :is(
-  .cm-championship-entry, .cm-digimon-item__button, .cm-help-topic, .cm-schedule-fixture
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root) :is(
+  .cm-championship-entry, .cm-partner-item__button, .cm-help-topic, .cm-schedule-fixture
 ):is([aria-pressed="true"], [aria-selected="true"]) {
   background:
     linear-gradient(112deg, rgba(255, 255, 255, 0.6) 0 24%, rgba(255, 255, 255, 0) 24.4%),
@@ -472,8 +472,8 @@
   .cm-vs2-preview, .cm-vs2-destination, .cm-vs2-loadout__row
 ),
 .cm-vs5-root[data-screen][data-screen] :is(.cm-vs5-log, .cm-vs5-party, .cm-vs5-result__body),
-:is(.cm-championship-root, .cm-digimon-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
-  .cm-digimon-detail, .cm-help-detail, .cm-schedule-detail, .cm-championship-board, .cm-championship-prize
+:is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
+  .cm-partner-detail, .cm-help-detail, .cm-schedule-detail, .cm-championship-board, .cm-championship-prize
 ) {
   border: 0;
   border-radius: 4px;
@@ -602,7 +602,7 @@
  * ====================================================================== */
 
 /* ---- 4.1 Labelled values: a lit tag and dark ink, not an indigo capsule -- */
-:is(.cm-digimon-root, .cm-tamer-root, .cm-schedule-root) :is(.cm-digimon-detail__label, .cm-tamer-field__label, .cm-schedule-facts dt) {
+:is(.cm-partner-root, .cm-tamer-root, .cm-schedule-root) :is(.cm-partner-detail__label, .cm-tamer-field__label, .cm-schedule-facts dt) {
   border-radius: 3px;
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
   background: linear-gradient(180deg, #eaf7ff 0%, #cfe9f9 100%);
@@ -610,14 +610,14 @@
   color: #12506e;
   text-shadow: none;
 }
-:is(.cm-digimon-root, .cm-tamer-root, .cm-schedule-root) :is(.cm-digimon-detail__value, .cm-tamer-field__value, .cm-schedule-facts dd) {
+:is(.cm-partner-root, .cm-tamer-root, .cm-schedule-root) :is(.cm-partner-detail__value, .cm-tamer-field__value, .cm-schedule-facts dd) {
   color: #0f3f5c;
   font-weight: 800;
   text-shadow: none;
 }
 .cm-tamer-root .cm-tamer-field__value[data-state="UNSOURCED"] { color: #6f93a8; opacity: 1; }
-.cm-digimon-root .cm-digimon-resistance__title { color: #14415c; text-shadow: none; }
-.cm-digimon-root .cm-digimon-resistance__bar { border: 0; box-shadow: inset 0 0 0 1px rgba(122, 190, 224, 0.6); }
+.cm-partner-root .cm-partner-resistance__title { color: #14415c; text-shadow: none; }
+.cm-partner-root .cm-partner-resistance__bar { border: 0; box-shadow: inset 0 0 0 1px rgba(122, 190, 224, 0.6); }
 
 /* ---- 4.2 Help headings: a lit divider on the ground ------------------- */
 .cm-help-root .cm-help-heading {
@@ -888,7 +888,7 @@ dialog.cm-dialog::backdrop {
  * They now share the vs2/vs5 rule: a footer that stays at the bottom of the
  * scrolling screen, leave on the left, the one primary action on the right.
  * -------------------------------------------------------------------- */
-:is(.cm-tamer-shell, .cm-schedule-shell, .cm-help-shell, .cm-digimon-shell, .cm-championship-shell) {
+:is(.cm-tamer-shell, .cm-schedule-shell, .cm-help-shell, .cm-partner-shell, .cm-championship-shell) {
   box-sizing: border-box;
   min-height: 100%;
   padding-inline: 1rem;
@@ -1197,7 +1197,7 @@ dialog.cm-dialog::backdrop {
 }
 
 /* ---- 5.12 Roster: name edit in place, and why two controls are grey -- */
-.cm-digimon-root .cm-digimon-control[data-state="READY"]:not(:disabled) {
+.cm-partner-root .cm-partner-control[data-state="READY"]:not(:disabled) {
   filter: none;
   cursor: pointer;
   border-radius: 3px;
@@ -1207,8 +1207,8 @@ dialog.cm-dialog::backdrop {
   color: #10495f;
   text-shadow: none;
 }
-.cm-digimon-controls-note { margin: -4px 0 0; font-size: 0.74rem; color: #e6f7ff; text-shadow: 0 1px 2px rgba(3, 12, 22, 0.65); }
-.cm-digimon-rename {
+.cm-partner-controls-note { margin: -4px 0 0; font-size: 0.74rem; color: #e6f7ff; text-shadow: 0 1px 2px rgba(3, 12, 22, 0.65); }
+.cm-partner-rename {
   display: grid;
   gap: 8px;
   padding: 14px;
@@ -1218,10 +1218,10 @@ dialog.cm-dialog::backdrop {
   box-shadow: inset 0 0 0 1px rgba(122, 190, 224, 0.4);
   color: #14415c;
 }
-.cm-digimon-rename[hidden] { display: none; }
-.cm-digimon-rename { scroll-margin-bottom: 96px; }
-.cm-digimon-rename__label { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 800; }
-.cm-digimon-rename__input {
+.cm-partner-rename[hidden] { display: none; }
+.cm-partner-rename { scroll-margin-bottom: 96px; }
+.cm-partner-rename__label { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 800; }
+.cm-partner-rename__input {
   min-height: 46px;
   padding: 8px 12px;
   border: 0;
@@ -1232,8 +1232,8 @@ dialog.cm-dialog::backdrop {
   font: inherit;
   font-size: calc(16px * var(--text-scale, 1));
 }
-.cm-digimon-rename__message { margin: 0; min-height: 1em; color: #b3321d; font-size: 0.78rem; font-weight: 700; }
-.cm-digimon-rename__actions { display: flex; gap: 10px; }
+.cm-partner-rename__message { margin: 0; min-height: 1em; color: #b3321d; font-size: 0.78rem; font-weight: 700; }
+.cm-partner-rename__actions { display: flex; gap: 10px; }
 
 /* ---- 5.13 Tablet portrait: use the width ---------------------------- *
  * 2026-09-28 QA at 820x1180 and 1024x1366: every screen but Home and Cage
@@ -1275,7 +1275,7 @@ dialog.cm-dialog::backdrop {
   body:not([data-portrait-frame]) .cm-tamer-root .cm-tamer-fields { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 16px; }
 
   /* Roster: the list beside the detail, as a two-pane book. */
-  body:not([data-portrait-frame]) .cm-digimon-shell {
+  body:not([data-portrait-frame]) .cm-partner-shell {
     width: min(100%, 900px);
     display: grid;
     grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
@@ -1291,12 +1291,12 @@ dialog.cm-dialog::backdrop {
     align-items: start;
     column-gap: 16px;
   }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-kicker { grid-area: kicker; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-title { grid-area: title; justify-self: start; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-list { grid-area: list; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-detail { grid-area: detail; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-controls { grid-area: controls; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-controls-note { grid-area: note; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-digimon-rename { grid-area: editor; }
-  body:not([data-portrait-frame]) .cm-digimon-shell > .cm-screen-footer { grid-area: footer; align-self: end; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-kicker { grid-area: kicker; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-title { grid-area: title; justify-self: start; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-list { grid-area: list; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-detail { grid-area: detail; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-controls { grid-area: controls; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-controls-note { grid-area: note; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-partner-rename { grid-area: editor; }
+  body:not([data-portrait-frame]) .cm-partner-shell > .cm-screen-footer { grid-area: footer; align-self: end; }
 }

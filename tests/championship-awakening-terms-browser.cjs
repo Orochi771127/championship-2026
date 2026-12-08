@@ -39,12 +39,12 @@ async function home(page){await page.waitForFunction(()=>document.querySelector(
   try{
    await page.goto(base+'championship.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>__qaReady);await page.locator('#cm-login').click();await page.locator('#cm-continue').click();await home(page);
    assert.equal(await page.locator('html').getAttribute('lang'),locale);assert.equal(await page.locator('canvas').count(),1);
-   await menu(page,'MANAGEMENT','digimon');await page.locator('.cm-digimon-list').waitFor();
-   const buttons=page.locator('.cm-digimon-item__button');let found=false;
-   for(let i=0;i<await buttons.count();i++){await buttons.nth(i).click();if((await page.locator('.cm-digimon-detail').innerText()).includes(name)){found=true;break;}}
+   await menu(page,'MANAGEMENT','partner');await page.locator('.cm-partner-list').waitFor();
+   const buttons=page.locator('.cm-partner-item__button');let found=false;
+   for(let i=0;i<await buttons.count();i++){await buttons.nth(i).click();if((await page.locator('.cm-partner-detail').innerText()).includes(name)){found=true;break;}}
    assert.equal(found,true,`${locale}: fixture stage five visible in Raising roster`);
-   await page.locator('.cm-digimon-detail__value').filter({hasText:name}).scrollIntoViewIfNeeded();
-   await page.screenshot({path:path.join(out,locale+'-raising-roster.png')});await page.locator('.cm-digimon-back').click();await home(page);
+   await page.locator('.cm-partner-detail__value').filter({hasText:name}).scrollIntoViewIfNeeded();
+   await page.screenshot({path:path.join(out,locale+'-raising-roster.png')});await page.locator('.cm-partner-back').click();await home(page);
    await menu(page,'SYSTEM','shop');await page.locator('[data-category="PLUGINS"]').click();
    const cards=page.locator('.cm-vs2-shop__row');let radar=false;
    for(let i=0;i<await cards.count();i++){

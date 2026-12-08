@@ -155,8 +155,10 @@ export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER 
 
   const placed = [], position = new Array(actors.length);
   const clear = (p) => placed.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= S.memberGap);
+  const linkReach = (S.radiusFar + S.memberGap) * 0.58;
   clusters.forEach((members, c) => {
-    const [cx, cy] = centres[c];
+    const [cx, cy] = centres[c], clusterPoints = [];
+    const connected = (p) => !clusterPoints.length || clusterPoints.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= linkReach);
     members.forEach((member, m) => {
       let spot = null;
       // The first member stands on the centre; the rest on a sunflower spiral around it, jittered.
@@ -165,17 +167,20 @@ export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER 
         const r = m === 0 && attempt === 0 ? 0 : reach * Math.sqrt((m + 0.5 + random() * 0.8) / Math.max(members.length, 4)) * (0.75 + random() * 0.25);
         const angle = m * 2.39996 + random() * 1.2 + attempt * 0.7;
         const p = [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
-        if (standing(...p) && clear(p) && !inStartView(p) === !inStartView([cx, cy])) spot = p;
+        if (standing(...p) && clear(p) && connected(p) && !inStartView(p) === !inStartView([cx, cy])) spot = p;
       }
-      // A cramped spot: the nearest free standing tile to the centre.
+      // A cramped spot: the nearest free standing tile to the centre (preferring one connected to the cluster).
       if (!spot) {
-        let bestD = Infinity;
+        let bestD = Infinity, bestConnectedD = Infinity, connectedSpot = null;
         for (const cell of standCells) {
           const p = [cell[0] * TILE + 4, cell[1] * TILE + 4], d = Math.hypot(p[0] - cx, p[1] - cy);
-          if (d < bestD && clear(p)) { bestD = d; spot = p; }
+          if (!clear(p)) continue;
+          if (connected(p) && d < bestConnectedD) { bestConnectedD = d; connectedSpot = p; }
+          if (d < bestD) { bestD = d; spot = p; }
         }
+        if (connectedSpot) spot = connectedSpot;
       }
-      if (spot) { position[member] = spot; placed.push(spot); }
+      if (spot) { position[member] = spot; placed.push(spot); clusterPoints.push(spot); }
     });
   });
   return actors.map((actor, i) => position[i]

@@ -7,6 +7,7 @@
 // profiles -- 100% original identifiers, names, descriptions, and runtime rules.
 
 import { PB324_ELEMENT_ZH, PB324_MOVE_ZH, PB324_DESC_ZH } from "../../text/dataArenaPb324Text.js";
+import bodyTraits from "../../../data/championship/data-arena-relay-body-traits.v1.json" with { type: "json" };
 
 export const PB324_ELEMENTS = Object.freeze([
   "METAL", "WOOD", "EARTH", "WATER", "FIRE",
@@ -114,6 +115,41 @@ export function pb324CanonicalElement(relayElementOrSpecies = "fire", speciesInd
   return RELAY_TO_CANONICAL_10[key] ?? "FIRE";
 }
 
+// MOVE_BODY_FIT_20261208 (Owner 2026-12-08 「依照角色外型來配招，例如說有翅膀的才可以飛天」): a move that needs a
+// body part is only dealt to a partner whose sprite has it. Traits per species live in
+// data-arena-relay-body-traits.v1.json (W wings, A arms, L legs, T tail, H horn, K beak). Needs:
+//   W  flies or strikes with its wings;  A  punches, chops, grabs or swings a blade;  L  kicks or bounds;
+//   T  strikes with its tail;  H  rams with a horn;  K  pecks;  C  claws (arms or legs);  HK  horn or beak.
+// A move whose name names a body part (翼/羽 wing, 爪 claw, 握/抱/投 grip or throw) needs that part too.
+export const PB324_BODY_NEEDS = Object.freeze({
+  'pb-007': 'W', 'pb-028': 'W', 'pb-052': 'W', 'pb-075': 'W', 'pb-105': 'W', 'pb-106': 'W', 'pb-237': 'W',
+  'pb-253': 'W', 'pb-256': 'W', 'pb-277': 'W', 'pb-319': 'W', 'pb-181': 'W',
+  'pb-013': 'A', 'pb-029': 'A', 'pb-032': 'A', 'pb-037': 'A', 'pb-041': 'A', 'pb-042': 'A', 'pb-046': 'A',
+  'pb-056': 'A', 'pb-069': 'A', 'pb-074': 'A', 'pb-076': 'A', 'pb-095': 'A', 'pb-107': 'A', 'pb-109': 'A',
+  'pb-111': 'A', 'pb-126': 'A', 'pb-145': 'A', 'pb-154': 'A', 'pb-170': 'A', 'pb-178': 'A', 'pb-203': 'A',
+  'pb-233': 'A', 'pb-239': 'A', 'pb-243': 'A', 'pb-247': 'A', 'pb-257': 'A', 'pb-283': 'A', 'pb-294': 'A',
+  'pb-298': 'A', 'pb-147': 'A', 'pb-191': 'A', 'pb-220': 'A',
+  'pb-043': 'C', 'pb-045': 'C', 'pb-048': 'C', 'pb-054': 'C', 'pb-062': 'C', 'pb-073': 'C', 'pb-117': 'C',
+  'pb-176': 'C', 'pb-192': 'C', 'pb-246': 'C', 'pb-260': 'C', 'pb-322': 'C', 'pb-144': 'C', 'pb-202': 'C',
+  'pb-021': 'L', 'pb-027': 'L', 'pb-057': 'L', 'pb-135': 'L', 'pb-167': 'L', 'pb-301': 'L', 'pb-305': 'L',
+  'pb-012': 'T', 'pb-153': 'T', 'pb-136': 'H', 'pb-174': 'H', 'pb-116': 'HK', 'pb-072': 'K'
+});
+
+/** A species' body traits ("WALTH..."), or null when the species has no entry (then every move fits). */
+const BODY_TRAITS = new Map(bodyTraits.entries.map((row) => [row.speciesIndex, row.traits]));
+export function pb324BodyTraits(speciesIndex) {
+  return BODY_TRAITS.get(Number(speciesIndex)) ?? null;
+}
+
+/** Whether a species' body can perform a move. */
+export function pb324FitsBody(speciesIndex, id) {
+  const need = PB324_BODY_NEEDS[id], traits = pb324BodyTraits(speciesIndex);
+  if (!need || traits === null) return true;
+  if (need === 'C') return /[AL]/.test(traits);
+  if (need === 'HK') return /[HK]/.test(traits);
+  return traits.includes(need);
+}
+
 /** Deterministic, diverse 5-skill + 1-ultimate PB-324 kit for any partner species & element.
  *  Slot 0 is ALWAYS a direct offensive projectile/beam/lunge so basic casting immediately lands! */
 export function pb324PartnerKit(speciesIndex = 0, relayElement = "fire") {
@@ -157,12 +193,37 @@ export function pb324PartnerKit(speciesIndex = 0, relayElement = "fire") {
       picked.push(m.id);
     }
   }
-  const ult = ults[speciesIndex % Math.max(1, ults.length)]?.id ?? bucket.all[0].id;
+  // Body fit: an unfit pick gives way to the next fitting move of the same shape (then any fitting damaging move),
+  // so every kit that already fits keeps exactly the moves it had.
+  const fits = (m) => pb324FitsBody(speciesIndex, m.id);
+  const fitted = [];
+  for (const id of picked) {
+    const m = PB324_BY_ID[id];
+    if (fits(m)) { fitted.push(id); continue; }
+    const start = skills.indexOf(m);
+    const around = skills.map((_, k) => skills[(start + 1 + k) % skills.length]).filter((c) => fits(c) && !picked.includes(c.id) && !fitted.includes(c.id));
+    const swap = around.find((c) => c.type === m.type && (m.power <= 0 || c.power > 0)) ?? around.find((c) => (m.power <= 0 || c.power > 0)) ?? around[0];
+    if (swap) fitted.push(swap.id);
+  }
+  // Signature move: a partner with wings, a horn, a beak or a tail carries one move that uses it, when its element
+  // has one (wings first). It takes the last slot, so the lead shot and the second strike stay.
+  const traits = pb324BodyTraits(speciesIndex) ?? '';
+  const usesTrait = (m, t) => { const need = PB324_BODY_NEEDS[m.id]; return need === t || (need === 'HK' && (t === 'H' || t === 'K')); };
+  for (const t of ['W', 'H', 'K', 'T']) {
+    if (!traits.includes(t)) continue;
+    if (fitted.some((id) => usesTrait(PB324_BY_ID[id], t))) break;
+    const options = skills.filter((m) => m.power > 0 && usesTrait(m, t) && fits(m) && !fitted.includes(m.id));
+    if (!options.length) continue;
+    fitted[Math.max(2, fitted.length - 1)] = options[speciesIndex % options.length].id;
+    break;
+  }
+  const ultStart = speciesIndex % Math.max(1, ults.length);
+  const ult = ults.map((_, k) => ults[(ultStart + k) % ults.length]).find(fits)?.id ?? ults[ultStart]?.id ?? bucket.all[0].id;
   return Object.freeze({
     element: el,
-    moves: Object.freeze(picked),
+    moves: Object.freeze(fitted),
     ultimate: ult,
-    pool: Object.freeze([...skills, ...(bucket.promoted ?? [])].map((m) => m.id))
+    pool: Object.freeze([...skills, ...(bucket.promoted ?? [])].filter(fits).map((m) => m.id))
   });
 }
 

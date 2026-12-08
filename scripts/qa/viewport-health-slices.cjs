@@ -172,12 +172,12 @@ function cageSpec(extra = {}) {
 // The partner list (管理 → 夥伴名單, and the ranch card's body).
 function rosterSpec(extra = {}) {
   return {
-    groups: { status: STATUS, title: '.cm-digimon-title', list: '.cm-digimon-list', detail: '.cm-digimon-detail', controls: '.cm-digimon-controls', footer: '.cm-screen-footer', ...(extra.groups ?? {}) },
+    groups: { status: STATUS, title: '.cm-partner-title', list: '.cm-partner-list', detail: '.cm-partner-detail', controls: '.cm-partner-controls', footer: '.cm-screen-footer', ...(extra.groups ?? {}) },
     // The page scrolls under its pinned footer by design; what must clear the footer is checked at the list's end (lists).
     allowOverlap: [['list', 'footer'], ['detail', 'footer'], ['controls', 'footer']],
-    primary: ['.cm-digimon-item__button', '.cm-digimon-control', '.cm-digimon-back', '.cm-element-chart-button'],
-    mustSee: [{ selector: '.cm-digimon-back', role: 'exit' }, { selector: '.cm-digimon-item__button' }],
-    lists: [{ container: '.cm-digimon-shell', item: '.cm-digimon-stat, .cm-digimon-control', covers: ['.cm-screen-footer'] }],
+    primary: ['.cm-partner-item__button', '.cm-partner-control', '.cm-partner-back', '.cm-element-chart-button'],
+    mustSee: [{ selector: '.cm-partner-back', role: 'exit' }, { selector: '.cm-partner-item__button' }],
+    lists: [{ container: '.cm-partner-shell', item: '.cm-partner-stat, .cm-partner-control', covers: ['.cm-screen-footer'] }],
     ...extra.more
   };
 }
@@ -280,10 +280,10 @@ async function slice1(run, { repo }) {
     if (!(await page.locator('.int-rh2-companion[data-open="true"]').isVisible().catch(() => false))) await selectResident(run, 1);
     // Since the roster hookup the card's body opens the partner list on that partner.
     await run.tap('.int-rh2-companion__copy', { state: 'ranch-detail', what: '夥伴詳細' });
-    await run.waitScreen('DIGIMON_LIST');
-    await page.locator('.cm-digimon-detail').waitFor({ state: 'visible', timeout: 8000 });
+    await run.waitScreen('PARTNER_LIST');
+    await page.locator('.cm-partner-detail').waitFor({ state: 'visible', timeout: 8000 });
     await run.check('ranch-detail', rosterSpec());
-    await run.tap('.cm-digimon-back', { state: 'ranch-detail', what: '返回牧場' });
+    await run.tap('.cm-partner-back', { state: 'ranch-detail', what: '返回牧場' });
     await run.waitHome(30000);
     await page.locator('.int-rh2-companion__close').click().catch(() => {});
     await run.check('ranch-detail-closed', { residue: { baseLayers: ['#cm-root', '.cm-status-bar', '.cm-toolbar'] }, expectScreen: 'RAISING_HOME', intervalBaseline: run.intervalBaseline });

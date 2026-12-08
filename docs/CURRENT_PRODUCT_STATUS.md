@@ -1,5 +1,11 @@
 # Championship 2026 — Current Product Status
 
+<!-- record-id: PRELAUNCH_FIX_BATCH2_20261208 -->
+**2026-12-08 — 上架前修正第 2 批（稽核 PL-001 閘門、PL-002、PL-012～PL-019；Owner 12-08 授權自審後上線）。** 範圍：商標字最後的程式掛鉤改名（`partnerListScreen`、`.cm-partner-*`、`PARTNER_LIST`、工具列 `partner`），ROM 檔頭不進 bundle，商標守門任何大小寫都拒；`assert-public-payload --release` 正式上架閘門；本機審閱美術改用查詢參數；6 支孤兒 CSS 移出發佈；現役 CSS 不再有即時 `backdrop-filter`／`blur(`、字級跟 `--text-scale`（標題與開場零差異）；語系 0／0；天賦星盤 Esc 關閉與焦點歸還、存檔鍵觸控區 ≥44×44；Data Arena 預覽改 rAF、故事 VN 計時器暫停；雪地場名字對比。驗收：test:ci 4,574／4,574、語系 missing 0／內插 0、text-scale／viewport-units／現役 CSS（28 支）／preload（477 模組）／雜湊全過；試玩建置 6,533 檔 731 MiB（<1 GB）、validate 與 payload 通過；`--release` 如預期擋下 495 檔（圖 441、音 54，4.59 MB）；中性站 6,533 檔商標掃描 0；25 輪場景壓測節點 841、監聽 304、interval 4 持平，堆積 70.2→78.7 MB 後趨平；六視窗健康檢查（第 1/2/4/6 片）564 狀態通過，標出的 7 項中 6 項在 main 同樣出現（牧場卡 38px 圓鍵、名字省略、管理選單與快捷列重疊量測與 main 相同），1 項為無 GPU 點不到夥伴（`--gpu` 重跑 29/29）。PL-001 的 441 張視覺素材替換另案。[合約](contracts/championship/PRELAUNCH_FIX_BATCH2_20261208.json)。
+
+<!-- record-id: PROJECT_INDEX_20261208 -->
+**2026-10-30 → 2026-12-08 — 本檔 10-29 之後未逐筆記錄。** 11-30～12-08 合併的 PR 索引見 `.agents/PROJECT_STATE.md`「變更索引」；更早的變更以 `git log --first-parent` 與各批合約為準。
+
 <!-- record-id: SOCIAL_PASSPORT_BRAG_20261029 -->
 **2026-10-29 — 社群連結塢、數碼通行證、首次綁定禮包、存檔仲裁器與炫耀名片（Owner 2026-10-29 授權合併與 Pages 發布；雲端設定檔與社群網址仍為空）。** 範圍：牧場選單與馴獸師資料的 Discord／Facebook／X・Threads／巴哈姆特連結塢（網址待 Owner 填入）；Google／Facebook／Discord 綁定（linkIdentity，遊客進度不洗）與 5,000 位元幣首次綁定禮包（伺服器帳本＋存檔 `flags.onlineBindReward`，模擬只預覽）；主畫面 App 的 6 碼引繼碼（15 分鐘）與 Email 驗證碼；本機 vs 雲端並排仲裁器；密碼對戰房間 Presence、房號複製與好友 AI 防守挑戰；2x Canvas 炫耀名片（勝利結算、馴獸師資料、開房中）與分享／下載／複製。驗證：test:ci 3,109 項全過、build/validate playtest 通過、手機視窗瀏覽器閘門 15 項全過。未驗證：真實 Supabase 與三家 OAuth、實機 iPhone。[報告](reports/social-brag-2026-10-29/REPORT_ZH_TW.md)。
 

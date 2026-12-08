@@ -119,10 +119,10 @@ test('fusion fills the meter with every fodder before it pays EXP, and a starred
 test('stars are played for: no gachapon machine sells them, and the screens show them in five languages', async () => {
   assert.doesNotMatch(JSON.stringify(GACHA_MACHINES), /star/i);
   assert.doesNotMatch(source('src/championship/gacha/cyberGacha.js'), /starPoints|grantStarPoints|STAR_/);
-  const roster = source('src/championship/app/digimonListScreen.js');
+  const roster = source('src/championship/app/partnerListScreen.js');
   // Owner 2026-11-18: shown as game art and motion, never as a sentence. The strip is drawn (emblems, a level
   // gauge, a meter); the words are only its accessible name. A star gained is a ceremony with the partner cheering.
-  assert.match(roster, /const starLine = element\("div", "cm-digimon-star", "", false\);/);
+  assert.match(roster, /const starLine = element\("div", "cm-partner-star", "", false\);/);
   assert.match(roster, /starLine\.replaceChildren\(starPips\(\{ star: sync\.star, gained, size: 20 \}\),\s+starLevelGauge\(\{ level: sync\.level, cap: sync\.cap, capped: sync\.capped \}\), meterGroup\(sync\.starPoints, sync\.starNeed\)\);/);
   assert.match(roster, /starLine\.setAttribute\("aria-label", starText\(sync\)\);/);
   assert.doesNotMatch(roster, /starLine\.textContent/);
@@ -158,7 +158,7 @@ test('stars are played for: no gachapon machine sells them, and the screens show
   const css = source('src/championship/app/styles.css') + source('src/championship/app/ui/ceremony.css');
   assert.doesNotMatch(source('src/championship/app/ui/ceremony.css'), /infinite/);
   for (const rule of ['.cm-star__body {', '@keyframes cm-star-stamp', '.cm-star-meter__fill {', '.cm-star-gauge[data-capped="true"] {', '.cm-ceremony[data-kind="star-up"] {',
-    '.cm-digimon-starstage {', ':root[data-motion="reduced"] :is(.cm-stars__cell, .cm-star-meter__ahead, .cm-star-gauge) { animation: none; }']) assert.ok(css.includes(rule), rule);
+    '.cm-partner-starstage {', ':root[data-motion="reduced"] :is(.cm-stars__cell, .cm-star-meter__ahead, .cm-star-gauge) { animation: none; }']) assert.ok(css.includes(rule), rule);
   assert.match(source('src/championship/app/raisingHomeP1RView.js'), /starsChip\.replaceChildren\(starEmblem\(\{ on: true, size: 16 \}\), count\);/);
   assert.match(source('src/championship/app/championshipStandaloneApp.js'), /star:syncOf\(syncLevels,id\)\.star,/);
   assert.match(roster, /fusionStarText\(preview\.stars\),/);

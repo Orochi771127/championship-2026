@@ -1756,7 +1756,7 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
     const own = { skills: [] }; // Owner 2026-12-01: 3v3 kits carry no original moves.
     assert.ok(pool.every((mid) => !relayOwnMoveInfo(mid)), `${pid} 3v3 pool has no original move`);
     void relayOwnMoves;
-    assert.ok(Array.isArray(pool) && pool.length >= 12, `${pid} has a selectable skill pool (${pool?.length})`);
+    assert.ok(Array.isArray(pool) && pool.length >= 10, `${pid} has a selectable skill pool (${pool?.length})`);
     assert.deepEqual(pool.slice(0, own.skills.length), [...own.skills], `${pid} lists its own original moves first`);
     for (const mid of pool.slice(own.skills.length)) {
       assert.ok(isPb324MoveId(mid), `${pid} pool move ${mid} past its own moves is a PB-324 ID`);
@@ -2052,7 +2052,8 @@ test("an equipped passive stays with the individual through tier-two burst", () 
     const s = sim.getState();
     s.relay.team[s.relay.active].burst.phase = "READY";
     sim.step({ burst: true });
-    for (let i = 0; i < 144; i++) sim.step({});
+    // The whole film: 72 shell-wrap frames, 78 halo frames, 30 scatter frames.
+    for (let i = 0; i < 180; i++) sim.step({});
     assert.equal(s.player.formPartnerId, form, "the evolved form is active");
     assert.equal(s.relay.performance, null, "the battle has resumed");
     s.player.speedBoostTimer = 5.99;

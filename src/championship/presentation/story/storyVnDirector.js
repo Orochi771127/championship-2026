@@ -57,7 +57,13 @@ export function createStoryVnDirector({
     const aborted = new Promise((_, reject) => life.signal.addEventListener("abort", () => reject(new DOMException("story aborted", "AbortError")), { once: true }));
     aborted.catch(() => {});
     const until = promise => Promise.race([promise, aborted]);
-    const pause = ms => until(new Promise(resolve => setTimeout(resolve, ms)));
+    // PL-018 (prelaunch batch 2): Leave cancels a pause outright -- its timer and its abort listener go with it.
+    const pause = ms => until(new Promise(resolve => {
+      if (life.signal.aborted) return; // already left: `until` rejects at once and no timer is armed
+      const stop = () => clearTimeout(timer);
+      const timer = setTimeout(() => { life.signal.removeEventListener("abort", stop); resolve(); }, ms);
+      life.signal.addEventListener("abort", stop, { once: true });
+    }));
 
     async function line(beat) {
       const speaker = STORY_VN_SPEAKERS[beat.speaker];

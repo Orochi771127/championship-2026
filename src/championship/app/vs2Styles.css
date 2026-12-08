@@ -116,8 +116,6 @@
   padding: var(--sp-3) var(--sp-4) var(--vs2-safe-bottom);
   border-top: 1px solid var(--c-line-1);
   background: var(--c-surface-bar);
-  -webkit-backdrop-filter: var(--backdrop-glass);
-  backdrop-filter: var(--backdrop-glass);
 }
 .cm-vs2-footer > :only-child { grid-column: 1 / -1; justify-self: start; }
 
@@ -405,7 +403,7 @@
 .cm-vs2-field__canvas,
 .cm-vs2-field__canvas canvas { display: block; width: 100%; height: 100%; }
 .cm-vs2-field__canvas { min-height: 100%; overflow: hidden; touch-action: none; }
-.cm-hunt-feedback-fallback-notice {
+.cm-hunt-feedback-fallback-notice:where(:not([hidden])) {
   position: absolute;
   top: 60px;
   left: 50%;
@@ -561,7 +559,7 @@
   background: radial-gradient(circle, rgba(61, 220, 132, 0.34) 0 22%, rgba(61, 220, 132, 0.1) 48%, transparent 70%);
   box-shadow: 0 0 0 2px rgba(10, 40, 24, 0.55), 0 0 22px rgba(61, 220, 132, 0.75), inset 0 0 14px rgba(61, 220, 132, 0.6);
   transform: translate(var(--x, -200px), var(--y, -200px)) scaleY(0.55);
-  animation: cm-deploy-ring 900ms ease-in-out infinite;
+  animation: cm-deploy-ring 900ms var(--ease-loop) infinite;
 }
 .cm-hunt-deploy-ring[data-valid="false"] {
   border-color: #ff4d5e; animation: none;
@@ -636,7 +634,7 @@
   overscroll-behavior: contain;
   text-align: center;
 }
-.cm-vs2-result__portrait-card {
+.cm-vs2-result__portrait-card:where(:not([hidden])) {
   position: relative;
   display: grid;
   place-items: center;
@@ -887,7 +885,7 @@
 }
 .cm-vs2-shop__row[data-selected="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); box-shadow: var(--glow-accent); }
 .cm-vs2-shop__row[data-selected="true"]::before { content: ""; position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; background: var(--motif-stair) no-repeat; }
-.cm-vs2-shop__card-art { display: grid; place-items: center; min-width: 0; min-height: 58px; overflow: hidden; }
+.cm-vs2-shop__card-art:where(:not([hidden])) { display: grid; place-items: center; min-width: 0; min-height: 58px; overflow: hidden; }
 .cm-vs2-shop__card-art :is(.cm-facility-thumb, .cm-shop-goods-icon) { width: 58px; height: 58px; }
 .cm-vs2-shop__detail-art .cm-vs2-shop__art-large { width: min(112px, 82%); height: min(112px, 82%); }
 .cm-vs2-shop__art-fallback { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--c-line-2); border-radius: 50%; color: var(--c-text-2); font-size: var(--fs-label); font-weight: var(--fw-strong); }
@@ -1216,16 +1214,16 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__viewp
 body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-hud {
   right: calc(var(--hunt-controls-width) + 20px + env(safe-area-inset-right));
 }
-body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel {
+body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel:where(:not([hidden])) {
   display: flex; flex-direction: column; gap: 10px; grid-column: 2; grid-row: 1;
   position: relative; min-width: 0; min-height: 0;
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
 }
-body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel .cm-hunt-info {
+body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel .cm-hunt-info:where(:not([hidden])) {
   position: static; inset: auto; display: grid; gap: 8px; flex: 0 0 auto;
 }
-body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel .cm-hunt-tools {
+body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-panel .cm-hunt-tools:where(:not([hidden])) {
   position: static; inset: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px; padding: 4px; flex: 0 0 auto; order: 2;
 }
@@ -1255,7 +1253,7 @@ body[data-cage-landscape] .cm-vs2-root[data-screen="CAGE_EDIT"] .cm-vs2-cage-edi
   gap: var(--sp-3);
   overflow: hidden;
 }
-body[data-cage-landscape] .cm-vs2-root[data-screen="CAGE_EDIT"] :is(.cm-cage-board-panel, .cm-cage-inventory-panel) {
+body[data-cage-landscape] .cm-vs2-root[data-screen="CAGE_EDIT"] :is(.cm-cage-board-panel, .cm-cage-inventory-panel):where(:not([hidden])) {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1327,7 +1325,7 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] :
   padding-right: max(12px, env(safe-area-inset-right));
 }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-header { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; gap: 8px; }
-body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-header__copy { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
+body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-header__copy:where(:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-header__copy > :is(.cm-vs2-kicker, .cm-vs2-title, .cm-vs2-subtitle) { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-header__copy > .cm-collection-icon { grid-column: 1; grid-row: 1 / span 3; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-collection-icon { width: 40px; height: 40px; }
@@ -1370,7 +1368,7 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen="G
    The footer stays outside this single scroll owner. Fallback keeps all 16
    options in the same body rather than opening a nested scrolling pane. */
 @media (min-width: 700px) {
-  body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-root[data-screen="GATE_SELECT"] .cm-vs2-body--gate {
+  body:is([data-landscape-menu], [data-desktop-menu]):not([data-portrait-frame]) .cm-vs2-root[data-screen="GATE_SELECT"] .cm-vs2-body--gate:where(:not([hidden])) {
     display: grid;
     grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.35fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -1411,10 +1409,10 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs5-root[data-screen="B
 
 /* Record pages already have native columns and a sticky footer. Give them a
    compact safe-area gutter and enough scroll clearance for wrapped controls. */
-body[data-landscape-menu]:not([data-portrait-frame]) :is(.cm-digimon-shell, .cm-schedule-shell, .cm-help-shell, .cm-tamer-shell, .cm-championship-shell) { padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+body[data-landscape-menu]:not([data-portrait-frame]) :is(.cm-partner-shell, .cm-schedule-shell, .cm-help-shell, .cm-tamer-shell, .cm-championship-shell) { padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-screen-footer { margin-left: calc(-1 * var(--cm-menu-gutter-left)); margin-right: calc(-1 * var(--cm-menu-gutter-right)); padding: 6px var(--cm-menu-gutter-right) max(6px, env(safe-area-inset-bottom)) var(--cm-menu-gutter-left); flex-shrink: 0; }
-body[data-landscape-menu]:not([data-portrait-frame]) .cm-digimon-shell { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
-body[data-landscape-menu]:not([data-portrait-frame]) .cm-digimon-item__name { white-space: normal; overflow-wrap: anywhere; }
+body[data-landscape-menu]:not([data-portrait-frame]) .cm-partner-shell { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+body[data-landscape-menu]:not([data-portrait-frame]) .cm-partner-item__name { white-space: normal; overflow-wrap: anywhere; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-help-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-tamer-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-tamer-field__value { min-width: 0; }
@@ -1436,8 +1434,8 @@ body[data-desktop-menu] .cm-vs2-root[data-screen="MEDALS"] .cm-medals__grid { gr
 .cm-dex-traits-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .cm-dex-trait-tag { display: inline-flex; align-items: center; padding: 4px 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; font-size: var(--fs-caption, 12px); font-weight: 500; }
 .cm-dex-moves-list { display: flex; flex-direction: column; gap: var(--sp-2); }
-.cm-dex-move-card { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: rgba(255, 255, 255, 0.05); border-left: 3px solid var(--accent, #4fa3e3); border-radius: 2px; }
-.cm-dex-move-card__header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: var(--fs-body, 14px); }
+.cm-dex-move-card:where(:not([hidden])) { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: rgba(255, 255, 255, 0.05); border-left: 3px solid var(--accent, #4fa3e3); border-radius: 2px; }
+.cm-dex-move-card__header:where(:not([hidden])) { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: var(--fs-body, 14px); }
 /* The name takes the panel's own text colour: a fixed white vanished on the
    arcade theme's white panel (2026-10-28, names read as blank). */
 .cm-dex-move-card__name { color: inherit; font-weight: 800; overflow-wrap: anywhere; }

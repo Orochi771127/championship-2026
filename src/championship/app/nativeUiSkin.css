@@ -522,7 +522,7 @@
 /* These five are one design in the product and one design in the original: a
    mesh ground, one framed window, and rows inside it. Re-pointing the shared
    sheet tokens moves all five together, as they were built to. */
-:where(:root[data-theme="classic"]) .cm-digimon-root,
+:where(:root[data-theme="classic"]) .cm-partner-root,
 :where(:root[data-theme="classic"]) .cm-schedule-root,
 :where(:root[data-theme="classic"]) .cm-help-root,
 :where(:root[data-theme="classic"]) .cm-tamer-root,
@@ -551,10 +551,10 @@
   color: var(--ds-text);
 }
 
-:where(:root[data-theme="classic"]) .cm-digimon-shell, :where(:root[data-theme="classic"]) .cm-schedule-shell, :where(:root[data-theme="classic"]) .cm-help-shell,
+:where(:root[data-theme="classic"]) .cm-partner-shell, :where(:root[data-theme="classic"]) .cm-schedule-shell, :where(:root[data-theme="classic"]) .cm-help-shell,
 :where(:root[data-theme="classic"]) .cm-tamer-shell, :where(:root[data-theme="classic"]) .cm-championship-shell { font-family: var(--ds-font); }
 
-:where(:root[data-theme="classic"]) .cm-digimon-title, :where(:root[data-theme="classic"]) .cm-schedule-title, :where(:root[data-theme="classic"]) .cm-help-title,
+:where(:root[data-theme="classic"]) .cm-partner-title, :where(:root[data-theme="classic"]) .cm-schedule-title, :where(:root[data-theme="classic"]) .cm-help-title,
 :where(:root[data-theme="classic"]) .cm-tamer-title, :where(:root[data-theme="classic"]) .cm-championship-title {
   align-self: flex-start;
   padding: 4px 20px;
@@ -568,14 +568,14 @@
   text-shadow: var(--ds-text-shadow);
 }
 
-:where(:root[data-theme="classic"]) .cm-digimon-kicker, :where(:root[data-theme="classic"]) .cm-schedule-kicker, :where(:root[data-theme="classic"]) .cm-help-kicker,
+:where(:root[data-theme="classic"]) .cm-partner-kicker, :where(:root[data-theme="classic"]) .cm-schedule-kicker, :where(:root[data-theme="classic"]) .cm-help-kicker,
 :where(:root[data-theme="classic"]) .cm-tamer-kicker, :where(:root[data-theme="classic"]) .cm-championship-kicker {
   color: var(--ds-cyan-lit);
   text-shadow: 0 0 10px rgba(127, 233, 255, 0.6);
 }
 
 /* One window recipe for every framed block on a sheet screen. */
-:where(:root[data-theme="classic"]) .cm-digimon-detail,
+:where(:root[data-theme="classic"]) .cm-partner-detail,
 :where(:root[data-theme="classic"]) .cm-schedule-detail,
 :where(:root[data-theme="classic"]) .cm-help-detail,
 :where(:root[data-theme="classic"]) .cm-tamer-fields,
@@ -604,11 +604,11 @@
 
 /* A row you can choose is a SLOT until it is chosen, and only then gold. This
    is the rule that keeps a screen from turning into a wall of green. */
-:where(:root[data-theme="classic"]) .cm-digimon-item__button,
+:where(:root[data-theme="classic"]) .cm-partner-item__button,
 :where(:root[data-theme="classic"]) .cm-help-topic,
 :where(:root[data-theme="classic"]) .cm-schedule-fixture,
 :where(:root[data-theme="classic"]) .cm-championship-entry,
-:where(:root[data-theme="classic"]) .cm-digimon-control {
+:where(:root[data-theme="classic"]) .cm-partner-control {
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--ds-slot-lit) 0%, var(--ds-slot) 55%, var(--ds-slot-deep) 100%);
@@ -628,9 +628,9 @@
   box-shadow: inset 3px 0 var(--ds-gold), 0 0 0 2px var(--ds-gold), 0 0 0 3px var(--ds-ink);
 }
 :where(:root[data-theme="classic"]) .cm-schedule-fixture[data-won="true"] { opacity: 0.65; }
-:where(:root[data-theme="classic"]) .cm-digimon-item__button:hover, :where(:root[data-theme="classic"]) .cm-help-topic:hover, :where(:root[data-theme="classic"]) .cm-schedule-fixture:hover { filter: brightness(1.3); }
+:where(:root[data-theme="classic"]) .cm-partner-item__button:hover, :where(:root[data-theme="classic"]) .cm-help-topic:hover, :where(:root[data-theme="classic"]) .cm-schedule-fixture:hover { filter: brightness(1.3); }
 
-:where(:root[data-theme="classic"]) .cm-digimon-item__button[aria-pressed="true"],
+:where(:root[data-theme="classic"]) .cm-partner-item__button[aria-pressed="true"],
 :where(:root[data-theme="classic"]) .cm-help-topic[aria-pressed="true"],
 :where(:root[data-theme="classic"]) .cm-schedule-fixture[aria-pressed="true"] {
   background: var(--ds-action-fill);
@@ -638,7 +638,7 @@
   color: #3a2100;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
-:where(:root[data-theme="classic"]) .cm-digimon-control { opacity: 1; filter: grayscale(0.7) brightness(0.55); }
+:where(:root[data-theme="classic"]) .cm-partner-control { opacity: 1; filter: grayscale(0.7) brightness(0.55); }
 :where(:root[data-theme="classic"]) .cm-championship-entry:disabled { opacity: 1; filter: grayscale(0.55) brightness(0.7); }
 
 /* Only the things you actually press are filled. */
@@ -663,12 +663,12 @@
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-:where(:root[data-theme="classic"]) .cm-digimon-list, :where(:root[data-theme="classic"]) .cm-help-list { gap: 8px; }
+:where(:root[data-theme="classic"]) .cm-partner-list, :where(:root[data-theme="classic"]) .cm-help-list { gap: 8px; }
 :where(:root[data-theme="classic"]) .cm-schedule-days { gap: 7px; }
-:where(:root[data-theme="classic"]) .cm-digimon-controls, :where(:root[data-theme="classic"]) .cm-championship-actions { gap: 8px; }
+:where(:root[data-theme="classic"]) .cm-partner-controls, :where(:root[data-theme="classic"]) .cm-championship-actions { gap: 8px; }
 
 /* Labelled values are the indigo/cyan pair. */
-:where(:root[data-theme="classic"]) .cm-digimon-detail__label,
+:where(:root[data-theme="classic"]) .cm-partner-detail__label,
 :where(:root[data-theme="classic"]) .cm-tamer-field__label,
 :where(:root[data-theme="classic"]) .cm-schedule-facts dt {
   display: inline-flex;
@@ -683,15 +683,15 @@
   letter-spacing: 0.08em;
   text-shadow: var(--ds-text-shadow);
 }
-:where(:root[data-theme="classic"]) .cm-digimon-detail__value,
+:where(:root[data-theme="classic"]) .cm-partner-detail__value,
 :where(:root[data-theme="classic"]) .cm-tamer-field__value,
 :where(:root[data-theme="classic"]) .cm-schedule-facts dd {
   color: var(--ds-cyan-lit);
   text-shadow: 0 0 12px rgba(127, 233, 255, 0.5), var(--ds-text-shadow);
 }
 :where(:root[data-theme="classic"]) .cm-tamer-field__value[data-state="UNSOURCED"] { color: var(--ds-text-dim); text-shadow: var(--ds-text-shadow); }
-:where(:root[data-theme="classic"]) .cm-digimon-detail { gap: 8px 12px; align-items: center; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance {
+:where(:root[data-theme="classic"]) .cm-partner-detail { gap: 8px 12px; align-items: center; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: auto minmax(96px, 1fr);
@@ -699,8 +699,8 @@
   gap: 8px;
   width: 100%;
 }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__title { color: var(--ds-text); font-size: calc(0.68rem * var(--text-scale, 1)); font-weight: 700; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__bar {
+:where(:root[data-theme="classic"]) .cm-partner-resistance__title { color: var(--ds-text); font-size: calc(0.68rem * var(--text-scale, 1)); font-weight: 700; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__bar {
   display: flex;
   min-height: 12px;
   overflow: hidden;
@@ -708,17 +708,17 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.34);
 }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment { min-width: 0; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment--heat { background: #f05b3c; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment--cold { background: #54c5e8; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment--thunder { background: #f6cf3d; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment--light { background: #f5f2d0; }
-:where(:root[data-theme="classic"]) .cm-digimon-resistance__segment--dark { background: #7254a7; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment { min-width: 0; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment--heat { background: #f05b3c; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment--cold { background: #54c5e8; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment--thunder { background: #f6cf3d; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment--light { background: #f5f2d0; }
+:where(:root[data-theme="classic"]) .cm-partner-resistance__segment--dark { background: #7254a7; }
 :where(:root[data-theme="classic"]) .cm-tamer-fields { gap: 9px 12px; align-items: center; }
 
-:where(:root[data-theme="classic"]) .cm-digimon-untraced, :where(:root[data-theme="classic"]) .cm-help-note, :where(:root[data-theme="classic"]) .cm-tamer-note,
+:where(:root[data-theme="classic"]) .cm-partner-untraced, :where(:root[data-theme="classic"]) .cm-help-note, :where(:root[data-theme="classic"]) .cm-tamer-note,
 :where(:root[data-theme="classic"]) .cm-schedule-untraced, :where(:root[data-theme="classic"]) .cm-schedule-footer, :where(:root[data-theme="classic"]) .cm-championship-notice,
-:where(:root[data-theme="classic"]) .cm-help-detail__provenance, :where(:root[data-theme="classic"]) .cm-digimon-empty, :where(:root[data-theme="classic"]) .cm-help-empty, :where(:root[data-theme="classic"]) .cm-schedule-empty,
+:where(:root[data-theme="classic"]) .cm-help-detail__provenance, :where(:root[data-theme="classic"]) .cm-partner-empty, :where(:root[data-theme="classic"]) .cm-help-empty, :where(:root[data-theme="classic"]) .cm-schedule-empty,
 :where(:root[data-theme="classic"]) .cm-schedule-day__number, :where(:root[data-theme="classic"]) .cm-schedule-day__none {
   color: var(--ds-text-dim);
   text-shadow: var(--ds-text-shadow);
@@ -772,7 +772,7 @@
 :where(:root[data-theme="classic"]) .cm-button:not(:disabled):hover { filter: brightness(1.12); }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(:root[data-theme="classic"]) .ds-pill, :where(:root[data-theme="classic"]) .cm-toolbar__cell, :where(:root[data-theme="classic"]) .cm-digimon-item__button,
+  :where(:root[data-theme="classic"]) .ds-pill, :where(:root[data-theme="classic"]) .cm-toolbar__cell, :where(:root[data-theme="classic"]) .cm-partner-item__button,
   :where(:root[data-theme="classic"]) .cm-help-topic, :where(:root[data-theme="classic"]) .cm-schedule-fixture { transition: none; }
 }
 

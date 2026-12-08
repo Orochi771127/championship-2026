@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import * as esbuild from 'esbuild';
+import {projectRomHeader} from '../public-identity/rom-header-projection.mjs';
 import {validateCharacterAssetDelivery} from '../../src/championship/presentation/characterAssetDelivery.js';
 
 // Build-only packaging of the existing application. Every source read must be
@@ -29,6 +30,7 @@ const result=await esbuild.build({absWorkingDir:root,entryPoints:[recipe.entry],
       if(!allowed.has(file))throw Error(`BROWSER_BUNDLE_UNAPPROVED_INPUT: ${file}`);
       const bytes=fs.readFileSync(args.path);sources.set(file,createHash('sha256').update(bytes).digest('hex'));
       let contents=bytes.toString('utf8');const loader=file.endsWith('.json')?'json':'js';
+      if(loader==='json')contents=projectRomHeader(contents); // PL-002: no ROM header strings ship
       if(loader==='js')for(const match of [
         ...contents.matchAll(/new\s+URL\s*\(\s*(['"])([^'"\r\n]+\.(?:m?js|json))(?:[?#][^'"\r\n]*)?\1/g),
         ...contents.matchAll(/\b(?:fetch|fetchImpl)\s*\(\s*(['"])([^'"\r\n]+\.json)(?:[?#][^'"\r\n]*)?\1/g)

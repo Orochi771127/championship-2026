@@ -10,7 +10,9 @@ import { huntToolMaxOwned } from "../../shop/huntToolTiers.js";
 const CLASSES = { ROPE:"ROPE", SHOT:"SHOT", WIRE:"WIRE", MEAT:"ENTRAP", DECOY:"ENTRAP",
   LIGHT:"ENTRAP", CAPTURE_TRAP:"DAMAGE_TRAP", BOMB:"DAMAGE_TRAP", MINE:"DAMAGE_TRAP" };
 const LABELS = {
-  ROPE: Array.from({length:12}, (_, i) => `${["基礎", "強化", "高階", "頂級"][Math.floor(i / 3)]}捕捉繩 ${["α", "β", "γ"][i % 3]}`),
+  // Written out (PL-015): the locale tables are keyed by these exact names.
+  ROPE:["基礎捕捉繩 α", "基礎捕捉繩 β", "基礎捕捉繩 γ", "強化捕捉繩 α", "強化捕捉繩 β", "強化捕捉繩 γ",
+    "高階捕捉繩 α", "高階捕捉繩 β", "高階捕捉繩 γ", "頂級捕捉繩 α", "頂級捕捉繩 β", "頂級捕捉繩 γ"],
   SHOT:["普通射擊 α", "普通射擊 β", "連發射擊 α", "連發射擊 β", "睡眠射擊 α", "睡眠射擊 β", "麻痺射擊 α", "麻痺射擊 β", "散彈 α", "散彈 β", "麻痺散彈 α", "麻痺散彈 β"],
   WIRE:["阻擋鋼索 α", "阻擋鋼索 β", "磁力鋼索 α", "磁力鋼索 β", "電擊鋼索 α", "電擊鋼索 β"],
   MEAT:["肉餌", "大型肉餌", "毒肉餌", "麻痺肉餌"], DECOY:["誘導玩具", "強化誘導玩具"],

@@ -1,7 +1,7 @@
 // BATTLE_STYLE_V1 (2026-11-16): partner styles, move classes, special-skill and status glyphs.
 import test from 'node:test';
 import {choosePartnerRoleAction, choosePartnerRoleTarget, preserveRecoveryBudget} from '../src/championship/battle/battleAiAdaptation.js';
-import {appendArenaMoveLearning} from '../src/championship/app/digimonListScreen.js';
+import {appendArenaMoveLearning} from '../src/championship/app/partnerListScreen.js';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {battleStyleOf, battleStyleOfProfile, isSpecialSkillId, moveClassOf, SPECIAL_SKILL_GLYPHS, speciesSkillCount} from '../src/championship/contracts/productBattleStyle.js';
@@ -96,7 +96,7 @@ test('the record counts each status that lands on the other team once per landin
 });
 
 test('wiring: roster, battle select, Journey, battle plates and the Dex show the glyphs', () => {
-  assert.match(source('src/championship/app/digimonListScreen.js'), /group\.dataset\.row = "style"/);
+  assert.match(source('src/championship/app/partnerListScreen.js'), /group\.dataset\.row = "style"/);
   assert.match(source('src/championship/app/main.js'), /styleChip:battleStyleChip\(entry\?\.battleStyle\)/);
   assert.match(source('src/championship/app/vs5Screens.js'), /if\(look\?\.styleChip\)meta\.append\(look\.styleChip\);/);
   assert.match(source('src/championship/app/vs5Screens.js'), /cm-vs5-fighter__status/);
