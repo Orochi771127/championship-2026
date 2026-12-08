@@ -18,7 +18,28 @@
 // gacha-tumble · gacha-drop (detail.ticks) · gacha-rattle · gacha-crack (detail.rarity) ·
 // gacha-card (detail.rarity) · gacha-smelt · gacha-slot · gacha-use
 
+import { playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
+
 const INK = "#14141f";
+
+const UI_SAMPLE_ALIAS = Object.freeze({
+  tap: "click",
+  purchase: "coin",
+  damage: "hit",
+  open: "whoosh",
+  close: "back",
+  "gacha-crank": "gachaRatchet",
+  "gacha-tumble": "gachaTumble",
+  "gacha-drop": "gachaDrop",
+  "gacha-rattle": "gachaRattle",
+  "gacha-crack": "gachaCrack",
+  "gacha-card": "gachaCard",
+  "gacha-smelt": "gachaSmelt",
+  "gacha-slot": "gachaSlot",
+  "gacha-use": "gachaUse"
+});
+
+const UI_PITCH_VARIED = new Set(["tap", "click", "damage", "hit", "snap", "unsnap", "toggle", "gachaRatchet", "gacha-crank", "card", "gachaCard", "gacha-card"]);
 
 // ---------------------------------------------------------------- sound
 
@@ -96,13 +117,30 @@ export class ArcadeSound {
   /** Play one named cue; false when it could not play. */
   play(name, arg) {
     const o = this.out();
-    const voice = ARCADE_CUES[name];
-    if (!o || !voice) return false;
+    const fallbackName = UI_SAMPLE_ALIAS[name] ?? name;
+    const voice = ARCADE_CUES[fallbackName];
+    const hasSample = Boolean(resolveGameSfxPath("ui", name));
+    if (!o || (!voice && !hasSample)) return false;
     if (name === "hover") {
       const now = globalThis.performance?.now?.() ?? Date.now();
       if (now - this.lastHoverAt < 45) return false;
       this.lastHoverAt = now;
     }
+    primeGameSfxGroup("ui", o);
+    if (hasSample) {
+      const delay = fallbackName === "gachaRatchet" ? (Number(arg) || 0)
+        : fallbackName === "gachaDrop" ? (Number(arg?.delay) || 0) : 0;
+      const scale = fallbackName === "gachaDrop" ? (Number(arg?.gain) || 1) : 1;
+      const rate = fallbackName === "toggle" && arg === false ? 0.92 : 1;
+      const handle = playGameSfxSample("ui", name, o, {
+        gain: 0.78 * scale,
+        delay,
+        playbackRate: rate,
+        pitchVariance: UI_PITCH_VARIED.has(name) ? 0.035 : 0
+      });
+      if (handle) return true;
+    }
+    if (!voice) return false;
     voice(this, o, arg);
     return true;
   }
