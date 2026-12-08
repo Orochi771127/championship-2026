@@ -158329,7 +158329,7 @@
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "c1f14ac7e06fb9dad068a36f7e5d7cffe43f20b485cb0ae3bf3396fe55f3dc72"
+      "sha256": "04b796725cfee87691236384810319285b08a3a3760bd23cf756f1ac9302c850"
     },
     {
       "path": "src/championship/app/waveRunField.js",
@@ -160173,7 +160173,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
-      "sha256": "476b3414a838ca76fbada2c86b08201ab7cfff1fb91e7876b3a66dc8c1a112da"
+      "sha256": "e756c5f250126dbd0fce59cd1e3a529efd61869a528d6ea18e3d85a08453485f"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleVfxThreeOverlay.js",

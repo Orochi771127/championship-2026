@@ -229,6 +229,8 @@
   animation: cm-vs5-prism-call 1.8s ease-out infinite;
 }
 .cm-vs5-prism__hint[hidden] { display: none; }
+.cm-vs5-prism__hint { border: 0; cursor: pointer; touch-action: manipulation; }
+.cm-vs5-prism__hint:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(20, 20, 31, 0.5); }
 @keyframes cm-vs5-prism-call {
   0%, 35% { box-shadow: var(--prism-hint-drop, 0 3px 0 rgba(20, 20, 31, 0.5)), 0 0 0 0 color-mix(in srgb, var(--prism-accent, var(--c-accent)) 60%, transparent); }
   100% { box-shadow: var(--prism-hint-drop, 0 3px 0 rgba(20, 20, 31, 0.5)), 0 0 0 10px color-mix(in srgb, var(--prism-accent, var(--c-accent)) 0%, transparent); }
