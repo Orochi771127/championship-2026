@@ -1919,12 +1919,29 @@ export function createPbTemplateEngine(api, px) {
           if (h.age<burstAt) return;
           foot??={x:bx,y:foe?.footY??groundY};
           const u=(h.age-burstAt)/(end-burstAt);
-          if (u<0.5) {
-            const flash=u*2;
-            brush.burst(g.top,foot.x,foot.y-8,48-18*flash,9,0xff8627,0xfff3be,1-flash*0.7,0.8);
-            g.part?.('forge','sacred-plume',flash,foot.x,foot.y-8,{scale:1.05,alpha:1-flash});
+          // Ignite at the footprint, then lift the expanding front of fire away from the ground.
+          const front=Math.min(1,u/0.38);
+          const spread=1-(1-front)**2;
+          const fade=Math.min(1,(1-u)/0.34);
+          const radius=9+spread*52;
+          brush.ring(g.under,foot.x,foot.y,radius,0xe95c16,0xffdb65,fade,8-3*u);
+          for (const side of [-1,1]) {
+            const x=foot.x+side*spread*32;
+            const y=foot.y-4-spread*(side<0?12:6)-u*9;
+            g.part?.('forge','flare-burst',u,x,y,{scale:0.65+0.36*spread,flip:side,alpha:fade});
           }
-          brush.ring(g.under,foot.x,foot.y,33+13*Math.sin(Math.PI*u)-8*u,0xfb711e,0xffdf69,1-u*u,7);
+          g.part?.('forge','flare-burst',u,foot.x,foot.y-6-spread*22-u*10,
+            {scale:1.08+0.31*spread,alpha:fade});
+          if (u<0.61) {
+            const hot=1-u/0.61;
+            brush.burst(g.top,foot.x,foot.y-5,17+hot*15,7,0xffa825,0xfffbd3,hot,0.4);
+          }
+          for (let i=0;i<7;i++) {
+            const angle=i*TAU/7;
+            const x=snap2(foot.x+Math.cos(angle)*(14+u*69));
+            const y=snap2(foot.y+Math.sin(angle)*(8+u*21)-Math.sin(Math.PI*u)*(12+i%3*8));
+            g.top.rect(x,y,4,4).fill({color:i%2?0xffbe3e:0xffef9f,alpha:fade});
+          }
         });
       }
     },
