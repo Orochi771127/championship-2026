@@ -156,7 +156,8 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         const oy = (viewport.height + hudTop - hudBottom) / 2 - y * zoom + amplitude * Math.sin(time * 0.071 + 4.1);
         // Like specialPrelude, compose about the caster's projected stand AFTER solving
         // the wide camera. The cinematic never feeds back into follow or the combat fit.
-        const shot = landscapeRelay && !reducedMotion ? performanceFocus : null;
+        // Held films close in on the standalone landscape field and on Journey zones (either orientation) alike.
+        const shot = (landscapeRelay || relayWide) && !reducedMotion ? performanceFocus : null;
         let weight = shot?.weight ?? 0;
         let anchorX = (shot?.x ?? 0) * weight, anchorY = (shot?.y ?? 0) * weight;
         if (heldEvolution && heldEvolution.cue !== shot?.cue) {
@@ -171,11 +172,27 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           weight += tail;
           if (evolutionTail.elapsed >= 360) evolutionTail = null;
         }
+        // A Journey zone keeps the whole field in view, so 1.45x of it stays small. Its films close in as far as the
+        // standalone field does (cover fit, then 1.45x), set the body in the middle of the HUD-free area and keep the
+        // field under the whole of that area, so a swap or a burst reads the same in both.
+        const zoneFilmView = (worldX, worldY, w) => {
+          const coverFit = Math.max(viewport.width / worldWidth, viewport.height / worldHeight);
+          const far = clamp(coverFit * (1 + BATTLE_PRELUDE_ZOOM_SHARE) / zoom, 1 + BATTLE_PRELUDE_ZOOM_SHARE, 4);
+          const f = 1 + (far - 1) * w, tz = zoom * f;
+          const freeL = hudLeft, freeR = viewport.width - hudRight, freeT = hudTop, freeB = viewport.height - hudBottom;
+          const ax = ox + zoom * worldX, ay = oy + zoom * worldY;
+          const sx = ax + ((freeL + freeR) / 2 - ax) * w, sy = ay + ((freeT + (freeB - freeT) * 0.62) - ay) * w;
+          const edge = (want, span, lo, hi) => span >= hi - lo ? clamp(want, hi - span, lo) : (lo + hi - span) / 2;
+          const originX = edge(sx - tz * worldX, worldWidth * tz, freeL, freeR);
+          const originY = edge(sy - tz * worldY, worldHeight * tz, freeT, freeB);
+          return { zoom: f, x: originX - ox * f, y: originY - oy * f };
+        };
         let totalZoom = zoom, screenX = ox, screenY = oy;
         if (weight > 0) {
-          const shotView = battleFocusViewport({ width: viewport.width, height: viewport.height,
+          const shotView = landscapeRelay ? battleFocusViewport({ width: viewport.width, height: viewport.height,
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
-            zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE });
+            zoomQ12: 4096 * (1 + weight), share: BATTLE_PRELUDE_ZOOM_SHARE })
+            : zoneFilmView(anchorX / weight, anchorY / weight, Math.min(1, weight));
           let share = 1;
           const handback = shot?.handback ?? 1;
           if (handback > 0) {

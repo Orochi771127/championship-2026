@@ -331,6 +331,42 @@ test('a swap is its own held film: the newcomer is set down on its own end and t
   assert.ok(s.time > clock, 'the fight resumes');
 });
 
+// Owner 2026-12-08 「征途關卡不是跟3v3一樣的嗎」: a Journey zone fights the same 3v3, so it holds and films too.
+test('a Journey zone holds and films swaps and bursts like the public 3v3; without films neither is held', () => {
+  const zone = (films) => {
+    const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed: 19,
+      relayFieldControls: false, relayFilms: films, relayManualBurst: true, relayRivalDraft: false, relayPlayerSide: 'left',
+      relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
+      partnerId: 'relay-species-087', relayBurstPlans: { 'relay-species-087': { via:169, form:189, tier:2 } } });
+    const s = sim.getState();
+    s.reviewPuppetRivals = true;
+    for (let i = 0; i < 132; i++) sim.step({});
+    Object.assign(s.player, { x: 400, y: 624, energy: 100, cooldowns: {} }); Object.assign(s.rivals[0], { x: 494, y: 624 });
+    s.relay.rivalSwitchCooldown = 100;
+    sim.drainEvents();
+    return { sim, s };
+  };
+  {
+    const { sim, s } = zone(true);
+    s.relay.team[s.relay.active].burst.phase = 'READY';
+    sim.step({ burst: true });
+    assert.deepEqual(s.relay.performance?.cues.map(c => c.kind), ['EVOLVE'], 'the burst is held');
+    assert.equal(checkFilm(sim, { burst: true }, 180), 180, 'for the whole 3 s');
+    sim.step({ switchPartner: true });
+    for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
+    assert.deepEqual(s.relay.performance?.cues.map(c => [c.kind, c.side]), [['SWAP', 'player']], 'the swap is held');
+    assert.ok(Math.abs(s.player.x - 176) <= 30, `on the player's own end (${s.player.x})`);
+  }
+  {
+    const { sim, s } = zone(false);
+    s.relay.team[s.relay.active].burst.phase = 'READY';
+    sim.step({ burst: true });
+    assert.ok(!s.relay.performance, 'no burst film');
+    sim.step({ switchPartner: true });
+    for (let i = 0; i < 40; i++) { sim.step({}); assert.ok(!s.relay.performance, 'no swap film'); }
+  }
+});
+
 test('after a knock-out the next one comes in on a swap film at its own end while the one still standing holds where it is', () => {
   const {sim,s,r} = fieldMatch(19, { relayPlayerSide: 'right' });
   s.player.hp = 0;
@@ -515,6 +551,31 @@ test('clean field evolution reveals stay focused and both bodies fit on the very
       if (frame > revealFrame) assert.ok(view.zoom <= previous && previous - view.zoom < base.zoom * .04);
       previous = view.zoom;
     }
+  }
+});
+
+test('a Journey zone film closes in as far as the standalone field, landscape or portrait, and hands back to its whole-field view', () => {
+  for (const [vp, world, insets] of [[{ width: 844, height: 390 }, [1664, 1088], { top: 68, right: 220 }],
+                                     [{ width: 390, height: 844 }, [1088, 1664], { top: 60, bottom: 230 }]]) {
+    const [worldWidth, worldHeight] = world;
+    const input = { viewport: vp, insets, target: { x: worldWidth * 0.3, y: worldHeight * 0.6 }, opponent: { x: worldWidth * 0.7, y: worldHeight * 0.6 }, dtMs: 1000 / 60 };
+    const solo = createDataArenaCamera({ worldWidth, worldHeight, relayWide: true, landscapeRelay: true, shake: false });
+    const zone = createDataArenaCamera({ worldWidth, worldHeight, relayWide: true, shake: false });
+    const cue = { ...input.target, kind: 'SWAP', duration: 1.5 };
+    const shot = { performanceFocus: relayPerformanceShot({ cues: [cue], elapsed: 0.6 }) };
+    const zoneBase = zone.update(input).zoom;
+    const soloClose = solo.update({ ...input, ...shot }).zoom, close = zone.update({ ...input, ...shot }), zoneClose = close.zoom;
+    assert.ok(zoneClose > zoneBase * 1.45, `closer than 1.45x of the whole field (${zoneBase} -> ${zoneClose})`);
+    // The filmed body stands clear of the HUD, and the field still covers the HUD-free area.
+    const bx = close.x + cue.x * zoneClose, by = close.y + cue.y * zoneClose;
+    const free = { left: insets.left ?? 0, right: vp.width - (insets.right ?? 0), top: insets.top ?? 0, bottom: vp.height - (insets.bottom ?? 0) };
+    assert.ok(bx - 44 * zoneClose >= free.left && bx + 44 * zoneClose <= free.right, `body clear of the side HUD (${bx})`);
+    assert.ok(by - 78 * zoneClose >= free.top && by + 24 * zoneClose <= free.bottom, `body clear of the top and bottom HUD (${by})`);
+    assert.ok(close.x <= free.left + 0.5 && close.x + worldWidth * zoneClose >= free.right - 0.5, 'the field fills the free width');
+    assert.ok(close.y <= free.top + 0.5 && close.y + worldHeight * zoneClose >= free.bottom - 0.5, 'the field fills the free height');
+    assert.ok(Math.abs(zoneClose - soloClose) / soloClose < 0.12, `as close as the standalone field (${zoneClose} vs ${soloClose})`);
+    for (let i = 0; i < 40; i++) zone.update(input);
+    assert.equal(zone.update(input).zoom, zoneBase, 'back to the whole field');
   }
 });
 

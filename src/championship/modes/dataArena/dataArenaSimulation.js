@@ -90,7 +90,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {} } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {} } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -103,6 +103,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
   // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
   const pbRules = relayMode && relayRules === "pb";
+  // Held swap and burst films (Owner 2026-12-08): the public 3v3 and the Journey zones, which fight the same 3v3.
+  const relayFilmsOn = relayMode && (relayFieldControls || relayFilms);
   // Trial: four moves a fighter, as the reference's four move buttons (Owner 2026-11-30).
   const kitSize = pbRules ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE;
   // Each fighter's own numbers (trial). Two layers, both sides alike:
@@ -2622,7 +2624,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (b.overLimit) { b.foe = burstAttackerOf(body); if (body?.cooldowns) body.cooldowns = {}; }
       // A bloodline that heals at the burst (時鋼) restores HP as the shell opens.
       becomeArenaForm(body, b);
-      if (relayFieldControls && !silent) {
+      if (relayFilmsOn && !silent) {
         b.performanceAge = 0;
         beginRelayPerformance({ kind: 'EVOLVE', side, x: body.x, y: body.y,
           duration: relayBurstPerformanceSeconds(b) });
@@ -5935,9 +5937,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     removeTelegraph(`cast:${body.id}`);
     emit({ type: 'RELAY_STANDBY', side, x: body.x, y: body.y });
   }
-  /** A newcomer's entry film (public 3v3): the fight holds while it is set down on its own end. */
+  /** A newcomer's entry film (3v3 and Journey zones): the fight holds while it is set down on its own end. */
   function beginSwapFilm(body, side) {
-    if (!relayFieldControls || !body) return;
+    if (!relayFilmsOn || !body) return;
     body.deployedAt = null;
     body.facing = (side === 'player' ? startFacing : -startFacing);
     beginRelayPerformance({ kind: 'SWAP', side, x: body.x, y: body.y, duration: RELAY_SWAP_SECONDS });

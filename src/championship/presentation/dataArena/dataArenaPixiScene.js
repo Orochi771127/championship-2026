@@ -1244,8 +1244,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         } else if (!((body.vortexHeld ?? 0) > 0)) {
           sprite.rotation = actionTilt;
         }
-        if (landscapeRelay && (state.relay?.performance?.cues.some(c => c.side === (body === state.player ? 'player' : 'rival'))
-          || (body.action?.ultimate && body.cast?.ultimate))) {
+        if (state.relay?.performance?.cues.some(c => c.side === (body === state.player ? 'player' : 'rival'))
+          || (landscapeRelay && body.action?.ultimate && body.cast?.ultimate)) {
           sprite.scale.set(stageScaleX, stageScaleY);
         }
         if (poseTilt) sprite.rotation = poseTilt;

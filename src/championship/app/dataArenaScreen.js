@@ -1433,7 +1433,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
-  const relayFilmed = () => gameMode === "RELAY" && !campaign && relayTrial;
+  const relayFilmed = () => gameMode === "RELAY" && relayTrial;
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -2157,6 +2157,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
       relayProfiles: gameMode === "RELAY" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:usePortraitMap(),
       relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY",
+      // Journey zones fight the same 3v3: swaps and bursts are held and filmed there too (Owner 2026-12-08).
+      relayFilms: typeof relayTrial !== "undefined" && relayTrial,
       relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
