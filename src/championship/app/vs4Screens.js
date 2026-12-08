@@ -1307,9 +1307,9 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       element('p', 'cm-vs2-shop__meta', burst.kind === 'BASE' ? 'DEX_BURST_NOTE' : 'DEX_BURST_FROM'));
     // An alternate battle form (229/230) is its own card beside the form it replaces.
     const rows = burst.kind === 'BASE'
-      ? burst.forms.flatMap(form => [{species: form.formSpeciesIndex, revealed: form.revealed, tier: form.tier, conditions: form.conditions},
-        ...form.alternates.map((alternate, i) => ({species: alternate, revealed: form.alternatesRevealed[i], tier: form.tier, conditions: form.conditions}))])
-      : burst.bases.map(base => ({species: base.baseSpeciesIndex, revealed: base.revealed, tier: burst.tier, conditions: null}));
+      ? burst.forms.flatMap(form => [{species: form.formSpeciesIndex, revealed: form.revealed, tier: form.tier, via: form.viaSpeciesIndex, viaRevealed: form.viaRevealed, conditions: form.conditions},
+        ...form.alternates.map((alternate, i) => ({species: alternate, revealed: form.alternatesRevealed[i], tier: form.tier, via: form.viaSpeciesIndex, viaRevealed: form.viaRevealed, conditions: form.conditions}))])
+      : burst.bases.map(base => ({species: base.baseSpeciesIndex, revealed: base.revealed, tier: burst.tier, via: null, viaRevealed: true, conditions: null}));
     const targets = element('ul', 'cm-dex-burst__targets');
     for (const row of rows) {
       const mapping = getDatabaseDisplayEntry(row.species);
@@ -1333,7 +1333,13 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       });
       item.append(button);
       // Awakening raising (Owner 2026-11-02): players read where to train and how much to battle, not the rules.
-      if (row.conditions) item.append(element('p', 'cm-dex-burst__conditions', dexAwakeningHint(row.conditions), false));
+      if (row.conditions) {
+        const parts = [];
+        if (row.tier === 2 && Number.isInteger(row.via)) parts.push(uiText('AWAKENING_HINT_VIA', { name: row.viaRevealed ? speciesName(row.via) : '????' }));
+        const raiseHint = dexAwakeningHint(row.conditions);
+        if (raiseHint) parts.push(raiseHint);
+        if (parts.length) item.append(element('p', 'cm-dex-burst__conditions', parts.join('・'), false));
+      }
       targets.append(item);
     }
     section.append(targets);
