@@ -1060,6 +1060,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     const st = (tt - (L.spinDelay ?? 0)) / Math.max(0.05, L.up + L.hang - (L.spinDelay ?? 0));
                     sprite.scale.x *= Math.cos(st * Math.PI * 2 * L.turns) >= 0 ? 1 : -1;
                   }
+                } else if (cc.sideCut) {
+                  const sweep = clamp((ph - 0.14) / 0.60, 0, 1);
+                  const ease = sweep * sweep * (3 - 2 * sweep);
+                  const outbound = combo.i % 2 === 1;
+                  const travel = cc.sideCut * (outbound ? ease : 1 - ease);
+                  stage.offX = sCos * travel;
+                  stage.offY = Math.sin(stage.angle ?? 0) * travel;
+                  sprite.x += stage.offX;
+                  sprite.y += stage.offY;
+                  if (!outbound) sprite.scale.x *= -1;
+                  actionTilt = (outbound ? 1 : -1) * sDir * 0.42;
+                  if (!reducedMotion && sweep > 0 && sweep < 1 && state.time >= (stage.nextCutEcho ?? 0)) {
+                    afterimage(container.x+sprite.x,container.y+sprite.y,facing,sprite,0xb5dd7a,"normal");
+                    stage.nextCutEcho = state.time+0.065;
+                  }
                 } else if (cc.cross) {
                   const over = cc.cross.over ?? 155, rise = cc.cross.rise ?? 76;
                   // 0..0.38: pop up-right over target; 0.38..0.68: land/bank on far right facing back; 0.68..1.0: slash right-to-left across target!
@@ -2344,13 +2359,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
                 ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival, hitBy.moveId === 'pb-305', event.contact?.gold), caster: bodyCenter(state.player),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival, hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
               stageTargetReaction(hitBy.moveId, rival?.id, hitAng, event.contact);
             } else if (event.type === 'PLAYER_HIT' && firstContact) {
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-305', event.contact?.gold), caster: bodyCenter(foe),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
               stageTargetReaction(hitBy.moveId, state.player.id, hitAng, event.contact);
             }

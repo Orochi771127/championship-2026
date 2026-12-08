@@ -103,7 +103,13 @@ test('equipped moves are validated per body and every selectable move releases',
       assert.ok(sim.internals.beginCast(rivals[0], 'pb-013', player.x, player.y));
     }
     sim.drainEvents();sim.step({cast:0,autoAim:true});run(sim,1.3);
-    assert.ok(sim.drainEvents().some(e=>e.type==='CAST_RELEASE'&&e.moveId===id),id);
+    const releasesMove = e => e.type === 'CAST_RELEASE' && e.moveId === id;
+    if (id === 'pb-219') {
+      // Quiver Dance folds its wings before opening them at its 1.52 s release.
+      assert.ok(!sim.drainEvents().some(releasesMove), 'the dance must finish before it grants the buff');
+      run(sim,0.25);
+    }
+    assert.ok(sim.drainEvents().some(releasesMove),id);
     assert.equal(sim.getSnapshot().kit.moves[0].id,id);
   }
 });

@@ -1376,7 +1376,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const mult = relayMode && move?.effectiveOnWater && casterElement(target) === 'water' ? 2 : relayMode && element ? taxonomyMultiplier(attackElement, target) : 1;
     amount *= mult;
     if (relayMode && state.auroraVeilUntil[target === player ? 'player' : 'rival'] > state.time && (target === player || isRival(target))) amount *= 0.5;
-    if (relayMode && target.specialDefenseStage < 0 && pb324Move(moveId)?.category === 'spec') {
+    if (relayMode && target.specialDefenseStage && pb324Move(moveId)?.category === 'spec') {
       amount /= statStageMultiplier(target.specialDefenseStage);
     }
     if (relayMode && state.weather.kind && element) amount *= weatherDamageMultiplier(state.weather.kind, element);
@@ -1850,6 +1850,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const targetX = move.type === "ZONE" ? caster.x + Math.cos(angle) * Math.min(reach, range) : aimX;
     const targetY = move.type === "ZONE" ? caster.y + Math.sin(angle) * Math.min(reach, range) : aimY;
     if (relayMode && move.type === 'ZONE' && !hasSight(caster.x, caster.y, targetX, targetY)) return false;
+    if (pbRules && (move.chainCuts || caster.lastCut)) {
+      const chain = move.chainCuts && caster.lastCut?.until >= state.time ? caster.lastCut.level : 0;
+      caster.lastCut = null; // A miss, guard or intervening move breaks the sequence.
+      if (move.chainCuts) {
+        const count = 2 + Math.min(chain, 2);
+        move = { ...move, cutLevel: count - 1, comboHits: Array.from({length:count}, (_, i) => ({
+          dt:0.13, share:1/count, knock:i === count - 1 ? 22 : 0
+        })) };
+      }
+    }
     if (ultimate && !relayMode) caster.ult = 0;
     else {
       caster.energy -= move.energy ?? 0;
@@ -1958,7 +1968,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           bs.sent++;
           bs.left--;
           if (bs.left <= 0) caster.burstShots = null;
-          else bs.timer = Math.max(0.06, bs.dts?.[bs.sent - 1] ?? bs.dt);
+          else bs.timer = Math.max(bs.move.burstShots.minInterval ?? 0.06, bs.dts?.[bs.sent - 1] ?? bs.dt);
         }
       }
     }
@@ -1983,6 +1993,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const team = caster.team;
     const hostileKind = move.shard ? "SHARD" : move.type === "WAVE" ? "WAVE" : move.onTerrain === "IGNITE" ? "EMBER" : "RBOLT";
     const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1);
+    if (extra.fanFocus) {
+      const lane = extra.burstIndex % 5 - 2;
+      const bank = [-0.55,0.55,-0.25][Math.floor(extra.burstIndex / 5) % 3];
+      extra = {...extra,fanSpread:(lane + bank)*move.burstShots.fanWidth};
+    }
     return spawnProjectile({ casterId: caster.id, kind: team === "player" ? "PBOLT" : hostileKind, owner: team === "player" ? "player" : "rival", moveId: Object.keys(DATA_ARENA_MOVES).find((key) => DATA_ARENA_MOVES[key] === move),
       x: caster.x + Math.cos(angle) * (caster.radius + 8), y: caster.y + Math.sin(angle) * (caster.radius + 8),
       vx: Math.cos(angle) * move.speed, vy: Math.sin(angle) * move.speed, radius: move.radius, damage: move.damage * damageScale * (extra.damageBonus ?? 1),
@@ -2358,9 +2373,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const defenseBefore = caster.defStage ?? 0;
         applyStatDelta(caster, delta);
         if (delta.specialAttack) caster.specialAttackStage = Math.min(4,(caster.specialAttackStage ?? 0)+delta.specialAttack);
+        if (delta.specialDefense) caster.specialDefenseStage = Math.min(4,(caster.specialDefenseStage ?? 0)+delta.specialDefense);
         if (moveId === 'pb-251') caster.gearAura = true;
         gain = { atk: delta.atk ?? 0, spd: delta.spd ?? 0 };
         if (delta.specialAttack) gain.specialAttack = delta.specialAttack;
+        if (delta.specialDefense) gain.specialDefense = delta.specialDefense;
         if (moveId === 'pb-151') gain.def = caster.defStage - defenseBefore;
       }
       emit({ type: "STAT_BUFF", side, artId: moveId, moveId, atkStage: caster.atkStage, spdStage: caster.spdStage, buffsUsed: caster.buffsUsed, gain, x: caster.x, y: caster.y });
@@ -2401,8 +2418,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
       const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: damageBonus / count, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
+      if (move.burstShots.fanWidth) {
+        extra.fanFocus = Math.max(54,distance(caster.x,caster.y,aimX,aimY)-caster.radius-28);
+      }
       shootBolt(caster, move, angle, move.burstShots.marks ? { ...extra, burstIndex: 0, burstCount: count } : extra);
-      caster.burstShots = { left: count - 1, timer: Math.max(0.06, dts?.[0] ?? dt), dt, dts, move, angle, extra, sent: 1 };
+      caster.burstShots = { left: count - 1, timer: Math.max(move.burstShots.minInterval ?? 0.06, dts?.[0] ?? dt), dt, dts, move, angle, extra, sent: 1 };
       return;
     }
     // PB_MOVE_BY_MOVE_20261127: moves staged from a single-dash reference strike once (no follow-up dash).
@@ -3039,6 +3059,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       tryMoveFreeze(tuning, target);
     }
     if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
+      if (source.move?.chainCuts && extra?.final) {
+        const owner = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
+        if (owner) owner.lastCut = {level:source.move.cutLevel, until:state.time+8};
+      }
       if (target.hp > 0 && tuning?.paralyzeChance && random() < tuning.paralyzeChance) {
         applyStatus(target, { paralyze: AILMENT_RULES.paralyzeSeconds });
         if (tuning.thunderCloud) target.thunderFallUntil = state.time + target.paralyze;
@@ -4256,6 +4280,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const subDx = totalDx / subSteps, subDy = totalDy / subSteps, subDist = stepDist / subSteps;
       for (let sub = 0; sub < subSteps && !projectile.dead; sub++) {
         projectile.x += subDx; projectile.y += subDy;
+        // Each needle takes its own lane through the collision grid and converges at the aimed point.
+        if (projectile.fanFocus && subDist > 0 && projectile.travelled < projectile.fanFocus) {
+          const u0 = projectile.travelled / projectile.fanFocus;
+          const u1 = Math.min(1,(projectile.travelled + subDist) / projectile.fanFocus);
+          const width = projectile.fanSpread * (Math.sin(Math.PI*u1) - Math.sin(Math.PI*u0));
+          projectile.x -= subDy/subDist * width;
+          projectile.y += subDx/subDist * width;
+        }
         if (projectile.life > DATA_ARENA_PROJECTILES.maxLifetime || projectile.x < -40 || projectile.y < -40
           || projectile.x > worldWidth + 40 || projectile.y > worldHeight + 40) { projectile.dead = true; break; }
         const c = grid.cellOf(projectile.x), r = grid.cellOf(projectile.y);
@@ -4365,7 +4397,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
               { guardBreak: Boolean(projectile.guardBreak), moveId: projectile.moveId ?? null, actionId: projectile.actionId ?? null });
             projectile.hits.add(player.id);
             if (landed) {
-              confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx));
+              confirmMoveContact(beforeContact, oldHp, player, projectile, projectile.casterId, projectile.x, projectile.y, Math.atan2(projectile.vy, projectile.vx),
+                projectile.burstCount ? { hitIndex: projectile.burstIndex, final: projectile.burstIndex === projectile.burstCount - 1 } : null);
               if (projectile.knockback) { const v = Math.hypot(projectile.vx, projectile.vy) || 1; launch(player, projectile.vx / v, projectile.vy / v, projectile.kind === "WAVE" ? DATA_ARENA_ENERGY.launch.WAVE : projectile.knockback); }
             }
             if (projectile.kind !== "WAVE" && (projectile.pierce ?? 0) <= 0) { projectile.dead = true; if (landed) terrainEffect(projectile); }

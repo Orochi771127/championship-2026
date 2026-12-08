@@ -2441,9 +2441,379 @@ export function createPbTemplateEngine(api, px) {
     }
   };
 
+  // Stepped, translucent wing pairs on each of the four sound pulses.
+  function buzzWing(g,x,y,angle,size,opacity) {
+    const b=pixelBrush(g,{x,y},angle,size);
+    for(const side of [-1,1]) {
+      const wing=(coords,color,alpha)=>b.poly(coords.map((v,i)=>i%2?v*side:v),color,alpha*opacity);
+      wing([0,0,6,-13,17,-25,23,-24,22,-15,17,-7,8,-3,2,-2],0x486827,0.96);
+      wing([2,-3,7,-13,18,-22,20,-21,18,-15,13,-9],0xd6ed8b,0.94);
+      wing([-1,-1,-11,-4,-19,-14,-18,-20,-12,-22,-4,-17,0,-9,3,-4],0x45662b,0.97);
+      wing([-1,-3,-9,-7,-15,-15,-14,-18,-9,-17,-3,-10],0xb4df61,0.95);
+      wing([0,-4,-8,-10,-11,-17,-4,-12,4,-7,9,-8,5,-5],0xe5f4a5,0.90);
+    }
+    b.poly([-4,-2,6,-2,9,0,5,2,-5,2],0x46652e,opacity);
+  }
+
+  function insectPoint(g,x,y,angle,length,width,edge,face,core,alpha=1) {
+    const b=pixelBrush(g,{x,y},angle,1);
+    b.poly([0,-width,length*0.51,-width*0.52,length,0,length*0.54,width*0.5,0,width],edge,alpha);
+    b.poly([0,-width*0.62,length*0.54,-width*0.27,length*0.89,0,length*0.46,width*0.27,1,width*0.47],face,alpha);
+    b.poly([1,-2,length*0.74,0,1,2],core,alpha);
+  }
+
+  // The trail records screen-facing stamps at successive world positions, including the turn back.
+  function insectRush(follow,angle,color,style,seconds) {
+    const position=()=>{
+      const p=follow?.();
+      if(!p || style!=='cone') return p;
+      return {...p,x:p.waistX??p.x,y:p.waistY??p.y};
+    };
+    const origin=position();
+    if(!origin) return;
+    const track=[];
+    live(seconds+0.32,(h,t,dt,g)=>{
+      const p=position();
+      if(p && h.age<seconds && (!track.length || Math.hypot(track.at(-1).x-p.x,track.at(-1).y-p.y)>10)) {
+        track.push({x:p.x,y:p.y,foot:p.footY,born:h.age});
+      }
+      const last=track.at(-1);
+      if(!last) return;
+      for(let i=1;i<track.length;i++) {
+        const a=track[i-1],b=track[i],fade=1-clamp((h.age-b.born)/0.32,0,1);
+        if(fade<=0) continue;
+        const width=(style==='cone'?10:15)*fade;
+        g.top.poly([snap2(a.x),snap2(a.y-width*0.4),snap2(b.x),snap2(b.y-width),
+          snap2(b.x),snap2(b.y+width),snap2(a.x),snap2(a.y+width*0.35)]).fill({color,alpha:0.32*fade});
+      }
+      if(p && h.age<0.29 && style==='cone') {
+        const len=Math.min(125,Math.hypot(p.x-origin.x,p.y-origin.y));
+        if(len>4) insectPoint(g.top,p.x+Math.cos(angle)*4,p.y+Math.sin(angle)*4,angle+Math.PI,len,22,0x74aa42,0xbce659,0xf3ffba);
+      }
+      if(style==='tracks') {
+        for(let i=0;i<track.length;i+=2) {
+          const a=track[i],b=pixelBrush(g.under,{x:a.x,y:a.foot},angle);
+          b.poly([-9,-4,7,-4,3,-2,-9,-1],0x493c36,0.55*(1-t));
+          b.poly([-8,4,6,4,3,6,-8,7],0x413d39,0.46*(1-t));
+        }
+      }
+    });
+  }
+
+  function pollenCluster(g, x, y, r, alpha = 1) {
+    const grain = pixelBrush(g, {x,y}, 0, r / 16);
+    grain.poly([-17,-4,-13,-6,-13,-12,-7,-12,-4,-16,1,-14,6,-17,10,-12,15,-10,14,-5,18,-1,15,3,15,9,10,10,7,15,3,14,-2,17,-6,13,-12,13,-13,7,-17,6],0x99501f,alpha);
+    grain.poly([-13,-5,-9,-10,-3,-11,2,-13,7,-10,11,-9,12,-4,14,0,10,6,6,11,-2,12,-8,9,-11,5],0xee9a22,alpha);
+    grain.poly([-10,-5,-5,-9,2,-10,6,-7,2,-3,-2,-3,-5,1,-10,0],0xffdc64,alpha);
+    grain.poly([2,2,6,1,8,4,5,7,2,6],0xce741e,alpha);
+    grain.poly([-10,3,-7,1,-5,4,-8,6],0xffef97,alpha);
+  }
+
+  function danceWings(g,x,y,opening,alpha) {
+    for (const side of [-1,1]) {
+      const wing = pixelBrush(g,{x,y});
+      const tile = (coords,color) => wing.poly(coords.map((v,i)=>i%2?v:v*opening*side),color,alpha);
+      tile([1,0,7,-22,21,-43,37,-50,50,-48,56,-40,55,-27,45,-10,27,1,11,3],0x9c326e);
+      tile([5,-2,11,-22,25,-40,40,-45,49,-41,50,-30,40,-14,24,-4],0xf56ba2);
+      tile([9,-4,19,-27,30,-38,40,-40,43,-34,35,-25,28,-23,20,-10],0x75d8ed);
+      tile([7,-2,13,-17,26,-30,33,-28,26,-17,19,-15,14,-6],0xffd653);
+      tile([25,-13,33,-22,41,-24,43,-18,38,-13,29,-10],0xffb2c8);
+      tile([2,1,20,-1,36,5,40,13,33,23,21,27,9,21,5,11],0xa03576);
+      tile([7,3,19,2,32,7,33,14,25,21,17,20,12,14],0x78cfca);
+      tile([9,4,20,4,25,8,20,15,14,15],0xffce5c);
+    }
+  }
+
+  function insectWaist(follow) {
+    const p=follow?.();
+    return p && {x:p.waistX??p.x, y:p.waistY??p.y, floor:p.footY??p.y};
+  }
+
+  const insectPerformances = {
+    pinMissile: {
+      cast({follow,angle,windup}) {
+        live(windup+1.70,(h,t,dt,g)=>{
+          const p=insectWaist(follow); if(!p) return;
+          const interval=0.68;
+          const wave=Math.min(2,Math.floor(h.age/interval));
+          const phase=h.age-wave*interval;
+          const hot=clamp(1-Math.abs(phase-windup)/0.23,0,1);
+          if(!hot) return;
+          for(let k=0;k<5;k++) {
+            const a=angle+(k-2)*0.21+(wave===1?0.18:-0.12);
+            insectPoint(g.top,p.x+Math.cos(a)*16,p.y+Math.sin(a)*16,a,13+hot*26,3,0xb77b22,0xffcf48,0xfff6b7,hot);
+          }
+          brush.ring(g.under,p.x,p.floor,17+hot*13,0xf4c853,0xffe499,hot*0.7,3);
+        });
+      },
+      projectile({follow,angle,life}) {
+        let previous;
+        live(life,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          const heading=previous && Math.hypot(p.x-previous.x,p.y-previous.y)>1
+            ? Math.atan2(p.y-previous.y,p.x-previous.x) : angle;
+          const dx=Math.cos(heading),dy=Math.sin(heading);
+          insectPoint(g.top,p.x-36*dx,p.y-28-36*dy,heading,51,4.7,0xae7628,0xffcf36,0xffffc4);
+          previous=p;
+        });
+      },
+      hit({x,y,angle,groundY,follow,final}) {
+        live(final?0.88:0.14,(h,t,dt,g)=>{
+          const p=follow?.()??{x,y};
+          if(h.age<0.14) brush.burst(g.top,p.x,p.y,final?34:15,6,0xffc542,0xffffd8,1-h.age/0.15);
+          if(final){
+            for(let i=0;i<5;i++) {
+              const a=angle+(i-2)*0.37;
+              insectPoint(g.top,p.x-Math.cos(a)*39,p.y-Math.sin(a)*39,a,35,4.0,0xa16a23,0xffcb44,0xffef9b,1-t*t);
+            }
+            if(h.age<0.48) brush.ring(g.under,x,groundY,17+118*h.age,0xce982d,0xffe7a0,1-h.age/0.48,4);
+          }
+        });
+      }
+    },
+    pollenPuff: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=insectWaist(follow); if(!p) return;
+          pollenCluster(g.top,p.x,p.y-32-Math.sin(t*Math.PI)*7,16+11*t);
+          brush.ring(g.under,p.x,p.floor,24+3*t,0x929291,0xc1c2ac,0.72,3);
+        });
+      },
+      projectile({follow,angle,life}) {
+        const trail=[];
+        live(life+0.38,(h,t,dt,g)=>{
+          const p=follow?.();
+          if(p){
+            const u=clamp(h.age/0.40,0,1);
+            const y=p.y-25-(1-u)*37-Math.sin(u*Math.PI)*56;
+            if(!trail.length || Math.abs(trail.at(-1).age-h.age)>0.025) trail.push({x:p.x,y,age:h.age});
+            pollenCluster(g.top,p.x,y,25);
+          }
+          for(const m of trail) {
+            const age=h.age-m.age;
+            if(age>0.02 && age<0.32) brush.disc(g.top,m.x,m.y,3+4*(1-age/0.32),0xffbd45,1-age/0.32);
+          }
+        });
+      },
+      hit({x,y,groundY,follow}) {
+        const at=follow?.()??{x,y};
+        live(1.03,(h,t,dt,g)=>{
+          if(h.age<0.22) brush.burst(g.top,at.x,at.y,56,12,0xc7812c,0xffffe1,1-h.age/0.24);
+          const grow=clamp(h.age/0.22,0,1), fade=clamp((1-t)*4,0,1);
+          const cluster=[[-28,1,20],[20,2,23],[-13,-21,23],[12,-27,22],[-3,-3,29]];
+          for(const [dx,dy,r] of cluster) pollenCluster(g.top,at.x+dx*grow,at.y+dy*grow,Math.max(2,r*grow),fade);
+          for(let i=0;i<6;i++) brush.disc(g.top,at.x+Math.sin(i*2.4)*38,at.y+10+(i*13+h.age*45)%30,3+i%3,0xf4b13c,fade*grow);
+          if(t<0.5) brush.ring(g.under,x,groundY,25+t*90,0xdab77a,0xffe9a9,1-t*2,5);
+        });
+      }
+    },
+    quiverDance: {
+      cast({follow,windup}) {
+        live(windup+0.83,(h,t,dt,g)=>{
+          const p=insectWaist(follow); if(!p) return;
+          const age=h.age, post=age-windup;
+          const fold=clamp((windup-age)/0.19,0.06,1);
+          const opening=post<0?(0.72+0.27*Math.cos(age*TAU/0.32))*fold:1.33*clamp(post/0.065,0.055,1);
+          const fade=post<0?clamp(age/0.14,0,1):clamp((0.51-post)/0.19,0,1);
+          const rad=51+Math.max(0,post)*75;
+          brush.ring(g.under,p.x,p.floor,rad,0xc44389,0xff9aca,fade,5);
+          brush.ring(g.under,p.x,p.floor,rad-7,0x64bda6,0xffe9ad,fade,4);
+          danceWings(g.under,p.x,p.y+1,opening,fade);
+          if(post>=0 && post<0.19) brush.burst(g.top,p.x,p.y,45,10,0xff91bc,0xffffd2,1-post/0.19);
+          if(post>0) for(let i=0;i<11;i++) {
+            const a=i*2.40, x=p.x+Math.cos(a)*(27+post*20), y=p.y+13-(post*79+i*11)%63;
+            pixelBrush(g.top,{x,y}).poly([-5,4,-1,-4,1,-4,6,4,2,4,0,1,-2,4],[0x63ecab,0x74cffa,0xff91cb][i%3],clamp((0.83-post)/0.22,0,1));
+          }
+        });
+      }
+    },
+    silverWind: {
+      cast({follow,angle,windup}) {
+        live(windup+1.18,(h,t,dt,g)=>{
+          const p=insectWaist(follow); if(!p) return;
+          const post=h.age-windup;
+          if(post<0){
+            for(let i=0;i<3;i++) brush.slash(g.top,p.x,p.y,30+i*3,angle+h.age*11+i*2.1,1.15,3,0x9ccac8,0xfaffef,0.9);
+            return;
+          }
+          const b=pixelBrush(g.top,p,angle);
+          const length=520*clamp(post/0.09,0,1);
+          const fade=clamp((0.97-post)/0.12,0,1);
+          if(fade>0) for(let j=0;j<4;j++) {
+            const upper=[],lower=[];
+            for(let k=0;k<=42;k++){
+              const x=k*length/42, width=2+0.8*Math.sin(k*0.27);
+              const y=Math.round(Math.sin(x*0.031-post*9+j*1.58)*(6+15*Math.min(x/120,1))/2)*2;
+              upper.push(x,y-width);lower.unshift(x,y+width);
+            }
+            b.poly(upper.concat(lower),j%2?0xeaf7ee:0xc1e0df,fade*(j%2?0.94:0.83));
+          }
+          for(let i=0;i<38;i++) {
+            const u=(i*0.618+post*0.81)%1, x=221*u*u;
+            if(x>length) continue;
+            const y=Math.sin(i*5.19+post*7)*(11+14*u);
+            const r=2+(i%4===0?3:0);
+            b.poly([x-r,y,x,y-r,x+r,y,x,y+r],i%3?0xffffff:0xcde2d7,clamp((1.18-post)/0.20,0,1)*(1-u*0.49));
+          }
+        });
+      },
+      projectile() {},
+      hit({x,y,follow}) {
+        live(0.12,(h,t,dt,g)=>{const p=follow?.()??{x,y};brush.burst(g.top,p.x,p.y,17,5,0xb7d8c9,0xffffff,1-t);});
+      }
+    },
+    bugBuzz: {
+      cast({follow,windup,angle}) {
+        live(windup+0.88,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          const glow=(1+Math.cos(h.age*TAU/0.245))*0.5;
+          buzzWing(g.top,(p.waistX??p.x)-10*Math.cos(angle),(p.waistY??p.y)-5,angle,0.80+glow*0.40,(1-t)*0.84);
+        });
+      },
+      projectile({follow,life,angle}) {
+        const marks=[];
+        live(life+0.55,(h,t,dt,g)=>{
+          const p=h.age<life && follow?.();
+          if(p) {
+            const dir=p.angle??angle, dx=Math.cos(dir),dy=Math.sin(dir);
+            const grow=1.18+1.26*clamp(h.age/0.17,0,1);
+            for(let i=2;i>=0;i--) {
+              const gap=i*Math.min(h.age*490,48);
+              buzzWing(g.top,p.x-dx*gap,p.y-26-dy*gap,dir,grow*(1-0.18*i),0.95-i*0.19);
+            }
+            if(!marks.length || Math.hypot(p.x-marks.at(-1).x,p.footY-marks.at(-1).y)>20)
+              marks.push({x:p.x,y:p.footY,born:h.age});
+          }
+          for(const m of marks) {
+            const fade=1-(h.age-m.born)/0.45;
+            if(fade>0) pixelBrush(g.under,m,angle).poly([-3,-2,5,0,-3,3,0,0],0x85b644,0.64*fade);
+          }
+        });
+      },
+      hit({x,y,groundY,final,follow,angle}) {
+        live(final?0.64:0.17,(h,t,dt,g)=>{
+          const p=follow?.()??{x,y};
+          if(final) buzzWing(g.top,p.x,p.y,angle,2.15+t*0.72,1-t*t);
+          brush.burst(g.top,p.x,p.y,34*(1-t),8,0x92cf4c,0xf9ffcf,1-t);
+          if(final) pixelDust(pixelBrush(g.under,{x,y:groundY},0,0.85),t,4);
+        });
+      }
+    },
+    firstImpression: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          for(const side of [-1,1]) insectPoint(g.top,p.x+side*9,p.y,side<0?-2.45:-0.69,12+t*19,5,0x719851,0xc5ee87,0xf6ffdb,t);
+        });
+      },
+      release({follow,angle}) { insectRush(follow,angle,0xb3e57f,'tracks',1.25); },
+      hit({x,y,groundY,angle,follow}) {
+        live(1.72,(h,t,dt,g)=>{
+          const p=follow?.()??{x,y};
+          for(let i=0;i<2;i++) {
+            const age=h.age-i*0.13;
+            if(age<0 || age>0.71) continue;
+            const a=angle+(i?0.82:-0.82),reach=48;
+            const opacity=clamp((0.71-age)/0.30,0,1);
+            insectPoint(g.top,p.x-reach*Math.cos(a),p.y-reach*Math.sin(a),a,
+              2*reach*clamp(age/0.11,0,1),7,0x589845,0xb3e964,0xffffdc,opacity);
+          }
+          if(h.age>0.19 && h.age<0.81) brush.ring(g.under,x,groundY,22+(h.age-0.19)*125,0x83af47,0xdcdf80,1-(h.age-0.19)/0.62,6);
+          pixelFracture(pixelBrush(g.under,{x,y:groundY},angle,0.84),t,7);
+        });
+      }
+    },
+    furyCutter: {
+      cast({follow,windup,angle}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.(); if(p) brush.slash(g.top,p.x+Math.cos(angle)*16,p.y,24,angle-1.10,1.4,6,0x9ad959,0xf5ffc9,t);
+        });
+      },
+      release({follow,angle}) { insectRush(follow,angle,0x95ef7f,'mist',0.93); },
+      hit({x,y,groundY,angle,hitIndex=0,final,follow}) {
+        live(0.23,(h,t,dt,g)=>{
+          const side=hitIndex%2?-1:1, a=angle+side*(0.78+t*0.58);
+          const p=follow?.()??{x,y};
+          brush.slash(g.top,p.x,p.y,39+hitIndex*6,a,2.32,12,0x76cb3c,0xf2ffbf,1-t);
+          if(hitIndex>0) brush.burst(g.top,x,y,13+5*hitIndex,5,0xb4e75a,0xffffff,(1-t)*0.83);
+        });
+        if(final && hitIndex>=3) live(1.36,(h,t,dt,g)=>insectPoint(g.under,x,groundY,angle,52,4,0x594630,0x826b4d,0x9b815e,1-t));
+      }
+    },
+    leechLife: {
+      release({follow,angle}) { insectRush(follow,angle,0xd990a8,'tracks',1.32); },
+      hit({x,y,groundY,angle,follow,caster,hitIndex,final}) {
+        live(final?0.65:0.47,(h,t,dt,g)=>{
+          const mouth=caster?.(),p=follow?.()??{x,y};
+          if(final) {
+            if(h.age<0.27) brush.burst(g.top,p.x,p.y,37*(1-t),8,0xe44766,0xfff0e9,1-t);
+            if(h.age>0.10 && h.age<0.40) brush.ring(g.under,x,groundY,20+95*(h.age-0.10),0xb19b7b,0xe6d6a8,1-t,5);
+            if(mouth && h.age>0.25) brush.burst(g.top,mouth.x,mouth.y,23,6,0xb6df89,0xf3ffc2,Math.sin(Math.PI*(h.age-0.25)/0.40));
+            pixelFracture(pixelBrush(g.under,{x,y:groundY},angle,0.60),Math.min(1,h.age*8),1-t);
+          } else {
+            const gap=8+4*Math.cos(t*Math.PI);
+            for(const side of [-1,1]) brush.slash(g.top,p.x,p.y+side*gap,19,angle+side*1.35,1.65,7,0xbe4465,0xffb4c3,1-t*0.45);
+            if(mouth) for(let i=0;i<3;i++) {
+              const u=(t+i/3)%1;
+              g.top.rect(snap2(p.x+(mouth.x-p.x)*u),snap2(p.y+(mouth.y-p.y)*u-5*Math.sin(u*Math.PI)),5,4).fill(i%2?0xffe4de:0xfa7291);
+            }
+            if(hitIndex===0 && h.age<0.08) star(g.top,p.x,p.y,20,0.9);
+          }
+        });
+      }
+    },
+    pounce: {
+      release({follow,angle}) {
+        footDust(follow,angle);
+        insectRush(follow,angle,0xb3d977,'cone',0.62);
+      },
+      hit({x,y,angle,caster,follow,groundY}) {
+        live(0.94,(h,t,dt,g)=>{
+          const target=follow?.()??{x,y};
+          if(h.age<0.42) brush.burst(g.top,target.x,target.y,48+19*Math.sin(h.age*Math.PI/0.42),12,0x99c637,0xf8ffd8,1-h.age/0.48);
+          const p=caster?.();
+          if(p && h.age>=0.30) for(let i=0;i<9;i++) {
+            const a=-Math.PI*0.92+i*Math.PI*0.84/8;
+            insectPoint(g.top,p.x+Math.cos(a)*25,p.y-8+Math.sin(a)*21,a,25*(1-t)+13,5,0xb87693,0xffdce2,0xffffff,1-t*t);
+          }
+          for(let i=0;i<4;i++) g.under.rect(snap2(x+Math.cos(angle+i*1.8)*22),snap2(groundY+Math.sin(i*1.8)*7),5,3).fill({color:0x77787c,alpha:1-t});
+        });
+      }
+    },
+    megahorn: {
+      cast({follow,angle,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          const a=angle-(Math.cos(angle)>=0?1:-1)*(0.56-0.45*t);
+          insectPoint(g.top,p.x+Math.cos(angle)*11,p.y-8,a,15+25*t,7,0x638238,0xbbea61,0xf4ffb9,t);
+        });
+      },
+      release({follow,angle}) {
+        insectRush(follow,angle,0x94c285,'tracks',0.59);
+        live(0.63,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          const lift=clamp((h.age-0.17)/0.13,0,1);
+          const a=angle-(Math.cos(angle)>=0?1:-1)*lift*0.94;
+          insectPoint(g.top,p.x+Math.cos(angle)*12,p.y-8,a,45-9*t,8,0x597d32,0xaeda55,0xeeffc5,Math.min(1,(1-t)*4));
+        });
+      },
+      hit({x,y,groundY,angle,follow}) {
+        live(0.99,(h,t,dt,g)=>{
+          if(h.age<0.12) brush.burst(g.top,x,y,24,7,0xb6de6c,0xffffe6,1-t);
+          if(h.age<0.34) brush.slash(g.top,x,y,31,angle+0.9-h.age*5,2.4,11,0x97ca50,0xf6ffd6,1-h.age/0.35);
+          pixelFracture(pixelBrush(g.under,{x,y:groundY},angle,0.43),Math.min(1,h.age*8),1-t);
+          if(h.age>0.64) {
+            const p=follow?.();
+            pixelDust(pixelBrush(g.under,{x:p?.x??x,y:p?.footY??groundY},angle,0.82),(h.age-0.64)/0.35,3);
+          }
+        });
+      }
+    }
+  };
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
-    const performance = firePerformances[spec.key] ?? icePerformances[spec.key] ?? electricPerformances[spec.key];
+    const performance = insectPerformances[spec.key] ?? firePerformances[spec.key] ?? icePerformances[spec.key] ?? electricPerformances[spec.key];
     if (performance) return performance;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
     const tmpl = spec.template;
@@ -2799,6 +3169,73 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  'pb-202': {
+    key:'pinMissile', template:'MULTI_ORB_VOLLEY', palette:'wood',
+    body:{ stationaryPose:true, contactAtWaist:true, attachToSprite:true, hideShotShadow:true, sustainVolley:true, impactFrame:false,
+      pose:{windup:'charge',release:'ranged',holdKey:1.74}, windup:{back:7,lean:-0.19,sheen:0.7},
+      strike:{free:true,hold:1.72,path:[
+        {t:0,ox:13,oy:-4},{t:0.14,ox:0,oy:0},{t:0.54,ox:-8,oy:1},{t:0.68,ox:13,oy:-4},
+        {t:0.84,ox:0,oy:0},{t:1.22,ox:-8,oy:1},{t:1.36,ox:14,oy:-4},{t:1.70,ox:0,oy:0}]}}
+  },
+  'pb-208': {
+    key:'pollenPuff',template:'ORB_SHOT',palette:'wood',impactFrame:'once',impactStyle:'white',
+    body:{stationaryPose:true,attachToSprite:true,contactAtWaist:true,hideShotShadow:true,
+      pose:{windup:'charge',release:'ranged',holdKey:0.36}, windup:{hop:32,lean:-0.18},
+      strike:{free:true,hold:0.37,path:[{t:0,ox:-3,oy:-27},{t:0.10,ox:9,oy:5},{t:0.20,ox:5,oy:2},{t:0.37,ox:0,oy:0}]},target:{topple:0.46}}
+  },
+  'pb-219': {
+    key:'quiverDance',template:'SELF_BUFF_AURA',palette:'wood',
+    body:{stationaryPose:true,attachToSprite:true,impactFrame:false,pose:{windup:'charge',release:'special',holdKey:0.48},
+      windup:{hop:37,sway:{every:1.15,shift:33,tilt:0.24}},strike:{free:true,hold:0.52,path:[
+        {t:0,ox:0,oy:-10},{t:0.10,ox:0,oy:-23},{t:0.34,ox:0,oy:-15},{t:0.52,ox:0,oy:0}]}}
+  },
+  'pb-253': {
+    key:'silverWind',template:'BEAM_STREAM',palette:'wood',
+    body:{stationaryPose:true,attachToSprite:true,hideShotShadow:true,impactFrame:false,pose:{windup:'charge',release:'ranged',holdKey:1.03},
+      windup:{hop:12},strike:{free:true,hold:1.04,path:[
+        {t:0,ox:0,oy:-11},{t:0.26,ox:1,oy:-17},{t:0.52,ox:0,oy:-9},{t:0.77,ox:1,oy:-16},{t:1.04,ox:0,oy:0}]}}
+  },
+  'pb-030': {
+    key: 'bugBuzz', template: 'MULTI_ORB_VOLLEY', palette: 'wood', impactFrame: 'final', impactStyle: 'white',
+    body: { stationaryPose: true, contactAtWaist:true, attachToSprite: true, sustainVolley: true,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.94 }, windup: { hop: 16, lean: -0.12 },
+      strike: { free: true, lift: 16, hold: 0.95, path: [
+        {t:0,ox:0,oy:0}, {t:0.06,ox:10,oy:-3}, {t:0.18,ox:0,oy:0}, {t:0.30,ox:10,oy:-3},
+        {t:0.42,ox:0,oy:0}, {t:0.54,ox:10,oy:-3}, {t:0.66,ox:0,oy:0}, {t:0.79,ox:12,oy:-3}, {t:0.94,ox:0,oy:0}
+      ] }, after: { time: 0.14 } }
+  },
+  'pb-097': {
+    key: 'firstImpression', template: 'DASH_STRIKE', palette: 'wood', impactFrame: 'once', impactStyle: ['white','black'],
+    body: { contactAtWaist:true, attachToSprite: true, pose: {windup:'charge',release:'melee',holdKey:0.42},
+      windup: { crouch:0.30, lean:-0.16, back:8 }, dash: { lean:0.46, afterimage:0xa9e784 },
+      strike: { hold:0.41, lean:0.46, low:0.12 }, after:{time:0.23}, target:{topple:0.42} }
+  },
+  'pb-117': {
+    key: 'furyCutter', template: 'MULTI_JAB_FINISHER', palette: 'wood',
+    body: { contactAtWaist:true, attachToSprite:true, impactFrame:false, pose:{windup:'charge',release:'melee',holdKey:0.32},
+      windup:{back:5,lean:-0.18}, dash:{lean:0.41,afterimage:0x9fe975},
+      combo:{sideCut:97}, strike:{free:true,lean:-0.15,hold:0.09}, after:{hop:3,time:0.17} }
+  },
+  'pb-161': {
+    key: 'leechLife', template: 'MULTI_JAB_FINISHER', palette:'wood', impactFrame:'final', impactStyle:'white',
+    body:{ attachToSprite:true, pose:{windup:'charge',release:'melee',holdKey:1.08},
+      windup:{crouch:0.17,lean:-0.12,tint:0xffafaf}, dash:{lean:0.36,afterimage:0xed97b1},
+      combo:{jab:8,lean:0.27}, strike:{hold:0.20,lift:11,tint:0xffc8d5}, after:{time:0.19} }
+  },
+  'pb-168': {
+    key:'pounce', template:'DASH_STRIKE', palette:'wood', impactFrame:'once',impactStyle:['white','black'],
+    body:{ contactAtWaist:true, attachToSprite:true, pose:{windup:'charge',release:'melee',holdKey:0.70},
+      windup:{back:18,crouch:0.26,lean:-0.32}, dash:{lean:0.52,tint:0xcbf762,afterimage:0xb8eb6c},
+      strike:{hold:0.66,path:[{t:0,ox:14,oy:4},{t:0.22,ox:11,oy:3},{t:0.40,ox:1,oy:-11},{t:0.66,ox:0,oy:-4}]},
+      after:{time:0.15},target:{topple:0.38} }
+  },
+  'pb-174': {
+    key:'megahorn', template:'DASH_STRIKE', palette:'wood', impactFrame:'once',impactStyle:'black',
+    body:{ attachToSprite:true, pose:{windup:'charge',release:'melee',holdKey:0.59},
+      windup:{back:6,crouch:0.20,lean:0.27}, dash:{lean:0.55,afterimage:0x94d175},
+      strike:{hold:0.60,path:[{t:0,ox:12,oy:6},{t:0.12,ox:6,oy:-18},{t:0.37,ox:3,oy:-15},{t:0.60,ox:0,oy:0}]},
+      after:{time:0.17},target:{lift:{height:83,up:0.26,hang:0.08,down:0.30,shiftX:-12}} }
+  },
   'pb-188': {
     key: 'mysticalFire', template: 'ORB_SHOT', palette: 'fire',
     body: { stationaryPose: true, attachToSprite: true, dim: 1.50,
