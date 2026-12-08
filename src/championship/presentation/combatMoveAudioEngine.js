@@ -12,6 +12,7 @@
 // Sqrt concurrent-voice auto-ducking, and canonical 10-element timbres (金木水火土日月雷冰風).
 
 import { normalizeCanonicalElement } from "../modes/dataArena/dataArenaCombos.js";
+import { getGameSfxBuffer, playGameSfxSample, primeGameSfxGroup, primeGameSfxSample } from "./gameSfxSampleBank.js";
 
 const MAX_VOICES = 18;
 
@@ -185,6 +186,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     }
     tail.connect(out.destination);
     banks = bakeNoiseBanks(ctx);
+    primeGameSfxGroup("arena", { context: ctx, destination: mix });
     return { context: ctx, mix };
   }
 
@@ -217,6 +219,48 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
       } catch { /* fallback to mono mix */ }
     }
     node.connect(graph.mix);
+  }
+
+  /** Layer a real CC0 arena element / action sample through the mastered pan bus when cached. */
+  function layerArenaSample(graph, key, { at, gain = 0.52, rate = 1, pitchVariance = 0.03, pan = 0 } = {}) {
+    if (!getGameSfxBuffer(graph.context, "arena", key)) {
+      primeGameSfxSample("arena", key, { context: graph.context, destination: graph.mix });
+      return null;
+    }
+    let panner = null;
+    let dest = graph.mix;
+    const clamped = Math.max(-0.55, Math.min(0.55, Number(pan) || 0));
+    if (Math.abs(clamped) > 0.02 && typeof graph.context.createStereoPanner === "function") {
+      try {
+        panner = graph.context.createStereoPanner();
+        panner.pan.value = clamped;
+        panner.connect(graph.mix);
+        dest = panner;
+      } catch {
+        panner = null;
+        dest = graph.mix;
+      }
+    }
+    const disconnectPanner = () => {
+      if (!panner) return;
+      const node = panner;
+      panner = null;
+      try { node.disconnect?.(); } catch { /* already disconnected */ }
+    };
+    const delay = Math.max(0, (Number(at) || 0) - (Number(graph.context.currentTime) || 0));
+    const handle = playGameSfxSample("arena", key, { context: graph.context, destination: dest }, {
+      gain,
+      delay,
+      playbackRate: rate,
+      pitchVariance,
+      destination: dest,
+      onStop: disconnectPanner
+    });
+    if (!handle) {
+      disconnectPanner();
+      return null;
+    }
+    return (Number(at) || 0) + handle.durationMs / 1000;
   }
 
   function env(param, at, attack, hold, release, peak) {
@@ -345,62 +389,68 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
 
   /** Canonical 10-Element Acoustic Signature Layer (金木水火土日月雷冰風). */
   function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0) {
-    const s = Math.max(0.25, Math.min(1.5, scale));
+    const rawScale = Math.max(0.25, Math.min(1.5, scale));
+    const sampleEnd = canonEl !== "NEUTRAL"
+      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan })
+      : null;
+    // When the real CC0 elemental foley layer is active, tame synthetic oscillators to a subtle accent.
+    const s = sampleEnd !== null ? rawScale * 0.34 : rawScale;
+    const finish = (end) => (sampleEnd !== null ? Math.max(sampleEnd, end) : end);
     switch (canonEl) {
       case "FIRE":
-        return Math.max(
+        return finish(Math.max(
           noise(graph, { bank: "pink", at: t, a: 0.008, h: 0.05, r: 0.22, peak: 0.16 * s, type: "bandpass", f0: 420 * rate, f1: 1850 * rate, q: 1.1, pan }),
           noise(graph, { bank: "crackle", at: t + 0.015, a: 0.003, h: 0.04, r: 0.18, peak: 0.13 * s, type: "highpass", f0: 2600, q: 0.8, pan }),
           tone(graph, { type: "sawtooth", f0: 118 * rate, f1: 52, at: t, a: 0.006, h: 0.04, r: 0.18, peak: 0.09 * s, filter: { type: "lowpass", f0: 420 }, pan })
-        );
+        ));
       case "WATER":
-        return Math.max(
+        return finish(Math.max(
           noise(graph, { bank: "pink", at: t, a: 0.01, h: 0.06, r: 0.24, peak: 0.16 * s, type: "bandpass", f0: 360 * rate, f1: 1500 * rate, q: 1.5, pan }),
           tone(graph, { type: "sine", f0: 310 * rate, f1: 790 * rate, at: t + 0.01, a: 0.004, h: 0.015, r: 0.09, peak: 0.09 * s, pan }),
           tone(graph, { type: "sine", f0: 490 * rate, f1: 1120 * rate, at: t + 0.055, a: 0.004, h: 0.012, r: 0.08, peak: 0.075 * s, pan })
-        );
+        ));
       case "ICE":
-        return Math.max(
+        return finish(Math.max(
           fmTone(graph, { f0: 1580 * rate, f1: 2350 * rate, modRatio: 3.14, modIndex: 320, endModIndex: 18, at: t, a: 0.002, h: 0.02, r: 0.22, peak: 0.11 * s, pan }),
           fmTone(graph, { f0: 2240 * rate, f1: 2980 * rate, modRatio: 2.41, modIndex: 220, endModIndex: 12, at: t + 0.032, a: 0.002, h: 0.02, r: 0.2, peak: 0.085 * s, pan }),
           noise(graph, { bank: "crackle", at: t, a: 0.002, h: 0.02, r: 0.16, peak: 0.12 * s, type: "highpass", f0: 3800, pan })
-        );
+        ));
       case "THUNDER":
-        return Math.max(
+        return finish(Math.max(
           noise(graph, { bank: "crackle", at: t, a: 0.0015, h: 0.025, r: 0.16, peak: 0.2 * s, type: "bandpass", f0: 3200 * rate, f1: 950, q: 1.8, pan }),
           fmTone(graph, { carrierType: "sawtooth", modType: "square", f0: 760 * rate, f1: 1650 * rate, modRatio: 1.73, modIndex: 480, endModIndex: 60, at: t, a: 0.002, h: 0.02, r: 0.13, peak: 0.11 * s, filter: { type: "bandpass", f0: 1950, q: 2.2 }, pan }),
           noise(graph, { bank: "brown", at: t + 0.04, a: 0.008, h: 0.06, r: 0.28, peak: 0.16 * s, type: "lowpass", f0: 520, f1: 140, pan })
-        );
+        ));
       case "WIND":
-        return Math.max(
+        return finish(Math.max(
           noise(graph, { bank: "pink", at: t, a: 0.015, h: 0.08, r: 0.28, peak: 0.16 * s, type: "bandpass", f0: 520 * rate, f1: 2350 * rate, q: 3.4, pan }),
           noise(graph, { bank: "pink", at: t + 0.05, a: 0.015, h: 0.06, r: 0.22, peak: 0.1 * s, type: "bandpass", f0: 1850 * rate, f1: 740 * rate, q: 3.2, pan })
-        );
+        ));
       case "EARTH":
-        return Math.max(
+        return finish(Math.max(
           noise(graph, { bank: "brown", at: t, a: 0.005, h: 0.06, r: 0.28, peak: 0.22 * s, type: "lowpass", f0: 640, f1: 140, pan }),
           subPunch(graph, { at: t, f0: 122 * rate, f1: 30, duration: 0.22, peak: 0.2 * s, click: 0.08 * s, pan })
-        );
+        ));
       case "WOOD":
-        return Math.max(
+        return finish(Math.max(
           fmTone(graph, { f0: 290 * rate, f1: 165 * rate, modRatio: 1.48, modIndex: 180, endModIndex: 10, at: t, a: 0.002, h: 0.015, r: 0.14, peak: 0.13 * s, pan }),
           noise(graph, { bank: "pink", at: t + 0.01, a: 0.008, h: 0.04, r: 0.18, peak: 0.12 * s, type: "bandpass", f0: 2200 * rate, f1: 1050 * rate, q: 1.8, pan })
-        );
+        ));
       case "METAL":
-        return Math.max(
+        return finish(Math.max(
           fmTone(graph, { f0: 660 * rate, f1: 480 * rate, modRatio: 2.76, modIndex: 520, endModIndex: 35, at: t, a: 0.0015, h: 0.02, r: 0.24, peak: 0.13 * s, pan }),
           fmTone(graph, { f0: 1480 * rate, f1: 1120 * rate, modRatio: 1.92, modIndex: 360, endModIndex: 20, at: t + 0.008, a: 0.0015, h: 0.015, r: 0.18, peak: 0.09 * s, pan })
-        );
+        ));
       case "SUN":
-        return Math.max(
+        return finish(Math.max(
           chord(graph, { freqs: [880 * rate, 1108.7 * rate, 1318.5 * rate, 1760 * rate], type: "sine", at: t, step: 0.024, r: 0.24, peak: 0.085 * s, pan }),
           fmTone(graph, { f0: 1318 * rate, f1: 1976 * rate, modRatio: 2.0, modIndex: 180, endModIndex: 8, at: t, a: 0.003, h: 0.02, r: 0.22, peak: 0.09 * s, pan })
-        );
+        ));
       case "MOON":
-        return Math.max(
+        return finish(Math.max(
           fmTone(graph, { f0: 311 * rate, f1: 164 * rate, modRatio: 1.414, modIndex: 260, endModIndex: 25, at: t, a: 0.008, h: 0.05, r: 0.28, peak: 0.12 * s, pan }),
           tone(graph, { type: "sine", f0: 120 * rate, f1: 48, at: t + 0.02, a: 0.01, h: 0.05, r: 0.24, peak: 0.13 * s, pan })
-        );
+        ));
       default:
         return Math.max(
           noise(graph, { bank: "white", at: t, a: 0.002, h: 0.015, r: 0.09, peak: 0.12 * s, type: "bandpass", f0: 1900 * rate, f1: 720, q: 1.2, pan }),
@@ -446,9 +496,12 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
           tone(graph, { type: "triangle", f0: 150 * rate, f1: 280 * rate, at: t, a: 0.01, h: dur * 0.2, r: dur * 0.6, peak: 0.08 * duck, pan })
         );
       }
+      const chargeEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.42 * duck, rate, pan });
+      const synthScale = chargeEnd !== null ? 0.36 : 1;
       return Math.max(
-        fmTone(graph, { f0: 260 * rate, f1: 680 * rate, modRatio: canon === "ICE" ? 3.1 : 2.0, modIndex: 140, endModIndex: 280, at: t, a: 0.02, h: dur * 0.2, r: dur * 0.65, peak: 0.085 * duck, pan }),
-        noise(graph, { bank: "pink", at: t, a: 0.02, h: dur * 0.2, r: dur * 0.6, peak: 0.075 * duck, type: "bandpass", f0: 520, f1: 1800, q: 2.5, pan })
+        chargeEnd ?? t,
+        fmTone(graph, { f0: 260 * rate, f1: 680 * rate, modRatio: canon === "ICE" ? 3.1 : 2.0, modIndex: 140, endModIndex: 280, at: t, a: 0.02, h: dur * 0.2, r: dur * 0.65, peak: 0.085 * duck * synthScale, pan }),
+        noise(graph, { bank: "pink", at: t, a: 0.02, h: dur * 0.2, r: dur * 0.6, peak: 0.075 * duck * synthScale, type: "bandpass", f0: 520, f1: 1800, q: 2.5, pan })
       );
     });
     if (ok) { stats.windupsPlayed++; stats.cues.windup = (stats.cues.windup ?? 0) + 1; }
@@ -543,20 +596,28 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
         case "SHOCKWAVE_RING":
         case "LEAP_SLAM":
         case "GRAB_SLAM":
-        case "GUARD_BREAK_SLAM":
+        case "GUARD_BREAK_SLAM": {
+          const slamEnd = layerArenaSample(graph, "heavy_slam", { at: t, gain: 0.64 * s, rate, pan });
+          const m = slamEnd !== null ? 0.42 : 1;
           end = Math.max(
-            subPunch(graph, { at: t, f0: 155, f1: 26, duration: 0.32, peak: 0.3 * s, click: 0.2 * s, pan }),
-            noise(graph, { bank: "brown", at: t, a: 0.004, h: 0.07, r: 0.3, peak: 0.22 * s, type: "lowpass", f0: 980, f1: 190, pan }),
+            slamEnd ?? t,
+            subPunch(graph, { at: t, f0: 155, f1: 26, duration: 0.32, peak: 0.3 * s * m, click: 0.2 * s * m, pan }),
+            noise(graph, { bank: "brown", at: t, a: 0.004, h: 0.07, r: 0.3, peak: 0.22 * s * m, type: "lowpass", f0: 980, f1: 190, pan }),
             elementAccent(graph, t + 0.018, canon, 0.9 * s, rate, pan)
           );
           break;
-        case "STREAM_BEAM":
+        }
+        case "STREAM_BEAM": {
+          const beamEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.56 * s, rate: rate * 1.08, pan });
+          const m = beamEnd !== null ? 0.4 : 1;
           end = Math.max(
-            fmTone(graph, { carrierType: "sawtooth", f0: 360 * rate, f1: 195 * rate, modRatio: 2.0, modIndex: 380, endModIndex: 80, at: t, a: 0.005, h: 0.12, r: 0.26, peak: 0.14 * s, filter: { type: "bandpass", f0: 1600, f1: 580, q: 1.6 }, pan }),
-            tone(graph, { type: "triangle", f0: 1020 * rate, f1: 460 * rate, at: t, a: 0.004, h: 0.08, r: 0.22, peak: 0.1 * s, pan }),
+            beamEnd ?? t,
+            fmTone(graph, { carrierType: "sawtooth", f0: 360 * rate, f1: 195 * rate, modRatio: 2.0, modIndex: 380, endModIndex: 80, at: t, a: 0.005, h: 0.12, r: 0.26, peak: 0.14 * s * m, filter: { type: "bandpass", f0: 1600, f1: 580, q: 1.6 }, pan }),
+            tone(graph, { type: "triangle", f0: 1020 * rate, f1: 460 * rate, at: t, a: 0.004, h: 0.08, r: 0.22, peak: 0.1 * s * m, pan }),
             elementAccent(graph, t, canon, 1.0 * s, rate, pan)
           );
           break;
+        }
         case "METEOR_RAIN":
           if (phase === "drop") {
             end = Math.max(
@@ -669,10 +730,13 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
         );
       }
       if (guardBreak) {
+        const gbEnd = layerArenaSample(graph, "guard_break", { at: t, gain: 0.68 * duck, rate, pan });
+        const m = gbEnd !== null ? 0.38 : 1;
         return Math.max(
-          subPunch(graph, { at: t, f0: 175, f1: 28, duration: 0.3, peak: 0.32 * duck, click: 0.22 * duck, pan }),
-          noise(graph, { bank: "crackle", at: t, a: 0.0015, h: 0.04, r: 0.3, peak: 0.24 * duck, type: "bandpass", f0: 3200, f1: 820, q: 1.2, pan }),
-          fmTone(graph, { f0: 1850, f1: 720, modRatio: 3.14, modIndex: 540, endModIndex: 40, at: t + 0.012, a: 0.002, h: 0.02, r: 0.24, peak: 0.15 * duck, pan })
+          gbEnd ?? t,
+          subPunch(graph, { at: t, f0: 175, f1: 28, duration: 0.3, peak: 0.32 * duck * m, click: 0.22 * duck * m, pan }),
+          noise(graph, { bank: "crackle", at: t, a: 0.0015, h: 0.04, r: 0.3, peak: 0.24 * duck * m, type: "bandpass", f0: 3200, f1: 820, q: 1.2, pan }),
+          fmTone(graph, { f0: 1850, f1: 720, modRatio: 3.14, modIndex: 540, endModIndex: 40, at: t + 0.012, a: 0.002, h: 0.02, r: 0.24, peak: 0.15 * duck * m, pan })
         );
       }
       if (clash) {
@@ -739,7 +803,11 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     kill: (g, t, d, p) => Math.max(subPunch(g, { at: t, f0: 165, f1: 30, duration: 0.24, peak: 0.28 * d, click: 0.18 * d, pan: p }), noise(g, { bank: "brown", at: t + 0.01, a: 0.004, h: 0.05, r: 0.24, peak: 0.2 * d, type: "lowpass", f0: 1200, f1: 200, pan: p })),
     ko: (g, t, d, p) => Math.max(subPunch(g, { at: t, f0: 150, f1: 24, duration: 0.36, peak: 0.34 * d, click: 0.22 * d, pan: p }), fmTone(g, { carrierType: "sawtooth", f0: 240, f1: 48, modRatio: 1.5, modIndex: 240, endModIndex: 20, at: t + 0.02, a: 0.004, h: 0.06, r: 0.28, peak: 0.14 * d, filter: { type: "lowpass", f0: 680 }, pan: p }), noise(g, { bank: "brown", at: t + 0.01, a: 0.006, h: 0.08, r: 0.34, peak: 0.24 * d, type: "lowpass", f0: 920, f1: 140, pan: p })),
     hurt: (g, t, d, p) => Math.max(subPunch(g, { at: t, f0: 195, f1: 54, duration: 0.14, peak: 0.22 * d, click: 0.14 * d, pan: p }), tone(g, { type: "sawtooth", f0: 210, f1: 86, at: t, a: 0.003, h: 0.03, r: 0.14, peak: 0.11 * d, filter: { type: "lowpass", f0: 1100 }, pan: p })),
-    dash: (g, t, d, p) => noise(g, { bank: "pink", at: t, a: 0.008, h: 0.03, r: 0.14, peak: 0.18 * d, type: "bandpass", f0: 560, f1: 3100, q: 1.4, pan: p }),
+    dash: (g, t, d, p) => {
+      const sampleEnd = layerArenaSample(g, "dash", { at: t, gain: 0.62 * d, pan: p });
+      const m = sampleEnd !== null ? 0.3 : 1;
+      return Math.max(sampleEnd ?? t, noise(g, { bank: "pink", at: t, a: 0.008, h: 0.03, r: 0.14, peak: 0.18 * d * m, type: "bandpass", f0: 560, f1: 3100, q: 1.4, pan: p }));
+    },
     perfect: (g, t, d, p) => Math.max(fmTone(g, { f0: 1318.5, f1: 1975.5, modRatio: 2.0, modIndex: 240, endModIndex: 12, at: t, a: 0.003, h: 0.03, r: 0.26, peak: 0.15 * d, pan: p }), chord(g, { freqs: [1318.5, 1975.5, 2637], type: "sine", at: t + 0.03, step: 0.04, r: 0.28, peak: 0.1 * d, pan: p })),
     splash: (g, t, d, p) => elementAccent(g, t, "WATER", 1.15 * d, 0.9, p),
     crack: (g, t, d, p) => { let end = t; for (let i = 0; i < 3; i++) end = Math.max(end, noise(g, { bank: "crackle", at: t + i * 0.045, a: 0.001, h: 0.006, r: 0.045, peak: 0.2 * d, type: "highpass", f0: 3000, pan: p })); return end; },
@@ -753,7 +821,11 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     pickup: (g, t, d, p) => tone(g, { type: "sine", f0: 1320, f1: 2093, at: t, a: 0.002, h: 0.018, r: 0.07, peak: 0.08 * d, pan: p }),
     block: (g, t, d, p) => fmTone(g, { f0: 360, f1: 250, modRatio: 2.5, modIndex: 280, endModIndex: 20, at: t, a: 0.002, h: 0.015, r: 0.09, peak: 0.14 * d, pan: p }),
     burst: (g, t, d, p) => Math.max(subPunch(g, { at: t, f0: 145, f1: 32, duration: 0.24, peak: 0.24 * d, click: 0.16 * d, pan: p }), chord(g, { freqs: [587.3, 880, 1174.7, 1760], type: "triangle", at: t + 0.02, step: 0.04, r: 0.32, peak: 0.1 * d, pan: p })),
-    slam: (g, t, d, p) => Math.max(subPunch(g, { at: t, f0: 120, f1: 26, duration: 0.34, peak: 0.32 * d, click: 0.18 * d, pan: p }), noise(g, { bank: "brown", at: t, a: 0.005, h: 0.06, r: 0.32, peak: 0.22 * d, type: "lowpass", f0: 700, f1: 160, pan: p })),
+    slam: (g, t, d, p) => {
+      const sampleEnd = layerArenaSample(g, "heavy_slam", { at: t, gain: 0.66 * d, pan: p });
+      const m = sampleEnd !== null ? 0.4 : 1;
+      return Math.max(sampleEnd ?? t, subPunch(g, { at: t, f0: 120, f1: 26, duration: 0.34, peak: 0.32 * d * m, click: 0.18 * d * m, pan: p }), noise(g, { bank: "brown", at: t, a: 0.005, h: 0.06, r: 0.32, peak: 0.22 * d * m, type: "lowpass", f0: 700, f1: 160, pan: p }));
+    },
     ui: (g, t, d, p) => tone(g, { type: "triangle", f0: 920, f1: 1120, at: t, a: 0.002, h: 0.015, r: 0.05, peak: 0.07 * d, pan: p }),
     capture: (g, t, d, p) => chord(g, { freqs: [659.3, 880, 1318.5], type: "sine", at: t, step: 0.075, r: 0.26, peak: 0.11 * d, pan: p }),
     ultimate: (g, t, d, p) => Math.max(

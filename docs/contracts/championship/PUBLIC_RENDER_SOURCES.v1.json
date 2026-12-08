@@ -20,8 +20,8 @@
     },
     {
       "role": "battle-audio",
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/manifest.json",
-      "sha256": "480f84b95563b2eb7bc7ae197c3bc3b136a5c24190c154783f4887b44eee0865"
+      "path": "assets/production/original-battle-sfx-r2/manifest.json",
+      "sha256": "1f3908635a2ec9e5c71b09cef59f13484a61f92e7d945c92c52c115833a857ce"
     },
     {
       "role": "shared-vfx",
