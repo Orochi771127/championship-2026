@@ -226,20 +226,20 @@ async function footerReachable(page, selector, label) {
 
       // Roster: rename a collected Digimon; the starter explains its fixed name.
       await menu(page, 'MANAGEMENT', 'digimon');
-      await onScreen(page, 'DIGIMON_LIST');
+      await onScreen(page, 'PARTNER_LIST');
       assert.equal(await page.locator('[data-control="name_edit_button"]').isDisabled(), true, 'the starter keeps its opening name');
-      await page.locator('.cm-digimon-item__button').nth(1).click();
+      await page.locator('.cm-partner-item__button').nth(1).click();
       await page.locator('[data-control="name_edit_button"]').click();
       // The longest name the rule accepts must not push the screen sideways.
       const longName = '長長長長長長長長長長長長長長長長長長長長長長長長';
-      await page.locator('.cm-digimon-rename__input').fill(longName);
+      await page.locator('.cm-partner-rename__input').fill(longName);
       await page.getByRole('button', { name: '儲存名稱', exact: true }).click();
-      assert.equal((await page.locator('.cm-digimon-item__button[aria-pressed="true"]').textContent()).trim(), longName);
+      assert.equal((await page.locator('.cm-partner-item__button[aria-pressed="true"]').textContent()).trim(), longName);
       await noHorizontalOverflow(page, 'roster with a 24-character name');
       await page.locator('[data-control="name_edit_button"]').click();
-      await page.locator('.cm-digimon-rename__input').fill('驗收龍');
+      await page.locator('.cm-partner-rename__input').fill('驗收龍');
       await page.getByRole('button', { name: '儲存名稱', exact: true }).click();
-      assert.equal((await page.locator('.cm-digimon-item__button[aria-pressed="true"]').textContent()).trim(), '驗收龍');
+      assert.equal((await page.locator('.cm-partner-item__button[aria-pressed="true"]').textContent()).trim(), '驗收龍');
       await footerReachable(page, '.cm-screen-footer .cm-screen-back', 'roster');
       await page.getByRole('button', { name: '返回牧場', exact: true }).click();
       await home(page);
@@ -323,7 +323,7 @@ async function footerReachable(page, selector, label) {
       const problems = await watch(page);
       await login(page); await page.click('#cm-continue'); await home(page);
       await noHorizontalOverflow(page, `home ${viewport.width}`);
-      const visits = [['MANAGEMENT', 'tamer', 'TAMER_INFO'], ['MANAGEMENT', 'schedule', 'SCHEDULE'], ['MANAGEMENT', 'digimon', 'DIGIMON_LIST'],
+      const visits = [['MANAGEMENT', 'tamer', 'TAMER_INFO'], ['MANAGEMENT', 'schedule', 'SCHEDULE'], ['MANAGEMENT', 'digimon', 'PARTNER_LIST'],
         ['SYSTEM', 'help', 'HELP'], ['SYSTEM', 'database', 'DATABASE'], ['SYSTEM', 'shop', 'SHOP'], ['SYSTEM', 'battle', 'BATTLE_SELECT'],
         ['MANAGEMENT', 'cageEdit', 'CAGE_EDIT'], ['SYSTEM', 'hunt', 'GATE_SELECT']];
       for (const [menuId, entryId, screen] of visits) {

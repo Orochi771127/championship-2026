@@ -95,5 +95,5 @@ export const BATTLE_PRISM_LABELS_TH = Object.freeze({
   next: "โหมดถัดไป"
 });
 
-export const UNKNOWN_DIGIMON_TH = "สิ่งมีชีวิตที่ไม่รู้จัก";
+export const UNKNOWN_PARTNER_TH = "สิ่งมีชีวิตที่ไม่รู้จัก";
 export const DIGI_EGG_TH = "ไข่";

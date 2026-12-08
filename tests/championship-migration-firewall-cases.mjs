@@ -310,6 +310,9 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
   // This bounded, cancelable measurement is not a game animation clock.
   const layoutFrames=sources.filter(({text})=>/requestAnimationFrame\s*\(/.test(text));
   assert.deepEqual(layoutFrames.map(({file})=>relative(file)),[
+    // Prelaunch batch 2 (PL-018): the arena lobby's move preview, when the stage's ticker is not running,
+    // draws on display frames (it was a 33 ms interval); the frame is cancelled with the preview.
+    'src/championship/app/dataArenaScreen.js',
     'src/championship/app/huntLayoutResolver.js',
     // Owner 2026-10-28 tactical guide: a bounded wait for Raising Home layout
     // and a bounded spotlight-target retry; both stop on success or dispose.
@@ -343,8 +346,13 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
   const medalFrames=fs.readFileSync(path.join(root,'src/championship/presentation/medals/medalFrameRuntime.js'),'utf8');
   assert.match(medalFrames,/renderLoop:'ON_DEMAND_ONLY',automaticMotion:false/);
   assert.match(medalFrames,/function tick\(\)\{frame=null;if\(disposed\|\|!visible\|\|!enabled\)return;draw\(\{\.\.\.pose\}\);drawCount\+\+;\}/);
-  const layout=layoutFrames[0].text;
+  const layout=layoutFrames.find(({file})=>relative(file).endsWith('/huntLayoutResolver.js')).text;
   assert.equal((layout.match(/requestAnimationFrame\s*\(/g)??[]).length,1);
+  // The arena preview frame is one self-renewing frame that its stop cancels; it never steps the match.
+  const arena=layoutFrames.find(({file})=>relative(file).endsWith('/dataArenaScreen.js')).text;
+  assert.equal((arena.match(/requestAnimationFrame\s*\(/g)??[]).length,2);
+  assert.match(arena,/previewStop = \(\) => view\.cancelAnimationFrame\(frame\);/);
+  assert.doesNotMatch(arena,/setInterval\s*\(/);
   assert.match(layout,/win\.cancelAnimationFrame\(scheduled\)/);
   assert.match(layout,/if \(entry\.sample !== sample\) \{ entry\.sample = sample; schedule\(\); return; \}/);
   assert.match(layout,/disposed = true/);

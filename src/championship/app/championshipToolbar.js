@@ -68,7 +68,7 @@ export const TOOLBAR_MENUS = Object.freeze([
       { id: "tamer", label: "Tamer", screen: "TAMER_INFO", hint: "階級、戰績與收納容量" },
       { id: "schedule", label: "Schedule", screen: "SCHEDULE", hint: "全年頭銜賽與登錄" },
       { id: "cageEdit", label: "Cage Edit", screen: "CAGE_EDIT", hint: "調整牧場設施位置" },
-      { id: "digimon", label: "Partner", screen: "DIGIMON_LIST", hint: "夥伴名單與能力值" },
+      { id: "partner", label: "Partner", screen: "PARTNER_LIST", hint: "夥伴名單與能力值" },
       { id: "endDay", label: "End Day", action: "END_DAY", hint: "結束今天，進入隔天" }
     ])
   }),
@@ -122,7 +122,7 @@ export function toolbarProductEntryAvailable(entry,baseUrl=globalThis.location?.
  */
 export const TOOLBAR_MENU_GROUPS = Object.freeze({
   MANAGEMENT: Object.freeze([
-    Object.freeze({ id: "residents", title: "夥伴與牧場", entries: Object.freeze(["digimon", "cageEdit"]) }),
+    Object.freeze({ id: "residents", title: "夥伴與牧場", entries: Object.freeze(["partner", "cageEdit"]) }),
     Object.freeze({ id: "records", title: "紀錄", entries: Object.freeze(["tamer", "schedule"]) }),
     Object.freeze({ id: "day", title: null, entries: Object.freeze(["endDay"]), separate: true })
   ]),

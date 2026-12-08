@@ -236,7 +236,7 @@
 .cm-cer-capture__burst .cm-ceremony__spark { --spark-distance: 92px; }
 .cm-cer-capture .cm-cer-plate { animation: cm-cer-pop 380ms var(--ease-spring) backwards 120ms; }
 .cm-cer-capture .cm-cer-title { font-size: var(--fs-title-1); line-height: var(--lh-title-1); }
-.cm-cer-card-chip {
+.cm-cer-card-chip:where(:not([hidden])) {
   display: inline-flex;
   align-items: center;
   gap: 6px;

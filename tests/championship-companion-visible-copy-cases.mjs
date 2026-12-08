@@ -37,7 +37,7 @@ test('exact authored aliases do not rewrite player input, identifiers, or templa
   try{for(const locale of LOCALES){setLocale(locale);
     const nickname='我的數碼獸 Digimon デジモン';
     assert.equal(uiText(nickname),nickname);
-    assert.equal(uiText('CHAMPIONSHIP_DIGIMON_LIST_NOT_ACTIVE'),'CHAMPIONSHIP_DIGIMON_LIST_NOT_ACTIVE');
+    assert.equal(uiText('CHAMPIONSHIP_PARTNER_LIST_NOT_ACTIVE'),'CHAMPIONSHIP_PARTNER_LIST_NOT_ACTIVE');
     assert.equal(uiText('{name}',{name:nickname}),nickname);
   }}finally{setLocale(previous);}
 });

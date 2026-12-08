@@ -14,7 +14,7 @@ export const SYSTEM_BACKGROUND_IDS = Object.freeze(SYSTEM_BACKGROUNDS.map(item =
 // RAISING_HOME, CAGE_EDIT, GATE_SELECT, HUNT_LOADOUT or either playable field.
 export const SYSTEM_BACKGROUND_HOSTS = Object.freeze({
   SHOP: '.cm-vs2-shell', DATABASE: '.cm-vs2-shell', MEDALS: '.cm-vs2-shell',
-  DIGIMON_LIST: '.cm-digimon-shell', SCHEDULE: '.cm-schedule-shell',
+  PARTNER_LIST: '.cm-partner-shell', SCHEDULE: '.cm-schedule-shell',
   HELP: '.cm-help-shell', TAMER_INFO: '.cm-tamer-shell',
   CHAMPIONSHIP: '.cm-championship-shell', HUNT_RESULT: '.cm-vs2-shell',
   BATTLE_RESULT: '.cm-vs5-shell'

@@ -171,14 +171,14 @@ export function overdriveBlock(overdrive, onToggle, enabled = true) {
 // energy items, the core-transcendence star, the battle form and the ranch look are one tap each.
 function appendAwakening(detail, entry, onAwakening) {
   const view = entry.awakening;
-  const group = element("div", "cm-digimon-stat cm-digimon-burst cm-awakening");
+  const group = element("div", "cm-partner-stat cm-partner-burst cm-awakening");
   group.dataset.row = "burst";
   group.dataset.group = "burst";
-  const head = element("dt", "cm-digimon-detail__label cm-awakening__head");
+  const head = element("dt", "cm-partner-detail__label cm-awakening__head");
   head.append(element("span", "", "AWAKENING_TITLE"));
   if (view.stars > 0) head.append(element("span", "cm-awakening__stars", "★".repeat(view.stars), false));
   group.append(head);
-  const cell = element("dd", "cm-digimon-detail__value");
+  const cell = element("dd", "cm-partner-detail__value");
   if (entry.bloodline?.family) {
     const perk = element("p", "cm-awakening__perk", `BLOODLINE_PERK_${entry.bloodline.family}`);
     if (entry.bloodline.color) perk.style.setProperty("--bloodline", entry.bloodline.color);
@@ -268,7 +268,7 @@ function entryBattleStyle(entry) {
 
 /** One special skill: its glyph, its name and one short effect line. */
 function specialSkillCell(skillId) {
-  const cell = element("dd", "cm-digimon-detail__value cm-skill-cell");
+  const cell = element("dd", "cm-partner-detail__value cm-skill-cell");
   const info = SPECIAL_SKILL_GLYPHS[skillId];
   if (info) cell.append(battleGlyph(info.glyph));
   cell.append(element("span", "cm-skill-cell__name", specialSkillName(skillId) ?? "", false));
@@ -283,11 +283,11 @@ export function appendArenaMoveLearning(detail, entry, arenaMoves, rerender) {
   const records = Number.isInteger(species) && speciesSkillCount(species) !== null ? listMoveRecordsForSpecies(species) : [];
   const learned = entry.instanceId ? arenaMoves?.get(entry.instanceId)?.learned : null;
   if (!records.length && !learned) return;
-  const group = element("div", "cm-digimon-stat cm-arena-learn");
+  const group = element("div", "cm-partner-stat cm-arena-learn");
   group.dataset.row = "arena-move";
   group.dataset.group = "skill";
-  const term = element("dt", "cm-digimon-detail__label", battleStyleText("moves.species"), false);
-  const cell = element("dd", "cm-digimon-detail__value cm-species-moves");
+  const term = element("dt", "cm-partner-detail__label", battleStyleText("moves.species"), false);
+  const cell = element("dd", "cm-partner-detail__value cm-species-moves");
   for (const record of records) {
     const row = element("span", "cm-species-move");
     const icon = moveIcon(record.recordIndex);
@@ -340,11 +340,11 @@ function raiseHexagonRow(profile, stats = {}) {
     svg.appendChild(label);
   }
   const raised = Math.round((profile.raised ?? 0) * 100), stage = Math.round(((profile.stage ?? 1) - 1) * 100);
-  const group = element("div", "cm-digimon-stat cm-digimon-stat--raise");
+  const group = element("div", "cm-partner-stat cm-partner-stat--raise");
   group.dataset.row = "raise"; group.dataset.group = "growth"; group.dataset.raised = String(raised); group.dataset.stage = String(stage);
-  const term = element("dt", "cm-digimon-detail__label", battleStyleText("growth.progress"), false);
+  const term = element("dt", "cm-partner-detail__label", battleStyleText("growth.progress"), false);
   term.setAttribute("data-row", "raise");
-  const cell = element("dd", "cm-digimon-detail__value cm-raise");
+  const cell = element("dd", "cm-partner-detail__value cm-raise");
   const read = element("span", "cm-raise__read");
   read.append(element("strong", "cm-raise__pct", `${raised}%`, false));
   if (stage > 0) read.append(element("span", "cm-raise__stage", `${battleStyleText("growth.stage")} +${stage}%`, false));
@@ -552,13 +552,13 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     if (entry.arenaProfile && row.id === "attack") detail.append(raiseHexagonRow(entry.arenaProfile, entry.stats));
     if (entry.arenaProfile && ROW_GROUPS[row.id] === "combat") continue;
     if (row.id === "sp1" && style) {
-      const group = element("div", "cm-digimon-stat cm-digimon-stat--style");
+      const group = element("div", "cm-partner-stat cm-partner-stat--style");
       group.dataset.row = "style";
       group.dataset.group = "skill";
       group.dataset.style = style;
-      const term = element("dt", "cm-digimon-detail__label", battleStyleText("label"), false);
+      const term = element("dt", "cm-partner-detail__label", battleStyleText("label"), false);
       term.setAttribute("data-row", "style");
-      const cell = element("dd", "cm-digimon-detail__value cm-skill-cell");
+      const cell = element("dd", "cm-partner-detail__value cm-skill-cell");
       const skills = [entry.stats?.source12C, entry.stats?.source130];
       const hint = style === "SUPPORT" && !skills.some(id => id >= 2 && id <= 7) ? "RECOVERY" : style;
       cell.append(battleGlyph(STYLE_GLYPHS[style]), element("span", "cm-skill-cell__name", battleStyleText(`style.${style}`), false),
@@ -570,19 +570,19 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     if (value === null || value === undefined) continue;
     const skillId = row.id === "sp1" ? entry.stats?.source12C : row.id === "sp2" ? entry.stats?.source130 : null;
     if (isSpecialSkillId(skillId)) {
-      const term = element("dt", "cm-digimon-detail__label", row.label);
+      const term = element("dt", "cm-partner-detail__label", row.label);
       term.setAttribute("data-row", row.id);
-      const group = element("div", "cm-digimon-stat");
+      const group = element("div", "cm-partner-stat");
       group.dataset.row = row.id;
       group.dataset.group = "skill";
       group.append(term, specialSkillCell(skillId));
       detail.append(group);
       continue;
     }
-    const term = element("dt", "cm-digimon-detail__label", row.label);
+    const term = element("dt", "cm-partner-detail__label", row.label);
     term.setAttribute("data-row", row.id);
-    const cell = element("dd", "cm-digimon-detail__value", String(value), row.id !== "nickname");
-    const group = element("div", "cm-digimon-stat");
+    const cell = element("dd", "cm-partner-detail__value", String(value), row.id !== "nickname");
+    const group = element("div", "cm-partner-stat");
     group.dataset.row = row.id;
     group.dataset.group = ROW_GROUPS[row.id] ?? "identity";
     // Vital bars read their fill from the same numbers the text shows.
@@ -594,12 +594,12 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
   }
   const taxonomy = speciesTaxonomy(entry.identity?.recordIndex);
   if (taxonomy) {
-    const group = element("div", "cm-digimon-stat cm-digimon-stat--taxonomy");
+    const group = element("div", "cm-partner-stat cm-partner-stat--taxonomy");
     group.dataset.row = "taxonomy";
     group.dataset.group = "identity";
-    const term = element("dt", "cm-digimon-detail__label", taxonomyText('label.element'), false);
+    const term = element("dt", "cm-partner-detail__label", taxonomyText('label.element'), false);
     term.setAttribute("data-row", "taxonomy");
-    const cell = element("dd", "cm-digimon-detail__value cm-taxonomy-detail");
+    const cell = element("dd", "cm-partner-detail__value cm-taxonomy-detail");
     cell.append(taxonomyBadgeRow(taxonomy), elementChartButton(taxonomy.element));
     group.append(term, cell);
     detail.append(group);
@@ -607,27 +607,27 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
   // OWNER_APPROVED_ADAPTATION 2026-11-02: a 成熟期 partner's awakening path (or, without it, its burst forms).
   if (entry.awakening?.forms?.length) appendAwakening(detail, entry, onAwakening);
   else if (Array.isArray(entry.burst) && entry.burst.length) {
-    const group = element("div", "cm-digimon-stat cm-digimon-burst");
+    const group = element("div", "cm-partner-stat cm-partner-burst");
     group.dataset.row = "burst";
     group.dataset.group = "burst";
-    group.append(element("dt", "cm-digimon-detail__label", "DEX_BURST"));
-    const cell = element("dd", "cm-digimon-detail__value");
+    group.append(element("dt", "cm-partner-detail__label", "DEX_BURST"));
+    const cell = element("dd", "cm-partner-detail__value");
     for (const form of entry.burst) {
       // Each unlocked form, and each unlocked alternate of it, is a choice for the battle burst.
       for (const shown of [form.form, ...(form.unlocked ? form.alternatesUnlocked ?? [] : [])]) {
-        const line = element("p", "cm-digimon-burst__form");
+        const line = element("p", "cm-partner-burst__form");
         line.dataset.tier = String(form.tier);
         line.dataset.unlocked = String(form.unlocked);
         line.append(element("strong", "", `DEX_BURST_TIER_${form.tier}`), " ", element("span", "", speciesName(shown), false), " ");
         if (!form.unlocked) {
-          line.append(element("span", "cm-digimon-burst__state", form.rows.map(row => `${uiText(`DEX_CONDITION_${row.id}`)} ${row.current}/${row.value}`).join("・"), false));
+          line.append(element("span", "cm-partner-burst__state", form.rows.map(row => `${uiText(`DEX_CONDITION_${row.id}`)} ${row.current}/${row.value}`).join("・"), false));
         } else if (form.planned === shown) {
           line.dataset.planned = "true";
-          line.append(element("span", "cm-digimon-burst__state", "出戰形態"));
+          line.append(element("span", "cm-partner-burst__state", "出戰形態"));
         } else {
-          line.append(element("span", "cm-digimon-burst__state", "已解鎖"));
+          line.append(element("span", "cm-partner-burst__state", "已解鎖"));
           if (onBurstForm) {
-            const choose = element("button", "cm-digimon-burst__choose", "設為爆裂形態");
+            const choose = element("button", "cm-partner-burst__choose", "設為爆裂形態");
             choose.type = "button";
             choose.dataset.form = String(shown);
             choose.addEventListener("click", () => onBurstForm(entry.instanceId, shown));
@@ -642,20 +642,20 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
   }
   const graphValues = entry.stats?.resistanceGraph;
   if (Array.isArray(graphValues) && graphValues.length === 5) {
-    const graph = element('div', 'cm-digimon-resistance');
+    const graph = element('div', 'cm-partner-resistance');
     graph.setAttribute('role', 'img');
     graph.setAttribute('aria-label', formatList(graphValues.map(part => `${uiText(RESISTANCE_LABELS[part.id] ?? part.id)} ${part.pixels}`)));
-    graph.append(element('span', 'cm-digimon-resistance__title', '抗性'));
-    const bar = element('span', 'cm-digimon-resistance__bar');
+    graph.append(element('span', 'cm-partner-resistance__title', '抗性'));
+    const bar = element('span', 'cm-partner-resistance__bar');
     for (const part of graphValues) {
-      const segment = element('span', `cm-digimon-resistance__segment cm-digimon-resistance__segment--${part.id.toLowerCase()}`);
+      const segment = element('span', `cm-partner-resistance__segment cm-partner-resistance__segment--${part.id.toLowerCase()}`);
       segment.style.flexGrow = String(part.pixels);
       segment.title = `${uiText(RESISTANCE_LABELS[part.id] ?? part.id)} ${part.pixels}/78`;
       bar.append(segment);
     }
     graph.append(bar);
     // Each bar keeps its original meaning and also covers one new element (Owner 2026-10-29).
-    const axes = element('span', 'cm-digimon-resistance__axes');
+    const axes = element('span', 'cm-partner-resistance__axes');
     for (const [axis, pair] of Object.entries(TAXONOMY_RESISTANCE_AXES)) {
       const item = element('span', '', `${taxonomyText(`axis.${axis}`)}＝${pair.map(el => taxonomyText(`element.${el}`)).join('／')}`, false);
       item.dataset.axis = axis;
@@ -676,19 +676,21 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
  * @param {(instanceId: string, name: string) => ({ok: boolean, entries?: Array<object>})} [options.onRename]
  * @param {(instanceId: string) => ({ok: boolean, reason?: string, entries?: Array<object>})} [options.onRebirth]
  */
-export function createDigimonListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoBattle = null, onGoHunt = null } = {}) {
+export function createPartnerListView({ root, entries = [], onExit, onRename = null, onRebirth = null, onBurstForm = null, onAwakening = null, onToggleEvolutionPin = null, onSetTrainingTendency = null, onOpenPracticeFor = null, fusion = null, initialInstanceId = null, arenaMoves = null, onGoBattle = null, onGoHunt = null } = {}) {
   if (!root) throw new TypeError("The partner list requires a root element");
 
   root.replaceChildren();
-  root.className = "cm-digimon-root";
+  root.className = "cm-partner-root";
   root.dataset.uiAuthority = "CHAMPIONSHIP_MODERN_UI_SYSTEM_P1R";
-  root.dataset.originalScenes = "ui/digimon_list_main.nxr,ui/digimon_list_sub.nxr,ui/digimon_list_item.nxr";
+  // The original's ui/digimon_list_{main,sub,item}.nxr scenes (see the header).
+  // The shipped attribute leaves the franchise prefix out (PL-002 batch 2).
+  root.dataset.originalScenes = "ui/*_list_main.nxr,ui/*_list_sub.nxr,ui/*_list_item.nxr";
 
-  const shell = element("section", "cm-digimon-shell");
-  shell.append(element("p", "cm-digimon-kicker", "管理"), element("h1", "cm-digimon-title", "ROSTER"));
+  const shell = element("section", "cm-partner-shell");
+  shell.append(element("p", "cm-partner-kicker", "管理"), element("h1", "cm-partner-title", "ROSTER"));
 
-  const list = element("ul", "cm-digimon-list");
-  const detail = element("dl", "cm-digimon-detail");
+  const list = element("ul", "cm-partner-list");
+  const detail = element("dl", "cm-partner-detail");
 
   // The ranch card's › opens the roster on its own partner (Owner 2026-11-09: one partner page, not two).
   const initial = initialInstanceId === null ? -1 : entries.findIndex((entry) => entry.instanceId === initialInstanceId);
@@ -698,7 +700,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
     detail.replaceChildren();
     const entry = entries[selectedIndex];
     if (!entry) {
-      detail.append(element("p", "cm-digimon-empty", "No partner in the roster."));
+      detail.append(element("p", "cm-partner-empty", "No partner in the roster."));
       return;
     }
     if(fusion?.sync?.(entry.instanceId)?.star===5 && Number.isSafeInteger(entry.identity?.recordIndex)){
@@ -722,7 +724,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
     } : null, onOpenPracticeFor });
     appendArenaMoveLearning(detail, entry, arenaMoves, renderDetail);
     // Say what is missing rather than leaving the panel silently short.
-    const note = element("p", "cm-digimon-untraced",
+    const note = element("p", "cm-partner-untraced",
       `${UNTRACED_DETAIL_ROWS.length} further rows the original shows are not traced yet.`);
     note.dataset.untraced = UNTRACED_DETAIL_ROWS.join(",");
     note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
@@ -732,19 +734,19 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   function renderList() {
     list.replaceChildren();
     entries.forEach((entry, index) => {
-      const item = element("li", "cm-digimon-item");
-      const button = element("button", "cm-digimon-item__button");
+      const item = element("li", "cm-partner-item");
+      const button = element("button", "cm-partner-item__button");
       button.type = "button";
       button.dataset.index = String(index);
       button.setAttribute("aria-pressed", String(index === selectedIndex));
       // The partner itself leads the name, held on its first idle cell (Owner 2026-11-12: the
       // encyclopedia's illustration stays in the encyclopedia). Loaded as the row scrolls in.
-      const thumb = element("span", "cm-digimon-item__thumb");
+      const thumb = element("span", "cm-partner-item__thumb");
       thumb.setAttribute("aria-hidden", "true");
       const syncStar=fusion?.sync?.(entry.instanceId)?.star;
       if(syncStar===5){thumb.classList.add("cm-partner-star-light");thumb.dataset.grade=entry.grade??"";}
       if (Number.isSafeInteger(entry.identity?.recordIndex)) thumb.append(createActionPortrait({ species: entry.identity.recordIndex, still: true }).element);
-      const nameNode = element("span", "cm-digimon-item__name", entry.displayName, false);
+      const nameNode = element("span", "cm-partner-item__name", entry.displayName, false);
       if (entry.bloodline) {
         // Cyber Gachapon metal bloodline badge before the name.
         const badge = element("span", "cm-gacha-badge", `[${entry.bloodline.title}]`, false);
@@ -764,13 +766,13 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       item.append(button);
       list.append(item);
     });
-    if (entries.length === 0) list.append(element("li", "cm-digimon-empty", "Empty roster."));
+    if (entries.length === 0) list.append(element("li", "cm-partner-empty", "Empty roster."));
   }
 
-  const controls = element("div", "cm-digimon-controls");
+  const controls = element("div", "cm-partner-controls");
   let nameEdit = null;
   for (const id of ROSTER_CONTROLS) {
-    const button = element("button", "cm-digimon-control", id.replace("_button", "").replace("_", " ").toUpperCase());
+    const button = element("button", "cm-partner-control", id.replace("_button", "").replace("_", " ").toUpperCase());
     button.type = "button";
     button.dataset.control = id;
     if (id === "name_edit_button") { nameEdit = button; continue; }
@@ -782,18 +784,18 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   }
   controls.prepend(nameEdit);
   // OWNER_APPROVED_ADAPTATION 2026-11-02: 成熟期 no longer ages out, so rebirth is the player's choice.
-  const rebirth = element("button", "cm-digimon-control", "轉生");
+  const rebirth = element("button", "cm-partner-control", "轉生");
   rebirth.type = "button";
   rebirth.dataset.control = "rebirth_button";
   controls.append(rebirth);
   // Same-line fusion (LINE_FUSION_20261117 P2): saved partners of this partner's own line feed its Sync EXP.
-  const fuse = element("button", "cm-digimon-control", "FUSE");
+  const fuse = element("button", "cm-partner-control", "FUSE");
   fuse.type = "button";
   fuse.dataset.control = "fusion_button";
   controls.append(fuse);
   // ROADMAP_R3_20261118: the partner's stars, its level against the cap they give, and the star meter -- drawn
   // (presentation/starEmblemArt.js), not written. The words stay as the strip's accessible name.
-  const starLine = element("div", "cm-digimon-star", "", false);
+  const starLine = element("div", "cm-partner-star", "", false);
   starLine.hidden = true;
   starLine.setAttribute("role", "img");
   controls.append(starLine); // a row of its own under the keys; the shell's wide grid has no cell to spare
@@ -802,7 +804,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   const fusionStarText = (stars) => !stars ? null : stars.gained > 0 ? uiText("FUSION_STAR_UP", { before: stars.before.star, after: stars.after.star })
     : stars.points > 0 && stars.after.need > 0 ? uiText("STAR_METER", { points: stars.after.points, need: stars.after.need }) : null;
   const meterGroup = (points, need, preview = 0) => {
-    const group = element("span", "cm-digimon-star__next", "", false);
+    const group = element("span", "cm-partner-star__next", "", false);
     group.append(starEmblem({ on: !(need > 0), size: 14 }), starMeter({ points, need, preview }),
       element("b", "", need > 0 ? `${Math.min(need, points + preview)}/${need}` : uiText("STAR_FULL"), false));
     return group;
@@ -820,24 +822,24 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       starLevelGauge({ level: sync.level, cap: sync.cap, capped: sync.capped }), meterGroup(sync.starPoints, sync.starNeed));
   }
   // Say why two of the three stay grey instead of leaving a silent row.
-  const controlsNote = element("p", "cm-digimon-controls-note", "移除與報名尚未開放。");
+  const controlsNote = element("p", "cm-partner-controls-note", "移除與報名尚未開放。");
   controlsNote.hidden = true;
 
   // Name edit opens in place under the controls and writes through the
   // existing rename; the starter's name comes from the opening and is fixed.
-  const editor = element("form", "cm-digimon-rename");
+  const editor = element("form", "cm-partner-rename");
   editor.hidden = true;
-  const editorLabel = element("label", "cm-digimon-rename__label", "新的暱稱");
-  const editorInput = element("input", "cm-digimon-rename__input");
+  const editorLabel = element("label", "cm-partner-rename__label", "新的暱稱");
+  const editorInput = element("input", "cm-partner-rename__input");
   editorInput.type = "text";
   editorInput.maxLength = ROSTER_NAME_MAX_LENGTH;
   editorInput.autocomplete = "off";
   editorInput.spellcheck = false;
   editorInput.setAttribute("aria-label", uiText("新的暱稱"));
   editorLabel.append(editorInput);
-  const editorMessage = element("p", "cm-digimon-rename__message");
+  const editorMessage = element("p", "cm-partner-rename__message");
   editorMessage.setAttribute("role", "status");
-  const editorActions = element("div", "cm-digimon-rename__actions");
+  const editorActions = element("div", "cm-partner-rename__actions");
   const editorCancel = element("button", "cm-screen-back", "取消");
   editorCancel.type = "button";
   const editorSave = element("button", "cm-screen-primary", "儲存名稱");
@@ -845,16 +847,16 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   editorActions.append(editorCancel, editorSave);
   editor.append(editorLabel, editorMessage, editorActions);
   // Rebirth asks once in place, like Name Edit, and reports the result under the controls.
-  const rebirthPanel = element("div", "cm-digimon-rename cm-digimon-rebirth");
+  const rebirthPanel = element("div", "cm-partner-rename cm-partner-rebirth");
   rebirthPanel.hidden = true;
-  const rebirthQuestion = element("p", "cm-digimon-rename__label", "", false);
-  const rebirthActions = element("div", "cm-digimon-rename__actions");
+  const rebirthQuestion = element("p", "cm-partner-rename__label", "", false);
+  const rebirthActions = element("div", "cm-partner-rename__actions");
   const rebirthCancel = element("button", "cm-screen-back", "取消");
   rebirthCancel.type = "button";
   const rebirthConfirm = element("button", "cm-screen-primary", "轉生");
   rebirthConfirm.type = "button";
   rebirthActions.append(rebirthCancel, rebirthConfirm);
-  const rebirthMessage = element("p", "cm-digimon-rename__message");
+  const rebirthMessage = element("p", "cm-partner-rename__message");
   rebirthMessage.setAttribute("role", "status");
   rebirthPanel.append(rebirthQuestion, rebirthActions);
   const REBIRTH_REFUSALS = Object.freeze({
@@ -863,17 +865,17 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
     NOT_FINAL_STAGE: "只有成熟期的拍檔可以轉生。"
   });
   // The fusion panel: tick up to five same-line partners, read what the base gains, confirm once.
-  const fusionPanel = element("div", "cm-digimon-rename cm-digimon-fusion");
+  const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion");
   fusionPanel.hidden = true;
-  const fusionTitle = element("p", "cm-digimon-rename__label", "", false);
-  const fusionList = element("div", "cm-digimon-fusion__list");
+  const fusionTitle = element("p", "cm-partner-rename__label", "", false);
+  const fusionList = element("div", "cm-partner-fusion__list");
   // R3: what the fusion would give, drawn: stars to be gained blink, the meter shows the striped part ahead.
-  const fusionViz = element("div", "cm-digimon-fusion__viz", "", false);
+  const fusionViz = element("div", "cm-partner-fusion__viz", "", false);
   fusionViz.hidden = true;
   fusionViz.setAttribute("aria-hidden", "true");
-  const fusionPreview = element("p", "cm-digimon-fusion__preview", "", false);
+  const fusionPreview = element("p", "cm-partner-fusion__preview", "", false);
   fusionPreview.setAttribute("role", "status");
-  const fusionActions = element("div", "cm-digimon-rename__actions");
+  const fusionActions = element("div", "cm-partner-rename__actions");
   const fusionCancel = element("button", "cm-screen-back", "取消");
   fusionCancel.type = "button";
   const fusionConfirm = element("button", "cm-screen-primary", "CONFIRM FUSE");
@@ -881,13 +883,13 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   fusionActions.append(fusionCancel, fusionConfirm);
   // 萃取 (the breeder keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): those given up become supplements
   // in the bag instead of the base's EXP. A key beside the list; only shown with the keystone.
-  const fusionExtract = element("button", "cm-digimon-fusion__extract", "FUSION_EXTRACT");
+  const fusionExtract = element("button", "cm-partner-fusion__extract", "FUSION_EXTRACT");
   fusionExtract.type = "button";
   fusionExtract.hidden = true;
   fusionExtract.setAttribute("aria-pressed", "false");
   fusionExtract.addEventListener("click", () => { fusionExtracting = !fusionExtracting; renderFusion(); requestArcadeFx(fusionExtract, "toggle"); });
   fusionPanel.append(fusionTitle, fusionList, fusionExtract, fusionViz, fusionPreview, fusionActions);
-  const fusionMessage = element("p", "cm-digimon-rename__message");
+  const fusionMessage = element("p", "cm-partner-rename__message");
   fusionMessage.setAttribute("role", "status");
   let fusionPicked = [], fusionExtracting = false;
   let starCeremony = null, starUpGained = 0;
@@ -903,8 +905,8 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
     fusionPicked = fusionPicked.filter((id) => usable.some((fodder) => fodder.instanceId === id));
     fusionTitle.textContent = uiText("FUSION_PICK", { count: fusionPicked.length, max: frame?.max ?? 5 });
     for (const fodder of frame?.fodders ?? []) {
-      const row = element("label", "cm-digimon-fusion__row");
-      const box = element("input", "cm-digimon-fusion__box");
+      const row = element("label", "cm-partner-fusion__row");
+      const box = element("input", "cm-partner-fusion__box");
       box.type = "checkbox";
       box.checked = fusionPicked.includes(fodder.instanceId);
       box.disabled = Boolean(fodder.refusal) || (!box.checked && fusionPicked.length >= (frame?.max ?? 5));
@@ -913,14 +915,14 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
         fusionPicked = box.checked ? [...fusionPicked, fodder.instanceId] : fusionPicked.filter((id) => id !== fodder.instanceId);
         renderFusion();
       });
-      const name = element("span", "cm-digimon-fusion__name", "", false);
+      const name = element("span", "cm-partner-fusion__name", "", false);
       name.textContent = fodder.displayName;
-      const facts = element("span", "cm-digimon-fusion__facts", "", false);
+      const facts = element("span", "cm-partner-fusion__facts", "", false);
       facts.textContent = fodder.refusal ? uiText(fodder.refusal)
         : [fodder.grade ?? "—", `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].join(" · ");
       row.append(box, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
-        const note = element("span", "cm-digimon-fusion__warning", "", false);
+        const note = element("span", "cm-partner-fusion__warning", "", false);
         note.textContent = warning.kind === "LEVEL" ? uiText("FUSION_LOSE_LEVEL", { level: warning.level })
           : warning.kind === "STAR" ? uiText("FUSION_LOSE_STAR", { star: warning.star })
           : uiText(warning.kind === "BURST" ? "FUSION_LOSE_BURST" : "FUSION_LOSE_BLOODLINE");
@@ -928,7 +930,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       }
       fusionList.append(row);
     }
-    if (!(frame?.fodders ?? []).length) fusionList.append(element("p", "cm-digimon-fusion__empty", "FUSION_NO_FODDER"));
+    if (!(frame?.fodders ?? []).length) fusionList.append(element("p", "cm-partner-fusion__empty", "FUSION_NO_FODDER"));
     const extractOpen = Boolean(entry && fusion?.extractOpen?.());
     if (!extractOpen) fusionExtracting = false;
     fusionExtract.hidden = !extractOpen;
@@ -946,7 +948,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
     if (preview?.stars) {
       const { stars, after } = preview, gained = stars.gained > 0;
       fusionViz.replaceChildren(starPips({ star: stars.before.star, ghost: stars.gained, size: 20 }),
-        element("span", "cm-digimon-fusion__arrow", "▶", false),
+        element("span", "cm-partner-fusion__arrow", "▶", false),
         starLevelGauge({ level: after.level, cap: after.cap, capped: after.capped }),
         gained ? meterGroup(0, stars.after.need, stars.after.points) : meterGroup(stars.before.points, stars.before.need, stars.after.points - stars.before.points));
       fusionViz.dataset.gained = String(stars.gained);
@@ -1030,7 +1032,7 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
       starCeremony?.dispose();
       const label = `${entry.displayName ?? ""} ${uiText("FUSION_STAR_UP", { before: stars.before.star, after: stars.after.star })}`;
       // The roster scrolls, so the moment plays on a layer pinned to the screen, removed when it ends.
-      const stage = element("div", "cm-digimon-starstage", "", false);
+      const stage = element("div", "cm-partner-starstage", "", false);
       root.append(stage);
       starCeremony = playCeremony({ host: stage, kind: "star-up", cue: "medal", label,
         build: (stage, env) => buildStarUp(stage, env, { kicker: uiText("STAR_UP_KICKER"), title: entry.displayName ?? "",
@@ -1106,19 +1108,19 @@ export function createDigimonListView({ root, entries = [], onExit, onRename = n
   });
 
   const footer = element("footer", "cm-screen-footer");
-  const back = element("button", "cm-screen-back cm-digimon-back", "返回牧場");
+  const back = element("button", "cm-screen-back cm-partner-back", "返回牧場");
   back.type = "button";
   back.addEventListener("click", () => { onExit?.(); });
   footer.append(back);
   if (typeof onGoHunt === "function") {
-    const goHunt = element("button", "cm-screen-back cm-digimon-jump", "LOOP_GO_HUNT");
+    const goHunt = element("button", "cm-screen-back cm-partner-jump", "LOOP_GO_HUNT");
     goHunt.type = "button";
     goHunt.dataset.loopAction = "hunt";
     goHunt.addEventListener("click", () => { onGoHunt(); });
     footer.append(goHunt);
   }
   if (typeof onGoBattle === "function") {
-    const goBattle = element("button", "cm-screen-primary cm-digimon-jump", "LOOP_GO_BATTLE");
+    const goBattle = element("button", "cm-screen-primary cm-partner-jump", "LOOP_GO_BATTLE");
     goBattle.type = "button";
     goBattle.dataset.loopAction = "battle";
     goBattle.addEventListener("click", () => { onGoBattle(); });

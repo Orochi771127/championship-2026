@@ -594,6 +594,12 @@
     "tests/championship-crystal-workshop-cases.mjs",
     "tests/championship-tamer-endgame-b-cases.mjs",
     "tests/championship-public-trademark-guard-cases.mjs",
+    "tests/championship-release-gate-cases.mjs",
+    "tests/championship-local-review-requests-cases.mjs",
+    "tests/championship-active-css-rules-cases.mjs",
+    "tests/championship-hunt-tool-names-locale-cases.mjs",
+    "tests/championship-talent-sheet-save-key-cases.mjs",
+    "tests/championship-presentation-timers-cases.mjs",
     "tests/championship-prelaunch-clock-save-cases.mjs",
     "tests/championship-vi-currency-wording-cases.mjs",
     "tests/championship-save-backup-cases.mjs"

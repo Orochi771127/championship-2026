@@ -316,7 +316,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const dAp = meter('ap', 'AP', detailMeters);
   const dCapacity = meter('capacity', '容量', detailMeters);
   dAp.text.hidden = true;
-  const detailRows = node("dl", "cm-digimon-detail int-rh2-detail__rows");
+  const detailRows = node("dl", "cm-partner-detail int-rh2-detail__rows");
   const detailBody = node("div", "int-rh2-detail__body");
   detailBody.append(detailMeters, detailRows);
   const detailFooter = node("footer", "int-rh2-detail__footer");

@@ -93,7 +93,7 @@
 .cm-passport-strip__id { display: grid; justify-items: start; gap: 4px; min-width: 0; }
 .cm-passport-strip .cm-online__badge { font-size: calc(12px * var(--text-scale, 1)); }
 .cm-passport-strip .cm-online__code { font-size: calc(15px * var(--text-scale, 1)); }
-.cm-menu-extra-art { display: inline-flex; width: 24px; height: 24px; align-items: center; }
+.cm-menu-extra-art:where(:not([hidden])) { display: inline-flex; width: 24px; height: 24px; align-items: center; }
 .cm-menu-extra-art svg { width: 100%; height: 100%; }
 .cm-online__badge[data-kind]::before {
   content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 5px;

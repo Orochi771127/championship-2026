@@ -23,7 +23,7 @@ export const CHAMPIONSHIP_SCREENS = deepFreeze({
   // submenu. Its shape comes from ui/digimon_list_main.nxr (list chrome, a
   // current/limit counter, name-edit / delete / entry buttons) and
   // ui/digimon_list_sub.nxr (the per-creature detail block).
-  DIGIMON_LIST: "DIGIMON_LIST",
+  PARTNER_LIST: "PARTNER_LIST",
   // The title-match fixture board, reached from the toolbar's management
   // submenu. Its content is the 62-record table at ARM9 0x020CD004, read
   // through the same season/day columns the game's own scan at 0x02089230
@@ -60,12 +60,12 @@ export const CHAMPIONSHIP_SCREEN_STACK_MAX_DEPTH = 5;
 // Forward transitions only. Going back is popping, and is legal wherever the
 // stack has something to pop to.
 const FORWARD_TRANSITIONS = deepFreeze({
-  RAISING_HOME: ["GATE_SELECT", "SHOP", "DATABASE", "CAGE_EDIT", "BATTLE_SELECT", "DIGIMON_LIST", "SCHEDULE", "HELP", "TAMER_INFO", "MEDALS"],
+  RAISING_HOME: ["GATE_SELECT", "SHOP", "DATABASE", "CAGE_EDIT", "BATTLE_SELECT", "PARTNER_LIST", "SCHEDULE", "HELP", "TAMER_INFO", "MEDALS"],
   SHOP: [],
   DATABASE: [],
   MEDALS: [],
   CAGE_EDIT: [],
-  DIGIMON_LIST: [],
+  PARTNER_LIST: [],
   SCHEDULE: [],
   HELP: [],
   TAMER_INFO: [],

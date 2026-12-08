@@ -4465,10 +4465,10 @@ export function createChampionshipStandaloneApp({
     },
 
     /** The toolbar's management submenu reaches the roster through here. */
-    openDigimonList() {
+    openPartnerList() {
       requireSession();
-      if (screens.current() === CHAMPIONSHIP_SCREENS.DIGIMON_LIST) return screens.current();
-      screens.enter(CHAMPIONSHIP_SCREENS.DIGIMON_LIST);
+      if (screens.current() === CHAMPIONSHIP_SCREENS.PARTNER_LIST) return screens.current();
+      screens.enter(CHAMPIONSHIP_SCREENS.PARTNER_LIST);
       publishScreens();
       return screens.current();
     },
@@ -4559,8 +4559,8 @@ export function createChampionshipStandaloneApp({
      * write, so it is refused rather than half-renamed.
      */
     renameRosterInstance(instanceId, displayName) {
-      if (screens.current() !== CHAMPIONSHIP_SCREENS.DIGIMON_LIST) {
-        throw new Error("CHAMPIONSHIP_DIGIMON_LIST_NOT_ACTIVE");
+      if (screens.current() !== CHAMPIONSHIP_SCREENS.PARTNER_LIST) {
+        throw new Error("CHAMPIONSHIP_PARTNER_LIST_NOT_ACTIVE");
       }
       if (!raising?.collection?.some((entry) => entry.instanceId === instanceId)) {
         return Object.freeze({ ok: false, reason: "NOT_RENAMEABLE" });
@@ -5889,7 +5889,7 @@ export function createChampionshipStandaloneApp({
     fusePartners(baseId,fodderIds,{extract=false}={}){
       requireSession();
       if(extract&&!hasKeystone(talentState(),'breeder.extract'))return Object.freeze({ok:false,reason:'TALENT_NOT_OPEN'});
-      if(![CHAMPIONSHIP_SCREENS.RAISING_HOME,CHAMPIONSHIP_SCREENS.DIGIMON_LIST].includes(screens.current()))return Object.freeze({ok:false,reason:'FUSION_NOT_AVAILABLE'});
+      if(![CHAMPIONSHIP_SCREENS.RAISING_HOME,CHAMPIONSHIP_SCREENS.PARTNER_LIST].includes(screens.current()))return Object.freeze({ok:false,reason:'FUSION_NOT_AVAILABLE'});
       if(battleTransactionActive||battleEconomy.active||huntCommitActive||tutorialBaseline)return Object.freeze({ok:false,reason:'FUSION_NOT_AVAILABLE'});
       if([...raisingActors.values()].some(actor=>actor.evolution))return Object.freeze({ok:false,reason:'EVOLUTION_RUNNING'});
       const plan=partnerFusionPlan(baseId,fodderIds);

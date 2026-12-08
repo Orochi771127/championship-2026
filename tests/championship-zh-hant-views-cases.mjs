@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import { createHelpView } from "../src/championship/app/helpScreen.js";
 import { createScheduleView } from "../src/championship/app/scheduleScreen.js";
-import { createDigimonListView } from "../src/championship/app/digimonListScreen.js";
+import { createPartnerListView } from "../src/championship/app/partnerListScreen.js";
 import { createTamerInfoView } from "../src/championship/app/tamerInfoScreen.js";
 import { createShopView, createDatabaseView, shopItemDescription } from "../src/championship/app/vs4Screens.js";
 import { createHuntResultView } from "../src/championship/app/vs3Screens.js";
@@ -179,22 +179,22 @@ test("Database translates every registered species without revealing unregistere
 test("roster labels are Chinese and player names bypass UI translation and casing", t => {
   const root = useDocument(t);
   for (const name of ["HUNT", "Spring", "HP", "MiXeD小火", "<script>測試</script>"]) {
-    createDigimonListView({ root, entries: [{ displayName: name, identity: { speciesName: "亞古獸", familyBits: 0 } }] });
-    assert.equal(root.querySelector(".cm-digimon-item__name").textContent, name);
-    assert.equal(root.querySelector(".cm-digimon-detail__value").textContent, name);
-    assert.equal(root.querySelector(".cm-digimon-title").textContent, "拍檔名單");
+    createPartnerListView({ root, entries: [{ displayName: name, identity: { speciesName: "亞古獸", familyBits: 0 } }] });
+    assert.equal(root.querySelector(".cm-partner-item__name").textContent, name);
+    assert.equal(root.querySelector(".cm-partner-detail__value").textContent, name);
+    assert.equal(root.querySelector(".cm-partner-title").textContent, "拍檔名單");
   }
 });
 
 test('roster presents current/max vitals and individual details without inventing legacy values',t=>{
   const root=useDocument(t);
-  createDigimonListView({root,entries:[{displayName:'夥伴',stats:{currentHp:37,maxHp:240,currentTp:12,maxTp:80,
+  createPartnerListView({root,entries:[{displayName:'夥伴',stats:{currentHp:37,maxHp:240,currentTp:12,maxTp:80,
     capacityG:7,attack:52,defense:31,wisdom:44,speed:29,battleCount:18,rebirthCount:2,winPercent:33.3251953125}}]});
-  const values=root.querySelectorAll('.cm-digimon-detail__value').map(n=>n.textContent);
+  const values=root.querySelectorAll('.cm-partner-detail__value').map(n=>n.textContent);
   for(const expected of ['37/240','12/80','7 G','52','31','44','29','18','2','33.3 %'])assert.ok(values.includes(expected),expected);
   assert.equal(values.includes('240'),false,'HP is not silently replaced by its maximum');
-  createDigimonListView({root,entries:[{displayName:'舊存檔'}]});
-  assert.deepEqual(root.querySelectorAll('.cm-digimon-detail__value').map(n=>n.textContent),['舊存檔']);
+  createPartnerListView({root,entries:[{displayName:'舊存檔'}]});
+  assert.deepEqual(root.querySelectorAll('.cm-partner-detail__value').map(n=>n.textContent),['舊存檔']);
 });
 
 test("Tamer Info translates unknown field labels without filling unknown values", t => {

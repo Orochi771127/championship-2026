@@ -142,8 +142,15 @@ const PUBLIC_OPENING_EGG_CHOICES=Object.freeze([
     "height": 273
   }
 ].map(namedEgg));
+// PL-014 (pre-launch audit batch 2): the lossless review cells above live only as
+// untracked local art. A loopback page asks for them with ?characterArtReview;
+// every other page uses the accepted cells the public site ships, so a clean
+// checkout or a build never requests a file it does not have.
+const localEggReview=location=>{
+ try{return new URL(location?.href??location).searchParams.has('characterArtReview');}catch{return false;}
+};
 export function openingEggChoices(location=globalThis.location){
- if(!isApprovedOriginalPublicLocation(location))return OPENING_EGG_CHOICES;
+ if(!isApprovedOriginalPublicLocation(location)&&localEggReview(location))return OPENING_EGG_CHOICES;
  return PUBLIC_OPENING_EGG_CHOICES.map(egg=>{
   const src=characterAssetSrc(egg.src,location?.href??location);
   return src===egg.src?egg:Object.freeze({...egg,src});

@@ -2666,8 +2666,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           stage.app.ticker.add(draw);
           previewStop = () => stage.app.ticker.remove(draw);
         } else {
-          const timer = setInterval(draw, 33);
-          previewStop = () => clearInterval(timer);
+          // PL-018 (prelaunch batch 2): without the stage's ticker the preview rides the display's own frames (paused
+          // with a hidden tab, in step with the screen) instead of a 33 ms timer; leaving cancels the one pending frame.
+          // `draw` measures its own time step, so the loop keeps the same speed at any refresh rate.
+          const view = box.ownerDocument?.defaultView ?? globalThis;
+          let frame = 0;
+          const loop = () => { frame = view.requestAnimationFrame(loop); draw(); };
+          frame = view.requestAnimationFrame(loop);
+          previewStop = () => view.cancelAnimationFrame(frame);
         }
       }
       return box;

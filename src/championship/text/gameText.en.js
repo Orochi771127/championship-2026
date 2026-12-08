@@ -108,5 +108,5 @@ export const BATTLE_PRISM_LABELS_EN = Object.freeze({
   next: "Next mode"
 });
 
-export const UNKNOWN_DIGIMON_EN = "Unknown partner";
+export const UNKNOWN_PARTNER_EN = "Unknown partner";
 export const DIGI_EGG_EN = "Creature Egg";

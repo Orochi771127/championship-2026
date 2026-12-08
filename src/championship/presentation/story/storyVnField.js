@@ -210,10 +210,12 @@ export function createStoryVnField({
       spec = field;
       root.dataset.field = field.id ?? "";
       await new Promise(resolve => {
-        let done = false; const finish = () => { if (!done) { done = true; resolve(); } };
+        // PL-018 (prelaunch batch 2): the 2.5 s fallback is cleared once the plate answers, so no timer outlives the wait.
+        let done = false, timer = 0;
+        const finish = () => { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+        timer = setTimeout(finish, 2500);
         plate.onload = finish; plate.onerror = finish; plate.src = field.src;
         if (plate.complete && plate.naturalWidth) finish();
-        setTimeout(finish, 2500);
       });
       if (disposed) return;
       layer.replaceChildren(); spots.clear();

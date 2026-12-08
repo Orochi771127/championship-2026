@@ -1,0 +1,71 @@
+{
+  "id": "PRELAUNCH_FIX_BATCH2_20261208",
+  "classification": "OWNER_APPROVED_ADAPTATION: batch 2 of the fixes from the 2026-12-08 pre-launch audit (prelaunch-audit-20261208-report), every finding that is not an art replacement. Names, publish gates, stylesheets, wording, accessibility, timers and memory; no original gameplay rule, battle formula, save budget or ROM boundary changes",
+  "authority": {
+    "owner": "Owner request 2026-12-08: 「【上架前修正｜第 2 批全程式碼收尾】」 covering PL-002 (rest), PL-001 (gate only), PL-012 to PL-019; the 441 visual assets of PL-001 are left to the art batch",
+    "delivery": "uncommitted for the Owner's review: 「先不要 commit、push 或開 PR；全部改完並跑完驗收後，回報修改清單、驗證結果與前後對照截圖等我確認」"
+  },
+  "PL-002": {
+    "rule": "The franchise word is refused in any form in a published file: display text, joined identifiers and lower case alike ([Dd][Ii][Gg][Ii][Mm][Oo][Nn] in scripts/public-identity/trademark-guard.mjs)",
+    "renamed": "the last code hooks: .cm-digimon-* -> .cm-partner-*, DIGIMON_LIST -> PARTNER_LIST, digimonListScreen.js -> partnerListScreen.js, toolbar entry id digimon -> partner; the tests and QA scripts that select them follow",
+    "romHeader": "scripts/public-identity/rom-header-projection.mjs: the research catalogs keep the ROM header (rom.title, rom.code) as provenance; the shipped bundle keeps only the image's SHA-256, so neither header string is published. Nothing at run time reads them",
+    "kept": "source comments that describe the original's files are not shipped (the browser bundle drops comments); docs/research keeps its original names; the gamepad mapper's Nintendo controller id stays",
+    "gate": "build-neutral-pages.mjs refuses a published path, receipt, host manifest or text file that names a refused term; tests/championship-public-trademark-guard-cases.mjs"
+  },
+  "PL-001": {
+    "rule": "assert-public-payload.mjs --release is the formal-release gate: it validates the built folder as the target it was built for, then lists every published file that still comes from ROM reference material or from an art bundle not approved for shipping, grouped by reason and folder, and exits 1 while any remain (RELEASE_BLOCKED). --report=<file> writes the full list",
+    "reasons": ["INTERNAL_FAITHFUL_BASELINE", "ROM_COPYRIGHTED_REFERENCE", "LOOPBACK_RESEARCH_ONLY", "LICENSED_RUNTIME_NOT_APPROVED"],
+    "kept": "without --release the playtest check CI and the Pages workflow run is unchanged; the gate never changes a build, and no visual asset is replaced in this batch",
+    "code": "scripts/lib/release-gate.mjs; tests/championship-release-gate-cases.mjs"
+  },
+  "PL-014": {
+    "rule": "untracked local review art is requested only when a loopback page asks for it: the BM02-BM05 polished arenas' ground-shadow receivers with ?battleReview=<id>, the opening egg chooser's lossless cells with ?characterArtReview. A clean checkout, a build and the published site never request a file they do not have (the two 404s)",
+    "ownerNote": "on the Owner's local 8732 page the review art now needs the query; without it the accepted public art shows",
+    "code": "presentation/bm03GroundShadows.js, app/openingEggChoices.js; tests/championship-local-review-requests-cases.mjs"
+  },
+  "PL-017": {
+    "rule": "championship.html and alternate-form-qa.html no longer link nativeUiSkin.css (2,013 lines bound only to the removed data-theme=\"classic\"); it and the five orphan sheets (daylightSkin.css, facilityBattleMobile.css, huntMobile.css, shopOriginalVideo.css, trainingLabels.css) are off the publish inputs (WEB_BUILD_INPUTS files and publicPlaytest.files, PUBLIC_RUNTIME_ALLOWLIST files)",
+    "kept": "the files stay in the repository: ui-skin-review.html keeps nativeUiSkin.css as its historical reference page; the three themes (arcade, cyber, breeze) are unchanged because no rule of the unlinked sheet matched"
+  },
+  "PL-012": {
+    "rule": "the stylesheets the game page loads (linked from championship.html or loaded at run time) carry no backdrop filter other than none, no blur(, no bare ease-in-out keyword (idle loops use --ease-loop, moves the --ease-* tokens), and a rule that shows a dialog, sheet, panel, card or menu with display flex|grid|block is guarded by :where(:not([hidden])) so the hidden attribute always wins without changing the cascade",
+    "adaptation": "the story VN band's blurred backdrop is a zoomed copy of the same backdrop instead (no live filter over the canvas); --ease-loop is the same curve as the keyword it replaces; every theme runs under data-theme=\"arcade\", whose rule already forced backdrop-filter: none, so removing the filters changes no pixel",
+    "fontSizes": "hard-coded font sizes in the listed sheets follow --text-scale (scripts/qa/apply-text-scale.mjs --check); at the default size nothing moves",
+    "protected": "the title (#cm-title and its install dialog) and the opening (#cm-opening, .cm-opening*: prologue, letter, egg choice, naming) are zero-diff surfaces: their rules are byte-identical to main and both checks skip them (PROTECTED_SELECTOR in apply-text-scale.mjs, shared by check-active-css.mjs)",
+    "gate": "scripts/qa/check-active-css.mjs; tests/championship-active-css-rules-cases.mjs"
+  },
+  "PL-015": {
+    "rule": "every shown string has its four translations: the world map's zone names (shown through uiText) and every hunt tool name are in the locale tables, the hunt equipment catalog writes its names out instead of assembling them (no INTERPOLATED entry), and the broken Japanese, Thai and Vietnamese tool names found on the way are corrected; the twelve ropes read as one family in every language",
+    "gate": "node scripts/check-locale-coverage.mjs: missing 0, uiCopyMissing 0, catalogGaps 0; tests/championship-hunt-tool-names-locale-cases.mjs"
+  },
+  "PL-016": {
+    "talentSheet": "the talent sheet opened from the Journey closes on Escape, gives focus back to the key that opened it, and releases its key listener when it closes and when the Journey is disposed",
+    "saveKey": "the status bar's save mark (已存到本機) has a touch area of at least 44x44 whatever its drawn size (the 30x28 mark reached 38 across); on the ranch under 600px the partner card moves below the floating save key while the key shows, so the card's close key is never under it",
+    "test": "tests/championship-talent-sheet-save-key-cases.mjs"
+  },
+  "PL-018": {
+    "rule": "the Data Arena move preview without the stage's ticker draws on requestAnimationFrame of its own window (was setInterval(draw, 33)) and cancels it on stop; the story VN's pause clears its timer and its abort listener when the player leaves; the VN field's 2.5 s plate fallback is cleared once the plate answers",
+    "kept": "main.js's two app-lifetime intervals (registered once, guarded) and the timers that already clear themselves are left as they are",
+    "test": "tests/championship-presentation-timers-cases.mjs"
+  },
+  "PL-013": {
+    "rule": "a 25-cycle scene loop (ranch -> free battle -> ranch -> hunt -> ranch -> shop -> ranch -> Journey -> ranch) holds DOM nodes, event listeners, intervals and live WebGL contexts flat; the JS heap after forced GC levels off",
+    "harness": "scripts/qa/run-scene-loop-soak.cjs (loopback only, refuses 8732): CDP Performance metrics after two forced GCs, page-side listener, timer, blob and per-context WebGL counters, optional heap snapshot",
+    "finding": "the per-cycle node and listener growth first measured on the hunt leg came from the harness itself (an undisposed Playwright ElementHandle pinned the gate shells as DevTools console handles); with handles disposed every leg is flat"
+  },
+  "PL-019": {
+    "contrast": "Data Arena landscape touch layout: the rival's name row sits on an ink plate (rgba(20,20,31,.68), grown by its shadow so the tag keeps its place and size) with a dark text shadow, so it reads on bright fields such as snow",
+    "docs": ".agents/PROJECT_STATE.md and docs/CURRENT_PRODUCT_STATUS.md brought to 2026-12-08",
+    "deliberate": "the empty-handed hunt without a first-time hint is kept as designed"
+  },
+  "notChanged": "championshipStandaloneSave.js (source-locked), the 64 KB save budget, battle formulas, original gameplay numbers, #cm-title and the opening's visual structure",
+  "tests": [
+    "tests/championship-release-gate-cases.mjs",
+    "tests/championship-local-review-requests-cases.mjs",
+    "tests/championship-active-css-rules-cases.mjs",
+    "tests/championship-hunt-tool-names-locale-cases.mjs",
+    "tests/championship-talent-sheet-save-key-cases.mjs",
+    "tests/championship-presentation-timers-cases.mjs",
+    "tests/championship-public-trademark-guard-cases.mjs (any-form rule)"
+  ]
+}
