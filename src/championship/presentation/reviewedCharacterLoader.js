@@ -325,7 +325,10 @@ export async function loadReviewedResultSub({PIXI,sprite,speciesId,sequenceId,ba
     return (entry?.generalMirror===true)!==(entry?.generalMirrorFrames?.includes(f.assetId)===true)?{...box,left:-box.right,right:-box.left}:box;
   });
   let lastTick=0;
-  return {bounds:{left:Math.min(...boxes.map(b=>b.left)),top:Math.min(...boxes.map(b=>b.top)),right:Math.max(...boxes.map(b=>b.right)),bottom:Math.max(...boxes.map(b=>b.bottom))},
-    sample(nativeResultTicks){const deltaMS=Math.max(0,nativeResultTicks-lastTick)*1000/60;lastTick=nativeResultTicks;return actor.controller.update({deltaMS});},
+  const clipMs=binding.clip.frames.reduce((n,f)=>n+(f.durationMs>0?f.durationMs:0),0);
+  return {ticks:Math.ceil(clipMs*60/1000),loops:binding.clip.loop===true,bounds:{left:Math.min(...boxes.map(b=>b.left)),top:Math.min(...boxes.map(b=>b.top)),right:Math.max(...boxes.map(b=>b.right)),bottom:Math.max(...boxes.map(b=>b.bottom))},
+    // A clock that went back (the podium replaying a victory pose) restarts the clip from its first drawing.
+    sample(nativeResultTicks){if(nativeResultTicks<lastTick){lastTick=0;actor.controller.setAnimation(sequenceId);}
+      const deltaMS=Math.max(0,nativeResultTicks-lastTick)*1000/60;lastTick=nativeResultTicks;return actor.controller.update({deltaMS});},
     dispose:()=>bundle.dispose()};
 }

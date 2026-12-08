@@ -1,6 +1,6 @@
 import {originalMedalArt} from './completedOriginalUi20261007.js';
 import {isLocalBattleEffectPreview} from './battleEffectArt.js';
-import {nativeAnimationCellAt} from './characterAnimationTimeline.js';
+import {nativeAnimationCellAt,battleSequenceTicks} from './characterAnimationTimeline.js';
 import {readHudManifest} from './hudManifestCache.js';
 export const CHARACTER_HUD_ART_ID='art:characters:hud:local-reference:v1';
 export const CHARACTER_HUD_ART_MANIFEST='assets/production/internal-faithful-baseline/character-hud-v1/manifest.json';
@@ -87,6 +87,7 @@ export async function loadRegisteredCharacterHudArt({baseUrl,fetchImpl=globalThi
     getCageThumbnail(definition){return manifest.ranch?.find(c=>c.definition===definition)??null;},
     getBattleCells(speciesId,sequenceId){if(!ready(speciesId))return [];const bank=battle.get(canonical(speciesId)),sequence=bank?.sequences.find(s=>s.id===sequenceId);
       return sequence?[...new Set(sequence.frames.map(f=>f.cell))].map(id=>bank.cells.get(id)):[];},
+    getBattleSequenceTicks(speciesId,sequenceId){if(!ready(speciesId))return null;const sequence=battle.get(canonical(speciesId))?.sequences.find(s=>s.id===sequenceId);return battleSequenceTicks(sequence);},
     getBattleFrame(speciesId,sequenceId,elapsed){if(!ready(speciesId))return null;const bank=battle.get(canonical(speciesId)),sequence=bank?.sequences.find(s=>s.id===sequenceId);
       return bank?.cells.get(nativeAnimationCellAt(sequence,elapsed))??null;}});
 }

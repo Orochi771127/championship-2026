@@ -2580,14 +2580,20 @@ async function mountBattleField() {
       if (typeof recordSessionScreenMounted === "function" && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) {
         recordSessionScreenMounted(CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
       }
-      view.render(observed);
+      // A paint fault must never keep a finished battle from its result: settlement below still runs.
+      try { view.render(observed); } catch (error) { console.warn('BATTLE_VIEW_RENDER_FAULT', error); }
       if (showPersonality) root.dataset.battlePersonality = battlePersonalityReadout(runtime);
       if (observed.outcome.ended && battleSummaryTally?.attemptId === attemptId && !battleSummaryTally.final)
         battleSummaryTally.final = {combatants: observed.combatants.map(c => ({slot: c.slot, present: c.present, speciesId: c.speciesId,
           displayName: c.displayName, team: c.team, down: c.down})), localTeam: runtime.localTeamIndex()};
       if (observed.outcome.ended && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) {
         if(tutorial){app.finishInteractiveTutorialBattle(app.getInteractiveTutorial().checkpoint);return;}
-        const settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId });
+        let settledMatch = null;
+        // The runtime swallows an observer's throw, so a settlement fault is reported here instead of
+        // leaving the field silent; 離開對戰 still leaves the battle.
+        try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId }); }
+        catch (error) { console.error('BATTLE_SETTLE_FAULT', error); }
+        if (settledMatch && !settledMatch.ok) console.warn('BATTLE_SETTLE_REFUSED', settledMatch.reason ?? null);
         // A wave stays on its field: the drops fall where the foes stood (the run itself is already saved).
         if (waveField && settledMatch?.ok && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) { waveSettled = true; waveField.settled(observed); }
         // The settlement (prize, rank, titles) is committed in the session; the
@@ -2944,7 +2950,7 @@ async function mountBattleResult() {
     .finally(()=>hudLoad.stopTimer());
   void Promise.all([stageReady,hudReady]).then(async([stage,art])=>{
     if(disposed)return;
-    const characters=await mountBattleResultCharacters({stage,hudArt:art,participants,won:outcome.winningTeam===0,signal:artLoading.signal,layout:resultLayout});
+    const characters=await mountBattleResultCharacters({stage,hudArt:art,participants,won:outcome.winningTeam===0,signal:artLoading.signal,layout:resultLayout,reducedMotion:prefersReducedMotion()});
     if(disposed)void characters.dispose();else resultCharacters=characters;
   }).catch(error=>{if(!disposed)console.warn('Battle result character reference unavailable',error);});
   return {...resultView,dispose(){

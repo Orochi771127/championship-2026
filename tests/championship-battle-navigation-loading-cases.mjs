@@ -64,7 +64,8 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
     loadViews:async()=>({createBattleFieldView(value){options=value;events.push('field-view');return newView();},
       createBattleResultView(value){options=value;events.push('result-view');if(highlight)value.highlight({});return newView();}}),
     ensurePixiStage:async(_host,signal)=>{const stage=stageLoad?await stageLoad(signal):stageData.stage;signal?.throwIfAborted();return stage;},
-    mountBattleResultCharacters,classifyBattleResultFeedback:()=>highlight?'highlight':null,nativeBattleWinPercent:()=>null,
+    // Owner 2026-12-08: the won podium hops unless the player asked for reduced motion.
+    mountBattleResultCharacters,prefersReducedMotion:()=>false,classifyBattleResultFeedback:()=>highlight?'highlight':null,nativeBattleWinPercent:()=>null,
     // Owner 2026-10-29: the won battle's brag card key; navigation never waits on it.
     battleResultBrag:()=>null,
     // Owner 2026-11-12: the battle warms its fighters' action portraits; the plates' mini portraits draw them.

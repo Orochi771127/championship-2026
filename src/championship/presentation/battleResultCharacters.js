@@ -54,7 +54,27 @@ export function resultHeroAnchor({width,height,slots=[0],layout='native'}){
   const x=present.reduce((sum,[ax])=>sum+ax,0)/present.length,y=present.reduce((sum,[,ay])=>sum+ay,0)/present.length-36;
   return {x:(left+x*scale)/width,y:(top+y*scale)/height};
 }
-export async function mountBattleResultCharacters({stage,hudArt,participants,won,signal=null,layout:arrangement='native'}){
+// Owner 2026-12-08 (「很多角色勝利都不會動，沒有勝利動作動畫」): a victory pose plays once and then held
+// its last drawing, usually before the stage light and the confetti had cleared, so a won podium stood
+// still. On a win each body replays its one-shot pose after this hold; a loss keeps its pose down.
+export const RESULT_VICTORY_REPLAY_HOLD_TICKS=60;
+/** Ticks into the current play of a replaying pose, and the tick that play started on. */
+export function resultReplayClock(elapsed,start,cycle){
+  if(!(cycle>0))return {t:elapsed,start};
+  return elapsed-start>=cycle?{t:0,start:elapsed}:{t:elapsed-start,start};
+}
+// Every reviewed victory pose is two drawings under one second (a short wind-up, then the pose), so a
+// replay alone reads as a flicker. Winners also hop on each play: crouch, rise, land and settle, one
+// body after another, the feet staying on the stage. A loss and reduced motion keep still.
+export const RESULT_VICTORY_HOP_TICKS=34,RESULT_VICTORY_HOP_CYCLE_TICKS=108,RESULT_VICTORY_HOP_STAGGER_TICKS=14,RESULT_VICTORY_HOP_HEIGHT=12;
+/** Lift (0..1 of the hop height) and squash of a winner `t` ticks into its hop; still outside the hop. */
+export function resultVictoryHop(t){
+  if(!(t>=0)||t>=RESULT_VICTORY_HOP_TICKS)return {lift:0,sx:1,sy:1};
+  if(t<6){const k=Math.sin(Math.PI/2*t/6);return {lift:0,sx:1+0.08*k,sy:1-0.1*k};}
+  if(t<24){const u=(t-6)/18,s=0.06*Math.abs(Math.cos(Math.PI*u));return {lift:Math.sin(Math.PI*u),sx:1-s/2,sy:1+s};}
+  const k=Math.sin(Math.PI*(t-24)/(RESULT_VICTORY_HOP_TICKS-24));return {lift:0,sx:1+0.09*k,sy:1-0.11*k};
+}
+export async function mountBattleResultCharacters({stage,hudArt,participants,won,signal=null,layout:arrangement='native',reducedMotion=false}){
   signal?.throwIfAborted();
   const controller=new AbortController(),loadSignal=controller.signal;
   const PIXI=createPixiAssetScope(stage.PIXI,globalThis.location?.href,{signal:loadSignal});
@@ -121,32 +141,43 @@ export async function mountBattleResultCharacters({stage,hudArt,participants,won
         shadow.ellipse(0,0,footWidth*0.32,footWidth*0.075).fill({color:0x0a0618,alpha:0.34});
         shadow.label='result contact shadow';scene.addChildAt(shadow,0);
       }
-      const sprite=new stage.PIXI.Sprite();scene.addChild(sprite);actors.push({sprite,shadow,speciesId:p.speciesId,anchor:anchors[i],sequence:seq,cells});}
+      const sprite=new stage.PIXI.Sprite();scene.addChild(sprite);
+      const length=won?hudArt?.getBattleSequenceTicks?.(p.speciesId,seq):null;
+      const lead=actors.length*RESULT_VICTORY_HOP_STAGGER_TICKS;
+      actors.push({sprite,shadow,speciesId:p.speciesId,anchor:anchors[i],sequence:seq,cells,start:won?lead:0,lead,hop:won&&!reducedMotion,
+        base:[0,0],cycle:length&&!length.loops?length.ticks+RESULT_VICTORY_REPLAY_HOLD_TICKS:0});}
     const {loadReviewedResultSub}=actors.length?await import('./reviewedCharacterLoader.js'):{loadReviewedResultSub:null};
     await wait(Promise.all(actors.map(async actor=>{
       const bundle=await loadReviewedResultSub({PIXI,sprite:actor.sprite,speciesId:actor.speciesId,sequenceId:actor.sequence,signal:loadSignal});
       if(!bundle)return;
       if(disposed){await bundle.dispose();return;}
       actor.reviewed=bundle;reviewedBundles.add(bundle);
+      actor.cycle=won&&bundle.ticks>0&&!bundle.loops?bundle.ticks+RESULT_VICTORY_REPLAY_HOLD_TICKS:0;actor.start=won?actor.lead:0;
       const box={left:actor.anchor[0]+bundle.bounds.left,top:actor.anchor[1]+bundle.bounds.top,right:actor.anchor[0]+bundle.bounds.right,bottom:actor.anchor[1]+bundle.bounds.bottom};
       bounds=bounds?{left:Math.min(bounds.left,box.left),top:Math.min(bounds.top,box.top),right:Math.max(bounds.right,box.right),bottom:Math.max(bounds.bottom,box.bottom)}:box;
     })));
   }catch(error){dispose();throw error;}
   function apply(){for(const actor of actors){
-    if(actor.reviewed){const frame=actor.reviewed.sample(elapsed);if(frame?.geometry){actor.sprite.scale.set(frameScale/frame.geometry.scale);continue;}}
+    // A later body waits its turn on its first drawing; a looping pose keeps its own clock and only hops.
+    const clock=resultReplayClock(elapsed,actor.start,actor.cycle);actor.start=clock.start;const t=Math.max(0,clock.t);
+    const hopAt=!actor.hop||elapsed<actor.lead?-1:actor.cycle>0?clock.t:(elapsed-actor.lead)%RESULT_VICTORY_HOP_CYCLE_TICKS;
+    const hop=resultVictoryHop(hopAt);
+    actor.sprite.position.set(actor.base[0],actor.base[1]-hop.lift*RESULT_VICTORY_HOP_HEIGHT*frameScale);
+    actor.shadow?.scale.set(frameScale*(1-0.35*hop.lift),frameScale*(1-0.35*hop.lift));
+    if(actor.reviewed){const frame=actor.reviewed.sample(t);if(frame?.geometry){const g=frameScale/frame.geometry.scale;actor.sprite.scale.set(g*hop.sx,g*hop.sy);continue;}}
     // Owner 2026-11-11 (「結算畫面看不到角色」): the HUD's getBattleFrame hands back the partner's
     // illustration where one exists (the card portrait, 2026-10-30). It has no foot origin and was never
     // loaded here, so on the public build one such partner threw and emptied the whole podium. The
     // podium asks for the animation cell itself and, failing that, stands the body on a loaded cell.
-    const live=hudArt.getBattleCell?hudArt.getBattleCell(actor.speciesId,actor.sequence,elapsed):hudArt.getBattleFrame(actor.speciesId,actor.sequence,elapsed);
+    const live=hudArt.getBattleCell?hudArt.getBattleCell(actor.speciesId,actor.sequence,t):hudArt.getBattleFrame(actor.speciesId,actor.sequence,t);
     const cell=live?.origin&&loaded.has(live.src)?live:actor.cells.find(c=>c?.origin&&loaded.has(c.src));if(!cell)continue;
     const texture=loaded.get(cell.src);actor.sprite.texture=texture;
     actor.sprite.anchor.set(cell.origin[0]/cell.width,cell.origin[1]/cell.height);
     // Use logical cell size for both HD and legacy 1x textures.
-    actor.sprite.scale.set(frameScale*cell.width/texture.orig.width,frameScale*cell.height/texture.orig.height);}}
+    actor.sprite.scale.set(hop.sx*frameScale*cell.width/texture.orig.width,hop.sy*frameScale*cell.height/texture.orig.height);}}
   function layout(){const {scale,left,top}=resultFrameLayout(stage.app.screen.width,stage.app.screen.height,bounds,{centre:arrangement==='podium'});frameScale=scale;
-    for(const actor of actors){actor.sprite.position.set(left+actor.anchor[0]*scale,top+actor.anchor[1]*scale);
-      actor.shadow?.position.set(left+actor.anchor[0]*scale,top+(actor.anchor[1]-1)*scale);actor.shadow?.scale.set(scale);}
+    for(const actor of actors){actor.base=[left+actor.anchor[0]*scale,top+actor.anchor[1]*scale];
+      actor.shadow?.position.set(left+actor.anchor[0]*scale,top+(actor.anchor[1]-1)*scale);}
     apply();}
   function update(ticker){if(disposed)return;
     if(globalThis.document?.hidden){accumulator=0;return;}

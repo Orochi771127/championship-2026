@@ -10,9 +10,10 @@ import {paintStarHealth} from '../starBattleLook.js';
 //   contact point the native impact spark, else the projectile's last position;
 //   ground        the native ground y under that point (height removed), or a
 //                 fighter's stand point.
-// Dust, shock rings, debris (which falls and bounces on that ground) and short
-// scorch marks live on the arena; nothing glows on a body except the brief hit
-// flash. The existing effect art keeps drawing the moves themselves.
+// Dust, shock rings and debris (which falls and bounces on that ground) live on
+// the arena; nothing glows on a body except the brief hit flash. No plain dark
+// oval is left on the floor: away from a body it read as a stray shadow (Owner
+// 2026-12-08: 「招式釋放的時候會有不明的陰影」). The existing effect art keeps drawing the moves themselves.
 //
 // The layer reads the published battle view and the tracker's events only. It
 // owns no clock (the scene hands it the one Pixi ticker's elapsed time) and
@@ -164,15 +165,7 @@ function createTextures(PIXI) {
     // Debris: three small irregular chunks, lit from above.
     debris: [[0, 0, 3, 3], [0, 1, 4, 2], [1, 0, 2, 3]].map(([x, y, w, h]) => pixel(4, 3, ctx => {
       ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x, y + h - 1, w, 1);
-    })),
-    // Scorch: a dark oval with a faint warm rim, stepped like the rest.
-    scorch: linear(96, 40, ctx => {
-      ctx.translate(48, 20); ctx.scale(1, 0.4);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 48);
-      g.addColorStop(0, 'rgba(14,9,7,0.78)'); g.addColorStop(0.5, 'rgba(26,16,12,0.5)');
-      g.addColorStop(0.82, 'rgba(140,80,40,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 48, 0, TAU); ctx.fill();
-    })
+    }))
   };
 }
 
@@ -230,14 +223,13 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   const cap = BATTLE_FX_PARTICLE_CAP[quality] ?? BATTLE_FX_PARTICLE_CAP.balanced;
   const rich = quality !== 'saver';
 
-  const scorchLayer = new PIXI.Container({label: 'battle fx scorch'});
   const groundGfx = new PIXI.Graphics(); groundGfx.label = 'battle fx ground shock rings';
   const ghostLayer = new PIXI.Container({label: 'battle fx dash afterimages'});
   const hyperBack = new PIXI.Graphics(); hyperBack.label = 'battle fx hyper ring (behind)'; hyperBack.blendMode = 'add';
   const stasisBack = new PIXI.Graphics(); stasisBack.label = 'battle fx stasis rings';
   // Refinement pass 8: the hyper aura as a baked pixelfx rune circle (colour + light), behind the caster.
   const hyperBaked = new PIXI.Container(); hyperBaked.label = 'battle fx hyper aura (baked)';
-  worldBack.addChild(scorchLayer, groundGfx, hyperBack, hyperBaked, ghostLayer);
+  worldBack.addChild(groundGfx, hyperBack, hyperBaked, ghostLayer);
   // The stasis rings lie on the ground, under the hyper aura.
   if (typeof worldBack.addChildAt === 'function' && typeof worldBack.getChildIndex === 'function') worldBack.addChildAt(stasisBack, worldBack.getChildIndex(hyperBack));
   else worldBack.addChild(stasisBack);
@@ -333,7 +325,6 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   const particles = [], particlePool = [];
   const flashes = [], flashPool = [];
   const ghosts = [], ghostPool = [];
-  const scorches = [];
   const rings = [];
   const words = [];
   const tracked = new Map(); // live effect actor id -> its look and recent path
@@ -387,15 +378,6 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   function spawnRing({x, groundY, radius, tint, life = 340, width = 2.5, alpha = 0.95, delay = 0, implode = false}) {
     if (piecesBaked()) return;
     rings.push({x, y: groundY, radius, tint, life, age: -delay, width, alpha, implode});
-  }
-  /** A short-lived scorch on the ground. */
-  function spawnScorch({x, groundY, size, life = 2600}) {
-    if (scorches.length >= 12) { const old = scorches.shift(); old.sprite.destroy(); }
-    const sprite = new PIXI.Sprite(textures.scorch);
-    sprite.anchor.set(0.5); sprite.position.set(x, groundY); sprite.scale.set(clamp(size, 18, 64) / 96);
-    sprite.rotation = (random() - 0.5) * 0.15;
-    scorchLayer.addChild(sprite);
-    scorches.push({sprite, age: 0, life});
   }
   /** Dust on the ground: puffs that spread low and rise a little. */
   function dust({x, groundY, count, spread = 10, tint = DUST, life = 650, scale = 1, push = 0}) {
@@ -672,10 +654,8 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       if (near) {
         spawnRing({x: end.x, groundY: end.groundY, radius: 16, tint: end.palette.main, life: 300});
         dust({x: end.x, groundY: end.groundY, count: rich ? 4 : 2, spread: 8});
-        if (end.form === 'area' || end.tier === 'ultimate') {
+        if (end.form === 'area' || end.tier === 'ultimate')
           debris({x: end.x, y: end.groundY, groundY: end.groundY, count: rich ? 8 : 4, palette: end.palette, power: 0.8});
-          spawnScorch({x: end.x, groundY: end.groundY, size: 34});
-        }
       }
     }
     endings = [];
@@ -747,7 +727,6 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
             center: foe ? {x: (info.x + foe.x) / 2, y: (info.groundY + foe.groundY) / 2 - info.height * 0.4} : {x: info.x, y: info.groundY}});
           if (vfx?.weather) cue({type: 'WEATHER', system: vfx.weather, slot: event.slot, x: info.x, y: info.groundY, element: vfx.element});
           spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.3, tint: palette.core, life: 560, delay: 140});
-          spawnScorch({x: info.x, groundY: info.groundY, size: info.width * 0.9, life: 2200});
           debris({x: info.x, y: info.groundY, groundY: info.groundY, count: rich ? 6 : 3, palette, power: 0.6});
           dim = juicy ? {focus: new Set([event.slot]), age: 0, life: BATTLE_FX_JUICY.dimMs, strength: BATTLE_FX_JUICY.dimStrength}
             : {focus: new Set([event.slot]), age: 0, life: 1150, strength: 0.45};
@@ -869,7 +848,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (!hasOwnContact) spawnFlash({x: hit.x, y: hit.y, tint: palette.core, size: tier === 'heavy' ? 46 : 30, life: tier === 'heavy' ? 170 : 120});
         if (!motes) sparks({x: hit.x, y: hit.y, count: tier === 'heavy' ? (rich ? 22 : 10) : tier === 'medium' ? (rich ? 12 : 6) : 6, palette,
           speed: tier === 'heavy' ? 210 : 150, groundY: hit.groundY, scale: tier === 'heavy' ? 1.2 : 1});
-        // On the ground beneath it: the shock ring, dust and, for heavy hits, debris and scorch.
+        // On the ground beneath it: the shock ring, dust and, for heavy hits, debris.
         if (tier !== 'light') {
           spawnRing({x: hit.x, groundY: hit.groundY, radius: target.width * (tier === 'heavy' ? 1.4 : 0.9), tint: palette.main, life: 360});
           dust({x: hit.x, groundY: hit.groundY, count: tier === 'heavy' ? (rich ? 7 : 4) : (rich ? 3 : 2), spread: target.width * 0.5, push: fx.knockDir});
@@ -878,7 +857,6 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (tier === 'heavy') {
           spawnRing({x: hit.x, groundY: hit.groundY, radius: target.width * 0.8, tint: palette.core, life: 280, delay: 60});
           debris({x: hit.x, y: hit.groundY, groundY: hit.groundY, count: rich ? 10 : 5, palette});
-          if (!vfx) spawnScorch({x: hit.x, groundY: hit.groundY, size: target.width * 1.1});
           director?.impact(choreo?.shake ?? 'heavy', fx.knockDir);
           { const s = toScreen(ctx, hit.x, hit.y); hitFeel?.shock(s.x, s.y, {reach: target.width * (ctx.camera?.zoom ?? 1) * 1.8}); }
           // A signature hit pushes the lens toward the contact (1.12x, 300 ms).
@@ -948,14 +926,13 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const info = slot(event.slot);
         if (!info) continue;
         impactAudio?.playKo?.({ pan: info.team === ctx.localTeam ? -0.22 : 0.22 });
-        // The fall: a dust burst, two rings, debris and scorch where it lands.
+        // The fall: a dust burst, two rings and debris where it lands.
         dust({x: info.x, groundY: info.groundY, count: rich ? 10 : 5, spread: info.width * 0.7, scale: 1.3, life: 900});
         if (piecesBaked()) setPieces.play('prop-dust', {x: info.x, y: info.groundY, groundY: info.groundY, palette: BATTLE_FX_PALETTES.earth,
           size: info.width, unit: lastCtx?.nativeScale ?? 1, scale: 1.3});
         spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.8, tint: 0xffffff, life: 520});
         spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.1, tint: BATTLE_FX_PALETTES.light.edge, life: 420, delay: 90});
         debris({x: info.x, y: info.groundY, groundY: info.groundY, count: rich ? 12 : 6, palette: BATTLE_FX_PALETTES.earth, power: 1.1});
-        spawnScorch({x: info.x, groundY: info.groundY, size: info.width * 1.4, life: 3200});
         // Hold on the knockout, then pull back out to the remaining fighters.
         ctx.camera?.director?.sequence([{slots: [event.slot], durationMs: 900, boost: 0.26, includeDown: true}, {slots: null, durationMs: 700, boost: -0.08}]);
         ctx.camera?.director?.shake(0.45);
@@ -1139,12 +1116,6 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     // Team rings at each fighter's feet were removed (Owner 2026-11-09: 「就不能給他們個影子就好了嗎？」): each fighter
     // stands on its own ground shadow only (battleGroundShadows), and the cards above and below say which side it is.
     drawHyperWrap(view, ctx, realMs);
-    for (let i = scorches.length - 1; i >= 0; i--) {
-      const s = scorches[i];
-      s.age += dtMs;
-      if (s.age >= s.life) { s.sprite.destroy(); scorches.splice(i, 1); continue; }
-      s.sprite.alpha = s.age > s.life - 1200 ? (s.life - s.age) / 1200 : Math.min(1, s.age / 60);
-    }
     for (const fx of actorFx.values()) {
       fx.flash = Math.max(0, fx.flash - dtMs / 120);
       fx.squash = Math.max(0, fx.squash - dtMs / 180);
@@ -1363,7 +1334,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       return slot !== null && dim.focus.has(slot) ? 1 : 1 - dim.strength * envelope;
     },
     getDiagnostics: () => Object.freeze({particles: particles.length, peakParticles: peak, created, cap, flashes: flashes.length,
-      rings: rings.length, scorches: scorches.length, words: words.length, ghosts: ghosts.length, tracked: tracked.size, eventsHandled,
+      rings: rings.length, words: words.length, ghosts: ghosts.length, tracked: tracked.size, eventsHandled,
       stasis: {level: Math.round(stasis.level * 100) / 100, kind: stasis.kind, slots: [...stasis.slots]},
       hitAnchors: {...anchors}, callout: callout ? {tier: callout.tier, age: callout.age} : null, banner: banner ? banner.node.text : null, dim: Boolean(dim),
       dimStrength: dim?.strength ?? null, juicy, hyperWrap: hyper ? {slot: hyper.slot, age: Math.round(hyper.age)} : null, quartet: {...quartet, numbersLive: numbers.length, capsulesLive: capsules.length, hitStop: Boolean(hitStop)},
@@ -1372,7 +1343,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     /** Bounded 3D cues since the last call (buff, critical, signature weather), oldest first. */
     consumeCues: () => cues.splice(0),
     dispose() {
-      for (const node of [stasisBack, stasisFront, stasisEdge, scorchLayer, groundGfx, hyperBack, ghostLayer, hyperFront, trailGfx, particleLayer, flashLayer, speedGfx, barGfx, wordLayer, numberLayer, calloutLayer, flashGfx]) {
+      for (const node of [stasisBack, stasisFront, stasisEdge, groundGfx, hyperBack, ghostLayer, hyperFront, trailGfx, particleLayer, flashLayer, speedGfx, barGfx, wordLayer, numberLayer, calloutLayer, flashGfx]) {
         node.parent?.removeChild(node);
         node.destroy({children: true});
       }
@@ -1391,8 +1362,8 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       }
       cues.length = 0;
       for (const sprite of [...particlePool, ...flashPool, ...ghostPool]) if (!sprite.destroyed) sprite.destroy();
-      for (const texture of [textures.flash, textures.dust, textures.spark, textures.dot, textures.scorch, ...textures.debris]) texture.destroy(true);
-      particles.length = flashes.length = ghosts.length = scorches.length = rings.length = words.length = 0;
+      for (const texture of [textures.flash, textures.dust, textures.spark, textures.dot, ...textures.debris]) texture.destroy(true);
+      particles.length = flashes.length = ghosts.length = rings.length = words.length = 0;
       tracked.clear(); actorFx.clear(); bars.clear(); seenImpacts.clear();
     }
   });

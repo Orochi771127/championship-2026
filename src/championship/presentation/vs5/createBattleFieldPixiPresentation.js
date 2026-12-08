@@ -872,6 +872,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     const view = source.getView(), flow = view.nativeLifecycle?.normalFlow?.slots ?? [];
     const reactions = view.nativeLifecycle?.reactions?.combatants ?? [];
     return {clock: view.clock?.frames ?? null, animationFrame: view.animationFrame ?? null, ended: !!view.outcome?.ended,
+      timing: view.nativeLifecycle?.timing ? {pause: view.nativeLifecycle.timing.pause, slowdown: view.nativeLifecycle.timing.slowdown} : null,
+      prelude: view.specialPrelude ? 1 : 0, opening: view.opening?.phase ?? null,
       slots: view.combatants.map((c, i) => c?.present ? {slot: i, team: c.team, speciesId: c.speciesId, name: c.displayName,
         hp: c.hp.current, sp: c.resource.current, cooldown: c.cooldown, status: c.status.code, down: c.down, engaged: c.engaged,
         state: flow[i]?.state ?? null, target: flow[i]?.targetSlot ?? null, point: flow[i]?.point ?? null,
