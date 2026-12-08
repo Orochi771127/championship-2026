@@ -951,7 +951,7 @@ export function createBattleRuntime(options = {}) {
         const view = source.getView();
         try { tacticTap?.observe(view); } catch { /* the record never stops a battle */ }
         for (const observer of [...observers]) {
-          try { observer(view); } catch { /* a failing observer must not stop a battle */ }
+          try { observer(view); } catch (error) { /* a failing observer must not stop a battle */ console.warn('BATTLE_OBSERVER_FAULT', String(error?.stack ?? error).slice(0, 900)); }
         }
       });
       return source;

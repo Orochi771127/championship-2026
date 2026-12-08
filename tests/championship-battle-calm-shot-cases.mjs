@@ -23,7 +23,8 @@ import {BATTLE_FX_FRAMING_HOLD_MS, BATTLE_FX_IMPACT_GAP_MS, BATTLE_FX_INSET_RELE
 import {createBattleHitFeel} from '../src/championship/presentation/battleFx/battleHitFeel.js';
 import {BATTLE_PRELUDE_ZOOM_SHARE, battleFocusViewport} from '../src/championship/presentation/battleFocusViewport.js';
 import {BATTLE_AI_POSE_ABORTS, stepBattleAiLaunchPose} from '../src/championship/battle/battleAiAdaptation.js';
-import {mountBattleResultCharacters} from '../src/championship/presentation/battleResultCharacters.js';
+import {mountBattleResultCharacters,resultReplayClock,resultVictoryHop,RESULT_VICTORY_HOP_TICKS,RESULT_VICTORY_REPLAY_HOLD_TICKS} from '../src/championship/presentation/battleResultCharacters.js';
+import {battleSequenceTicks,nativeAnimationCellAt} from '../src/championship/presentation/characterAnimationTimeline.js';
 import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
 import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
@@ -380,4 +381,33 @@ test('whole-screen light is held back when signature moves and knockouts follow 
   assert.match(layer, /elapsed - lastStrongFlashAt >= BATTLE_FX_COMFORT\.flashGapMs \? 0\.45 : 0\.12/, 'a second knockout only flickers');
   assert.match(layer, /n\.node\.position\.set\(clamp\(n\.x, halfW, Math\.max\(halfW, viewport\.width - halfW\)\)/, 'numbers keep their whole width on screen');
   assert.match(layer, /\(ctx\.insets\?\.top \?\? 0\) \+ halfH/, 'and stay off the card rows');
+});
+
+test('a won podium replays a one-shot victory pose after a short hold; a looping pose is left alone', () => {
+  const pose = {playbackMode: 1, loopStartFrame: 0, frames: [{cell: 'a', ticks: 10}, {cell: 'b', ticks: 20}, {cell: 'c', ticks: 30}]};
+  assert.deepEqual({...battleSequenceTicks(pose)}, {ticks: 60, loops: false});
+  assert.equal(battleSequenceTicks({...pose, playbackMode: 2}).loops, true);
+  assert.equal(battleSequenceTicks({frames: []}), null);
+  const cycle = 60 + RESULT_VICTORY_REPLAY_HOLD_TICKS;
+  let start = 0; const cells = [];
+  for (let elapsed = 0; elapsed < cycle * 2 + 15; elapsed++) {
+    const clock = resultReplayClock(elapsed, start, cycle); start = clock.start;
+    cells.push(nativeAnimationCellAt(pose, clock.t));
+  }
+  assert.equal(cells[5], 'a'); assert.equal(cells[cycle - 1], 'c', 'holds the last drawing');
+  assert.equal(cells[cycle], 'a', 'then plays again'); assert.equal(cells[cycle * 2 + 12], 'b');
+  assert.deepEqual(resultReplayClock(500, 0, 0), {t: 500, start: 0}, 'no cycle: the native clock as before');
+});
+
+test('a winner hops on each victory play: crouch, rise, land, then stands still on its feet', () => {
+  const still = {lift: 0, sx: 1, sy: 1};
+  assert.deepEqual(resultVictoryHop(-1), still, 'waiting its turn');
+  assert.deepEqual(resultVictoryHop(RESULT_VICTORY_HOP_TICKS), still, 'still after the hop');
+  const crouch = resultVictoryHop(5); assert.equal(crouch.lift, 0); assert.ok(crouch.sy < 0.95 && crouch.sx > 1.05, 'crouches before take-off');
+  const top = resultVictoryHop(15); assert.ok(top.lift > 0.99, 'reaches the full height mid-air');
+  const land = resultVictoryHop(29); assert.equal(land.lift, 0); assert.ok(land.sy < 0.95, 'squashes on landing');
+  for (let t = 0; t < RESULT_VICTORY_HOP_TICKS; t++) {
+    const hop = resultVictoryHop(t);
+    assert.ok(hop.lift >= 0 && hop.lift <= 1 && hop.sx > 0.9 && hop.sx < 1.1 && hop.sy > 0.85 && hop.sy < 1.1, `tick ${t} stays in range`);
+  }
 });

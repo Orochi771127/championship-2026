@@ -60,6 +60,19 @@ function normalizeAttempt(value) {
   return { ...context(value), expectedRounds: integer(value.expectedRounds, "BATTLE_EXPECTED_ROUNDS", 1, MAX_ROUNDS) };
 }
 
+// A won payout may be raised by Tri-core resonance or a tamer keystone: settleBattleAttempt pays
+// trunc(base x percent / 100) for a whole percent of 100..200. The receipt keeps the raised amount,
+// so its check accepts exactly those amounts. Checking against the base alone refused every raised
+// win, and the refusal left the finished battle on its field (Owner 2026-12-08: 「打到一半就不動」).
+const BATTLE_REWARD_PERCENT_MIN = 100, BATTLE_REWARD_PERCENT_MAX = 200;
+function receiptRewardMatches(reward, rewardBits) {
+  if (rewardBits === reward.pending) return true;
+  if (!reward.won || !(reward.pending > 0)) return false;
+  for (let percent = BATTLE_REWARD_PERCENT_MIN; percent <= BATTLE_REWARD_PERCENT_MAX; percent++)
+    if (Math.trunc(reward.pending * percent / 100) === rewardBits) return true;
+  return false;
+}
+
 function normalizeReceipt(value) {
   keys(value, RECEIPT_KEYS, "BATTLE_RECEIPT");
   integer(value.sequence, "BATTLE_RECEIPT_SEQUENCE", 1, Number.MAX_SAFE_INTEGER - 1);
@@ -74,8 +87,8 @@ function normalizeReceipt(value) {
     if (value.outcome !== "ABANDONED" || value.won || rewardBits !== 0 || credited !== 0 || value.clamped) fail("INVALID_BATTLE_ABANDONMENT");
   } else {
     const reward = resolveBattleReward({ ...normalized, outcomeEntries: [value.won ? 1 : 0] });
-    const credit = creditBattleReward({ wallet: walletAfter - credited, pending: reward.pending });
-    if (reward.pending !== rewardBits || reward.outcome !== value.outcome
+    const credit = creditBattleReward({ wallet: walletAfter - credited, pending: rewardBits });
+    if (!receiptRewardMatches(reward, rewardBits) || reward.outcome !== value.outcome
         || credit.credited !== credited || credit.wallet !== walletAfter || credit.clamped !== value.clamped) fail("INVALID_BATTLE_RECEIPT_REWARD");
   }
   return { ...normalized, status: value.status, outcome: value.outcome, won: value.won, rewardBits, credited, walletAfter, clamped: value.clamped };
@@ -147,7 +160,7 @@ export function settleBattleAttempt(value, result, wallet) {
   walletValue(wallet);
   keys(result, ["attemptId", "outcomeEntries", "rewardPercent"], "BATTLE_SETTLEMENT");
   // Tri-core resonance (OWNER_APPROVED_ADAPTATION 2026-10-29) may raise a won payout by up to 100%.
-  const rewardPercent = result.rewardPercent === undefined ? 100 : integer(result.rewardPercent, "BATTLE_REWARD_PERCENT", 100, 200);
+  const rewardPercent = result.rewardPercent === undefined ? 100 : integer(result.rewardPercent, "BATTLE_REWARD_PERCENT", BATTLE_REWARD_PERCENT_MIN, BATTLE_REWARD_PERCENT_MAX);
   const previous = activeFor(state, result.attemptId, wallet);
   if (previous) return previous;
   if (!Array.isArray(result.outcomeEntries) || result.outcomeEntries.length !== state.active.expectedRounds) {

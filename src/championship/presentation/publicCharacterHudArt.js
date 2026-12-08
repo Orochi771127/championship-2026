@@ -1,7 +1,7 @@
 import {publicHudCharacterConfig as publicCharacterConfig} from './publicCharacterCatalog.js';
 import {originalMedalArt} from './completedOriginalUi20261007.js';
 import {originalCageLocationArt} from './originalCageLocationArt.js';
-import {nativeAnimationCellAt} from './characterAnimationTimeline.js';
+import {nativeAnimationCellAt,battleSequenceTicks} from './characterAnimationTimeline.js';
 import {readPublicHudManifest} from './publicHudManifestCache.js';
 import {characterAssetUrl,characterAssetSrc} from './characterAssetDelivery.js';
 
@@ -37,5 +37,7 @@ export async function loadPublicCharacterHudArt({baseUrl,fetchImpl=globalThis.fe
   getBattleCells(id,sequenceId){const bank=get(id)?.battle,sequence=bank?.sequences.find(s=>s.id===sequenceId);return sequence?[...new Set(sequence.frames.map(f=>f.cell))].map(cell=>bank.cells.get(cell)):[];},
   getBattleFrame(id,sequenceId,elapsed){const bank=get(id)?.battle,sequence=bank?.sequences.find(s=>s.id===sequenceId);return bank?.cells.get(nativeAnimationCellAt(sequence,elapsed))??null;},
   // The animation cell itself (foot origin, logical size), never the illustration: for a body drawn on a stage.
+  /** Length of a battle sequence in native ticks, and whether it loops by itself (playback mode 2). */
+  getBattleSequenceTicks(id,sequenceId){const sequence=get(id)?.battle?.sequences.find(s=>s.id===sequenceId);return battleSequenceTicks(sequence);},
   getBattleCell(id,sequenceId,elapsed){const bank=get(id)?.battle,sequence=bank?.sequences.find(s=>s.id===sequenceId);return bank?.cells.get(nativeAnimationCellAt(sequence,elapsed))??null;}});
 }

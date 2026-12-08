@@ -33,6 +33,23 @@ function frameObject(object) {
   object.position.sub(center);
 }
 
+/**
+ * Placement of a signature move's weather plane over the whole overlay (Owner 2026-12-08:
+ * 「招式釋放的時候會有不明的陰影」). Each weather model is one flat 256 x 192 plane with its origin at
+ * the top-left corner. Hung by that corner on the arena centre and sized to the arena's width, it
+ * covered only the part of the field right of and below the centre, and its straight edges read as
+ * a shadow on the rest; on a tall phone screen it could not reach the top or the bottom at all. It
+ * now covers the viewport: centred on it and scaled until both sides reach past the edges.
+ * `viewport` is the overlay size in px (orthographic camera centred on 0,0); `box` the plane's
+ * size and centre in its own units. Returns the container's uniform scale and position.
+ */
+export function battleWeatherCover(viewport, box, bleed = 1.06) {
+  const width = Math.max(1, viewport?.width ?? 0), height = Math.max(1, viewport?.height ?? 0);
+  const sx = Math.max(0.001, box?.size?.x ?? 0), sy = Math.max(0.001, box?.size?.y ?? 0);
+  const scale = Math.max(width / sx, height / sy) * bleed;
+  return {scale, x: -(box?.center?.x ?? 0) * scale, y: -(box?.center?.y ?? 0) * scale};
+}
+
 export async function mountBattleVfxThreeOverlay({
   host,
   stage,
@@ -138,7 +155,7 @@ export async function mountBattleVfxThreeOverlay({
     let entry = cueSystems.get(systemId);
     if (entry) return entry;
     const weather = systemId.startsWith('common-');
-    entry = {fx: null, container: new THREE.Group(), until: 0, age: 0, loop: weather, span: 1, ready: false, point: null, weather};
+    entry = {fx: null, container: new THREE.Group(), until: 0, age: 0, loop: weather, span: 1, box: null, ready: false, point: null, weather};
     entry.container.visible = false;
     scene.add(entry.container);
     cueSystems.set(systemId, entry);
@@ -154,8 +171,9 @@ export async function mountBattleVfxThreeOverlay({
         }
       });
       entry.container.add(fx.object3d);
-      const box = new THREE.Box3().setFromObject(fx.object3d), size = box.getSize(new THREE.Vector3());
+      const box = new THREE.Box3().setFromObject(fx.object3d), size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
       entry.span = Math.max(size.x, size.y, 0.001);
+      entry.box = {size: {x: size.x, y: size.y}, center: {x: centre.x, y: centre.y}};
       entry.ready = true;
     }).catch(error => { entry.failed = String(error?.message ?? error); });
     return entry;
@@ -254,10 +272,10 @@ export async function mountBattleVfxThreeOverlay({
         visibleImpacts++;
         entry.fx.update(effectiveDeltaMS);
         if (entry.weather) {
-          // Weather covers the field: centred on the arena, sized to its width.
-          const cx = field.artRect.x + field.artRect.width / 2, cy = field.artRect.y + field.artRect.height * 0.45;
-          entry.container.position.set(cx * field.zoom + field.x - field.width / 2, field.height / 2 - (cy * field.zoom + field.y), 2);
-          entry.container.scale.setScalar(field.artRect.width * field.zoom * 1.15 / entry.span);
+          // Weather covers the whole view, edge to edge (battleWeatherCover): no edge of its plane is ever on screen.
+          const cover = battleWeatherCover(field, entry.box);
+          entry.container.position.set(cover.x, cover.y, 2);
+          entry.container.scale.setScalar(cover.scale);
         } else {
           entry.container.position.set(entry.point.x * field.zoom + field.x - field.width / 2, field.height / 2 - (entry.point.y * field.zoom + field.y), 2);
           entry.container.scale.setScalar(field.nativeScale * field.zoom);

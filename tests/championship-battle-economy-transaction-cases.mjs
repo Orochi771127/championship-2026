@@ -134,3 +134,27 @@ test("malformed contexts, flags and sequence gaps are rejected without mutation"
   assert.throws(() => finish(entry, [2]), /INVALID_BATTLE_OUTCOME_FLAG/);
   assert.equal(settleBattleAttempt(entry.state, { attemptId: "battle:2", outcomeEntries: [1] }, 0).ok, false);
 });
+
+test("a win raised by Tri-core resonance or a keystone settles, saves and reloads (Owner 2026-12-08: battles stuck on the field)", () => {
+  for (const percent of [101, 115, 125, 137, 200]) {
+    const entry = enter(undefined, 150, { payout: 7003 });
+    const result = settleBattleAttempt(entry.state, { attemptId: entry.attempt.attemptId, outcomeEntries: [1], rewardPercent: percent }, entry.wallet);
+    assert.equal(result.ok, true, `settles at ${percent} %`);
+    const raised = Math.trunc(7003 * percent / 100);
+    assert.equal(result.receipt.rewardBits, raised);
+    assert.equal(result.receipt.credited, raised);
+    assert.equal(result.wallet, raised);
+    // The saved state carries the raised receipt and must load again.
+    assert.deepEqual(normalizeBattleEconomyState(JSON.parse(JSON.stringify(result.state))).lastReceipt, result.receipt);
+  }
+  const lost = settleBattleAttempt(enter().state, { attemptId: "battle:1", outcomeEntries: [0], rewardPercent: 125 }, 0);
+  assert.equal(lost.ok, true);
+  assert.equal(lost.receipt.rewardBits, 0);
+});
+
+test("a receipt whose payout no whole 100-200 % raise explains is still refused", () => {
+  const result = finish(enter());
+  const forged = rewardBits => ({ ...result.state, lastReceipt: { ...result.state.lastReceipt, rewardBits, credited: rewardBits, walletAfter: rewardBits } });
+  for (const rewardBits of [6999, 14001, 20000]) assert.throws(() => normalizeBattleEconomyState(forged(rewardBits)), /INVALID_BATTLE_RECEIPT_REWARD/);
+  assert.equal(normalizeBattleEconomyState(forged(8050)).lastReceipt.rewardBits, 8050, "115 % of 7000");
+});

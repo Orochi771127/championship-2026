@@ -12,6 +12,7 @@ import {BATTLE_FX_JUICY, battleHyperWrapStreaks} from '../src/championship/prese
 import {battleSeparationOffsets} from '../src/championship/presentation/vs5/createBattleFieldPixiPresentation.js';
 import {BATTLE_FEED_HIT_INTERVAL_MS, createBattleFxLookups} from '../src/championship/app/battleFxLookups.js';
 import {ELEMENT_GROUND_CELLS} from '../src/championship/presentation/vfx/elementVfxLayer.js';
+import {battleWeatherCover} from '../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js';
 
 // A phone held upright: 390 x 750 field, opponent cards over the top 176 px,
 // player cards and the record over the bottom 150 px. The arena is 3:2.
@@ -117,7 +118,7 @@ test('the hyper ring splits its streaks behind and in front of the caster', () =
   for (const s of back) assert.ok(Math.sin(s.angle) < 0, 'far half (up the screen) draws behind the body');
   const layer = fs.readFileSync(new URL('../src/championship/presentation/battleFx/battleFxLayer.js', import.meta.url), 'utf8');
   // the far half (and, refinement pass 8, the baked aura that replaces it once loaded) lives under the actors
-  assert.match(layer, /worldBack\.addChild\(scorchLayer, groundGfx, hyperBack, hyperBaked, ghostLayer\)/, 'the far half lives under the actors');
+  assert.match(layer, /worldBack\.addChild\(groundGfx, hyperBack, hyperBaked, ghostLayer\)/, 'the far half lives under the actors');
   assert.match(layer, /worldFront\.addChild\(hyperFront,/, 'the near half lives over the actors');
   const overlay = fs.readFileSync(new URL('../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js', import.meta.url), 'utf8');
   assert.match(overlay, /!placement\.hyperWrap/, 'the flat 3D copy stays off while the ring is wrapped');
@@ -169,4 +170,18 @@ test('the pre-battle screen builds no native <select>; plans and arenas are pres
   assert.doesNotMatch(screens, /element\(\s*['"]option['"]/, 'no option element is created');
   assert.doesNotMatch(screens, /cm-vs5-tactic__option/);
   assert.match(screens, /cm-vs5-arena-chip/);
+});
+
+test('a signature move weather plane covers the whole view, so none of its edges shows as a shadow', () => {
+  // Every weather model is one 256 x 192 plane hung from its top-left corner (common-sandstome, -snow, -rain ...).
+  const plane = {size: {x: 256, y: 192}, center: {x: 128, y: -96}};
+  for (const view of [{width: 390, height: 750}, {width: 430, height: 932}, {width: 932, height: 430}, {width: 864, height: 560}]) {
+    const {scale, x, y} = battleWeatherCover(view, plane);
+    const left = x, right = x + 256 * scale, top = y, bottom = y - 192 * scale;
+    assert.ok(left < -view.width / 2 && right > view.width / 2, `reaches both sides of ${view.width} x ${view.height}`);
+    assert.ok(top > view.height / 2 && bottom < -view.height / 2, `reaches top and bottom of ${view.width} x ${view.height}`);
+    assert.ok(Math.abs(left + right) < 1e-6 && Math.abs(top + bottom) < 1e-6, 'centred on the view');
+  }
+  const overlay = fs.readFileSync(new URL('../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js', import.meta.url), 'utf8');
+  assert.match(overlay, /const cover = battleWeatherCover\(field, entry\.box\)/, 'the live overlay places weather with it');
 });
