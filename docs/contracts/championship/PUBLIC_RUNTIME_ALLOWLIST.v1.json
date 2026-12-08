@@ -157809,7 +157809,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "a78281a4651ea679736a62ee2dd71aa970752e48dd61d4eca19697107eacc8ec"
+      "sha256": "f3a8bcb322d562cceb4e61bb8b91d9150f67293226fbc4b53ff3397d13c5dea1"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157861,7 +157861,7 @@
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
-      "sha256": "e263938db020f7f0a95e306d4bbcbc6417737919cad8f31cfbb192078d9d6b8e"
+      "sha256": "e89c58aebd90395cc521d747fb18b4b4ca97b2853be0594551a93ce791abf6fb"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -158297,7 +158297,7 @@
     },
     {
       "path": "src/championship/app/vs4Screens.js",
-      "sha256": "e264d29746420da8e238f4af440ea08d1c8f24900bbb2babc100f70590f4ed6f"
+      "sha256": "cb1728c3e1f432af208b2638ede8067260e9a166c2e140dd76a46acd72ab4101"
     },
     {
       "path": "src/championship/app/vs5Screens.js",
@@ -158753,7 +158753,7 @@
     },
     {
       "path": "src/championship/database/databaseBurstEvolution.js",
-      "sha256": "49f43f407a0483665b29339c681eb78a15b9c2f86b74198d62510acd0b04c4db"
+      "sha256": "fa3dc6881905741c428e43ed6eedccbe14236b13d92ce2834f8e8a835fd61d11"
     },
     {
       "path": "src/championship/database/databaseCatalog.js",
@@ -158981,7 +158981,7 @@
     },
     {
       "path": "src/championship/hunt/capture/productHuntSpawnSpread.js",
-      "sha256": "3de153e7436ce4a09420fea44a7497cb8aa16c94d218cb27ec05b0c2ce0815ee"
+      "sha256": "2d564d9b0f982ed665946ce0110c71559d78a70d44162a72784e0f0835586ad3"
     },
     {
       "path": "src/championship/hunt/capture/ropeLassoGesture.js",
@@ -162184,7 +162184,7 @@
     },
     {
       "path": "src/data/championship/product-burst-evolution.r1.json",
-      "sha256": "542019dfe676b0135eea0a5072deedd343c00cf6e9b967357f05976a7bfffaf6",
+      "sha256": "5a3e872b1b5540d59509b748c9ac09776c3c051438aa48b85a649d063e462435",
       "jsonFields": [
         "1",
         "2",
@@ -162278,7 +162278,7 @@
     },
     {
       "path": "src/data/championship/product-hunt-overlay.r1.json",
-      "sha256": "580534d3e14f44a55c438fed6b884d253b69c982ee01aba3009801c766477cd4",
+      "sha256": "f2b1909e3b2a7bdb041151c7ce5c7b8e59eb56767b1c3512d57024d0a11522f1",
       "jsonFields": [
         "authority",
         "biome",

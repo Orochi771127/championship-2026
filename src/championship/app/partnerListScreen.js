@@ -130,7 +130,7 @@ export function awakeningHints(form, { formName = speciesName, cageLabel = (defi
   if (!form || form.learned) return [];
   if (form.ready) return [{ key: "AWAKENING_HINT_TAP", values: {} }];
   const hints = [];
-  if (!form.viaMet && Number.isInteger(form.via)) hints.push({ key: "AWAKENING_HINT_VIA", values: { name: formName(form.via) } });
+  if (!form.viaMet && Number.isInteger(form.via)) hints.push({ key: "AWAKENING_HINT_VIA", values: { name: form.viaRevealed === false ? "????" : formName(form.via) } });
   const rebirth = (form.gates ?? []).find((row) => row.id === "REBIRTH_COUNT" && !row.met);
   if (rebirth) hints.push({ key: "AWAKENING_HINT_STARS", values: { count: Math.max(1, rebirth.value - rebirth.current) } });
   const open = (form.rows ?? []).filter((row) => !row.met);
@@ -195,10 +195,11 @@ function appendAwakening(detail, entry, onAwakening) {
     const row = element("div", "cm-awakening__form");
     row.dataset.tier = String(form.tier);
     row.dataset.state = form.learned ? "learned" : form.ready ? "ready" : "raising";
+    row.dataset.revealed = String(form.revealed !== false);
     row.dataset.focus = String(view.focus === form.form);
     const title = element("p", "cm-awakening__title");
     title.append(element("strong", "cm-awakening__tier", form.tier === 2 ? "AWAKENING_TIER_2" : "AWAKENING_TIER_1"),
-      element("span", "cm-awakening__name", speciesName(form.form), false),
+      element("span", "cm-awakening__name", form.revealed === false ? "????" : speciesName(form.form), false),
       element("span", "cm-awakening__state", form.learned ? "AWAKENING_STATE_LEARNED" : form.ready ? "AWAKENING_STATE_READY" : "AWAKENING_STATE_RAISING"));
     row.append(title);
     if (!form.learned) {
