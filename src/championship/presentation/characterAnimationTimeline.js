@@ -4,13 +4,13 @@ const SUPPORTED_PLAYBACK = new Set([
 ]);
 const TICK_EPSILON = 1e-9;
 
-/** Pure sampling for a child advanced by whole, unit native ticks. */
 /** Ticks a native sequence takes once through (from its loop start, as nativeAnimationCellAt plays it) and whether it loops. */
 export function battleSequenceTicks(sequence){
   if(!Array.isArray(sequence?.frames)||!sequence.frames.length)return null;
   const ticks=sequence.frames.slice(sequence.loopStartFrame??0).reduce((sum,f)=>sum+(f.ticks>0?f.ticks:0),0);
   return ticks>0?Object.freeze({ticks,loops:sequence.playbackMode===2}):null;
 }
+/** Pure sampling for a child advanced by whole, unit native ticks. */
 export function nativeAnimationCellAt(sequence,elapsed){
   if(!sequence||!Number.isInteger(elapsed)||elapsed<0)return null;
   const frames=sequence.frames,loop=sequence.loopStartFrame??0;
