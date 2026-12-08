@@ -1123,7 +1123,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.x -= sCos * distance;
                   sprite.y -= Math.sin(stage.angle) * distance;
                 }
-                if (st.path) {
+                if (st.hoverTarget) {
+                  const foe = body === state.player ? state.rivals.find(r => r.active && r.hp > 0) : state.player;
+                  if (foe) {
+                    const blend = Math.min(1, t / st.hoverTarget.travel) * (1 - ke);
+                    stage.offX = (foe.x - body.x - sCos * 14) * blend;
+                    stage.offY = (foe.y - body.y - Math.sin(stage.angle) * 14) * blend;
+                    stage.lift = st.hoverTarget.height * blend;
+                    sprite.x += stage.offX;
+                    sprite.y += stage.offY - stage.lift;
+                  }
+                } else if (st.path) {
                   let px0 = st.path[0]?.ox ?? 0, py0 = st.path[0]?.oy ?? 0, hideNow = false;
                   for (let pi = 0; pi < st.path.length; pi++) {
                     const wp = st.path[pi], prev = st.path[pi - 1] ?? { t: 0, ox: px0, oy: py0 };

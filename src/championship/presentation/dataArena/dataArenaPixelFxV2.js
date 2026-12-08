@@ -1564,6 +1564,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     area({ x, y, radius = 100, moveId }) {
+      if (moveId === 'pb-084' && scriptFor(moveId)?.area?.({x,y,radius})) {
+        stats.hits++;
+        return true;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const sc = clamp(radius / 95, 0.95, 1.6);
@@ -1748,7 +1752,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     meteorDrop({ x, y, moveId = "flameRing", radius = 118 }) {
-      if (scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
+      if (moveId === 'pb-084' && scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
         stats.releases++;
         return true;
       }

@@ -1731,19 +1731,41 @@ export function createPbTemplateEngine(api, px) {
     }
   };
 
+  function flameColumn(g, x, y, phase, height) {
+    const rise = Math.min(1, phase * 7) * Math.min(1, (1 - phase) * 4);
+    for (let tier = 0; tier < 10; tier++) {
+      const u = tier / 10;
+      const width = snap2(5 + (1 - u) * height * 0.17);
+      const sx = snap2(x + Math.sin(u * 8 + phase * 14) * u * 8);
+      const sy = snap2(y - (tier + 1) * height * rise / 10);
+      const band = Math.max(2, snap2(height * rise / 10) + 2);
+      g.rect(sx - width, sy, width * 2, band).fill(0xad341d);
+      g.rect(sx - width + 2, sy, Math.max(2, width * 1.5), band).fill(0xff9225);
+      if (tier < 7) g.rect(sx - 2, sy, Math.max(2, width * 0.55), band).fill(0xffed97);
+    }
+  }
+
+  function columnHit(height) {
+    return ({ x, y, groundY = y }) => live(0.76, (h, t, dt, g) => {
+      flameColumn(g.top, x, groundY, t, height);
+      brush.ring(g.under, x, groundY, 15 + t * 45, 0xe85b1c, 0xffdc76, 1 - t, 5);
+    });
+  }
+
   // Keep the ground trail in world space. Each projectile owns its own trail.
   function fireProjectile(stamp, groundTrail) {
     return ({ follow, life = 1.2 }) => {
-      let previous;
+      let previous, columns = 0;
       live(life, (h, t, dt, g) => {
         const p = follow();
         if (!p) { h.age = h.life; return; }
         if (groundTrail && (!previous || Math.hypot(p.x - previous.x, p.y - previous.y) >= 25)) {
-          const x = p.x, y = p.y;
+          const x = p.x, y = p.footY ?? p.y;
+          const height = Math.min(115, 36 + columns++ * 16);
           previous = { x, y };
           live(1.35, (mark, age, step, layers) => {
             layers.part?.('forge', 'coal-scar', age, x, y, { layer: 'under', scale: 0.70, alpha: 1 - age });
-            if (age < 0.43) layers.part?.('forge', 'sacred-plume', age / 0.43, x, y, { scale: 1.08 });
+            if (age < 0.55) flameColumn(layers.top, x, y, age / 0.55, height);
           });
         }
         g.part?.('forge', stamp, (h.age * 3) % 1, p.x, p.y, { scale: 1.20, rotation: groundTrail ? 0 : p.angle ?? 0 });
@@ -1763,33 +1785,73 @@ export function createPbTemplateEngine(api, px) {
       cast: fireFlare('ember', 0.24, 1.1),
       release: fireFlare('sacred-plume', 0.24, 0.85),
       projectile: fireProjectile('ember', true),
-      hit: fireFlare('sacred-plume', 0.55, 1.9)
+      hit: columnHit(140)
     },
     blazeKick: {
       cast: fireFlare('ember', 0.23, 0.7),
-      release: fireFlare('heel-arc', 0.32, 1.45),
-      hit: fireFlare('flare-burst', 0.23, 1.1)
+      release({ follow, angle }) {
+        live(0.50, (h,t,dt,g) => {
+          const p = follow?.();
+          if (!p) return;
+          g.part?.('forge','heel-arc',t,p.x,p.y,{ rotation: angle, scale: 2.0, alpha: 1-t*t });
+          brush.slash(g.top,p.x,p.y,26,angle + t*4,2.2,8,0xe15121,0xffdf76,1-t);
+        });
+      },
+      hit({ x,y }) {
+        live(0.24,(h,t,dt,g) => brush.burst(g.top,x,y,50*(1-t*0.4),9,0xff7022,0xffffbb,1-t,2));
+      }
     },
     eruption: {
-      cast: fireFlare('sacred-plume', 0.37, 1.1),
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g) => { const p=follow?.(); if(p) flameColumn(g.top,p.x,p.y,t,95); });
+      },
+      release({x,y,foe,follow}) {
+        const a=follow?.(), b=foe?.();
+        if (!b) return;
+        const ax=a?.x??x, ay=a?.footY??y, bx=b.x, by=b.footY??b.y;
+        live(0.42,(h,t,dt,g) => {
+          const n=Math.ceil(16*t);
+          for(let i=0;i<n;i++){
+            const u=i/16;
+            g.under.rect(snap2(ax+(bx-ax)*u),snap2(ay+(by-ay)*u),Math.max(4,Math.ceil(Math.abs(bx-ax)/16)),4)
+              .fill({color:i+1===n?0xfff1ab:0xf77628,alpha:1-t*0.3});
+          }
+        });
+      },
       meteorDrop({ x, y }) {
         live(0.4, (h, t, dt, g) => {
           g.part?.('forge', 'coal-scar', t, x, y, { scale: 0.5 + t, layer: 'under' });
-          g.part?.('forge', 'lava-bomb', t, x, y - 125 * (1 - t * t), { scale: 1.35 });
+          brush.ring(g.under,x,y,8+12*t,0xffb339,0xfff9c8,0.2+0.6*t,4);
         });
         return true;
       },
-      hit: fireFlare('sacred-plume', 0.48, 1.75)
+      area(args) { columnHit(118)(args); return true; },
+      hit: columnHit(118)
     },
     fieryDance: {
       cast: fireFlare('flare-wheel', 0.30, 0.9),
-      projectile: fireProjectile('flare-wheel', false),
+      release({foe}) {
+        live(0.83,(h,t,dt,g) => {
+          const p=foe?.(); if(!p)return;
+          for(let i=0;i<2;i++)
+            brush.slash(g.top,p.x,p.y-12,29, t*7+i*Math.PI,1.8,8,0xe75e24,0xffcc57,Math.sin(Math.PI*t));
+        });
+      },
+      projectile() {},
       hit: fireFlare('flare-wheel', 0.53, 1.65)
     },
     fireBlast: {
-      cast: fireFlare('cinder-orb', 0.34, 0.85),
+      cast({follow,windup,angle}) {
+        live(windup,(h,t,dt,g) => {
+          const p=follow?.(); if(!p)return;
+          const r=8+23*Math.min(1,t/0.74), x=p.x+Math.cos(angle)*(r+10), y=p.y+Math.sin(angle)*(r+10);
+          brush.burst(g.top,x,y,r,9,0xdb521d,0xffce4b,1,1);
+          brush.disc(g.top,x,y,r*0.35,0xfff3b8,1);
+        });
+      },
       projectile: fireProjectile('cinder-orb', false),
       hit({ x, y, angle = 0 }) {
+        columnHit(108)({x,y,groundY:y+10});
         live(0.54, (h, t, dt, g) => {
           const reach = 30 * (1 - (1 - t) ** 3);
           for (let arm = 0; arm < 5; arm++) {
@@ -1802,8 +1864,17 @@ export function createPbTemplateEngine(api, px) {
     },
     firePunch: {
       cast: fireFlare('ember', 0.18, 0.58),
-      release: fireFlare('blaze-fist', 0.26, 1.25),
-      hit: fireFlare('flare-burst', 0.19, 0.94)
+      release({follow,angle}) {
+        live(0.44,(h,t,dt,g) => {
+          const p=follow?.(); if(!p)return;
+          g.part?.('forge','blaze-fist',t,p.x+Math.cos(angle)*16,p.y+Math.sin(angle)*16,
+            {scale:1.12,rotation:angle,alpha:1-t*t});
+        });
+      },
+      hit({x,y,groundY=y}) {
+        live(0.26,(h,t,dt,g)=>brush.burst(g.top,x,y,24*(1-t*0.5),7,0xff9028,0xffedad,1-t,2));
+        live(0.8,(h,t,dt,g)=>g.part?.('forge','coal-scar',t,x,groundY,{layer:'under',scale:0.72,alpha:1-t}));
+      }
     }
   };
 
@@ -2197,11 +2268,8 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: 'fieryDance', template: 'ORB_SHOT', palette: 'fire',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.41 },
       windup: { hop: 16, lean: -0.12 },
-      strike: { free: true, hold: 0.53, path: [
-        { t: 0, ox: 0, oy: -12 }, { t: 0.10, ox: 35, oy: -25 },
-        { t: 0.23, ox: 42, oy: -27 }, { t: 0.39, ox: 37, oy: -24 },
-        { t: 0.53, ox: 32, oy: -20 }
-      ] }, after: { time: 0.20 } }
+      strike: { free: true, hoverTarget: { travel: 0.16, height: 56 }, hold: 0.83 },
+      after: { time: 0.25 } }
   },
   'pb-093': {
     key: 'fireBlast', template: 'ORB_SHOT', palette: 'fire',
