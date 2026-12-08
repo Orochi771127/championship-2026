@@ -13361,6 +13361,8 @@
     "assets/production/data-arena/pb-pixel-parts/firebird.png",
     "assets/production/data-arena/pb-pixel-parts/flight.json",
     "assets/production/data-arena/pb-pixel-parts/flight.png",
+    "assets/production/data-arena/pb-pixel-parts/forge.json",
+    "assets/production/data-arena/pb-pixel-parts/forge.png",
     "assets/production/data-arena/pb-pixel-parts/foliage.json",
     "assets/production/data-arena/pb-pixel-parts/foliage.png",
     "assets/production/data-arena/pb-pixel-parts/granite.json",
@@ -48654,7 +48656,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "49cdc712c72cd54d62bc015decb3120af6f30e53d029736de0974fb1736d51b0"
+        "sha256": "ccbe087b7ded0c852d56c34240fa7e98bd55ff8ffb43fce72306d09b7aa68809"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -59882,7 +59884,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "c53b586e808539b196e4b88e684dc613bea6e6928d985b85882fcfb4df927fbe"
+        "sha256": "994971223fc76955ac541df8986a222bb72cda92dc407fc818ba7a98bc85110a"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -60170,15 +60172,15 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-        "sha256": "5d589b168bc603792ad6d123406a757cc79b036bb73fe73769f16ee4ab259074"
+        "sha256": "2575227449b482cdfda33da345359db5731a30900bfac1b681c5319d3c03adc8"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "1e6996fbeeb3f13d3dbeb87a10441f29400a9cd0464b4018d17ae94e46cce2e7"
+        "sha256": "b85ba1be55be565b9cbf1ad1177a835ecfb322188cef8c513f5ae71f191c09ce"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "0e5e9c011bbef70525fa128bb5cf0f4e82c3efecdd9a0e0b2429465762322827"
+        "sha256": "47c1ab450d72e349be28836f355143a697e7ae20274ca8025ddf31225d29085e"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -63801,6 +63803,14 @@
         "sha256": "f164c291d93a483c5308b1a8aef8131c094384c20ec159d70933e6961e509fe9"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/forge.json",
+        "sha256": "361cf8c4520f135af60496d39f644602db5d2b6594c75ea1af7c978b3ce2e0a2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/forge.png",
+        "sha256": "bdaca838f0357af5765c4e41c3062ffc159f7389359bf9321c5a559a57297207"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/foliage.json",
         "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9"
       },
@@ -63910,7 +63920,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-        "sha256": "9e8585a5800e38b7fbe0917ca41c677183d0e66b40da4fd7139e42a7eac5eca2"
+        "sha256": "469c93be3f00203caec9e197dfe0afc19c6b07260d454a0f83983cb314591513"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
