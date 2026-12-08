@@ -5,8 +5,8 @@
     {
       "path": "assets/production/battle/licensed-runtime-v1/manifest.json",
       "sha256": "1c3e452810e3b4d785de479502dfcccf69742b903255ecdf726ff95e3fd9b804",
-      "role": "battle-baseline",
-      "type": "BATTLE_MAP"
+      "role": null,
+      "type": "AUTHORING_ONLY"
     },
     {
       "path": "assets/production/battle/arena-polish-20261018/manifest.json",

@@ -62,11 +62,6 @@
       "sha256": "af8c4713a29bb7810081242b089d72e38e75809d2d1d88412de00ed971ed78bf"
     },
     {
-      "id": "art:public:metadata:battle-baseline:v1",
-      "src": "assets/production/public-runtime/metadata/battle-baseline.v1.json",
-      "sha256": "10f0c8172d5d2ef9d73a059fabdef2e536f8a7a6857bb209e5cba8127e6184fb"
-    },
-    {
       "id": "art:public:metadata:battle-original:v1",
       "src": "assets/production/public-runtime/metadata/battle-original.v1.json",
       "sha256": "58eb2d588c0299c260f5655f6b937541ad95d06892a16dbfb596f5a632b8b899"

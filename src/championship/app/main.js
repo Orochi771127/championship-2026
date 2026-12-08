@@ -324,7 +324,7 @@ const LICENSED_BATTLE_ART_MANIFEST_URL = isOriginalRuntimeLocation()
     : LOCAL_MAP_REVIEW.get("battleReview") === "bm03-volcano-r2"
       ? "assets/production/battle/bm03-volcano-review-r2/manifest.json"
       : publicMetadataPath('battle-original'))
-  : publicMetadataPath('battle-baseline');
+  : publicMetadataPath('battle-original');
 // Owner 2026-10-19 (local review): each hunt theme is rebuilt as one map with
 // about twice the explorable area. ?huntReview=hm01x2-20261019 on loopback loads
 // the rebuilt HM01 (180x180 terrain via the app's hunt entry, and its art);
