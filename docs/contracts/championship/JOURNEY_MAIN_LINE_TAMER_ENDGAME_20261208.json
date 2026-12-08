@@ -146,5 +146,30 @@
     },
     "saveField": "tamerTalents.workshop = { week?, bought?: { ticket?, supply?, lure? }, ocDay?, ocUsed? }; tamerSupplies.lure = the set lure id; new supplement ids in tamerSupplies.owned",
     "fairness": "link, password and friend battles read no talent and offer no overclock; feedSyncCrystals stays disabled"
+  },
+  "balance20261208": {
+    "id": "ENDGAME_BALANCE_20261208",
+    "authority": "Owner 2026-12-08: 「把沒有處理的列出來然後修好，順便…把那些數值什麼都調整一下平衡度」「3V3的Data Arena，走路的速度可不可以再快一點」「看一下我商店裡賣的那些東西會不會跟工坊用晶石換的強碰」",
+    "audit": {
+      "shopVsWorkshop": "The Bits shelf sells only basic supplements; premium kinds, the lure and blank scrolls are never on a shelf, and the ROM shop has no tickets, supplements, scrolls or lures. No item is sold in two places.",
+      "clashes": [
+        "five guaranteed SR blank scrolls a week came to about twice what the gacha gives (about 2.6 % a premium pull)",
+        "an overclocked replay of floor 1 or stage 1-1 was a sure +5,000 three times a day",
+        "the 60 % win ticket had no daily ceiling: free battles end in seconds and cleared tower floors can be fought again"
+      ]
+    },
+    "changes": {
+      "workshop": "拓印卷 leaves the supply count: its own offer, 20,000 x1 a week; 高級補給 8,000 x5; 轉蛋券 15,000 x3 and 高資質誘餌 20,000 x2 unchanged",
+      "overclock": "only on the front line: the five highest tower floors the player may fight, the furthest zone reached; a world trip wins only when the tamer gets out at danger 4 or more. OVERCLOCK_EASY greys the key out before any stake is taken",
+      "winTickets": "the 60 % win ticket (Owner 11-09) drops at most 10 times a local day (progression.cyberGacha.winDrops); beacon and title tickets are not counted",
+      "overdrive": "20,000 + 8,000 per level (172,000 for the last, 1,920,000 for all twenty), was 15,000 + 5,000 (1,250,000)",
+      "talents": "commander.finisher +5 % a rank (was +3 %); still capped in title matches by commanderCappedTalents",
+      "dataArena3v3": "TRIAL_WALK_SCALE 0.36 -> 0.5: about 1.7 body widths a second for a median fighter; dashes, lunges and shots unchanged; the walk cadence follows ground speed"
+    },
+    "unchanged": [
+      "feedSyncCrystals stays off (Owner 2026-11-18 R1)",
+      "link, password and online battles read no talent and no overclock",
+      "the Owner's 60 % win ticket rate and the workshop's ticket and lure prices"
+    ]
   }
 }

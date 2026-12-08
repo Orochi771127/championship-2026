@@ -201,7 +201,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // body widths a second (median 1.2) and are walking only 3-37 % of the time; they close to about two body widths and
   // strike. Ours walked about 3.3 drawn widths a second (75 px bodies) for 80 % of the fight. The walk is scaled to the
   // reference pace; each species keeps its own speed relative to the others. Dashes, lunges and shots are unchanged.
-  const TRIAL_WALK_SCALE = 0.36;
+  // Owner 2026-12-08 (「走路的速度可不可以再快一點」): 0.36 -> 0.5, about 1.7 body widths a second for a median fighter;
+  // the walk cadence follows ground speed (dataArenaReviewedMotion.js), so feet do not skate.
+  const TRIAL_WALK_SCALE = 0.5;
   const trialWalk = pbRules ? TRIAL_WALK_SCALE : 1;
   const survivalMode = mode === "SURVIVAL";
   const tournamentMode = mode === "TOURNAMENT" || relayMode;

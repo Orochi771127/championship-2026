@@ -405,9 +405,10 @@ test("speed: species walk at their own pace; raising (trial) speeds the walk onl
   const classicRaised = walk("corona-cub", { rules: "classic", relaySpeedScale: { "corona-cub": 1.08 } });
   const classicPlain = walk("corona-cub", { rules: "classic" });
   assert.ok(Math.abs(classicRaised - classicPlain) < 1, "the classic rules ignore the raising factor");
-  // Trial pace: the reference's walking speed (0.36 of the classic walk) times the species' own speed (+-15 %).
+  // Trial pace: 0.5 of the classic walk (Owner 2026-12-08 asked for a quicker walk than the reference's 0.36) times
+  // the species' own speed (+-25 %).
   const own = relaySpeciesStats("species-064").spd;
-  assert.ok(Math.abs(slow / classicPlain - 0.36 * own) < 0.02, `trial walk is 0.36 x ${own.toFixed(2)} of classic (${(slow / classicPlain).toFixed(3)})`);
+  assert.ok(Math.abs(slow / classicPlain - 0.5 * own) < 0.02, `trial walk is 0.5 x ${own.toFixed(2)} of classic (${(slow / classicPlain).toFixed(3)})`);
   // Dash, cooldown and windup are not touched by the walk factor.
   const a = fight({ partnerId: "corona-cub" }), b = fight({ partnerId: "corona-cub", relaySpeedScale: { "corona-cub": 1.08 } });
   assert.equal(a.sim.moveInfo("pb-169").windup, b.sim.moveInfo("pb-169").windup);

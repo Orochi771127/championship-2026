@@ -8,10 +8,11 @@ import {WORKSHOP_LEVEL, WORKSHOP_OFFERS, isoWeekOf, workshopDaysLeft, normalizeW
 
 const offer = id => WORKSHOP_OFFERS.find(entry => entry.id === id);
 
-test('the three weekly offers carry the Owner numbers', () => {
+test('the weekly offers carry the Owner numbers, the blank scroll on its own (ENDGAME_BALANCE_20261208)', () => {
   assert.deepEqual(WORKSHOP_OFFERS.map(entry => [entry.id, entry.crystals, entry.weekly]),
-    [['ticket', 15000, 3], ['supply', 8000, 5], ['lure', 20000, 2]]);
-  assert.ok(offer('supply').choices.includes('scroll:blank:SR'), 'a blank 拓印卷 shares the supply count');
+    [['ticket', 15000, 3], ['supply', 8000, 5], ['scroll', 20000, 1], ['lure', 20000, 2]]);
+  assert.ok(!offer('supply').choices.includes('scroll:blank:SR'), 'the 拓印卷 left the supply count');
+  assert.deepEqual([...offer('scroll').choices], ['scroll:blank:SR']);
   assert.equal(WORKSHOP_LEVEL, 50);
 });
 
@@ -30,7 +31,7 @@ test('ISO weeks reset on Monday, and the year of a week is the year of its Thurs
 test('a purchase counts this week only and the count is shared by every choice of one offer', () => {
   const ctx = {level: 50, crystals: 100000, workshop: null, day: '2026-12-08'};
   let workshop = null;
-  for (const choice of ['supply:power-hi', 'scroll:blank:SR', 'supply:sync-hi', 'supply:snack-hi', 'supply:gale-hi']) {
+  for (const choice of ['supply:power-hi', 'supply:growth-hi', 'supply:sync-hi', 'supply:snack-hi', 'supply:gale-hi']) {
     const bought = buyWorkshopOffer({...ctx, workshop}, 'supply', choice);
     assert.equal(bought.ok, true, choice);
     assert.equal(bought.spent, 8000);
@@ -42,6 +43,11 @@ test('a purchase counts this week only and the count is shared by every choice o
   // Next Monday the count starts again.
   assert.equal(workshopRefusal({...ctx, workshop, day: '2026-12-14'}, 'supply', 'supply:guard-hi'), null);
   assert.equal(workshopFrame({...ctx, workshop, day: '2026-12-14'}).offers.find(entry => entry.id === 'supply').left, 5);
+  // The scroll is its own offer: one a week, never through the supply count.
+  assert.equal(workshopRefusal(ctx, 'supply', 'scroll:blank:SR'), 'WORKSHOP_UNKNOWN');
+  const scroll = buyWorkshopOffer(ctx, 'scroll', 'scroll:blank:SR');
+  assert.deepEqual([scroll.ok, scroll.spent], [true, 20000]);
+  assert.equal(workshopRefusal({...ctx, workshop: scroll.workshop}, 'scroll', 'scroll:blank:SR'), 'WORKSHOP_SOLD_OUT');
 });
 
 test('the workshop refuses below Lv.50, without the crystals, and for anything not on the shelf', () => {
@@ -63,7 +69,7 @@ test('a saved record is cleaned: unknown offers dropped, counts held to the week
 });
 
 test('超頻協議 carries the Owner numbers: 5,000 stake, foes +40 %, a win pays the stake back twice and the run again', () => {
-  assert.deepEqual({...OVERCLOCK_RULES}, {crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3});
+  assert.deepEqual({...OVERCLOCK_RULES}, {crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3, towerTop: 5, worldDanger: 4});
   assert.deepEqual([...OVERCLOCK_MODES], ['TOWER', 'ZONE', 'WORLD']);
   assert.deepEqual(overclockWinPay({crystals: 1100}), {crystals: 11100, bits: 0}, 'a tower first clear: 10,000 back and its crystals again');
   assert.deepEqual(overclockWinPay({bits: 2345}), {crystals: 10000, bits: 2345}, 'a world-map extraction: its Bits again');
@@ -90,4 +96,24 @@ test('超頻協議 runs three times a local day, Lv.50 only, and its stake must 
   const frame = overclockFrame(ctx, 'WORLD');
   assert.deepEqual([frame.open, frame.left, frame.crystals, frame.enemyPercent, frame.reason], [true, 3, 5000, 40, null]);
   assert.equal(overclockFrame({...ctx, level: 30}, 'WORLD').open, false);
+});
+
+test('超頻協議 pays only on the front line: the top five tower floors, the furthest zone, danger 4 on the world map', async () => {
+  const {overclockFrontline, overclockWorldWon} = await import('../src/championship/contracts/productCrystalWorkshop.js');
+  const ctx = {level: 50, crystals: 20000, workshop: null, day: '2026-12-08', frontier: {towerNext: 41, zone: 4}};
+  // ENDGAME_BALANCE_20261208: an overclocked floor 1 or stage 1-1 was a sure +5,000 three times a day.
+  assert.equal(overclockRefusal(ctx, 'TOWER', 1), 'OVERCLOCK_EASY');
+  assert.equal(overclockRefusal(ctx, 'TOWER', 36), 'OVERCLOCK_EASY');
+  for (const floor of [37, 40, 41]) assert.equal(overclockRefusal(ctx, 'TOWER', floor), null, `floor ${floor}`);
+  assert.equal(overclockRefusal({...ctx, frontier: {towerNext: 100, zone: 6}}, 'TOWER', 96), null, 'the top of the tower');
+  assert.equal(overclockRefusal(ctx, 'ZONE', 3), 'OVERCLOCK_EASY');
+  assert.equal(overclockRefusal(ctx, 'ZONE', 4), null);
+  assert.equal(startOverclock(ctx, 'ZONE', 1).reason, 'OVERCLOCK_EASY', 'the stake is never taken for an easy fight');
+  assert.equal(overclockFrame(ctx, 'TOWER', 2).reason, 'OVERCLOCK_EASY');
+  assert.equal(overclockFrame(ctx, 'WORLD').worldDanger, 4);
+  // No target or no frontier: the earlier calls still work.
+  assert.equal(overclockRefusal(ctx, 'TOWER'), null);
+  assert.equal(overclockFrontline('TOWER', 1, null), true);
+  assert.deepEqual([3, 4, 9].map(danger => overclockWorldWon(true, danger)), [false, true, true]);
+  assert.equal(overclockWorldWon(false, 9), false, 'a knock-out never wins');
 });

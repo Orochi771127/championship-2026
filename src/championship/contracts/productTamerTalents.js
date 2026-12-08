@@ -79,7 +79,8 @@ export const TALENT_NODES = deepFreeze([
   node("commander.rift", 2, "resonanceRiftPercent", 20),
   node("commander.charge", 3, "openingAwakening", 2),
   node("commander.adversity", 3, "lowHpDefensePercent", 5),
-  node("commander.finisher", 3, "ultimatePercent", 3),
+  // ENDGAME_BALANCE_20261208: a third-tier key read weaker than the first tier (+3 % a rank); +5 % a rank, 15 % at three.
+  node("commander.finisher", 3, "ultimatePercent", 5),
   node("trader.haggle", 1, "shopBitsPercent", -3),
   node("trader.bounty", 1, "battleBitsPercent", 5),
   node("trader.crystal", 1, "crystalPercent", 10),
@@ -155,14 +156,16 @@ const level = (value) => (Number.isSafeInteger(value) ? Math.max(1, Math.min(TAM
 
 // ---- 超載認證 and talent presets (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) ----
 export const TAMER_OVERDRIVE_MAX = 20;
-export const TAMER_OVERDRIVE_BASE = 15000;
-export const TAMER_OVERDRIVE_STEP = 5000;
+// ENDGAME_BALANCE_20261208: 15,000 + 5,000n (1.25M in all) was under ten days of endgame income (patrol, sweeps and
+// overclock bring 110-280k a day); 20,000 + 8,000n (1.92M) keeps the twenty points a goal for two to three weeks.
+export const TAMER_OVERDRIVE_BASE = 20000;
+export const TAMER_OVERDRIVE_STEP = 8000;
 export const TALENT_PRESET_SLOTS = 3;
 export const TALENT_PRESET_NAME_MAX = 24;
 /** What opens a preset slot: the first always, the second at Lv.50, the third at overdrive 5. */
 export const TALENT_PRESET_GATE = deepFreeze([null, "LV50", "OD5"]);
 export const TALENT_PRESET_OVERDRIVE_GATE = 5;
-/** Crystals that raise the overdrive from `overdrive` to `overdrive + 1`: 15,000 + 5,000 per level (110,000 for the last). */
+/** Crystals that raise the overdrive from `overdrive` to `overdrive + 1`: 20,000 + 8,000 per level (172,000 for the last). */
 export function tamerOverdriveRequired(overdrive) {
   const od = Number.isFinite(overdrive) ? Math.max(0, Math.min(TAMER_OVERDRIVE_MAX - 1, Math.floor(overdrive))) : 0;
   return TAMER_OVERDRIVE_BASE + TAMER_OVERDRIVE_STEP * od;

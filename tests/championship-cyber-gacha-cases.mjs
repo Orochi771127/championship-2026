@@ -597,3 +597,22 @@ test('Arena passive II uses a real scroll, survives reload, copies without movin
     assert.equal(reload.getArenaPartnerProfile(other).passiveSkillII,skill);
   } finally {storage.setItem=write; await (reload ?? app).dispose();}
 });
+
+test('a win drops its 60 % ticket at most ten times a local day; beacons and titles are not counted (ENDGAME_BALANCE_20261208)', async () => {
+  const {GACHA_WIN_TICKET_DAILY} = await import('../src/championship/gacha/cyberGacha.js');
+  assert.equal(GACHA_WIN_TICKET_DAILY, 10);
+  const always = () => 0; // every roll under 60 %
+  let state = normalizeCyberGacha(null);
+  for (let n = 0; n < 12; n++) state = settleGachaBattleWin(state, {random: always, day: '2026-12-08'}).state;
+  assert.equal(state.tickets, 10);
+  assert.deepEqual(state.winDrops, {day: '2026-12-08', count: 10});
+  const capped = settleGachaBattleWin(state, {random: always, day: '2026-12-08', tournamentChampion: true});
+  assert.equal(capped.tickets, 2, 'a title still pays its 2-4');
+  const nextDay = settleGachaBattleWin(state, {random: always, day: '2026-12-09'});
+  assert.deepEqual([nextDay.tickets, nextDay.state.winDrops], [1, {day: '2026-12-09', count: 1}]);
+  // No day (older callers) means no ceiling; a fresh state keeps its shape until a ticket drops.
+  assert.equal(settleGachaBattleWin(state, {random: always}).tickets, 1);
+  assert.equal('winDrops' in normalizeCyberGacha(null), false);
+  assert.equal(normalizeCyberGacha({...normalizeCyberGacha(null), winDrops: {day: 'x', count: 3}}).winDrops, undefined);
+  assert.equal(normalizeCyberGacha({...normalizeCyberGacha(null), winDrops: {day: '2026-12-08', count: 99}}).winDrops.count, 10);
+});

@@ -247,7 +247,7 @@ export function normalizeCyberGacha(value) {
     throw gachaError("INVALID_CYBER_GACHA_STATE");
   }
   const allowed = new Set(["version", "tickets", "pity", "pulls", "welcome", "chips", "metals", "bloodlines", "armed", "claimed",
-    "automation", "mounts", "runs", "editions", "bondCarry", "scrolls", "engraved", "supernovaAlloys"]);
+    "automation", "mounts", "runs", "editions", "bondCarry", "scrolls", "engraved", "supernovaAlloys", "winDrops"]);
   for (const key of Object.keys(value)) if (!allowed.has(key)) throw gachaError(`UNKNOWN_CYBER_GACHA_KEY: ${key}`);
   const bloodlines = {};
   const entries = Object.entries(value.bloodlines ?? {});
@@ -282,6 +282,9 @@ export function normalizeCyberGacha(value) {
   const scrolls = normalizeStacks(value.scrolls, SKILL_SCROLL_IDS);
   // Which slot of which partner a scroll engraved, so password codes carry only engraved skills online.
   const engraved = normalizeEngravedSkills(value.engraved);
+  // ENDGAME_BALANCE_20261208: the win tickets dropped on one local day (written once one has dropped).
+  const winDrops = WIN_DAY.test(value.winDrops?.day ?? "") && count(value.winDrops?.count, GACHA_WIN_TICKET_DAILY) > 0
+    ? { day: value.winDrops.day, count: count(value.winDrops.count, GACHA_WIN_TICKET_DAILY) } : null;
   return deepFreeze({
     version: CYBER_GACHA_VERSION,
     tickets: count(value.tickets, GACHA_TICKET_CAP),
@@ -298,6 +301,7 @@ export function normalizeCyberGacha(value) {
     ...(Object.keys(runs).length ? { runs } : {}),
     ...(Object.keys(editions).length ? { editions } : {}),
     ...(Object.keys(bondCarry).length ? { bondCarry } : {}),
+    ...(winDrops ? { winDrops } : {}),
     ...(Object.keys(scrolls).length ? { scrolls } : {}),
     ...(Object.keys(engraved).length ? { engraved } : {})
   });
@@ -760,24 +764,38 @@ export function disarmGachaItem(state, itemId) {
 }
 
 export const GACHA_WIN_TICKET_CHANCE = 0.6;
+/**
+ * ENDGAME_BALANCE_20261208 (Owner 2026-12-08: 「把那些數值…調整一下平衡度」): the 60 % win ticket drops at most ten
+ * times a local day. The 11-09 pace model priced a match at about 3 minutes; a free battle now ends in seconds and a
+ * cleared tower floor can be fought again, so without a ceiling tickets came faster than the model meant.
+ * Beacon and title tickets are not counted.
+ */
+export const GACHA_WIN_TICKET_DAILY = 10;
+const WIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Win settlement: one ticket 60% of the time; an armed beacon multiplies the purse, adds
  * tickets (the Ω beacon also a random metal shard) and is used up.
  */
-export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random }) {
+export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random, day = null }) {
   const current = normalizeCyberGacha(state);
   if (typeof random !== "function") throw gachaError("RANDOM_REQUIRED");
   const beacon = current.armed.bounty ? getGachaChip(current.armed.bounty) : null;
   const bonusBits = beacon && Number.isSafeInteger(bits) && bits > 0 ? Math.round(bits * (beacon.effect.bitsRate - 1)) : 0;
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09 balance): a win drops one ticket 60% of the time (was 1-3),
   // a tournament title 2-4 more (was 3-10); a beacon's tickets come on top.
-  let tickets = (random() < GACHA_WIN_TICKET_CHANCE ? 1 : 0) + (beacon?.effect.extraTickets ?? 0);
+  // The roll is drawn either way, so a capped day leaves the rest of the sequence as it was.
+  const rolled = random() < GACHA_WIN_TICKET_CHANCE;
+  const today = typeof day === "string" && WIN_DAY.test(day) ? day : null;
+  const droppedToday = today && current.winDrops?.day === today ? current.winDrops.count : 0;
+  const winTicket = rolled && (!today || droppedToday < GACHA_WIN_TICKET_DAILY) ? 1 : 0;
+  let tickets = winTicket + (beacon?.effect.extraTickets ?? 0);
   if (tournamentChampion) tickets += 2 + Math.floor(random() * 3);
   const shardPool = GACHA_METALS.filter((metal) => metal.id.endsWith("-shard"));
   const metals = Array.from({ length: beacon?.effect.shards ?? 0 }, () => pick(shardPool, random).id);
   const next = plain(current);
   next.tickets = Math.min(GACHA_TICKET_CAP, next.tickets + tickets);
+  if (winTicket && today) next.winDrops = { day: today, count: droppedToday + 1 };
   for (const id of metals) addPrize(next, { kind: "METAL", id, quantity: 1 });
   delete next.armed.bounty;
   // The caller writes these onto every partner who fought: extra battles and wins, race and faction points.

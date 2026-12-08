@@ -147,7 +147,7 @@ test('app: the commander line for a battle follows its mode, capped in title mat
     // T5 added the keystone flags; no keystone is taken here.
     const none = {pureFaction: false, triColor: false};
     // Batch B wired 蓄能 (commander.charge, 2 a rank): the burst gauge starts up to six points up.
-    const full = {lumenPercent: 60, ironPercent: 60, riftPercent: 60, openingTpPercent: 15, lowHpDefensePercent: 15, ultimatePercent: 9, openingAwakening: 6, ...none};
+    const full = {lumenPercent: 60, ironPercent: 60, riftPercent: 60, openingTpPercent: 15, lowHpDefensePercent: 15, ultimatePercent: 15, openingAwakening: 6, ...none};
     assert.deepEqual(app.getBattleCommander(2), full, 'Free Battle counts the whole line');
     assert.deepEqual(app.getBattleCommander(5), full);
     // Rank 0: six points, counted rank by rank across tier one (同步訓練, 先手, 好心情): two ranks of 先手 and nothing above.

@@ -39,10 +39,11 @@ test('app: a workshop purchase spends the crystals, counts the week and gives th
     assert.deepEqual(app.buyWorkshopOffer('ticket', 'ticket:gacha'), {ok: true, offerId: 'ticket', choice: 'ticket:gacha', spent: 15000, crystals: 85000});
     assert.equal(saved().progression.cyberGacha.tickets, tickets + 1, 'the same ticket the gacha gives');
     assert.equal(app.buyWorkshopOffer('supply', 'supply:power-hi').ok, true);
-    assert.equal(app.buyWorkshopOffer('supply', 'scroll:blank:SR').ok, true);
+    assert.equal(app.buyWorkshopOffer('supply', 'scroll:blank:SR').reason, 'WORKSHOP_UNKNOWN', 'the scroll is its own offer');
+    assert.equal(app.buyWorkshopOffer('scroll', 'scroll:blank:SR').ok, true);
     const after = saved().progression;
-    assert.equal(after.syncLevels.crystals, 100000 - 15000 - 8000 - 8000);
-    assert.deepEqual(after.tamerTalents.workshop.bought, {ticket: 1, supply: 2});
+    assert.equal(after.syncLevels.crystals, 100000 - 15000 - 8000 - 20000);
+    assert.deepEqual(after.tamerTalents.workshop.bought, {ticket: 1, supply: 1, scroll: 1});
     assert.equal(after.tamerSupplies.owned['supply:power-hi'], 1);
     assert.equal(after.cyberGacha.scrolls['scroll:blank:SR'] >= 1, true);
     assert.equal(app.getSuppliesFrame().items.find(item => item.id === 'supply:power-hi').shop, false, 'never on the Bits shelf');

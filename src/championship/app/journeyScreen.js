@@ -317,7 +317,7 @@ export function createJourneyScreen(host) {
     const go = button("cm-journey__go cm-arcade-key", t("tower.challenge", { floor: selectedFloor }), () => void start(selectedFloor));
     go.dataset.journeyAction = "challenge";
     go.disabled = busy || team.length === 0 || !info.open;
-    const overclock = info.open ? overclockChip("TOWER") : null;
+    const overclock = info.open ? overclockChip("TOWER", selectedFloor) : null;
 
     if (eligible.length === 0) detail.append(emptyTeamCard(), go);
     else detail.append(roster, teamResonanceBanner(team), ...(overclock ? [overclock] : []), go);
@@ -341,9 +341,10 @@ export function createJourneyScreen(host) {
   }
 
   // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): a key on the tower floor and the zone stage. It only
-  // arms the next run; the stake is spent when that run starts. Hidden below Lv.50, greyed out with its reason.
-  function overclockChip(mode) {
-    const frame = host.workshop?.overclock?.(mode) ?? null;
+  // arms the next run; the stake is spent when that run starts. Hidden below Lv.50, greyed out with its reason
+  // (ENDGAME_BALANCE_20261208: a floor or zone behind the front line reads 只限最前線).
+  function overclockChip(mode, target = null) {
+    const frame = host.workshop?.overclock?.(mode, target) ?? null;
     if (!frame?.open) { overclockArmed[mode] = false; return null; }
     const blocked = Boolean(frame.reason);
     if (blocked) overclockArmed[mode] = false;
@@ -810,7 +811,7 @@ export function createJourneyScreen(host) {
     });
     go.dataset.journeyAction = "zone";
     go.disabled = !st.open;
-    const overclock = st.open ? overclockChip("ZONE") : null;
+    const overclock = st.open ? overclockChip("ZONE", zone.zone) : null;
     if (overclock) detail.append(overclock);
     const sweep = button("cm-journey__key cm-arcade-key", `${t("stage.sweep")}・${t("stage.sweepLeft", { n: frame.sweepsLeft })}`, () => {
       const result = host.sweep(zone.zone, st.stage);
