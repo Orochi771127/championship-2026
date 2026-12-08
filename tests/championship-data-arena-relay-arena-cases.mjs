@@ -21,7 +21,8 @@ test('the relay fields start open: no cover block on any field, in either orient
     assert.deepEqual(map.cover, [], `${id} ${portrait}`);
     assert.equal(grid.props.length, 0, `${id} ${portrait}`);
     assert.equal(map.basaltShelves, false, `${id} ${portrait}`);
-    assert.deepEqual(map.arenaZones, covered(id, portrait).arenaZones, `${id} zones keep their places`);
+    // With field controls the island tide moves its pools onto two daises (tested with the tide).
+    if (!(map.tidePilot)) assert.deepEqual(map.arenaZones, covered(id, portrait).arenaZones, `${id} zones keep their places`);
   }
 });
 

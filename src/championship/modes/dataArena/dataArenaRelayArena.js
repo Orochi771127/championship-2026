@@ -5,6 +5,7 @@
 // Cover and zones are game data laid over the existing field grids; they are
 // never inferred from illustration pixels. Original layouts and numbers.
 import { DATA_ARENA_TERRAIN as T } from './dataArenaConfig.js';
+import { RELAY_TIDE_RULES } from './dataArenaRelayTide.js';
 
 // Material per field: hit points, the elements that break it faster, and
 // whether fire catches it. Weak hits deal 1.4x to cover only.
@@ -110,7 +111,9 @@ export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn, {
 // `superCore: false` (the 3v3 trial, which follows the reference: no field objective) keeps the super core dormant.
 export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, superCore: superCoreOn = true }) {
   const theme = RELAY_FIELD_THEMES[map.battleFieldId] ?? null;
-  const R = RELAY_ARENA_RULES;
+  // On the island tide the pools follow the tide's clock: they open on the north and south platforms while it is in.
+  const R = map.tidePilot ? { ...RELAY_ARENA_RULES, firstWarning: RELAY_TIDE_RULES.firstWarning, warningSeconds: RELAY_TIDE_RULES.warningSeconds,
+    activeSeconds: RELAY_TIDE_RULES.activeSeconds, intervalSeconds: RELAY_TIDE_RULES.intervalSeconds } : RELAY_ARENA_RULES;
   const zones = (map.arenaZones ?? []).map(([c, r], id) => ({ id, x: (c + 0.5) * map.cell, y: (r + 0.5) * map.cell, radius: R.zoneRadius }));
   const coreX = ((SUPER_CORE_TARGET[0] ?? Math.floor(map.cols / 2)) + 0.5) * map.cell;
   const coreY = ((SUPER_CORE_TARGET[1] ?? Math.floor(map.rows / 2)) + 0.5) * map.cell;

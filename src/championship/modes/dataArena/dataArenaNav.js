@@ -17,7 +17,8 @@ export function cellCost(grid, i, profile) {
   if (grid.isSolid(i)) return Infinity;
   const water = grid.isWaterTerrain(i);
   const ice = grid.ice[i];
-  if (water && ice <= 0) return profile === "swimmer" ? 0.8 : Infinity;
+  // Island tide (relay BM04): fliers cross open water at land cost; walkers may route through a jump channel.
+  if (water && ice <= 0) return profile === "swimmer" ? 0.8 : profile === "flier" ? 1 : grid.hop?.[i] ? 2.5 : Infinity;
   let cost = 1;
   // Molten lava (arena maps only) is a strong deterrent unless crusted over.
   if (grid.terrain[i] === DATA_ARENA_TERRAIN.LAVA && !(grid.cooled?.[i] > 0) && profile !== "fireproof") cost += 30;

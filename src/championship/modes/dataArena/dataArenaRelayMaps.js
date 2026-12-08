@@ -5,6 +5,7 @@
 import terrain from '../../../data/championship/data-arena-relay-maps.v1.json' with {type:'json'};
 import { DATA_ARENA_TERRAIN as T, DATA_ARENA_DUEL_MAP } from './dataArenaConfig.js';
 import { relayFieldLayout, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
+import { RELAY_TIDE_SPAWNS, RELAY_TIDE_ZONES } from './dataArenaRelayTide.js';
 
 export const RELAY_MAP_IDS=Object.freeze(Array.from({length:11},(_,i)=>`field_bm${String(i+1).padStart(2,'0')}_01`));
 const terrainById=Object.fromEntries(terrain.fields.map(f=>[f.fieldId,f]));
@@ -109,19 +110,23 @@ export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldContr
   // Owner 2026-12-08: the fields start open (RELAY_FIELD_COVER false); the lava field raises no shelves either.
   const layout=relayFieldLayout(fieldId,cells,new Set(naturalIce.map(([c,r])=>`${c},${r}`)),player,rival,{cover:coverOn});
   const basaltPilot = fieldControls && !portrait && fieldId === 'field_bm03_01';
+  // The island tide (Owner 2026-12-08): the standalone 3v3 floods the lagoon between seven small round daises.
+  const tidePilot = Boolean(fieldControls) && fieldId === 'field_bm04_01';
   if (basaltPilot) layout.cover = [];
   const covered=new Set(layout.cover.flatMap(([c,r,w,h])=>Array.from({length:w*h},(_,i)=>`${c+i%w},${r+Math.floor(i/w)}`)));
-  const [home,away] = (endSpawns && relayEndSpawns(cells,dry,covered)) || [player,rival];
+  // The island tide starts both sides on their home daises, so a partner sent in at high tide lands on dry stone.
+  const [home,away] = (tidePilot && [[...RELAY_TIDE_SPAWNS.east],[...RELAY_TIDE_SPAWNS.west]])
+    || (endSpawns && relayEndSpawns(cells,dry,covered)) || [player,rival];
   const ice=naturalIce.filter(([c,r])=>!covered.has(`${c},${r}`));
   const cover=layout.cover.map(block=>({rectIndex:rects.push([...block,T.SOLID])-1,block}));
   const point=p=>portrait?relayRotateCell(p):p;
   const rect=r=>portrait?relayRotateRect(r):r;
-  return {battleFieldId:fieldId,basaltPilot,basaltShelves:basaltPilot&&Boolean(coverOn),portrait,cell:32,cols:portrait?34:52,rows:portrait?52:34,
+  return {battleFieldId:fieldId,basaltPilot,basaltShelves:basaltPilot&&Boolean(coverOn),tidePilot,portrait,cell:32,cols:portrait?34:52,rows:portrait?52:34,
     rects:rects.map(rect),
     naturalIce:ice.map(rect),
     stage:null,pylons:[],flammable:[],pods:[],beacons:[],fireCores:[],gates:[],
     cover:cover.map(({rectIndex,block})=>({rectIndex,rect:rect(block)})),coverMaterial:layout.theme?.material??null,
-    arenaZones:layout.zones.map(point),
+    arenaZones:(tidePilot?RELAY_TIDE_ZONES:layout.zones).map(point),
     playerSpawn:point(home),mateSpawn:point(home),rivalSpawn:point(away),bossSpawn:point(away)};
 }
 
