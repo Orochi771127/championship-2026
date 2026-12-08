@@ -4392,6 +4392,8 @@ function ensureFriendsDrawer() {
   friendsDrawer ??= createFriendsDrawer({ service: onlineService(), onSpar: startFriendSpar, onSetDefense: setOwnDefenseTeam });
   return friendsDrawer;
 }
+// UX_POLISH_20261208: lobby picker keys print "name Lv.N", so each candidate carries its Sync level.
+const withSyncLevel = list => (Array.isArray(list) ? list : []).map(c => ({ ...c, level: app.getSyncLevel?.(c.instanceId)?.level ?? null }));
 function onlineLobbies() {
   return Object.freeze({
     room: (panel, { start }) => mountRoomLobby(panel, { service: onlineService(), codeLength: onlineConfig.roomCodeLength,
@@ -4404,7 +4406,7 @@ function onlineLobbies() {
       },
       onFriendSpar: startFriendSpar,
       brag: { label: socialText('bragButton'), onOpen: button => openTamerBragCard({ trigger: button }) }, game: {
-      candidates: () => app.getBattlePartyCandidates(null),
+      candidates: async () => withSyncLevel(await app.getBattlePartyCandidates(null)),
       createInvite: (ids, options) => app.createLinkBattleInvite(ids, options),
       prepareGuest: (inviteCode, ids) => app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }),
       prepareHost: (inviteCode, replyCode) => app.prepareLinkBattle({ role: 'HOST', inviteCode, replyCode }) } }),
@@ -4415,7 +4417,7 @@ function onlineLobbies() {
         return start(codes);
       },
       game: {
-      candidates: () => app.getPasswordTeamCandidates(),
+      candidates: async () => withSyncLevel(await app.getPasswordTeamCandidates()),
       createPassword: ids => app.createTeamPassword(ids) } })
   });
 }
