@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindOverLimitPress } from '../src/championship/app/ui/overLimitPress.js';
 import { DATA_ARENA_RIVALS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
-import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS, relayMapForSide } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { RELAY_SWAP_SECONDS } from '../src/championship/modes/dataArena/dataArenaRelay.js';
 import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
@@ -268,21 +269,81 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     }
     sim.step({burst:true});
     const x=r.x;
-    // 36 shell frames, 78 halo frames, then 30 frames of scatter before the wave.
-    const ticks=checkFilm(sim,{burst:true},144);
-    assert.equal(ticks,144,kind);
+    // The whole 72-frame shell wrap (Owner 2026-12-08: 「爆裂進化I跟II的特效都要完整呈現」), 78 halo frames, then 30
+    // frames of scatter before the wave.
+    const ticks=checkFilm(sim,{burst:true},180);
+    assert.equal(ticks,180,kind);
     const events=sim.drainEvents(), waves=events.filter(e=>e.type==='EVOLUTION_WAVE');
     assert.equal(waves.length,kind==='simultaneous'?2:1,kind);
     const ownWave=waves.find(e=>e.side==='player');
     if (kind==='outside'||kind==='column') assert.equal(r.x,x,kind);
     else if (kind==='wall') assert.ok(r.x+r.radius <= 16*32 && ownWave.pushed<36);
     else assert.equal(ownWave.pushed,36);
-    assert.equal(b.performanceAge,2.4);
+    assert.equal(b.performanceAge,3);
     const clock=s.time;
     sim.step({burst:true});
     assert.ok(s.time>clock && !s.relay.performance);
     assert.ok(!sim.drainEvents().some(e=>e.type==='EVOLUTION_WAVE'));
   }
+});
+
+// Owner 2026-12-08: 「每一場我方應該要隨機在左邊或右邊」.
+test('our end is picked per match: either end, the two open facing each other, and the screen draws it from the seed', () => {
+  const map = relayBattleMap('field_bm03_01', false, true);
+  const right = map.playerSpawn[0] > map.rivalSpawn[0] ? 'right' : 'left', left = right === 'right' ? 'left' : 'right';
+  assert.equal(relayMapForSide(map, right), map, 'the side it already has changes nothing');
+  assert.equal(relayMapForSide(map, null), map);
+  const flipped = relayMapForSide(map, left);
+  assert.deepEqual([flipped.playerSpawn, flipped.rivalSpawn], [map.rivalSpawn, map.playerSpawn]);
+  assert.deepEqual(flipped.cells ?? null, map.cells ?? null, 'only the spawns trade places');
+  for (const side of ['left', 'right']) {
+    const home = sideOf => sideOf === 'left' ? 176 : 1488;
+    const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed: 19, relayFieldControls: true,
+      relayRivalDraft: false, relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
+      partnerId: 'relay-species-087', relayPlayerSide: side });
+    const st = sim.getState();
+    assert.equal(st.player.x, home(side), side);
+    assert.equal(st.rivals[0].x, home(side === 'left' ? 'right' : 'left'), side);
+    assert.equal(st.player.facing, side === 'left' ? 1 : -1, 'the player faces the rival');
+    assert.equal(st.rivals[0].facing, -st.player.facing, 'the rival faces the player');
+  }
+  const screen = readFileSync(new URL('../src/championship/app/dataArenaScreen.js', import.meta.url), 'utf8');
+  assert.match(screen, /relayPlayerSide: \(typeof relaySidePin !== "undefined" && relaySidePin\) \|\| \(\(\(matchSeed >>> 5\) & 1\) \? "left" : "right"\)/);
+});
+
+// Owner 2026-12-08: 「換隻…的特效都要完整呈現，並且要特寫然後暫停整場的打鬥…換隻的時候，新換的那一支要從一開始的位置出現」.
+test('a swap is its own held film: the newcomer is set down on its own end and the fight waits for it', () => {
+  const {sim,s,p,r} = fieldMatch(19, { relayPlayerSide: 'left' });
+  sim.step({ switchPartner: true });
+  for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
+  const film = s.relay.performance;
+  assert.ok(film, 'the switch starts a film once the recall ends');
+  assert.deepEqual(film.cues.map(c => [c.kind, c.side, c.duration]), [['SWAP', 'player', RELAY_SWAP_SECONDS]]);
+  assert.ok(Math.abs(p.x - 176) <= 30 && p.y === 624, `the newcomer stands on the player's own end (${p.x})`);
+  assert.equal(r.x, 494, 'the rival is not moved');
+  assert.equal(p.facing, 1, 'the newcomer faces the rival');
+  const events = sim.drainEvents().map(e => e.type);
+  assert.ok(['RELAY_SWITCH', 'DEPLOY_SHIELD', 'RELAY_TAG_BURST'].every(type => events.includes(type)));
+  const ticks = checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);
+  assert.ok(Math.abs(ticks - RELAY_SWAP_SECONDS * 60) <= 1, `the film lasts ${RELAY_SWAP_SECONDS} s (${ticks} ticks)`);
+  assert.equal(p.deployedAt, null, 'whole once the film ends');
+  const clock = s.time; sim.step({});
+  assert.ok(s.time > clock, 'the fight resumes');
+});
+
+test('after a knock-out the next one comes in on a swap film at its own end while the one still standing holds where it is', () => {
+  const {sim,s,r} = fieldMatch(19, { relayPlayerSide: 'right' });
+  s.player.hp = 0;
+  const events = [];
+  for (let i = 0; i < 600 && s.relay.performance?.cues[0]?.kind !== 'SWAP'; i++) { sim.step({}); events.push(...sim.drainEvents()); }
+  const cue = s.relay.performance?.cues[0];
+  assert.ok(cue && cue.kind === 'SWAP' && cue.side === 'player', 'the newcomer is filmed in');
+  assert.equal(s.player.x, 1488, "on the player's own end");
+  assert.equal(s.rivals[0], r);
+  assert.equal(r.x, 494, 'the rival holds where it stood');
+  assert.ok(events.some(e => e.type === 'RELAY_STANDBY' && e.side === 'rival'), 'the rival stands by, it does not run home');
+  assert.ok(!events.some(e => e.type === 'RELAY_HOME_RUN'));
+  checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);
 });
 
 test('the public lava field raises no shelf (Owner 2026-12-08: fields start open)', () => {

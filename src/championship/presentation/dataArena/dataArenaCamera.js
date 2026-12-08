@@ -32,7 +32,8 @@ const smoothStep = progress => {
 export function relayPerformanceShot(film) {
   if (film?.cues.length !== 1) return null;
   const cue = film.cues[0];
-  const evolution = cue.kind === "EVOLVE";
+  // Owner 2026-12-08: a swap is held and framed like a burst (「換隻…要特寫然後暫停整場的打鬥」).
+  const evolution = cue.kind === "EVOLVE" || cue.kind === "SWAP";
   if (!evolution && cue.framing !== "SINGLE") return null;
   const phase = film.elapsed / cue.duration;
   const weight = evolution ? smoothStep(film.elapsed / 0.28)
