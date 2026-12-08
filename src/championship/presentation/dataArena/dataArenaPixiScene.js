@@ -224,6 +224,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     : (typeof createDataArenaElementFx === 'function' ? createDataArenaElementFx({ PIXI, ground: cellFx, front: particles, art: effectArt, quality, reducedMotion,
         // One-style move effects (MOVE_VFX_KIT_20261105); ?moveVfx=classic keeps the cells over vector heads.
         kit: moveVfxParam !== 'classic' }) : null);
+  if (elementFx?.prepareMoveParts) {
+    for (const body of [state.player, ...(state.rivals ?? [])]) {
+      if (body?.kit) for (const id of [...body.kit.moves, body.kit.ultimate]) elementFx.prepareMoveParts(id);
+    }
+  }
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
   const atlas = createArenaMoveAtlas({ PIXI, ground: zoneSigils, front: shots, reducedMotion });
   rollback.push(() => atlas.dispose());
@@ -1389,7 +1394,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // A staged move can dim the whole scene through its charge (elapsed time it lasts until).
   let sceneDimUntil = 0, impactQueued = null;
   function releaseAt(event) {
-    const point = casterView(event.casterId)?.releasePoint(event.angle,event);
+    const view = casterView(event.casterId);
+    if (event.moveId === 'pb-004' && view) {
+      const {waistX, waistY} = view.waistPoint();
+      return {x: waistX + Math.cos(event.angle) * 13, y: waistY + Math.sin(event.angle) * 13, reviewed: true};
+    }
+    const point = view?.releasePoint(event.angle,event);
     return point ? { ...point, reviewed: true }
       : { x: event.x + Math.cos(event.angle) * 26, y: event.y - BEAM_ELEVATION + Math.sin(event.angle) * 26, reviewed: false };
   }
@@ -1523,6 +1533,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (!ownerBody || ownerBody.hp <= 0) return entry.origin ?? null;
             const tx = endPt?.x ?? projectile.x, ty = endPt?.y ?? (projectile.y - 12);
             const ang = Math.atan2(ty - (ownerBody.y - BEAM_ELEVATION), tx - ownerBody.x);
+            if (projectile.moveId === 'pb-004') return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
             return { x: ownerBody.x + Math.cos(ang) * 20, y: ownerBody.y - BEAM_ELEVATION + Math.sin(ang) * 14 };
           },
           followEnd: () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
@@ -2196,7 +2207,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
           elementFx.cast({ x: event.x, y: event.y - 30, speciesId: casterSpecies(event), moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
             follow: () => { if (!b || b.hp <= 0) return null; const cv = casterView(b.id); return { ...(cv && (cue.axialTurnHz || cue.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : b.x, y: cv ? cv.visualY() : (b.y - 30), footY: b.y, gold: b.cast?.move?.gold, actionId: event.actionId, casterId: b.id }; }, foe: bodyCenter(castFoe) });
-        } else if (event.type === 'CAST' && event.moveType !== 'LUNGE') { const at = releaseAt(event); elementFx.cast({ x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup }); }
+        } else if (event.type === 'CAST' && event.moveType !== 'LUNGE') {
+          const at = releaseAt(event);
+          elementFx.cast({x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup,
+            angle: event.angle, follow: event.moveId === 'pb-004' ? () => releaseAt(event) : undefined});
+        }
         else if ((event.type === 'ULT_CAST' && !event.performance) ||
           (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId))) {
           const rect = view ? { x: view.centerX - view.halfW, y: view.centerY - view.halfH, width: view.halfW * 2, height: view.halfH * 2 } : { x: 0, y: 0, width: worldWidth, height: worldHeight };

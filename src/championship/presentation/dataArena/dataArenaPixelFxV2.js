@@ -1333,6 +1333,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
   const api = {
     isPixelFxV2: true,
+    prepareMoveParts: parts.prepare,
     look: (moveId) => resolveMoveSpecV2(moveId),
 
     /** Directly play any PB-324 move record's Hero procedural VFX recipe. */
@@ -1491,7 +1492,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;
-      beamConduits.push({ pixel: pixelMove,
+      beamConduits.push({ moveId, pixel: pixelMove,
         followStart, followEnd,
         originX: s0.x, originY: s0.y,
         lastX: e0.x, lastY: e0.y,
@@ -2096,7 +2097,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.34, bc.main, 0xffffff, alpha, i * 11 + jTick);
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.22, bc.main, bc.core, alpha * 0.9, i * 17 + 29 + jTick);
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.18, bc.main, bc.core, alpha * 0.8, i * 23 + 53 + jTick);
-          } else {
+          } else if (!(bc.moveId === "pb-004" && parts.draw("flight", "pressure-ribbon", (bc.age * 5) % 1,
+            bc.originX, bc.originY, {rotation: Math.atan2(dy, dx), scaleX: dist / 84, scaleY: wOuter / 14, alpha}))) {
             drawBoltRibbon(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter, bc.main, bc.core, alpha, bc.age, i + 1);
           }
           // Emit streaming volumetric pxpuff / shard / spark billows along the live beam path!

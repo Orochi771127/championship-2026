@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 828,
+    "registeredRuntimeBundles": 834,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8802,6 +8802,66 @@
       "shippingReady": false,
       "runtimeScope": "PUBLIC_RUNTIME",
       "maturity": "ORIGINAL_CC0_FOLEY_MIX_24KHZ_GAME_SFX_55"
+    },
+    {
+      "assetId": "art:arena:pb-parts:tidal",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/tidal.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:estuary",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/estuary.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:surf-breaker",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:flight",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/flight.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:martial",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/martial.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:granite",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/granite.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
     }
   ]
 }
