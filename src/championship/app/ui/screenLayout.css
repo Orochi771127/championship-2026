@@ -1676,8 +1676,9 @@
 .cm-vs2-field__loading-limit { padding: 1px 8px; border-radius: 999px; background: #ffd23f; color: #14141f; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
 .cm-vs2-field__loading-limit:empty { display: none; }
 .cm-vs2-field__walk-lane { position: relative; display: block; height: 46px; margin: -2px 0 -4px; }
-.cm-load-walker { position: absolute; bottom: 0; left: 3%; display: block; height: 44px; transform: translateX(-50%); pointer-events: none; }
-.cm-load-walker canvas { display: block; height: 44px; width: auto; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35)); }
+/* UX_POLISH_20261208: one still canvas over the whole lane (iOS left streaks behind a moving one). It reaches
+   4px below the lane's floor so the walker's 3px shadow, drawn in the canvas, is not cut off. */
+.cm-load-walker { position: absolute; top: 0; left: 0; display: block; width: 100%; height: calc(100% + 4px); pointer-events: none; }
 :root body .cm-vs2-field__viewport .cm-vs2-field__loading-text { color: rgba(255, 255, 255, 0.85); font-size: calc(12px * var(--text-scale, 1)); }
 :root body .cm-vs2-field__viewport .cm-vs2-field__loading :is(.cm-vs2-field__loading-bytes, .cm-vs2-field__loading-note) { color: rgba(255, 255, 255, 0.65); font-size: calc(11px * var(--text-scale, 1)); }
 :root body .cm-vs2-field__viewport .cm-vs2-field__progress { height: 10px; border: 2px solid #14141f; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }

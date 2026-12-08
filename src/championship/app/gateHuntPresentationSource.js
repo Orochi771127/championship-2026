@@ -22,7 +22,7 @@ import presentation from "../../../docs/contracts/championship/raising-home-pres
 import toolbarContract from "../../../docs/contracts/championship/CHAMPIONSHIP_TOOLBAR_CONTRACT.v1.json" with { type: "json" };
 import { CHAMPIONSHIP_SCREENS } from "./championshipScreenStack.js";
 import { huntGateThumbnail, huntTargetReadout, huntPluginReadout } from "../presentation/huntMobileReadouts.js";
-import { raisingDisplayName, shopItemName, speciesNameForId } from "../text/zhHant.js";
+import { localizeSpeciesCodes, raisingDisplayName, shopItemName, speciesNameForId } from "../text/zhHant.js";
 import { getHuntCatalogItem } from "../hunt/loadout/huntEquipmentCatalog.js";
 import { gachaChipEffectLines, getGachaChip } from "../gacha/cyberGacha.js";
 
@@ -169,10 +169,17 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
           if (gate.tutorial) return null;
           const raw = app.getGateHabitatSummary?.(gate.biomeId) ?? null;
           if (!raw) return null;
-          const localize = (sp) => ({ ...sp, displayName: speciesNameForId(sp.speciesId) || sp.displayName });
+          // UX_POLISH_20261208: partners are named from their data (nickname, else species in the display
+          // language); an older summary without the items still has its "SPECIES 097" codes replaced.
+          const partnerNames = (items, codes) => Array.isArray(items)
+            ? [...new Set(items.map((item) => raisingDisplayName(item)))]
+            : [...new Set((codes ?? []).map((code) => localizeSpeciesCodes(code)))];
+          const localize = (sp) => ({ ...sp, displayName: speciesNameForId(sp.speciesId) || sp.displayName,
+            forPartners: partnerNames(sp.forPartnerItems, sp.forPartners) });
           return {
             ...raw,
             fusionMatches: raw.fusionMatches.map(localize),
+            partnerTargets: partnerNames(raw.partnerTargetItems, raw.partnerTargets),
             sampleSpecies: raw.sampleSpecies.map(localize)
           };
         })(),

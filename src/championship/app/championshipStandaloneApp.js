@@ -4129,10 +4129,15 @@ export function createChampionshipStandaloneApp({
         const speciesId = `species-${String(idx).padStart(3, "0")}`;
         const displayName = speciesDisplayName(speciesId);
         const forPartners = [];
+        // UX_POLISH_20261208: the partners as data too (species + the player's own name, if any), so the
+        // screen names them in the display language; the strings above stay the internal species codes.
+        const forPartnerItems = [];
         for (const home of homes) {
           if (fusionLineOf(home.instanceId, idx) > 0) {
             const name = home.displayName ?? speciesDisplayName(home.speciesId);
             if (!forPartners.includes(name)) forPartners.push(name);
+            forPartnerItems.push(Object.freeze({ instanceId: home.instanceId, speciesId: home.speciesId,
+              displayName: home.displayName ?? null, source: Object.freeze({ kind: home.source?.kind ?? null }) }));
           }
         }
         if (forPartners.length > 0) {
@@ -4141,7 +4146,8 @@ export function createChampionshipStandaloneApp({
             speciesId,
             displayName,
             isFusionMatch: true,
-            forPartners: Object.freeze(forPartners)
+            forPartners: Object.freeze(forPartners),
+            forPartnerItems: Object.freeze(forPartnerItems)
           }));
         } else {
           others.push(Object.freeze({
@@ -4149,13 +4155,15 @@ export function createChampionshipStandaloneApp({
             speciesId,
             displayName,
             isFusionMatch: false,
-            forPartners: Object.freeze([])
+            forPartners: Object.freeze([]),
+            forPartnerItems: Object.freeze([])
           }));
         }
       }
-      const partnerTargets = [];
+      const partnerTargets = [], partnerTargetItems = [];
       for (const m of fusionMatches) {
         for (const p of m.forPartners) if (!partnerTargets.includes(p)) partnerTargets.push(p);
+        for (const item of m.forPartnerItems) if (!partnerTargetItems.some((seenItem) => seenItem.instanceId === item.instanceId)) partnerTargetItems.push(item);
       }
       const sampleSpecies = [...fusionMatches, ...others].slice(0, 6);
       return Object.freeze({
@@ -4163,6 +4171,7 @@ export function createChampionshipStandaloneApp({
         totalSpecies: seen.size,
         fusionMatches: Object.freeze(fusionMatches),
         partnerTargets: Object.freeze(partnerTargets),
+        partnerTargetItems: Object.freeze(partnerTargetItems),
         sampleSpecies: Object.freeze(sampleSpecies)
       });
     },
