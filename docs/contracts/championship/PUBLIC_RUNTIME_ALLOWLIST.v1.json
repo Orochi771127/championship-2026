@@ -502,50 +502,6 @@
       "sha256": "41b2ff8a7d865991b6537050fe759c71ad1a1aea1ece5b788454a48dc71df7ba"
     },
     {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm01_01/frame-00.png",
-      "sha256": "5cbde044f22e406ceb856d70e91de12da4e5f80eea151bf21e8d1b86a2d728a5"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm02_01/frame-00.png",
-      "sha256": "b92dabff6a0c21bd3f4841a9d27fa663c82c6c01c82658f10161c5da5eeffe21"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm03_01/frame-00.png",
-      "sha256": "def8fe5f43958c95789aef89fdebf578470c07b393a99a0149620974b06f1fbd"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm04_01/frame-00.png",
-      "sha256": "3518d7d933324ad081f6d1ddca6ab72f5b9092e15807ed77d12b23454dd50101"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm05_01/frame-00.png",
-      "sha256": "fcb65172aa2023a6b67af7ba1f703591831bba72eea125f7a50020601b422c37"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm06_01/frame-00.png",
-      "sha256": "a3893551c8dd00e33c7920e3f5b1db5915a3cb940f10cf684c9db43f71ec307b"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm07_01/frame-00.png",
-      "sha256": "5b402bf9acc367b7a1d6b8a3acf604826c004052acde5b6267e70ff508d4b4f8"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm08_01/frame-00.png",
-      "sha256": "a6dc1bea2369d6f1ce90d2bba0affb1ba4f99f41b22627b1d29367473e23b30d"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm09_01/frame-00.png",
-      "sha256": "10a21aabcca11170d6c2872cf213aea1e22743c603ac0700456834f79738594b"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm10_01/frame-00.png",
-      "sha256": "6976aea5fc786815739bbb3f2a0ef4dc4ba73bc2834d4256d6fa5428656c2b2d"
-    },
-    {
-      "path": "assets/production/battle/licensed-runtime-v1/fields/field_bm11_01/frame-00.png",
-      "sha256": "7e48c2f8a3481ec6f389c86530e0e34652b26ca39b512a2dbd0e846a874465bd"
-    },
-    {
       "path": "assets/production/battle/menu-cube-v1/championship.png",
       "sha256": "80de8cdc7ac7aba3bf48e4cfd795471f383955c13f9d6f8f037e578b711e7189"
     },
@@ -640,182 +596,6 @@
     {
       "path": "assets/production/battle/shared-ambient-r2/gust-streak-tile.webp",
       "sha256": "92377e537d49bf9cf9a469bfbf4e6ff5a7aecd4911d20e95a3d68cc4ad3b07c7"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm01_01/frame-00.png",
-      "sha256": "816ec7851457df8df012a71cf36cebc69dbdaf62e42b2c091d746733fa1dbb0a"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm02_01/frame-00.png",
-      "sha256": "4c99f2caefc0e2e15d486fcd9d2eb0fe183cf1685d024cab2b5b4996b0c9f249"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm03_01/frame-00.png",
-      "sha256": "f1dacdebc37fc17f1f09baf1a29bcc59dae8509cb3f41bbe5491b604de63eb23"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm04_01/frame-00.png",
-      "sha256": "3a445a357c6ff01be11cd120c9c5c980733bbb2610fe35fb23c413a64143bb35"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm05_01/frame-00.png",
-      "sha256": "1b4cdcb6f0d9a1aac0f19b2bdeff2ac5ac0b2378d03e08d15f995ec79338264e"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm06_01/frame-00.png",
-      "sha256": "f169bf3316d2fb6439fe50a60df39bcf6fe4655864028429dbc1b4bed7234dd0"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm07_01/frame-00.png",
-      "sha256": "e1433e5f90a7faa45f2bb025fbffed1a741458b17caa368a6e3b635bbecedade"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm07_01/frame-01.png",
-      "sha256": "68c9d477645445d0d57ed93de95f4a184093ee7cfb963a7909475e09ee1402ba"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm08_01/frame-00.png",
-      "sha256": "80f039cb2b1f8ae751130af7fb3ebf216c0bc93b95e523ebb8b103f18f17a2e8"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm09_01/frame-00.png",
-      "sha256": "6fadf023400285d92d737b63e368aa4955ecf4dfbf29fec007f0b585a9b9acf9"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm09_01/frame-01.png",
-      "sha256": "291464cf4533806db2631e777232dfa4b1cf0e409c3c6a1c97c574b5ec1cd230"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm10_01/frame-00.png",
-      "sha256": "6f909cd155b79a9870871cae276055db4c44b13478d9b20642c199d17aa113b9"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm11_01/frame-00.png",
-      "sha256": "48b1287560b5df94cfb380840024343cf77d75d6766717697bec47d7ef0a5203"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm12_01/frame-00.png",
-      "sha256": "ac36b48e707b59ce4fdbd5c0a1eff7d916e2c5c7df2bbafe442287d5d6cf5b88"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm13_01/frame-00.png",
-      "sha256": "0e14abf9bbe39c6d207aeef3e9cb79b2a56837973ab3dc66271a5a19833fab52"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm14_01/frame-00.png",
-      "sha256": "5812b850933fa4352aa9f088c60f67127f1d0d2257742ea2dd24b0b46565a3c7"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm15_01/frame-00.png",
-      "sha256": "795dabd36b545674d53b8161ab55d279bf3558c0f16c815da4973c1ddd4103b5"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm16_01/frame-00.png",
-      "sha256": "1dcc8ea0d42804603c11c3b5d2cf5c380940a2f8e487c39f45d1274202af8cbb"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm17_01/frame-00.png",
-      "sha256": "e406fe3c6a4a05782591b4f859ec72f2eb75a24fea7f33641fd5fd2cd02df77d"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm18_01/frame-00.png",
-      "sha256": "7cdb991aa7eb7f7651dfc49a3c7a3fdc07e8686faee99b0369c0db085223ab9e"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm19_01/frame-00.png",
-      "sha256": "7c07fe213299465dfaa13f8fccaf97d7e902d11f808d79e1b6c39243451d6d47"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm20_01/frame-00.png",
-      "sha256": "f40f8c754a53e7e93c5ef5e428b3925e70dc99b07049ac8ed23c9b4c20f7fa86"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm21_01/frame-00.png",
-      "sha256": "6612cc28f0869071cfad64ebd648f8d6012fb42427ac3c313f67f067d4ce0395"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm21_01/frame-01.png",
-      "sha256": "0275ada68225e249c361eca5377686d9b0827d59560c6c8b5717c45abc0700e4"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm22_01/frame-00.png",
-      "sha256": "775b3cd073f687ac6c7e02e123e28ade8c97a4061015f96d31193ed482ea31dc"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm23_01/frame-00.png",
-      "sha256": "5582a20569f3c58d11733c92b7aff66d9baa50c199834cc16af051f7e4fd1ea5"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm24_01/frame-00.png",
-      "sha256": "4e441b0e5ab7a185c4ab9476355582944dfb5a844d59cdb682e336de76ade0c2"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm25_01/frame-00.png",
-      "sha256": "b32e556b2197187921963ed8ab2af9b9bb3f714bc0b362a260957c1a5f9b2a84"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm26_01/frame-00.png",
-      "sha256": "1e8593dcd43e48601fbee13dc674ab36faf0bbb3a27b8966d6d8512c25318017"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm27_01/frame-00.png",
-      "sha256": "8737bbf6be0f734aea665129dab4cbc4ce5625da676748089ccf0408716c0b5e"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm28_01/frame-00.png",
-      "sha256": "2c034a04c1304215f64b44dfa5e4442cab839370553c2fee3d6c11f063358c91"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm29_01/frame-00.png",
-      "sha256": "2915da22f70b9fa47ababaa9c43e0a2b0e386153862f8e3a92c48ae45f0e4079"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm30_01/frame-00.png",
-      "sha256": "f1748fc2abc277437bcca6d372523e0af614f7d03c7f1e3fc3d8942cd3721c65"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm31_01/frame-00.png",
-      "sha256": "da0c8ec45d3e1c303c4093d92d9a85914c168b99f624864f31a565cf2e525c53"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm32_01/frame-00.png",
-      "sha256": "ea3bef76c9946ac9174caada08030f7d260d61463ca7daf301201ccc0d28c326"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm33_01/frame-00.png",
-      "sha256": "cf0500e469af4156ff22489b06a64df7df0da3c2f26982b9c1f2257076376f22"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm34_01/frame-00.png",
-      "sha256": "6c07bd75ac912fabbcdbd855ee7886a37eff1c4329ab71c1d6b6a0f6edd0ea8d"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm35_01/frame-00.png",
-      "sha256": "df8d8280f218d08a298670f601c8e0af4a3f7648343dc22abad0a3f0e0e9277b"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm36_01/frame-00.png",
-      "sha256": "a6bf989d61798d13b71f9b47d1f9f48285fe3d3a45eb05e30cb8bb2f6ff1189e"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm37_01/frame-00.png",
-      "sha256": "7a463b121b6246bbac67e1ededd5471afea81d108fc9ebed46f1794a4da38b7c"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm38_01/frame-00.png",
-      "sha256": "263308aee83132330622618cef77d31a9860a7b8cece9ed24abb49d6936ae734"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm39_01/frame-00.png",
-      "sha256": "60c527184b0104e1354ee945f7b3336e6fd93654c013410b96c3734187189e10"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm39_01/frame-01.png",
-      "sha256": "ace51f1404591c3efee2d7280e9c229f58ed1caf0f3f99a4efcad3bbda956754"
-    },
-    {
-      "path": "assets/production/cage/licensed-runtime-v1/fields/field_cm40_01/frame-00.png",
-      "sha256": "6466f513a4e8d429455f165e4478c800cd76a5d341914ef1f31d330da4565862"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm01_01.glb",
@@ -137857,7 +137637,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "ccbe087b7ded0c852d56c34240fa7e98bd55ff8ffb43fce72306d09b7aa68809"
+      "sha256": "d1e3eb460224c1a46b1626dd6fe0abe712b61c85c61fcd967e19be1b6a4b9c0b"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -138676,34 +138456,6 @@
         "world",
         "x",
         "y"
-      ]
-    },
-    {
-      "path": "assets/production/public-runtime/metadata/battle-baseline.v1.json",
-      "sha256": "10f0c8172d5d2ef9d73a059fabdef2e536f8a7a6857bb209e5cba8127e6184fb",
-      "jsonFields": [
-        "assetId",
-        "collisionBinding",
-        "defaultPreviewFieldId",
-        "durationMs",
-        "family",
-        "fieldCount",
-        "fieldId",
-        "fields",
-        "filter",
-        "frames",
-        "gameplayBinding",
-        "gateMapping",
-        "kind",
-        "memoryPolicy",
-        "nativeHeightPx",
-        "nativeWidthPx",
-        "schemaVersion",
-        "sha256",
-        "src",
-        "visualRole",
-        "worldHeightPx",
-        "worldWidthPx"
       ]
     },
     {
@@ -158177,7 +157929,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "1ca717cb4897c9236c101d765d9f195da46093e11734d29af4d7e46ef3e054b9"
+      "sha256": "82a648384517fa7c4a349be27904748184945ed2721c1322c52c7fd8ac480845"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -159869,7 +159621,7 @@
     },
     {
       "path": "src/championship/presentation/publicMetadata.js",
-      "sha256": "5633615939c3461c6af2c840d18d2779f43c858c4d198a7ccd55376653d8b681"
+      "sha256": "abcb3f10b4d1e4dde4f25888c7e573567e2ff325c38926e4e389260cb44f17a4"
     },
     {
       "path": "src/championship/presentation/publicRenderDescriptors.js",
@@ -165319,11 +165071,6 @@
       "id": "art:public:metadata:arena-tournament:v1",
       "src": "assets/production/public-runtime/metadata/arena-tournament.v1.json",
       "sha256": "af8c4713a29bb7810081242b089d72e38e75809d2d1d88412de00ed971ed78bf"
-    },
-    {
-      "id": "art:public:metadata:battle-baseline:v1",
-      "src": "assets/production/public-runtime/metadata/battle-baseline.v1.json",
-      "sha256": "10f0c8172d5d2ef9d73a059fabdef2e536f8a7a6857bb209e5cba8127e6184fb"
     },
     {
       "id": "art:public:metadata:battle-original:v1",

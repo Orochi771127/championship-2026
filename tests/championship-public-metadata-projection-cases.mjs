@@ -26,8 +26,9 @@ test('arena cast uses exact public character and HUD bindings; changed bytes fai
  }
 });
 // 2026-11-02 (Owner): the CM03/CM24 cage foreground and its source-bounds provenance were deleted with the old 2D cages.
-test('52 source descriptions remain byte-identical; only 33 required runtime descriptions are selected',()=>{
- assert.equal(recipe.sources.length,52);assert.equal(projection.descriptors.length,33);
+// 2026-12-09 (Owner): retired legacy battle/licensed-runtime-v1 (battle-baseline) and cage/licensed-runtime-v1 from public runtime; all 11 battle arenas use original Blender battle-original.
+test('52 source descriptions remain byte-identical; only 32 required runtime descriptions are selected',()=>{
+ assert.equal(recipe.sources.length,52);assert.equal(projection.descriptors.length,32);
  for(const r of recipe.sources){assert.equal(sha(fs.readFileSync(r.path)),r.sha256);assert.ok(!input.files.includes(r.path));}
  for(const r of projection.descriptors){assert.ok(input.files.includes(r.path));assert.ok(fs.readFileSync(r.path).equals(r.bytes));validatePublicMetadata(r.value);}
 });
@@ -42,8 +43,13 @@ test('all 25 Hunt occlusion piece arrays remain exactly equal, with no collision
  const selected=[...read('assets/production/public-runtime/hunt-accepted.map.v1.json').fields,...read('assets/production/public-runtime/hunt-night.map.v1.json').fields,...read('assets/production/public-runtime/hunt-hm01x2.map.v1.json').fields];
  for(const field of selected)if(field.depthOccluders){const d=geometry.find(r=>r.path===field.depthOccluders.pieces.src);assert.ok(d);assert.equal(field.depthOccluders.pieces.sha256,d.sha256);}
 });
-test('battle projections retain every field/frame/duration/native coordinate',()=>{
- for(const role of ['battle-original','battle-baseline']){const r=row(role),a=validateRuntimeMapArtBundle(source(r)),b=validateRuntimeMapArtBundle(r.value);assert.equal(a.fields.length,b.fields.length);assert.equal(a.memoryPolicy,b.memoryPolicy);for(let i=0;i<a.fields.length;i++){assert.equal(a.fields[i].fieldId,b.fields[i].fieldId);assert.equal(a.fields[i].worldWidthPx,b.fields[i].worldWidthPx);assert.equal(a.fields[i].worldHeightPx,b.fields[i].worldHeightPx);assert.deepEqual(a.fields[i].frames.map(f=>[f.src,f.sha256.toLowerCase(),f.durationMs]),b.fields[i].frames.map(f=>[f.src,f.sha256,f.durationMs]));}}
+test('battle projection retains every field/frame/duration/native coordinate and excludes legacy cage/battle-baseline from public inputs',()=>{
+ for(const role of ['battle-original']){const r=row(role),a=validateRuntimeMapArtBundle(source(r)),b=validateRuntimeMapArtBundle(r.value);assert.equal(a.fields.length,b.fields.length);assert.equal(a.memoryPolicy,b.memoryPolicy);for(let i=0;i<a.fields.length;i++){assert.equal(a.fields[i].fieldId,b.fields[i].fieldId);assert.equal(a.fields[i].worldWidthPx,b.fields[i].worldWidthPx);assert.equal(a.fields[i].worldHeightPx,b.fields[i].worldHeightPx);assert.deepEqual(a.fields[i].frames.map(f=>[f.src,f.sha256.toLowerCase(),f.durationMs]),b.fields[i].frames.map(f=>[f.src,f.sha256,f.durationMs]));}}
+ const allowlist=read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json');
+ const retired=p=>/assets\/production\/(?:cage|battle)\/licensed-runtime-v1\/|public-runtime\/metadata\/battle-baseline\.v1\.json/.test(p);
+ assert.equal(input.files.filter(retired).length,0,'WEB_BUILD_INPUTS files exclude retired legacy cage/battle');
+ assert.equal((input.publicPlaytest?.files??[]).filter(r=>retired(r.path)).length,0,'WEB_BUILD_INPUTS publicPlaytest exclude retired legacy cage/battle');
+ assert.equal((allowlist.files??[]).filter(r=>retired(typeof r==='string'?r:r.path)).length,0,'PUBLIC_RUNTIME_ALLOWLIST excludes retired legacy cage/battle');
 });
 test('arena mounted sprites, depth, animation and reduced-motion sampling equal the original renderer inputs',()=>{
  class Display{constructor(texture){Object.assign(this,{texture: texture?.texture??texture,x:0,y:0,alpha:1,rotation:0,visible:true,children:[],tilePosition:{x:0,y:0},position:{set:(x,y)=>{this.x=x;this.y=y;}},tileScale:{set:(x,y=x)=>{this.tileScale.x=x;this.tileScale.y=y;}},anchor:{set(){}}});if(texture?.texture)Object.assign(this,{width:texture.width,height:texture.height});}addChild(...nodes){this.children.push(...nodes);return nodes.at(-1);}addChildAt(node,i){this.children.splice(i,0,node);}removeChildren(){return this.children.splice(0);}clear(){}circle(){return this;}fill(){return this;}destroy(){}}
