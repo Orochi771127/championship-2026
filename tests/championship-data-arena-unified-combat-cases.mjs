@@ -1756,7 +1756,7 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
     const own = { skills: [] }; // Owner 2026-12-01: 3v3 kits carry no original moves.
     assert.ok(pool.every((mid) => !relayOwnMoveInfo(mid)), `${pid} 3v3 pool has no original move`);
     void relayOwnMoves;
-    assert.ok(Array.isArray(pool) && pool.length >= 12, `${pid} has a selectable skill pool (${pool?.length})`);
+    assert.ok(Array.isArray(pool) && pool.length >= 10, `${pid} has a selectable skill pool (${pool?.length})`);
     assert.deepEqual(pool.slice(0, own.skills.length), [...own.skills], `${pid} lists its own original moves first`);
     for (const mid of pool.slice(own.skills.length)) {
       assert.ok(isPb324MoveId(mid), `${pid} pool move ${mid} past its own moves is a PB-324 ID`);

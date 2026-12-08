@@ -157857,7 +157857,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "c4e107d2cf8099e5db0275fa0989f33977e6fc84642939f68371d730a7369f9f"
+      "sha256": "ab9dc897693d63c0cef668495a8640b44de258a87b83936b23045e85c5a4c268"
     },
     {
       "path": "src/championship/app/daylightSkin.css",
@@ -159105,7 +159105,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "cf7c8d03bbef1e06ab14018a6bcdbffa3576891b5526f44ef986830b175485ab"
+      "sha256": "c53b586e808539b196e4b88e684dc613bea6e6928d985b85882fcfb4df927fbe"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -160417,7 +160417,7 @@
     },
     {
       "path": "src/championship/text/dataArenaPb324Text.js",
-      "sha256": "77bca1fd54dd08471ee4645a768f6892a815ce9dfb4e713db3763c5fd7d6104d"
+      "sha256": "afea86f56e28595f7296389d1b7d4c03306adeb87842d33a729468ca5406f000"
     },
     {
       "path": "src/championship/text/dataArenaText.js",
@@ -161943,6 +161943,24 @@
         "fields",
         "grid",
         "schemaVersion"
+      ]
+    },
+    {
+      "path": "src/data/championship/data-arena-relay-body-traits.v1.json",
+      "sha256": "5c38e1cb3faa11d81418e653963a24563ea5fc7eca9a1de89fc72f8d03f78fcf",
+      "jsonFields": [
+        "A",
+        "H",
+        "K",
+        "L",
+        "T",
+        "W",
+        "entries",
+        "kind",
+        "legend",
+        "schemaVersion",
+        "speciesIndex",
+        "traits"
       ]
     },
     {
