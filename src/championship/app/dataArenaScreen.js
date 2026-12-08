@@ -374,6 +374,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     } catch { return "pb"; }
   })();
   const relayTrial = relayRulesPref === "pb";
+  // Owner 2026-12-08 「每一場我方應該要隨機在左邊或右邊」: each match picks our end from its seed; QA (loopback) may pin it.
+  const relaySidePin = (() => {
+    if (!qa) return null;
+    try {
+      const search = href ? (href.includes("?") ? href.slice(href.indexOf("?")) : "") : (globalThis.location?.search ?? "");
+      const side = new URLSearchParams(search).get("relaySide");
+      return side === "left" || side === "right" ? side : null;
+    } catch { return null; }
+  })();
   // The trial carries four moves a fighter (the reference's four buttons); the public rules three.
   const kitSizeUi = () => (typeof relayTrial !== "undefined" && relayTrial ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE);
   // Gamepad (Owner 2026-11-30: 「電腦版可以支援手把」): one mapper, polled with each simulation input. The 3v3 trial uses
@@ -1427,6 +1436,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
+  const relayFilmed = () => gameMode === "RELAY" && relayTrial;
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1435,8 +1445,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     scene?.handleEvents(events);
     for (const event of events) {
       switch (event.type) {
-        case 'RELAY_SWITCH': releaseInputs(); buildHud(); audio?.play('capture'); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
-        case 'RELAY_TAG_BURST': audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' }); break;
+        // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
+        case 'RELAY_SWITCH': releaseInputs(); buildHud(); if (!relayFilmed()) audio?.play('capture'); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
+        case 'RELAY_TAG_BURST': if (!relayFilmed()) audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' }); break;
         case 'GUARD_START': audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'light' }); break;
         case 'GUARD_BLOCK': audio?.playImpact({ guarded: true }); break;
         case 'GUARD_PARRY': audio?.playImpact({ parry: true }); break;
@@ -1969,7 +1980,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Grade aura: the grade of the owned partner behind a roster id (a Dex-only or rental entry has none).
     const partnerGradeOf = id => { const instanceId = entryOf(gameMode, id)?.instanceId ?? entryOf('RELAY', id)?.instanceId ?? null;
       try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
-    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY" && !campaign });
+    scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY" && !campaign,
+      // Burst shell beats and send-in films play their own sounds (the screen's `audio` may be replaced between matches).
+      sound: { cue: (name, opts) => audio?.play?.(name, opts), move: spec => audio?.playMove?.(spec) } });
     scene.setSpectator?.(spectatorMode);
     root.dataset.quality = quality;
     stage.setResolutionCap(quality === "low" ? 1 : Math.min(2, resolutionCap));
@@ -2146,7 +2159,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       ...(gameMode==="RELAY"?{relayRules: typeof relayRulesPref !== "undefined" ? relayRulesPref : "classic",
       relaySpeedScale: typeof relayTrial !== "undefined" && relayTrial && typeof relaySpeedScaleOf === "function" ? relaySpeedScaleOf() : {},
       relayProfiles: gameMode === "RELAY" ? relayProfilesOf() : {}, relayLoadouts,relayReserveId,relayThirdId,relayArenaId,portrait:usePortraitMap(),
-      relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY", relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
+      relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY",
+      // Journey zones fight the same 3v3: swaps and bursts are held and filmed there too (Owner 2026-12-08).
+      relayFilms: typeof relayTrial !== "undefined" && relayTrial,
+      relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
@@ -3490,6 +3506,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           fx(on) { return scene?.setEffectsVisible?.(Boolean(on)) ?? false; },
           /** 3v3 trial check: knock the active fighter out (the choose window and bench keys can be looked at). */
           faint() { const st = sim?.getState(); if (!st?.player) return false; st.player.hp = 0; return true; },
+          /** Burst filming: make the active fighter's planned burst ready (false when it has no plan). */
+          burstReady() { const st = sim?.getState(); const burst = st?.relay?.team?.[st.relay.active]?.burst; if (!burst) return false; burst.phase = "READY"; return true; },
+          /** Film state: the running performance cues (EVOLVE, SWAP, POWER) and how far in. */
+          film() { const film = sim?.getState()?.relay?.performance; return film ? { elapsed: film.elapsed, cues: film.cues.map(({ kind, side, duration }) => ({ kind, side, duration })) } : null; },
           /** Hand the player's fighter an input for the next step (walk, dash or guard answers). */
           input(next) { reviewInput = next && typeof next === "object" ? { ...next } : null; return true; },
           cast(slot = 0) { reviewCast = slot; return true; },

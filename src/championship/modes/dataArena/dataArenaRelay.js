@@ -10,11 +10,19 @@ import {SPECIAL_SKILL_II_PASSIVES, getPassiveSkillII} from '../../gacha/skillScr
 import { BURST_BATTLE_RULES } from '../../contracts/productBurstEvolution.js';
 
 // Both the field-control freeze and the sprite timeline end on the last scatter frame.
-export const RELAY_BURST_WRAP_SECONDS = 0.6;
+// Owner 2026-12-08 (「爆裂進化I跟II的特效都要完整呈現」): the shell wrap plays its full 72 frames at 60 fps, as in the
+// auto battle and on the ranch (it ran at double speed here, 0.6 s); the tier-2 halo chain was already full length.
+export const RELAY_BURST_WRAP_SECONDS = 72 / 60;
 export const RELAY_BURST_CHAIN_SECONDS = BURST_BATTLE_RULES.chainFrames / 60;
 export const RELAY_BURST_SCATTER_SECONDS = 0.5;
 export const relayBurstRevealSeconds = burst => RELAY_BURST_WRAP_SECONDS + (burst?.via != null ? RELAY_BURST_CHAIN_SECONDS : 0);
 export const relayBurstPerformanceSeconds = burst => relayBurstRevealSeconds(burst) + RELAY_BURST_SCATTER_SECONDS;
+// A partner coming in (a switch or the next one after a knock-out) is its own short film (Owner 2026-12-08: 「換隻的
+// 特效演完」): the fight stops, the camera closes in on the newcomer's own end, a light column sets it down by
+// RELAY_SWAP_LAND_SECONDS, its entry effects burst there and clear, the close-up holds on the newcomer, and the camera
+// hands back over the last 0.4 s of RELAY_SWAP_SECONDS.
+export const RELAY_SWAP_SECONDS = 1.5;
+export const RELAY_SWAP_LAND_SECONDS = 0.62;
 
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,

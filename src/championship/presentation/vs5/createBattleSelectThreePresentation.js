@@ -295,8 +295,11 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   captionName.className = "cm-vs5-prism__name";
   const captionTagline = document.createElement("span");
   captionTagline.className = "cm-vs5-prism__tagline";
-  const captionHint = document.createElement("span");
+  // The 點擊進入 pill reads as a key, so it is one (Owner 2026-12-08 「點了也要能夠進去」): the same as tapping the front face.
+  const captionHint = document.createElement("button");
+  captionHint.type = "button";
   captionHint.className = "cm-vs5-prism__hint";
+  captionHint.addEventListener("click", () => { if (open[front]) pressFace(front); });
   const dots = document.createElement("span");
   dots.className = "cm-vs5-prism__dots";
   dots.setAttribute("aria-hidden", "true");

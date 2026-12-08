@@ -32,8 +32,8 @@ import { createArenaRandom, dataArenaUpgrade, drawUpgradeOffer, upgradeValue } f
 import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCircle, createSurvivalField, survivalRank } from "./dataArenaSurvival.js";
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
-import { relayBattleMap } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
+import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
+import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -90,7 +90,7 @@ const NEUTRAL_INPUT = Object.freeze({ moveX: 0, moveY: 0, aimX: null, aimY: null
 // SURVIVAL (P4 prototype, 2026-11-16): the harbor match with a closing storm and eleven rival tamers.
 export const DATA_ARENA_MODES = Object.freeze(["TOURNAMENT", "HARBOR", "RELAY", "SURVIVAL"]);
 
-export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFieldCover = RELAY_FIELD_COVER, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {} } = {}) {
+export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PARTNERS[0].id, quality = "high", mode = "HARBOR", moveSystem = "legacy", controlMode = "MANUAL", aiDifficulty = null, aiSettings = null, tacticalArt = null, relayLoadouts = {}, relayReserveId = null, relayThirdId = null, relayCompanionSpecies = [], relayArenaId = null, portrait = false, partnerPower = {}, relayBurstPlans = {}, relayManualBurst = false, relayFieldControls = false, relayFilms = false, relayFieldCover = RELAY_FIELD_COVER, relayPlayerSide = null, rivalBoostPercent = 0, relayRivals = null, relayBuffPicks = false, relayRules = "classic", relaySpeedScale = {}, relayProfiles = {}, relayRivalDraft = true, relayRivalStyle = null, relayRivalDraftResult = null, relayRivalRaising = null, relayPersonalities = {}, relayAiSkill = null, relayRivalPassiveSkillII = {} } = {}) {
   const v2Mode = mode === "RELAY" && normalizeMoveSystem(moveSystem) === "v2";
   const pbRankAi = v2Mode || (mode === "RELAY" && aiDifficulty !== null);
   const initialAiDifficulty = normalizeAiDifficulty(aiDifficulty);
@@ -103,6 +103,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // hit keeps the guard up for the rest of that attack; a claw combo closes in before it swings; true sustained beams
   // that clash; after a knock-out the player picks who comes in; raising speeds the walk only.
   const pbRules = relayMode && relayRules === "pb";
+  // Held swap and burst films (Owner 2026-12-08): the public 3v3 and the Journey zones, which fight the same 3v3.
+  const relayFilmsOn = relayMode && (relayFieldControls || relayFilms);
   // Trial: four moves a fighter, as the reference's four move buttons (Owner 2026-11-30).
   const kitSize = pbRules ? RELAY_TRIAL_KIT_SIZE : RELAY_KIT_SIZE;
   // Each fighter's own numbers (trial). Two layers, both sides alike:
@@ -236,7 +238,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const TRIAL_DASH = Object.freeze({ time: 0.15, speed: 900, grace: 0.22, rivalTime: 0.19 });
   const dashCooldown = tournamentMode ? DATA_ARENA_TOURNAMENT.dashCooldown : DATA_ARENA_PLAYER.dash.cooldown;
   const hasMate = !tournamentMode;
-  const map = relayMode ? relayBattleMap(relayArenaId,portrait,pbRules,relayFieldControls,{cover:relayFieldCover}) : tournamentMode ? DATA_ARENA_DUEL_MAP : DATA_ARENA_MAP;
+  // Owner 2026-12-08: the player starts on the left or the right of the field, drawn each match by the screen.
+  const map = relayMode ? relayMapForSide(relayBattleMap(relayArenaId,portrait,pbRules,relayFieldControls,{cover:relayFieldCover}), relayPlayerSide) : tournamentMode ? DATA_ARENA_DUEL_MAP : DATA_ARENA_MAP;
   let partner = relayMode ? relayPartner(partnerId) : DATA_ARENA_PARTNERS.find((entry) => entry.id === partnerId);
   if (!partner) throw new RangeError(`DATA_ARENA_UNKNOWN_PARTNER:${partnerId}`);
   // Entry power (Owner 2026-11-02): a partner raised on the ranch fights at
@@ -259,12 +262,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   const upgrades = { ...partner.startingUpgrades };
   const playerSpawn = at(map.playerSpawn), mateSpawn = at(map.mateSpawn);
+  // Both open facing each other, whichever end the player has.
+  const startFacing = relayMode && map.rivalSpawn ? (map.rivalSpawn[0] >= map.playerSpawn[0] ? 1 : -1) : 1;
 
   const player = {
     partnerId, formPartnerId: null, speciesId: partner.speciesId, facing8: 2, recovery: 0, action: null,
     canSwim: partner.canSwim === true,
     id: nextId++, x: playerSpawn.x, y: playerSpawn.y, vx: 0, vy: 0, radius: DATA_ARENA_PLAYER.radius,
-    hp: partner.hp, maxHp: partner.hp, state: "NORMAL", stateTime: 0, facing: 1,
+    hp: partner.hp, maxHp: partner.hp, state: "NORMAL", stateTime: 0, facing: startFacing,
     invulnerable: 0, dashGrace: 0, dashTimer: 0, dashDirX: 1, dashDirY: 0, dashCharges: 1, dashRecharge: 0,
     perfectThisDash: false, dashHits: new Set(), revives: tournamentMode ? 0 : DATA_ARENA_PLAYER.revives, hitFlash: 0, hurtTimer: 0, hitDirX: 0, hitDirY: 0,
     fallFromX: 0, fallFromY: 0,
@@ -2589,7 +2594,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (const cue of film.cues) {
       const body = cue.side === 'player' ? player : state.rivals[0];
       if (cue.kind === 'EVOLVE') burstOfBody(body).performanceAge = Math.min(cue.duration, film.elapsed);
-      else if (body.action?.id === cue.actionId) body.action.anticipation = Math.min(1, film.elapsed / cue.duration);
+      else if (cue.actionId != null && body?.action?.id === cue.actionId) body.action.anticipation = Math.min(1, film.elapsed / cue.duration);
     }
     if (film.elapsed + 1e-8 < film.duration) return;
     // Resolve simultaneous waves from the original positions before applying either push.
@@ -2597,7 +2602,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const foe = cue.side === 'player' ? state.rivals[0] : player;
       const dx = foe.x - cue.x, dy = foe.y - cue.y, gap = Math.hypot(dx, dy);
       const reached = foe.hp > 0 && (foe === player || foe.active) && gap <= 132 && hasSight(cue.x, cue.y, foe.x, foe.y);
-      return { cue, foe, reached, dx: gap ? dx / gap : (cue.side === 'player' ? -1 : 1), dy: gap ? dy / gap : 0 };
+      return { cue, foe, reached, dx: gap ? dx / gap : (cue.side === 'player' ? startFacing : -startFacing), dy: gap ? dy / gap : 0 };
     });
     state.relay.performance = null;
     for (const { cue, foe, reached, dx, dy } of waves) {
@@ -2619,7 +2624,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (b.overLimit) { b.foe = burstAttackerOf(body); if (body?.cooldowns) body.cooldowns = {}; }
       // A bloodline that heals at the burst (時鋼) restores HP as the shell opens.
       becomeArenaForm(body, b);
-      if (relayFieldControls && !silent) {
+      if (relayFilmsOn && !silent) {
         b.performanceAge = 0;
         beginRelayPerformance({ kind: 'EVOLVE', side, x: body.x, y: body.y,
           duration: relayBurstPerformanceSeconds(b) });
@@ -4839,7 +4844,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: 0, decoy: null, decoyUsed: false,
       tacticalArt: defaultTacticalArtForElement(rosterElement.get(definition.speciesId) ?? "fire"),
       tacticalCooldown: 2.5, counterTimer: 0, flurry: null, backstab: null, approach: null,
-      slow: 0, slowTimer: 0, root: 0, burn: 0, paralyze: 0, paralyzeTick: 0, poison: 0, poisonStacks: 0, sleep: 0, wet: 0, ccImmune: 0, hitFlash: 0, facing: -1, active: false, invulnerable: 0,
+      slow: 0, slowTimer: 0, root: 0, burn: 0, paralyze: 0, paralyzeTick: 0, poison: 0, poisonStacks: 0, sleep: 0, wet: 0, ccImmune: 0, hitFlash: 0, facing: -startFacing, active: false, invulnerable: 0,
       goal: null, goalTimer: 0, strafe: 1, strafeTimer: 1.2, dodge: null, dashTimer: 0, dashCooldown: 0, dashX: 0, dashY: 0,
       threatSeen: new Set(), wantsCover: false, field: createFlowField(grid, "walker"), attackDelay: 0.8, style: definition.style ?? null };
   }
@@ -5826,6 +5831,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (player.ai) { player.ai.calledMove = null; player.ai.goal = null; player.ai.threatSeen.clear(); }
     triggerSwitchHazard(player, 'player');
+    // Owner 2026-12-08 「新換的那一支要從一開始的位置出現」: under the trial rules the one coming in starts on the
+    // player's own end, a knock-out replacement too (before the switch events, so they name where it appears).
+    if (pbRules) { const home = homeSpot(player); player.x = home.x; player.y = home.y; }
     // Switching never moves a land creature into an impassable cell.
     if (blocked(player.x, player.y, player.radius, movementKind(player))) {
       const bank = grid.nearestSafeCell(player.x, player.y); if (bank) { player.x = bank.x; player.y = bank.y; }
@@ -5854,6 +5862,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       emit({ type: 'RELAY_TAG_BURST', partnerId: partner.id, speciesId: partner.speciesId, element: casterElement(player), x: player.x, y: player.y, radius: shockRadius, perfect: perfectSwitch, damage: Math.round(shockDamage) });
+      if (pbRules) beginSwapFilm(player, 'player');
     }
     return true;
   }
@@ -5910,11 +5919,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     rival.active = true; rival.burst = arenaBurstPlan(definition.speciesId); rival.burstSpeciesId = null; rival.koCounted = false; return rival;
   }
-  // Trial (PB, Owner 2026-11-30 「照pb」; read from the reference's send-in code): every new pairing after a
-  // knock-out starts from the two ends. The fighter still standing runs back to its own end (the reference's
-  // "scurry") and cannot act; the next one is sent in at the other end once the runner is home; then the newcomer may
-  // attack after 0.5 s and the one that stayed after 0.83 s (30 / 50 ticks), and both walk in again. Measured on the
-  // reference: 4.8-6.3 s from a knock-out to the next hit. The camera's duel framing widens to show both ends.
+  // Trial (PB, Owner 2026-11-30 「照pb」; read from the reference's send-in code): after a knock-out the next one is
+  // sent in at its own end; then the newcomer may attack after 0.5 s and the one that stayed after 0.83 s (30 / 50
+  // ticks). The camera's duel framing widens to show both. Owner 2026-12-08 「每一隻打完不需要再走回去一開始的位置」:
+  // the fighter still standing no longer runs back to its end; it holds where it stands and cannot act until the
+  // next pairing (the `homeRun` record is that hold, arrived from the start).
   // The next one is sent in no sooner than PAIRING_MIN after the knock-out (the reference: knock-out caption and
   // recall, then the camera pulls out; its next fighter showed 2.7-5.3 s after the knock-out).
   const TRIAL_OPENING_ULT_HOLD = 20, TRIAL_ULT_DAMAGE = 0.55;
@@ -5922,12 +5931,18 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const homeSpot = (body) => (body === player ? at(map.playerSpawn) : at(map.rivalSpawn ?? map.bossSpawn));
   function beginHomeRun(body, side) {
     if (!body || body.hp <= 0) return;
-    const spot = homeSpot(body);
     Object.assign(body, { cast: null, lunge: null, action: null, approach: null, flurry: null, backstab: null, grabSlam: null, tkSlam: null,
-      leapSlam: null, burrow: null, intent: null, homeRun: { x: spot.x, y: spot.y, t: 0, arrived: false } });
+      leapSlam: null, burrow: null, intent: null, homeRun: { x: body.x, y: body.y, t: 0, arrived: true } });
     if (body.beam) endBeam(body.beam, "HOME_RUN");
     removeTelegraph(`cast:${body.id}`);
-    emit({ type: 'RELAY_HOME_RUN', side, fromX: body.x, fromY: body.y, x: spot.x, y: spot.y });
+    emit({ type: 'RELAY_STANDBY', side, x: body.x, y: body.y });
+  }
+  /** A newcomer's entry film (3v3 and Journey zones): the fight holds while it is set down on its own end. */
+  function beginSwapFilm(body, side) {
+    if (!relayFilmsOn || !body) return;
+    body.deployedAt = null;
+    body.facing = (side === 'player' ? startFacing : -startFacing);
+    beginRelayPerformance({ kind: 'SWAP', side, x: body.x, y: body.y, duration: RELAY_SWAP_SECONDS });
   }
   /** Runs the body home; true while the run owns it (also once home, until the next pairing begins). */
   function stepHomeRun(body) {
@@ -6092,6 +6107,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           relay.choosing = null; relay.chosenSlot = null;
           switchRelayPlayer(true, slot);
           trialBeginPairing(player);
+          beginSwapFilm(player, 'player');
         }
       } else if (state.time - relay.playerDownAt >= DATA_ARENA_RELAY.knockoutSeconds) switchRelayPlayer(true);
     }
@@ -6110,7 +6126,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         nextRival.metalBrace = null; nextRival.contactShield = null; nextRival.counterTimer = 0; nextRival.flurry = null; nextRival.backstab = null; nextRival.approach = null;
         triggerSwitchHazard(nextRival, 'rival');
         state.rivals = [nextRival];
-        if (pbRules) trialBeginPairing(nextRival);
+        if (pbRules) { trialBeginPairing(nextRival); beginSwapFilm(nextRival, 'rival'); }
         state.score += 1000; emit({ type: 'RELAY_RIVAL', rivalId: nextRival.definitionId, speciesId: nextRival.speciesId, enemyIndex: nextRivalIdx, x: nextRival.x, y: nextRival.y });
         emit({ type: 'DEPLOY_SHIELD', casterId: nextRival.id, team: 'rival', x: nextRival.x, y: nextRival.y, duration: nextRival.invulnerable });
         // A Journey zone stage offers a three-choice buff between waves; the relay pauses on it.
@@ -6149,7 +6165,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         rival.active = false; rival.cast = rival.lunge = rival.action = null; removeTelegraph(`cast:${rival.id}`);
         if (pbRules) { if (rival.beam) endBeam(rival.beam, "SWITCH"); rival.chain = null; rival.air = null; rival.airZ = 0; }
         const incoming = relay.rivals[benchIdx];
-        incoming.x = rival.x; incoming.y = rival.y; incoming.active = true; incoming.invulnerable = 0.45; incoming.barrierStreak = 0;
+        // Owner 2026-12-08 「新換的那一支要從一開始的位置出現」: under the trial rules it comes in at its own end.
+        const entry = pbRules ? homeSpot(incoming) : rival;
+        incoming.x = entry.x; incoming.y = entry.y; incoming.active = true; incoming.invulnerable = 0.45; incoming.barrierStreak = 0;
         incoming.tauntTurns = 0; incoming.tauntFlashUntil = 0; incoming.silencedUntil = 0; incoming.slashLink = null; incoming.specialAttackStage = 0; incoming.lastStruckAt = -Infinity; incoming.specialDefenseStage = 0; incoming.gearAura = false; incoming.soundShiverUntil = 0; incoming.magnetRiseUntil = 0;
         incoming.atkStage = 0; incoming.defStage = 0; incoming.spdStage = 0; incoming.buffsUsed = 0;
         incoming.metalBrace = null; incoming.contactShield = null; incoming.counterTimer = 0; incoming.flurry = null; incoming.backstab = null; incoming.approach = null;
@@ -6163,6 +6181,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             emit({ type: "ABILITY_PROC", side: "rival", abilityId: "INTIMIDATE", x: incoming.x, y: incoming.y });
           }
           rivalTagBurst(incoming);
+          beginSwapFilm(incoming, 'rival');
         }
         emit({ type: 'RELAY_RIVAL_SWITCH', rivalId: incoming.definitionId, speciesId: incoming.speciesId, enemyIndex: benchIdx, x: incoming.x, y: incoming.y });
         emit({ type: 'DEPLOY_SHIELD', casterId: incoming.id, team: 'rival', x: incoming.x, y: incoming.y, duration: incoming.invulnerable });

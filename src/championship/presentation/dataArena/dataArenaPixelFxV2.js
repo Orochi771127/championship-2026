@@ -1022,6 +1022,68 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return;
     }
 
+    if (h.kind === "HERO_SEND_IN") {
+      // Send-in column (3v3 swap, Owner 2026-12-08 「換隻的特效都要完整呈現」): a beam of the partner's element comes
+      // down on its own end, a sigil opens under it while the body forms inside, and on the landing beat the column
+      // bursts out into a ground ring with shards. Pixel-stepped like the other hero pieces.
+      const gAdd = topAddGfx ?? topGfx;
+      if (!gAdd) return;
+      const land = clamp(h.landAt / h.life, 0.2, 0.9);
+      const top = h.y - 236, ground = h.y + 4;
+      const drop = clamp(t / (land * 0.55), 0, 1);
+      const fall = 1 - (1 - drop) * (1 - drop);
+      const head = top + (ground - top) * fall;
+      const after = clamp((t - land) / (1 - land), 0, 1);
+      // After the landing the column clears quickly so the close-up holds on the body itself.
+      const fade = t < land ? Math.min(1, t / 0.06) : 1 - clamp(after / 0.45, 0, 1);
+      const width = t < land ? 30 - 12 * fall : 18 + 50 * after;
+      const step = 4, w = Math.max(2, Math.round(width / step) * step);
+      // Column: outer glow, element core, white spine.
+      gAdd.rect(Math.round(h.x - w * 0.5), top, w, head - top).fill({ color: h.mainHex, alpha: 0.34 * fade });
+      gAdd.rect(Math.round(h.x - w * 0.25), top, Math.max(2, Math.round(w * 0.5)), head - top).fill({ color: h.coreHex, alpha: 0.5 * fade });
+      gAdd.rect(Math.round(h.x - 1), top, 2, head - top).fill({ color: 0xffffff, alpha: 0.9 * fade });
+      // Bright bands slide down the column while it holds.
+      if (t < land) {
+        for (let i = 0; i < 4; i++) {
+          const by = top + (((h.age * 2.6 + i / 4) % 1) * (head - top));
+          gAdd.rect(Math.round(h.x - w * 0.5), Math.round(by / step) * step, w, step).fill({ color: 0xffffff, alpha: 0.42 * fade });
+        }
+        // The falling head.
+        drawPixelBall(gAdd, h.x, head, 9 + 5 * (1 - fall), 0xffffff, 0.95 * fade);
+      }
+      // Ground sigil: opens under the column, flares out on landing.
+      const g0 = groundGfx ?? depthGfx;
+      if (g0 && typeof g0.ellipse === "function") {
+        const open = clamp(t / land, 0, 1);
+        const r = 18 + 34 * open + 46 * after;
+        g0.ellipse(h.x, h.y + 4, r, r * 0.42).stroke({ color: h.mainHex, width: 4, alpha: 0.85 * fade });
+        g0.ellipse(h.x, h.y + 4, r * 0.66, r * 0.28).stroke({ color: 0xffffff, width: 2, alpha: 0.7 * fade });
+        if (t < land) g0.ellipse(h.x, h.y + 4, r * 0.9, r * 0.38).fill({ color: h.mainHex, alpha: 0.16 * open });
+      }
+      // Motes drift down the column; the landing throws shards and a flash.
+      if (!reducedMotion && t < land) {
+        h.moteAcc = (h.moteAcc ?? 0) + dtStep;
+        while (h.moteAcc >= 0.035) {
+          h.moteAcc -= 0.035;
+          spawnP({ shape: "px", x: h.x + (rand() - 0.5) * w, y: top + rand() * (head - top), vy: 140, size: 3, size1: 1.5, pal: h.palKey, add: true, life: 0.3 });
+        }
+      }
+      if (!h.detonated && t >= land) {
+        h.detonated = true;
+        const stops = paletteStops(h.palKey);
+        spawnP({ shape: "star", x: h.x, y: h.y - 34, size: 30, size1: 4, stops, add: true, life: 0.28 });
+        const shards = reducedMotion ? 6 : 14;
+        for (let i = 0; i < shards; i++) {
+          const a = (i / shards) * TAU + rand() * 0.25;
+          spawnP({ shape: "streak", x: h.x, y: h.y - 18, vx: Math.cos(a) * 230, vy: Math.sin(a) * 120 - 40, size: 5, size1: 1, stops, add: true, life: 0.34 });
+        }
+        for (let i = 0; i < (reducedMotion ? 3 : 8); i++) {
+          spawnP({ shape: "px", x: h.x + (rand() - 0.5) * 40, y: h.y - 10, vy: -120 - rand() * 120, vx: (rand() - 0.5) * 60, size: 4, size1: 1.5, pal: h.palKey, add: true, life: 0.5 });
+        }
+      }
+      return;
+    }
+
     if (h.kind === "HERO_CAGE") {
       // Orbiting psychic/elemental rune crystals + vertical energy lift beams!
       const fade = t < 0.18 ? t / 0.18 : t > 0.75 ? clamp((1 - t) / 0.25, 0, 1) : 1;
@@ -1312,6 +1374,14 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const hex = paletteHex(pk);
       telegraphs.push({ pixel: pixelMove, x, y, shape, radius, range, angle, color: hex.main, core: hex.core, age: 0, life: Math.max(0.22, Math.min(0.85, duration)) });
       if (telegraphs.length > 8) telegraphs.shift();
+      return true;
+    },
+
+    /** 3v3 send-in column on a newcomer's own end; `landAt` s into `life` the column bursts (see HERO_SEND_IN). */
+    sendIn({ x, y, paletteKey = "light", life = 1.1, landAt = 0.62 }) {
+      const pk = normalizePalKey(paletteKey);
+      const hex = paletteHex(pk);
+      addHero({ kind: "HERO_SEND_IN", x, y, palKey: pk, mainHex: hex.main, coreHex: hex.core, life: Math.max(0.4, life), landAt });
       return true;
     },
 
