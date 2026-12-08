@@ -30,7 +30,7 @@ const ENTRIES=[
   {menu:'quick',id:'shop'},{menu:'quick',id:'database'},{menu:'quick',id:'hunt'},{menu:'quick',id:'battle'},
   {menu:'system',id:'backpack'},{menu:'system',id:'journal'},{menu:'system',id:'story'},{menu:'system',id:'medals'},
   {menu:'system',id:'friends'},{menu:'system',id:'account'},{menu:'system',id:'help'},{menu:'system',id:'settings'},
-  {menu:'manage',id:'digimon'},{menu:'manage',id:'cageEdit'},{menu:'manage',id:'tamer'},{menu:'manage',id:'schedule'},
+  {menu:'manage',id:'partner'},{menu:'manage',id:'cageEdit'},{menu:'manage',id:'tamer'},{menu:'manage',id:'schedule'},
   // Flows rather than entries: save & quit to the title and continue; the page
   // hidden behind another tab and back; a double tap on one quick entry.
   {flow:'title'},{flow:'background'},{flow:'doubleTap',id:'shop'},

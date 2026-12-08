@@ -39,7 +39,7 @@ async function home(page){await page.waitForFunction(()=>document.querySelector(
   try{
    await page.goto(base+'championship.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>__qaReady);await page.locator('#cm-login').click();await page.locator('#cm-continue').click();await home(page);
    assert.equal(await page.locator('html').getAttribute('lang'),locale);assert.equal(await page.locator('canvas').count(),1);
-   await menu(page,'MANAGEMENT','digimon');await page.locator('.cm-partner-list').waitFor();
+   await menu(page,'MANAGEMENT','partner');await page.locator('.cm-partner-list').waitFor();
    const buttons=page.locator('.cm-partner-item__button');let found=false;
    for(let i=0;i<await buttons.count();i++){await buttons.nth(i).click();if((await page.locator('.cm-partner-detail').innerText()).includes(name)){found=true;break;}}
    assert.equal(found,true,`${locale}: fixture stage five visible in Raising roster`);

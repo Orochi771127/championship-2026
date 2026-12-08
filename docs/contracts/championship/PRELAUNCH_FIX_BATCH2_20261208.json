@@ -3,7 +3,7 @@
   "classification": "OWNER_APPROVED_ADAPTATION: batch 2 of the fixes from the 2026-12-08 pre-launch audit (prelaunch-audit-20261208-report), every finding that is not an art replacement. Names, publish gates, stylesheets, wording, accessibility, timers and memory; no original gameplay rule, battle formula, save budget or ROM boundary changes",
   "authority": {
     "owner": "Owner request 2026-12-08: 「【上架前修正｜第 2 批全程式碼收尾】」 covering PL-002 (rest), PL-001 (gate only), PL-012 to PL-019; the 441 visual assets of PL-001 are left to the art batch",
-    "delivery": "uncommitted for the Owner's review: 「先不要 commit、push 或開 PR；全部改完並跑完驗收後，回報修改清單、驗證結果與前後對照截圖等我確認」"
+    "delivery": "first held uncommitted for review (「先不要 commit、push 或開 PR」); the Owner then asked to ship it after a self-review: 「完成了嗎？完成的話請你自我審查沒有問題就推送上線到正式站合併。」"
   },
   "PL-002": {
     "rule": "The franchise word is refused in any form in a published file: display text, joined identifiers and lower case alike ([Dd][Ii][Gg][Ii][Mm][Oo][Nn] in scripts/public-identity/trademark-guard.mjs)",
@@ -14,7 +14,12 @@
   },
   "PL-001": {
     "rule": "assert-public-payload.mjs --release is the formal-release gate: it validates the built folder as the target it was built for, then lists every published file that still comes from ROM reference material or from an art bundle not approved for shipping, grouped by reason and folder, and exits 1 while any remain (RELEASE_BLOCKED). --report=<file> writes the full list",
-    "reasons": ["INTERNAL_FAITHFUL_BASELINE", "ROM_COPYRIGHTED_REFERENCE", "LOOPBACK_RESEARCH_ONLY", "LICENSED_RUNTIME_NOT_APPROVED"],
+    "reasons": [
+      "INTERNAL_FAITHFUL_BASELINE",
+      "ROM_COPYRIGHTED_REFERENCE",
+      "LOOPBACK_RESEARCH_ONLY",
+      "LICENSED_RUNTIME_NOT_APPROVED"
+    ],
     "kept": "without --release the playtest check CI and the Pages workflow run is unchanged; the gate never changes a build, and no visual asset is replaced in this batch",
     "code": "scripts/lib/release-gate.mjs; tests/championship-release-gate-cases.mjs"
   },
@@ -67,5 +72,16 @@
     "tests/championship-talent-sheet-save-key-cases.mjs",
     "tests/championship-presentation-timers-cases.mjs",
     "tests/championship-public-trademark-guard-cases.mjs (any-form rule)"
-  ]
+  ],
+  "acceptance": {
+    "testCi": "4,568 / 4,568 (full run 4,559 pass; the one file that failed after merging main #391/#392 imported the old digimonListScreen.js path and passes 9/9 after the import was renamed)",
+    "locale": "check-locale-coverage: missing 0, interpolatedZhTemplates 0",
+    "checks": "apply-text-scale --check, apply-viewport-units --check, check-active-css (28 sheets), validate:preload (477 startup modules), pin-world-map-files --check: all pass",
+    "playtest": "build:playtest --external-characters: 6,533 files, 766,845,256 bytes (731 MiB, under 1 GB); validate:playtest --external-characters and assert-public-payload pass",
+    "releaseGate": "assert-public-payload --release: RELEASE_BLOCKED as intended, 495 files (441 visual, 54 audio, 4,593,738 bytes): INTERNAL_FAITHFUL_BASELINE 353, LICENSED_RUNTIME_NOT_APPROVED 142",
+    "trademark": "build-neutral-pages NEUTRAL_CANDIDATE_PASSED; independent scan of dist/github-playtest-neutral with TRADEMARK_PATTERN: 0 hits in 6,533 files (1,366 text files); the 4 Nintendo gamepad-id checks are allowed",
+    "soak": "25 cycles: page nodes 841, listeners 304, intervals 4 and live WebGL 5 flat from cycle 1 to 25; JS heap 70.16 MB at cycle 1, 78.71 MB at cycle 25, flattening",
+    "viewportHealth": "six viewports x slices 1,2,4,6 on port 8845: 564 states pass; 7 flagged, 6 of them identical on main (ranch card round keys 38px on phones, a truncated name, management menu LIST_CUT against the quick bar, measured identical on main), 1 a headless no-GPU miss that passes 29/29 with --gpu",
+    "themes": "arcade, cyber, breeze at 390x844: ranch and shop, 0 overflow, 0 page errors"
+  }
 }

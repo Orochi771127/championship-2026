@@ -9,7 +9,7 @@ import table from '../src/data/championship/product-burst-evolution.r1.json' wit
 import {BURST_RULES,burstFormsFor,burstBasesFor,burstTierForRank,burstMultiplier,evaluateBurstConditions,normalizeBurstEvolution,
   createBurstEvolutionState,unlockBurstForms,forgetBurstUnlocks,earnedBurstForms,metalUnlockableForms,legacyBurstMigration} from '../src/championship/contracts/productBurstEvolution.js';
 import {projectDatabaseBurst} from '../src/championship/database/databaseBurstEvolution.js';
-import {awakeningHints} from '../src/championship/app/digimonListScreen.js';
+import {awakeningHints} from '../src/championship/app/partnerListScreen.js';
 import {fuseGachaShards,shardFusionTarget,normalizeCyberGacha,GACHA_METALS} from '../src/championship/gacha/cyberGacha.js';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';

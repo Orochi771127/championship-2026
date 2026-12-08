@@ -85,7 +85,7 @@ async function slice6(run, { repo }) {
 
   // B. Partner list: first partner, another partner, the rename editor.
   await run.step('roster', async () => {
-    await managementEntry(run, 'digimon', 'roster', '夥伴名單');
+    await managementEntry(run, 'partner', 'roster', '夥伴名單');
     await run.waitScreen('PARTNER_LIST');
     await page.locator('.cm-partner-detail').waitFor({ state: 'visible', timeout: 8000 });
     await run.check('roster', rosterSpec());

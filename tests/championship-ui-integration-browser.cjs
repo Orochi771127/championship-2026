@@ -225,7 +225,7 @@ async function footerReachable(page, selector, label) {
       report.checks.cageEdit = { askOnUnconfirmedLeave: true, stay: true, discard: true, apply: true, slotIndex: Number(slotIndex) };
 
       // Roster: rename a collected Digimon; the starter explains its fixed name.
-      await menu(page, 'MANAGEMENT', 'digimon');
+      await menu(page, 'MANAGEMENT', 'partner');
       await onScreen(page, 'PARTNER_LIST');
       assert.equal(await page.locator('[data-control="name_edit_button"]').isDisabled(), true, 'the starter keeps its opening name');
       await page.locator('.cm-partner-item__button').nth(1).click();
@@ -323,7 +323,7 @@ async function footerReachable(page, selector, label) {
       const problems = await watch(page);
       await login(page); await page.click('#cm-continue'); await home(page);
       await noHorizontalOverflow(page, `home ${viewport.width}`);
-      const visits = [['MANAGEMENT', 'tamer', 'TAMER_INFO'], ['MANAGEMENT', 'schedule', 'SCHEDULE'], ['MANAGEMENT', 'digimon', 'PARTNER_LIST'],
+      const visits = [['MANAGEMENT', 'tamer', 'TAMER_INFO'], ['MANAGEMENT', 'schedule', 'SCHEDULE'], ['MANAGEMENT', 'partner', 'PARTNER_LIST'],
         ['SYSTEM', 'help', 'HELP'], ['SYSTEM', 'database', 'DATABASE'], ['SYSTEM', 'shop', 'SHOP'], ['SYSTEM', 'battle', 'BATTLE_SELECT'],
         ['MANAGEMENT', 'cageEdit', 'CAGE_EDIT'], ['SYSTEM', 'hunt', 'GATE_SELECT']];
       for (const [menuId, entryId, screen] of visits) {
