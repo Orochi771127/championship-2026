@@ -25,33 +25,33 @@ test('an old save loads exactly as it was: no new field appears until it is used
   assert.deepEqual(talentPresetBuild(old, 0), {nodes: old.nodes, keystones: {}});
 });
 
-test('the overdrive curve: 15,000 for the first level, 110,000 for the last, 1,250,000 for all twenty', () => {
+test('the overdrive curve: 20,000 for the first level, 172,000 for the last, 1,920,000 for all twenty', () => {
   assert.equal(TAMER_OVERDRIVE_MAX, 20);
-  assert.equal(tamerOverdriveRequired(0), 15000);
-  assert.equal(tamerOverdriveRequired(19), 110000);
+  assert.equal(tamerOverdriveRequired(0), 20000);
+  assert.equal(tamerOverdriveRequired(19), 172000);
   let total = 0;
-  for (let od = 0; od < TAMER_OVERDRIVE_MAX; od++) { assert.equal(tamerOverdriveRequired(od), 15000 + 5000 * od); total += tamerOverdriveRequired(od); }
-  assert.equal(total, 1250000);
-  assert.equal(tamerOverdriveToMax(top()), 1250000);
+  for (let od = 0; od < TAMER_OVERDRIVE_MAX; od++) { assert.equal(tamerOverdriveRequired(od), 20000 + 8000 * od); total += tamerOverdriveRequired(od); }
+  assert.equal(total, 1920000);
+  assert.equal(tamerOverdriveToMax(top()), 1920000);
   assert.equal(tamerOverdriveToMax(top({level: 49})), 0, 'nothing to pour into below Lv.50');
-  assert.equal(tamerOverdriveRequired(-4), 15000);
-  assert.equal(tamerOverdriveRequired(99), 110000);
-  assert.equal(tamerOverdriveRequired(Number.NaN), 15000);
+  assert.equal(tamerOverdriveRequired(-4), 20000);
+  assert.equal(tamerOverdriveRequired(99), 172000);
+  assert.equal(tamerOverdriveRequired(Number.NaN), 20000);
 });
 
-test('101,516 crystals at Lv.50 make overdrive 4 with 11,516 toward the fifth', () => {
+test('101,516 crystals at Lv.50 make overdrive 3 with 17,516 toward the fourth', () => {
   const fed = feedTamerOverdrive(top(), 101516, 101516);
   assert.equal(fed.spent, 101516);
-  assert.deepEqual([fed.state.overdriveLevel, fed.state.overdriveExp], [4, 11516]);
-  assert.deepEqual(fed.gain.after, {level: 4, exp: 11516, next: 35000});
-  assert.equal(fed.gain.levels, 4);
-  assert.equal(tamerOverdriveToMax(fed.state), 1250000 - 101516);
+  assert.deepEqual([fed.state.overdriveLevel, fed.state.overdriveExp], [3, 17516]);
+  assert.deepEqual(fed.gain.after, {level: 3, exp: 17516, next: 44000});
+  assert.equal(fed.gain.levels, 3);
+  assert.equal(tamerOverdriveToMax(fed.state), 1920000 - 101516);
   assert.deepEqual(normalizeTamerTalents(fed.state), fed.state, 'the fed state survives a save');
 });
 
 test('the overdrive never takes more than it can use, and refuses odd amounts', () => {
   const full = feedTamerOverdrive(top(), 1e12, Number.MAX_SAFE_INTEGER);
-  assert.deepEqual([full.spent, full.state.overdriveLevel, full.state.overdriveExp ?? 0], [1250000, 20, 0]);
+  assert.deepEqual([full.spent, full.state.overdriveLevel, full.state.overdriveExp ?? 0], [1920000, 20, 0]);
   assert.equal(feedTamerOverdrive(full.state, 5000, 5000), null, 'nothing past 20');
   assert.equal(feedTamerOverdrive(top({level: 49}), 5000, 5000), null, 'only at Lv.50');
   for (const amount of [0, -5, Number.NaN, Infinity, null]) assert.equal(feedTamerOverdrive(top(), 5000, amount), null, String(amount));
@@ -62,7 +62,7 @@ test('the overdrive never takes more than it can use, and refuses odd amounts', 
   assert.deepEqual(normalizeTamerTalents(top({level: 30, overdriveLevel: 9, overdriveExp: 40})), top({level: 30}));
   assert.equal(normalizeTamerTalents(top({overdriveLevel: 999})).overdriveLevel, 20);
   assert.equal(normalizeTamerTalents(top({overdriveLevel: 20, overdriveExp: 5000})).overdriveExp, undefined);
-  assert.equal(normalizeTamerTalents(top({overdriveLevel: 2, overdriveExp: 1e9})).overdriveExp, 24999);
+  assert.equal(normalizeTamerTalents(top({overdriveLevel: 2, overdriveExp: 1e9})).overdriveExp, 35999);
   assert.equal(normalizeTamerTalents(top({overdriveLevel: -3, overdriveExp: 2.5})).overdriveLevel, undefined);
 });
 
@@ -161,21 +161,21 @@ test('app: pour 101,516 crystals at Lv.50, switch builds in one save, and reload
   let reloaded = null;
   try {
     const before = app.getTamerTalentFrame();
-    assert.deepEqual([before.overdrive.open, before.overdrive.level, before.overdrive.next], [true, 0, 15000]);
+    assert.deepEqual([before.overdrive.open, before.overdrive.level, before.overdrive.next], [true, 0, 20000]);
     assert.deepEqual(before.presets.slots.map(slot => slot.lock), [null, null, 'OD5']);
     const fed = app.feedTamerCrystals(101516);
     assert.deepEqual([fed.ok, fed.overdrive, fed.spent, fed.crystals], [true, true, 101516, 0]);
     const after = app.getTamerTalentFrame();
-    assert.deepEqual([after.overdrive.level, after.overdrive.exp, after.overdrive.next, after.points - before.points], [4, 11516, 35000, 4]);
+    assert.deepEqual([after.overdrive.level, after.overdrive.exp, after.overdrive.next, after.points - before.points], [3, 17516, 44000, 3]);
     assert.equal(app.switchTamerTalentPreset(2).reason, 'TALENT_PRESET_LOCKED');
     assert.deepEqual(app.switchTamerTalentPreset(1), {ok: true, slot: 1});
     const switched = app.getTamerTalentFrame();
     assert.deepEqual([switched.presets.active, switched.spent, switched.presets.slots[0].spent, switched.presets.slots[0].line], [1, 0, 3, 'hunter']);
-    assert.deepEqual([saved().progression.tamerTalents.activePreset, saved().progression.tamerTalents.overdriveLevel], [1, 4]);
+    assert.deepEqual([saved().progression.tamerTalents.activePreset, saved().progression.tamerTalents.overdriveLevel], [1, 3]);
     await app.dispose();
     reloaded = make(); await reloaded.continueGame();
     const again = reloaded.getTamerTalentFrame();
-    assert.deepEqual([again.overdrive.level, again.overdrive.exp, again.presets.active, again.presets.slots[0].spent], [4, 11516, 1, 3]);
+    assert.deepEqual([again.overdrive.level, again.overdrive.exp, again.presets.active, again.presets.slots[0].spent], [3, 17516, 1, 3]);
   } finally { await (reloaded ?? app).dispose(); }
 });
 

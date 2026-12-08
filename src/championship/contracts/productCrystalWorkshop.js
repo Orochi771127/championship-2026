@@ -4,9 +4,16 @@
 // NOT original behaviour. Past Lv.50 (and past the 超載認證 drain) Sync crystals keep a use:
 //
 //   結晶工坊  weekly exchanges that reset each ISO week (Monday, the player's local date):
-//               轉蛋券 15,000 x3 | 高級補給 or 拓印卷 8,000 x5 (one shared count) | 高資質誘餌 20,000 x2
+//               轉蛋券 15,000 x3 | 高級補給 8,000 x5 | 拓印卷 20,000 x1 | 高資質誘餌 20,000 x2
 //   超頻協議  5,000 crystals switch on a hard, well-paid modifier for ONE run of the Sync Tower, a main-line zone
 //             stage or the world map. The crystals are spent when the run starts, win or lose.
+//
+// ENDGAME_BALANCE_20261208 (Owner 2026-12-08: 「把那些數值什麼都調整一下平衡度」, 「商店裡賣的…會不會跟工坊…強碰」):
+//   - the blank SR scroll leaves the supply count: five a week came to about twice what the gacha gives, so it is
+//     its own offer, one a week;
+//   - the protocol pays only on the front line: an overclocked replay of floor 1 or stage 1-1 was a sure +5,000.
+//     Tower: the five highest floors the player may fight. Zones: the furthest zone reached. World map: getting out
+//     counts as a win only at danger 4 or more (about six minutes in).
 //
 // Neither touches the gachapon odds, diamonds or a native individual: a ticket is the same ticket the gacha
 // already gives, a scroll the same blank scroll, and a supplement acts only on a battle copy.
@@ -20,15 +27,17 @@ export const WORKSHOP_LEVEL = 50;
 /**
  * 超頻協議: the stake is spent when the run starts. Enemies are `enemyPercent` stronger (the tower's foe boost, the
  * zone rivals' boost, the world map's HP and attack). A win pays the stake back twice (`stakeBack`) and the run's own
- * crystals and Bits `rewardPercent` (never tickets or diamonds). `daily` runs a local day, so it cannot be farmed.
+ * crystals and Bits `rewardPercent` (never tickets or diamonds). `daily` runs a local day and only front-line fights count, so it cannot be farmed.
  */
-export const OVERCLOCK_RULES = deepFreeze({ crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3 });
+export const OVERCLOCK_RULES = deepFreeze({ crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3,
+  towerTop: 5, worldDanger: 4 });
 export const OVERCLOCK_MODES = Object.freeze(["TOWER", "ZONE", "WORLD"]);
 /** One shared weekly count per offer; `choices` are what one purchase may be. */
 export const WORKSHOP_OFFERS = deepFreeze([
   { id: "ticket", crystals: 15000, weekly: 3, choices: ["ticket:gacha"] },
   { id: "supply", crystals: 8000, weekly: 5,
-    choices: ["supply:power-hi", "supply:guard-hi", "supply:gale-hi", "supply:sync-hi", "supply:growth-hi", "supply:snack-hi", "scroll:blank:SR"] },
+    choices: ["supply:power-hi", "supply:guard-hi", "supply:gale-hi", "supply:sync-hi", "supply:growth-hi", "supply:snack-hi"] },
+  { id: "scroll", crystals: 20000, weekly: 1, choices: ["scroll:blank:SR"] },
   { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] }
 ]);
 const offerById = new Map(WORKSHOP_OFFERS.map((offer) => [offer.id, offer]));
@@ -126,18 +135,34 @@ export function overclockUsed(workshop, day) {
   return current?.ocDay === day ? current.ocUsed : 0;
 }
 
-/** Why an overclocked run of `mode` cannot start now, or null. */
-export function overclockRefusal({ level = 1, crystals = 0, workshop = null, day = null } = {}, mode) {
+/**
+ * Whether `target` is on the player's front line for `mode`: a tower floor among the `towerTop` highest the player
+ * may fight (`frontier.towerNext` is the next unbeaten floor), a zone at least the furthest one reached
+ * (`frontier.zone`). The world map is judged when the trip ends (overclockWorldWon). No target or no frontier: yes.
+ */
+export function overclockFrontline(mode, target, frontier = null) {
+  if (target == null || !frontier) return true;
+  if (mode === "TOWER" && Number.isSafeInteger(frontier.towerNext)) return target >= frontier.towerNext - (OVERCLOCK_RULES.towerTop - 1);
+  if (mode === "ZONE" && Number.isSafeInteger(frontier.zone)) return target >= frontier.zone;
+  return true;
+}
+
+/** An overclocked world trip is won when the tamer gets out at danger `worldDanger` or more. */
+export const overclockWorldWon = (extracted, danger) => extracted === true && Number(danger) >= OVERCLOCK_RULES.worldDanger;
+
+/** Why an overclocked run of `mode` (against `target`: a floor or a zone) cannot start now, or null. */
+export function overclockRefusal({ level = 1, crystals = 0, workshop = null, day = null, frontier = null } = {}, mode, target = null) {
   if (level < WORKSHOP_LEVEL) return "OVERCLOCK_LOCKED";
   if (!OVERCLOCK_MODES.includes(mode) || typeof day !== "string" || !DAY.test(day)) return "OVERCLOCK_UNKNOWN";
+  if (!overclockFrontline(mode, target, frontier)) return "OVERCLOCK_EASY";
   if (overclockUsed(workshop, day) >= OVERCLOCK_RULES.daily) return "OVERCLOCK_DAILY";
   if (!Number.isSafeInteger(crystals) || crystals < OVERCLOCK_RULES.crystals) return "CRYSTALS_SHORT";
   return null;
 }
 
 /** Start one overclocked run: the next workshop record and the stake. The caller spends both in one save. */
-export function startOverclock(context, mode) {
-  const reason = overclockRefusal(context, mode);
+export function startOverclock(context, mode, target = null) {
+  const reason = overclockRefusal(context, mode, target);
   if (reason) return { ok: false, reason };
   const current = normalizeWorkshop(context.workshop) ?? {};
   return { ok: true, workshop: { ...current, ocDay: context.day, ocUsed: overclockUsed(current, context.day) + 1 }, spent: OVERCLOCK_RULES.crystals };
@@ -150,9 +175,10 @@ export function overclockWinPay({ crystals = 0, bits = 0 } = {}) {
 }
 
 /** The overclock key's frame for one mode. */
-export function overclockFrame(context, mode) {
+export function overclockFrame(context, mode, target = null) {
   const used = overclockUsed(context?.workshop, context?.day);
   return Object.freeze({ mode, open: (context?.level ?? 1) >= WORKSHOP_LEVEL, crystals: OVERCLOCK_RULES.crystals,
     left: Math.max(0, OVERCLOCK_RULES.daily - used), daily: OVERCLOCK_RULES.daily, enemyPercent: OVERCLOCK_RULES.enemyPercent,
-    stakeBack: OVERCLOCK_RULES.stakeBack, rewardPercent: OVERCLOCK_RULES.rewardPercent, reason: overclockRefusal(context ?? {}, mode) });
+    stakeBack: OVERCLOCK_RULES.stakeBack, rewardPercent: OVERCLOCK_RULES.rewardPercent, worldDanger: OVERCLOCK_RULES.worldDanger,
+    reason: overclockRefusal(context ?? {}, mode, target) });
 }

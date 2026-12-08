@@ -1818,7 +1818,7 @@ function showSponsorNotice(escrow, refusal) {
   clearTimeout(showStrollToast.timer);
   showStrollToast.timer = setTimeout(() => toast.classList.remove('is-shown'), 3600);
 }
-async function enterPreparedBattle(prepared, attemptId, enter, overclockMode = null) {
+async function enterPreparedBattle(prepared, attemptId, enter, overclockMode = null, overclockTarget = null) {
   const previous = { runtime: battleRuntime, attemptId: battleAttemptId, progress: battleProgressBefore };
   battleRuntime = prepared;
   battleAttemptId = attemptId;
@@ -1840,7 +1840,7 @@ async function enterPreparedBattle(prepared, attemptId, enter, overclockMode = n
     // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the stake is spent only once the match is accepted.
     let overclockBoost = 0;
     if (accepted && overclockMode) {
-      const started = app.startOverclock(overclockMode);
+      const started = app.startOverclock(overclockMode, overclockTarget);
       if (started.ok) overclockBoost = app.getOverclockPercent(overclockMode);
       else showGameToast(journeyText(`reason.${started.reason}`));
     }
@@ -2079,7 +2079,7 @@ async function openJourney(prefill = null) {
       workshop: {
         frame: () => app.getWorkshopFrame?.() ?? null,
         buy: (offerId, choice) => { const bought = app.buyWorkshopOffer(offerId, choice); if (bought.ok) autosave?.request('crystal-workshop'); return bought; },
-        overclock: (mode) => app.getOverclockFrame?.(mode) ?? null
+        overclock: (mode, target) => app.getOverclockFrame?.(mode, target) ?? null
       },
       // JOURNEY_MAIN_LINE_20261208: the story rides on the zone maps; a chapter plays on the ranch and comes back.
       openStory: (request) => openStoryFromJourney(request),
@@ -2223,7 +2223,7 @@ async function startZoneStage(zone, stage, overclock = false) {
   // 超頻協議: the stake is spent as the stage opens; the rivals read the boost when the arena builds the match.
   app.clearOverclock?.('ZONE');
   if (overclock) {
-    const started = app.startOverclock('ZONE');
+    const started = app.startOverclock('ZONE', zone);
     if (!started.ok) return started;
   }
   closeJourney();
@@ -2316,7 +2316,7 @@ async function startTowerFloor(floor, ids, overclock = false) {
     const attemptId = `battle:${app.getBattleEconomyState().nextSequence}`;
     closeJourney();
     return await enterPreparedBattle(prepared, attemptId, () => app.enterTowerBattle({ attemptId, playerInstanceIds: ids, rngPreparation: party.rngPreparation }),
-      overclock ? 'TOWER' : null);
+      overclock ? 'TOWER' : null, floor);
   } catch (error) { prepared.dispose(); console.warn(`TOWER_BATTLE_PREPARE: ${error.message}`); return { ok: false, reason: 'BATTLE_NOT_READY' }; }
 }
 

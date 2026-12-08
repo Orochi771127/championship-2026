@@ -242,7 +242,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     overclockKey.setAttribute('aria-pressed', String(overclockArmed));
     overclockKey.querySelector('b').textContent = overclock.text('overclock.key', { crystals: frame.crystals.toLocaleString() });
     overclockKey.querySelector('small').textContent = blocked ? overclock.text(`reason.${frame.reason}`)
-      : overclock.text('overclock.terms', { enemy: frame.enemyPercent, left: frame.left, daily: frame.daily });
+      // ENDGAME_BALANCE_20261208: a trip counts as won only when the tamer gets out at danger `worldDanger` or more.
+      : overclock.text('overclock.termsWorld', { danger: frame.worldDanger, left: frame.left, daily: frame.daily });
   }
   overclockKey.addEventListener('click', () => {
     if (busy || overclockKey.disabled) return;

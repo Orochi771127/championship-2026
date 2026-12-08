@@ -48,7 +48,7 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
   feedTamerOverdrive,tamerOverdriveToMax,tamerOverdriveRequired,TAMER_OVERDRIVE_MAX,TALENT_PRESET_SLOTS,talentPresetLock,talentPresetRefusal,
   switchTalentPreset,talentPresetBuild,talentBuildLine,activeTalentPreset}
   from '../contracts/productTamerTalents.js';
-import {OVERCLOCK_RULES,startOverclock,overclockWinPay,overclockFrame,buyWorkshopOffer,workshopFrame} from '../contracts/productCrystalWorkshop.js';
+import {OVERCLOCK_RULES,startOverclock,overclockWinPay,overclockFrame,overclockWorldWon,buyWorkshopOffer,workshopFrame} from '../contracts/productCrystalWorkshop.js';
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
@@ -1595,13 +1595,20 @@ export function createChampionshipStandaloneApp({
   let pendingOverclock=null;
   function workshopContext(){
     const state=talentState();
-    return {level:state.level,crystals:normalizeSyncLevels(syncState()).crystals,workshop:state.workshop??null,day:journeyLocalDay()};
+    return {level:state.level,crystals:normalizeSyncLevels(syncState()).crystals,workshop:state.workshop??null,day:journeyLocalDay(),
+      frontier:overclockFrontier()};
+  }
+  /** ENDGAME_BALANCE_20261208: the front line the protocol pays on (the next tower floor, the furthest zone reached). */
+  function overclockFrontier(){
+    const journey=journeyState();
+    const zone=CAMPAIGN_ZONES.reduce((far,z)=>stageOpen(journey.campaign,z.zone,1)?Math.max(far,z.zone):far,1);
+    return {towerNext:towerNextFloor(journey),zone};
   }
   function overclockPercentFor(mode){return pendingOverclock?.mode===mode?OVERCLOCK_RULES.enemyPercent:0;}
   /** Spend the stake and count the day's run in one save; the next run of `mode` is overclocked. */
-  function beginOverclock(mode){
+  function beginOverclock(mode,target=null){
     if(!session||tutorialBaseline)return Object.freeze({ok:false,reason:'OVERCLOCK_LOCKED'});
-    const started=startOverclock(workshopContext(),mode);
+    const started=startOverclock(workshopContext(),mode,target);
     if(!started.ok)return Object.freeze({ok:false,reason:started.reason});
     const sync=normalizeSyncLevels(syncState()),candidateSync={...sync,crystals:sync.crystals-started.spent};
     const candidateTalents={...talentState(),workshop:started.workshop};
@@ -1739,9 +1746,10 @@ export function createChampionshipStandaloneApp({
   function settleWorldSurvival_({instanceId=null,payout=null,visited=[],danger=0,tripId=null}={}){
     const settled=settleWorldSurvival(worldSurvival,payout,{tripId,visited,danger});
     if(settled.duplicate)return Object.freeze({ok:true,duplicate:true,record:settled.state});
-    // 超頻協議: getting out pays the stake back twice and the banked Bits again; a knock-out or walking away pays nothing.
+    // 超頻協議: getting out at danger 4 or more pays the stake back twice and the banked Bits again; an earlier exit,
+    // a knock-out or walking away pays nothing (ENDGAME_BALANCE_20261208).
     const beforeOverclock={syncLevels,pendingOverclock};
-    const overclock=settleOverclock('WORLD',payout?.extracted===true,{bits:settled.bits});
+    const overclock=settleOverclock('WORLD',overclockWorldWon(payout?.extracted,danger),{bits:settled.bits});
     const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
       allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
     const bits=Math.max(0,Math.min(settled.bits+(overclock?.bits??0),BITS_WALLET_CAP-candidate.getBits()));
@@ -2852,7 +2860,7 @@ export function createChampionshipStandaloneApp({
       let wallet=result.wallet;
       if(result.receipt?.status==="SETTLED"&&result.receipt.won&&!sparBout){
         const purse=Math.max(0,result.wallet-expectedBits);
-        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom});
+        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom,day:journeyLocalDay()});
         // 賞金獵人 (the trader's keystone, TAMER_TALENTS_T5_20261118): the beacon's extra Bits are half as large again.
         const hunterBits=drop.bonusBits>0&&hasKeystone(talentState(),'trader.bountyHunter')?Math.floor(drop.bonusBits*KEYSTONE_RULES.bountyHunterPercent/100):0;
         cyberGacha=drop.state;wallet=Math.min(BITS_WALLET_CAP,result.wallet+drop.bonusBits+hunterBits);
@@ -5288,13 +5296,14 @@ export function createChampionshipStandaloneApp({
       publishRaising();publishScreens();
       return Object.freeze({ok:true,offerId,choice,spent:bought.spent,crystals:candidateSync.crystals});
     },
-    /** The 超頻協議 key for one mode ('TOWER' | 'ZONE' | 'WORLD'): price, runs left today and why it cannot start. */
-    getOverclockFrame(mode){
+    /** The 超頻協議 key for one mode ('TOWER' | 'ZONE' | 'WORLD') and its target (a floor or a zone): price, runs
+     *  left today and why it cannot start. */
+    getOverclockFrame(mode,target=null){
       if(!session)return null;
-      return Object.freeze({...overclockFrame(workshopContext(),mode),armed:pendingOverclock?.mode===mode});
+      return Object.freeze({...overclockFrame(workshopContext(),mode,target),armed:pendingOverclock?.mode===mode});
     },
-    /** Spend the stake: the run of `mode` that starts now is overclocked. Call it once the run is ready to start. */
-    startOverclock(mode){const started=beginOverclock(mode);if(started.ok)publishScreens();return started;},
+    /** Spend the stake: the run of `mode` (against `target`) that starts now is overclocked. Call it once the run is ready. */
+    startOverclock(mode,target=null){const started=beginOverclock(mode,target);if(started.ok)publishScreens();return started;},
     /** How much stronger the enemies of `mode` are this run (0 when it is not overclocked). */
     getOverclockPercent(mode){return overclockPercentFor(mode);},
     /** A run of `mode` starts without the protocol: an earlier one that never reached its end is forgotten. */
@@ -6073,7 +6082,7 @@ export function createChampionshipStandaloneApp({
      */
     settleDataArenaWin({tournament=false,partyIds=[]}={}){
       requireSession();
-      const drop=settleGachaBattleWin(gachaState(),{bits:0,tournamentChampion:tournament===true,random:gachaRandom});
+      const drop=settleGachaBattleWin(gachaState(),{bits:0,tournamentChampion:tournament===true,random:gachaRandom,day:journeyLocalDay()});
       const before={creature,raising,registered:registeredSpeciesValue};
       if(drop.battles||drop.exp)for(const id of new Set(partyIds)){
         const profile=typeof id==='string'?gachaProfile(id):null;
