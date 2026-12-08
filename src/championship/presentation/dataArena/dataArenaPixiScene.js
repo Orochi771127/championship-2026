@@ -1982,7 +1982,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   let hitStop = 0, statusTick = 0, frostTick = 0, frostPulse = 0, koSlowMo = 0, koSlowMoScale = 1, impactSilhouette = false, impactHiddenObjects = null;
   let impactFlashTimer = 0, impactFlashMax = 0.068, impactFocus = null, lastImpactAt = -10, tetherTimer = 0;
-  let tamerCalloutLeft = 0, tamerCalloutRight = 0, wallFlashLeft = 0, wallFlashRight = 0;
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
   let impactStyle = null, impactAngle = 0, impactSide = null, impactMoveId = null;
   const hazardVisualDelayUntil = { player: 0, rival: 0 };
@@ -2378,7 +2377,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
           if (event.gain?.specialAttack) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
-          if (event.side === "player") tamerCalloutLeft = 1.1; else tamerCalloutRight = 1.1;
           break;
         case "TACTICAL_HEAL":
           if (!pbMoveBody(event.moveId)) {
@@ -2411,7 +2409,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "FLURRY_START":
           puff(event.x, event.y, 0xd8d0c0, 3, 0.85);
-          if (event.side === "player") tamerCalloutLeft = 1.0; else tamerCalloutRight = 1.0;
           break;
         case "ZONE_TRANSFORM":
           if (purePixelFx) {
@@ -2607,9 +2604,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "APPROACH_START":
           puff(event.x, event.y, 0xc8bfae, 3, 0.9);
-          break;
-        case "TRAINER_CALLOUT":
-          tamerCalloutLeft = 1.25;
           break;
         case "CLASH":
           elementFx?.clash?.({ x: event.x, y: event.y - 16, tint: 0xffe97a });
@@ -3301,15 +3295,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (hitStop > 0) hitStop = Math.max(0, hitStop - realDt);
     if (impactFlashTimer > 0) impactFlashTimer = Math.max(0, impactFlashTimer - realDt);
     if (tetherTimer > 0) tetherTimer = Math.max(0, tetherTimer - dt);
-    if (tamerCalloutLeft > 0) tamerCalloutLeft = Math.max(0, tamerCalloutLeft - dt);
-    if (tamerCalloutRight > 0) tamerCalloutRight = Math.max(0, tamerCalloutRight - dt);
-    if (wallFlashLeft > 0) wallFlashLeft = Math.max(0, wallFlashLeft - dt);
-    if (wallFlashRight > 0) wallFlashRight = Math.max(0, wallFlashRight - dt);
     if (relayMode) {
-      for (const shot of state.projectiles) {
-        if (shot.x < 105) wallFlashLeft = 0.38;
-        if (shot.x > worldWidth - 105) wallFlashRight = 0.38;
-      }
       if (!reducedMotion && frameCount % 6 === 0) {
         if (state.player.approach) puff(state.player.x, state.player.y + 4, 0xc8bfae, 2, 0.75);
         for (const r of state.rivals) if (r.active && r.approach) puff(r.x, r.y + 4, 0xc8bfae, 2, 0.75);
@@ -3997,7 +3983,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         arcPath(g, self.x, self.y - 16, self.barrierRadius ?? 64, self.barrierAngle - half, self.barrierAngle + half).stroke({ width: 7, color: 0xffe066, alpha: 0.85 });
       }
     }
-    // Rivals' 360-degree Protect Dome & Counter Riposte stance + Stat-stage aura + Entry Hazards + Sideline Tamers
+    // Rivals' 360-degree Protect Dome & Counter Riposte stance + Stat-stage aura + Entry Hazards
     if (relayMode) {
       for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
         if (body !== self && body.barrier > 0 && !(elementFx && body.contactShield)) {
@@ -4123,35 +4109,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           g.circle(sw.x, sw.y, Math.max(8, sw.radius - 10)).stroke({ color: 0xffffff, width: 1.5, alpha: (1 - p) * 0.55 });
         }
       }
-      // Sideline Original Tamers (left = player tamer, right = rival tamer) + Hex Protective Forcefield Wall
-      const drawSidelineTamer = (x, y, primary, accent, cheering, wallFlash) => {
-        const bob = reducedMotion ? 0 : Math.sin(elapsed * 4) * 1.5;
-        const lift = cheering > 0 ? -4 : 0;
-        g.ellipse(x, y + 14, 15, 6).fill({ color: 0x090d16, alpha: 0.45 });
-        // Stylized original pixel-clean tamer torso, visor cap & calling arm
-        g.roundRect(x - 8, y - 8 + bob + lift, 16, 18, 4).fill({ color: primary }).stroke({ color: 0x0f172a, width: 2 });
-        g.circle(x, y - 16 + bob + lift, 8).fill({ color: 0xfde0c4 }).stroke({ color: 0x0f172a, width: 2 });
-        g.roundRect(x - 9, y - 24 + bob + lift, 18, 6, 3).fill({ color: accent }).stroke({ color: 0x0f172a, width: 1.5 });
-        if (cheering > 0) {
-          const dir = x < worldWidth * 0.5 ? 1 : -1;
-          g.moveTo(x + dir * 7, y - 2 + lift).lineTo(x + dir * 20, y - 14 + lift).stroke({ color: accent, width: 3.5 });
-          g.circle(x + dir * 22, y - 16 + lift, 6).stroke({ color: 0xffe066, width: 2, alpha: 0.9 });
-        }
-        // Shimmering hexagonal forcefield wall when opposing attacks approach the sideline!
-        if (wallFlash > 0) {
-          const wx = x < worldWidth * 0.5 ? x + 28 : x - 28;
-          const a = clamp(wallFlash / 0.35, 0, 1) * 0.8;
-          for (let row = -2; row <= 2; row++) {
-            const hx = wx + (row % 2 === 0 ? 0 : (x < worldWidth * 0.5 ? 10 : -10));
-            const hy = y + row * 24;
-            const hex = [];
-            for (let i = 0; i < 6; i++) { const ang = (i * TAU) / 6; hex.push(hx + Math.cos(ang) * 14, hy + Math.sin(ang) * 14); }
-            g.poly(hex).fill({ color: 0x7fe9ff, alpha: 0.16 * a }).stroke({ color: 0xb8f4ff, width: 2, alpha: a });
-          }
-        }
-      };
-      drawSidelineTamer(38, worldHeight * 0.5, 0x0ea5e9, 0xffe066, tamerCalloutLeft, wallFlashLeft);
-      drawSidelineTamer(worldWidth - 38, worldHeight * 0.5, 0xdc2626, 0xc79bff, tamerCalloutRight, wallFlashRight);
+      // Owner 2026-12-08: 「把那個兩個訓練師小人也都拿掉」. No tamer figures stand at the field's
+      // left and right edges any more, and with them go their cheering arm and the hex wall in front.
     }
     // Precision 0.5 s Guard: amber hexagonal shield + golden guard gauge over guarding fighters.
     for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {

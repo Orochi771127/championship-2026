@@ -177,8 +177,8 @@ test('committed attack recovers after a real hit and visits its terminal key bef
   assert.ok(['idle', 'move'].includes(frames.at(-1).action));
 });
 
-function fieldMatch(seed = 19) {
-  const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed,
+function fieldMatch(seed = 19, extra = {}) {
+  const sim = createDataArenaSimulation({ ...extra, mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed,
     relayFieldControls: true, relayManualBurst: true, relayRivalDraft: false,
     relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
     partnerId: 'relay-species-087', relayBurstPlans: { 'relay-species-087': { via:169, form:189, tier:2 } } });
@@ -285,8 +285,18 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
   }
 });
 
+test('the public lava field raises no shelf (Owner 2026-12-08: fields start open)', () => {
+  const {sim,s}=fieldMatch(), grid=sim.grid;
+  assert.equal(grid.map.basaltPilot,true);
+  assert.equal(grid.map.basaltShelves,false);
+  for(let i=0;s.tournament.roundTime<21 && i<1800;i++) { sim.step({}); assert.deepEqual(s.relay.arena.fissures,[]); }
+  assert.equal(s.relay.arena.kind,'VENT');
+  assert.deepEqual(grid.props.filter(it=>it.basaltShelf),[]);
+});
+
+// Shelf cases below switch field cover back on to keep the dormant rules checked.
 test('lava publishes both footprints, skips occupied ground and restores collision and ballistic sight', () => {
-  const {sim,s,p}=fieldMatch(), grid=sim.grid;
+  const {sim,s,p}=fieldMatch(19,{relayFieldCover:true}), grid=sim.grid;
   assert.deepEqual(grid.props,[]);
   const stepTo = t => { for(let i=0;s.tournament.roundTime<t && i<1800;i++) sim.step({}); };
   stepTo(8.1);
@@ -313,7 +323,7 @@ test('lava publishes both footprints, skips occupied ground and restores collisi
 });
 
 test('lava AI leaves the public warning, goes around a blocking shelf and shoots only with sight', () => {
-  const {sim,s,p,r}=fieldMatch(33);
+  const {sim,s,p,r}=fieldMatch(33,{relayFieldCover:true});
   const grid=sim.grid;
   s.tournament.roundTime=8;
   sim.step({});
