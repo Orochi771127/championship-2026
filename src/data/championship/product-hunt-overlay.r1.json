@@ -16,78 +16,78 @@
    "biome": 1,
    "position": 12,
    "from": 174,
-   "to": 82,
-   "reason": "BURST_BASE"
+   "to": 100,
+   "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 2,
    "position": 9,
    "from": 145,
-   "to": 86,
+   "to": 75,
    "reason": "BURST_BASE"
   },
   {
    "biome": 2,
    "position": 10,
    "from": 156,
-   "to": 103,
+   "to": 114,
    "reason": "BURST_BASE"
   },
   {
    "biome": 2,
    "position": 18,
    "from": 159,
-   "to": 74,
+   "to": 105,
    "reason": "BURST_BASE"
   },
   {
    "biome": 3,
    "position": 14,
    "from": 150,
-   "to": 106,
+   "to": 93,
    "reason": "BURST_BASE"
   },
   {
    "biome": 3,
    "position": 15,
    "from": 154,
-   "to": 76,
+   "to": 85,
    "reason": "BURST_BASE"
   },
   {
    "biome": 3,
    "position": 16,
    "from": 158,
-   "to": 93,
+   "to": 106,
    "reason": "BURST_BASE"
   },
   {
    "biome": 3,
    "position": 17,
    "from": 175,
-   "to": 31,
-   "reason": "NEVER_IN_HUNT"
+   "to": 111,
+   "reason": "BURST_BASE"
   },
   {
    "biome": 3,
    "position": 18,
    "from": 141,
-   "to": 63,
+   "to": 31,
    "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 3,
    "position": 21,
    "from": 145,
-   "to": 86,
-   "reason": "BURST_BASE"
+   "to": 63,
+   "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 4,
    "position": 12,
    "from": 151,
-   "to": 95,
-   "reason": "BURST_BASE"
+   "to": 123,
+   "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 5,
@@ -100,14 +100,14 @@
    "biome": 5,
    "position": 13,
    "from": 154,
-   "to": 76,
+   "to": 85,
    "reason": "BURST_BASE"
   },
   {
    "biome": 5,
    "position": 14,
    "from": 156,
-   "to": 103,
+   "to": 114,
    "reason": "BURST_BASE"
   },
   {
@@ -121,21 +121,21 @@
    "biome": 6,
    "position": 6,
    "from": 155,
-   "to": 133,
+   "to": 116,
    "reason": "BURST_BASE"
   },
   {
    "biome": 6,
    "position": 9,
    "from": 166,
-   "to": 100,
-   "reason": "NEVER_IN_HUNT"
+   "to": 76,
+   "reason": "BURST_BASE"
   },
   {
    "biome": 6,
    "position": 10,
    "from": 148,
-   "to": 118,
+   "to": 103,
    "reason": "NEVER_IN_HUNT"
   },
   {
@@ -156,14 +156,14 @@
    "biome": 7,
    "position": 10,
    "from": 170,
-   "to": 88,
+   "to": 102,
    "reason": "BURST_BASE"
   },
   {
    "biome": 7,
    "position": 18,
    "from": 159,
-   "to": 74,
+   "to": 105,
    "reason": "BURST_BASE"
   },
   {
@@ -177,8 +177,8 @@
    "biome": 8,
    "position": 8,
    "from": 164,
-   "to": 121,
-   "reason": "NEVER_IN_HUNT"
+   "to": 108,
+   "reason": "BURST_BASE"
   },
   {
    "biome": 8,
@@ -191,15 +191,15 @@
    "biome": 8,
    "position": 10,
    "from": 171,
-   "to": 86,
+   "to": 129,
    "reason": "BURST_BASE"
   },
   {
    "biome": 8,
    "position": 16,
    "from": 184,
-   "to": 98,
-   "reason": "BURST_BASE"
+   "to": 118,
+   "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 9,
@@ -212,29 +212,29 @@
    "biome": 9,
    "position": 11,
    "from": 160,
-   "to": 99,
+   "to": 74,
    "reason": "BURST_BASE"
   },
   {
    "biome": 9,
    "position": 18,
    "from": 159,
-   "to": 74,
+   "to": 105,
    "reason": "BURST_BASE"
   },
   {
    "biome": 10,
    "position": 9,
    "from": 165,
-   "to": 117,
+   "to": 119,
    "reason": "BURST_BASE"
   },
   {
    "biome": 10,
    "position": 10,
    "from": 179,
-   "to": 123,
-   "reason": "NEVER_IN_HUNT"
+   "to": 121,
+   "reason": "BURST_BASE"
   },
   {
    "biome": 10,
@@ -282,14 +282,14 @@
    "biome": 13,
    "position": 20,
    "from": 159,
-   "to": 74,
+   "to": 127,
    "reason": "BURST_BASE"
   },
   {
    "biome": 14,
    "position": 6,
    "from": 145,
-   "to": 86,
+   "to": 75,
    "reason": "BURST_BASE"
   },
   {
@@ -310,28 +310,28 @@
    "biome": 14,
    "position": 9,
    "from": 152,
-   "to": 115,
+   "to": 87,
    "reason": "BURST_BASE"
   },
   {
    "biome": 14,
    "position": 10,
    "from": 158,
-   "to": 75,
+   "to": 106,
    "reason": "BURST_BASE"
   },
   {
    "biome": 14,
    "position": 11,
    "from": 175,
-   "to": 106,
+   "to": 111,
    "reason": "BURST_BASE"
   },
   {
    "biome": 14,
    "position": 12,
    "from": 184,
-   "to": 98,
+   "to": 94,
    "reason": "BURST_BASE"
   },
   {
@@ -345,35 +345,35 @@
    "biome": 14,
    "position": 17,
    "from": 171,
-   "to": 119,
+   "to": 108,
    "reason": "BURST_BASE"
   },
   {
    "biome": 14,
    "position": 20,
    "from": 166,
-   "to": 77,
+   "to": 86,
    "reason": "NEVER_IN_HUNT"
   },
   {
    "biome": 15,
    "position": 6,
    "from": 137,
-   "to": 80,
+   "to": 91,
    "reason": "BURST_BASE"
   },
   {
    "biome": 15,
    "position": 7,
    "from": 153,
-   "to": 94,
+   "to": 77,
    "reason": "BURST_BASE"
   },
   {
    "biome": 15,
    "position": 8,
    "from": 158,
-   "to": 75,
+   "to": 106,
    "reason": "BURST_BASE"
   },
   {
@@ -387,7 +387,7 @@
    "biome": 15,
    "position": 10,
    "from": 175,
-   "to": 106,
+   "to": 75,
    "reason": "BURST_BASE"
   },
   {
@@ -401,21 +401,21 @@
    "biome": 15,
    "position": 15,
    "from": 171,
-   "to": 86,
+   "to": 108,
    "reason": "BURST_BASE"
   },
   {
    "biome": 15,
    "position": 19,
    "from": 154,
-   "to": 76,
+   "to": 85,
    "reason": "BURST_BASE"
   },
   {
    "biome": 15,
    "position": 24,
    "from": 159,
-   "to": 109,
+   "to": 105,
    "reason": "BURST_BASE"
   }
  ],
