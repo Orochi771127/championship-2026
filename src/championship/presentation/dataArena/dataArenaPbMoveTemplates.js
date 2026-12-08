@@ -1731,9 +1731,85 @@ export function createPbTemplateEngine(api, px) {
     }
   };
 
+  // Keep the ground trail in world space. Each projectile owns its own trail.
+  function fireProjectile(stamp, groundTrail) {
+    return ({ follow, life = 1.2 }) => {
+      let previous;
+      live(life, (h, t, dt, g) => {
+        const p = follow();
+        if (!p) { h.age = h.life; return; }
+        if (groundTrail && (!previous || Math.hypot(p.x - previous.x, p.y - previous.y) >= 25)) {
+          const x = p.x, y = p.y;
+          previous = { x, y };
+          live(1.35, (mark, age, step, layers) => {
+            layers.part?.('forge', 'coal-scar', age, x, y, { layer: 'under', scale: 0.70, alpha: 1 - age });
+            if (age < 0.43) layers.part?.('forge', 'sacred-plume', age / 0.43, x, y, { scale: 1.08 });
+          });
+        }
+        g.part?.('forge', stamp, (h.age * 3) % 1, p.x, p.y, { scale: 1.20, rotation: groundTrail ? 0 : p.angle ?? 0 });
+      });
+    };
+  }
+
+  function fireFlare(stamp, life, size) {
+    return ({ x, y, angle = 0, follow }) => live(life, (h, phase, dt, g) => {
+      const at = follow?.() ?? { x, y };
+      g.part?.('forge', stamp, phase, at.x, at.y, { scale: size, rotation: angle, alpha: Math.min(1, (1 - phase) * 5) });
+    });
+  }
+
+  const firePerformances = {
+    blastBurn: {
+      cast: fireFlare('ember', 0.24, 1.1),
+      release: fireFlare('sacred-plume', 0.24, 0.85),
+      projectile: fireProjectile('ember', true),
+      hit: fireFlare('sacred-plume', 0.55, 1.9)
+    },
+    blazeKick: {
+      cast: fireFlare('ember', 0.23, 0.7),
+      release: fireFlare('heel-arc', 0.32, 1.45),
+      hit: fireFlare('flare-burst', 0.23, 1.1)
+    },
+    eruption: {
+      cast: fireFlare('sacred-plume', 0.37, 1.1),
+      meteorDrop({ x, y }) {
+        live(0.4, (h, t, dt, g) => {
+          g.part?.('forge', 'coal-scar', t, x, y, { scale: 0.5 + t, layer: 'under' });
+          g.part?.('forge', 'lava-bomb', t, x, y - 125 * (1 - t * t), { scale: 1.35 });
+        });
+        return true;
+      },
+      hit: fireFlare('sacred-plume', 0.48, 1.75)
+    },
+    fieryDance: {
+      cast: fireFlare('flare-wheel', 0.30, 0.9),
+      projectile: fireProjectile('flare-wheel', false),
+      hit: fireFlare('flare-wheel', 0.53, 1.65)
+    },
+    fireBlast: {
+      cast: fireFlare('cinder-orb', 0.34, 0.85),
+      projectile: fireProjectile('cinder-orb', false),
+      hit({ x, y, angle = 0 }) {
+        live(0.54, (h, t, dt, g) => {
+          const reach = 30 * (1 - (1 - t) ** 3);
+          for (let arm = 0; arm < 5; arm++) {
+            const a = angle + arm * TAU / 5;
+            g.part?.('forge', 'flame-wake', t, x + reach * Math.cos(a), y + reach * Math.sin(a),
+              { rotation: a, scale: 1.15, alpha: 1 - t * t });
+          }
+        });
+      }
+    },
+    firePunch: {
+      cast: fireFlare('ember', 0.18, 0.58),
+      release: fireFlare('blaze-fist', 0.26, 1.25),
+      hit: fireFlare('flare-burst', 0.19, 0.94)
+    }
+  };
+
   function buildScript(spec) {
     const pal = PB_TEMPLATE_PALETTES[spec.palette] ?? PB_TEMPLATE_PALETTES.neutral;
-    const performance = icePerformances[spec.key] ?? electricPerformances[spec.key];
+    const performance = firePerformances[spec.key] ?? icePerformances[spec.key] ?? electricPerformances[spec.key];
     if (performance) return performance;
     const sc = clamp(spec.scale ?? 1, 0.7, 1.5);
     const tmpl = spec.template;
@@ -2089,6 +2165,65 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  'pb-020': {
+    key: 'blastBurn', template: 'GROUND_ERUPT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'melee', holdKey: 0.40 },
+      windup: { lean: -0.16, hop: 9, tint: 0xffab60 },
+      strike: { squash: 0.31, low: 0.29, lean: 0.32, hold: 0.60 },
+      after: { time: 0.30 } }
+  },
+  'pb-021': {
+    key: 'blazeKick', template: 'GUARD_BREAK_SMASH', palette: 'fire', impactFrame: true, impactStyle: 'black',
+    body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.18 },
+      windup: { back: 9, crouch: 0.24, lean: -0.18 },
+      dash: { arc: 72, lean: 0.47, afterimage: 0xf28a31 },
+      strike: { lean: 0.43, free: true, hold: 0.31, path: [
+        { t: 0, ox: 13, oy: -4 }, { t: 0.11, ox: 14, oy: -3 },
+        { t: 0.22, ox: -16, oy: -17 }, { t: 0.31, ox: -25, oy: -3 }
+      ] }, after: { time: 0.18 } }
+  },
+  'pb-084': {
+    key: 'eruption', template: 'GROUND_ERUPT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'special', holdKey: 0.34 },
+      windup: { crouch: 0.16, shake: 1.5, tint: 0xffcb73 },
+      strike: { free: true, hold: 0.38, path: [
+        { t: 0, ox: 0, oy: 3 }, { t: 0.07, ox: 0, oy: -12 },
+        { t: 0.18, ox: -3, oy: -5 }, { t: 0.38, ox: 0, oy: 0 }
+      ] }, after: { time: 0.15 } }
+  },
+  'pb-091': {
+    key: 'fieryDance', template: 'ORB_SHOT', palette: 'fire',
+    body: { attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.41 },
+      windup: { hop: 16, lean: -0.12 },
+      strike: { free: true, hold: 0.53, path: [
+        { t: 0, ox: 0, oy: -12 }, { t: 0.10, ox: 35, oy: -25 },
+        { t: 0.23, ox: 42, oy: -27 }, { t: 0.39, ox: 37, oy: -24 },
+        { t: 0.53, ox: 32, oy: -20 }
+      ] }, after: { time: 0.20 } }
+  },
+  'pb-093': {
+    key: 'fireBlast', template: 'ORB_SHOT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.26 },
+      windup: { crouch: 0.23, lean: 0.20 },
+      strike: { free: true, hold: 0.31, path: [
+        { t: 0, ox: 0, oy: 2 }, { t: 0.05, ox: 9, oy: -4 },
+        { t: 0.12, ox: -6, oy: -2 }, { t: 0.31, ox: 0, oy: 0 }
+      ] }, after: { time: 0.19 } }
+  },
+  'pb-095': {
+    key: 'firePunch', template: 'DASH_STRIKE', palette: 'fire',
+    body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.25 },
+      windup: { lean: -0.28, back: 11, crouch: 0.10 },
+      dash: { lean: 0.52, low: 0.11 },
+      strike: { free: true, lean: 0.34, hold: 0.34, path: [
+        { t: 0, ox: 4, oy: 0 }, { t: 0.05, ox: 21, oy: 0 },
+        { t: 0.19, ox: 21, oy: 1 }, { t: 0.26, ox: 0, oy: 0 },
+        { t: 0.34, ox: -8, oy: -2 }
+      ] }, after: { time: 0.17 } }
+  },
   'pb-248': { body: { key: 'shadowSneakInk', pose: {windup:'charge', release:'melee'} } },
   // Plasma Fists: load the rear shoulder, drive through the contact and pull the fist back to guard.
   'pb-203': { body: {

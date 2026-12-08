@@ -1748,6 +1748,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     meteorDrop({ x, y, moveId = "flameRing", radius = 118 }) {
+      if (scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
+        stats.releases++;
+        return true;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "fire");
       const count = spec.tier === "ultimate" ? 4 : 3;
