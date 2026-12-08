@@ -656,11 +656,14 @@ test("the title keeps its key-art palette, and retired skins stay unlinked", () 
   assert.match(html, /ui\/settings\.css/);
 });
 
-test("the earlier interface skin returns only as the retro blue & gold theme", () => {
-  // Owner 2026-10-04: the old skin, on the redesigned layout, as a theme.
+test("the earlier interface skin stays scoped to the retired retro theme and is no longer linked", () => {
+  // Owner 2026-10-04 made the old skin a theme; resolveTheme() now always
+  // answers "arcade" (classic maps to the cyber tone), so the skin could never
+  // apply. PL-017 (prelaunch batch 2) unlinks it; ui-skin-review.html keeps it
+  // as the historical reference page.
   const html = fs.readFileSync("championship.html", "utf8");
-  const link = html.indexOf("nativeUiSkin.css");
-  assert.ok(link > html.indexOf("ui/settings.css"), "it loads after every base sheet");
+  assert.equal(html.includes("nativeUiSkin.css"), false, "the game page no longer loads it");
+  assert.match(fs.readFileSync("ui-skin-review.html", "utf8"), /nativeUiSkin\.css/);
   const css = fs.readFileSync("src/championship/app/nativeUiSkin.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   // Every selector of every style rule carries the theme condition, so the
   // other themes never see a single declaration of it. The earlier skin's own

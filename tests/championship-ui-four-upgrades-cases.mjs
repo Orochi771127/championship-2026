@@ -194,7 +194,9 @@ test("the hunt view keeps every hook the gates use and routes deploys through th
   assert.match(deployAt, /source\.intents\.toolPointerUp\?\.\(point\.x, point\.y\)/);
   assert.match(field, /app\.renderer\.events\.mapPositionToPoint\(global, clientX, clientY\)/);
   const css = fs.readFileSync(new URL("../src/championship/app/ui/screenLayout.css", import.meta.url), "utf8");
-  for (const rule of ["overflow-x: auto;", "overscroll-behavior-x: contain;", "touch-action: pan-x;", "scrollbar-width: none;", "backdrop-filter: blur(12px)"]) assert.ok(css.includes(rule), rule);
+  for (const rule of ["overflow-x: auto;", "overscroll-behavior-x: contain;", "touch-action: pan-x;", "scrollbar-width: none;"]) assert.ok(css.includes(rule), rule);
+  // PL-012 (prelaunch batch 2): the dock keeps its tinted ground without a backdrop filter over the live field.
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /backdrop-filter:\s*blur/);
   const base = fs.readFileSync(new URL("../src/championship/app/vs2Styles.css", import.meta.url), "utf8");
   assert.match(base, /\.cm-hunt-dock__belt \{ display: contents; \}/, "other themes keep one row in the same order");
 });

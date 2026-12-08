@@ -438,7 +438,7 @@ body[data-tool="hand"]:has(.int-rh2-companion[data-open="true"][data-placement="
 .int-rh2-vitals > dd[data-stat="capacity"] .int-rh2-vitals__num { padding: 0; color: var(--c-text-2); text-shadow: none; white-space: nowrap; }
 
 /* ---- Notices: a failed save or the day's events, over the top of the field */
-.int-rh2-notice {
+.int-rh2-notice:where(:not([hidden])) {
   position: absolute;
   top: 12px;
   left: 50%;
@@ -503,7 +503,7 @@ body[data-tool="hand"]:has(.int-rh2-companion[data-open="true"][data-placement="
   border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; transform: translate(-50%, -100%);
   background: rgba(12, 16, 34, .58); color: #f2fbff; font: 800 calc(11px * var(--text-scale, 1))/1 system-ui, sans-serif; font-variant-numeric: tabular-nums;
   white-space: nowrap; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+  transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
 .int-rh2-care-tag:active { transform: translate(-50%, -100%) scale(.96); }
 .int-rh2-care-tag::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 6px; height: 6px; margin-left: -3px;
   background: rgba(12, 16, 34, .58); transform: rotate(45deg); border-right: 1px solid rgba(255, 255, 255, .28); border-bottom: 1px solid rgba(255, 255, 255, .28); }
@@ -1140,7 +1140,6 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-status-b
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  backdrop-filter: none;
 }
 body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) :is(.cm-status-bar__bits-value, .cm-status-bar__diamond-text) {
   text-shadow: -1px -1px 0 var(--c-ground), 1px -1px 0 var(--c-ground), -1px 1px 0 var(--c-ground), 1px 1px 0 var(--c-ground), 0 1px 2px rgb(0 0 0 / 40%);
@@ -1204,6 +1203,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-status-b
    Move only readout overlays clear of the 44px chip; canvas bounds stay intact. */
 @media (max-width: 600px) {
   body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])):has(.cm-status-bar__matches:not([hidden])) { --cm-match-notice-offset: calc(var(--cm-touch) + 6px); }
+  /* The save key floats at the same height on the right edge (PL-016): the partner card's close key sat under it. */
+  body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])):has(.cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__save:not([hidden])) { --cm-match-notice-offset: calc(var(--cm-touch) + 6px); }
 }
 
 

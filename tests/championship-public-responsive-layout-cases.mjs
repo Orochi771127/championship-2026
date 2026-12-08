@@ -21,7 +21,7 @@ test('opening names retain native width through keyboard, blur and compact rotat
 test('standalone viewport authority survives all game routes, rotation, keyboard and disposal',()=>{
  const f=fixture(393,852);f.window.navigator={standalone:true};
  f.title.hidden=true;f.root.hidden=false;
- for(const screen of ['RAISING_HOME','SHOP','DATABASE','CAGE_EDIT','GATE_SELECT','HUNT_LOADOUT','HUNT_FIELD','HUNT_RESULT','BATTLE_SELECT','BATTLE_FIELD','BATTLE_RESULT','CHAMPIONSHIP','DIGIMON_LIST','SCHEDULE','TAMER_INFO','HELP','MEDALS']){
+ for(const screen of ['RAISING_HOME','SHOP','DATABASE','CAGE_EDIT','GATE_SELECT','HUNT_LOADOUT','HUNT_FIELD','HUNT_RESULT','BATTLE_SELECT','BATTLE_FIELD','BATTLE_RESULT','CHAMPIONSHIP','PARTNER_LIST','SCHEDULE','TAMER_INFO','HELP','MEDALS']){
   f.root.dataset.activeScreen=screen;f.notify();assert.ok(f.attrs.has('data-web-app'));
   assert.equal(f.styles.get('--cm-app-viewport-height'),'852px',screen);
   f.resize(852,393);assert.equal(f.styles.get('--cm-app-viewport-height'),'393px',screen);

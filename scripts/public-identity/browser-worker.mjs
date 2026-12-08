@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import * as esbuild from 'esbuild';
+import {projectRomHeader} from './rom-header-projection.mjs';
 import {validateCharacterAssetDelivery} from './characterAssetDelivery.mjs';
 
 import {LEGACY_SPECIES_CATALOG,projectPublicSpeciesCatalog} from './public-species-projection.mjs';
@@ -57,6 +58,7 @@ const result=await esbuild.build({absWorkingDir:root,entryPoints:[recipe.entry],
       if(!allowed.has(file))throw Error(`BROWSER_BUNDLE_UNAPPROVED_INPUT: ${file}`);
       const bytes=fs.readFileSync(args.path);sources.set(file,createHash('sha256').update(bytes).digest('hex'));
       let contents=bytes.toString('utf8');const loader=file.endsWith('.json')?'json':'js';
+      if(loader==='json')contents=projectRomHeader(contents); // PL-002: no ROM header strings ship
       if(file==='src/championship/presentation/characterAssetDelivery.js' && delivery?.overlayAssetBaseUrl){
         if(createHash('sha256').update(bytes).digest('hex')!=='5c61c0a15876d97d0268627d19b42048e20316a0e74d28420b3dceba18001be4')throw Error('NEUTRAL_ROUTING_SOURCE_MISMATCH');
         contents=fs.readFileSync(new URL('./characterAssetDelivery.mjs',import.meta.url),'utf8');

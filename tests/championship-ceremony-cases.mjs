@@ -272,7 +272,8 @@ test("the stylesheet keeps the ceremony rules: final-state statics, compositor-o
   assert.match(css, /\.cm-ceremony\[data-motion="reduced"\] \.cm-ceremony__stage \* \{ animation: none; \}/);
   // The stop rules are (0,3,0); no per-part animation rule may be as specific
   // unless it is an intended exit (data-state="leaving").
-  const specificity = (selector) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:(?!is\b|where\b)[\w-]+/g) ?? []).length;
+  // :where(...) adds nothing (the PL-012 hidden guards are written that way), so it is not counted.
+  const specificity = (selector) => (selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, "").match(/\.[\w-]+|\[[^\]]+\]|:(?!is\b|where\b)[\w-]+/g) ?? []).length;
   for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!/animation:\s*cm-cer-(?!fade|leave)/.test(body)) continue;
     for (const selector of selectors.split(",")) {

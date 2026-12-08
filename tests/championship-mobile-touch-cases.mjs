@@ -20,7 +20,7 @@ test('editable, readable, help, errors and shared-code selection/callouts have e
  assert.match(css,/-webkit-user-select:\s*text/);assert.match(css,/user-select:\s*text/);assert.match(css,/-webkit-touch-callout:\s*default/);
 });
 test('stylesheet loads after theme layers without disabling viewport scaling',()=>{
- const html=read('championship.html');assert.ok(html.indexOf('mobileTouch.css')>html.indexOf('nativeUiSkin.css'));
+ const html=read('championship.html');assert.ok(html.indexOf('mobileTouch.css')>html.indexOf('ui/settings.css'));
  assert.equal((html.match(/mobileTouch\.css/g)||[]).length,1);
  assert.doesNotMatch(html,/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/);
  assert.match(html,/width=device-width, initial-scale=1, viewport-fit=cover/);

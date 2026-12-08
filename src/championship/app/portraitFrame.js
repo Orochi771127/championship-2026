@@ -12,7 +12,7 @@ export function isDesktopBrowseLayout({width,height,activeScreen,hidden=false}) 
 // These DOM views already own responsive columns and scrolling. Keep this
 // explicit: coordinate scenes, opening flows and unreviewed menus stay framed.
 const DESKTOP_MENU_SCREENS = Object.freeze([
-  'BATTLE_SELECT', 'CHAMPIONSHIP', 'DIGIMON_LIST', 'SCHEDULE', 'TAMER_INFO',
+  'BATTLE_SELECT', 'CHAMPIONSHIP', 'PARTNER_LIST', 'SCHEDULE', 'TAMER_INFO',
   'HELP', 'GATE_SELECT', 'HUNT_LOADOUT', 'HUNT_RESULT', 'MEDALS'
 ]);
 export function isDesktopMenuLayout({width,height,activeScreen,hidden=false}) {
@@ -54,7 +54,7 @@ export function isCageLandscapeLayout({width,height,activeScreen,hidden=false}) 
 export const ORIENTATION_POLICY = Object.freeze({
   screens: Object.freeze({
     RAISING_HOME:'upright', SHOP:'upright', DATABASE:'upright', MEDALS:'upright', CAGE_EDIT:'upright',
-    DIGIMON_LIST:'upright', SCHEDULE:'upright', HELP:'upright', TAMER_INFO:'upright',
+    PARTNER_LIST:'upright', SCHEDULE:'upright', HELP:'upright', TAMER_INFO:'upright',
     GATE_SELECT:'upright', HUNT_LOADOUT:'upright', HUNT_FIELD:'upright', HUNT_RESULT:'upright',
     BATTLE_SELECT:'upright', CHAMPIONSHIP:'upright', BATTLE_FIELD:'upright', BATTLE_RESULT:'upright'
   }),

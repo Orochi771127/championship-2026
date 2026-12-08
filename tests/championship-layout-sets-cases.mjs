@@ -183,7 +183,7 @@ test('the audit sheet loads last; the title only gets the three fixes the Owner 
   assert.ok(titleRules.length > 0 && titleRules.every(line => line.includes('body[data-landscape-entry] #cm-title')), 'title rules only touch the landscape entry');
   assert.match(rules, /--cm-entry-logo-width: clamp\(260px, calc\(40 \* var\(--cm-vw, 1vw\)\), calc\(520px \* var\(--cm-title-scale, 1\)\)\)/);
   // The partner list's element row has its own line (it was a 75px column at phone width).
-  assert.match(sheet, /\.cm-digimon-stat\[data-row="taxonomy"\] \{ grid-column: 1 \/ -1; \}/);
+  assert.match(sheet, /\.cm-partner-stat\[data-row="taxonomy"\] \{ grid-column: 1 \/ -1; \}/);
 });
 
 test('the two new palettes keep words legible on their panels (電子生命, 晴空清新)', () => {

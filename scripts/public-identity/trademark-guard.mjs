@@ -1,12 +1,16 @@
 // Other companies' game and brand names that must never reach a published file.
 //
-// Only display forms are refused. Code hooks keep their joined or lower-case
-// forms (`data-entry-id="digimon"`, `.cm-digimon-root`, `DIGIMON_LIST`): players
-// never read them, and the browser acceptance tests select them, so renaming
-// them is out of bounds. The gamepad mapper's `Nintendo` controller-id check is
-// allowed on purpose: it names the hardware a player plugs in, not a game.
+// Batch 2 of the pre-launch audit (2026-12-08) renamed the last code hooks
+// (`.cm-partner-*`, `PARTNER_LIST`, `partnerListScreen`, toolbar id `partner`)
+// and keeps the ROM header out of the bundle (rom-header-projection.mjs), so the
+// franchise word is now refused in any form: display text, joined identifiers
+// (`DIGIMONCHAMP`, `cm-digimon-root`) and lower case alike. The research records
+// under docs/research are not published and keep their original names. The
+// gamepad mapper's `Nintendo` controller-id check is allowed on purpose: it names
+// the hardware a player plugs in, not a game.
 export const TRADEMARK_PATTERN = new RegExp([
-  '(?<![A-Za-z0-9_\\-])(?:Digimon|DIGIMON|Digital Monsters?|DIGITAL MONSTERS?|Pok[eé]mon|POK[EÉ]MON|pok[eé]mon|Bandai|BANDAI|bandai)(?![A-Za-z0-9_\\-])',
+  '[Dd][Ii][Gg][Ii][Mm][Oo][Nn]',
+  '(?<![A-Za-z0-9_\\-])(?:Digital Monsters?|DIGITAL MONSTERS?|Pok[eé]mon|POK[EÉ]MON|pok[eé]mon|Bandai|BANDAI|bandai)(?![A-Za-z0-9_\\-])',
   'デジモン', 'デジタルモンスター', 'ポケモン', 'ポケットモンスター', 'バンダイ',
   '數碼寶貝', '数码宝贝', '數碼獸', '数码兽', '數碼暴龍', '寶可夢', '宝可梦', '神奇寶貝', '精靈寶可夢',
   'ดิจิมอน', 'โปเกมอน'
