@@ -1753,16 +1753,37 @@ export function createPbTemplateEngine(api, px) {
   }
 
   // Keep the ground trail in world space. Each projectile owns its own trail.
+  function scorchedSeam(layers, a, b, index, t) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const side = index % 2 ? 1 : -1;
+    const nx = -dy / len * side, ny = dx / len * side;
+    const mx = snap2((a.x + b.x) / 2 + nx * 4), my = snap2((a.y + b.y) / 2 + ny * 4);
+    const fade = Math.min(1, (1 - t) * 5);
+    const draw = (color, width, alpha) => {
+      layers.under.moveTo(a.x, a.y).lineTo(mx, my).lineTo(b.x, b.y)
+        .moveTo(mx, my).lineTo(snap2(mx + nx * 10), snap2(my + ny * 7))
+        .lineTo(snap2(mx + nx * 19 + dx / 4), snap2(my + ny * 12 + dy / 4))
+        .stroke({ color, width, alpha });
+    };
+    draw(0x302128, 7, fade);
+    if (t < 0.45) draw(0xff9b28, 3, 1 - t / 0.45);
+  }
+
   function fireProjectile(stamp, groundTrail) {
     return ({ follow, life = 1.2 }) => {
       let previous, columns = 0;
       live(life, (h, t, dt, g) => {
         const p = follow();
         if (!p) { h.age = h.life; return; }
-        if (groundTrail && (!previous || Math.hypot(p.x - previous.x, p.y - previous.y) >= 25)) {
+        if (groundTrail && (!previous || Math.hypot(p.x - previous.x, (p.footY ?? p.y) - previous.y) >= 22)) {
           const x = p.x, y = p.footY ?? p.y;
           const height = Math.min(115, 36 + columns++ * 16);
-          previous = { x, y };
+          const origin = previous;
+          const end = { x, y };
+          const index = columns;
+          if (origin) live(2.65, (h, t, dt, layers) => scorchedSeam(layers, origin, end, index, t));
+          previous = end;
           live(1.35, (mark, age, step, layers) => {
             layers.part?.('forge', 'coal-scar', age, x, y, { layer: 'under', scale: 0.70, alpha: 1 - age });
             if (age < 0.55) flameColumn(layers.top, x, y, age / 0.55, height);
@@ -1782,7 +1803,18 @@ export function createPbTemplateEngine(api, px) {
 
   const firePerformances = {
     blastBurn: {
-      cast: fireFlare('ember', 0.24, 1.1),
+      cast({follow, windup}) {
+        live(windup, (h,t,dt,g) => {
+          const p = follow?.();
+          if (!p) return;
+          for (let i = 0; i < 3; i++) {
+            const a = t * 8 + i * TAU / 3;
+            const x = (p.waistX ?? p.x) + Math.cos(a) * 24;
+            const y = (p.waistY ?? p.y) + Math.sin(a) * 14;
+            g.part?.('forge','flame-wake',(h.age*2+i/3)%1,x,y,{scale:0.8+t*0.5,rotation:-Math.PI/2});
+          }
+        });
+      },
       release: fireFlare('sacred-plume', 0.24, 0.85),
       projectile: fireProjectile('ember', true),
       hit: columnHit(140)
@@ -1793,12 +1825,20 @@ export function createPbTemplateEngine(api, px) {
         live(0.50, (h,t,dt,g) => {
           const p = follow?.();
           if (!p) return;
-          g.part?.('forge','heel-arc',t,p.x,p.y,{ rotation: angle, scale: 2.0, alpha: 1-t*t });
-          brush.slash(g.top,p.x,p.y,26,angle + t*4,2.2,8,0xe15121,0xffdf76,1-t);
+          const x = p.waistX ?? p.x, y = p.waistY ?? p.y;
+          for (let i = 0; i < 3; i++) {
+            const turn = angle + h.age*15 + i*TAU/3;
+            brush.slash(g.top,x,y,32,turn,1.70,10,0xcf4025,0xffdb64,1-t*t);
+            g.part?.('forge','heel-arc',t,x+Math.cos(turn)*16,y+Math.sin(turn)*16,
+              {rotation:turn,scale:0.62,alpha:1-t*t});
+          }
         });
       },
       hit({ x,y }) {
-        live(0.24,(h,t,dt,g) => brush.burst(g.top,x,y,50*(1-t*0.4),9,0xff7022,0xffffbb,1-t,2));
+        live(0.34,(h,t,dt,g) => {
+          if (h.age < 0.12) brush.slash(g.top,x,y,30,h.age*14,2.6,9,0xcf4025,0xffdc69,0.94);
+          else brush.burst(g.top,x,y,50*(1-t*0.4),9,0xff7022,0xffffbb,1-t*t,2);
+        });
       }
     },
     eruption: {
@@ -1830,15 +1870,31 @@ export function createPbTemplateEngine(api, px) {
     },
     fieryDance: {
       cast: fireFlare('flare-wheel', 0.30, 0.9),
-      release({foe}) {
-        live(0.83,(h,t,dt,g) => {
-          const p=foe?.(); if(!p)return;
-          for(let i=0;i<2;i++)
-            brush.slash(g.top,p.x,p.y-12,29, t*7+i*Math.PI,1.8,8,0xe75e24,0xffcc57,Math.sin(Math.PI*t));
+      release({follow, foe}) {
+        live(1.02,(h,t,dt,g) => {
+          const p=foe?.(), hand=follow?.();
+          if(!p || !hand) return;
+          const beat=Math.min(3,Math.floor(t*4));
+          const phase=t*4-beat, side=beat%2 ? -1 : 1;
+          const width=(beat===3?55:38)*Math.sin(Math.PI*phase);
+          const ax=hand.waistX??hand.x, ay=hand.waistY??hand.y;
+          const bx=p.x, by=p.y+12;
+          const cx=(ax+bx)/2+side*width*2, cy=by+width;
+          for (const [thick,color] of [[9,0xd6401b],[4,0xffdc62]]) {
+            g.top.moveTo(snap2(ax),snap2(ay));
+            for(let k=1;k<=10;k++) {
+              const u=k/10, v=1-u;
+              g.top.lineTo(snap2(v*v*ax+2*v*u*cx+u*u*bx),snap2(v*v*ay+2*v*u*cy+u*u*by));
+            }
+            g.top.stroke({width:thick,color,alpha:0.94});
+          }
+          if(beat===3) brush.ring(g.under,bx,p.footY??by,10+phase*53,0xda501e,0xffdf68,1-phase*0.7,6);
         });
       },
       projectile() {},
-      hit: fireFlare('flare-wheel', 0.53, 1.65)
+      hit({x,y}) {
+        live(0.14,(h,t,dt,g)=>brush.burst(g.top,x,y,15,6,0xdb521d,0xffdc69,1-t,2));
+      }
     },
     fireBlast: {
       cast({follow,windup,angle}) {
@@ -1849,11 +1905,25 @@ export function createPbTemplateEngine(api, px) {
           brush.disc(g.top,x,y,r*0.35,0xfff3b8,1);
         });
       },
-      projectile: fireProjectile('cinder-orb', false),
+      projectile({follow,angle,life}) {
+        live(life,(h,t,dt,g)=>{
+          const p=follow();
+          if(!p){h.age=h.life;return;}
+          const dx=Math.cos(angle), dy=Math.sin(angle);
+          for(let i=3;i>=1;i--) {
+            g.part?.('forge','flame-wake',(h.age*4+i/3)%1,p.x-dx*i*14,p.y-dy*i*14,
+              {rotation:angle,scale:1.3-i*0.15,alpha:1-i*0.12});
+          }
+          brush.burst(g.top,p.x,p.y,35,9,0xdb521d,0xffce4b,1,1);
+          brush.disc(g.top,p.x,p.y,11,0xfff3b8,1);
+        });
+      },
       hit({ x, y, angle = 0 }) {
         columnHit(108)({x,y,groundY:y+10});
         live(0.54, (h, t, dt, g) => {
-          const reach = 30 * (1 - (1 - t) ** 3);
+          const reach = 62 * (1 - (1 - t) ** 3);
+          brush.ring(g.under,x,y+12,reach+12,0xc34322,0xffc350,1-t*t,8);
+          if (t>0.18) flameColumn(g.top,x-20,y+8,(t-0.18)/0.82,76);
           for (let arm = 0; arm < 5; arm++) {
             const a = angle + arm * TAU / 5;
             g.part?.('forge', 'flame-wake', t, x + reach * Math.cos(a), y + reach * Math.sin(a),
@@ -1863,12 +1933,14 @@ export function createPbTemplateEngine(api, px) {
       }
     },
     firePunch: {
-      cast: fireFlare('ember', 0.18, 0.58),
+      cast: fireFlare('ember', 0.26, 1.15),
       release({follow,angle}) {
         live(0.44,(h,t,dt,g) => {
           const p=follow?.(); if(!p)return;
-          g.part?.('forge','blaze-fist',t,p.x+Math.cos(angle)*16,p.y+Math.sin(angle)*16,
-            {scale:1.12,rotation:angle,alpha:1-t*t});
+          const x=p.waistX??p.x, y=p.waistY??p.y;
+          g.part?.('forge','blaze-fist',t,x+Math.cos(angle)*25,y+Math.sin(angle)*25,
+            {scale:0.75,rotation:angle,alpha:1-t*t});
+          brush.slash(g.top,x,y,26,angle,0.85,7,0xdb5122,0xffda60,1-t*t);
         });
       },
       hit({x,y,groundY=y}) {
@@ -2238,9 +2310,9 @@ export function createPbTemplateEngine(api, px) {
 export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-020': {
     key: 'blastBurn', template: 'GROUND_ERUPT', palette: 'fire',
-    body: { stationaryPose: true, attachToSprite: true,
+    body: { stationaryPose: true, attachToSprite: true, landingFlash: 'black',
       pose: { windup: 'charge', release: 'melee', holdKey: 0.40 },
-      windup: { lean: -0.16, hop: 9, tint: 0xffab60 },
+      windup: { lean: -0.16, jump: { height: 58, hang: 0.18 }, tint: 0xffab60 },
       strike: { squash: 0.31, low: 0.29, lean: 0.32, hold: 0.60 },
       after: { time: 0.30 } }
   },
@@ -2248,7 +2320,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: 'blazeKick', template: 'GUARD_BREAK_SMASH', palette: 'fire', impactFrame: true, impactStyle: 'black',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.18 },
       windup: { back: 9, crouch: 0.24, lean: -0.18 },
-      dash: { arc: 72, lean: 0.47, afterimage: 0xf28a31 },
+      dash: { arc: 72, flip: 0.9, afterimage: 0xf28a31 },
       strike: { lean: 0.43, free: true, hold: 0.31, path: [
         { t: 0, ox: 13, oy: -4 }, { t: 0.11, ox: 14, oy: -3 },
         { t: 0.22, ox: -16, oy: -17 }, { t: 0.31, ox: -25, oy: -3 }
@@ -2268,7 +2340,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: 'fieryDance', template: 'ORB_SHOT', palette: 'fire',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.41 },
       windup: { hop: 16, lean: -0.12 },
-      strike: { free: true, hoverTarget: { travel: 0.16, height: 56 }, hold: 0.83 },
+      strike: { free: true, hoverTarget: { travel: 0.14, height: 66, orbit: 22 }, hold: 1.02 },
       after: { time: 0.25 } }
   },
   'pb-093': {
@@ -2284,13 +2356,13 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-095': {
     key: 'firePunch', template: 'DASH_STRIKE', palette: 'fire',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.25 },
-      windup: { lean: -0.28, back: 11, crouch: 0.10 },
-      dash: { lean: 0.52, low: 0.11 },
+      windup: { lean: -0.28, back: 11, hop: 34, tint: 0xffab67 },
+      dash: { solid: true, lean: 0.65, glide: 25, arc: 11, tint: 0xffb67a },
       strike: { free: true, lean: 0.34, hold: 0.34, path: [
         { t: 0, ox: 4, oy: 0 }, { t: 0.05, ox: 21, oy: 0 },
         { t: 0.19, ox: 21, oy: 1 }, { t: 0.26, ox: 0, oy: 0 },
         { t: 0.34, ox: -8, oy: -2 }
-      ] }, after: { time: 0.17 } }
+      ] }, after: { hop: 32, time: 0.31 } }
   },
   'pb-248': { body: { key: 'shadowSneakInk', pose: {windup:'charge', release:'melee'} } },
   // Plasma Fists: load the rear shoulder, drive through the contact and pull the fist back to guard.

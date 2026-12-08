@@ -1127,7 +1127,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   const foe = body === state.player ? state.rivals.find(r => r.active && r.hp > 0) : state.player;
                   if (foe) {
                     const blend = Math.min(1, t / st.hoverTarget.travel) * (1 - ke);
-                    stage.offX = (foe.x - body.x - sCos * 14) * blend;
+                    const orbit = (st.hoverTarget.orbit ?? 0) * Math.sin(t * Math.PI * 6);
+                    stage.offX = (foe.x - body.x - sCos * 14 + orbit) * blend;
                     stage.offY = (foe.y - body.y - Math.sin(stage.angle) * 14) * blend;
                     stage.lift = st.hoverTarget.height * blend;
                     sprite.x += stage.offX;
@@ -1306,7 +1307,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           actionHop += height;
         }
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
-        sprite.alpha = alpha * actionAlphaMult;
+        const solidRush = stage.cue?.dash?.solid && body.lunge && stage.id === body.action?.id;
+        sprite.alpha = solidRush ? 1 : alpha * actionAlphaMult;
         if (wingSprite || silverWing) syncSteelWing(impactFlashTimer > 0 ? 0 : silverWing, facing);
         const blinkBright = hurtLeft > 0 && Math.floor(hurtLeft / 0.055) % 2 === 0;
         // Slowed (Owner 2026-12-01: the frozen-gauge icon read as nothing): the body itself turns frost blue.
@@ -2229,6 +2231,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const dasher = casterBody(event); let dashGrace = 3;
               const groundWave = event.moveId === 'pb-190' ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
               const hopBody = pbMoveBody(event.moveId);
+              if (hopBody?.landingFlash) triggerImpactFrame(at.x, at.y, 0.085, hopBody.landingFlash, { angle: event.angle, moveId: event.moveId });
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
