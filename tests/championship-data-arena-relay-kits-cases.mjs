@@ -48,7 +48,8 @@ test('each roster partner 3v3 kit comes from its own element PB-324 pool, no ori
     assert.ok(options.every(id => !relayOwnMoveInfo(id)), `${partner.id} pool carries no original move`);
     const expectedEl = pb324CanonicalElement(partner.element, partner.speciesIndex);
     assert.deepEqual(options.slice(0, own.skills.length), own.skills, `${partner.id} lists its own moves first`);
-    assert.ok(options.length >= 12, `${partner.id} has a full skill pool (${options.length})`);
+    // MOVE_BODY_FIT_20261208: moves the body cannot do leave the pool; 10 still fills four slots with choice.
+    assert.ok(options.length >= 10, `${partner.id} has a full skill pool (${options.length})`);
     for (const id of options.slice(own.skills.length)) {
       assert.ok(isPb324MoveId(id), `${partner.id} move ${id} is PB-324`);
       assert.equal(pb324Move(id).element, expectedEl, `${partner.id} (${expectedEl}) never receives off-element move ${id}`);
@@ -78,7 +79,7 @@ test('element follows the partner\'s own coloured moves; Tournament partners kee
   assert.equal(element(106), 'nature'); assert.equal(element(110), 'fire'); assert.equal(element(181), 'earth');
   assert.equal(element(175), 'nature'); assert.equal(element(60), 'nature');
   assert.equal(element(34), 'fire'); assert.equal(element(61), 'frost'); assert.equal(element(64), 'light');
-  assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 12 && RELAY_LOADOUTS['frost-drake'].every(id => pb324Move(id)?.element === 'ICE'));
+  assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 10 && RELAY_LOADOUTS['frost-drake'].every(id => pb324Move(id)?.element === 'ICE'));
 });
 
 test('own moves take their mechanic from the style and side effects from the colour, never from stage', () => {
