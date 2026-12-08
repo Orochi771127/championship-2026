@@ -2282,7 +2282,8 @@ export function createChampionshipStandaloneApp({
     const profile=partnerProfile(instanceId);if(!profile)return null;
     const state=burstState(),awakenings=partnerAwakenings(profile,state,instanceId);if(!awakenings.length)return null;
     const target=awakeningTargetOf(state,instanceId),focus=awakeningFocus(awakenings,target),plan=partnerBurstPlan(instanceId);
-    const learned=new Set(burstUnlocksOf(state,instanceId)),owned=id=>availableMetal(gachaState(),id),rules=AWAKENING_RULES.transcendence;
+    const learned=new Set(burstUnlocksOf(state,instanceId)),registered=new Set(registeredSpeciesValue),remembered=new Set(state.memory??[]),owned=id=>availableMetal(gachaState(),id),rules=AWAKENING_RULES.transcendence;
+    const isRevealed=id=>learned.has(id)||registered.has(id)||remembered.has(id);
     // Each button says what the item really adds now: items stop at the item cap, so a metal near it adds less.
     const room=Math.max(0,AWAKENING_RULES.itemCap-(focus?.energy??0));
     const feeds=GACHA_METALS.filter(m=>owned(m.id)>0).map(m=>{const {amount:nominal,fill}=focus?awakeningItemEnergy(m,focus.tier):{amount:0,fill:false};
@@ -2293,7 +2294,8 @@ export function createChampionshipStandaloneApp({
       bloodline:gachaBloodlineOf(cyberGacha,instanceId)?.family??null,bond,stars,maxStars:rules.maxStars,bondMinimum:rules.bondMinimum,
       canTranscend:stars<rules.maxStars&&bond>=rules.bondMinimum&&transcendItems.length>0,transcendItems,feeds,itemCap:AWAKENING_RULES.itemCap,
       overdrive:overdriveView(instanceId),seed:awakeningSeedOf(state,instanceId),
-      forms:awakenings.map(a=>({...a,rows:a.rows.map(row=>({...row,cages:recommendedCages(row.id)})),
+      forms:awakenings.map(a=>({...a,revealed:a.learned||isRevealed(a.form),viaRevealed:a.via===null||isRevealed(a.via),
+        rows:a.rows.map(row=>({...row,cages:recommendedCages(row.id)})),
         planned:plan&&[a.form,...a.alternates].includes(plan.form)?plan.form:null,alternatesUnlocked:a.alternates.filter(x=>learned.has(x))}))});
   }
   // ---- Awakening overdrive (OWNER_APPROVED_ADAPTATION 2026-11-09, AWAKENING_OVERDRIVE_20261109) ----
