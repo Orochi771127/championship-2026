@@ -474,7 +474,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Move-by-move scripts + pixel-snapped brush kit + 14 declarative PB templates (2026-11-27).
   const px = createPixelBrushKit({ spawnP, addHero, addDecal, rand });
   const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px });
-  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand }, px);
+  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
   const scriptFor = (moveId) => {
     const cue = moveId ? pbMoveBody(moveId) : null;
@@ -1417,7 +1417,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false }) {
+    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
       const script = scriptFor(moveId);
@@ -1429,7 +1429,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         spawnP({ shape: "star", x, y, size: 22, size1: 4, rot: angle, pal: "white", add: true, life: 0.24 });
         stats.releases++; return;
       }
-      if (script) { script.release?.({ x, y, follow, angle, foe }); stats.releases++; return; }
+      if (script) { script.release?.({ x, y, follow, angle, foe, zone }); stats.releases++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1564,7 +1564,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     area({ x, y, radius = 100, moveId }) {
-      if (moveId === 'pb-084' && scriptFor(moveId)?.area?.({x,y,radius})) {
+      if ((moveId === 'pb-084' || moveId === 'pb-158') && scriptFor(moveId)?.area?.({x,y,radius})) {
         stats.hits++;
         return true;
       }
@@ -1655,6 +1655,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     vortex({ x, y, moveId = "vortex", radius = 118, paletteKey = null, durationSec = 0.95 }) {
+      if (scriptFor(moveId)?.vortex?.({ x, y, radius, durationSec })) return true;
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(paletteKey || spec.paletteKey || "wind");
       const r = clamp(radius, 56, 138);
@@ -1752,7 +1753,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     meteorDrop({ x, y, moveId = "flameRing", radius = 118 }) {
-      if (moveId === 'pb-084' && scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
+      if ((moveId === 'pb-084' || moveId === 'pb-158') && scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
         stats.releases++;
         return true;
       }

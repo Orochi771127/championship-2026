@@ -633,6 +633,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         try { controller.setAnimation(id); sequence = id; actionRequest = request; actionElapsed = 0; } catch { /* a missing raw sequence keeps the current pose */ }
       },
       update(dtMs, { x, y, facing, flash = 0, alpha = 1, lift = 0, seq = DATA_ARENA_SEQUENCES.STAND, sink = 0 }) {
+        const pin = contactHolds.get(body.id);
+        if (pin) {
+          const age = elapsed - pin.start;
+          const u = clamp((age - pin.hold) / pin.release, 0, 1);
+          const blend = u * u * (3 - 2 * u);
+          x = pin.x + (x - pin.x) * blend;
+          y = pin.y + (y - pin.y) * blend;
+          if (u >= 1 || body.hp <= 0) contactHolds.delete(body.id);
+        }
         container.position.set(x, y - floorOffset(x,y));
         container.zIndex = y;
         if(light){
@@ -1395,6 +1404,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const scriptHops = new Map();
   // Struck bodies acting out a staged reaction: body id -> {from, until, dir}.
   const targetPoses = new Map();
+  // A short presentation hold keeps the collision readable while knockback resolves in the simulation.
+  const contactHolds = new Map();
+  function firstHeldContact(contact) {
+    const cue = pbMoveBody(contact?.moveId)?.strike?.contactHold;
+    if (!cue || reducedMotion || contact.actionId == null) return true;
+    const previous = contactHolds.get(contact.casterId);
+    if (previous?.actionId === contact.actionId) return false;
+    const dx = Math.cos(contact.angle), dy = Math.sin(contact.angle);
+    const pin = (id, offset, hold, release) => contactHolds.set(id, {
+      x: contact.x + dx * offset, y: contact.y + dy * offset,
+      actionId: contact.actionId, start: elapsed, hold, release
+    });
+    pin(contact.casterId, -15, cue.hold, cue.returnTime);
+    pin(contact.targetId, 12, cue.burstAt, cue.recoilTime);
+    return true;
+  }
   function stageTargetReaction(moveId, bodyId, angle, contact) {
     const cue = pbMoveBody(moveId)?.target;
     // A reaction plays on the first strike, or (onFinal) on the last strike of a multi-hit blow.
@@ -2043,7 +2068,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       });
     }
   };
-  const heavyHit = (amount, wx = null, wy = null, { angle = 0, guarded = false, side = null, critical = false, moveId = null, ultimate = false, hitIndex = null, final = null, gold = null } = {}) => {
+  const lastSingleImpact = new Map();
+  const heavyHit = (amount, wx = null, wy = null, { angle = 0, guarded = false, side = null, critical = false, moveId = null, ultimate = false, hitIndex = null, final = null, gold = null, actionId = null, matchId = null } = {}) => {
     if (reducedMotion || !(amount >= 1)) return;
     // PB-Rank 8-System Hit-Feel Director: read exact per-move PB-324 hitFeel when available!
     const pbFeel = moveId ? elementFx?.look?.(moveId)?.pb324?.hitFeel ?? null : null;
@@ -2058,7 +2084,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // A scripted move that shows the ink impact frame in its reference shows it here too (on every hit, or
     // only on the first / last strike of a multi-hit blow).
     const frameCue = moveId ? pbMoveBody(moveId)?.impactFrame : null;
-    const frameNow = frameCue === true ? hitIndex == null || final !== false : frameCue === 'final' ? final === true : frameCue === 'first' ? hitIndex === 0 : typeof frameCue === 'number' ? hitIndex === frameCue : false;
+    if (frameCue === 'once' && !guarded && actionId != null) {
+      const key = matchId + '/' + actionId;
+      if (lastSingleImpact.get(side) === key) {
+        camera.addTrauma(0.10);
+        return;
+      }
+      lastSingleImpact.set(side, key);
+    }
+    const frameNow = frameCue === 'once' || frameCue === true ? hitIndex == null || final !== false : frameCue === 'final' ? final === true : frameCue === 'first' ? hitIndex === 0 : typeof frameCue === 'number' ? hitIndex === frameCue : false;
     if (relayMode && !guarded && wx !== null && wy !== null && frameNow) {
       const style = gold != null ? (gold ? 'black' : 'white') : pbMoveBody(moveId)?.impactStyle ?? 'white';
       triggerImpactFrame(wx, wy, 0.085, Array.isArray(style) ? style[0] : style, { angle, side, moveId });
@@ -2240,7 +2274,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody),
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody, Boolean(hopBody?.zoneFlight)),
+                zone: hopBody?.zoneFlight ? state.zones.find(z => z.actionId === event.actionId) : null,
                 beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
@@ -2303,7 +2338,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         } else if (event.type === 'RIVAL_HIT' || event.type === 'PLAYER_HIT') {
           if (purePixelFx) {
             const hitBy = hitSource(event, event.type === 'RIVAL_HIT' ? 'player' : 'rival');
-            if (event.type === 'RIVAL_HIT' && event.cause !== 'LASER' && hitBy) {
+            const firstContact = hitBy && firstHeldContact(event.contact);
+            if (event.type === 'RIVAL_HIT' && event.cause !== 'LASER' && firstContact) {
               // A lunge's contact point is not always the struck body's own position: fall back to the nearest live rival.
               const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
                 ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
@@ -2311,7 +2347,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival, hitBy.moveId === 'pb-305', event.contact?.gold), caster: bodyCenter(state.player),
                 gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
               stageTargetReaction(hitBy.moveId, rival?.id, hitAng, event.contact);
-            } else if (event.type === 'PLAYER_HIT' && hitBy) {
+            } else if (event.type === 'PLAYER_HIT' && firstContact) {
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
               elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-305', event.contact?.gold), caster: bodyCenter(foe),
@@ -2343,7 +2379,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
           // 3v3 trial: hits on the player read their place in a multi-hit attack too (one freeze per attack, as on rivals).
           heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: hitSource(event, 'rival')?.moveId ?? null, ultimate: hitSource(event, 'rival')?.ultimate,
-            ...(state.relayRules === 'pb' ? { gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
+            ...(state.relayRules === 'pb' ? { matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
           break;
         }
         case "GUARD_START": if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: false }); else ring(event.x, event.y - 18, 48, 0xffbe3b, 0.28); break;
@@ -2945,7 +2981,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
           damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff, state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null);
           heavyHit(event.amount, event.x, event.y - 30, { angle: hitAng, guarded: event.guarded, side: "player", moveId: hitSource(event, 'player')?.moveId ?? null, ultimate: hitSource(event, 'player')?.ultimate,
-            gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
+            matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
           break;
         }
         case "RIVAL_DODGE": puff(event.x, event.y, 0xa89580, 3, 0.9); break;

@@ -1801,7 +1801,449 @@ export function createPbTemplateEngine(api, px) {
     });
   }
 
+  // A stepped flame silhouette, with the long axis pointing from its base to its tip.
+  function flamePetal(g, x, y, dx, dy, width, edge, face, core, alpha = 1) {
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy * width / len, ny = dx * width / len;
+    const point = (u, v) => [snap2(x + u * dx + v * nx), snap2(y + u * dy + v * ny)];
+    g.poly([...point(0,-0.45),...point(0.17,-1),...point(0.53,-0.82),...point(0.79,-0.34),
+      ...point(1,0),...point(0.70,0.23),...point(0.38,0.93),...point(0.12,0.91),...point(0,0.4)])
+      .fill({color:edge,alpha});
+    g.poly([...point(0.06,0),...point(0.22,-0.69),...point(0.70,-0.38),...point(0.86,-0.05),
+      ...point(0.34,0.53),...point(0.11,0.46)]).fill({color:face,alpha});
+    g.poly([...point(0.1,-0.13),...point(0.24,-0.4),...point(0.56,-0.24),...point(0.26,0.12)])
+      .fill({color:core,alpha});
+  }
+
+  function fireRune(g,x,y,radius,alpha) {
+    for (const scale of [1,0.68]) {
+      const points=[];
+      for(let i=0;i<=16;i++) {
+        const a=i*TAU/16;
+        points.push(snap2(x+Math.cos(a)*radius*scale),snap2(y+Math.sin(a)*radius*0.42*scale));
+      }
+      g.poly(points).stroke({width:scale===1?3:2,color:scale===1?0x285047:0x5e9573,alpha});
+    }
+    for(let i=0;i<8;i++) {
+      const a=i*TAU/8;
+      g.rect(snap2(x+Math.cos(a)*radius*0.83)-2,snap2(y+Math.sin(a)*radius*0.35)-1,4,2)
+        .fill({color:0x91c795,alpha});
+    }
+  }
+  let sunlightGeneration = 0;
   const firePerformances = {
+    mysticalFire: {
+      cast({follow,foe,windup}) {
+        live(windup+0.14,(h,t,dt,g)=>{
+          const p=follow?.(); if (!p) return;
+          const dest=foe?.();
+          fireRune(g.under,p.x,p.footY??p.y,35+6*t,Math.min(1,0.4+t*5));
+          for(let i=0;i<7;i++) {
+            const a=i*TAU/7;
+            const u=clamp((t-i*0.032)/0.56,0,1);
+            const tx=dest?.x??p.x,ty=(dest?.footY??p.y)-5;
+            const x=p.x+(tx-p.x)*u+Math.cos(a)*22*(1-u);
+            const y=p.y+(ty-p.y)*u+Math.sin(a)*18*(1-u)+(i-3)*14*Math.sin(Math.PI*u);
+            flamePetal(g.top,x,y,9*Math.cos(a)-4,-16+Math.sin(a)*5,6,
+              0x792549,0xe9568b,0xffa8c3,0.95);
+          }
+          if(t>0.45 && dest) {
+            const bx=dest.x,by=dest.footY??dest.y;
+            fireRune(g.under,bx,by,41,Math.min(1,(t-0.45)*6));
+            for(const side of [-1,1,0]) flamePetal(g.top,bx+side*10,by,side*7,-25,11,0x682446,0xe6448c,0xffa6d0);
+          }
+        });
+      },
+      projectile() {},
+      hit({x,y,groundY=y,follow}) {
+        let last={x,y:groundY};
+        live(1.95,(h,t,dt,g)=>{
+          if(h.age<1.03) {
+            const target=follow?.();
+            if(target) last={x:target.x,y:target.footY??groundY};
+          }
+          const bx=last.x, by=last.y;
+          const fade=Math.min(1,(1-t)*4);
+          fireRune(g.under,bx,by,41,fade);
+          if(h.age>1.20) {
+            for(let i=0;i<8;i++) {
+              const a=i*TAU/8;
+              g.under.rect(snap2(bx+Math.cos(a)*25),snap2(by+Math.sin(a)*9),5,3).fill({color:0xd94a7b,alpha:fade});
+            }
+            return;
+          }
+          const open=clamp(0.34+h.age/0.20,0,1);
+          const bloomFade=Math.min(1,(1.20-h.age)*4);
+          for(const i of [-3,3,-2,2,-1,1,0]) {
+            const spread=i/3;
+            const dx=spread*(18+39*open);
+            const dy=-(21+open*(85-Math.abs(spread)*55));
+            flamePetal(g.top,bx+spread*8,by-3,dx,dy,9+5*open,0x682446,0xe6448c,0xffa6d0,bloomFade);
+          }
+          if(open>0 && h.age<0.85) brush.ring(g.under,bx,by,29+open*33,0xb33472,0xff9cc8,bloomFade,4);
+        });
+      }
+    },
+    overheat: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          brush.ring(g.under,p.x,p.footY??p.y,14+18*t,0xdf7728,0xffe999,t,4);
+          for(let i=-1;i<=1;i++) flamePetal(g.top,p.x+i*10,p.y+6,i*5,-(16+21*t),8,
+            0x963521,0xf68228,0xffdf86,t*0.86);
+        });
+      },
+      release({x,y,follow,foe,angle}) {
+        const p=follow?.()??{x,y};
+        const cx=p.x,cy=p.y,ground=p.footY??cy;
+        const dest=foe?.();
+        const distance=dest?Math.hypot(dest.x-cx,dest.y-cy):150;
+        live(1.12,(h,t,dt,g)=>{
+          const radius=25+Math.min(h.age/0.105,1)*(distance-25)+Math.max(0,h.age-0.105)*305;
+          const fade=Math.min(1,(1-t)*5), band=[];
+          for(const row of [0,1]) {
+            for(let i=0;i<=16;i++) {
+              const a=angle+((row?16-i:i)/16-0.5)*1.83;
+              const r=radius-row*(29+radius*0.04);
+              band.push(snap2(cx+Math.cos(a)*r),snap2(cy+Math.sin(a)*r*0.78));
+            }
+          }
+          g.top.poly(band).fill({color:0x9e361e,alpha:fade});
+          for(let row=0;row<3;row++) {
+            const count=7+row*3;
+            for(let i=0;i<count;i++) {
+              const a=angle+((i/(count-1))-0.5)*1.79;
+              const r=radius-row*11;
+              const fx=cx+Math.cos(a)*r,fy=cy+Math.sin(a)*r*0.78;
+              flamePetal(g.top,fx,fy,Math.cos(a)*8,-21-row*4+Math.sin(a)*3,10+row+radius*0.014,
+                0x853122,0xed6923,0xffc04e,fade);
+            }
+          }
+          if(h.age<0.7) flamePetal(g.top,cx,ground-4,4,-42,13,0xb84219,0xf88922,0xffec9c,1-h.age);
+        });
+        live(2.25,(h,t,dt,g)=>{
+          const extent=Math.min(410,24+Math.min(h.age/0.105,1)*(distance-24)+Math.max(0,h.age-0.105)*305);
+          const floor=[cx,ground];
+          for(let i=0;i<=16;i++) {
+            const a=angle+(i/16-0.5)*1.78, r=extent*(i%2?0.97:1);
+            floor.push(snap2(cx+Math.cos(a)*r),snap2(ground+Math.sin(a)*r*0.78));
+          }
+          g.under.poly(floor).fill({color:0x3f332d,alpha:0.46*(1-t*t)});
+          for(let i=0;i<15;i++) {
+            const dist=19+Math.floor(i/3)*47, a=angle+((i%3)-1)*0.43;
+            if(h.age<(dist-12)/375) continue;
+            const sx=cx+Math.cos(a)*dist,sy=ground+Math.sin(a)*dist*0.78;
+            g.part?.('forge','coal-scar',t,sx,sy,{layer:'under',scale:0.87+i%3*0.15,alpha:(1-t)*0.83});
+          }
+        });
+      },
+      projectile() {},
+      hit: fireFlare('ember',0.20,0.9)
+    },
+    sunnyDay: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.(); if(!p) return;
+          const y=p.y-18;
+          for(let i=0;i<7;i++) {
+            const a=i*TAU/7+h.age*2, r=29*(1-t)+8;
+            g.top.rect(snap2(p.x+r*Math.cos(a)),snap2(y+r*Math.sin(a)),4,4).fill(0xffdd6b);
+          }
+          brush.burst(g.top,p.x,y,6+12*t,8,0xf9b82a,0xffffb5,t,0);
+        });
+      },
+      release({x,y,follow}) {
+        const p=follow?.()??{x,y};
+        const ground=p.footY??p.y, top=p.y-20;
+        const generation=++sunlightGeneration;
+        live(15.8,(h,t,dt,g)=>{
+          if(generation!==sunlightGeneration) { h.age=h.life; return; }
+          const age=h.age;
+          const rise=clamp((age-0.13)/0.44,0,1);
+          const sy=top-93*rise;
+          if(age<0.61) {
+            flamePetal(g.top,p.x,sy,0,11+36*rise,7,0xffae25,0xffdc53,0xffff9a);
+            brush.burst(g.top,p.x,sy,23+9*Math.sin(age*11),9,0xffbe29,0xfff8a6,1,age);
+            g.top.rect(snap2(p.x-7),snap2(sy-7),14,14).fill(0xffffc9);
+          }
+          if(age>=0.73 && age<1.45) {
+            const u=(age-0.73)/0.72, width=50*Math.min(1,(1-u)*2.7);
+            const flash=Math.max(0,1-u*2.4);
+            if(!api.reducedMotion) g.top.rect(p.x-1250,ground-1000,2500,2000).fill({color:0xfff4bd,alpha:0.70*flash});
+            for(const [w,color] of [[width,0xf9ae28],[width*0.72,0xffe963],[width*0.35,0xffffc8]]) {
+              g.top.rect(snap2(p.x-w/2),ground-300,Math.max(2,snap2(w)),300).fill({color,alpha:0.73});
+            }
+            brush.ring(g.under,p.x,ground,16+40*u,0xf0b534,0xffffb3,1-u,4);
+          }
+          if(age<0.73) return;
+          const alpha=Math.min(1,(age-0.72)*10,(1-t)*9);
+          g.under.rect(p.x-1200,ground-900,2400,1800).fill({color:0xffedbc,alpha:alpha*0.13});
+          for(let i=0;i<12;i++) {
+            const ox=(i-7)*148+(api.reducedMotion?0:Math.sin(age*0.6+i)*12), width=11+(i%4)*14;
+            g.under.poly([p.x+555+i*6,ground-730,p.x+558+i*6,ground-730,
+              p.x+ox+width,ground+570,p.x+ox-width,ground+570]).fill({color:0xffefb0,alpha:alpha*(0.11+i%3*0.04)});
+          }
+        });
+      }
+    },
+    willOWisp: {
+      cast({follow,windup}) {
+        live(windup,(h,t,dt,g)=>{
+          const p=follow?.();
+          if(!p) return;
+          for(let i=0;i<3;i++) {
+            const a=i*TAU/3+t*1.8;
+            flamePetal(g.top,p.x+Math.cos(a)*23,p.y+Math.sin(a)*16,
+              5,-23,9,0x332344,0xa27bea,0xeee2ff,Math.min(1,t*4));
+          }
+        });
+      },
+      release({follow,foe,zone}) {
+        const start=follow?.();
+        if(!start || !zone) return;
+        const facing=Math.sign(zone.x-start.x) || 1;
+        const spacing=0.22;
+        let burstAge=null, trackRecipient=false;
+        live(zone.delay+1.45,(h,t,dt,g)=>{
+          const target=foe?.();
+          const inZone=target && Math.hypot(target.x-zone.x,target.footY-zone.y)<zone.radius;
+          if(zone.done && burstAge===null) {
+            burstAge=h.age;
+            trackRecipient=Boolean(inZone);
+          }
+          const after=burstAge===null?0:h.age-burstAge;
+          if(after>=0.88) return;
+          const tracked=burstAge===null?inZone:trackRecipient && target;
+          const endX=tracked?target.x:zone.x, endY=tracked?target.y:zone.y-15;
+          // All three use the same curved track. Keep the two trailing heads in flight at contact.
+          const lead=burstAge===null?clamp(zone.t/zone.delay,0,1):1+after*1.35;
+          const fade=1-clamp((after-0.68)/0.20,0,1);
+          const trace=(u,i)=>{
+            const nest=clamp((u-0.78)/0.22,0,1);
+            const arc=Math.sin(Math.PI*u);
+            const x=start.x+(endX-start.x)*u;
+            const y=start.y+(endY-start.y)*u+arc*(14-8*u);
+            return [x+facing*((i-1)*6*nest+arc*4),y+Math.sin(i*TAU/3)*8*(1-u)-Math.abs(i-1)*4*nest];
+          };
+          for(let i=2;i>=0;i--) {
+            const u=clamp(lead-i*spacing,0,1);
+            if(u===0 && i>0 && lead<i*spacing) continue;
+            for(let k=9;k>=1;k--) {
+              const back=lead-i*spacing-k*0.019;
+              if(back<=0 || back>=1) continue;
+              const [x,y]=trace(back,i), size=14-k*0.75;
+              g.top.rect(snap2(x-size/2),snap2(y-size/2),snap2(size),snap2(size))
+                .fill({color:k<5?0x795792:0x4d395e,alpha:(0.92-0.045*k)*fade});
+            }
+            const [bx,by]=trace(u,i);
+            const flare=1+0.32*Math.sin(Math.PI*clamp((after-0.28)/0.43,0,1));
+            flamePetal(g.top,bx,by+5,-facing*(5+i),-(25-i*2)*flare*fade,10*flare*fade,
+              0x302044,0xa07bea,0xf3e8ff,fade);
+          }
+          // One shared flare only after the third head arrives.
+          if(after>0.32) {
+            const shine=Math.sin(Math.PI*clamp((after-0.32)/0.55,0,1));
+            star(g.top,endX,endY-4,14*shine,shine);
+          }
+        });
+      },
+      hit() {}
+    },
+    fireSpin: {
+      release({ follow, foe }) {
+        live(0.52, (h,t,dt,g) => {
+          const mouth = follow?.(), target = foe?.();
+          if (!mouth || !target) return;
+          const reach = Math.min(1, t * 3.6);
+          const tail = Math.max(0, (t - 0.62) / 0.38);
+          for (let i = 0; i <= 36; i++) {
+            const u = tail + (reach - tail) * i / 36;
+            const x = mouth.x + (target.x - mouth.x) * u;
+            const y = mouth.y + (target.y - mouth.y) * u + 10 * Math.sin(15*u-h.age*19)*Math.sin(Math.PI*u);
+            g.top.rect(snap2(x),snap2(y)-4,9,9).fill(0xe34f16);
+            g.top.rect(snap2(x),snap2(y)-2,8,4).fill(i%6 < 3 ? 0xffac32 : 0xffe480);
+          }
+        });
+      },
+      vortex({ x, y, radius, durationSec }) {
+        live(durationSec + 1.28, (h,t,dt,g) => {
+          if (h.age < 0.16) return;
+          const burn = h.age - 0.16;
+          const remain = h.life - h.age;
+          const phase = burn < 0.18 ? burn / 0.18 : remain < 0.32 ? 1 - remain / 0.32 : burn % 1;
+          const stage = burn < 0.18 ? 'start' : remain < 0.32 ? 'end' : 'loop';
+          const size = clamp(radius / 95, 0.76, 1.15);
+          g.part?.('forge','funnel-rear-'+stage,phase,x,y,{layer:'under',scale:size*0.61});
+          for (let i=0;i<7;i++) {
+            const a=i*TAU/7+burn*1.3;
+            const dx=26*Math.cos(a), dy=11*Math.sin(a);
+            flameColumn(dy<0 ? g.under : g.top,x+dx,y+dy,0.24+(burn*1.6+i/7)%0.54,
+              Math.min(1,burn*8,remain*4)*(21+8*Math.cos(2*a)));
+          }
+          g.part?.('forge','funnel-front-'+stage,phase,x,y,{scale:size*0.61,alpha:0.64});
+        });
+        return true;
+      }
+    },
+    flareBlitz: {
+      cast({follow, windup}) {
+        const origin = follow?.();
+        if (!origin) return;
+        live(windup, (h,t,dt,g) => {
+          const p = follow() ?? origin;
+          g.part?.('forge','coal-scar',t,origin.x,origin.footY ?? origin.y,{layer:'under',scale:1+t*0.3});
+          brush.ring(g.under,origin.x,origin.footY ?? origin.y,12+t*22,0xe4601b,0xffce59,1-t,4);
+          for (const side of [-1,1]) g.part?.('forge','sacred-plume',t,p.x+side*15,p.y+6,
+            {scale:0.56+t*0.6,flip:side});
+          for (const side of [-1,1]) flameColumn(g.top,p.x+side*15,p.y+10,0.18+t*0.57,30+38*t);
+        });
+      },
+      release({follow,angle}) {
+        live(0.65, (h,t,dt,g) => {
+          const p=follow?.();
+          if (!p) return;
+          const envelope = Math.min(1,(1-t)*4);
+          flameColumn(g.top,p.x,p.y+8,0.26+t*0.44,44*envelope);
+          for (let i=1;i<=4;i++) {
+            const dist=i*17*Math.min(1,h.age*13);
+            g.part?.('forge','flame-wake',(h.age*3+i*0.14)%1,p.x-Math.cos(angle)*dist,p.y-Math.sin(angle)*dist,
+              {rotation:angle,scale:1.65-i*0.23,alpha:(1-t*t)*(1-i*0.10)});
+          }
+        });
+      },
+      hit({ x,y,groundY=y,angle }) {
+        const timing = PB_DECLARATIVE_MOVES['pb-101'].body.strike.contactHold;
+        const cy=groundY-20;
+        live(timing.hold+0.28,(h,t,dt,g)=>{
+          const age=h.age;
+          if (age<timing.burstAt) {
+            const u=age/timing.burstAt;
+            flameColumn(g.top,x-Math.cos(angle)*11,groundY,0.28+0.38*u,49-18*u);
+            g.part?.('forge','cinder-orb',u,x,cy,{scale:0.87-0.25*u});
+            return;
+          }
+          const u=Math.min(1,(age-timing.burstAt)/0.34);
+          if (u<1) {
+            const size=0.70+1.66*Math.sin(Math.PI*u);
+            g.part?.('forge','flare-burst',u,x,cy,{scale:size});
+            brush.burst(g.top,x,cy,14+53*(1-(1-u)**3),9,0xe96919,0xffdc76,1-u*u,angle);
+          }
+          for (let i=0;i<7;i++) {
+            const drift=(age-timing.burstAt)*(i-3)*12;
+            const size=7+2*(i%3);
+            g.top.rect(snap2(x+drift),snap2(cy-28*u+5*(i%3)),size,size-2)
+              .fill({color:i%2?0x87523b:0x544142,alpha:u*(1-t)*1.25});
+          }
+        });
+      }
+    },
+    heatCrash: {
+      cast: fireFlare('ember',0.20,0.64),
+      release({follow}) {
+        const at=follow?.();
+        if (at) live(0.70,(h,t,dt,g)=>g.part?.('forge','coal-scar',t,at.x,at.footY ?? at.y,
+          {layer:'under',scale:1.1,alpha:1-t}));
+      },
+      hit({x,y,groundY=y}) {
+        live(0.82,(h,t,dt,g)=>{
+          const radius=17+32*Math.min(1,t*3);
+          g.part?.('forge','fault',t,x,groundY,{layer:'under',scale:1.48,alpha:1-t*t});
+          for (let i=0;i<6;i++) {
+            const a=i*TAU/6;
+            const dx=Math.cos(a), dy=Math.sin(a)*0.5;
+            g.under.moveTo(snap2(x+dx*8),snap2(groundY+dy*8))
+              .lineTo(snap2(x+dx*22-dy*3),snap2(groundY+dy*22))
+              .lineTo(snap2(x+dx*44),snap2(groundY+dy*44))
+              .stroke({color:0xff6b27,width:3,alpha:1-t});
+          }
+          if (t<0.56) {
+            for (let i=0;i<7;i++) {
+              const a=i*TAU/7;
+              const dx=Math.cos(a)*radius, dy=Math.sin(a)*radius*0.41;
+              g.part?.('forge','fault-slab',t*1.78,x+dx,groundY+dy-25*Math.sin(t/0.56*Math.PI),
+                {scale:0.51,rotation:a*0.23,alpha:1-t});
+            }
+            for (const side of [-1,1]) flameColumn(g.top,x+side*(12+26*t),groundY,t/0.56,84);
+          }
+        });
+      }
+    },
+    heatWave: {
+      cast({follow,foe,windup,angle}) {
+        live(windup+0.95,(h,t,dt,g)=>{
+          const origin=follow?.(), target=foe?.();
+          if (!origin) return;
+          const distance=target ? Math.hypot(target.x-origin.x,target.y-origin.y) : 180;
+          for (let i=0;i<3;i++) {
+            const phase=(h.age-windup+0.12-i*0.27)/0.41;
+            if (phase<0 || phase>=1) continue;
+            const radius=19+phase*91;
+            const travel=phase*(distance-14)/0.66-radius;
+            const x=origin.x+Math.cos(angle)*travel, y=origin.y+Math.sin(angle)*travel;
+            const fade=Math.min(1,(1-phase)*5);
+            brush.slash(g.top,x,y,radius,angle,2.45,16,0xd94b16,0xffc13f,fade);
+            brush.slash(g.top,x,y,radius+3,angle,1.96,5,0xffa122,0xfff19b,fade);
+            brush.slash(g.top,x-12*Math.cos(angle),y-12*Math.sin(angle),radius*0.9,angle,2.15,5,0xe96b19,0xffab36,0.85*fade);
+            if (phase<0.38) g.part?.('forge','dust',phase/0.38,origin.x,origin.footY??origin.y,
+              {layer:'under',scale:0.9,alpha:0.66*(1-phase)});
+          }
+        });
+      },
+      projectile() {},
+      hit: fireFlare('ember',0.19,0.76)
+    },
+    lavaPlume: {
+      release({follow,foe}) {
+        const p=follow?.();
+        if (!p) return;
+        const target=foe?.() ?? p;
+        const ground=p.footY ?? p.y;
+        live(1.20,(h,t,dt,g)=>{
+          const radius=18+56*Math.min(1,t*2.4);
+          for (let i=0;i<12;i++) {
+            const a=i*TAU/12;
+            g.part?.('forge','ember',(t+i/12)%1,p.x+radius*Math.cos(a),ground+radius*0.43*Math.sin(a),
+              {layer:'under',scale:0.68,alpha:Math.min(1,(1-t)*2.4)});
+          }
+          if (h.age<0.16) return;
+          for (let i=0;i<9;i++) {
+            const rise=(h.age*0.93+i*0.118)%1;
+            const x=snap2(p.x+Math.sin(2.1*i+rise*4)*(5+rise*14));
+            const y=snap2(p.y-19-rise*50);
+            const size=snap2(5+rise*8);
+            const alpha=Math.min(0.82,(1-t)*2)*(1-rise*0.6);
+            g.top.rect(x,y,size,size-2).fill({color:0x44373b,alpha});
+            g.top.rect(x+2,y-2,size-4,4).fill({color:0x665152,alpha});
+          }
+        });
+        live(1.27,(h,t,dt,g)=>{
+          brush.ring(g.under,p.x,ground,10+t*37,0xc9491e,0xffbb52,1-t,5);
+          if (h.age<0.54) g.part?.('forge','sacred-plume',h.age/0.54,p.x,p.y-4,{scale:1.6,alpha:1-h.age/0.54});
+          for (let i=0;i<5;i++) {
+            const head=(h.age-i*0.095)/0.63;
+            for (let k=6;k>=0;k--) {
+              const u=head-k*0.066;
+              if (u<=0 || u>=1) continue;
+              const x=p.x+(target.x-p.x)*u+(i-2)*8*u;
+              const y=p.y+(target.y-p.y)*u-(70+9*i)*Math.sin(u*Math.PI);
+              if (!k) {
+                g.part?.('forge','lava-bomb',u,x,y,{rotation:u*2+i,scale:0.69+i*0.06});
+              } else {
+                const size=5+k;
+                g.top.rect(snap2(x-size/2),snap2(y-size/2-k),size,size-2)
+                  .fill({color:k===1?0xae532f:k<4?0x594344:0x352e34,alpha:0.9-k*0.068});
+              }
+            }
+          }
+        });
+      },
+      meteorDrop() { return true; },
+      area({x,y}) {
+        live(0.40,(h,t,dt,g)=>g.part?.('forge','flare-burst',t,x,y,{scale:1.04,alpha:1-t*t}));
+        return true;
+      },
+      hit: columnHit(47)
+    },
     blastBurn: {
       cast({follow, windup}) {
         live(windup, (h,t,dt,g) => {
@@ -2357,6 +2799,101 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  'pb-188': {
+    key: 'mysticalFire', template: 'ORB_SHOT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true, dim: 1.50,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.54 },
+      windup: { crouch: 0.12, hop: 16, lean: -0.21 },
+      strike: { free: true, hold: 0.56, path: [
+        { t: 0, ox: -2, oy: -10 }, { t: 0.09, ox: 14, oy: -6 },
+        { t: 0.32, ox: 11, oy: -6 }, { t: 0.56, ox: 0, oy: 0 }
+      ] }, after: { time: 0.17 } }
+  },
+  'pb-194': {
+    key: 'overheat', template: 'ORB_SHOT', palette: 'fire', impactFrame: 'once', impactStyle: 'black',
+    body: { stationaryPose: true, attachToSprite: true, dim: 1.4,
+      pose: { windup: 'charge', release: 'special', holdKey: 0.64 },
+      windup: { crouch: 0.24, lean: -0.23, tint: 0xffb453 },
+      strike: { free: true, lean: 0.27, hold: 0.70, path: [
+        { t: 0, ox: 0, oy: 4 }, { t: 0.08, ox: 13, oy: -5 },
+        { t: 0.20, ox: -7, oy: -2 }, { t: 0.43, ox: -4, oy: 0 },
+        { t: 0.70, ox: 0, oy: 0 }
+      ] }, after: { time: 0.24 } }
+  },
+  'pb-282': {
+    key: 'sunnyDay', template: 'SELF_BUFF_AURA', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'special', holdKey: 0.76 },
+      windup: { crouch: 0.18, lean: -0.10, tint: 0xffdd79 },
+      strike: { free: true, hold: 0.77, path: [
+        { t: 0, ox: 0, oy: 3 }, { t: 0.14, ox: 0, oy: -14 },
+        { t: 0.48, ox: 0, oy: -12 }, { t: 0.65, ox: 0, oy: 2 },
+        { t: 0.77, ox: 0, oy: 0 }
+      ] }, after: { time: 0.19 } }
+  },
+  'pb-318': {
+    key: 'willOWisp', template: 'ORB_SHOT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true, ownsZoneFx: true, zoneFlight: true, dim: 1.40,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.45 },
+      windup: { back: 6, lean: -0.21, crouch: 0.12 },
+      strike: { free: true, lean: 0.19, hold: 0.50, path: [
+        { t: 0, ox: -3, oy: -6 }, { t: 0.12, ox: 11, oy: -4 },
+        { t: 0.30, ox: 8, oy: -2 }, { t: 0.50, ox: 0, oy: 0 }
+      ] }, after: { time: 0.23 } }
+  },
+  'pb-096': {
+    key: 'fireSpin', template: 'BEAM_STREAM', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.46 },
+      windup: { lean: -0.24, back: 6, crouch: 0.16 },
+      strike: { free: true, lean: 0.26, hold: 0.56, path: [
+        { t: 0, ox: -3, oy: 0 }, { t: 0.09, ox: 13, oy: 2 },
+        { t: 0.35, ox: 9, oy: 2 }, { t: 0.56, ox: -4, oy: -1 }
+      ] }, after: { time: 0.20 } }
+  },
+  'pb-100': { body: {
+    key: 'flamethrower', stationaryPose: true, attachToSprite: true,
+    pose: { windup: 'charge', release: 'ranged', holdKey: 0.82 },
+    windup: { crouch: 0.21, lean: -0.20 },
+    strike: { free: true, lean: 0.30, low: 0.12, hold: 0.88, path: [
+      { t: 0, ox: 8, oy: -3 }, { t: 0.09, ox: -6, oy: 1 },
+      { t: 0.22, ox: 1, oy: 0 }, { t: 0.73, ox: 3, oy: 0 }, { t: 0.88, ox: -2, oy: 0 }
+    ] }, after: { time: 0.20 } }
+  },
+  'pb-101': {
+    key: 'flareBlitz', template: 'RECOIL_CHARGE', palette: 'fire', impactFrame: 'once', impactStyle: 'black',
+    body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.38 },
+      windup: { crouch: 0.27, hop: 14, back: 10, tint: 0xffaa63 },
+      dash: { solid: true, glide: 14, lean: 0.52, afterimage: 0xfa731d },
+      strike: { free: true, lean: 0.32, hold: 0.76,
+        contactHold: { burstAt: 0.49, hold: 0.78, returnTime: 0.27, recoilTime: 0.30 } },
+      after: { time: 0.27 } }
+  },
+  'pb-130': {
+    key: 'heatCrash', template: 'LEAP_SLAM', palette: 'fire', impactFrame: true, impactStyle: 'white',
+    body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.38 },
+      windup: { crouch: 0.33, lean: -0.19, back: 4, tint: 0xffae70 },
+      dash: { arc: 139, solid: true, lean: 0.19 }, strike: { squash: 0.32, low: 0.28, hold: 0.31 },
+      after: { hop: 18, time: 0.27 } }
+  },
+  'pb-131': {
+    key: 'heatWave', template: 'CRESCENT_WAVE', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.72 },
+      windup: { lean: -0.18, hop: 13 }, strike: { free: true, hold: 0.79, path: [
+        { t: 0, ox: -4, oy: -10 }, { t: 0.08, ox: 9, oy: 4 }, { t: 0.23, ox: -5, oy: -13 },
+        { t: 0.35, ox: 11, oy: 4 }, { t: 0.51, ox: -5, oy: -15 },
+        { t: 0.62, ox: 13, oy: 5 }, { t: 0.79, ox: 0, oy: 0 }
+      ] }, after: { time: 0.18 } }
+  },
+  'pb-158': {
+    key: 'lavaPlume', template: 'GROUND_ERUPT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true,
+      pose: { windup: 'charge', release: 'special', holdKey: 0.46 },
+      windup: { crouch: 0.31, shake: 0.55 }, strike: { free: true, hold: 0.50, path: [
+        { t: 0, ox: 0, oy: 5 }, { t: 0.10, ox: -2, oy: -24 },
+        { t: 0.28, ox: -2, oy: -19 }, { t: 0.43, ox: 0, oy: 3 }, { t: 0.50, ox: 0, oy: 0 }
+      ] }, after: { time: 0.18 } }
+  },
   'pb-020': {
     key: 'blastBurn', template: 'GROUND_ERUPT', palette: 'fire',
     body: { stationaryPose: true, attachToSprite: true, landingFlash: 'black',

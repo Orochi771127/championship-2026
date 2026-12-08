@@ -6,6 +6,8 @@ const movePacks = {
   "pb-084": "forge",
   "pb-091": "forge",
   "pb-093": "forge",
+  "pb-096": "forge", "pb-101": "forge", "pb-130": "forge", "pb-131": "forge", "pb-158": "forge",
+  "pb-194": "forge",
   "pb-095": "forge",
   "pb-203": "arc-contact", "pb-296": "arc-contact",
   "pb-006": "blades", "pb-007": "blades", "pb-054": "burrow",

@@ -682,7 +682,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             if (distance(target.x, target.y, body.x, body.y) > radius + (target.radius ?? 20)) continue;
             strikeMove(ls, body.id, 0, target, ls.damage * scale, "LEAP_SLAM", { slow: 0.3, slowSeconds: 0.9 }, body.x, body.y, ls.arenaElement, ls.attackElement, false, { guardBreak: true });
             const d = distance(target.x, target.y, body.x, body.y) || 1;
-            launch(target, (target.x - body.x) / d, (target.y - body.y) / d, 300);
+            launch(target, (target.x - body.x) / d, (target.y - body.y) / d, ls.knock ?? 300);
           }
           for (const prop of grid.props) {
             if (prop.destroyed) continue;
@@ -2187,7 +2187,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const leapDist = Math.min(240, foe && foe.hp > 0 ? distance(caster.x, caster.y, foe.x, foe.y) : 180);
         const destX = clamp(caster.x + Math.cos(angle) * leapDist, 48, worldWidth - 48);
         const destY = clamp(caster.y + Math.sin(angle) * leapDist, 48, worldHeight - 48);
-        caster.leapSlam = { actionId, moveId, t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 112, damage: Math.max(26, (move.damage ?? 28) * 1.1), arenaElement, attackElement };
+        caster.leapSlam = { actionId, moveId, t: 0, duration: 0.44, startX: caster.x, startY: caster.y, destX, destY, radius: 112, damage: Math.max(26, (move.damage ?? 28) * 1.1), knock: move.slamKnock, arenaElement, attackElement };
         emit({ type: "LEAP_START", side, moveId, x: caster.x, y: caster.y, destX, destY });
         return;
       }

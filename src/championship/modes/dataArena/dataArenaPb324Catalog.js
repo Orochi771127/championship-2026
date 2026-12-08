@@ -271,9 +271,10 @@ export function pb324ToRelayMove(id, ultimate = false) {
     delay: m.type === "ZONE" ? 0.72 : undefined,
     duration: m.type === "BARRIER" ? 1.4 : undefined,
     arc: m.type === "BARRIER" ? 2.2 : undefined,
-    knockback: Math.round(m.hitFeel.kb * 65),
+    knockback: id === 'pb-194' ? 500 : Math.round(m.hitFeel.kb * 65),
     // Tune only the kick's contact impulse; it still uses the original guard-break windup and lunge.
     ...(id === 'pb-021' ? { lungeKnock: 475 } : {}),
+    ...(id === 'pb-130' ? { slamKnock: 430 } : {}),
     invulnerable: m.archetype === "SHADOW_BACKSTAB" || m.archetype === "BURROW_AMBUSH" || m.archetype === "MULTI_DASH",
     effect,
     rootSeconds: effect === "ROOT" ? 1.15 : undefined,
