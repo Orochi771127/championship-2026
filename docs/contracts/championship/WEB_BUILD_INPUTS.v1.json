@@ -13357,6 +13357,8 @@
     "assets/production/data-arena/pb-pixel-parts/fangs.png",
     "assets/production/data-arena/pb-pixel-parts/firebird.json",
     "assets/production/data-arena/pb-pixel-parts/firebird.png",
+    "assets/production/data-arena/pb-pixel-parts/forge.json",
+    "assets/production/data-arena/pb-pixel-parts/forge.png",
     "assets/production/data-arena/pb-pixel-parts/foliage.json",
     "assets/production/data-arena/pb-pixel-parts/foliage.png",
     "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
@@ -59870,7 +59872,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "c53b586e808539b196e4b88e684dc613bea6e6928d985b85882fcfb4df927fbe"
+        "sha256": "994971223fc76955ac541df8986a222bb72cda92dc407fc818ba7a98bc85110a"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -60158,15 +60160,15 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-        "sha256": "5d589b168bc603792ad6d123406a757cc79b036bb73fe73769f16ee4ab259074"
+        "sha256": "dfb5cf82b4de3b1b9de51b560a2acdbe60bd87e75b886878ae3332ed58083b56"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "22d1381563afa3bc24c405664a7eb77888438b5024d6b697dc292760f88d8a7c"
+        "sha256": "9ee02b2eacec88b2c8ae2fa7f7f5f1afeb3eede23c5bf35f560279539e53c02f"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "33cfe660b36ceddb8e24a66e42b12be8ab6742e6b1f4ba254a00a9a3880288a5"
+        "sha256": "3d5df3884a4b55af6146269de45dae4b7bcb5e85903d0d99d151f2bd74025837"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -63773,6 +63775,14 @@
         "sha256": "cc0b943789e2752c4fa0c59c23aced98cd0f428b3fb5f43f9d17fbedf6bcdfe5"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/forge.json",
+        "sha256": "361cf8c4520f135af60496d39f644602db5d2b6594c75ea1af7c978b3ce2e0a2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/forge.png",
+        "sha256": "bdaca838f0357af5765c4e41c3062ffc159f7389359bf9321c5a559a57297207"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/foliage.json",
         "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9"
       },
@@ -63850,7 +63860,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-        "sha256": "cde872d0df7e3d5ec308ff78351e8b9f6388629fabc973b0f3a1406884df8978"
+        "sha256": "31816996364f10dce2965a52869564c65a38a48586f0b37d9ca384b1b1e1bce5"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",

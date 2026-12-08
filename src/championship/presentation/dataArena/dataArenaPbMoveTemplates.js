@@ -1897,18 +1897,23 @@ export function createPbTemplateEngine(api, px) {
             if (!hand) return;
             const count=h.age/(lashTime/3);
             const beat=Math.floor(count), phase=count-beat;
+            // Leave the first and last samples of each beat empty: a lash must disappear before the next side starts.
+            if (phase < 0.14 || phase >= 0.87) return;
             const side=beat%2 ? -1 : 1;
-            const reach=(beat===2?60:43)*Math.sin(Math.PI*phase);
+            const contact=phase >= 0.45 && phase <= 0.66;
+            const extension=Math.min(1,(phase-0.14)/0.31,(0.87-phase)/0.21);
             const ax=hand.x, ay=hand.y, tipY=by+12;
-            const cx=(ax+bx)/2+side*reach*2, cy=tipY+reach;
-            for (const [thick,color] of [[9,0xd6401b],[4,0xffdc62]]) {
+            const reach=beat===2 ? 50 : 39;
+            const cx=(ax+bx)/2+side*reach*2, cy=tipY+reach*0.68;
+            for (const [thick,color] of [[contact?10:7,0xcc401a],[contact?5:3,0xffce54]]) {
               g.top.moveTo(snap2(ax),snap2(ay));
               for(let k=1;k<=10;k++) {
-                const u=k/10, v=1-u;
+                const u=k/10*extension, v=1-u;
                 g.top.lineTo(snap2(v*v*ax+2*v*u*cx+u*u*bx),snap2(v*v*ay+2*v*u*cy+u*u*tipY));
               }
-              g.top.stroke({width:thick,color,alpha:0.94});
+              g.top.stroke({width:thick,color,alpha:0.96});
             }
+            if (contact) brush.burst(g.top,bx,tipY,beat===2?19:15,6,0xff9027,0xfff4bc,1,side);
             return;
           }
           if (h.age<burstAt) return;
