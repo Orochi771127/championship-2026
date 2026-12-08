@@ -3577,6 +3577,36 @@
       "id": "art:arena:pb-parts:wind",
       "src": "assets/production/data-arena/pb-pixel-parts/wind.json",
       "sha256": "c8f09f3f98141d617df1a8a5c57687ba388c47512ab0ed4d5ecc332791dac374"
+    },
+    {
+      "id": "art:arena:pb-parts:tidal",
+      "src": "assets/production/data-arena/pb-pixel-parts/tidal.json",
+      "sha256": "72a37aa475a936010985aa883bea73c609851d7b88107d289e934ed5dcb22b14"
+    },
+    {
+      "id": "art:arena:pb-parts:estuary",
+      "src": "assets/production/data-arena/pb-pixel-parts/estuary.json",
+      "sha256": "c27dfff57de745392be58c9467680b05f5702048866b2494031cf7a215ba6302"
+    },
+    {
+      "id": "art:arena:pb-parts:surf-breaker",
+      "src": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
+      "sha256": "368a9acdb586ef026a6153757498e56a567ad98e02faf4252711aa67b2a32c0e"
+    },
+    {
+      "id": "art:arena:pb-parts:flight",
+      "src": "assets/production/data-arena/pb-pixel-parts/flight.json",
+      "sha256": "f2f999a19cd177f7b203c89a7420b336164d5864604193845e3c385a4f5ddf9c"
+    },
+    {
+      "id": "art:arena:pb-parts:martial",
+      "src": "assets/production/data-arena/pb-pixel-parts/martial.json",
+      "sha256": "e6d3528e68c7dbe4b63ee54f6afe8d59ed27831df9d446eb441134ef08f1efc6"
+    },
+    {
+      "id": "art:arena:pb-parts:granite",
+      "src": "assets/production/data-arena/pb-pixel-parts/granite.json",
+      "sha256": "88fb3ff6d85e52ff8990f36beebfb227fe83b7da18beb7aed30aaddf07884c3e"
     }
   ]
 }

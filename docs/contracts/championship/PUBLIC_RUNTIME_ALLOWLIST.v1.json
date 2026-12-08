@@ -137857,7 +137857,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "ccbe087b7ded0c852d56c34240fa7e98bd55ff8ffb43fce72306d09b7aa68809"
+      "sha256": "49cdc712c72cd54d62bc015decb3120af6f30e53d029736de0974fb1736d51b0"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -165148,7 +165148,18 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/tidal.json",
-      "sha256": "72a37aa475a936010985aa883bea73c609851d7b88107d289e934ed5dcb22b14"
+      "sha256": "72a37aa475a936010985aa883bea73c609851d7b88107d289e934ed5dcb22b14",
+      "jsonFields": [
+        "clips",
+        "crown",
+        "foam-ring",
+        "fountain",
+        "frames",
+        "globule",
+        "pulse-hoop",
+        "undertow",
+        "water-star"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/tidal.png",
@@ -165156,7 +165167,24 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/estuary.json",
-      "sha256": "c27dfff57de745392be58c9467680b05f5702048866b2494031cf7a215ba6302"
+      "sha256": "c27dfff57de745392be58c9467680b05f5702048866b2494031cf7a215ba6302",
+      "jsonFields": [
+        "bow-spray",
+        "break-foam",
+        "clips",
+        "frames",
+        "impact-spray",
+        "mud-bed",
+        "pincer",
+        "pressure-stream",
+        "rain",
+        "silt-wave",
+        "steam",
+        "storm-cloud",
+        "tail-scale",
+        "water-cut",
+        "water-drill"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/estuary.png",
@@ -165164,7 +165192,15 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
-      "sha256": "368a9acdb586ef026a6153757498e56a567ad98e02faf4252711aa67b2a32c0e"
+      "sha256": "368a9acdb586ef026a6153757498e56a567ad98e02faf4252711aa67b2a32c0e",
+      "jsonFields": [
+        "breaking-lip",
+        "clips",
+        "frames",
+        "rail-foam",
+        "wash",
+        "wave-face"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.png",
@@ -165172,7 +165208,23 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/flight.json",
-      "sha256": "f2f999a19cd177f7b203c89a7420b336164d5864604193845e3c385a4f5ddf9c"
+      "sha256": "f2f999a19cd177f7b203c89a7420b336164d5864604193845e3c385a4f5ddf9c",
+      "jsonFields": [
+        "airfoil",
+        "beak-drill",
+        "bird-shadow",
+        "clear-ring",
+        "clips",
+        "cross-hit",
+        "frames",
+        "pinion",
+        "plume-burst",
+        "pressure-ribbon",
+        "reed-cut",
+        "sky-mirror",
+        "sun-wake",
+        "takeoff-dust"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/flight.png",
@@ -165180,7 +165232,37 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/martial.json",
-      "sha256": "e6d3528e68c7dbe4b63ee54f6afe8d59ed27831df9d446eb441134ef08f1efc6"
+      "sha256": "e6d3528e68c7dbe4b63ee54f6afe8d59ed27831df9d446eb441134ef08f1efc6",
+      "jsonFields": [
+        "ascent",
+        "aura-burst",
+        "aura-core",
+        "break-face",
+        "charge-column",
+        "clinch",
+        "clips",
+        "corner",
+        "crystal",
+        "drive",
+        "dust-shear",
+        "fist-arm",
+        "floor-wave",
+        "focus-core",
+        "focus-lines",
+        "frames",
+        "heel",
+        "hit-petals",
+        "knife-hand",
+        "orbit-ribbon",
+        "palm-pulse",
+        "return-seed",
+        "split-cut",
+        "stone",
+        "sunblade",
+        "sweep",
+        "thrust-flare",
+        "triple-scar"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/martial.png",
@@ -165188,7 +165270,24 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/granite.json",
-      "sha256": "88fb3ff6d85e52ff8990f36beebfb227fe83b7da18beb7aed30aaddf07884c3e"
+      "sha256": "88fb3ff6d85e52ff8990f36beebfb227fe83b7da18beb7aed30aaddf07884c3e",
+      "jsonFields": [
+        "basalt-core",
+        "clips",
+        "frames",
+        "grit-wake",
+        "moss-boulder",
+        "prism-flash",
+        "ripple",
+        "roll-rim",
+        "ruby",
+        "salt-dust",
+        "sand-column",
+        "shale-spray",
+        "shield-brow",
+        "strata-pillar",
+        "trap-flint"
+      ]
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/granite.png",
