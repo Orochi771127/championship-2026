@@ -1508,7 +1508,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       : null);
     const hpBeforeStrike = target.hp;
     if (target === player) {
-      const applied=hurtPlayer(amount, cause, x, y, { guardBreak, actionId, sureShock: move?.sureShock });
+      const applied=hurtPlayer(amount, cause, x, y, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage: move?.fixedHp });
       if (applied) recordBraceHit(target, attackerBody, hpBeforeStrike);
       if (applied && relayMode) {
         relayAfterHit(player, amount, element, mult, x, y);
@@ -1524,7 +1524,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return applied;
     }
     if (isRival(target)) {
-      const applied=damageRival(target, amount, cause, { guardBreak, actionId, sureShock: move?.sureShock });
+      const applied=damageRival(target, amount, cause, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage: move?.fixedHp });
       if (applied) recordBraceHit(target, attackerBody, hpBeforeStrike);
       if(relayMode&&!applied)return false;
       if (applied && (target.guardTimer ?? 0) <= 0) chainOnHit(attackerBody, target, actionId);
@@ -2192,7 +2192,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       if (archetype === "RECOVERY_SUPPORT" && (caster.healsUsed ?? 0) < TACTICAL_CAPS.healsPerBattle) {
         caster.healsUsed = (caster.healsUsed ?? 0) + 1;
-        const amt = Math.round(caster.maxHp * TACTICAL_CAPS.healShare);
+        const amt = Math.round(caster.maxHp * (move.healShare ?? TACTICAL_CAPS.healShare));
         caster.hp = Math.min(caster.maxHp, caster.hp + amt);
         cleanseRecoveryStatus(caster);
         emit({ type: "TACTICAL_HEAL", side, artId: moveId, moveId, amount: amt, healsUsed: caster.healsUsed, x: caster.x, y: caster.y });
@@ -2396,7 +2396,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       let amt = 0;
       if ((caster.healsUsed ?? 0) < TACTICAL_CAPS.healsPerBattle) {
         caster.healsUsed = (caster.healsUsed ?? 0) + 1;
-        amt = Math.round(caster.maxHp * TACTICAL_CAPS.healShare);
+        amt = Math.round(caster.maxHp * (move.healShare ?? TACTICAL_CAPS.healShare));
         caster.hp = Math.min(caster.maxHp, caster.hp + amt);
         if (move.selfHeal === "cleanse") cleanseRecoveryStatus(caster);
       } else if (move.selfHeal === "cleanse") {
@@ -3062,6 +3062,20 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       tryMoveFreeze(tuning, target);
     }
     if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
+      if (tuning?.drainShare) {
+        const caster = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
+        if (caster && caster.hp > 0) {
+          const restored = Math.min(caster.maxHp - caster.hp, Math.round((oldHp - target.hp) * tuning.drainShare));
+          caster.hp += restored;
+          emit({ type:'MOVE_DRAIN', moveId:source.moveId, actionId:source.actionId, amount:restored, x:caster.x, y:caster.y });
+        }
+      }
+      if (tuning?.attackDropChance && target.hp > 0 && random() < tuning.attackDropChance) {
+        applyStatDelta(target,{atk:-1});
+      }
+      if (tuning?.specialDropChance && target.hp > 0 && random() < tuning.specialDropChance) {
+        target.specialAttackStage = clamp((target.specialAttackStage ?? 0) - 1, -2, 4);
+      }
       if (tuning?.selfAfterHit) {
         const owner = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
         if (owner && owner.lastStatCostAction !== source.actionId) {
@@ -4201,6 +4215,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (c.hp <= 0 || (isRival(c) && !c.active) || state.tournament?.status !== "FIGHT") { endBeam(beam, "CASTER_DOWN"); continue; }
       beam.t += DT;
       if (beam.t >= beam.duration) { endBeam(beam, "DONE"); continue; }
+      if (beam.move.beamSweep && !beam.clash) {
+        beam.originAngle ??= beam.angle;
+        const facing = Math.cos(beam.originAngle) >= 0 ? 1 : -1;
+        beam.angle = beam.originAngle + facing * beam.move.beamSweep * (0.5 - beam.t / beam.duration);
+        beam.dirX = Math.cos(beam.angle);
+        beam.dirY = Math.sin(beam.angle);
+      }
       beam.o = beamOrigin(beam);
       if (!beam.clash) beam.len = Math.min(beam.maxLen, beam.len + beam.speed * DT);
       beam.len = beamCoverLimit(beam.o, beam, beam.len);

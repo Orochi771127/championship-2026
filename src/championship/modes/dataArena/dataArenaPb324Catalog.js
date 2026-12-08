@@ -309,6 +309,22 @@ export const PB_GROUND_MOVE_IDS = Object.freeze([
 ]);
 
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-067': Object.freeze({ type:'BOLT', windup:0.34, speed:1020, range:640, beamSeconds:0.72,
+    beamTick:0.72, beamHits:1, beamKnock:0, fixedHp:40 }),
+  'pb-068': Object.freeze({ type:'LUNGE', windup:0.43, distance:470, speed:890, width:56,
+    singleDash:true, pinTarget:true, standOff:0.8, lungeKnock:0, flinchChance:0.20 }),
+  'pb-193': Object.freeze({ type:'LUNGE', windup:0.58, distance:470, speed:580, width:57, standOff:0.76,
+    pinTarget:true, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.42,share:0.18,knock:0},
+      {dt:0.37,share:0.18,knock:0},{dt:0.4,share:0.18,knock:0},{dt:0.38,share:0.24,knock:575}]) }),
+  'pb-140': Object.freeze({ type:'BOLT', windup:0.50, range:630, speed:2000,
+    beamSeconds:0.97, beamTick:0.97, beamHits:1, beamKnock:80, beamSweep:1.19 }),
+  'pb-070': Object.freeze({ type:'BOLT', windup:0.22, speed:660, range:605, noHoming:true, knockback:0, drainShare:0.75 }),
+  'pb-104': Object.freeze({ type:'NOVA', windup:0.88, selfHeal:true, healShare:0.30 }),
+  'pb-182': Object.freeze({ type:'ZONE', windup:0.59, delay:0.47, range:640, radius:72, effect:'NONE',
+    zoneHits:1, noLaunch:true, specialDropChance:0.30 }),
+  'pb-183': Object.freeze({ type:'NOVA', windup:0.85, selfHeal:true, healShare:0.30 }),
+  'pb-204': Object.freeze({ type:'LUNGE', windup:0.16, distance:410, speed:900, width:56, standOff:0.68,
+    pinTarget:true, reboundSpeed:150, attackDropChance:0.10, comboHits:Object.freeze([{share:0.3,knock:0},{dt:0.33,share:0.3,knock:0},{dt:0.44,share:0.4,knock:48}]) }),
   'pb-035': Object.freeze({ type:'BOLT', windup:0.36, speed:980, range:640, noHoming:true, knockback:50,
     pierce:1, selfAfterHit:Object.freeze({def:-1}) }),
   'pb-036': Object.freeze({ type:'NOVA', windup:0.77, damage:0, buffHpShare:1/3,
