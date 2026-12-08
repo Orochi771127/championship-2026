@@ -2052,7 +2052,8 @@ test("an equipped passive stays with the individual through tier-two burst", () 
     const s = sim.getState();
     s.relay.team[s.relay.active].burst.phase = "READY";
     sim.step({ burst: true });
-    for (let i = 0; i < 144; i++) sim.step({});
+    // The whole film: 72 shell-wrap frames, 78 halo frames, 30 scatter frames.
+    for (let i = 0; i < 180; i++) sim.step({});
     assert.equal(s.player.formPartnerId, form, "the evolved form is active");
     assert.equal(s.relay.performance, null, "the battle has resumed");
     s.player.speedBoostTimer = 5.99;

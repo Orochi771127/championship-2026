@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindOverLimitPress } from '../src/championship/app/ui/overLimitPress.js';
 import { DATA_ARENA_RIVALS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
-import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS, relayMapForSide } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { RELAY_SWAP_SECONDS } from '../src/championship/modes/dataArena/dataArenaRelay.js';
 import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
@@ -268,21 +269,117 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     }
     sim.step({burst:true});
     const x=r.x;
-    // 36 shell frames, 78 halo frames, then 30 frames of scatter before the wave.
-    const ticks=checkFilm(sim,{burst:true},144);
-    assert.equal(ticks,144,kind);
+    // The whole 72-frame shell wrap (Owner 2026-12-08: 「爆裂進化I跟II的特效都要完整呈現」), 78 halo frames, then 30
+    // frames of scatter before the wave.
+    const ticks=checkFilm(sim,{burst:true},180);
+    assert.equal(ticks,180,kind);
     const events=sim.drainEvents(), waves=events.filter(e=>e.type==='EVOLUTION_WAVE');
     assert.equal(waves.length,kind==='simultaneous'?2:1,kind);
     const ownWave=waves.find(e=>e.side==='player');
     if (kind==='outside'||kind==='column') assert.equal(r.x,x,kind);
     else if (kind==='wall') assert.ok(r.x+r.radius <= 16*32 && ownWave.pushed<36);
     else assert.equal(ownWave.pushed,36);
-    assert.equal(b.performanceAge,2.4);
+    assert.equal(b.performanceAge,3);
     const clock=s.time;
     sim.step({burst:true});
     assert.ok(s.time>clock && !s.relay.performance);
     assert.ok(!sim.drainEvents().some(e=>e.type==='EVOLUTION_WAVE'));
   }
+});
+
+// Owner 2026-12-08: 「每一場我方應該要隨機在左邊或右邊」.
+test('our end is picked per match: either end, the two open facing each other, and the screen draws it from the seed', () => {
+  const map = relayBattleMap('field_bm03_01', false, true);
+  const right = map.playerSpawn[0] > map.rivalSpawn[0] ? 'right' : 'left', left = right === 'right' ? 'left' : 'right';
+  assert.equal(relayMapForSide(map, right), map, 'the side it already has changes nothing');
+  assert.equal(relayMapForSide(map, null), map);
+  const flipped = relayMapForSide(map, left);
+  assert.deepEqual([flipped.playerSpawn, flipped.rivalSpawn], [map.rivalSpawn, map.playerSpawn]);
+  assert.deepEqual(flipped.cells ?? null, map.cells ?? null, 'only the spawns trade places');
+  for (const side of ['left', 'right']) {
+    const home = sideOf => sideOf === 'left' ? 176 : 1488;
+    const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed: 19, relayFieldControls: true,
+      relayRivalDraft: false, relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
+      partnerId: 'relay-species-087', relayPlayerSide: side });
+    const st = sim.getState();
+    assert.equal(st.player.x, home(side), side);
+    assert.equal(st.rivals[0].x, home(side === 'left' ? 'right' : 'left'), side);
+    assert.equal(st.player.facing, side === 'left' ? 1 : -1, 'the player faces the rival');
+    assert.equal(st.rivals[0].facing, -st.player.facing, 'the rival faces the player');
+  }
+  const screen = readFileSync(new URL('../src/championship/app/dataArenaScreen.js', import.meta.url), 'utf8');
+  assert.match(screen, /relayPlayerSide: \(typeof relaySidePin !== "undefined" && relaySidePin\) \|\| \(\(\(matchSeed >>> 5\) & 1\) \? "left" : "right"\)/);
+});
+
+// Owner 2026-12-08: 「換隻…的特效都要完整呈現，並且要特寫然後暫停整場的打鬥…換隻的時候，新換的那一支要從一開始的位置出現」.
+test('a swap is its own held film: the newcomer is set down on its own end and the fight waits for it', () => {
+  const {sim,s,p,r} = fieldMatch(19, { relayPlayerSide: 'left' });
+  sim.step({ switchPartner: true });
+  for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
+  const film = s.relay.performance;
+  assert.ok(film, 'the switch starts a film once the recall ends');
+  assert.deepEqual(film.cues.map(c => [c.kind, c.side, c.duration]), [['SWAP', 'player', RELAY_SWAP_SECONDS]]);
+  assert.ok(Math.abs(p.x - 176) <= 30 && p.y === 624, `the newcomer stands on the player's own end (${p.x})`);
+  assert.equal(r.x, 494, 'the rival is not moved');
+  assert.equal(p.facing, 1, 'the newcomer faces the rival');
+  const events = sim.drainEvents().map(e => e.type);
+  assert.ok(['RELAY_SWITCH', 'DEPLOY_SHIELD', 'RELAY_TAG_BURST'].every(type => events.includes(type)));
+  const ticks = checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);
+  assert.ok(Math.abs(ticks - RELAY_SWAP_SECONDS * 60) <= 1, `the film lasts ${RELAY_SWAP_SECONDS} s (${ticks} ticks)`);
+  assert.equal(p.deployedAt, null, 'whole once the film ends');
+  const clock = s.time; sim.step({});
+  assert.ok(s.time > clock, 'the fight resumes');
+});
+
+// Owner 2026-12-08 「征途關卡不是跟3v3一樣的嗎」: a Journey zone fights the same 3v3, so it holds and films too.
+test('a Journey zone holds and films swaps and bursts like the public 3v3; without films neither is held', () => {
+  const zone = (films) => {
+    const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed: 19,
+      relayFieldControls: false, relayFilms: films, relayManualBurst: true, relayRivalDraft: false, relayPlayerSide: 'left',
+      relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
+      partnerId: 'relay-species-087', relayBurstPlans: { 'relay-species-087': { via:169, form:189, tier:2 } } });
+    const s = sim.getState();
+    s.reviewPuppetRivals = true;
+    for (let i = 0; i < 132; i++) sim.step({});
+    Object.assign(s.player, { x: 400, y: 624, energy: 100, cooldowns: {} }); Object.assign(s.rivals[0], { x: 494, y: 624 });
+    s.relay.rivalSwitchCooldown = 100;
+    sim.drainEvents();
+    return { sim, s };
+  };
+  {
+    const { sim, s } = zone(true);
+    s.relay.team[s.relay.active].burst.phase = 'READY';
+    sim.step({ burst: true });
+    assert.deepEqual(s.relay.performance?.cues.map(c => c.kind), ['EVOLVE'], 'the burst is held');
+    assert.equal(checkFilm(sim, { burst: true }, 180), 180, 'for the whole 3 s');
+    sim.step({ switchPartner: true });
+    for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
+    assert.deepEqual(s.relay.performance?.cues.map(c => [c.kind, c.side]), [['SWAP', 'player']], 'the swap is held');
+    assert.ok(Math.abs(s.player.x - 176) <= 30, `on the player's own end (${s.player.x})`);
+  }
+  {
+    const { sim, s } = zone(false);
+    s.relay.team[s.relay.active].burst.phase = 'READY';
+    sim.step({ burst: true });
+    assert.ok(!s.relay.performance, 'no burst film');
+    sim.step({ switchPartner: true });
+    for (let i = 0; i < 40; i++) { sim.step({}); assert.ok(!s.relay.performance, 'no swap film'); }
+  }
+});
+
+test('after a knock-out the next one comes in on a swap film at its own end while the one still standing holds where it is', () => {
+  const {sim,s,r} = fieldMatch(19, { relayPlayerSide: 'right' });
+  s.player.hp = 0;
+  const events = [];
+  for (let i = 0; i < 600 && s.relay.performance?.cues[0]?.kind !== 'SWAP'; i++) { sim.step({}); events.push(...sim.drainEvents()); }
+  const cue = s.relay.performance?.cues[0];
+  assert.ok(cue && cue.kind === 'SWAP' && cue.side === 'player', 'the newcomer is filmed in');
+  assert.equal(s.player.x, 1488, "on the player's own end");
+  assert.equal(s.rivals[0], r);
+  assert.equal(r.x, 494, 'the rival holds where it stood');
+  assert.ok(events.some(e => e.type === 'RELAY_STANDBY' && e.side === 'rival'), 'the rival stands by, it does not run home');
+  assert.ok(!events.some(e => e.type === 'RELAY_HOME_RUN'));
+  checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);
 });
 
 test('the public lava field raises no shelf (Owner 2026-12-08: fields start open)', () => {
@@ -454,6 +551,31 @@ test('clean field evolution reveals stay focused and both bodies fit on the very
       if (frame > revealFrame) assert.ok(view.zoom <= previous && previous - view.zoom < base.zoom * .04);
       previous = view.zoom;
     }
+  }
+});
+
+test('a Journey zone film closes in as far as the standalone field, landscape or portrait, and hands back to its whole-field view', () => {
+  for (const [vp, world, insets] of [[{ width: 844, height: 390 }, [1664, 1088], { top: 68, right: 220 }],
+                                     [{ width: 390, height: 844 }, [1088, 1664], { top: 60, bottom: 230 }]]) {
+    const [worldWidth, worldHeight] = world;
+    const input = { viewport: vp, insets, target: { x: worldWidth * 0.3, y: worldHeight * 0.6 }, opponent: { x: worldWidth * 0.7, y: worldHeight * 0.6 }, dtMs: 1000 / 60 };
+    const solo = createDataArenaCamera({ worldWidth, worldHeight, relayWide: true, landscapeRelay: true, shake: false });
+    const zone = createDataArenaCamera({ worldWidth, worldHeight, relayWide: true, shake: false });
+    const cue = { ...input.target, kind: 'SWAP', duration: 1.5 };
+    const shot = { performanceFocus: relayPerformanceShot({ cues: [cue], elapsed: 0.6 }) };
+    const zoneBase = zone.update(input).zoom;
+    const soloClose = solo.update({ ...input, ...shot }).zoom, close = zone.update({ ...input, ...shot }), zoneClose = close.zoom;
+    assert.ok(zoneClose > zoneBase * 1.45, `closer than 1.45x of the whole field (${zoneBase} -> ${zoneClose})`);
+    // The filmed body stands clear of the HUD, and the field still covers the HUD-free area.
+    const bx = close.x + cue.x * zoneClose, by = close.y + cue.y * zoneClose;
+    const free = { left: insets.left ?? 0, right: vp.width - (insets.right ?? 0), top: insets.top ?? 0, bottom: vp.height - (insets.bottom ?? 0) };
+    assert.ok(bx - 44 * zoneClose >= free.left && bx + 44 * zoneClose <= free.right, `body clear of the side HUD (${bx})`);
+    assert.ok(by - 78 * zoneClose >= free.top && by + 24 * zoneClose <= free.bottom, `body clear of the top and bottom HUD (${by})`);
+    assert.ok(close.x <= free.left + 0.5 && close.x + worldWidth * zoneClose >= free.right - 0.5, 'the field fills the free width');
+    assert.ok(close.y <= free.top + 0.5 && close.y + worldHeight * zoneClose >= free.bottom - 0.5, 'the field fills the free height');
+    assert.ok(Math.abs(zoneClose - soloClose) / soloClose < 0.12, `as close as the standalone field (${zoneClose} vs ${soloClose})`);
+    for (let i = 0; i < 40; i++) zone.update(input);
+    assert.equal(zone.update(input).zoom, zoneBase, 'back to the whole field');
   }
 });
 

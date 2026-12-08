@@ -124,3 +124,15 @@ export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldContr
     arenaZones:layout.zones.map(point),
     playerSpawn:point(home),mateSpawn:point(home),rivalSpawn:point(away),bossSpawn:point(away)};
 }
+
+/**
+ * The same field with the two ends traded when the player is to start on the other side (Owner 2026-12-08:
+ * 「每一場我方應該要隨機在左邊或右邊」). `side` is 'left' or 'right'; anything else keeps the map as built.
+ * The fields put the player on the right; portrait maps keep their own top and bottom.
+ */
+export function relayMapForSide(map, side) {
+  if (!map?.battleFieldId || map.portrait || (side !== 'left' && side !== 'right')) return map;
+  const playerRight = map.playerSpawn[0] >= map.rivalSpawn[0];
+  if (playerRight === (side === 'right')) return map;
+  return { ...map, playerSpawn: map.rivalSpawn, mateSpawn: map.rivalSpawn, rivalSpawn: map.playerSpawn, bossSpawn: map.playerSpawn };
+}

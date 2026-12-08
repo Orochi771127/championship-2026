@@ -640,28 +640,32 @@ test("trial element matchups: effective x2, resisted x0.5 (the reference's stren
   }
 });
 
-test("trial knock-out sequence (PB): the one still standing runs home, the next is sent in at its own end, both start apart", () => {
+test("trial knock-out sequence (PB): the one still standing holds where it is, the next is sent in at its own end", () => {
+  // Owner 2026-12-08 「每一隻打完不需要再走回去一開始的位置」: no run home after a knock-out.
   const ctx = fight(); stage(ctx, 120);
   ctx.st.reviewPuppetRivals = false;
   ctx.P.kit = { ...ctx.P.kit, moves: ["pb-062", ...ctx.P.kit.moves.slice(1)] };
   ctx.R.hp = 0;
   const koAt = ctx.st.time, events = [];
-  let pairingAt = null, runningCast = false;
+  let pairingAt = null, waitingCast = false;
   for (let f = 0; f < 60 * 6 && pairingAt === null; f++) {
-    const running = Boolean(ctx.st.player.homeRun);
+    const waiting = Boolean(ctx.st.player.homeRun);
     ctx.sim.step(f % 20 === 0 ? { cast: 0, aimX: 900, aimY: 300 } : {});
     const evs = ctx.sim.drainEvents(); events.push(...evs);
-    if (running && evs.some((e) => e.type === "CAST" && e.casterId === ctx.P.id)) runningCast = true;
+    if (waiting && evs.some((e) => e.type === "CAST" && e.casterId === ctx.P.id)) waitingCast = true;
     if (evs.some((e) => e.type === "RELAY_PAIRING")) pairingAt = ctx.st.time;
   }
-  const run = events.find((e) => e.type === "RELAY_HOME_RUN");
-  assert.ok(run && run.side === "player", "the player's fighter runs home");
-  assert.equal(runningCast, false, "no move while running home");
+  const standby = events.find((e) => e.type === "RELAY_STANDBY");
+  assert.ok(standby && standby.side === "player", "the player's fighter stands by");
+  assert.ok(!events.some((e) => e.type === "RELAY_HOME_RUN"), "nobody runs home");
+  assert.equal(waitingCast, false, "no move while waiting for the next one");
   assert.ok(pairingAt !== null, "the next rival is sent in");
   assert.ok(pairingAt - koAt >= 2.5, `no sooner than 2.5 s after the knock-out (${(pairingAt - koAt).toFixed(2)})`);
-  const P = ctx.st.player, R = ctx.st.rivals[0];
-  assert.ok(Math.hypot(P.x - run.x, P.y - run.y) < 12, "the player stands on its own end");
-  assert.ok(Math.hypot(P.x - R.x, P.y - R.y) > 500, "the two start far apart");
+  const P = ctx.st.player, R = ctx.st.rivals[0], pairing = events.find((e) => e.type === "RELAY_PAIRING");
+  assert.ok(Math.hypot(P.x - standby.x, P.y - standby.y) < 1, "the player stays where it stood");
+  assert.equal(pairing.newcomer, "rival");
+  assert.ok(Math.hypot(R.x - pairing.x, R.y - pairing.y) < 1, "the newcomer stands on its own end");
+  assert.ok(Math.sign(R.x - P.x) === Math.sign(ctx.R.x - 520 || 1) && Math.abs(R.x - P.x) > 120, "it comes in on the far side, not beside the player");
   assert.equal(ctx.st.projectiles.length + ctx.st.zones.length, 0, "the field is cleared");
   assert.ok(P.ai.attackDelay >= 0.8 && R.attackDelay >= 0.45, "the newcomer may attack after 0.5 s, the one that stayed after 0.83 s");
 });

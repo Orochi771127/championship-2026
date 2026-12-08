@@ -101,6 +101,16 @@ async function tapCanvas(page, fx, fy = 0.45) {
     assert.equal((await diagnostics(page)).frontFace,'CHAMPIONSHIP');
     assert.equal(await page.evaluate(()=>window.selectionCalls.length),3);
     report.sideTaps=true;
+    // The 點擊進入 pill under the prism is a key too (Owner 2026-12-08): it presses the front face.
+    await remount(page);
+    assert.equal(await page.locator('.cm-vs5-prism__hint').evaluate(node=>node.tagName),'BUTTON');
+    await page.click('.cm-vs5-prism__hint');
+    assert.deepEqual(await page.evaluate(()=>window.selectionCalls),['JOURNEY']);
+    await page.click('.cm-vs5-prism__turn--next');
+    await page.waitForFunction(()=>window.cube.getDiagnostics().frontFace==='CHAMPIONSHIP');
+    await page.click('.cm-vs5-prism__hint');
+    assert.deepEqual(await page.evaluate(()=>window.selectionCalls),['JOURNEY','CHAMPIONSHIP']);
+    report.hintKey=true;
     // A swipe turns the prism, settles on a face and never presses one.
     await remount(page);
     const box=await page.locator('canvas').boundingBox();
