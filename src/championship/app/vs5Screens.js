@@ -138,6 +138,54 @@ function shell(root, screen, label) {
  * The application supplies each mode's entries; this view holds only selection.
  */
 /** The pre-match sponsor contract picker: collapsed to a 1-line capsule until opened, or armed summary. */
+const BEACON_TIER = Object.freeze({ alpha: "α", beta: "β", gamma: "γ", omega: "Ω" });
+/**
+ * Bounty beacons as compact on/off capsules: short name, Bits rate, count (UX_POLISH_20261208). They used to be
+ * big cards at the top of every battle screen, where they read like battle modes. `source.read()` hands over
+ * display-ready rows (name, effect, effectText, art, owned, armed); tap to load one, tap again to put it back.
+ */
+export function createBeaconToggleRow(source, busy = () => false) {
+  const row = element("div", "cm-vs5-beacons");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", uiText("深網強敵信標"));
+  const paint = () => {
+    const slots = source.read() ?? [];
+    const armed = slots.find((slot) => slot.armed) ?? null;
+    row.hidden = slots.length === 0;
+    row.dataset.armed = String(Boolean(armed));
+    row.replaceChildren(element("span", "cm-vs5-beacons__label", armed ? "下一場勝利生效" : "出戰加成"));
+    for (const slot of slots) {
+      const key = element("button", "cm-vs5-beacon");
+      key.type = "button";
+      key.dataset.gachaChip = slot.id;
+      key.dataset.rarity = slot.rarity;
+      key.setAttribute("aria-pressed", String(slot.armed));
+      const tier = BEACON_TIER[String(slot.id).split("-").pop()];
+      const count = slot.armed ? uiText("已裝填") : uiText("持有 {n} 個", { n: slot.owned });
+      // The capsule is short; its full name, every effect and the count stay in its label.
+      key.title = [uiText(slot.name), slot.effectText, count].filter(Boolean).join("・");
+      key.setAttribute("aria-label", key.title);
+      if (slot.art) {
+        const image = element("img", "cm-vs5-beacon__icon");
+        Object.assign(image, { src: slot.art, alt: "", decoding: "async" });
+        key.append(image);
+      }
+      key.append(element("span", "cm-vs5-beacon__name", tier ? uiText("信標 {tier}", { tier }) : uiText(slot.name), false));
+      if (Number.isFinite(slot.effect?.bitsRate)) key.append(element("span", "cm-vs5-beacon__effect", uiText("獎金 ×{n}", { n: slot.effect.bitsRate }), false));
+      key.append(element("span", "cm-vs5-beacon__count", slot.armed ? "✓" : String(slot.owned), false));
+      key.addEventListener("click", () => {
+        if (busy()) return;
+        if (slot.armed) source.disarm(slot.id);
+        else { if (armed) source.disarm(armed.id); source.arm(slot.id); }
+        paint();
+      });
+      row.append(key);
+    }
+  };
+  paint();
+  return Object.freeze({ element: row, paint });
+}
+
 export function createSponsorContractStrip(source, busy = () => false) {
   const strip = element("div", "cm-vs5-sponsors");
   strip.setAttribute("role", "group");
@@ -338,44 +386,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if (typeof mountCube !== 'function') header.append(arena);
     matchOnlyNodes.push(arena);
   }
-  // Cyber Gachapon bounty beacons (Owner 2026-11-02): one rides the next won AI
-  // match; tap it again to put it back in the bag. Hidden while none are held.
-  // `read()` hands over display-ready rows: name, effect text, art, counts.
-  if (gachaBeacons) {
-    const strip = element("div", "cm-vs5-beacons");
-    strip.setAttribute("role", "group");
-    strip.setAttribute("aria-label", uiText("深網強敵信標"));
-    const paintBeacons = () => {
-      const slots = gachaBeacons.read() ?? [];
-      const armed = slots.find((slot) => slot.armed) ?? null;
-      strip.hidden = slots.length === 0;
-      strip.dataset.armed = String(Boolean(armed));
-      strip.replaceChildren(element("span", "cm-vs5-beacons__label", armed ? "下一場勝利生效" : "賞金信標"));
-      for (const slot of slots) {
-        const key = element("button", "cm-vs5-beacon");
-        key.type = "button";
-        key.dataset.gachaChip = slot.id;
-        key.dataset.rarity = slot.rarity;
-        key.setAttribute("aria-pressed", String(slot.armed));
-        if (slot.art) {
-          const image = element("img", "cm-vs5-beacon__icon");
-          Object.assign(image, { src: slot.art, alt: "", decoding: "async" });
-          key.append(image);
-        }
-        key.append(element("span", "cm-vs5-beacon__name", slot.name), element("span", "cm-vs5-beacon__effect", slot.effectText, false),
-          element("span", "cm-vs5-beacon__count", slot.armed ? uiText("已裝填") : uiText("持有 {n} 個", { n: slot.owned }), false));
-        key.addEventListener("click", () => {
-          if (entering) return;
-          if (slot.armed) gachaBeacons.disarm(slot.id);
-          else { if (armed) gachaBeacons.disarm(armed.id); gachaBeacons.arm(slot.id); }
-          paintBeacons();
-        });
-        strip.append(key);
-      }
-    };
-    paintBeacons();
-    header.append(strip);
-  }
+  // Cyber Gachapon bounty beacons (Owner 2026-11-02): one rides the next won AI match. UX_POLISH_20261208: they
+  // sit beside the start key of the AI match team panel (chooseParty), not at the top of every battle screen.
+  const beaconRow = gachaBeacons ? createBeaconToggleRow(gachaBeacons, () => entering) : null;
   // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): at most one rides the next AI title match, free battle or
   // tournament round. `read()` gives {contracts, stakes, armed, bits}; `arm(id, stake)` (null id disarms).
   if (sponsorContracts) header.append(createSponsorContractStrip(sponsorContracts, () => entering));
@@ -537,6 +550,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       catch(error){if(!cubeDisposed)showRefusal({ok:false,message:'對戰準備失敗，請再試一次。'},match);}
       finally{entering=false;if(!cubeDisposed){confirm.disabled=selectedIds.length===0;back.disabled=false;}}});
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
+    if(beaconRow){beaconRow.paint();partyPanel.append(beaconRow.element);}
     setPanelFooter(back,confirm);
   }
 

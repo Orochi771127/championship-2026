@@ -15,7 +15,13 @@
 // copies the room code (which the brag card prints while the room is open)
 // and lists friends whose AI defense team can be challenged right here.
 
+//
+// UX_POLISH_20261208: a picker key reads "name Lv.N" (the nickname, else the
+// species in the display language) and never the save's instance id; the
+// passport and connection mode share one short status line under the title.
+
 import { onlineText, onlineReasonText } from "../text/onlineText.js";
+import { raisingDisplayName } from "../text/zhHant.js";
 import { createPvpRoomSession } from "../online/pvpRoomSession.js";
 
 function helpers(doc) {
@@ -24,17 +30,29 @@ function helpers(doc) {
   return { el, button };
 }
 
-/** One account across binding, friends and rooms: the passport line both lobbies open with. */
-function identityStrip(doc, service, modeTag) {
+/** One account across binding, friends and rooms: the passport and connection mode on one short line. */
+function statusBar(doc, service) {
   const { el } = helpers(doc);
-  const line = el("p", "cm-online__identity"); line.dataset.passport = "guest";
+  const bar = el("div", "cm-online__statusbar");
+  const line = el("span", "cm-online__identity"); line.dataset.passport = "guest";
+  const modeTag = el("span", "cm-online__mode");
+  bar.append(line, modeTag);
   void service.getIdentitySummary().then(id => {
     const guest = id.isAnonymous !== false;
     line.dataset.passport = guest ? "guest" : "linked"; line.dataset.tamerCode = id.tamerCode ?? "";
-    line.textContent = onlineText("lobbyIdentity", { pass: onlineText(guest ? "guestPass" : "linkedAccount"), code: id.tamerCode ?? onlineText("unknown") });
-    modeTag.textContent = id.simulated ? onlineText("modeLocal") : id.online ? onlineText("modeCloud") : onlineText("modeOffline"); modeTag.dataset.mode = id.mode;
+    line.textContent = onlineText("lobbyIdentity", { pass: onlineText(guest ? "guestShort" : "linkedShort"), code: id.tamerCode ?? onlineText("unknown") });
+    line.title = onlineText(guest ? "guestPass" : "linkedAccount");
+    const mode = id.simulated ? "Local" : id.online ? "Cloud" : "Offline";
+    modeTag.textContent = onlineText(`mode${mode}Short`); modeTag.title = onlineText(`mode${mode}`); modeTag.dataset.mode = id.mode;
   }).catch(() => {});
-  return line;
+  return bar;
+}
+
+/** A partner as the lobby names it: its nickname, else its species in the display language, then its level. */
+export function lobbyMemberLabel(entry) {
+  const name = raisingDisplayName({ displayName: entry?.displayName ?? null, speciesId: entry?.speciesId ?? null, source: entry?.source ?? null });
+  const level = Number(entry?.level);
+  return Number.isInteger(level) && level > 0 ? `${name} Lv.${level}` : name;
 }
 
 /** A compact 1–3 partner picker over the battle candidates the app supplies. */
@@ -43,7 +61,7 @@ function teamPicker(doc, candidates, onChange) {
   const wrap = el("div", "cm-online__team"); const selected = [];
   wrap.append(el("p", "cm-online__label", onlineText("pickTeam")));
   const buttons = candidates.map(entry => {
-    const b = el("button", "cm-online__member", entry.displayName ?? entry.name ?? entry.instanceId); b.type = "button"; b.dataset.instanceId = entry.instanceId; b.setAttribute("aria-pressed", "false");
+    const b = el("button", "cm-online__member", lobbyMemberLabel(entry)); b.type = "button"; b.dataset.instanceId = entry.instanceId; b.setAttribute("aria-pressed", "false");
     b.disabled = entry.admission && !entry.admission.ok;
     b.addEventListener("click", () => { const at = selected.indexOf(entry.instanceId); if (at < 0) { if (selected.length >= 3) return; selected.push(entry.instanceId); } else selected.splice(at, 1); paint(); onChange?.([...selected]); });
     wrap.append(b); return b;
@@ -59,8 +77,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   clipboard = globalThis.navigator?.clipboard ?? null } = {}) {
   const { el, button } = helpers(doc);
   const root = el("section", "cm-online cm-online--lobby"); root.dataset.onlinePanel = "room";
-  const modeTag = el("p", "cm-online__mode");
-  root.append(el("h3", "cm-online__title", onlineText("roomTitle")), identityStrip(doc, service, modeTag), el("p", "cm-online__hint", onlineText("roomHint")), modeTag);
+  root.append(el("h3", "cm-online__title", onlineText("roomTitle")), statusBar(doc, service), el("p", "cm-online__hint", onlineText("roomHint")));
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
   const codeBox = el("p", "cm-online__roomcode"); codeBox.hidden = true;
   const copyRoom = button("copyRoom", "cm-online__button--ghost"); copyRoom.hidden = true;
@@ -165,8 +182,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
 export function mountQuickMatchLobby(panel, { service, game, start, doc = globalThis.document } = {}) {
   const { el, button } = helpers(doc);
   const root = el("section", "cm-online cm-online--lobby"); root.dataset.onlinePanel = "quick";
-  const modeTag = el("p", "cm-online__mode");
-  root.append(el("h3", "cm-online__title", onlineText("quickTitle")), identityStrip(doc, service, modeTag), el("p", "cm-online__hint", onlineText("quickHint")), modeTag);
+  root.append(el("h3", "cm-online__title", onlineText("quickTitle")), statusBar(doc, service), el("p", "cm-online__hint", onlineText("quickHint")));
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
   const row = el("div", "cm-online__row"); const quick = button("quickMatch", "cm-online__button--primary"), ladder = button("ladder"); row.append(quick, ladder);
   const list = el("ul", "cm-online__list"); list.dataset.list = "opponents";

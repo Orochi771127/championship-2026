@@ -603,7 +603,8 @@
     "tests/championship-presentation-timers-cases.mjs",
     "tests/championship-prelaunch-clock-save-cases.mjs",
     "tests/championship-vi-currency-wording-cases.mjs",
-    "tests/championship-save-backup-cases.mjs"
+    "tests/championship-save-backup-cases.mjs",
+    "tests/championship-ux-polish-20261208-cases.mjs"
   ],
   "localReference": {
     "tests/championship-scene-music-browser.mjs": "Requires real Playwright Chromium and a same-job loopback server; explicitly runs the Scene music actual-browser workflow with native media decoding, production Settings/transport, and controlled normal-game Raising/Battle/Data Arena flows.",

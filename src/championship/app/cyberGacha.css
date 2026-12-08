@@ -429,22 +429,25 @@
 .cm-vs2-hud__gacha-icon { width: 20px; height: 20px; object-fit: contain; transform: scale(1.3); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
 .cm-vs2-hud__gacha-lure { flex: 0 1 auto; min-width: 0; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; color: #8ff2ff; text-shadow: 0 1px 0 #14141f;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-vs5-beacons { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin-top: 8px; }
+/* UX_POLISH_20261208: bounty beacons are a row of compact on/off capsules (short name, Bits rate, count badge) at the
+   end of the AI match team panel, beside its start key, no longer big cards at the top of every battle screen. */
+.cm-vs5-beacons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .cm-vs5-beacons[hidden] { display: none; }
 .cm-vs5-beacons__label { flex: 1 0 100%; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; letter-spacing: .04em; color: #ffd23f; text-shadow: 0 1px 0 #14141f; }
-.cm-vs5-beacon { --rarity: #2fd8ff; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 6px;
-  flex: 1 1 140px; min-width: 0; min-height: 44px; padding: 5px 8px; border: 2.5px solid #14141f; border-left: 5px solid var(--rarity);
-  border-radius: 10px; background: #1e2235; color: #f2f8ff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 #14141f; }
+.cm-vs5-beacon { --rarity: #2fd8ff; position: relative; display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; max-width: 100%;
+  min-height: 44px; padding: 0 14px 0 8px; border: 2.5px solid #14141f; border-radius: 999px; background: #1e2235; color: #f2f8ff;
+  font: inherit; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 #14141f; }
 .cm-vs5-beacon[data-rarity="SR"] { --rarity: #b45cff; }
 .cm-vs5-beacon[data-rarity="SSR"] { --rarity: #ffc93c; }
 .cm-vs5-beacon[data-rarity="UR"] { --rarity: #ff5fd2; }
 .cm-vs5-beacon[aria-pressed="true"] { background: #2b3a1e; box-shadow: 0 3px 0 #14141f, 0 0 0 3px #3ddc84; }
 .cm-vs5-beacon:active { transform: translateY(2px); box-shadow: 0 1px 0 #14141f; }
-.cm-vs5-beacon__icon { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 36px; height: 36px; object-fit: contain; transform: scale(1.35); }
-.cm-vs5-beacon__name { grid-column: 2; font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 900; line-height: 1.25; }
-.cm-vs5-beacon__effect { grid-column: 2; font-size: calc(11px * var(--text-scale, 1)); font-weight: 700; line-height: 1.3; color: #8ff2ff; }
-.cm-vs5-beacon__count { grid-column: 2; font-size: calc(10.5px * var(--text-scale, 1)); font-weight: 700; color: #a9bdd6; }
-.cm-vs5-beacon[aria-pressed="true"] .cm-vs5-beacon__count { color: #3ddc84; }
+.cm-vs5-beacon__icon { flex: none; width: 26px; height: 26px; object-fit: contain; }
+.cm-vs5-beacon__name { font-size: calc(12.5px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; }
+.cm-vs5-beacon__effect { font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; color: #8ff2ff; }
+.cm-vs5-beacon__count { position: absolute; top: -7px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #14141f; border-radius: 999px;
+  background: var(--rarity); color: #14141f; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 16px; text-align: center; }
+.cm-vs5-beacon[aria-pressed="true"] .cm-vs5-beacon__count { background: #3ddc84; }
 
 @media (prefers-reduced-motion: reduce) {
   .cm-gacha__ball-shell, .cm-gacha__glass::after, .cm-gacha__aura, .cm-gacha__crank::before, .cm-gacha__rays,

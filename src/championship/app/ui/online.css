@@ -54,9 +54,18 @@
 .cm-online__friend-meta, .cm-online__friend-seen { margin: 0; font-size: calc(12px * var(--text-scale, 1)); color: var(--c-text-3); overflow-wrap: anywhere; }
 .cm-online__friend-side { display: flex; flex-direction: column; gap: 6px; flex: none; }
 .cm-online__card:where(:not([hidden])) { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-accent-line); background: var(--c-accent-soft); }
-.cm-online__team { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* UX_POLISH_20261208: the lobby opens with one short status line (passport + connection mode) and a one-line hint,
+   so the partner picker and the room / match keys are what the eye lands on. */
+.cm-online__statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+:root body .cm-online__statusbar .cm-online__identity { padding: 2px 10px; border-width: 1.5px; font-size: calc(12px * var(--text-scale, 1)); }
+.cm-online__statusbar .cm-online__mode { font-size: calc(12px * var(--text-scale, 1)); }
+.cm-online__statusbar .cm-online__mode::before { margin-right: 4px; }
+.cm-online--lobby > .cm-online__hint { font-size: calc(12.5px * var(--text-scale, 1)); line-height: 1.4; }
+.cm-online--lobby .cm-online__team .cm-online__label { font-weight: 900; color: #eaf5f2; }
+.cm-online__team { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cm-online__team .cm-online__label { width: 100%; }
-:root body .cm-online .cm-online__member { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 2px solid rgba(190, 236, 226, 0.4); background: rgba(18, 28, 23, 0.9); color: #eaf5f2; font-weight: 800; font-size: calc(13px * var(--text-scale, 1)); cursor: pointer; box-shadow: none; }
+/* UX_POLISH_20261208: "name Lv.N" at its natural width, never cut, a 44px target. */
+:root body .cm-online .cm-online__member { min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(190, 236, 226, 0.4); background: rgba(18, 28, 23, 0.9); color: #eaf5f2; font-weight: 800; font-size: calc(14px * var(--text-scale, 1)); white-space: nowrap; cursor: pointer; box-shadow: none; }
 :root body .cm-online .cm-online__member[aria-pressed="true"] { border-color: var(--c-accent-deep); background: var(--c-accent); color: var(--c-text-on-accent); }
 :root body .cm-online .cm-online__member[aria-pressed="true"]::before { content: "✓ "; }
 :root body .cm-online .cm-online__member:disabled { opacity: 0.45; cursor: default; }
