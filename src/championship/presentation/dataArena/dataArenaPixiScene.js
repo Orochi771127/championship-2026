@@ -917,6 +917,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               if (w.silverWing) silverWing = e;
               if (w.sheen) windupSheen = w.sheen * (0.3 + 0.7 * Math.sin(p * Math.PI * 2) ** 2);
               if (w.shake) sprite.x += Math.sin(elapsed * 95) * w.shake * (0.4 + 0.6 * e);
+              if (w.yawCycles) sprite.scale.x *= Math.cos(p*TAU*w.yawCycles);
               if (w.sway) { const sw = Math.sin(elapsed * TAU / (w.sway.every ?? 0.4)); actionTilt += sw * (w.sway.tilt ?? 0.15); sprite.x += sw * (w.sway.shift ?? 0); }
               if (sd) {
                 const cf = sd.crouchFrac ?? 0.3;
@@ -1028,6 +1029,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 const descent = d.landAt ? clamp(q / d.landAt, 0, 1) : q;
                 stage.lift = stage.liftStart * (1 - descent) + (d.glide ?? 0) * descent + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0)
                   + (d.bob ? Math.abs(Math.sin(Math.PI * d.bob.count * q)) * d.bob.height : 0);
+                if (body.lunge.bank) {
+                  const bank = body.lunge.bank;
+                  const turn = clamp(bank.age/0.16,0,1);
+                  actionTilt = sDir*(Math.sin(Math.PI*turn)*1.35 - 0.48*turn);
+                  stage.lift = 25 + 26*Math.sin(Math.PI*turn);
+                }
                 if (d.curveY) { stage.offY = Math.sin(Math.PI * q) * d.curveY; sprite.y += stage.offY; }
                 sprite.y -= stage.lift; actionHop += Math.max(0, stage.lift);
                 if (d.afterimage !== undefined && !d.hide && !body.lunge.combo && frameCount % 2 === 0) afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, d.afterimage);
@@ -2055,7 +2062,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let impactStyle = null, impactAngle = 0, impactSide = null, impactMoveId = null;
   const hazardVisualDelayUntil = { player: 0, rival: 0 };
   const triggerImpactFrame = (wx, wy, sec = 0.085, style = null, meta = null) => {
-    if (reducedMotion || !rich) return;
+    if (reducedMotion || !rich || impactGfx.renderable === false || pbMoveBody(meta?.moveId)?.localImpact) return;
     if (!style && elapsed - lastImpactAt < 1.0) return; // PB-Rank 60f (1.0s) impact-frame cooldown prevents strobe spam
     impactStyle = style;
     impactMoveId = meta?.moveId ?? null;
@@ -2457,7 +2464,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (event.gain.spd) floatText(event.x,event.y-73,t("fct.speedRoseSharply"),"statSpeed");
           } else if (event.moveId === "pb-178" && event.gain?.atk) floatText(event.x,event.y-82,t("fct.attackRose"),"statUp");
           else if (!event.gain || event.gain.atk || event.gain.spd) floatText(event.x, event.y - 74, t("fct.statBuff"), "dodge");
-          if (event.gain?.specialAttack) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
+          if (event.gain?.specialAttack > 0) floatText(event.x,event.y-86,t("fct.specialAttackRoseSharply"),"statSpeed");
+          if (event.gain?.specialAttack < 0) floatText(event.x,event.y-86,t("fct.specialAttackFellSharply"),"debuff");
           if (event.gain?.def > 0) floatText(event.x, event.y - 74, t("fct.defenseRose"), "dodge");
           break;
         case "TACTICAL_HEAL":
@@ -4373,9 +4381,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     /** Loopback review only (3v3 trial filming): hide every effect layer so poses, contact and knockback can be judged
      *  on their own. Floor, warnings, bodies, lights and numbers stay. */
     setEffectsVisible(on) {
-      const keep = new Set([groundChunks, tactical, water, bridge, marks, objects, lights, numberLayer]);
-      for (const child of world.children) if (!keep.has(child)) child.visible = Boolean(on);
-      return Boolean(on);
+      // The ink-frame cleanup changes visibility during a cast. Keep the QA mask
+      // independent so the remainder of a body-only take stays free of effects.
+      const visible = Boolean(on);
+      for (const layer of [cellFx, groundVfx, marks, zoneSigils, shotGlow, shots, beams, particles, impactGfx, numberLayer]) {
+        layer.renderable = visible;
+      }
+      if (!visible) impactFlashTimer = 0;
+      return visible;
     },
     // Hit-stop stops the whole field (PB timing): the simulation waits while the struck body
     // flashes and the hit effects keep playing on the real clock.

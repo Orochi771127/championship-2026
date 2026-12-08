@@ -1996,7 +1996,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (extra.fanFocus) {
       const lane = extra.burstIndex % 5 - 2;
       const bank = [-0.55,0.55,-0.25][Math.floor(extra.burstIndex / 5) % 3];
-      extra = {...extra,fanSpread:(lane + bank)*move.burstShots.fanWidth};
+      extra = {...extra,fanSpread:move.burstShots.fanLanes?.[extra.burstIndex] ?? (lane + bank)*move.burstShots.fanWidth};
     }
     return spawnProjectile({ casterId: caster.id, kind: team === "player" ? "PBOLT" : hostileKind, owner: team === "player" ? "player" : "rival", moveId: Object.keys(DATA_ARENA_MOVES).find((key) => DATA_ARENA_MOVES[key] === move),
       x: caster.x + Math.cos(angle) * (caster.radius + 8), y: caster.y + Math.sin(angle) * (caster.radius + 8),
@@ -2368,7 +2368,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const side = caster === player ? "player" : "rival";
       const delta = typeof move.selfBuff === "object" ? move.selfBuff : { atk: 1, spd: 0 };
       let gain = { atk: 0, spd: 0 };
-      if ((caster.buffsUsed ?? 0) < TACTICAL_CAPS.buffsPerStay) {
+      const cost = Math.floor(caster.maxHp * (move.buffHpShare ?? 0));
+      if ((caster.buffsUsed ?? 0) < TACTICAL_CAPS.buffsPerStay && caster.hp > cost) {
+        caster.hp -= cost;
         caster.buffsUsed = (caster.buffsUsed ?? 0) + 1;
         const defenseBefore = caster.defStage ?? 0;
         applyStatDelta(caster, delta);
@@ -2418,7 +2420,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const dt = Math.max(0.08, move.burstShots.dt ?? 0.35);
       const dts = Array.isArray(move.burstShots.dts) ? move.burstShots.dts : null;
       const extra = { actionId, moveId, arenaElement, attackElement, damageBonus: damageBonus / count, moveType: move.type, isBasic, guardBreak: v2GuardBreak, homing: 0, knockback: move.knockback ?? 0 };
-      if (move.burstShots.fanWidth) {
+      if (move.burstShots.fanWidth || move.burstShots.fanLanes) {
         extra.fanFocus = Math.max(54,distance(caster.x,caster.y,aimX,aimY)-caster.radius-28);
       }
       shootBolt(caster, move, angle, move.burstShots.marks ? { ...extra, burstIndex: 0, burstCount: count } : extra);
@@ -2438,6 +2440,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           knock: move.lungeKnock ?? (move.stagedTuning ? 400 : undefined), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
           standOff: move.standOff ?? (move.stagedTuning ? 2.05 : undefined), strikeDelay: move.strikeDelay ?? 0, dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance, speed: move.speed, width: move.width,
           damage: move.damage * damageScale, hits: new Set() };
+        if (move.returnFlight) caster.lunge.home = {x:caster.x, y:caster.y, angle};
         if (move.zigzag) {
           const gap = Math.min(move.distance, distance(caster.x, caster.y, aimX, aimY));
           const dx = Math.cos(angle), dy = Math.sin(angle), depth = Math.min(gap * 0.22, 48);
@@ -3059,6 +3062,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       tryMoveFreeze(tuning, target);
     }
     if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
+      if (tuning?.selfAfterHit) {
+        const owner = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
+        if (owner && owner.lastStatCostAction !== source.actionId) {
+          owner.lastStatCostAction = source.actionId;
+          const delta = tuning.selfAfterHit;
+          applyStatDelta(owner,delta);
+          if (delta.specialAttack) owner.specialAttackStage = clamp((owner.specialAttackStage ?? 0)+delta.specialAttack,-2,4);
+          emit({type:'STAT_BUFF',side:owner===player?'player':'rival',moveId:source.moveId,artId:source.moveId,gain:delta,x:owner.x,y:owner.y});
+        }
+      }
       if (source.move?.chainCuts && extra?.final) {
         const owner = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
         if (owner) owner.lastCut = {level:source.move.cutLevel, until:state.time+8};
@@ -3235,6 +3248,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         lunge.forceHit = lunge.pending.target; lunge.pending = null; lunge.delayDone = true; lunge.left = Math.max(lunge.left, 0.5);
       }
     }
+    if (lunge.bank) {
+      const bank = lunge.bank;
+      bank.age += DT;
+      const t = clamp((bank.age - 0.13) / bank.duration, 0, 1);
+      const u = t*t*(3-2*t);
+      const bend = bank.bend*Math.sin(Math.PI*t);
+      const nx = bank.x + (lunge.home.x-bank.x)*u - lunge.dirY*bend;
+      const ny = bank.y + (lunge.home.y-bank.y)*u + lunge.dirX*bend;
+      if (!blocked(nx,ny,caster.radius*0.8,movementKind(caster))) {
+        caster.x = nx; caster.y = ny;
+        if (t < 1) return;
+      }
+      caster.facing = lunge.dirX >= 0 ? 1 : -1;
+      caster.facing8 = relayFacing8(lunge.home.angle);
+      caster.lunge = null;
+      return;
+    }
     const step = Math.min(lunge.left, lunge.speed * DT);
     const kind = movementKind(caster);
     const nx = caster.x + lunge.dirX * step, ny = caster.y + lunge.dirY * step;
@@ -3347,6 +3377,22 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (lunge.left <= 0) {
       if (lunge.combo || lunge.pending) return;
+      if (lunge.home && targetsFor(caster.team).some(t=>lunge.hits.has(t.id))) {
+        const dx = lunge.home.x-caster.x, dy = lunge.home.y-caster.y;
+        const samples = Math.max(8,Math.ceil(Math.hypot(dx,dy)/8));
+        const clearArc = bend => {
+          for (let i=1;i<=samples;i++) {
+            const t=i/samples, u=t*t*(3-2*t), offset=bend*Math.sin(Math.PI*t);
+            if (blocked(caster.x+dx*u-lunge.dirY*offset,caster.y+dy*u+lunge.dirX*offset,caster.radius*0.8,movementKind(caster))) return false;
+          }
+          return true;
+        };
+        const bend = [28,-28,0].find(clearArc) ?? 0;
+        lunge.bank = {x:caster.x, y:caster.y, bend, age:0, duration:clamp(Math.hypot(dx,dy)/940,0.18,0.55)};
+        caster.facing = lunge.dirX >= 0 ? -1 : 1;
+        caster.facing8 = relayFacing8(lunge.home.angle + Math.PI);
+        return;
+      }
       if (lunge.secondDash) {
         const foe = caster === player ? state.rivals[0] : player;
         if (foe && foe.hp > 0 && distance(caster.x, caster.y, foe.x, foe.y) < 320) {
@@ -4107,7 +4153,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function startBeam(caster, move, moveId, angle, { actionId, arenaElement, attackElement, damageScale, guardBreak }) {
     const duration = move.beamSeconds ?? 0.8;
     const tickInterval = move.beamTick ?? BEAM_TICK;
-    const ticks = Math.max(1, Math.round(duration / tickInterval));
+    const ticks = move.beamHits ?? Math.max(1, Math.round(duration / tickInterval));
     const beam = { id: nextId++, move, tickInterval, tickLimit: move.beamTick ? ticks : Infinity, actionId, moveId, team: caster.team, casterId: caster.id, caster, angle,
       dirX: Math.cos(angle), dirY: Math.sin(angle), len: 0, maxLen: move.range ?? 420, speed: Math.max(900, move.speed ?? 1180),
       width: clamp((move.radius ?? 11) * 2.2, 18, 34), t: 0, duration, tickTimer: 0, ticks: 0,
@@ -4208,7 +4254,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (landed) {
         confirmMoveContact(before, oldHp, target, { moveId: beam.moveId, actionId: beam.actionId, id: beam.id }, beam.casterId, beam.contact.x, beam.contact.y, beam.angle,
           // One impact per beam (game feel: a held attack freezes once): the first tick is the hit, the rest are follow-ups.
-          { hitIndex: beam.ticks, beam: true, ...(beam.ticks > 0 ? { final: false } : {}) });
+          { hitIndex: beam.ticks, beam: true, ...(beam.move.beamHits ? { final: beam.ticks + 1 === beam.tickLimit } : beam.ticks > 0 ? { final: false } : {}) });
         if (beam.knock) launch(target, beam.dirX, beam.dirY, beam.knock);
         beam.ticks++;
       }

@@ -309,6 +309,23 @@ export const PB_GROUND_MOVE_IDS = Object.freeze([
 ]);
 
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-035': Object.freeze({ type:'BOLT', windup:0.36, speed:980, range:640, noHoming:true, knockback:50,
+    pierce:1, selfAfterHit:Object.freeze({def:-1}) }),
+  'pb-036': Object.freeze({ type:'NOVA', windup:0.77, damage:0, buffHpShare:1/3,
+    selfBuff:Object.freeze({atk:1,def:1,spd:1,specialAttack:1,specialDefense:1}) }),
+  'pb-060': Object.freeze({ type:'ZONE', windup:0.55, delay:0.54, range:660, radius:110, effect:'NONE',
+    zoneHits:7, hitDelays:Object.freeze([0,0.19,0.39,0.62,0.85,1.09,1.42]),
+    hitShares:Object.freeze([0.09,0.09,0.09,0.09,0.09,0.09,0.46]), selfAfterHit:Object.freeze({specialAttack:-2}) }),
+  'pb-061': Object.freeze({ type:'BOLT', windup:0.28, speed:1050, range:600, noHoming:true, knockback:0,
+    beamSeconds:0.99, beamTick:0.19, beamHits:3, beamKnock:0, paralyzeChance:0.30 }),
+  'pb-063': Object.freeze({ type:'NOVA', windup:1.03, damage:0, selfBuff:Object.freeze({atk:1,spd:1}) }),
+  'pb-064': Object.freeze({ type:'BOLT', windup:0.30, speed:620, range:660, noHoming:true, knockback:28,
+    burstShots:Object.freeze({count:2,dt:0.35,marks:true,fanLanes:Object.freeze([-72,48])}) }),
+  'pb-066': Object.freeze({ type:'BOLT', windup:0.35, speed:720, range:640, noHoming:true, knockback:95, flinchChance:0.20 }),
+  'pb-306': Object.freeze({ type:'LUNGE', windup:0.30, speed:960, distance:460, width:57,
+    singleDash:true, passThrough:true, pinTarget:true, lungeKnock:0, reboundSpeed:0, returnFlight:true }),
+  'pb-322': Object.freeze({ type:'LUNGE', windup:0.27, speed:680, distance:440, width:58,
+    singleDash:true, standOff:1.55, strikeDelay:0.11, lungeKnock:485, reboundSpeed:130 }),
   'pb-202': Object.freeze({ type:'BOLT', windup:0.20, speed:790, range:620, radius:8, knockback:14, noHoming:true,
     burstShots:Object.freeze({ count:15, marks:true, fanWidth:30, minInterval:0.016, dt:0.02,
       dts:Object.freeze([0.016,0.016,0.016,0.016,0.61, 0.016,0.016,0.016,0.016,0.61, 0.016,0.016,0.016,0.016]) }) }),

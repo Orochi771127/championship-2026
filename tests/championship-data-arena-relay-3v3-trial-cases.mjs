@@ -489,7 +489,8 @@ test("trial poses: reference action frames map onto each fighter's own clips; ch
   assert.deepEqual([relayAnimPlan("pb-113").windup, relayAnimPlan("pb-113").release], ["charge", "ranged"], "Charge > Shoot");
   assert.equal(relayAnimPlan("pb-114").release, "ranged", "RearUp > Shoot releases on the shot, the rear-up is the lead-in");
   assert.equal(relayAnimPlan("pb-144").release, "melee");
-  assert.equal(relayAnimPlan("pb-064").release, "melee", "a dash never plays a shooting pose");
+  assert.equal(relayAnimPlan("pb-306").release, "melee", "a dash never plays a shooting pose");
+  assert.equal(relayAnimPlan("pb-064").release, "ranged", "both darts launch from a ranged pose");
   assert.equal(relayAnimPlan("pb-016").release, "special", "a ground move without frames falls back to its type");
   const doc = (code) => JSON.parse(fs.readFileSync(new URL(`../assets/production/characters/chibi-pixel-20261123/${code}/animation.public-v1.json`, import.meta.url), "utf8"));
   const clip = (d, action) => d.clips.find((c) => c.mode === "arena" && c.action === action && c.direction === "R");
