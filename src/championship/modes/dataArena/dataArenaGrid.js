@@ -200,10 +200,12 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
    * Raise a temporary 1x1 destructible cover pillar / elemental shield wall.
    * Blocks movement, line-of-sight and projectiles until destroyed or its TTL expires.
    */
-  function spawnTemporaryProp({ col, row, width = 1, height = 1, basaltShelf = false, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, maxPerOwner = 2, events = null } = {}) {
+  function spawnTemporaryProp({ col, row, width = 1, height = 1, basaltShelf = false, material = "STONE", hp = 110, ttl = 12, weak = null, weakScale = 1.4, owner = null, element = null, overWater = false, maxPerOwner = 2, events = null } = {}) {
     if (!inBounds(col, row)) return null;
     const i = index(col, row);
-    if ((terrain[i] !== T.GROUND && terrain[i] !== T.STAGE) || propIndex[i] >= 0) return null;
+    // The island tide's coral walls rise out of the lagoon itself.
+    const standable = (k) => k === T.GROUND || k === T.STAGE || (overWater && (k === T.SHALLOW || k === T.WATER));
+    if (!standable(terrain[i]) || propIndex[i] >= 0) return null;
     const cells = [i];
     if (basaltShelf) {
       if (!inBounds(col + 1, row) || terrain[i + 1] !== T.GROUND || propIndex[i + 1] >= 0) return null;
@@ -214,7 +216,7 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
         if (c === col && r === row) continue;
         if (!inBounds(c, r)) return null;
         const ci = index(c, r);
-        if ((terrain[ci] !== T.GROUND && terrain[ci] !== T.STAGE) || propIndex[ci] >= 0) return null;
+        if (!standable(terrain[ci]) || propIndex[ci] >= 0) return null;
         cells.push(ci);
       }
     }
@@ -281,7 +283,17 @@ export function createDataArenaGrid({ map = DATA_ARENA_MAP, rules = DATA_ARENA_G
   }
   /** Set the terrain of many cells at once (the island tide). Navigation rebuilds once. */
   function setTerrainCells(cells, kind) {
-    for (const i of cells) if (i >= 0 && i < count && propIndex[i] < 0) terrain[i] = kind;
+    for (const i of cells) {
+      if (i < 0 || i >= count) continue;
+      // A standing prop keeps its cell; what it leaves behind when it goes changes instead.
+      if (propIndex[i] >= 0) { const prop = props[propIndex[i]]; if (!prop.destroyed && prop.under) prop.under.set(i, kind); continue; }
+      // Water that drains away takes its floes and its charge with it.
+      if (kind !== T.WATER && terrain[i] === T.WATER) {
+        if (ice[i] > 0 && !naturalIce[i]) { ice[i] = 0; iceWarned[i] = 0; iceCount--; }
+        if (charge[i] > 0) { charge[i] = 0; chargeTeam[i] = -1; chargedCount--; }
+      }
+      terrain[i] = kind;
+    }
     navRevision++;
   }
   function setHopCells(cells, on) {

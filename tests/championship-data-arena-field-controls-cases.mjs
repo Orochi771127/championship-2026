@@ -415,10 +415,14 @@ test('lava publishes both footprints, skips occupied ground and restores collisi
   assert.ok(prop.destroyed && ray(prop.col)===82);
   assert.equal(grid.surfaceAt(east.x-16,east.y),'GROUND');
   for (const field of RELAY_MAP_IDS.filter(f=>f!=='field_bm03_01')) {
-    // The island field only marks its tide on (Owner 2026-12-08); its authored terrain is the same.
+    // The island field only marks its tide on (Owner 2026-12-08) and starts both sides and the tide pools on its
+    // daises (tested with the tide); its authored terrain is the same.
     const on=relayBattleMap(field,false,true,true), off=relayBattleMap(field,false,true,false);
     assert.equal(on.tidePilot, field==='field_bm04_01');
-    assert.deepEqual({...on,tidePilot:false},off);
+    const placed=['playerSpawn','mateSpawn','rivalSpawn','bossSpawn','arenaZones'];
+    const terrain=m=>Object.fromEntries(Object.entries(m).filter(([k])=>k!=='tidePilot'&&(!on.tidePilot||!placed.includes(k))));
+    assert.deepEqual(terrain(on),terrain(off));
+    if (!on.tidePilot) assert.deepEqual(on,off);
   }
 });
 

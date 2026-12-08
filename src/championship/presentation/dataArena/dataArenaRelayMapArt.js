@@ -2,6 +2,7 @@ import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {loadPublicMetadata} from '../publicMetadata.js';
 import {loadRuntimeMapArtField} from '../runtimeMapArtBundle.js';
 import {withBattleFieldAmbient} from '../battleFieldAmbient.js';
+import {loadRelayTideArt} from './dataArenaRelayTideView.js';
 
 export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,renderer}) {
   const scope=createPixiAssetScope(PIXI,href,{signal});
@@ -17,10 +18,13 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
     art=await withBattleFieldAmbient({PIXI:scope,art:{...art,field:{...art.field,ambient}},quality,renderer});
   } }
   catch(error) { await art.dispose();throw error; }
+  // The island tide pilot's own pieces (RELAY_FIELD_TIDE_20261208): without them the tide still plays, undrawn.
+  let tide=null;
+  if(map.tidePilot)try{tide=await loadRelayTideArt({PIXI,scope});}catch(error){if(signal?.aborted){await art.dispose();throw error;}console.warn('RELAY_TIDE_ART_FALLBACK',error);}
   let disposed=false;
-  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,fieldTexture,propArt:new Map(),
+  return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,fieldTexture,propArt:new Map(),tide,
     detach(){art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);},
-    async dispose(){if(disposed)return;disposed=true;art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);await art.dispose();}};
+    async dispose(){if(disposed)return;disposed=true;art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);await Promise.allSettled([art.dispose(),tide?.dispose()]);}};
 }
 
 export function mountRelayMapArt({environment,ground,objects,water}) {

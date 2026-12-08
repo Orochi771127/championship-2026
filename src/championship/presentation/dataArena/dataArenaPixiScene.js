@@ -21,6 +21,7 @@ import { DATA_ARENA_SEQUENCES } from "./dataArenaRoster.js";
 import { createDataArenaCharacterAction, sampleDataArenaRelayAction, dataArenaRelaySlotPlacement } from './dataArenaCharacterAction.js';
 import { mountDataArenaEnvironment, dataArenaEnvironmentFloorOffset } from "./dataArenaEnvironment.js";
 import { mountDataArenaInteractionView } from "./dataArenaInteractionView.js";
+import { mountRelayTideView } from "./dataArenaRelayTideView.js";
 
 import { createDataArenaRelayEffects } from './dataArenaRelayEffects.js';
 import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
@@ -299,6 +300,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   if (environment?.detach) rollback.push(() => environment.detach());
   const environmentView = environment ? mountDataArenaEnvironment({ PIXI, environment, ground: groundChunks, objects, water, bridge, suppressedPropIds:new Set(grid.props.map(p=>p.id)) }) : null;
   const interactionView=mountDataArenaInteractionView({PIXI,grid,art:interactionArt,objects,ground:groundChunks,useHarborPatches:Boolean(environment&&MAP.stage&&!environment.manifest.cleanGround),floorOffset,propArt:environment?.propArt});
+  // BM04 island tide (RELAY_FIELD_TIDE_20261208): the flood, the daises, coral walls, floes and charged water.
+  const tideView = MAP.tidePilot && environment?.tide && state.relay?.tide ? mountRelayTideView({ PIXI, art: environment.tide, sim, grid, world, anchor: water, objects, particles,
+    portrait: Boolean(MAP.portrait), reducedMotion, rich,
+    fx: { spawn, textures, trauma: (v) => camera.addTrauma(v), cue: (name, x) => sound?.cue?.(name, { pan: clamp((x / Math.max(1, worldWidth)) * 2 - 1, -0.6, 0.6) }) } }) : null;
+  if (tideView) rollback.push(() => tideView.dispose());
   // Speed reference for footwork and dashes: a line every four cells and edge
   // ticks every cell. The legacy harbor ground already bakes its own grid.
   if (!legacyGround) {
@@ -1571,7 +1577,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function syncCells() {
     for (let i = 0; i < grid.count; i++) {
       syncFireCell(i);
-      const frozen = grid.ice[i] > 0;
+      const frozen = grid.ice[i] > 0 && !tideView?.ownsIce;
       let ice = iceSprites.get(i);
       if (frozen && !ice) {
         ice = acquireCellSprite(textures.ice);
@@ -2162,6 +2168,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     for (const event of events) {
       if (deferToLanding(event)) continue;
+      if (tideView?.onEvent(event, elapsed)) continue;
       const confirmed = event.contact;
       const atlasContact = !purePixelFx && confirmed && atlas.ready(confirmed.moveId, 'contact');
       if (event.type === 'MOVE_CONTACT' && atlasContact) {
@@ -3072,7 +3079,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function drawTempPillars() {
     const activeIds = new Set();
     for (const prop of grid.props) {
-      if (!prop.temporary || prop.destroyed) continue;
+      if (!prop.temporary || prop.destroyed || tideView?.ownsProp(prop)) continue;
       activeIds.add(prop.id);
       let entry = tempPillarViews.get(prop.id);
       if (!entry) {
@@ -3435,6 +3442,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     environmentView?.update({ elapsed: ambientElapsed, reducedMotion, left, right, top, bottom, low: !rich, focus,reaction:crowd });
     interactionView.update({left,right,top,bottom,elapsed});
+    tideView?.update({ elapsed, dt });
     sigilSeen.clear();
     if (relayMode) drawArenaZones();
     if (bridgeLift >= 0) {
@@ -3498,9 +3506,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       : Math.hypot(player.vx, player.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
     // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
     const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
-    const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
+    const playerTide = tideView?.bodyLook(player, elapsed) ?? null;
+    const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : playerTide?.sink ?? 0;
     playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: player.x, y: riding ? mate.y - 2 : player.y, facing: player.facing, flash: player.hitFlash,
-      alpha: blink ? 0.35 : 1, lift: riding ? 44 : (player.airZ ?? 0), seq: playerSeq, sink });
+      alpha: blink ? 0.35 : 1, lift: riding ? 44 : (player.airZ ?? 0) + (playerTide?.lift ?? 0), seq: playerSeq, sink });
+    tideView?.afterBody('player', player, playerView, elapsed, playerView.container.y);
     relayDeployment(playerView, player);
     if (landscapeRelay) {
       placeVitals(vitals[0], playerView, player, viewport, realDt);
@@ -3562,13 +3572,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const seq = rival.hp <= 0 ? DATA_ARENA_SEQUENCES.DOWN : rival.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
         : relayWinner === 'rival' ? DATA_ARENA_SEQUENCES.WIN
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
-      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      const rivalTide = tideView && rival === state.rivals[0] ? tideView.bodyLook(rival, elapsed) : null;
+      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: (rival.airZ ?? 0) + (rivalTide?.lift ?? 0), seq, sink: rivalTide?.sink ?? 0 });
       relayDeployment(actorView, rival);
       if (landscapeRelay && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 ? 0xff9a9a : 0xffffff);
       if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
+      if (rivalTide) tideView.afterBody('rival', rival, actorView, elapsed, actorView.container.y);
     }
     for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.destroy(); rivalViews.delete(id); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
     if (!(state.mate.state === "ABSENT")) mateView.container.visible = true; else mateView.container.visible = false;
@@ -4323,7 +4335,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         moveAtlas: { ...atlas.diagnostics(),
           shotLayerConflicts: [...shotViews.values()].filter(v => v.atlasDrawn && (v.sprite.visible || v.glow.visible || v.kitDrawn)).length,
           warningLayerConflicts: state.zones.filter(z => warningOwners.get(z) && sigilSprites.has(z)).length },
-        fireCells: [...fireSprites.keys()], interactions:interactionView.diagnostics(),elementFx:elementFx?.getDiagnostics() ?? null,originalFx:originalFx?.getDiagnostics() ?? null,hitStop,effectsElapsed:elapsed, playerAnimation: playerView.diagnostics(),
+        fireCells: [...fireSprites.keys()], interactions:interactionView.diagnostics(),tide:tideView?.diagnostics() ?? null,elementFx:elementFx?.getDiagnostics() ?? null,originalFx:originalFx?.getDiagnostics() ?? null,hitStop,effectsElapsed:elapsed, playerAnimation: playerView.diagnostics(),
         rivalAnimations: [...rivalViews.values()].map(view => view.diagnostics()),
         particleAgeTotal:live.reduce((n,p)=>n+p.age,0),scorchSprites:[...decalSprites.values()].filter(d=>d.kind!=="wet").length,
         fireMotion:[...fireSprites].slice(0,8).map(([cell,s])=>({cell,x:s.scale.x,y:s.scale.y,frame:textures.flame.indexOf(s.texture)})),
@@ -4348,7 +4360,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // The effect owners bake their own textures (Texture.from(canvas) keeps each canvas and
       // its GPU texture in Pixi's global cache until destroyed): release them on every leave,
       // not only when construction rolls back, or each match leaves hundreds behind.
-      for (const release of [() => atlas.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
+      for (const release of [() => tideView?.dispose(), () => atlas.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
         try { release(); } catch (error) { console.error("DATA_ARENA_SCENE_CLEANUP_FAILED", error); }
       }
       destroyGradeAuras();

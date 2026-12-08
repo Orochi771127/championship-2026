@@ -1,0 +1,820 @@
+{
+ "schemaVersion": 2,
+ "assetId": "art:battle:original-opus:v1:bm04-tide-r1",
+ "fieldId": "field_bm04_01",
+ "rights": {
+  "status": "PROJECT_ORIGINAL",
+  "romDerivedPixels": false,
+  "authority": "Blender 5.2 kit render (scripts/battle-canvas/tide_bm04_blender.py) and the arena's own lagoon picture"
+ },
+ "sourceBlend": "assets/production/battle/bm04-tide-r1/tide-master.blend",
+ "pieces": {
+  "src": "assets/production/battle/bm04-tide-r1/pieces.webp",
+  "sha256": "e2a83d72b4f1f0c053e007d826be18bd50d393b3bfb6dab0b7e4e684ed937461",
+  "width": 2048,
+  "height": 1564,
+  "frames": {
+   "dais-C-rise-1": {
+    "x": 0,
+    "y": 0,
+    "w": 273,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-C-rise-2": {
+    "x": 275,
+    "y": 0,
+    "w": 275,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-C-rise-3": {
+    "x": 552,
+    "y": 0,
+    "w": 275,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-C-rise-4": {
+    "x": 829,
+    "y": 0,
+    "w": 275,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-C-rise-5": {
+    "x": 1106,
+    "y": 0,
+    "w": 275,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-C-shadow": {
+    "x": 1383,
+    "y": 0,
+    "w": 275,
+    "h": 279,
+    "worldX": 726,
+    "worldY": 549
+   },
+   "dais-H1-rise-2": {
+    "x": 1660,
+    "y": 0,
+    "w": 250,
+    "h": 245,
+    "worldX": 246,
+    "worldY": 485
+   },
+   "dais-H1-rise-3": {
+    "x": 0,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 246,
+    "worldY": 485
+   },
+   "dais-H1-rise-4": {
+    "x": 252,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 246,
+    "worldY": 485
+   },
+   "dais-H1-rise-5": {
+    "x": 504,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 246,
+    "worldY": 485
+   },
+   "dais-H1-shadow": {
+    "x": 756,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 246,
+    "worldY": 485
+   },
+   "dais-H2-rise-2": {
+    "x": 1008,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H2-rise-3": {
+    "x": 1260,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H2-rise-4": {
+    "x": 1512,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H2-rise-5": {
+    "x": 1764,
+    "y": 281,
+    "w": 250,
+    "h": 245,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H2-shadow": {
+    "x": 0,
+    "y": 528,
+    "w": 250,
+    "h": 245,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H1-rise-1": {
+    "x": 252,
+    "y": 528,
+    "w": 249,
+    "h": 244,
+    "worldX": 247,
+    "worldY": 486
+   },
+   "dais-H2-rise-1": {
+    "x": 503,
+    "y": 528,
+    "w": 249,
+    "h": 243,
+    "worldX": 1207,
+    "worldY": 615
+   },
+   "dais-C": {
+    "x": 754,
+    "y": 528,
+    "w": 208,
+    "h": 229,
+    "worldX": 729,
+    "worldY": 549
+   },
+   "dais-P1-rise-1": {
+    "x": 964,
+    "y": 528,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P1-rise-2": {
+    "x": 1190,
+    "y": 528,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P1-rise-3": {
+    "x": 1416,
+    "y": 528,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P1-rise-4": {
+    "x": 1642,
+    "y": 528,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P1-rise-5": {
+    "x": 0,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P1-shadow": {
+    "x": 226,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 502,
+    "worldY": 610
+   },
+   "dais-P2-rise-1": {
+    "x": 452,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-P2-rise-2": {
+    "x": 678,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-P2-rise-3": {
+    "x": 904,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-P2-rise-4": {
+    "x": 1130,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-P2-rise-5": {
+    "x": 1356,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-P2-shadow": {
+    "x": 1582,
+    "y": 775,
+    "w": 224,
+    "h": 223,
+    "worldX": 982,
+    "worldY": 514
+   },
+   "dais-H2": {
+    "x": 1808,
+    "y": 775,
+    "w": 208,
+    "h": 214,
+    "worldX": 1206,
+    "worldY": 613
+   },
+   "dais-H1": {
+    "x": 0,
+    "y": 1000,
+    "w": 207,
+    "h": 211,
+    "worldX": 250,
+    "worldY": 485
+   },
+   "dais-P2": {
+    "x": 209,
+    "y": 1000,
+    "w": 173,
+    "h": 190,
+    "worldX": 987,
+    "worldY": 514
+   },
+   "dais-P1": {
+    "x": 384,
+    "y": 1000,
+    "w": 177,
+    "h": 189,
+    "worldX": 505,
+    "worldY": 610
+   },
+   "dais-Q1-rise-3": {
+    "x": 563,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 598,
+    "worldY": 416
+   },
+   "dais-Q1-rise-4": {
+    "x": 747,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 598,
+    "worldY": 416
+   },
+   "dais-Q1-rise-5": {
+    "x": 931,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 598,
+    "worldY": 416
+   },
+   "dais-Q1-shadow": {
+    "x": 1115,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 598,
+    "worldY": 416
+   },
+   "dais-Q2-rise-1": {
+    "x": 1299,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q2-rise-2": {
+    "x": 1483,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q2-rise-3": {
+    "x": 1667,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q2-rise-4": {
+    "x": 1851,
+    "y": 1000,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q2-rise-5": {
+    "x": 0,
+    "y": 1213,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q2-shadow": {
+    "x": 184,
+    "y": 1213,
+    "w": 182,
+    "h": 182,
+    "worldX": 918,
+    "worldY": 736
+   },
+   "dais-Q1-rise-1": {
+    "x": 368,
+    "y": 1213,
+    "w": 181,
+    "h": 181,
+    "worldX": 598,
+    "worldY": 417
+   },
+   "dais-Q1-rise-2": {
+    "x": 551,
+    "y": 1213,
+    "w": 182,
+    "h": 181,
+    "worldX": 598,
+    "worldY": 417
+   },
+   "dais-Q1": {
+    "x": 735,
+    "y": 1213,
+    "w": 140,
+    "h": 151,
+    "worldX": 602,
+    "worldY": 416
+   },
+   "dais-Q2": {
+    "x": 877,
+    "y": 1213,
+    "w": 140,
+    "h": 149,
+    "worldX": 925,
+    "worldY": 736
+   },
+   "foam-back": {
+    "x": 1019,
+    "y": 1213,
+    "w": 324,
+    "h": 130,
+    "worldX": 0,
+    "worldY": 0,
+    "rx": 150,
+    "ry": 118,
+    "ringW": 324,
+    "ringH": 260
+   },
+   "foam-front": {
+    "x": 1345,
+    "y": 1213,
+    "w": 324,
+    "h": 130,
+    "worldX": 0,
+    "worldY": 130,
+    "rx": 150,
+    "ry": 118,
+    "ringW": 324,
+    "ringH": 260
+   },
+   "wall-0-rise-2": {
+    "x": 1671,
+    "y": 1213,
+    "w": 140,
+    "h": 118,
+    "worldX": 430,
+    "worldY": 300
+   },
+   "wall-0-rise-3": {
+    "x": 1813,
+    "y": 1213,
+    "w": 140,
+    "h": 118,
+    "worldX": 430,
+    "worldY": 300
+   },
+   "wall-0-rise-4": {
+    "x": 0,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 430,
+    "worldY": 300
+   },
+   "wall-0-rise-5": {
+    "x": 142,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 430,
+    "worldY": 300
+   },
+   "wall-1-rise-2": {
+    "x": 284,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 1134,
+    "worldY": 844
+   },
+   "wall-1-rise-3": {
+    "x": 426,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 1134,
+    "worldY": 844
+   },
+   "wall-1-rise-4": {
+    "x": 568,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 1134,
+    "worldY": 844
+   },
+   "wall-1-rise-5": {
+    "x": 710,
+    "y": 1397,
+    "w": 140,
+    "h": 118,
+    "worldX": 1134,
+    "worldY": 844
+   },
+   "wall-0-rise-1": {
+    "x": 852,
+    "y": 1397,
+    "w": 140,
+    "h": 117,
+    "worldX": 430,
+    "worldY": 301
+   },
+   "wall-1-rise-1": {
+    "x": 994,
+    "y": 1397,
+    "w": 140,
+    "h": 117,
+    "worldX": 1134,
+    "worldY": 845
+   },
+   "wall-1-intact": {
+    "x": 1136,
+    "y": 1397,
+    "w": 71,
+    "h": 89,
+    "worldX": 1149,
+    "worldY": 844
+   },
+   "wall-1-cracked": {
+    "x": 1209,
+    "y": 1397,
+    "w": 70,
+    "h": 88,
+    "worldX": 1151,
+    "worldY": 844
+   },
+   "wall-0-intact": {
+    "x": 1281,
+    "y": 1397,
+    "w": 72,
+    "h": 86,
+    "worldX": 442,
+    "worldY": 300
+   },
+   "wall-0-cracked": {
+    "x": 1355,
+    "y": 1397,
+    "w": 74,
+    "h": 85,
+    "worldX": 441,
+    "worldY": 300
+   },
+   "wall-0-shadow": {
+    "x": 1431,
+    "y": 1397,
+    "w": 132,
+    "h": 74,
+    "worldX": 440,
+    "worldY": 344
+   },
+   "wall-1-shadow": {
+    "x": 1565,
+    "y": 1397,
+    "w": 132,
+    "h": 74,
+    "worldX": 1144,
+    "worldY": 888
+   },
+   "floe-1-slab": {
+    "x": 1699,
+    "y": 1397,
+    "w": 48,
+    "h": 48,
+    "worldX": 126,
+    "worldY": 48,
+    "offsetX": -24,
+    "offsetY": -22
+   },
+   "floe-2-slab": {
+    "x": 1749,
+    "y": 1397,
+    "w": 46,
+    "h": 48,
+    "worldX": 198,
+    "worldY": 48,
+    "offsetX": -22,
+    "offsetY": -22
+   },
+   "floe-4-slab": {
+    "x": 1797,
+    "y": 1397,
+    "w": 48,
+    "h": 48,
+    "worldX": 337,
+    "worldY": 48,
+    "offsetX": -23,
+    "offsetY": -22
+   },
+   "floe-6-slab": {
+    "x": 1847,
+    "y": 1397,
+    "w": 46,
+    "h": 47,
+    "worldX": 476,
+    "worldY": 49,
+    "offsetX": -24,
+    "offsetY": -21
+   },
+   "floe-3-slab": {
+    "x": 1895,
+    "y": 1397,
+    "w": 51,
+    "h": 46,
+    "worldX": 264,
+    "worldY": 48,
+    "offsetX": -26,
+    "offsetY": -22
+   },
+   "floe-5-slab": {
+    "x": 1948,
+    "y": 1397,
+    "w": 48,
+    "h": 46,
+    "worldX": 405,
+    "worldY": 47,
+    "offsetX": -25,
+    "offsetY": -23
+   },
+   "wall-0-rubble": {
+    "x": 0,
+    "y": 1517,
+    "w": 80,
+    "h": 45,
+    "worldX": 439,
+    "worldY": 344
+   },
+   "floe-0-slab": {
+    "x": 82,
+    "y": 1517,
+    "w": 47,
+    "h": 44,
+    "worldX": 56,
+    "worldY": 49,
+    "offsetX": -24,
+    "offsetY": -21
+   },
+   "floe-7-slab": {
+    "x": 131,
+    "y": 1517,
+    "w": 48,
+    "h": 44,
+    "worldX": 546,
+    "worldY": 49,
+    "offsetX": -24,
+    "offsetY": -21
+   },
+   "wall-1-rubble": {
+    "x": 181,
+    "y": 1517,
+    "w": 75,
+    "h": 44,
+    "worldX": 1147,
+    "worldY": 889
+   },
+   "floe-4-top": {
+    "x": 258,
+    "y": 1517,
+    "w": 43,
+    "h": 43,
+    "worldX": 339,
+    "worldY": 49,
+    "offsetX": -21,
+    "offsetY": -21
+   },
+   "floe-1-top": {
+    "x": 303,
+    "y": 1517,
+    "w": 44,
+    "h": 42,
+    "worldX": 128,
+    "worldY": 49,
+    "offsetX": -22,
+    "offsetY": -21
+   },
+   "floe-6-top": {
+    "x": 349,
+    "y": 1517,
+    "w": 42,
+    "h": 42,
+    "worldX": 478,
+    "worldY": 50,
+    "offsetX": -22,
+    "offsetY": -20
+   },
+   "floe-2-top": {
+    "x": 393,
+    "y": 1517,
+    "w": 42,
+    "h": 41,
+    "worldX": 200,
+    "worldY": 50,
+    "offsetX": -20,
+    "offsetY": -20
+   },
+   "floe-3-top": {
+    "x": 437,
+    "y": 1517,
+    "w": 46,
+    "h": 41,
+    "worldX": 267,
+    "worldY": 49,
+    "offsetX": -23,
+    "offsetY": -21
+   },
+   "floe-5-top": {
+    "x": 485,
+    "y": 1517,
+    "w": 43,
+    "h": 41,
+    "worldX": 408,
+    "worldY": 48,
+    "offsetX": -22,
+    "offsetY": -22
+   },
+   "floe-0-top": {
+    "x": 530,
+    "y": 1517,
+    "w": 43,
+    "h": 38,
+    "worldX": 58,
+    "worldY": 50,
+    "offsetX": -22,
+    "offsetY": -20
+   },
+   "floe-7-top": {
+    "x": 575,
+    "y": 1517,
+    "w": 44,
+    "h": 38,
+    "worldX": 548,
+    "worldY": 51,
+    "offsetX": -22,
+    "offsetY": -19
+   }
+  }
+ },
+ "flood": {
+  "src": "assets/production/battle/bm04-tide-r1/flood.webp",
+  "sha256": "ad858d7b177c4777e0b67079b556d8c2954feb04445c832c44de983d429e580f",
+  "scale": 2
+ },
+ "waves": {
+  "src": "assets/production/battle/bm04-tide-r1/waves.webp",
+  "sha256": "b0c28608a25f0193fce2e1b8fb5dc8cf38094d51ac631947a329078e467eec37",
+  "tile": 256
+ },
+ "riseFrames": 6,
+ "daises": {
+  "H1": {
+   "x": 352,
+   "y": 576,
+   "r": 94,
+   "rise": 0.5,
+   "face": 19.701167210421065
+  },
+  "P1": {
+   "x": 592.0,
+   "y": 688.0,
+   "r": 78.0,
+   "rise": 0.6,
+   "face": 23.64140065250528
+  },
+  "Q1": {
+   "x": 672,
+   "y": 480,
+   "r": 62,
+   "rise": 0.45,
+   "face": 17.73105048937896
+  },
+  "C": {
+   "x": 832,
+   "y": 640,
+   "r": 94,
+   "rise": 0.95,
+   "face": 37.43221769980002
+  },
+  "Q2": {
+   "x": 992,
+   "y": 800,
+   "r": 62,
+   "rise": 0.45,
+   "face": 17.73105048937896
+  },
+  "P2": {
+   "x": 1072.0,
+   "y": 592.0,
+   "r": 78.0,
+   "rise": 0.6,
+   "face": 23.64140065250528
+  },
+  "H2": {
+   "x": 1312,
+   "y": 704,
+   "r": 94,
+   "rise": 0.5,
+   "face": 19.701167210421065
+  }
+ },
+ "walls": [
+  {
+   "x0": 448,
+   "y0": 352,
+   "x1": 512,
+   "y1": 384
+  },
+  {
+   "x0": 1152,
+   "y0": 896,
+   "x1": 1216,
+   "y1": 928
+  }
+ ],
+ "floes": {
+  "count": 8,
+  "whole": 6
+ },
+ "note": "A dais's walkable top shows on its own cells; its faces hang below them to the water. dais-<id>-rise-<j> is the dais j/riseFrames of the way out of the water. Floe tiles are drawn at a cell centre plus offset: every slab, then every top."
+}

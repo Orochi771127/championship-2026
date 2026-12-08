@@ -24,7 +24,8 @@ const MIN_GAP = Object.freeze({
   capture: 0.3, shatter: 0.12, combo: 0.12, igniteBoom: 0.14,
   freezeSnap: 0.12, shockArc: 0.12, sleep: 0.2, poison: 0.18,
   paralyze: 0.14, refused: 0.14, ultimate: 0.2, support: 0.12,
-  skillCard: 0.1, heal: 0.14, windup: 0.12
+  skillCard: 0.1, heal: 0.14, windup: 0.12,
+  tideRumble: 0.8, tideFlood: 0.8, tideEbb: 0.8, tideHop: 0.1, tideLand: 0.1, tideSink: 0.2, tidePull: 0.2, tideZap: 0.12, tideThaw: 0.15
 });
 
 const DROP_RATIOS = Object.freeze([1, 1.122, 1.26, 1.498, 1.682, 2.0]);
@@ -804,6 +805,41 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     CUES[`haloRing${k}`] = (g, t, d, p) => Math.max(
       fmTone(g, { f0: hz * 2, f1: hz * 2, modRatio: 3.0, modIndex: 160, endModIndex: 8, at: t, a: 0.002, h: 0.02, r: 0.22, peak: 0.09 * d, pan: p }),
       tone(g, { type: "sine", f0: hz, f1: hz, at: t, a: 0.002, h: 0.03, r: 0.26, peak: 0.08 * d, pan: p }));
+  });
+  // BM04 island tide (RELAY_FIELD_TIDE_20261208): the daises grind up out of the lagoon, the flood rolls in and drains,
+  // a walker jumps, lands, sinks and is spouted back, thunder buzzes through the water, fire hisses a floe away.
+  Object.assign(CUES, {
+    tideRumble: (g, t, d, p) => Math.max(
+      noise(g, { bank: "brown", at: t, a: 0.08, h: 0.5, r: 0.5, peak: 0.22 * d, type: "lowpass", f0: 320, f1: 150, pan: p }),
+      tone(g, { type: "sine", f0: 54, f1: 40, at: t, a: 0.05, h: 0.6, r: 0.4, peak: 0.16 * d, pan: p }),
+      elementAccent(g, t + 0.15, "WATER", 0.5 * d, 0.8, p)),
+    tideFlood: (g, t, d, p) => Math.max(
+      noise(g, { bank: "pink", at: t, a: 0.25, h: 0.4, r: 0.7, peak: 0.26 * d, type: "bandpass", f0: 220, f1: 1400, q: 0.8, pan: p }),
+      noise(g, { bank: "brown", at: t, a: 0.1, h: 0.5, r: 0.6, peak: 0.18 * d, type: "lowpass", f0: 520, pan: p }),
+      elementAccent(g, t + 0.5, "WATER", 0.8 * d, 0.85, p)),
+    tideEbb: (g, t, d, p) => Math.max(
+      noise(g, { bank: "pink", at: t, a: 0.05, h: 0.35, r: 0.55, peak: 0.18 * d, type: "bandpass", f0: 1200, f1: 260, q: 0.9, pan: p }),
+      tone(g, { type: "sine", f0: 340, f1: 180, at: t + 0.2, a: 0.01, h: 0.05, r: 0.12, peak: 0.06 * d, pan: p }),
+      tone(g, { type: "sine", f0: 300, f1: 160, at: t + 0.42, a: 0.01, h: 0.05, r: 0.12, peak: 0.05 * d, pan: p })),
+    tideHop: (g, t, d, p) => Math.max(
+      noise(g, { bank: "pink", at: t, a: 0.01, h: 0.04, r: 0.1, peak: 0.14 * d, type: "bandpass", f0: 500, f1: 1800, q: 1.2, pan: p }),
+      elementAccent(g, t, "WATER", 0.45 * d, 1.1, p)),
+    tideLand: (g, t, d, p) => Math.max(
+      subPunch(g, { at: t, f0: 150, f1: 60, duration: 0.08, peak: 0.18 * d, click: 0.1 * d, pan: p }),
+      noise(g, { bank: "brown", at: t, a: 0.002, h: 0.02, r: 0.08, peak: 0.1 * d, type: "lowpass", f0: 900, pan: p })),
+    tideSink: (g, t, d, p) => {
+      let end = elementAccent(g, t, "WATER", 1.1 * d, 0.7, p);
+      for (let i = 0; i < 4; i++) end = Math.max(end, tone(g, { type: "sine", f0: 300 + i * 40, f1: 520 + i * 60, at: t + 0.12 + i * 0.07, a: 0.004, h: 0.01, r: 0.05, peak: 0.07 * d, pan: p }));
+      return end;
+    },
+    tidePull: (g, t, d, p) => Math.max(
+      noise(g, { bank: "pink", at: t, a: 0.05, h: 0.2, r: 0.25, peak: 0.2 * d, type: "bandpass", f0: 300, f1: 2400, q: 1.0, pan: p }),
+      tone(g, { type: "sine", f0: 220, f1: 660, at: t, a: 0.02, h: 0.15, r: 0.2, peak: 0.06 * d, pan: p }),
+      elementAccent(g, t + 0.4, "WATER", 0.6 * d, 1.0, p)),
+    tideZap: (g, t, d, p) => Math.max(
+      noise(g, { bank: "crackle", at: t, a: 0.001, h: 0.05, r: 0.12, peak: 0.18 * d, type: "highpass", f0: 2600, pan: p }),
+      fmTone(g, { carrierType: "square", f0: 120, f1: 110, modRatio: 1.5, modIndex: 300, endModIndex: 60, at: t, a: 0.002, h: 0.08, r: 0.1, peak: 0.09 * d, filter: { type: "bandpass", f0: 1800, q: 2 }, pan: p })),
+    tideThaw: (g, t, d, p) => noise(g, { bank: "white", at: t, a: 0.02, h: 0.2, r: 0.35, peak: 0.12 * d, type: "highpass", f0: 3500, pan: p })
   });
   CUES.haloPillar = (g, t, d, p) => Math.max(
     noise(g, { bank: "pink", at: t, a: 0.03, h: 0.12, r: 0.3, peak: 0.18 * d, type: "bandpass", f0: 420, f1: 3600, q: 1.1, pan: p }),
