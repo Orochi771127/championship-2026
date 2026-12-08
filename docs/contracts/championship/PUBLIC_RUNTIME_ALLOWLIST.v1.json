@@ -135120,222 +135120,6 @@
       "sha256": "af93bb3e4c40508a6fe80fc7ffd6e2b97c99a81d999f70d0ac5b853f42e1075b"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0200.wav",
-      "sha256": "8adb04df457c0757b542339d6ee45e2d08408f18600859cb45cfc370fb8a3699"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0201.wav",
-      "sha256": "85d82671361a339cfd816a5f7c4874671a14b7416e2bd2912ab2c9a31c19c382"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0202.wav",
-      "sha256": "68e77d01502be0274d14b9460a37c512e9b0e1573c4c03ca516f554998742648"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0203.wav",
-      "sha256": "50955ba515540975fdce342eb70303bea4acbab0978806566942a32be61b2d5e"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0204.wav",
-      "sha256": "49dde7a4409737ce300d0873c08edf1d4f693a7fac1d056c18f391b44e6043a5"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0205.wav",
-      "sha256": "77f5de13f1070c47d081d97289416c203526d26a9457a641e931272d51e7a5d3"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0206.wav",
-      "sha256": "143dc2391f66bc266f506679bdc236aec535cd77c51276374b2a033fcb181ef5"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0207.wav",
-      "sha256": "a3d4138b953a7d4463a37ea3c638b72630dfde919cc1c42abb53b373ae91be64"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0208.wav",
-      "sha256": "1a792aa3b3c0fe8725238987db37dead7ef49d71ba90af5d180756c67a3ed129"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0209.wav",
-      "sha256": "7cb6ebf4776951653e2d302fdf183e6be114140241178d453321924cebf73e3a"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020a.wav",
-      "sha256": "6ba6fe9c454f31c9cead54350beab1ce353e0382f667ddbe643c56e4da6f2cc3"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020b.wav",
-      "sha256": "169e0393cb18ff662c23459080f1b4ce76144fac390a2468f645645370a271e7"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020c.wav",
-      "sha256": "745fea33f6ff4257b3e4291bbbd06bc3bb0e22d4a83e6a32739b66d38e05f601"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020d.wav",
-      "sha256": "140459029ef254959fe3b2e944cdb3c0293078d5ac0ab8ef68c5ec3eb9b16d51"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020e.wav",
-      "sha256": "c17403b8a09fdef118b2ea6068fe3db75a32f0f9b5f83e35653a197121a58072"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/020f.wav",
-      "sha256": "f68c8a6246e446301b72bf5c8977e4931e018382c1c16fd200b809d14715777e"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0210.wav",
-      "sha256": "fa4a78cb5d764a6fa00cc83d5859e71226bc1b9ac3993821aa18172b757f9f8b"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0211.wav",
-      "sha256": "920def020a81d39da24c3a8f477c728bc825c91cc9e3580ad08a19e59522dcc4"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0212.wav",
-      "sha256": "70f811118d5bc20b7e7b97e9513f778182b0e47a69175ffe9b83074ba0d9f8f3"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0213.wav",
-      "sha256": "92b77e8c44ff9450c5edf7788330264adffcc92522a1ee1ea2085d0fbf8d2c16"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0214.wav",
-      "sha256": "08a0de75ea5a4224af99133be34882800af84384872a5deec1e193ed2eed6f6c"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0215.wav",
-      "sha256": "c8c840488231a5ba82746d0d2d8b28fb9fb93c0cdaac43ef82196864ad13ab2d"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0216.wav",
-      "sha256": "97cc6e247279e2cf97a623960ed63b6fdab9ddf3ea39398a39e898c6b0487f8e"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0217.wav",
-      "sha256": "701a01c9538f3c00cb74402d64c43e4f4eaa8af53c9c34474a1f337a12f7e7fb"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0218.wav",
-      "sha256": "ed690172647b1886fd55774ac1f9f17d4dc2e68a38db0b5dbace8ffa5567600b"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/0219.wav",
-      "sha256": "21587fb16ca057faaeeea308c011baa44180ad8a92515b9ed3fd1861b83a238e"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/021a.wav",
-      "sha256": "9f441af4da8ca117707763d65e4c71fefb1f68dcb6a83f058224971ce3e19265"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff01.wav",
-      "sha256": "f29296532695d8773aa96b90a2866f128b75df859e4a13aa93319abdba728599"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff02.wav",
-      "sha256": "41d8fa7ac46d783cbdfa4397adb1033237553e4ca7e47ad12d83e2486c5eeb4f"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff03.wav",
-      "sha256": "8ccc4928607e29419bead62ef34aaa0e24603a1e15e75bf5bbd1086488eec0e8"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff04.wav",
-      "sha256": "8b769d68966fd1c94afb778b9e57ef6a9e651a5b3832ca899e259f887120889a"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff05.wav",
-      "sha256": "6c62c98d8120b9f75d9b972d0b87cc4a04898fb3125d74de2623ffc886d01b20"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff06.wav",
-      "sha256": "4606fd03ea2afe101db6a0690dbb4368ec660a05a1e0ee1a5ac62e586144d43f"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff07.wav",
-      "sha256": "8be61c0af78ed955b3286f7f3f0fe7c7046e0f5777abe4fe055dcfc1febe8b70"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff08.wav",
-      "sha256": "706f0e6ee0bcdbbb9c62a3cd67ebbcb9ef35c0503b01798f06b563b20acb1d6b"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff09.wav",
-      "sha256": "f8210c652163256e73961140516ea7c498d2cf810df91aa0b26306184bf3864c"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0a.wav",
-      "sha256": "0d179d1f7925ed21fd13b0f49557922dea26b3a5d980abc53812516c87287aa0"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0b.wav",
-      "sha256": "81db439f957c2d7b7e5bca261939f486b6b3ef7a4f132570a1eaff5cfadce682"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0c.wav",
-      "sha256": "5b85621725f3bb357e73256927786d7b10dcb45c271c9e30d23a3449444bb702"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0d.wav",
-      "sha256": "a01147f2a82160b215c2f65174c93570ad3611906d2b7fd6adb7437d68baac41"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0e.wav",
-      "sha256": "dec0fc91b19d3ed4d5dcafabee5e15a84185998dd18b16643c1356139ceca986"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff0f.wav",
-      "sha256": "1ca6ae5bab60256104b6663d3535cd79198b828c99cc655fb7e63a0ea73ad77c"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff10.wav",
-      "sha256": "5ed0301e23958cb8ca783ff40cfb490e3b47a31c7750f4a30fd0d572f8f2c410"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff11.wav",
-      "sha256": "3aa4220ab1d6486a381b33ec13219e9a68e9f5d613b33913d912c7547715568c"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff12.wav",
-      "sha256": "6520ea9343420a9f992c2b8b61a1035adcd086a777ff6afb4459467bd1ed7530"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff13.wav",
-      "sha256": "0126c1c3f6d018b3b5586b7efb8576df564710e86869fe404dd4c420b27f1b73"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff14.wav",
-      "sha256": "554ceed98b0809a4e9a874049cd9b8d085af2f59681c053cd6b549e099e14fd9"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff15.wav",
-      "sha256": "0ca91e5f0b262406ba7d14a746957e86c38244397e66ba4e80ca9af95b144610"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff16.wav",
-      "sha256": "115a76e3369ff91d73e328247bd46dcc4a91033f66188ece4d62631aa520b335"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff17.wav",
-      "sha256": "3d406d86ed90ef3078d212a79dea0fa340727cc122a8ee379e06bcb0d887ccde"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff18.wav",
-      "sha256": "59af82e959e545eb1f259bb562ee07eece525bd836b2eec16c7fe1b90e75dc00"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff19.wav",
-      "sha256": "64a26e3ed1ab9702ab5c0e7c1e37e004c153dad9dbe9afd8d9a9fa1ed8461e4a"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff1a.wav",
-      "sha256": "c8adc0686455cd03894a7a7c0f3c4dc3113a99efa4e946e88953c39f65dbbdae"
-    },
-    {
-      "path": "assets/production/internal-faithful-baseline/battle-audio-v1/ff1b.wav",
-      "sha256": "2438df6b8c363a6cde6530a8f028f5c0714ac81beb15cdd544d303cc9b0afe55"
-    },
-    {
       "path": "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
       "sha256": "d24cebb99d921eb5288aa654d1ae91d46e6f4a3e186cc69c7aef8443d635098b"
     },
@@ -136916,6 +136700,442 @@
       "sha256": "1d9789304d282eab9f11173237e6efffb85c9684ff005ae01391d93e40c05a5a"
     },
     {
+      "path": "assets/production/original-battle-sfx-r2/0200.wav",
+      "sha256": "05974f53db6ab4b33e81459d3b8db3152247cacb52096b7a34f1dd5b44782ec8"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0201.wav",
+      "sha256": "f26b3c511529243c87133654d639455c9b7148ec082a44889e4e46937e80fdca"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0202.wav",
+      "sha256": "056553c78ca3f75b959a4c71d1c4c0f57895b9619cb6676aa4a262ece3237ca2"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0203.wav",
+      "sha256": "7366cc0d107b1ed42ec074a9338698bf5f2e5c8ecaaafa783683b4b3fd241e1d"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0204.wav",
+      "sha256": "6d796944a47449bb0934237967a53659a65b0ea4e2a615fc4ddd5fd25b1b33d3"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0205.wav",
+      "sha256": "98b386fb2f80058963465dfe22c6b6300ed94ecf8bde65517ca6cd3abc734838"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0206.wav",
+      "sha256": "6627d6087ab455f59eac9aaf8d8a43134427230055f6efbfaa2b0785bf6993ec"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0207.wav",
+      "sha256": "e54cc1aebd6c5fcad36c561591bb7ec5562bd2c56f67fc5787eec63fa8ac106b"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0208.wav",
+      "sha256": "176eda48ac31de37e37bf2a3a4774cfb4699ba333ff74d361f0520c6d328467d"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0209.wav",
+      "sha256": "26a090f6d0baa78aad99450ca7ab18c745212ccaf81e54f80150b7ab53d58bc7"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020a.wav",
+      "sha256": "5d9d4db8100d31b7cf37dbc808ce8488c09234fa13c3281274adc7a380b83647"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020b.wav",
+      "sha256": "e5e34d2152d889267fc4d7d72a73830d5588490e12b399aaa2b648284ecb926e"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020c.wav",
+      "sha256": "0a0004e1ce291fdceee1694d5da55719e7c4083342a3ee05c4e792607c0a7567"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020d.wav",
+      "sha256": "e017fb07a4e69a73366388e12268e4647dc6f0d856c0b19f773fef39a8053121"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020e.wav",
+      "sha256": "81be4e57761844af0312ca74cc3bc56807f6e3b5419038b11d6391e9bc4a8e8d"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/020f.wav",
+      "sha256": "de78d5eea85235e30396d67d85a0f01d927d30a6ebe7b6aa06ae84f725b2a820"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0210.wav",
+      "sha256": "070c71a24aee793c41c0c24e5d60bfeb1e1a9dd3ba8fe88d5b2f7f60b359fce5"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0211.wav",
+      "sha256": "abc930b14c219668e446c0653e6b369cc806180b028c99e64ac75ad53b3a0675"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0212.wav",
+      "sha256": "f344b50ca290f18ee5685bdad46697692eaa1b7c52cc8839749a2ca5f5fed321"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0213.wav",
+      "sha256": "e5b3f499793bb278000eb91f065667ea8102cb611aa0941eabde162f8ed364cf"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0214.wav",
+      "sha256": "1b5a33807fcd433a249ad04d65477eb376136b9cf8a0743a0fd37294b4e324e8"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0215.wav",
+      "sha256": "dc4965cf866a1be3a4af394691bc9ccdbd5fd83c4d47b2382f47168e9e575685"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0216.wav",
+      "sha256": "4c2509f9d8a644d09e771a1a3f93d58f1158069cb686c326af867c3647b925dc"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0217.wav",
+      "sha256": "190d727fc491a744fc7d4bbe5f62f09d77c0f98d73a7295f17481f2768524700"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0218.wav",
+      "sha256": "58babe8347d13dacbef03d475d8f262ccf63c93fd57dce87c38b9b4eec368852"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/0219.wav",
+      "sha256": "1ff24dfa82c6c0bafd35389f4fb1980204cc421663fad941abcb828f79731c58"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/021a.wav",
+      "sha256": "f96a9e59288e54a154abd262f53b0bbbf939b0da7e997f5789f9ede6d9d27583"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff01.wav",
+      "sha256": "8c1f50413e9a423440a86b99446f64b293a71001bb4630c6e44e0768672162d7"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff02.wav",
+      "sha256": "ca9608c11d98fb1e5104da864af0e41f0c816250d56eadc25156fdf933130146"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff03.wav",
+      "sha256": "c139b8610145eda2d2b54c17acbd291114785e506b5826739a1a6a1cba6f85f5"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff04.wav",
+      "sha256": "61ab01f40a441df28af69b7552032785b92eaceaba9af8a97b9a54a024d334ac"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff05.wav",
+      "sha256": "7014ba28cc1f75108b1803c9baa10034a3323222dfe53167e272a4e3d4e67b21"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff06.wav",
+      "sha256": "9e263a47dd9916b9ee5e3d5a4e238494f0934ff8ae14d8c44bf92e459dcdb4c8"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff07.wav",
+      "sha256": "af212013ba80f3905ebebf4d4c66817be4c65cd337af75ba67f1d1cf840c3cf1"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff08.wav",
+      "sha256": "2808b384315bf3e527630372a1848d86d61c97d8025c72b7559e81550fb2a7b2"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff09.wav",
+      "sha256": "de9cf9ad81314d2b9d69385e09a8c65278c6f68dc242f661269a3945eccec37a"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0a.wav",
+      "sha256": "e4bf702307ad28778eff178567c45302791a9e59ddee0456f8c7cb8bf7cf5f28"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0b.wav",
+      "sha256": "9f4827c26f42ffcbf22a54b1345650e33fc704963f19c97803c79f1a38e34a64"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0c.wav",
+      "sha256": "cd58bf0f80a872100f05a4d4e5b5de01bde8d80462bf0bc142d38dcaf6a17265"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0d.wav",
+      "sha256": "7d9ca9e7492dd5fc59d381605d8a8715260c7a84547e4879632aefa613e5f3ae"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0e.wav",
+      "sha256": "d3901167160b284f52b60f201ab7d7fc1ba7313e30cd7427744cfa1fd09efad5"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff0f.wav",
+      "sha256": "b3793a889b41fabe6e1eaee37464a55551b490f2f8640a2f00ba1480b2eaa413"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff10.wav",
+      "sha256": "05b95ad1960661c71c8c98e319a6bc4fac2c7646556e1326c3237d2045a27c1b"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff11.wav",
+      "sha256": "d389a312dd26283575b59726c23997f87fed202f7c4f27cc79d6568185bc5268"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff12.wav",
+      "sha256": "e78956969e8a473cd49b2b2329c3871e94e933edc99fc793a3f08babaf8486fa"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff13.wav",
+      "sha256": "a70e6021f75d3f26696611c4fe0246f6c37f23ac9c7e1c4625749d8b77834dcf"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff14.wav",
+      "sha256": "d1c6a1509b2f4e63301ab9bc4b7910ad086d5a9a3e5cf354f16d884f838511b0"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff15.wav",
+      "sha256": "6cbe19f7cdf948f0facec3691dffce648feb56850a69e116e9abed0920e8c079"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff16.wav",
+      "sha256": "4a8e475d2f36f136d64997aaa3927d5f033f59e5e9fbf72e84101f1a6e2368e6"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff17.wav",
+      "sha256": "29da510d317f237a0fe35060d2699fb17253d6a06269d42f1b13f389383b69f7"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff18.wav",
+      "sha256": "776014118f2981e63f3d236237a264f4dca32b90f6820fef20f3eb8e5a23f998"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff19.wav",
+      "sha256": "d1710232d2217adcf45729b6fea87d88b593a12453fa6a7273fbe6d33355347e"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff1a.wav",
+      "sha256": "7cd9324a96404f5d5c3587ffbe7d1a22a2975dc54da4744d7bd6783315813f5a"
+    },
+    {
+      "path": "assets/production/original-battle-sfx-r2/ff1b.wav",
+      "sha256": "8e4b0f746bf320a4c9dc5cb7793497567e95302ee1316d5750743f53c49b4b14"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/act-beam_charge.wav",
+      "sha256": "1fa7069320482dd7497f7532531b1d2ac63af763953a59dece39abd72d4625a8"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/act-dash.wav",
+      "sha256": "7bf20973ae3900308341fb37415f9073c6711927831d19c12488a013c74ecf5e"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/act-guard_break.wav",
+      "sha256": "1361ec634954f198fe6c532122bb17b7b04c46400baa9d27eef7896e2ff8b098"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/act-heavy_slam.wav",
+      "sha256": "a0971afe6a998ea74ced67e619f19e90b69ce71d1544e64d31fba1e6342f4a73"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-earth.wav",
+      "sha256": "4784300c06528e93aeda388737685889baa4b9db4c835b7857f150a539520835"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-fire.wav",
+      "sha256": "6a37d6c3b841109ba0b65f99e7dc2be511abfa81e23d593f43fba72506d753b1"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-ice.wav",
+      "sha256": "f7bbc6cb0563e26bff78e255e22bad2e378976d3c84daad5fb1b5214ec421ae8"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-metal.wav",
+      "sha256": "568b328d9034845d37109c80c91b47e13423d1f09803417839fc30e8615fa27b"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-moon.wav",
+      "sha256": "61fe3350d2ed56cc15733ae8eda1d7b0408717a22ed61af0e21d17306a252b3a"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-sun.wav",
+      "sha256": "eab5260896d710fa9905565c7ec1e4b2ea48b61ba4cc0a09347828fe7f11fbbc"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-thunder.wav",
+      "sha256": "04502697c5cd6e57a5c257d0a47148eed2378bb55b5f93ae3fe5307486b029a4"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-water.wav",
+      "sha256": "ef5922d737f17d063dc74ae69b9ca6d4db0ecefa76c5cd301ea175485f5762fe"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-wind.wav",
+      "sha256": "6b6b3dd885d326cb5c04d6aed70f052c62a6342d46e8e36d114c5affc48342ee"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/arena-elements/el-wood.wav",
+      "sha256": "c673f6f299c25f20c4a33e257b736d32334446d0401ee00f34da68fb7bc38864"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-capture.wav",
+      "sha256": "3a2e28301f73df750e6b8e9083b030cafb7de378ef92c786ec549af672f4e611"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cocoon.wav",
+      "sha256": "a742cba1702f6ddbcd6c3c2254e7da62a01d71c6b2a442e57c548427cd0a2b4d"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cutin.wav",
+      "sha256": "aeaf2efdd7b3d7beb7c879ed49100a6db0e36afbc216f2e2d9e9bb32a73acce2"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-evolve.wav",
+      "sha256": "69f120b03efcc1cba0b3adc7e0352429c9cbf9cda43fadb97c627ccf21cf7382"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-gate.wav",
+      "sha256": "1a8ea83c81377b25ff3f9416385328b97a57a4be2a7e7a0ad6aefe4e93dfc008"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-medal.wav",
+      "sha256": "668db8dd4036027a9bab92ec80134a5c39ad5d8f22fe9a9da61a8c850e067be4"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-morph.wav",
+      "sha256": "cbe6b06de09b354f1dc2f6ae55887eb3ccff6e6eaea8c6f69c13a11b484a3543"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-revert.wav",
+      "sha256": "6bc510d01cf3f9a0674273d8937fb8aba40e384fe12ab1c1189c5263d316162a"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-reward.wav",
+      "sha256": "16da6eccc6203d49f6409a697960370a3c6e80f1491d7e40d2d8ed43b15eb7f9"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-versus.wav",
+      "sha256": "2f023a15b08f649d362cf37879a14e4415cbef5ef7367235c778e260e69a3798"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-burst.wav",
+      "sha256": "2237f4e1eecc6d7729d224628fb56d5aeb338481e540d1c82c7e1322c4461fff"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-charge.wav",
+      "sha256": "95aa73e5e16f5340448f569ef46364a2526a0282adaabc598ae120ac123b0dfc"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-settle.wav",
+      "sha256": "25ec55f3ae90a716a92ce7aff66378791c47ed0a630cda542a29f7cd52d465d3"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-bond.wav",
+      "sha256": "29d763808cc7909347a61e69d533329c0a07d5576d0ac68ea8be2c557b29f7a4"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-choice.wav",
+      "sha256": "37d993b82564c62ff4c8d314c12cc66ac54ad28fb5c2adc03194494b234c7960"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-clear.wav",
+      "sha256": "7b8f10db40aef4c1a137786b21c04a470ea137d4eaf0798aee81e12e32ec14da"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-discover.wav",
+      "sha256": "ba6447f0c653dd42eec53828e4bb9c4ce054e1c06bece3be3e3e88af8c5d9a6b"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-step.wav",
+      "sha256": "3da49d680b9f496f36c90d4b8486b3ebe56d78a3a2da88fa728d6d2f590b8305"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-talk.wav",
+      "sha256": "68669ef0d3b95637061eefd3242245c30c5d19b65ef94f38ddb352cee92b47e9"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ceremony-story/story-warning.wav",
+      "sha256": "f3521f47dc2fa63b974a1cc17ba43c647f16cd46f42695ba18cab54c060fa695"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/close.wav",
+      "sha256": "7c634dbd60cd0ec3a3647c594c58cb7613e74a348d1968c2fc6de57478f483ce"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/damage.wav",
+      "sha256": "0f130516f5c1c460446268d25510f9de7a12c47481f5cefce5f7699368e2887c"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/denied.wav",
+      "sha256": "5029da060123263f34b9cb552b595154cfbd58d83bf19df956d73b918e6e4c5b"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-card.wav",
+      "sha256": "3d22053591d8f49e90a83f5e347dfd1487df1e85b997c5d9608dee926e95cea9"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-crack.wav",
+      "sha256": "afbdc977a24c697ee539f2790d966d287f3b5d10a8adceb0be1c122fb623fd54"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-crank.wav",
+      "sha256": "fd1e20cba8a617c192a8739dbe77fbbac3091ce9287f70a0ebe274fb4f994f90"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-drop.wav",
+      "sha256": "8f89017540bce3724efabf5bebc2308fed953a37a63fe22b8df36add89004a41"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-rattle.wav",
+      "sha256": "5e87dedde05b607c23c510a2ab0a807f1654288a8a52e9d2d2244ed4cb9f9e8d"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-slot.wav",
+      "sha256": "9c401796d1a6db1dce0f7c9ef53def014388e801034fafd30b6ff0473528911c"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-smelt.wav",
+      "sha256": "92e695274f295b90870369595fe41e6786a685cb4e05408b1c6f36c0d5c22f00"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-tumble.wav",
+      "sha256": "50b3b8e368ff719970999107edc6c420da2edce65723e4ede5b0217ed4478722"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/gacha-use.wav",
+      "sha256": "963532acf697a157564f54b30db93e05ba5525ebfac0b6c50c2d7e4358967c88"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/levelup.wav",
+      "sha256": "c90d46bb9fef18d42028bd0652a1e4ccdb32ae153fbe6568de658d18eed5fb3a"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/open.wav",
+      "sha256": "985a0c958d0978c25f1681ed0c3eadc928546f3368855c322e1351bd2700f9a9"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/purchase.wav",
+      "sha256": "2ea13d8d91f33277b85f6b7c8ad43b1c62b63f410444512d5c2a28c285d512b9"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/shutter.wav",
+      "sha256": "a0359c5390ed194e23d6bafa7987e1b7a766f32e165ce7c9a1558ce4d7658462"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/snap.wav",
+      "sha256": "3249cb246822cde758db23961e74f36251b59f1018ecb4370971f2a5468f45d7"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/sparkle.wav",
+      "sha256": "d6906a6b121db9b78494d424b1cb7391411cbeaa8cfc3b7d5e4850ac4ce583f5"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/tap.wav",
+      "sha256": "6676e044509d550ac4f5080ec4e42dd1c781b79ba3e06383c0d4742323dc4285"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/toggle.wav",
+      "sha256": "f9d5d08864db72535927ee437a873f3a55ae23faba69226304c59bf48b0cf3fd"
+    },
+    {
+      "path": "assets/production/original-game-sfx-r2/ui/unsnap.wav",
+      "sha256": "f1f2ca8f9f1c8efba3a60bbbbd1634b5dee426a1f931b40f6a1190de95f1191c"
+    },
+    {
       "path": "assets/production/original-music-r1/bgm_central_radiant_core.mp3",
       "sha256": "6b3b26ae4de16b520b70834c3eb0cb1146e0ee04b97559964fef717ecdf183af"
     },
@@ -137649,7 +137869,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "794ea67ec960263b533ac58d24c231784c0fcea52e3d0f480499e85af59cc37b"
+      "sha256": "ccbe087b7ded0c852d56c34240fa7e98bd55ff8ffb43fce72306d09b7aa68809"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -137713,7 +137933,7 @@
     },
     {
       "path": "assets/production/public-runtime/battle-audio.render.v1.json",
-      "sha256": "98d24b4c5f371aa29f3344fd33f050c7a46ba97f183a13c4c8dfff5e6b04fa3f",
+      "sha256": "b7978ef601f718d274766d57094ec3903eb72decb07f500e73eab3a4f1b6377e",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -157392,7 +157612,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "091bae686f384f077651b188d1be965d950339fa8fd371a781e0687fb1563a49"
+      "sha256": "0138a499be1861c6df6b7162caaf01e0993023cf524b423dd4d9f21e2bb3064a"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157817,11 +158037,11 @@
     },
     {
       "path": "src/championship/app/championshipScreenStack.js",
-      "sha256": "861d5723eb6bcbe8bf38b525cf67215c816f4ddfa418bb7f2693c4fa3750865c"
+      "sha256": "aacf8acda49c8aa300b7fe16919042eed165d30da99c060e63219444f9a82ecd"
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "6535a4e673151256bf3c8221ac67cf949dcb4544cc265b3b2cb8ae4c0b9adca1"
+      "sha256": "f3a8bcb322d562cceb4e61bb8b91d9150f67293226fbc4b53ff3397d13c5dea1"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157841,7 +158061,7 @@
     },
     {
       "path": "src/championship/app/championshipToolbar.js",
-      "sha256": "64cb3c332b2a0a9c69384b385f9a0d2de902362863b70dcbe70c2a6df52b77bd"
+      "sha256": "59b1869056f256419f0d100bb7f474365b41e2512576e34bfa7a8a2cb9e8f769"
     },
     {
       "path": "src/championship/app/codeClipboard.js",
@@ -157849,7 +158069,7 @@
     },
     {
       "path": "src/championship/app/cyberGacha.css",
-      "sha256": "61596deb62b3a228fc090c2a533993aced52545dbac70f7eceae8d88d880ae4e"
+      "sha256": "08d66ff5c1bfe9573a6cb2af9f2c846265969b610d7047786cc56483d00b6524"
     },
     {
       "path": "src/championship/app/cyberGachaIcons.js",
@@ -157865,19 +158085,15 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "4280d56b1023ee5e1bc75de9366dba62113e3263ce6d9131ed3e2da485fa5884"
+      "sha256": "33c937c3028dcc4497e1a38c81a3ac177b0d9442e66ae938b465dcfbaf7e90cb"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "85cd5d2bd33f55e13b15f826a6838d89afb66c3f0b8c20116dfde6f0166c863c"
+      "sha256": "9a84cd85dc9c87c833819a0f279347e7ba1d0ba322a869dcb1b1b387528d3b5d"
     },
     {
-      "path": "src/championship/app/daylightSkin.css",
-      "sha256": "db932dc0d371a6478f677b979315ad52b57213e67ae8bcd393ca12db8ba81702"
-    },
-    {
-      "path": "src/championship/app/digimonListScreen.js",
-      "sha256": "21020e9cccbdc371ddc5972a56cea431fa6421281ca8aaeaa49b1e5eefa05b0c"
+      "path": "src/championship/app/partnerListScreen.js",
+      "sha256": "e89c58aebd90395cc521d747fb18b4b4ca97b2853be0594551a93ce791abf6fb"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -157886,10 +158102,6 @@
     {
       "path": "src/championship/app/elementChartModal.js",
       "sha256": "a86ffc80405151346fd32858abbb1f3760a0545ba0a16778d7f281287d1b63ef"
-    },
-    {
-      "path": "src/championship/app/facilityBattleMobile.css",
-      "sha256": "19ff3ecd96ddaea470f0c962ae24084989b33ab56d2ba2fd26a6f5c07c93aaf6"
     },
     {
       "path": "src/championship/app/friendsDrawer.js",
@@ -157924,10 +158136,6 @@
       "sha256": "2aa51265ea212adfb67aca93cbab9b3fd80ad6ab8851b69e735a776b26b2c1a3"
     },
     {
-      "path": "src/championship/app/huntMobile.css",
-      "sha256": "65fb4472767c29109c2478a7ee5b6cf4c6f097521a5a81363b07e95f095b5c1a"
-    },
-    {
       "path": "src/championship/app/huntTacticalDock.js",
       "sha256": "f37753d1ef79e77027db7168c27ee02d4768e0e7b75479bc4d670fbdcbf493a5"
     },
@@ -157937,7 +158145,7 @@
     },
     {
       "path": "src/championship/app/interactiveTutorial.css",
-      "sha256": "213a6871cf9929d462a03706c50d101e9c21b5e59efcfca91d1cd9a8aeefe22f"
+      "sha256": "113e342075a8b8c08a466cb4abfe4336c9487130774a91b7ac86429480ae6f55"
     },
     {
       "path": "src/championship/app/interactiveTutorialBattleSteps.js",
@@ -157961,11 +158169,11 @@
     },
     {
       "path": "src/championship/app/intRh2Styles.css",
-      "sha256": "4fb474e58e6942bdbcc12582dafa5d6446015491f4e40b0ad4df8c4132e9330c"
+      "sha256": "ec1103c57703559068849417ee51d93ee11884a442a0231296ff39e04ff72377"
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "575d900931a309e7afa3319988d5f6f80ed4e765ddb878ea8acfa2667f0f19f7"
+      "sha256": "a9dc4a98d540b763d4b544ede2a275d55a6df1b75088c3d9c7dcbf96b511e098"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -157981,11 +158189,11 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "3a148db6354fa6b0177d9b63d74b008560a53a9a1c3501986144faa1857eea00"
+      "sha256": "3d67f8558bad57d72f03227a93df168a247bfe43b66b1298fde0b220dd5705bd"
     },
     {
       "path": "src/championship/app/medalCollection.css",
-      "sha256": "fc87a3577253043f70e23c99ba02eb40e0041e7b4e625aeb37c5c4d97389da9c"
+      "sha256": "57eea4159d48e256fbedc16f96eefb6c05dafdd55746ce5d2abe4128cfb67b3a"
     },
     {
       "path": "src/championship/app/medalCollection.js",
@@ -158020,12 +158228,8 @@
       "sha256": "319de66aad80771d44d4e0263f4cb8fced6c36abd2e2988cfa9e5884f48d7b3a"
     },
     {
-      "path": "src/championship/app/nativeUiSkin.css",
-      "sha256": "3a73754f077b41c727d85d78d0f7be9fc99fb54f0266c7c4e794b2fd2d323bba"
-    },
-    {
       "path": "src/championship/app/onboarding.css",
-      "sha256": "8c8150bf58f6f82d86983711b97c9736715a47c6be5bf440f85c07fbf7ae90a5"
+      "sha256": "7cb20c3c736c87d20d3d51e219cba877511516c2cc81417f6e64e52bdade879f"
     },
     {
       "path": "src/championship/app/onlineAccountPanel.js",
@@ -158045,7 +158249,7 @@
     },
     {
       "path": "src/championship/app/openingEggChoices.js",
-      "sha256": "2cf3bab8a2677a265a2eb2d61bd82ca72caf1f3a5af17149a571e9a524a55cfd"
+      "sha256": "d4dacdec5a9c0f72efd2e846ebf66d831ca9d461d5e1ec90e72b5bf4e288a42f"
     },
     {
       "path": "src/championship/app/openingFilm.js",
@@ -158073,7 +158277,7 @@
     },
     {
       "path": "src/championship/app/portraitFrame.js",
-      "sha256": "6f38b49327bb63154086c15272ac55f34f0ef0372ae8d2a0cb09954637b99cfe"
+      "sha256": "fa429c0931d765123159ecc7fd1c86ee7b3e45c8a1326e4d3a755cef8ee0748d"
     },
     {
       "path": "src/championship/app/qaUnlock.js",
@@ -158089,7 +158293,7 @@
     },
     {
       "path": "src/championship/app/raisingHomeP1RView.js",
-      "sha256": "df4d69bfd58b453f033d4bf22c0f3d2fc8d98f72d4f4d8051f16820f6084e39b"
+      "sha256": "7bd613000e133a60eae420a897ee9961ab0a920a6e6400c6bc4b1e935e0ee28f"
     },
     {
       "path": "src/championship/app/raisingPresentationSource.js",
@@ -158129,7 +158333,7 @@
     },
     {
       "path": "src/championship/app/runtimeRecoveryDiagnostics.js",
-      "sha256": "9ffd7b7ba061494b2b121f4977c1ae7e0442ec4293b54aa5f872a349ec911580"
+      "sha256": "a0b9f208429db6f578405746f328b2660b97022dea80b378467ab41ae7a09b53"
     },
     {
       "path": "src/championship/app/saveConflictArbiter.js",
@@ -158160,10 +158364,6 @@
       "sha256": "26e4cdc32724e64c7f65659433b7e1e5a4df4a74e68c8b586ad7453ab079d6a8"
     },
     {
-      "path": "src/championship/app/shopOriginalVideo.css",
-      "sha256": "4aede9a2a499a57c518b1bd1aa286337bcbf9be8d13e6465500e95a3eccd329f"
-    },
-    {
       "path": "src/championship/app/socialLinkDock.js",
       "sha256": "f0cce5ff849931cf78a1dcbca0fb7fa3c24d1ad8c837b08b7ffce0fb688fe149"
     },
@@ -158181,7 +158381,7 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "04924c7c937783da896a452277af807cddf7908def4348ce7174f79728337a44"
+      "sha256": "0ecb6db408bfae2cd72964b3b2eb7bf6813ee273c70d6f2c7fd4b7e4ccdc05e5"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
@@ -158194,10 +158394,6 @@
     {
       "path": "src/championship/app/titleParade.js",
       "sha256": "e76afcb804690d44330bdc343bb2dfff878bd69cf28cd04ffecbd58058fddeef"
-    },
-    {
-      "path": "src/championship/app/trainingLabels.css",
-      "sha256": "77892aed8b30bd5fdffec158f7fb41fea2baaf7e0035ad7219cc43b854a86711"
     },
     {
       "path": "src/championship/app/transientHint.js",
@@ -158213,15 +158409,15 @@
     },
     {
       "path": "src/championship/app/ui/arcadeFx.js",
-      "sha256": "741c811cd7f8f1e41274b30ab85dbece62ccc6c875c265db4a725d0e44954288"
+      "sha256": "ad3235aa1945c6b2529e1eef473efb3dbba315e904309253f87bcdf8ba7eef6c"
     },
     {
       "path": "src/championship/app/ui/arcadeMotion.css",
-      "sha256": "f3d16a949f9f75811eea0ceeab3112faa42ee516c09a5e4b270adafecd1e9a53"
+      "sha256": "777bd197a8b180f5dc5197387e9969439867ba9e497faee55faea2625b895acb"
     },
     {
       "path": "src/championship/app/ui/ceremony.css",
-      "sha256": "e1dc6e72b0b8aa1ee41c170d0f51d62970e1f8309485fa1218d48d181bd8c10f"
+      "sha256": "bb7f63898a83154eef59bb019106d0db10cf151bad72403377276c4d76cb54c8"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
@@ -158245,15 +158441,15 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "a5b8942d26f9d820fc863c8bc52ed14ac020e18bb49ac3ccaa99eff446c94a05"
+      "sha256": "ca6857b7dd9ef736c19940ffa3983046a69302eb3534755a49d396b0ed3b537e"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
-      "sha256": "e7cda6fb43f114540081d8cdf37df26fa9ebce3dd6465632a0cdbaf735472cc9"
+      "sha256": "e803d679468d29269554f69b196c6f51635b158516d826208b27f41963cdc963"
     },
     {
       "path": "src/championship/app/ui/layoutSets.css",
-      "sha256": "8f3b59082ff146cd96ce71718d14da1c97a04421fdfb53170b6cbf512c45e47f"
+      "sha256": "eb2c302ace798071f6eede21d460a0160839e0a64f7d2db2dacd25e6cc484886"
     },
     {
       "path": "src/championship/app/ui/loadingWalker.js",
@@ -158269,7 +158465,7 @@
     },
     {
       "path": "src/championship/app/ui/online.css",
-      "sha256": "3af280ab0455eee5f59eb9656b91a2a6bc0964d91073df63c6c8b3ad31e63c68"
+      "sha256": "a674749293a5919e9ee9d97be7c39c2a5dd6ee9459ecb65bc2039a269e4f5687"
     },
     {
       "path": "src/championship/app/ui/overLimitPress.js",
@@ -158277,23 +158473,23 @@
     },
     {
       "path": "src/championship/app/ui/screenLayout.css",
-      "sha256": "c1d363b103d42a8d024300af438e714a49a468e03c6b828fc4f7a15418630e00"
+      "sha256": "f46658f564daedaa44da222a5038239cf13d8767902cb9a6a7f150b06709d28e"
     },
     {
       "path": "src/championship/app/ui/settings.css",
-      "sha256": "a67a169f6593d6cf3678f17ffbef2090d4d575c73dbe3248a268e5818ce0d834"
+      "sha256": "4955a57be10e9e2547bfa79a44a76739dd3c903ede31b8fd4e349bf731ad7000"
     },
     {
       "path": "src/championship/app/ui/social.css",
-      "sha256": "65a8d367709ede4df47fc502b88ab660a641a56647e772441a04cf7fb4a518fd"
+      "sha256": "fa800d596f7925971d2b20605766594ed4ae14f22ee6e66d80b47143ffb75fda"
     },
     {
       "path": "src/championship/app/ui/storyTheater.css",
-      "sha256": "9d5b04f357f00274f8af4cf71842a9df88ed93989da13fb01c79df4fd2b16b44"
+      "sha256": "c370ccfacd7b98d1a3c5c081b0ce583dc32d60260afc27a196fbc99e37affca6"
     },
     {
       "path": "src/championship/app/ui/storyVn.css",
-      "sha256": "5c432a978597c2d210ed7f79ffb36e0a73fee8033359f0b3f2234554c61890ae"
+      "sha256": "ce978f9bd29d0b1c8c830a8846052dbea40440e3dbff4ef4055cf94cc778f35e"
     },
     {
       "path": "src/championship/app/ui/syncGainPanel.js",
@@ -158305,11 +158501,11 @@
     },
     {
       "path": "src/championship/app/ui/taxonomy.css",
-      "sha256": "abe0ceb381f3c393712d9fa828f4a4b6628028e8d0f56bf1260b5a534773e099"
+      "sha256": "87814b9698cab2a5acd33eef10862743ea5a2a2cb5524404eb04bc05205d6ca3"
     },
     {
       "path": "src/championship/app/ui/tokens.css",
-      "sha256": "ddad4c986eecc3dd3022b181a317be707ba9b373bfa504d658587d62da12499c"
+      "sha256": "faf18c09082db773582b858456bbac9eef7c8a45c95dd6668c7f92279f76b874"
     },
     {
       "path": "src/championship/app/uiDialog.js",
@@ -158325,7 +158521,7 @@
     },
     {
       "path": "src/championship/app/vs2Styles.css",
-      "sha256": "9fb5dfc8357b49867a09c2de2e474a3ca5b89dfe7f574bf0f5348e6666a90e07"
+      "sha256": "8f63f71ca5ee8c00ef1691860f0f474d1de596742c406d2673f7fa531903b1ec"
     },
     {
       "path": "src/championship/app/vs3Screens.js",
@@ -158341,7 +158537,7 @@
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "04b796725cfee87691236384810319285b08a3a3760bd23cf756f1ac9302c850"
+      "sha256": "756618f088e6bf2f22bcd0ca73ad82cd18264a5222b9b5d56d1a2613c832cd66"
     },
     {
       "path": "src/championship/app/waveRunField.js",
@@ -159049,7 +159245,7 @@
     },
     {
       "path": "src/championship/hunt/loadout/huntEquipmentCatalog.js",
-      "sha256": "4a51f9d1dc45656df1c4916cbd9707abe99f448e8e841786919a479b6cc2d1b2"
+      "sha256": "49f15e27b1ada03869d85612573941f22eb548690bebcb7026265d84030f777b"
     },
     {
       "path": "src/championship/hunt/loadout/huntInventory.js",
@@ -159165,7 +159361,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "50444edb67f9ceb0e31d0727665756ba04c4a5fed0fdebbccccb593ce2df4b94"
+      "sha256": "ab0d96897933aa830779620b712785cf86bb89e5b23c95d01fa698b5751752e9"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159305,7 +159501,7 @@
     },
     {
       "path": "src/championship/presentation/bm03GroundShadows.js",
-      "sha256": "8abbdd084f51c14b0e12bfdb74867c97584c50be71282e221615c93c27ea12ff"
+      "sha256": "af1c9a63007b89aa704ff6f53a494a9df1fc88876d770c7c51e54c0e297b330a"
     },
     {
       "path": "src/championship/presentation/cageGroundMap.js",
@@ -159321,7 +159517,7 @@
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
-      "sha256": "0b66f32ac4ca0523ec235a3c558948178d942037f1512d6899a09eaf2b5e0d2a"
+      "sha256": "44b36ad1070bf9d5d0f02344e9b08adb80606c0318fa5455da42d03fa1842458"
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
@@ -159357,7 +159553,7 @@
     },
     {
       "path": "src/championship/presentation/combatMoveAudioEngine.js",
-      "sha256": "ef9e530bf27e02d48cf409f4ecc78e7242567a838eeb9d640da8fc547b970a52"
+      "sha256": "7e25af69ac6a3a516283d3933599f41388b945f8ca86edab91aa8e8f8795d2d5"
     },
     {
       "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -159433,7 +159629,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayTideView.js",
-      "sha256": "9d44d7a1aee28ecc9a1f8c88bf09c11e47f3a51000eebf2dc6f9251f606572f9"
+      "sha256": "4794f9e8cd644d8863408a01b1a55fedfeed2f60bbab5ee1c606f68737ca74b3"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
@@ -159472,6 +159668,10 @@
       "sha256": "90b647adfa62808f8892e77fe84c84017cc9dd6441c98bb7f90a515ff4153122"
     },
     {
+      "path": "src/championship/presentation/gameSfxSampleBank.js",
+      "sha256": "2d6b4dcc87d7a921c6e3f62fd98617da2d3e418ddf2ba0a8a2ff0d8ad7189b49"
+    },
+    {
       "path": "src/championship/presentation/grounding/actorFootprint.js",
       "sha256": "26826ba6f24cc3f817ec5bbf5631277aa2f95aaff15015d0ccb9eef3485ae920"
     },
@@ -159493,7 +159693,7 @@
     },
     {
       "path": "src/championship/presentation/highlight/highlightAudio.js",
-      "sha256": "3e8b01aa8b56cf3b02073b3c66bd2ca2bbf716ba7f9a00efa73b2514fc75d183"
+      "sha256": "2ed942c2722d6e89dd0e38baba7753a73924e72710694e18fa9ad4aed2e74233"
     },
     {
       "path": "src/championship/presentation/highlight/highlightTimeline.js",
@@ -159641,7 +159841,7 @@
     },
     {
       "path": "src/championship/presentation/originalMusicCatalog.js",
-      "sha256": "1b42b49ca1b56dc6a81a7483630971df5e637e97864f157a78b4742afd24bd04"
+      "sha256": "43945181248ad8964026aa8ea748a5b266baa75d697233278eb0ae38518f6ec5"
     },
     {
       "path": "src/championship/presentation/originalRuntimeLocation.js",
@@ -159829,15 +160029,15 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnAudio.js",
-      "sha256": "031f94afbdfb2c41b7f69e56af9931031ca91aade761f5c7aa5902edd4849f3a"
+      "sha256": "7b67306e8fcb11057082d80eb213665b1b1f000f4a79f66d57dac5bfc7aade9a"
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "d4b4a83bf8413d1279ec7a9626227ee4e70a1a59f95e5b76822d09d1be710c41"
+      "sha256": "dc987327679bc5d3bb3ac2cd9ab22f07950052c8622179288fa606552397bd53"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
-      "sha256": "568bbb72da6b048a5d27b107e33057c8ba10daa3fe40c4a2136de26968331aff"
+      "sha256": "e3bada19f8d5e781c00d64de84a69dc6f51ccfd4c0c08b3a8845296d628bcf67"
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
@@ -159849,7 +160049,7 @@
     },
     {
       "path": "src/championship/presentation/systemBackgrounds.js",
-      "sha256": "5b34b475298ee2005e7fcc33911bf05701817295bd8e7bcad5be6d6ca6a511dc"
+      "sha256": "56eb1a5991024d221dec9adae10290bcbe42c4239ae26c34be781f70c8868cc3"
     },
     {
       "path": "src/championship/presentation/talentIconArt.js",
@@ -160453,19 +160653,19 @@
     },
     {
       "path": "src/championship/text/gameText.en.js",
-      "sha256": "67a546a58324d5a3d420d06323d9b2c800966338011263078fdec850333bbaba"
+      "sha256": "5f08b56a83d8ea6aa7f8a674e30c5e40c8dceab3d84f306c538026532d00b9af"
     },
     {
       "path": "src/championship/text/gameText.ja.js",
-      "sha256": "c869d52b11569ac1111145369e4e9d18877da1482689dc88ad26c25b39e64273"
+      "sha256": "ce97ac01c525052e98ae5e6299c6c18908b2a6c2de6b77f62c59def76ded2d7c"
     },
     {
       "path": "src/championship/text/gameText.th.js",
-      "sha256": "d1dddccede7460a100aad65fc2a90ccd146ecb2fe18c1a7e76f9e2b07e93646d"
+      "sha256": "4b13825764008758ef639e705e7a411e7ab2418a949d2d1a1e7760ff2c77f653"
     },
     {
       "path": "src/championship/text/gameText.vi.js",
-      "sha256": "dc3dc07c477ed27b609927fa7d4db4a93e5ab0a9be72fd08dab60629f8a7b2be"
+      "sha256": "7aa2a0671f43f69da558041c2adacc047ed314ae83689b5be73384b498bb3ae0"
     },
     {
       "path": "src/championship/text/growthStageTerms.js",
@@ -160605,7 +160805,7 @@
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "319d9d1886d5295a4680ad1fbb9042a9e114fda4f9ac6bf913558c8c916c20f0"
+      "sha256": "eb7d6fadcdea896a8a49e6904ae2b0669fccef8f5a2d1e7ff987fda4588628cb"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -160613,11 +160813,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "d1396b27cebe7407fd7b69f1c1a7c6086dc2a968a5be1caeee477110f2f3d42e"
+      "sha256": "72f356898f596f2627620d2b3a565c10ace007d20e6a7f1f1a3374760116e683"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "0c22e7526c6eee13d341f6f6f76fa809371859b4a788ce62c9ca5c520212f882"
+      "sha256": "450ad13360c2727c3199fc2fa85619d2767e13a6e4f4c2c7edac70a2e42898c3"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -160629,7 +160829,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "b3d5993e1ab444bea353e53cf1cc935efaa5bfcbe6fd008ec6c361fd63473317"
+      "sha256": "d681eaa4bbd847c10b9983583e40a496c55f87fe93a3008d7505ee50c42cc3d1"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
@@ -162684,7 +162884,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "51a00680e4512f0f9e06879f0eb42b8df16fafb893e1ca5ac1cfae11d4ba3bac"
+      "sha256": "3940db6a3fe6805f540c555e601ad9f43743fd37a01893713b9b321c6ac23d1f"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -165044,7 +165244,7 @@
     {
       "id": "art:public:battle-audio:v1",
       "src": "assets/production/public-runtime/battle-audio.render.v1.json",
-      "sha256": "98d24b4c5f371aa29f3344fd33f050c7a46ba97f183a13c4c8dfff5e6b04fa3f"
+      "sha256": "b7978ef601f718d274766d57094ec3903eb72decb07f500e73eab3a4f1b6377e"
     },
     {
       "id": "art:public:battle-effects:v1",

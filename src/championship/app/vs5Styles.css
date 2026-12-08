@@ -160,8 +160,6 @@
   padding: var(--sp-3) var(--sp-4) max(var(--sp-3), var(--safe-bottom));
   border-top: 1px solid var(--c-line-1);
   background: var(--c-surface-bar);
-  -webkit-backdrop-filter: var(--backdrop-glass);
-  backdrop-filter: var(--backdrop-glass);
 }
 .cm-vs5-footer > :only-child,
 .cm-vs5-footer > :first-child:nth-last-child(2):has(+ [hidden]) { grid-column: 1 / -1; justify-self: start; }
@@ -931,7 +929,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   border-radius: 2px; background: rgba(30, 58, 138, 0.35); overflow: hidden; pointer-events: none;
 }
 .cm-vs5-burst-gauge__fill { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3b82f6, #7dd3fc); }
-.cm-vs5-fighter[data-burst-ready="true"] .cm-vs5-burst-gauge__fill { background: #e0f2fe; animation: cm-vs5-burst-ready .6s ease-in-out infinite alternate; }
+.cm-vs5-fighter[data-burst-ready="true"] .cm-vs5-burst-gauge__fill { background: #e0f2fe; animation: cm-vs5-burst-ready .6s var(--ease-loop) infinite alternate; }
 .cm-vs5-fighter[data-burst="WRAP"], .cm-vs5-fighter[data-burst="BURST"] { box-shadow: 0 0 0 2px #7dd3fc, 0 0 14px rgba(125, 211, 252, .65); }
 .cm-vs5-fighter[data-burst="WEAK"] { filter: saturate(.55) brightness(.9); }
 .cm-vs5-burst-call {
@@ -957,7 +955,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; touch-action: manipulation;
   clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
   background: conic-gradient(var(--bloodline, #ffb52e) calc(var(--burst-left, 1) * 360deg), rgba(15, 23, 42, .85) 0);
-  animation: cm-vs5-burst-button .5s ease-in-out infinite alternate;
+  animation: cm-vs5-burst-button .5s var(--ease-loop) infinite alternate;
 }
 .cm-vs5-burst-button::before {
   content: ""; position: absolute; inset: 4px; clip-path: inherit;
@@ -967,7 +965,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   text-shadow: 0 1px 0 #7c2d12, 0 0 6px #fde68a; max-width: 44px; overflow-wrap: anywhere; }
 :is(:lang(zh), :lang(ja)) .cm-vs5-burst-button__label { max-width: 2.3em; font-size: calc(12px * var(--text-scale, 1)); }
 .cm-vs5-burst-button[hidden] { display: none; }
-.cm-vs5-fighter[data-burst-warn="true"] .cm-vs5-burst-gauge__fill { background: linear-gradient(90deg, #f43f5e, #fb923c); animation: cm-vs5-burst-ready .35s ease-in-out infinite alternate; }
+.cm-vs5-fighter[data-burst-warn="true"] .cm-vs5-burst-gauge__fill { background: linear-gradient(90deg, #f43f5e, #fb923c); animation: cm-vs5-burst-ready .35s var(--ease-loop) infinite alternate; }
 @keyframes cm-vs5-burst-button { from { filter: brightness(.9); transform: scale(1); } to { filter: brightness(1.15); transform: scale(1.06); } }
 /* Over-limit burst (AWAKENING_OVERDRIVE_20261109): holding the key heats it red over the hold time; a small plate
    under it names the long press; a badge counts the over-limit seconds down, then the exhaustion. */
@@ -996,7 +994,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
    Rows of partner, level pill and a gold-to-cyan EXP bar; a level-up adds the
    LEVEL UP badge, the real HP/TP percentage and any breakthrough cards. The
    bar animates transform only. */
-.cm-sync-panel { display: grid; gap: 10px; width: min(100%, 440px); margin: 6px auto 0; }
+.cm-sync-panel:where(:not([hidden])) { display: grid; gap: 10px; width: min(100%, 440px); margin: 6px auto 0; }
 .cm-sync-row {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start;
   padding: 10px 12px; border: 1px solid var(--c-line-2); border-radius: 14px;

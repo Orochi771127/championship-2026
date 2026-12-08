@@ -106,7 +106,7 @@ test('app enables responsive DOM menus by default with an explicit legacy rollba
  assert.match(source,/mountPortraitFrame\(\{[^}]*responsiveMenus:RESPONSIVE_LAYOUT_CANDIDATE/);
 });
 
-const desktopMenus=['BATTLE_SELECT','CHAMPIONSHIP','DIGIMON_LIST','SCHEDULE','TAMER_INFO','HELP','GATE_SELECT','HUNT_LOADOUT','HUNT_RESULT','MEDALS'];
+const desktopMenus=['BATTLE_SELECT','CHAMPIONSHIP','PARTNER_LIST','SCHEDULE','TAMER_INFO','HELP','GATE_SELECT','HUNT_LOADOUT','HUNT_RESULT','MEDALS'];
 test('desktop DOM menu allowlist is explicit, finite, visible, and desktop-bounded',()=>{
  for(const activeScreen of desktopMenus){
   for(const [width,height] of [[1024,420],[1366,480],[1366,768],[1920,1080],[1024,1366]]){

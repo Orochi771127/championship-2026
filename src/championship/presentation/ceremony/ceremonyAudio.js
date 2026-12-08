@@ -11,6 +11,8 @@
 // start, so a cue needs no timer of its own, and stop() fades all of them in
 // 15 ms (a skipped ceremony never leaves a chord ringing).
 
+import { playGameSfxSample, primeGameSfxGroup } from "../gameSfxSampleBank.js";
+
 const N = Object.freeze({
   C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77,
   C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093
@@ -122,7 +124,7 @@ export const CEREMONY_CUES = Object.freeze({
  * Play one cue through the bus output, or return null when it cannot.
  * @param {{context: AudioContext, destination: AudioNode}|null} output
  */
-export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES } = {}) {
+export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES, sampleGroup = null } = {}) {
   // `cues`: another table of the same shape (the story mode's cues, story/storyVnAudio.js).
   const voices = cues[name];
   const context = output?.context;
@@ -131,6 +133,21 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
     // A gesture unlocks the shared context; this cue is not worth queueing.
     void context.resume?.().catch?.(() => {});
     return null;
+  }
+  const group = sampleGroup ?? (cues === CEREMONY_CUES ? "ceremony" : null);
+  if (group) {
+    primeGameSfxGroup(group, output);
+    let restoreMusic = null;
+    const handle = playGameSfxSample(group, name, output, {
+      gain: Math.min(1, gain * 1.45),
+      onStop: () => { if (typeof restoreMusic === "function") { const fn = restoreMusic; restoreMusic = null; fn(); } }
+    });
+    if (handle) {
+      if (group === "ceremony" && ["medal", "evolve", "versus"].includes(name)) {
+        restoreMusic = output.duckMusic?.({ seconds: handle.durationMs / 1000 }) ?? null;
+      }
+      return handle;
+    }
   }
   const master = context.createGain();
   master.gain.value = gain;

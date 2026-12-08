@@ -118,9 +118,9 @@ test('the Hunt Result fusions hand over on the candidates only, and both preview
   assert.match(app, /status = savePort\.save\(\{ snapshot: candidateSnapshot, creature: candidateCreature, sessionId,/);
   assert.match(app, /raising = candidateRaising; creature = candidateCreature; instanceIdentity = candidateIdentity; revision \+= 1;/);
   assert.match(app, /if\(!profile\|\|!hasKeystone\(talentState\(\),'breeder\.inherit'\)\)return null;/);
-  assert.match(source('src/championship/app/digimonListScreen.js'), /preview\.inherit\?\.length \? uiText\("FUSION_INHERIT", \{ n: number\(preview\.inherit\.length\) \}\) : null/);
+  assert.match(source('src/championship/app/partnerListScreen.js'), /preview\.inherit\?\.length \? uiText\("FUSION_INHERIT", \{ n: number\(preview\.inherit\.length\) \}\) : null/);
   assert.match(source('src/championship/app/vs3Screens.js'), /uiText\("FUSION_INHERIT", \{ n: preview\.inherit\.length \}\)/);
-  assert.match(source('src/championship/app/digimonListScreen.js'), /result\.inherit\?\.length \? ` · \$\{uiText\("FUSION_INHERIT", \{ n: number\(result\.inherit\.length\) \}\)\}` : ""/, 'the receipt names it too');
+  assert.match(source('src/championship/app/partnerListScreen.js'), /result\.inherit\?\.length \? ` · \$\{uiText\("FUSION_INHERIT", \{ n: number\(result\.inherit\.length\) \}\)\}` : ""/, 'the receipt names it too');
   for (const file of ['uiText.js', 'uiText.en.js', 'uiText.ja.js', 'uiText.th.js', 'uiText.vi.js'])
     assert.ok(source(`src/championship/text/${file}`).includes('"FUSION_INHERIT":'), file);
 });

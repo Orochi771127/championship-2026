@@ -21,10 +21,10 @@
  * width that left them a 75px column, so the badges stacked, the chart key wrapped one
  * character per line and the two neighbours stretched to match. Two facts per row, the
  * element row on its own line. */
-:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-group="identity"] { grid-column: span 6; }
-:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] { grid-column: 1 / -1; }
-:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-taxonomy-detail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-:root[data-theme="arcade"] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-element-chart-button { flex: 0 0 auto; white-space: nowrap; margin-inline-start: auto; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-group="identity"] { grid-column: span 6; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] { grid-column: 1 / -1; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-taxonomy-detail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-element-chart-button { flex: 0 0 auto; white-space: nowrap; margin-inline-start: auto; }
 
 /* ==== Battle selection (對戰) ============================================================= *
  * The sponsor contract panel lives in the header. Upright it pushed the mode prism (the one
@@ -130,7 +130,7 @@
     gap: 6px;
   }
   :root body .cm-toolbar__menu .cm-toolbar__entry-hint { display: none; }
-  :root body .cm-toolbar__menu .cm-toolbar__entry {
+  :root body .cm-toolbar__menu .cm-toolbar__entry:where(:not([hidden])) {
     display: flex; align-items: center; justify-content: flex-start; gap: 5px;
     min-height: 42px; padding: 5px 7px;
   }
@@ -233,7 +233,7 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
 .cm-medal-dialog { padding-bottom: 0; }
 /* (The arcade key style sets position: relative with more weight; this outranks it.) */
 :root:root body .cm-medal-dialog > .cm-vs2-action { position: sticky; bottom: var(--sp-5); z-index: 2; margin-top: var(--sp-3); }
-.cm-medal-dialog::after { content: ""; display: block; position: sticky; bottom: 0; z-index: 1; height: var(--sp-5); margin-top: calc(-1 * var(--sp-5)); background: inherit; pointer-events: none; }
+.cm-medal-dialog:where(:not([hidden]))::after { content: ""; display: block; position: sticky; bottom: 0; z-index: 1; height: var(--sp-5); margin-top: calc(-1 * var(--sp-5)); background: inherit; pointer-events: none; }
 .cm-medal-dialog > .cm-vs2-action { box-shadow: 0 calc(-1 * var(--sp-3)) 0 0 var(--c-surface-1), 0 4px 0 var(--ax-ink, transparent); }
 @media (max-height: 500px) and (orientation: landscape) {
   .cm-medal-dialog[open] { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); column-gap: 16px; align-content: start; width: min(760px, calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding-top: var(--sp-3); }
@@ -366,7 +366,7 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
  * world-clock bar and ~36px by slimming headers, a sleek 48px docked bar leaves MORE content
  * room than before with ZERO floating collisions. */
 @media (max-height: 500px) and (orientation: landscape) {
-  :root[data-theme] body:is([data-landscape-menu], [data-cage-landscape]):not([data-portrait-frame]) :is(.cm-vs2-root[data-screen] .cm-vs2-footer, .cm-screen-footer, .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-footer) {
+  :root[data-theme] body:is([data-landscape-menu], [data-cage-landscape]):not([data-portrait-frame]) :is(.cm-vs2-root[data-screen] .cm-vs2-footer, .cm-screen-footer, .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-footer):where(:not([hidden])) {
     position: sticky; bottom: 0; z-index: 6;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     height: auto; min-height: 48px;
@@ -408,17 +408,17 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
    (206 + 107px in 310px), and the key fell to a line of its own. The key now sits at the end
    of the heading line, so the block is heading + badges exactly as on desktop. */
 @media (max-width: 520px) {
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-taxonomy-detail { display: contents; }
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-digimon-detail__label { grid-area: 1 / 1; }
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-element-chart-button { grid-area: 1 / 2; margin: 0; }
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-row="taxonomy"] .cm-tax-row { grid-area: 2 / 1 / 3 / -1; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-taxonomy-detail { display: contents; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-partner-detail__label { grid-area: 1 / 1; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-element-chart-button { grid-area: 1 / 2; margin: 0; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-row="taxonomy"] .cm-tax-row { grid-area: 2 / 1 / 3 / -1; }
 }
 
 /* Shop categories, phone held sideways: the row was a sideways scroller, which clips whatever
    reaches outside it (the raised active key, the key shadows, the ticket badge). Four
    categories always fit as four equal keys, so nothing scrolls and nothing is clipped. */
-body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-shop__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; max-width: 560px; padding-block: 6px 2px; }
+body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-shop__tabs:where(:not([hidden])) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; max-width: 560px; padding-block: 6px 2px; }
 body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .cm-vs2-shop__tab { flex: none; min-width: 0; max-width: none; padding-inline: 4px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
 
 /* Facility editor: the 22px title's outline and drop shadow reach 4px below the letters and
@@ -451,7 +451,7 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .
 /* Partner list, phone held upright: a four-digit gauge ("1560/1560") broke onto two lines
    inside its 83px pill. */
 @media (max-width: 520px) {
-  :root[data-theme] body .cm-digimon-root .cm-digimon-stat[data-group="vital"] .cm-digimon-detail__value { padding-inline: 3px; font-size: calc(12px * var(--text-scale, 1)); letter-spacing: -0.02em; white-space: nowrap; text-align: center; }
+  :root[data-theme] body .cm-partner-root .cm-partner-stat[data-group="vital"] .cm-partner-detail__value { padding-inline: 3px; font-size: calc(12px * var(--text-scale, 1)); letter-spacing: -0.02em; white-space: nowrap; text-align: center; }
 }
 
 /* Ranch on a phone: the partner card opens under the status bar, the corner the 探索手帳 key
@@ -461,7 +461,7 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 
 /* Multi-round events, sideways: keep its docked footer at the bottom of the screen. */
 @media (max-height: 500px) and (orientation: landscape) {
-  :root:root[data-theme] body:is([data-landscape-menu], [data-cage-landscape]):not([data-portrait-frame]) .cm-championship-shell { min-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  :root:root[data-theme] body:is([data-landscape-menu], [data-cage-landscape]):not([data-portrait-frame]) .cm-championship-shell:where(:not([hidden])) { min-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 }
 
 /* ========================================================================================= *
@@ -502,7 +502,7 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 
 /* 2. Slim modern sub-screen headers: drop redundant category kickers & wall-of-text subtitles. */
 :root[data-theme="arcade"] :is(
-  .cm-vs2-kicker, .cm-vs5-kicker, .cm-digimon-kicker, .cm-schedule-kicker,
+  .cm-vs2-kicker, .cm-vs5-kicker, .cm-partner-kicker, .cm-schedule-kicker,
   .cm-tamer-kicker, .cm-help-kicker, .cm-championship-kicker, .cm-medals__kicker,
   .cm-vs2-root[data-screen="SHOP"] .cm-vs2-subtitle,
   .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-subtitle,
@@ -510,7 +510,7 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 ) {
   display: none;
 }
-:root[data-theme="arcade"] :is(.cm-vs2-header, .cm-digimon-head, .cm-schedule-head, .cm-tamer-head, .cm-help-head, .cm-medals__head) {
+:root[data-theme="arcade"] :is(.cm-vs2-header, .cm-partner-head, .cm-schedule-head, .cm-tamer-head, .cm-help-head, .cm-medals__head) {
   padding-top: 6px;
   padding-bottom: 4px;
   gap: 6px 12px;
@@ -700,8 +700,8 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 }
 
 /* 5. Partner List (夥伴名單): hide unimplemented disabled stub keys & placeholder prose. */
-:root[data-theme="arcade"] .cm-digimon-root .cm-digimon-control[data-state="NOT_IMPLEMENTED"],
-:root[data-theme="arcade"] .cm-digimon-root .cm-digimon-controls-note {
+:root[data-theme="arcade"] .cm-partner-root .cm-partner-control[data-state="NOT_IMPLEMENTED"],
+:root[data-theme="arcade"] .cm-partner-root .cm-partner-controls-note {
   display: none;
 }
 
@@ -738,7 +738,6 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(6px);
 }
 @media (max-height: 500px) and (orientation: landscape) {
   :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .int-rh2-hint {
@@ -944,7 +943,7 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 .cm-journey .cm-journey__tactic-pill {
   min-height: 40px;
 }
-dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list:where(:not([hidden])) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
 .cm-bag-slot { min-width:0; list-style:none; }
 .cm-bag-slot__key { position:relative; display:grid; width:100%; min-height:64px; justify-items:center; align-content:start; padding:3px 2px 12px; border-radius:8px; font:inherit; }
 .cm-bag-slot__key .cm-backpack__art { width:32px;height:32px; }

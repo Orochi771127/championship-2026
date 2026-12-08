@@ -639,15 +639,27 @@ export function createJourneyScreen(host) {
     keys();
     sheet.append(bar, panel.element);
     root.append(sheet);
-    talentSheet = { sheet, panel };
+    // PL-016 (prelaunch batch 2): Escape closes the web wherever focus is (a key the panel already used,
+    // such as closing a reading, is left alone), and the listener leaves with the sheet.
+    const doc = root.ownerDocument ?? globalThis.document;
+    const onKey = (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      closeTalentSheet({ returnFocus: true });
+    };
+    doc?.addEventListener?.("keydown", onKey);
+    talentSheet = { sheet, panel, release: () => doc?.removeEventListener?.("keydown", onKey) };
     shut.focus?.({ preventScroll: true });
   }
-  function closeTalentSheet() {
+  function closeTalentSheet({ returnFocus = true } = {}) {
     if (!talentSheet) return;
+    talentSheet.release();
     talentSheet.panel.dispose();
     talentSheet.sheet.remove();
     talentSheet = null;
     paint();
+    // Focus goes back to the key that opened the web (painted afresh above).
+    if (returnFocus) root.querySelector?.('[data-journey-action="open-talents"]')?.focus?.({ preventScroll: true });
   }
 
   // After the station is painted: a short timer, not a frame callback (the app has one ticker and this is not it).
@@ -1357,6 +1369,6 @@ export function createJourneyScreen(host) {
   return Object.freeze({
     node: root,
     refresh: paint,
-    dispose() { disposed = true; talentSheet?.panel.dispose(); talentSheet = null; root.remove(); }
+    dispose() { disposed = true; talentSheet?.release(); talentSheet?.panel.dispose(); talentSheet = null; root.remove(); }
   });
 }

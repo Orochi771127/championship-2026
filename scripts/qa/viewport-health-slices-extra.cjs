@@ -85,26 +85,26 @@ async function slice6(run, { repo }) {
 
   // B. Partner list: first partner, another partner, the rename editor.
   await run.step('roster', async () => {
-    await managementEntry(run, 'digimon', 'roster', '夥伴名單');
-    await run.waitScreen('DIGIMON_LIST');
-    await page.locator('.cm-digimon-detail').waitFor({ state: 'visible', timeout: 8000 });
+    await managementEntry(run, 'partner', 'roster', '夥伴名單');
+    await run.waitScreen('PARTNER_LIST');
+    await page.locator('.cm-partner-detail').waitFor({ state: 'visible', timeout: 8000 });
     await run.check('roster', rosterSpec());
-    const items = page.locator('.cm-digimon-item__button');
+    const items = page.locator('.cm-partner-item__button');
     if (await items.count() > 2) { await items.nth(2).click(); await run.check('roster-other', rosterSpec()); }
-    const rename = page.locator('.cm-digimon-control:not([disabled])').first();
+    const rename = page.locator('.cm-partner-control:not([disabled])').first();
     if (await rename.isVisible().catch(() => false)) {
       await rename.click();
       await run.settle(500);
-      if (await page.locator('.cm-digimon-rename:not([hidden])').first().isVisible().catch(() => false)) {
+      if (await page.locator('.cm-partner-rename:not([hidden])').first().isVisible().catch(() => false)) {
         await run.check('roster-rename', {
-          groups: { status: STATUS, editor: '.cm-digimon-rename:not([hidden])', footer: '.cm-screen-footer' },
-          primary: ['.cm-digimon-rename__actions button'],
-          mustSee: [{ selector: '.cm-digimon-rename:not([hidden]) .cm-screen-back', role: 'exit' }, { selector: '.cm-digimon-rename:not([hidden]) .cm-screen-primary' }]
+          groups: { status: STATUS, editor: '.cm-partner-rename:not([hidden])', footer: '.cm-screen-footer' },
+          primary: ['.cm-partner-rename__actions button'],
+          mustSee: [{ selector: '.cm-partner-rename:not([hidden]) .cm-screen-back', role: 'exit' }, { selector: '.cm-partner-rename:not([hidden]) .cm-screen-primary' }]
         });
-        await page.locator('.cm-digimon-rename:not([hidden]) .cm-screen-back').first().click().catch(() => {});
+        await page.locator('.cm-partner-rename:not([hidden]) .cm-screen-back').first().click().catch(() => {});
       }
     }
-    await run.tap('.cm-digimon-back', { state: 'roster', what: '返回牧場' });
+    await run.tap('.cm-partner-back', { state: 'roster', what: '返回牧場' });
     await run.waitHome(30000);
   });
 

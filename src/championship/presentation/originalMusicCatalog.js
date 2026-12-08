@@ -198,7 +198,7 @@ export const ORIGINAL_MUSIC_CUES = Object.freeze({
 const BIOMES = Object.freeze({grass:'plains',savanna:'plains',forest:'plains',jungle:'plains',
   factory:'forge',mine:'forge',sewer:'forge',volcano:'forge',seaside:'harbor',ice:'moon',
   damp:'tidal',oasis:'tidal',canyon:'mystic',crag:'mystic',desert:'mystic',ruins:'mystic'});
-const SCREENS = Object.freeze({RAISING_HOME:'moon',CAGE_EDIT:'podium_geometry',DATABASE:'moon',DIGIMON_LIST:'moon',
+const SCREENS = Object.freeze({RAISING_HOME:'moon',CAGE_EDIT:'podium_geometry',DATABASE:'moon',PARTNER_LIST:'moon',
   HELP:'moon',TAMER_INFO:'moon',SHOP:'lucky_draw_counter',GATE_SELECT:'sweetest_level_up',HUNT_LOADOUT:'sweetest_level_up',
   MEDALS:'core',SCHEDULE:'core',BATTLE_SELECT:'sweetest_level_up',CHAMPIONSHIP:'core'});
 // Owner-specified field assignments; unassigned fields retain the prior normal/final cues.

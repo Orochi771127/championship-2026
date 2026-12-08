@@ -250,7 +250,7 @@ async function normalGame(browser,base,output,report){
   await page.mouse.click(point.x,point.y);await page.waitForFunction(before=>Number(document.querySelector('.cm-toolbar [data-tool-id="feed"]')?.dataset.owned)===before-1,evidence.before,{timeout:12000});
   evidence.after=Number(await feed.getAttribute('data-owned'));assert.equal(evidence.after,evidence.before-1,'Ordinary feed placement still dispatches once after hint fades');
   await page.screenshot({path:path.join(output,'normal-game-feed-after-expiry.png'),fullPage:false});await feed.click();assert.equal(await feed.getAttribute('aria-pressed'),'false');
-  await page.locator('[data-menu-id="MANAGEMENT"]').click();await page.locator('.cm-toolbar__menu:not([hidden]) [data-entry-id="digimon"]').click();await page.locator('#cm-root[data-active-screen="DIGIMON_LIST"]').waitFor();
+  await page.locator('[data-menu-id="MANAGEMENT"]').click();await page.locator('.cm-toolbar__menu:not([hidden]) [data-entry-id="partner"]').click();await page.locator('#cm-root[data-active-screen="PARTNER_LIST"]').waitFor();
   await page.locator('#cm-root .cm-screen-back:visible').first().click();await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready',null,{timeout:180000});
   assert.equal(await page.locator('.cm-toolbar').getAttribute('data-selected-tool'),'');
   await page.screenshot({path:path.join(output,'normal-game-return-raising.png'),fullPage:false});assert.deepEqual(evidence.errors,[]);evidence.status='PASS_ACTUAL_RAISING_FEED_AND_RETURN';return evidence;

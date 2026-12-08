@@ -67,7 +67,7 @@ import { loadPixiCharacterRuntimeBundle, createPixiAssetScope, onPixiAssetSettle
 import { applyQaUnlock, qaUnlockRequested } from "./qaUnlock.js";
 import { listChampionshipGates } from "../gate/gateCatalog.js";
 import { createChampionshipStatusBar } from "./championshipStatusBar.js";
-import { createDigimonListView, appendCreatureDetail } from "./digimonListScreen.js";
+import { createPartnerListView, appendCreatureDetail } from "./partnerListScreen.js";
 import { createTamerTalentPanel } from "./tamerTalentPanel.js";
 import { mountBattleSkillHand } from "./battleSkillHand.js";
 import { mountWaveRunField, showWaveBanner, WAVE_RUN_ART_BASE } from './waveRunField.js';
@@ -1320,7 +1320,7 @@ async function mountRaisingHome() {
     evolutionCinematic: await loadRaisingEvolutionCinematic(),
     getRosterEntry: creatureId => projectRoster().find(entry => entry.instanceId === creatureId) ?? null,
     renderCreatureDetail: appendCreatureDetail,
-    openRoster: (instanceId = null) => { rosterOpenOn = instanceId; runToolbarMenuEntry({ id: "digimon", screen: CHAMPIONSHIP_SCREENS.DIGIMON_LIST }); },
+    openRoster: (instanceId = null) => { rosterOpenOn = instanceId; runToolbarMenuEntry({ id: "partner", screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST }); },
     getGlanceAction: () => app.getRanchGlanceAction?.() ?? null,
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
@@ -2158,7 +2158,7 @@ async function openJourney(prefill = null) {
       onGoRoster: () => {
         closeJourney();
         if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen();
-        app.openDigimonList?.();
+        app.openPartnerList?.();
       }
     });
     if (app) recordSessionScreenMounted(app.getScreen());
@@ -2668,7 +2668,7 @@ async function mountHuntResult() {
     hudArt,
     onAfterConfirm(target) {
       if (app.getScreen?.() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) return;
-      if (target === "roster") app.openDigimonList?.();
+      if (target === "roster") app.openPartnerList?.();
       else if (target === "battle") app.openBattle?.();
     }
   });
@@ -2872,7 +2872,7 @@ async function mountBattleResult() {
   const loopActions = tutorial || (chosen?.championship && app.getChampionshipRun()?.continues) ? null : [
     ...(!followUp ? [{ id: 'battle', label: uiText(outcome.winningTeam === 0 ? 'LOOP_GO_BATTLE' : 'LOOP_RETRY_BATTLE'), primary: outcome.winningTeam !== 0,
       onClick: () => leaveAndOpen(() => app.openBattle?.()) }] : []),
-    { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openDigimonList?.()) },
+    { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) },
     { id: 'hunt', label: uiText('LOOP_GO_HUNT'), onClick: () => leaveAndOpen(() => expeditionSource?.intents.openGate()) }
   ];
   const resultView=createBattleResultView({
@@ -3013,7 +3013,7 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
     else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({ root, source: expeditionSource });
-    else if (target === CHAMPIONSHIP_SCREENS.DIGIMON_LIST) view = createDigimonListView({
+    else if (target === CHAMPIONSHIP_SCREENS.PARTNER_LIST) view = createPartnerListView({
       root,
       entries: projectRoster(),
       initialInstanceId: (() => { const id = rosterOpenOn; rosterOpenOn = null; return id; })(),
@@ -3438,7 +3438,7 @@ function runToolbarMenuEntry(entry,context={}) {
   else if (entry.screen === CHAMPIONSHIP_SCREENS.SHOP) expeditionSource?.intents.openShop();
   else if (entry.screen === CHAMPIONSHIP_SCREENS.GATE_SELECT) expeditionSource?.intents.openGate();
   else if (entry.screen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) app.openBattle();
-  else if (entry.screen === CHAMPIONSHIP_SCREENS.DIGIMON_LIST) app.openDigimonList();
+  else if (entry.screen === CHAMPIONSHIP_SCREENS.PARTNER_LIST) app.openPartnerList();
   else if (entry.screen === CHAMPIONSHIP_SCREENS.SCHEDULE) app.openSchedule();
   else if (entry.screen === CHAMPIONSHIP_SCREENS.HELP) app.openHelp();
   else if (entry.screen === CHAMPIONSHIP_SCREENS.MEDALS) app.openMedals();
@@ -3471,7 +3471,7 @@ function runToolbarMenuEntry(entry,context={}) {
 // battle that is running or unsettled.
 const HIDE_SAVE_SCREENS = new Set([
   CHAMPIONSHIP_SCREENS.SHOP, CHAMPIONSHIP_SCREENS.DATABASE, CHAMPIONSHIP_SCREENS.MEDALS, CHAMPIONSHIP_SCREENS.CAGE_EDIT,
-  CHAMPIONSHIP_SCREENS.DIGIMON_LIST, CHAMPIONSHIP_SCREENS.SCHEDULE, CHAMPIONSHIP_SCREENS.HELP,
+  CHAMPIONSHIP_SCREENS.PARTNER_LIST, CHAMPIONSHIP_SCREENS.SCHEDULE, CHAMPIONSHIP_SCREENS.HELP,
   CHAMPIONSHIP_SCREENS.TAMER_INFO, CHAMPIONSHIP_SCREENS.GATE_SELECT, CHAMPIONSHIP_SCREENS.HUNT_LOADOUT,
   CHAMPIONSHIP_SCREENS.BATTLE_SELECT, CHAMPIONSHIP_SCREENS.CHAMPIONSHIP, CHAMPIONSHIP_SCREENS.BATTLE_RESULT
 ]);
@@ -4966,8 +4966,8 @@ function boot() {
           } else if (resumeScreen === CHAMPIONSHIP_SCREENS.CHAMPIONSHIP) {
             app.openBattle?.();
             app.openChampionship?.();
-          } else if (resumeScreen === CHAMPIONSHIP_SCREENS.DIGIMON_LIST) {
-            app.openDigimonList?.();
+          } else if (resumeScreen === CHAMPIONSHIP_SCREENS.PARTNER_LIST) {
+            app.openPartnerList?.();
           } else if (resumeScreen === CHAMPIONSHIP_SCREENS.SCHEDULE) {
             app.openSchedule?.();
           } else if (resumeScreen === CHAMPIONSHIP_SCREENS.MEDALS) {

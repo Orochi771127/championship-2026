@@ -362,7 +362,9 @@ async function run(mathChecks) {
         await page.waitForFunction(()=>window.__uiAudit?.ready);
         const loaded = await page.evaluate(()=>[...document.styleSheets].filter(sheet=>sheet.ownerNode?.tagName==='LINK').map(sheet=>sheet.href));
         assert.deepEqual(loaded,styleHrefs.map(href=>new URL(href,server.origin+'/ui-audit-fixture.html').href));
-        for (const theme of ['night','arcade','arena','clear','warm','classic']) for (const scale of [100,115,130]) {
+        // 'classic' left with nativeUiSkin.css (pre-launch batch 2, PL-017): the game maps a saved 'classic' to cyber
+        // and never sets data-theme="classic", so the sheet is no longer linked and the case cannot be shown.
+        for (const theme of ['night','arcade','arena','clear','warm']) for (const scale of [100,115,130]) {
           report.currentCheck = {phase:'palette-size-layout',viewport,theme,scale};
           await page.evaluate(options=>window.__uiAudit.mount(options),{theme,scale});
           await page.mouse.move(0,0); await settle(page);

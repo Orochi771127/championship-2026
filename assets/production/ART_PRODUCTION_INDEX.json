@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 826,
+    "registeredRuntimeBundles": 828,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8772,6 +8772,36 @@
       "runtimeEligible": true,
       "shippingReady": false,
       "maturity": "Crops of the hunt maps' own Blender day renders (art:hunt:three-fallback:20261023) as Journey zone map backdrops"
+    },
+    {
+      "assetId": "art:audio:battle:original-sfx:r2",
+      "manifestPath": "assets/production/original-battle-sfx-r2/manifest.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "license": "CC0-1.0",
+      "productionStatus": "OWNER_AUTHORIZED_CC0_BATTLE_SFX_R2",
+      "shippingStatus": "OWNER_PUBLIC_PLAYTEST",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "publicReleasePermitted": true,
+      "localOnly": false,
+      "shippingReady": false,
+      "runtimeScope": "PUBLIC_RUNTIME",
+      "maturity": "ORIGINAL_CC0_FOLEY_MIX_24KHZ_BATTLE_SFX_54"
+    },
+    {
+      "assetId": "art:audio:game:original-sfx:r2",
+      "manifestPath": "assets/production/original-game-sfx-r2/manifest.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "license": "CC0-1.0",
+      "productionStatus": "OWNER_AUTHORIZED_CC0_GAME_SFX_R2",
+      "shippingStatus": "OWNER_PUBLIC_PLAYTEST",
+      "humanApproved": true,
+      "runtimeEligible": true,
+      "publicReleasePermitted": true,
+      "localOnly": false,
+      "shippingReady": false,
+      "runtimeScope": "PUBLIC_RUNTIME",
+      "maturity": "ORIGINAL_CC0_FOLEY_MIX_24KHZ_GAME_SFX_55"
     }
   ]
 }

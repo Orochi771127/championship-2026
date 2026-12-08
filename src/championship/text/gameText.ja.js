@@ -95,5 +95,5 @@ export const BATTLE_PRISM_LABELS_JA = Object.freeze({
   next: "次のモード"
 });
 
-export const UNKNOWN_DIGIMON_JA = "未知の個体";
+export const UNKNOWN_PARTNER_JA = "未知の個体";
 export const DIGI_EGG_JA = "タマゴ";
