@@ -1820,7 +1820,17 @@ export function createPbTemplateEngine(api, px) {
       hit: columnHit(140)
     },
     blazeKick: {
-      cast: fireFlare('ember', 0.23, 0.7),
+      cast({follow,windup,angle}) {
+        live(windup,(h,t,dt,g) => {
+          const p = follow?.();
+          if (!p || t < 0.12) return;
+          const x=p.waistX??p.x, y=p.waistY??p.y;
+          const turn=Math.min(1,(t-0.12)/0.64);
+          const radius=16+turn*12;
+          brush.slash(g.top,x,y,radius,angle+turn*Math.PI,0.48+turn*1.25,7,0xcd3920,0xffc456,0.95);
+          if (turn>0.55) brush.slash(g.top,x,y,radius-3,angle+(1+turn)*Math.PI,turn*1.4,6,0xe45b20,0xffe088,0.90);
+        });
+      },
       release({ follow, angle }) {
         live(0.50, (h,t,dt,g) => {
           const p = follow?.();
@@ -1834,10 +1844,15 @@ export function createPbTemplateEngine(api, px) {
           }
         });
       },
-      hit({ x,y }) {
-        live(0.34,(h,t,dt,g) => {
-          if (h.age < 0.12) brush.slash(g.top,x,y,30,h.age*14,2.6,9,0xcf4025,0xffdc69,0.94);
-          else brush.burst(g.top,x,y,50*(1-t*0.4),9,0xff7022,0xffffbb,1-t*t,2);
+      hit({x,y,groundY=y}) {
+        live(0.48,(h,t,dt,g) => {
+          if (h.age < 0.22) {
+            for (let i=0;i<2;i++) brush.slash(g.top,x,y,31,h.age*12+i*Math.PI,1.48,10,0xcf4025,0xffdc69,0.96);
+          } else {
+            const fade=(h.age-0.22)/0.26;
+            brush.burst(g.top,x,y,53-17*fade,9,0xff7022,0xffffbb,1-fade,2);
+          }
+          g.part?.('forge','coal-scar',t,x,groundY,{layer:'under',scale:0.7,alpha:1-t});
         });
       }
     },
@@ -1870,30 +1885,42 @@ export function createPbTemplateEngine(api, px) {
     },
     fieryDance: {
       cast: fireFlare('flare-wheel', 0.30, 0.9),
-      release({follow, foe}) {
-        live(1.02,(h,t,dt,g) => {
-          const p=foe?.(), hand=follow?.();
-          if(!p || !hand) return;
-          const beat=Math.min(3,Math.floor(t*4));
-          const phase=t*4-beat, side=beat%2 ? -1 : 1;
-          const width=(beat===3?55:38)*Math.sin(Math.PI*phase);
-          const ax=hand.waistX??hand.x, ay=hand.waistY??hand.y;
-          const bx=p.x, by=p.y+12;
-          const cx=(ax+bx)/2+side*width*2, cy=by+width;
-          for (const [thick,color] of [[9,0xd6401b],[4,0xffdc62]]) {
-            g.top.moveTo(snap2(ax),snap2(ay));
-            for(let k=1;k<=10;k++) {
-              const u=k/10, v=1-u;
-              g.top.lineTo(snap2(v*v*ax+2*v*u*cx+u*u*bx),snap2(v*v*ay+2*v*u*cy+u*u*by));
-            }
-            g.top.stroke({width:thick,color,alpha:0.94});
-          }
-          if(beat===3) brush.ring(g.under,bx,p.footY??by,10+phase*53,0xda501e,0xffdf68,1-phase*0.7,6);
-        });
-      },
       projectile() {},
-      hit({x,y}) {
-        live(0.14,(h,t,dt,g)=>brush.burst(g.top,x,y,15,6,0xdb521d,0xffdc69,1-t,2));
+      hit({x,y,groundY=y,follow,caster}) {
+        // The same confirmed contact drives the lashes and the delayed ground burst.
+        const lashTime=0.84, burstAt=lashTime+0.08, end=burstAt+0.46;
+        let foot=null;
+        live(end,(h,t,dt,g) => {
+          const foe=follow?.(), hand=caster?.();
+          const bx=foe?.x??x, by=foe?.y??y;
+          if (h.age<lashTime) {
+            if (!hand) return;
+            const count=h.age/(lashTime/3);
+            const beat=Math.floor(count), phase=count-beat;
+            const side=beat%2 ? -1 : 1;
+            const reach=(beat===2?60:43)*Math.sin(Math.PI*phase);
+            const ax=hand.x, ay=hand.y, tipY=by+12;
+            const cx=(ax+bx)/2+side*reach*2, cy=tipY+reach;
+            for (const [thick,color] of [[9,0xd6401b],[4,0xffdc62]]) {
+              g.top.moveTo(snap2(ax),snap2(ay));
+              for(let k=1;k<=10;k++) {
+                const u=k/10, v=1-u;
+                g.top.lineTo(snap2(v*v*ax+2*v*u*cx+u*u*bx),snap2(v*v*ay+2*v*u*cy+u*u*tipY));
+              }
+              g.top.stroke({width:thick,color,alpha:0.94});
+            }
+            return;
+          }
+          if (h.age<burstAt) return;
+          foot??={x:bx,y:foe?.footY??groundY};
+          const u=(h.age-burstAt)/(end-burstAt);
+          if (u<0.5) {
+            const flash=u*2;
+            brush.burst(g.top,foot.x,foot.y-8,48-18*flash,9,0xff8627,0xfff3be,1-flash*0.7,0.8);
+            g.part?.('forge','sacred-plume',flash,foot.x,foot.y-8,{scale:1.05,alpha:1-flash});
+          }
+          brush.ring(g.under,foot.x,foot.y,33+13*Math.sin(Math.PI*u)-8*u,0xfb711e,0xffdf69,1-u*u,7);
+        });
       }
     },
     fireBlast: {
@@ -2319,8 +2346,8 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   'pb-021': {
     key: 'blazeKick', template: 'GUARD_BREAK_SMASH', palette: 'fire', impactFrame: true, impactStyle: 'black',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'melee', holdKey: 0.18 },
-      windup: { back: 9, crouch: 0.24, lean: -0.18 },
-      dash: { arc: 72, flip: 0.9, afterimage: 0xf28a31 },
+      windup: { back: 8, crouch: 0.16, hop: 36, flip: { start: 0.12, full: 0.76, turns: 0.5 } },
+      dash: { arc: 46, flip: 0.5, afterimage: 0xf28a31 },
       strike: { lean: 0.43, free: true, hold: 0.31, path: [
         { t: 0, ox: 13, oy: -4 }, { t: 0.11, ox: 14, oy: -3 },
         { t: 0.22, ox: -16, oy: -17 }, { t: 0.31, ox: -25, oy: -3 }
@@ -2340,7 +2367,7 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
     key: 'fieryDance', template: 'ORB_SHOT', palette: 'fire',
     body: { attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.41 },
       windup: { hop: 16, lean: -0.12 },
-      strike: { free: true, hoverTarget: { travel: 0.14, height: 66, orbit: 22 }, hold: 1.02 },
+      strike: { free: true, hoverTarget: { travel: 0.14, height: 66, orbit: 22, orbitUntil: 1 }, hold: 1.58 },
       after: { time: 0.25 } }
   },
   'pb-093': {

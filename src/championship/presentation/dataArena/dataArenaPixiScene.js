@@ -949,6 +949,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.scale.x *= 1 + swell; sprite.scale.y *= 1 + swell * 0.85;
                 }
                 if (w.lean) actionTilt = -sDir * w.lean * e;
+                if (w.flip) {
+                  const turn = clamp((p - w.flip.start) / (w.flip.full - w.flip.start), 0, 1);
+                  actionTilt += sDir * TAU * w.flip.turns * turn;
+                }
                 if (w.back) sprite.x -= sCos * w.back * e;
                 if (w.hop) { stage.lift = w.hop * e; sprite.y -= stage.lift; actionHop += stage.lift; }
                 if (w.camLift) stage.camLift = w.camLift * e;
@@ -1010,7 +1014,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   actionTilt = sDir * (d.lean ?? 1.25) * belly;
                   if (belly > 0.2) flatten(0.22 * belly);
                 } else if (d.lean) actionTilt = sDir * d.lean;
-                if (d.flip) actionTilt = sDir * Math.PI * 2 * d.flip * q;
+                if (d.flip) actionTilt = sDir * TAU * ((cue.windup?.flip?.turns ?? 0) + d.flip * q);
                 // Height through the dash: the windup hop carried down, a leap arc, a downward swoop, or a dive from a height.
                 const descent = d.landAt ? clamp(q / d.landAt, 0, 1) : q;
                 stage.lift = stage.liftStart * (1 - descent) + (d.glide ?? 0) * descent + (d.arc ? Math.sin(Math.PI * q) * d.arc : 0) - (d.swoop ? Math.sin(Math.PI * q) * d.swoop : 0) + (d.dive ? d.dive * (1 - q) : 0)
@@ -1127,7 +1131,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   const foe = body === state.player ? state.rivals.find(r => r.active && r.hp > 0) : state.player;
                   if (foe) {
                     const blend = Math.min(1, t / st.hoverTarget.travel) * (1 - ke);
-                    const orbit = (st.hoverTarget.orbit ?? 0) * Math.sin(t * Math.PI * 6);
+                    const orbitTime = Math.min(t, st.hoverTarget.orbitUntil ?? t);
+                    const orbit = (st.hoverTarget.orbit ?? 0) * Math.sin(orbitTime * Math.PI * 6);
                     stage.offX = (foe.x - body.x - sCos * 14 + orbit) * blend;
                     stage.offY = (foe.y - body.y - Math.sin(stage.angle) * 14) * blend;
                     stage.lift = st.hoverTarget.height * blend;
