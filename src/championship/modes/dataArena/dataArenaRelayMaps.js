@@ -4,7 +4,7 @@
 // No collision is inferred from illustration alpha or decorative objects.
 import terrain from '../../../data/championship/data-arena-relay-maps.v1.json' with {type:'json'};
 import { DATA_ARENA_TERRAIN as T, DATA_ARENA_DUEL_MAP } from './dataArenaConfig.js';
-import { relayFieldLayout } from './dataArenaRelayArena.js';
+import { relayFieldLayout, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
 
 export const RELAY_MAP_IDS=Object.freeze(Array.from({length:11},(_,i)=>`field_bm${String(i+1).padStart(2,'0')}_01`));
 const terrainById=Object.fromEntries(terrain.fields.map(f=>[f.fieldId,f]));
@@ -74,7 +74,7 @@ function relayEndSpawns(cells, dry, covered) {
   return best;
 }
 
-export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldControls=false) {
+export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldControls=false,{cover:coverOn=RELAY_FIELD_COVER}={}) {
   if(!fieldId)return DATA_ARENA_DUEL_MAP;
   if(!RELAY_MAP_IDS.includes(fieldId))throw new RangeError('RELAY_UNKNOWN_FIELD');
   const doc=terrainById[fieldId],rects=[],naturalIce=[],cells=[];
@@ -106,7 +106,8 @@ export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldContr
   // Stage three (2026-10-28): destructible cover becomes SOLID rects over the
   // walkable grid; natural ice under a block is removed so a broken block
   // leaves plain ground. Zones are cell centres for the timed arena events.
-  const layout=relayFieldLayout(fieldId,cells,new Set(naturalIce.map(([c,r])=>`${c},${r}`)),player,rival);
+  // Owner 2026-12-08: the fields start open (RELAY_FIELD_COVER false); the lava field raises no shelves either.
+  const layout=relayFieldLayout(fieldId,cells,new Set(naturalIce.map(([c,r])=>`${c},${r}`)),player,rival,{cover:coverOn});
   const basaltPilot = fieldControls && !portrait && fieldId === 'field_bm03_01';
   if (basaltPilot) layout.cover = [];
   const covered=new Set(layout.cover.flatMap(([c,r,w,h])=>Array.from({length:w*h},(_,i)=>`${c+i%w},${r+Math.floor(i/w)}`)));
@@ -115,7 +116,7 @@ export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldContr
   const cover=layout.cover.map(block=>({rectIndex:rects.push([...block,T.SOLID])-1,block}));
   const point=p=>portrait?relayRotateCell(p):p;
   const rect=r=>portrait?relayRotateRect(r):r;
-  return {battleFieldId:fieldId,basaltPilot,portrait,cell:32,cols:portrait?34:52,rows:portrait?52:34,
+  return {battleFieldId:fieldId,basaltPilot,basaltShelves:basaltPilot&&Boolean(coverOn),portrait,cell:32,cols:portrait?34:52,rows:portrait?52:34,
     rects:rects.map(rect),
     naturalIce:ice.map(rect),
     stage:null,pylons:[],flammable:[],pods:[],beacons:[],fireCores:[],gates:[],

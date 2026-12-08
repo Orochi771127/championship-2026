@@ -108,7 +108,10 @@ const pb324Text = (id) => {
 };
 const ownMoveText = (id) => { const own = relayOwnMoveInfo(id); if (!own) return null; const lent = relayOwnUltimateStandIn(id);
   return `${battleMoveName(own.record) ?? id}｜${lent ? (t(`move.${lent}`).split(/\s*[｜|]\s*/)[1] ?? '') : `${t(`relay.style.${own.style}`)}${t(`relay.palette.${own.palette}`)}`}`; };
-const moveText = (id) => pb324Text(id) ?? ownMoveText(id) ?? t(`move.${id}`);
+// RELAY_PB_ONLY_20261208 (Owner: 「3v3招式應該只留那326招」): a basic attack is named 普攻, never a move of its own.
+const RELAY_BASIC_IDS = new Set(Object.values(RELAY_ACTION_PROFILES).map((profile) => profile.basic));
+const basicText = (id) => RELAY_BASIC_IDS.has(id) ? `${t("kit.basic")}｜${t(`move.${id}`).split(/\s*[｜|]\s*/)[1] ?? ""}` : null;
+const moveText = (id) => pb324Text(id) ?? basicText(id) ?? ownMoveText(id) ?? t(`move.${id}`);
 // Ten-element tag of a skill card: a pool move's own element, an own original move's effect element (2026-11-26).
 const moveEl10 = (id) => {
   const pb = typeof pb324Move === 'function' ? pb324Move(id) : null;

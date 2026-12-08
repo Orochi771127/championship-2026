@@ -20,6 +20,12 @@ export const RELAY_COVER_MATERIALS = Object.freeze({
 });
 export const RELAY_COVER_WEAKNESS = 1.4;
 
+// Owner 2026-12-08 (RELAY_FIELD_COVER_OFF_20261208): 「場地上都會有突出的一個障礙物，我想要先取消」.
+// The relay fields start open: no cover blocks, and no basalt shelves rising on the lava field.
+// Materials and layouts stay below as data; `true` brings both back. Walls a move raises
+// for its caster are a move effect, not field cover, and are not switched here.
+export const RELAY_FIELD_COVER = false;
+
 // Landscape cell rectangles [col, row, width, height] between the two spawns
 // (player 32,19 / rival 19,19), symmetric about the lane's centre.
 export const RELAY_COVER_LAYOUTS = Object.freeze({
@@ -56,9 +62,10 @@ const dryKinds = new Set([T.GROUND, T.SHALLOW]);
  * Validated cover blocks and zone cells for one field, in landscape cells.
  * `cells[r][c]` is the field's terrain kind, `ice` marks natural-ice cells.
  * A block is dropped when it touches non-walkable ground, sits within three
- * cells of a spawn, or would cut the two spawns apart.
+ * cells of a spawn, or would cut the two spawns apart. With `cover` off no
+ * block is placed and the zones keep their places.
  */
-export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn) {
+export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn, { cover: coverOn = RELAY_FIELD_COVER } = {}) {
   const theme = RELAY_FIELD_THEMES[fieldId];
   if (!theme) return { cover: [], zones: [], theme: null };
   const rows = cells.length, cols = cells[0].length;
@@ -73,7 +80,7 @@ export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn) {
     return seen.has(key(...rivalSpawn));
   };
   const cover = [];
-  for (const [c, r, w, h] of RELAY_COVER_LAYOUTS[theme.layout]) {
+  for (const [c, r, w, h] of coverOn ? RELAY_COVER_LAYOUTS[theme.layout] : []) {
     const own = [];
     for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) own.push([x, y]);
     const near = own.some(([x, y]) => [playerSpawn, rivalSpawn].some(([sx, sy]) => Math.max(Math.abs(x - sx), Math.abs(y - sy)) <= 3));
@@ -189,9 +196,11 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, 
     } else superCore.channel = Math.max(0, superCore.channel - dt * 0.5);
   }
   function pressure() {
-    // Thermal vents crack every standing cover block once per active phase.
+    // Thermal vents crack every standing cover block once per active phase. An open field has nothing to shake.
+    const standing = grid.props.filter(prop => !prop.destroyed);
+    if (!standing.length) return;
     const events = [];
-    for (const prop of grid.props) if (!prop.destroyed) grid.damageProp(prop, prop.maxHp * R.coverPressure, events, 'PRESSURE');
+    for (const prop of standing) grid.damageProp(prop, prop.maxHp * R.coverPressure, events, 'PRESSURE');
     for (const event of events) emit({ ...event, t: now() });
     emit({ type: 'ARENA_PRESSURE', kind: state.kind });
   }
@@ -206,13 +215,13 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, 
     const key = `${cycle}:${state.phase}`;
     if (key !== phaseKey) {
       phaseKey = key;
-      if (map.basaltPilot && state.phase === 'WARNING') warnShelves();
+      if (map.basaltShelves && state.phase === 'WARNING') warnShelves();
       if (state.phase === 'WARNING') emit({ type: 'ARENA_WARNING', kind: state.kind, zones: zones.map(z => ({ x: z.x, y: z.y, radius: z.radius })) });
       if (state.phase === 'ACTIVE') emit({ type: 'ARENA_ACTIVE', kind: state.kind });
     }
     if (state.phase !== 'WARNING' && state.phase !== 'ACTIVE' && map.basaltPilot) state.fissures = [];
     if (state.phase !== 'ACTIVE') { state.channel = [0, 0]; return; }
-    if (state.kind === 'VENT' && pressured !== cycle) { pressured = cycle; pressure(); if (map.basaltPilot) raiseShelves(); }
+    if (state.kind === 'VENT' && pressured !== cycle) { pressured = cycle; pressure(); if (map.basaltShelves) raiseShelves(); }
     bodies().forEach((body, team) => {
       const zone = live(body) ? zoneAt(body) : null;
       if (!state.claimed[team] && zone && state.kind !== 'UPDRAFT' && useful(body, team)) {
