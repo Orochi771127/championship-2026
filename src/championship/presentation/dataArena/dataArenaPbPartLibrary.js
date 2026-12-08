@@ -1,6 +1,23 @@
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
 const movePacks = {
+  "pb-010": "estuary", "pb-011": "estuary", "pb-012": "estuary", "pb-041": "estuary",
+  "pb-138": "estuary", "pb-139": "estuary", "pb-187": "estuary", "pb-221": "estuary",
+  "pb-241": "estuary", "pb-265": "estuary", "pb-309": "estuary", "pb-314": "estuary",
+  "pb-103": "tidal", "pb-165": "tidal",
+  "pb-285": "surf-breaker", "pb-315": "surf-breaker",
+  "pb-310": "tidal", "pb-311": "tidal", "pb-312": "tidal", "pb-313": "tidal", "pb-316": "tidal",
+  "pb-002": "flight", "pb-003": "flight", "pb-004": "flight", "pb-027": "flight",
+  "pb-028": "flight", "pb-052": "flight", "pb-072": "flight", "pb-105": "flight",
+  "pb-181": "flight", "pb-256": "flight", "pb-290": "flight",
+  "pb-013": "martial", "pb-023": "martial", "pb-029": "martial", "pb-031": "martial",
+  "pb-040": "martial", "pb-042": "martial", "pb-069": "martial", "pb-076": "martial",
+  "pb-106": "martial", "pb-107": "martial", "pb-109": "martial", "pb-111": "martial",
+  "pb-126": "martial", "pb-135": "martial", "pb-154": "martial", "pb-167": "martial",
+  "pb-170": "martial", "pb-230": "martial", "pb-233": "martial", "pb-239": "martial",
+  "pb-243": "martial", "pb-257": "martial", "pb-283": "martial", "pb-301": "martial",
+  "pb-001": "granite", "pb-009": "granite", "pb-127": "granite", "pb-210": "granite",
+  "pb-234": "granite", "pb-235": "granite", "pb-236": "granite", "pb-240": "granite", "pb-275": "granite",
   "pb-020": "forge",
   "pb-021": "forge",
   "pb-084": "forge",
@@ -43,7 +60,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
       if (!disposed) console.warn("PB part unavailable; using the move's procedural art", pack, error);
     }
   }
-  function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
+  function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, scaleX = scale, scaleY = scale, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
     const entry = packs.get(pack), ids = entry?.data.clips[clip];
     if (!ids?.length) return false;
     const i = ids[Math.min(ids.length-1, Math.floor(Math.max(0,phase)*ids.length))];
@@ -57,7 +74,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
     const sprite = pool[index];
     sprite.texture = texture;
     sprite.pivot.set(pivotX,pivotY); sprite.position.set(x,y);
-    sprite.scale.set(scale*flip,scale); sprite.rotation = rotation;
+    sprite.scale.set(scaleX * flip, scaleY); sprite.rotation = rotation;
     sprite.tint = tint; sprite.alpha = alpha; sprite.visible = true;
     draws++;
     return true;
