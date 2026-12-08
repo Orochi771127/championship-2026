@@ -104,7 +104,7 @@ test('browsing with target registered preserves independent branch history, RNG,
     assert.equal(app.getRaisingState().nativeHome.evolutionBranches.includes(0),branchHistory.includes(0),'registration never invents source8 branch0');
     app.selectDatabaseSpecies(null);app.leaveScreen();
     assert.equal(JSON.stringify(app.getRaisingState()),raising);assert.equal(JSON.stringify(app.savePort.getStatus()),status);
-    assert.equal(storage.getItem(key),before);assert.deepEqual([...map.keys()],[key]);
+    assert.equal(storage.getItem(key),before);assert.deepEqual([...map.keys()].filter(k=>k!=='championshipModernSave:backup:v1'),[key]); // PL-011: the save's own backup copy may sit beside it
     await app.dispose();
   }
 });

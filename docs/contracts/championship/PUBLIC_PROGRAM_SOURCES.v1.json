@@ -141,7 +141,7 @@
     },
     {
       "path": "docs/contracts/championship/CHAMPIONSHIP_TOOLBAR_CONTRACT.v1.json",
-      "sha256": "ad5a9285baa66419efdc3df6ec3f2b1afae8c6611af12ded8d8b47e64a3aaa41",
+      "sha256": "370a45012e543feb8562fba0a37cf4518bd79f31d8430b59832c09fb6ea9e207",
       "kind": "PRESENTATION_CONTRACT",
       "jsonFields": [
         "OVL0",
@@ -277,7 +277,7 @@
     },
     {
       "path": "docs/contracts/championship/raising-home-presentation.v1.json",
-      "sha256": "1e7bf545fe04f25bc40a25e8fabc03443c8f866ef8b46f1a9e4044aa0ab3180d",
+      "sha256": "d9744053a30198d5a8d608e558df7b26ed9aac08d3865ca361c2ee3c487d1ebb",
       "kind": "PRESENTATION_CONTRACT",
       "jsonFields": [
         "authority",
@@ -757,7 +757,7 @@
     },
     {
       "path": "src/data/championship/catalogs/battle-title-event-strings.r1.json",
-      "sha256": "ffc6b28b5350e1e5a5ace3bb3fe9c2f7d98672ca36dd2ec4eaf995063b2d5d86",
+      "sha256": "1d38d3fb7afbb2b1a35cb3c1c55f8a664e638f697155950674c97bd0955eac67",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "authority",
@@ -832,7 +832,7 @@
     },
     {
       "path": "src/data/championship/catalogs/cage-definitions.r1.json",
-      "sha256": "872e82510bcda4e44de0c0096b7fbd15f7a61670931935ee32e27e50e4dc7153",
+      "sha256": "c024d7b611d6d610e26fbadae84b8c9804f38ecf47baec06f5b4769e3a557ad4",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "address",
@@ -1025,7 +1025,7 @@
     },
     {
       "path": "src/data/championship/catalogs/help-text.r1.json",
-      "sha256": "55161edb67fb10a32f2d5983f9fc29af33fedd023f2d2d958533ae2015d514dd",
+      "sha256": "4f5221781fc77f1e6447630f5123ee9fa17a208f750facf67fa82f61b132bbe2",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "authority",
@@ -1063,7 +1063,7 @@
     },
     {
       "path": "src/data/championship/catalogs/hunt-entry.r1.json",
-      "sha256": "9d76915304469991e62c5a7b70c2063b79a847f3841935a9008809c3e97778ce",
+      "sha256": "fe0c26de5d9110711e372feabb255be12fffee0e4889d5e2bb9a4b3315bc3dc9",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "aiPairs",

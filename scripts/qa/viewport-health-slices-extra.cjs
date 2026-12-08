@@ -66,7 +66,7 @@ async function slice6(run, { repo }) {
   // A. Title: LOGIN, then the menu with a stored save (measured, never changed).
   const entered = await run.step('title', async () => {
     await page.goto(`${run.origin}/qa/championship-full-qa-save.json`);
-    await page.evaluate(([key, text]) => { localStorage.clear(); localStorage.setItem(key, text); }, [SAVE_KEY, JSON.stringify(qaSave(repo))]);
+    await page.evaluate(([key, text]) => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem(key, text); }, [SAVE_KEY, JSON.stringify(qaSave(repo))]);
     await page.goto(`${run.origin}/championship.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => document.querySelector('#cm-login')?.disabled === false);
     await page.locator('#cm-opening-film video').evaluateAll(videos => { for (const video of videos) video.playbackRate = 8; });

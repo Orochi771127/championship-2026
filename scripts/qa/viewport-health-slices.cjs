@@ -67,7 +67,9 @@ async function continueWith(run, save, { query = '' } = {}) {
   // `null` installs the origin's own fixture: another branch may carry another save schema.
   await page.evaluate(async ([key, text]) => {
     const value = text ?? (await (await fetch('/qa/championship-full-qa-save.json', { cache: 'no-store' })).text()).trim();
+    // A session flag left by the previous state (a dismissed notice, a seen hint) must not carry over either.
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem(key, value);
   }, [SAVE_KEY, save === null ? null : JSON.stringify(save)]);
   await page.goto(`${run.origin}/championship.html${query}`, { waitUntil: 'networkidle' });
@@ -185,7 +187,7 @@ async function slice1(run, { repo }) {
   // A. The New Game opening: tamer name, gift letters, egg choice, egg name.
   await run.step('opening', async () => {
     await page.goto(`${run.origin}/championship.html`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
     await page.reload({ waitUntil: 'networkidle' });
     await opening.login(page);
     await run.tap('#cm-new-game', { state: 'title-new-game', what: '新遊戲' });
@@ -746,9 +748,24 @@ async function slice4(run, { repo }) {
     await run.settle(4000);
     // The tamer skill cards are a fanned swipe-up hand that peeks past the bottom edge by design; they are
     // checked as one group against the HUD instead of card by card.
-    await run.check('battle-field', { groups: { status: STATUS, top: '.cm-vs5-hud, .cm-vs5-fighters, .cm-vs5-scoreboard', bottom: '.cm-vs5-caption, .cm-vs5-info', hand: '.cm-skill-card' },
+    // Prelaunch audit PL-003 (2026-12-08): the floating HUD's real pieces are the clock bar, the two rosters of
+    // fighter cards and the record (lines + exit); the older .cm-vs5-hud/.cm-vs5-fighters/.cm-vs5-caption names no
+    // longer match anything. The 1x/2x key is its own group (it must clear every fighter card and the clock bar)
+    // and a 44px key on the glass; the shared primary rule only asks 40px, so 44 is checked here.
+    const battleTop = '.cm-vs5-hud, .cm-vs5-fighters, .cm-vs5-scoreboard, .cm-vs5-clock__track, .cm-vs5-roster--opponent .cm-vs5-fighter';
+    const battleBottom = '.cm-vs5-caption, .cm-vs5-info, .cm-vs5-roster--player .cm-vs5-fighter, .cm-vs5-log__line, .cm-vs5-log__detail, .cm-vs5-exit';
+    const speedKey = await page.evaluate(() => {
+      const key = document.querySelector('.cm-vs5-speed');
+      if (!key || !key.getClientRects().length) return null;
+      const r = key.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    });
+    if (speedKey && (speedKey.width < 43.5 || speedKey.height < 43.5)) {
+      run.fail('battle-field', 5, 'TARGET_SMALL', `倍速鍵 ${Math.round(speedKey.width)}×${Math.round(speedKey.height)}px < 44px`);
+    }
+    await run.check('battle-field', { groups: { status: STATUS, top: battleTop, speed: '.cm-vs5-speed', bottom: battleBottom, hand: '.cm-skill-card' },
       allowOverlap: [['top', 'bottom']], stage: { hud: [STATUS, '.cm-vs5-hud', '.cm-vs5-fighters', '.cm-vs5-scoreboard', '.cm-vs5-caption', '.cm-vs5-info'] },
-      exclude: ['canvas', '.cm-skill-card'], primary: [] });
+      exclude: ['canvas', '.cm-skill-card'], primary: ['.cm-vs5-speed'] });
     // A special's cut-in strip lasts 650 ms: catch one if the match plays one.
     const cutIn = await page.locator('.cm-cutin').first().waitFor({ state: 'visible', timeout: 60000 }).then(() => true, () => false);
     if (cutIn) {

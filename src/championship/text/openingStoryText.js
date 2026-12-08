@@ -5,13 +5,6 @@ import {getOpeningBrandTerms} from './brandTerms.js';
 // Only these authored story paragraphs and opening letters use the brand terms.
 // Source strings remain translation keys; saved names and technical IDs are untouched.
 const SOURCE = [
-  '每四年舉辦一次的\n數碼獸冠軍賽。',
-  '取得參賽資格，\n正是身為真正數碼獸馴獸師的證明。',
-  '而今天，你也迎來了\n參加數碼獸冠軍賽的機會。\n\n奪下勝利吧！\n數碼獸冠軍賽！',
-  '好像已經收到郵件了。',
-  '從現在起，你也是數碼獸馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。',
-  '這顆數碼蛋送給你。\n請替牠取個名字。',
-  '請替數碼蛋取名字',
   '每四年舉辦一次的\n拍檔錦標賽。',
   '取得參賽資格，\n正是身為真正拍檔馴獸師的證明。',
   '而今天，你也迎來了\n參加拍檔錦標賽的機會。\n\n奪下勝利吧！\n拍檔錦標賽！',

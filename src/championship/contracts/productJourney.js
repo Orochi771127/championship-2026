@@ -110,6 +110,10 @@ export function towerRewards(floor) {
   });
 }
 
+const CLOCK_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const normalizeJourneyClock = (value) => value && typeof value === "object" && CLOCK_DAY.test(value.day ?? "")
+  && Number.isSafeInteger(value.ms) && value.ms > 0 ? { day: value.day, ms: value.ms } : null;
+
 export function createJourneyState() {
   return { version: 1, tower: { best: 0, team: [] }, patrol: { since: null, quickDay: null }, campaign: normalizeCampaign(null) };
 }
@@ -122,7 +126,24 @@ export function normalizeJourney(value) {
     ? [...new Set(value.tower.team.filter((id) => typeof id === "string" && id.length > 0 && id.length <= 120))].slice(0, 3) : [];
   const since = Number.isSafeInteger(value.patrol?.since) && value.patrol.since > 0 ? value.patrol.since : null;
   const quickDay = typeof value.patrol?.quickDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.patrol.quickDay) ? value.patrol.quickDay : null;
-  return { version: 1, tower: { best, team }, patrol: { since, quickDay }, campaign: normalizeCampaign(value.campaign) };
+  const clock = normalizeJourneyClock(value.clock);
+  return { version: 1, tower: { best, team }, patrol: { since, quickDay }, campaign: normalizeCampaign(value.campaign), ...(clock ? { clock } : {}) };
+}
+
+/**
+ * PL-005 (pre-launch audit 2026-12-08): the latest local day and time this save
+ * has seen. Every daily and weekly allowance, and the patrol pod, reads the day
+ * and the time through it, so a device clock set back never starts a new day or
+ * an earlier pod count. A clock set forward is kept: the allowances then wait
+ * for real time to catch up. Returns `seen` itself when nothing moved.
+ */
+export function nextJourneyClock(seen, nowMs, localDay) {
+  const last = normalizeJourneyClock(seen);
+  const ms = Number.isSafeInteger(nowMs) && nowMs > 0 ? nowMs : 0;
+  const day = CLOCK_DAY.test(localDay ?? "") ? localDay : "";
+  if (!last) return ms > 0 && day ? { day, ms } : null;
+  if (ms <= last.ms && day <= last.day) return seen;
+  return { day: day > last.day ? day : last.day, ms: Math.max(ms, last.ms) };
 }
 
 /** Journey progress for the patrol pod: the best floor plus half the zone stars. */

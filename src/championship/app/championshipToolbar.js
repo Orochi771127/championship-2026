@@ -68,7 +68,7 @@ export const TOOLBAR_MENUS = Object.freeze([
       { id: "tamer", label: "Tamer", screen: "TAMER_INFO", hint: "階級、戰績與收納容量" },
       { id: "schedule", label: "Schedule", screen: "SCHEDULE", hint: "全年頭銜賽與登錄" },
       { id: "cageEdit", label: "Cage Edit", screen: "CAGE_EDIT", hint: "調整牧場設施位置" },
-      { id: "digimon", label: "Digimon", screen: "DIGIMON_LIST", hint: "夥伴名單與能力值" },
+      { id: "digimon", label: "Partner", screen: "DIGIMON_LIST", hint: "夥伴名單與能力值" },
       { id: "endDay", label: "End Day", action: "END_DAY", hint: "結束今天，進入隔天" }
     ])
   }),

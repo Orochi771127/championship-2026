@@ -10,6 +10,7 @@ import test from "node:test";
 
 import { createChampionshipStandaloneApp } from "../src/championship/app/championshipStandaloneApp.js";
 import {
+  CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY,
   createChampionshipPersistentSavePort,
   createChampionshipSessionCheckpointPort,
   guardChampionshipStorage
@@ -211,12 +212,13 @@ test("an offline social cycle (provider rehearsal, gift preview, save chooser, b
   assert.deepEqual(session.touchedKeys(), [], "sessionStorage is not used at all");
 });
 
-test("paying the first-bind gift writes through the save port's one key and nothing else", async () => {
+test("paying the first-bind gift writes through the save port's keys and nothing else", async () => {
   const storage = recordingStorage();
   const app = createChampionshipStandaloneApp({ storage, catalog, cages: presentation.cages, now: () => "2026-10-29T12:00:00.000Z", locks: null });
   await app.newGame(); app.save();
   assert.equal(app.claimOnlineBindReward({ provider: "email", rewardBits: 5000 }).ok, true);
   await app.dispose();
-  assert.deepEqual(storage.touchedKeys(), [CHAMPIONSHIP_MODERN_SAVE_KEY]);
+  // PL-011: the second write keeps the first in the save's backup key.
+  assert.deepEqual(storage.touchedKeys(), [CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY, CHAMPIONSHIP_MODERN_SAVE_KEY].sort());
   assert.match(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY), /"onlineBindReward":\{"version":1,"provider":"email"/);
 });

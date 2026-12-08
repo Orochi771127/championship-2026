@@ -6,6 +6,7 @@ import {normalizeNativeOpening} from "../src/championship/app/nativeOpeningState
 import {INTERACTIVE_TUTORIAL_NORMAL_ONBOARDING_ELIGIBLE,normalizeInteractiveTutorialCheckpoint}
   from "../src/championship/app/interactiveTutorialCheckpoint.js";
 import {CHAMPIONSHIP_MODERN_SAVE_KEY as KEY} from "../src/championship/app/championshipStandaloneSave.js";
+import {CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY} from "../src/championship/app/ChampionshipPersistentSavePort.js";
 
 const catalog=JSON.parse(fs.readFileSync("src/data/championship/catalogs/creature-species.r1.json","utf8"));
 const cages=JSON.parse(fs.readFileSync("docs/contracts/championship/raising-home-presentation.v1.json","utf8")).cages;
@@ -66,7 +67,8 @@ test("new games remain unchanged by default; only explicit new-game entry offers
   assert.equal(app.beginTutorial().reason,"INTERACTIVE_TUTORIAL_OWNS_OPENING");
   assert.deepEqual(progress(saved(storage)),before);
   assert.equal(app.offerInteractiveTutorial().ok,false);
-  assert.deepEqual([...storage.data.keys()].sort(),[KEY,"unrelated-player-data"].sort());
+  // PL-011: the save's own backup (the copy before each write) sits beside it.
+  assert.deepEqual([...storage.data.keys()].sort(),[KEY,CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY,"unrelated-player-data"].sort());
 });
 
 test("every old cursor survives Continue and refuses automatic interactive opt-in",async t=>{
@@ -224,10 +226,12 @@ test("invalid interactive RNG is rejected before closing a live session",async t
 
 test("save observers cannot reenter tutorial transitions or produce duplicate writes",async t=>{
   const {app,storage}=await start(t);app.offerInteractiveTutorial();await app.chooseInteractiveTutorial(true);
-  const expected=cp(app),count=storage.writes.length;let reentered=null;
+  // PL-011: counts the save's own writes; its backup copy is written alongside each one.
+  const saves=()=>storage.writes.filter(k=>k===KEY).length;
+  const expected=cp(app),count=saves();let reentered=null;
   const unsubscribe=app.savePort.subscribe(status=>{if(status.phase==="SAVED"){
     reentered=app.acknowledgeInteractiveTutorial(expected);app.save();
   }});
   app.acknowledgeInteractiveTutorial(expected);unsubscribe();
-  assert.equal(reentered.ok,false);assert.equal(storage.writes.length,count+1);assert.equal(cp(app).message,1);
+  assert.equal(reentered.ok,false);assert.equal(saves(),count+1);assert.equal(cp(app).message,1);
 });

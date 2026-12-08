@@ -95,7 +95,7 @@ async function runWorldFlow(browser, viewport) {
 
   const keys = await page.evaluate(() => Object.keys(localStorage));
   assert.deepEqual(
-    keys.filter((key) => key !== "championshipModernSave:v1" && key !== "championshipSessionCheckpoint:v1"),
+    keys.filter((key) => key !== "championshipModernSave:v1" && key !== "championshipModernSave:backup:v1" && key !== "championshipSessionCheckpoint:v1"),
     []
   );
   assert.deepEqual(problems, []);

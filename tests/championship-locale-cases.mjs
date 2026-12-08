@@ -196,7 +196,7 @@ test("Thai: design keys, catalogs, shop, tutorial, and Gregorian calendar dates"
 test("Vietnamese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   inVietnamese(t);
   assert.equal(uiText("SAVE"), "Lưu");
-  assert.equal(uiText("1,250 Bits"), "1,250 Bits");
+  assert.equal(uiText("1,250 Bits"), "1,250 Bit", "PL-010: one Vietnamese name, Bit");
   assert.equal(gateName(0), "Đồng cỏ Dyna");
   assert.equal(cageName(18), "Suối nước nóng");
   assert.equal(generationName(6), "Thức tỉnh bậc 2");

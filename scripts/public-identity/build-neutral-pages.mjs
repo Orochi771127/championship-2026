@@ -14,6 +14,7 @@ import {validateWebArtifact,checkedOutput,collectArtifactFiles,PLAYTEST_TARGET} 
 import {deriveHostContract} from './derive-neutral-host.mjs';
 import {makeNeutralDelivery} from './neutral-delivery-contract.mjs';
 import {makeSpeciesAliases,makeVfxAliases} from './identity-aliases.mjs';
+import {assertNoTrademark} from './trademark-guard.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
@@ -90,9 +91,16 @@ const report=assertPublicArtifact({root:out,files:collectArtifactFiles(out),plan
 const words=new Set(data.flatMap(r=>[r.lookupKey,r.identifier]).filter(s=>typeof s==='string'&&s.length>=5).map(s=>s.toLowerCase()));
 const pattern=new RegExp('(?<![a-z0-9])(?:'+[...words].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![a-z0-9])','i');
 assert.ok(!pattern.test(JSON.stringify(marker))&&!pattern.test(hostPlan.manifestBytes.toString('utf8')),'LEGACY_NAME_IN_PUBLIC_RECEIPT');
+// Other companies' brand names are refused in every published path and text file (PL-002).
+assertNoTrademark('RECEIPT',JSON.stringify(marker));assertNoTrademark('RECEIPT',hostPlan.manifestBytes.toString('utf8'));
 for(const r of files){
  assert.ok(!pattern.test(r.path),'LEGACY_NAME_IN_PUBLIC_PATH');
- if(/\.(?:m?js|json|html|css|svg|txt|webmanifest)$/i.test(r.path))assert.ok(!pattern.test(fs.readFileSync(path.join(out,r.path),'utf8')),'LEGACY_NAME_IN_PUBLIC_FILE '+r.path);
+ assertNoTrademark('PATH',r.path);
+ if(/\.(?:m?js|json|html|css|svg|txt|webmanifest)$/i.test(r.path)){
+  const text=fs.readFileSync(path.join(out,r.path),'utf8');
+  assert.ok(!pattern.test(text),'LEGACY_NAME_IN_PUBLIC_FILE '+r.path);
+  assertNoTrademark('FILE '+r.path,text);
+ }
 }
 console.log(JSON.stringify({status:'NEUTRAL_CANDIDATE_PASSED',files:report.checkedFiles,buildId,identityContractSha256:hostPlan.manifestSha256,commit:liveSource}));
 

@@ -484,7 +484,8 @@
 :root .cm-journey__overclock.cm-arcade-key[aria-pressed="true"] { --key-ink: var(--ax-ink); background: linear-gradient(100deg, var(--ax-pink), var(--ax-yellow) 48%, var(--ax-cyan)); }
 .cm-journey__overclock:disabled { opacity: 0.6; }
 /* The talent web over the Journey: one sheet, the build keys in its header. */
-.cm-journey__sheet { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 8px; overflow-y: auto; overscroll-behavior: contain;
+.cm-journey__sheet { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-rows: auto auto; align-content: start; gap: 8px; overflow-y: auto; overscroll-behavior: contain;
+  max-height: calc(100 * var(--cm-dvh, 1dvh));
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: linear-gradient(180deg, var(--ax-purple-sh), var(--ax-ink) 42%); animation: cm-journey-in 200ms ease-out backwards; }
 .cm-journey__sheet-head { display: flex; align-items: center; gap: 8px; width: min(100%, 880px); justify-self: center; }
@@ -493,9 +494,17 @@
 .cm-journey__sheet-head .cm-journey__preset { min-height: 44px; padding: 2px; }
 .cm-journey__sheet-head :is(.cm-journey__preset-spent, .cm-journey__preset-lock) { display: none; }
 .cm-journey__sheet > .cm-talents { width: min(100%, 880px); justify-self: center; margin: 0; box-sizing: border-box; }
-.cm-journey__sheet .cm-talents__board { height: max(260px, calc(100 * var(--cm-dvh, 1dvh) - 360px)); }
+/* Prelaunch audit PL-008 (2026-12-08): on 390x844 with a 34px Home bar the panel was held to the rest of the screen
+   (rows auto / minmax(0, 1fr)) and its foot spilled out past the sheet's padding, so 重置天賦 sat 9.7px inside the
+   Home-bar strip even when scrolled to the end. Upright the panel now keeps its full height (rows auto / auto: the
+   sheet scrolls and its safe padding follows the foot), the sheet stays inside the dynamic viewport, and the web
+   gives up the screen's safe-area insets so the whole sheet fits without scrolling on a normal phone. */
+.cm-journey__sheet .cm-talents__board {
+  height: max(260px, calc(100 * var(--cm-dvh, 1dvh) - 360px - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom))));
+}
 /* A short landscape screen: the readouts, line keys and reading on the left, the web filling the right. */
 @media (orientation: landscape) and (max-height: 520px) {
+  .cm-journey__sheet { grid-template-rows: auto minmax(0, 1fr); }
   .cm-journey__sheet > .cm-talents { grid-template-columns: minmax(232px, 38%) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); height: 100%; min-height: 0; }
   .cm-journey__sheet .cm-talents > :is(.cm-talents__head, .cm-talents__tabs, .cm-talents__reading) { grid-column: 1; }
   .cm-journey__sheet .cm-talents > .cm-talents__foot { grid-column: 1; grid-row: 4; align-self: end; }

@@ -63,7 +63,7 @@ test("the two submenus carry exactly the observed entries", () => {
   assert.deepEqual(TOOLBAR_MENUS.map((menu) => menu.id), ["MANAGEMENT", "SYSTEM"]);
   assert.deepEqual(
     TOOLBAR_MENUS[0].entries.map((entry) => entry.label),
-    ["Tamer", "Schedule", "Cage Edit", "Digimon", "End Day"]
+    ["Tamer", "Schedule", "Cage Edit", "Partner", "End Day"]
   );
   assert.deepEqual(
     TOOLBAR_MENUS[1].entries.map((entry) => entry.label),

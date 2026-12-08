@@ -18,7 +18,7 @@ test('real app returns six legacy QA identities to their 成熟期 with those bu
    assert.ok(burst.some(f=>(f.form===form&&f.unlocked)||f.alternatesUnlocked.includes(form)),`${id} keeps ${form}`);
   }
   const ids=app.getRaisingInstances().map(x=>x.speciesId);
-  assert.equal(app.save().phase,'SAVED');const saved=deserializeChampionshipModernSave([...data.values()][0]);assert.equal(saved.schemaVersion,6);
+  assert.equal(app.save().phase,'SAVED');const saved=deserializeChampionshipModernSave([...data.entries()].find(([k])=>/championshipModernSave:v1$/.test(k))[1]); // PL-011: the save, not its backup copyassert.equal(saved.schemaVersion,6);
   assert.equal(saved.progression.burstEvolution.migrated,true);assert.equal(saved.progression.burstEvolution.preferred[legacy[2].id],229);
   await app.dispose();next=createChampionshipStandaloneApp(options);await next.continueGame();
   assert.deepEqual(next.getRaisingInstances().map(x=>x.speciesId),ids);

@@ -1,6 +1,6 @@
 /* Shared bright mobile presentation for the Shop, Cage editor and Battle.
  * Existing screens and input owners only. The reference package stays external. */
-/* Database, Digimon list, Schedule, Help and Tamer info were never named here,
+/* Database, partner list, Schedule, Help and Tamer info were never named here,
  * so they stayed dark while every screen around them went light. Stating the
  * rule as "bright unless Hunt claims it" means the next screen cannot be
  * forgotten the same way. */

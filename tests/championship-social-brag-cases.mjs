@@ -24,6 +24,7 @@ import { summarizeSaveText } from "../src/championship/online/cloudSaveEnvelope.
 import { bindProviderFlow, createOnlineAccountPanel } from "../src/championship/app/onlineAccountPanel.js";
 import { createChampionshipStandaloneApp } from "../src/championship/app/championshipStandaloneApp.js";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY, deserializeChampionshipModernSave } from "../src/championship/app/championshipStandaloneSave.js";
+import { CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY } from "../src/championship/app/ChampionshipPersistentSavePort.js";
 
 const catalog = JSON.parse(fs.readFileSync("src/data/championship/catalogs/creature-species.r1.json", "utf8"));
 const presentation = JSON.parse(fs.readFileSync("docs/contracts/championship/raising-home-presentation.v1.json", "utf8"));
@@ -249,7 +250,8 @@ test("the first-bind gift is bounded, paid once per save and recorded in the sav
   assert.equal(reopened.getOnlineBindReward().provider, "google");
   assert.equal(reopened.claimOnlineBindReward({ provider: "discord", rewardBits: 5000 }).reason, "BIND_REWARD_ALREADY_CLAIMED", "the marker survives Continue");
   await reopened.dispose();
-  assert.deepEqual(storage.touched(), [CHAMPIONSHIP_MODERN_SAVE_KEY]);
+  // PL-011: later saves keep the one before in the save's own backup key.
+  assert.deepEqual(storage.touched(), [CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY, CHAMPIONSHIP_MODERN_SAVE_KEY].sort());
   const fresh = createChampionshipStandaloneApp({ storage: memoryStorage(), catalog, cages: presentation.cages, locks: null });
   await fresh.newGame(); fresh.save();
   assert.equal(deserializeChampionshipModernSave(fresh.persistenceFacade().exportRecovery().text).flags.onlineBindReward, undefined, "an unpaid save keeps its old shape");

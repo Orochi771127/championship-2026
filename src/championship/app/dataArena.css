@@ -1810,7 +1810,18 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .cm-element-chart-button { min-height: 32px; margin-left: auto; padding: 2px 10px 2px 6px; font-size: calc(12px * var(--text-scale-hud, 1)); }
 /* The chosen seat's moves: one row of five small keys -- the move's icon and name only (Owner 2026-12-01
    「到底為什麼招式一定要用那麼大一塊」). Tapping one still opens its choices below. */
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+/* Prelaunch audit PL-009b (2026-12-08): on 375x667 the five keys were 58.6px wide and a four-character name
+   (炎破防劈) broke over two lines. The row stays five keys when a four-character name fits on one line (a 4px gap
+   gives 60px at 375); where it cannot (narrower phones, larger reading size) the keys go three and two. --kit-need =
+   four characters + the key's 13px side padding, 6px border and 1px to spare. */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots {
+  --kit-gap: 4px;
+  --kit-five: calc((100% - 4 * var(--kit-gap)) / 5 - 0.1px);
+  --kit-three: calc((100% - 2 * var(--kit-gap)) / 3 - 0.1px);
+  --kit-need: calc(40px * var(--text-scale-hud, 1) + 20px);
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--kit-five), min(var(--kit-three), calc((var(--kit-need) - var(--kit-five)) * 1000))), 1fr));
+  gap: var(--kit-gap);
+}
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 64px; padding: 6px 4px 5px 9px; text-align: center; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > :is(.da-skill__key, .da-skill__el10, .da-skill__arch, .da-skill__cost) { display: none; }
@@ -1818,7 +1829,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   white-space: normal; word-break: break-all; font-size: calc(10px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.15; }
 @media (min-width: 761px) {
-  .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots { grid-template-columns: repeat(5, minmax(0, 100px)); }
+  .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots { grid-template-columns: repeat(5, minmax(0, 100px)); gap: 6px; }
 }
 /* The partner list: a grid of small portraits. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-partners { grid-template-columns: repeat(auto-fill, minmax(min(84px, 22%), 1fr)); gap: 14px 8px; padding-top: 10px; }
@@ -1890,7 +1901,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     }
     & .da-tbtn--guard::after { inset: 4px 5px 6px; background: #ffd252; }
     & .da-tbtn--guard.is-cooling::after { background: #b1ac9c; }
-    & .da-tbtn--dash { --across: 30; --up: 127; --diameter: 56; }
+    /* Prelaunch audit PL-004 (2026-12-08): at up 127 the dash key's box met the attack key's by 20x4px on 844x390
+       and 667x375. Up 142 leaves 11px (844x390) / 9px (667x375) clear and still 16px+ beside skill 4. */
+    & .da-tbtn--dash { --across: 30; --up: 142; --diameter: 56; }
     & .da-tbtn--s1 { --across: 236; --up: 60; --diameter: 54; }
     & .da-tbtn--s2 { --across: 224; --up: 123; --diameter: 54; }
     & .da-tbtn--s3 { --across: 167; --up: 165; --diameter: 54; }

@@ -1152,8 +1152,9 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   right: max(12px, env(safe-area-inset-right, 0px));
   z-index: 30;
   pointer-events: auto;
-  min-width: 48px;
-  min-height: 32px;
+  /* 44px on the glass, like the exit key below: a small phone zooms the page down (--cm-ui-zoom). */
+  min-width: calc(48px / var(--cm-ui-zoom, 1));
+  min-height: calc(44px / var(--cm-ui-zoom, 1));
   padding: 2px 10px;
   border: 2px solid #0e101a;
   border-radius: 999px;
@@ -1167,15 +1168,45 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 }
 .cm-vs5-speed[data-speed="1.5"] { border-color: #0e101a; background: #145369; color: #b9fbff; }
 .cm-vs5-speed[data-speed="2"] { border-color: #0e101a; background: #ffc531; color: #0e101a; }
+/* Prelaunch audit PL-003 (2026-12-08): fixed 56px below the top, the key sat on the opponent card's HP / TP
+   (375x812). In the floating HUD it rides beside the clock bar instead, and the clock row is at least 44px tall
+   for it: upright the opponent cards start below the key, sideways they sit in the other column. The bar keeps
+   its own height (its shadow is drawn from it) and stands in the middle of that row. */
+.cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-shell[data-hud="floating"]:has(> .cm-vs5-clock > .cm-vs5-speed) {
+  grid-template-rows: minmax(calc(44px / var(--cm-ui-zoom, 1)), auto) auto minmax(0, 1fr) auto auto;
+}
+.cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-shell[data-hud="floating"] > .cm-vs5-clock:has(> .cm-vs5-speed) { align-self: center; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-shell[data-hud="floating"]:has(> .cm-vs5-clock > .cm-vs5-speed) {
+    grid-template-rows: minmax(calc(44px / var(--cm-ui-zoom, 1)), auto) minmax(0, 1fr) auto;
+  }
+}
+.cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-shell[data-hud="floating"] > .cm-vs5-clock > .cm-vs5-speed {
+  position: absolute;
+  top: 50%;
+  right: auto;
+  left: calc(100% + 8px);
+  translate: 0 -50%;
+}
+/* The tamer's skill hand peeks 64px over the bottom edge (styles.css .cm-skill-card, plus 4px of fan). While a
+   hand is dealt, the bottom rows -- the party cards and the record with its status line -- stand above the cards. */
+.cm-vs5-root[data-screen="BATTLE_FIELD"]:has(> .cm-skill-hand:not([hidden])) > .cm-vs5-shell[data-hud="floating"] {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+}
 
 /* Wave 3 (2026-11-21): 3-Pillar Battle Hub quick switcher */
+/* Prelaunch audit PL-009c (2026-12-08): two pillars sat in three fixed columns (114px each on 390x844), so the
+   arena line broke inside a word (2D 手動格／鬥). The pillars shown share the row, and a line that still has to
+   wrap breaks at a space or after ・, never inside a word. */
 .cm-vs5-pillars {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 8px 0 10px;
 }
 .cm-vs5-pillar {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1193,5 +1224,5 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 .cm-vs5-pillar--auto[aria-pressed="true"] { border-color: #ffca45; background: linear-gradient(145deg, #2b2640 0%, #1d1b30 100%); }
 .cm-vs5-pillar--arena { border-color: #38bdf8; }
 .cm-vs5-pillar--dungeon { border-color: #c084fc; background: linear-gradient(145deg, #2d1b4e 0%, #18112d 100%); }
-.cm-vs5-pillar__title { font-size: 0.84rem; font-weight: 900; line-height: 1.2; }
-.cm-vs5-pillar__sub { font-size: 0.68rem; color: #c7d5f0; line-height: 1.25; }
+.cm-vs5-pillar__title { font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; }
+.cm-vs5-pillar__sub { font-size: calc(11px * var(--text-scale, 1)); color: #c7d5f0; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }

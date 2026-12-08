@@ -1,0 +1,60 @@
+{
+  "id": "PRELAUNCH_FIX_BATCH1_20261208",
+  "classification": "OWNER_APPROVED_ADAPTATION: batch 1 of the fixes from the 2026-12-08 pre-launch audit (prelaunch-audit-20261208-report). Wording, layout, save safety and build gates; no original gameplay rule, battle number or ROM boundary changes",
+  "authority": {
+    "owner": "Owner request 2026-12-08: 「請依上架前審查報告進行【第 1 批修正】」 covering PL-002 to PL-011; PL-001 (an art replacement decision) is left for a later batch",
+    "delivery": "uncommitted for the Owner's review: 「先不要 commit 或 push，做完回報修改清單與驗收結果等我確認」"
+  },
+  "PL-002": {
+    "rule": "No franchise or platform trademark in anything published: the original franchise term in the four public catalogs, the neutral publish profile, the shipped text tables and the published contracts is replaced by the product's own word (パートナー / Partner / 拍檔)",
+    "adaptation": "the default name of an empty hunt-history slot is now パートナー; the research record (docs/research/HUNT_HISTORY_CPU_CHECK_2026-09-06.json) keeps the original's, and a save holding the old name loads as it was",
+    "kept": "code hooks the tests and selectors use (data-entry-id=\"digimon\", .cm-digimon-*, DIGIMON_LIST, digimonListScreen) are identifiers, not shown text; the gamepad mapper's Nintendo layout stays",
+    "gate": "scripts/public-identity/trademark-guard.mjs: build-neutral-pages.mjs refuses a published path, receipt, host manifest or text file that names a refused term (TRADEMARK_IN_PUBLIC_*); tests/championship-public-trademark-guard-cases.mjs scans the allowlist and the publish profile in CI"
+  },
+  "PL-003": {
+    "rule": "The auto battle's 1x/2x key is 44px on the glass and rides beside the clock bar in the floating HUD (the clock row is at least 44px), so it no longer sits on the opponent card's HP/TP (375x812); while a tamer skill hand is dealt the party cards and the record stand above the cards",
+    "qa": "scripts/qa/viewport-health-slices.cjs battle-field checks the real HUD pieces, the speed key as its own group and its 44px size"
+  },
+  "PL-004": {
+    "rule": "RELAY 3v3 landscape: the dash key moves up (--up 127 -> 142) and clears the attack key by 9-11px on 844x390 and 667x375"
+  },
+  "PL-008": {
+    "rule": "The talent sheet over the Journey keeps its foot (重置天賦) above the Home-bar strip: upright the panel keeps its full height and the board gives up the safe-area insets; landscape keeps its two-column rows"
+  },
+  "PL-009": {
+    "freeBattleHover": "1920x1080: a hovered match ticket only lifts 2px (no 1.03 scale, no lean), so it no longer runs over the ticket above",
+    "arenaMoveKeys": "375x667: the RELAY lobby's move keys stay five across when a four-character name fits on one line, else three and two",
+    "pillars": "390x844: the battle menu's pillars share the row; title 13px and subtitle 11px follow --text-scale; a subtitle breaks at a space or after ・, never inside a word"
+  },
+  "PL-005": {
+    "rule": "Every daily and weekly allowance (crystal workshop week, overclock runs, zone sweeps, quick patrol, the daily tamer experience, gacha win tickets, the first-supply discount) and the patrol pod read the day and time through the save's high-water mark (progression.journey.clock {day, ms}); setting the device clock back never starts a new day, a new week, or moves the pod's count back",
+    "forwardClock": "a clock set forward is kept: allowances wait for real time to catch up, the same as the original's device-clock behaviour forward",
+    "save": "journey.clock is optional and only written once seen; older saves read unchanged"
+  },
+  "PL-006": {
+    "rule": "claimPatrol, quickPatrol and sweepCampaignStage write in one save with their crystals; a failed write takes the change back (SAVE_FAILED). settleCampaignStage writes the settled result at once (it already wrote its first-clear tickets and diamonds through their own saves); a failed write stays dirty and retries"
+  },
+  "PL-007": {
+    "rule": "validate:playtest (validate-github-pages.mjs) sizes the whole built folder; over the 1,000,000,000-byte GitHub Pages limit without --external-characters is an error that names the fix; CI test jobs (CI=true) and --local-test builds, which are never deployed, get a warning; an external-characters build over the limit is always an error",
+    "size": "a default build is about 1.32 GB with the character art, 0.73 GB without"
+  },
+  "PL-010": {
+    "rule": "Vietnamese names the currency one way, Bit (as the top bar does), never Bit Coin, bitcoin, xu bit or tiền tệ bit; Thai's two Bit Coin/bitcoin strings use its own Bits; the Vietnamese supplies tab (日常用品) is Đồ dùng"
+  },
+  "PL-011": {
+    "backup": "championshipModernSave:backup:v1 holds the save each write replaces (save port commit and an adopted external save). A storage too full for the copy still takes the save",
+    "restore": "when the save cannot be read and is not from a newer build, the title puts the backup back once and says so; never during play, never over a readable save",
+    "newerBuild": "a save whose schemaVersion is above 7, or a version-7 save with a field this build does not know, is reported as SAVE_FROM_NEWER_VERSION: the title asks for a page reload instead of calling it damaged",
+    "newGame": "New Game asks before replacing a save that cannot be read or comes from a newer build (it already asked for a readable one)",
+    "checkpoint": "a new game and an adopted external save clear the session checkpoint, so a reload never resumes the replaced game's screen",
+    "qaScripts": "viewport-health-slices.cjs and viewport-health-slices-extra.cjs clear sessionStorage with localStorage between states",
+    "notChanged": "championshipStandaloneSave.js (source-locked) is unchanged; the 64 KB save budget and its status readout stay as they were"
+  },
+  "tests": [
+    "tests/championship-public-trademark-guard-cases.mjs",
+    "tests/championship-prelaunch-clock-save-cases.mjs",
+    "tests/championship-vi-currency-wording-cases.mjs",
+    "tests/championship-save-backup-cases.mjs",
+    "tests/championship-pages-payload-size-cases.mjs (PL-007 case added)"
+  ]
+}

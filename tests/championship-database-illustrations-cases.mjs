@@ -160,6 +160,6 @@ test('opening each illustration through the application preserves canonical save
     app.selectDatabaseSpecies(20);assert.equal(app.getDatabaseFrame().selected.kind,'REGULAR');
     app.selectDatabaseSpecies(null);app.leaveScreen();
     assert.equal(storage.getItem(key),stored);assert.equal(JSON.stringify(app.getRaisingState()),raising);assert.equal(JSON.stringify(app.savePort.getStatus()),status);
-    assert.deepEqual([...map.keys()],[key]);
+    assert.deepEqual([...map.keys()].filter(k=>k!=='championshipModernSave:backup:v1'),[key]); // PL-011: the save's own backup copy may sit beside it
   }finally{await app.dispose();}
 });

@@ -592,7 +592,11 @@
     "tests/championship-journey-main-line-cases.mjs",
     "tests/championship-tamer-overdrive-cases.mjs",
     "tests/championship-crystal-workshop-cases.mjs",
-    "tests/championship-tamer-endgame-b-cases.mjs"
+    "tests/championship-tamer-endgame-b-cases.mjs",
+    "tests/championship-public-trademark-guard-cases.mjs",
+    "tests/championship-prelaunch-clock-save-cases.mjs",
+    "tests/championship-vi-currency-wording-cases.mjs",
+    "tests/championship-save-backup-cases.mjs"
   ],
   "localReference": {
     "tests/championship-scene-music-browser.mjs": "Requires real Playwright Chromium and a same-job loopback server; explicitly runs the Scene music actual-browser workflow with native media decoding, production Settings/transport, and controlled normal-game Raising/Battle/Data Arena flows.",
