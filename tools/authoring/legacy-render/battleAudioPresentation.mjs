@@ -17,14 +17,25 @@ function waitForAudio(operation,signal) {
   });
 }
 
+export const ORIGINAL_BATTLE_AUDIO_R2_ID='art:audio:battle:original-sfx:r2';
+export const ORIGINAL_BATTLE_AUDIO_R2_MANIFEST='assets/production/original-battle-sfx-r2/manifest.json';
+
 export function validateBattleAudio(manifest,index) {
-  const entry=index?.entries?.find(e=>e.assetId===BATTLE_AUDIO_ID);
-  if(manifest?.assetId!==BATTLE_AUDIO_ID || entry?.manifestPath!==BATTLE_AUDIO_MANIFEST
-    || [entry,manifest].some(e=>!e?.runtimeEligible || !e.localOnly || e.publicReleasePermitted!==false
+  const isOriginal=manifest?.assetId===ORIGINAL_BATTLE_AUDIO_R2_ID;
+  const expectedId=isOriginal?ORIGINAL_BATTLE_AUDIO_R2_ID:BATTLE_AUDIO_ID;
+  const expectedManifest=isOriginal?ORIGINAL_BATTLE_AUDIO_R2_MANIFEST:BATTLE_AUDIO_MANIFEST;
+  const entry=index?.entries?.find(e=>e.assetId===expectedId);
+  if(manifest?.assetId!==expectedId || entry?.manifestPath!==expectedManifest) throw Error('BATTLE_AUDIO_NOT_REGISTERED');
+  if(isOriginal) {
+    if([entry,manifest].some(e=>!e?.runtimeEligible || e.localOnly===true || e.publicReleasePermitted!==true
+      || e.rightsStatus!=='ORIGINAL_CREATED' || e.runtimeScope!=='PUBLIC_RUNTIME')) throw Error('BATTLE_AUDIO_NOT_REGISTERED');
+  } else {
+    if([entry,manifest].some(e=>!e?.runtimeEligible || !e.localOnly || e.publicReleasePermitted!==false
       || e.shippingReady!==false || e.runtimeScope!=='LOOPBACK_RESEARCH_ONLY')) throw Error('BATTLE_AUDIO_NOT_REGISTERED');
+  }
   const ids=new Set();
   for(const sound of manifest.sounds??[]) {
-    if(ids.has(sound.soundId) || sound.src!==BATTLE_AUDIO_MANIFEST.replace('manifest.json',`${sound.soundId.toString(16).padStart(4,'0')}.wav`)
+    if(ids.has(sound.soundId) || sound.src!==expectedManifest.replace('manifest.json',`${sound.soundId.toString(16).padStart(4,'0')}.wav`)
       || !/^[a-f0-9]{64}$/.test(sound.sha256) || sound.channels!==1 || !Number.isInteger(sound.sampleRate)
       || sound.sampleRate<8000 || sound.sampleRate>48000 || !Number.isInteger(sound.sampleFrames) || sound.sampleFrames<1
       || sound.loop!==false) throw Error('BATTLE_AUDIO_SAMPLE_INVALID');

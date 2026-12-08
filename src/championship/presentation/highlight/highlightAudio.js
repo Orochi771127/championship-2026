@@ -12,6 +12,8 @@
 // silence() stops every voice at once, with a 15 ms fade: a skipped or
 // abandoned highlight never leaves its charge sweep or chord ringing.
 
+import { playGameSfxSample, primeGameSfxGroup } from "../gameSfxSampleBank.js";
+
 const NOTES = Object.freeze({ C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, G6: 1567.98 });
 const STEP_NOTES = Object.freeze([NOTES.C5, NOTES.E5, NOTES.G5]);
 
@@ -32,8 +34,25 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
   if (context.state === "suspended") void context.resume().catch(() => {});
 
   const voices = new Set();
+  const sampleHandles = new Set();
   let played = 0, skipped = 0, disposed = false;
   const live = () => !disposed && context.state === "running";
+  if (live()) primeGameSfxGroup("highlight", { context, destination: master });
+
+  function playSampleCue(key, { gain: sampleGain = 0.95, playbackRate = 1 } = {}) {
+    primeGameSfxGroup("highlight", { context, destination: master });
+    let handle = null;
+    handle = playGameSfxSample("highlight", key, { context, destination: master }, {
+      gain: sampleGain,
+      playbackRate,
+      onStop: () => { if (handle) sampleHandles.delete(handle); }
+    });
+    if (handle) {
+      sampleHandles.add(handle);
+      return true;
+    }
+    return false;
+  }
 
   function track(node, stopAt) {
     voices.add(node);
@@ -90,6 +109,8 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
     step(index = 0) { tone({ type: "triangle", freq: STEP_NOTES[Math.min(STEP_NOTES.length - 1, Math.max(0, index))], duration: 0.22, peak: 0.42 }); },
     // CHARGE: a filtered saw sweeping up for exactly the charge time.
     charge(ms = 800) {
+      const rate = Math.max(0.75, Math.min(1.35, 800 / Math.max(250, ms)));
+      if (playSampleCue("charge", { gain: 0.9, playbackRate: rate })) return;
       const seconds = ms / 1000;
       const lowpass = context.createBiquadFilter();
       lowpass.type = "lowpass";
@@ -101,6 +122,7 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
     },
     // BURST: a bright chord over a noise hit.
     burst() {
+      if (playSampleCue("burst", { gain: 1.0 })) return;
       noise({ duration: 0.45, peak: 0.5, cutoff: 5200 });
       for (const [freq, peak] of [[NOTES.C5, 0.34], [NOTES.E5, 0.28], [NOTES.G5, 0.26], [NOTES.C6, 0.2]]) {
         tone({ type: "triangle", freq, duration: 0.95, peak, attack: 0.008 });
@@ -109,6 +131,7 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
     // REVEAL: a short tick per counted step, and the landing chime at the end.
     tick() { tone({ type: "square", freq: 1320, duration: 0.035, peak: 0.08, attack: 0.002 }); },
     settle() {
+      if (playSampleCue("settle", { gain: 0.92 })) return;
       tone({ type: "sine", freq: NOTES.C6, duration: 0.5, peak: 0.3 });
       tone({ type: "sine", freq: NOTES.G6, duration: 0.7, peak: 0.22 });
     }
@@ -116,15 +139,17 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
 
   let silenced = 0;
   function silence() {
-    if (!voices.size) return 0;
+    if (!voices.size && !sampleHandles.size) return 0;
     const now = context.currentTime;
-    const count = voices.size;
+    const count = voices.size + sampleHandles.size;
     try {
       master.gain.cancelScheduledValues(now);
       master.gain.setValueAtTime(master.gain.value, now);
       master.gain.linearRampToValueAtTime(0, now + 0.015);
     } catch { /* a closed context has nothing left to fade */ }
     for (const voice of voices) { try { voice.stop(now + 0.02); } catch { /* already stopped */ } }
+    for (const handle of [...sampleHandles]) { try { handle.stop(); } catch { /* already stopped */ } }
+    sampleHandles.clear();
     silenced += count;
     return count;
   }

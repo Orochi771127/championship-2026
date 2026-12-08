@@ -1,0 +1,1096 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:audio:battle:original-sfx:r2",
+  "localOnly": false,
+  "runtimeEligible": true,
+  "runtimeScope": "PUBLIC_RUNTIME",
+  "publicReleasePermitted": true,
+  "shippingReady": false,
+  "humanApproved": true,
+  "rightsStatus": "ORIGINAL_CREATED",
+  "license": "CC0-1.0",
+  "productionStatus": "OWNER_AUTHORIZED_CC0_BATTLE_SFX_R2",
+  "provenance": "100% CC0 1.0 Universal (Public Domain) recorded foley & studio SFX layered mix for Cyber Partner: Tournament; zero ROM samples; full per-file credits in docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json.",
+  "sounds": [
+    {
+      "soundId": 65281,
+      "name": "CP_SFX_FF01",
+      "label": "暗影幻惑咒光",
+      "category": "發招・暗影",
+      "src": "assets/production/original-battle-sfx-r2/ff01.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 30829,
+      "loop": false,
+      "sha256": "8c1f50413e9a423440a86b99446f64b293a71001bb4630c6e44e0768672162d7",
+      "pcmSha256": "6c2621533f694da8925573171740cbd6cf70e123f499cd33dee8ec731e878697",
+      "bytes": 61702,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65282,
+      "name": "CP_SFX_FF02",
+      "label": "羽翼俯衝滑翔",
+      "category": "發招・空襲",
+      "src": "assets/production/original-battle-sfx-r2/ff02.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 18604,
+      "loop": false,
+      "sha256": "ca9608c11d98fb1e5104da864af0e41f0c816250d56eadc25156fdf933130146",
+      "pcmSha256": "090d6a3bcdf4cc9cc3775c0b4df0442e62d62163891b7b6dd9ad6f4ebfb8b503",
+      "bytes": 37252,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65283,
+      "name": "CP_SFX_FF03",
+      "label": "俐落發招揮擊",
+      "category": "發招・輕快",
+      "src": "assets/production/original-battle-sfx-r2/ff03.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 5181,
+      "loop": false,
+      "sha256": "c139b8610145eda2d2b54c17acbd291114785e506b5826739a1a6a1cba6f85f5",
+      "pcmSha256": "d06e3266502a57ea502119d84d0d0f9516727b2b8dce407c2b4036d238d377bd",
+      "bytes": 10406,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65284,
+      "name": "CP_SFX_FF04",
+      "label": "巨力俯衝突進",
+      "category": "發招・重衝",
+      "src": "assets/production/original-battle-sfx-r2/ff04.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 11475,
+      "loop": false,
+      "sha256": "61ab01f40a441df28af69b7552032785b92eaceaba9af8a97b9a54a024d334ac",
+      "pcmSha256": "68e375aae2ae015dec9bd7fd0316594d03849527626eb7a1fccf7bac85eeb4ef",
+      "bytes": 22994,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65285,
+      "name": "CP_SFX_FF05",
+      "label": "飛彈／砲彈點火",
+      "category": "發招・砲擊",
+      "src": "assets/production/original-battle-sfx-r2/ff05.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 17537,
+      "loop": false,
+      "sha256": "7014ba28cc1f75108b1803c9baa10034a3323222dfe53167e272a4e3d4e67b21",
+      "pcmSha256": "eb0bbaa0966a7dc3bd65ed20fccfe740434b090e1e997f67b4d37d6468cf94be",
+      "bytes": 35118,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65286,
+      "name": "CP_SFX_FF06",
+      "label": "爆風連射彈幕",
+      "category": "發招・連射",
+      "src": "assets/production/original-battle-sfx-r2/ff06.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 12925,
+      "loop": false,
+      "sha256": "9e263a47dd9916b9ee5e3d5a4e238494f0934ff8ae14d8c44bf92e459dcdb4c8",
+      "pcmSha256": "0454c0cf5fa811026bc3e06a76278de9aecb9f936152558833cbff3c96f7e33a",
+      "bytes": 25894,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65287,
+      "name": "CP_SFX_FF07",
+      "label": "大型電漿光束",
+      "category": "發招・光束",
+      "src": "assets/production/original-battle-sfx-r2/ff07.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 37768,
+      "loop": false,
+      "sha256": "af212013ba80f3905ebebf4d4c66817be4c65cd337af75ba67f1d1cf840c3cf1",
+      "pcmSha256": "0fe2bb9d519bda1665f54a8b8e715fc694ad7981bf5917d3cee646f017ed5fb7",
+      "bytes": 75580,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65288,
+      "name": "CP_SFX_FF08",
+      "label": "終極超必殺轟鳴",
+      "category": "必殺・超長",
+      "src": "assets/production/original-battle-sfx-r2/ff08.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 69648,
+      "loop": false,
+      "sha256": "2808b384315bf3e527630372a1848d86d61c97d8025c72b7559e81550fb2a7b2",
+      "pcmSha256": "3598d1df8256404cfb17fae74a304e1f4ede6b0bfdc3fd0404e980d05e87e325",
+      "bytes": 139340,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65289,
+      "name": "CP_SFX_FF09",
+      "label": "烈焰噴射掃射",
+      "category": "發招・火焰",
+      "src": "assets/production/original-battle-sfx-r2/ff09.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 21727,
+      "loop": false,
+      "sha256": "de9cf9ad81314d2b9d69385e09a8c65278c6f68dc242f661269a3945eccec37a",
+      "pcmSha256": "38e7bdd766dfba22f30283cef31d77e9ea514ae7360e8a51a19aa765d37f42de",
+      "bytes": 43498,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65290,
+      "name": "CP_SFX_FF0A",
+      "label": "地裂岩石震動",
+      "category": "發招・大地",
+      "src": "assets/production/original-battle-sfx-r2/ff0a.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 21210,
+      "loop": false,
+      "sha256": "e4bf702307ad28778eff178567c45302791a9e59ddee0456f8c7cb8bf7cf5f28",
+      "pcmSha256": "d5205ddffc0ff14ae1572766a56b2dc21a02cda9057aafdbff24edcdc49eca32",
+      "bytes": 42464,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65291,
+      "name": "CP_SFX_FF0B",
+      "label": "雷射快射",
+      "category": "發招・雷射",
+      "src": "assets/production/original-battle-sfx-r2/ff0b.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 10088,
+      "loop": false,
+      "sha256": "9f4827c26f42ffcbf22a54b1345650e33fc704963f19c97803c79f1a38e34a64",
+      "pcmSha256": "27b1d67f2a2c45b46b4f6bd7c902e865d6ec52fbbc6eead13d720c06327093d2",
+      "bytes": 20220,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65292,
+      "name": "CP_SFX_FF0C",
+      "label": "電擊能量球發射",
+      "category": "發招・雷電",
+      "src": "assets/production/original-battle-sfx-r2/ff0c.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 13500,
+      "loop": false,
+      "sha256": "cd58bf0f80a872100f05a4d4e5b5de01bde8d80462bf0bc142d38dcaf6a17265",
+      "pcmSha256": "e5646a4554f7b830d6d361dfe95fdae2fc768abe41182507433a9679baf774a8",
+      "bytes": 27044,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65293,
+      "name": "CP_SFX_FF0D",
+      "label": "日冕／神雷大招",
+      "category": "發招・高階",
+      "src": "assets/production/original-battle-sfx-r2/ff0d.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 26805,
+      "loop": false,
+      "sha256": "7d9ca9e7492dd5fc59d381605d8a8715260c7a84547e4879632aefa613e5f3ae",
+      "pcmSha256": "ff94977acf43f48f78f2c589238c92e11731973c62029eebed16d8181aaed4e1",
+      "bytes": 53654,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65294,
+      "name": "CP_SFX_FF0E",
+      "label": "聖光／寒流光束砲",
+      "category": "發招・光束",
+      "src": "assets/production/original-battle-sfx-r2/ff0e.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 25919,
+      "loop": false,
+      "sha256": "d3901167160b284f52b60f201ab7d7fc1ba7313e30cd7427744cfa1fd09efad5",
+      "pcmSha256": "6718a2dfd84fc2ff0d1f8cdc12eb68532290cf7b5e8c4533ec1c6a9a22018fde",
+      "bytes": 51882,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65295,
+      "name": "CP_SFX_FF0F",
+      "label": "幽焰／聖輝綻放",
+      "category": "發招・秘焰",
+      "src": "assets/production/original-battle-sfx-r2/ff0f.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 21359,
+      "loop": false,
+      "sha256": "b3793a889b41fabe6e1eaee37464a55551b490f2f8640a2f00ba1480b2eaa413",
+      "pcmSha256": "bb1c710f5ca7541c03b2ca8d94f3c8ec28660df9daedaf711a4634d397f92fd9",
+      "bytes": 42762,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65296,
+      "name": "CP_SFX_FF10",
+      "label": "針雨／星環清音",
+      "category": "發招・連針",
+      "src": "assets/production/original-battle-sfx-r2/ff10.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 15568,
+      "loop": false,
+      "sha256": "05b95ad1960661c71c8c98e319a6bc4fac2c7646556e1326c3237d2045a27c1b",
+      "pcmSha256": "2801347577b93e2179da9c798e4eb07e084fc92fb587ee24ff7931f84557a4c7",
+      "bytes": 31180,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65297,
+      "name": "CP_SFX_FF11",
+      "label": "毒霧／孢子噴散",
+      "category": "發招・瘴霧",
+      "src": "assets/production/original-battle-sfx-r2/ff11.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 9675,
+      "loop": false,
+      "sha256": "d389a312dd26283575b59726c23997f87fed202f7c4f27cc79d6568185bc5268",
+      "pcmSha256": "a684f0bef9e3904ddc803d9ba5739be92e935d472ecc0b13d1f46d5ad08383ce",
+      "bytes": 19394,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65298,
+      "name": "CP_SFX_FF12",
+      "label": "音波共振衝擊",
+      "category": "發招・音波",
+      "src": "assets/production/original-battle-sfx-r2/ff12.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 21874,
+      "loop": false,
+      "sha256": "e78956969e8a473cd49b2b2329c3871e94e933edc99fc793a3f08babaf8486fa",
+      "pcmSha256": "b1b288ee3bd4aadd98609c4a07d7161ff41478fecfe923a02c722e5b3a125b3b",
+      "bytes": 43792,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65299,
+      "name": "CP_SFX_FF13",
+      "label": "高壓水柱噴射",
+      "category": "發招・水流",
+      "src": "assets/production/original-battle-sfx-r2/ff13.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 25209,
+      "loop": false,
+      "sha256": "a70e6021f75d3f26696611c4fe0246f6c37f23ac9c7e1c4625749d8b77834dcf",
+      "pcmSha256": "153557e368c657b9a7464f947449f289ca9f92e3574cc4070468b9f97e765bec",
+      "bytes": 50462,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65300,
+      "name": "CP_SFX_FF14",
+      "label": "怒濤巨浪海嘯",
+      "category": "發招・海嘯",
+      "src": "assets/production/original-battle-sfx-r2/ff14.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 25928,
+      "loop": false,
+      "sha256": "d1c6a1509b2f4e63301ab9bc4b7910ad086d5a9a3e5cf354f16d884f838511b0",
+      "pcmSha256": "59eb9df8bed74f3ed64c8cb8b4837a42c4c3e79da33c9c205e8b71a0af2ae756",
+      "bytes": 51900,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65301,
+      "name": "CP_SFX_FF15",
+      "label": "暴風雪冰晶風暴",
+      "category": "發招・暴雪",
+      "src": "assets/production/original-battle-sfx-r2/ff15.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 27742,
+      "loop": false,
+      "sha256": "6cbe19f7cdf948f0facec3691dffce648feb56850a69e116e9abed0920e8c079",
+      "pcmSha256": "e8dc2be83b3f7c708eea7320630c329fb8dfc38c5283fc04a5a231cd7dee7a0f",
+      "bytes": 55528,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65302,
+      "name": "CP_SFX_FF16",
+      "label": "雷暴電弧轟鳴",
+      "category": "發招・雷暴",
+      "src": "assets/production/original-battle-sfx-r2/ff16.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 28166,
+      "loop": false,
+      "sha256": "4a8e475d2f36f136d64997aaa3927d5f033f59e5e9fbf72e84101f1a6e2368e6",
+      "pcmSha256": "742760b4d20b876a1810e77e55e841df12101111b4154ad427eca701695f4a68",
+      "bytes": 56376,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65303,
+      "name": "CP_SFX_FF17",
+      "label": "龍捲暴風氣旋",
+      "category": "發招・風暴",
+      "src": "assets/production/original-battle-sfx-r2/ff17.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 30605,
+      "loop": false,
+      "sha256": "29da510d317f237a0fe35060d2699fb17253d6a06269d42f1b13f389383b69f7",
+      "pcmSha256": "cfb493bdab60aadd0c6c95c93da077ce23f0b2f6733676c8e668bdf9dbd5501d",
+      "bytes": 61254,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65304,
+      "name": "CP_SFX_FF18",
+      "label": "烈焰火球／炎砲",
+      "category": "發招・主力火",
+      "src": "assets/production/original-battle-sfx-r2/ff18.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 29549,
+      "loop": false,
+      "sha256": "776014118f2981e63f3d236237a264f4dca32b90f6820fef20f3eb8e5a23f998",
+      "pcmSha256": "38f2fc3799545ab981f54aea186e755935e5f97942261bf3bc9168c61ea5af34",
+      "bytes": 59142,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65305,
+      "name": "CP_SFX_FF19",
+      "label": "聖鈴瞳光閃耀",
+      "category": "發招・聖鈴",
+      "src": "assets/production/original-battle-sfx-r2/ff19.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 17824,
+      "loop": false,
+      "sha256": "d1710232d2217adcf45729b6fea87d88b593a12453fa6a7273fbe6d33355347e",
+      "pcmSha256": "90c8a753a87c5c041ae49dae50316ad2a3fee779e3db67a2a386a03698137233",
+      "bytes": 35692,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65306,
+      "name": "CP_SFX_FF1A",
+      "label": "重力震波脈衝",
+      "category": "發招・重力",
+      "src": "assets/production/original-battle-sfx-r2/ff1a.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 23757,
+      "loop": false,
+      "sha256": "7cd9324a96404f5d5c3587ffbe7d1a22a2975dc54da4744d7bd6783315813f5a",
+      "pcmSha256": "02542550c326c6d2702451b2cd11580e26bae20974cad85ddaa3ffc7e2aeef96",
+      "bytes": 47558,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 65307,
+      "name": "CP_SFX_FF1B",
+      "label": "聖刃拔刀揮斬",
+      "category": "發招・聖刃",
+      "src": "assets/production/original-battle-sfx-r2/ff1b.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 8806,
+      "loop": false,
+      "sha256": "8e4b0f746bf320a4c9dc5cb7793497567e95302ee1316d5750743f53c49b4b14",
+      "pcmSha256": "4d3f324dc32862ad61d6787a9f396d56212079173a0940d944b375be083fe19b",
+      "bytes": 17656,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 512,
+      "name": "CP_SFX_0200",
+      "label": "衝鋒突進蓄力",
+      "category": "發招・衝鋒",
+      "src": "assets/production/original-battle-sfx-r2/0200.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 26453,
+      "loop": false,
+      "sha256": "05974f53db6ab4b33e81459d3b8db3152247cacb52096b7a34f1dd5b44782ec8",
+      "pcmSha256": "b46719e75a3cf13e35e7b5d59596c3b91aade69791b9646afd4af208aba18faa",
+      "bytes": 52950,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 513,
+      "name": "CP_SFX_0201",
+      "label": "必殺技發動前導",
+      "category": "必殺・前導",
+      "src": "assets/production/original-battle-sfx-r2/0201.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 37233,
+      "loop": false,
+      "sha256": "f26b3c511529243c87133654d639455c9b7148ec082a44889e4e46937e80fdca",
+      "pcmSha256": "46b3d7a7d92992bb3db266c8d9f11dd368fad3ab33338122e97b4b298e0cd3a0",
+      "bytes": 74510,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 514,
+      "name": "CP_SFX_0202",
+      "label": "高速疾風突襲",
+      "category": "發招・風速",
+      "src": "assets/production/original-battle-sfx-r2/0202.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 19853,
+      "loop": false,
+      "sha256": "056553c78ca3f75b959a4c71d1c4c0f57895b9619cb6676aa4a262ece3237ca2",
+      "pcmSha256": "b287b856d4338ef1de0231a52c1f85df3bfc1d28dd9f8e9190096863a686da46",
+      "bytes": 39750,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 515,
+      "name": "CP_SFX_0203",
+      "label": "咬擊啃噬",
+      "category": "命中・物理",
+      "src": "assets/production/original-battle-sfx-r2/0203.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 7993,
+      "loop": false,
+      "sha256": "7366cc0d107b1ed42ec074a9338698bf5f2e5c8ecaaafa783683b4b3fd241e1d",
+      "pcmSha256": "ba71a6443064f315f8ceb6be48116a515f7561655ba5e26cc055fdffee838cd6",
+      "bytes": 16030,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 516,
+      "name": "CP_SFX_0204",
+      "label": "機械鎖定蓄能",
+      "category": "發招・機械",
+      "src": "assets/production/original-battle-sfx-r2/0204.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 20776,
+      "loop": false,
+      "sha256": "6d796944a47449bb0934237967a53659a65b0ea4e2a615fc4ddd5fd25b1b33d3",
+      "pcmSha256": "846752434f34191370e551188ce1044e795868f042dcdc645fdcf8624c975b0a",
+      "bytes": 41596,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 517,
+      "name": "CP_SFX_0205",
+      "label": "能力強化光環",
+      "category": "輔助・增益",
+      "src": "assets/production/original-battle-sfx-r2/0205.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 15325,
+      "loop": false,
+      "sha256": "98b386fb2f80058963465dfe22c6b6300ed94ecf8bde65517ca6cd3abc734838",
+      "pcmSha256": "6ea0b55a16e217bc8a6bf377f094ee1a1b81b421ef263a0d8472004ca7d8c272",
+      "bytes": 30694,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 518,
+      "name": "CP_SFX_0206",
+      "label": "寒冰凝結風暴",
+      "category": "發招・冰霜",
+      "src": "assets/production/original-battle-sfx-r2/0206.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 32374,
+      "loop": false,
+      "sha256": "6627d6087ab455f59eac9aaf8d8a43134427230055f6efbfaa2b0785bf6993ec",
+      "pcmSha256": "73f575dc325d97cb614fec1a225f2d2684a949173ff4f59664945572a762dd07",
+      "bytes": 64792,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 519,
+      "name": "CP_SFX_0207",
+      "label": "能力弱化干擾",
+      "category": "輔助・減益",
+      "src": "assets/production/original-battle-sfx-r2/0207.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 11581,
+      "loop": false,
+      "sha256": "e54cc1aebd6c5fcad36c561591bb7ec5562bd2c56f67fc5787eec63fa8ac106b",
+      "pcmSha256": "fa1f433072f93ed308fe5ef4cc98a1ee474786306ad9866be83c2f7e1107c644",
+      "bytes": 23206,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 520,
+      "name": "CP_SFX_0208",
+      "label": "治療／覺醒光柱",
+      "category": "輔助・恢復",
+      "src": "assets/production/original-battle-sfx-r2/0208.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 35387,
+      "loop": false,
+      "sha256": "176eda48ac31de37e37bf2a3a4774cfb4699ba333ff74d361f0520c6d328467d",
+      "pcmSha256": "b4162a2244cb259400ae79dea94f390b7a71dbe0e0f8da997afd02b2aab8630b",
+      "bytes": 70818,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 521,
+      "name": "CP_SFX_0209",
+      "label": "重擊衝擊",
+      "category": "命中・重擊",
+      "src": "assets/production/original-battle-sfx-r2/0209.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 5956,
+      "loop": false,
+      "sha256": "26a090f6d0baa78aad99450ca7ab18c745212ccaf81e54f80150b7ab53d58bc7",
+      "pcmSha256": "36fc6ea45d624dce6d139866de28f40f6a9785f0cde87ce462c0e0eaeae428cb",
+      "bytes": 11956,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 522,
+      "name": "CP_SFX_020A",
+      "label": "中速拍擊／風切",
+      "category": "命中・中擊",
+      "src": "assets/production/original-battle-sfx-r2/020a.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 6322,
+      "loop": false,
+      "sha256": "5d9d4db8100d31b7cf37dbc808ce8488c09234fa13c3281274adc7a380b83647",
+      "pcmSha256": "e4873dc03e7f212531508694e8fb59c5d9ff3680622233a3483e978274533e2c",
+      "bytes": 12688,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 523,
+      "name": "CP_SFX_020B",
+      "label": "輕物理撞擊",
+      "category": "命中・普攻",
+      "src": "assets/production/original-battle-sfx-r2/020b.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 3448,
+      "loop": false,
+      "sha256": "e5e34d2152d889267fc4d7d72a73830d5588490e12b399aaa2b648284ecb926e",
+      "pcmSha256": "3b8ca2918e6d743f9e065ecdeede64271c320026601c8bb61b5322761cf5c41e",
+      "bytes": 6940,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 524,
+      "name": "CP_SFX_020C",
+      "label": "輕爪劃擊",
+      "category": "命中・爪斬",
+      "src": "assets/production/original-battle-sfx-r2/020c.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 4093,
+      "loop": false,
+      "sha256": "0a0004e1ce291fdceee1694d5da55719e7c4083342a3ee05c4e792607c0a7567",
+      "pcmSha256": "a1edd92cb3eb3def7ba95b747f8f4fc705601fb34a49e2387d712733aeee0acb",
+      "bytes": 8230,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 525,
+      "name": "CP_SFX_020D",
+      "label": "多段爪擊撕裂",
+      "category": "命中・爪斬",
+      "src": "assets/production/original-battle-sfx-r2/020d.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 8028,
+      "loop": false,
+      "sha256": "e017fb07a4e69a73366388e12268e4647dc6f0d856c0b19f773fef39a8053121",
+      "pcmSha256": "c4ae4178b5929df539a5a7345814e86668ac2547df90c75156651d994a3b3d2f",
+      "bytes": 16100,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 526,
+      "name": "CP_SFX_020E",
+      "label": "利刃斬擊／穿刺",
+      "category": "命中・爪斬",
+      "src": "assets/production/original-battle-sfx-r2/020e.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 5712,
+      "loop": false,
+      "sha256": "81be4e57761844af0312ca74cc3bc56807f6e3b5419038b11d6391e9bc4a8e8d",
+      "pcmSha256": "4ecdcf0a72474753d86359bbfbf93ed2167216c2b706c042c1ef731e1b5aa8c6",
+      "bytes": 11468,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 527,
+      "name": "CP_SFX_020F",
+      "label": "火焰爆燃命中",
+      "category": "命中・屬性",
+      "src": "assets/production/original-battle-sfx-r2/020f.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 13235,
+      "loop": false,
+      "sha256": "de78d5eea85235e30396d67d85a0f01d927d30a6ebe7b6aa06ae84f725b2a820",
+      "pcmSha256": "cea79588434a8c463bbc9a475b5a36b79c1f482a5070bc1a31c5977c09dc7430",
+      "bytes": 26514,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 528,
+      "name": "CP_SFX_0210",
+      "label": "擊倒重擊 KO",
+      "category": "狀態・擊倒",
+      "src": "assets/production/original-battle-sfx-r2/0210.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 4650,
+      "loop": false,
+      "sha256": "070c71a24aee793c41c0c24e5d60bfeb1e1a9dd3ba8fe88d5b2f7f60b359fce5",
+      "pcmSha256": "6cd1923a616ec4011fc7adedab7d9fce3bc45c27e150b4ecc7807e2fd99cda86",
+      "bytes": 9344,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 529,
+      "name": "CP_SFX_0211",
+      "label": "防禦格擋",
+      "category": "狀態・格擋",
+      "src": "assets/production/original-battle-sfx-r2/0211.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 10850,
+      "loop": false,
+      "sha256": "abc930b14c219668e446c0653e6b369cc806180b028c99e64ac75ad53b3a0675",
+      "pcmSha256": "e84321f3c9ddefe4e909bda209aea81c2e60f6018b81695c21f74a4aeb77ac18",
+      "bytes": 21744,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 530,
+      "name": "CP_SFX_0212",
+      "label": "微弱擦擊",
+      "category": "命中・輕擊",
+      "src": "assets/production/original-battle-sfx-r2/0212.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 2961,
+      "loop": false,
+      "sha256": "f344b50ca290f18ee5685bdad46697692eaa1b7c52cc8839749a2ca5f5fed321",
+      "pcmSha256": "d6cc3253b2ed2754605593362e87403ea03a39133834f021dfcce6b4707ebc64",
+      "bytes": 5966,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 531,
+      "name": "CP_SFX_0213",
+      "label": "泡泡／小彈射出",
+      "category": "發招・投射",
+      "src": "assets/production/original-battle-sfx-r2/0213.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 3814,
+      "loop": false,
+      "sha256": "e5b3f499793bb278000eb91f065667ea8102cb611aa0941eabde162f8ed364cf",
+      "pcmSha256": "cf58b585834e218b268f98defddbdae8d51122cebe362825a253462a662c79ca",
+      "bytes": 7672,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 532,
+      "name": "CP_SFX_0214",
+      "label": "重摔擊飛落地",
+      "category": "狀態・擊飛",
+      "src": "assets/production/original-battle-sfx-r2/0214.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 5468,
+      "loop": false,
+      "sha256": "1b5a33807fcd433a249ad04d65477eb376136b9cf8a0743a0fd37294b4e324e8",
+      "pcmSha256": "2c7435eb987c1a3fdef93fc5464ff1c7b682d38f3926ac37d2624eef34ad8d8e",
+      "bytes": 10980,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 533,
+      "name": "CP_SFX_0215",
+      "label": "大型爆破衝擊",
+      "category": "命中・重爆",
+      "src": "assets/production/original-battle-sfx-r2/0215.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 20724,
+      "loop": false,
+      "sha256": "dc4965cf866a1be3a4af394691bc9ccdbd5fd83c4d47b2382f47168e9e575685",
+      "pcmSha256": "3f8636ceb1fc259264ee3e37418fa9cbf9801d06cc8176e863c0b16dad92bf67",
+      "bytes": 41492,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 534,
+      "name": "CP_SFX_0216",
+      "label": "終極爆發衝擊",
+      "category": "命中・超必殺",
+      "src": "assets/production/original-battle-sfx-r2/0216.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 27603,
+      "loop": false,
+      "sha256": "4c2509f9d8a644d09e771a1a3f93d58f1158069cb686c326af867c3647b925dc",
+      "pcmSha256": "6f8cb025fc29e2a5cdd0d3394fef51445f32bb762acfeeea9679e23854166fe2",
+      "bytes": 55250,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 535,
+      "name": "CP_SFX_0217",
+      "label": "泡泡／能量珠破裂",
+      "category": "命中・屬性",
+      "src": "assets/production/original-battle-sfx-r2/0217.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 15586,
+      "loop": false,
+      "sha256": "190d727fc491a744fc7d4bbe5f62f09d77c0f98d73a7295f17481f2768524700",
+      "pcmSha256": "a3fe593d6827ffc420e8cf225ca5be2cdc4a2733ea337fbef0052bdadd098141",
+      "bytes": 31216,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 536,
+      "name": "CP_SFX_0218",
+      "label": "雷電／結晶重砸",
+      "category": "命中・屬性",
+      "src": "assets/production/original-battle-sfx-r2/0218.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 15656,
+      "loop": false,
+      "sha256": "58babe8347d13dacbef03d475d8f262ccf63c93fd57dce87c38b9b4eec368852",
+      "pcmSha256": "6f5635e0f0251cee4599d44242ca8093c951ee06b56131f8527f49a3adca0908",
+      "bytes": 31356,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 537,
+      "name": "CP_SFX_0219",
+      "label": "異常狀態觸發",
+      "category": "狀態・異常",
+      "src": "assets/production/original-battle-sfx-r2/0219.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 5660,
+      "loop": false,
+      "sha256": "1ff24dfa82c6c0bafd35389f4fb1980204cc421663fad941abcb828f79731c58",
+      "pcmSha256": "a0c6f0dc0a760e22fdd189f435397eede8a3ebbf9e7219a4e69496f876cbb8b1",
+      "bytes": 11364,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    },
+    {
+      "soundId": 538,
+      "name": "CP_SFX_021A",
+      "label": "星彈連發命中",
+      "category": "命中・連擊",
+      "src": "assets/production/original-battle-sfx-r2/021a.wav",
+      "sampleRate": 24000,
+      "channels": 1,
+      "sampleFrames": 16527,
+      "loop": false,
+      "sha256": "f96a9e59288e54a154abd262f53b0bbbf939b0da7e997f5789f9ede6d9d27583",
+      "pcmSha256": "a2f81ece044840b04396cd62af6e7705a60a7a9a0cc2b6adfd6fe65bcf5585a0",
+      "bytes": 33098,
+      "source": {
+        "kind": "CC0_FOLEY_MIX_ORIGINAL",
+        "license": "CC0-1.0",
+        "provenanceDoc": "docs/contracts/championship/AUDIO_PROVENANCE_AND_CREDITS.v1.json",
+        "sampleRate": 24000
+      }
+    }
+  ]
+}

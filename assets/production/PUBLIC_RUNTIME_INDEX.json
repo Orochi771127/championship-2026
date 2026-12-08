@@ -9,7 +9,7 @@
     {
       "id": "art:public:battle-audio:v1",
       "src": "assets/production/public-runtime/battle-audio.render.v1.json",
-      "sha256": "98d24b4c5f371aa29f3344fd33f050c7a46ba97f183a13c4c8dfff5e6b04fa3f"
+      "sha256": "b7978ef601f718d274766d57094ec3903eb72decb07f500e73eab3a4f1b6377e"
     },
     {
       "id": "art:public:battle-effects:v1",

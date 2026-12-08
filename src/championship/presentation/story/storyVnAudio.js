@@ -29,5 +29,5 @@ export const STORY_VN_CUES = Object.freeze({
 /** Play a story cue on an audio output ({ context, destination }); returns the cue's handle or null. */
 export function playStoryVnCue(name, output, { gain = 0.32 } = {}) {
   if (!STORY_VN_CUES[name]) return null;
-  return playCeremonyCue(name, output, { gain, cues: STORY_VN_CUES });
+  return playCeremonyCue(name, output, { gain, cues: STORY_VN_CUES, sampleGroup: "story" });
 }

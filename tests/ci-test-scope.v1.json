@@ -136,6 +136,7 @@
     "tests/championship-campaign-cases.mjs",
     "tests/championship-care-image-texture-scope-cases.mjs",
     "tests/championship-catalyst-evolution-crash-consistency-cases.mjs",
+    "tests/championship-cc0-audio-r2-cases.mjs",
     "tests/championship-ceremony-cases.mjs",
     "tests/championship-character-animation-timeline-cases.mjs",
     "tests/championship-character-asset-delivery-cases.mjs",
