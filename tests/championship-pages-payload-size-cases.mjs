@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assertPagesPayloadSize,PAGES_SITE_BYTE_LIMIT,deployedPagesRows} from '../scripts/lib/pages-payload-size.mjs';
+import {assertPagesPayloadSize,PAGES_SITE_BYTE_LIMIT,deployedPagesRows,playtestBuildSize} from '../scripts/lib/pages-payload-size.mjs';
 test('publication counts all actual output bytes, rather than transfer compression or only new assets',()=>{
  assert.equal(assertPagesPayloadSize([{path:'one',bytes:12},{path:'two',bytes:8}],20),20);
  assert.throws(()=>assertPagesPayloadSize([{path:'one',bytes:12},{path:'two',bytes:9}],20),/PUBLIC_PAGES_SITE_SIZE/);
@@ -15,4 +15,15 @@ test('a plain build leaves the externally hosted character art out of the deploy
  assert.deepEqual(deployedPagesRows(rows,{characterPrefix:'assets/production/characters/'}).map(r=>r.path),['src/app.js']);
  assert.equal(deployedPagesRows(rows,{external:true,characterPrefix:'assets/production/characters/'}).length,2,'an external build counts every file it ships');
  assert.throws(()=>assertPagesPayloadSize(deployedPagesRows([{path:'src/big.js',bytes:30}],{characterPrefix:'assets/production/characters/'}),20),/PUBLIC_PAGES_SITE_SIZE/);
+});
+test('PL-007: a build over the limit without external characters fails with the fix in the message, unless it is a test build',()=>{
+ const rows=[{path:'assets/production/characters/a.webp',bytes:600},{path:'src/app.js',bytes:500}];
+ assert.deepEqual(playtestBuildSize([{path:'src/app.js',bytes:500}],{limit:1000}),{bytes:500,limit:1000,deployable:true,warning:null});
+ assert.throws(()=>playtestBuildSize(rows,{limit:1000}),/PAGES_SITE_OVER_LIMIT_WITHOUT_EXTERNAL_CHARACTERS[^]*--external-characters/);
+ const test=playtestBuildSize(rows,{limit:1000,testOnly:true});
+ assert.equal(test.deployable,false);
+ assert.match(test.warning,/--external-characters/);
+ assert.throws(()=>playtestBuildSize(rows,{limit:1000,external:true,testOnly:true}),/PUBLIC_PAGES_SITE_SIZE/,'the deployed build is never let through');
+ assert.throws(()=>playtestBuildSize([{path:'x',bytes:-1}]),/PUBLIC_PAGES_FILE_SIZE_INVALID/);
+ assert.throws(()=>playtestBuildSize([{path:'old',bytes:1_319_180_000}]),/1319\.2 MB/,'the real default build size');
 });

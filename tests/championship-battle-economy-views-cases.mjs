@@ -180,7 +180,7 @@ test('Password selection requires two bounded passwords and passes no owned part
 test('Password panel makes a copyable code for up to three of the player’s own Digimon',async t=>{
   const root=useDocument(t),made=[];let cube;
   const candidates=[['a','甲'],['b','乙'],['c','丙'],['d','丁']].map(([instanceId,displayName])=>({instanceId,displayName,admission:{ok:true}}))
-    .concat([{instanceId:'egg',displayName:'蛋',admission:{ok:false,message:'這隻數碼獸還不能密碼化。'}}]);
+    .concat([{instanceId:'egg',displayName:'蛋',admission:{ok:false,message:'這隻拍檔還不能密碼化。'}}]);
   const view=createBattleSelectView({root,matches:[],menuCopy:{menu:'對戰',chooseMatch:'選擇對戰',availableMatches:'賽事',faceNotice:'模式'},
     mountCube:options=>{cube=options;return {dispose(){}};},getModeMatches:()=>[],onEnter:()=>({ok:true}),
     getPasswordSelection:()=>({maxLength:22,candidates,createPassword:ids=>{made.push(ids);return {ok:true,password:'四ぬ体石た'};}})});

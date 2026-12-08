@@ -10,6 +10,7 @@ import { createChampionshipStandaloneApp } from "../src/championship/app/champio
 import { createRaisingPresentationSource } from "../src/championship/app/raisingPresentationSource.js";
 import { starterName } from "../src/championship/text/zhHant.js";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY } from "../src/championship/app/championshipStandaloneSave.js";
+import { CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY } from "../src/championship/app/ChampionshipPersistentSavePort.js";
 
 const catalog = JSON.parse(fs.readFileSync("src/data/championship/catalogs/creature-species.r1.json", "utf8"));
 const presentation = JSON.parse(fs.readFileSync("docs/contracts/championship/raising-home-presentation.v1.json", "utf8"));
@@ -105,7 +106,8 @@ test("two same-species individuals retain independent identity, care flags and c
   }
   assert.equal(app.resolveRaisingInstance(first.speciesId), null, "species does not identify one individual");
   assert.equal(app.save().phase, "SAVED");
-  assert.deepEqual(storage.keys(), [CHAMPIONSHIP_MODERN_SAVE_KEY]);
+  // PL-011: the save's own backup copy (the save before the last write) sits beside it.
+  assert.deepEqual(storage.keys().filter(k => k !== CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY), [CHAMPIONSHIP_MODERN_SAVE_KEY]);
   await app.dispose();
 
   const restored = createApp(storage);

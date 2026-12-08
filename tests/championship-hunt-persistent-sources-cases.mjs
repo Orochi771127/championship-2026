@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createChampionshipStandaloneApp } from "../src/championship/app/championshipStandaloneApp.js";
 import { CHAMPIONSHIP_MODERN_SAVE_KEY, CHAMPIONSHIP_MODERN_SAVE_SCHEMA_VERSION,
   deserializeChampionshipModernSave } from "../src/championship/app/championshipStandaloneSave.js";
-import { nativeHuntSpeciesByIndex, nativeHuntCatalogForBiome, NATIVE_HUNT_MODIFIER_COUNTS,
+import { nativeHuntSpeciesByIndex, nativeHuntCatalogForBiome, NATIVE_HUNT_MODIFIER_COUNTS, NATIVE_HUNT_HISTORY_DEFAULT_NAME,
   resolveNativeHuntPoolSources } from "../src/championship/hunt/capture/nativeHuntSources.js";
 import { createNativeHuntPersistentState, projectNativeHuntPersistentSave,
   restoreNativeHuntPersistentSave } from "../src/championship/hunt/capture/nativeHuntPersistentState.js";
@@ -13,6 +13,10 @@ import { restoreChannelRng } from "../src/championship/battle/battleRngChannel.j
 
 const read = p => JSON.parse(fs.readFileSync(p, "utf8"));
 const historyCpu = read("docs/research/HUNT_HISTORY_CPU_CHECK_2026-09-06.json");
+// PL-002 (pre-launch audit 2026-12-08): the empty slots (species 228) carry the product's neutral
+// default name; the research record keeps the original's. Saved names load as they were.
+const productInitialHistory = { ...historyCpu.initialHistory, entries: historyCpu.initialHistory.entries
+  .map(e => e.speciesIndex === 228 ? { ...e, name: NATIVE_HUNT_HISTORY_DEFAULT_NAME } : e) };
 const poolCpu = read("docs/research/HUNT_INDIVIDUAL_POOL_CPU_CHECK_2026-09-06.json");
 const catalog = read("src/data/championship/catalogs/creature-species.r1.json");
 const { cages } = read("docs/contracts/championship/raising-home-presentation.v1.json");
@@ -69,7 +73,8 @@ test("generated source species replace research inputs without changing actual n
 });
 
 test("persistent codec matches original save/load including trait8, omitted fourth slot and low-four-bit modifiers", () => {
-  assert.deepEqual(createNativeHuntPersistentState().history, historyCpu.initialHistory);
+  assert.equal(NATIVE_HUNT_HISTORY_DEFAULT_NAME, "パートナー");
+  assert.deepEqual(createNativeHuntPersistentState().history, productInitialHistory);
   for (const v of historyCpu.saveVectors) {
     assert.throws(() => projectNativeHuntPersistentSave({ history: v.historyBefore, modifiers: v.modifiersBefore }));
     const state = { history: v.historyBefore, modifiers: withoutPadding(v.modifiersBefore) };
@@ -79,7 +84,7 @@ test("persistent codec matches original save/load including trait8, omitted four
     assert.ok(saved.history.entries.every(e => !Object.hasOwn(e, "trait")));
     const restored = restoreNativeHuntPersistentSave(JSON.parse(JSON.stringify(saved)));
     assert.deepEqual(restored.history.entries.slice(0, 3), v.historyAfter.entries.slice(0, 3));
-    assert.deepEqual(restored.history.entries[3], historyCpu.initialHistory.entries[3]);
+    assert.deepEqual(restored.history.entries[3], productInitialHistory.entries[3]);
     assert.deepEqual(restored.modifiers, withoutPadding(v.modifiersAfter));
     assert.deepEqual(state, before);
   }

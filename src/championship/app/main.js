@@ -4125,6 +4125,8 @@ function onlineService() {
 async function restoreSaveFromCloud(payload) {
   const adopted = app.adoptExternalSaveText?.(payload) ?? Object.freeze({ ok: false, reason: 'RESTORE_UNAVAILABLE' });
   if (!adopted.ok) return adopted;
+  // PL-011: the reload opens the adopted save from the title, never the old session's screen.
+  sessionCheckpoint?.clear();
   cloudRestorePending = true;
   recoveryDiagnostics.record('CLOUD_RESTORE', { revision: adopted.revision });
   setTimeout(() => location.reload(), 700);
@@ -4468,6 +4470,8 @@ async function startNewGame(names={}) {
   continueButton.disabled = true;
   try {
     await app.newGame(names);
+    // PL-011: a checkpoint left by the replaced game must not resume into the new one.
+    sessionCheckpoint?.clear();
     // newGame clears the previous save before the first write, so until the
     // page is next hidden there would be no save at all. Write the new game
     // once now, through the same port, so Continue always has something.
@@ -4520,7 +4524,16 @@ async function continueGame({ beforeFirstMount = null } = {}) {
 }
 
 function refreshContinue() {
-  const inspected = app.inspectSave();
+  let inspected = app.inspectSave(), restored = null;
+  // PL-011: a damaged save comes back from the copy kept before its last write.
+  if (!inspected.present && !inspected.newer && inspected.backup?.present) {
+    restored = app.restoreSaveBackup?.() ?? null;
+    if (restored?.ok) {
+      sessionCheckpoint?.clear();
+      console.info('CHAMPIONSHIP_SAVE_BACKUP_RESTORED', { revision: restored.revision, error: inspected.error });
+      inspected = app.inspectSave();
+    }
+  }
   // `present` only means the JSON parsed. Ask whether the save will actually
   // open, so the button is never offered for a load that cannot succeed -- a
   // save written before a schema change is present and still unopenable.
@@ -4535,8 +4548,13 @@ function refreshContinue() {
   newGameButton.classList.toggle("cm-button--primary", !loadable);
   if (inspected.present && !loadable) {
     note(`A saved game was found but this build cannot open it: ${reason} Start a new game.`);
+  } else if (inspected.present && restored?.ok) {
+    note(uiText("存檔損毀，已從備份還原。"));
   } else if (inspected.present) {
     note(`Saved game found: ${starterName(inspected.save.creature.displayName)}.`);
+  } else if (inspected.newer) {
+    // PL-011: a save from a newer build is not damage: this page is out of date.
+    note(uiText("存檔來自較新版本。請重新整理頁面。"));
   } else if (inspected.error) {
     // A malformed save must never block New Game.
     note("A saved game was found but could not be read. You can start a new game.");
@@ -4837,6 +4855,19 @@ function boot() {
         message: name
           ? uiText("目前存檔「{name}」會在完成開場命名後被新遊戲取代，而且無法復原。想接著玩請選「繼續遊戲」。", { name })
           : uiText("目前的存檔會在完成開場命名後被新遊戲取代，而且無法復原。想接著玩請選「繼續遊戲」。"),
+        actions: [
+          { id: "cancel", label: uiText("取消"), tone: "secondary" },
+          { id: "new", label: uiText("開始新遊戲"), tone: "danger" }
+        ],
+        cancelId: "cancel"
+      });
+      if (choice !== "new") return;
+    } else if (inspected.newer || inspected.error) {
+      // PL-011: an unreadable save is still the player's; it is never replaced without asking.
+      const choice = await showChoiceDialog({
+        title: uiText("要開始新遊戲嗎？"),
+        message: inspected.newer ? uiText("存檔來自較新版本，請先重新整理頁面。開始新遊戲會取代它，無法復原。")
+          : uiText("存檔無法讀取。開始新遊戲會取代它，無法復原。"),
         actions: [
           { id: "cancel", label: uiText("取消"), tone: "secondary" },
           { id: "new", label: uiText("開始新遊戲"), tone: "danger" }

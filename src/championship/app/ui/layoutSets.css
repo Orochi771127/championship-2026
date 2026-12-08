@@ -699,7 +699,7 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   display: none;
 }
 
-/* 5. Digimon List (夥伴名單): hide unimplemented disabled stub keys & placeholder prose. */
+/* 5. Partner List (夥伴名單): hide unimplemented disabled stub keys & placeholder prose. */
 :root[data-theme="arcade"] .cm-digimon-root .cm-digimon-control[data-state="NOT_IMPLEMENTED"],
 :root[data-theme="arcade"] .cm-digimon-root .cm-digimon-controls-note {
   display: none;

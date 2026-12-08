@@ -302,9 +302,11 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
      await page.screenshot({path:`${out}/${engine}-${mode}-resumed.png`,fullPage:true});
      const storageAfter=await page.evaluate(()=>Object.keys(localStorage));evidence.storageAfter=storageAfter;
      evidence.writeKeys=await page.evaluate(()=>[...new Set(__freezeWrites)]);
-     assert.deepEqual(storageAfter.filter(k=>!storageBefore.includes(k)),[],'No new save/migration key');
+     // PL-011: the save's backup copy may appear with its next write; it is the one key allowed to.
+     const backupKey='championshipModernSave:backup:v1';
+     assert.deepEqual(storageAfter.filter(k=>!storageBefore.includes(k)&&k!==backupKey),[],'No new save/migration key');
      assert.deepEqual(storageBefore.filter(k=>!storageAfter.includes(k)),[],'No deleted save/preference key');
-     assert.deepEqual(evidence.writeKeys.filter(k=>!storageBefore.includes(k)),[],'Writes restricted to existing keys');
+     assert.deepEqual(evidence.writeKeys.filter(k=>!storageBefore.includes(k)&&k!==backupKey),[],'Writes restricted to existing keys');
      await delay(300);const settled=await snapshot();
      assert.deepEqual(settled.residents,evidence.after.residents,'No duplicate lifecycle commit');
      assert.equal(settled.life.message?.instanceId,ownedId);

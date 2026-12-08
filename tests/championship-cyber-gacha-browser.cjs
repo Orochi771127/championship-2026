@@ -56,8 +56,8 @@ function emojiHits([selectors, source]) {
     await page.locator("#cm-continue").click();
     await page.locator('[data-screen="RAISING_HOME"]').waitFor();
     const keys = () => page.evaluate(() => Object.keys(localStorage).sort());
-    // The game's own keys only: one save, its diagnostics, preferences and the session checkpoint.
-    const GAME_KEYS = new Set(["championshipModernSave:v1", "championshipModernSave:runtimeDiagnostics:v1",
+    // The game's own keys only: one save (and its backup, PL-011), its diagnostics, preferences and the session checkpoint.
+    const GAME_KEYS = new Set(["championshipModernSave:v1", "championshipModernSave:backup:v1", "championshipModernSave:runtimeDiagnostics:v1",
       "championshipModernSave:preferences:v1", "championshipSessionCheckpoint:v1"]);
     await page.waitForFunction(() => globalThis.__championshipGachaQa);
     report.granted = await page.evaluate((n) => globalThis.__championshipGachaQa.grantTickets(n).granted, 10 * attempts);

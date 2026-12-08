@@ -1056,6 +1056,13 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] .cm-vs5-root .cm-vs5-matches > .cm-vs5-match:nth-child(3) { animation-delay: 80ms; }
 :root[data-theme="arcade"] .cm-vs5-root .cm-vs5-matches > .cm-vs5-match:nth-child(4) { animation-delay: 120ms; }
 :root[data-theme="arcade"] .cm-vs5-root .cm-vs5-matches > .cm-vs5-match:nth-child(n + 5) { animation-delay: 160ms; }
+/* Prelaunch audit PL-009a (2026-12-08): a hovered ticket grew 1.03 twice (row and key) and leaned 0.8deg -- on a
+   654px ticket that is 16px taller, and it ran 5.5px over the ticket above (1920x1080). In a match list the hovered
+   ticket only lifts 2px and keeps its size; the light and the deeper slab shadow still mark it. A press keeps its dip. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .cm-vs5-root .cm-vs5-matches > .cm-vs5-match:hover:not(:disabled):not(:active) { translate: 0 -2px; scale: none; }
+  :root[data-theme] .cm-vs5-root .cm-vs5-matches > .cm-vs5-match > .cm-vs5-match__enter:hover:not(:disabled):not(:active) { transform: none; }
+}
 
 /* -- The way back sits on a solid dotted bar, and the list ends above it. -- */
 :root[data-theme="arcade"] body .cm-vs5-root .cm-vs5-shell > .cm-vs5-footer {

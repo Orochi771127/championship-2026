@@ -10,7 +10,7 @@
 // phase, no save code, and no shared module is modified: research and R2
 // behaviour stay byte- and semantically identical.
 
-export const STANDALONE_BRAND_EYEBROW = "DIGIMON CHAMPIONSHIP · 2026";
+export const STANDALONE_BRAND_EYEBROW = "CYBER PARTNER: TOURNAMENT · 2026";
 
 /** Research copy -> product copy. Keyed on the exact shared string, so if the
  *  shared string ever changes the override stops applying rather than silently

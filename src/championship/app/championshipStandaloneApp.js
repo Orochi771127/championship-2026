@@ -58,7 +58,7 @@ import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,sup
   supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS,
   supplyOnShelf,supplyPremiumOf,setHuntLure,takeHuntLure,peddleSupply,extractSupplies,SUPPLY_PEDDLE_COST} from '../contracts/productSupplements.js';
 import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponents,towerOpponentSpecies,towerRewards,towerNextFloor,
-  clearTowerFloor,patrolStatus,claimPatrol,quickPatrol} from '../contracts/productJourney.js';
+  clearTowerFloor,patrolStatus,claimPatrol,quickPatrol,nextJourneyClock} from '../contracts/productJourney.js';
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
 import {battleStyleOfProfile} from '../contracts/productBattleStyle.js';
 import {CAMPAIGN_ZONES,CAMPAIGN_STAGES,CAMPAIGN_ZONE_CHEST,campaignRivals,campaignStars,campaignRewards,recordCampaignStage,sweepCampaignStage,
@@ -1579,8 +1579,18 @@ export function createChampionshipStandaloneApp({
 
   // ---- Journey: tower and patrol (OWNER_APPROVED_ADAPTATION 2026-11-10) ----
   function journeyState(){return journey??(journey=createJourneyState());}
-  function journeyNow(){return Date.now();}
-  function journeyLocalDay(){const d=new Date(journeyNow());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  // PL-005: every daily/weekly allowance and the patrol pod read the day and time
+  // through the save's high-water mark, so setting the device clock back neither
+  // starts a new day nor moves the pod's count back. It is saved with the journey.
+  function journeyClock(){
+    const ms=Date.now(),d=new Date(ms),state=journeyState();
+    const day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const clock=nextJourneyClock(state.clock,ms,day);
+    if(clock&&clock!==state.clock)journey={...state,clock};
+    return clock??{day,ms};
+  }
+  function journeyNow(){return journeyClock().ms;}
+  function journeyLocalDay(){return journeyClock().day;}
   /** Add crystal points; returns what was added, so a receipt shows the talents' share too. */
   function addSyncCrystals(amount,{bonusPercent=0}={}){
     if(!(amount>0))return 0;
@@ -1626,6 +1636,24 @@ export function createChampionshipStandaloneApp({
     const pay=overclockWinPay({crystals,bits}),state=normalizeSyncLevels(syncState());
     syncLevels={...state,crystals:Math.min(1e9,state.crystals+pay.crystals)};
     return Object.freeze({won:true,...pay});
+  }
+  // PL-006 (pre-launch audit 2026-12-08): Journey payouts are written at once instead of
+  // waiting for the page to hide, which a closed mobile tab may never send.
+  /** Apply a Journey change and save it in one write; a failed write puts the journey and crystals back. */
+  function commitJourneyChange(apply){
+    requireSession();
+    const before={journey,syncLevels},result=apply();
+    if(!result?.ok)return result;
+    const status=savePort.save(liveSaveRequest(revision+1));
+    if(status.phase!=='SAVED'){savePort.discardPendingWrite();journey=before.journey;syncLevels=before.syncLevels;return {ok:false,reason:'SAVE_FAILED'};}
+    revision+=1;
+    return result;
+  }
+  /** Write a settled Journey result now; when the write fails it stays dirty, so the save retries. */
+  function flushJourneySave(){
+    const status=savePort.save(liveSaveRequest(revision+1));
+    if(status.phase==='SAVED'){revision+=1;return true;}
+    savePort.discardPendingWrite();savePort.markDirty();return false;
   }
   /** A finished tower floor: the climb, and on a first clear its crystals, tickets and guardian diamonds. */
   function settleTowerFloor(attemptId,won){
@@ -2936,6 +2964,12 @@ export function createChampionshipStandaloneApp({
 
     inspectSave() {
       return savePort.read();
+    },
+
+    /** PL-011: from the title only, put the last good save back over one that cannot be read. */
+    restoreSaveBackup() {
+      if(session)return Object.freeze({ok:false,reason:'SESSION_ACTIVE'});
+      return savePort.restoreBackup();
     },
 
     getCreature() {
@@ -5340,31 +5374,38 @@ export function createChampionshipStandaloneApp({
       else if(tickets&&!commitGacha({state:gacha}))tickets=0;
       // 超頻協議: only the fight it was bought for; the arena's retry key fights the stage again at its own strength.
       const overclock=settleOverclock('ZONE',stars>0,{crystals});
-      savePort.markDirty();publishRaising();
+      flushJourneySave();publishRaising();
       return Object.freeze({zone:pending.zone,stage:pending.stage,stars,best:starsOf(recorded.campaign,pending.zone,pending.stage),
         firstClear:Boolean(recorded.firstClear),crystals,tickets,diamonds,chest:Boolean(recorded.chest),overclock});
     },
     /** Sweep a three-star stage for crystal points (ten a day). */
     sweepCampaignStage(zone,stage){
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
-      const swept=sweepCampaignStage(journeyState().campaign,zone,stage,journeyLocalDay());
-      if(!swept)return {ok:false,reason:'SWEEP_UNAVAILABLE'};
-      journey={...journeyState(),campaign:swept.campaign};const crystals=addSyncCrystals(swept.crystals);savePort.markDirty();
-      return {ok:true,crystals};
+      return commitJourneyChange(()=>{
+        const day=journeyLocalDay(),swept=sweepCampaignStage(journeyState().campaign,zone,stage,day);
+        if(!swept)return {ok:false,reason:'SWEEP_UNAVAILABLE'};
+        journey={...journeyState(),campaign:swept.campaign};
+        return {ok:true,crystals:addSyncCrystals(swept.crystals)};
+      });
     },
     /** Collect the patrol pod (the first collect starts it). */
     claimPatrol(){
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
-      const claimed=claimPatrol(journeyState(),journeyNow());
-      journey=claimed.state;const crystals=addSyncCrystals(claimed.crystals,{bonusPercent:talent('patrolPercent')});savePort.markDirty(); // 巡邏: +10 % a rank
-      return {ok:true,crystals};
+      return commitJourneyChange(()=>{
+        // Read the clock first: it moves the save's high-water mark, which the new state must keep.
+        const now=journeyNow(),claimed=claimPatrol(journeyState(),now);
+        journey=claimed.state;
+        return {ok:true,crystals:addSyncCrystals(claimed.crystals,{bonusPercent:talent('patrolPercent')})}; // 巡邏: +10 % a rank
+      });
     },
     quickPatrol(){
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
-      const quick=quickPatrol(journeyState(),journeyLocalDay());
-      if(!quick)return {ok:false,reason:'QUICK_PATROL_USED'};
-      journey=quick.state;const crystals=addSyncCrystals(quick.crystals,{bonusPercent:talent('patrolPercent')});savePort.markDirty();
-      return {ok:true,crystals};
+      return commitJourneyChange(()=>{
+        const day=journeyLocalDay(),quick=quickPatrol(journeyState(),day);
+        if(!quick)return {ok:false,reason:'QUICK_PATROL_USED'};
+        journey=quick.state;
+        return {ok:true,crystals:addSyncCrystals(quick.crystals,{bonusPercent:talent('patrolPercent')})};
+      });
     },
     /** Prepare a tower floor like a Free Battle against that floor's presets, Sync uncapped. */
     async prepareTowerBattle(floor,instanceIds){

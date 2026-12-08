@@ -32,6 +32,13 @@ import {
 } from "./championshipStorageGuard.js";
 
 export const CHAMPIONSHIP_PERSISTENT_SAVE_PORT_KIND = "CHAMPIONSHIP_MODERN_PERSISTENT_SAVE_PORT";
+// PL-011 (pre-launch audit 2026-12-08): the last good save before each write, so a
+// damaged save can be put back. It is never read as the game unless the save itself
+// cannot be read, and it holds nothing the save did not.
+export const CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY = "championshipModernSave:backup:v1";
+// The newest save schema this build writes (championshipStandaloneSave accepts 5, 6 and 7).
+// A higher one comes from a newer build: it is reported, never treated as damage.
+export const CHAMPIONSHIP_MODERN_SAVE_NEWEST_SCHEMA = 7;
 export const CHAMPIONSHIP_PERSISTENT_SAVE_PORT_POLICY = "STANDALONE_LOCAL_PERSISTENCE";
 
 /**
@@ -310,6 +317,9 @@ export function createChampionshipPersistentSavePort({
   let lastRequest = null;
   let baseline;
   let pendingText=null;
+  // PL-011: the text last read or written successfully; it becomes the backup when a newer save replaces it.
+  let lastGoodText=null;
+  const backupKey=assertAllowedChampionshipStorageKey(CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY);
   let releaseSessionLock=null, sessionLockTask=null, acquiringSessionLock=null;
   // Captured once, then advanced only by a successful load/write/delete.
   // A stale tab must never adopt another tab's bytes just because it retries.
@@ -379,10 +389,36 @@ export function createChampionshipPersistentSavePort({
     const {save,text}=encode(request);
     pendingText=text;
     assertCurrent();
+    rotateBackup(text);
     guarded.setItem(key, text);
-    baseline=text;
+    baseline=text;lastGoodText=text;
     pendingText=null;
     return { save, text };
+  }
+
+  /** Keep the save this write replaces. A full storage still lets the save itself through. */
+  function rotateBackup(next) {
+    if(!lastGoodText||lastGoodText===next)return;
+    try { guarded.setItem(backupKey, lastGoodText); } catch { /* the save matters more than its copy */ }
+  }
+
+  /** Why a stored text cannot be opened: from a newer build, or damaged. */
+  function classifyUnreadable(text, error) {
+    let parsed=null;
+    try { parsed=JSON.parse(text); } catch { /* damaged */ }
+    const version=parsed&&typeof parsed==="object"?parsed.schemaVersion:null;
+    const newer=Number.isInteger(version)&&(version>CHAMPIONSHIP_MODERN_SAVE_NEWEST_SCHEMA
+      // Same schema with a field this build does not know: written by a newer build too.
+      ||version===CHAMPIONSHIP_MODERN_SAVE_NEWEST_SCHEMA&&/^UNEXPECTED_SAVE_KEY/.test(error.message));
+    return newer?Object.freeze({error:`SAVE_FROM_NEWER_VERSION: ${error.message}`,newer:true,schemaVersion:version})
+      :Object.freeze({error:error.message,newer:false,schemaVersion:Number.isInteger(version)?version:null});
+  }
+
+  function readBackup() {
+    let text;
+    try { text=guarded.getItem(backupKey); } catch { return null; }
+    if(typeof text!=="string"||text.length===0)return null;
+    try { return {text,save:deserializeChampionshipModernSave(text)}; } catch { return null; }
   }
 
   return Object.freeze({
@@ -495,7 +531,7 @@ export function createChampionshipPersistentSavePort({
       }
       try {
         const save = deserializeChampionshipModernSave(text);
-        if(adopt){baseline=text;pendingText=null;lastRequest=null;}
+        if(adopt){baseline=text;lastGoodText=text;pendingText=null;lastRequest=null;}
         if(adopt)publish({
           phase: "RESTORED",
           lastCode: "CHAMPIONSHIP_MODERN_SAVE_RESTORED",
@@ -507,8 +543,26 @@ export function createChampionshipPersistentSavePort({
         });
         return Object.freeze({ present: true, save, error: null });
       } catch (error) {
-        return Object.freeze({ present: false, save: null, error: error.message });
+        const why=classifyUnreadable(text,error),backup=why.newer?null:readBackup();
+        return Object.freeze({ present: false, save: null, error: why.error, newer: why.newer, schemaVersion: why.schemaVersion,
+          backup: backup?Object.freeze({ present: true, revision: backup.save.progression.revision, savedAt: backup.save.updatedAt }):null });
       }
+    },
+
+    /** PL-011: put the last good save back when the save itself cannot be read (never over a readable or newer save). */
+    restoreBackup() {
+      const current=this.read();
+      if(current.present)return Object.freeze({ ok: false, reason: "SAVE_READABLE" });
+      if(current.newer)return Object.freeze({ ok: false, reason: "SAVE_FROM_NEWER_VERSION" });
+      const backup=readBackup();
+      if(!backup)return Object.freeze({ ok: false, reason: "NO_BACKUP" });
+      try {
+        assertCurrent();
+        guarded.setItem(key, backup.text);
+        baseline=backup.text; lastGoodText=backup.text; pendingText=null; lastRequest=null;
+        publish({ phase: "RESTORED", lastCode: "CHAMPIONSHIP_MODERN_SAVE_RESTORED", canRetry: false, revision: backup.save.progression.revision, savedAt: backup.save.updatedAt, error: null, bytes: byteLength(backup.text) });
+        return Object.freeze({ ok: true, revision: backup.save.progression.revision, savedAt: backup.save.updatedAt });
+      } catch (error) { return Object.freeze({ ok: false, reason: error.message }); }
     },
 
     /** Owner 2026-10-28: adopt a complete save text from the cloud or a transfer
@@ -519,8 +573,9 @@ export function createChampionshipPersistentSavePort({
       try { save = deserializeChampionshipModernSave(text); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_TEXT_INVALID: ${error.message}` }); }
       try {
         assertCurrent();
+        rotateBackup(text);
         guarded.setItem(key, text);
-        baseline = text; pendingText = null; lastRequest = null;
+        baseline = text; lastGoodText = text; pendingText = null; lastRequest = null;
         publish({ phase: "RESTORED", lastCode: "CHAMPIONSHIP_MODERN_SAVE_RESTORED", canRetry: false, revision: save.progression.revision, savedAt: save.updatedAt, error: null, bytes: byteLength(text) });
         return Object.freeze({ ok: true, revision: save.progression.revision, savedAt: save.updatedAt });
       } catch (error) { return Object.freeze({ ok: false, reason: error.message }); }
@@ -529,7 +584,7 @@ export function createChampionshipPersistentSavePort({
     clear() {
       assertCurrent();
       guarded.removeItem(key);
-      baseline=null;pendingText=null;
+      baseline=null;pendingText=null;lastGoodText=null;
       lastRequest = null;
       return publish({ phase: "DIRTY", lastCode: "CHAMPIONSHIP_MODERN_SAVE_UNSAVED", canRetry: false, revision: 0, savedAt: null, error: null, bytes: null });
     }
