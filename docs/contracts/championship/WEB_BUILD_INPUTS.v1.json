@@ -8839,7 +8839,7 @@
     "assets/production/hunt/three-fallback-20261023/hm17-night.webp",
     "assets/production/hunt/three-fallback-20261023/hm18-day.webp",
     "assets/production/hunt/three-fallback-20261023/hm18-night.webp",
-    "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
+    "assets/production/battle-effects-original-20261210/effects.png",
     "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-000.png",
     "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-001.png",
     "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-002.png",
@@ -45765,8 +45765,8 @@
         "sha256": "af93bb3e4c40508a6fe80fc7ffd6e2b97c99a81d999f70d0ac5b853f42e1075b"
       },
       {
-        "path": "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
-        "sha256": "d24cebb99d921eb5288aa654d1ae91d46e6f4a3e186cc69c7aef8443d635098b"
+        "path": "assets/production/battle-effects-original-20261210/effects.png",
+        "sha256": "9c3058ca6b0b4c06487aeb5f586cb2bc75d11fdb76fbab38ab70e647a7cdcce6"
       },
       {
         "path": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-000.png",
@@ -48514,7 +48514,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "2a14c4faa3c736272646d168523286a01361f5b11d6459e5badef6f7173791f4"
+        "sha256": "43599e2201f5709bf0eba87fb6229966c82f696c9fdb66ce54782c38010fa752"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -48582,7 +48582,7 @@
       },
       {
         "path": "assets/production/public-runtime/battle-effects.render.v1.json",
-        "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6"
+        "sha256": "424ff9c2733feea86bc9bbc5296409fb4a01182bba52883a1eebb8f4f26bca54"
       },
       {
         "path": "assets/production/public-runtime/cage-ui-three.v1.json",

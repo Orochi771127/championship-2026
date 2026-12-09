@@ -11,8 +11,8 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 902,
-    "shippingReadyBundles": 3
+    "registeredRuntimeBundles": 903,
+    "shippingReadyBundles": 4
   },
   "entries": [
     {
@@ -9538,6 +9538,16 @@
     {
       "assetId": "art:original:hunt-feedback:20261209",
       "manifestPath": "assets/production/hunt-feedback-original-20261209/manifest.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
+      "shippingStatus": "SHIPPING_READY",
+      "runtimeEligible": true,
+      "publicReleasePermitted": true,
+      "shippingReady": true
+    },
+    {
+      "assetId": "art:original:battle-effects:20261210",
+      "manifestPath": "assets/production/battle-effects-original-20261210/manifest.json",
       "rightsStatus": "ORIGINAL_CREATED",
       "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
       "shippingStatus": "SHIPPING_READY",

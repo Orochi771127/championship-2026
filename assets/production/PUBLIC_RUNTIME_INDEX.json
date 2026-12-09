@@ -14,7 +14,7 @@
     {
       "id": "art:public:battle-effects:v1",
       "src": "assets/production/public-runtime/battle-effects.render.v1.json",
-      "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6"
+      "sha256": "424ff9c2733feea86bc9bbc5296409fb4a01182bba52883a1eebb8f4f26bca54"
     },
     {
       "id": "art:public:hunt-feedback:v1",
