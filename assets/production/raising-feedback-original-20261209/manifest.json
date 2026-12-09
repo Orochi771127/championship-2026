@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:original:raising-feedback:20261209",
+  "manifestPath": "assets/production/raising-feedback-original-20261209/manifest.json",
+  "rightsStatus": "ORIGINAL_CREATED",
+  "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
+  "shippingStatus": "SHIPPING_READY",
+  "runtimeEligible": true,
+  "publicReleasePermitted": true,
+  "shippingReady": true,
+  "authoringMethod": "Original integer-pixel geometry, rendered from the in-repository drawing script without reference-image input.",
+  "generator": "scripts/vfx/draw_tiny_pixel_ui.py",
+  "cells": [
+    {
+      "cell": 0,
+      "src": "assets/production/raising-feedback-original-20261209/cell-000.png",
+      "sha256": "ae60253cf3d4c38186f885b7b87838914444f48af59aaff3788fe60266ba5df5",
+      "width": 8,
+      "height": 8,
+      "origin": [
+        0,
+        14
+      ]
+    },
+    {
+      "cell": 1,
+      "src": "assets/production/raising-feedback-original-20261209/cell-001.png",
+      "sha256": "564f5028f18816cc5a506391442bbcb288022c1ae5ccb505800c7f5262fb5972",
+      "width": 16,
+      "height": 8,
+      "origin": [
+        8,
+        14
+      ]
+    },
+    {
+      "cell": 2,
+      "src": "assets/production/raising-feedback-original-20261209/cell-002.png",
+      "sha256": "2698a6a68e8fdb383e811f735979f70f64dcc6a9b2eaa4df3fbc86ce1eea4657",
+      "width": 16,
+      "height": 16,
+      "origin": [
+        8,
+        14
+      ]
+    },
+    {
+      "cell": 3,
+      "src": "assets/production/raising-feedback-original-20261209/cell-003.png",
+      "sha256": "40d2bb9c4ab6fe2cb316a4a4f60358ae4574d4a397b9059b814585db63efc6eb",
+      "width": 16,
+      "height": 16,
+      "origin": [
+        8,
+        14
+      ]
+    },
+    {
+      "cell": 4,
+      "src": "assets/production/raising-feedback-original-20261209/cell-004.png",
+      "sha256": "4587b32a3cf6fc2c7a91e96642fde1adf7545e004bf43f7b625baff9f4e0aae5",
+      "width": 8,
+      "height": 8,
+      "origin": [
+        4,
+        14
+      ]
+    },
+    {
+      "cell": 5,
+      "src": "assets/production/raising-feedback-original-20261209/cell-005.png",
+      "sha256": "860458a0d2eddaa7728754df21c6511aedce9493b245c9a235ded32ba152608e",
+      "width": 8,
+      "height": 16,
+      "origin": [
+        4,
+        14
+      ]
+    },
+    {
+      "cell": 6,
+      "src": "assets/production/raising-feedback-original-20261209/cell-006.png",
+      "sha256": "6a94f42d2fc6fd6417463bb2932c66d24bfe062217856d11b1bf0d5de261894c",
+      "width": 8,
+      "height": 8,
+      "origin": [
+        4,
+        6
+      ]
+    },
+    {
+      "cell": 7,
+      "src": "assets/production/raising-feedback-original-20261209/cell-007.png",
+      "sha256": "6a94f42d2fc6fd6417463bb2932c66d24bfe062217856d11b1bf0d5de261894c",
+      "width": 8,
+      "height": 8,
+      "origin": [
+        4,
+        6
+      ]
+    },
+    {
+      "cell": 8,
+      "src": "assets/production/raising-feedback-original-20261209/cell-008.png",
+      "sha256": "feab342e64bc23867fbd3cffb4d031b41cccf527e4727cb0d9b7a49a24f691e4",
+      "width": 16,
+      "height": 8,
+      "origin": [
+        7,
+        5
+      ]
+    },
+    {
+      "cell": 9,
+      "src": "assets/production/raising-feedback-original-20261209/cell-009.png",
+      "sha256": "5d22f89455616fd76a8124688e70cc73a54e25678367f62e6a8aeaf624e718b1",
+      "width": 32,
+      "height": 8,
+      "origin": [
+        15,
+        13
+      ]
+    },
+    {
+      "cell": 10,
+      "src": "assets/production/raising-feedback-original-20261209/cell-010.png",
+      "sha256": "b4bfd1088352e60a41602cddb6bdad32861ec6100eddf919e3f2983d2c1e71d1",
+      "width": 32,
+      "height": 24,
+      "origin": [
+        15,
+        21
+      ]
+    },
+    {
+      "cell": 11,
+      "src": "assets/production/raising-feedback-original-20261209/cell-011.png",
+      "sha256": "6cc63e564e5b4a634ed898ab7cd445821ffe9611a59f0a3789585bb02580d3c0",
+      "width": 32,
+      "height": 24,
+      "origin": [
+        15,
+        29
+      ]
+    },
+    {
+      "cell": 12,
+      "src": "assets/production/raising-feedback-original-20261209/cell-012.png",
+      "sha256": "811fd08828be69d0ff77e11fc6e1ab13e064e7881a9414e1a0ec26c5cf829f32",
+      "width": 32,
+      "height": 16,
+      "origin": [
+        15,
+        21
+      ]
+    },
+    {
+      "cell": 13,
+      "src": "assets/production/raising-feedback-original-20261209/cell-013.png",
+      "sha256": "233a8d46cd0ff1a4e006b01aef05950e90d0e079bc43a9a2c54d77fdbeb41408",
+      "width": 32,
+      "height": 16,
+      "origin": [
+        15,
+        29
+      ]
+    },
+    {
+      "cell": 14,
+      "src": "assets/production/raising-feedback-original-20261209/cell-014.png",
+      "sha256": "61dd9ec13f54f0fd22f809f4b71141a0aad958c14f5c6ca5b5dec151b8772afd",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 15,
+      "src": "assets/production/raising-feedback-original-20261209/cell-015.png",
+      "sha256": "fbf3ae95818bc98ff2254895d9c8413ebde1853fc971248f2b5e0eabef9c3d16",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 16,
+      "src": "assets/production/raising-feedback-original-20261209/cell-016.png",
+      "sha256": "dd64e7ea174b056f0082c8d52286a2502665aeb1a60f798928aa8c2195710f73",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 17,
+      "src": "assets/production/raising-feedback-original-20261209/cell-017.png",
+      "sha256": "0c443cef94ba9c0778a66ad904848ed98083ee2655839906611ec9ac201c81d1",
+      "width": 32,
+      "height": 48,
+      "origin": [
+        16,
+        43
+      ]
+    },
+    {
+      "cell": 18,
+      "src": "assets/production/raising-feedback-original-20261209/cell-018.png",
+      "sha256": "f196d89c80e37612f0a4a78b122a173e40500b3985a87ecdd6f4df80f9a23511",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 19,
+      "src": "assets/production/raising-feedback-original-20261209/cell-019.png",
+      "sha256": "01235d3c5eb47d912ae4d8291d2941f21c6bf6724f796d0e3732a83d2cd17670",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 20,
+      "src": "assets/production/raising-feedback-original-20261209/cell-020.png",
+      "sha256": "a056d0cc819943cf5fa2182ade3c1a47d93f13eafda9ea4c2412336a6ea37f18",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 21,
+      "src": "assets/production/raising-feedback-original-20261209/cell-021.png",
+      "sha256": "0032cd1cf570c6c580ae28c638ff1766d1e385fc95c6ccf3bee3b87a9cdef188",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 22,
+      "src": "assets/production/raising-feedback-original-20261209/cell-022.png",
+      "sha256": "d2373bdb3110b0f2ed3a625efe609379652697bf2ca0d06b280323f64ac71cb2",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 23,
+      "src": "assets/production/raising-feedback-original-20261209/cell-023.png",
+      "sha256": "11f6d709cd3e063afb6da467ff0651f0662e0fadd244e7f948d83c2250d2dc6c",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        35
+      ]
+    },
+    {
+      "cell": 24,
+      "src": "assets/production/raising-feedback-original-20261209/cell-024.png",
+      "sha256": "2d2ad7a9fbf9b04f3f05465ad0da0ff68f65633ec37e6149e1c5f6bc320a3bb2",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        15,
+        21
+      ]
+    },
+    {
+      "cell": 25,
+      "src": "assets/production/raising-feedback-original-20261209/cell-025.png",
+      "sha256": "9e1b8551a7bf75620f1d6478f2d4bbb3e937dfcea991c7eb8456179a5dc7cdbd",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        7,
+        21
+      ]
+    },
+    {
+      "cell": 26,
+      "src": "assets/production/raising-feedback-original-20261209/cell-026.png",
+      "sha256": "62c977ce3acdf824d652ebb7cc626dc466ddf34b8110159107e01a81fa561505",
+      "width": 16,
+      "height": 32,
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "cell": 27,
+      "src": "assets/production/raising-feedback-original-20261209/cell-027.png",
+      "sha256": "5d275d717d1d01dec7de7dd6ac009aba7d0fae2e9aa5c3145e3a141cbf95f391",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        7,
+        21
+      ]
+    },
+    {
+      "cell": 28,
+      "src": "assets/production/raising-feedback-original-20261209/cell-028.png",
+      "sha256": "deae98e399d0ce4e3949a38ba128ab2174ec6aee0f78af7c90de33f75e5ee57a",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        15,
+        21
+      ]
+    },
+    {
+      "cell": 29,
+      "src": "assets/production/raising-feedback-original-20261209/cell-029.png",
+      "sha256": "1fe1c5031be30ff7ac9a0c935c271ec3074aa065c698fec8f80164fedf29231e",
+      "width": 16,
+      "height": 32,
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "cell": 30,
+      "src": "assets/production/raising-feedback-original-20261209/cell-030.png",
+      "sha256": "d70a1f1c29ca591755fc45337ef2965de87e866d958dd187eb31982d1df19164",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        9,
+        21
+      ]
+    },
+    {
+      "cell": 31,
+      "src": "assets/production/raising-feedback-original-20261209/cell-031.png",
+      "sha256": "9414cc62bf1c610b285836c192a676a688d9d9b08eabbb63e4bd9304be000290",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        9,
+        21
+      ]
+    },
+    {
+      "cell": 32,
+      "src": "assets/production/raising-feedback-original-20261209/cell-032.png",
+      "sha256": "a269c30d78cf212ea3fac7a5570f7b77990b64d6849cdc78860a26c26a962220",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        7,
+        23
+      ]
+    },
+    {
+      "cell": 33,
+      "src": "assets/production/raising-feedback-original-20261209/cell-033.png",
+      "sha256": "37d11b7205ad2c4cbbe73d02f294bc29ccd2f8c9648e4bda4a7923c739a0f8dc",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        7,
+        23
+      ]
+    },
+    {
+      "cell": 34,
+      "src": "assets/production/raising-feedback-original-20261209/cell-034.png",
+      "sha256": "0fc8767ea6884aa4ed5deea5c3eb6c06b6da2d63c545380f0a517162c7260973",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        9,
+        21
+      ]
+    },
+    {
+      "cell": 35,
+      "src": "assets/production/raising-feedback-original-20261209/cell-035.png",
+      "sha256": "bc97d9ee865b4578c2fb8e9b49e52b4d8036540397d2541700196e8ff4326abe",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        9,
+        21
+      ]
+    },
+    {
+      "cell": 36,
+      "src": "assets/production/raising-feedback-original-20261209/cell-036.png",
+      "sha256": "4a22bf66f6ea870e5d7c07217c2c9be5cc2a9d090da8d23d5c1ae9140a23c0c3",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        9,
+        21
+      ]
+    },
+    {
+      "cell": 144,
+      "src": "assets/production/raising-feedback-original-20261209/cell-144.png",
+      "sha256": "0ecaa52d3b0a340680fca98421bccfaf9ce34fed00e012d6e88c33f190198b3c",
+      "width": 8,
+      "height": 16,
+      "origin": [
+        5,
+        15
+      ]
+    },
+    {
+      "cell": 145,
+      "src": "assets/production/raising-feedback-original-20261209/cell-145.png",
+      "sha256": "5b733f4a4cd3c5c097dd895d76096071b654a92c949b33320d8cd8a1ace15d49",
+      "width": 16,
+      "height": 16,
+      "origin": [
+        5,
+        15
+      ]
+    },
+    {
+      "cell": 146,
+      "src": "assets/production/raising-feedback-original-20261209/cell-146.png",
+      "sha256": "590b0b1ba88ff02243ca7648a1721649486edc398c1ca7e5b616027cfdbc38db",
+      "width": 16,
+      "height": 16,
+      "origin": [
+        5,
+        23
+      ]
+    },
+    {
+      "cell": 147,
+      "src": "assets/production/raising-feedback-original-20261209/cell-147.png",
+      "sha256": "8718b2728068f14e96965d7d8bbc82c3b6db14e3cab10fe2a7d97c527c79645c",
+      "width": 16,
+      "height": 24,
+      "origin": [
+        5,
+        23
+      ]
+    },
+    {
+      "cell": 148,
+      "src": "assets/production/raising-feedback-original-20261209/cell-148.png",
+      "sha256": "088de8bfc33a970688e06443d049718b2a7f8e11e61fe27d7fd6ee9da602b104",
+      "width": 16,
+      "height": 8,
+      "origin": [
+        0,
+        12
+      ]
+    },
+    {
+      "cell": 149,
+      "src": "assets/production/raising-feedback-original-20261209/cell-149.png",
+      "sha256": "4b37ae5e9c3cfdfb381d1f6b50c0a6623b20228f9f118af32b76b583681621dd",
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        28
+      ]
+    },
+    {
+      "cell": 150,
+      "src": "assets/production/raising-feedback-original-20261209/cell-150.png",
+      "sha256": "251649e57d451d158bf4200173783d9737ed8ea561faed8eb0bca4592d6ead37",
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        28
+      ]
+    },
+    {
+      "cell": 151,
+      "src": "assets/production/raising-feedback-original-20261209/cell-151.png",
+      "sha256": "bcebd8d8f9b9c06d92331b70f5963821b1a020b87d8587045afbe4e4b3fa97eb",
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        36
+      ]
+    },
+    {
+      "cell": 152,
+      "src": "assets/production/raising-feedback-original-20261209/cell-152.png",
+      "sha256": "f1af341d4fdbf184c92d2a13f9ae1c170cbcf1212849ba888b3fcc24aecbb122",
+      "width": 32,
+      "height": 40,
+      "origin": [
+        16,
+        44
+      ]
+    },
+    {
+      "cell": 153,
+      "src": "assets/production/raising-feedback-original-20261209/cell-153.png",
+      "sha256": "2f33b6b820872efcaf88825de4b2d23b4c72600f4fc293fdea5bcb5c203eab9d",
+      "width": 24,
+      "height": 32,
+      "origin": [
+        16,
+        44
+      ]
+    },
+    {
+      "cell": 154,
+      "src": "assets/production/raising-feedback-original-20261209/cell-154.png",
+      "sha256": "e5aca2cfd1b05c8fbce002c240180f7b47c000befa3366253036a544f113a1b9",
+      "width": 16,
+      "height": 16,
+      "origin": [
+        8,
+        36
+      ]
+    }
+  ]
+}

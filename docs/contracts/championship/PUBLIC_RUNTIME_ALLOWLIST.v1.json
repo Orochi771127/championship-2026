@@ -135931,196 +135931,196 @@
       "sha256": "a18a376602502d1295e45c1b3c0adc5fc08556c7b56673bdc7497a0dbb4b0d68"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-000.png",
-      "sha256": "f11895b091145a7aa652d3d77cd50ccbd58617751965c2a5118cd8257825586c"
+      "path": "assets/production/raising-feedback-original-20261209/cell-000.png",
+      "sha256": "ae60253cf3d4c38186f885b7b87838914444f48af59aaff3788fe60266ba5df5"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-001.png",
-      "sha256": "69522d2860ad55efdc33790940e13b00b684faa556d96c2201ebeb1b45e3ff44"
+      "path": "assets/production/raising-feedback-original-20261209/cell-001.png",
+      "sha256": "564f5028f18816cc5a506391442bbcb288022c1ae5ccb505800c7f5262fb5972"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-002.png",
-      "sha256": "5e41ca92f3b6e760f77ad3efa98ef7a7e5d79098c612c840b5a1bfa7942ffdff"
+      "path": "assets/production/raising-feedback-original-20261209/cell-002.png",
+      "sha256": "2698a6a68e8fdb383e811f735979f70f64dcc6a9b2eaa4df3fbc86ce1eea4657"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-003.png",
-      "sha256": "90920107aed9309feeb80b2a72e36b50eec160d59e80c33e43d190838e8d56ad"
+      "path": "assets/production/raising-feedback-original-20261209/cell-003.png",
+      "sha256": "40d2bb9c4ab6fe2cb316a4a4f60358ae4574d4a397b9059b814585db63efc6eb"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-004.png",
-      "sha256": "a70abb8a47eb74d87f91a56c620487d918041b1e770c29960b90c5c510ad9130"
+      "path": "assets/production/raising-feedback-original-20261209/cell-004.png",
+      "sha256": "4587b32a3cf6fc2c7a91e96642fde1adf7545e004bf43f7b625baff9f4e0aae5"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-005.png",
-      "sha256": "07d717d1c6f7623cc742fe97f4b5cd6b3868c78a91c0bc6343ae5f41ab97204c"
+      "path": "assets/production/raising-feedback-original-20261209/cell-005.png",
+      "sha256": "860458a0d2eddaa7728754df21c6511aedce9493b245c9a235ded32ba152608e"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-006.png",
-      "sha256": "4e13f0190f190a3eeea6eafbd3f2a3106c22f870e3fff035929ef7b3ba6e62db"
+      "path": "assets/production/raising-feedback-original-20261209/cell-006.png",
+      "sha256": "6a94f42d2fc6fd6417463bb2932c66d24bfe062217856d11b1bf0d5de261894c"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-007.png",
-      "sha256": "a0aff83c2f0a2ccb07be053deae7e753e10d78f3e3365c772768681414c5d65d"
+      "path": "assets/production/raising-feedback-original-20261209/cell-007.png",
+      "sha256": "6a94f42d2fc6fd6417463bb2932c66d24bfe062217856d11b1bf0d5de261894c"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-008.png",
-      "sha256": "5b6f42939802c671acc165b140d0886b5c694cad787c05147faef121ffbf190d"
+      "path": "assets/production/raising-feedback-original-20261209/cell-008.png",
+      "sha256": "feab342e64bc23867fbd3cffb4d031b41cccf527e4727cb0d9b7a49a24f691e4"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-009.png",
-      "sha256": "a0efd9010dc3ed68b44b0b98b6b10e15e6591d51e76e29fdee76c8c20201872f"
+      "path": "assets/production/raising-feedback-original-20261209/cell-009.png",
+      "sha256": "5d22f89455616fd76a8124688e70cc73a54e25678367f62e6a8aeaf624e718b1"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-010.png",
-      "sha256": "7fcea3a72943bcd5094e25a2f7fc04d6f12989af8e0b1668e11b03c0ddfaaea2"
+      "path": "assets/production/raising-feedback-original-20261209/cell-010.png",
+      "sha256": "b4bfd1088352e60a41602cddb6bdad32861ec6100eddf919e3f2983d2c1e71d1"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-011.png",
-      "sha256": "ae34d7a038efc5d13809a63ae2e1f03fb22347424b77103d74a5f43234b6a05d"
+      "path": "assets/production/raising-feedback-original-20261209/cell-011.png",
+      "sha256": "6cc63e564e5b4a634ed898ab7cd445821ffe9611a59f0a3789585bb02580d3c0"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-012.png",
-      "sha256": "c29951a0ff0426e3e2400cb1194e8e2a5369037dde0d45424c5ae71d2df020da"
+      "path": "assets/production/raising-feedback-original-20261209/cell-012.png",
+      "sha256": "811fd08828be69d0ff77e11fc6e1ab13e064e7881a9414e1a0ec26c5cf829f32"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-013.png",
-      "sha256": "aafd8d6c73ffedd007f175175682799d890eaade4e7055aa2b9927af72724bcc"
+      "path": "assets/production/raising-feedback-original-20261209/cell-013.png",
+      "sha256": "233a8d46cd0ff1a4e006b01aef05950e90d0e079bc43a9a2c54d77fdbeb41408"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-014.png",
-      "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
+      "path": "assets/production/raising-feedback-original-20261209/cell-014.png",
+      "sha256": "61dd9ec13f54f0fd22f809f4b71141a0aad958c14f5c6ca5b5dec151b8772afd"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-015.png",
-      "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
+      "path": "assets/production/raising-feedback-original-20261209/cell-015.png",
+      "sha256": "fbf3ae95818bc98ff2254895d9c8413ebde1853fc971248f2b5e0eabef9c3d16"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-016.png",
-      "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
+      "path": "assets/production/raising-feedback-original-20261209/cell-016.png",
+      "sha256": "dd64e7ea174b056f0082c8d52286a2502665aeb1a60f798928aa8c2195710f73"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-017.png",
-      "sha256": "8934fbbd47da9630891e87104cedac23f359a98cacb66145cea923982e26d764"
+      "path": "assets/production/raising-feedback-original-20261209/cell-017.png",
+      "sha256": "0c443cef94ba9c0778a66ad904848ed98083ee2655839906611ec9ac201c81d1"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-018.png",
-      "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
+      "path": "assets/production/raising-feedback-original-20261209/cell-018.png",
+      "sha256": "f196d89c80e37612f0a4a78b122a173e40500b3985a87ecdd6f4df80f9a23511"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-019.png",
-      "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
+      "path": "assets/production/raising-feedback-original-20261209/cell-019.png",
+      "sha256": "01235d3c5eb47d912ae4d8291d2941f21c6bf6724f796d0e3732a83d2cd17670"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-020.png",
-      "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
+      "path": "assets/production/raising-feedback-original-20261209/cell-020.png",
+      "sha256": "a056d0cc819943cf5fa2182ade3c1a47d93f13eafda9ea4c2412336a6ea37f18"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-021.png",
-      "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
+      "path": "assets/production/raising-feedback-original-20261209/cell-021.png",
+      "sha256": "0032cd1cf570c6c580ae28c638ff1766d1e385fc95c6ccf3bee3b87a9cdef188"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-022.png",
-      "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
+      "path": "assets/production/raising-feedback-original-20261209/cell-022.png",
+      "sha256": "d2373bdb3110b0f2ed3a625efe609379652697bf2ca0d06b280323f64ac71cb2"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-023.png",
-      "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
+      "path": "assets/production/raising-feedback-original-20261209/cell-023.png",
+      "sha256": "11f6d709cd3e063afb6da467ff0651f0662e0fadd244e7f948d83c2250d2dc6c"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-024.png",
-      "sha256": "e41cdd67523b84e04cfbdacfb0e4a7dab4d6c14af18f19b7fba82f75c5438feb"
+      "path": "assets/production/raising-feedback-original-20261209/cell-024.png",
+      "sha256": "2d2ad7a9fbf9b04f3f05465ad0da0ff68f65633ec37e6149e1c5f6bc320a3bb2"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-025.png",
-      "sha256": "b9114b8944fc63859e3ecc7750738681868370fb2bd9224e190a8fffe48744dd"
+      "path": "assets/production/raising-feedback-original-20261209/cell-025.png",
+      "sha256": "9e1b8551a7bf75620f1d6478f2d4bbb3e937dfcea991c7eb8456179a5dc7cdbd"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-026.png",
-      "sha256": "945d587ef9c3510974b23d48ff7165f5127bb6ecab08dbbe4668d804e89b7ca6"
+      "path": "assets/production/raising-feedback-original-20261209/cell-026.png",
+      "sha256": "62c977ce3acdf824d652ebb7cc626dc466ddf34b8110159107e01a81fa561505"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-027.png",
-      "sha256": "a5db2a80575523dfb3495bb9fb7a33e10b9be090bd8f9dbf820b9fc5f0b3b37d"
+      "path": "assets/production/raising-feedback-original-20261209/cell-027.png",
+      "sha256": "5d275d717d1d01dec7de7dd6ac009aba7d0fae2e9aa5c3145e3a141cbf95f391"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-028.png",
-      "sha256": "ad64dcf125c82ef323c293055fdd90e430fd8aa1c47e528ca066bdf14a747509"
+      "path": "assets/production/raising-feedback-original-20261209/cell-028.png",
+      "sha256": "deae98e399d0ce4e3949a38ba128ab2174ec6aee0f78af7c90de33f75e5ee57a"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-029.png",
-      "sha256": "945d587ef9c3510974b23d48ff7165f5127bb6ecab08dbbe4668d804e89b7ca6"
+      "path": "assets/production/raising-feedback-original-20261209/cell-029.png",
+      "sha256": "1fe1c5031be30ff7ac9a0c935c271ec3074aa065c698fec8f80164fedf29231e"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-030.png",
-      "sha256": "b93a76223c4323c8a274196975e1935653e1b555c3d93227a15ba3ad996b744a"
+      "path": "assets/production/raising-feedback-original-20261209/cell-030.png",
+      "sha256": "d70a1f1c29ca591755fc45337ef2965de87e866d958dd187eb31982d1df19164"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-031.png",
-      "sha256": "2256acacfa18a6ac05289317ff3a85c29dad93d4f6dfa3c5e7bf0d4d9e4471cd"
+      "path": "assets/production/raising-feedback-original-20261209/cell-031.png",
+      "sha256": "9414cc62bf1c610b285836c192a676a688d9d9b08eabbb63e4bd9304be000290"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-032.png",
-      "sha256": "f47154e46655baeb298d6a0cd8e9d5813e95db64953302ec1c09718b8526c998"
+      "path": "assets/production/raising-feedback-original-20261209/cell-032.png",
+      "sha256": "a269c30d78cf212ea3fac7a5570f7b77990b64d6849cdc78860a26c26a962220"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-033.png",
-      "sha256": "352908df83ffdfd41faa5f20b6c274732c6ae2b14a7b43127e952522469e138c"
+      "path": "assets/production/raising-feedback-original-20261209/cell-033.png",
+      "sha256": "37d11b7205ad2c4cbbe73d02f294bc29ccd2f8c9648e4bda4a7923c739a0f8dc"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-034.png",
-      "sha256": "9c719b1349e82a94aa2fbac12ba4e72d5dd048f2fc8cd300ae8e6f789b76910c"
+      "path": "assets/production/raising-feedback-original-20261209/cell-034.png",
+      "sha256": "0fc8767ea6884aa4ed5deea5c3eb6c06b6da2d63c545380f0a517162c7260973"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-035.png",
-      "sha256": "2e9ac30d93ed00a1d1433fb64b78ebdc345d9ae00bd302531b516706dd38feb6"
+      "path": "assets/production/raising-feedback-original-20261209/cell-035.png",
+      "sha256": "bc97d9ee865b4578c2fb8e9b49e52b4d8036540397d2541700196e8ff4326abe"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-036.png",
-      "sha256": "6e464c6fd46ce45457a7ece4d17691359a52cdac100e170fe54cd23e6153cc47"
+      "path": "assets/production/raising-feedback-original-20261209/cell-036.png",
+      "sha256": "4a22bf66f6ea870e5d7c07217c2c9be5cc2a9d090da8d23d5c1ae9140a23c0c3"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-144.png",
-      "sha256": "88eac362a00cdced788857b97cb5c9b6921fdf585e201e2ac973d451546f34fc"
+      "path": "assets/production/raising-feedback-original-20261209/cell-144.png",
+      "sha256": "0ecaa52d3b0a340680fca98421bccfaf9ce34fed00e012d6e88c33f190198b3c"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-145.png",
-      "sha256": "b3bfc331f92b24d037a47aa90ab405dcfc286ce22da91d581fbfd622777830de"
+      "path": "assets/production/raising-feedback-original-20261209/cell-145.png",
+      "sha256": "5b733f4a4cd3c5c097dd895d76096071b654a92c949b33320d8cd8a1ace15d49"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-146.png",
-      "sha256": "4a13204df27a191c721ee265a3fddd47717dc9abed9956f5ab6f2f94454bdecd"
+      "path": "assets/production/raising-feedback-original-20261209/cell-146.png",
+      "sha256": "590b0b1ba88ff02243ca7648a1721649486edc398c1ca7e5b616027cfdbc38db"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-147.png",
-      "sha256": "544e297cad9be425d5f432edf10383ea665eecd1d3e7ca9c75f9236d06609210"
+      "path": "assets/production/raising-feedback-original-20261209/cell-147.png",
+      "sha256": "8718b2728068f14e96965d7d8bbc82c3b6db14e3cab10fe2a7d97c527c79645c"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-148.png",
-      "sha256": "17a72575bb74d697e06f798010104f933f76aabc44bb35985d75c877dcd38953"
+      "path": "assets/production/raising-feedback-original-20261209/cell-148.png",
+      "sha256": "088de8bfc33a970688e06443d049718b2a7f8e11e61fe27d7fd6ee9da602b104"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-149.png",
-      "sha256": "15a2f6731352730a3344430f6471c791c387c78f84987679e0b3ba7a425ffaab"
+      "path": "assets/production/raising-feedback-original-20261209/cell-149.png",
+      "sha256": "4b37ae5e9c3cfdfb381d1f6b50c0a6623b20228f9f118af32b76b583681621dd"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-150.png",
-      "sha256": "bfa3fbeca693f5c4ead18375939359c02c32f7edc65e92edc3715d28322ce04b"
+      "path": "assets/production/raising-feedback-original-20261209/cell-150.png",
+      "sha256": "251649e57d451d158bf4200173783d9737ed8ea561faed8eb0bca4592d6ead37"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-151.png",
-      "sha256": "d589b958b31f5bd78d303e32fc5a1575a8ad78cbfe01da97b2fc437239121984"
+      "path": "assets/production/raising-feedback-original-20261209/cell-151.png",
+      "sha256": "bcebd8d8f9b9c06d92331b70f5963821b1a020b87d8587045afbe4e4b3fa97eb"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-152.png",
-      "sha256": "de2b5780440a0cf8e4e45b5f72a92c54628efaa2a01f1d6fa58f89f85afc33b5"
+      "path": "assets/production/raising-feedback-original-20261209/cell-152.png",
+      "sha256": "f1af341d4fdbf184c92d2a13f9ae1c170cbcf1212849ba888b3fcc24aecbb122"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-153.png",
-      "sha256": "b14dfa02dd6fe1f6abb3080871515e4a51109b443244282dd4ba1333588c41a5"
+      "path": "assets/production/raising-feedback-original-20261209/cell-153.png",
+      "sha256": "2f33b6b820872efcaf88825de4b2d23b4c72600f4fc293fdea5bcb5c203eab9d"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-154.png",
-      "sha256": "85a1f16f330fc08564bef192f2f596594055ff8ed8a7b7dfefd8a6d8f784ac11"
+      "path": "assets/production/raising-feedback-original-20261209/cell-154.png",
+      "sha256": "e5aca2cfd1b05c8fbce002c240180f7b47c000befa3366253036a544f113a1b9"
     },
     {
       "path": "assets/production/items/auto-care-3d-r1/auto_cleaner_bot.glb",
@@ -137676,7 +137676,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "d1e3eb460224c1a46b1626dd6fe0abe712b61c85c61fcd967e19be1b6a4b9c0b"
+      "sha256": "9e7e2eb691b1829d556fb8b6fdc997e53dcc7a1424d6af545cf2cd6636a0997e"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -138864,7 +138864,7 @@
     },
     {
       "path": "assets/production/public-runtime/raising-feedback.render.v1.json",
-      "sha256": "0117557917ec500cc9a8c7f8c5167b5c79cc25059dec8df07cba7d8e4891a23a",
+      "sha256": "2670d9180fae335a9fe6750af1ea4d88317b66df13a7fe4d94cc141b8b3a03de",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -139619,68 +139619,68 @@
       "sha256": "5688a98ccd9a21256d309f98ee3ba4658eaa7e0c633dfaed16311145659a30dd"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/clean-rest.png",
-      "sha256": "b021bf21c4fd4b609ec6e9892fc574dff0d1e9e67b0615865fefc20003ebb2f2"
+      "path": "assets/production/toolbar-original-20261209/clean-rest.png",
+      "sha256": "c2addd98882b119d6d29d8c236545954bada1e27ec2f4f220feda7f8ed8854dc"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/clean-selected.png",
-      "sha256": "feda8c83e2ca1f79d344c4f7d81d0aa728241a1747af85663ea637458565b625"
+      "path": "assets/production/toolbar-original-20261209/clean-selected.png",
+      "sha256": "d6c079babce08c25820ba9ea3736bd8955ab64af158c354dd59935a3e48df9af"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/feed-rest.png",
-      "sha256": "86811d0ff41964fffe7c843b76fe44d8a6f8f33786710a6f95f0f115b5bb9fb5"
+      "path": "assets/production/toolbar-original-20261209/feed-rest.png",
+      "sha256": "6cf6152b6006b38c63c4faaa1cca1eb01a45fc31382708d4d242723ae10a62ae"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/feed-selected.png",
-      "sha256": "395d8f9411061097167d056acd1dc1e51560cc6e104163c65d557e5d67f47421"
+      "path": "assets/production/toolbar-original-20261209/feed-selected.png",
+      "sha256": "9a8d2dde62cd1b246664527a9af39e6d13ae247272d1b8ce70935697413c8e9e"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/hand-rest.png",
-      "sha256": "6a2df798f9f74a03235d64815eafe9d88c3ab3cda9f5757f943c45d9565c45ab"
+      "path": "assets/production/toolbar-original-20261209/hand-rest.png",
+      "sha256": "9d39117c89370702501d5d6d5225fc0dfa218e83e7dcac4e7626832fa5b0506e"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/hand-selected.png",
-      "sha256": "e192cf1bebf5d2d8c07002b6827da31b2069ab4e61482a922e7615369fbaf536"
+      "path": "assets/production/toolbar-original-20261209/hand-selected.png",
+      "sha256": "9a8868eb9ebd2a5d9a86058b87081f3717da22a67fa3e3019d6cc423a312a445"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/manage-rest.png",
-      "sha256": "d5aaeafe4f79d5091a38ee570c4e4518f25c6993fa210254e7edbf79b117d740"
+      "path": "assets/production/toolbar-original-20261209/manage-rest.png",
+      "sha256": "801705301d6d8dd10a1f6dcc980b68cfb15fbd2cbbe18ebbabc46375c715f3bf"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/manage-selected.png",
-      "sha256": "0640c9f80e54a4e74937f2fcbb42ee915d80d2ea8b7ffb2acb4d163596e0962e"
+      "path": "assets/production/toolbar-original-20261209/manage-selected.png",
+      "sha256": "30b66f07e28deb1db573da32bda8ca8e4fa3d44f0c314a2e64d1b1f88a1f5db0"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/medicine-rest.png",
-      "sha256": "61da78324ee0ab1345e4ddcc8975b113380efdde0eab6093031972dce64cf63b"
+      "path": "assets/production/toolbar-original-20261209/medicine-rest.png",
+      "sha256": "231784038c53e4405c74c114b67a63034168981b529af64fd5b82eb661c283da"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/medicine-selected.png",
-      "sha256": "31b869a97c8a22ea6e877fd645fdd35e9fd81c2f23762997c0234a72d46ccd9a"
+      "path": "assets/production/toolbar-original-20261209/medicine-selected.png",
+      "sha256": "3138c32a4d5bcfedaf8642c3cbc376122465568e2bcba8466c4a5ebfc07e572a"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/protein-rest.png",
-      "sha256": "6815ea424b466b3ab812041a3241046ef47b8ba194a5d629a1decd9096c5e8d4"
+      "path": "assets/production/toolbar-original-20261209/protein-rest.png",
+      "sha256": "3eccc6a9eb2293f5e21de9238ac0b8512c557bbb03cbeeec0f5f080e4d5d605c"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/protein-selected.png",
-      "sha256": "3809673a9b8f002e7cceeea55f94c2d858c55ecfe2dc4f8e1821f42ef998f5f0"
+      "path": "assets/production/toolbar-original-20261209/protein-selected.png",
+      "sha256": "d52afcf088be4d928a351ece3fd9c7f4652500c0495548102b2be8128cc7a103"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/system-rest.png",
-      "sha256": "98ff1ed7e0401ada0ea3325274bb4c54932a5ea2cfefe11b1ae113541fd67c8f"
+      "path": "assets/production/toolbar-original-20261209/system-rest.png",
+      "sha256": "c6e333420e92ec204e0ddc199df085540c28fce4e8d6a91eb2ae48e3b5eba9a6"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/system-selected.png",
-      "sha256": "8a381f7393b0531c42233559ae8ae3d572e66ee3f6e984583c56ecad34ee7246"
+      "path": "assets/production/toolbar-original-20261209/system-selected.png",
+      "sha256": "fd215b9878cdbec6266aeec131ad0ab1433eb6a81c11738ae6e7ee771cb79bb7"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png",
-      "sha256": "6925fd121cd7cf5e9185de5e93cf8256e39038a1b9208715db3e0850728ea570"
+      "path": "assets/production/toolbar-original-20261209/woundMedicine-rest.png",
+      "sha256": "df62c6cee6bbb850724071e5829328e04721a6960a2b0b301a366e1c8657e366"
     },
     {
-      "path": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-selected.png",
-      "sha256": "9ec8c04e64d00f7db52f5f33b768e0e910fee8310d944f9d43cfd4d129c4a59c"
+      "path": "assets/production/toolbar-original-20261209/woundMedicine-selected.png",
+      "sha256": "e507c9fbd207f74842a02244d36f7b41b04a62cc276755f9ec285f1e70483905"
     },
     {
       "path": "assets/production/ui/battle-glyphs-r1/resist_dark_64.webp",
@@ -157784,7 +157784,7 @@
     },
     {
       "path": "src/championship/app/championshipToolbar.js",
-      "sha256": "59b1869056f256419f0d100bb7f474365b41e2512576e34bfa7a8a2cb9e8f769"
+      "sha256": "fb2ce964ce166010b3a6aa13dce138a3dd0f0055db6d5c85457cc18e48e77a65"
     },
     {
       "path": "src/championship/app/codeClipboard.js",
@@ -158104,7 +158104,7 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "0ecb6db408bfae2cd72964b3b2eb7bf6813ee273c70d6f2c7fd4b7e4ccdc05e5"
+      "sha256": "9775160d4c6ce4409508a416707b6c9172652dbd799025f9c1127cb8b65b4b7d"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
@@ -159716,7 +159716,7 @@
     },
     {
       "path": "src/championship/presentation/shopGoodsUiArt.js",
-      "sha256": "fc42e9ca631f91339659687a1ca0482605b63b822853435066d695c6791528a1"
+      "sha256": "0017319d5c69bdc1f2367209164667455c343f59ef3a80ce74aab41675f91567"
     },
     {
       "path": "src/championship/presentation/stageBodySize.js",
@@ -166719,7 +166719,7 @@
     {
       "id": "art:public:raising-feedback:v1",
       "src": "assets/production/public-runtime/raising-feedback.render.v1.json",
-      "sha256": "0117557917ec500cc9a8c7f8c5167b5c79cc25059dec8df07cba7d8e4891a23a"
+      "sha256": "2670d9180fae335a9fe6750af1ea4d88317b66df13a7fe4d94cc141b8b3a03de"
     },
     {
       "id": "art:public:shared-vfx:v1",
@@ -166727,30 +166727,30 @@
       "sha256": "6fb4c5c36e3c59a478e11376b062a78cf35884b4017287882c702ef494dd84fa"
     },
     {
-      "id": "art:toolbar:licensed:feed-rest",
-      "src": "assets/production/toolbar/licensed-runtime-v1/feed-rest.png",
-      "sha256": "86811d0ff41964fffe7c843b76fe44d8a6f8f33786710a6f95f0f115b5bb9fb5",
+      "id": "art:toolbar:original:feed-rest",
+      "src": "assets/production/toolbar-original-20261209/feed-rest.png",
+      "sha256": "6cf6152b6006b38c63c4faaa1cca1eb01a45fc31382708d4d242723ae10a62ae",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:licensed:medicine-rest",
-      "src": "assets/production/toolbar/licensed-runtime-v1/medicine-rest.png",
-      "sha256": "61da78324ee0ab1345e4ddcc8975b113380efdde0eab6093031972dce64cf63b",
+      "id": "art:toolbar:original:medicine-rest",
+      "src": "assets/production/toolbar-original-20261209/medicine-rest.png",
+      "sha256": "231784038c53e4405c74c114b67a63034168981b529af64fd5b82eb661c283da",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:licensed:protein-rest",
-      "src": "assets/production/toolbar/licensed-runtime-v1/protein-rest.png",
-      "sha256": "6815ea424b466b3ab812041a3241046ef47b8ba194a5d629a1decd9096c5e8d4",
+      "id": "art:toolbar:original:protein-rest",
+      "src": "assets/production/toolbar-original-20261209/protein-rest.png",
+      "sha256": "3eccc6a9eb2293f5e21de9238ac0b8512c557bbb03cbeeec0f5f080e4d5d605c",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:licensed:woundMedicine-rest",
-      "src": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png",
-      "sha256": "6925fd121cd7cf5e9185de5e93cf8256e39038a1b9208715db3e0850728ea570",
+      "id": "art:toolbar:original:woundMedicine-rest",
+      "src": "assets/production/toolbar-original-20261209/woundMedicine-rest.png",
+      "sha256": "df62c6cee6bbb850724071e5829328e04721a6960a2b0b301a366e1c8657e366",
       "width": 64,
       "height": 64
     },

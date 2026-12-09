@@ -44,6 +44,18 @@ export function projectPublicRenderSources({root,input,index}){
    if(approval?.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'||approval.selectionId!=='ACCEPTED_ORIGINAL_SHARED_VFX_20261102'
     ||approval.manifestPath!==selected.path)throw Error('PUBLIC_RENDER_SHARED_SELECTION');
    validateOriginalSharedVfx(source,index,{manifestPath:selected.path});
+  }else if((role==='raising-feedback'||role==='hunt-feedback') && source.rightsStatus==='ORIGINAL_CREATED'){
+   const selected=recipe.sources.find(row=>row.role===role);
+   const entry=index.entries.find(row=>row.assetId===source.assetId);
+   const directory=path.posix.dirname(selected.path)+'/';
+   if(source.assetId!==`art:original:${role}:20261209` || [entry,source].some(row=>
+    !row||row.manifestPath!==selected.path||row.rightsStatus!=='ORIGINAL_CREATED'||
+    row.runtimeEligible!==true||row.shippingReady!==true||row.publicReleasePermitted!==true))
+    throw Error('PUBLIC_RENDER_ORIGINAL_REGISTRATION:'+role);
+   const images=role==='raising-feedback'?source.cells:source.banks.flatMap(bank=>
+    bank.cells.filter(row=>bank.kind!=='MEAT'||bank.itemIndex!==0||row.cell>3));
+   if(images.length!==(role==='raising-feedback'?48:250)||images.some(row=>!row.src.startsWith(directory)))
+    throw Error('PUBLIC_RENDER_ORIGINAL_CELLS:'+role);
   }else validators[role](source,index);
   const value={schemaVersion:1,kind:PUBLIC_RENDER_KINDS[role],assetId:publicRenderId(role)};
   if(role==='battle-effects'){

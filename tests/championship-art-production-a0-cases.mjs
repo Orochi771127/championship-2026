@@ -161,7 +161,8 @@ test("production index registers the licensed Hunt, Cage, Battle, and VFX pilots
   assert.equal(cube?.runtimeEligible, true);
   assert.equal(cube?.rightsStatus, "ORIGINAL_CREATED");
   assert.equal(cube?.humanApproved, false);
-  assert.equal(index.summary.shippingReadyBundles, 0);
+  const readyIds = new Set(["art:original:toolbar:20261209", "art:original:raising-feedback:20261209"]);
+  assert.equal(index.summary.shippingReadyBundles, readyIds.size);
   assert.equal(index.rightsAuthority.uniqueSource, "THIS_INDEX");
   assert.equal(index.rightsAuthority.ownerStatus, "LICENSED");
   assert.equal(index.entries[0].assetId, "art:hunt:licensed-runtime:v1");
@@ -185,6 +186,6 @@ test("production index registers the licensed Hunt, Cage, Battle, and VFX pilots
       assert.equal(entry.runtimeScope, 'LOOPBACK_RESEARCH_ONLY');
       assert.equal(entry.rightsStatus, 'ROM_COPYRIGHTED_REFERENCE');
     } else assert.notEqual(entry.rightsStatus, "ROM_COPYRIGHTED_REFERENCE");
-    assert.equal(entry.shippingReady, false);
+    assert.equal(entry.shippingReady, readyIds.has(entry.assetId));
   }
 });
