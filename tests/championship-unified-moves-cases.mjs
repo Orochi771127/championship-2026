@@ -177,3 +177,20 @@ test('the arena move records are current with their generator', async () => {
   const out = execFileSync(process.execPath, ['scripts/build-product-arena-moves.mjs', '--check'], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
   assert.match(out, /current/);
 });
+
+test('saved extra moves keep their donor timing and anchors with a separately identified normal-battle atlas', async () => {
+  const {listProductArenaMoveRecords} = await import('../src/championship/contracts/productArenaMoves.js');
+  const {autoMoveBindings} = await import('../src/championship/presentation/battleFx/autoMoveBindings.js');
+  const root = new URL('../assets/production/vfx/auto-moves/', import.meta.url);
+  const sheet = id => JSON.parse(fs.readFileSync(new URL(id + '.json', root), 'utf8'));
+  for (const {recordIndex, productDonorRecord} of listProductArenaMoveRecords()) {
+    const saved = sheet(recordIndex);
+    assert.equal(saved.mode, 'auto');
+    assert.equal(saved.key, recordIndex);
+    assert.equal(saved.battleRecord, recordIndex);
+    assert.deepEqual(saved.phases, sheet(productDonorRecord).phases);
+    assert.ok(autoMoveBindings.has(recordIndex));
+    assert.deepEqual(autoMoveBindings.get(recordIndex), autoMoveBindings.get(productDonorRecord));
+    assert.ok(fs.existsSync(new URL(recordIndex + '.png', root)));
+  }
+});
