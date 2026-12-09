@@ -61,11 +61,14 @@ export function characterAccent(live,style,follow,x,y,angle) {
   });
 }
 
-export function slamInk(live,x,y) {
+export function slamInk(live,x,y,follow) {
   live(.43,(h,t,dt,g)=>{
     // Both components begin on the simulation's TK_SLAM_HIT event.
     ink(g,'slam-dust',t,x,y+1,0xffffff,1.55,0,1-t*t,'under');
-    if(t<.44)ink(g,'hit-spark',t/.44,x,y-3,0xe2baff,1.47,0,1-t/.44);
+    if(t<.44) {
+      const at = follow?.() ?? {x,y:y-3};
+      ink(g,'hit-spark',t/.44,at.x,at.y,0xe2baff,1.47,0,1-t/.44);
+    }
   });
 }
 
@@ -1453,13 +1456,16 @@ export function createSteelEffects(live) {
           const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
           if(length<1)return;
           const a=Math.atan2(dy,dx);
-          // The held beam uses the same lance head at its simulated tip.
-          plate(g,'alloy-lance',t,end.x,end.y,1.15,a,1);
-          for(let i=0;i<4;i++) {
-            const d=53+i*19;
-            if(d>=length)break;
-            plate(g,'rivet',(t+i*.24)%1,end.x-dx*d/length,end.y-dy*d/length,
-              .62-i*.09,a,.84-i*.15);
+          // Fan the original three lance silhouettes around the one live beam.
+          for (const spread of [-.16,0,.16]) {
+            const angle = a + spread, ux = Math.cos(angle), uy = Math.sin(angle);
+            const tipX = start.x + ux*length, tipY = start.y + uy*length;
+            plate(g,'alloy-lance',t,tipX,tipY,1.15,angle,1);
+            for(let i=0;i<4;i++) {
+              const d=53+i*19;
+              if(d>=length)break;
+              plate(g,'rivet',(t+i*.24)%1,tipX-ux*d,tipY-uy*d,.62-i*.09,angle,.84-i*.15);
+            }
           }
         });
         return true;
@@ -2073,9 +2079,12 @@ export function createPsionicEffects(live) {
         bindTarget(g,target,h.age,true);
       });
     },
-    hit({x,y,groundY,final}) {
-      if (final) slamInk(live,x,groundY ?? y);
-      else live(.13,(h,t,dt,g)=>ink(g,'hit-spark',t,x,y,0xe2baff,.84,0,1-t));
+    hit({x,y,groundY,final,follow}) {
+      if (final) slamInk(live,x,groundY ?? y,follow);
+      else live(.13,(h,t,dt,g)=>{
+        const at = follow?.() ?? {x,y};
+        ink(g,'hit-spark',t,at.x,at.y,0xe2baff,.84,0,1-t);
+      });
     }
   };
   return effects;
