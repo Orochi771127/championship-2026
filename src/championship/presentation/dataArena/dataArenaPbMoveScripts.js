@@ -264,19 +264,19 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-134': { key: 'highHorsepower', pose: { windup: 'charge', release: 'melee', holdKey: 0.45 }, windup: { crouch: 0.28, lean: -0.26 }, dash: { lean: 0.20, bob: { count: 6, height: 18 } }, strike: { lean: 0.72, low: 0.30, hold: 0.30 }, target: { lift: { height: 78, up: 0.18, hang: 0.08, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
   // ---- normal (batch 7A)
   // Tackle: stands, low straight charge with a sky-blue cone wake, white-blue starburst, bounces back up and away.
-  'pb-289': { key: 'tackle', dash: { low: 0.12, lean: 0.42 }, strike: { lean: 0.2, hold: 0.15 }, after: { hop: 24, time: 0.22 } },
+  'pb-289': { key: 'tackle', stationaryPose: true, pose: { windup: 'move', release: 'melee' }, dash: { reach: 56, low: 0.17, lean: 0.42 }, strike: { offX: 46, lean: 0.28, hold: 0.045 }, after: { hop: 31, time: 0.20 } },
   // Quick Attack: blinks onto the target along a white line, then pops round it (right, upper left) for three quick hits.
   'pb-218': { key: 'quickAttack', dash: { hide: true }, combo: { popupSpots: [{ ox: 58, oy: -74 }, { ox: 46, oy: -62 }] }, strike: { hold: 0.2 }, after: { hop: 30, time: 0.4 } },
   // Headbutt: hops up a body high, floats across, curls head first and dives onto the target, bounces up and lands beside it.
   'pb-128': { key: 'headbutt', windup: { crouch: 0.1, hop: 60 }, dash: { lean: 0.3, bob: { count: 3, height: 12 }, flip: 1 }, strike: { lean: 0.85, low: 0.08, hold: 0.55 }, impactFrame: true, impactStyle: 'white' },
   // Take Down: low reckless charge with a cream bat-shaped wake and scratches along the ground, rebounds off the target.
-  'pb-291': { key: 'takeDown', dash: { low: 0.12, lean: 0.5 }, strike: { lean: 0.22, hold: 0.2 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
+  'pb-291': { key: 'takeDown', stationaryPose: true, pose: { windup: 'move', release: 'melee' }, dash: { reach: 58, low: 0.17, lean: 0.52 }, strike: { offX: 47, lean: 0.25, hold: 0.06 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
   // Double-Edge: glows white inside 3 concentric rings, straight-line charge, huge feathered white blast, recoils back.
   'pb-059': { key: 'doubleEdge', pose: { windup: 'charge', release: 'melee', holdKey: 0.45 }, windup: { crouch: 0.20, tint: 0xffffff }, dash: { tint: 0xffffff, low: 0.08, lean: 0.44, afterimage: 0xeaf4ff }, strike: { tint: 0xffffff, hold: 0.28 }, after: { hop: 42, time: 0.24 }, impactFrame: true, impactStyle: 'white' },
   // Body Slam: squats, stretches up, leaps a high arc turning belly down with tracking ground shadow, flattens onto target + black HS.
   'pb-024': { key: 'bodySlam', pose: { windup: 'charge', release: 'melee', holdKey: 0.55 }, windup: { squash: 0.44, crouch: 0.14 }, dash: { arc: 165, bellyFlop: true, lean: 1.15 }, strike: { squash: 0.48, low: 0.34, hold: 0.55 }, target: { lift: { height: 75, up: 0.18, hang: 0.30, down: 0.25 } }, impactFrame: true, impactStyle: 'black' },
   // Slam: a purple-white flash, a long low leap from far away, smashes flat onto the target, a grey rock-wave ring.
-  'pb-259': { key: 'slam', windup: { tint: 0xc890ff, crouch: 0.16 }, dash: { lean: 0.4, bob: { count: 5, height: 24 } }, strike: { squash: 0.46, low: 0.32, hold: 0.6 }, target: { lift: { height: 58, up: 0.18, hang: 0.32, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
+  'pb-259': { key: 'slam', pose: { windup: 'charge', release: 'melee' }, windup: { tint: 0xc890ff, back: 9, squash: 0.36 }, dash: { arc: 39, lean: 0.76 }, strike: { squash: 0.48, relax: 0.26, lean: 0.32, hold: 0.48 }, target: { lift: { height: 58, up: 0.18, hang: 0.32, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
   // Horn Attack: head down, short low charge, presses the target, then flicks the horn up and tosses it.
   'pb-136': { key: 'hornAttack', windup: { crouch: 0.22, lean: -0.24 }, dash: { low: 0.22, lean: 0.6 }, strike: { lean: -0.4, low: 0.1, hold: 0.5 }, target: { lift: { height: 74, up: 0.22, hang: 0.26, down: 0.26 } } },
   // ---- normal (batch 7B)
@@ -299,7 +299,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Skull Bash: turns into a spinning shell disc that grows, shoots up and dives onto the target in an arc.
   'pb-255': { key: 'skullBash', windup: { tint: 0xf0b070 }, dash: { hide: true, arc: 150 }, strike: { hold: 0.25 }, target: { topple: 0.3 } },
   // Strength: lunges low and grabs, hoists the target overhead and spins with it, then slams it into the ground.
-  'pb-279': { key: 'strength', windup: { hop: 18, lean: -0.42 }, dash: { low: 0.2, lean: 0.4 }, combo: { lift: { height: 0, up: 0.3, hang: 0.5, down: 0.12, turns: 2, spinDelay: 0.3 } }, strike: { lean: 0.3, low: 0.2, hold: 0.4 }, target: { lift: { height: 66, up: 0.24, hang: 0.56, down: 0.12, shiftX: 60, orbit: { radius: 6, turns: 2, delay: 0.3 } } } },
+  'pb-279': { key: 'strength', pose: { windup: 'charge', release: 'melee' }, windup: { hop: 17, preloadSquash: 0.32, lean: -0.38 }, dash: { lean: 0.22 }, combo: { carryPose: true, lift: { height: 6, up: 0.3, hang: 0.5, down: 0.12, turns: 2, spinDelay: 0.3 } }, strike: { lean: 0.3, low: 0.2, hold: 0.4 }, target: { lift: { grip: true, height: 46, up: 0.24, hang: 0.56, down: 0.12, orbit: { radius: 9, turns: 2, delay: 0.3 } } } },
   // ---- normal (batch 7C)
   // Cut: crouched blade behind -> 1-frame flip -> uninterrupted pass-through -> delayed diagonal crescent slash -> turn back to face foe.
   'pb-048': { key: 'cut', pose: { windup: 'charge', release: 'melee', holdKey: 0.40 }, windup: { crouch: 0.22, lean: -0.28 }, dash: { low: 0.14, lean: 0.42 }, ready: { low: 0.16, lean: 0.36 }, strike: { lean: 0.34, low: 0.16, hold: 0.38 }, after: { turnBack: true, time: 0.16 }, target: { topple: 0.18 } },
@@ -326,11 +326,11 @@ export const PB_MOVE_BODY = Object.freeze({
     strike: { lean: 0.34, hold: 0.66, sway: { every: 0.15, tilt: 0.14, shift: 3 }, beat: { every: 0.15, amount: 0.16 } },
     impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Swift: a white glow, then five spinning yellow stars in a wavy line.
-  'pb-286': { key: 'swift', windup: { hop: 4 }, strike: { lean: -0.08, hold: 0.6 }, hideShotShadow: true },
+  'pb-286': { key: 'swift', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { crouch: 0.16 }, strike: { lean: 0.14, hold: 0.86, beat: { every: 0.18, amount: 0.20 } }, hideShotShadow: true },
   // Tri Attack: fire, ice and lightning orbs spread into a spinning triangle that bursts on the target in all three.
-  'pb-304': { key: 'triAttack', windup: { lean: -0.08 }, strike: { lean: -0.16, hold: 0.5 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  'pb-304': { key: 'triAttack', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { back: 7, lean: -0.12 }, strike: { lean: -0.24, hold: 0.37 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
   // Sonic Boom: a cream fan of air flares behind, a white crescent shock flies out, a crescent pillar of light on the target.
-  'pb-267': { key: 'sonicBoom', strike: { lean: 0.22, hold: 0.3 }, target: { topple: 0.6 }, hideShotShadow: true },
+  'pb-267': { key: 'sonicBoom', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.08, holdUntil: 0.19, end: 0.42 }, windup: { yawCycles: 1, back: 6 }, strike: { lean: 0.18, hold: 0.24 }, target: { topple: 0.6 }, hideShotShadow: true },
   // Razor Wind: wrapped in spinning wind rings, swings three times, three crescent wind blades fly.
   'pb-224': { key: 'razorWind', pose: { windup:'charge', release:'melee' },
     windup: { lean:0.28, back:7, crouch:0.15 },
@@ -345,7 +345,7 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-196': { key: 'payDay', strike: { lean: 0.4, low: 0.2, hold: 0.12 }, hideShotShadow: true },
   // ---- normal (batch 7E, self moves)
   // Swords Dance: a ring of crystal blades spins flat round the feet, stands up like a crown, a pink pillar of light comes down.
-  'pb-287': { key: 'swordsDance', windup: { lean: -0.06 }, strike: { tint: 0xffb8d8, hold: 0.5 } },
+  'pb-287': { key: 'swordsDance', pose: { windup: 'charge', release: 'special' }, windup: { yawCycles: 1, preloadSquash: 0.22 }, strike: { lean: -0.16, tint: 0xffb8d8, hold: 0.53 } },
   // Belly Drum: 6 snappy rhythmic squash/stretch drum beats with faceted orange-red ground aura, rising belly flames, and parenthesis shockwaves.
   'pb-018': { key: 'bellyDrum', pose: { windup: 'charge', release: 'special', holdKey: 0.96 }, windup: { hop: 6 }, strike: { hold: 1.05, beat: { every: 0.175, amount: 0.28 } } },
   // Focus Energy: square dim aura around caster, blue sparks, dashed blue aim line to live foe + rotating crosshair reticle on foe, blue flash + 3 white g.under rings.
@@ -359,11 +359,11 @@ export const PB_MOVE_BODY = Object.freeze({
     strike: { tint: 0xfff0d0, lean: -0.24, hold: 1.18,
       rise: {height:8, at:0, up:0.26, hang:0.66, down:0.26} } },
   // Slack Off: flops flat on its belly, pink rings ripple out from under it, then gets up.
-  'pb-258': { key: 'slackOff', strike: { squash: 0.5, low: 0.4, hold: 1.3 } },
+  'pb-258': { key: 'slackOff', stationaryPose: true, strike: { squash: 0.53, relax: 0.30, hold: 1.51, beat: { every: 0.61, amount: 0.17 } } },
   // Shell Smash: an orange ring, the shell bursts into flying grey and red shards, the body glows orange-red.
-  'pb-250': { key: 'shellSmash', windup: { crouch: 0.12 }, strike: { tint: 0xff7a4a, hold: 0.6 } },
+  'pb-250': { key: 'shellSmash', pose: { windup: 'charge', release: 'special', holdKey: 0.56 }, windup: { squash: 0.42 }, strike: { lean: -0.17, tint: 0xff7a4a, hold: 0.76, beat: { every: 0.76, amount: 0.22 } } },
   // Wish: gold panels at both sides, a gold star rises and hangs overhead, then falls back down in a column of light.
-  'pb-320': { key: 'wish', windup: { hop: 4 }, strike: { hold: 0.5 } },
+  'pb-320': { key: 'wish', stationaryPose: true, aimGesture: { pose: 'move', direction: 'D', phase: 0, reach: 0.08, holdUntil: 0.47, end: 0.66 }, windup: { lean: -0.14 }, strike: { low: 0.12, hold: 0.26 } },
   // ---- normal (batch 7F)
   // Explosion: body bleaches pale blue-white and trembles, hot orange-white orb engulfs torso, whiteout flash, growing cartoon cloud + blue-grey shockwave + shards.
   'pb-085': { key: 'explosion', pose: { windup: 'charge', release: 'special', holdKey: 0.58 }, windup: { tint: 0xd8ecff, shake: 2.0 }, strike: { hold: 0.58 } },
@@ -376,11 +376,11 @@ export const PB_MOVE_BODY = Object.freeze({
   // Protect: a pale blue bell-shaped shield snaps over the body in one frame and holds.
   'pb-211': { key: 'protect', strike: { hold: 1.2 } },
   // Substitute: hands pushed forward, a pale green doll forms beside the body from a shadow and stays there.
-  'pb-280': { key: 'substitute', windup: { tint: 0x2a3040 }, strike: { lean: 0.2, hold: 1.4 } },
+  'pb-280': { key: 'substitute', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.17, holdUntil: 1.85, end: 2.23 }, windup: { crouch: 0.15 }, strike: { lean: 0.16, hold: 1.95 } },
   // Double Team: brief dark silhouette flash, white ground orbit ring on g.under, 7 well-spaced figures whirl cleanly and snap back into one.
   'pb-058': { key: 'doubleTeam', pose: { windup: 'charge', release: 'special', holdKey: 0.92 }, windup: { tint: 0x262d3d, crouch: 0.08 }, strike: { hold: 0.94, clones: { count: 6, radius: 94, spin: 5.4 } } },
   // Sing: sways in place while pink and blue notes drift toward the foe, white rings pulse at the feet.
-  'pb-254': { key: 'sing', windup: { lean: -0.06 }, strike: { hold: 1.4 } },
+  'pb-254': { key: 'sing', stationaryPose: true, aimGesture: { pose: 'move', direction: 'D', phase: 0, reach: 0.10, holdUntil: 1.4, end: 1.65 }, windup: { lean: -0.12 }, strike: { hold: 1.52, sway: { every: 0.56, tilt: 0.15, shift: 3 } } },
   // ---- normal (batch 7G, status moves aimed at the foe)
   // Follow Me: a spotlight from above, a white glove wags a finger then beckons, a row of yellow arrows points from the foe to the user.
   'pb-110': { key: 'followMe', stationaryPose: true,
@@ -409,9 +409,9 @@ export const PB_MOVE_BODY = Object.freeze({
   // Splash: squashes, then two big flailing hops on the spot, a puddle and a splash on each landing.
   'pb-273': { key: 'splash', windup: { crouch: 0.3 }, strike: { hold: 1.6, hops: { count: 4, height: 52 } } },
   // Supersonic: the body glows teal and pours out a horn-shaped train of teal ")" sound arcs that grow toward the foe.
-  'pb-284': { key: 'supersonic', strike: { tint: 0x40e8d8, hold: 0.9 } },
+  'pb-284': { key: 'supersonic', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.12, holdUntil: 0.82, end: 1.03 }, windup: { back: 5, lean: -0.17 }, strike: { lean: 0.18, hold: 0.86, beat: { every: 0.21, amount: 0.09 } } },
   // Yawn: a lavender puff at the mouth, four growing crescent waves each carrying a purple Z roll over the foe.
-  'pb-323': { key: 'yawn', windup: { lean: -0.12 }, strike: { lean: -0.08, hold: 0.9 }, hideShotShadow: true },
+  'pb-323': { key: 'yawn', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { back: 8, lean: -0.26, pump: { count: 1, amount: 0.28 } }, strike: { lean: 0.22, hold: 0.48 }, hideShotShadow: true },
   // ---- Grass Batch G1 (pb-033, pb-074, pb-083, pb-115, pb-120, pb-122, pb-150) ----
   'pb-033': { key: 'bulletSeed', pose: { windup: 'cast', release: 'cast' }, windup: { lean: 0.08 }, strike: { hold: 0.78, beat: { every: 0.14, amount: 0.11 } }, hideShotShadow: true },
   'pb-074': { key: 'drumBeating', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.14 }, strike: { hold: 0.72, beat: { every: 0.18, amount: 0.10 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
