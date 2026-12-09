@@ -368,7 +368,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Explosion: body bleaches pale blue-white and trembles, hot orange-white orb engulfs torso, whiteout flash, growing cartoon cloud + blue-grey shockwave + shards.
   'pb-085': { key: 'explosion', pose: { windup: 'charge', release: 'special', holdKey: 0.58 }, windup: { tint: 0xd8ecff, shake: 2.0 }, strike: { hold: 0.58 } },
   // Self-Destruct: a long writhing charge as the scene darkens and white streaks are sucked in, the body whitens from the core, a fire blast and a burnt crater.
-  'pb-244': { key: 'selfDestruct', windup: { pump: { count: 4, amount: 0.22 }, shake: 1.4 }, strike: { hold: 0.6 }, dim: 0.7 },
+  'pb-244': { key: 'selfDestruct', pose: { windup: 'charge', release: 'special' }, windup: { yawCycles: 2, sheen: 1, squash: 0.27, pump: { count: 3, amount: 0.36 }, shake: 2.8 }, strike: { low: 0.32, hold: 0.42 }, dim: 0.7 },
   // Endeavor: crouched late orange glint, earthy clod-kicking sprint, clear rear-back, flat horizontal slam cleanly left of foe buried in jagged earth mound + black HS.
   'pb-082': { key: 'endeavor', pose: { windup: 'charge', release: 'melee', holdKey: 0.55 }, windup: { crouch: 0.24, hop: 8 }, dash: { low: 0.15, lean: 0.52 }, ready: { lean: -0.46, hop: 10 }, strike: { lean: 0.86, low: 0.34, hold: 0.42 }, after: { hop: 14, time: 0.18 }, target: { squash: 0.48 }, impactFrame: true, impactStyle: 'black' },
   // Spit Up: three swallowing pulses grow a cream blob, spat out as a white-blue orb, the recoil slides the body back.

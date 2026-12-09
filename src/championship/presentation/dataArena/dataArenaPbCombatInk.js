@@ -552,7 +552,42 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-244':detonate('chip',1.48,rose),
+    'pb-244': {
+      cast(args) {
+        attach(args.windup+.11,args,(g,phase,x,y,angle,age)=>{
+          const t=clamp(age/Math.max(.01,args.windup));
+          const radius=57*(1-t)+8;
+          for (let i=0;i<6;i++) {
+            const a=tau*(i/6+.8*t);
+            put(g,'star',t,x+radius*Math.cos(a),y+radius*Math.sin(a),.42+.32*t,a,t);
+          }
+          if (t>.58) {
+            const glow=(t-.58)/.42;
+            put(g,'burst',.08,x,y,.4+1.55*glow,0,glow);
+            put(g,'hit',.22,x,y,1+2*glow,0,glow);
+          }
+        });
+      },
+      burst({x,y,radius}) {
+        live(1.28,(slot,t,dt,g)=>{
+          const fade=1-t*t;
+          const spread=clamp(slot.age/.19);
+          put(g,'hit',.24,x,y-20,4+5*spread,0,clamp(1-slot.age/.28));
+          put(g,'burst',t,x,y-20,3+radius/29*spread,0,fade);
+          for (let i=0;i<8;i++) {
+            const a=tau*i/8, reach=radius*(.16+.43*spread);
+            put(g,'burst',t,x+Math.cos(a)*reach,y-18+Math.sin(a)*reach,
+              2.2+2.5*spread,a,fade,'top',0xffde94);
+          }
+          for (let i=0;i<16;i++) {
+            const a=tau*i/16, reach=radius*(.75+.17*(i%2)+.15*t);
+            const px=x+Math.cos(a)*reach, py=y-18+Math.sin(a)*reach;
+            put(g,'burst',t,px,py,1.45+.55*t,a,fade,'top',0xffc56d);
+            if (t<.24) put(g,'hit',.24,px,py,1.5,a,1-t/.24);
+          }
+        });
+      }
+    },
     'pb-250': {
       cast:charge('shell',1.25,gold),
       bloom({x,y}) {
