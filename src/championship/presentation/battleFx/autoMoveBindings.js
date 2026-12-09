@@ -1,3 +1,5 @@
+import {listProductArenaMoveRecords} from '../../contracts/productArenaMoves.js';
+
 // Canonical Auto battle records grouped by their verified playback phase and anchor.
 export const autoMoveBindings = new Map();
 function bind(family, anchor, keys) {
@@ -86,3 +88,9 @@ bind('travel', 'projectile_world', [
   510, 516, 518, 522, 530, 536, 539, 540, 543, 545, 552, 553, 556, 559,
   565, 567, 568, 583, 585, 588, 608, 616, 618, 622
 ]);
+
+// Local saves can retain a learned move. Its native donor determines the playback anchor.
+for (const record of listProductArenaMoveRecords()) {
+  const binding = autoMoveBindings.get(record.productDonorRecord);
+  if (binding) autoMoveBindings.set(record.recordIndex, binding);
+}
