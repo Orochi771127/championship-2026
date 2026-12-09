@@ -309,6 +309,21 @@ export const PB_GROUND_MOVE_IDS = Object.freeze([
 ]);
 
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-271': Object.freeze({ type:'LUNGE', windup:0.16, distance:475, speed:1390, width:60, pinTarget:true,
+    standOff:1.4, reboundSpeed:245, specialDropChance:1, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.30,share:0.22,knock:0},{dt:0.39,share:0.56,knock:510}]) }),
+  'pb-047': Object.freeze({ type:'NOVA', windup:0.50, damage:0, selfBuff:Object.freeze({atk:1,def:1,spd:-1}) }),
+  'pb-163': Object.freeze({ type:'LUNGE', windup:0.35, speed:640, distance:480, width:52, pinTarget:true, standOff:1.35,
+    reboundSpeed:240, paralyzeChance:0.30, comboHits:Object.freeze([{share:0.56,knock:0},{dt:0.41,share:0.44,knock:65}]) }),
+  'pb-191': Object.freeze({ type:'ZONE', windup:0.48, delay:1.10, range:650, radius:63, zoneHits:1, noLaunch:true, effect:'NONE', fixedHpShare:0.16 }),
+  'pb-201': Object.freeze({ type:'BLINK', windup:0.97, distance:610, shadowStep:true, phaseDuringCast:true, knockback:125 }),
+  'pb-209': Object.freeze({ type:'ZONE', windup:0.34, delay:0.40, range:655, radius:92, effect:'NONE', zoneHits:6, noLaunch:true,
+    hitDelays:Object.freeze([0,0.12,0.24,0.36,0.48,0.69]), hitShares:Object.freeze([0.12,0.12,0.12,0.12,0.12,0.40]) }),
+  'pb-245': Object.freeze({ type:'BOLT', windup:0.48, range:630, speed:660, radius:14, noHoming:true, knockback:175 }),
+  'pb-246': Object.freeze({ type:'ZONE', windup:0.47, delay:0.13, range:225, radius:72, zoneHits:1, effect:'NONE', noLaunch:true }),
+  'pb-247': Object.freeze({ type:'ZONE', windup:0.32, delay:0.16, range:610, radius:63, effect:'NONE', noLaunch:true,
+    zoneHits:3, hitDelays:Object.freeze([0,0.21,0.43]), hitShares:Object.freeze([0.30,0.30,0.40]) }),
+  'pb-043': Object.freeze({ type:'LUNGE', windup:0.24, distance:480, speed:1270, width:61, standOff:1.4,
+    axelCross:true, crossSlideSeconds:0.18, pinTarget:true, noLaunch:true, poisonPerHit:0.10, comboHits:Object.freeze([{share:0.60,knock:0},{dt:0.65,share:0.40,knock:235}]) }),
   'pb-067': Object.freeze({ type:'BOLT', windup:0.34, speed:1020, range:640, beamSeconds:0.72,
     beamTick:0.72, beamHits:1, beamKnock:0, fixedHp:40 }),
   'pb-068': Object.freeze({ type:'LUNGE', windup:0.43, distance:470, speed:890, width:56,

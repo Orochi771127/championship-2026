@@ -1763,24 +1763,30 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const target = event.team === 'player' ? state.rivals[0] : state.player;
     if (target) floatText(target.x, target.y - 74, event.lockOn === 'homing' ? 'Homing' : 'Lock-on', 'warn');
   }
-  function floatText(x, y, message, tone = "info") {
+  function floatText(x, y, message, tone = "info", delay = 0) {
     if (!message) return;
     if (numbers.length >= 10) recycle(numbers.shift());
     const dodge = tone === "dodge";
     const text = wordPool.pop() ?? makeText(true);
-    text.text = message; text.style.fill = WORD_TONES[tone] ?? WORD_TONES.info; text.visible = true; text.alpha = 1;
+    text.text = message; text.style.fill = WORD_TONES[tone] ?? WORD_TONES.info; text.visible = delay <= 0; text.alpha = 1;
     let ghost = null;
-    if (dodge && !reducedMotion) { ghost = wordPool.pop() ?? makeText(true); ghost.text = message; ghost.style.fill = WORD_TONES.dodge; ghost.visible = true; ghost.alpha = 0.35; }
+    if (dodge && !reducedMotion) { ghost = wordPool.pop() ?? makeText(true); ghost.text = message; ghost.style.fill = WORD_TONES.dodge; ghost.visible = delay <= 0; ghost.alpha = 0.35; }
     const offset = stackOffset(x, y);
     // Rises 24 px (dodge) or 30 px on a shallow arc, then fades.
     const life = dodge ? 0.45 : 0.75, rise = dodge ? 24 : 30;
     numbers.push({ text, ghost, word: true, x: x + offset.x + (dodge ? 18 : 0), y: y + offset.y, vx: reducedMotion ? 0 : (dodge ? 30 : 0),
-      vy: reducedMotion ? -rise / life : -2 * rise / life, gravity: reducedMotion ? 0 : 2 * rise / (life * life), age: 0, life });
+      vy: reducedMotion ? -rise / life : -2 * rise / life, gravity: reducedMotion ? 0 : 2 * rise / (life * life), age: -delay, life });
   }
   function updateNumbers(dt) {
     for (let i = numbers.length - 1; i >= 0; i--) {
       const n = numbers[i];
+      const waiting = n.age < 0;
       n.age += dt;
+      if (waiting) {
+        if (n.age < 0) continue;
+        n.text.visible = true;
+        if (n.ghost) n.ghost.visible = true;
+      }
       if (n.age >= n.life) { recycle(n); numbers.splice(i, 1); continue; }
       if (!reducedMotion) n.vy += n.gravity * dt;
       n.x += n.vx * dt; n.y += n.vy * dt;
@@ -2459,6 +2465,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             else { ring(event.x, event.y, 92, 0xffe066, 0.46); ring(event.x, event.y - 12, 62, 0xffffff, 0.32); burst(event.x, event.y - 18, { count: 16, speed: 200, tint: 0xffe066, gravity: -220, life: 0.55 }); }
           }
           // Only when a stat really rose (a staged move with no stat change shows no rise text).
+          if (event.moveId === "pb-047") {
+            if (event.gain?.atk > 0) floatText(event.x,event.y-75,t("fct.attackRose"),"statUp");
+            if (event.gain?.def > 0) floatText(event.x,event.y-75,t("fct.defenseRose"),"statUp",0.43);
+            if (event.gain?.spd < 0) floatText(event.x,event.y-75,t("fct.speedFell"),"statDown",0.88);
+            break;
+          }
           if (event.moveId === "pb-251" && (event.gain?.atk || event.gain?.spd)) {
             if (event.gain.atk) floatText(event.x,event.y-125,t("fct.attackRose"),"statUp");
             if (event.gain.spd) floatText(event.x,event.y-73,t("fct.speedRoseSharply"),"statSpeed");

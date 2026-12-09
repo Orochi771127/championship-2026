@@ -1503,12 +1503,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode && isRival(target) && resonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', x, y }); }
     if (target === player && attackerBody && rivalResonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', side: 'rival', x, y }); }
     if (pbRules && attackerBody && attackerBody !== player) amount *= rivalDealtScale(false);
-    const effectiveOnHit = repeatHit || move?.zoneHits || move?.freezeChance || PB_MOVE_TUNING[moveId]?.paralyzeChance != null ? null : onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
+    const effectiveOnHit = repeatHit || move?.zoneHits || move?.freezeChance || PB_MOVE_TUNING[moveId]?.paralyzeChance != null || PB_MOVE_TUNING[moveId]?.poisonPerHit != null ? null : onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
       ? inferMoveAilment(moveId, element, attackElement, move, { isBasic })
       : null);
     const hpBeforeStrike = target.hp;
+    const fixedDamage = move?.fixedHpShare ? Math.round(target.maxHp * move.fixedHpShare) : move?.fixedHp;
     if (target === player) {
-      const applied=hurtPlayer(amount, cause, x, y, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage: move?.fixedHp });
+      const applied=hurtPlayer(amount, cause, x, y, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage });
       if (applied) recordBraceHit(target, attackerBody, hpBeforeStrike);
       if (applied && relayMode) {
         relayAfterHit(player, amount, element, mult, x, y);
@@ -1524,7 +1525,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return applied;
     }
     if (isRival(target)) {
-      const applied=damageRival(target, amount, cause, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage: move?.fixedHp });
+      const applied=damageRival(target, amount, cause, { guardBreak, actionId, sureShock: move?.sureShock, fixedDamage });
       if (applied) recordBraceHit(target, attackerBody, hpBeforeStrike);
       if(relayMode&&!applied)return false;
       if (applied && (target.guardTimer ?? 0) <= 0) chainOnHit(attackerBody, target, actionId);
@@ -1897,6 +1898,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const castWindup = secondSlash ? 0.12 : linking ? Math.min(move.windup ?? 0, baseMoveFor(moveId)?.windup ?? move.windup ?? 0) : move.windup ?? 0;
     const hurtBeforeCast = move.hurtBeforeCast && state.time - (caster.lastStruckAt ?? -Infinity) <= move.hurtBeforeCast;
     caster.cast = { hurtBeforeCast, actionId: nextActionId++, moveId, move, t: 0, windup: castWindup, secondSlash, angle, aimX: targetX, aimY: targetY, ultimate };
+    if (move.phaseDuringCast) caster.invulnerable = Math.max(caster.invulnerable ?? 0, castWindup);
     if (pbRules) {
       chainActionMoves.set(caster.cast.actionId, moveId);
       if (chainActionMoves.size > 256) chainActionMoves.delete(chainActionMoves.keys().next().value);
@@ -2380,7 +2382,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         gain = { atk: delta.atk ?? 0, spd: delta.spd ?? 0 };
         if (delta.specialAttack) gain.specialAttack = delta.specialAttack;
         if (delta.specialDefense) gain.specialDefense = delta.specialDefense;
-        if (moveId === 'pb-151') gain.def = caster.defStage - defenseBefore;
+        if (moveId === 'pb-151' || moveId === 'pb-047') gain.def = caster.defStage - defenseBefore;
       }
       emit({ type: "STAT_BUFF", side, artId: moveId, moveId, atkStage: caster.atkStage, spdStage: caster.spdStage, buffsUsed: caster.buffsUsed, gain, x: caster.x, y: caster.y });
       // PB_MOVE_BY_MOVE: a speed buff the user acts out by running (Agility): dashes along [share, side px] path and stops short of foe.
@@ -3058,6 +3060,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (['RIVAL_HIT', 'PLAYER_HIT', 'SKILL_HIT'].includes(events[i].type)) events[i].contact = contact;
     }
     const tuning = PB_MOVE_TUNING[source.moveId];
+    if (relayMode && tuning?.poisonPerHit && target.hp > 0 && (target.guardTimer ?? 0) <= 0 && random() < tuning.poisonPerHit) {
+      applyStatus(target, { poison: AILMENT_RULES.poisonSeconds, poisonStacks: 1 });
+    }
     if (relayMode && tuning?.freezeChance && (extra?.hitIndex ?? 0) === 0 && (target.guardTimer ?? 0) <= 0) {
       tryMoveFreeze(tuning, target);
     }
@@ -3148,13 +3153,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const cross = combo.cross;
     // Hold the contact pose for the final 0.22 s. Lock the landing spot at takeoff so the target can evade.
     const airtime = lunge.comboHits[combo.i].dt - 0.22;
-    const progress = clamp(1 - combo.timer / airtime, 0, 1);
+    const slide = lunge.move?.crossSlideSeconds;
+    const progress = slide ? clamp((lunge.comboHits[combo.i].dt - combo.timer) / slide, 0, 1)
+      : clamp(1 - combo.timer / airtime, 0, 1);
     const ease = progress * progress * (3 - 2 * progress);
     const next = axelFloorPoint(cross, ease);
     moveBody(caster, next.x - caster.x, next.y - caster.y, movementKind(caster));
     const landingHeight = combo.i === 1 ? 34 : 38 * clamp(combo.timer / 0.14, 0, 1);
     const takeoffHeight = combo.i === 1 ? 24 : 34;
-    lunge.axelLift = takeoffHeight * (1 - progress) + landingHeight * progress
+    lunge.axelLift = slide ? 8 + 14 * Math.sin(Math.PI * progress) : takeoffHeight * (1 - progress) + landingHeight * progress
       + Math.sin(Math.PI * progress) * (combo.i === 1 ? 48 : 62);
     if (Math.abs(cross.aimX - caster.x) > 2) caster.facing = cross.aimX > caster.x ? 1 : -1;
   }
