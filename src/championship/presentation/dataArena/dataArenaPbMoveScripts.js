@@ -1782,34 +1782,38 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Close Combat
     closeCombat: {
       release({ follow, angle = 0 }) { trail(follow, angle, [255, 150, 200], { life: 0.3, spread: 26 }); },
-      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false }) {
+      hit({ x: hitX, y: hitY, follow, groundY, angle = 0, hitIndex = 0, final = false }) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
+        const contact = () => follow?.() ?? {x:hitX,y:hitY};
+        const {x,y} = contact();
         if (!final) {
-          const yy = y + ((hitIndex ?? 0) % 2 ? -12 : 10);
+          const offset = hitIndex % 2 ? -6 : 5;
           // Each jab: a pink lance thrust from the striker into the body, a green cut flickers on the target.
           live(0.11, (h, t, dt, g) => {
-            const k = 1 - t;
+            const {x,y} = contact();
+            const yy = y + offset, k = 1 - t;
             if (ink(g,hitIndex%2?'jab-right':'jab-left',t,x,yy,hitIndex%2?0xffc398:0x9ee6f2,1.15,angle,k)) return;
           g.top.poly([x - c * 82, yy - 5, x + c * 6, yy - 2, x + c * 14, yy, x + c * 6, yy + 2, x - c * 82, yy + 5]).fill({ color: 0xff8ac0, alpha: 0.9 * k });
             g.add.poly([x - c * 70, yy - 2, x + c * 10, yy, x - c * 70, yy + 2]).fill({ color: 0xffffff, alpha: 0.9 * k });
             crescent(g.add, x + c * 6, yy, 40, c, 0x8affc8, 0.85 * k, 8);
           });
-          whiteBloom(x, yy, 10, 28, 0.09);
+          whiteBloom(x, y + offset, 10, 28, 0.09);
           // The last jab before the heavy blow: a pale teal glow gathers at the striker's feet.
           if (hitIndex === 6) live(0.45, (h, t, dt, g) => { g.add.ellipse(x - c * 84, groundY + 2, 34 + 10 * t, 13).fill({ color: 0xb8fff0, alpha: 0.6 * Math.min(1, t * 3) }); });
           return;
         }
         // The heavy blow: a tall cyan-green crescent through the target, a band of force behind it, a ring on the ground.
         live(0.3, (h, t, dt, g) => {
+          const {x,y} = contact();
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
           if (ink(g,'hit-spark',t,x,y,0x96ffe0,2.1,angle,fade)) {
-            groundRing(g.under,x,groundY+3,22+56*t,0xa5ecdc,.8*(1-t),3);
+            groundRing(g.under,hitX,groundY+3,22+56*t,0xa5ecdc,.8*(1-t),3);
             return;
           }
           g.add.poly([x - c * 120, y - 9, x + c * 10, y - 15, x + c * 10, y + 15, x - c * 120, y + 9]).fill({ color: 0xc8fff2, alpha: 0.7 * (1 - t) });
           crescent(g.top, x + c * 4, y - 4, 112, c, 0x58e8b8, 0.95 * fade, 20);
           crescent(g.add, x + c * 2, y - 4, 92, c, 0xeafff6, 0.9 * fade, 9);
-          groundRing(g.top, x, groundY + 4, 26 + 60 * t, 0x58e8b8, 0.85 * (1 - t), 3);
+          groundRing(g.top, hitX, groundY + 4, 26 + 60 * t, 0x58e8b8, 0.85 * (1 - t), 3);
         });
         spawnP({ shape: 'glow', x, y, size: 40, size1: 150, stops: [[0, [255, 255, 255], 1], [0.4, [190, 255, 240], 0.85], [1, [150, 240, 225], 0]], add: true, life: 0.3 });
         sparks(x, y, angle, 10, 'wind', 320, 1.6);
@@ -4033,6 +4037,7 @@ export function createPbMoveScripts(api) {
         if (atlas) {
           part("ground-dust", "under"); part("rear-ribbons", "under");
           part("vortex-core", "top"); part("front-ribbons", "top"); part("air-debris", "top");
+          return;
         } else {
         // Translucent pale blue-white funnel body (dark outer rim + pale core).
         g.top.poly([cx - botW, fy, cx - topW + sway, fy - h, cx + topW + sway, fy - h, cx + botW, fy])
@@ -4058,7 +4063,7 @@ export function createPbMoveScripts(api) {
         g.top.ellipse(capX, capY - 3 * scale, capR - 6, 20 * scale).fill({ color: 0x485c78, alpha: 0.92 * alpha });
         g.top.ellipse(capX, capY - 6 * scale, capR * 0.62, 12 * scale).fill({ color: 0x768ca8, alpha: 0.75 * alpha });
         // Base swirl rings & debris.
-        if (!atlas) groundRing(g.top, cx, fy + 3, (26 + Math.sin(age * 16) * 5) * scale, 0xc8e4f8, 0.72 * alpha, 2.5);
+        groundRing(g.top, cx, fy + 3, (26 + Math.sin(age * 16) * 5) * scale, 0xc8e4f8, 0.72 * alpha, 2.5);
       },
       cast({ follow, windup = 0.32 }) {
         const at0 = follow?.();

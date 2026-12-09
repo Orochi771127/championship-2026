@@ -1627,16 +1627,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       // Combat Wave 4: Delegate STREAM_BEAM mouth/hand energy conduit cleanly to the PixelFX V2 kit.
       const look = elementFx.look?.(projectile.moveId);
-      if (!pbMoveBody(projectile.moveId) && look?.v2Archetype === "STREAM_BEAM" && typeof elementFx.beamStream === "function") {
+      const shotConduit = projectile.moveId === 'pb-004' || projectile.moveId === 'pb-293';
+      if ((shotConduit || (!pbMoveBody(projectile.moveId) && look?.v2Archetype === "STREAM_BEAM")) && typeof elementFx.beamStream === "function") {
         elementFx.beamStream({
           moveId: projectile.moveId,
           width: Math.max(10, Math.min(26, projectile.radius * 0.95)),
           followStart: (endPt) => {
-            const ownerBody = projectile.owner === "player" ? state.player : (state.rivals.find(r => r.active && r.hp > 0) ?? state.rivals[0]);
+            const shotCaster = shotConduit ? state.rivals.find(r => r.id === projectile.casterId) : null;
+            const ownerBody = projectile.owner === "player" ? state.player : (shotCaster ?? state.rivals.find(r => r.active && r.hp > 0) ?? state.rivals[0]);
             if (!ownerBody || ownerBody.hp <= 0) return entry.origin ?? null;
             const tx = endPt?.x ?? projectile.x, ty = endPt?.y ?? (projectile.y - 12);
             const ang = Math.atan2(ty - (ownerBody.y - BEAM_ELEVATION), tx - ownerBody.x);
-            if (projectile.moveId === 'pb-004') return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
+            if (shotConduit) return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
             return { x: ownerBody.x + Math.cos(ang) * 20, y: ownerBody.y - BEAM_ELEVATION + Math.sin(ang) * 14 };
           },
           followEnd: () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
@@ -2420,6 +2422,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           lastRelease[event.team === 'player' ? 'player' : 'rival'] = { moveId: event.moveId, speciesId: casterSpecies(event), angle: event.angle ?? 0, ultimate: Boolean(event.ultimate) };
           if (event.actionId != null) { releasedActions.set(event.actionId, lastRelease[event.team === 'player' ? 'player' : 'rival']); if (releasedActions.size > 96) releasedActions.delete(releasedActions.keys().next().value); }
+        } else if (event.type === 'ZONE_PLACED' && event.moveId === 'pb-318' && elementFx.forgeWindup?.(event.moveId)) {
+          elementFx.vortex({moveId:event.moveId, x:event.x, y:event.y, radius:event.radius, durationSec:event.delay});
         } else if (event.type === 'ZONE_PLACED' && elementFx.normalReady?.(event.moveId)) {
           elementFx.normalEvent("placed",event);
         } else if (event.type === 'ZONE_PLACED' && !pbMoveBody(event.moveId)?.ownsZoneFx) {
@@ -2488,14 +2492,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // A lunge's contact point is not always the struck body's own position: fall back to the nearest live rival.
               const rival = (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2)
                 ?? (state.rivals ?? []).filter(r => r.hp > 0 && Math.hypot(r.x - event.x, r.y - event.y) < 90).sort((a, b) => Math.hypot(a.x - event.x, a.y - event.y) - Math.hypot(b.x - event.x, b.y - event.y))[0];
+              const followsAirborneHit = hitBy.moveId === 'pb-216' || hitBy.moveId === 'pb-037';
+              const sparkTarget = followsAirborneHit ? state.rivals?.find(r => r.id === event.contact?.targetId) ?? rival : rival;
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(rival, hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(sparkTarget, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, rival?.id, hitAng, event.contact);
             } else if (event.type === 'PLAYER_HIT' && firstContact) {
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
-              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
+              elementFx.hit({ x: event.x, y: event.y - 30, groundY: event.y, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, state.player.id, hitAng, event.contact);
             }
@@ -3173,6 +3179,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           elementFx?.fairyEvent?.("placed",event);
           break;
         case "ZONE_BURST":
+          if (event.moveId === 'pb-318' && elementFx?.forgeWindup?.(event.moveId)) {
+            elementFx.area({moveId:event.moveId, x:event.x, y:event.y, radius:event.radius});
+            break;
+          }
           if (event.moveId === "pb-325" || event.moveId === "pb-326") break;
           if (event.moveId === 'pb-295' && purePixelFx && elementFx.area({x:event.x,y:event.y,radius:event.radius,moveId:event.moveId})) break;
           if (purePixelFx && elementFx.darkEvent?.("burst",event)) break;
