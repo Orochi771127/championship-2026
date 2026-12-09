@@ -40,17 +40,17 @@ test('all eight original toolbar roles remain loopback only and unknown roles st
  assert.equal(originalToolbarArt('unknown',local),null);
 });
 
-test('existing five toolbar originals keep their delivered hashes and paths',()=>{
- const unchanged={
-  feed:['care19','30738d75577c5ac56d769a5b50998664ca9dcc347d9210363a81dfe90f20b527'],
-  protein:['care19','b573a786ded64c0d2d2e97dfde8f47efa58ae2da664f613fa1b430ceab18d63f'],
-  clean:['care19','a341bf6204686b95767e9f2534561f107fdc4acb84595d11fc1ab4a716e38109'],
-  woundMedicine:['shop2','5e4afac03259ab5f70c36facec6b3cb1654aded52ba94de793c71e86997d9fab'],
-  medicine:['shop2','6da84423031d1c26a8de930a48cef739df9b64f609a2e976f1929ca79027fad7']
+test('five care and medicine toolbar roles select the registered native-grid item art',()=>{
+ const pixelItems={
+  feed:['care19','d6d0771504d67bab70f925904b043c5e0a92fd28cde920f52a14435e05fc8d4f'],
+  protein:['care19','94babb1e702d6195cd0d1829c395625e9a2aa8b6b7142604c5e8feacf6e0e55d'],
+  clean:['care19','0bb43ebc7e6d3439ebc78404018e954a40e6f40ecfbe6e09d4944d78a202c5ba'],
+  woundMedicine:['shop2','4ddbdb82548f57da0ceb308b82e421156b2b59f746c2182b95b4435d1209d91f'],
+  medicine:['shop2','d45334b7543d99625f620f163d5eb956a92079c21c125bca03cbec57db84f93c']
  };
- for(const [role,[group,expected]] of Object.entries(unchanged)){
+ for(const [role,[group,expected]] of Object.entries(pixelItems)){
   const art=originalToolbarArt(role,local);
-  assert.equal(art.src,'assets/production/original-ui-intake-20261007/items/'+group+'/'+role+'-rest.png');
+  assert.equal(art.src,'assets/production/items-pixel-original-20261210/'+group+'/'+role+'-rest.png');
   assert.equal(sha(readFileSync(new URL('../'+art.src,import.meta.url))),expected);
  }
 });

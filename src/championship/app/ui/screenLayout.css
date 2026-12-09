@@ -4190,3 +4190,14 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-species-move--legacy { border-top: 1px solid #ced4de; padding-top: 4px; }
 .cm-style-chip[data-style="DEFENSE"] { color: #1b537d; background: #d8ecfc; }
 .cm-style-chip[data-style="SPEED"] { color: #205b45; background: #dcf5e8; }
+
+@media (max-width: 420px) {
+  :root[data-theme="arcade"] body:not([data-hunt-wide]) .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-hunt-dock__belt {
+    scroll-snap-type: x mandatory;
+  }
+  :root[data-theme="arcade"] body:not([data-hunt-wide]) .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-hunt-dock__belt > .cm-vs2-action[data-tool] {
+    flex: 0 0 calc((100% - 6px) / 2);
+  }
+  :root[data-theme="arcade"] body:not([data-hunt-wide]) .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"][data-overflow-start="true"] > .cm-hunt-dock__belt { --fade-l: 4px; }
+  :root[data-theme="arcade"] body:not([data-hunt-wide]) .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"][data-overflow-end="true"] > .cm-hunt-dock__belt { --fade-r: 4px; }
+}
