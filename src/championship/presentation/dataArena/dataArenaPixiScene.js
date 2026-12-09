@@ -2237,7 +2237,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const cv = casterView(target.id);
     const waist = useWaist && cv ? cv.waistPoint() : null;
     return { x: waist?.waistX ?? (cv ? cv.visualX() : target.x), y: waist?.waistY ?? (cv ? cv.visualY() : target.y - 30),
-      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y, coffinHeld: (target.coffinHeldUntil ?? 0) > state.time, coffinAction: target.coffinAction, confuseAction:target.confuseAction, confused:(target.confusedUntil ?? 0)>state.time, airZ: target.airZ ?? 0, struckAgo: state.time - (target.lastStruckAt ?? -Infinity), tkHeld: Boolean(target.tkHeld), gold };
+      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y, coffinHeld: (target.coffinHeldUntil ?? 0) > state.time, coffinAction: target.coffinAction, confuseAction:target.confuseAction, confused:(target.confusedUntil ?? 0)>state.time, airZ: target.airZ ?? 0, struckAgo: state.time - (target.lastStruckAt ?? -Infinity), asleep: target.sleep > 0, tkHeld: Boolean(target.tkHeld), gold };
   };
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
@@ -2388,7 +2388,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053')),
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
-                zone: hopBody?.zoneFlight ? state.zones.find(z => z.actionId === event.actionId) : null,
+                zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
+                  ? state.zones.find(z => z.actionId === event.actionId && z.moveId === event.moveId) : null,
                 beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
@@ -2560,7 +2561,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RETURN_STRIKE_READY":
           floatText(event.x, event.y - 80, t("fct.counter"), "crit");
           break;
+        case 'SLEEP_TALK_USED':
+          elementFx?.normalEvent?.('burst', event);
+          break;
         case 'SLEEP_TALK_CALLED':
+          elementFx?.normalEvent?.('placed', {...event,delay:.45,radius:25});
           floatText(event.x, event.y - 82, pb324MoveName(event.moveId, getLocale()), 'info');
           break;
         case "AMBUSH_FAILED":
@@ -2577,6 +2582,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             t("fct.encoreRepeat", { count: 3 - event.remaining }), "info");
           break;
         case "ENCORE_LOCKED":
+          elementFx?.normalEvent?.('placed', {...event,radius:30,delay:.24});
+          elementFx?.normalEvent?.('burst',event);
           floatText(event.x, event.y - (casterView(event.targetId)?.roleHeight ?? 76) - 41, t("fct.encoreLocked"), "statDown");
           break;
         case "TAUNTED":
@@ -2588,15 +2595,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "PB_REFRESH": {
           const cleared = event.cured.length > 0;
-          if (cleared) elementFx.hit?.({x:event.x, y:event.y-30, groundY:event.y, moveId:event.moveId});
+          if (cleared) {
+            elementFx?.normalEvent?.('bloom',event);
+            elementFx?.hit?.({x:event.x, y:event.y-30, groundY:event.y, moveId:event.moveId});
+          }
           floatText(event.x,event.y-74,t(cleared ? 'fct.refreshCured' : 'fct.ambushFailed'),cleared ? 'heal' : 'dodge');
           break;
         }
-        case "FATE_BOND_ARMED":
+        case "FATE_BOND_ARMED": {
+          const linked = state.rivals.find(r=>r.id===event.targetId) ?? (state.player.id===event.targetId ? state.player : null);
+          if (linked) elementFx?.ghostEvent?.('vortex', event.moveId, {x:linked.x,y:linked.y,radius:42,durationSec:.42});
           floatText(event.x,event.y-76,t("fct.fateBond"),"statDown");
           break;
+        }
         case "FATE_BOND_FULFILLED":
           for (const [x,y] of [[event.x,event.y],[event.toX,event.toY]]) {
+            elementFx?.ghostEvent?.('area',event.moveId,{x,y});
             elementFx.hit({moveId:event.moveId,x,y:y-27,groundY:y});
           }
           break;
@@ -2853,6 +2867,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "TK_LIFT": {
           const victim = event.side === "player" ? (state.rivals ?? []).find(r => r.active && r.hp > 0) : state.player;
           if (event.moveId === 'pb-046' && victim) {
+            elementFx?.normalEvent?.('lift',event);
             const angle = Math.atan2(event.y-event.fromY,event.x-event.fromX);
             elementFx.release({moveId:event.moveId,x:event.x,y:event.y,angle,
               follow:()=>victim.hp > 0 ? {x:victim.x,y:victim.y-24-(victim.airZ??0),gripLift:true} : null});
@@ -2863,6 +2878,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         case "TK_SLAM_HIT":
           if (event.moveId === 'pb-046') {
+            elementFx?.normalEvent?.('slam',event);
             camera.addTrauma(moveTrauma(0.36,event.moveId));
             break;
           }

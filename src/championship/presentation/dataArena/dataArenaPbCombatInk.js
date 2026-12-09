@@ -1453,7 +1453,8 @@ export function createSteelEffects(live) {
           const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
           if(length<1)return;
           const a=Math.atan2(dy,dx);
-          // Each of the three live projectiles owns a short broken tail along its own ray.
+          // The held beam uses the same lance head at its simulated tip.
+          plate(g,'alloy-lance',t,end.x,end.y,1.15,a,1);
           for(let i=0;i<4;i++) {
             const d=53+i*19;
             if(d>=length)break;
@@ -1561,7 +1562,19 @@ export function createDarkEffects(live) {
       }
     },
     'pb-050':{
-      cast:charge('eclipse',.91),release:noCue,hit:noCue,
+      cast:charge('eclipse',.91),hit:noCue,
+      release({zone,foe}) {
+        if (!zone || !foe) return;
+        this.vortex({x:zone.x,y:zone.y,radius:zone.radius,durationSec:zone.delay});
+        const initiallyAsleep=foe()?.asleep;
+        live(zone.delay+.18,(h)=>{
+          const target=foe();
+          if (zone.done && !initiallyAsleep && target?.asleep && !h.pulsed) {
+            h.pulsed=true;
+            this.area({x:target.x,y:target.footY});
+          }
+        });
+      },
       vortex({x,y,radius,durationSec}) {
         live(durationSec,(h,t,dt,g)=>{
           const r=radius*(.63-.34*t);
@@ -2041,6 +2054,29 @@ export function createPsionicEffects(live) {
     hit:missile({charge:'seal',shot:'pulse',scale:.84,burst:1.12}).hit
   };
   // The capture and slam come from TK_LIFT and TK_SLAM_HIT. A missed charge leaves only its reticle.
-  effects['pb-216']={cast:missile({charge:'seal',shot:'pulse',scale:.76}).cast,release(){},hit(){}};
+  effects['pb-071'].release=({x,y,zone,foe})=>{
+    if (!zone || !foe) return;
+    live(zone.delay,(h,t,dt,g)=>{
+      const target=foe();
+      if (!target || !target.asleep) return;
+      const a=Math.atan2(target.y-y,target.x-x);
+      part(g,'dream',t,x+(target.x-x)*t,y+(target.y-y)*t,.78,a);
+    });
+  };
+  effects['pb-216']={
+    cast:missile({charge:'seal',shot:'pulse',scale:.76}).cast,
+    release({zone,foe}) {
+      if (!zone || !foe) return;
+      live(zone.move.crownBeats.at(-1),(h,t,dt,g)=>{
+        const target=foe();
+        if (!target || zone.done) return;
+        bindTarget(g,target,h.age,true);
+      });
+    },
+    hit({x,y,groundY,final}) {
+      if (final) slamInk(live,x,groundY ?? y);
+      else live(.13,(h,t,dt,g)=>ink(g,'hit-spark',t,x,y,0xe2baff,.84,0,1-t));
+    }
+  };
   return effects;
 }
