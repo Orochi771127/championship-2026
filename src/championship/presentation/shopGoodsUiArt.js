@@ -36,13 +36,13 @@ export function shopGoodsPresentation(shopRecordIndex, baseUrl) {
   // A shop row shows an item at rest, so it takes the rest pose, not the lit
   // one the rail uses for the tool currently in hand.
   const role = `${binding.icon}-rest`;
-  const cell = publicRuntimeAsset(`art:toolbar:licensed:${role}`);
-  const expectedSrc = `assets/production/toolbar/licensed-runtime-v1/${role}.png`;
+  const cell = publicRuntimeAsset(`art:toolbar:original:${role}`);
+  const expectedSrc = `assets/production/toolbar-original-20261209/${role}.png`;
   if(cell && cell.src !== expectedSrc) throw new Error('SHOP_TOOLBAR_PUBLIC_SELECTION_MISMATCH');
   return Object.freeze({name:binding.name, icon:binding.icon, itemIndex:binding.itemIndex,
     src:cell?.src ?? null,
     backgroundPosition:'center',
-    identityEvidence:'VERIFIED_BINARY', imageEvidence:'OWNER_APPROVED_LICENSED_PIXEL_RUNTIME'});
+    identityEvidence:'VERIFIED_BINARY', imageEvidence:'ORIGINAL_CREATED'});
 }
 
 // Hunt, loadout and Shop share an equipped item's canonical identity. A class

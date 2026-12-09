@@ -31,10 +31,10 @@ test('shop display follows original record/item permutation, including wound ver
   // from the wrong set.
   assert.deepEqual(rows.map(r=>r.backgroundPosition),['center','center','center','center']);
   assert.deepEqual(rows.map(r=>r.src),[
-    'assets/production/toolbar/licensed-runtime-v1/feed-rest.png',
-    'assets/production/toolbar/licensed-runtime-v1/protein-rest.png',
-    'assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png',
-    'assets/production/toolbar/licensed-runtime-v1/medicine-rest.png'
+    'assets/production/toolbar-original-20261209/feed-rest.png',
+    'assets/production/toolbar-original-20261209/protein-rest.png',
+    'assets/production/toolbar-original-20261209/woundMedicine-rest.png',
+    'assets/production/toolbar-original-20261209/medicine-rest.png'
   ]);
   for(const index of [4,83,-1,'0',null,1.5])assert.equal(shopGoodsPresentation(index),null);
 });

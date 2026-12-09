@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:original:toolbar:20261209",
+  "manifestPath": "assets/production/toolbar-original-20261209/manifest.json",
+  "rightsStatus": "ORIGINAL_CREATED",
+  "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
+  "shippingStatus": "SHIPPING_READY",
+  "runtimeEligible": true,
+  "publicReleasePermitted": true,
+  "shippingReady": true,
+  "authoringMethod": "Original integer-pixel geometry, rendered from the in-repository drawing script without reference-image input.",
+  "generator": "scripts/vfx/draw_tiny_pixel_ui.py",
+  "cells": [
+    {
+      "src": "assets/production/toolbar-original-20261209/clean-rest.png",
+      "sha256": "c2addd98882b119d6d29d8c236545954bada1e27ec2f4f220feda7f8ed8854dc",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/clean-selected.png",
+      "sha256": "d6c079babce08c25820ba9ea3736bd8955ab64af158c354dd59935a3e48df9af",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/feed-rest.png",
+      "sha256": "6cf6152b6006b38c63c4faaa1cca1eb01a45fc31382708d4d242723ae10a62ae",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/feed-selected.png",
+      "sha256": "9a8d2dde62cd1b246664527a9af39e6d13ae247272d1b8ce70935697413c8e9e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/hand-rest.png",
+      "sha256": "9d39117c89370702501d5d6d5225fc0dfa218e83e7dcac4e7626832fa5b0506e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/hand-selected.png",
+      "sha256": "9a8868eb9ebd2a5d9a86058b87081f3717da22a67fa3e3019d6cc423a312a445",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/manage-rest.png",
+      "sha256": "801705301d6d8dd10a1f6dcc980b68cfb15fbd2cbbe18ebbabc46375c715f3bf",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/manage-selected.png",
+      "sha256": "30b66f07e28deb1db573da32bda8ca8e4fa3d44f0c314a2e64d1b1f88a1f5db0",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/medicine-rest.png",
+      "sha256": "231784038c53e4405c74c114b67a63034168981b529af64fd5b82eb661c283da",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/medicine-selected.png",
+      "sha256": "3138c32a4d5bcfedaf8642c3cbc376122465568e2bcba8466c4a5ebfc07e572a",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/protein-rest.png",
+      "sha256": "3eccc6a9eb2293f5e21de9238ac0b8512c557bbb03cbeeec0f5f080e4d5d605c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/protein-selected.png",
+      "sha256": "d52afcf088be4d928a351ece3fd9c7f4652500c0495548102b2be8128cc7a103",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/system-rest.png",
+      "sha256": "c6e333420e92ec204e0ddc199df085540c28fce4e8d6a91eb2ae48e3b5eba9a6",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/system-selected.png",
+      "sha256": "fd215b9878cdbec6266aeec131ad0ab1433eb6a81c11738ae6e7ee771cb79bb7",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/woundMedicine-rest.png",
+      "sha256": "df62c6cee6bbb850724071e5829328e04721a6960a2b0b301a366e1c8657e366",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "src": "assets/production/toolbar-original-20261209/woundMedicine-selected.png",
+      "sha256": "e507c9fbd207f74842a02244d36f7b41b04a62cc276755f9ec285f1e70483905",
+      "width": 64,
+      "height": 64
+    }
+  ]
+}

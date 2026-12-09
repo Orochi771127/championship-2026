@@ -372,14 +372,30 @@ body[data-web-app] .da-root { bottom:auto; height:var(--cm-app-viewport-height);
   image-rendering: pixelated;
   transition: transform var(--dur-fast) var(--ease-out);
 }
-.cm-toolbar__cell[data-icon="hand"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/hand-rest.png"); }
-.cm-toolbar__cell[data-icon="feed"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/feed-rest.png"); }
-.cm-toolbar__cell[data-icon="protein"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/protein-rest.png"); }
-.cm-toolbar__cell[data-icon="clean"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/clean-rest.png"); }
-.cm-toolbar__cell[data-icon="woundMedicine"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png"); }
-.cm-toolbar__cell[data-icon="medicine"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/medicine-rest.png"); }
-.cm-toolbar__cell[data-icon="manage"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/manage-rest.png"); }
-.cm-toolbar__cell[data-icon="system"]::before { background-image: url("../../../assets/production/toolbar/licensed-runtime-v1/system-rest.png"); }
+.cm-toolbar__cell[data-icon="hand"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/hand-rest.png"); }
+.cm-toolbar__cell[data-icon="hand"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/hand-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="hand"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/hand-selected.png"); }
+.cm-toolbar__cell[data-icon="feed"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/feed-rest.png"); }
+.cm-toolbar__cell[data-icon="feed"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/feed-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="feed"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/feed-selected.png"); }
+.cm-toolbar__cell[data-icon="protein"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/protein-rest.png"); }
+.cm-toolbar__cell[data-icon="protein"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/protein-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="protein"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/protein-selected.png"); }
+.cm-toolbar__cell[data-icon="clean"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/clean-rest.png"); }
+.cm-toolbar__cell[data-icon="clean"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/clean-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="clean"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/clean-selected.png"); }
+.cm-toolbar__cell[data-icon="woundMedicine"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/woundMedicine-rest.png"); }
+.cm-toolbar__cell[data-icon="woundMedicine"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/woundMedicine-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="woundMedicine"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/woundMedicine-selected.png"); }
+.cm-toolbar__cell[data-icon="medicine"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/medicine-rest.png"); }
+.cm-toolbar__cell[data-icon="medicine"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/medicine-rest.png"); }
+.cm-toolbar__cell[aria-pressed="true"][data-icon="medicine"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/medicine-selected.png"); }
+.cm-toolbar__cell[data-icon="manage"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/manage-rest.png"); }
+.cm-toolbar__cell[data-icon="manage"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/manage-rest.png"); }
+.cm-toolbar__cell[aria-expanded="true"][data-icon="manage"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/manage-selected.png"); }
+.cm-toolbar__cell[data-icon="system"] { --original-intake-icon: url("../../../assets/production/toolbar-original-20261209/system-rest.png"); }
+.cm-toolbar__cell[data-icon="system"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/system-rest.png"); }
+.cm-toolbar__cell[aria-expanded="true"][data-icon="system"]::before { background-image: url("../../../assets/production/toolbar-original-20261209/system-selected.png"); }
 
 .cm-toolbar__cell-label {
   max-width: 100%;

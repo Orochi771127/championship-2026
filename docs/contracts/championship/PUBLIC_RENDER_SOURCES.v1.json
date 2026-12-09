@@ -10,8 +10,8 @@
     },
     {
       "role": "raising-feedback",
-      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/manifest.json",
-      "sha256": "3ea8a8c1596b0165b767b86e503a1c79c2815b7ec066b6bc265d0aadf5a5944e"
+      "path": "assets/production/raising-feedback-original-20261209/manifest.json",
+      "sha256": "be8c6b4ea0c0b54fb9c672d136cd0ceaeec7d1e1d4449902db5b173e75129549"
     },
     {
       "role": "hunt-feedback",
