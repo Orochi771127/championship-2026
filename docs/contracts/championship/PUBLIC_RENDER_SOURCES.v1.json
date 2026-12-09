@@ -15,8 +15,8 @@
     },
     {
       "role": "hunt-feedback",
-      "path": "assets/production/internal-faithful-baseline/hunt-feedback-v1/manifest.json",
-      "sha256": "13255cd451d59c561f6c1f0afe41bce0d2d335b04a17b217c93afe282072f3b6"
+      "path": "assets/production/hunt-feedback-original-20261209/manifest.json",
+      "sha256": "db6c7b676320d6dfa9b5d6271a8716626b41ef8baf738a5c9bdd3de1b0a55cec"
     },
     {
       "role": "battle-audio",

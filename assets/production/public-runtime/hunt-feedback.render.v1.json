@@ -9,8 +9,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-000.png",
-          "sha256": "6fd5d65629449697235c102d309deb533546bb2f0d72d7df498e66e1c72a24fe",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-000.png",
+          "sha256": "64a8e77fb8f60e0840a819763523f38fb6890646557406894f4fb1e299440982",
           "width": 24,
           "height": 24,
           "origin": [
@@ -20,8 +20,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-001.png",
-          "sha256": "0402caeda70cdfdb3db994d3f1698e5b32c24b298e94c355edf9ceb56bf1d1bf",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-001.png",
+          "sha256": "1873d27028dd56dfb109c9fad3d08ed0afe4da6110aa8d7d6d2cf26e0d57df99",
           "width": 24,
           "height": 24,
           "origin": [
@@ -31,8 +31,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-002.png",
-          "sha256": "689f0dfb9b0b8d1da3382129d1d1486508dc2f83cd039ce284c0981b92426e4b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-002.png",
+          "sha256": "6e4c8fc7ad3ec348fbedc5826d4fcac5b60951aeab45ac141c5a92723a846fb1",
           "width": 24,
           "height": 24,
           "origin": [
@@ -42,8 +42,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-003.png",
-          "sha256": "dc28b0986b9865108b1e1295f156a149139122fafd5301e2ebfed3bccd9cbb47",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-003.png",
+          "sha256": "e6cb188c045f71f97ea6acbfa87bdfe58be1b85727323e2430fb6b35cf84bc60",
           "width": 24,
           "height": 24,
           "origin": [
@@ -53,8 +53,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-004.png",
-          "sha256": "54ae826a204c82383e7420bcf5d2a5214a501c01cbe46602b56c5fe50e045adc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-004.png",
+          "sha256": "25d15b5298e8d6b1216895126a5faddb8006c4db110b90865ce5863914ac244c",
           "width": 8,
           "height": 8,
           "origin": [
@@ -64,7 +64,7 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-005.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-005.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -75,8 +75,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-006.png",
-          "sha256": "e1fb084fed0ad56213535fe2f7a8ee484eee2c07edb11654c8967c8c5709abc4",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-006.png",
+          "sha256": "a91c6652b3ba79003b0639fb2479d0efa0987cd7a843e46a39a5c5c9ea13d37e",
           "width": 8,
           "height": 8,
           "origin": [
@@ -86,8 +86,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-007.png",
-          "sha256": "50196ac2bfbe6445e7feb1d3f626c4cf34b407fac34c25d60e4e5edca6d2436b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-007.png",
+          "sha256": "da8bda160c0cefddba2a85bbf182283c592ac4f1da872471777ebf31c86c8266",
           "width": 8,
           "height": 8,
           "origin": [
@@ -97,8 +97,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-008.png",
-          "sha256": "5b86dee0c57979dd9b67e4e670e91219852c9a98f0eb76a64019cbd3e3046335",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-008.png",
+          "sha256": "2bbcd27b37332bfaf05d04fb27b28b1beedbb2be9eeddd22f0092cda946a559a",
           "width": 8,
           "height": 8,
           "origin": [
@@ -108,8 +108,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-009.png",
-          "sha256": "35a86143fabc7c5d32de5cdddaee240917feee01db72fa071b7a82c9e1fe9d7e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-009.png",
+          "sha256": "f5f344deb38b4b44fa9792cc09dbe07e165867c32e7bfdd980bac057016b88e0",
           "width": 16,
           "height": 8,
           "origin": [
@@ -119,8 +119,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-010.png",
-          "sha256": "2870718162b9048d2561a4f5e194a6b708e2b7d7f8534bee24ef832fa8c42ad7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-010.png",
+          "sha256": "1536da24739521968f48421d6169e6be7dbbb92019799dd4a1638eba5135844b",
           "width": 16,
           "height": 16,
           "origin": [
@@ -130,7 +130,7 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-011.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-011.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -141,8 +141,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-012.png",
-          "sha256": "5905ce3ff14f98344c0b65411d7cdb2915db609b338d3698339700872e1bf78c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-012.png",
+          "sha256": "3065e54f9fc751e5e03de53bbc7516d7737d6908bd15c10b8650b9f9f8080a0b",
           "width": 16,
           "height": 24,
           "origin": [
@@ -152,8 +152,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-013.png",
-          "sha256": "08660307db3ac8e30dce9c9a16f853d20ad30d693d88814e8e602b301ff29bf6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-013.png",
+          "sha256": "f256b6eea6f92584e832c18d9f315017b02682c47bc5036806d0e2bd6d6c61d2",
           "width": 32,
           "height": 24,
           "origin": [
@@ -163,8 +163,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-014.png",
-          "sha256": "62da2296a0f3ac5af3eca6e6d0bf5a0fcf73326fb78d4e99d448523b5e82c767",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-014.png",
+          "sha256": "5197c7a3feed5514e6482c923f82182f37c39904e94de4339599cb74fa1cea8c",
           "width": 32,
           "height": 24,
           "origin": [
@@ -174,8 +174,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-015.png",
-          "sha256": "aebcdacbdcd3928065cf62e163c2491df4b7c4528c937e7bd89fc2b038e6e738",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-015.png",
+          "sha256": "a068c4522a4d91c9fef5c3d7c805bae17ce73a05be2dc0965cd0d77ce2c8b6f8",
           "width": 32,
           "height": 32,
           "origin": [
@@ -185,8 +185,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-016.png",
-          "sha256": "2a7d70269c87378af5d87a93923b22b3ff05a62a43f7bc77d351c06457a0a4e6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-016.png",
+          "sha256": "aec03c37fa516b9679dab662bdc8998165c93fdb28fde94b176d687e293e29ad",
           "width": 32,
           "height": 24,
           "origin": [
@@ -196,8 +196,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_nomal/cell-017.png",
-          "sha256": "8ac109ac96a7410289db2d7437ca6bd553427594713c8348e2f3ebda4782af1a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_nomal/cell-017.png",
+          "sha256": "7122a62b5b73057c98f32919444a5ca828e99e2cbfc6e5e379e8bf27e3fff6d1",
           "width": 32,
           "height": 16,
           "origin": [
@@ -308,8 +308,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-000.png",
-          "sha256": "6fd5d65629449697235c102d309deb533546bb2f0d72d7df498e66e1c72a24fe",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-000.png",
+          "sha256": "acac92ca0dd4ca4e11c46e133d3760bbf2ccbddc69338f21c6c589420ed23cd6",
           "width": 24,
           "height": 24,
           "origin": [
@@ -319,8 +319,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-001.png",
-          "sha256": "0402caeda70cdfdb3db994d3f1698e5b32c24b298e94c355edf9ceb56bf1d1bf",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-001.png",
+          "sha256": "fc2356754f86f25d7cd0d08dcffcef102a4ec7c7b205955a4750e2749a9eea0b",
           "width": 24,
           "height": 24,
           "origin": [
@@ -330,8 +330,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-002.png",
-          "sha256": "689f0dfb9b0b8d1da3382129d1d1486508dc2f83cd039ce284c0981b92426e4b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-002.png",
+          "sha256": "a67c210ac18eb0f37ddfdb411c04c1f2d955acd12cc4b36d4dd909a39c74ab7b",
           "width": 24,
           "height": 24,
           "origin": [
@@ -341,8 +341,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-003.png",
-          "sha256": "dc28b0986b9865108b1e1295f156a149139122fafd5301e2ebfed3bccd9cbb47",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-003.png",
+          "sha256": "a70e438b608f7c04548e24a262a0dae7637aa5a09cf11e72eb3eed8a9b2c6715",
           "width": 24,
           "height": 24,
           "origin": [
@@ -352,8 +352,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-004.png",
-          "sha256": "54ae826a204c82383e7420bcf5d2a5214a501c01cbe46602b56c5fe50e045adc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-004.png",
+          "sha256": "cbedddbe9eed45af344c2b2088dd684cfdfc9e2e343ef522690187c345a31ee4",
           "width": 8,
           "height": 8,
           "origin": [
@@ -363,7 +363,7 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-005.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-005.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -374,8 +374,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-006.png",
-          "sha256": "e1fb084fed0ad56213535fe2f7a8ee484eee2c07edb11654c8967c8c5709abc4",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-006.png",
+          "sha256": "976474c433e8f4a0dbe709e8a53516605291f38c97d9c4a5e47155678a0cf6ad",
           "width": 8,
           "height": 8,
           "origin": [
@@ -385,8 +385,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-007.png",
-          "sha256": "50196ac2bfbe6445e7feb1d3f626c4cf34b407fac34c25d60e4e5edca6d2436b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-007.png",
+          "sha256": "d243a3e5d23d086c37046510408944af825725f979e6891a1825d98ed8f435e7",
           "width": 8,
           "height": 8,
           "origin": [
@@ -396,8 +396,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-008.png",
-          "sha256": "5b86dee0c57979dd9b67e4e670e91219852c9a98f0eb76a64019cbd3e3046335",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-008.png",
+          "sha256": "e9b19bb69f71c2fd9e5fbe8a84870bb4b97ff525e60c148c7565a5916d3fb40e",
           "width": 8,
           "height": 8,
           "origin": [
@@ -407,8 +407,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-009.png",
-          "sha256": "35a86143fabc7c5d32de5cdddaee240917feee01db72fa071b7a82c9e1fe9d7e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-009.png",
+          "sha256": "5ac90f36fa1fb75a1df66c9045dc9cd521a4abfb88682b0bbbec4f4f589f40f4",
           "width": 16,
           "height": 8,
           "origin": [
@@ -418,8 +418,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-010.png",
-          "sha256": "2870718162b9048d2561a4f5e194a6b708e2b7d7f8534bee24ef832fa8c42ad7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-010.png",
+          "sha256": "c3adaffc1654909314ff566ab0f7d112d0e450fc8ccb538086c4bc04d8a1da2a",
           "width": 16,
           "height": 16,
           "origin": [
@@ -429,7 +429,7 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-011.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-011.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -440,8 +440,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-012.png",
-          "sha256": "6fb6c8f621a4ec72d2932b63a9c14eb0d483593ea5a8d8a4de8b7963ef063436",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-012.png",
+          "sha256": "58884c7eaab01af8ffe22666bd7552eee884ace45da3b93e4006a5027f52c2b1",
           "width": 16,
           "height": 24,
           "origin": [
@@ -451,8 +451,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-013.png",
-          "sha256": "f0c447664ef4ea23de0ce5f58a6a69e17df4e28f29dcf22916c13e951872e3bd",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-013.png",
+          "sha256": "7a1a7e9d11f8f1dc5c4177d1fc474b9a100d7638b42b49c40229bfb25a175507",
           "width": 32,
           "height": 24,
           "origin": [
@@ -462,8 +462,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-014.png",
-          "sha256": "84436231b6a121f52981803c3da2f32db3685dfcdf7025fa5e271fa5f851833a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-014.png",
+          "sha256": "8904c1ec04683ecbff7393e43cf8e79fab0784cc82c910d7bf672a8e61429d8d",
           "width": 32,
           "height": 24,
           "origin": [
@@ -473,8 +473,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-015.png",
-          "sha256": "a772f1aad56cbaee6e6b66f4944b57502772f100a4ced7a00229693b0818113e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-015.png",
+          "sha256": "3c6aff742111609a1bb85eb93ded64b5a05bfe2b4f86b212385a953b85fb21a5",
           "width": 32,
           "height": 32,
           "origin": [
@@ -484,8 +484,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-016.png",
-          "sha256": "91b621b5a3b22953b2c8e72d384d3adb0d1e4035e1c695a1855253e1da2a40fa",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-016.png",
+          "sha256": "a5733b938f611564e3126e3bffb2056a1e3a356d9ae977180001a6c4e42f1a2a",
           "width": 32,
           "height": 24,
           "origin": [
@@ -495,8 +495,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_sleep/cell-017.png",
-          "sha256": "fc529c39b1850659dbfe1d10a6bcc50377c43605c637ca09075534df4cda2853",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_sleep/cell-017.png",
+          "sha256": "114c8187709f8d2e29840c07ac2714c85c2f040d84cec339cf45bc48e5177697",
           "width": 32,
           "height": 16,
           "origin": [
@@ -607,8 +607,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-000.png",
-          "sha256": "6fd5d65629449697235c102d309deb533546bb2f0d72d7df498e66e1c72a24fe",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-000.png",
+          "sha256": "05b3568858c930cc6e714724edce355e8090c316589fb8aba27e1c419a529beb",
           "width": 24,
           "height": 24,
           "origin": [
@@ -618,8 +618,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-001.png",
-          "sha256": "0402caeda70cdfdb3db994d3f1698e5b32c24b298e94c355edf9ceb56bf1d1bf",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-001.png",
+          "sha256": "52fd6777f72ee656500bf28e3602ac1159ae99ed4810e37fabc1f2081aca48cf",
           "width": 24,
           "height": 24,
           "origin": [
@@ -629,8 +629,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-002.png",
-          "sha256": "689f0dfb9b0b8d1da3382129d1d1486508dc2f83cd039ce284c0981b92426e4b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-002.png",
+          "sha256": "bdf1ba24c0bd21b4ef730c6e693e4ca6be418d91410aeaaf775d03e4ec5f22d9",
           "width": 24,
           "height": 24,
           "origin": [
@@ -640,8 +640,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-003.png",
-          "sha256": "dc28b0986b9865108b1e1295f156a149139122fafd5301e2ebfed3bccd9cbb47",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-003.png",
+          "sha256": "287d213e0edf6732d1a6f6a6b3fa6aa246832014364e6d22d28c348e4cd4b991",
           "width": 24,
           "height": 24,
           "origin": [
@@ -651,8 +651,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-004.png",
-          "sha256": "54ae826a204c82383e7420bcf5d2a5214a501c01cbe46602b56c5fe50e045adc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-004.png",
+          "sha256": "7d85ee8c19e7ea274566faa9fb98c3e64d1a0787e786972c774272960468f525",
           "width": 8,
           "height": 8,
           "origin": [
@@ -662,7 +662,7 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-005.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-005.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -673,8 +673,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-006.png",
-          "sha256": "e1fb084fed0ad56213535fe2f7a8ee484eee2c07edb11654c8967c8c5709abc4",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-006.png",
+          "sha256": "a6d56a6556ac4fe004ddd5ded7d0c6cb338b640c77bed399703264f5ed991055",
           "width": 8,
           "height": 8,
           "origin": [
@@ -684,8 +684,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-007.png",
-          "sha256": "50196ac2bfbe6445e7feb1d3f626c4cf34b407fac34c25d60e4e5edca6d2436b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-007.png",
+          "sha256": "c130466807c039bf434e71f42069d501837d22689b8ef75451fd7a2f025f7b02",
           "width": 8,
           "height": 8,
           "origin": [
@@ -695,8 +695,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-008.png",
-          "sha256": "5b86dee0c57979dd9b67e4e670e91219852c9a98f0eb76a64019cbd3e3046335",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-008.png",
+          "sha256": "09fbe7db6ed34aadc422ad3ef99a0589571e642105325e55c242b301cdaf7c94",
           "width": 8,
           "height": 8,
           "origin": [
@@ -706,8 +706,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-009.png",
-          "sha256": "35a86143fabc7c5d32de5cdddaee240917feee01db72fa071b7a82c9e1fe9d7e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-009.png",
+          "sha256": "2124b62069bfc62e07e6d84d33ed80f9fd204e11642c5faa7f91e9ad1d12fcd5",
           "width": 16,
           "height": 8,
           "origin": [
@@ -717,8 +717,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-010.png",
-          "sha256": "2870718162b9048d2561a4f5e194a6b708e2b7d7f8534bee24ef832fa8c42ad7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-010.png",
+          "sha256": "1b6b33c23b4602ddb31b993c7526a768b42d0b86ca2d43d7169e0acb617eb8ef",
           "width": 16,
           "height": 16,
           "origin": [
@@ -728,7 +728,7 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-011.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-011.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -739,8 +739,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-012.png",
-          "sha256": "8e57b9dcb8f9c57b22e2936b89a489af0dd4fb14d8ef45bc553a99f05f5bf01c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-012.png",
+          "sha256": "764a25d33198e8c652ed7251a1d1cb35ab47119c53593a0dece7f5300cc50095",
           "width": 16,
           "height": 24,
           "origin": [
@@ -750,8 +750,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-013.png",
-          "sha256": "45dad9829cb6740e527c06d6000992400a60ab241cd0a350a28cfbd74ec1a705",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-013.png",
+          "sha256": "06f1a1e7c1589b8e9873c010319b9fb164cd0a8077029c7a0a7abc01f468ec13",
           "width": 32,
           "height": 24,
           "origin": [
@@ -761,8 +761,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-014.png",
-          "sha256": "bfd275f3da938246e78ad1c0d4e7a3eb638b4a44dfd5088f914ca6d311cd8f7e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-014.png",
+          "sha256": "424c3fedee8a4fbd3cca320ce591e7ef5e703927d88d64b58b1c120f9001c150",
           "width": 32,
           "height": 24,
           "origin": [
@@ -772,8 +772,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-015.png",
-          "sha256": "c93ee9760d5252dcb77c2f14d16c4b4059c1ec245292392f706261db2cebfca2",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-015.png",
+          "sha256": "07c475c35fb95e51646e331bba95759811596adec596cb45385e7e9fd61f5580",
           "width": 32,
           "height": 32,
           "origin": [
@@ -783,8 +783,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-016.png",
-          "sha256": "8e1216df24b187f7f653f6863922c67cd651ad8533421178a4be6d6ff912a76a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-016.png",
+          "sha256": "083476ae395a3ef96c353aea500b44d5f17f927c67e1d6dcbb1d9069b04c440c",
           "width": 32,
           "height": 24,
           "origin": [
@@ -794,8 +794,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bullet_stun/cell-017.png",
-          "sha256": "9ee232ee103c9cdade42dd0e201a3e9452000fbb71419f65f47c0be6e958acda",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bullet_stun/cell-017.png",
+          "sha256": "cbceab830d6863374c95c507ec97c9eadef11d1fd9f87b168c98571276f9cef6",
           "width": 32,
           "height": 16,
           "origin": [
@@ -966,8 +966,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_nomal/cell-004.png",
-          "sha256": "d706516c6cafd1f3c1a583d234cf1bc61b103a74b3bbd1bb3262e0a14e9c8098",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_nomal/cell-004.png",
+          "sha256": "b5a34e5a6b09dd8fbcdd3f121f0dae5515ccb0d2b99907896abdde9452dccffd",
           "width": 32,
           "height": 32,
           "origin": [
@@ -977,8 +977,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_nomal/cell-005.png",
-          "sha256": "ae69665e7fe11cb4044507c1a4ad25727fbd50671589fbd7212049ba7c8759bb",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_nomal/cell-005.png",
+          "sha256": "750c619c64ffc6035c62f37420fb6c473314143b85bd7a9e34aca59be411a76f",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1055,8 +1055,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-000.png",
-          "sha256": "70475f4013eaf13c5ffcd808bfc3a78250cc297947d353081d3f2f23b1cf1fe3",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-000.png",
+          "sha256": "93e5415d8e29740ace9647fcaf6735d74fb473cef11e0c49a8f5033a7c32718c",
           "width": 40,
           "height": 40,
           "origin": [
@@ -1066,8 +1066,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-001.png",
-          "sha256": "12d40f8b520339d58d1f259988ddd0ba0f51f35dcd0276cbf5061cfa4286678f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-001.png",
+          "sha256": "52ae8145d570f8563da4cfceafcc46103e0fded8788a5a912db262301ed465f0",
           "width": 40,
           "height": 40,
           "origin": [
@@ -1077,8 +1077,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-002.png",
-          "sha256": "83144cb02e7d05e26d0f0afa2742bc62eef65d36de1db236501ebdc73f0faf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-002.png",
+          "sha256": "3df1578779c0d0af0353ff2b33edea8c590ccaa837e29b3c80878a98d29d516b",
           "width": 48,
           "height": 32,
           "origin": [
@@ -1088,8 +1088,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-003.png",
-          "sha256": "73b39f6347700fb9afeca1de49c511ebbf31f9305a0343b1ed33d1a814847dd0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-003.png",
+          "sha256": "acffe8adbdf0ffc5e5a204c04c2298a38b7a67d96616e0f8363270658f8d9e61",
           "width": 48,
           "height": 24,
           "origin": [
@@ -1099,8 +1099,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-004.png",
-          "sha256": "930c6cf47d5f273a992a69af13a121e84cd7e46aa0fc0516efc53fd66ace95c5",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-004.png",
+          "sha256": "c28395570ece02668b1f105a8fbb4ae7dc96a7a378c50eac1c78820e9aee5e33",
           "width": 48,
           "height": 48,
           "origin": [
@@ -1110,8 +1110,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_big/cell-005.png",
-          "sha256": "cbfa24cf7ce6692bf9b7472c3238bc0e2db2b41a62caeb2ca6c9807d09c5007e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_big/cell-005.png",
+          "sha256": "1a6207da1c0e7398d7b9d60fd34566286c6f1cf33a235accbf2bf27d00ea7dcb",
           "width": 48,
           "height": 48,
           "origin": [
@@ -1188,8 +1188,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-000.png",
-          "sha256": "9ce5e8c1a51797db305a74cca9c051297dc91b17d08dcfa5e364932c392902ad",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-000.png",
+          "sha256": "7450c6f99f0f69dd0cb1e3fb1960463f605524542f129486cc1f9609e4e0a10b",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1199,8 +1199,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-001.png",
-          "sha256": "5464e9ced947eed415bb016173c0e19f2c70a2c555f3d46e1c88e95e408587be",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-001.png",
+          "sha256": "f6455eb7d9af212c68cf314d9c333b0ed30b6f2f7d1d0d848a65e40687f4cf3c",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1210,8 +1210,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-002.png",
-          "sha256": "de29c551419b2967d898c8b19247bae0f356326590ff2604bbe5d222a5c87d89",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-002.png",
+          "sha256": "1fa8abeb102e163a05d9c48173e83035258ac3c59db0f9bed5026547a006fe71",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1221,8 +1221,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-003.png",
-          "sha256": "225d4e2662e47a37d23bc0c24a304112218a67537a4e7efb5b73c3f3b1b970f5",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-003.png",
+          "sha256": "15019f3bae7d628371336fd1ce455fff158552a1a223310bef4d2a43fbf89491",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1232,8 +1232,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-004.png",
-          "sha256": "d706516c6cafd1f3c1a583d234cf1bc61b103a74b3bbd1bb3262e0a14e9c8098",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-004.png",
+          "sha256": "0cde933702bfcea4a7455b935c61729094ee68d269deffb2615bcd4a01437e2c",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1243,8 +1243,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_poison/cell-005.png",
-          "sha256": "ae69665e7fe11cb4044507c1a4ad25727fbd50671589fbd7212049ba7c8759bb",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_poison/cell-005.png",
+          "sha256": "7dce792369100b824edbef3a429c7035a2f45d38218f1440bb5298b3facf4a40",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1321,8 +1321,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-000.png",
-          "sha256": "766af17c8ed13ea347fd0905ef63a678d15725c5c60dd68f8bfbc8addeec2649",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-000.png",
+          "sha256": "a3226b88a25a29bd63de722f19cd61eac0711ed2909b697e8e9445851457a064",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1332,8 +1332,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-001.png",
-          "sha256": "44f8be50fef313958086e2c9f55f9383130575f33cbc8060856014604b5df5ae",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-001.png",
+          "sha256": "6092939f403724773b1d5029e2d38a65da451d5acf30bfdbf720a9dcd47321e4",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1343,8 +1343,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-002.png",
-          "sha256": "528ba812ed6ddd31e364aa73ae02c45d2918326dacbda8be158bc15b44fe2eea",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-002.png",
+          "sha256": "01172d0afc375031979a2c2f6dfd2e788b5b62f6e00e01599f33440897201ac7",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1354,8 +1354,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-003.png",
-          "sha256": "2ca109189271ab16ce9f616e4439804ec1042c047e13b68ad5eee5f5ec464092",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-003.png",
+          "sha256": "f938ce8db971797615e3116f20792dac5c5d32c761e3df448c281b6a0a3fb9a4",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1365,8 +1365,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-004.png",
-          "sha256": "d706516c6cafd1f3c1a583d234cf1bc61b103a74b3bbd1bb3262e0a14e9c8098",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-004.png",
+          "sha256": "18be69ef5702ed37b0c649ae8c150d1fe4a3c92dcdf1b1f511c32b5b186ab1f2",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1376,8 +1376,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_niku_stun/cell-005.png",
-          "sha256": "ae69665e7fe11cb4044507c1a4ad25727fbd50671589fbd7212049ba7c8759bb",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_niku_stun/cell-005.png",
+          "sha256": "b26de8246c23dc01f11835d9b09483882bb105e84959e70d1dc07383792156ea",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1454,8 +1454,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy/cell-000.png",
-          "sha256": "9d37df3a11fa27bde88db469cb66951684a9ce1442f6b4ec1e193b3b209fa185",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy/cell-000.png",
+          "sha256": "8637c697029f251d6cba388d34ec57c8ad4717b1562ce544268f7cac4e84b0dd",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1465,8 +1465,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy/cell-001.png",
-          "sha256": "11b8cc548a03958e7ff719ef30a74d1d5dbd6ba73e0dda030c1cfaa1afbbc94d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy/cell-001.png",
+          "sha256": "9f599e0166b32b7ee94bf863848135f11d76b1588002166bef8aa1b3ba15d0e6",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1476,8 +1476,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy/cell-002.png",
-          "sha256": "dbb5fc1ae23c78ffd882f8200a88605c6a4741ee92b5871b784968aa1b42d68d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy/cell-002.png",
+          "sha256": "4d24300df195b1a9879c7070f15682ec9cdaa2e8b24e8f98040787876caaedbb",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1487,8 +1487,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy/cell-003.png",
-          "sha256": "d8ab5a94b031acf441e7e6b9a9d02c270902af8ee0a2635f7484b66f6269f918",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy/cell-003.png",
+          "sha256": "218c3dff7c52816a817aa5736fe3f13e0125b7d5510ad89accd8dae4cbd6d9e3",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1498,8 +1498,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy/cell-004.png",
-          "sha256": "b2f0ab773b3189ee028769ddfe6fcd66d09fbd5e846993962f4461b2140d4b6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy/cell-004.png",
+          "sha256": "50e7adb304efefc6923de2d7444539d919db869e375c6e9bd231dd0cf4e0541f",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1558,8 +1558,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy2/cell-000.png",
-          "sha256": "50a43f1722adf63496a634fe25474d3c0ebf1159356401286e358066a5f6b1a6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy2/cell-000.png",
+          "sha256": "510a85dd795155a1ac625b889f043ae34895d11144307981154973e85ccbd93c",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1569,8 +1569,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy2/cell-001.png",
-          "sha256": "24c3a984c8ebed08c37e524799e8cb6727377ebcec4a2beba080f58084fd2c3c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy2/cell-001.png",
+          "sha256": "48729374775113a5f1b64f358db82815d31330d28c6794c1f7bbcbf1be24dab5",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1580,8 +1580,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy2/cell-002.png",
-          "sha256": "cfdb0b371d29fb1e76bcbb068ccd7b6c923aaff6ef1a932e833796717c9692bd",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy2/cell-002.png",
+          "sha256": "45b46e9a79311e4d7c7da6ba74872521d6780b34342461bdda98a346341aeabe",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1591,8 +1591,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy2/cell-003.png",
-          "sha256": "9907a7074a09a9a6f32d234086ba5ef3a9aec0b47df151f421fe181468de1f38",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy2/cell-003.png",
+          "sha256": "e0d5dbf24a3f06472a4f13575b3f20b2f4b53797c7eab100d55bcef42b66d10d",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1602,8 +1602,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_decoy2/cell-004.png",
-          "sha256": "f68d8d11d54eba150d7889c980e8bd60cfac28feda71cb6d87e857c5bab1f002",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_decoy2/cell-004.png",
+          "sha256": "5469d9efa70e3d29be36da11a0a7842dd9ea241de7ee8ddefe2b94572d398e00",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1662,8 +1662,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digilight/cell-000.png",
-          "sha256": "ceb291b01c62c271f7e999c482890fb8da9730e66c33357da0af87d8ca7780ab",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digilight/cell-000.png",
+          "sha256": "3a629b9e15edd8486701c5436ca6232d5e991acd81831c2406e1966d917f265d",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1673,8 +1673,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digilight/cell-001.png",
-          "sha256": "285cfdfdfe23c6d6ba156945be09dc897643a5cb8f84df2ba991a44687b4a38c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digilight/cell-001.png",
+          "sha256": "0d203e4146dafd054c259e9f7cface51615391001c3645e61bcba74ed51af9c7",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1707,8 +1707,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digilight2/cell-000.png",
-          "sha256": "c7cd60281e98063f841107b6ce8d6094f911272cae3691d7aaf5b983a1567983",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digilight2/cell-000.png",
+          "sha256": "9d974cfd162761e344eca223f6d04efb28875511d1fc5d710955ba6e88fede25",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1718,8 +1718,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digilight2/cell-001.png",
-          "sha256": "e07fac6c8b584ac71a87058d8709c28701a45c7007fc0d01e3745cb81bd6a09a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digilight2/cell-001.png",
+          "sha256": "f155ca8619e87112ba39d2da15373a499aac9340767ecb24b41964cd656fd964",
           "width": 32,
           "height": 32,
           "origin": [
@@ -1752,8 +1752,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-000.png",
-          "sha256": "d3a8dc300863bb2d61b1ddc890232515ddcdf03bff594d432cd3569b0939598b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-000.png",
+          "sha256": "9164043226235ff984222b2f9dd08afa023bb598b369e97d387e532f9f8aa1d4",
           "width": 16,
           "height": 24,
           "origin": [
@@ -1763,8 +1763,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-001.png",
-          "sha256": "8e7020e4cc4ea27af8ced8753714e9521df052505ce069408cf472980029dd50",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-001.png",
+          "sha256": "fe098b0095c9c1d5b89979ce4fd03e8b3ef74dcf5a014001bc916090aa29126b",
           "width": 32,
           "height": 24,
           "origin": [
@@ -1774,8 +1774,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-002.png",
-          "sha256": "69c96bc41546c45011c9c0104c2c2d05adfa080c220f7ab20feb739a242c1b14",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-002.png",
+          "sha256": "c3f4df6ce62cc5670492f40762078847ca5987333ce0b5a57ba5571921c458c2",
           "width": 16,
           "height": 24,
           "origin": [
@@ -1785,8 +1785,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-003.png",
-          "sha256": "57b9c42abdb095e8ac044e98d0c1c486a528a442f13bc1a9cbe43d4589a5a820",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-003.png",
+          "sha256": "c1da7473811efde58db33555bed029cfa59d2004ddcef4dc40ad9cf5fa6dc934",
           "width": 16,
           "height": 16,
           "origin": [
@@ -1796,8 +1796,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-004.png",
-          "sha256": "7784db592d2a66db3c0c9aae2c2fd863c7e5efdc68b217654201c4ddc34ca206",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-004.png",
+          "sha256": "fadbfc882d66d0f3e2b784b601b411f8dff180d4cf2e4f67568c574a7344490d",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1807,8 +1807,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-005.png",
-          "sha256": "45e8b3df1831906368b1f773071331f714332334e747ad1d9d7cb7c2edf623ef",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-005.png",
+          "sha256": "51e55db68d85ded3b65304ff3dc32d613786a80252dd097014086c779d6cb568",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1818,8 +1818,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-006.png",
-          "sha256": "9ffa414eea254d24348ce4df78dee22542f5a078a2eb72e1d499d19a6ee49ea9",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-006.png",
+          "sha256": "dd256dfccd3b130cb07646eec3bf54b2c29dc2220fd0894a963de2f81fd556a7",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1829,8 +1829,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-007.png",
-          "sha256": "e1e4eafad2f7fa119c6c3187cd82e706f980d9036e815ad2d8129d4ec76cfea0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-007.png",
+          "sha256": "1f3c21b96c86eef8e39db6c8819adb8233df671a3340a607579a055d85153684",
           "width": 24,
           "height": 16,
           "origin": [
@@ -1840,8 +1840,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-008.png",
-          "sha256": "41e19e72cb442d97e742ad11bb801ae21e89f3a1f7b3299cd0e6ae781f97faba",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-008.png",
+          "sha256": "a5b95bf2b381071757765151613955c12cf90569f7756803f66e8f183f20ac47",
           "width": 24,
           "height": 8,
           "origin": [
@@ -1851,8 +1851,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-009.png",
+          "sha256": "82ba60abcbc325d25e4535109f8d68afa1fe472bee6b775a8e55709a0c763a53",
           "width": 48,
           "height": 48,
           "origin": [
@@ -1862,8 +1862,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-010.png",
-          "sha256": "b623b429ee057624988751f8a1c0cd786bb6c722a726c415f4f0a946716c89ed",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-010.png",
+          "sha256": "79ca5052f7ad0a5f2a0764bb2bdf8c725a1c7680908c42cd64212055e023384b",
           "width": 56,
           "height": 56,
           "origin": [
@@ -1873,8 +1873,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-011.png",
+          "sha256": "32c69cbf01ac8e5e062b80bc063171a822348b43aa6bcd8d2c416b73a191ed78",
           "width": 64,
           "height": 64,
           "origin": [
@@ -1884,8 +1884,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-012.png",
+          "sha256": "c884c7599bfc025b9daf2e5e499428089daff256b832bf41ea46f6593880b651",
           "width": 72,
           "height": 64,
           "origin": [
@@ -1895,8 +1895,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-013.png",
+          "sha256": "57a43eebbfb8376fb94c435d6604d2ca2bad050c3666570b3436ec8fc1f06e03",
           "width": 72,
           "height": 56,
           "origin": [
@@ -1906,8 +1906,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-014.png",
-          "sha256": "f5cfe8d292acef2664387bc3594d46609ced11062aae7b2471eae7b1728b824b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-014.png",
+          "sha256": "6366c8fc3288cf443d6868c9ca8ed153a2cbda9d3ea06eb2ea3e8046a58e6cc6",
           "width": 56,
           "height": 48,
           "origin": [
@@ -1917,8 +1917,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-015.png",
-          "sha256": "d53fd9962ef4d2b83601559e6a2817dfac6c70739410eeb68e437e57d5013481",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-015.png",
+          "sha256": "138ee7de8ee4a597260f06a520fd3d307c935c2037b34aa916853cfd14913e86",
           "width": 16,
           "height": 16,
           "origin": [
@@ -1928,8 +1928,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-016.png",
+          "sha256": "863ff9c46c78e34177c13d71a406ce5c972ff26bff876bb2200fe19e2ec3ee4a",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1939,8 +1939,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-017.png",
+          "sha256": "12c21115e995db62f822cef37f6a77ba393998e0b7a82779857e23ef33b944bd",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1950,8 +1950,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-018.png",
-          "sha256": "982bab86fa92b8a42d64a2864d552ebf0bcaa2eab531c87c95887625faab361d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-018.png",
+          "sha256": "364feab92127004f332e2ea2f17f2084ae95854e6cc9ccdecc20d6d276da9b22",
           "width": 24,
           "height": 24,
           "origin": [
@@ -1961,8 +1961,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-019.png",
-          "sha256": "a0edc480ca868c4706712fafe1a7a5215247a7d625d6c799b38fd760db4604e0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-019.png",
+          "sha256": "7a21c089d03880d6bdba642b6232fe6903af322678708cb873e24359d5a87889",
           "width": 16,
           "height": 16,
           "origin": [
@@ -1972,8 +1972,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_nomal/cell-020.png",
-          "sha256": "071c516c2981a14a17417733448bf3ad78fbe64c5051a447297facbba0657f12",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_nomal/cell-020.png",
+          "sha256": "4236a92f44ee1b99376fa554286278b9e3d848a5817722fcad6aa456aa30e17e",
           "width": 16,
           "height": 8,
           "origin": [
@@ -2110,8 +2110,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-000.png",
-          "sha256": "feed1c3f0853ff2648f66aab1a5dc222920f605edec47a2ae6c10aad607dd950",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-000.png",
+          "sha256": "927ab77c96e817f203f477765ebbae761b5bd0d42a9ed4af51c606f17575f37e",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2121,8 +2121,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-001.png",
-          "sha256": "d0069655a0b6844e6710d05ea2d375cc625c65a3ad2f98da73ead4c8c03a5687",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-001.png",
+          "sha256": "8440288086679a724a53378f87e902f4aa09f09316b4a3700e50e60db8cef1ba",
           "width": 32,
           "height": 24,
           "origin": [
@@ -2132,8 +2132,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-002.png",
-          "sha256": "69c96bc41546c45011c9c0104c2c2d05adfa080c220f7ab20feb739a242c1b14",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-002.png",
+          "sha256": "0a55fdc8bbbf9c128786c03e04fac3a0905bf9015dcd3cef6790addf75943e61",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2143,8 +2143,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-003.png",
-          "sha256": "aa7f665fdc8512792157ba0d0949b71a131c8228cda99e061576e6cbb387700c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-003.png",
+          "sha256": "58e65f35a532331fe86ec88ac8a96ed10fb4cd4584ece8042372f4880a2f3159",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2154,8 +2154,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-004.png",
-          "sha256": "102462b83420881881a089e5eac7715370d3a5c68c55959dd90e7ae8cc7cf73d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-004.png",
+          "sha256": "8529ecb7098537a75eda8645923b9b560f624d00f9c5665dd7812e3dee335e72",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2165,8 +2165,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-005.png",
-          "sha256": "bf8599b097f50c456bcd8f5deb8e2a1b0601c185e8f27cd9a09a6357cb386283",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-005.png",
+          "sha256": "dba112a550dae6c58201cc1ad1b763f1a4147b10e9358939ec970e1ea6371a8f",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2176,8 +2176,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-006.png",
-          "sha256": "4093e67dad8bc9ec7ae64e4270f50f7fdefd443640b3930578fc65836330146e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-006.png",
+          "sha256": "0910092bca8b169205afc3499334858e038870c77caad6bebf34cb03ccbbd246",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2187,8 +2187,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-007.png",
-          "sha256": "14a10c42e4bea9b8a0e9c10e4f056ab02f56acd20ecf25db93e5bf6223eb2378",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-007.png",
+          "sha256": "67f096aa1f56f988e371ea43036dd511b850e85c62a0a5882821fcac82cd27a4",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2198,8 +2198,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-008.png",
-          "sha256": "7951a3ead834f80b1c762bbd08eb13d78fc54d656fcd01cc4e4ccd9bf4c018b8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-008.png",
+          "sha256": "b35b721ff820699a9e3e723eb5dee8d7ef9e1662bc6fd171acd9de928dd51156",
           "width": 24,
           "height": 8,
           "origin": [
@@ -2209,8 +2209,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-009.png",
+          "sha256": "a2d1b02223462f7f06890e123b754672e75897d158d4ac02608512b6aa00c21d",
           "width": 48,
           "height": 48,
           "origin": [
@@ -2220,8 +2220,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-010.png",
-          "sha256": "b623b429ee057624988751f8a1c0cd786bb6c722a726c415f4f0a946716c89ed",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-010.png",
+          "sha256": "654d3b05d2126fc22ca8ee0d3118173eca12ab398e8cbf5fc9fd6d0635fd7531",
           "width": 56,
           "height": 56,
           "origin": [
@@ -2231,8 +2231,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-011.png",
+          "sha256": "662e07f4332394dd3f69f2119a7b2ab82f367f41e328ea1a8dd9a065e6719a37",
           "width": 64,
           "height": 64,
           "origin": [
@@ -2242,8 +2242,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-012.png",
+          "sha256": "d5db618172846f3942c6e4859af2394bf3f8439191760c7b0deedeee42940713",
           "width": 72,
           "height": 64,
           "origin": [
@@ -2253,8 +2253,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-013.png",
+          "sha256": "3b26e2f14738a542ce87e7bfffe6193f568f092383a055d55a0f36bbc71727a8",
           "width": 72,
           "height": 56,
           "origin": [
@@ -2264,8 +2264,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-014.png",
-          "sha256": "f5cfe8d292acef2664387bc3594d46609ced11062aae7b2471eae7b1728b824b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-014.png",
+          "sha256": "2bfcd1fa034b329ef68134a4b03ce8e0bfb2768ce33a45fccd88529147cdd9cc",
           "width": 56,
           "height": 48,
           "origin": [
@@ -2275,8 +2275,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-015.png",
-          "sha256": "d53fd9962ef4d2b83601559e6a2817dfac6c70739410eeb68e437e57d5013481",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-015.png",
+          "sha256": "49ef49c3a792aadd75d029038a7c999446f28e2620b4ccf857520e0226553569",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2286,8 +2286,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-016.png",
+          "sha256": "ad414b8311bf494081d2f98739bea41471132b7342e60c2731a4f4a55fe566f2",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2297,8 +2297,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-017.png",
+          "sha256": "7897703373579c5b2586125fca3c9d74347b951b72dc53659edc915fc3201f29",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2308,8 +2308,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-018.png",
-          "sha256": "982bab86fa92b8a42d64a2864d552ebf0bcaa2eab531c87c95887625faab361d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-018.png",
+          "sha256": "05dcc5b5dfc6a88c684f0433a1d670f8d72b4c44f288fa5ad2d580b8d790810d",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2319,8 +2319,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-019.png",
-          "sha256": "a0edc480ca868c4706712fafe1a7a5215247a7d625d6c799b38fd760db4604e0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-019.png",
+          "sha256": "c448c3ce9fb2b74366aa9e4cc49f88a3b47e715aa245893e4253143cece06f68",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2330,8 +2330,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_sleep/cell-020.png",
-          "sha256": "071c516c2981a14a17417733448bf3ad78fbe64c5051a447297facbba0657f12",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_sleep/cell-020.png",
+          "sha256": "3c90f4a893506faf3563bf598b863c1cac658f4badfed28a3a2714e5aa62e134",
           "width": 16,
           "height": 8,
           "origin": [
@@ -2468,8 +2468,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-000.png",
-          "sha256": "b577e9cb8c3b6cd99489cbc720ccb6b87f13ed702985d57a2599c7c31ff87de6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-000.png",
+          "sha256": "22b70f2ee3556469c8d755cce5fbd3fd50caa3c9872af3ab64273d77db1443ac",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2479,8 +2479,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-001.png",
-          "sha256": "588627cb2fd7b976cdca7f3ec1be17bc9823668d6767fdf1b239bafd39d615cf",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-001.png",
+          "sha256": "a8839619c25ad604efe0d85fb38f73d096f448e1d14416bca59ade93fbb3bfac",
           "width": 32,
           "height": 24,
           "origin": [
@@ -2490,8 +2490,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-002.png",
-          "sha256": "69c96bc41546c45011c9c0104c2c2d05adfa080c220f7ab20feb739a242c1b14",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-002.png",
+          "sha256": "d4c96fdf1a227e45bf232b9f6498fe8ef0e3151f034f3e13dc090dddc8903d83",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2501,8 +2501,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-003.png",
-          "sha256": "fe93784b219ac032179c739f11fa01e5b81f8bae1929261614343af9d54c308d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-003.png",
+          "sha256": "fe312004b959353457bf8eb02cf4f60ae84bfb2442336fc317e1418c103de1fd",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2512,8 +2512,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-004.png",
-          "sha256": "d463e90b3dbd0ca7957792540d26c88e136ef3db402ce19caf5266bc657e7bde",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-004.png",
+          "sha256": "524aa3e6c50ffdaec44755abfbbcc8e2b30a09edd3f8918f3e1f8d2b34168a4a",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2523,8 +2523,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-005.png",
-          "sha256": "117dd2d1c26adaa46b0bd6c6a221ef3a23f2ed1a399044ec6d94f9b181f1a68c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-005.png",
+          "sha256": "f51db86e2371682b26d39ddba614e19b5ca4e23015e107839501ee46ae1a6ad8",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2534,8 +2534,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-006.png",
-          "sha256": "bf3c808c1e9fffc065ce952569248769ad5e3e587c8eb7483d425e0a923669e7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-006.png",
+          "sha256": "80f4b05abb1c7265a270f3596717d6eb06bdd5f41be0e50c88a3c4eeff9b11b0",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2545,8 +2545,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-007.png",
-          "sha256": "c8c7446bc8935901ec0fa623e904522ef0fe479993ac8fd130e2a94dcb89bac7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-007.png",
+          "sha256": "774b857c053459233652ab2e3630304181e2efd35a4144d6cb23177978a6e33c",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2556,8 +2556,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-008.png",
-          "sha256": "fd3671665c3bedeba67c960ff88bb8ee56121b0db82580b17aa2481e016d7cd7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-008.png",
+          "sha256": "47f82c6dade86f4980a94587ce6098c85d88deca6d3eca24d17e1c183a89e203",
           "width": 24,
           "height": 8,
           "origin": [
@@ -2567,8 +2567,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-009.png",
+          "sha256": "c71deb68038e7995929cc1138bf2e7bbd724f62f77313703da1bb3f47261f10a",
           "width": 48,
           "height": 48,
           "origin": [
@@ -2578,8 +2578,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-010.png",
-          "sha256": "b623b429ee057624988751f8a1c0cd786bb6c722a726c415f4f0a946716c89ed",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-010.png",
+          "sha256": "34c00a920be26e0066629348085f7eca9770d80e49e5452e4c6bec12f6887c0f",
           "width": 56,
           "height": 56,
           "origin": [
@@ -2589,8 +2589,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-011.png",
+          "sha256": "2a10687b7053b4aee848d2b446b811af8627e36c89ad322dd8c574806808253e",
           "width": 64,
           "height": 64,
           "origin": [
@@ -2600,8 +2600,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-012.png",
+          "sha256": "700e21d7d508069c723b59399cb2eb3e9400aac7e807f28849306a98876c4549",
           "width": 72,
           "height": 64,
           "origin": [
@@ -2611,8 +2611,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-013.png",
+          "sha256": "b016091802465f529ad4958f0c77d446d949dbd65f76b9e8fba7c73f0fe08761",
           "width": 72,
           "height": 56,
           "origin": [
@@ -2622,8 +2622,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-014.png",
-          "sha256": "f5cfe8d292acef2664387bc3594d46609ced11062aae7b2471eae7b1728b824b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-014.png",
+          "sha256": "1f8e4880f927b0cf51ddcf1a6501a68d113f24a45e3067b883df60001c4d520e",
           "width": 56,
           "height": 48,
           "origin": [
@@ -2633,8 +2633,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-015.png",
-          "sha256": "d53fd9962ef4d2b83601559e6a2817dfac6c70739410eeb68e437e57d5013481",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-015.png",
+          "sha256": "91efb247346c5bdb7151711c98b4d442531c72546e9a18553fb8f7c66d3ddebd",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2644,8 +2644,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-016.png",
+          "sha256": "dfb308c7f0c7072082136151586b7fe3bed2a966315c191aabb494f4d15973bf",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2655,8 +2655,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-017.png",
+          "sha256": "8bd55357428862e7f978b8c77e82dc796184b541e7427c25da8cbfbeae6c6c10",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2666,8 +2666,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-018.png",
-          "sha256": "982bab86fa92b8a42d64a2864d552ebf0bcaa2eab531c87c95887625faab361d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-018.png",
+          "sha256": "4307dfd2ec435af70ae864e0d4deb535419bc66fe58cb86a730fb27accb9611c",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2677,8 +2677,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-019.png",
-          "sha256": "a0edc480ca868c4706712fafe1a7a5215247a7d625d6c799b38fd760db4604e0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-019.png",
+          "sha256": "93227d541ace4b945bbe5f94b20728efaf8308e0298f6a8aa128eee3a26d0d99",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2688,8 +2688,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_stun/cell-020.png",
-          "sha256": "071c516c2981a14a17417733448bf3ad78fbe64c5051a447297facbba0657f12",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_stun/cell-020.png",
+          "sha256": "3b816d49ae85e32d2b7f307ce615e382a7554cc7749c69e0acefc818391e37e0",
           "width": 16,
           "height": 8,
           "origin": [
@@ -2826,8 +2826,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-000.png",
-          "sha256": "5a2f74fee9de8e3dd25b9e6a6e41347e77aff821b4640c7364e9f45cefa813ee",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-000.png",
+          "sha256": "aad8ddddf04314248810b959f13d036395cd28edcc1fed1da86014f8c9f3df4b",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2837,8 +2837,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-001.png",
-          "sha256": "07dc17518982ec9981c8a73ed6337d0de12f2bcf78367485b3e22a97b43683f7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-001.png",
+          "sha256": "a1550a61f41f3bb3f3049c6f35ef2b5b11e0eca9d7439994e1f8be53742611f4",
           "width": 32,
           "height": 24,
           "origin": [
@@ -2848,8 +2848,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-002.png",
-          "sha256": "69c96bc41546c45011c9c0104c2c2d05adfa080c220f7ab20feb739a242c1b14",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-002.png",
+          "sha256": "dc4d9bb13fb5326eccd85cc56d983f798d12222e76e04ee7c772d032968f3d6d",
           "width": 16,
           "height": 24,
           "origin": [
@@ -2859,8 +2859,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-003.png",
-          "sha256": "a6a2460dc09d1982990484925c8f991f8fb8d96e6b00d6d7588fd5c3ea9930e9",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-003.png",
+          "sha256": "5cd94090d876d50084580bf52bca36e560a2c776025fd9d93240ffb803b93409",
           "width": 16,
           "height": 16,
           "origin": [
@@ -2870,8 +2870,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-004.png",
-          "sha256": "04acc6cd4ab542563feda447a8cc60776f4b4bc10559b171e5c092da78f76153",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-004.png",
+          "sha256": "0ceded9522bc94fe098826ec19957da9b13dd4e8441e860a4cda460a89182ed2",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2881,8 +2881,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-005.png",
-          "sha256": "acf8ac141db706791109af48cd7bf3b7e7ebf49651a6d30fa1f6e9b94c4ef26f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-005.png",
+          "sha256": "d23179896df4dedb1fed1d278d28d40a5130466a05799561e2cf864be2e9b8ad",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2892,8 +2892,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-006.png",
-          "sha256": "959dc6e4e68288cbb1a28329ce221ac0af8aa9f1af57f4babc24055eca4577eb",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-006.png",
+          "sha256": "1fe596ece75b4431f3ecf3a28d618bf4239b92fbd9451298ee7a5a2e0cddd912",
           "width": 24,
           "height": 24,
           "origin": [
@@ -2903,8 +2903,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-007.png",
-          "sha256": "b8991b12fb2a6535d1c015edf51dcd8302cac72a9da8686802fb3ddfee0d88ff",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-007.png",
+          "sha256": "292df97e1eefb1428ba87b16ee35331c009425193afb2b0c97f362c114791664",
           "width": 24,
           "height": 16,
           "origin": [
@@ -2914,8 +2914,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-008.png",
-          "sha256": "b931fd5bf4a5e2415956a428825a6b105ef8850a0aa75c3e34949b1975289977",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-008.png",
+          "sha256": "b060d523cb19148e1c2c5aec7df56eb1d15f0836c5106958959c43a9611ffde8",
           "width": 24,
           "height": 8,
           "origin": [
@@ -2925,8 +2925,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-009.png",
+          "sha256": "e87cd50d26d4b8b883dc2b6a9804b891caf5756b5f0a93ad100f250aadb2bf2c",
           "width": 48,
           "height": 48,
           "origin": [
@@ -2936,8 +2936,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-010.png",
-          "sha256": "b623b429ee057624988751f8a1c0cd786bb6c722a726c415f4f0a946716c89ed",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-010.png",
+          "sha256": "1f156f0c637079d3282b90bd9a23bdb9769ef785992e174b350381ade828053e",
           "width": 56,
           "height": 56,
           "origin": [
@@ -2947,8 +2947,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-011.png",
+          "sha256": "6dddcb7ea7365f9ac8444dd89bc2bdc859cbf1e97f741a24123c4c3f38a5d112",
           "width": 64,
           "height": 64,
           "origin": [
@@ -2958,8 +2958,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-012.png",
+          "sha256": "15679f80109b827b643a93d1e58a5911251c75b4cf7388536892028565ddfd0d",
           "width": 72,
           "height": 64,
           "origin": [
@@ -2969,8 +2969,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-013.png",
+          "sha256": "07fc69e825bc1d618932c81cd6317193ecccabeed4feeed3b58a2b9b161448d4",
           "width": 72,
           "height": 56,
           "origin": [
@@ -2980,8 +2980,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-014.png",
-          "sha256": "f5cfe8d292acef2664387bc3594d46609ced11062aae7b2471eae7b1728b824b",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-014.png",
+          "sha256": "d99240228e4da6ac366e7a73acd9bde009e3426ec6d7cbf9f78e7aabb1475da3",
           "width": 56,
           "height": 48,
           "origin": [
@@ -2991,8 +2991,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-015.png",
-          "sha256": "d53fd9962ef4d2b83601559e6a2817dfac6c70739410eeb68e437e57d5013481",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-015.png",
+          "sha256": "8bf52f839a7eba4c62cb132f41d53425bca3f311cdd46f176e47d2c0b177371f",
           "width": 16,
           "height": 16,
           "origin": [
@@ -3002,8 +3002,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-016.png",
+          "sha256": "1d13bac4156814e1d4e40742fd168cf6f4391844943b1f192ffb94d5b89b79f4",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3013,8 +3013,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-017.png",
+          "sha256": "add48b4efdc4fdb7665f4c19294103a83fc8105b112d3ad07a6d36711e7cf247",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3024,8 +3024,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-018.png",
-          "sha256": "982bab86fa92b8a42d64a2864d552ebf0bcaa2eab531c87c95887625faab361d",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-018.png",
+          "sha256": "20ff56367e92217889687fdd4baf4b247ccc493bce0ce5a2bc045ff796c09102",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3035,8 +3035,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-019.png",
-          "sha256": "a0edc480ca868c4706712fafe1a7a5215247a7d625d6c799b38fd760db4604e0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-019.png",
+          "sha256": "e2edcd8c82c36717b4d7f6814a178d01541515e69bc151de0a88e2f2dc018253",
           "width": 16,
           "height": 16,
           "origin": [
@@ -3046,8 +3046,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_bom_flash/cell-020.png",
-          "sha256": "071c516c2981a14a17417733448bf3ad78fbe64c5051a447297facbba0657f12",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_bom_flash/cell-020.png",
+          "sha256": "cfb9735c551fde836fbe4afd88286ef76d24fc2aad56818e7a0594e75ce8db64",
           "width": 16,
           "height": 8,
           "origin": [
@@ -3184,8 +3184,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-000.png",
-          "sha256": "e92b2ab29a9ae73a514c83b27ead810d25da0d6e6a6895d41e843fac6cba19ff",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-000.png",
+          "sha256": "8a827ab4c81f35d565763558883c27a92e513721735b4041c035abd5f296ebcb",
           "width": 32,
           "height": 16,
           "origin": [
@@ -3195,8 +3195,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-001.png",
-          "sha256": "37f996a7abfb673392e3b0bee47fbcf2a62e410dc51e9a3a248b00e7ca4dce01",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-001.png",
+          "sha256": "b82ca50b01d97da6ee41719749623144d27bccd261a2740881bcbb347409f30f",
           "width": 32,
           "height": 16,
           "origin": [
@@ -3206,8 +3206,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-002.png",
-          "sha256": "011cabd21e1033c843f2393ea937bd53851c9108dc65a94adcd300a775ea90f6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-002.png",
+          "sha256": "2ddd3217a99370e4d07526b167caea4cc10b2742b9bb1e6b82524649370e4d95",
           "width": 32,
           "height": 16,
           "origin": [
@@ -3217,8 +3217,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-003.png",
-          "sha256": "5905ce3ff14f98344c0b65411d7cdb2915db609b338d3698339700872e1bf78c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-003.png",
+          "sha256": "109a06c2b03d03246d52c5cfe54267dcfa471973b2c61f96f4c48125ae3ba241",
           "width": 16,
           "height": 24,
           "origin": [
@@ -3228,8 +3228,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-004.png",
-          "sha256": "08660307db3ac8e30dce9c9a16f853d20ad30d693d88814e8e602b301ff29bf6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-004.png",
+          "sha256": "60bbd35f8f21a4fb4a6a2bfaabf5f9ee41c5dd21c5e18261ae7ce74b1e92813f",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3239,8 +3239,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-005.png",
-          "sha256": "62da2296a0f3ac5af3eca6e6d0bf5a0fcf73326fb78d4e99d448523b5e82c767",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-005.png",
+          "sha256": "eae35a9b4c1ae92bbcc10d6e1f43eec9c45a31d19c385c195be3a4bb475558cf",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3250,8 +3250,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-006.png",
-          "sha256": "aebcdacbdcd3928065cf62e163c2491df4b7c4528c937e7bd89fc2b038e6e738",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-006.png",
+          "sha256": "5bf655aafa781203c034844a25ff0ff23ead9e5f756ec83e69febd95c0f889c1",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3261,8 +3261,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-007.png",
-          "sha256": "2a7d70269c87378af5d87a93923b22b3ff05a62a43f7bc77d351c06457a0a4e6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-007.png",
+          "sha256": "28572c1ae896ce24f44079c2a11656bdcc38812a01571dcddd04bb21090f1e3a",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3272,8 +3272,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-008.png",
-          "sha256": "8ac109ac96a7410289db2d7437ca6bd553427594713c8348e2f3ebda4782af1a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-008.png",
+          "sha256": "e6b6825f05551a12d823ffb7e326ee7766d416cb01cc764d9e5a9fd0fb1eab72",
           "width": 32,
           "height": 16,
           "origin": [
@@ -3283,8 +3283,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-009.png",
+          "sha256": "96b48121807f8de77c943253d9a9761ddf49fe95d87fde4602a6d9c8255f7944",
           "width": 48,
           "height": 48,
           "origin": [
@@ -3294,8 +3294,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-010.png",
-          "sha256": "a56a05b5c28af4806667587da42d254102e518fc6636a605b587bd17f74e2554",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-010.png",
+          "sha256": "014cf1e69e7bbe81706867ffbadaa8beb420e494a128615bf35c5b3b0c54b17a",
           "width": 56,
           "height": 56,
           "origin": [
@@ -3305,8 +3305,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-011.png",
+          "sha256": "accecf78925b2e6ae55073a26028ea6cc83f267428a93b074500d9f456c2353b",
           "width": 64,
           "height": 64,
           "origin": [
@@ -3316,8 +3316,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-012.png",
+          "sha256": "6f547972a62c2c8c990b3bbecb2d264e3dc8c387b2e4bbfa1bffcb63a0ec4cd4",
           "width": 72,
           "height": 64,
           "origin": [
@@ -3327,8 +3327,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-013.png",
+          "sha256": "8f7a0901e992632e08bca30b7acac58aa739a8fd9871894845d55ccce0dc83bb",
           "width": 72,
           "height": 56,
           "origin": [
@@ -3338,8 +3338,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-014.png",
-          "sha256": "666fc037637654a1ee4cf346c2bfb149f2774641dfd7e02aa7368e8897bd3a16",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-014.png",
+          "sha256": "f65d2af9bf2144b4c43af596d9f5b1ebb3c849fbf225cee689fb821cc90019d7",
           "width": 64,
           "height": 48,
           "origin": [
@@ -3349,8 +3349,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-015.png",
-          "sha256": "6b97a58b484b65bfa6a11f89dd772086091f2394b031b490890687d723cec83a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-015.png",
+          "sha256": "ee3c396ee6b554430fd292e8ec7c0fadf4079af734ff6ab8df19a9571fc780cd",
           "width": 24,
           "height": 16,
           "origin": [
@@ -3360,8 +3360,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-016.png",
+          "sha256": "f31b5e1344bee5497771de0b4241dc9be16a8001fa7604f72c39e714b1ea61ff",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3371,8 +3371,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-017.png",
+          "sha256": "ffd5e12189babbfb839d91c07ac86560c80904c6c6e7592a3d9362cdccea5a59",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3382,8 +3382,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-018.png",
-          "sha256": "83e606ba0cc56de6cb69d0a8174d88ee79b7f7d3dca7e79515fe5ac873d43a76",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-018.png",
+          "sha256": "509d87f8cc03b055df1ad744decf980f9208876816594ab225f13d8a0a5b0a1f",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3393,8 +3393,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-019.png",
-          "sha256": "eb6fe5bbdd9ba34f984b8797981a1829ce2978b05900af7dc54017b329dda4e5",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-019.png",
+          "sha256": "ddb6fca3616f8f67694d1190248178331a14f02218ff72a37b8e3166b07bdcaa",
           "width": 24,
           "height": 16,
           "origin": [
@@ -3404,8 +3404,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_smallmine/cell-020.png",
-          "sha256": "a18a376602502d1295e45c1b3c0adc5fc08556c7b56673bdc7497a0dbb4b0d68",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_smallmine/cell-020.png",
+          "sha256": "b176cd061a67308d71d1109ea54d37c90d43dd72a48bd7892f1bf7f11b6f7fa5",
           "width": 16,
           "height": 16,
           "origin": [
@@ -3542,8 +3542,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-000.png",
-          "sha256": "5d9ea084aa2e016103e9046a6401fea55d3b09ec2fdf1a75f381bcf582756af0",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-000.png",
+          "sha256": "d4651e24156c7791d6d271b9e36e6611131eed0c6371116c6f28f0dcc71d4f15",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3553,8 +3553,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-001.png",
-          "sha256": "56b9a1f6dac6ea7ee846fa7101dd296779328de777fccb988f8b63398d6517c4",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-001.png",
+          "sha256": "6499758e3fce9c12606d66466fdd89577cdb0e6d8592b56c820b9dbb69b942e8",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3564,8 +3564,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-002.png",
-          "sha256": "c946837909897fe2f3baa36f49dae892b5cf8bb7f61f59088f97697680bcf1a7",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-002.png",
+          "sha256": "1fd589645c4937e5115443763f36a59651288281ab788f00b007a6e16bdf05cc",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3575,8 +3575,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-003.png",
-          "sha256": "5905ce3ff14f98344c0b65411d7cdb2915db609b338d3698339700872e1bf78c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-003.png",
+          "sha256": "7cfd3ef7f4f7999d5e174f93d133a03cac1c5ad9166bad833e4a7438ba71e17d",
           "width": 16,
           "height": 24,
           "origin": [
@@ -3586,8 +3586,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-004.png",
-          "sha256": "08660307db3ac8e30dce9c9a16f853d20ad30d693d88814e8e602b301ff29bf6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-004.png",
+          "sha256": "ce294c245d7530b53620744c42470a75c680287cc5a73b7b8b85cbc990fa0ce4",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3597,8 +3597,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-005.png",
-          "sha256": "62da2296a0f3ac5af3eca6e6d0bf5a0fcf73326fb78d4e99d448523b5e82c767",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-005.png",
+          "sha256": "cc48f0945fb00f0b36eb8b45ca5cb545e5337782bc8bcc77379b62de1602e676",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3608,8 +3608,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-006.png",
-          "sha256": "aebcdacbdcd3928065cf62e163c2491df4b7c4528c937e7bd89fc2b038e6e738",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-006.png",
+          "sha256": "3cefcdc422e8627eee7187eafa2eb86cec3f2e80fc85b938d097a47dfdd54769",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3619,8 +3619,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-007.png",
-          "sha256": "2a7d70269c87378af5d87a93923b22b3ff05a62a43f7bc77d351c06457a0a4e6",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-007.png",
+          "sha256": "64510e1455fb04612a3b43749e367410a407b5c0c2dd77b1167fa2c4cc3dbd02",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3630,8 +3630,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-008.png",
-          "sha256": "8ac109ac96a7410289db2d7437ca6bd553427594713c8348e2f3ebda4782af1a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-008.png",
+          "sha256": "45ccb7909eb2a26008fa08609de481919c00829a12dfbf597ebbd3c850d7edec",
           "width": 32,
           "height": 16,
           "origin": [
@@ -3641,8 +3641,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-009.png",
-          "sha256": "532c66ececc29c4e7687eae59064c3001456393c95e603486e5a565bb6950030",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-009.png",
+          "sha256": "f364229f7e89c405f90989f435173b94b3d27b323a4b9d055ed6a0a0f55c1eff",
           "width": 48,
           "height": 48,
           "origin": [
@@ -3652,8 +3652,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-010.png",
-          "sha256": "a56a05b5c28af4806667587da42d254102e518fc6636a605b587bd17f74e2554",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-010.png",
+          "sha256": "c38be1431bb88d59180086fb3bfdb82b857206d90cc6e26df530ddc0f83a2caf",
           "width": 56,
           "height": 56,
           "origin": [
@@ -3663,8 +3663,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-011.png",
-          "sha256": "bca654ef5b3451669bcaf772f46ca314fe9d546182f745a6044b66165a76f96f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-011.png",
+          "sha256": "468e88adb1b49f2ed74f2a3e2af180cc114de46f5510617b61082444cc17d2d0",
           "width": 64,
           "height": 64,
           "origin": [
@@ -3674,8 +3674,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-012.png",
-          "sha256": "91650aead39de4bbe92eba29309aada4f93dc35e8b7a2d959d16c5b98ecb7183",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-012.png",
+          "sha256": "2714ae8cda5bbd98a4b159efccc6a5201cf1803491c2cd46aff87a3ffdf515b9",
           "width": 72,
           "height": 64,
           "origin": [
@@ -3685,8 +3685,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-013.png",
-          "sha256": "197716e0fa9b8e5d65b24c1532ddac0ae1588c82972c430fea7fe38f9bc4989c",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-013.png",
+          "sha256": "501efc11c24d42f09c07e5d9e111992af3c894f04b0bc628442ec97504a2a892",
           "width": 72,
           "height": 56,
           "origin": [
@@ -3696,8 +3696,8 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-014.png",
-          "sha256": "666fc037637654a1ee4cf346c2bfb149f2774641dfd7e02aa7368e8897bd3a16",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-014.png",
+          "sha256": "31aba9300c9d855ee6b7b44a337c9c0b4273aabf5bebaaaf0eab85dbfb2fa606",
           "width": 64,
           "height": 48,
           "origin": [
@@ -3707,8 +3707,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-015.png",
-          "sha256": "6b97a58b484b65bfa6a11f89dd772086091f2394b031b490890687d723cec83a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-015.png",
+          "sha256": "850d8e09c8e7d2f2fe9933a04034c7a6522f23a0a87d8fbc961864682654833b",
           "width": 24,
           "height": 16,
           "origin": [
@@ -3718,8 +3718,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-016.png",
-          "sha256": "35342da735f7321ba3c21572346b74b1234ab8d50bde439f491fd47a828d8d6f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-016.png",
+          "sha256": "56b35c960b12a99cc21cd62b5ba28c0c3efa36013ed335b481916a612c8228ec",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3729,8 +3729,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-017.png",
-          "sha256": "b06779d49c69cc4a9ca81e137b276048b1e0a9fdc30310389ac71e52f08ccf6e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-017.png",
+          "sha256": "11b0114fd438ed1f2bfb169a1a1bffcadbc6572592a096ead74010095569bab7",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3740,8 +3740,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-018.png",
-          "sha256": "83e606ba0cc56de6cb69d0a8174d88ee79b7f7d3dca7e79515fe5ac873d43a76",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-018.png",
+          "sha256": "a50accf48ba7d92318738ef1d1958fbc2dee7cf8cd95e64581fcc35ff94a736e",
           "width": 24,
           "height": 24,
           "origin": [
@@ -3751,8 +3751,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-019.png",
-          "sha256": "eb6fe5bbdd9ba34f984b8797981a1829ce2978b05900af7dc54017b329dda4e5",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-019.png",
+          "sha256": "97c3517f79cbf8a86cd57b73b2644c2c5452cc0ec21784392cd77186db3da6f1",
           "width": 24,
           "height": 16,
           "origin": [
@@ -3762,8 +3762,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_hugemine/cell-020.png",
-          "sha256": "a18a376602502d1295e45c1b3c0adc5fc08556c7b56673bdc7497a0dbb4b0d68",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_hugemine/cell-020.png",
+          "sha256": "4073286cb20db54fed632e532281fc2a76dadedf655fe97f9757780893bd0954",
           "width": 16,
           "height": 16,
           "origin": [
@@ -3900,8 +3900,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-000.png",
-          "sha256": "a09a658cdd53f6f619300d5b30d49eb1c6ecde9e352a6ddf5d492dbe5a1b76e8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-000.png",
+          "sha256": "c77f0d04b2b0afe4a7073b54372d81442a9f814d573bdb9714445ceb4e3ab8d3",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3911,8 +3911,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-001.png",
-          "sha256": "a09a658cdd53f6f619300d5b30d49eb1c6ecde9e352a6ddf5d492dbe5a1b76e8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-001.png",
+          "sha256": "953be26ff1cf2efb2cab322771035ad3182b5d6e0bd44c800da56c938315c39f",
           "width": 32,
           "height": 24,
           "origin": [
@@ -3922,8 +3922,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-002.png",
-          "sha256": "650c40524486b1e03428be4c242f04fbf3fddd5fc237301e67e1d8127304dc32",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-002.png",
+          "sha256": "8d4e3e148695065e20757f95fbdac73185b73e23fa7baa542ddc1669eb9150a0",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3933,8 +3933,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-003.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-003.png",
+          "sha256": "56c21733946c046cac8eb1cfed0102f71be3060b4579199db60c141eadaea1b1",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3944,8 +3944,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-004.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-004.png",
+          "sha256": "9709bee0f171d9e2ee0e10bcb48bfb3409b07ae0cb82007e93376402bfc997b1",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3955,8 +3955,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-005.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-005.png",
+          "sha256": "024fd72782ca94507684afe5141c10cd85f45819f6e520101bd82d1ea97df315",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3966,8 +3966,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-006.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-006.png",
+          "sha256": "afcea0007eba73fab39ffb94e9114bfce754fae3d7c456431a27002b40336b0c",
           "width": 32,
           "height": 32,
           "origin": [
@@ -3977,7 +3977,7 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-007.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-007.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -3988,8 +3988,8 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-008.png",
-          "sha256": "29c1ef8e83efdb065701987ae02a036f8f8a23a4e4feef0dd43d0708b0ba9940",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-008.png",
+          "sha256": "a8b3ef0c320e5ab28fc963f046ee4315dd53b521f9229abf1a1673fa44ea0c97",
           "width": 48,
           "height": 48,
           "origin": [
@@ -3999,8 +3999,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-009.png",
-          "sha256": "ec48eb4bb331ef8c52d51e47028ff8cb6ea70926ef4c531a4f98b0375fbe1e13",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-009.png",
+          "sha256": "f075661b0241e75ee50d13fe777f2d9acf6c451cb43268b087c1c5b2d7eb5836",
           "width": 48,
           "height": 48,
           "origin": [
@@ -4010,8 +4010,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-010.png",
-          "sha256": "d41c5a81028258418bf4b2402dad459136f22898ebd53a22f45522427e98421a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-010.png",
+          "sha256": "b5f35510a0dff060f7e154daec4cff33b330e788c07da337ee63b2f07de61b4e",
           "width": 48,
           "height": 48,
           "origin": [
@@ -4021,8 +4021,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-011.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-011.png",
+          "sha256": "18841454bc1b354fc67b8722cf178abcd70ad136d499865904f9deb4371bcf8c",
           "width": 32,
           "height": 32,
           "origin": [
@@ -4032,8 +4032,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digicach/cell-012.png",
-          "sha256": "e95caec8f9371ca2c68a1937c9931c3736bf383656c7225531adf584d35aeab8",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digicach/cell-012.png",
+          "sha256": "a3460eda6a735c62727f951dbac7b934b96c780f6c5944c7822001fe9dc013e0",
           "width": 32,
           "height": 32,
           "origin": [
@@ -4154,8 +4154,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-000.png",
-          "sha256": "f7f8ccf4b6a55af9d74c0f48772708d6ac10233cbd4998bce7af8a11d9eda982",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-000.png",
+          "sha256": "0130a3b6d8c940ea2da2176c4d0b86e445d8c156fdeea56027660702c66bd45e",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4165,8 +4165,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-001.png",
-          "sha256": "f7f8ccf4b6a55af9d74c0f48772708d6ac10233cbd4998bce7af8a11d9eda982",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-001.png",
+          "sha256": "58d9bf350b530d8db6e0c22a191d6693020f4e1b113d3a1e64b87ab9cae39ef5",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4176,8 +4176,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-002.png",
-          "sha256": "2c811449ced701e60a7bf524ad92879ee9690a01284a97d8e21accb533e58374",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-002.png",
+          "sha256": "d260cf7d0d73395f691d8d4ae78dea9f490fd21c3b1d4d8d8e8d307284d06ce2",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4187,8 +4187,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-003.png",
-          "sha256": "f3a10a977b8fec8f10bf81fa8a8652496ad165002fe73ee01862e9bb59ec3128",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-003.png",
+          "sha256": "4af83a421802147195586dab0fa21a76b94ea3aca557a87bedcd98b429164fa5",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4198,8 +4198,8 @@
         },
         {
           "cell": 4,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-004.png",
-          "sha256": "edaa52705bceb92d02254b56e658eeb8b0c5e7ddc1462d54a6ad541fc2855f9f",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-004.png",
+          "sha256": "3f67345e41efb6093f9946b27ae51b2f5fc09f771213a948eae58fed0bd884cf",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4209,8 +4209,8 @@
         },
         {
           "cell": 5,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-005.png",
-          "sha256": "21e36f0b4e2120693810e3c6f23b2cfb6ba07703e5d1d42507c76a827288a5cc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-005.png",
+          "sha256": "a5117732d21549c0e9a6a3340f7f779272eceadc6ba45018267e146433932292",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4220,8 +4220,8 @@
         },
         {
           "cell": 6,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-006.png",
-          "sha256": "21e36f0b4e2120693810e3c6f23b2cfb6ba07703e5d1d42507c76a827288a5cc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-006.png",
+          "sha256": "8fb3bd1b8343dab16c5f13daf9d5bdfe0ff254d1af8e882cc8dab5e94acf47f0",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4231,8 +4231,8 @@
         },
         {
           "cell": 7,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-007.png",
-          "sha256": "21e36f0b4e2120693810e3c6f23b2cfb6ba07703e5d1d42507c76a827288a5cc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-007.png",
+          "sha256": "fddc3e61aaf82d68d131cbcb35b97ffd1aea76482e6f241459e83cddf58db971",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4242,7 +4242,7 @@
         },
         {
           "cell": 8,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-008.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-008.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -4253,8 +4253,8 @@
         },
         {
           "cell": 9,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-009.png",
-          "sha256": "a71adc40e116d5c1a14b12d0b2aebbf03ac2300f91a66d83e1726ca718ccff35",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-009.png",
+          "sha256": "27fbc8b534ac6f6fed9156854ec754a52b1b91a007ea50f83876e31c423a466e",
           "width": 32,
           "height": 24,
           "origin": [
@@ -4264,8 +4264,8 @@
         },
         {
           "cell": 10,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-010.png",
-          "sha256": "5d338bd8e8cd5086aadda254f1b43ef3d35516c099478f0019460e53a0affe38",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-010.png",
+          "sha256": "74de1c3020df31018380a2b901e7e5a3db66bfbaf28557ca002325fd90ecbdba",
           "width": 64,
           "height": 56,
           "origin": [
@@ -4275,8 +4275,8 @@
         },
         {
           "cell": 11,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-011.png",
-          "sha256": "20749d672e3cf2a2d7d9af552527df75bdef50d7a309e07c62a157b2c7607f8e",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-011.png",
+          "sha256": "b13ec6c8ffdbd0532eda60f17968e11f9f77642d2d619332cbbe1b549d152932",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4286,8 +4286,8 @@
         },
         {
           "cell": 12,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-012.png",
-          "sha256": "f328a8e38ad84743a3869f1d1275e441c43eb5d32a27b07336908adb7d937a76",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-012.png",
+          "sha256": "a07aa61a0d5c2369f5679858aeb6dc82973e670fb24f72f5b2603e6cff813f52",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4297,8 +4297,8 @@
         },
         {
           "cell": 13,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-013.png",
-          "sha256": "f328a8e38ad84743a3869f1d1275e441c43eb5d32a27b07336908adb7d937a76",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-013.png",
+          "sha256": "4da2ce1f917d4f535bbe40299d6c758f3381f39b25292775712673c1650c18ff",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4308,7 +4308,7 @@
         },
         {
           "cell": 14,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-014.png",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-014.png",
           "sha256": "e0f89dc98bc3cd5e36fe43afbf3d9ce142f69be881931e0a9733700e0df30628",
           "width": 8,
           "height": 8,
@@ -4319,8 +4319,8 @@
         },
         {
           "cell": 15,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-015.png",
-          "sha256": "8693703cb64423f6488a9ca1f1f9ee8a78ec3eabdcaaa2329c60fc8633e03149",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-015.png",
+          "sha256": "408fe2e42271c8d85bef6b1472122ad68ca4966c25a8c7e9919b437aaadf579e",
           "width": 32,
           "height": 16,
           "origin": [
@@ -4330,8 +4330,8 @@
         },
         {
           "cell": 16,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-016.png",
-          "sha256": "904e92a030fc68c4c3910ea894fb85a8576c583b1d7877bc7d38735fb322c1cd",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-016.png",
+          "sha256": "dab99bc4b88fee3c5492ade4583de595e0f710c1c6cf560528fe951dbd59390a",
           "width": 64,
           "height": 40,
           "origin": [
@@ -4341,8 +4341,8 @@
         },
         {
           "cell": 17,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-017.png",
-          "sha256": "b162661647dec2ecfdfd5c630312ebd808904b2fddb95e700515fbffbc583c8a",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-017.png",
+          "sha256": "edf2a4686fe0b1e1ae939813ebdae60830c99cc40888df4c12666d3bba744fba",
           "width": 64,
           "height": 56,
           "origin": [
@@ -4352,8 +4352,8 @@
         },
         {
           "cell": 18,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-018.png",
-          "sha256": "17652db76f264c2ee0c796feac10d086f5bcec2721ba0426a7eeb90ff4656f06",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-018.png",
+          "sha256": "eec3b7a44e41376dd9cae05a3b5babfef3ef8a7f260db488cdbcb16599dc031b",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4363,8 +4363,8 @@
         },
         {
           "cell": 19,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-019.png",
-          "sha256": "a44533f42ec7e9ce004c5a3ba6b80150da54ae01b52707499c047b0b9a5cf675",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-019.png",
+          "sha256": "8d333a429dfe547b9121eeef58a959c48f4eddcaaacc9ba32e74667ab87af36c",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4374,8 +4374,8 @@
         },
         {
           "cell": 20,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-020.png",
-          "sha256": "21e36f0b4e2120693810e3c6f23b2cfb6ba07703e5d1d42507c76a827288a5cc",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-020.png",
+          "sha256": "a5117732d21549c0e9a6a3340f7f779272eceadc6ba45018267e146433932292",
           "width": 56,
           "height": 32,
           "origin": [
@@ -4385,8 +4385,8 @@
         },
         {
           "cell": 21,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-021.png",
-          "sha256": "f328a8e38ad84743a3869f1d1275e441c43eb5d32a27b07336908adb7d937a76",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-021.png",
+          "sha256": "24e0162e994e5467fd44fa32312a0e1c8dfaecf128c17ca1457c051790f92f4d",
           "width": 64,
           "height": 72,
           "origin": [
@@ -4396,8 +4396,8 @@
         },
         {
           "cell": 22,
-          "src": "assets/production/internal-faithful-baseline/hunt-feedback-v1/e002_hunt_digiprison/cell-022.png",
-          "sha256": "5d10a5536d25d4ad6733714d8720b6bb97c20b345a04b7f8ab3c885883dd1ce3",
+          "src": "assets/production/hunt-feedback-original-20261209/e002_hunt_digiprison/cell-022.png",
+          "sha256": "1f5e2060d3a2afe858461923b456df66774e1321aeda9ffef9b07e1c87f70c91",
           "width": 64,
           "height": 32,
           "origin": [
