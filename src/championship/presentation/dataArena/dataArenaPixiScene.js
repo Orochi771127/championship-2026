@@ -3166,10 +3166,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           for (let i = 0; i < 3; i++) ring(event.x, event.y, event.radius * (0.6 + i * 0.25), state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xc8f4ff : event.effect === "SLOW" ? 0x5fd8c8 : 0xff8a3c, 0.4 + i * 0.12);
           burst(event.x, event.y - 20, { count: 24, speed: 380, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : 0xffb070, texture: textures.shard, scale: 1.8, gravity: 200, life: 0.7 }); camera.addTrauma(0.5);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y - 20, relayLook(event.moveId, event.team)); break;
+        case "SALVO_LAUNCH":
+          elementFx?.radialSalvo(event);
+          break;
         case "ZONE_PLACED":
           elementFx?.fairyEvent?.("placed",event);
           break;
         case "ZONE_BURST":
+          if (event.moveId === "pb-325" || event.moveId === "pb-326") break;
           if (event.moveId === 'pb-295' && purePixelFx && elementFx.area({x:event.x,y:event.y,radius:event.radius,moveId:event.moveId})) break;
           if (purePixelFx && elementFx.darkEvent?.("burst",event)) break;
           if (event.moveId === "pb-060") elementFx?.dragonEvent?.("burst",event);

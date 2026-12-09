@@ -1890,6 +1890,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
+    radialSalvo(event) {
+      scriptFor(event.moveId)?.salvo?.(event);
+    },
+
     meteorDrop({ x, y, moveId = "flameRing", radius = 118 }) {
       if ((moveId === 'pb-084' || moveId === 'pb-158' || moveId === 'pb-238') && scriptFor(moveId)?.meteorDrop?.({ x, y, radius })) {
         stats.releases++;
@@ -2321,7 +2325,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Scope the brush at the arena event boundary. Offspring remember their source even when two moves overlap.
   for (const key of ["cast", "telegraph", "release", "beamStream", "projectile", "hit", "area", "ult",
     "surfWave", "vortex", "groundSpike", "burrowMound", "craterShockwave", "meteorDrop", "psychicCage",
-    "scorchTrench", "coneStorm", "paralysisTwitch"]) {
+    "scorchTrench", "coneStorm", "radialSalvo", "paralysisTwitch"]) {
     const original = api[key];
     api[key] = function (...args) {
       const id = key === "paralysisTwitch" ? args[2] : args[0]?.moveId;

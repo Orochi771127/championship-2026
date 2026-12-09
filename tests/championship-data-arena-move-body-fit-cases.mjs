@@ -48,7 +48,21 @@ test('3v3 offers only PB moves, each with its own plain name', () => {
     for (const id of [...pool, ...kit.moves, kit.ultimate]) assert.ok(isPb324MoveId(id), `${pid} offers non-PB move ${id}`);
   }
   const names = Object.values(PB324_MOVE_ZH);
-  assert.equal(names.length, 324);
+  assert.equal(names.length, 326);
   assert.equal(new Set(names).size, names.length, 'every move name is unique');
   for (const name of names) assert.ok(name.length >= 2 && name.length <= 5 && !/[・·]/.test(name), `${name} is short and unnumbered`);
+});
+
+
+test('ice and fire salvos can be equipped by their element without replacing existing defaults', () => {
+  for (const [id, pilot, element] of [['pb-325','frost-drake','ICE'], ['pb-326','ember-lizard','FIRE']]) {
+    assert.equal(pb324Move(id).element, element);
+    assert.ok(RELAY_LOADOUTS[pilot].includes(id));
+    assert.equal(relayKit(pilot, [id]).moves[0], id);
+    for (const row of rosterFile.entries) {
+      const kit = pb324PartnerKit(row.speciesIndex, row.element);
+      assert.equal(kit.pool.includes(id), kit.element === element);
+      assert.ok(!kit.moves.includes(id) && kit.ultimate !== id);
+    }
+  }
 });

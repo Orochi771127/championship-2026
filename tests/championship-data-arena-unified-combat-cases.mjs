@@ -1728,12 +1728,12 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const { RELAY_ROSTER } = await import("../src/championship/modes/dataArena/dataArenaRelayRoster.js");
 
   // 1) Exact 324 moves across 10 Canonical Elements (金木水火土日月雷冰風) with 324 unique ZH & EN names
-  assert.equal(PB324_MOVES.length, 324, "exact 324 PB-Rank-modeled original moves exist");
+  assert.equal(PB324_MOVES.length, 326, "324 original entries plus two arena salvos");
   assert.deepEqual([...PB324_ELEMENTS], ["METAL", "WOOD", "EARTH", "WATER", "FIRE", "SUN", "ICE", "WIND", "THUNDER", "MOON"], "exact 10 canonical elements");
   const zhSet = new Set(PB324_MOVES.map((m) => m.nameZh));
   const enSet = new Set(PB324_MOVES.map((m) => m.nameEn));
-  assert.equal(zhSet.size, 324, "all 324 ZH names are unique");
-  assert.equal(enSet.size, 324, "all 324 EN names are unique");
+  assert.equal(zhSet.size, 326, "all 326 ZH names are unique");
+  assert.equal(enSet.size, 326, "all 326 EN names are unique");
   let sumEl = 0;
   for (const el of PB324_ELEMENTS) {
     const bucket = PB324_BY_ELEMENT[el];
@@ -1743,7 +1743,7 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
     assert.ok(PB324_ELEMENT_META[el]?.zh && PB324_ELEMENT_META[el]?.en, `${el} metadata complete`);
     sumEl += bucket.all.length;
   }
-  assert.equal(sumEl, 324, "10 elements partition all 324 moves with zero leaks");
+  assert.equal(sumEl, 326, "10 elements partition all 326 moves with zero leaks");
 
   // 2) Every partner in RELAY_ROSTER + 3 pilots: its own original moves first (Owner 2026-11-26,
   //    ORIGINAL_MOVES_ARENA_20261126), every other choice from its own element's PB-324 pool.
@@ -1809,7 +1809,7 @@ test("phase 19 / Combat Wave 8.1: 324/324 1:1 PB-Rank parity, single-owner 1-mov
   const { PB324_MOVES, isPb324MoveId } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
 
   // 1) Exact 1:1 PB-Rank metadata parity across all 324 moves
-  assert.equal(PB324_MOVES.length, 324);
+  assert.equal(PB324_MOVES.length, 326);
   const impactMoves = PB324_MOVES.filter((m) => m.hitFeel.impact);
   const streamMoves = PB324_MOVES.filter((m) => m.hitFeel.stream);
   assert.equal(impactMoves.length, 10, "exact 10 signature impact-frame moves match PB Ranked 1:1");

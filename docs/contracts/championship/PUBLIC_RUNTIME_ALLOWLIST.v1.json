@@ -131705,6 +131705,45 @@
       "sha256": "ce95e566152c274493e9ba2dc037bbbc52a5d9125c59b1eb3026014e58b05ec2"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
+      "sha256": "d45daf4bd65c2d83c752c13a10fcebb88c8cac395091acd864f84ef65053f86f",
+      "jsonFields": [
+        "blast-smoke",
+        "clips",
+        "embers",
+        "exhaust-puff",
+        "fireball",
+        "frames",
+        "impact-flash",
+        "missile-direction",
+        "muzzle-flash",
+        "scorch"
+      ]
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/fire-salvo.png",
+      "sha256": "b22ed312cf9830fc61cff24da16018f52087855ddd24a2d5d4b9b0e0e64a1ee6"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
+      "sha256": "dba8150f3bb2d8b4eb8e3dfd6304025a4ff1948a2bd57e6d6749d80e3797b9bf",
+      "jsonFields": [
+        "clips",
+        "exhaust-puff",
+        "frames",
+        "frost-crack",
+        "ice-impact",
+        "ice-pillar",
+        "ice-shards",
+        "missile-direction",
+        "muzzle-flash"
+      ]
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.png",
+      "sha256": "a92e308ff9b317ab2207b49b97b10ad79f77d8120723d226b7d114600ad2e2e8"
+    },
+    {
       "path": "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
       "sha256": "86a0dab8f48cd0d501d5cd28b7a329fd82e978feb3622d84e42bc837e51e2601"
     },
@@ -139826,6 +139865,14 @@
     {
       "path": "assets/production/ui/cyber-gacha-r1/synth_furnace.webp",
       "sha256": "637a91bfb59df00cf78dd5092101aee69196a42aeceffbc1b93744d0bddca737"
+    },
+    {
+      "path": "assets/production/ui/move-icons-pb-r1/move_pb325_64.webp",
+      "sha256": "bd7ddba1c1fe15243089e9de746da4666a944a357c898942f766568e92ae409c"
+    },
+    {
+      "path": "assets/production/ui/move-icons-pb-r1/move_pb326_64.webp",
+      "sha256": "4f1989b5d4a2aed387b173a5b468e0403d682026dd23c3c04917ecfa33bb8fbd"
     },
     {
       "path": "assets/production/ui/move-icons-r1/move_1_64.webp",
@@ -158989,7 +159036,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "5c29a8cb138ffdfa8d736f0794a0751e04d7eccc70e59c1dcd90eed881306420"
+      "sha256": "53515f9470af0316160a6518c42a6754be7d299e1027ca0e3a31a571b9ecb072"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -159033,7 +159080,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "09cd92bedb9bd121f2e9d87f67f589d11ee7c264dc737efae139bb0ca9355664"
+      "sha256": "4194002821c9438a297fc133e3bb0863d057c9af67188c3971015db8d355a6f3"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159277,15 +159324,15 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-      "sha256": "ecfe89cbae9617d062d285dae8b4c8ecba4e7c0601a727929d5fa2fb8ffc15b1"
+      "sha256": "73dce26b27a3933f7fb550558175b5a36535c77d8951d71d727fc10124f7a0f4"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "03505b74fce0b6c305a60dccc725e851621827c45bfe43df113b1dd1fa52aba2"
+      "sha256": "3f426d1a1ecb155eaef4fa1b99039734ac8873dc8962c2a13c15b47e03c7d993"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "646d5a4c98a6dde6b63ba24f32124b21028677e4652efad8d2b9631b59278a48"
+      "sha256": "ff2dce3cc2162f713e9b747cb3b6f895c1fa98d70a35c5383a8e18aef3634485"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -160305,7 +160352,7 @@
     },
     {
       "path": "src/championship/text/dataArenaPb324Text.js",
-      "sha256": "afea86f56e28595f7296389d1b7d4c03306adeb87842d33a729468ca5406f000"
+      "sha256": "522d05eeddd12fa229307739a88200b6bb2f81dc7f75ea5714df570a8dbfe7f4"
     },
     {
       "path": "src/championship/text/dataArenaText.js",
@@ -165382,7 +165429,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-      "sha256": "e90bc6ef4c856bde14aea5d69d80a25a82fa72b21ed98a1d3a09f835e4fdbe59"
+      "sha256": "88ea8f7c175822097ef4d50b1e7e7bc721bf9557da29128a12653ea559872c1b"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",

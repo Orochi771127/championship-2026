@@ -1855,6 +1855,61 @@ export function createPbTemplateEngine(api, px) {
     }
   }
   let sunlightGeneration = 0;
+  function salvoPerformance(pack) {
+    const ice = pack === 'ice-salvo';
+    return {
+      cast() {}, release() {}, hit() {}, area() { return true; },
+      salvo({ x, y, salvo }) {
+        const duration = Math.max(...salvo.map(shot => shot.launch + shot.flight)) + 1.78;
+        live(duration, (h, progress, dt, g) => {
+          const clock = progress * duration;
+          for (const shot of salvo) {
+            const age = clock - shot.launch;
+            if (age < 0) continue;
+            const muzzleX = x + Math.cos(shot.bearing) * 13;
+            const muzzleY = y - 35 + Math.sin(shot.bearing) * 7;
+            const rise = 62 + shot.flight * 40;
+            const path = u => [muzzleX + (shot.x - muzzleX) * u,
+              muzzleY + (shot.y - muzzleY) * u - 4 * rise * u * (1 - u)];
+            const part = (clip, phase, px, py, scale, layer = 'top') => {
+              g.part?.(pack, clip, phase, px, py, {scale,layer});
+            };
+            if (age < 0.12) part('muzzle-flash', age / 0.12, muzzleX, muzzleY, 0.62);
+            if (age < shot.flight) {
+              const u = age / shot.flight;
+              for (const gap of [0.20,0.11,0.055]) {
+                if (u < gap) continue;
+                const [tx,ty] = path(u-gap);
+                part('exhaust-puff', 0.25+gap*2.5, tx,ty,0.52+gap);
+              }
+              const [px,py] = path(u);
+              const angle = Math.atan2(shot.y-muzzleY-4*rise*(1-2*u),shot.x-muzzleX);
+              const frame = (Math.round(angle * 32 / TAU) + 32) % 32;
+              part('missile-direction', (frame+0.5)/32, px,py,0.95);
+              continue;
+            }
+            const since = age - shot.flight;
+            const stamp = (clip, start, life, scale, layer) => {
+              if (since >= start && since < start + life)
+                part(clip,(since-start)/life,shot.x,shot.y,scale,layer);
+            };
+            if (ice) {
+              stamp('frost-crack',0,1.42,0.93,'under');
+              stamp('ice-impact',0,0.31,0.87);
+              stamp('ice-pillar',0.09,1.36,0.96);
+              stamp('ice-shards',0.12,0.49,0.80);
+            } else {
+              stamp('scorch',0,1.78,0.92,'under');
+              stamp('blast-smoke',0.16,0.89,0.91);
+              stamp('impact-flash',0,0.24,0.90);
+              stamp('fireball',0,0.53,0.94);
+              stamp('embers',0.06,0.68,0.85);
+            }
+          }
+        });
+      }
+    };
+  }
   const firePerformances = {
     sacredFire: {
       cast({ follow, windup }) {
@@ -4662,6 +4717,8 @@ export function createPbTemplateEngine(api, px) {
 
 
   function buildScript(spec) {
+    if (spec.key === 'iceSalvo') return salvoPerformance('ice-salvo');
+    if (spec.key === 'fireSalvo') return salvoPerformance('fire-salvo');
     if (spec.key === 'aeroPressure') return aeroPressure;
     if (spec.key === 'lusterPrism') return lusterPrism;
     if (spec.key === 'driveBreech') return driveBreech;
@@ -5025,6 +5082,28 @@ export function createPbTemplateEngine(api, px) {
 
 // Registry for compact declarative PB moves (6-12 lines per move; future batches add entries here).
 export const PB_DECLARATIVE_MOVES = Object.freeze({
+  'pb-325': {
+    key: 'iceSalvo', template: 'GROUND_ERUPT', palette: 'ice',
+    body: { stationaryPose: true, attachToSprite: true, ownsZoneFx: true,
+      pose: { windup: 'charge', release: 'ranged', holdKey: 0.92 },
+      windup: { back: 8, crouch: 0.22, lean: -0.20 },
+      strike: { free: true, hold: 1.08, path: [
+        {t:0,ox:3,oy:-9}, {t:0.09,ox:-8,oy:-18}, {t:0.21,ox:4,oy:-8},
+        {t:0.32,ox:-9,oy:-16}, {t:0.43,ox:5,oy:-7}, {t:0.55,ox:-9,oy:-14},
+        {t:0.66,ox:5,oy:-6}, {t:0.78,ox:-11,oy:-16}, {t:0.91,ox:-6,oy:2}, {t:1.08,ox:0,oy:0}
+      ] }, after: {time:0.20} }
+  },
+  'pb-326': {
+    key: 'fireSalvo', template: 'GROUND_ERUPT', palette: 'fire',
+    body: { stationaryPose: true, attachToSprite: true, ownsZoneFx: true,
+      pose: { windup: 'charge', release: 'special', holdKey: 0.92 },
+      windup: { back: 10, crouch: 0.25, lean: -0.24 },
+      strike: { free: true, hold: 1.08, path: [
+        {t:0,ox:12,oy:-3}, {t:0.09,ox:-10,oy:-7}, {t:0.21,ox:9,oy:1},
+        {t:0.32,ox:-11,oy:-6}, {t:0.43,ox:10,oy:1}, {t:0.55,ox:-12,oy:-7},
+        {t:0.66,ox:11,oy:1}, {t:0.78,ox:-16,oy:-10}, {t:0.92,ox:-9,oy:3}, {t:1.08,ox:0,oy:0}
+      ] }, after: {time:0.24} }
+  },
   'pb-004': {
     key:'aeroPressure', template:'ORB_SHOT', palette:'wind',
     body:{attachToSprite:true, hideShotShadow:true, pose:{windup:'charge',release:'ranged',holdKey:0.27},

@@ -2686,6 +2686,26 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         break;
       case "ZONE": {
         const zone = { id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak };
+        if (move.radialSalvo) {
+          const reach = clamp(distance(caster.x, caster.y, aimX, aimY), 84, move.range);
+          const salvo = [];
+          for (let wave = 0; wave < 4; wave++) {
+            for (let spoke = 0; spoke < 6; spoke++) {
+              const bearing = angle + spoke * Math.PI / 3 + [0, 0.26, -0.20, 0.12][wave];
+              const span = reach * [1, 0.79, 1.05, 0.89][wave];
+              const x = clamp(caster.x + Math.cos(bearing) * span, 18, worldWidth - 18);
+              const y = clamp(caster.y + Math.sin(bearing) * span, 18, worldHeight - 18);
+              const launch = wave * 0.23 + spoke * 0.009;
+              const flight = 0.46 + wave * 0.026 + (spoke % 3) * 0.031;
+              salvo.push({ x, y, bearing, launch, flight });
+              state.zones.push({ ...zone, id: nextId++, x, y, angle: bearing,
+                pullForce: 0, delay: launch + flight, pulseIndex: wave * 6 + spoke, pulseCount: 24 });
+            }
+          }
+          emit({type: "SALVO_LAUNCH", actionId, casterId: caster.id, moveId, team: caster.team,
+            x: caster.x, y: caster.y, salvo});
+          break;
+        }
         if (move.landingShort) {
           const short = Math.min(move.landingShort, distance(caster.x,caster.y,aimX,aimY));
           zone.x -= Math.cos(angle)*short;
@@ -3854,7 +3874,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       areaElement(zone.x, zone.y, zone.radius, zone.move,zone.damage,zone.arenaElement);
-      if (relayMode && !zone.move.zoneHits && !zone.move.effectiveOnWater) {
+      if (relayMode && !zone.move.radialSalvo && !zone.move.zoneHits && !zone.move.effectiveOnWater) {
         triggerSurfaceReactionAt(zone.x, zone.y, zone.canonicalElement ?? zone.attackElement ?? zone.arenaElement, zone.moveId, zone.team, zone.angle ?? 0);
         maybeSpawnMoveSurface(zone.x, zone.y, zone.moveId, zone.arenaElement, zone.canonicalElement ?? zone.attackElement, zone.move, zone.team, false, zone.actionId);
       }

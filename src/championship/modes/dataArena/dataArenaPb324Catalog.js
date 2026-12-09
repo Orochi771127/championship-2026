@@ -50,7 +50,20 @@ const RAW_PB324 = [{"id":"pb-001","i":1,"el":"EARTH","rel":"earth","pal":"earth"
 export const PB324_PROMOTED_SKILLS = Object.freeze(["pb-037", "pb-109", "pb-127", "pb-135", "pb-235", "pb-256"]);
 const PROMOTED = new Set(PB324_PROMOTED_SKILLS);
 
-export const PB324_MOVES = Object.freeze(RAW_PB324.map((m) => Object.freeze({
+// Original arena additions are selectable, but do not reshuffle existing partners' default kits.
+const SALVO_SKILLS = [
+  { id: "pb-325", i: 325, el: "ICE", rel: "frost", pal: "ice", en: "Glacier Salvo" },
+  { id: "pb-326", i: 326, el: "FIRE", rel: "fire", pal: "fire", en: "Cinder Salvo" }
+].map(identity => ({
+  ...identity, cat: "spec", pwr: 80, cd: 8, enCost: 26, ult: false, reach: "long", rng: 300,
+  type: "ZONE", arch: "RADIAL_SALVO", wu: 0.44, rec: 1.08, multi: 24, pose: "shoot",
+  anims: ["charge", "ranged"], cues: ["brace", "recoil"], flags: [], fx: identity.pal,
+  shapes: ["missile", "burst"], layers: ["ground-layer", "top-layer"], hs: 8, shk: 0.12,
+  kb: 0, lch: 0, pnc: 0.12, imp: false, stm: false, st: null
+}));
+const salvoIds = new Set(SALVO_SKILLS.map(move => move.id));
+
+export const PB324_MOVES = Object.freeze([...RAW_PB324, ...SALVO_SKILLS].map((m) => Object.freeze({
   id: m.id,
   index: m.i,
   element: m.el,
@@ -94,7 +107,8 @@ export const PB324_BY_ELEMENT = Object.freeze(Object.fromEntries(PB324_ELEMENTS.
     all: Object.freeze(all),
     // `skills` and `ultimates` keep their order and members (default kits and borrowed ultimate damage stay put);
     // `promoted` holds former ultimates that are now pickable skills.
-    skills: Object.freeze(all.filter((m) => !m.ultimate && !m.promotedFromUltimate)),
+    skills: Object.freeze(all.filter((m) => !m.ultimate && !m.promotedFromUltimate && !salvoIds.has(m.id))),
+    additional: Object.freeze(all.filter((m) => salvoIds.has(m.id))),
     ultimates: Object.freeze(all.filter((m) => m.ultimate || m.promotedFromUltimate)),
     promoted: Object.freeze(all.filter((m) => m.promotedFromUltimate))
   })];
@@ -223,7 +237,7 @@ export function pb324PartnerKit(speciesIndex = 0, relayElement = "fire") {
     element: el,
     moves: Object.freeze(fitted),
     ultimate: ult,
-    pool: Object.freeze([...skills, ...(bucket.promoted ?? [])].filter(fits).map((m) => m.id))
+    pool: Object.freeze([...skills, ...(bucket.promoted ?? []), ...bucket.additional].filter(fits).map((m) => m.id))
   });
 }
 
@@ -309,6 +323,8 @@ export const PB_GROUND_MOVE_IDS = Object.freeze([
 ]);
 
 export const PB_MOVE_TUNING = Object.freeze({
+  "pb-325": { radialSalvo: true, radius: 35, damage: 14, effect: "NONE", noLaunch: true },
+  "pb-326": { radialSalvo: true, radius: 35, damage: 14, effect: "NONE", noLaunch: true },
   'pb-004': Object.freeze({ windup:0.48, airPressureCrit:0.25 }),
   'pb-169': Object.freeze({ windup:0.55, lusterDrop:0.50 }),
   'pb-293': Object.freeze({ windup:0.58 }),

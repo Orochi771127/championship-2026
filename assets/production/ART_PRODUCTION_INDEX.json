@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 846,
+    "registeredRuntimeBundles": 848,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8980,6 +8980,26 @@
       "manifestPath": "assets/production/data-arena/pb-pixel-parts/wraith.json",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:ice-salvo",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:fire-salvo",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
       "shippingStatus": "NOT_SHIPPING_READY",
       "humanApproved": false,
       "runtimeEligible": true,
