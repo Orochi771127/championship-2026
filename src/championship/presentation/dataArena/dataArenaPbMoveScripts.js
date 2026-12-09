@@ -332,7 +332,13 @@ export const PB_MOVE_BODY = Object.freeze({
   // Sonic Boom: a cream fan of air flares behind, a white crescent shock flies out, a crescent pillar of light on the target.
   'pb-267': { key: 'sonicBoom', strike: { lean: 0.22, hold: 0.3 }, target: { topple: 0.6 }, hideShotShadow: true },
   // Razor Wind: wrapped in spinning wind rings, swings three times, three crescent wind blades fly.
-  'pb-224': { key: 'razorWind', windup: { shake: 0.8 }, strike: { lean: 0.32, hold: 0.62 }, hideShotShadow: true },
+  'pb-224': { key: 'razorWind', pose: { windup:'charge', release:'melee' },
+    windup: { lean:0.28, back:7, crouch:0.15 },
+    strike: { lean:0.30, hold:0.94, path: [
+      {t:0, ox:12, oy:-5}, {t:0.14, ox:-6, oy:0}, {t:0.25, ox:14, oy:-6},
+      {t:0.38, ox:-6, oy:0}, {t:0.50, ox:14, oy:-6},
+      {t:0.78, ox:14, oy:-6}, {t:0.94, ox:0, oy:0}
+    ] }, hideShotShadow: true },
   // Egg Bomb: leans far back with spotted cream egg overhead, flings in high tumbling arc -> white HS -> fiery explosion, smoke & shells.
   'pb-079': { key: 'eggBomb', pose: { windup: 'charge', release: 'cast' }, windup: { lean: -0.42 }, strike: { lean: 0.18, hold: 0.42 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Pay Day: a yellow star on the forehead, a head flick sprays a fan of gold coins that rain on the target and stay.
@@ -345,9 +351,13 @@ export const PB_MOVE_BODY = Object.freeze({
   // Focus Energy: square dim aura around caster, blue sparks, dashed blue aim line to live foe + rotating crosshair reticle on foe, blue flash + 3 white g.under rings.
   'pb-108': { key: 'focusEnergy', pose: { windup: 'charge', release: 'special', holdKey: 0.65 }, windup: { shake: 0.8, tint: 0x9cd0ff }, strike: { tint: 0x62b4ff, hold: 0.22 }, dim: 0.42 },
   // Recover: mint-green rings rise round the body over and over like a spring.
-  'pb-225': { key: 'recover', strike: { hold: 1.0 } },
+  'pb-225': { key: 'recover', stationaryPose: true,
+    aimGesture: { pose: 'move', direction: 'D', phase: 0, reach: 0.10, holdUntil: 0.92, end: 1.08 },
+    strike: { hold: 1.08 } },
   // Morning Sun: diagonal beams of white light pour down from above onto the caster, who glows cream.
-  'pb-184': { key: 'morningSun', strike: { tint: 0xfff0d0, hold: 1.0 } },
+  'pb-184': { key: 'morningSun', stationaryPose: true, windup: { crouch: 0.22 },
+    strike: { tint: 0xfff0d0, lean: -0.24, hold: 1.18,
+      rise: {height:8, at:0, up:0.26, hang:0.66, down:0.26} } },
   // Slack Off: flops flat on its belly, pink rings ripple out from under it, then gets up.
   'pb-258': { key: 'slackOff', strike: { squash: 0.5, low: 0.4, hold: 1.3 } },
   // Shell Smash: an orange ring, the shell bursts into flying grey and red shards, the body glows orange-red.
@@ -378,13 +388,24 @@ export const PB_MOVE_BODY = Object.freeze({
     windup: { back: 5, crouch: 0.12 },
     strike: { hold: 1.5, sway: { every: 0.40, tilt: 0.32, shift: 6 } } },
   // Lock-On: a blue ring, the body turns red, thin red lasers reach the foe, grey arrows close in, a red triangle sight locks on.
-  'pb-166': { key: 'lockOn', strike: { tint: 0xff6a6a, hold: 1.0 } },
+  'pb-166': { key: 'lockOn', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.16, holdUntil: 0.98, end: 1.26 }, windup: { back: 4, crouch: 0.12 },
+    strike: { tint: 0xff6a6a, lean: 0.28, hold: 1.26, path: [
+      {t:0, ox:0, oy:0}, {t:0.18, ox:8, oy:-6}, {t:0.92, ox:8, oy:-6}, {t:1.26, ox:0, oy:0}
+    ] } },
   // Metronome: sways like a metronome, a starburst pops over the head, then a shot of a random-looking colour flies.
-  'pb-179': { key: 'metronome', windup: { lean: -0.1 }, strike: { lean: 0.2, hold: 0.3 }, hideShotShadow: true },
+  'pb-179': { key: 'metronome', pose: { windup: 'charge', release: 'ranged' },
+    windup: { sway: {every:0.24, tilt:0.38, shift:5}, pump:{count:1, amount:0.14} },
+    strike: { lean: 0.34, hold: 0.22, rise: { height: 9, at: 0, up: 0.05, hang: 0.04, down: 0.13 } },
+    hideShotShadow: true },
   // Pain Split: a purple spike aura, two purple bands reach the foe and twist with green blocks flowing, then snap in the middle.
-  'pb-195': { key: 'painSplit', strike: { hold: 1.2 } },
+  'pb-195': { key: 'painSplit', stationaryPose: true, aimGesture: { pose: 'melee', reach: 0.22, holdUntil: 0.84, end: 1.12 }, windup: { back: 5, squash: 0.20 },
+    strike: { hold: 1.12, low: 0.14, sway: {every:0.55, tilt:0.16, shift:3}, path: [
+      {t:0, ox:0, oy:0}, {t:0.15, ox:9, oy:-4}, {t:0.62, ox:9, oy:-4}, {t:0.84, ox:-8, oy:-3}, {t:0.92, ox:-8, oy:-3}, {t:1.12, ox:0, oy:0}
+    ] } },
   // Perish Song: a blue staff ribbon with notes waves to the foe, coils over the head into a disc with a countdown card.
-  'pb-198': { key: 'perishSong', windup: { lean: -0.2 }, strike: { lean: -0.16, hold: 1.3 } },
+  'pb-198': { key: 'perishSong', aimGesture: { pose: 'ranged', reach: 0.18, holdUntil: 1.20, end: 1.43 }, pose: { windup:'charge', release:'cast', holdKey:1.35 },
+    windup: { back: 6, crouch: 0.2 },
+    strike: { lean:-0.26, hold:1.40, beat:{every:0.36, amount:0.20}, sway:{every:0.42, tilt:0.11, shift:2} } },
   // Splash: squashes, then two big flailing hops on the spot, a puddle and a splash on each landing.
   'pb-273': { key: 'splash', windup: { crouch: 0.3 }, strike: { hold: 1.6, hops: { count: 4, height: 52 } } },
   // Supersonic: the body glows teal and pours out a horn-shaped train of teal ")" sound arcs that grow toward the foe.
@@ -509,6 +530,16 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-324': { key: 'zenHeadbutt', pose: { windup: 'charge', release: 'melee', holdKey: 0.22 }, windup: { crouch: 0.18, lean: 0.24 }, dash: { low: 0.26, lean: 0.72 }, strike: { lift: 18, lean: 0.45, hold: 0.12 }, after: { hop: 74, time: 0.30 }, dim: 0.78, impactFrame: true, impactStyle: 'white', hideShotShadow: true }
 });
 
+// Dragon Energy keeps its existing ultimate, projectile and impact renderers.
+const dragonEnergyBody = Object.freeze({
+  pose: { windup: 'charge', release: 'ranged', holdKey: 0.56 },
+  windup: { crouch: 0.32, back: 13, lean: 0.32, preloadSquash: 0.15 },
+  strike: { lean: 0.38, low: 0.12, hold: 0.62, path: [
+    {t:0, ox:0, oy:0}, {t:0.08, ox:15, oy:-7}, {t:0.17, ox:7, oy:-5},
+    {t:0.46, ox:7, oy:-5}, {t:0.62, ox:0, oy:0}
+  ] }
+});
+export const pbActorBody = id => id === 'pb-065' ? dragonEnergyBody : pbMoveBody(id);
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
 
 /**

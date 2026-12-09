@@ -285,10 +285,11 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         if (completeMove && cast?.releasedAt != null) cast.releasedAt += Math.min(dt, Math.max(0, time - cast.releasedAt));
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
       } else if (frontGesture) {
-        const clip = reviewedArenaClip(document, frontGesture.pose, 'D') ?? reviewedArenaClip(document, 'move', 'D');
+        const gestureDirection = frontGesture.direction ?? 'D';
+        const clip = reviewedArenaClip(document, frontGesture.pose, gestureDirection) ?? reviewedArenaClip(document, 'move', gestureDirection);
         if (clip?.frames.length) {
           const index = Math.min(clip.frames.length - 1, Math.round(frontGesture.phase * (clip.frames.length - 1)));
-          return {...clip.frames[index], frameIndex:index, clipId:clip.id, action:clip.action, direction:'D',
+          return {...clip.frames[index], frameIndex:index, clipId:clip.id, action:clip.action, direction:gestureDirection,
             actionId:frontGesture.actionId, phase:'FRONT_GESTURE', release:null, complete:false};
         }
       } else if(cast) {

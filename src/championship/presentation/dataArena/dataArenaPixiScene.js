@@ -30,7 +30,8 @@ import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
-import { pbMoveBody } from './dataArenaPbMoveScripts.js';
+import { reviewedDirection } from '../reviewedCharacterAnimation.js';
+import { pbActorBody, pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan,
   RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds,
@@ -712,7 +713,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if(event){
             // The fighter acts the move out with its own clips (Owner 2026-11-30: character animation plays together with move VFX):
             // staged moves take the reference-frame plan and may override clips via `pose: { windup, release, holdKey }`.
-            const stagedCue=event.moveId?pbMoveBody(event.moveId):null;
+            const stagedCue=event.moveId?pbActorBody(event.moveId):null;
             const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             const plan=refPlan&&stagedCue?.pose?{...refPlan,...stagedCue.pose}:refPlan;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
@@ -756,6 +757,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const phase = calling ? (1 + Math.cos((age - beckon.pointTime) / beckon.cycle * TAU)) / 2
                 : age < beckon.pointTime ? Math.min(1, age / 0.12) : 1 - (age - callsEnd) / beckon.settle;
               frontGesture = { actionId: stage.id, pose: 'melee', phase };
+            }
+          }
+          const aimGesture = stage.cue?.aimGesture;
+          if (aimGesture && stage.endAt != null && !interrupted && !reducedMotion &&
+              (!gestureAction || gestureAction.id === stage.id) && Math.hypot(vx, vy) < 1) {
+            const age = state.time - stage.endAt;
+            if (age >= 0 && age < aimGesture.end) {
+              const phase = age < aimGesture.holdUntil ? Math.min(age / aimGesture.reach, 1)
+                : (aimGesture.end - age) / (aimGesture.end - aimGesture.holdUntil);
+              frontGesture = { actionId: stage.id, pose: aimGesture.pose, phase: aimGesture.phase ?? phase,
+                direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
           const sample=reviewedArena.sample({frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
@@ -837,7 +849,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // 2026-11-27 blind review: an authored source pose still moves its body (pull back, hurl,
         // chop); only its squash and lean are halved so the drawn pose keeps its shape.
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
-        const staged = body.action?.moveId ? pbMoveBody(body.action.moveId) : null;
+        const staged = body.action?.moveId ? pbActorBody(body.action.moveId) : null;
         if (body._clones) for (const c of body._clones) c.visible = false;
         if (motion && !reducedMotion && !staged) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
@@ -936,7 +948,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // simulation owns the real position (the body is drawn at its contact point until it lets go).
         // The stage outlives the action record, so a held pose and a hop back play to their end.
         {
-          const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbMoveBody(sa.moveId) : null;
+          const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbActorBody(sa.moveId) : null;
           if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1 };
           const cue = stage.cue;
           if (cue && !reducedMotion && state.gameMode === 'RELAY') {
@@ -2661,7 +2673,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (purePixelFx && event.moveId==="pb-047") elementFx.ghostEvent("area",event.moveId,{...event,radius:48});
           elementFx?.dragonEvent?.("gain",event);
           if (event.moveId === "pb-219") elementFx?.insectGain?.(event);
-          elementFx?.normalEvent?.("bloom", event);
+          if (['pb-110','pb-166','pb-195','pb-198'].includes(event.moveId)) {
+            const rival = (state.rivals ?? []).find(r => r.active && r.hp > 0);
+            const playerCast = event.side === 'player';
+            elementFx?.normalEvent?.('bloom', { ...event, caster: bodyCenter(playerCast ? state.player : rival), foe: bodyCenter(playerCast ? rival : state.player) });
+          } else elementFx?.normalEvent?.('bloom', event);
           if (!pbMoveBody(event.moveId) && !(purePixelFx && event.moveId === "pb-047")) {
             if (purePixelFx) elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: "light", piece: "buff-atk" });
             else { ring(event.x, event.y, 92, 0xffe066, 0.46); ring(event.x, event.y - 12, 62, 0xffffff, 0.32); burst(event.x, event.y - 18, { count: 16, speed: 200, tint: 0xffe066, gravity: -220, life: 0.55 }); }
@@ -2928,6 +2944,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "HAZARD_PLACED": {
           const placedMoveId = event.moveId ?? (event.side === "player" ? state.player?.action?.moveId : (state.rivals ?? []).find(r => r.active)?.action?.moveId);
           if (event.enemySide) hazardArt[event.enemySide] = placedMoveId;
+          if (placedMoveId === 'pb-198') elementFx?.normalEvent?.('placed', {...event, moveId:placedMoveId});
           if (placedMoveId === "pb-303" && elementFx?.poisonPlacement?.({...event,moveId:placedMoveId})) break;
           if (placedMoveId && pbMoveBody(placedMoveId)) {
             if (event.enemySide) hazardVisualDelayUntil[event.enemySide] = elapsed + 2.0;

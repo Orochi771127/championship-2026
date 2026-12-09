@@ -134,6 +134,14 @@ export function createNormalEffects(live) {
       hit(args) { contact(args,mark,size,tint); }
     };
   }
+  // The eight-frame band is centred on its horizontal axis; lay it between live actor anchors.
+  function bandBetween(g, x1, y1, x2, y2, tint, thickness, alpha) {
+    const dx = x2-x1, dy = y2-y1, length = Math.hypot(dx, dy);
+    if (length < 1) return;
+    g.part('normal-ink', 'band', 0.5, (x1+x2)/2, (y1+y2)/2, {
+      scaleX:length/64, scaleY:thickness, rotation:Math.atan2(dy,dx), alpha, tint, layer:'top'
+    });
+  }
   function aura(icon,accent,size,tint,formation) {
     return {
       cast:charge(icon,size,tint),
@@ -318,7 +326,30 @@ export function createNormalEffects(live) {
     'pb-089':melee('cross','speed-tap',1.05,gold,'punch'),
     'pb-090':melee('arc','claw',.86,blue,'cut'),
     'pb-108':aura('target','star',1.02,gold,'in'),
-    'pb-110':aura('star','target',1.05,rose,'orbit'),
+    'pb-110': {
+      cast: charge('star', 1.05, rose),
+      bloom({ x, y, caster, foe }) {
+        live(1.48, (slot, t, dt, g) => {
+          const hand = caster?.() ?? {x, y:y-26};
+          const other = foe?.();
+          const fade = Math.min(1, (1-t)*9);
+          put(g,'star',t,hand.x,hand.y-42,1.1,0,fade);
+          if (!other || slot.age < 0.42) return;
+          const dx=hand.x-other.x, dy=hand.y-other.y, span=Math.hypot(dx,dy);
+          if (span < 32) return;
+          const count=Math.max(2, Math.min(10, Math.floor(span/29)));
+          const head=(slot.age-0.42)/0.65*(count-1);
+          const angle=Math.atan2(dy,dx);
+          for (let i=0;i<count && i<=head;i++) {
+            const u=(i+0.6)/(count+0.2), bright=Math.max(0,1-Math.abs(head-i)*0.5);
+            const mx=other.x+dx*u, my=other.y+dy*u;
+            put(g,'sound',0.32,mx,my,0.60+0.32*bright,angle,fade*(0.76+0.24*bright),'top',0xffe897);
+            if (i===Math.min(count-1,Math.floor(head)))
+              put(g,'target',0.38,mx,my,0.50,0,fade,'top',0xffda72);
+          }
+        });
+      }
+    },
     'pb-116':melee('horn','horn',.93,gold,'flurry'),
     'pb-121':{
       ...melee('gear','speed-breaker',1.52,blue,'heavy'),
@@ -355,10 +386,51 @@ export function createNormalEffects(live) {
     'pb-136':melee('horn','horn',1.31,blue,'thrust'),
     'pb-140':cannon('rotor',blue),
     'pb-141':missile('sound','gust','pulse',1.08,gold),
-    'pb-166':aura('target','gear',1.17,blue,'in'),
+    'pb-166': {
+      cast: charge('gear', 1.17, blue),
+      bloom({caster, foe}) {
+        live(3.15,(slot,t,dt,g)=>{
+          const at=caster?.(), mark=foe?.(), age=slot.age;
+          if (!mark) return;
+          if (at && age<0.78) {
+            const reach=clamp((age-0.06)/0.22);
+            bandBetween(g,at.x,at.y,at.x+(mark.x-at.x)*reach,at.y+(mark.y-at.y)*reach,
+              0xff737e,0.45,Math.min(1,(0.78-age)*9));
+          }
+          if (age>=0.25) put(g,'target',age*2%1,mark.x,mark.y,
+            1.55+0.55*(1-clamp((age-0.25)/0.22)),age<0.49?(0.49-age)*3:0,Math.min(1,(1-t)*12),'top',0xffaba1);
+        });
+      }
+    },
     'pb-179':missile('gear','star','chip',1.08,lilac),
     'pb-184':aura('star','rim',1.16,gold,'rise'),
-    'pb-195':aura('pulse','bubble',1.05,lilac,'split'),
+    'pb-195': {
+      cast: charge('pulse', 1.05, lilac),
+      bloom({caster,foe}) {
+        live(1.32,(slot,t,dt,g)=>{
+          const a=caster?.(), b=foe?.(); if (!a || !b) return;
+          const dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy)||1;
+          const opening=clamp(slot.age/0.20), gap=clamp((slot.age-0.90)/0.28);
+          const fade=Math.min(1,(1-t)*9);
+          for (const side of [-1,1]) {
+            let x=a.x,y=a.y;
+            for(let i=1;i<=10;i++) {
+              const u=i/10*opening, bend=side*Math.sin(Math.PI*u)*Math.min(21,length/7);
+              const px=a.x+dx*u-dy/length*bend, py=a.y+dy*u+dx/length*bend;
+              if (!gap || Math.abs(u-0.55)>gap*0.53)
+                bandBetween(g,x,y,px,py,0xd38bff,0.55,fade);
+              x=px;y=py;
+            }
+            if (opening===1 && !gap) {
+              const travel=(slot.age*1.45)%1, u=side>0?travel:1-travel;
+              const bend=side*Math.sin(Math.PI*u)*Math.min(21,length/7);
+              put(g,'star',t,a.x+dx*u-dy/length*bend,a.y+dy*u+dx/length*bend,0.58,0,1,'top',0xcfffac);
+            }
+          }
+          if (gap>0) for (const end of [a,b]) put(g,'pulse',gap,end.x,end.y-9,1+0.25*gap,0,fade,'top',0xe9b1ff);
+        });
+      }
+    },
     'pb-196':{
       cast:charge('coin',.96,gold),
       projectile({life,follow,angle=0}) {
@@ -387,7 +459,29 @@ export function createNormalEffects(live) {
       },
       hit(args) { contact(args,'coin',.69,gold); }
     },
-    'pb-198':aura('note','pulse',1.1,lilac,'orbit'),
+    'pb-198': {
+      cast: charge('note', 1.1, lilac),
+      bloom({caster,foe}) {
+        live(1.68,(slot,t,dt,g)=>{
+          const a=caster?.(), b=foe?.(); if (!a || !b) return;
+          for (let i=0;i<6;i++) {
+            const u=(slot.age-i*0.145)/0.65;
+            if (u<0 || u>1) continue;
+            const x=a.x+(b.x-a.x)*u, y=a.y+(b.y-a.y)*u-22*Math.sin(u*Math.PI);
+            put(g,'note',u,x,y,0.68+0.28*u,0.10*Math.sin(2*Math.PI*u),1);
+          }
+        });
+      },
+      placed({x,y}) {
+        // Relay lays a switch-in hazard here; it has no seconds-left counter.
+        live(1.45,(slot,t,dt,g)=>{
+          if (slot.age<0.64) return;
+          const u=(slot.age-0.64)/0.81;
+          put(g,'rim',u,x,y,1.2+0.6*u,0,1-u,'under',0xb1dbff);
+          put(g,'note',u,x,y-36-11*u,1.25,0,1-u);
+        });
+      }
+    },
     'pb-211':aura('guard','shell',1.24,mint,'in'),
     'pb-218':melee('speed-wake','speed-breaker',1.03,white,'flurry'),
     'pb-220':{
