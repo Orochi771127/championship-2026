@@ -1,6 +1,8 @@
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
 const movePacks = {
+  "pb-004": "flight",
+  "pb-238": "forge",
   "pb-020": "forge",
   "pb-021": "forge",
   "pb-084": "forge",

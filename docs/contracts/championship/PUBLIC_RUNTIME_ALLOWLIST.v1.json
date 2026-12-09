@@ -158989,7 +158989,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "025b33bb7a392121c977d734d305e7add80349cfd19f0e3a625e8bd7557a1ee7"
+      "sha256": "5c29a8cb138ffdfa8d736f0794a0751e04d7eccc70e59c1dcd90eed881306420"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -159033,7 +159033,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "31d3cb1fc65690414bc1e8592f8456292d594cd3c9add90737383db37b1b386a"
+      "sha256": "09cd92bedb9bd121f2e9d87f67f589d11ee7c264dc737efae139bb0ca9355664"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -159277,15 +159277,15 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-      "sha256": "3d7f741db6aa5a013ddd20f66e5ff75d45ac501e9e82c729a9fc333ea51f8b57"
+      "sha256": "a25381cd9321a5c2d995598734bbe40dca95879154962f99955abaee2fb0f131"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "4f0cbb8d43223531721b0554d73017ca67efcb7d740f2a60f8cadc62cf6428d5"
+      "sha256": "efcfdb9d534d7d353e20ff8992927906f1099661afea9ac76d09a7f6337af748"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "7266d6f9a333139861460797f2b5bd20df1a298fcdabcd536972f306aa4c9475"
+      "sha256": "b8dc68b28998bf42d22b174fe11833b157508d3c83b07297e45e947bd318eac0"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -159649,7 +159649,7 @@
     },
     {
       "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-      "sha256": "093bda539661575ae59feaa104471539f88d2b1e287065d1780150ba176e693d"
+      "sha256": "79f58bfd183f0bef4203651b16d3fe5aaf8cef2044f5adb29f0207a041b5f12b"
     },
     {
       "path": "src/championship/presentation/reviewedCharacterLoader.js",
@@ -160309,7 +160309,7 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "c8d1d49107d2c66a8eee402763db73e9551908773b9196d4b91cac7ab422fd96"
+      "sha256": "d6d9c0ae4bec01d63815453b20f90dfada7777031546639c8f6e353b3868f43f"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -164685,6 +164685,26 @@
       "sha256": "cc0b943789e2752c4fa0c59c23aced98cd0f428b3fb5f43f9d17fbedf6bcdfe5"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/flight.json",
+      "sha256": "f2f999a19cd177f7b203c89a7420b336164d5864604193845e3c385a4f5ddf9c",
+      "jsonFields": [
+        "airfoil",
+        "beak-drill",
+        "bird-shadow",
+        "clear-ring",
+        "clips",
+        "cross-hit",
+        "frames",
+        "pinion",
+        "plume-burst",
+        "pressure-ribbon",
+        "reed-cut",
+        "sky-mirror",
+        "sun-wake",
+        "takeoff-dust"
+      ]
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/forge.json",
       "sha256": "361cf8c4520f135af60496d39f644602db5d2b6594c75ea1af7c978b3ce2e0a2",
       "jsonFields": [
@@ -164727,6 +164747,10 @@
         "sun-crown",
         "wisp"
       ]
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/flight.png",
+      "sha256": "f164c291d93a483c5308b1a8aef8131c094384c20ec159d70933e6961e509fe9"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/forge.png",
@@ -164904,7 +164928,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-      "sha256": "a5e0d69dba70e36b323ccc0cf838952fea780e5711a1ac02da026d3d43792edd"
+      "sha256": "b0b8850374b0f43443f5212a3e4a72200ea9048c6149f243ad668e6f59556fc6"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",

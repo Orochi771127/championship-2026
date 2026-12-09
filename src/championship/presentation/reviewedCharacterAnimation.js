@@ -247,7 +247,7 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
     // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
     restrike(time, actionId = cast?.id) {if(cast && cast.id === actionId && cast.releasedAt !== null && Number.isFinite(time)){cast.releasedAt=time;cast.finishedAt=null;}},
     reset() {cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
-    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null}) {
+    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null,frontGesture=null}) {
       if(!Number.isFinite(time))throw Error('REVIEWED_ARENA_TIME');
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
       if(hp<=0){if(!ko)koStarted=time;ko=true;cast=null;}
@@ -284,6 +284,13 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
         // A non-interrupting impact briefly shows the defender's hit key, then resumes the committed swing.
         if (completeMove && cast?.releasedAt != null) cast.releasedAt += Math.min(dt, Math.max(0, time - cast.releasedAt));
         direction=hurtDirection;action='hurt';elapsed=(time-hurtStarted)*1000;holdFirst=false;
+      } else if (frontGesture) {
+        const clip = reviewedArenaClip(document, frontGesture.pose, 'D') ?? reviewedArenaClip(document, 'move', 'D');
+        if (clip?.frames.length) {
+          const index = Math.min(clip.frames.length - 1, Math.round(frontGesture.phase * (clip.frames.length - 1)));
+          return {...clip.frames[index], frameIndex:index, clipId:clip.id, action:clip.action, direction:'D',
+            actionId:frontGesture.actionId, phase:'FRONT_GESTURE', release:null, complete:false};
+        }
       } else if(cast) {
         const typeAction=['LUNGE','MELEE'].includes(cast.moveType)?'melee':'ranged';
         // The named pose is used only when its clip declares its release key; otherwise the type's clip keeps the

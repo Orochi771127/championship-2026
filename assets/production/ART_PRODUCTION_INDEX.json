@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 828,
+    "registeredRuntimeBundles": 829,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8802,6 +8802,16 @@
       "shippingReady": false,
       "runtimeScope": "PUBLIC_RUNTIME",
       "maturity": "ORIGINAL_CC0_FOLEY_MIX_24KHZ_GAME_SFX_55"
+    },
+    {
+      "assetId": "art:arena:pb-parts:flight",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/flight.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
     }
   ]
 }

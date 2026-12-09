@@ -12,6 +12,8 @@
 //  * Budgets: particles 380 high / 120 low, shots capped by the rules (320),
 //    per-cell fire/ice sprites pooled, everything outside the view culled.
 
+import { pb324MoveName } from '../../modes/dataArena/dataArenaPb324Catalog.js';
+import { getLocale } from '../../text/locale.js';
 import { voltInkRays } from "./dataArenaVoltPixelArt.js";
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
@@ -725,7 +727,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             stage.recovered = true;
           }
           const vx=body.vx??0,vy=body.vy??0;
-          const sample=reviewedArena.sample({time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
+          const gestureAction = body.action;
+          const clapInterval = gestureAction && pbMoveBody(gestureAction.moveId)?.clapInterval;
+          let frontGesture = null;
+          if (clapInterval && !interrupted) {
+            const age = state.time - gestureAction.startedAt;
+            if (age >= 0.075 && age < gestureAction.windup + 0.44) {
+              const active = age < gestureAction.windup && age < 0.075 + 4 * clapInterval;
+              const cycle = (age - 0.075) / clapInterval;
+              frontGesture = {actionId:gestureAction.id, pose:active?'melee':'move',
+                phase:active && !reducedMotion ? Math.sin(Math.PI * (cycle % 1)) ** 2 : 0};
+            }
+          }
+          const sample=reviewedArena.sample({frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
             completeMove:state.relayRules==='pb', hitTime:hitTimes.get(body.id),
             sustainActionId:body.lunge?.actionId ?? (event?.type === 'CAST_RELEASE' &&
@@ -939,6 +953,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (stage.lift > 350) { actionAlphaMult = 0; stage.alpha = 0; }
                 }
               } else {
+                if (cue.clapInterval) {
+                  const age = state.time - sa.startedAt - 0.075;
+                  if (age >= 0 && age < 4 * cue.clapInterval) {
+                    const fold = Math.sin(Math.PI * (age / cue.clapInterval % 1)) ** 2;
+                    flatten(0.10 * fold);
+                    actionTilt += 0.045 * Math.cos(age / cue.clapInterval * Math.PI) * fold;
+                  }
+                }
                 if (w.preloadSquash) flatten(w.preloadSquash * Math.sin(Math.PI * clamp(p / 0.65, 0, 1)));
                 if (w.crouch) low(w.crouch * e);
                 if (w.squash) flatten(w.squash * e);
@@ -1711,7 +1733,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // outline. Spawns at one spot within 200 ms step (±14, -18) so none overlap.
   const numbers = [], numberPool = [], wordPool = [];
   const recentSpawns = [];
-  const WORD_TONES = Object.freeze({ dodge: 0x9fe8ff, good: 0x8dffb0, warn: 0xffd6a0, chain: 0xffcf8a, crit: 0xffd34d, info: 0xeaf6ff, statUp: 0xff9a68, statSpeed: 0x78ccff, statDown: 0xff8682 });
+  const WORD_TONES = Object.freeze({ miss: 0xc4c8cc, dodge: 0x9fe8ff, good: 0x8dffb0, warn: 0xffd6a0, chain: 0xffcf8a, crit: 0xffd34d, info: 0xeaf6ff, statUp: 0xff9a68, statSpeed: 0x78ccff, statDown: 0xff8682 });
   function stackOffset(x, y) {
     while (recentSpawns.length && elapsed - recentSpawns[0].at > 0.2) recentSpawns.shift();
     const near = recentSpawns.filter((spawn) => Math.hypot(spawn.x - x, spawn.y - y) < 56).length;
@@ -2312,7 +2334,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody, Boolean(hopBody?.zoneFlight)),
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053')),
                 zone: hopBody?.zoneFlight ? state.zones.find(z => z.actionId === event.actionId) : null,
                 beamHeld: state.relayRules === 'pb' && (state.beams ?? []).some((b) => b.actionId === event.actionId && !b.dead),
                 follow: () => {
@@ -2321,7 +2343,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0),
                     ...(hopBody?.axelCross ? {axelIndex:dasher.lunge?.combo?.i ?? 0, axelLeft:dasher.lunge?.combo?.timer ?? 0,
                       axelLift:dasher.lunge?.axelLift ?? 0, facing:dasher.facing,
-                      axelAim: dasher.lunge?.combo?.cross, axelPending: Boolean(dasher.lunge?.pending)} : {}), groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
+                      axelAim: dasher.lunge?.combo?.cross, axelPending: Boolean(dasher.lunge?.pending)} : {}), ...(event.moveId === 'pb-053' ? {bondActive:dasher.fateBond?.actionId === event.actionId && dasher.fateBond.until >= state.time} : {}),
+                    groundWave, braceHit: Boolean(dasher.metalBrace?.taken), alpha: cv?.stageAlpha?.() ?? 1 };
                   if (!hopCue) return null;
                   // The rebound: an arc up and a little back from where the dash ended.
                   if (!scriptHops.has(dasher.id)) scriptHops.set(dasher.id, state.time);
@@ -2454,11 +2477,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RETURN_STRIKE_READY":
           floatText(event.x, event.y - 80, t("fct.counter"), "crit");
           break;
+        case 'SLEEP_TALK_CALLED':
+          floatText(event.x, event.y - 82, pb324MoveName(event.moveId, getLocale()), 'info');
+          break;
         case "AMBUSH_FAILED":
           floatText(event.x, event.y - 78, t("fct.ambushFailed"), "dodge");
           break;
         case "AMBUSH_LANDED":
           floatText(event.x, event.y - 85, t("fct.ambushed"), "crit");
+          break;
+        case "ENCORE_FAILED":
+          floatText(event.x, event.y - (casterView(event.casterId)?.roleHeight ?? 76) - 26, t("fct.encoreFailed"), "miss");
+          break;
+        case "ENCORE_REPEAT":
+          floatText(event.x, event.y - (casterView(event.casterId)?.roleHeight ?? 76) - 41,
+            t("fct.encoreRepeat", { count: 3 - event.remaining }), "info");
+          break;
+        case "ENCORE_LOCKED":
+          floatText(event.x, event.y - (casterView(event.targetId)?.roleHeight ?? 76) - 41, t("fct.encoreLocked"), "statDown");
           break;
         case "TAUNTED":
           floatText(event.x, event.y - 104, t("fct.taunted"), "statDown");
@@ -2466,12 +2502,32 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "SPEED_FELL":
           floatText(event.x, event.y - 86, t("fct.speedFell"), "statDown");
           break;
+        case "PB_REFRESH": {
+          const cleared = event.cured.length > 0;
+          if (cleared) elementFx.hit?.({x:event.x, y:event.y-30, groundY:event.y, moveId:event.moveId});
+          floatText(event.x,event.y-74,t(cleared ? 'fct.refreshCured' : 'fct.ambushFailed'),cleared ? 'heal' : 'dodge');
+          break;
+        }
+        case "FATE_BOND_ARMED":
+          floatText(event.x,event.y-76,t("fct.fateBond"),"statDown");
+          break;
+        case "FATE_BOND_FULFILLED":
+          for (const [x,y] of [[event.x,event.y],[event.toX,event.toY]]) {
+            elementFx.hit({moveId:event.moveId,x,y:y-27,groundY:y});
+          }
+          break;
         case "SPECTRAL_CONFUSED":
           floatText(event.x,event.y-82,t("fct.confused"),"statDown");
           break;
         case "COFFIN_SEIZED":
           sceneDimUntil = Math.max(sceneDimUntil,elapsed+3.18);
           floatText(event.x,event.y-76,t("fct.seized"),"statDown");
+          break;
+        case "AIR_PRESSURE_CRIT":
+          floatText(event.x,event.y-82,t("fct.airCritical"),"crit");
+          break;
+        case "LUSTER_DEFENSE_FELL":
+          floatText(event.x,event.y-82,t("fct.lusterDefenseFell"),"statDown");
           break;
         case "METAL_SOUND_CONTACT":
           if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
@@ -2658,12 +2714,28 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           camera.focusBoost(1.048, 0.18);
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
+        case 'ABSOLUTE_COLD_IMMUNE':
+          floatText(event.x,event.y-74,t('fct.coldImmune'),'dodge');
+          break;
+        case 'STEEL_BEAM_RECOIL':
+          floatText(event.x,event.y-74,t('fct.steelRecoil',{amount:Math.ceil(event.amount)}),'statDown');
+          break;
         case "TK_LIFT": {
           const victim = event.side === "player" ? (state.rivals ?? []).find(r => r.active && r.hp > 0) : state.player;
+          if (event.moveId === 'pb-046' && victim) {
+            const angle = Math.atan2(event.y-event.fromY,event.x-event.fromX);
+            elementFx.release({moveId:event.moveId,x:event.x,y:event.y,angle,
+              follow:()=>victim.hp > 0 ? {x:victim.x,y:victim.y-24-(victim.airZ??0),gripLift:true} : null});
+            break;
+          }
           elementFx?.psychicCage?.({ x: event.x, y: event.y, follow: bodyFoot(victim), moveId: event.moveId ?? "nightPulse", mode: "telekinesis", durationSec: 0.65, radius: 105 });
           break;
         }
         case "TK_SLAM_HIT":
+          if (event.moveId === 'pb-046') {
+            camera.addTrauma(moveTrauma(0.36,event.moveId));
+            break;
+          }
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "nightPulse", radius: 132 });
           floatText(event.x, event.y - 76, t("fct.tkSlam"), "crit");
           camera.addTrauma(moveTrauma(0.45, event.moveId));
@@ -4220,6 +4292,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             conditionMarks.moveTo(x+3,y-height-18).lineTo(x+7,y-height*0.70).lineTo(x+3,y+4)
               .stroke({color:0xe9fcff,width:2,alpha});
           }
+        }
+        if (body.encoreLock?.turns > 0) {
+          const x = Math.round(body.x), y = Math.round(body.y - floorOffset(body.x,body.y) - (casterView(body.id)?.roleHeight ?? 76) - 15);
+          // A clockwise repeat arrow and one light for each compulsory performance.
+          conditionMarks.rect(x-8,y-7,13,3).rect(x+4,y-4,3,6).rect(x-7,y+2,14,3)
+            .rect(x-9,y,3,3).rect(x-7,y-2,3,3).fill(0xffda6e);
+          for (let i=0; i<body.encoreLock.turns; i++) conditionMarks.rect(x-7+i*6,y+8,4,3).fill(0xfff5c9);
         }
         if (body.tauntTurns > 0) {
           const g = conditionMarks;
