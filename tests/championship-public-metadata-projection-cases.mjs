@@ -27,8 +27,8 @@ test('arena cast uses exact public character and HUD bindings; changed bytes fai
 });
 // 2026-11-02 (Owner): the CM03/CM24 cage foreground and its source-bounds provenance were deleted with the old 2D cages.
 // 2026-12-09 (Owner): retired legacy battle/licensed-runtime-v1 (battle-baseline) and cage/licensed-runtime-v1 from public runtime; all 11 battle arenas use original Blender battle-original.
-test('52 source descriptions remain byte-identical; only 32 required runtime descriptions are selected',()=>{
- assert.equal(recipe.sources.length,52);assert.equal(projection.descriptors.length,32);
+test('53 source descriptions remain byte-identical; only 32 required runtime descriptions are selected',()=>{
+ assert.equal(recipe.sources.length,53);assert.equal(projection.descriptors.length,32);
  for(const r of recipe.sources){assert.equal(sha(fs.readFileSync(r.path)),r.sha256);assert.ok(!input.files.includes(r.path));}
  for(const r of projection.descriptors){assert.ok(input.files.includes(r.path));assert.ok(fs.readFileSync(r.path).equals(r.bytes));validatePublicMetadata(r.value);}
 });
@@ -46,7 +46,7 @@ test('all 25 Hunt occlusion piece arrays remain exactly equal, with no collision
 test('battle projection retains every field/frame/duration/native coordinate and excludes legacy cage/battle-baseline from public inputs',()=>{
  for(const role of ['battle-original']){const r=row(role),a=validateRuntimeMapArtBundle(source(r)),b=validateRuntimeMapArtBundle(r.value);assert.equal(a.fields.length,b.fields.length);assert.equal(a.memoryPolicy,b.memoryPolicy);for(let i=0;i<a.fields.length;i++){assert.equal(a.fields[i].fieldId,b.fields[i].fieldId);assert.equal(a.fields[i].worldWidthPx,b.fields[i].worldWidthPx);assert.equal(a.fields[i].worldHeightPx,b.fields[i].worldHeightPx);assert.deepEqual(a.fields[i].frames.map(f=>[f.src,f.sha256.toLowerCase(),f.durationMs]),b.fields[i].frames.map(f=>[f.src,f.sha256,f.durationMs]));}}
  const allowlist=read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json');
- const retired=p=>/assets\/production\/(?:cage|battle|raising-care)\/licensed-runtime-v1\/|public-runtime\/metadata\/battle-baseline\.v1\.json/.test(p);
+ const retired=p=>/assets\/production\/(?:cage|battle|raising-care|vfx)\/licensed-runtime-v1\/|public-runtime\/metadata\/battle-baseline\.v1\.json/.test(p);
  assert.equal(input.files.filter(retired).length,0,'WEB_BUILD_INPUTS files exclude retired legacy cage/battle/raising-care');
  assert.equal((input.publicPlaytest?.files??[]).filter(r=>retired(r.path)).length,0,'WEB_BUILD_INPUTS publicPlaytest exclude retired legacy cage/battle/raising-care');
  assert.equal((allowlist.files??[]).filter(r=>retired(typeof r==='string'?r:r.path)).length,0,'PUBLIC_RUNTIME_ALLOWLIST excludes retired legacy cage/battle/raising-care');
@@ -77,4 +77,37 @@ test('VFX visibility and material samplers are equal on every original frame, wi
 test('runtime metadata fetch is hash-bound; changed bytes and private fields fail closed',async()=>{
  const r=row('arena-interactions');let calls=0;const fetchImpl=async()=>{calls++;return {ok:true,status:200,text:async()=>r.bytes.toString()};};assert.deepEqual(await loadPublicMetadata(r.role,{fetchImpl}),r.value);assert.equal(calls,1);
  await assert.rejects(()=>loadPublicMetadata(r.role,{fetchImpl:async()=>({ok:true,status:200,text:async()=>'{"sourceArchive":"private"}'})}),/PUBLIC_METADATA_HASH/);
+});
+
+
+test('original battle meshes bind every visibility and alpha track to renderable geometry',()=>{
+ const vfx=row('vfx-runtime').value, visibility=row('vfx-visibility').value, material=row('vfx-material').value;
+ const legacy=read('assets/production/vfx/licensed-runtime-v1/manifest.json');
+ assert.deepEqual(vfx.systems.map(s=>[s.systemId,s.logicalGroup]),legacy.systems.map(s=>[s.systemId,s.logicalGroup]));
+ assert.equal(vfx.assetId,'art:original:vfx:20261210');
+ const textures=new Set();
+ for(const system of vfx.systems){
+  assert.ok(system.model.startsWith('assets/production/vfx-original-20261210/'));
+  const bytes=fs.readFileSync(system.model);
+  assert.equal(bytes.toString('ascii',0,4),'glTF');
+  assert.equal(bytes.readUInt32LE(4),2);
+  assert.equal(bytes.readUInt32LE(8),bytes.length);
+  const doc=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+  for(const image of doc.images){
+   assert.match(image.uri,/^[A-Za-z0-9_]+\.png$/);
+   const file=system.model.slice(0,system.model.lastIndexOf('/')+1)+image.uri;
+   assert.ok(input.files.includes(file));textures.add(file);
+  }
+  for(const node of doc.nodes)assert.ok(doc.meshes[node.mesh].primitives.length>0);
+  if(system.systemId==='battle-hypereffect')assert.deepEqual(doc.nodes.map(n=>n.name),visibility.nodeNames);
+  if(system.systemId==='common-spark')assert.deepEqual(doc.materials.map(m=>m.name),material.tracks.map(t=>t.materialName));
+  if(system.systemId.startsWith('common-')){
+   for(const m of doc.materials){assert.equal(m.alphaMode,'BLEND');assert.equal(m.extras.preserveTextureAlpha,true);}
+   for(const mesh of doc.meshes){
+    const position=doc.accessors[mesh.primitives[0].attributes.POSITION];
+    assert.deepEqual(position.min,[0,-192,0]);assert.deepEqual(position.max,[256,0,0]);
+   }
+  }
+ }
+ assert.equal(textures.size,29);
 });
