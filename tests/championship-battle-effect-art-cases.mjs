@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {validateBattleEffectArt, loadBattleEffectArt, loadRegisteredBattleEffectArt, isLocalBattleEffectPreview} from '../tools/authoring/legacy-render/battleEffectArt.mjs';
+import {validateBattleEffectArt, loadBattleEffectArt, loadRegisteredBattleEffectArt, isLocalBattleEffectPreview} from '../src/championship/presentation/battleEffectArt.js';
 import {projectBattleEffectSprite, createBattleEffectSprites} from '../src/championship/presentation/battleEffectSprites.js';
 import manifest from '../assets/production/internal-faithful-baseline/battle-effects-v1/manifest.json' with {type:'json'};
 import retired from '../assets/production/vfx/original-battle-2d-v1/manifest.json' with {type:'json'};
@@ -143,26 +143,4 @@ test('native off-canvas origins remain unchanged and original empty cells stay i
   assert.equal(renderer.getDiagnostics().active,1);assert.equal(renderer.getDiagnostics().visible,0);
   assert.deepEqual(renderer.getDiagnostics().missingCells,[]);
   renderer.dispose();await art.dispose();
-});
-
-test('public battle atlas preserves all cell registrations and retires the reference PNG',async()=>{
-  const {loadRegisteredBattleEffectArt:loadPublic}=await import('../src/championship/presentation/battleEffectArt.js');
-  const file='assets/production/public-runtime/battle-effects.render.v1.json';
-  const text=fs.readFileSync(file,'utf8'), descriptor=JSON.parse(text);
-  const files=JSON.parse(fs.readFileSync('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json')).files;
-  assert.equal(files.some(r=>r.path===manifest.image.src),false);
-  assert.equal(descriptor.image.src,'assets/production/battle-effects-original-20261210/effects.png');
-  const digest=createHash('sha256').update(fs.readFileSync(descriptor.image.src)).digest('hex');
-  assert.equal(digest,descriptor.image.sha256);
-  assert.equal(files.find(r=>r.path===descriptor.image.src)?.sha256,digest);
-  for(const [i,cell] of descriptor.cells.entries()) {
-    for(const key of ['bankId','cell','frame','origin','pixelsPerNativePixel','blank'])
-      assert.deepEqual(cell[key],manifest.cells[i][key]);
-  }
-  const PIXI=fakePixi();
-  const art=await loadPublic({PIXI,baseUrl,fetchImpl:async url=>{
-    assert.equal(url.pathname,'/'+file);return new Response(text);
-  }});
-  assert.deepEqual(PIXI.loads,[descriptor.image.src]);assert.equal(PIXI.textures.length,1231);
-  await art.dispose();assert.deepEqual(PIXI.unloads,[descriptor.image.src]);
 });

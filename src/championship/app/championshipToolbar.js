@@ -1,5 +1,5 @@
 import { createTransientHint, TOOL_HINT_MS } from './transientHint.js';
-import {isOriginalUiIntakeLocal} from "../presentation/completedOriginalUi20261007.js";
+import {isOriginalUiIntakeLocal,originalToolbarArt} from "../presentation/completedOriginalUi20261007.js";
 import {isOriginalRuntimeLocation} from "../presentation/originalRuntimeLocation.js";
 import { uiText } from "../text/uiText.js";
 import { menuEntryGlyph, menuEntryGlyphPlacement } from "./ui/menuEntryGlyphs.js";
@@ -318,6 +318,8 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
     button.dataset.icon = cell.kind === "tool"
       ? cell.tool.id
       : (cell.menu.id === "MANAGEMENT" ? "manage" : "system");
+    const art=originalToolbarArt(button.dataset.icon);
+    if(art){button.dataset.originalIntake="true";button.style.setProperty("--original-intake-icon",`url("${new URL(art.src,document.baseURI).href}")`);}
     if (cell.kind === "tool") {
       button.dataset.toolId = cell.tool.id;
       button.setAttribute("aria-pressed", "false");

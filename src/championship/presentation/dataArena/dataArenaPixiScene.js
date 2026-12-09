@@ -759,11 +759,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               frontGesture = { actionId: stage.id, pose: 'melee', phase };
             }
           }
-          if (body.lunge?.combo && stage.cue?.combo?.carryPose && !interrupted && !reducedMotion) {
-            const elapsed = state.time - (body.action?.releasedAt ?? state.time);
-            const front = Math.cos(elapsed*TAU*2.25)>0;
-            frontGesture = { actionId:stage.id, pose:'move', phase:.18, direction:front?'D':reviewedDirection(Math.cos(stage.angle),Math.sin(stage.angle)) };
-          }
           const aimGesture = stage.cue?.aimGesture;
           if (aimGesture && stage.endAt != null && !interrupted && !reducedMotion &&
               (!gestureAction || gestureAction.id === stage.id) && Math.hypot(vx, vy) < 1) {
@@ -1076,10 +1071,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 }
               } else {
                 const q = clamp((stage.startLeft - body.lunge.left) / stage.dashTotal, 0, 1);
-                if (d.reach) {
-                  stage.offX = sCos*d.reach*q; stage.offY = Math.sin(stage.angle)*d.reach*q;
-                  sprite.x += stage.offX; sprite.y += stage.offY;
-                }
                 if (d.silverWing) silverWing = 1;
                 if (d.tint) scriptTint = d.tint;
                 if (d.hide && !pending && !body.lunge.combo) actionAlphaMult = 0;
@@ -1272,7 +1263,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     const hh = u < 0 ? 0 : u < R.up ? R.height * Math.sin((u / R.up) * Math.PI / 2) : u < R.up + R.hang ? R.height : u < R.up + R.hang + R.down ? R.height * Math.cos(((u - R.up - R.hang) / R.down) * Math.PI / 2) : 0;
                     sprite.y -= hh; actionHop += hh;
                   }
-                  if (st.squash) flatten(st.squash * (st.relax ? clamp((hold-t)/st.relax,0,1) : 1));
+                  if (st.squash) flatten(st.squash);
                   if (st.sway) { const sw = Math.sin(t * TAU / (st.sway.every ?? 0.4)); actionTilt += sw * (st.sway.tilt ?? 0.15); sprite.x += sw * (st.sway.shift ?? 0); }
                   // A held beat (drumming): stretch up, then squash down, every `beat.every` seconds.
                   if (st.beat) {
@@ -1341,15 +1332,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               sprite.x += Math.cos(ang) * (L.orbit.radius ?? 26);
               sprite.y += Math.sin(ang) * (L.orbit.radius ?? 26) * 0.45;
               poseTilt = Math.sin(ang) * 0.85;
-            }
-            if (L.grip && reaction.casterId != null) {
-              const hand = casterView(reaction.casterId)?.waistPoint();
-              if (hand) {
-                const own = this.waistPoint(), stretch = clamp(t/.10,0,1)*clamp((reaction.until-state.time)/L.down,0,1);
-                const turn = clamp((t-L.up)/L.hang,0,1)*TAU*2;
-                sprite.x += (hand.waistX + reaction.dir*12*Math.cos(turn) - own.waistX)*stretch;
-                sprite.y += (hand.waistY - 18 - 6*Math.sin(turn) - own.waistY)*stretch;
-              }
             }
           } else {
             const k = clamp((state.time - reaction.from) / 0.09, 0, 1) * clamp((reaction.until - state.time) / 0.12, 0, 1);
@@ -1528,7 +1510,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // A reaction plays on the first strike, or (onFinal) on the last strike of a multi-hit blow.
     if (!cue || bodyId == null || (cue.onFinal ? !contact?.final : (contact?.hitIndex ?? 0) !== 0)) return;
     const dir = Math.cos(angle ?? 0) >= 0 ? 1 : -1;
-    if (cue.lift) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.lift.up + cue.lift.hang + cue.lift.down, dir, casterId:contact?.casterId, lift: cue.lift });
+    if (cue.lift) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.lift.up + cue.lift.hang + cue.lift.down, dir, lift: cue.lift });
     else if (cue.topple) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.topple, dir });
   }
   // A staged move can dim the whole scene through its charge (elapsed time it lasts until).
@@ -2512,7 +2494,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const dx=event.x-(recipient?.x??event.x), dy=event.y-(recipient?.y??event.y);
               const offset=14/Math.max(14,Math.hypot(dx,dy));
               elementFx.normalEvent("hit",{ ...event,
-                angle:recipient ? Math.atan2(-dy,-dx) : 0,
                 x:recipient ? recipient.x+dx*offset : event.x,
                 y:(recipient ? recipient.y+dy*offset : event.y)-22 });
             } else if (!(state.gameMode === 'RELAY' && pbMoveBody(event.moveId))) {
@@ -2692,7 +2673,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (purePixelFx && event.moveId==="pb-047") elementFx.ghostEvent("area",event.moveId,{...event,radius:48});
           elementFx?.dragonEvent?.("gain",event);
           if (event.moveId === "pb-219") elementFx?.insectGain?.(event);
-          if (['pb-110','pb-166','pb-195','pb-198','pb-254','pb-280','pb-284'].includes(event.moveId)) {
+          if (['pb-110','pb-166','pb-195','pb-198'].includes(event.moveId)) {
             const rival = (state.rivals ?? []).find(r => r.active && r.hp > 0);
             const playerCast = event.side === 'player';
             elementFx?.normalEvent?.('bloom', { ...event, caster: bodyCenter(playerCast ? state.player : rival), foe: bodyCenter(playerCast ? rival : state.player) });

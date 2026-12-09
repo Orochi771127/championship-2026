@@ -5,18 +5,18 @@
   "sources": [
     {
       "role": "battle-effects",
-      "path": "assets/production/battle-effects-original-20261210/manifest.json",
-      "sha256": "431cc218a6046e2bf3a3b32493c5038e317099b6a34ca5924dbf22e1217b6ee2"
+      "path": "assets/production/internal-faithful-baseline/battle-effects-v1/manifest.json",
+      "sha256": "77b00e48682556c79541140ba97f83017930f1c799e5129ef336636571ef713e"
     },
     {
       "role": "raising-feedback",
-      "path": "assets/production/raising-feedback-original-20261209/manifest.json",
-      "sha256": "be8c6b4ea0c0b54fb9c672d136cd0ceaeec7d1e1d4449902db5b173e75129549"
+      "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/manifest.json",
+      "sha256": "3ea8a8c1596b0165b767b86e503a1c79c2815b7ec066b6bc265d0aadf5a5944e"
     },
     {
       "role": "hunt-feedback",
-      "path": "assets/production/hunt-feedback-original-20261209/manifest.json",
-      "sha256": "db6c7b676320d6dfa9b5d6271a8716626b41ef8baf738a5c9bdd3de1b0a55cec"
+      "path": "assets/production/internal-faithful-baseline/hunt-feedback-v1/manifest.json",
+      "sha256": "13255cd451d59c561f6c1f0afe41bce0d2d335b04a17b217c93afe282072f3b6"
     },
     {
       "role": "battle-audio",
@@ -30,8 +30,8 @@
     },
     {
       "role": "care-meat",
-      "path": "assets/production/items-pixel-original-20261210/manifest.json",
-      "sha256": "e0dd4045d1a2d5a47465677c49f02b65e3735639f1d4d907e591f8ee0894a4f9"
+      "path": "assets/production/original-ui-intake-20261007/care/manifest.json",
+      "sha256": "49c006667b7016f3a748873ca92df893f42c29fb13ed5b4701b6cf5eeb61e8ae"
     }
   ]
 }

@@ -12,8 +12,7 @@ import {publicMetadataPath,loadPublicMetadata,validatePublicMetadata} from '../p
 
 export const LICENSED_VFX_ASSET_ID = "art:vfx:licensed-runtime:v1";
 export const LICENSED_VFX_MANIFEST_URL = publicMetadataPath('vfx-runtime');
-const ORIGINAL_VFX_PREFIX = "assets/production/vfx-original-20261210/";
-const LEGACY_PREFIX = "assets/production/vfx/licensed-runtime-v1/";
+const PRODUCTION_PREFIX = "assets/production/vfx/licensed-runtime-v1/";
 
 function fail(reason) {
   const error = new Error(`CHAMPIONSHIP_LICENSED_VFX_INVALID: ${reason}`);
@@ -27,8 +26,8 @@ function freeze(value) {
   return value && typeof value === "object" ? Object.freeze(value) : value;
 }
 
-function productionPath(value, label, extension, prefix) {
-  if (typeof value !== "string" || !(value.startsWith(prefix)||extension==='.json'&&value.startsWith('assets/production/public-runtime/metadata/vfx-')) || !value.endsWith(extension)) {
+function productionPath(value, label, extension) {
+  if (typeof value !== "string" || !(value.startsWith(PRODUCTION_PREFIX)||extension==='.json'&&value.startsWith('assets/production/public-runtime/metadata/vfx-')) || !value.endsWith(extension)) {
     fail(`${label}:${value}`);
   }
   return value;
@@ -36,11 +35,9 @@ function productionPath(value, label, extension, prefix) {
 
 export function validateLicensedVfxRuntimeManifest(manifest) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) fail("MANIFEST_REQUIRED");
-  const published = manifest.renderType === 'VFX_RUNTIME';
-  const prefix = published ? ORIGINAL_VFX_PREFIX : LEGACY_PREFIX;
-  if (manifest.schemaVersion !== 1 || manifest.assetId !== (published ? 'art:original:vfx:20261210' : LICENSED_VFX_ASSET_ID)) fail("MANIFEST_IDENTITY");
+  if (manifest.schemaVersion !== 1 || manifest.assetId !== LICENSED_VFX_ASSET_ID) fail("MANIFEST_IDENTITY");
   if (manifest.family !== "VFX") fail("FAMILY");
-  if(published)validatePublicMetadata(manifest);
+  if(manifest.renderType==='VFX_RUNTIME')validatePublicMetadata(manifest);
   else if (manifest.runtimeEligible !== true || manifest.shippingReady !== false) fail("RIGHTS_BOUNDARY");
   if (manifest.tickerPolicy !== "CALLER_OWNED_UPDATE_DELTA_MS") fail("TICKER_POLICY");
   if (manifest.gateEarthMounted !== false) fail("GATE_EARTH_MUST_REMAIN_UNMOUNTED");
@@ -51,9 +48,9 @@ export function validateLicensedVfxRuntimeManifest(manifest) {
     ids.add(system.systemId);
     const haystack = `${system.systemId}\n${system.logicalGroup}\n${system.model}`;
     if (/gate[_-]?select|gate[_-]?earth/i.test(haystack)) fail(`GATE_EARTH:${system.systemId}`);
-    productionPath(system.model, `MODEL_PATH:${system.systemId}`, ".glb", prefix);
+    productionPath(system.model, `MODEL_PATH:${system.systemId}`, ".glb");
     if (!Array.isArray(system.sidecars)) fail(`SIDECARS:${system.systemId}`);
-    for (const sidecar of system.sidecars) productionPath(sidecar, `SIDECAR_PATH:${system.systemId}`, ".json", prefix);
+    for (const sidecar of system.sidecars) productionPath(sidecar, `SIDECAR_PATH:${system.systemId}`, ".json");
     if (system.triggerBinding !== "EXTERNAL_PRESENTATION_EVENT_REQUIRED"
       || system.playback !== "CALLER_CONTROLLED_NO_PRIVATE_TICKER") {
       fail(`CALLER_AUTHORITY:${system.systemId}`);

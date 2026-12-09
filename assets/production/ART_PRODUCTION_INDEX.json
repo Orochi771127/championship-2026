@@ -11,8 +11,8 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 905,
-    "shippingReadyBundles": 6
+    "registeredRuntimeBundles": 899,
+    "shippingReadyBundles": 0
   },
   "entries": [
     {
@@ -9514,66 +9514,6 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
-    },
-    {
-      "assetId": "art:original:toolbar:20261209",
-      "manifestPath": "assets/production/toolbar-original-20261209/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
-    },
-    {
-      "assetId": "art:original:raising-feedback:20261209",
-      "manifestPath": "assets/production/raising-feedback-original-20261209/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
-    },
-    {
-      "assetId": "art:original:hunt-feedback:20261209",
-      "manifestPath": "assets/production/hunt-feedback-original-20261209/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
-    },
-    {
-      "assetId": "art:original:battle-effects:20261210",
-      "manifestPath": "assets/production/battle-effects-original-20261210/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
-    },
-    {
-      "assetId": "art:original:vfx:20261210",
-      "manifestPath": "assets/production/vfx-original-20261210/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
-    },
-    {
-      "assetId": "art:original:items-pixel:20261210",
-      "manifestPath": "assets/production/items-pixel-original-20261210/manifest.json",
-      "rightsStatus": "ORIGINAL_CREATED",
-      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
-      "shippingStatus": "SHIPPING_READY",
-      "runtimeEligible": true,
-      "publicReleasePermitted": true,
-      "shippingReady": true
     }
   ]
 }
