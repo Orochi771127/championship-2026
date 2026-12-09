@@ -1,4 +1,4 @@
-import { characterAccent, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
+import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
 //
 // 100% Original Volumetric Procedural Pixel-Art VFX Architecture (Zero Wireframe Ring-Spam,
@@ -476,10 +476,33 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px });
   const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
+  const psionicEffects = createPsionicEffects(inkLive);
+  // Short psychic casts can release before an image fetched on CAST finishes decoding.
+  void parts.prepare('pb-216');
+  const ghostEffects = createGhostEffects(inkLive);
+  const darkEffects = createDarkEffects(inkLive);
+  const steelEffects = createSteelEffects(inkLive);
+  const dragonEffects = createDragonEffects(inkLive);
+  const insectEffects = createInsectEffects(inkLive);
+  const poisonEffects = createPoisonEffects(inkLive);
+  const fairyEffects = createFairyEffects(inkLive);
+  const normalEffects = createNormalEffects(inkLive);
+  const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
   const scriptFor = (moveId) => {
+    if (psionicEffects[moveId] && parts.ready(moveId)) return psionicEffects[moveId];
+    if (moveId !== 'pb-248' && readyGhostEffect(moveId)) return ghostEffects[moveId];
+    if (darkEffects[moveId] && parts.ready(moveId)) return darkEffects[moveId];
+    if (parts.steelReady(moveId)) return steelEffects[moveId];
+    if (parts.dragonReady(moveId)) return dragonEffects[moveId];
+    if (parts.insectReady(moveId)) return insectEffects[moveId];
+    if (parts.poisonReady(moveId)) return poisonEffects[moveId];
+    if (parts.fairyReady(moveId)) return fairyEffects[moveId];
+    if (parts.normalReady(moveId)) return normalEffects[moveId];
     const cue = moveId ? pbMoveBody(moveId) : null;
+    if (pbScripts[moveId]?.requiresForge && parts.ready('forge')) return pbScripts[moveId];
     if (cue && pbScripts[cue.key]) return pbScripts[cue.key];
-    return moveId ? (pbScripts[moveId] ?? pbTemplateScripts[cue?.key ?? moveId] ?? null) : null;
+    const script = pbScripts[moveId] ?? pbTemplateScripts[cue?.key ?? moveId] ?? null;
+    return script?.requiresForge && !parts.ready('forge') ? null : script;
   };
   function playPendingUlt(moveId, x, y) {
     if (!pendingUlt || pendingUlt.moveId !== moveId || fxClock - pendingUlt.at > 4) return;
@@ -1333,6 +1356,54 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
   const api = {
     isPixelFxV2: true,
+    prepareMoveParts: parts.prepare,
+    spikeEntry(x, y, layers) {
+      pbScripts.spikes.entry(x, y, layers);
+    },
+    forgeWindup(moveId) { return Boolean(scriptFor(moveId)?.requiresForge); },
+    markMeteorSite(event) { scriptFor(event.moveId)?.markMeteorSite?.(event); },
+    usesGhostParts: moveId => Boolean(readyGhostEffect(moveId)),
+    darkEvent(kind,event) {
+      const draw=darkEffects[event.moveId]?.[kind];
+      if (!draw || !parts.ready(event.moveId)) return false;
+      inMoveStyle(true,()=>draw(event));
+      return true;
+    },
+    metalSoundContact(event) {
+      if (parts.steelReady(event.moveId)) steelEffects[event.moveId].contact(event);
+    },
+    dragonEvent(type,event) {
+      if(parts.dragonReady(event.moveId)) dragonEffects[event.moveId]?.[type]?.(event);
+    },
+    insectGain(event) {
+      if (parts.insectReady(event.moveId)) insectEffects[event.moveId]?.gain?.(event);
+    },
+    poisonReady: parts.poisonReady,
+    poisonStatus(event) {
+      if (!parts.poisonReady(event.moveId)) return;
+      const fx=poisonEffects[event.moveId];
+      if (event.moveId==='pb-303') {
+        fx.hit({...event,y:event.y-18});
+      } else if (event.moveId==='pb-206' || event.moveId==='pb-302') {
+        fx.vortex({...event,radius:38,durationSec:.52});
+        fx.area(event);
+      }
+    },
+    poisonPlacement(event) {
+      if (!parts.poisonReady(event.moveId)) return false;
+      const fx=poisonEffects[event.moveId];
+      if (!fx?.placed) return false;
+      fx.placed(event);
+      return true;
+    },
+    fairyReady: parts.fairyReady,
+    fairyEvent(phase, event) {
+      if (parts.fairyReady(event.moveId)) fairyEffects[event.moveId][phase]?.(event);
+    },
+    normalReady: parts.normalReady,
+    normalEvent(phase, event) {
+      if (parts.normalReady(event.moveId)) normalEffects[event.moveId][phase]?.(event);
+    },
     look: (moveId) => resolveMoveSpecV2(moveId),
 
     /** Directly play any PB-324 move record's Hero procedural VFX recipe. */
@@ -1417,7 +1488,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null }) {
+    release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
       const script = scriptFor(moveId);
@@ -1429,7 +1500,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         spawnP({ shape: "star", x, y, size: 22, size1: 4, rot: angle, pal: "white", add: true, life: 0.24 });
         stats.releases++; return;
       }
-      if (script) { script.release?.({ x, y, follow, angle, foe, zone }); stats.releases++; return; }
+      if (script) { script.release?.({ x, y, follow, angle, foe, zone, zones }); stats.releases++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1491,7 +1562,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const s0 = followStart();
       const e0 = followEnd();
       if (!s0 || !e0) return false;
-      beamConduits.push({ pixel: pixelMove,
+      beamConduits.push({ moveId, pixel: pixelMove,
         followStart, followEnd,
         originX: s0.x, originY: s0.y,
         lastX: e0.x, lastY: e0.y,
@@ -1529,6 +1600,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
     hit({ x, y, groundY = y, moveId, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
       const script = scriptFor(moveId);
+      if (script?.requiresForge && !reducedMotion) {
+        const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;
+        const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;
+        if (strong && pb?.vfx.layers.includes("ground-decals")) holdMs = Math.max(holdMs, Math.min(115, spec.hitStopMs || 55));
+      }
       if (script?.hit) { script.hit({ x, y, groundY, angle, heavy, hitIndex, final, caster, follow }); stats.hits++; return; }
       const spec = resolveMoveSpecV2(moveId);
       const pb = spec.pb324 ?? null;
@@ -1563,10 +1639,28 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       stats.hits++;
     },
 
+    ghostEvent(kind, moveId, payload) {
+      const draw = readyGhostEffect(moveId)?.[kind];
+      if (!draw) return false;
+      inMoveStyle(true, () => draw(payload));
+      return true;
+    },
+
     area({ x, y, radius = 100, moveId }) {
-      if ((moveId === 'pb-084' || moveId === 'pb-158' || moveId === 'pb-238') && scriptFor(moveId)?.area?.({x,y,radius})) {
+      if (readyGhostEffect(moveId)?.area?.({x,y,radius})) { stats.hits++; return true; }
+      if (darkEffects[moveId]?.area && parts.ready(moveId)) return darkEffects[moveId].area({x,y,radius});
+      if (parts.poisonReady(moveId) && poisonEffects[moveId]?.area) {
+        poisonEffects[moveId].area({x,y,radius});
+        return true;
+      }
+      if ((moveId === 'pb-084' || moveId === 'pb-158' || moveId === 'pb-238' || moveId === 'pb-295' || moveId === 'pb-299') && scriptFor(moveId)?.area?.({x,y,radius})) {
         stats.hits++;
         return true;
+      }
+      const script = scriptFor(moveId);
+      if (script?.requiresForge && script.area) {
+        stats.hits++;
+        return script.area({ x, y, radius, moveId });
       }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
@@ -1580,8 +1674,26 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    ult({ moveId, center, target = null, angle = 0 }) {
+    ult({ moveId, center, target = null, angle = 0, follow = null }) {
+      const script = scriptFor(moveId);
+      if (script?.requiresForge && script.ult) {
+        stats.ults++;
+        if (!reducedMotion) holdMs = Math.max(holdMs, 65);
+        return script.ult({ moveId, center, target, angle });
+      }
       if (!center) return;
+      if (moveId==='pb-276' && parts.steelReady(moveId)) {
+        steelEffects[moveId].release({...center,angle});
+        return;
+      }
+      if (moveId === 'pb-065' && parts.dragonReady(moveId)) {
+        dragonEffects[moveId].release({...center,angle});
+        return;
+      }
+      if (moveId === 'pb-123' && parts.poisonReady(moveId)) {
+        poisonEffects[moveId].release({...center,follow,angle});
+        return;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1644,6 +1756,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     surfWave({ follow, angle = 0, moveId = "surfRush" }) {
+      const script = scriptFor(moveId);
+      if (script?.requiresForge && script.surfWave) {
+        stats.releases++;
+        return script.surfWave({ follow, angle, moveId });
+      }
       if (typeof follow !== "function") return false;
       const pos = follow();
       if (!pos) return false;
@@ -1655,7 +1772,16 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     vortex({ x, y, moveId = "vortex", radius = 118, paletteKey = null, durationSec = 0.95 }) {
+      if (parts.poisonReady(moveId) && poisonEffects[moveId]?.vortex) {
+        poisonEffects[moveId].vortex({x,y,radius,durationSec});
+        return true;
+      }
       if (scriptFor(moveId)?.vortex?.({ x, y, radius, durationSec })) return true;
+      const script = scriptFor(moveId);
+      if (script?.requiresForge && script.vortex) {
+        stats.releases++;
+        return script.vortex({ x, y, moveId, radius, paletteKey, durationSec });
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(paletteKey || spec.paletteKey || "wind");
       const r = clamp(radius, 56, 138);
@@ -1710,7 +1836,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    groundSpike({ x, y, moveId = "shardVolley", scale = 1.0 }) {
+    groundSpike({ x, y, moveId = "shardVolley", scale = 1.0, angle=0 }) {
+      if (readyGhostEffect(moveId)?.erupt?.({x,y,angle})) return true;
+      if (parts.poisonReady(moveId) && poisonEffects[moveId]?.spike) {
+        poisonEffects[moveId].spike({x,y});
+        return true;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "earth");
       // Tall dramatic 3D faceted spire + twin side shards + dust burst!
@@ -1726,7 +1857,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    burrowMound({ follow, moveId = "own-63" }) {
+    burrowMound({ follow, moveId = "own-63", durationSec=.56, angle=0 }) {
+      if (readyGhostEffect(moveId)?.burrow?.({follow,durationSec,angle})) return true;
       if (typeof follow !== "function") return false;
       const pos = follow();
       if (!pos) return false;
@@ -1742,6 +1874,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
 
     craterShockwave({ x, y, moveId = "quakeSlam", radius = 140 }) {
+      if (moveId==='pb-216' && parts.ready('pb-212')) {
+        slamInk(inkLive,x,y);
+        stats.hits++;
+        return true;
+      }
+      if (readyGhostEffect(moveId)?.slam?.({x,y})) return true;
       if(moveId==='pb-212')slamInk(inkLive,x,y);
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "earth");
@@ -1757,6 +1895,11 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         stats.releases++;
         return true;
       }
+      const script = scriptFor(moveId);
+      if (script?.requiresForge && script.meteorDrop) {
+        stats.releases++;
+        return script.meteorDrop({ x, y, moveId, radius });
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "fire");
       const count = spec.tier === "ultimate" ? 4 : 3;
@@ -1765,7 +1908,17 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    psychicCage({ x, y, moveId = "nightPulse", mode = "telekinesis", radius = 100 }) {
+    psychicCage({ x, y, follow=null, moveId = "nightPulse", mode = "telekinesis", radius = 100 }) {
+      if (moveId==='pb-216' && parts.ready('pb-212') && follow) {
+        inkLive(1.0,(h,t,dt,g)=>{
+          const target=follow();
+          if (!target || (!target.tkHeld && (h.bound || h.age>0.26))) { h.age=h.life; return; }
+          if (!target.tkHeld) return;
+          h.bound=true;
+          bindTarget(g,target,h.age,true);
+        });
+        return true;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey || "moon");
       const r = clamp(radius * 0.78, 42, 92);
@@ -2105,7 +2258,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.34, bc.main, 0xffffff, alpha, i * 11 + jTick);
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.22, bc.main, bc.core, alpha * 0.9, i * 17 + 29 + jTick);
             drawJaggedBolt(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter * 0.18, bc.main, bc.core, alpha * 0.8, i * 23 + 53 + jTick);
-          } else {
+          } else if (!(bc.moveId === "pb-004" && parts.draw("flight", "pressure-ribbon", (bc.age * 5) % 1,
+            bc.originX, bc.originY, {rotation: Math.atan2(dy, dx), scaleX: dist / 84, scaleY: wOuter / 14, alpha}))) {
             drawBoltRibbon(beamConduitGfx, bc.originX, bc.originY, bc.lastX, bc.lastY, wOuter, bc.main, bc.core, alpha, bc.age, i + 1);
           }
           // Emit streaming volumetric pxpuff / shard / spark billows along the live beam path!
@@ -2173,10 +2327,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const id = key === "paralysisTwitch" ? args[2] : args[0]?.moveId;
       if (key === "cast") {
         parts.prepare(id);
-        if(signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
+        if (signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
       }
       // Volt Tackle already draws its ink on this grid, including the timed paralysis callbacks.
-      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id)), () => original.apply(this, args));
+      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => original.apply(this, args));
     };
   }
   return Object.freeze(api);

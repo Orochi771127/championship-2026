@@ -30,20 +30,25 @@ const waterBands = [[0x164579, 1, 0], [0x218ab8, .85, -.035], [0x42c4de, .58, -.
 const fireBands = [[0xb6452d, 1, 0], [0xf47527, .85, 0], [0xffb33c, .59, -.03], [0xffeb9c, .32, -.04]];
 const tongue = [-12, 1, -8, -2, -10, -6, -15, -10, -8, -9, -1, -6, 3, -3, 6, -4, 8, -7, 10, -4, 8, 1, 3, 4, -5, 4];
 
-export function drawFireJet(graphics, from, to, age) {
+export function drawFireJet(graphics, from, to, age, part = null) {
   const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
   if (length < 2) return;
   const paint = jetBrush(graphics, from.x, from.y, dx, dy, length);
   const swell = q => Math.sin(q * 18 - age * 19);
   const edge = q => [q * (2.7 * swell(q) + 1.2 * Math.cos(q * 31 - age * 20)),
-    (3 + 10 * Math.sqrt(q)) * (.88 + .17 * swell(q)) * Math.min(1, (1 - q) * 12 + .27)];
+    (3 + (15 + Math.min(10, length / 33)) * Math.sqrt(q) * q ** .25)
+      * (.89 + .19 * swell(q)) * Math.min(1, (1 - q) * 10 + .48)];
   fillBands(paint, length, Math.min(32, Math.max(4, Math.ceil(length / 6))), edge, fireBands);
   paint([0, -2, length * .22, -2, length * .53, 0, length * .26, 2, 0, 2], 0xfff8ce);
   for (let i = 0; i < 8; i++) {
     const q = (age * 1.23 + i / 8) % 1;
     if (q < .14) continue;
     const size = (.46 + q * .69) * Math.min(1, length / 52);
-    const side = i % 3 ? 1 : -1;
+    const side = i % 2 ? 1 : -1;
+    const [center, radius] = edge(q);
+    const u = q * length, v = center + side * radius * .72, c = dx/length, s = dy/length;
+    if (part?.('forge','ember',(age*3+i/8)%1,from.x+u*c-v*s,from.y+u*s+v*c,
+      {scale:(.63+.42*q)*size, rotation:Math.atan2(dy,dx), flip:side})) continue;
     for (const [k, color] of [[1, 0xc8492c], [.76, 0xff862c], [.43, 0xffd24d]]) {
       paint(tongue.map((n, j) => j % 2 ? edge(q)[0] + n * size * k * side : q * length + n * size * k), color);
     }
