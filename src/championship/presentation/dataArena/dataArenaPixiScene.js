@@ -745,6 +745,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 phase:active && !reducedMotion ? Math.sin(Math.PI * (cycle % 1)) ** 2 : 0};
             }
           }
+          // Face the viewer, present the forelimb, then draw it back twice on the fighter's own frames.
+          const beckon = stage.cue?.beckon;
+          if (beckon && stage.endAt != null && !interrupted && !reducedMotion &&
+              (!gestureAction || gestureAction.id === stage.id) && Math.hypot(vx, vy) < 1) {
+            const age = state.time - stage.endAt;
+            const callsEnd = beckon.pointTime + beckon.cycle * beckon.calls;
+            if (age >= 0 && age < callsEnd + beckon.settle) {
+              const calling = age >= beckon.pointTime && age < callsEnd;
+              const phase = calling ? (1 + Math.cos((age - beckon.pointTime) / beckon.cycle * TAU)) / 2
+                : age < beckon.pointTime ? Math.min(1, age / 0.12) : 1 - (age - callsEnd) / beckon.settle;
+              frontGesture = { actionId: stage.id, pose: 'melee', phase };
+            }
+          }
           const sample=reviewedArena.sample({frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
             completeMove:state.relayRules==='pb', hitTime:hitTimes.get(body.id),

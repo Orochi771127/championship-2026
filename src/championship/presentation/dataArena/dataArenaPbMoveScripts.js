@@ -281,7 +281,11 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-136': { key: 'hornAttack', windup: { crouch: 0.22, lean: -0.24 }, dash: { low: 0.22, lean: 0.6 }, strike: { lean: -0.4, low: 0.1, hold: 0.5 }, target: { lift: { height: 74, up: 0.22, hang: 0.26, down: 0.26 } } },
   // ---- normal (batch 7B)
   // Giga Impact: long glowing charge inside shrinking rings, a pink-white blaze across the field, white blast, stands spent in a crater.
-  'pb-121': { key: 'gigaImpact', windup: { tint: 0xffe0f0, shake: 1.2 }, dash: { tint: 0xffe0f0, lean: 0.2 }, strike: { tint: 0xffe0f0, hold: 0.8 }, target: { lift: { height: 108, up: 0.2, hang: 0.05, down: 0.22 } }, impactFrame: true, impactStyle: 'white' },
+  'pb-121': { key: 'gigaImpact', pose: { windup: 'charge', release: 'melee', holdKey: 2.35 },
+    windup: { tint: 0xffe0f0, shake: 1.2, crouch: 0.28, back: 13, lean: 0.22 },
+    dash: { tint: 0xffe0f0, low: 0.18, lean: 0.48 },
+    strike: { tint: 0xffe0f0, lean: 0.46, low: 0.32, hold: 2.35 },
+    target: { lift: { height: 108, up: 0.2, hang: 0.05, down: 0.22 } }, impactFrame: true, impactStyle: 'white' },
   // Extreme Speed: vanishes at once; five crisp golden cuts cross target in luminous X-star freeze; reappears cleanly lower-right with dust pop.
   'pb-087': { key: 'extremeSpeed', pose: { windup: 'charge', release: 'melee', holdKey: 0.42 }, dash: { hide: true }, combo: { hide: true }, strike: { offX: 140, offY: 32, hold: 0.44 } },
   // Fake Out: quick run pulling up cleanly short of foe, sits upright while sculpted green palms hover & clap, crouches then hops back.
@@ -317,7 +321,10 @@ export const PB_MOVE_BODY = Object.freeze({
   // Boomburst: throws head back roaring, jagged white-purple cocoon pulses twice, 3 thick violet sonic rings expand -> black HS -> 12-puff smoke ring.
   'pb-026': { key: 'boomburst', pose: { windup: 'charge', release: 'special', holdKey: 0.62 }, windup: { lean: -0.34, shake: 1.4 }, strike: { lean: 0.24, hold: 0.60 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
   // Hyper Voice: leans in and roars four pale yellow-green crescent sound waves that grow as they fly.
-  'pb-141': { key: 'hyperVoice', windup: { lean: -0.16 }, strike: { lean: 0.26, hold: 0.62 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  'pb-141': { key: 'hyperVoice', pose: { windup: 'charge', release: 'cast', holdKey: 0.66 },
+    windup: { lean: 0.28, back: 8, preloadSquash: 0.16 },
+    strike: { lean: 0.34, hold: 0.66, sway: { every: 0.15, tilt: 0.14, shift: 3 }, beat: { every: 0.15, amount: 0.16 } },
+    impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Swift: a white glow, then five spinning yellow stars in a wavy line.
   'pb-286': { key: 'swift', windup: { hop: 4 }, strike: { lean: -0.08, hold: 0.6 }, hideShotShadow: true },
   // Tri Attack: fire, ice and lightning orbs spread into a spinning triangle that bursts on the target in all three.
@@ -366,7 +373,10 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-254': { key: 'sing', windup: { lean: -0.06 }, strike: { hold: 1.4 } },
   // ---- normal (batch 7G, status moves aimed at the foe)
   // Follow Me: a spotlight from above, a white glove wags a finger then beckons, a row of yellow arrows points from the foe to the user.
-  'pb-110': { key: 'followMe', strike: { hold: 1.5 } },
+  'pb-110': { key: 'followMe', stationaryPose: true,
+    beckon: { pointTime: 0.55, cycle: 0.38, calls: 2, settle: 0.19 },
+    windup: { back: 5, crouch: 0.12 },
+    strike: { hold: 1.5, sway: { every: 0.40, tilt: 0.32, shift: 6 } } },
   // Lock-On: a blue ring, the body turns red, thin red lasers reach the foe, grey arrows close in, a red triangle sight locks on.
   'pb-166': { key: 'lockOn', strike: { tint: 0xff6a6a, hold: 1.0 } },
   // Metronome: sways like a metronome, a starburst pops over the head, then a shot of a random-looking colour flies.
