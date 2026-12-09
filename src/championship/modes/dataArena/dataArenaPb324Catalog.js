@@ -309,6 +309,21 @@ export const PB_GROUND_MOVE_IDS = Object.freeze([
 ]);
 
 export const PB_MOVE_TUNING = Object.freeze({
+  'pb-205': Object.freeze({ type:'LUNGE', windup:0.35, singleDash:true, distance:495, speed:1320, width:49, standOff:1.30,
+    pinTarget:true, reboundSpeed:70, lungeKnock:62, flinchChance:0.10, venomFang:true }),
+  'pb-207': Object.freeze({ type:'LUNGE', windup:0.35, singleDash:true, distance:490, speed:1510, width:48, standOff:1.32,
+    pinTarget:true, contactSpacing:0.58, reboundSpeed:0, lungeKnock:48, poisonPerHit:0.30 }),
+  'pb-123': Object.freeze({type:'ZONE', windup:0.45, range:635, radius:63, delay:0.40, zoneHits:1,
+    landingShort:22, noLaunch:true, effect:'NONE', poisonPerHit:0.30}),
+  'pb-263': Object.freeze({type:'ZONE', windup:0.35, range:635, radius:44, delay:0.50, zoneHits:1,
+    noLaunch:true, effect:'NONE', poisonPerHit:0.30}),
+  'pb-264': Object.freeze({type:'NOVA', windup:0.75, groundWave:true, radius:600, duration:2.24,
+    knockback:64, poisonPerHit:0.10}),
+  'pb-038': Object.freeze({ type:'ZONE', windup:0.25, range:650, radius:36, delay:0.85, damage:0, confuseLight:true, noLaunch:true, effect:'NONE' }),
+  'pb-133': Object.freeze({ type:'ZONE', windup:0.40, range:245, radius:48, delay:0.10, coffinGrip:true, noLaunch:true, zoneHits:4, effect:'NONE' }),
+  'pb-206': Object.freeze({type:'ZONE',windup:0.15,range:650,radius:62,delay:0.58,damage:0,venomCast:'gas'}),
+  'pb-302': Object.freeze({type:'ZONE',windup:0.08,range:530,radius:46,delay:0.42,damage:0,venomCast:'toxic'}),
+  'pb-303': Object.freeze({type:'ZONE',windup:0.22,range:650,radius:90,delay:0.39,damage:0,venomCast:'spikes'}),
   'pb-271': Object.freeze({ type:'LUNGE', windup:0.16, distance:475, speed:1390, width:60, pinTarget:true,
     standOff:1.4, reboundSpeed:245, specialDropChance:1, comboHits:Object.freeze([{share:0.22,knock:0},{dt:0.30,share:0.22,knock:0},{dt:0.39,share:0.56,knock:510}]) }),
   'pb-047': Object.freeze({ type:'NOVA', windup:0.50, damage:0, selfBuff:Object.freeze({atk:1,def:1,spd:-1}) }),

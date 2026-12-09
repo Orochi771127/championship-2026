@@ -303,6 +303,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     aiDifficulty: initialAiDifficulty,
     aiSettings: normalizeAiSettings(aiSettings),
     hazards: { player: 0, rival: 0 },
+    toxicSpikes: { player: null, rival: null },
     auroraVeilUntil: { player: 0, rival: 0 },
     weather: { kind: null, remaining: 0, tickTimer: 0 },
     suddenDeath: { active: false, multiplier: 1 }, lastHit: null,
@@ -558,6 +559,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   function triggerSwitchHazard(body, side) {
+    if (relayMode && state.toxicSpikes[side] && body?.hp > 0 && !(body.airZ > 0 || body.air || body.magnetRiseUntil > state.time)) {
+      inflictPbPoison(body, 'pb-303');
+    }
     const layers = state.hazards?.[side] ?? 0;
     if (!relayMode || layers <= 0 || !body || body.hp <= 0) return;
     const share = TACTICAL_CAPS.hazardDamageShares[Math.min(layers, TACTICAL_CAPS.maxHazardLayers)] ?? 0.1;
@@ -1503,7 +1507,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode && isRival(target) && resonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', x, y }); }
     if (target === player && attackerBody && rivalResonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', side: 'rival', x, y }); }
     if (pbRules && attackerBody && attackerBody !== player) amount *= rivalDealtScale(false);
-    const effectiveOnHit = repeatHit || move?.zoneHits || move?.freezeChance || PB_MOVE_TUNING[moveId]?.paralyzeChance != null || PB_MOVE_TUNING[moveId]?.poisonPerHit != null ? null : onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
+    const effectiveOnHit = repeatHit || move?.zoneHits || move?.freezeChance || PB_MOVE_TUNING[moveId]?.paralyzeChance != null || (PB_MOVE_TUNING[moveId]?.poisonPerHit != null || move?.venomFang) ? null : onHit ?? (relayMode && v2Mode && !isBasic && (moveId || element || attackElement)
       ? inferMoveAilment(moveId, element, attackElement, move, { isBasic })
       : null);
     const hpBeforeStrike = target.hp;
@@ -1595,7 +1599,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (!was) body.paralyzeTick = AILMENT_RULES.paralyzeTwitchInterval * 0.65;
       applied = applied ?? "PARALYZE";
     }
-    if (effect.poison) {
+    if (effect.poison && !body.pbVenom) {
       body.poison = Math.max(body.poison ?? 0, effect.poison);
       body.poisonStacks = Math.min(AILMENT_RULES.poisonMaxStacks, (body.poisonStacks ?? 0) + (effect.poisonStacks ?? 1));
       applied = applied ?? "POISON";
@@ -1617,6 +1621,58 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
   }
 
+  function inflictPbPoison(body, moveId, severe = false) {
+    if (!body || body.hp <= 0 || body.poison > 0) return false;
+    body.poison = 1;
+    body.poisonStacks = 1;
+    body.pbVenom = { moveId, severe, nextTick: 3, ticks: 0, since: state.time };
+    emit({ type: "STATUS", status: "POISON", severe, stacks: 1, moveId, targetId: body.id,
+      target: body === player ? "PLAYER" : "HOSTILE", x: body.x, y: body.y });
+    return true;
+  }
+
+  function tickPbVenom(body) {
+    const venom = body.pbVenom;
+    venom.nextTick -= DT;
+    if (venom.nextTick > 0 || body.hp <= 0) return;
+    venom.nextTick += 3;
+    venom.ticks++;
+    // Normal poison takes one tenth of max HP. Severe poison adds one sixteenth each tick.
+    const damage = Math.max(1, Math.round(body.maxHp * (venom.severe ? Math.min(16, venom.ticks) / 16 : 0.10)));
+    const before = body.hp;
+    if (body === player) {
+      const amount = Math.min(damage, Math.max(0, player.hp - 1));
+      player.hp -= amount;
+      state.stats.damageTaken += amount;
+      chargeArenaBurst(player, amount);
+    } else if (isRival(body)) {
+      damageRival(body, damage, "BURN", {fixedDamage: damage});
+    }
+    if (before > body.hp) {
+      body.hitFlash = 0.15;
+      emit({type:"PB_POISON_TICK",moveId:venom.moveId,severe:venom.severe,targetId:body.id,
+        tick:venom.ticks,amount:Math.round(before-body.hp),x:body.x,y:body.y});
+    }
+  }
+
+  function resolveVenomCast(zone) {
+    zone.done = true;
+    const kind = zone.move.venomCast;
+    if (kind === 'spikes') {
+      const side = zone.team === 'player' ? 'rival' : 'player';
+      state.toxicSpikes[side] = { x: zone.x, y: zone.y, angle: zone.angle, points: zone.spikes, since: state.time };
+      emit({ type:'TOXIC_SPIKES_SCATTERED', moveId:zone.moveId, enemySide:side, actionId:zone.actionId, x:zone.x, y:zone.y });
+      return;
+    }
+    for (const body of targetsFor(zone.team)) {
+      if (body.hp <= 0 || body.barrier > 0 || body.guardTimer > 0 || body.recall || body.invulnerable > 0 ||
+          distance(zone.x, zone.y, body.x, body.y) > zone.radius + body.radius || !hasSight(zone.fromX,zone.fromY,body.x,body.y)) continue;
+      zone.affected = true;
+      if (!inflictPbPoison(body, zone.moveId, kind === 'toxic')) {
+        emit({type:'PB_POISON_FAILED',moveId:zone.moveId,targetId:body.id,x:body.x,y:body.y});
+      }
+    }
+  }
   function tickStatus(body) {
     if (body.hitstun > 0) body.hitstun = Math.max(0, body.hitstun - DT);
     if ((body.ccImmune ?? 0) > 0) body.ccImmune = Math.max(0, body.ccImmune - DT);
@@ -1640,7 +1696,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         emit({ type: "PARALYZE_TWITCH", side: body === player ? "player" : "rival", x: body.x, y: body.y });
       }
     }
-    if ((body.poison ?? 0) > 0) {
+    if (body.pbVenom && !(body.poison > 0)) body.pbVenom = null;
+    if (body.pbVenom) tickPbVenom(body);
+    else if ((body.poison ?? 0) > 0) {
       body.poison = Math.max(0, body.poison - DT);
       const stacks = clamp(body.poisonStacks ?? 1, 1, AILMENT_RULES.poisonMaxStacks);
       const share = AILMENT_RULES.poisonHpSharePerSec[stacks] ?? 0.014;
@@ -2075,6 +2133,31 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // bar in one go; review 2026-11-30). The reference has no power moves; this keeps ours a highlight, not a KO.
     const damageScale = (caster === player ? stat.skillDamage : caster.damageScale ?? 1) * damageBonus * (pbRules && ultimate ? TRIAL_ULT_DAMAGE : 1);
     const arenaElement = relayMode ? coverElement(caster, moveId) : null, attackElement = relayMode ? attackElementOf(caster, moveId) : null;
+    if (relayMode && (move.confuseLight || move.coffinGrip)) {
+      const target=chainFoeOf(caster);
+      if (!target || target.hp<=0 || distance(caster.x,caster.y,target.x,target.y)>move.range+target.radius ||
+          distance(aimX,aimY,target.x,target.y)>move.radius+target.radius || !hasSight(caster.x,caster.y,target.x,target.y)) return;
+      state.zones.push({id:nextId++,actionId,moveId,move,caster:caster.id,team:caster.team,targetId:target.id,
+        casterSpecies:caster.speciesId,targetSpecies:target.speciesId,x:aimX,y:aimY,radius:move.radius,t:0,delay:move.delay,
+        angle,damage:move.damage*damageScale,arenaElement,attackElement,hitIndex:0});
+      return;
+    }
+    if (relayMode && move.venomCast) {
+      const reach = Math.min(move.range, distance(caster.x,caster.y,aimX,aimY));
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const x = caster.x + dx*reach, y = caster.y + dy*reach;
+      const zone = {id:nextId++, actionId, moveId, move, team:caster.team, caster:caster.id, angle,
+        fromX:caster.x, fromY:caster.y, x, y, t:0, delay:move.delay, radius:move.radius};
+      if (move.venomCast === 'spikes') {
+        zone.spikes = Array.from({length:13}, (_,i) => {
+          const a = i*2.40, r = 0.2 + 0.8*Math.sqrt(i/12);
+          const forward = -44 + Math.cos(a)*75*r, across = Math.sin(a)*44*r;
+          return {x:Math.round(x+dx*forward-dy*across), y:Math.round(y+dy*forward+dx*across)};
+        });
+      }
+      state.zones.push(zone);
+      return;
+    }
     if (relayMode && move.sureShock) {
       const target = chainFoeOf(caster);
       if (!target || target.hp <= 0 || target.recall ||
@@ -2124,7 +2207,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const v2 = v2Mode ? resolveMoveSpecV2(moveId, move) : null;
     if (relayMode && traits?.clearsHazards) {
       const ownSide = caster === player ? "player" : "rival";
-      if ((state.hazards[ownSide] ?? 0) > 0) {
+      if (state.hazards[ownSide] > 0 || state.toxicSpikes[ownSide]) {
+        state.toxicSpikes[ownSide] = null;
         state.hazards[ownSide] = 0;
         emit({ type: "HAZARD_CLEARED", side: ownSide, moveId, x: caster.x, y: caster.y });
       }
@@ -2409,6 +2493,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (move.clearHazards) {
       const side = caster === player ? "player" : "rival";
+      state.toxicSpikes.player = null; state.toxicSpikes.rival = null;
       if (state.hazards) { state.hazards.player = 0; state.hazards.rival = 0; }
       emit({ type: "HAZARD_CLEARED", side, moveId, x: caster.x, y: caster.y });
       return;
@@ -2470,6 +2555,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         break;
       case "ZONE": {
         const zone = { id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak };
+        if (move.landingShort) {
+          const short = Math.min(move.landingShort, distance(caster.x,caster.y,aimX,aimY));
+          zone.x -= Math.cos(angle)*short;
+          zone.y -= Math.sin(angle)*short;
+        }
         if (move.zoneHits || move.effectiveOnWater) zone.pullForce = 0;
         if (move.zoneHits) {
           const totalDamage = zone.damage * (hurtBeforeCast ? 2 : 1);
@@ -2489,7 +2579,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           zone.pulseIndex = 0;
           zone.damage *= 1 - move.secondPulse.share;
         }
-        emit({ type: "ZONE_PLACED", moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay });
+        emit({ type: "ZONE_PLACED", moveId, team: caster.team, x: zone.x, y: zone.y, radius: move.radius, delay: move.delay });
         break;
       }
       case "BARRIER":
@@ -3067,6 +3157,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       tryMoveFreeze(tuning, target);
     }
     if (relayMode && (target.guardTimer ?? 0) <= 0 && extra?.final !== false) {
+      if (tuning?.venomFang && target.hp > 0 && random() < 0.50) {
+        inflictPbPoison(target, source.moveId, true);
+      }
       if (tuning?.drainShare) {
         const caster = casterId === player.id ? player : state.rivals.find(r => r.id === casterId);
         if (caster && caster.hp > 0) {
@@ -3381,7 +3474,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           }
         } else if (relayMode && !lunge.rebound && !target.lunge) {
           // Drawn bodies are wider than their hit circles: stand a body-width off (PB-Rank separation floor >= 1.5x).
-          const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * Math.max(lunge.standOff ?? 1.8, 1.5), gap = distance(target.x, target.y, caster.x, caster.y);
+          const reach = ((target.radius ?? 20) + (caster.radius ?? 18)) * (lunge.move?.contactSpacing ?? Math.max(lunge.standOff ?? 1.8, 1.5)), gap = distance(target.x, target.y, caster.x, caster.y);
           if (gap < reach && gap > 0.01) { caster.x = target.x - (target.x - caster.x) / gap * reach; caster.y = target.y - (target.y - caster.y) / gap * reach; }
           lunge.left = 0;
           // A staged move hops back off the target after the blow (wait for final combo hit when multi-hit).
@@ -3459,9 +3552,94 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     zone.done = front >= move.range;
   }
 
+  // Both casts acquire one fighter. Check the actual recipient again when the wisp or claws arrive.
+  function advanceSpectralCapture(zone) {
+    const caster = zone.caster === player.id ? player : state.rivals.find(body => body.id === zone.caster);
+    const target = zone.targetId === player.id ? player : state.rivals.find(body => body.id === zone.targetId);
+    const active = caster && caster.hp > 0 && caster.speciesId === zone.casterSpecies &&
+      target && target.hp > 0 && target.active !== false && caster.active !== false &&
+      (target !== player || !['DOWNED','DEFEATED','FALLING'].includes(player.state)) && target.speciesId === zone.targetSpecies;
+    if (!active || zone.done) {
+      if (caster?.coffinAction === zone.actionId) caster.coffinHiddenUntil = 0;
+      if (target?.coffinAction === zone.actionId) target.coffinHeldUntil = target.coffinHiddenUntil = 0;
+      zone.done = true;
+      return;
+    }
+    if (zone.t < zone.delay) return;
+    if (!zone.seized) {
+      if (target.recall || target.guardTimer > 0 || target.barrier > 0 || target.invulnerable > 0 ||
+          target.dashGrace > 0 || (target.coffinHeldUntil ?? 0) > state.time ||
+          distance(caster.x,caster.y,target.x,target.y) > zone.move.range + target.radius ||
+          distance(zone.x,zone.y,target.x,target.y) > zone.radius + target.radius ||
+          !hasSight(caster.x,caster.y,target.x,target.y)) {
+        zone.done = true;
+        return;
+      }
+      if (zone.move.confuseLight) {
+        target.confuseAction = zone.actionId;
+        target.confusedUntil = state.time + 1.55;
+        target.hitstun = Math.max(target.hitstun ?? 0, 0.20);
+        emit({type:'SPECTRAL_CONFUSED',moveId:zone.moveId,actionId:zone.actionId,targetId:target.id,x:target.x,y:target.y});
+        zone.done = true;
+        return;
+      }
+      zone.seized = true;
+      zone.fromX = target.x; zone.fromY = target.y;
+      const gap = Math.max(1,distance(caster.x,caster.y,target.x,target.y));
+      const mouth = Math.min(26,gap);
+      zone.mouthX = caster.x + (target.x-caster.x)*mouth/gap;
+      zone.mouthY = caster.y + (target.y-caster.y)*mouth/gap;
+      zone.bonus = [target.poison,target.burn,target.paralyze,target.root,target.sleep,target.slowTimer].some(v => v > 0) ||
+        (target.confusedUntil ?? 0) > state.time ? 1.5 : 1;
+      target.coffinAction = caster.coffinAction = zone.actionId;
+      if (target.cast) {
+        emit({type:'CAST_INTERRUPTED',actionId:target.cast.actionId,moveId:target.cast.moveId,casterId:target.id});
+        removeTelegraph(`cast:${target.id}`);
+      }
+      target.cast = target.lunge = null;
+      emit({type:'COFFIN_SEIZED',moveId:zone.moveId,actionId:zone.actionId,targetId:target.id,x:target.x,y:target.y});
+    }
+    const age = zone.t - zone.delay;
+    const drag = clamp((age-0.60)/0.25,0,1);
+    const eject = clamp((age-3.15)/0.27,0,1);
+    const progress = drag * (1-eject);
+    const wx = zone.fromX + (zone.mouthX - zone.fromX)*progress;
+    const wy = zone.fromY + (zone.mouthY - zone.fromY)*progress;
+    moveBody(target,wx-target.x,wy-target.y,movementKind(target));
+    caster.recovery = Math.max(caster.recovery ?? 0,0.06);
+    caster.root = Math.max(caster.root ?? 0,0.06);
+    target.hitstun = Math.max(target.hitstun ?? 0,0.06);
+    target.recovery = Math.max(target.recovery ?? 0,0.06);
+    target.coffinHeldUntil = state.time+0.06;
+    if (age >= 0.60 && age < 3.46) caster.coffinHiddenUntil = state.time + 0.055;
+    if (age >= 0.88 && age < 3.15) target.coffinHiddenUntil = state.time + 0.055;
+    const beats = [1.58,2.06,2.57,3.16];
+    if (zone.hitIndex < beats.length && age >= beats[zone.hitIndex]) {
+      const index = zone.hitIndex++;
+      const before = events.length, oldHp = target.hp;
+      const damage = zone.damage * zone.bonus * [0.215,0.195,0.20,0.39][index];
+      strike(target,damage,'ZONE',null,target.x,target.y,zone.arenaElement,zone.attackElement,false,
+        {actionId:zone.actionId,moveId:zone.moveId,move:zone.move});
+      confirmMoveContact(before,oldHp,target,zone,zone.caster,target.x,target.y,zone.angle,{hitIndex:index,final:index===3});
+    }
+    if (age >= 3.50) {
+      target.coffinHeldUntil = target.coffinHiddenUntil = caster.coffinHiddenUntil = 0;
+      zone.done = true;
+    }
+  }
+
+
   function updateZones() {
     for (const zone of state.zones) {
       zone.t += DT;
+      if (zone.move?.coffinGrip || zone.move?.confuseLight) {
+        advanceSpectralCapture(zone);
+        continue;
+      }
+      if (zone.move?.venomCast) {
+        if (zone.t >= zone.delay) resolveVenomCast(zone);
+        continue;
+      }
       if (zone.move?.windCone) {
         advanceWindFront(zone);
         continue;
@@ -3544,14 +3722,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (Math.abs(d - sw.radius) <= band + (target.radius ?? 20) * 0.5) {
           sw.hits.add(target.id);
           if (target === player && player.dashGrace > 0) { perfectDodge(sw.x, sw.y); continue; }
-          const darkWave = sw.moveId === 'pb-190';
-          if (darkWave && target.burrowed) continue;
+          const stagedWave = PB_MOVE_TUNING[sw.moveId]?.groundWave;
+          if (stagedWave && target.burrowed) continue;
           // Authentic Dig vs Earthquake counterplay: ground shockwave hits burrowed foes for 2x damage & pops them out!
           const burrowedMult = target.burrowed ? 2.0 : 1.0;
           if (target.burrowed) { target.burrowed = false; target.burrow = null; target.invulnerable = 0; target.airZ = 52; }
-          const hit = strikeMove(sw, sw.casterId, 0, target, sw.damage * burrowedMult, "SHOCKWAVE", darkWave ? null : { slow: 0.25, slowSeconds: 0.7 }, darkWave ? target.x : sw.x, darkWave ? target.y : sw.y, sw.arenaElement, sw.attackElement, false, { guardBreak: sw.guardBreak || burrowedMult > 1, moveId: sw.moveId });
+          const hit = strikeMove(sw, sw.casterId, 0, target, sw.damage * burrowedMult, "SHOCKWAVE", stagedWave ? null : { slow: 0.25, slowSeconds: 0.7 }, stagedWave ? target.x : sw.x, stagedWave ? target.y : sw.y, sw.arenaElement, sw.attackElement, false, { guardBreak: sw.guardBreak || burrowedMult > 1, moveId: sw.moveId });
           const nx = d > 1 ? (target.x - sw.x) / d : 1, ny = d > 1 ? (target.y - sw.y) / d : 0;
-          if (!darkWave || hit) launch(target, nx, ny, darkWave ? PB_MOVE_TUNING[sw.moveId].knockback : 240);
+          if (!stagedWave || hit) launch(target, nx, ny, stagedWave ? PB_MOVE_TUNING[sw.moveId].knockback : 240);
         }
       }
       // Expanding shockwaves shatter temporary shield walls radially outward!
@@ -3567,7 +3745,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
       }
       if (p >= 1) {
-        if (relayMode) {
+        if (relayMode && sw.moveId !== 'pb-264') {
           triggerSurfaceReactionAt(sw.x, sw.y, sw.attackElement ?? sw.arenaElement, sw.moveId, sw.team, 0);
           maybeSpawnMoveSurface(sw.x, sw.y, sw.moveId, sw.arenaElement, sw.attackElement, { v2Archetype: "SHOCKWAVE_RING" }, sw.team, false, sw.actionId);
         }
@@ -5714,7 +5892,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   // ------------------------------------------------------------------ tournament flow
+  function clearSpectralHolds() {
+    for (const body of [player, ...state.rivals]) {
+      body.coffinHeldUntil = body.coffinHiddenUntil = body.confusedUntil = 0;
+      body.coffinAction = body.confuseAction = null;
+    }
+  }
+
   function resetArenaForRound() {
+    clearSpectralHolds();
     grid.resetDynamic();
     state.projectiles.length = 0; state.zones.length = 0; state.telegraphs.length = 0; state.surges.length = 0;
     for (const pod of state.pods) { pod.hp = DATA_ARENA_GRID_RULES.podHp; pod.respawn = 0; }
@@ -5740,6 +5926,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const t = state.tournament;
     if (t.status !== "FIGHT") return;
     t.status = "KO"; t.timer = DATA_ARENA_TOURNAMENT.koSeconds; t.winner = winner;
+    clearSpectralHolds();
     const rival = state.rivals[0];
     for (const shot of state.projectiles) shot.dead = true;
     state.zones.length = 0; state.telegraphs.length = 0;
@@ -5792,6 +5979,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const relayFields = ['hp', 'maxHp', 'energy', 'energySpentAt', 'cooldowns', 'ult', 'burn', 'slow', 'slowTimer', 'root', 'dashCharges', 'dashRecharge', 'healsUsed', 'decoyUsed', 'sturdyUsed'];
   function saveRelayPlayer() {
     const entry = state.relay.team[state.relay.active];
+    entry.pbVenom = player.poison > 0 ? player.pbVenom : null;
     for (const key of relayFields) entry[key] = player[key];
   }
   function isPerfectSwitchWindow() {
@@ -5860,11 +6048,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (!body.recall) body.recall = { slot, start: state.time, end: state.time + RECALL_SECONDS };
   }
   function isCaptured(body) {
+    if ((body.coffinHeldUntil ?? 0) > state.time) return true;
     const opponent = body === player ? state.rivals[0] : player;
     return (opponent?.grabSlam?.target === body && opponent.grabSlam.phase !== 'RUSH') ||
       opponent?.tkSlam?.target === body;
   }
   function releaseTracking(outgoing) {
+    outgoing.coffinHeldUntil = outgoing.coffinHiddenUntil = outgoing.confusedUntil = 0;
+    outgoing.coffinAction = outgoing.confuseAction = null;
     const playerLeaving = outgoing === player;
     for (const shot of state.projectiles) {
       if ((shot.owner !== 'player') === playerLeaving && shot.homing > 0) {
@@ -5914,6 +6105,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       emit({ type: "ABILITY_PROC", side: "player", abilityId: "NATURAL_CURE", x: player.x, y: player.y });
     }
     saveRelayPlayer(); relay.active = index;
+    player.pbVenom = null;
     const entry = relay.team[index];
     partner = relayPartner(entry.partnerId);
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
@@ -5929,6 +6121,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       vx: 0, vy: 0, kbx: 0, kby: 0, dashTimer: 0, dashGrace: 0,
       invulnerable: forced ? 0.8 : (perfectSwitch ? 0.55 : 0.35),
       tagShield: forced ? 0 : (DATA_ARENA_RELAY.tagShieldSeconds ?? 1.2) });
+    if (entry.pbVenom) {
+      player.pbVenom = entry.pbVenom;
+      player.poison = 1;
+      player.poisonStacks = 1;
+    }
     // Incoming passive ability: INTIMIDATE lowers rival's outgoing damage by 15% for 6s!
     const incomingAb = abilityOf(player);
     const foeOnEntry = state.rivals[0];
@@ -6074,6 +6271,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const runnerHome = (body) => !body?.homeRun || body.homeRun.arrived;
   /** The next pairing: the newcomer stands on its own end, the field is cleared, both are held a moment. */
   function trialBeginPairing(newcomer) {
+    clearSpectralHolds();
     const rival = state.rivals[0];
     for (const beam of state.beams) { beam.dead = true; if (beam.caster.beam === beam) beam.caster.beam = null; }
     state.beams.length = 0;
@@ -6146,7 +6344,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         entry.benchTime = (entry.benchTime ?? 0) + DT;
         if (entry.benchTime >= 6.0) {
           entry.burn = 0; entry.slow = 0; entry.slowTimer = 0; entry.root = 0;
-          entry.paralyze = 0; entry.poison = 0; entry.poisonStacks = 0; entry.sleep = 0; entry.wet = 0;
+          entry.pbVenom = null; entry.paralyze = 0; entry.poison = 0; entry.poisonStacks = 0; entry.sleep = 0; entry.wet = 0;
         }
       } else {
         entry.benchTime = 0;
@@ -6158,7 +6356,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         benchRival.benchTime = (benchRival.benchTime ?? 0) + DT;
         if (benchRival.benchTime >= 6.0) {
           benchRival.burn = 0; benchRival.slow = 0; benchRival.slowTimer = 0; benchRival.root = 0;
-          benchRival.paralyze = 0; benchRival.poison = 0; benchRival.poisonStacks = 0; benchRival.sleep = 0; benchRival.wet = 0;
+          benchRival.pbVenom = null; benchRival.paralyze = 0; benchRival.poison = 0; benchRival.poisonStacks = 0; benchRival.sleep = 0; benchRival.wet = 0;
         }
       } else {
         benchRival.benchTime = 0;
@@ -6712,6 +6910,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         energyOrbs: state.energyOrbs.map((o) => ({ id: o.id, x: Math.round(o.x), y: Math.round(o.y) })),
         aiSettings: { ...state.aiSettings },
         hazards: { ...state.hazards },
+        toxicSpikes: { ...state.toxicSpikes },
         weather: { kind: state.weather.kind, remaining: Math.round(state.weather.remaining * 10) / 10 },
         suddenDeath: { active: state.suddenDeath.active, multiplier: state.suddenDeath.multiplier },
         lastHit: state.lastHit ? { ...state.lastHit } : null,

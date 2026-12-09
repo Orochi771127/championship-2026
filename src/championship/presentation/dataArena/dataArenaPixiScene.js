@@ -225,6 +225,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // One-style move effects (MOVE_VFX_KIT_20261105); ?moveVfx=classic keeps the cells over vector heads.
         kit: moveVfxParam !== 'classic' }) : null);
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
+  const toxicSpikeMarks = new PIXI.Graphics();
+  toxicSpikeMarks.label = 'planted toxic spikes';
+  zoneSigils.addChild(toxicSpikeMarks);
   const atlas = createArenaMoveAtlas({ PIXI, ground: zoneSigils, front: shots, reducedMotion });
   rollback.push(() => atlas.dispose());
   const atlasLunges = new Map();
@@ -936,6 +939,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (stage.lift > 350) { actionAlphaMult = 0; stage.alpha = 0; }
                 }
               } else {
+                if (w.preloadSquash) flatten(w.preloadSquash * Math.sin(Math.PI * clamp(p / 0.65, 0, 1)));
                 if (w.crouch) low(w.crouch * e);
                 if (w.squash) flatten(w.squash * e);
                 if (w.jump) {
@@ -1341,6 +1345,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const height = 21 * liftTime * liftTime * (3 - 2 * liftTime);
           sprite.y -= height;
           actionHop += height;
+        }
+        if ((body.coffinHiddenUntil ?? 0) > state.time) actionAlphaMult = 0;
+        if ((body.confusedUntil ?? 0) > state.time) {
+          const step = Math.floor((body.confusedUntil - state.time) / 0.16);
+          sprite.rotation += Math.sin(step * 2.25) * 0.20;
+          if (step % 3 === 1) sprite.scale.x *= -1;
         }
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
         const solidRush = stage.cue?.dash?.solid && body.lunge && stage.id === body.action?.id;
@@ -2178,7 +2188,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const cv = casterView(target.id);
     const waist = useWaist && cv ? cv.waistPoint() : null;
     return { x: waist?.waistX ?? (cv ? cv.visualX() : target.x), y: waist?.waistY ?? (cv ? cv.visualY() : target.y - 30),
-      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y, airZ: target.airZ ?? 0, tkHeld: Boolean(target.tkHeld), gold };
+      moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y, coffinHeld: (target.coffinHeldUntil ?? 0) > state.time, coffinAction: target.coffinAction, confuseAction:target.confuseAction, confused:(target.confusedUntil ?? 0)>state.time, airZ: target.airZ ?? 0, tkHeld: Boolean(target.tkHeld), gold };
   };
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
@@ -2296,7 +2306,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               elementFx.surfWave?.({ follow: bodyFoot(rider), angle: event.angle ?? 0, moveId: event.moveId, durationSec: 0.65 });
             } else {
               const dasher = casterBody(event); let dashGrace = 3;
-              const groundWave = event.moveId === 'pb-190' ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
+              const groundWave = (event.moveId === 'pb-190' || pbMoveBody(event.moveId)?.tracksGroundWave) ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
               const hopBody = pbMoveBody(event.moveId);
               if (hopBody?.landingFlash) triggerImpactFrame(at.x, at.y, 0.085, hopBody.landingFlash, { angle: event.angle, moveId: event.moveId });
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
@@ -2456,6 +2466,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "SPEED_FELL":
           floatText(event.x, event.y - 86, t("fct.speedFell"), "statDown");
           break;
+        case "SPECTRAL_CONFUSED":
+          floatText(event.x,event.y-82,t("fct.confused"),"statDown");
+          break;
+        case "COFFIN_SEIZED":
+          sceneDimUntil = Math.max(sceneDimUntil,elapsed+3.18);
+          floatText(event.x,event.y-76,t("fct.seized"),"statDown");
+          break;
         case "METAL_SOUND_CONTACT":
           if (event.gain < 0) floatText(event.x,event.y-76,t("fct.specialDefenseFell"),"statDown");
           break;
@@ -2557,6 +2574,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           floatText(event.x, event.y - 82, t(`react.${event.kind}`), "crit");
           camera.addTrauma(0.24);
           break;
+        case "TOXIC_SPIKES_SCATTERED":
+          floatText(event.x,event.y-76,t('fct.toxicSpikes'),'debuff');
+          break;
+        case "PB_POISON_FAILED":
+          floatText(event.x,event.y-76,t('fct.ambushFailed'),'dodge');
+          break;
+        case "PB_POISON_TICK":
+          damageNumber(event.x,event.y-65,event.amount,0xe5dce6);
+          break;
         case "PARALYZE_TWITCH":
           if (purePixelFx && (event.moveId === "pb-299" || event.moveId === "pb-308")) elementFx.paralysisTwitch(event.x, event.y - 12, event.moveId);
           else if (purePixelFx) elementFx.surfaceBurst?.({ x: event.x, y: event.y - 18, radius: 44, paletteKey: "thunder", kind: "ELECTRO_CHARGE" });
@@ -2565,7 +2591,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "STATUS":
           if (event.status === "SLEEP" || event.status === "ROOT" || event.status === "PARALYZE" || event.status === "POISON" || event.status === "BURN") {
-            const label = t(`status.${event.status === "ROOT" ? "FREEZE" : event.status}`);
+            const label = event.severe ? t("fct.badlyPoisoned") : t(`status.${event.status === "ROOT" ? "FREEZE" : event.status}`);
             const suffix = event.status === "POISON" && (event.stacks ?? 1) > 1 ? ` ×${event.stacks}` : "";
             floatText(event.x, event.y - 66, `${label}${suffix}`, event.status === "SLEEP" || event.status === "ROOT" ? "crit" : "dodge");
           }
@@ -2611,7 +2637,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           triggerImpactFrame(event.x, event.y - 14, 0.068);
           break;
         case "GROUND_WAVE_LAND":
-          if (!reducedMotion) triggerImpactFrame(event.x,event.y-15,0.068,'white',{angle:event.angle});
+          if (!reducedMotion && !pbMoveBody(event.moveId)?.tracksGroundWave) triggerImpactFrame(event.x,event.y-15,0.068,'white',{angle:event.angle});
           break;
         case "SHOCKWAVE_START":
           elementFx?.craterShockwave?.({ x: event.x, y: event.y, moveId: event.moveId ?? "quakeSlam", radius: event.maxRadius ?? 180 });
@@ -4004,6 +4030,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
+    toxicSpikeMarks.clear();
     conditionMarks.clear();
     const g = marks;
     g.blendMode = "add";
@@ -4073,7 +4100,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Delayed zones: additive glowing magic arrays with rotating rune borders instead of flat grey concentric rings.
     const ZONE_COLOR = { IGNITE: 0xff5a1f, ROOT: 0x22e568, SLOW: 0x1ca3ff, NONE: 0xff3b5c };
     for (const zone of state.zones) {
-      if (zone.move?.windCone) continue;
+      if (zone.move?.windCone || zone.move?.venomCast) continue;
       const p = clamp(zone.t / zone.delay, 0, 1);
       // Choose once per placed zone. A sheet finishing mid-warning cannot stack with older sparks.
       if (!warningOwners.has(zone)) warningOwners.set(zone, !purePixelFx && atlas.ready(zone.moveId, 'warning'));
@@ -4215,6 +4242,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           g.moveTo(x+4,y-6).lineTo(x+13,y+6).moveTo(x+13,y-6).lineTo(x+4,y+6)
             .stroke({color:0xd83441,width:3,alpha});
         }
+        if (body.pbVenom && body.poison > 0) {
+          const top = body.y - (casterView(body.id)?.roleHeight ?? 62);
+          for (let j=0; j<2; j++) {
+            const t = ((state.time-body.pbVenom.since)*1.7+j*0.5)%1;
+            const x = Math.round(body.x + (j?6:-4) + 4*Math.sin(t*5));
+            const y = Math.round(top+9-t*20);
+            const alpha = Math.sin(Math.PI*t);
+            g.rect(x-3,y-2,6,4).fill({color:0xa944c8,alpha});
+            g.rect(x-1,y-3,3,2).fill({color:0xeea4ff,alpha});
+          }
+        }
         if (body.specialAttackStage > 0) {
           const top = body.y - (casterView(body.id)?.roleHeight ?? 76);
           const pulse = Math.sin(elapsed * 7) * 2;
@@ -4259,6 +4297,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           g.circle(sx - 2, sy - 5, 1.6).fill({ color: 0xffffff, alpha: 0.9 });
         }
       };
+      for (const field of Object.values(state.toxicSpikes ?? {})) {
+        if (!field) continue;
+        for (const [i, point] of field.points.entries()) {
+          const elapsed = state.time-field.since;
+          const settle = clamp((elapsed-i%4*0.025)/0.12,0,1);
+          const x=point.x, y=point.y-Math.round((1-settle)*7);
+          const top=y-9-(i%3)*2;
+          toxicSpikeMarks.poly([x-9,y+3,x-5,y,x-3,top+5,x+1,top,x+3,y-2,x+7,y-6,x+5,y,x+9,y+3,x,y+5]).fill(0x422445);
+          toxicSpikeMarks.poly([x-6,y+2,x-2,y-2,x+1,top+2,x+1,y,x+5,y-2,x+2,y+3]).fill(i%3?0xa34cb9:0x8b399e);
+          toxicSpikeMarks.rect(x,top+3,2,3).fill(0xd28cda);
+          if (elapsed-i%4*0.025<0.11 && settle>0) toxicSpikeMarks.rect(x,top,2,2).fill(0xf8c9ff);
+        }
+      }
       drawHazardSide("player", state.hazards?.player ?? 0);
       drawHazardSide("rival", state.hazards?.rival ?? 0);
       // Expanding ground shockwaves (purePixelFx already draws volumetric HERO_SHOCKWAVE clouds + 3D spires — zero double wireframe rings!)
