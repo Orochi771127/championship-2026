@@ -11,8 +11,8 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 901,
-    "shippingReadyBundles": 2
+    "registeredRuntimeBundles": 902,
+    "shippingReadyBundles": 3
   },
   "entries": [
     {
@@ -9528,6 +9528,16 @@
     {
       "assetId": "art:original:raising-feedback:20261209",
       "manifestPath": "assets/production/raising-feedback-original-20261209/manifest.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
+      "shippingStatus": "SHIPPING_READY",
+      "runtimeEligible": true,
+      "publicReleasePermitted": true,
+      "shippingReady": true
+    },
+    {
+      "assetId": "art:original:hunt-feedback:20261209",
+      "manifestPath": "assets/production/hunt-feedback-original-20261209/manifest.json",
       "rightsStatus": "ORIGINAL_CREATED",
       "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
       "shippingStatus": "SHIPPING_READY",
