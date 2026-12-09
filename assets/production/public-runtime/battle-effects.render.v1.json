@@ -3,8 +3,8 @@
   "kind": "BATTLE_EFFECT_RENDER_V1",
   "assetId": "art:public:battle-effects:v1",
   "image": {
-    "src": "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
-    "sha256": "d24cebb99d921eb5288aa654d1ae91d46e6f4a3e186cc69c7aef8443d635098b",
+    "src": "assets/production/battle-effects-original-20261210/effects.png",
+    "sha256": "9c3058ca6b0b4c06487aeb5f586cb2bc75d11fdb76fbab38ab70e647a7cdcce6",
     "width": 1024,
     "height": 1024,
     "scaleMode": "nearest"

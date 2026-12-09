@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {validateBattleEffectArt} from '../../tools/authoring/legacy-render/battleEffectArt.mjs';
 import {validateRaisingFeedbackArt} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
 import {validateHuntFeedbackArt,originalHuntMeatCells} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
@@ -15,7 +14,7 @@ const take=(value,fields)=>Object.fromEntries(fields.filter(field=>Object.hasOwn
 const image=value=>take(value,['src','sha256','width','height','scaleMode']);
 const cell=value=>take(value,['bankId','cell','src','sha256','width','height','origin','frame','pixelsPerNativePixel','blank','rgbaSha256','rasterWidth','rasterHeight','displayScale','art']);
 const sequence=value=>({...take(value,['id','playbackMode','loopStartFrame','durationTicks','totalTicks']),frames:value.frames.map(frame=>take(frame,['cell','ticks']))});
-const validators={'battle-effects':validateBattleEffectArt,'raising-feedback':validateRaisingFeedbackArt,'hunt-feedback':validateHuntFeedbackArt,'battle-audio':validateBattleAudio};
+const validators={'raising-feedback':validateRaisingFeedbackArt,'hunt-feedback':validateHuntFeedbackArt,'battle-audio':validateBattleAudio};
 
 // Projection is field-by-field, never a renamed/cloned authority entry. Source
 // review/provenance/ROM hashes and production flags cannot enter the output.
@@ -44,6 +43,14 @@ export function projectPublicRenderSources({root,input,index}){
    if(approval?.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'||approval.selectionId!=='ACCEPTED_ORIGINAL_SHARED_VFX_20261102'
     ||approval.manifestPath!==selected.path)throw Error('PUBLIC_RENDER_SHARED_SELECTION');
    validateOriginalSharedVfx(source,index,{manifestPath:selected.path});
+  }else if(role==='battle-effects'){
+   const entry=index.entries.find(row=>row.assetId==='art:original:battle-effects:20261210');
+   const selected=recipe.sources.find(row=>row.role===role);
+   if(!entry||entry.assetId!==source.assetId||[entry,source].some(row=>row.manifestPath!==selected.path||
+    row.rightsStatus!=='ORIGINAL_CREATED'||row.shippingReady!==true||row.publicReleasePermitted!==true)||
+    source.image.src!==path.posix.join(path.posix.dirname(selected.path),'effects.png')||
+    source.image.width!==1024||source.image.height!==1024||source.cells.length!==1231)
+    throw Error('PUBLIC_RENDER_BATTLE_ATLAS_REGISTRATION');
   }else if((role==='raising-feedback'||role==='hunt-feedback') && source.rightsStatus==='ORIGINAL_CREATED'){
    const selected=recipe.sources.find(row=>row.role===role);
    const entry=index.entries.find(row=>row.assetId===source.assetId);

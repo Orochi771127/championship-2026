@@ -5,8 +5,8 @@
   "sources": [
     {
       "role": "battle-effects",
-      "path": "assets/production/internal-faithful-baseline/battle-effects-v1/manifest.json",
-      "sha256": "77b00e48682556c79541140ba97f83017930f1c799e5129ef336636571ef713e"
+      "path": "assets/production/battle-effects-original-20261210/manifest.json",
+      "sha256": "431cc218a6046e2bf3a3b32493c5038e317099b6a34ca5924dbf22e1217b6ee2"
     },
     {
       "role": "raising-feedback",

@@ -161,7 +161,7 @@ test("production index registers the licensed Hunt, Cage, Battle, and VFX pilots
   assert.equal(cube?.runtimeEligible, true);
   assert.equal(cube?.rightsStatus, "ORIGINAL_CREATED");
   assert.equal(cube?.humanApproved, false);
-  const readyIds = new Set(["art:original:toolbar:20261209", "art:original:raising-feedback:20261209", "art:original:hunt-feedback:20261209"]);
+  const readyIds = new Set(["art:original:toolbar:20261209", "art:original:raising-feedback:20261209", "art:original:hunt-feedback:20261209", "art:original:battle-effects:20261210"]);
   assert.equal(index.summary.shippingReadyBundles, readyIds.size);
   assert.equal(index.rightsAuthority.uniqueSource, "THIS_INDEX");
   assert.equal(index.rightsAuthority.ownerStatus, "LICENSED");
