@@ -1,3 +1,4 @@
+import { createForgeFire, stamp } from './dataArenaPbForge.js';
 import { ink, bindTarget } from './dataArenaPbCombatInk.js';
 import { blossomFall, groundRoots, jawParts, petalColumn, powderPlume, rockScatter } from './dataArenaPbOrganicParts.js';
 // Data Arena -- move-by-move presentation scripts (PB_MOVE_BY_MOVE_20261127).
@@ -692,29 +693,78 @@ export function createPbMoveScripts(api) {
   };
 
   return Object.freeze({
+    'pb-249': {
+      cast({x,y,windup=0.36}) {
+        live(windup,(h,t,dt,g)=>{
+          if (!g.part?.('glacier','hail-core',t,x,y-10,{scale:0.16+0.53*t,alpha:0.9})) {
+            g.top.circle(x,y-10,3+8*t).fill(0xaaf2f0);
+          }
+        });
+      },
+      projectile({follow,life=1.2,angle=0}) {
+        live(life,(h,t,dt,g)=>{
+          const at=follow?.();
+          if (!at) {h.age=h.life;return;}
+          const phase=(h.age*2.4)%1;
+          if (g.part?.('glacier','hail-core',phase,at.x,at.y,{scale:0.76,rotation:angle})) {
+            g.part('glacier','snow-star',phase,at.x-Math.cos(angle)*17,at.y-Math.sin(angle)*17,{scale:0.39});
+          } else g.top.circle(at.x,at.y,10).fill(0x79cbea);
+        });
+      },
+      hit({x,y,follow}) {
+        const feet=follow?.();
+        live(0.39,(h,t,dt,g)=>{
+          if (feet && h.age<0.26) {
+            const phase=h.age/0.26,alpha=Math.min(1,(1-phase)*4);
+            for (const side of [-1,1]) {
+              g.part?.('glacier','snow-star',phase,feet.x+side*(15+3*phase),feet.y-3-side*2,
+                {scale:side>0?0.44:0.55,alpha});
+            }
+          }
+          if (!g.part?.('glacier','ice-shards',t,x,y,{scale:0.62,alpha:0.85})) {
+            g.top.circle(x,y,7+t*9).stroke({color:0xaaf2f0,width:2,alpha:1-t});
+          }
+        });
+      }
+    },
     ...createPbElectricContactScripts(live),
+    ...createForgeFire(live),
     'pb-100': {
       cast({ follow, angle = 0, windup }) {
         live(windup, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const x = at.x + Math.cos(angle) * 17, y = at.y - 3 + Math.sin(angle) * 10;
-          for (let i = 0; i < 4; i++) {
-            const a = angle + i * Math.PI / 2, radius = 3 + 12 * (1 - t);
-            const cx = Math.round(x + Math.cos(a) * radius), cy = Math.round(y + Math.sin(a) * radius);
-            g.top.rect(cx, cy, 3, 3).fill(i % 2 ? 0xffbb48 : 0xff8138);
+          if (!stamp(g,'ember',t,x,y,{scale:.32+.50*t})) {
+            for (let i = 0; i < 4; i++) {
+              const a = angle + i * Math.PI / 2, radius = 3 + 12 * (1 - t);
+              const cx = Math.round(x + Math.cos(a) * radius), cy = Math.round(y + Math.sin(a) * radius);
+              g.top.rect(cx, cy, 3, 3).fill(i % 2 ? 0xffbb48 : 0xff8138);
+            }
           }
         });
       },
       beam({ followStart, followEnd, durationSec }) {
-        live(durationSec, (h, t, dt, g) => {
-          const end = followEnd();
-          const start = end && followStart(end);
-          if (start) drawFireJet(g.top, start, end, h.age);
+        const tail = .085;
+        let lastStart = null, lastEnd = null;
+        live(durationSec + tail, (h, t, dt, g) => {
+          if (h.age <= durationSec) {
+            const end = followEnd();
+            const start = end && followStart(end);
+            if (start) {
+              lastStart = {x:start.x, y:start.y};
+              lastEnd = {x:end.x, y:end.y};
+            }
+          }
+          if (!lastStart) return;
+          const spent = Math.max(0, Math.min(1, (h.age - durationSec) / tail));
+          const origin = {x:lastStart.x + (lastEnd.x-lastStart.x)*spent, y:lastStart.y + (lastEnd.y-lastStart.y)*spent};
+          drawFireJet(g.top, origin, lastEnd, h.age, g.part);
         });
         return true;
       },
       hit({ x, y, angle = 0 }) {
         live(.30, (h, t, dt, g) => {
+          if (stamp(g,'flare-burst',t,x,y,{scale:.72,alpha:1-t})) return;
           if (t < .3) px.burst(g.top, x, y, 16 * (1 - t), 6, 0xffa13a, 0xffefbb, .9, angle);
           for (let i = 0; i < 7; i++) {
             const a = angle + (i - 3) * .64, dist = (8 + i % 3 * 6) * (1 - (1 - t) ** 2);
@@ -1706,6 +1756,7 @@ export function createPbMoveScripts(api) {
           if (!h.start || !h.last) return;
           const fade = h.endedAt === undefined ? 1 : 1 - (h.age - h.endedAt) / 0.12;
           if (fade <= 0) { h.age = h.life; return; }
+          g.part?.("martial", "drive", t, h.last.x + c * 14, h.last.y + s * 14, {rotation: angle, scaleX: 1.25, scaleY: 0.67, alpha: fade});
           const band = (g2, half, color, alpha) => g2.poly([h.start.x + nx * half, h.start.y + ny * half, h.last.x + nx * half, h.last.y + ny * half,
             h.last.x - nx * half, h.last.y - ny * half, h.start.x - nx * half, h.start.y - ny * half]).fill({ color, alpha });
           band(g.top, 10, 0x9ee8a0, 0.8 * fade); band(g.add, 4.5, 0xffffff, 0.95 * fade);
@@ -1812,10 +1863,11 @@ export function createPbMoveScripts(api) {
         });
       },
       release({ follow }) { comet(follow, 0xff8a1c, 0xffe9a0, { life: 0.6, long: 150, wide: 24 }); },
-      hit({ x, y, groundY }) {
+      hit({ x, y, groundY, angle = 0 }) {
         // The screen round the target blows out white and holds; an orange starburst on the knee; dust on the target.
         live(0.3, (h, t, dt, g) => { const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4; g.add.circle(x, y, 82).fill({ color: 0xffffff, alpha: 0.28 * fade }); g.add.circle(x, y, 48).fill({ color: 0xffffff, alpha: 0.34 * fade }); });
-        live(0.5, (h, t, dt, g) => { const beat = 0.75 + 0.25 * Math.abs(Math.sin(h.age * 26)); spiky(g.top, x, y, 58 * beat, 9, 0xff8a1c, 1 - t * 0.6, h.seed + Math.floor(h.age / 0.1)); spiky(g.add, x, y, 30 * beat, 9, 0xffe9a0, 1 - t, h.seed + 0.5); });
+        live(0.5, (h, t, dt, g) => { const beat = 0.75 + 0.25 * Math.abs(Math.sin(h.age * 26)); if (g.part?.("martial", "heel", t, x, y, {rotation: angle, scale: 1.58 * beat, alpha: 1 - t})) return;
+        spiky(g.top, x, y, 58 * beat, 9, 0xff8a1c, 1 - t * 0.6, h.seed + Math.floor(h.age / 0.1)); spiky(g.add, x, y, 30 * beat, 9, 0xffe9a0, 1 - t, h.seed + 0.5); });
         dust(x, groundY, 7, [150, 124, 100], 90);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
         pebbles(x, groundY + 8, 8, 90, [120, 104, 88], 4);
@@ -1830,11 +1882,12 @@ export function createPbMoveScripts(api) {
         live(0.5, (h, t, dt) => { const at = follow?.(); if (!at) { h.age = h.life; return; } h.acc = (h.acc ?? 0) + dt; while (h.acc >= 0.05) { h.acc -= 0.05; dust(at.x - Math.cos(angle) * 14, at.footY, 1, [226, 150, 90], 40); } });
       },
       hit({ x, y, groundY, angle = 0 }) {
-        const c = Math.cos(angle) >= 0 ? 1 : -1, px0 = x - c * 44;
+        const c = Math.cos(angle) >= 0 ? 1 : -1, px0 = x - Math.cos(angle) * 24;
         whiteBloom(x, y, 24, 54, 0.12);
         // A coiling pillar of orange flame climbs under the rising body, then lets go from the bottom up.
         live(0.75, (h, t, dt, g) => {
           const top = 216 * Math.min(1, t / 0.55), base = t > 0.6 ? 216 * (t - 0.6) / 0.4 : 0, fade = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+          if (g.part?.("martial", "ascent", t, px0, groundY - base - (top - base) * 0.34 - 12 * Math.sin(angle), {scaleX: 1, scaleY: Math.max(0.02, (top - base) / 90), alpha: fade})) return;
           for (let yy = base; yy < top; yy += 9) {
             const wob = Math.sin(yy * 0.085 + h.age * 22) * 24;
             g.top.poly([px0 + wob - 24, groundY - yy, px0 + wob + 24, groundY - yy - 5, px0 - wob * 0.4 + 20, groundY - yy - 15, px0 - wob * 0.4 - 20, groundY - yy - 10]).fill({ color: (yy / 9) % 2 ? 0xff8a1c : 0xffc44a, alpha: 0.92 * fade });
@@ -1852,6 +1905,7 @@ export function createPbMoveScripts(api) {
       release({ follow }) { comet(follow, 0xff8a1c, 0xffe9a0, { life: 0.6, long: 140, wide: 22 }); },
       // A swept ring of orange flame turns round a point: three arcs chasing each other.
       sweep(g, x, y, r, spin, alpha) {
+        if (g.part?.("martial", "orbit-ribbon", (spin / TAU) % 1, x, y, {scale: r / 66, alpha})) return;
         for (let i = 0; i < 3; i++) {
           const a0 = spin + i * 2.094, pts = [];
           for (let j = 0; j <= 7; j++) { const a = a0 + j * 0.2; pts.push(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5); }
@@ -1865,8 +1919,10 @@ export function createPbMoveScripts(api) {
           // The shove: the leg is one long bar of orange light and the ring sweeps wide.
           live(0.22, (h, t, dt, g) => {
             const fade = 1 - t;
-            g.top.poly([x - c * 100, y + 4, x + c * 44, y - 6, x + c * 52, y + 6, x + c * 44, y + 18, x - c * 100, y + 16]).fill({ color: 0xff9a2c, alpha: 0.9 * fade });
+            if (!g.part?.("martial", "heel", t, x, y, {scaleX: 1.65, scaleY: 0.82, rotation: angle, alpha: fade})) {
+              g.top.poly([x - c * 100, y + 4, x + c * 44, y - 6, x + c * 52, y + 6, x + c * 44, y + 18, x - c * 100, y + 16]).fill({ color: 0xff9a2c, alpha: 0.9 * fade });
             g.add.poly([x - c * 90, y + 8, x + c * 44, y + 6, x - c * 90, y + 12]).fill({ color: 0xfff0d0, alpha: 0.9 * fade });
+            }
             this.sweep(g, x - c * 20, groundY - 6, 80 + 30 * t, h.age * 22, 0.9 * fade);
             groundRing(g.top, x, groundY + 4, 60 + 50 * t, 0xf2e8d0, 0.85 * fade, 4);
           });
@@ -1893,7 +1949,8 @@ export function createPbMoveScripts(api) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { if (untilEnd) h.age = h.life; return; }
-          const fx = at.x + c * 18 + Math.sin(h.age * 70) * 2, fy = at.y - 6 + Math.cos(h.age * 62) * 2;
+          const fx = at.x + Math.cos(angle) * 20 + Math.sin(h.age * 70) * 2, fy = at.y - 6 + Math.sin(angle) * 20 + Math.cos(h.age * 62) * 2;
+          if (g.part?.("martial", "drive", t, fx, fy, {rotation: angle, scale: 0.85})) return;
           spiky(g.top, fx, fy, 26, 7, 0xff8a1c, 0.92, h.age * 9); spiky(g.add, fx, fy, 15, 7, 0xffe9a0, 0.9, h.age * 11 + 1);
         });
       },
@@ -1902,9 +1959,11 @@ export function createPbMoveScripts(api) {
         // A round fireball stands on the punch for most of half a second, a ring runs out, smoke caps it.
         live(0.62, (h, t, dt, g) => {
           const grow = Math.min(1, t / 0.12), fade = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3, r = 62 * grow * (1 + 0.04 * Math.sin(h.age * 40));
-          g.top.circle(bx, y, r).fill({ color: 0xa82410, alpha: 0.92 * fade });
-          g.top.circle(bx, y, r * 0.78).fill({ color: 0xff7a1c, alpha: 0.95 * fade });
-          g.add.circle(bx, y, r * 0.45).fill({ color: 0xffd070, alpha: 0.9 * fade });
+          if (!g.part?.("martial", "hit-petals", t, x, y, {scale: 1.22 + r / 90, rotation: angle, alpha: fade})) {
+            g.top.circle(bx, y, r).fill({ color: 0xa82410, alpha: 0.92 * fade });
+            g.top.circle(bx, y, r * 0.78).fill({ color: 0xff7a1c, alpha: 0.95 * fade });
+            g.add.circle(bx, y, r * 0.45).fill({ color: 0xffd070, alpha: 0.9 * fade });
+          }
           groundRing(g.top, bx, groundY + 4, 30 + 80 * Math.min(1, t / 0.6), 0xff8a1c, 0.85 * (1 - Math.min(1, t / 0.6)), 4);
           if (t > 0.74 && !h.smoke) { h.smoke = true; dust(bx, y - 50, 6, [70, 66, 66], 40); for (let i = 0; i < 6; i++) { const a = rand() * TAU; spawnP({ shape: 'px', x: bx, y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 160 - 60, vz: 80, gravity: 380, size: 5, size1: 4, stops: [[0, [130, 124, 118], 1], [1, [130, 124, 118], 0]], add: false, life: 0.5 }); } }
         });
@@ -1918,10 +1977,13 @@ export function createPbMoveScripts(api) {
 
     // ------------------------------------------------------------------ Focus Punch
     focusPunch: {
-      cast({ follow, windup = 0.7 }) {
+      cast({ follow, angle = 0, windup = 0.7 }) {
         // Short orange sparks crowd round the still body, more of them as it focuses; the ground lights white at the end.
         live(Math.max(0.2, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
+          const fistX = at.x - Math.cos(angle) * 16, fistY = at.y - Math.sin(angle) * 16 - 4;
+          g.part?.("martial", "drive", t, fistX, fistY, {rotation: angle, scale: 0.64, tint: 0xffdc9a});
+          g.part?.("martial", "focus-lines", t, fistX, fistY, {scale: 1.18 - 0.54 * t});
           h.acc = (h.acc ?? 0) + dt; const every = 0.09 - 0.07 * t;
           while (h.acc >= every) { h.acc -= every; const a = rand() * TAU; spawnP({ shape: 'streak', x: at.x + Math.cos(a) * 34, y: at.y + Math.sin(a) * 30, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 60 - 20, size: 6, size1: 1, rot: a, pal: 'fire', add: true, life: 0.2 }); }
           if (t > 0.8) g.add.ellipse(at.x, at.footY + 2, 30, 11).fill({ color: 0xffffff, alpha: 0.7 * (t - 0.8) / 0.2 });
@@ -1936,7 +1998,9 @@ export function createPbMoveScripts(api) {
       hit({ x, y, groundY, angle = 0 }) {
         live(0.22, (h, t, dt, g) => { g.add.circle(x, y, 74).fill({ color: 0xffffff, alpha: 0.4 * (1 - t) }); g.add.circle(x, y, 44).fill({ color: 0xffffff, alpha: 0.5 * (1 - t) }); });
         live(0.45, (h, t, dt, g) => {
-          spiky(g.top, x, y, 66 * (0.6 + 0.4 * Math.min(1, t / 0.2)), 10, 0xff8a1c, 1 - t * 0.7, h.seed); spiky(g.add, x, y, 36, 10, 0xffe9a0, 1 - t, h.seed + 0.5);
+          if (!g.part?.("martial", "thrust-flare", t, x + Math.cos(angle) * 16, y + Math.sin(angle) * 16, {rotation: angle, scaleX: 1.32, scaleY: 1 - 0.7 * t, alpha: 1 - t})) {
+            spiky(g.top, x, y, 66 * (0.6 + 0.4 * Math.min(1, t / 0.2)), 10, 0xff8a1c, 1 - t * 0.7, h.seed); spiky(g.add, x, y, 36, 10, 0xffe9a0, 1 - t, h.seed + 0.5);
+          }
           groundRing(g.top, x, groundY + 4, 40 + 76 * t, 0xc8a878, 0.95 * (1 - t), 6);
           groundRing(g.top, x, groundY + 4, 24 + 60 * t, 0xe8d4a8, 0.7 * (1 - t), 3);
           const pulse = Math.min(2, Math.floor(h.age / 0.07));
@@ -1953,7 +2017,8 @@ export function createPbMoveScripts(api) {
       release({ follow, angle = 0 }) { this.orb(follow, angle, 0.6, true); comet(follow, 0x38c85a, 0xc8ffd0, { life: 0.4, long: 120, wide: 14 }); },
       orb(follow, angle, life, untilEnd = false) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
-        live(life, (h, t, dt, g) => { const at = follow?.(); if (!at) { if (untilEnd) h.age = h.life; return; } g.top.circle(at.x + c * 20, at.y, 12).fill({ color: 0x4cd86a, alpha: 0.9 }); g.add.circle(at.x + c * 20, at.y, 6).fill({ color: 0xe8ffe8, alpha: 0.95 }); });
+        live(life, (h, t, dt, g) => { const at = follow?.(); if (!at) { if (untilEnd) h.age = h.life; return; } if (g.part?.("martial", "return-seed", t, at.x + 20 * Math.cos(angle), at.y + 20 * Math.sin(angle), {rotation: angle, scale: 0.61})) return;
+        g.top.circle(at.x + c * 20, at.y, 12).fill({ color: 0x4cd86a, alpha: 0.9 }); g.add.circle(at.x + c * 20, at.y, 6).fill({ color: 0xe8ffe8, alpha: 0.95 }); });
       },
       hit({ x, y, groundY, caster = null }) {
         // A green spiky burst, then a ring of thin green needles; a pale ring on the ground.
@@ -1969,6 +2034,10 @@ export function createPbMoveScripts(api) {
           if (t > 0.25 && t < 0.62) {
             const k = (t - 0.25) / 0.37;
             for (let j = 0; j < 3; j++) {
+              const progress = Math.min(1, Math.max(0, k * 1.38 - j * 0.18));
+              const lift = Math.sin(progress * Math.PI) * (14 + 11 * j);
+              const heading = Math.atan2(to.y - y, to.x - x);
+              if (g.part?.("martial", "return-seed", progress, x + (to.x - x) * progress, y + (to.y - y) * progress - lift, {rotation: heading, scale: 0.46, alpha: Math.sin(Math.PI * progress) ** 0.45})) continue;
               const pts = [], back = [], off = (j - 1) * 12;
               for (let i = 0; i <= 8; i++) { const f = i / 8, px0 = x + (to.x - x) * f, py0 = y + off * (1 - f) + (to.y - y) * f + Math.sin(f * 6 + h.age * 16 + j * 2) * 7; pts.push(px0, py0 - 4); back.unshift(px0, py0 + 4); }
               g.top.poly([...pts, ...back]).fill({ color: j === 1 ? 0x8af0a0 : 0x38c85a, alpha: 0.9 * Math.sin(Math.PI * k) });
@@ -2011,6 +2080,7 @@ export function createPbMoveScripts(api) {
           const at = follow?.();
           if (!at) { if (untilEnd) h.age = h.life; return; }
           const r = 8 + 3 * Math.min(1, t * 1.5);
+          if (g.part?.("martial", "palm-pulse", t, at.x + Math.cos(angle) * 24, at.y + Math.sin(angle) * 24, {scale: 0.64, rotation: angle})) return;
           g.top.circle(at.x + c * 22, at.y - 2, r).fill({ color: 0x5ca8ff, alpha: 0.68 });
           g.add.circle(at.x + c * 22, at.y - 2, r * 0.52).fill({ color: 0xffffff, alpha: 0.92 });
         });
@@ -2038,6 +2108,7 @@ export function createPbMoveScripts(api) {
           const fade = rk < 0.65 ? 1 : 1 - (rk - 0.65) / 0.35;
           const rx = at.x + c * 4;
           const rOut = 22 + 56 * rk;
+          g.part?.("martial", "palm-pulse", rk, x + Math.cos(angle) * 19 * rk, y + Math.sin(angle) * 19 * rk, {scale: 0.6 + rk * 0.7, rotation: angle, alpha: fade});
           g.top.ellipse(rx, groundY + 4, rOut, rOut * 0.42).fill({ color: 0x7cb8ff, alpha: 0.16 * fade });
           groundRing(g.top, rx, groundY + 4, rOut, 0x5ca8ff, 0.85 * fade, 4.5 - 2 * rk);
           groundRing(g.top, rx, groundY + 4, 14 + 42 * rk, 0xc4e2ff, 0.65 * fade, 2.5);
@@ -2078,6 +2149,9 @@ export function createPbMoveScripts(api) {
       // yellow cuff under a wide fist with four knuckles and a thumb.
       arm(g, ex, ey, tilt, scale, alpha = 1) {
         if (!g || alpha <= 0.02 || scale <= 0.05) return;
+        const heading = tilt - Math.PI / 2;
+        if (g.part?.("martial", "fist-arm", 0.4, ex + Math.cos(heading) * 88 * scale, ey + Math.sin(heading) * 88 * scale, {rotation: heading, scaleX: 1.18 * scale, scaleY: 1.75 * scale, alpha})) return;
+        g = g.top;
         const ux = Math.sin(tilt), uy = -Math.cos(tilt), vx = Math.cos(tilt), vy = Math.sin(tilt), w = 26 * scale, len = 130 * scale;
         const quad = (a0, a1, h0, h1, color) => g.poly([ex + ux * a0 + vx * h0, ey + uy * a0 + vy * h0, ex + ux * a1 + vx * h0, ey + uy * a1 + vy * h0, ex + ux * a1 + vx * h1, ey + uy * a1 + vy * h1, ex + ux * a0 + vx * h1, ey + uy * a0 + vy * h1]).fill({ color, alpha });
         quad(-3, len * 0.6, -w * 0.62 - 3, w * 0.62 + 3, 0x4a1410);                 // forearm outline
@@ -2097,7 +2171,7 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           this.shadow(g, at.x, at.footY + 4, 20 + 14 * t);
           if (t < 0.3) g.top.rect(at.x - 1.5, at.y - 50 - 140 * (t / 0.3), 3, 140 * (t / 0.3)).fill({ color: 0xe0461c, alpha: 0.9 });
-          else this.arm(g.top, at.x, at.y - 44, 0, (t - 0.3) / 0.7);
+          else this.arm(g, at.x, at.y - 44, 0, (t - 0.3) / 0.7);
         });
       },
       release({ follow, angle = 0 }) {
@@ -2111,18 +2185,18 @@ export function createPbMoveScripts(api) {
           const since = h.arrived === undefined ? -1 : h.age - h.arrived;
           const tilt = since < 0 ? 0 : since < 0.28 ? -c * 0.8 * (since / 0.28) : c * (-0.8 + 2.3 * Math.min(1, Math.pow((since - 0.28) / 0.3, 2)));
           this.shadow(g, at.x + Math.sin(tilt) * 70, at.footY + 4, 36);
-          this.arm(g.top, at.x, at.y - 44, tilt, 1);
+          this.arm(g, at.x, at.y - 44, Math.atan2(Math.cos(angle) * Math.sin(tilt * c), Math.cos(tilt) - Math.sin(angle) * Math.sin(tilt * c)), 1);
           if (since > 0.28) for (let i = 0; i < 7; i++) { const a = c * (-0.8 + 2.3 * Math.min(1, Math.pow((since - 0.28) / 0.3, 2)) * (i / 6)); g.add.circle(at.x + Math.sin(a) * 136, at.y - 44 - Math.cos(a) * 136, 4).fill({ color: 0xff9a2c, alpha: 0.85 }); }
         });
       },
       hit({ x, y, groundY, angle = 0 }) {
-        const c = Math.cos(angle) >= 0 ? 1 : -1, ex = x - c * 100, ey = groundY - 20;
+        const c = Math.cos(angle) >= 0 ? 1 : -1, ex = x - Math.cos(angle) * 110, ey = y - Math.sin(angle) * 110;
         whiteBloom(x, y, 26, 60, 0.12);
         // The arm lies flat on the target for a third of a second; an orange ring and dust under it.
         live(0.42, (h, t, dt, g) => {
           const fade = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
           this.shadow(g, x - c * 30, groundY + 6, 60);
-          this.arm(g.top, ex, ey, c * Math.PI / 2, 1, fade);
+          this.arm(g, ex, ey, angle + Math.PI / 2, 1, fade);
           spiky(g.add, x, y, 40 * (1 - t), 8, 0xff9a2c, Math.max(0, 1 - t * 2.5), h.seed);
           groundRing(g.top, x, groundY + 4, 30 + 46 * Math.min(1, t / 0.6), 0xff8a1c, 0.9 * (1 - Math.min(1, t / 0.6)), 4);
         });
@@ -2142,6 +2216,7 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           const ox = at.x + c * 22, oy = at.y - 10 + s * 10;
           const r = 9 + 10 * t;
+          if (g.part?.("martial", "aura-core", (h.age * 3) % 1, ox, oy, {scale: r / 24})) return;
           g.top.circle(ox, oy, r + 2).fill({ color: 0x1b4ec4, alpha: 0.85 });
           g.top.circle(ox, oy, r).fill({ color: 0x4ca2ff, alpha: 0.95 });
           g.add.circle(ox - 2, oy - 2, r * 0.55).fill({ color: 0xdcf4ff, alpha: 0.95 });
@@ -2185,6 +2260,7 @@ export function createPbMoveScripts(api) {
             const rr = 15 * (1 - f * 0.62);
             g.top.circle(tx, ty, rr).fill({ color: i > 3 ? 0x2256b8 : 0x3f88f0, alpha: 0.78 * (1 - f * 0.55) });
           }
+          if (g.part?.("martial", "aura-core", (h.age * 5) % 1, at.x, at.y, {rotation: a, scale: 0.76})) return;
           g.top.circle(at.x, at.y, 18).fill({ color: 0x1d52c8, alpha: 0.95 });
           g.top.circle(at.x, at.y, 15).fill({ color: 0x4ca6ff, alpha: 0.98 });
           g.add.circle(at.x - 2, at.y - 2, 9).fill({ color: 0xd6f2ff, alpha: 0.95 });
@@ -2204,6 +2280,7 @@ export function createPbMoveScripts(api) {
           groundRing(g.top, cx, groundY + 4, 28 + 90 * k, 0x3e78cc, 0.88 * fade, 5 - 2 * k);
           groundRing(g.top, cx, groundY + 4, 18 + 62 * k, 0x9ecaff, 0.55 * fade, 2.5);
           // Blue disc with white rim and 12-pointed radiant starburst inside.
+          if (g.part?.("martial", "aura-burst", k, x, y, {rotation: angle, scale: 1.05 + 0.2 * k, alpha: fade})) return;
           g.top.circle(cx, y, rDisc + 3).stroke({ color: 0x2b5088, width: 3, alpha: 0.85 * fade });
           g.top.circle(cx, y, rDisc).fill({ color: 0x3574e0, alpha: 0.72 * fade }).stroke({ color: 0xffffff, width: 3.5, alpha: 0.9 * fade });
           spiky(g.add, cx, y, rDisc * (0.58 + 0.38 * Math.min(1, k * 1.6)), 12, 0xbce6ff, 0.9 * fade, 0.15);
@@ -2237,6 +2314,7 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           const ox = at.x + c * 24, oy = at.y - 4 + s * 10;
           const r = 10 + 14 * t;
+          if (g.part?.("martial", "focus-core", (h.age * 3) % 1, ox, oy, {scale: r / 24})) return;
           spiky(g.top, ox, oy, r * 1.35, 11, 0xd84610, 0.9, h.age * 12);
           g.top.circle(ox, oy, r).fill({ color: 0xff821c, alpha: 0.95 });
           g.add.circle(ox, oy, r * 0.56).fill({ color: 0xfff0b0, alpha: 0.98 });
@@ -2292,6 +2370,7 @@ export function createPbMoveScripts(api) {
           }
           g.top.poly(pts).stroke({ color: 0xffd288, width: 2.5, alpha: 0.72 });
           // Spiky fiery core sphere.
+          if (g.part?.("martial", "focus-core", (h.age * 5) % 1, at.x, at.y, {rotation: a, scale: 1.02})) return;
           spiky(g.top, at.x, at.y, 26, 12, 0xd93c0a, 0.95, h.age * 18);
           g.top.circle(at.x, at.y, 19).fill({ color: 0xff7a18, alpha: 0.98 });
           g.add.circle(at.x, at.y, 11).fill({ color: 0xfff4c2, alpha: 0.98 });
@@ -2304,6 +2383,7 @@ export function createPbMoveScripts(api) {
           const post = Math.max(0, h.age - 0.06);
           if (post < 0.18) {
             const ek = post / 0.18;
+            if (g.part?.("martial", "focus-core", ek, x, y, {scale: 1.1 + ek * 0.32})) return;
             spiky(g.top, x, y, 36 + 18 * ek, 12, 0xe84810, 0.94, h.seed);
             g.top.circle(x, y, 28 + 10 * ek).fill({ color: 0xff841c, alpha: 0.92 });
             g.add.circle(x, y, 16 + 8 * ek).fill({ color: 0xffffff, alpha: 0.96 });
@@ -2312,6 +2392,7 @@ export function createPbMoveScripts(api) {
             const bk = Math.min(1, (post - 0.18) / 0.38);
             const fade = bk < 0.55 ? 1 : 1 - (bk - 0.55) / 0.45;
             const rBurst = 56 + 44 * Math.min(1, bk * 1.4);
+            if (g.part?.("martial", "hit-petals", bk, x, y, {rotation: angle, scale: 1.7, alpha: fade})) return;
             spiky(g.top, x, y, rBurst + 5, 11, 0x6a1a08, 0.92 * fade, h.seed);
             spiky(g.top, x, y, rBurst, 11, bk < 0.6 ? 0xff6e18 : 0xb8764c, 0.94 * fade, h.seed);
             spiky(g.add, x, y, rBurst * 0.62, 11, 0xffe49c, 0.9 * fade, h.seed);
@@ -2335,6 +2416,7 @@ export function createPbMoveScripts(api) {
         const h = (56 + 68 * (1 - flex)) * scale * (1 - liftOff * 0.25);
         const w = (15 - liftOff * 5) * scale;
         const bend = side * (16 * flex) * scale;
+        if (g.part?.("martial", "charge-column", (age * 3) % 1, bx + bend * 0.5, baseY - h * 0.31, {flip: side, scaleX: w / 24, scaleY: h / 90, alpha})) return;
         const pts = [
           bx - w * 1.15, baseY,
           bx - w * 0.72 + bend * 0.4 + flick * 0.4, baseY - h * 0.42,
@@ -2465,6 +2547,8 @@ export function createPbMoveScripts(api) {
         live(0.65, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const k = Math.min(1, h.age / 0.42);
+          g.part?.("martial", "floor-wave", k, at.x + c * 8, at.footY + 3 + s * 8,
+            {layer: "under", scale: 0.86 - 0.32 * k, alpha: Math.sin(Math.PI * k) * 0.7});
           const sx = at.x + c * 22 * (1 - k * 0.5), sy = at.footY + 4;
           g.top.ellipse(sx, sy, 22 + 24 * k, (22 + 24 * k) * 0.42).fill({ color: 0x262830, alpha: 0.48 * k });
         });
@@ -2475,6 +2559,10 @@ export function createPbMoveScripts(api) {
           const post = Math.max(0, h.age - 0.06);
           const k = Math.min(1, post / 0.48);
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
+          if (g.part?.("martial", "floor-wave", k, x, groundY + 3, {scale: 0.62 + 1.48 * k, alpha: fade, layer: "under"})) {
+            g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.35, alpha: fade});
+            return;
+          }
           if (post < 0.14) {
             const fk = 1 - post / 0.14;
             g.add.ellipse(x, groundY, 44 + 20 * (1 - fk), 20 + 8 * (1 - fk)).fill({ color: 0xffffff, alpha: 0.92 * fk });
@@ -2502,6 +2590,8 @@ export function createPbMoveScripts(api) {
     rockSmash: {
       rockPoly(g, x, y, r, alpha = 1) {
         if (!g || alpha <= 0.02) return;
+        if (g.part?.("martial", "stone", 0, x, y, {scale: r / 36, alpha})) return;
+        g = g.top;
         const pts = [x - r, y + r * 0.35, x - r * 0.84, y - r * 0.58, x - r * 0.14, y - r * 0.96, x + r * 0.72, y - r * 0.64, x + r, y + r * 0.26, x + r * 0.54, y + r * 0.72, x - r * 0.5, y + r * 0.72];
         g.poly(pts).fill({ color: 0x352e26, alpha });
         const inner = [x - r * 0.84, y + r * 0.26, x - r * 0.7, y - r * 0.46, x - r * 0.12, y - r * 0.8, x + r * 0.6, y - r * 0.52, x + r * 0.84, y + r * 0.2, x + r * 0.44, y + r * 0.56, x - r * 0.42, y + r * 0.56];
@@ -2528,7 +2618,7 @@ export function createPbMoveScripts(api) {
         // Large faceted boulder erupts in front of caster, takes a fiery orange slam flash beneath it, and shatters.
         live(0.38, (h, t, dt, g) => {
           const shrink = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
-          this.rockPoly(g.top, bx, by - 16, 35 * shrink, 0.98 * Math.min(1, shrink * 1.45));
+          this.rockPoly(g, bx, by - 16, 35 * shrink, 0.98 * Math.min(1, shrink * 1.45));
           if (t < 0.65) {
             const fk = 1 - t / 0.65;
             spiky(g.top, bx, by + 3, 38 * fk, 9, 0xd84610, 0.92 * fk, h.seed);
@@ -2558,7 +2648,7 @@ export function createPbMoveScripts(api) {
             const lift = Math.max(6, ch.peak * arcPhase);
             // Crisp ground shadow directly under each high-arcing angular boulder.
             g.top.ellipse(gx, gy + 4, ch.r * 1.05, ch.r * 0.42).fill({ color: 0x1e1a16, alpha: 0.45 });
-            this.rockPoly(g.top, gx, gy - lift, ch.r, 0.98);
+            this.rockPoly(g, gx, gy - lift, ch.r, 0.98);
           }
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.04) {
@@ -2588,10 +2678,10 @@ export function createPbMoveScripts(api) {
         // Persistent dark rubble piles around the target lasting 4.5 s.
         live(4.5, (h, t, dt, g) => {
           const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
-          this.rockPoly(g.top, x - 34, groundY + 4, 11, 0.88 * fade);
-          this.rockPoly(g.top, x + 36, groundY + 6, 10, 0.88 * fade);
-          this.rockPoly(g.top, x - 18, groundY + 13, 8.5, 0.85 * fade);
-          this.rockPoly(g.top, x + 22, groundY - 4, 8, 0.82 * fade);
+          this.rockPoly(g, x - 34, groundY + 4, 11, 0.88 * fade);
+          this.rockPoly(g, x + 36, groundY + 6, 10, 0.88 * fade);
+          this.rockPoly(g, x - 18, groundY + 13, 8.5, 0.85 * fade);
+          this.rockPoly(g, x + 22, groundY - 4, 8, 0.82 * fade);
         });
         pebbles(x, groundY + 6, 18, 130, [96, 84, 70], 4.5, 7);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 52, pal: 'earth', life: 4.5 });
@@ -2604,6 +2694,7 @@ export function createPbMoveScripts(api) {
       // Giant golden-cream broadsword pivoted at hilt (px, py), angle `tilt` (0 = straight up, +PI/2 = lying right).
       drawBlade(g, px, py, tilt, scale, alpha = 1) {
         if (!g || alpha <= 0.02 || scale <= 0.05) return;
+        if (g.part?.("martial", "sunblade", 0.48, px, py, {rotation: tilt - Math.PI / 2, scaleX: scale * 2.76, scaleY: scale * 1.85, alpha})) return;
         const ux = Math.sin(tilt), uy = -Math.cos(tilt), vx = Math.cos(tilt), vy = Math.sin(tilt);
         const len = 242 * scale, hw = 13.5 * scale;
         const pt = (along, side) => [px + ux * along + vx * side, py + uy * along + vy * side];
@@ -2626,57 +2717,40 @@ export function createPbMoveScripts(api) {
           g.add.circle(p[0], p[1], 3.8 * scale).fill({ color: 0xffffff, alpha: 0.95 * alpha });
         }
       },
-      cast({ follow, angle = 0, windup = 0.64 }) {
-        const c = Math.cos(angle) >= 0 ? 1 : -1;
-        live(Math.max(0.25, windup), (h, t, dt, g) => {
+      // The windup owns the swing. Release and contact share the same simulation tick.
+      bladeAim(at, angle, foe) {
+        const x = at.x, y = at.y - 18, target = foe?.();
+        if (target) {
+          const dx = target.x - x, dy = target.y - y, span = Math.hypot(dx, dy);
+          const forward = dx * Math.cos(angle) + dy * Math.sin(angle);
+          if (span > 12 && span <= 248 && forward > span * 0.70)
+            return {x, y, heading: Math.atan2(dy, dx), span: Math.min(242, span + 7)};
+        }
+        return {x, y, heading: angle, span: 242};
+      },
+      cast({ follow, foe, angle = 0, windup = 0.64 }) {
+        live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const grow = Math.min(1, t / 0.18);
-          const back = t < 0.76 ? 0 : -c * 0.42 * ((t - 0.76) / 0.24);
-          this.drawBlade(g, at.x, at.y - 26, back, grow, 0.98);
-          // Golden radial lines at caster's feet while holding the sword aloft.
-          groundRing(g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), 0xffd858, 0.65, 2.5);
-          for (let i = 0; i < 6; i++) {
-            const a = (i / 6) * TAU + h.age * 2.5;
-            const r0 = 16, r1 = 28 + 6 * Math.sin(h.age * 16 + i);
-            g.add.moveTo(at.x + Math.cos(a) * r0, at.footY + 2 + Math.sin(a) * r0 * 0.42)
-              .lineTo(at.x + Math.cos(a) * r1, at.footY + 2 + Math.sin(a) * r1 * 0.42)
-              .stroke({ color: 0xffe484, width: 2, alpha: 0.72 });
+          const aim = this.bladeAim(at, angle, foe);
+          const side = Math.cos(aim.heading) < -0.01 ? -1 : 1;
+          const raised = Math.sin(aim.heading) < -0.72 ? -0.46 : -Math.PI / 2 - side * 0.32;
+          const travel = Math.atan2(Math.sin(aim.heading - raised), Math.cos(aim.heading - raised));
+          const k = Math.max(0, Math.min(1, (t - 0.70) / 0.29));
+          const swing = raised + travel * k * k;
+          const length = aim.span / 242 * Math.min(1, t / 0.16);
+          if (k > 0.14 && k < 1) {
+            this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2 - travel * 0.16, length, 0.22 * Math.sin(k * Math.PI));
           }
+          this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2, length, 0.98);
+          groundRing(g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), 0xffd858, 0.65, 2.5);
         });
       },
-      release({ follow, angle = 0 }) {
-        const c = Math.cos(angle) >= 0 ? 1 : -1;
-        live(0.68, (h, t, dt, g) => {
-          const at = follow?.(); if (!at) return;
-          const px = at.x, py = at.y - 18;
-          const startTilt = -c * 0.42, endTilt = c * 1.48;
-          const swingT = Math.min(1, h.age / 0.12);
-          const tilt = startTilt + (endTilt - startTilt) * (swingT * swingT);
-          // Giant translucent cream-gold quarter-circle sweep fan trailing the cleave.
-          if (h.age < 0.44) {
-            const fanFade = h.age < 0.14 ? 0.72 : 0.72 * (1 - (h.age - 0.14) / 0.3);
-            const pts = [px, py];
-            const steps = 12;
-            for (let i = 0; i <= steps; i++) {
-              const a = startTilt + (tilt - startTilt) * (i / steps);
-              pts.push(px + Math.sin(a) * 242, py - Math.cos(a) * 242);
-            }
-            g.top.poly(pts).fill({ color: 0xfef4cc, alpha: fanFade * 0.62 });
-            g.top.poly(pts.slice(2)).stroke({ color: 0xe6b228, width: 3, alpha: fanFade * 0.85 });
-          }
-          // Hold the fallen sword flat onto the target, then shatter into gold sparkles.
-          if (h.age < 0.52) {
-            this.drawBlade(g, px, py, tilt, 1, 0.98);
-          } else if (!h.shattered) {
-            h.shattered = true;
-            const ux = Math.sin(endTilt), uy = -Math.cos(endTilt);
-            for (let i = 1; i <= 16; i++) {
-              const sx = px + ux * (i * 15), sy = py + uy * (i * 15);
-              spawnP({ shape: 'shard', x: sx, y: sy, vx: (rand() - 0.5) * 90, vy: -30 - rand() * 70,
-                vz: 40 + rand() * 50, gravity: 240, size: 6 + rand() * 4, size1: 1.5, rot: rand() * TAU, vrot: (rand() - 0.5) * 10,
-                stops: [[0, [255, 248, 200], 1], [0.5, [245, 190, 50], 0.9], [1, [200, 130, 20], 0]], add: true, life: 0.34 + rand() * 0.14 });
-            }
-          }
+      release({ follow, foe, angle = 0, x, y }) {
+        const at = follow?.() ?? {x, y: y + 18};
+        const aim = this.bladeAim(at, angle, foe);
+        live(0.20, (h, t, dt, g) => {
+          const fade = 1 - t * t;
+          this.drawBlade(g, aim.x, aim.y, aim.heading + Math.PI / 2, aim.span / 242, fade);
         });
       },
       projectile() {},
@@ -2704,11 +2778,11 @@ export function createPbMoveScripts(api) {
         // Long straight dark ground slash scar from caster feet to target lasting 4.5 s.
         live(4.5, (h, t, dt, g) => {
           const fade = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
-          const sx = from.x + c * 16, ex = x + c * 14, sy = groundY + 6;
-          g.top.poly([sx, sy - 2, ex, sy - 1, ex, sy + 2.5, sx, sy + 2]).fill({ color: 0x262018, alpha: 0.75 * fade });
-          if (h.age < 0.5) {
-            g.add.poly([sx, sy - 1, ex, sy - 0.5, ex, sy + 1.5, sx, sy + 1]).fill({ color: 0xffd858, alpha: 0.72 * (1 - h.age / 0.5) });
-          }
+          const dx = Math.cos(angle), dy = Math.sin(angle), sx = from.x + dx * 12, sy = from.y + 30 + dy * 12;
+          const ex = x + dx * 14, ey = groundY + 6 + dy * 14;
+          g.top.moveTo(sx, sy).lineTo(ex, ey).stroke({width: 3.5, color: 0x262018, alpha: 0.75 * fade});
+          if (h.age < 0.5)
+            g.add.moveTo(sx, sy).lineTo(ex, ey).stroke({width: 1.5, color: 0xffd858, alpha: 0.72 * (1 - h.age / 0.5)});
         });
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 22, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.45);
@@ -2720,6 +2794,7 @@ export function createPbMoveScripts(api) {
       // Wrestling ring corner turnbuckles + 3 horizontal ropes (red top, white middle, green bottom), sagging when pressed.
       drawRopes(g, x, footY, sag, alpha) {
         if (!g || alpha <= 0.02) return;
+        if (g.part?.("martial", "corner", Math.max(0, Math.min(1, sag / 12)), x, footY - 13, {scale: 1.2, alpha})) return;
         const lx = x - 34, rx = x + 34, botY = footY + 4, h = 54;
         // Ground shadow under the ring posts.
         g.top.ellipse(x, botY + 2, 40, 10).fill({ color: 0x1a1816, alpha: 0.3 * alpha });
@@ -2788,6 +2863,7 @@ export function createPbMoveScripts(api) {
           const post = Math.max(0, h.age - 0.12);
           const k = Math.min(1, post / 0.34);
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
+          if (g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.75, alpha: fade})) return;
           if (post < 0.14) {
             const fk = 1 - post / 0.14;
             g.add.ellipse(x, groundY, 46, 20).fill({ color: 0xffffff, alpha: 0.94 * fk });
@@ -2819,11 +2895,13 @@ export function createPbMoveScripts(api) {
         if (hitIndex === 0 && final === false) {
           whiteBloom(x, y - 6, 16, 36, 0.1);
           live(1.38, (h, t, dt, g) => {
+            g.part?.("martial", "clinch", t, x, y - 6, {scale: 0.9, alpha: Math.max(0, 1 - h.age * 7)});
             const age = h.age;
             if (age < 1.0) {
               // Climbing + spinning 2 turns: height mirrors target lift (up 0.34s, hang 0.66s).
               const lift = age < 0.34 ? 195 * (1 - Math.pow(1 - age / 0.34, 2)) : 195;
               const cy = y - lift;
+              if (g.part?.("martial", "orbit-ribbon", (age * 2) % 1, x, cy, {scale: 1.16, alpha: 0.9})) return;
               for (let i = 0; i < 3; i++) {
                 const a0 = age * 14 + i * 2.1;
                 const pts = [];
@@ -2861,6 +2939,7 @@ export function createPbMoveScripts(api) {
             const rx = x + Math.cos(rk.a) * rk.dist * spread;
             const ry = groundY + 4 + Math.sin(rk.a) * rk.dist * 0.46 * spread;
             const r = rk.r;
+            if (g.part?.("martial", "stone", t, rx, ry, {rotation: rk.a, scale: r / 34, alpha: fade})) continue;
             g.top.poly([rx - r, ry + r * 0.3, rx - r * 0.7, ry - r * 0.7, rx + r * 0.2, ry - r * 0.85, rx + r, ry + r * 0.1, rx + r * 0.4, ry + r * 0.6, rx - r * 0.5, ry + r * 0.6])
               .fill({ color: 0x423e3a, alpha: 0.95 * fade });
             g.top.poly([rx - r * 0.75, ry + r * 0.2, rx - r * 0.5, ry - r * 0.52, rx + r * 0.15, ry - r * 0.65, rx + r * 0.75, ry, rx + r * 0.3, ry + r * 0.42, rx - r * 0.4, ry + r * 0.42])
@@ -2879,6 +2958,7 @@ export function createPbMoveScripts(api) {
       // Faceted blue-purple crystal/rock pillar tilted at angle `tilt` from base (bx, by).
       crystalPillar(g, bx, by, tilt, len, hw, alpha) {
         if (!g || alpha <= 0.02 || len < 6) return;
+        if (g.part?.("martial", "crystal", 0.5, bx + Math.sin(tilt) * len * 0.31, by - Math.cos(tilt) * len * 0.31, {rotation: tilt, scaleX: hw / 17, scaleY: len / 91, alpha})) return;
         const ux = Math.sin(tilt), uy = -Math.cos(tilt), vx = Math.cos(tilt), vy = Math.sin(tilt);
         const pt = (al, si) => [bx + ux * al + vx * si, by + uy * al + vy * si];
         const poly = (list, col, a = alpha) => {
@@ -2988,6 +3068,7 @@ export function createPbMoveScripts(api) {
         // Spiky crimson crystal-cluster aura wrapping the caster + 2 concentric red ground rings during counter brace.
         live(Math.max(0.2, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
+          g.part?.("martial", "clinch", t, at.x, at.y, {scale: 1.1, alpha: 0.84});
           const pulse = 0.85 + 0.15 * Math.sin(h.age * 38);
           groundRing(g.top, at.x, at.footY + 3, 28 + 22 * t, 0xd81c3a, 0.9, 3.5);
           groundRing(g.top, at.x, at.footY + 3, 18 + 14 * t, 0xff5a7a, 0.78, 2.5);
@@ -3026,6 +3107,7 @@ export function createPbMoveScripts(api) {
           if (post >= 0.16) {
             const sk = Math.min(1, (post - 0.16) / 0.38);
             const sf = sk < 0.65 ? 1 : 1 - (sk - 0.65) / 0.35;
+            if (g.part?.("martial", "triple-scar", sk, x, y - 4, {rotation: angle - 0.78, scale: 1.4, alpha: sf})) return;
             const draw = Math.min(1, sk / 0.22);
             // 3 parallel diagonal crimson claw gashes sweeping top-right to bottom-left across target.
             for (let i = -1; i <= 1; i++) {
@@ -3051,17 +3133,30 @@ export function createPbMoveScripts(api) {
         // Brief glint at the apex of the backward recoil hop right before snapping into the dive-punch.
         live(Math.max(0.16, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
+          if (t < 0.6) {
+            const drag = t / 0.6;
+            g.part?.("martial", "dust-shear", drag, at.x - Math.cos(angle) * 15, at.footY + 3 - Math.sin(angle) * 15,
+              {layer: "under", scaleX: 0.85, scaleY: 0.45, alpha: 1 - drag});
+          }
           if (t > 0.65) {
             const gk = Math.sin(((t - 0.65) / 0.35) * Math.PI);
             star4(g.add, at.x - c * 42, at.y - 60, 14 * gk, 0xfff4d0, 0.92 * gk);
           }
         });
       },
-      hit({ x, y, groundY }) {
+      release({ follow, angle = 0 }) {
+        live(0.24, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          g.part?.("martial", "drive", t, at.x + Math.cos(angle) * 21, at.y + Math.sin(angle) * 21,
+            {rotation: angle, scaleX: 1.08, scaleY: 0.72, alpha: 1 - t * t});
+        });
+      },
+      hit({ x, y, groundY, angle = 0 }) {
         // Tight warm orange-red spiky starburst right at fist contact + beige dust puff rising at target's feet.
         live(0.26, (h, t, dt, g) => {
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
           const r = 24 + 14 * Math.min(1, t * 2.2);
+          if (g.part?.("martial", "hit-petals", t, x, y - 6, {scale: 1.35, rotation: angle, alpha: fade})) return;
           spiky(g.top, x, y - 6, r + 3, 9, 0xa8240c, 0.92 * fade, h.seed);
           spiky(g.top, x, y - 6, r, 9, 0xff521c, 0.96 * fade, h.seed);
           spiky(g.add, x, y - 6, r * 0.54, 9, 0xfff8e2, 0.98 * fade, h.seed);
@@ -3080,7 +3175,8 @@ export function createPbMoveScripts(api) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { if (untilEnd) h.age = h.life; return; }
-          const bx = at.x + c * 20, top = at.y - 40;
+          const bx = at.x + Math.cos(angle) * 20, top = at.y - 40 + Math.sin(angle) * 20;
+          if (g.part?.("martial", "knife-hand", t, bx, top + 30, {rotation: Math.PI / 2 + 0.2 * Math.cos(angle), scaleX: 1.15, scaleY: 0.87})) return;
           g.top.poly([bx - 9, top, bx + 10, top + 6, bx + 4, top + 76]).fill({ color: 0xff8a1c, alpha: 0.94 });
           g.add.poly([bx - 3, top + 6, bx + 6, top + 9, bx + 3, top + 56]).fill({ color: 0xffe9b0, alpha: 0.9 });
           groundRing(g.top, at.x, at.footY + 2, 22, 0xff8a1c, 0.6, 2);
@@ -3092,6 +3188,7 @@ export function createPbMoveScripts(api) {
         // A wide blade of flame stands through the struck point with a hot burst at its base, gone in a third of a second.
         live(0.36, (h, t, dt, g) => {
           const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4, height = 150 * Math.min(1, t / 0.12 + 0.45), flick = 1 + 0.18 * Math.sin(h.age * 50);
+          if (g.part?.("martial", "ascent", t, x, groundY - height * 0.34, {scaleX: flick * 0.72, scaleY: height / 90, alpha: fade})) return;
           g.top.poly([x - 13 * flick, groundY, x - 8, groundY - height * 0.8, x, groundY - height, x + 8, groundY - height * 0.8, x + 13 * flick, groundY]).fill({ color: 0xff8a1c, alpha: 0.9 * fade });
           g.add.poly([x - 5, groundY, x, groundY - height * 0.92, x + 5, groundY]).fill({ color: 0xfff2c8, alpha: 0.95 * fade });
           spiky(g.add, x, groundY - 8, 34 * (1 - t * 0.4), 8, 0xff9a2c, 0.9 * fade, h.seed);
@@ -3114,7 +3211,9 @@ export function createPbMoveScripts(api) {
     crossChop: {
       cast({ follow, windup = 0.16 }) {
         // The chest flashes white as the arms cross.
-        live(Math.max(0.12, windup), (h, t, dt, g) => { const at = follow?.(); if (at) g.add.circle(at.x, at.y - 4, 8 + 10 * t).fill({ color: 0xffffff, alpha: 0.9 * (1 - t * 0.5) }); });
+        live(Math.max(0.12, windup), (h, t, dt, g) => { const at = follow?.(); if (!at) return;
+          if (!g.part?.("martial", "clinch", t, at.x, at.y - 4, {scale: 0.64 + 0.25 * t, alpha: 0.75}))
+            g.add.circle(at.x, at.y - 4, 8 + 10 * t).fill({ color: 0xffffff, alpha: 0.9 * (1 - t * 0.5) }); });
       },
       release({ follow, angle = 0 }) {
         // Pink dust where it took off; a faint pink blur follows the leap.
@@ -3125,6 +3224,7 @@ export function createPbMoveScripts(api) {
         const c = Math.cos(angle) >= 0 ? 1 : -1, seed = rand() * 6;
         live(0.5, (h, t, dt, g) => {
           // A dark red crescent comes down in front of the target as the body lands...
+          if (g.part?.("martial", "split-cut", t, x, y - 4, {rotation: angle, scale: 1.34 + 0.25 * Math.sin(t * Math.PI), alpha: Math.min(1, (1 - t) * 2)})) return;
           if (t < 0.4) { const k = t < 0.2 ? 1 : 1 - (t - 0.2) / 0.2; crescent(g.top, x - c * 22, y - 6, 124, c, 0x7a0e1a, 0.97 * k, 24); crescent(g.top, x - c * 24, y - 6, 100, c, 0xc81e2e, 0.9 * k, 9); }
           // ...then a red jagged splash sits on the body and flickers.
           const flick = 0.7 + 0.3 * Math.sin(h.age * 64), fade = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3, grow = Math.min(1, t / 0.16);
@@ -3144,6 +3244,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.12, windup) + 0.12, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const yy = at.y - 44 - 38 * Math.min(1, t * 1.4);
+          g.part?.("martial", "drive", t, at.x + 8, yy, {rotation: -1.42, scale: 0.60});
           g.add.circle(at.x + 8, yy, 12).fill({ color: 0xff8a1c, alpha: 0.8 }); g.add.circle(at.x + 8, yy, 6).fill({ color: 0xffffff, alpha: 0.95 });
           groundRing(g.top, at.x, at.footY + 2, 20 + 6 * t, 0xff8a1c, 0.6, 2);
         });
@@ -3154,13 +3255,15 @@ export function createPbMoveScripts(api) {
         // A wide white web of cracks holds on the target, a ring spreads on the ground, then it all bursts into shards.
         live(0.36, (h, t, dt, g) => {
           const grow = Math.min(1, t / 0.16);
-          for (let i = 0; i < 11; i++) {
-            const a = (i / 11) * TAU + Math.sin(seed + i * 2.3) * 0.2, r = (92 + 22 * Math.sin(seed * 2 + i)) * grow;
-            const mx = x + Math.cos(a + 0.1) * r * 0.55, my = y + Math.sin(a + 0.1) * r * 0.5;
-            g.top.poly([x, y, mx - 2, my - 2, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9, mx + 2, my + 2]).fill({ color: 0xffffff, alpha: 0.96 });
+          if (!g.part?.("martial", "break-face", t, x, y, {rotation: angle, scale: 1.2 + grow * 0.85, alpha: 1 - 0.4 * t})) {
+            for (let i = 0; i < 11; i++) {
+              const a = (i / 11) * TAU + Math.sin(seed + i * 2.3) * 0.2, r = (92 + 22 * Math.sin(seed * 2 + i)) * grow;
+              const mx = x + Math.cos(a + 0.1) * r * 0.55, my = y + Math.sin(a + 0.1) * r * 0.5;
+              g.top.poly([x, y, mx - 2, my - 2, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9, mx + 2, my + 2]).fill({ color: 0xffffff, alpha: 0.96 });
+            }
+            for (const rr of [30, 58, 84]) { const pts = []; for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + Math.sin(seed + i * 2.3) * 0.2; pts.push(x + Math.cos(a) * rr * grow, y + Math.sin(a) * rr * 0.9 * grow); } g.top.poly(pts).stroke({ color: 0xffffff, width: 2, alpha: 0.9 }); }
+            groundRing(g.top, x, groundY + 4, 30 + 80 * t, 0xffb060, 0.8 * (1 - t), 3);
           }
-          for (const rr of [30, 58, 84]) { const pts = []; for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + Math.sin(seed + i * 2.3) * 0.2; pts.push(x + Math.cos(a) * rr * grow, y + Math.sin(a) * rr * 0.9 * grow); } g.top.poly(pts).stroke({ color: 0xffffff, width: 2, alpha: 0.9 }); }
-          groundRing(g.top, x, groundY + 4, 30 + 80 * t, 0xffb060, 0.8 * (1 - t), 3);
           if (t > 0.84 && !h.burst) {
             h.burst = true;
             for (let i = 0; i < 24; i++) { const a = rand() * TAU, spd = 520 + rand() * 420; spawnP({ shape: 'shard', x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 16, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd * 0.8, vz: 60 + rand() * 80, gravity: 300, drag: 0.93, size: 10 + rand() * 6, size1: 3, rot: a, vrot: (rand() - 0.5) * 12, stops: [[0, [255, 255, 255], 1], [0.5, [206, 228, 255], 0.9], [1, [176, 206, 255], 0]], add: false, life: 0.42 + rand() * 0.14 }); }
@@ -3184,6 +3287,7 @@ export function createPbMoveScripts(api) {
         // A pale purple sweep mark lies low between the two bodies, open side up.
         live(0.24, (h, t, dt, g) => {
           const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4, pts = [], inner = [];
+          if (g.part?.("martial", "sweep", t, x - Math.cos(angle) * 12, groundY - Math.sin(angle) * 12, {rotation: angle, tint: 0xd3beff, scale: 1.03, alpha: fade})) return;
           for (let i = 0; i <= 10; i++) { const a = Math.PI * (i / 10); pts.push(x - c * 28 + Math.cos(a) * 62, groundY + 2 + Math.sin(a) * 18); inner.unshift(x - c * 28 + Math.cos(a) * 62, groundY + 2 + Math.sin(a) * 7); }
           g.top.poly([...pts, ...inner]).fill({ color: 0xc8a8ff, alpha: 0.92 * fade });
         });
@@ -3202,12 +3306,16 @@ export function createPbMoveScripts(api) {
         });
       },
       release({ follow, angle = 0 }) { trail(follow, angle, [226, 238, 255], { life: 0.6, every: 0.012, spread: 50, size: 10 }); },
-      hit({ x, y, groundY }) {
+      hit({ x, y, angle = 0 }) {
         whiteBloom(x, y, 26, 58, 0.14);
         // One thin white cut slants through the target while the body lies across it.
         live(0.3, (h, t, dt, g) => {
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5, k = Math.min(1, t / 0.15);
-          g.add.poly([x - 34, groundY + 10, x - 30, groundY + 14, x - 30 + 66 * k, groundY + 14 - 112 * k, x - 34 + 66 * k, groundY + 10 - 112 * k]).fill({ color: 0xffffff, alpha: 0.96 * fade });
+          const cut = angle - Math.PI / 3, dx = Math.cos(cut) * 128, dy = Math.sin(cut) * 128;
+          const ax = x - dx / 2, ay = y - dy / 2;
+          if (g.part?.("flight", "reed-cut", t, ax + dx * k / 2, ay + dy * k / 2,
+            {rotation: cut, scaleX: 1.45 * k, scaleY: 1.15, alpha: fade})) return;
+          g.add.moveTo(ax, ay).lineTo(ax + dx * k, ay + dy * k).stroke({ width: 4, color: 0xffffff, alpha: 0.96 * fade });
         });
         sparks(x, y, 0, 6, 'wind', 200, 6.2);
       }
@@ -3359,6 +3467,8 @@ export function createPbMoveScripts(api) {
       // Spiral tan-gold cone drill projecting forward from (bx, by) along `angle`.
       drawDrill(g, bx, by, angle, len, baseHalf, age, alpha = 1) {
         if (!g || alpha <= 0.02) return;
+        if (g.part?.("flight", "beak-drill", (age * 6) % 1, bx, by,
+          {rotation: angle, scaleX: len / 68, scaleY: baseHalf / 18, alpha})) return;
         const c = Math.cos(angle), s = Math.sin(angle), nx = -s, ny = c;
         const tipX = bx + c * len, tipY = by + s * len;
         g.top.poly([bx + nx * (baseHalf + 2.5), by + ny * (baseHalf + 2.5), tipX + c * 4, tipY + s * 4, bx - nx * (baseHalf + 2.5), by - ny * (baseHalf + 2.5)])
@@ -3407,7 +3517,7 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, groundY, angle = 0, final = null }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
         if (final === false) {
           // Rapid bright white-gold drill sparks on each of the 5 rapid jabs.
           live(0.12, (h, t, dt, g) => {
@@ -3430,10 +3540,10 @@ export function createPbMoveScripts(api) {
         });
         // Trailing brown skid dust cloud following the knocked-back target.
         for (let i = 0; i < 4; i++) {
-          dust(x + dir * (14 + i * 24), groundY + 3, 4, [166, 138, 104], 92);
+          dust(x + dx * (14 + i * 24), groundY + 3 + dy * (14 + i * 24), 4, [166, 138, 104], 92);
         }
-        pebbles(x + dir * 32, groundY + 6, 10, 90, [132, 106, 78], 2.2, 5);
-        dizzy(x + dir * 48, y, 0.5);
+        pebbles(x + dx * 32, groundY + 6 + dy * 32, 10, 90, [132, 106, 78], 2.2, 5);
+        dizzy(x + dx * 48, y + dy * 48, 0.5);
       }
     },
 
@@ -3542,8 +3652,10 @@ export function createPbMoveScripts(api) {
             const rk = h.age / 0.52;
             const r = 24 + 240 * rk;
             const fade = rk < 0.65 ? 0.92 : 0.92 * (1 - (rk - 0.65) / 0.35);
-            groundRing(g.add, cx, fy, r, 0xffffff, fade, 4 - 2 * rk);
-            groundRing(g.top, cx, fy, r * 0.72, 0xdcf4ff, fade * 0.65, 2);
+            if (!g.part?.("flight", "clear-ring", rk, cx, fy, {layer: "under", scale: r / 35, alpha: fade})) {
+              groundRing(g.add, cx, fy, r, 0xffffff, fade, 4 - 2 * rk);
+              groundRing(g.top, cx, fy, r * 0.72, 0xdcf4ff, fade * 0.65, 2);
+            }
             // Spiky white radial wind teeth protruding outward around the expanding ring.
             for (let i = 0; i < 18; i++) {
               const a = (i / 18) * TAU + h.age * 1.4;
@@ -3561,6 +3673,7 @@ export function createPbMoveScripts(api) {
               const dist = w.r0 + w.spd * (h.age - 0.22);
               const wx = cx + Math.cos(w.a) * dist;
               const wy = fy + Math.sin(w.a) * dist * 0.42;
+              if (g.part?.("flight", "reed-cut", t, wx, wy, {scaleX: w.len / 90, scaleY: 0.55, alpha: wf})) continue;
               g.add.moveTo(wx - w.len * 0.5, wy).lineTo(wx + w.len * 0.5, wy)
                 .stroke({ color: 0xffffff, width: 2.2, alpha: wf });
             }
@@ -3616,6 +3729,34 @@ export function createPbMoveScripts(api) {
     },
 
     // ------------------------------------------------------------------ Acrobatics
+    "pb-004": {
+      cast({ x, y, angle = 0, follow, windup = 0.48 }) {
+        live(windup, (h, t, dt, g) => {
+          const at = follow?.() ?? { x, y };
+          const muzzleX = at.x + Math.cos(angle) * 29, muzzleY = at.y + Math.sin(angle) * 29;
+          const scale = 1.76 - 1.03 * t;
+          if (!g.part?.("flight", "clear-ring", t, muzzleX, muzzleY, {scaleX: scale, scaleY: scale * 1.55, alpha: 0.94}))
+            groundRing(g.top, muzzleX, muzzleY, 35 * scale, 0xcefff1, 0.94, 3);
+          if (t > 0.73) g.part?.("flight", "cross-hit", t, muzzleX, muzzleY, {scale: 0.38 + (t - 0.73), rotation: angle});
+        });
+      },
+      projectile({ follow, angle = 0, life = 0.6 }) {
+        live(life, (h, t, dt, g) => {
+          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const a = at.angle ?? angle;
+          if (!g.part?.("flight", "pressure-ribbon", (h.age * 5) % 1, at.x, at.y,
+            {rotation: a + Math.PI, scaleX: 0.78, scaleY: 1.25}))
+            star4(g.top, at.x, at.y, 15, 0xd6fff4, 0.95);
+        });
+      },
+      hit({ x, y, angle = 0 }) {
+        live(0.24, (h, t, dt, g) => {
+          if (!g.part?.("flight", "cross-hit", t, x, y, {rotation: angle, scale: 1.75, alpha: 1 - t}))
+            star4(g.top, x, y, 44, 0xe2fff7, 1 - t);
+        });
+      }
+    },
+
     acrobatics: {
       cast({ follow, windup = 0.24 }) {
         const at0 = follow?.();
@@ -3650,6 +3791,9 @@ export function createPbMoveScripts(api) {
             for (let i = 1; i < trailPts.length; i++) {
               const p0 = trailPts[i - 1], p1 = trailPts[i];
               const a = Math.max(0, 1 - (h.age - p1.born) / 0.36);
+              const dx = p1.x - p0.x, dy = p1.y - p0.y;
+            if (g.part?.("flight", "reed-cut", (h.age * 3) % 1, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2,
+              {rotation: Math.atan2(dy, dx), scaleX: (Math.hypot(dx, dy) + 3) / 90, scaleY: 1.15, alpha: a})) continue;
               g.top.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0x4cc2ff, width: 8.5 * a + 2, alpha: 0.86 * a });
               g.add.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0xf0fbff, width: 3.6 * a + 1, alpha: 0.96 * a });
             }
@@ -3657,12 +3801,15 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, angle = 0, final = null }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const ux = Math.cos(angle), uy = Math.sin(angle);
+        const side = ux < -0.001 ? -1 : 1;
         // Sharp 6-point white-blue radial star-slash burst with long razor-thin diagonal cut lines on each hit.
         live(0.24, (h, t, dt, g) => {
           const fade = t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55;
-          spiky(g.top, x, y - 6, 54 * (0.75 + 0.35 * t), 6, 0x4cc2ff, 0.92 * fade, h.seed);
-          spiky(g.add, x, y - 6, 38 * fade, 6, 0xffffff, 0.98 * fade, h.seed + 0.25);
+          if (!g.part?.("flight", "cross-hit", t, x, y - 6, {scale: 1.5, rotation: angle, alpha: fade})) {
+            spiky(g.top, x, y - 6, 54 * (0.75 + 0.35 * t), 6, 0x4cc2ff, 0.92 * fade, h.seed);
+            spiky(g.add, x, y - 6, 38 * fade, 6, 0xffffff, 0.98 * fade, h.seed + 0.25);
+          }
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * TAU + h.seed;
             const len = (70 + (i % 2) * 18) * (0.65 + 0.35 * t);
@@ -3678,8 +3825,8 @@ export function createPbMoveScripts(api) {
             const k1 = Math.min(1, h.age / 0.09);
             const k2 = Math.max(0, Math.min(1, (h.age - 0.07) / 0.14));
             const sx = x, sy = y - 8;
-            const cx = x - dir * 64 * k1, cy = y - 44 * k1;
-            const ex = cx + dir * 74 * k2, ey = cy - 68 * k2;
+            const cx = sx + (-ux * 64 + side * uy * 44) * k1, cy = sy + (-uy * 64 - side * ux * 44) * k1;
+            const ex = cx + (ux * 74 + side * uy * 68) * k2, ey = cy + (uy * 74 - side * ux * 68) * k2;
             g.top.moveTo(sx, sy).lineTo(cx, cy).stroke({ color: 0x4cc2ff, width: 8, alpha: 0.88 * fade });
             g.add.moveTo(sx, sy).lineTo(cx, cy).stroke({ color: 0xf0fbff, width: 3.4, alpha: 0.96 * fade });
             if (k2 > 0.02) {
@@ -3707,8 +3854,10 @@ export function createPbMoveScripts(api) {
             const k = (h.age - windup * 0.44) / 0.28;
             if (k < 1) {
               const fade = k < 0.35 ? k / 0.35 : 1 - (k - 0.35) / 0.65;
-              g.add.rect(sx - 12, sFoot - 290, 24, 290).fill({ color: 0xfff8d8, alpha: 0.58 * fade });
-              g.add.rect(sx - 5, sFoot - 310, 10, 310).fill({ color: 0xffffff, alpha: 0.85 * fade });
+              if (!g.part?.("flight", "reed-cut", k, sx, sFoot - 150, {rotation: -Math.PI / 2, scaleX: 3.45, scaleY: 2, alpha: fade})) {
+                g.add.rect(sx - 12, sFoot - 290, 24, 290).fill({ color: 0xfff8d8, alpha: 0.58 * fade });
+                g.add.rect(sx - 5, sFoot - 310, 10, 310).fill({ color: 0xffffff, alpha: 0.85 * fade });
+              }
             }
           }
         });
@@ -3721,6 +3870,7 @@ export function createPbMoveScripts(api) {
           const fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
           if (post < 0.34) {
             const df = 1 - post / 0.34;
+            if (!g.part?.("flight", "takeoff-dust", k, x, groundY + 4, {layer: "under", scale: 1.65 + k, alpha: df}))
             g.top.ellipse(x, groundY + 4, 54, 22).fill({ color: 0x5c422c, alpha: 0.72 * df });
           }
           if (post < 0.28) {
@@ -3744,7 +3894,7 @@ export function createPbMoveScripts(api) {
 
     // ------------------------------------------------------------------ Brave Bird
     braveBird: {
-      cast({ follow, windup = 0.48 }) {
+      cast({ follow, angle = 0, windup = 0.48 }) {
         const at0 = follow?.();
         if (at0) dust(at0.x, at0.footY + 2, 6, [176, 152, 122], 78);
         // Wraps rising caster in a blazing cobalt-blue aura shell as it reaches apex.
@@ -3752,8 +3902,10 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           if (t > 0.35) {
             const k = (t - 0.35) / 0.65;
-            spiky(g.top, at.x, at.y - 2, 34 + 14 * k, 10, 0x2674f0, 0.86 * k, h.age * 14);
-            spiky(g.add, at.x, at.y - 2, 22 + 10 * k, 8, 0xa8dcff, 0.92 * k, h.age * 16 + 0.5);
+            if (!g.part?.("flight", "pinion", k, at.x, at.y - 2, {rotation: angle, scale: 0.85 + 0.6 * k, alpha: k})) {
+              spiky(g.top, at.x, at.y - 2, 34 + 14 * k, 10, 0x2674f0, 0.86 * k, h.age * 14);
+              spiky(g.add, at.x, at.y - 2, 22 + 10 * k, 8, 0xa8dcff, 0.92 * k, h.age * 16 + 0.5);
+            }
           }
         });
       },
@@ -3764,8 +3916,10 @@ export function createPbMoveScripts(api) {
         comet(follow, 0x2a78f4, 0xb8e8ff, { life: 0.52, long: 120, wide: 24 });
         live(0.52, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          spiky(g.top, at.x, at.y, 44, 10, 0x2472f2, 0.92, h.age * 20);
-          spiky(g.add, at.x, at.y, 28, 8, 0xb8e4ff, 0.95, h.age * 22 + 0.4);
+          if (!g.part?.("flight", "pinion", (h.age * 4) % 1, at.x, at.y, {rotation: angle, scale: 1.45})) {
+            spiky(g.top, at.x, at.y, 44, 10, 0x2472f2, 0.92, h.age * 20);
+            spiky(g.add, at.x, at.y, 28, 8, 0xb8e4ff, 0.95, h.age * 22 + 0.4);
+          }
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.018) {
             h.acc -= 0.018;
@@ -3781,8 +3935,10 @@ export function createPbMoveScripts(api) {
           const k = Math.min(1, post / 0.32);
           const fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
           g.add.circle(x, y - 4, 68 * (0.7 + 0.4 * k)).fill({ color: 0xffffff, alpha: 0.92 * fade });
-          spiky(g.top, x, y - 4, 64 * (0.75 + 0.35 * k), 11, 0x2878f4, 0.92 * fade, h.seed);
-          spiky(g.add, x, y - 4, 42 * fade, 10, 0xdcf4ff, 0.96 * fade, h.seed + 0.3);
+          if (!g.part?.("flight", "plume-burst", k, x, y - 4, {scale: 1.85, alpha: fade})) {
+            spiky(g.top, x, y - 4, 64 * (0.75 + 0.35 * k), 11, 0x2878f4, 0.92 * fade, h.seed);
+            spiky(g.add, x, y - 4, 42 * fade, 10, 0xdcf4ff, 0.96 * fade, h.seed + 0.3);
+          }
           groundRing(g.top, x, groundY + 4, 30 + 76 * k, 0x58a8ff, 0.88 * fade, 4.5 - 2 * k);
         });
         pebbles(x, groundY + 6, 10, 95, [118, 106, 94], 2.6, 5);
@@ -3801,8 +3957,10 @@ export function createPbMoveScripts(api) {
         live(0.56, (h, t, dt, g) => {
           const rk = Math.min(1, h.age / 0.48);
           const rf = rk < 0.65 ? 0.9 : 0.9 * (1 - (rk - 0.65) / 0.35);
-          groundRing(g.top, sx, sFoot + 4, 24 + 78 * rk, 0x7c5c3e, rf, 6 - 3 * rk);
-          groundRing(g.top, sx, sFoot + 4, 14 + 46 * rk, 0xb8946c, rf * 0.8, 3.5);
+          if (!g.part?.("flight", "takeoff-dust", rk, sx, sFoot + 4, {layer: "under", scale: (24 + 78 * rk) / 32, alpha: rf})) {
+            groundRing(g.top, sx, sFoot + 4, 24 + 78 * rk, 0x7c5c3e, rf, 6 - 3 * rk);
+            groundRing(g.top, sx, sFoot + 4, 14 + 46 * rk, 0xb8946c, rf * 0.8, 3.5);
+          }
           if (h.age < windup) {
             const at = follow?.();
             if (at) g.top.ellipse(at.x, at.y + 24, 18, 32).fill({ color: 0x9872d8, alpha: 0.42 * (1 - h.age / windup) });
@@ -3822,8 +3980,10 @@ export function createPbMoveScripts(api) {
             const sx = startX + (at.x - startX) * (0.45 + 0.55 * sk);
             const sy = startY + (at.footY - startY) * (0.45 + 0.55 * sk);
             // Stylized dark bird shadow (body + swept wings) on ground.
-            g.top.poly([sx - 30, sy + 2, sx - 8, sy - 9, sx + 22, sy - 2, sx - 6, sy + 10]).fill({ color: 0x16181e, alpha: 0.72 });
-            g.top.ellipse(sx, sy + 2, 22, 9).fill({ color: 0x16181e, alpha: 0.65 });
+            if (!g.part?.("flight", "bird-shadow", (h.age * 3) % 1, sx, sy, {layer: "under", alpha: 0.76})) {
+              g.top.poly([sx - 30, sy + 2, sx - 8, sy - 9, sx + 22, sy - 2, sx - 6, sy + 10]).fill({ color: 0x16181e, alpha: 0.72 });
+              g.top.ellipse(sx, sy + 2, 22, 9).fill({ color: 0x16181e, alpha: 0.65 });
+            }
           } else {
             // Vertical plunge: crisp white V-shaped dive speed lines above the plunging body!
             for (let i = -2; i <= 2; i++) {
@@ -3961,10 +4121,11 @@ export function createPbMoveScripts(api) {
         // Upright pale blue-white rectangular mirror held right in front of stationary caster (~0.45s, flashes pure white mid-hold).
         live(Math.max(0.42, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const mx = at.x + dir * 24, my = at.y - 6;
+          const mx = at.x + Math.cos(angle) * 30, my = at.y - 6 + Math.sin(angle) * 30;
           const w = 44, hh = 64;
           const flash = t >= 0.45 && t <= 0.65;
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          if (g.part?.("flight", "sky-mirror", t, mx, my, {flip: dir, alpha: fade})) return;
           // Crisp dark-slate rim + pure white inner border + pale sky-blue mirror glass.
           g.top.rect(mx - w / 2 - 2, my - hh / 2 - 2, w + 4, hh + 4).fill({ color: 0x3c5878, alpha: 0.92 * fade });
           g.top.rect(mx - w / 2, my - hh / 2, w, hh).fill({ color: 0xffffff, alpha: 0.96 * fade });
@@ -3978,11 +4139,20 @@ export function createPbMoveScripts(api) {
           }
         });
       },
+      release({ x, y, angle = 0 }) {
+        live(0.105, (h, t, dt, g) => {
+          const reach = 20 + 102 * t;
+          g.part?.("flight", "reed-cut", t, x + Math.cos(angle) * reach, y + Math.sin(angle) * reach,
+            {rotation: angle, scaleX: 0.78, scaleY: 0.68, alpha: 1 - t});
+        });
+      },
       projectile({ follow, angle = 0, life = 1.0 }) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         // Crisp reflected cyan-white prism energy crescent launching out of the mirror.
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const heading = at.angle ?? angle;
+          if (g.part?.("flight", "airfoil", t, at.x, at.y - 4, {rotation: heading, scale: 0.78})) return;
           g.top.poly([at.x + dir * 24, at.y - 4, at.x - dir * 8, at.y - 26, at.x - dir * 22, at.y - 4, at.x - dir * 8, at.y + 18])
             .fill({ color: 0x72c8ff, alpha: 0.92 });
           g.add.poly([at.x + dir * 18, at.y - 4, at.x - dir * 6, at.y - 16, at.x - dir * 14, at.y - 4, at.x - dir * 6, at.y + 8])
@@ -4018,8 +4188,10 @@ export function createPbMoveScripts(api) {
               const rk = post / 0.46;
               const rf = rk < 0.6 ? 0.9 : 0.9 * (1 - (rk - 0.6) / 0.4);
               g.top.ellipse(sx, sFoot + 4, 28 * (1 - rk * 0.3), 11).fill({ color: 0x484440, alpha: 0.6 * rf });
-              groundRing(g.top, sx, sFoot + 4, 26 + 106 * rk, 0x8e7c68, rf, 7 - 4 * rk);
-              groundRing(g.top, sx, sFoot + 4, 16 + 64 * rk, 0xb8a690, rf * 0.8, 3.5);
+              if (!g.part?.("flight", "takeoff-dust", rk, sx, sFoot + 4, {layer: "under", scale: (26 + 106 * rk) / 32, alpha: rf})) {
+                groundRing(g.top, sx, sFoot + 4, 26 + 106 * rk, 0x8e7c68, rf, 7 - 4 * rk);
+                groundRing(g.top, sx, sFoot + 4, 16 + 64 * rk, 0xb8a690, rf * 0.8, 3.5);
+              }
             }
             if (post < 0.34) {
               const pf = 1 - post / 0.34;
@@ -4030,19 +4202,25 @@ export function createPbMoveScripts(api) {
         });
       },
       release({ follow, angle = 0 }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        let last = null, heading = angle;
         // During shallow diagonal dive (at.alpha > 0.5): yellow crescent shock bow ahead + long tapering orange-gold comet tail behind!
         live(0.95, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          if (at.alpha <= 0.5) return;
-          const ux = dir * 0.92, uy = 0.38, nx = -uy, ny = ux;
+          if (at.alpha <= 0.5) { last = null; return; }
+          if (last && Math.hypot(at.x - last.x, at.y - last.y) > 1.5) heading = Math.atan2(at.y - last.y, at.x - last.x);
+          last = {x: at.x, y: at.y};
+          const ux = Math.cos(heading), uy = Math.sin(heading), nx = -uy, ny = ux;
           const tailX = at.x - ux * 175, tailY = at.y - uy * 175;
-          g.top.poly([at.x + nx * 26, at.y + ny * 26, at.x + ux * 26, at.y + uy * 26, at.x - nx * 26, at.y - ny * 26, tailX, tailY])
-            .fill({ color: 0xf49824, alpha: 0.86 });
-          g.add.poly([at.x + nx * 14, at.y + ny * 14, at.x + ux * 20, at.y + uy * 20, at.x - nx * 14, at.y - ny * 14, at.x - ux * 125, at.y - uy * 125])
-            .fill({ color: 0xffe88c, alpha: 0.88 });
+          if (!g.part?.("flight", "sun-wake", (h.age * 4) % 1, at.x, at.y, {rotation: Math.atan2(uy, ux), scaleX: 1.85, scaleY: 1.52})) {
+            g.top.poly([at.x + nx * 26, at.y + ny * 26, at.x + ux * 26, at.y + uy * 26, at.x - nx * 26, at.y - ny * 26, tailX, tailY])
+              .fill({ color: 0xf49824, alpha: 0.86 });
+            g.add.poly([at.x + nx * 14, at.y + ny * 14, at.x + ux * 20, at.y + uy * 20, at.x - nx * 14, at.y - ny * 14, at.x - ux * 125, at.y - uy * 125])
+              .fill({ color: 0xffe88c, alpha: 0.88 });
+          }
           // Leading pale-yellow crescent shockwave bow in front of diving body.
-          crescent(g.add, at.x + dir * 24, at.y + 4, 72, dir, 0xfff0a8, 0.94, 12);
+          if (!g.part?.("flight", "airfoil", t, at.x + ux * 24, at.y + uy * 24,
+            {rotation: heading, scale: 0.78, tint: 0xffeea2}))
+            crescent(g.add, at.x + ux * 24, at.y + uy * 24, 72, ux < 0 ? -1 : 1, 0xfff0a8, 0.94, 12);
         });
       },
       hit({ x, y, groundY }) {
@@ -4059,8 +4237,10 @@ export function createPbMoveScripts(api) {
           if (post >= 0.12) {
             const sk = Math.min(1, (post - 0.12) / 0.36);
             const sf = sk < 0.55 ? 1 : 1 - (sk - 0.55) / 0.45;
-            spiky(g.top, x, y - 4, 68 * (0.75 + 0.35 * sk), 12, 0xff981c, 0.94 * sf, h.seed);
-            spiky(g.add, x, y - 4, 44 * sf, 10, 0xfffce0, 0.98 * sf, h.seed + 0.3);
+            if (!g.part?.("flight", "plume-burst", sk, x, y - 4, {tint: 0xffc453, scale: 2.15, alpha: sf})) {
+              spiky(g.top, x, y - 4, 68 * (0.75 + 0.35 * sk), 12, 0xff981c, 0.94 * sf, h.seed);
+              spiky(g.add, x, y - 4, 44 * sf, 10, 0xfffce0, 0.98 * sf, h.seed + 0.3);
+            }
             // Expanding pixel-stepped orange ground shockwave ring + sunlit pixel dust clouds.
             const rr = 58 + 76 * sk;
             px.ring(g.top, x, groundY + 4, rr, 0xff8c1c, 0xfff0a8, 0.94 * sf, 7 - 3 * sk);
@@ -4079,7 +4259,7 @@ export function createPbMoveScripts(api) {
       release({ follow, angle = 0 }) {
         const at0 = follow?.();
         if (!at0) return;
-        const sx = at0.x, sy = at0.y - 6, fy = at0.footY, dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const sx = at0.x, sy = at0.y - 6, fy = at0.footY, dx = Math.cos(angle), dy = Math.sin(angle), dir = dx >= 0 ? 1 : -1;
         // 4 sequential tall, very slender mint-cyan crescent wind arcs drifting smoothly mid-field (~1.3s total) + floor wind wisps.
         const arcs = [0, 0.16, 0.32, 0.48];
         const wisps = Array.from({ length: 14 }, (_, i) => ({
@@ -4094,19 +4274,21 @@ export function createPbMoveScripts(api) {
             if (age < 0 || age > 0.82) continue;
             const k = age / 0.82;
             const fade = k < 0.15 ? k / 0.15 : k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
-            const ax = sx + dir * (28 + 250 * k);
+            const reach = 28 + 250 * k, ax = sx + dx * reach, ay = sy + dy * reach;
             // Tall (~1.5x body = 108px) very thin mint-cyan crescent bulging forward!
-            crescent(g.top, ax, sy, 108, dir, 0x7ef5dc, 0.84 * fade, 9);
-            crescent(g.add, ax + dir * 1.5, sy, 100, dir, 0xe8fff8, 0.94 * fade, 4.5);
+            if (!g.part?.("flight", "airfoil", k, ax, ay, {rotation: angle, scale: 1.22, tint: 0xabffe0, alpha: fade})) {
+              crescent(g.top, ax, ay, 108, dir, 0x7ef5dc, 0.84 * fade, 9);
+              crescent(g.add, ax + dx * 1.5, ay + dy * 1.5, 100, dir, 0xe8fff8, 0.94 * fade, 4.5);
+            }
           }
           for (const w of wisps) {
             const age = h.age - w.delay;
             if (age < 0 || age > 0.72) continue;
             const k = age / 0.72;
             const fade = k < 0.6 ? 0.85 : 0.85 * (1 - (k - 0.6) / 0.4);
-            const wx = sx + dir * (22 + w.spd * age);
-            const wy = fy - 12 + w.oy;
-            g.add.moveTo(wx - w.len * 0.5, wy).lineTo(wx + w.len * 0.5, wy)
+            const reach = 22 + w.spd * age;
+            const wx = sx + dx * reach - dy * w.oy, wy = fy - 12 + dy * reach + dx * w.oy;
+            g.add.moveTo(wx - dx * w.len * 0.5, wy - dy * w.len * 0.5).lineTo(wx + dx * w.len * 0.5, wy + dy * w.len * 0.5)
               .stroke({ color: 0xc8fff0, width: 2.2, alpha: fade });
           }
         });
@@ -4124,6 +4306,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.36, windup + 0.18), (h, t, dt, g) => {
           const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
           const r = 16 + 34 * Math.min(1, t * 1.4);
+          if (g.part?.("granite", "ripple", t, sx - Math.cos(angle) * 9, fy - Math.sin(angle) * 9, {layer: "under", scale: r / 50, alpha: fade})) return;
           groundRing(g.add, sx - dir * 10, fy, r, 0xffffff, 0.92 * fade, 3.5);
           for (let i = -1; i <= 1; i++) {
             g.add.moveTo(sx - dir * 24, fy + i * 5).lineTo(sx - dir * 4, fy + i * 5)
@@ -4145,6 +4328,16 @@ export function createPbMoveScripts(api) {
           if (fade <= 0.02) { h.age = h.life; return; }
           const tailStart = h.endedAt === undefined ? 0 : Math.min(0.85, (h.age - h.endedAt) / 0.28);
           const x0 = sx + (endX - sx) * tailStart, y0 = sy + (endY - sy) * tailStart;
+          if (at && h.age < 0.26) {
+            const fx = Math.cos(angle), fy = Math.sin(angle);
+            const front = 20 + 42 * h.age;
+            for (const side of [-1, 1]) {
+              const flank = side * (19 + 28 * h.age);
+              g.part?.("granite", "grit-wake", t, endX + fx * front - fy * flank, endY + fy * front + fx * flank,
+                {rotation: angle + side * 0.12, scaleX: 0.36, scaleY: 0.38, alpha: 1 - h.age / 0.32});
+            }
+          }
+          if (g.part?.("granite", "grit-wake", t, x0 * 0.38 + endX * 0.62, y0 * 0.38 + endY * 0.62, {rotation: Math.atan2(endY - y0, endX - x0), scaleX: Math.hypot(endX - x0, endY - y0) / 112, scaleY: 0.82, alpha: fade})) return;
           g.top.poly([x0, y0 - 24, endX, endY - 24, endX, endY + 18, x0, y0 + 18]).fill({ color: 0xd6a662, alpha: 0.42 * fade });
           g.add.poly([x0, y0 - 12, endX, endY - 12, endX, endY + 8, x0, y0 + 8]).fill({ color: 0xffe4a8, alpha: 0.34 * fade });
         });
@@ -4160,8 +4353,9 @@ export function createPbMoveScripts(api) {
           }
         });
       },
-      hit({ x, y }) {
+      hit({ x, y, angle = 0 }) {
         // Post-white-HS: bright white flash bloom + crisp flying white rock chips.
+        live(0.20, (h, t, dt, g) => { g.part?.("granite", "shale-spray", t, x, y - 4, {rotation: angle, scale: 0.95, alpha: 1 - t}); });
         whiteBloom(x, y - 4, 34, 72, 0.16);
         for (let i = 0; i < 8; i++) {
           const a = rand() * TAU;
@@ -4178,6 +4372,7 @@ export function createPbMoveScripts(api) {
       // Grey-brown rounded stone topped with a bright green moss tuft.
       mossyStone(g, x, y, r, alpha = 1) {
         if (!g || alpha <= 0.02 || r < 2) return;
+        if (g.part?.("granite", "moss-boulder", 0, x, y, {scale: r / 39, alpha})) return;
         g.top.poly([x - r, y + r * 0.25, x - r * 0.8, y - r * 0.65, x - r * 0.1, y - r * 0.95, x + r * 0.75, y - r * 0.6, x + r, y + r * 0.2, x + r * 0.55, y + r * 0.82, x - r * 0.55, y + r * 0.82])
           .fill({ color: 0x3a342c, alpha });
         g.top.poly([x - r * 0.8, y + r * 0.2, x - r * 0.62, y - r * 0.5, x - r * 0.05, y - r * 0.76, x + r * 0.6, y - r * 0.46, x + r * 0.8, y + r * 0.15, x + r * 0.44, y + r * 0.65, x - r * 0.44, y + r * 0.65])
@@ -4248,6 +4443,7 @@ export function createPbMoveScripts(api) {
         whiteBloom(x, y - 4, 12, 26, 0.1);
         live(0.24, (h, t, dt, g) => {
           const fade = 1 - t;
+          g.part?.("granite", "shale-spray", t, x, y, {scale: 0.60, alpha: fade});
           groundRing(g.top, x, groundY + 4, 18 + 34 * t, 0x8a847c, 0.88 * fade, 3.5);
         });
         pebbles(x, groundY + 5, 5, 76, [84, 80, 74], 5.5, 4);
@@ -4257,15 +4453,15 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Head Smash
     headSmash: {
       cast({ follow, angle = 0, windup = 0.48 }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
         // Continuous backward brown dirt dust spray behind feet + warm sand-tan rocky sheen on head during charge.
         live(Math.max(0.2, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          g.add.circle(at.x + dir * 10, at.y - 10, 14 + 8 * t).fill({ color: 0xffe098, alpha: 0.38 });
+          if (!g.part?.("granite", "shield-brow", t, at.x + dx * 15, at.y - 7 + dy * 15, {rotation: angle, scale: 0.48 + 0.28 * t})) g.add.circle(at.x + dx * 10, at.y - 10 + dy * 10, 14 + 8 * t).fill({ color: 0xffe098, alpha: 0.38 });
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.055) {
             h.acc -= 0.055;
-            spawnP({ shape: 'pxpuff', x: at.x - dir * 16, y: at.footY, vx: -dir * (110 + rand() * 70), vy: -18 - rand() * 24,
+            spawnP({ shape: 'pxpuff', x: at.x - dx * 16, y: at.footY - dy * 16, vx: -dx * (110 + rand() * 70), vy: -dy * 90 - 18 - rand() * 24,
               size: 8, size1: 15, stops: [[0, [168, 138, 102], 0.85], [1, [140, 114, 86], 0]], add: false, life: 0.32, drag: 0.9 });
           }
         });
@@ -4279,9 +4475,11 @@ export function createPbMoveScripts(api) {
         live(0.45, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           endX = at.x; endFy = at.footY + 4;
-          for (let i = -1.5; i <= 1.5; i += 1) {
-            const lx = at.x + dir * 24, ly = at.y - 4 + i * 11;
-            g.add.moveTo(lx, ly).lineTo(lx + dir * 48, ly).stroke({ color: 0xffffff, width: 2.6, alpha: 0.9 });
+          if (!g.part?.("granite", "shield-brow", t, at.x + c * 22, at.y + s * 22 - 4, {rotation: angle, scale: 0.92})) {
+            for (let i = -1.5; i <= 1.5; i += 1) {
+              const lx = at.x + c * 24 - s * i * 10, ly = at.y + s * 24 + c * i * 10;
+              g.add.moveTo(lx, ly).lineTo(lx + c * 48, ly + s * 48).stroke({color: 0xffffff, width: 2.6, alpha: 0.90});
+            }
           }
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.025) {
@@ -4307,6 +4505,7 @@ export function createPbMoveScripts(api) {
             const sk = post / 0.38;
             const sf = sk < 0.72 ? 1 : 1 - (sk - 0.72) / 0.28;
             const beat = 0.88 + 0.12 * Math.sin(h.age * 48);
+            g.part?.("granite", "shale-spray", sk, x, y - 4, {scale: 1.45, alpha: sf});
             spiky(g.top, x, y - 4, 62 * beat, 10, 0xd88820, 0.94 * sf, h.seed);
             spiky(g.top, x, y - 4, 52 * beat, 10, 0xffd258, 0.96 * sf, h.seed + 0.2);
             spiky(g.add, x, y - 4, 34 * beat, 10, 0xffffff, 0.98 * sf, h.seed + 0.4);
@@ -4315,6 +4514,7 @@ export function createPbMoveScripts(api) {
             const ck = Math.min(1, (post - 0.3) / 0.56);
             const cf = ck < 0.25 ? ck / 0.25 : ck < 0.65 ? 1 : 1 - (ck - 0.65) / 0.35;
             px.ring(g.top, x, groundY + 4, 48 + 96 * ck, 0x8e7c66, 0xe8dac4, 0.92 * cf, 7 - 3.5 * ck);
+            if (g.part?.("granite", "salt-dust", ck, x, groundY, {scale: 2.15, alpha: cf})) return;
             for (const pf of puffs) {
               const ex = 0.6 + 0.65 * ck;
               px.puff(g.top, x + pf.ox * ex, groundY + pf.oy * ex, pf.r * (0.72 + 0.32 * ck), 0x8a7d6d, 0.88 * cf);
@@ -4340,7 +4540,7 @@ export function createPbMoveScripts(api) {
         // Glowing red chest gem + soft pink halo + 5 flashing pink light rays radiating outward.
         live(Math.max(0.22, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const gx = at.x + dir * 16, gy = at.y - 6;
+          const gx = at.x + Math.cos(angle) * 19, gy = at.y - 6 + Math.sin(angle) * 19;
           g.add.circle(gx, gy, 20 + 12 * t).fill({ color: 0xff62b8, alpha: 0.36 * (0.5 + 0.5 * t) });
           for (let i = 0; i < 5; i++) {
             const a = (i / 5) * TAU + h.age * 5;
@@ -4348,6 +4548,7 @@ export function createPbMoveScripts(api) {
               .lineTo(gx + Math.cos(a) * (24 + 14 * t), gy + Math.sin(a) * (24 + 14 * t))
               .stroke({ color: 0xff9ad8, width: 2.5, alpha: 0.85 });
           }
+          if (g.part?.("granite", "ruby", t, gx, gy, {scale: 0.52 + 0.16 * t})) return;
           g.top.circle(gx, gy, 9 + 2 * t).fill({ color: 0x7c1230, alpha: 0.95 });
           g.top.circle(gx, gy, 7 + 1.5 * t).fill({ color: 0xff2854, alpha: 0.98 });
           g.add.circle(gx + 2, gy - 2, 3.2).fill({ color: 0xffffff, alpha: 0.96 });
@@ -4365,6 +4566,7 @@ export function createPbMoveScripts(api) {
           g.top.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xff4898, width: 9, alpha: 0.58 });
           g.add.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xff9c38, width: 5, alpha: 0.72 });
           g.add.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xf4dcff, width: 2.2, alpha: 0.92 });
+          if (g.part?.("granite", "ruby", (h.age * 4) % 1, bx, by, {scale: 0.59, tint: col === 0xffd22a ? 0xffdf9d : col === 0xa84cff ? 0xdab1ff : 0xffffff})) return;
           g.top.circle(bx, by, 12).fill({ color: 0x3a1230, alpha: 0.94 });
           g.top.circle(bx, by, 9.5).fill({ color: col, alpha: 0.98 });
           g.add.circle(bx + 3, by - 3, 4).fill({ color: 0xffffff, alpha: 0.98 });
@@ -4374,6 +4576,7 @@ export function createPbMoveScripts(api) {
         // Pink-white star sparkle on every gem impact.
         live(0.22, (h, t, dt, g) => {
           const fade = 1 - t;
+          if (g.part?.("granite", "prism-flash", t, x, y - 4, {scale: 0.96, alpha: fade})) return;
           spiky(g.top, x, y - 4, 34 * (0.75 + 0.35 * t), 8, 0xff58b4, 0.92 * fade, h.seed);
           star4(g.add, x, y - 4, 28 * fade, 0xffffff, 0.98 * fade);
         });
@@ -4408,7 +4611,7 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, groundY }) {
-        // Post-dual-HS: MASSIVE brown 7-slab conical stone tomb (2.5x wide, 3x tall) erupts around target, stands 0.68s, then crumbles top-down into ~28 flying rock chunks!
+        // Five slabs break the surface on contact and crumble from the crown.
         const slabs = [
           { bx0: -76, bx1: -44, tipX: -12, tipH: 176, col: 0x6a543c },
           { bx0: -50, bx1: -18, tipX: -6, tipH: 196, col: 0x8e7252 },
@@ -4418,8 +4621,7 @@ export function createPbMoveScripts(api) {
         ];
         const fy = groundY + 8;
         live(1.12, (h, t, dt, g) => {
-          const post = Math.max(0, h.age - 0.14);
-          if (post <= 0) return;
+          const post = h.age;
           if (!h.erupted) {
             h.erupted = true;
             for (let i = 0; i < 12; i++) {
@@ -4430,11 +4632,12 @@ export function createPbMoveScripts(api) {
             }
           }
           if (post < 0.88) {
-            const grow = Math.min(1, post / 0.11);
+            const grow = 0.17 + 0.83 * Math.min(1, post / 0.12);
             const crumble = post < 0.72 ? 0 : (post - 0.72) / 0.16;
             const scaleH = grow * (1 - crumble * 0.85);
             const alpha = 1 - crumble * 0.75;
             if (crumble > 0.05 && !h.shattered) {
+              live(0.44, (chip, u, step, draw) => { draw.part?.("granite", "shale-spray", u, x, fy - 46, {scale: 1.85, alpha: 1 - u}); });
               h.shattered = true;
               for (let i = 0; i < 28; i++) {
                 const a = -Math.PI / 2 + (rand() - 0.5) * 2.6;
@@ -4447,6 +4650,8 @@ export function createPbMoveScripts(api) {
             }
             for (const sl of slabs) {
               const th = sl.tipH * scaleH;
+              const mid = (sl.bx0 + sl.bx1) * 0.5, lean = sl.tipX - mid;
+              if (g.part?.("granite", "strata-pillar", grow, x + mid, fy, {rotation: Math.atan2(lean * grow, Math.max(1, th)), scaleX: (sl.bx1 - sl.bx0) / 50, scaleY: Math.hypot(th, lean * grow) / 92, tint: sl.col === 0xa68864 ? 0xffebcc : 0xd3bbac, alpha})) continue;
               g.top.poly([x + sl.bx0 - 2, fy + 2, x + sl.tipX, fy - th - 4, x + sl.bx1 + 2, fy + 2]).fill({ color: 0x34281c, alpha });
               g.top.poly([x + sl.bx0, fy, x + sl.tipX, fy - th, x + sl.bx1, fy]).fill({ color: sl.col, alpha });
             }
@@ -4462,6 +4667,7 @@ export function createPbMoveScripts(api) {
       // Massive faceted purple-grey polyhedron boulder with bright upper-right face and deep lower-left shadow.
       facetedBoulder(g, x, y, r, alpha = 1) {
         if (!g || alpha <= 0.02 || r < 3) return;
+        if (g.part?.("granite", "basalt-core", 0, x, y, {scale: r / 40, alpha})) return;
         const pts = [
           x - r * 0.92, y + r * 0.25, x - r * 0.78, y - r * 0.62, x - r * 0.12, y - r * 0.98,
           x + r * 0.68, y - r * 0.76, x + r * 0.98, y - r * 0.08, x + r * 0.76, y + r * 0.72,
@@ -4488,7 +4694,7 @@ export function createPbMoveScripts(api) {
         // 6 purple-grey fragments fly inward (0..0.42s) -> form & swell into giant 1x body boulder (0.42..0.85s) lifted high right before throw!
         live(Math.max(0.4, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const bx = at.x + dir * 32, by = at.y - 8 - (t > 0.82 ? ((t - 0.82) / 0.18) * 20 : 0);
+          const bx = at.x + Math.cos(angle) * 32, by = at.y + Math.sin(angle) * 32 - 8 - (t > 0.82 ? ((t - 0.82) / 0.18) * 20 : 0);
           if (t < 0.48) {
             const k = t / 0.48;
             for (const s of shards) {
@@ -4533,6 +4739,7 @@ export function createPbMoveScripts(api) {
             const sf = 1 - post / 0.24;
             spiky(g.add, x, y - 4, 48 * (0.8 + 0.3 * (post / 0.24)), 10, 0xffffff, 0.98 * sf, h.seed);
           }
+          g.part?.("granite", "shale-spray", k, x, y - 4, {scale: 1.72, tint: 0xd9bffa, alpha: fade});
           groundRing(g.top, x, groundY + 4, 34 + 102 * k, 0x56526c, 0.92 * fade, 5 - 2.5 * k);
           groundRing(g.top, x, groundY + 4, 24 + 78 * k, 0x8a86a4, 0.84 * fade, 3.5 - 1.5 * k);
           groundRing(g.top, x, groundY + 4, 14 + 52 * k, 0xb8b4cc, 0.72 * fade, 2);
@@ -4672,11 +4879,14 @@ export function createPbMoveScripts(api) {
         live(1.48, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const fy = at.footY ?? (at.y + 22);
+          const previous = trackPts[trackPts.length - 1];
+          const heading = previous && Math.hypot(at.x - previous.x, fy + 3 - previous.y) > 1 ? Math.atan2(fy + 3 - previous.y, at.x - previous.x) : (h.heading ?? angle);
+          h.heading = heading;
           const stage = Math.min(3, Math.floor(h.age / 0.36));
           trackPts.push({ x: at.x, y: fy + 3 });
           if (trackPts.length > 72) trackPts.shift();
           // Curved white brush speed arcs wrapping right around the spinning body on Passes 3-4!
-          if (stage >= 2) {
+          if (!g.part?.("granite", "roll-rim", (h.age * (2.4 + stage)) % 1, at.x, at.y, {rotation: heading, scale: 0.68 + stage * 0.12, alpha: 0.86}) && stage >= 2) {
             const spinA = h.age * (20 + stage * 5) * dir;
             px.slash(g.add, at.x, at.y, 34 + stage * 8, spinA, 1.45, 11 + stage * 2, 0xf0e4d0, 0xffffff, 0.95);
             px.slash(g.top, at.x, at.y, 28 + stage * 6, spinA + Math.PI, 1.2, 8 + stage * 2, 0xc8965c, 0xfff0cc, 0.86);
@@ -4685,7 +4895,7 @@ export function createPbMoveScripts(api) {
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.04) {
             h.acc -= 0.04;
-            spawnP({ shape: 'pxpuff', x: at.x - dir * 8 + (rand() - 0.5) * 10, y: fy, vx: -dir * (35 + rand() * 40), vy: -12 - rand() * 14,
+            spawnP({ shape: 'pxpuff', x: at.x - Math.cos(heading) * 12 + (rand() - 0.5) * 10, y: fy - Math.sin(heading) * 12, vx: -Math.cos(heading) * 48, vy: -Math.sin(heading) * 48 - 18,
               size: 7 + stage * 2, size1: 12 + stage * 2, stops: [[0, [166, 144, 118], 0.8], [1, [126, 108, 86], 0]], add: false, life: 0.26, drag: 0.9 });
             pebbles(at.x, fy + 3, 2, 22, [104, 88, 70], 3.4, 4);
           }
@@ -4701,16 +4911,35 @@ export function createPbMoveScripts(api) {
           }
         });
       },
-      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false }) {
+      hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false, caster }) {
         const idx = hitIndex ?? (final ? 3 : 0);
         const big = final || idx >= 3;
         const sc = 0.74 + idx * 0.22;
+        // Trace the rolling body's leading edge into the actual contact, including curved passes.
+        live(0.12, (h, t, dt, g) => {
+          const body = caster?.();
+          if (!body) return;
+          const dx = x - body.x, dy = y - body.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 12) return;
+          const bend = Math.min(16, distance * 0.14) * (idx % 2 ? 1 : -1);
+          const midX = body.x + dx * 0.54 - dy / distance * bend;
+          const midY = body.y + dy * 0.54 + dx / distance * bend;
+          const segments = [[body.x, body.y, midX, midY], [midX, midY, x, y]];
+          for (const [ax, ay, bx, by] of segments) {
+            g.part?.("granite", "grit-wake", t, ax + (bx - ax) * 0.63, ay + (by - ay) * 0.63, {
+              rotation: Math.atan2(by - ay, bx - ax), scaleX: Math.hypot(bx - ax, by - ay) / 104,
+              scaleY: (big ? 0.92 : 0.62) * (1 - t * 0.45), alpha: 1 - t * t
+            });
+          }
+        });
         const puffs = Array.from({ length: big ? 8 : 4 }, (_, i) => {
           const a = (i / (big ? 8 : 4)) * TAU + 0.3;
           return { ox: Math.cos(a) * (24 + (i % 2) * 18) * sc, oy: Math.sin(a) * 14 * sc - 10, r: (12 + (i % 3) * 5) * sc };
         });
         live(big ? 0.72 : 0.34, (h, t, dt, g) => {
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
+          if (g.part?.("granite", "shale-spray", t, x, y - 4, {scale: big ? 1.8 : 0.65 + idx * 0.18, rotation: angle, alpha: fade})) return;
           if (t < 0.5) {
             const bf = 1 - t / 0.5;
             if (big) {
@@ -4767,12 +4996,14 @@ export function createPbMoveScripts(api) {
           if (h.age < 0.44) {
             const fk = h.age / 0.44;
             const ff = fk < 0.25 ? fk / 0.25 : 1 - (fk - 0.25) / 0.75;
-            for (let k = 0; k < 6; k++) {
-              const tierY = fy - 4 - k * 20;
-              const tierR = 16 + k * 12;
-              const wob = Math.sin(h.age * 24 + k * 1.1) * 7;
-              px.ring(g.top, cx + wob, tierY, tierR, k % 2 ? 0xd8a258 : 0xb87e3c, 0xfff0cc, 0.9 * ff, 6);
-              if (k % 2 === 1) px.puff(g.top, cx + wob * 1.4, tierY - 4, 14 + k * 2, 0xc89454, 0.72 * ff);
+            if (!g.part?.("granite", "sand-column", (h.age * 1.2) % 1, cx, fy, {scale: 1.05, alpha: 0.88 * ff})) {
+              for (let k = 0; k < 6; k++) {
+                const tierY = fy - 4 - k * 20;
+                const tierR = 16 + k * 12;
+                const wob = Math.sin(h.age * 24 + k * 1.1) * 7;
+                px.ring(g.top, cx + wob, tierY, tierR, k % 2 ? 0xd8a258 : 0xb87e3c, 0xfff0cc, 0.9 * ff, 6);
+                if (k % 2 === 1) px.puff(g.top, cx + wob * 1.4, tierY - 4, 14 + k * 2, 0xc89454, 0.72 * ff);
+              }
             }
           }
           if (h.age >= 0.16) {
@@ -4790,16 +5021,18 @@ export function createPbMoveScripts(api) {
           // Warm sandy screen veil band across the arena.
           g.top.rect(cx - 420, cy - 260, 840, 440).fill({ color: 0xd49c52, alpha: 0.14 * pf });
           // Giant sweeping twisted sandstorm tornado moving across the arena.
-          const tx = cx - dir * 140 + dir * 480 * pk;
-          const baseY = fy - 18;
-          for (let k = 0; k < 10; k++) {
-            const frac = k / 9;
-            const sy = baseY - k * 22;
-            const sway = Math.sin(h.age * 16 + k * 0.85) * (10 + k * 2.5);
-            const rw = 24 + frac * 68;
-            px.ring(g.top, tx + sway, sy, rw, k % 2 ? 0xd69a4e : 0xb07634, 0xffebc2, 0.86 * pf, 7);
-            if (k % 2 === 0) {
-              px.puff(g.top, tx + sway + (k % 4 === 0 ? -rw * 0.45 : rw * 0.45), sy - 4, 16 + frac * 14, 0xc8904c, 0.76 * pf);
+          const travel = -85 + 350 * pk;
+          const tx = cx + Math.cos(angle) * travel, baseY = fy + Math.sin(angle) * travel;
+          if (!g.part?.("granite", "sand-column", (h.age * 1.15) % 1, tx, baseY, {scaleX: 1.80, scaleY: 1.90, alpha: 0.89 * pf})) {
+            for (let k = 0; k < 10; k++) {
+              const frac = k / 9;
+              const sy = baseY - k * 22;
+              const sway = Math.sin(h.age * 16 + k * 0.85) * (10 + k * 2.5);
+              const rw = 24 + frac * 68;
+              px.ring(g.top, tx + sway, sy, rw, k % 2 ? 0xd69a4e : 0xb07634, 0xffebc2, 0.86 * pf, 7);
+              if (k % 2 === 0) {
+                px.puff(g.top, tx + sway + (k % 4 === 0 ? -rw * 0.45 : rw * 0.45), sy - 4, 16 + frac * 14, 0xc8904c, 0.76 * pf);
+              }
             }
           }
           // Continuous diagonal drifting orange-tan sand streaks across the whole viewport.
@@ -4808,11 +5041,11 @@ export function createPbMoveScripts(api) {
             h.acc -= 0.035;
             const sx = cx + (rand() - 0.35) * 520;
             const sy = cy - 150 + rand() * 240;
-            spawnP({ shape: 'streak', x: sx, y: sy, vx: dir * (280 + rand() * 140), vy: 45 + rand() * 40,
-              size: 6 + rand() * 4, size1: 2, stretch: 3.4, rot: dir > 0 ? 0.16 : Math.PI - 0.16,
+            spawnP({ shape: 'streak', x: sx, y: sy, vx: Math.cos(angle) * (280 + rand() * 140), vy: Math.sin(angle) * 280 + 45 + rand() * 40,
+              size: 6 + rand() * 4, size1: 2, stretch: 3.4, rot: angle + 0.16,
               stops: [[0, [238, 186, 108], 0.88], [0.6, [198, 140, 68], 0.72], [1, [160, 108, 48], 0]], add: false, life: 0.42 + rand() * 0.18 });
             if (rand() < 0.5) {
-              spawnP({ shape: 'px', x: sx, y: sy, vx: dir * (210 + rand() * 110), vy: 28 + rand() * 32,
+              spawnP({ shape: 'px', x: sx, y: sy, vx: Math.cos(angle) * (210 + rand() * 110), vy: Math.sin(angle) * 210 + 28 + rand() * 32,
                 size: 4, size1: 3, stops: [[0, [224, 174, 98], 0.85], [1, [168, 120, 62], 0]], add: false, life: 0.48 });
             }
           }
@@ -4826,6 +5059,7 @@ export function createPbMoveScripts(api) {
     stealthRock: {
       pointedStone(g, x, y, r, alpha = 1) {
         if (!g || alpha <= 0.02 || r < 3) return;
+        if (g.part?.("granite", "trap-flint", 0, x, y, {scale: r / 27, alpha})) return;
         const pts = [
           x, y - r * 1.38, x + r * 0.74, y - r * 0.18, x + r * 0.48, y + r * 0.96,
           x - r * 0.1, y + r * 1.15, x - r * 0.76, y + r * 0.35, x - r * 0.62, y - r * 0.52
@@ -4850,7 +5084,7 @@ export function createPbMoveScripts(api) {
         const cx = at0.x, cy = at0.y, fy = (at0.footY ?? (cy + 22)) + 3;
         const c = Math.cos(angle), s = Math.sin(angle);
         const dir = c >= 0 ? 1 : -1;
-        const tgtX = cx + c * 255, tgtY = fy + s * 110;
+        const tgtX = cx + c * 158, tgtY = fy + s * 158;
         const stones = Array.from({ length: 9 }, (_, i) => {
           const a = -1.6 + (i / 8) * 3.2;
           return {
@@ -4858,10 +5092,10 @@ export function createPbMoveScripts(api) {
             dur: 0.44 + (i % 3) * 0.05,
             arcH: 108 + (i % 3) * 26,
             r: 10 + (i % 3) * 2.5,
-            sx: cx + (i - 4) * 14,
-            sy: fy - 4,
-            ex: tgtX + Math.cos(a) * (62 + (i % 2) * 26) * dir,
-            ey: tgtY + Math.sin(a) * 34,
+            sx: cx - s * (i - 4) * 10,
+            sy: fy - 4 + c * (i - 4) * 10,
+            ex: tgtX + c * Math.cos(a) * 57 - s * Math.sin(a) * 46,
+            ey: tgtY + s * Math.cos(a) * 57 + c * Math.sin(a) * 46,
             hoverH: 22 + (i % 3) * 14,
             phase: i * 0.95
           };
@@ -5177,11 +5411,17 @@ export function createPbMoveScripts(api) {
     // persisting across entire clip + wide expanding 6x seismic ring on g.under edged with 20 bouncing/scattering brown
     // pebbles synced 1:1 with bolt arrival & FULL-SCREEN BLACK B&W IMPACT FRAME at wave contact!
     magnitude: {
-      cast({ follow, windup = 0.16 }) {
+      cast({ follow, foe, angle = 0, windup = 0.16 }) {
         live(Math.max(0.10, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
+          const target = foe?.();
+          const run = Math.min(88, target ? Math.hypot(target.x - at.x, (target.footY ?? fy) - fy) * 0.78 : 65);
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const front = (0.12 + 0.88 * t * t) * run;
+          g.part?.("terrain", "seismic-front", t, at.x + dx * front, fy + dy * front,
+            {rotation: angle, scaleX: 1.18, scaleY: 1.26, alpha: Math.min(1, 0.35 + t * 2)});
           baseL.ellipse(at.x, fy, 20 + 18 * t, 8 + 8 * t).stroke({ color: 0x6e5c48, width: 3.0, alpha: 0.82 * t });
         });
       },
@@ -5189,36 +5429,11 @@ export function createPbMoveScripts(api) {
         const at0 = follow?.();
         if (!at0) return;
         const cx = at0.x, fy = (at0.footY ?? (at0.y + 22)) + 3;
-        // Expanding 6x seismic ring racing at 560 px/s (exact match to BOLT speed: 560 so ring front hits foe AT EXACT BLACK HS!)
-        live(0.82, (h, t, dt, g) => {
-          const baseL = g.under ?? g.top;
-          const k = Math.min(1, h.age / 0.72);
-          const fade = k < 0.74 ? 1 : 1 - (k - 0.74) / 0.26;
-          const rad = 24 + 540 * h.age;
-          const ry = rad * 0.44;
-          baseL.ellipse(cx, fy, rad, ry).stroke({ color: 0x3a3026, width: Math.max(3.0, 6.4 - 3.2 * k), alpha: 0.90 * fade });
-          baseL.ellipse(cx, fy, rad, ry).stroke({ color: 0xc0b098, width: Math.max(1.8, 3.6 - 1.8 * k), alpha: 0.94 * fade });
-          // 20 high-contrast brown pebbles bouncing & gradually scattering outward along the widening seismic rim!
-          const count = 20;
-          for (let i = 0; i < count; i++) {
-            const a = (i / count) * TAU + 0.12;
-            const scatter = 4 + k * (10 + (i % 3) * 8);
-            const hop = Math.abs(Math.sin(h.age * 20 + i * 0.9)) * (10 + (i % 2) * 5);
-            const bx = cx + Math.cos(a) * (rad + scatter);
-            const by = fy + Math.sin(a) * (ry + scatter * 0.44) - hop;
-            px.disc(baseL, bx, by, 5.4, 0x221810, 0.96 * fade);
-            px.disc(baseL, bx - 1, by - 1, 3.6, 0xa2805a, 0.96 * fade);
-          }
-          if (h.age < 0.26) {
-            const df = 1 - h.age / 0.26;
-            px.puff(baseL, cx - 24, fy - 4, 16, 0x947c5e, 0.84 * df);
-            px.puff(baseL, cx + 24, fy - 4, 16, 0x826c52, 0.84 * df);
-          }
-        });
         // Jagged black horizontal seismic fault cracks lingering steadily under caster past 1.05s (1.75s, ref 1854-2603ms)!
         live(1.75, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const fade = t < 0.84 ? 1 : 1 - (t - 0.84) / 0.16;
+          if (g.part?.("terrain", "fault", Math.min(0.94, t * 5 + 0.08), cx, fy, {scaleX: 2.4, scaleY: 1.3, layer: "under", alpha: fade})) return;
           const left = [[cx, fy], [cx - 18, fy - 4], [cx - 36, fy + 3], [cx - 54, fy - 5], [cx - 72, fy + 1]];
           const right = [[cx, fy], [cx + 18, fy + 4], [cx + 36, fy - 3], [cx + 54, fy + 5], [cx + 72, fy - 1]];
           for (const seg of [left, right]) {
@@ -5233,12 +5448,31 @@ export function createPbMoveScripts(api) {
         });
         pebbles(cx, fy + 2, 10, 120, [104, 88, 68], 0.55, 4.2);
       },
-      projectile() {},
-      hit({ x, y, groundY }) {
+      projectile({follow, angle = 0, life}) {
+        live(life, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) { h.age = h.life; return; }
+          const y = at.footY ?? at.y + 18;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          if (!g.part?.("terrain", "seismic-front", (h.age * 5) % 1, at.x, y,
+            {rotation: angle, scaleX: 1.25, scaleY: 1.40, layer: "under"})) {
+            px.puff(g.top, at.x, y - 6, 18, 0xab815b, 0.86);
+          }
+          g.part?.("granite", "grit-wake", t, at.x - dx * 26, y - dy * 26, {rotation: angle, scale: 0.68, layer: "under"});
+        });
+      },
+      hit({ x, y, groundY, angle = 0 }) {
         const fy = (groundY ?? (y + 22)) + 4;
         live(0.42, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const fade = 1 - t;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const front = 4 + 34 * (1 - (1 - t) ** 3);
+          g.part?.("terrain", "seismic-front", t, x + dx * front, fy + dy * front,
+            {rotation: angle, scaleX: 1.34, scaleY: 1.35 + 0.52 * t, alpha: fade});
+          g.part?.("terrain", "fault", Math.min(0.90, t + 0.2), x, fy,
+            {layer: "under", rotation: angle, scaleX: 1.7, scaleY: 1.18, alpha: fade});
+          if (g.part?.("granite", "shale-spray", t, x, y - 4, {scale: 1.42, alpha: fade})) return;
           spiky(g.top, x, y - 6, 48 * (0.85 + 0.3 * t), 9, 0xc49c6c, 0.96 * fade, h.seed);
           spiky(g.top, x, y - 6, 24 * (0.85 + 0.3 * t), 9, 0xffffff, 0.98 * fade, h.seed + 0.4);
           baseL.ellipse(x, fy, 24 + 66 * t, 10 + 28 * t).stroke({ color: 0x987e60, width: 4.2 * fade, alpha: 0.92 * fade });
@@ -5254,8 +5488,10 @@ export function createPbMoveScripts(api) {
     // mud burst + 22 radial splashing mud droplets + thin brown ground ring + chunky brown mud glob plastered over foe
     // + persistent dark-brown smeared mud stain on g.under!
     mudBomb: {
-      drawGlob(layer, x, y, r, alpha = 1) {
+      drawGlob(g, x, y, r, alpha = 1) {
+        const layer = g.top;
         if (!layer || alpha <= 0.02) return;
+        if (g.part?.("terrain", "clay-clod", 0, x, y, {scale: r / 12, alpha})) return;
         const pts = [];
         for (let i = 0; i < 10; i++) {
           const a = (i / 10) * TAU;
@@ -5266,21 +5502,28 @@ export function createPbMoveScripts(api) {
         layer.ellipse(x - r * 0.22, y - r * 0.24, r * 0.44, r * 0.32).fill({ color: 0xa67442, alpha: 0.92 * alpha });
         layer.ellipse(x - r * 0.32, y - r * 0.34, r * 0.18, r * 0.12).fill({ color: 0xdab482, alpha: 0.88 * alpha });
       },
-      cast({ follow, windup = 0.12 }) {
+      cast({ follow, angle = 0, windup = 0.12 }) {
         live(Math.max(0.08, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          this.drawGlob(g.top, at.x, at.y - 26 - 8 * t, 9 + 6 * t, 0.98);
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const lift = Math.abs(dy) * 18 * Math.sin(t * Math.PI * 0.75);
+          const bx = at.x + dx * 24 * t - dy * lift, by = at.y - 17 - 11 * t + dy * 18 * t;
+          this.drawGlob(g, bx, by, 11 + 7 * t, 0.98);
+          if (t > 0.40) this.drawGlob(g, bx - dx * 10 - dy * 8, by - dy * 10 + dx * 8, 4.4, 0.85);
         });
       },
-      projectile({ follow }) {
+      projectile({ follow, angle = 0 }) {
         const trail = [];
         live(0.65, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const u = Math.min(1, h.age / 0.40);
           // Asymmetric low parabolic lob peaking early around u=0.38 (ref 2455-3054ms)!
-          const arcY = Math.sin(Math.pow(u, 0.82) * Math.PI) * 68;
-          const bx = at.x, by = at.y - 12 - arcY;
+          const arcY = Math.sin(Math.pow(u, 0.82) * Math.PI) * 24;
+          const bend = Math.abs(Math.sin(angle)) * 23 * Math.min(1, h.age * 50) * Math.max(0, 1 - h.age * 8);
+          const bx = at.x - Math.sin(angle) * bend, by = at.y - 9 - arcY;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          this.drawGlob(g, bx - dx * 14 - dy * 5, by - dy * 14 + dx * 5, 5.4, 0.93);
           const groundY = (at.footY ?? (at.y + 22)) + 2;
           // Soft dark grey ground shadow tracking beneath the lobbed mud ball on g.under!
           baseL.ellipse(bx, groundY, 12 - arcY * 0.04, 4.5 - arcY * 0.015).fill({ color: 0x1e1812, alpha: 0.42 });
@@ -5295,7 +5538,7 @@ export function createPbMoveScripts(api) {
             px.disc(g.top, d.x, d.y + (h.age - d.born) * 45, d.r + 1.2, 0x26160a, 0.85 * df);
             px.disc(g.top, d.x, d.y + (h.age - d.born) * 45, d.r, 0x82562e, 0.92 * df);
           }
-          this.drawGlob(g.top, bx, by, 15.5, 1);
+          this.drawGlob(g, bx, by, 18, 1);
         });
       },
       hit({ x, y, groundY, angle = 0 }) {
@@ -5312,7 +5555,7 @@ export function createPbMoveScripts(api) {
           const a = h.age;
           const sf = a < 1.05 ? 1 : Math.max(0, 1 - (a - 1.05) / 0.35);
           // 1) Persistent dark-brown smeared mud stain on g.under (ref 3505-4405ms)!
-          baseL.ellipse(x - dir * 10, fy, 36, 13).fill({ color: 0x4c3018, alpha: 0.74 * sf }).stroke({ color: 0x28180a, width: 1.8, alpha: 0.65 * sf });
+          if (!g.part?.("terrain", "mud-splat", Math.min(0.92, a * 5 + 0.08), x, fy, {layer: "under", scaleX: 2.2, scaleY: 1.45, alpha: sf})) baseL.ellipse(x - dir * 10, fy, 36, 13).fill({ color: 0x4c3018, alpha: 0.74 * sf }).stroke({ color: 0x28180a, width: 1.8, alpha: 0.65 * sf });
           baseL.ellipse(x - dir * 24, fy + 3, 18, 7).fill({ color: 0x5c3c20, alpha: 0.66 * sf });
           // 2) Initial mud splash + white core flash + expanding thin brown mud ring (0.00-0.36s)!
           if (a < 0.16) {
@@ -5340,9 +5583,9 @@ export function createPbMoveScripts(api) {
           // 4) Iconic lumpy brown mud glob plastered right over foe's upper body lingering across aftermath (ref 3505-4405ms)!
           if (a >= 0.06) {
             const gf = Math.min(1, (a - 0.06) / 0.08) * sf;
-            this.drawGlob(g.top, x, y - 10, 17, 0.96 * gf);
-            this.drawGlob(g.top, x - 9, y - 2, 10, 0.94 * gf);
-            this.drawGlob(g.top, x + 10, y - 3, 9, 0.94 * gf);
+            this.drawGlob(g, x, y - 10, 17, 0.96 * gf);
+            this.drawGlob(g, x - 9, y - 2, 10, 0.94 * gf);
+            this.drawGlob(g, x + 10, y - 3, 9, 0.94 * gf);
           }
         });
       }
@@ -5368,78 +5611,39 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
           px.puff(baseL, at.x - c * 16, fy - 2, 9 + 6 * t, 0x947454, 0.78 * (1 - t * 0.3));
-          this.mudBead(g.top, at.x + c * 22, at.y - 8 + s * 10, 6 + 6 * t, 0.98);
+          if (!g.part?.("terrain", "clay-clod", t, at.x + c * 22, at.y - 8 + s * 10, {scale: 0.4 + 0.6 * t})) this.mudBead(g.top, at.x + c * 22, at.y - 8 + s * 10, 6 + 6 * t, 0.98);
         });
       },
-      release({ follow, foe, angle = 0 }) {
-        if (this._hoseActive) return;
-        const at0 = follow?.();
-        if (!at0) return;
-        this._hoseActive = true;
-        const c = Math.cos(angle), s = Math.sin(angle);
-        const sx = at0.x + c * 20, sy = at0.y - 8 + s * 10, sfy = (at0.footY ?? (at0.y + 22)) + 3;
-        const fo0 = foe?.();
-        const ex0 = fo0 ? fo0.x : (at0.x + c * 232);
-        const ey0 = fo0 ? (fo0.y - 6) : (at0.y - 6 + s * 232);
-        const efy0 = fo0 ? ((fo0.footY ?? (fo0.y + 22)) + 3) : (sfy + s * 232);
-        const beads = 16;
-        // Timeline tuned to showcase EVERY PB beat cleanly inside 0.14s-1.05s:
-        // 0.00-0.16s extend -> 0.16-0.48s undulating hose -> 0.48-0.62s detach & pile on foe -> 0.62-0.90s spiky mud crown!
-        live(0.94, (h, t, dt, g) => {
-          const baseL = g.under ?? g.top;
-          if (t >= 0.95 || h.age >= h.life - 0.03) this._hoseActive = false;
-          const fo = foe?.();
-          const ex = fo ? fo.x : ex0, ey = fo ? (fo.y - 6) : ey0, efy = fo ? ((fo.footY ?? (fo.y + 22)) + 3) : efy0;
-          const age = h.age;
-          if (age < 0.62) {
-            const headU = Math.min(1, age / 0.16);
-            const tailU = age < 0.46 ? 0 : Math.min(1, (age - 0.46) / 0.16);
-            for (let i = 0; i < beads; i++) {
-              const u = i / (beads - 1);
-              if (u < tailU || u > headU) continue;
-              const bx = sx + (ex - sx) * u;
-              const byBase = sy + (ey - sy) * u;
-              const gY = sfy + (efy - sfy) * u;
-              const arch = Math.sin(u * Math.PI) * 54;
-              const wave = age >= 0.16 ? Math.sin(u * Math.PI * 2.2 - age * 18) * 15 * Math.sin(u * Math.PI) : 0;
-              const by = byBase - arch + wave;
-              if (i % 2 === 0) baseL.ellipse(bx, gY + 2, 7.5, 3).fill({ color: 0x261e16, alpha: 0.36 });
-              this.mudBead(g.top, bx, by, 10 + (i === beads - 1 ? 3 : (i % 2) * 1.5), 0.98);
-            }
-          }
-          // Chunky brown mud pile accumulating on target (0.46-0.66s, ref 3614-3714ms)!
-          if (age >= 0.46 && age < 0.68) {
-            const pk = Math.min(1, (age - 0.46) / 0.14);
-            this.mudBead(g.top, ex - 12, efy - 8, 12 * pk, 0.96);
-            this.mudBead(g.top, ex + 12, efy - 8, 11 * pk, 0.96);
-            this.mudBead(g.top, ex, efy - 16, 15 * pk, 0.98);
-          }
-          // Spiky upward brown mud crown explosion + brief violet-blue slow tint on foe (0.62-0.94s, ref 3867-4066ms)!
-          if (age >= 0.62) {
-            const ck = (age - 0.62) / 0.32;
-            const cf = 1 - ck;
-            const spikes = 7;
-            for (let i = 0; i < spikes; i++) {
-              const f = (i / (spikes - 1)) - 0.5;
-              const bx = ex + f * (56 + 34 * ck);
-              const tipX = ex + f * (76 + 44 * ck);
-              const tipY = efy - 14 - (42 + (i % 2) * 18) * Math.sin(Math.min(1, ck * 1.4) * Math.PI * 0.78);
-              g.top.poly([bx - 7.5, efy - 2, tipX, tipY, bx + 7.5, efy - 2]).fill({ color: 0x2c1a0c, alpha: 0.95 * cf });
-              g.top.poly([bx - 5.2, efy - 2, tipX, tipY + 4, bx + 5.2, efy - 2]).fill({ color: 0x926234, alpha: 0.98 * cf });
-            }
-            baseL.ellipse(ex, efy + 2, 24 + 54 * ck, 10 + 23 * ck).stroke({ color: 0x865830, width: 4.4 * cf, alpha: 0.90 * cf });
-            if (g.add && ck < 0.75) {
-              g.add.ellipse(ex, ey, 26, 28).fill({ color: 0x7466e8, alpha: 0.30 * Math.sin((ck / 0.75) * Math.PI) });
-            }
-          }
-          // Small lingering mud flecks by target's feet on g.under!
-          if (age >= 0.30) {
-            baseL.ellipse(ex - 8, efy + 2, 16, 6).fill({ color: 0x5c3c20, alpha: 0.58 * (1 - t * 0.4) });
+      release({follow, foe, angle = 0}) {
+        const at = follow?.();
+        if (!at) return;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const start = {x: at.x + dx * 14, y: at.y + dy * 14 - 5};
+        const target = foe?.();
+        const span = Math.min(190, target ? Math.hypot(target.x - start.x, target.y - start.y) : 100);
+        live(0.22, (h, t, dt, g) => {
+          const front = Math.min(1, 0.12 + t * 1.9);
+          for (let i = 0; i < 4; i++) {
+            const u = front - i * 0.18;
+            if (u <= 0) continue;
+            const x = start.x + dx * span * u, y = start.y + dy * span * u - 8 * Math.sin(Math.PI * u);
+            g.part?.("terrain", "mud-dart", t, x, y, {rotation: angle, scale: 0.9 - i * 0.14, alpha: 1 - t * t});
           }
         });
       },
-      projectile() {},
+      projectile({follow, angle = 0, life}) {
+        live(life, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) { h.age = h.life; return; }
+          if (!g.part?.("terrain", "mud-dart", (h.age * 4) % 1, at.x, at.y,
+            {rotation: angle, scale: 1.12})) this.mudBead(g.top, at.x, at.y, 11);
+        });
+      },
       hit({ x, y, groundY, final = false }) {
+        live(final ? 0.40 : 0.25, (h, t, dt, g) => {
+          g.part?.("terrain", "mud-splat", Math.min(0.95, t * 1.5 + 0.1), x, groundY ?? y + 16,
+            {scale: final ? 1.65 : 1.05, layer: "under", alpha: 1 - t * t});
+        });
         for (let i = 0; i < (final ? 12 : 6); i++) {
           const a = -Math.PI * 0.5 + (rand() - 0.5) * 2.4;
           spawnP({ shape: 'px', x, y: y - 4, vx: Math.cos(a) * (80 + rand() * 110), vy: Math.sin(a) * 90 - 20,
@@ -5455,6 +5659,22 @@ export function createPbMoveScripts(api) {
     // white-rimmed dark-grey metallic caltrop spikes fanning broadly across foe's half -> crisp orange-yellow metallic
     // landing sparks & tiny dust pops -> all 10 unified caltrops stay planted cleanly on g.under!
     spikes: {
+      entry(x, y, layers) {
+        live(0.34, (h, t, dt, g) => {
+          const fade = 1 - t * t;
+          const count = 3 + Math.min(2, layers ?? 1);
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * TAU + 0.45;
+            const radius = 10 + 26 * t;
+            const tx = x + Math.cos(a) * radius;
+            const ty = y + Math.sin(a) * radius * 0.45 - 24 * Math.sin(Math.PI * t);
+            if (!g.part?.("terrain", "caltrop", t, tx, ty, {rotation: a * 0.16 + t * 2, scale: 1.05 - t * 0.3, alpha: fade})) {
+              this.caltrop(g.top, tx, ty, 9, a * 0.16, fade);
+            }
+          }
+          if (t < 0.36) star4(g.top, x, y - 13, 34 * (1 - t / 0.36), 0xffedbb, fade);
+        });
+      },
       caltrop(layer, x, y, r, rot = 0, alpha = 1) {
         if (!layer || alpha <= 0.02) return;
         const c = Math.cos(rot), s = Math.sin(rot);
@@ -5474,11 +5694,11 @@ export function createPbMoveScripts(api) {
         if (!at0) return;
         const c = Math.cos(angle), s = Math.sin(angle);
         const dir = c >= 0 ? 1 : -1;
-        const sx = at0.x + dir * 16, sy = at0.y - 34;
+        const sx = at0.x + c * 16, sy = at0.y - 34 + s * 16;
         const fy = (at0.footY ?? (at0.y + 22)) + 3;
         const fo0 = foe?.();
-        const tgtX = fo0 ? (fo0.x - dir * 16) : (at0.x + c * 215);
-        const tgtY = fo0 ? ((fo0.footY ?? (fo0.y + 22)) + 3) : (fy + s * 60);
+        const tgtX = fo0 ? (fo0.x - c * 12) : (at0.x + c * 215);
+        const tgtY = fo0 ? ((fo0.footY ?? (fo0.y + 22)) + 3) : (fy + s * 215);
         // Broad organic scatter across foe's half (ref 6956-8057ms) with varied arc heights & staggered times (NO vertical wall)!
         const offsets = [
           [-84, -28], [-44, -36], [6, -30], [52, -22],
@@ -5492,8 +5712,8 @@ export function createPbMoveScripts(api) {
           spin: (i % 2 ? 1 : -1) * (10 + (i % 4) * 3.5),
           ox: sx + ((i % 3) - 1) * 9,
           oy: sy + (Math.floor(i / 3) - 1) * 7,
-          ex: tgtX + ox * dir,
-          ey: tgtY + oy,
+          ex: tgtX + c * ox - s * oy,
+          ey: tgtY + s * ox + c * oy,
           spark: i === 0 || i === 2 || i === 5 || i === 7 || i === 9
         }));
         live(2.0, (h, t, dt, g) => {
@@ -5508,11 +5728,11 @@ export function createPbMoveScripts(api) {
               const gy = it.oy + (it.ey - it.oy) * u - Math.sin(u * Math.PI) * it.arcH;
               const shadowY = fy + (it.ey - fy) * u;
               baseL.ellipse(gx, shadowY + 2, 6, 2.5).fill({ color: 0x1e2026, alpha: 0.34 });
-              this.caltrop(g.top, gx, gy, 7.8, fl * it.spin, 0.98);
+              if (!g.part?.("terrain", "caltrop", 0, gx, gy, {rotation: fl * it.spin, scale: 0.90})) this.caltrop(g.top, gx, gy, 7.8, fl * it.spin, 0.98);
             } else {
               const landAge = fl - it.dur;
               baseL.ellipse(it.ex, it.ey + 4, 7.5, 3).fill({ color: 0x1e2026, alpha: 0.38 * fade });
-              this.caltrop(baseL, it.ex, it.ey, 8.2, 0, 0.98 * fade);
+              if (!g.part?.("terrain", "caltrop", 0, it.ex, it.ey, {layer: "under", scale: 0.88, alpha: fade})) this.caltrop(baseL, it.ex, it.ey, 8.2, 0, 0.98 * fade);
               if (landAge < 0.16) {
                 const sf = 1 - landAge / 0.16;
                 px.puff(baseL, it.ex, it.ey + 2, 8 + 6 * (landAge / 0.16), 0xa48a68, 0.60 * sf);
@@ -5536,6 +5756,7 @@ export function createPbMoveScripts(api) {
       bone(g, x1, y1, x2, y2, alpha = 1) {
         if (!g || alpha <= 0.02) return;
         const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        if (g.part?.("terrain", "bone-rod", 0, (x1 + x2) / 2, (y1 + y2) / 2, {rotation: Math.atan2(dy, dx), scaleX: (d + 8) / 41, scaleY: 1.35, alpha})) return;
         const band = (gg, half, color, a) => gg.poly([x1 + nx * half, y1 + ny * half, x2 + nx * half, y2 + ny * half, x2 - nx * half, y2 - ny * half, x1 - nx * half, y1 - ny * half]).fill({ color, alpha: a });
         if (g.add) band(g.add, 8.5, 0x60beff, 0.36 * alpha);
         band(g.top, 5.4, 0x184896, 0.94 * alpha);
@@ -5555,7 +5776,7 @@ export function createPbMoveScripts(api) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         live(Math.max(0.06, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          this.bone(g, at.x - dir * 8, at.y - 6, at.x + dir * (22 + 12 * t), at.y - 4, 0.96);
+          this.bone(g, at.x - Math.cos(angle) * 8, at.y - 6 - Math.sin(angle) * 8, at.x + Math.cos(angle) * (22 + 12 * t), at.y - 4 + Math.sin(angle) * (22 + 12 * t), 0.96);
         });
       },
       release({ follow, angle = 0 }) {
@@ -5570,7 +5791,7 @@ export function createPbMoveScripts(api) {
           if (!h.start || !h.last) return;
           const fade = h.endedAt === undefined ? 1 : 1 - (h.age - h.endedAt) / 0.04;
           if (fade <= 0) { h.age = h.life; return; }
-          const handX = h.last.x + dir * 24, handY = h.last.y - 2;
+          const handX = h.last.x + c * 24, handY = h.last.y - 2 + s * 24;
           const len = Math.min(110, Math.hypot(handX - h.start.x, handY - h.start.y));
           const tx = handX - c * len, ty = handY + 4 - s * len;
           // Razor-thin tapering white-cyan speed whisker (NOT a thick rigid bar)!
@@ -5580,7 +5801,7 @@ export function createPbMoveScripts(api) {
             g.add.poly([handX + nx * 1.6, handY + 4 + ny * 1.6, tx + c * 14, ty + s * 14, handX - nx * 1.6, handY + 4 - ny * 1.6])
               .fill({ color: 0xffffff, alpha: 0.92 * fade });
           }
-          if (h.endedAt === undefined) this.bone(g, handX - dir * 14, handY, handX + dir * 28, handY, 0.98);
+          if (h.endedAt === undefined) this.bone(g, handX - c * 14, handY - s * 14, handX + c * 28, handY + s * 28, 0.98);
         });
       },
       hit({ x, y, groundY, angle = 0, hitIndex = 0, final = false, caster = null }) {
@@ -5588,22 +5809,30 @@ export function createPbMoveScripts(api) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         const fy = (groundY ?? (y + 22)) + 4;
         // Anchor bone pivot cleanly to the caster's live front hand facing the target (zero rear drift)!
-        const hand = () => { const c = caster?.(); return c ? { x: c.x + dir * 32, y: c.y - 4 } : { x: x - dir * 48, y: y + 4 }; };
+        const hand = () => {
+          const body = caster?.();
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          return body ? {x: body.x + dx * 18, y: body.y + dy * 18 - 4} : {x: x - dx * 40, y: y - dy * 40};
+        };
+        const swing = (g, hand, turn, reach, alpha) => {
+          const bearing = Math.atan2(y - 4 - hand.y, x - hand.x) + turn;
+          const dx = Math.cos(bearing), dy = Math.sin(bearing);
+          this.bone(g, hand.x - dx * 7, hand.y - dy * 7, hand.x + dx * reach, hand.y + dy * reach, alpha);
+        };
         if (!final) {
           const pose = (hitIndex ?? 0) % 3;
           live(0.11, (h, t, dt, g) => {
             const p = hand(), fade = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
             if (pose === 0) {
               const reach = 36 + 24 * Math.min(1, t * 3.5);
-              this.bone(g, p.x - dir * 8, p.y, p.x + dir * reach, p.y - 2, fade);
+              swing(g, p, 0, reach, fade);
             } else if (pose === 1) {
               const a = -1.15 + 2.05 * Math.min(1, t * 3.5);
-              const ex = p.x + dir * Math.cos(a) * 52, ey = p.y + Math.sin(a) * 52;
-              this.bone(g, p.x - dir * Math.cos(a) * 10, p.y - Math.sin(a) * 10, ex, ey, fade);
-              if (g.add) px.slash(g.add, p.x + dir * 4, p.y, 50, dir > 0 ? 0.2 : Math.PI - 0.2, 1.7, 7, 0x8cd2ff, 0xffffff, 0.92 * fade);
+              swing(g, p, a * dir, 52, fade);
+              if (g.add) px.slash(g.add, p.x, p.y, 48, Math.atan2(y - p.y, x - p.x), 1.7, 7, 0x8cd2ff, 0xffffff, 0.92 * fade);
             } else {
               const a = h.age * 40;
-              const cx = p.x + dir * 18, cy = p.y - 2;
+              const cx = p.x + (x - p.x) * 0.61, cy = p.y + (y - 4 - p.y) * 0.61;
               g.top.circle(cx, cy, 24).stroke({ color: 0x8cd2ff, width: 3.6, alpha: 0.72 * fade });
               g.top.circle(cx, cy, 24).stroke({ color: 0xffffff, width: 1.8, alpha: 0.94 * fade });
               for (let k = 0; k < 4; k++) {
@@ -5613,6 +5842,9 @@ export function createPbMoveScripts(api) {
             }
             if (t < 0.65) {
               const sf = 1 - t / 0.65;
+              const touch = Math.atan2(y - 4 - p.y, x - p.x);
+              const close = Math.min(26, Math.hypot(p.x - x, p.y - y) * 0.55);
+              this.bone(g, x - Math.cos(touch) * close, y - 4 - Math.sin(touch) * close, x, y - 4, sf * 0.78);
               if (g.add) {
                 for (let j = 0; j < 4; j++) g.add.circle(x, y - 4, 34 - j * 6).fill({ color: j < 2 ? 0xaad8ff : 0xffffff, alpha: 0.18 * sf });
               }
@@ -5627,7 +5859,7 @@ export function createPbMoveScripts(api) {
             live(0.18, (h, t, dt, g) => {
               if (h.age < 0.02) return;
               const p = hand(), a = (h.age - 0.02) * 42;
-              const cx = p.x + dir * 10, cy = p.y - 32;
+              const cx = p.x + (x - p.x) * 0.36, cy = p.y + (y - 4 - p.y) * 0.36 - 22;
               if (g.add) px.slash(g.add, cx, cy, 28, a, 3.8, 6, 0x8cd2ff, 0xffffff, 0.92);
               this.bone(g, cx - Math.cos(a) * 28, cy - Math.sin(a) * 24, cx + Math.cos(a) * 28, cy + Math.sin(a) * 24, 1);
             });
@@ -5636,21 +5868,22 @@ export function createPbMoveScripts(api) {
         }
         // Final 6th blow: bone slams down -> huge sustained 3.5x-width silky feathered white-cyan radial bloom on target
         // (holding bright white-hot across 0.85s-0.90s!) while attacker stays cleanly framed on the left (ref 4563-4662ms)!
-        const bx = x + dir * 14, by = y + 2;
+        const bx = x + Math.cos(angle) * 5, by = y + 2;
         live(0.42, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const p = hand();
           if (h.age < 0.08) {
             const k = h.age / 0.08, a = -1.4 + 1.7 * k;
-            this.bone(g, p.x - dir * 8, p.y - 26 * (1 - k), p.x + dir * Math.cos(a) * 60, p.y + Math.sin(a) * 60, 1);
+            swing(g, p, dir * a, 60, 1);
           } else if (h.age < 0.30) {
-            this.bone(g, p.x - dir * 8, p.y, p.x + dir * 52, p.y + 18, 1 - (h.age - 0.08) / 0.22);
+            swing(g, p, dir * 0.15, 57, 1 - (h.age - 0.08) / 0.22);
           }
+          g.part?.("granite", "shale-spray", t, x, y - 3, {scale: 1.18, rotation: angle, alpha: 1 - t});
           // Huge silky 12-layer feathered white-cyan radiant bloom sustaining peak brilliance across 0.00-0.18s then smooth fade!
           if (h.age < 0.32) {
             const u = h.age / 0.32;
             const bf = u < 0.45 ? 1 : Math.max(0, 1 - (u - 0.45) / 0.55);
-            const rMax = 112 + 34 * Math.min(1, u * 1.4);
+            const rMax = 55 + 18 * Math.min(1, u * 1.4);
             if (g.add) {
               for (let j = 0; j < 12; j++) {
                 const f = 1 - j / 12;
@@ -5696,12 +5929,21 @@ export function createPbMoveScripts(api) {
         px.disc(layer, x, y - 1, w * 0.38, 0x485260, alpha);
         px.disc(layer, x - w * 0.08, y - 4, w * 0.18, 0x828e9e, alpha * 0.92);
       },
-      cast({ follow, windup = 0.18 }) {
+      cast({ follow, foe, angle = 0, windup = 0.18 }) {
         live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
-          if (t > 0.45) this.rubble(baseL, at.x, fy, 44 * (t - 0.45) / 0.55, 0.96);
+          const aim = foe?.();
+          if (aim) {
+            const run = Math.min(78, Math.hypot(aim.x - at.x, (aim.footY ?? aim.y + 22) - fy));
+            const k = Math.min(1, t * 1.18);
+            const dx = Math.cos(angle), dy = Math.sin(angle);
+            const dist = run * (0.07 + 0.67 * k * k);
+            g.part?.("burrow", "mound", 0.18 + k * 0.66, at.x + dx * dist, fy + dy * dist,
+              {scale: 0.64 + 0.40 * k, alpha: Math.min(1, 0.32 + t * 3)});
+          }
+          if (t > 0.45 && !g.part?.("burrow", "dig-clods", (t - 0.45) / 0.55, at.x, fy, {scale: 0.8})) this.rubble(baseL, at.x, fy, 44 * (t - 0.45) / 0.55, 0.96);
         });
       },
       release({ follow, angle = 0 }) {
@@ -5734,6 +5976,9 @@ export function createPbMoveScripts(api) {
           for (let i = 0; i < pts.length; i++) {
             const p = pts[i];
             if (collapse < 1) {
+              const isFront = i === pts.length - 1 && h.endAt === undefined;
+              if (g.part?.("burrow", isFront ? "mound" : "settling-ridge", isFront ? (h.age * 4) % 1 : Math.min(0.93, 0.25 + collapse * 0.67),
+                p.x, p.y, {layer: "under", scale: isFront ? 1.12 : 0.58, alpha: fade * (1 - collapse)})) continue;
               const r = 8.2 * (1 - collapse * 0.68), ph = i * 0.72, w = Math.sin(ph) * 8.5, front = Math.cos(ph) > 0;
               baseL.ellipse(p.x, p.y + 5, 13, 4.5).fill({ color: 0x1a1e24, alpha: 0.34 * (1 - collapse) });
               const a1 = [p.x + nx * w * 0.45, p.y - 4 + w, 0x364252], a2 = [p.x - nx * w * 0.45, p.y - 4 - w, 0x627082];
@@ -5760,6 +6005,7 @@ export function createPbMoveScripts(api) {
         live(0.85, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const k = Math.min(1, h.age / 0.52), fade = t < 0.52 ? 1 : 1 - (t - 0.52) / 0.48;
+          if (g.part?.("burrow", "eruption-clods", t, x, fy, {scale: 1.36, alpha: fade})) return;
           for (let i = 0; i < 6; i++) {
             const rise = (14 + i * 24) * (0.42 + 0.82 * k);
             px.puff(g.top, x + Math.sin(i * 2.1 + h.age * 4) * 7, fy - rise, 19 - i * 1.4 + 6 * k, 0xc4c8ce, 0.86 * fade);
@@ -5774,6 +6020,7 @@ export function createPbMoveScripts(api) {
         live(1.8, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+          if (g.part?.("burrow", "ground-cracks", Math.min(0.80, t * 4 + 0.16), x, fy, {layer: "under", scale: 1.12, alpha: fade})) return;
           px.crater(baseL, x, fy, 38, 0x22262c, 0x7c848e, 0.92 * fade, 2.3);
           this.rubble(baseL, x, fy, 50, 0.94 * fade);
         });
@@ -5785,8 +6032,11 @@ export function createPbMoveScripts(api) {
     // continuous grounded high-speed plow carving a persistent ragged dark-brown trench cleanly on g.under ->
     // 3 stationary grinding bores into foe (crisp white sparks + dirt spray + BLACK B&W impact frame on 3rd)!
     drillRun: {
-      drill(g, x, y, dir, len, wid, phase, alpha = 1) {
+      drill(g, x, y, angle, len, wid, phase, alpha = 1) {
         if (!g || alpha <= 0.02 || len < 4) return;
+        const dx = Math.cos(angle), dy = Math.sin(angle), dir = dx >= 0 ? 1 : -1;
+        if (g.part?.("terrain", "drill", (phase % 5) / 5, x + dx * len * 0.47, y + dy * len * 0.47,
+          {rotation: angle, scaleX: len / 38, scaleY: wid / 27, alpha})) return;
         const tipX = x + dir * len, hw = wid * 0.5;
         g.top.poly([x - dir * 3, y - hw - 3.5, tipX + dir * 5, y, x - dir * 3, y + hw + 3.5]).fill({ color: 0x2a1a0c, alpha });
         g.top.poly([x, y - hw, tipX, y, x, y + hw]).fill({ color: 0xb8864c, alpha });
@@ -5804,7 +6054,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const grow = t < 0.18 ? 0 : (t - 0.18) / 0.82;
-          if (grow > 0) this.drill(g, at.x + dir * 20, at.y - 4, dir, 96 * grow, 62 * grow, h.age * 20, 0.98);
+          if (grow > 0) this.drill(g, at.x + Math.cos(angle) * 16, at.y - 4 + Math.sin(angle) * 16, angle, 96 * grow, 62 * grow, h.age * 20, 0.98);
         });
       },
       release({ follow, angle = 0 }) {
@@ -5816,19 +6066,20 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const at = follow?.();
           if (at && h.endAt === undefined && !this._boring) {
-            const lead = dir * Math.min(30, h.age * 240);
-            const px0 = at.x + lead;
+            const lead =  Math.min(30, h.age * 240);
+            const px0 = at.x + Math.cos(angle) * lead;
             const fy = (at.footY ?? (at.y + 22)) + 2;
             const last = furrow[furrow.length - 1];
             if (!last || Math.abs(px0 - last.x) + Math.abs(fy - last.y) >= 6) {
               furrow.push({ x: px0, y: fy, j: (furrow.length * 37) % 5 });
               if (furrow.length % 3 === 0) pebbles(px0, fy - 2, 2, 26, [120, 88, 56], 0.45, 3.2);
             }
-            this.drill(g, px0 + dir * 18, at.y - 4, dir, 96, 62, h.age * 26, 1);
+            this.drill(g, at.x + Math.cos(angle) * 14, at.y - 4 + Math.sin(angle) * 14, angle, 65, 42, h.age * 26, 1);
           } else if (h.endAt === undefined && furrow.length) h.endAt = h.age;
           const fade = t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12;
           for (let i = 1; i < furrow.length; i++) {
             const a = furrow[i - 1], b = furrow[i], lip = 20 + b.j * 1.4;
+            if (g.part?.("granite", "grit-wake", 0, (a.x+b.x)/2, (a.y+b.y)/2, {rotation: angle, layer: "under", scaleX: Math.hypot(b.x-a.x,b.y-a.y)/74, scaleY: 0.56, alpha: fade})) continue;
             baseL.poly([a.x, a.y - lip * 0.5, b.x, b.y - lip * 0.5, b.x, b.y + lip * 0.5 + 2, a.x, a.y + lip * 0.5 + 2]).fill({ color: 0x8a643c, alpha: 0.92 * fade });
             baseL.poly([a.x, a.y - 4.5, b.x, b.y - 4.5, b.x, b.y + 5.5, a.x, a.y + 5.5]).fill({ color: 0x362210, alpha: 0.96 * fade });
           }
@@ -5841,14 +6092,19 @@ export function createPbMoveScripts(api) {
         live(final ? 0.40 : 0.18, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const c = caster?.();
-          const bx = c ? c.x + dir * 24 : x - dir * 74, by = c ? c.y - 4 : y;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const heading = c ? Math.atan2(y - c.y, x - c.x) : angle;
+          const bx = c ? c.x + Math.cos(heading) * 5 : x - dx * 50;
+          const by = c ? c.y + Math.sin(heading) * 5 : y - dy * 50;
           const keep = final ? (h.age < 0.24 ? 1 : 1 - (h.age - 0.24) / 0.16) : 1;
-          this.drill(g, bx, by, dir, 96 * (0.55 + 0.45 * keep), 62 * (0.55 + 0.45 * keep), h.age * 34, keep);
+          this.drill(g, bx, by, Math.atan2(y - by, x - bx), Math.max(26, Math.hypot(x - bx, y - by) + 4) * (0.75 + 0.25 * keep), 38 * (0.55 + 0.45 * keep), h.age * 34, keep);
           if (final && h.age < 0.24 && Math.floor(h.age / 0.06) !== h.spray) {
             h.spray = Math.floor(h.age / 0.06);
             px.puff(baseL, x, fy, 16, 0x987854, 0.72 * keep);
             pebbles(x, fy, 3, 38, [120, 88, 56], 0.5, 3.4);
           }
+          g.part?.("granite", "grit-wake", t, (bx + x) / 2, (by + y) / 2 + 7,
+            {rotation: heading, scaleX: Math.max(12, Math.hypot(x - bx, y - by)) / 86, scaleY: 0.48, alpha: keep});
           if (t < 0.55) {
             const sf = 1 - t / 0.55;
             star4(g.top, x - dir * 8, y - 4, (final ? 38 : 22) * sf, 0xffffff, 0.98 * sf);
@@ -5871,13 +6127,16 @@ export function createPbMoveScripts(api) {
     earthPower: {
       block(g, x, y, s, alpha = 1) {
         if (!g || alpha <= 0.02) return;
-        g.top.rect(Math.round(x - s / 2) - 2, Math.round(y - s) - 2, s + 4, s + 4).fill({ color: 0x362614, alpha });
+        if (g.part?.("terrain", "fault-slab", 0, x, y - s / 2, {scale: s / 27, alpha})) return;
+          g.top.rect(Math.round(x - s / 2) - 2, Math.round(y - s) - 2, s + 4, s + 4).fill({ color: 0x362614, alpha });
         g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, s).fill({ color: 0xc89c5c, alpha });
         g.top.rect(Math.round(x - s / 2), Math.round(y - s), s, Math.round(s * 0.32)).fill({ color: 0xefd6a0, alpha });
         g.top.rect(Math.round(x + s / 2) - Math.round(s * 0.28), Math.round(y - s * 0.7), Math.round(s * 0.28), Math.round(s * 0.7)).fill({ color: 0x886236, alpha });
       },
-      cragPoly(layer, cx, cy, rx, ry, seed, colMain, colHi, alpha = 1) {
+      cragPoly(g, cx, cy, rx, ry, seed, colMain, colHi, alpha = 1) {
+        const layer = g.top;
         if (!layer || alpha <= 0.02) return;
+        if (g.part?.("terrain", "stratum", 0, cx, cy, {rotation: Math.sin(seed) * 0.47, scaleX: rx / 14, scaleY: ry / 14, alpha})) return;
         const pts = [];
         for (let i = 0; i < 7; i++) {
           const a = (i / 7) * TAU + seed * 0.4;
@@ -5907,19 +6166,19 @@ export function createPbMoveScripts(api) {
         dust(at.x + dir * 24, (at.footY ?? (at.y + 22)) + 2, 5, [156, 124, 88], 65);
         // Fast sliding ochre stone cluster (0.00-0.22s) -> 220ms pre-eruption cracked circular crater + bubbling mud
         // mounds & swirling tan dust buildup right under foe BEFORE the impact frame (ref 2913-3304ms)!
-        const sx = at.x + dir * 22, sfy = (at.footY ?? (at.y + 22)) + 4;
+        const sx = at.x + Math.cos(angle) * 22, sfy = (at.footY ?? (at.y + 22)) + 4 + Math.sin(angle) * 22;
         const path = [];
         live(1.9, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const fo = foe?.();
-          const ex = fo ? fo.x : (sx + dir * 215);
-          const efy = fo ? ((fo.footY ?? (fo.y + 22)) + 5) : sfy;
+          const ex = fo ? fo.x : (sx + Math.cos(angle) * 215);
+          const efy = fo ? ((fo.footY ?? (fo.y + 22)) + 5) : sfy + Math.sin(angle) * 215;
           const fade = h.age < 1.55 ? 1 : Math.max(0, 1 - (h.age - 1.55) / 0.35);
           if (h.age < 0.22 && !this._erupted) {
             const u = h.age / 0.22;
             const cx = sx + (ex - sx) * u, cy = sfy + (efy - sfy) * u;
             const last = path[path.length - 1];
-            if (!last || Math.abs(cx - last.x) >= 7) {
+            if (!last || Math.hypot(cx - last.x, cy - last.y) >= 7) {
               path.push({ x: cx, y: cy, jy: ((path.length * 53) % 7) - 3 });
               if (path.length % 2 === 0) px.puff(baseL, cx, cy - 4, 11, 0x987854, 0.72);
             }
@@ -5938,7 +6197,7 @@ export function createPbMoveScripts(api) {
               const a = (k / 6) * TAU + h.age * 1.4;
               const mx = ex + Math.cos(a) * (18 + 20 * bu) + rum * 0.5;
               const my = efy + Math.sin(a) * (8 + 9 * bu) - 6 * bu;
-              this.cragPoly(g.top, mx, my, 12 * (0.6 + 0.5 * bu), 9 * (0.6 + 0.5 * bu), k + 2, 0x8a6038, 0xc89a64, 0.96);
+              this.cragPoly(g, mx, my, 12 * (0.6 + 0.5 * bu), 9 * (0.6 + 0.5 * bu), k + 2, 0x8a6038, 0xc89a64, 0.96);
               px.puff(g.top, mx, my - 14 * bu, 11 + 8 * bu, 0xb8966e, 0.74 * bu);
             }
           }
@@ -5998,7 +6257,7 @@ export function createPbMoveScripts(api) {
             }
           }
           // 3) Towering craggy turbulent rock geyser flaring wider at the crown, with churning upward dust wrapping around lifted target!
-          if (colH > 18) {
+          if (colH > 18 && !g.part?.("granite", "strata-pillar", rise, x, fy, {scaleX: 1.9 + 0.16 * Math.sin(a * 30), scaleY: colH / 90, alpha: 1 - crumble * 0.8})) {
             const tiers = 7;
             for (let i = 0; i < tiers; i++) {
               const u = i / (tiers - 1);
@@ -6013,7 +6272,7 @@ export function createPbMoveScripts(api) {
                 const cy = ty - churn + Math.cos(i * 2.3 + c * 1.7) * 6;
                 const rx = 18 + ((i + c) % 3) * 6;
                 const ry = 15 + ((i * 2 + c) % 3) * 5;
-                this.cragPoly(g.top, cx, cy, rx, ry, i * 4 + c, c < 2 ? 0x9e7044 : 0x744c2c, 0xcfa46e, 0.98);
+                this.cragPoly(g, cx, cy, rx, ry, i * 4 + c, c < 2 ? 0x9e7044 : 0x744c2c, 0xcfa46e, 0.98);
               }
               if (i % 2 === 1) {
                 px.puff(g.top, x + (i % 4 === 1 ? -26 : 26), ty - 6, 18, 0xb8966e, 0.72 * (1 - crumble * 0.5));
@@ -6028,7 +6287,7 @@ export function createPbMoveScripts(api) {
             const by = (fy - 80 * Math.min(1, rise)) + b.vy * ba + 460 * ba * ba;
             if (by > fy + 26) continue;
             const bf = ba < 0.52 ? 1 : 1 - (ba - 0.52) / 0.20;
-            this.cragPoly(g.top, bx, by, b.r, b.r * 0.82, b.seed + ba * 5, 0x8e643c, 0xd2a874, 0.96 * bf);
+            this.cragPoly(g, bx, by, b.r, b.r * 0.82, b.seed + ba * 5, 0x8e643c, 0xd2a874, 0.96 * bf);
           }
           // 5) Lingering crumbling brown dust plume!
           if (crumble > 0.2 && a < 1.2) {
@@ -6084,7 +6343,8 @@ export function createPbMoveScripts(api) {
             if (h.acc >= 0.068) {
               h.acc = 0;
               const fy = (at.footY ?? (at.y + 22)) + 2;
-              prints.push({ x: at.x + dir * 10, y: fy + (prints.length % 2 ? 4 : -3), born: h.age });
+              const side = prints.length % 2 ? 7 : -7;
+              prints.push({ x: at.x + Math.cos(angle) * 7 - Math.sin(angle) * side, y: fy + Math.sin(angle) * 7 + Math.cos(angle) * side, born: h.age });
               dust(at.x + dir * 10, fy, 2, [156, 124, 88], 55);
             }
           } else if (h.endAt === undefined && prints.length) h.endAt = h.age;
@@ -6095,7 +6355,7 @@ export function createPbMoveScripts(api) {
               const ap = age / 0.16;
               baseL.ellipse(p.x, p.y, 16 + 24 * ap, 7 + 10 * ap).stroke({ color: 0x9a7448, width: 3.4 * (1 - ap * 0.4), alpha: 0.88 * (1 - ap) });
             }
-            this.footprint(baseL, p.x, p.y, 0.92 * fade);
+            if (!g.part?.("terrain", "hoof", 0, p.x, p.y, {rotation: angle + Math.PI / 2, layer: "under", scale: 1.65, alpha: fade})) this.footprint(baseL, p.x, p.y, 0.92 * fade);
           }
         });
       },
@@ -6111,6 +6371,7 @@ export function createPbMoveScripts(api) {
         live(2.0, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
           const a = h.age, fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
+          if (a < 0.28) g.part?.("granite", "shale-spray", a / 0.28, x, y, {rotation: angle, scale: 1.4, alpha: 1 - a / 0.28});
           // Bold dark radial ground cracks on g.under right from contact frame!
           for (let i = 0; i < 10; i++) {
             const ang = (i / 10) * TAU + 0.15;
@@ -6127,7 +6388,7 @@ export function createPbMoveScripts(api) {
             const k = Math.min(1, Math.max(0, (a - b.d) / 0.16));
             if (k <= 0) continue;
             const bx = x + b.ox, by = fy + b.oy - 14 * Math.sin(Math.PI * k) * (1 - k * 0.4);
-            this.heapBlock(b.oy < 2 ? baseL : g.top, bx, by, b.s * (0.5 + 0.5 * k), 0.98 * fade, a > 1.0 ? 1 : 0);
+            if (!g.part?.("terrain", "fault-slab", 0, bx, by - b.s * k / 2, {rotation: b.ox * 0.015, scale: b.s / 29 * k, alpha: fade})) this.heapBlock(b.oy < 2 ? baseL : g.top, bx, by, b.s * (0.5 + 0.5 * k), 0.98 * fade, a > 1.0 ? 1 : 0);
           }
         });
         for (let i = 0; i < 12; i++) {
@@ -9220,6 +9481,8 @@ export function createPbMoveScripts(api) {
     // emerald-white starburst flash + chunky jagged emerald splash droplets & radiating spark streaks (NO HS cut-in)!
     energyBall: {
       drawOrb(g, x, y, r, spin, alpha) {
+        if (g.part?.('grove', 'bud-core', (spin / TAU) % 1, x, y,
+          {scale: r / 16, alpha})) return;
         if (alpha <= 0.02) return;
         if (g.add) {
           g.add.circle(x, y, r * 1.55).fill({ color: 0x76f864, alpha: 0.22 * alpha });
@@ -9244,10 +9507,18 @@ export function createPbMoveScripts(api) {
         g.top.ellipse(x - r * 0.34, y - r * 0.36, r * 0.28, r * 0.20).fill({ color: 0xffffff, alpha: 0.98 * alpha });
       },
       cast({ follow, angle = 0, windup = 0.30 }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
-        live(Math.max(0.18, windup), (h, t, dt, g) => {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const charge = Math.max(0.18, windup);
+        // A short shrinking muzzle afterimage bridges the last charge frame and the live shot.
+        live(charge + 0.068, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          const bx = at.x + dir * 32, by = at.y - 6;
+          const tail = Math.max(0, (h.age - charge) / 0.068);
+          const bx = at.x + dx * (32 + 9 * tail), by = at.y - 6 + dy * (18 + 9 * tail);
+          if (tail > 0) {
+            this.drawOrb(g, bx, by, 22 * (1 - tail), charge * 7, 1 - tail);
+            return;
+          }
+          t = Math.min(1, h.age / charge);
           const r = 9 + 14 * t;
           const pulse = 0.85 + 0.15 * Math.sin(h.age * 46);
           if (g.add) {
@@ -9332,7 +9603,7 @@ export function createPbMoveScripts(api) {
     // pebble line racing to foe -> 4 gnarled thorny dark-outlined brown roots erupt from toothed dark ground craters
     // whipping inward -> final 5th beat: central giant trunk rockets skyward with WHITE HS, green burst & high launch!
     frenzyPlant: {
-      drawTrunk(g, x, baseY, height, bend, whip, alpha) {
+      drawTrunk(g, x, baseY, height, bend, whip, alpha, part) {
         if (height < 6 || alpha <= 0.02) return;
         const L = [], R = [], L2 = [], R2 = [], n = 9;
         for (let i = 0; i <= n; i++) {
@@ -9352,6 +9623,8 @@ export function createPbMoveScripts(api) {
           const cx = x + bend * Math.sin(u * 2.3) * 32 * u + whip * u * u * 28;
           const cy = baseY - height * u;
           const side = k % 2 ? 1 : -1;
+          if (part?.('foliage', 'thorn', 0, cx + side * w, cy,
+            {rotation: side > 0 ? -0.45 : Math.PI + 0.45, scale: 0.95, alpha})) continue;
           g.poly([cx + side * (w - 2), cy + 3, cx + side * (w + 11), cy - 5, cx + side * (w - 2), cy - 6])
             .fill({ color: 0x4c2810, alpha }).stroke({ color: 0x221006, width: 1.2, alpha });
           g.ellipse(cx + bend * 4, cy, 4.5, 3).fill({ color: 0x46240c, alpha: 0.85 * alpha });
@@ -9409,7 +9682,7 @@ export function createPbMoveScripts(api) {
             const shoot = r.mid && fin != null ? Math.min(1, Math.max(0, (h.age - fin) / 0.09)) : 0;
             const ht = (r.h + shoot * 112) * up * (1 - retract);
             const whip = Math.sin(a * 9 + r.bend) * 0.45 + (a < 0.22 ? Math.sin((a / 0.22) * Math.PI) * 1.15 : 0);
-            if (ht > 6) this.drawTrunk(g.top, r.x, r.y, ht, r.bend, whip * r.bend, 1);
+            if (ht > 6) this.drawTrunk(g.top, r.x, r.y, ht, r.bend, whip * r.bend, 1, g.part);
             if (a < 0.22) px.puff(baseL, r.x, r.y - 4, 18 + 8 * (a / 0.22), 0x82788e, 0.56 * (1 - a / 0.22));
           }
           // Final burst bright-green spiky starburst + dust cloud!
@@ -9464,9 +9737,12 @@ export function createPbMoveScripts(api) {
             const x = fo.x + (at.x - fo.x) * u;
             const y = (fo.y - 6) + ((at.y - 8) - (fo.y - 6)) * u + Math.sin(u * m.freq + m.phase) * m.amp * env;
             // Crisp mint-green halo on g.top (true mint-green even on warm orange floors, NO yellow additive wash)!
-            g.top.circle(x, y, m.r * 2.15).fill({ color: 0x58e85c, alpha: 0.34 * env });
-            g.top.circle(x, y, m.r * 1.32).fill({ color: 0x9cf892, alpha: 0.78 * env });
-            g.top.circle(x, y, m.r * 0.76).fill({ color: 0xf4fff2, alpha: 0.98 * env });
+            const direction = Math.atan2(at.y - fo.y, at.x - fo.x);
+            if (!g.part?.('grove', 'sap', 0, x, y, {rotation: direction, scale: m.r * 0.13, alpha: env})) {
+              g.top.circle(x, y, m.r * 2.15).fill({ color: 0x58e85c, alpha: 0.34 * env });
+              g.top.circle(x, y, m.r * 1.32).fill({ color: 0x9cf892, alpha: 0.78 * env });
+              g.top.circle(x, y, m.r * 0.76).fill({ color: 0xf4fff2, alpha: 0.98 * env });
+            }
             // Subtle white-green chest absorption spark on caster as orbs enter!
             if (u > 0.88 && u < 0.98) {
               star4(g.top, at.x + Math.sin(m.phase) * 8, at.y - 8 + Math.cos(m.phase) * 6, 5.5, 0xe8ffd8, 0.92);
@@ -9566,6 +9842,8 @@ export function createPbMoveScripts(api) {
             if (u > 1) continue;
             const gx = sx + c * L * u;
             const gy = sy + s2 * L * u + (((i * 29) % 11) - 5) * 1.9;
+            if (g.part?.('grove', 'turf', (h.age * 1.5 + u) % 1, gx, gy,
+              {layer: 'under', scale: 0.9, flip: dir, alpha: f})) continue;
             const hB = 10 + ((i * 19) % 11);
             const lean = dir * (5 + ((i * 11) % 8));
             const col = i % 3 === 0 ? 0x1b6a1e : (i % 3 === 1 ? 0x4ad03c : 0x82ec5c);
@@ -9724,6 +10002,8 @@ export function createPbMoveScripts(api) {
             for (let k = 0; k < 6; k++) {
               const a = (k / 6) * TAU + 0.35 + Math.sin(h.age * 7 + k) * 0.14;
               const lx = at.x + Math.cos(a) * 18 * grow, ly = fy + Math.sin(a) * 12 * grow;
+              if (g.part?.('seeds', 'soil-sprout', grow, lx, ly,
+                {layer: 'under', scale: 0.43 * grow, rotation: 0.24 * Math.cos(a), alpha: f})) continue;
               const tx = lx + Math.cos(a) * 15 * grow * pulse, ty = ly + Math.sin(a) * 10 * grow - 9 * grow * pulse;
               g.top.poly([lx - 4, ly + 2, tx, ty, lx + 4, ly + 2])
                 .fill({ color: k % 2 ? 0x72f84c : 0x3ad232, alpha: 0.96 * f })
@@ -9823,6 +10103,8 @@ export function createPbMoveScripts(api) {
               const lx = x + Math.cos(s.ang) * d;
               const ly = y - 4 + Math.sin(s.ang) * d * 0.78 + k * k * 24;
               const rot = s.ang + s.spin * k;
+              if (g.part?.('foliage', i % 3 ? 'willow' : 'ochre', (k + i / 7) % 1, lx, ly,
+                {rotation: rot, scale: 0.54, alpha: lf})) continue;
               const c = Math.cos(rot) * 6.5, sn = Math.sin(rot) * 6.5;
               g.top.poly([lx - c, ly - sn, lx - sn * 0.45, ly + c * 0.45, lx + c, ly + sn, lx + sn * 0.45, ly - c * 0.45])
                 .fill({ color: i % 2 ? 0x4ae038 : 0x9cf878, alpha: 0.96 * lf })
@@ -9838,7 +10120,10 @@ export function createPbMoveScripts(api) {
     // emerald leaves -> swirling pale-green leaf funnel glides across leaving brown ground dust on g.under -> grinds target
     // with climbing bright-green rings & final lift -> crisp emerald-white starburst burst + scattering emerald leaves!
     leafStorm: {
-      drawLeaf(g, x, y, ang, sz, col, alpha) {
+      drawLeaf(layers, x, y, ang, sz, col, alpha) {
+        if (layers.part?.('foliage', 'willow', (1 + Math.sin(ang)) * 0.46, x, y,
+          {rotation: ang, scale: sz / 11, alpha})) return;
+        const g = layers.top;
         const c = Math.cos(ang) * sz, s2 = Math.sin(ang) * sz;
         g.poly([x - c, y - s2, x - s2 * 0.45, y + c * 0.45, x + c, y + s2, x + s2 * 0.45, y - c * 0.45])
           .fill({ color: col, alpha }).stroke({ color: 0x145814, width: 1.1, alpha: 0.86 * alpha });
@@ -9857,7 +10142,7 @@ export function createPbMoveScripts(api) {
           g.top.ellipse(x, yy, w, w * 0.26).stroke({ color: r % 2 ? 0xa8ff8c : 0x4ae038, width: 2.2, alpha: 0.72 * alpha });
           for (let k = 0; k < 6; k++) {
             const a = spin * 8 + (k / 6) * TAU + r * 1.1;
-            this.drawLeaf(g.top, x + Math.cos(a) * w, yy + Math.sin(a) * w * 0.26, a + 0.6, 6.5, k % 2 ? 0x3ad834 : 0x8ef86a, alpha);
+            this.drawLeaf(g, x + Math.cos(a) * w, yy + Math.sin(a) * w * 0.26, a + 0.6, 6.5, k % 2 ? 0x3ad834 : 0x8ef86a, alpha);
           }
         }
         // Swirling warm brown dust swirl at funnel foot strictly on g.under!
@@ -9876,7 +10161,7 @@ export function createPbMoveScripts(api) {
             const u = ((k / n) + h.age * 1.5) % 1;
             const a = h.age * 9 + k * 2.3;
             const w = 18 + 44 * u;
-            this.drawLeaf(g.top, at.x + Math.cos(a) * w, fy - 8 - u * 105 + Math.sin(a) * w * 0.24, a, 6.0, k % 2 ? 0x3ed834 : 0x9cf87a, 0.96);
+            this.drawLeaf(g, at.x + Math.cos(a) * w, fy - 8 - u * 105 + Math.sin(a) * w * 0.24, a, 6.0, k % 2 ? 0x3ed834 : 0x9cf87a, 0.96);
           }
         });
       },
@@ -9918,7 +10203,7 @@ export function createPbMoveScripts(api) {
               const p = b / 0.42;
               for (let k = 0; k < 20; k++) {
                 const a = (k / 20) * TAU + 0.2, d = 22 + p * 98;
-                this.drawLeaf(g.top, ex + Math.cos(a) * d, ey - 46 + Math.sin(a) * d * 0.78 + p * p * 46, a + p * 8, 6.8, k % 2 ? 0x3ad834 : 0x9cf878, 0.96 * (1 - p));
+                this.drawLeaf(g, ex + Math.cos(a) * d, ey - 46 + Math.sin(a) * d * 0.78 + p * p * 46, a + p * 8, 6.8, k % 2 ? 0x3ad834 : 0x9cf878, 0.96 * (1 - p));
               }
               px.puff(baseL, ex, ey - 2, 22, 0x8e7050, 0.54 * (1 - p));
             }
@@ -10025,10 +10310,12 @@ export function createPbMoveScripts(api) {
     // rainbow-rimmed leaves orbit horizontally around caster -> crisp thin lime lock-on laser line + 6 spinning leaves
     // home onto target leaving crossed X-leaves -> WHITE -> BLACK B&W impact frame + huge emerald-white starburst!
     magicalLeaf: {
-      drawRainbowLeaf(g, x, y, ang, rim, sc = 1, alpha = 1) {
+      drawRainbowLeaf(layers, x, y, ang, rim, sc = 1, alpha = 1) {
+        const g = layers.top;
         const c = Math.cos(ang), s2 = Math.sin(ang);
         const P = (r, w) => [x - c * r * sc, y - s2 * r * sc, x - s2 * w * sc, y + c * w * sc, x + c * r * sc, y + s2 * r * sc, x + s2 * w * sc, y - c * w * sc];
         g.poly(P(16, 8.2)).fill({ color: rim, alpha: 0.92 * alpha });
+        if (layers.part?.('foliage', 'willow', 0, x, y, {rotation: ang, scale: sc * 0.84, alpha})) return;
         g.poly(P(12.5, 5.8)).fill({ color: 0x36d63c, alpha });
         g.moveTo(x - c * 9 * sc, y - s2 * 9 * sc).lineTo(x + c * 9 * sc, y + s2 * 9 * sc).stroke({ color: 0xd8ffc0, width: 1.8 * sc, alpha });
       },
@@ -10041,7 +10328,7 @@ export function createPbMoveScripts(api) {
           if (a < 0.16) {
             for (let k = 0; k < 3; k++) {
               const u = ((a / 0.16) + k / 3) % 1;
-              this.drawRainbowLeaf(g.top, at.x + Math.sin(u * 8 + k) * 10, at.y - 95 + u * 75, 1.2 + u * 3, rims[k % 4], 1.25, 0.96);
+              this.drawRainbowLeaf(g, at.x + Math.sin(u * 8 + k) * 10, at.y - 95 + u * 75, 1.2 + u * 3, rims[k % 4], 1.25, 0.96);
             }
           }
           // 2) Pink-yellow overhead activation star + soft white-pink caster aura!
@@ -10057,7 +10344,7 @@ export function createPbMoveScripts(api) {
               const ang = a * 5.2 + (k / 6) * TAU;
               const ox = Math.cos(ang) * 48 * rf, oy = Math.sin(ang) * 22 * rf;
               if (g.add) g.add.circle(at.x + ox, at.y - 6 + oy, 14).fill({ color: rims[k % 4], alpha: 0.24 });
-              this.drawRainbowLeaf(g.top, at.x + ox, at.y - 6 + oy, ang + Math.PI * 0.5, rims[k % 4], 1.22, 0.98);
+              this.drawRainbowLeaf(g, at.x + ox, at.y - 6 + oy, ang + Math.PI * 0.5, rims[k % 4], 1.22, 0.98);
               if (k % 2 === 0) star4(g.top, at.x + ox + 10, at.y - 14 + oy, 4.2, 0xffffff, 0.92);
             }
           }
@@ -10086,7 +10373,7 @@ export function createPbMoveScripts(api) {
           const curveY = Math.sin(Math.min(1, h.age / 0.17) * Math.PI) * arcAmp * arcSign;
           const ly = at.y - 8 + curveY;
           if (g.add) g.add.circle(at.x, ly, 16).fill({ color: rim, alpha: 0.28 });
-          this.drawRainbowLeaf(g.top, at.x, ly, h.age * 24, rim, 1.32, 1);
+          this.drawRainbowLeaf(g, at.x, ly, h.age * 24, rim, 1.32, 1);
           star4(g.top, at.x - 14, ly - 8, 4.4, 0xffffff, 0.94);
         });
       },
@@ -10095,8 +10382,8 @@ export function createPbMoveScripts(api) {
           // Crossed X-shaped emerald leaves pinning onto target on hits 1-5 (ref 3004ms-3318ms)!
           live(0.22, (h, t, dt, g) => {
             const f = 1 - t * 0.55;
-            this.drawRainbowLeaf(g.top, x, y - 6, 0.78, 0x58b8ff, 1.42, f);
-            this.drawRainbowLeaf(g.top, x, y - 6, -0.78, 0xff78d4, 1.42, f);
+            this.drawRainbowLeaf(g, x, y - 6, 0.78, 0x58b8ff, 1.42, f);
+            this.drawRainbowLeaf(g, x, y - 6, -0.78, 0xff78d4, 1.42, f);
             px.slash(g.top, x, y - 6, 36, 0.75, 0.95, 7, 0x9cff8a, 0xffffff, 0.92 * (1 - t));
           });
           return;
@@ -10486,8 +10773,19 @@ export function createPbMoveScripts(api) {
           }
         });
       },
-      hit({ x, y }) {
+      hit({ x, y, caster, angle = 0 }) {
+        const source = caster?.();
         live(0.28, (h, t, dt, g) => {
+          // Keep the ground sweep continuous and connect its hot core to the actual contact.
+          if (source && h.age < 0.075) {
+            const sx = (source.waistX ?? source.x) + 8 * Math.sign(Math.cos(angle));
+            const sy = (source.waistY ?? source.y) - 6;
+            const dx = x - sx, dy = y - 6 - sy;
+            const length = Math.hypot(dx, dy);
+            const ray = brush(g.top, {x: sx, y: sy}, Math.atan2(dy, dx));
+            const width = 2.5 * (1 - h.age / 0.075);
+            ray.poly([0, 0, length * 0.64, -width, length, 0, length * 0.64, width], 0xffefa7);
+          }
           pixelImpact(brush(g.top, { x, y: y - 6 }, 0, 2.4), t, "sun");
         });
       }
@@ -10549,6 +10847,8 @@ export function createPbMoveScripts(api) {
           const tx = -ny, ty = nx;
           const len = (17 + (i % 2) * 5 + disp * 6) * open;
           const bw = (5.4 + (i % 2) * 1.0) * open;
+          if (g.part?.('foliage', 'thorn', 0, px0, py0,
+            {rotation: Math.atan2(ny, nx), scale: len / 13, alpha})) continue;
           const tipX = px0 + nx * len, tipY = py0 + ny * len;
           g.top.poly([px0 - tx * bw, py0 - ty * bw, tipX, tipY, px0 + tx * bw, py0 + ty * bw])
             .fill({ color: i % 2 ? 0xe0c87a : 0xb59042, alpha: 0.98 * alpha })
@@ -10611,16 +10911,8 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Spore (pb-274, Grass G3)
     // Ref grass_Spore_2.jpg: pale yellow puff at caster's crown -> 2 arching dusty pale-yellow spore ribbons (upper arch
     // + lower slight dip forming an almond silhouette) converging on foe -> swirling yellow spore halo descending over
-    // foe's head -> pale yellow ground spot on g.under + bold rising crisp white 'Z' sleep icons clear of damage text!
+    // foe's head -> pale yellow ground spot on g.under + adhering pollen below the slowed target.
     spore: {
-      drawZ(g, x, y, sz, alpha) {
-        if (alpha <= 0.02) return;
-        const pts = [[x - sz, y - sz], [x + sz, y - sz], [x - sz, y + sz], [x + sz, y + sz]];
-        g.moveTo(pts[0][0], pts[0][1]).lineTo(pts[1][0], pts[1][1]).lineTo(pts[2][0], pts[2][1]).lineTo(pts[3][0], pts[3][1])
-          .stroke({ color: 0x1e182c, width: 6.2, alpha });
-        g.moveTo(pts[0][0], pts[0][1]).lineTo(pts[1][0], pts[1][1]).lineTo(pts[2][0], pts[2][1]).lineTo(pts[3][0], pts[3][1])
-          .stroke({ color: 0xffffff, width: 3.2, alpha });
-      },
       cast({ follow, windup = 0.14 }) {
         live(Math.max(0.10, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
@@ -10666,17 +10958,32 @@ export function createPbMoveScripts(api) {
           if (h.age >= 0.42) {
             const sf = Math.min(1, (h.age - 0.42) / 0.14);
             baseL.ellipse(ex, footY, 32, 13).fill({ color: 0xd8e288, alpha: 0.62 * sf });
-            for (let k = 0; k < 3; k++) {
-              const zp = ((h.age - 0.42) * 1.25 + k * 0.34) % 1;
-              const zx = ex + 26 + k * 7 + Math.sin(zp * 4 + k) * 6;
-              const zy = ey - 16 - zp * 46;
-              this.drawZ(g.top, zx, zy, 7.5 + zp * 3.0, (1 - zp * 0.65) * sf);
+            // The live bolt slows the target. Leave adhering pollen at its feet.
+            const phase = Math.min(1, (h.age - 0.42) / 0.55);
+            if (!g.part?.('spores', 'amber-specks', phase, ex, footY - 5,
+              {scale: 0.84, alpha: sf * (1 - phase * 0.5)})) {
+              for (let k = 0; k < 5; k++) {
+                const a = k * 2.4;
+                g.top.rect(ex + Math.cos(a) * 13, footY - 7 + Math.sin(a) * 5, 3, 3)
+                  .fill({color: 0xf0da88, alpha: sf * (1 - phase * 0.5)});
+              }
             }
           }
         });
       },
       projectile() {},
-      hit() {}
+      hit({x, y}) {
+        live(0.11, (h, t, dt, g) => {
+          const fade = 1 - t;
+          const radius = 6 + 11 * t;
+          for (let i = 0; i < 3; i++) {
+            const angle = i * TAU / 3 - Math.PI / 2;
+            const cx = x + radius * Math.cos(angle), cy = y + radius * Math.sin(angle);
+            g.top.rect(cx - 3, cy - 3, 6, 6).fill({color: 0x997237, alpha: fade});
+            g.top.rect(cx - 2, cy - 2, 3, 3).fill({color: 0xffefaa, alpha: fade});
+          }
+        });
+      }
     },
 
     // ------------------------------------------------------------------ Synthesis (pb-288, Grass G3)
@@ -10685,7 +10992,9 @@ export function createPbMoveScripts(api) {
     // smoothly along g.under -> 6 glowing emerald nutrient orbs flow inward along the curved bough into caster ->
     // celebratory upward hop with rising brown specks & bright emerald healing sparkles!
     synthesis: {
-      drawLeafCluster(g, x, y, ang, sc, alpha, count = 5) {
+      drawLeafCluster(g, x, y, ang, sc, alpha, count, part) {
+        if (part?.('grove', 'leaf-crown', 0.12 * count, x, y,
+          {layer: 'under', rotation: ang + Math.PI / 2, scale: sc * Math.sqrt(count / 5), alpha})) return;
         const half = (count - 1) / 2;
         for (let k = 0; k < count; k++) {
           const a = ang + (k - half) * 0.42;
@@ -10706,7 +11015,7 @@ export function createPbMoveScripts(api) {
           g.moveTo(ax, ay - 1.6).lineTo(bx, by - 1.6).stroke({ color: 0xd0b872, width: w * 0.44, alpha: 0.88 * alpha });
         }
       },
-      drawTree(g, cx, fy, grow, alpha) {
+      drawTree(g, cx, fy, grow, alpha, part) {
         if (grow <= 0.05 || alpha <= 0.02) return;
         const hw = 114 * grow;
         // Main curved cradling horizontal trunk with gently upturned tips (ref grass_Synthesis_2.jpg 656ms-1257ms)!
@@ -10728,13 +11037,13 @@ export function createPbMoveScripts(api) {
         this.drawBough(g, lowMid, 7.8, 4.2, alpha);
         // Lush leafy crown framing behind caster + vibrant leaf clusters at every branch tip!
         const sc = Math.min(1, grow * 1.15);
-        this.drawLeafCluster(g, cx, fy - 24 * grow, -Math.PI * 0.5, sc * 1.25, alpha, 7);
-        this.drawLeafCluster(g, cx - hw * 0.44, fy - 34 * grow, -2.05, sc * 1.08, alpha, 5);
-        this.drawLeafCluster(g, cx + hw * 0.42, fy - 38 * grow, -1.05, sc * 1.08, alpha, 5);
-        this.drawLeafCluster(g, cx - hw, fy - 12 * grow, -2.75, sc * 1.0, alpha, 5);
-        this.drawLeafCluster(g, cx + hw, fy - 16 * grow, -0.35, sc * 1.0, alpha, 5);
-        this.drawLeafCluster(g, cx - hw * 0.64, fy + 26 * grow, 2.5, sc * 0.95, alpha, 4);
-        this.drawLeafCluster(g, cx - hw * 0.04, fy + 36 * grow, 1.7, sc * 1.0, alpha, 5);
+        this.drawLeafCluster(g, cx, fy - 24 * grow, -Math.PI * 0.5, sc * 1.25, alpha, 7, part);
+        this.drawLeafCluster(g, cx - hw * 0.44, fy - 34 * grow, -2.05, sc * 1.08, alpha, 5, part);
+        this.drawLeafCluster(g, cx + hw * 0.42, fy - 38 * grow, -1.05, sc * 1.08, alpha, 5, part);
+        this.drawLeafCluster(g, cx - hw, fy - 12 * grow, -2.75, sc * 1.0, alpha, 5, part);
+        this.drawLeafCluster(g, cx + hw, fy - 16 * grow, -0.35, sc * 1.0, alpha, 5, part);
+        this.drawLeafCluster(g, cx - hw * 0.64, fy + 26 * grow, 2.5, sc * 0.95, alpha, 4, part);
+        this.drawLeafCluster(g, cx - hw * 0.04, fy + 36 * grow, 1.7, sc * 1.0, alpha, 5, part);
       },
       cast({ follow, windup = 0.32 }) {
         live(Math.max(0.24, windup), (h, t, dt, g) => {
@@ -10742,7 +11051,7 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
           const grow = Math.min(1, h.age / 0.16);
-          this.drawTree(baseL, at.x, fy, grow, 0.98);
+          this.drawTree(baseL, at.x, fy, grow, 0.98, g.part);
           if (h.age >= 0.09) {
             const flow = (h.age - 0.09) / Math.max(0.14, windup - 0.09);
             for (let k = 0; k < 6; k++) {
@@ -10765,7 +11074,7 @@ export function createPbMoveScripts(api) {
           if (at && h.x === undefined) { h.x = at.x; h.y = (at.footY ?? (at.y + 22)) + 2; }
           if (h.x === undefined) return;
           const f = h.age < 2.2 ? 1 : Math.max(0, 1 - (h.age - 2.2) / 0.4);
-          this.drawTree(baseL, h.x, h.y, 1, 0.98 * f);
+          this.drawTree(baseL, h.x, h.y, 1, 0.98 * f, g.part);
           // Warm emerald healing glow + celebratory rising green sparkles & tiny brown flecks during hop (0.00-0.75s)!
           if (at && h.age < 0.78) {
             const hf = 1 - h.age / 0.78;
@@ -10788,7 +11097,7 @@ export function createPbMoveScripts(api) {
     // vertical planted log with visible horizontal handle back to caster + soft full-volume white-hot bloom + 16 wide
     // speed-lines + wide mint ground shockwave ring & persistent dark grey spiderweb ground cracks cleanly on g.under!
     woodHammer: {
-      drawMallet(g, pivotX, pivotY, ang, scale, whiteGlow, alpha, addG = null) {
+      drawMallet(g, pivotX, pivotY, ang, scale, whiteGlow, alpha, addG = null, part) {
         if (scale <= 0.04 || alpha <= 0.02) return;
         const c = Math.cos(ang), s2 = Math.sin(ang);
         const nx = -s2, ny = c;
@@ -10800,6 +11109,8 @@ export function createPbMoveScripts(api) {
           addG.circle(hx, hy, (headW + 18) * (0.85 + 0.25 * whiteGlow)).fill({ color: 0xffffff, alpha: 0.42 * whiteGlow * alpha });
           addG.circle(hx, hy, headW * 0.85).fill({ color: 0xfffce0, alpha: 0.55 * whiteGlow * alpha });
         }
+        if (part?.('grove', 'log-maul', whiteGlow > 0.35 ? 1 : 0, pivotX, pivotY,
+          {rotation: ang, scale: scale * 1.75, alpha})) return;
         // Straight wooden handle wrapped in green vine extending cleanly from caster's hands into the log!
         g.moveTo(pivotX, pivotY).lineTo(hx, hy).stroke({ color: 0x2e1a08, width: 11.5 * scale, alpha });
         g.moveTo(pivotX, pivotY).lineTo(hx, hy).stroke({ color: 0x945e2a, width: 7.2 * scale, alpha });
@@ -10848,67 +11159,41 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
           baseL.ellipse(at.x, fy, 32, 14).fill({ color: 0x8ef290, alpha: 0.46 * t });
-          this.drawMallet(g.top, at.x, at.y - 14, -Math.PI * 0.5, 0.35 + 0.65 * t, 0, 0.98, g.add);
+          this.drawMallet(g.top, at.x, at.y - 14, -Math.PI * 0.5, 0.35 + 0.65 * t, 0, 0.98, g.add, g.part);
         });
       },
       release({ follow, foe, angle = 0 }) {
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
         this._hit = false;
-        this._follow = follow;
-        // Locked to the dashing caster's live sprite position (+42px dash stride lead) -> heavy rear cock-back tilt
-        // (PB 4516-4774ms) -> rapid downswing hitting vertical RIGHT INTO the 0.75s BLACK impact frame (ZERO pre-freeze)!
+        const dx = Math.cos(angle), dy = Math.sin(angle);
         live(0.65, (h, t, dt, g) => {
           if (this._hit) { h.age = h.life; return; }
-          const at = follow?.(); if (!at) return;
-          const baseL = g.under ?? g.top;
-          const fy = (at.footY ?? (at.y + 22)) + 2;
-          const fo = foe?.();
-          const dist = fo ? Math.abs(fo.x - at.x) : 999;
-          // Match the singleDash sprite forward visual lead (~42px while running, easing cleanly as caster plants)!
-          let lead;
-          if (dist > 95) {
-            lead = 14 + Math.min(1, h.age / 0.07) * 28;
-          } else {
-            h.arr0 ??= h.age;
-            const au = Math.min(1, (h.age - h.arr0) / 0.16);
-            lead = 42 - 14 * au;
-          }
-          const px0 = at.x + dir * lead;
-          baseL.ellipse(px0, fy, 34, 14).fill({ color: 0x8ef290, alpha: 0.44 });
-          // Phase 1: stride + rear cock-back tilt (-24 deg); Phase 2: explosive downswing RIGHT into BLACK HS!
-          let ang, glow = 0;
-          if (dist > 95) {
-            const cock = Math.min(1, h.age / 0.24);
-            ang = -Math.PI * 0.5 - dir * 0.40 * cock;
-          } else {
-            h.sw0 ??= h.age;
-            const swAge = h.age - h.sw0;
-            if (swAge < 0.08) {
-              // Peak rear cock-back coil before slamming down (PB 4725-4774ms)!
-              const cu = swAge / 0.08;
-              ang = -Math.PI * 0.5 - dir * (0.40 + 0.14 * cu);
-              glow = 0.22 * cu;
-            } else {
-              // Fast accelerating downswing crossing mid-air at 0.65-0.70s right into 0.75s BLACK impact frame!
-              const su = Math.min(1, (swAge - 0.08) / 0.14);
-              const e = su * su;
-              ang = (-Math.PI * 0.5 - dir * 0.54) + dir * (1.78 * e);
-              glow = 0.22 + 0.72 * e;
-              // Crisp white curved downswing motion smear!
-              if (g.add && su > 0.25) {
-                g.add.moveTo(px0 - dir * 24, at.y - 68).lineTo(px0 + dir * 32, at.y - 42)
-                  .stroke({ color: 0xffffff, width: 12 * su, alpha: 0.40 * su });
-              }
-            }
-          }
-          this.drawMallet(g.top, px0, at.y - 14, ang, 1.0, glow, 0.98, g.add);
+          const at = follow?.(), target = foe?.();
+          if (!at) return;
+          const gripX = (at.waistX ?? at.x) + dx * 10;
+          const gripY = (at.waistY ?? at.y) - 12 + dy * 6;
+          const endX = target?.x ?? gripX + dx * 58;
+          const endY = target ? (target.footY ?? target.y + 22) - 12 : gripY + dy * 58;
+          const distance = Math.hypot(endX - gripX, endY - gripY);
+          // Project the weapon on the attack plane; only its overhead lift is screen-up.
+          const approach = Math.min(1, Math.max(0, (145 - distance) / 82));
+          const swing = approach * Math.min(1, h.age / 0.105);
+          const reach = swing * swing;
+          const headX = gripX - dx * 11 * (1 - reach) + (endX - gripX) * reach;
+          const headY = gripY - (53 + dy * 9) * (1 - reach) + (endY - gripY) * reach;
+          const weaponAngle = Math.atan2(headY - gripY, headX - gripX);
+          const scale = Math.min(1.16, Math.max(0.42, Math.hypot(headX - gripX, headY - gripY) / 58));
+          const glow = reach * 0.86;
+          this.drawMallet(g.top, gripX, gripY, weaponAngle, scale, glow, 0.98, g.add, g.part);
         });
       },
-      hit({ x, y, groundY, angle = 0 }) {
+      hit({ x, y, groundY, angle = 0, caster }) {
         this._hit = true;
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
         const fy = (groundY ?? (y + 22)) + 4;
-        const me = this._follow;
+        const source = caster?.();
+        const impactY = fy - 12;
+        const sourceX = source ? (source.waistX ?? source.x) : x - Math.cos(angle) * 58;
+        const sourceY = source ? (source.waistY ?? source.y) - 12 : impactY - Math.sin(angle) * 58;
+        const weaponAngle = Math.atan2(impactY - sourceY, x - sourceX);
         // 1) Bold persistent deep-grey radial spiderweb ground cracks cleanly on g.under (ref 5416ms-5515ms)!
         live(3.2, (h, t, dt, g) => {
           const baseL = g.under ?? g.top;
@@ -10926,11 +11211,11 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const shrink = h.age < 0.34 ? 1 : Math.max(0, 1 - (h.age - 0.34) / 0.14);
           if (shrink > 0.05) {
-            const at = me?.();
-            const gripX = at ? Math.min(x - dir * 48, at.x + dir * 10) : (x - dir * 56);
-            const handlePivotX = dir > 0 ? Math.min(x - 54 * shrink, gripX) : Math.max(x + 54 * shrink, gripX);
-            const bloom = h.age < 0.18 ? (1 - h.age / 0.18) : 0;
-            this.drawMallet(g.top, handlePivotX, fy - 12, dir > 0 ? 0 : Math.PI, shrink * 0.98, bloom, 0.98, g.add);
+            const reach = 58 * shrink;
+            const gripX = x - Math.cos(weaponAngle) * reach;
+            const gripY = impactY - Math.sin(weaponAngle) * reach;
+            const bloom = Math.max(0, 1 - h.age / 0.18);
+            this.drawMallet(g.top, gripX, gripY, weaponAngle, shrink, bloom, 0.98, g.add, g.part);
           }
           if (h.age < 0.26) {
             const bf = 1 - h.age / 0.26;
@@ -10964,8 +11249,10 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           // A ring under the feet for the whole charge.
-          groundRing(g.top, at.x, at.footY + 2, 24 + 5 * t, FIRE.main, 0.9);
-          groundRing(g.top, at.x, at.footY + 2, 15 + 4 * t, FIRE.hot, 0.6, 2);
+          if (!stamp(g,'coal-scar',t,at.x,at.footY+2,{layer:'under',scale:1.6,alpha:.85})) {
+            groundRing(g.top, at.x, at.footY + 2, 24 + 5 * t, FIRE.main, 0.9);
+            groundRing(g.top, at.x, at.footY + 2, 15 + 4 * t, FIRE.hot, 0.6, 2);
+          }
           g.part?.("firebird","body-aura",t,at.x,at.y,{scale:0.73,alpha:0.82});
           // Flame lines whip backward around the body, more of them as it builds.
           h.acc = (h.acc ?? 0) + dt;
@@ -10982,6 +11269,7 @@ export function createPbMoveScripts(api) {
         live(0.7, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           // The comet head: a pointed flame wedge ahead of the body, a hot wedge inside it.
+          stamp(g, "flame-wake", (h.age * 4) % 1, at.x - c * 25, at.y - s * 25, {rotation: angle, scaleX: 1.5, scaleY: 1.05});
           const nx = -s, ny = c;
           const tipX = at.x + c * 40, tipY = at.y + s * 40, backX = at.x - c * 22, backY = at.y - s * 22;
           g.top.poly([tipX, tipY, at.x + nx * 22, at.y + ny * 22, backX + nx * 13, backY + ny * 13, backX - nx * 13, backY - ny * 13, at.x - nx * 22, at.y - ny * 22])
@@ -11008,6 +11296,7 @@ export function createPbMoveScripts(api) {
           const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
           groundRing(g.top, x, groundY + 4, 16 + 44 * t, FIRE.main, 0.85 * (1 - t), 3);
           groundRing(g.top, x, groundY + 4, 8 + 30 * t, FIRE.hot, 0.7 * (1 - t), 2);
+          stamp(g, "flare-burst", t, x, y, {scale: 1.08, alpha: fade});
           const flick = Math.sin(h.age * 38 + h.seed);
           flameSpike(g.top, x - 9, groundY - 4, (30 + 5 * flick) * fade, 8, FIRE.main, 0.9 * fade, 2 * flick);
           flameSpike(g.top, x + 8, groundY - 2, (24 - 4 * flick) * fade, 7, FIRE.deep, 0.9 * fade, -2 * flick);
@@ -11030,18 +11319,22 @@ export function createPbMoveScripts(api) {
       release({ follow, angle = 0 }) {
         const c = Math.cos(angle), s = Math.sin(angle);
         live(0.8, (h, t, dt, g) => {
-          const at = follow?.(); if (!at) { h.age = h.life; return; }
+          const center = follow?.();
+          if (!center || center.wheelTravelling === false) { h.age = h.life; return; }
+          const at = {...center, x:center.x+c*22, y:center.y+s*22};
           // The body is the fireball: a spinning wheel of flame petals round a white-yellow core.
           const spin = h.age * 26 * (c >= 0 ? 1 : -1);
-          for (let i = 0; i < 5; i++) {
-            const a = spin + (i / 5) * TAU;
-            const px0 = at.x + Math.cos(a) * 26, py0 = at.y + Math.sin(a) * 26;
-            g.top.poly([at.x + Math.cos(a - 0.5) * 22, at.y + Math.sin(a - 0.5) * 22, px0 + Math.cos(a + 0.9) * 26, py0 + Math.sin(a + 0.9) * 26,
-              at.x + Math.cos(a + 0.75) * 22, at.y + Math.sin(a + 0.75) * 22]).fill({ color: i % 2 ? FIRE.deep : FIRE.main, alpha: 0.95 });
+          if (!stamp(g,'flare-wheel',(h.age*2)%1,at.x,at.y,{scale:1.75,rotation:spin*.25})) {
+            for (let i = 0; i < 5; i++) {
+              const a = spin + (i / 5) * TAU;
+              const px0 = at.x + Math.cos(a) * 26, py0 = at.y + Math.sin(a) * 26;
+              g.top.poly([at.x + Math.cos(a - 0.5) * 22, at.y + Math.sin(a - 0.5) * 22, px0 + Math.cos(a + 0.9) * 26, py0 + Math.sin(a + 0.9) * 26,
+                at.x + Math.cos(a + 0.75) * 22, at.y + Math.sin(a + 0.75) * 22]).fill({ color: i % 2 ? FIRE.deep : FIRE.main, alpha: 0.95 });
+            }
+            g.top.circle(at.x, at.y, 29).fill({ color: FIRE.main, alpha: 0.98 });
+            g.top.circle(at.x, at.y, 21).fill({ color: FIRE.hot, alpha: 0.98 });
+            g.add.circle(at.x, at.y, 12).fill({ color: FIRE.white, alpha: 0.95 });
           }
-          g.top.circle(at.x, at.y, 29).fill({ color: FIRE.main, alpha: 0.98 });
-          g.top.circle(at.x, at.y, 21).fill({ color: FIRE.hot, alpha: 0.98 });
-          g.add.circle(at.x, at.y, 12).fill({ color: FIRE.white, alpha: 0.95 });
           // Square embers scatter behind it; a dashed scorch runs along the ground.
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.02) {
@@ -11053,7 +11346,10 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, angle = 0 }) {
-        // One large soft white bloom on the struck body, then sparks.
+        // The spinning leading rim transfers to the actual hit point and quickly breaks apart.
+        live(.145,(h,t,dt,g)=>{
+          stamp(g,'flare-wheel',t,x,y,{rotation:angle+t*1.6,scale:1.7-.8*t,alpha:1-t*t});
+        });
         spawnP({ shape: 'glow', x, y, size: 34, size1: 70, stops: [[0, [255, 255, 255], 1], [1, [255, 244, 210], 0]], add: true, life: 0.2, alphaMul: 1 });
         spawnP({ shape: 'glow', x, y, size: 16, size1: 40, pal: 'fire', add: true, life: 0.26, alphaMul: 0.8 });
         for (let i = 0; i < 10; i++) ember(x, y, Math.cos(angle + (rand() - 0.5) * 3) * (120 + rand() * 170), Math.sin(angle + (rand() - 0.5) * 3) * 120 - 70, 4.5, 0.34);
@@ -11068,8 +11364,10 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const mx = at.x + c * 16, my = at.y - 6 + s * 10;
-          g.add.circle(mx, my, 5 + 7 * t).fill({ color: FIRE.main, alpha: 0.75 });
-          g.add.circle(mx, my, 2 + 4 * t).fill({ color: FIRE.white, alpha: 0.9 });
+          if (!stamp(g,'ember',t,mx,my,{scale:.38+.4*t})) {
+            g.add.circle(mx, my, 5 + 7 * t).fill({ color: FIRE.main, alpha: 0.75 });
+            g.add.circle(mx, my, 2 + 4 * t).fill({ color: FIRE.white, alpha: 0.9 });
+          }
         });
       },
       release({ follow, foe, angle = 0 }) {
@@ -11151,6 +11449,7 @@ export function createPbMoveScripts(api) {
             const hw = 14 * (1 - t * 0.42);
             const c0 = Math.cos(sa), s0 = Math.sin(sa), n0x = -s0, n0y = c0;
             px.burst(g.top, hx, hy, 48 * (0.85 + 0.3 * t), 10, 0x3ea8ff, 0xffffff, 0.94 * fade, h.seed);
+            if (g.part?.("estuary", "water-cut", t, hx, hy, {rotation: sa, scaleX: len / 55, scaleY: hw / 12, alpha: fade})) return;
             g.top.poly([hx - c0 * len, hy - s0 * len, hx + n0x * (hw + 5), hy + n0y * (hw + 5), hx + c0 * len, hy + s0 * len, hx - n0x * (hw + 5), hy - n0y * (hw + 5)])
               .fill({ color: 0x2692ff, alpha: 0.85 * fade });
             g.top.poly([hx - c0 * len * 0.96, hy - s0 * len * 0.96, hx + n0x * hw, hy + n0y * hw, hx + c0 * len * 0.96, hy + s0 * len * 0.96, hx - n0x * hw, hy - n0y * hw])
@@ -11174,7 +11473,8 @@ export function createPbMoveScripts(api) {
             px.disc(g.top, hx, hy, 54 * sc, 0xb8f4ff, 0.86 * bf);
             px.disc(g.top, hx, hy, 38 * sc, 0xffffff, 0.98 * bf);
             // Sweeping radiant white-cyan finisher wave arc (no heavy dark-navy border!).
-            px.slash(g.top, hx - dir * 8, hy, 102 * sc, sa, 1.75, 18, 0x4ec4ff, 0xffffff, 0.96 * bf);
+            if (!g.part?.("estuary", "water-cut", bk, hx, hy, {rotation: sa, scale: 1.8 * sc, alpha: bf}))
+              px.slash(g.top, hx - dir * 8, hy, 102 * sc, sa, 1.75, 18, 0x4ec4ff, 0xffffff, 0.96 * bf);
           }
           if (h.age >= 0.14) {
             // Crisp clean circular water splash ring breaking into outward white droplets, then clearing cleanly!
@@ -11196,6 +11496,7 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Aqua Jet (pb-011)
     aquaJet: {
       drawNoseCone(g, x, y, c, s, sc = 1, alpha = 1) {
+        if (g.part?.("estuary", "bow-spray", sc % 1, x, y, {rotation: Math.atan2(s, c), scale: sc, alpha})) return;
         const nx = -s, ny = c;
         const tipX = x + c * 36 * sc, tipY = y + s * 36 * sc;
         const backX = x - c * 22 * sc, backY = y - s * 22 * sc;
@@ -11287,7 +11588,8 @@ export function createPbMoveScripts(api) {
           if (h.age >= 0.06) {
             const ck = Math.min(1, (h.age - 0.06) / 0.74);
             const grow = ck < 0.18 ? ck / 0.18 : ck < 0.72 ? 1 : 1 - (ck - 0.72) / 0.28;
-            waterCrown(g, hx, groundY + 4, 128 * (0.84 + 0.2 * ck), 84 * grow, 9, Math.min(1, grow * 1.45));
+            if (!g.part?.("estuary", "break-foam", ck, hx, groundY + 4 - 36 * grow, {scaleX: 3.25, scaleY: 3 * grow, alpha: Math.min(1, grow * 1.45)}))
+              waterCrown(g, hx, groundY + 4, 128 * (0.84 + 0.2 * ck), 84 * grow, 9, Math.min(1, grow * 1.45));
           }
         });
         waterDrops(x, y, 22, 185, 0.52);
@@ -11310,6 +11612,8 @@ export function createPbMoveScripts(api) {
           const a = pts[i], b = pts[i + 1];
           const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
           const nx = -dy / d, ny = dx / d;
+          if (g.part?.("estuary", "tail-scale", 0, (a.x + b.x) / 2, (a.y + b.y) / 2,
+            {rotation: Math.atan2(dy, dx), scaleX: (d + 7) / 22, scaleY: (a.r + b.r) / 23, alpha})) continue;
           const ra = a.r, rb = b.r;
           g.top.poly([a.x + nx * (ra + 3.5), a.y + ny * (ra + 3.5), b.x + nx * (rb + 3.5), b.y + ny * (rb + 3.5), b.x - nx * (rb + 3.5), b.y - ny * (rb + 3.5), a.x - nx * (ra + 3.5), a.y - ny * (ra + 3.5)])
             .fill({ color: 0x0b3a84, alpha });
@@ -11392,6 +11696,7 @@ export function createPbMoveScripts(api) {
     crabhammer: {
       drawWaterPincer(g, cx, cy, sc = 1, rot = 0, alpha = 1) {
         if (!g || alpha <= 0.02 || sc < 0.1) return;
+        if (g.part?.("estuary", "pincer", 0, cx, cy, {scale: sc, rotation: rot, alpha})) return;
         const c = Math.cos(rot), s = Math.sin(rot);
         const tx = (lx, ly) => [cx + (lx * c - ly * s) * sc, cy + (lx * s + ly * c) * sc];
         const polyRot = (pairs) => pairs.flatMap(([lx, ly]) => tx(lx, ly));
@@ -11502,7 +11807,8 @@ export function createPbMoveScripts(api) {
             const lk = h.age - launchAge;
             if (lk < 0.32) {
               const sf = 1 - lk / 0.32;
-              waterCrown(g, launchPt.x, launchPt.y, 78, 56 * sf, 6, sf);
+              if (!g.part?.("tidal", "crown", 1 - sf, launchPt.x, launchPt.y, {scaleX: 0.9, scaleY: 1.4 * sf, alpha: sf}))
+                waterCrown(g, launchPt.x, launchPt.y, 78, 56 * sf, 6, sf);
             }
             const spinA = dir > 0 ? (-1.8 + (lk / 0.38) * 3.2) : (Math.PI + 1.8 - (lk / 0.38) * 3.2);
             px.slash(g.top, at.x, at.y - 6, 48, spinA, 1.35, 14, 0x0e469a, 0x58c4ff, 0.96);
@@ -11539,7 +11845,8 @@ export function createPbMoveScripts(api) {
           const k = Math.min(1, post / 0.48);
           const grow = k < 0.22 ? k / 0.22 : 1 - (k - 0.22) / 0.78;
           if (post < 0.16) px.burst(g.top, tx, y - 6, 54, 10, 0x3ea8ff, 0xffffff, 1 - post / 0.16, h.seed);
-          waterCrown(g, tx, groundY + 4, 118, 76 * grow, 8, Math.min(1, grow * 1.45));
+          if (!g.part?.("tidal", "crown", t, tx, groundY + 4, {scaleX: 1.35, scaleY: 1.9 * grow, alpha: Math.min(1, grow * 1.45)}))
+            waterCrown(g, tx, groundY + 4, 118, 76 * grow, 8, Math.min(1, grow * 1.45));
         });
         waterDrops(x + dir * 14, y, 20, 185, 0.45);
         // Textured multi-tone pixel mud skid scuff directly underneath the defender (no plain flat oval!).
@@ -11566,7 +11873,8 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           const fy = at.footY ?? (at.y + 22);
           px.ring(g.top, at.x, fy + 2, 32 + 12 * t, 0x1e7ce0, 0xb8f0ff, 0.88, 5);
-          waterOrb(g, at.x + dir * 22, at.y - 10, 10 + 10 * t, 0.96);
+          if (!g.part?.("tidal", "globule", t, at.x + dir * 22, at.y - 10, {scale: (10 + 10 * t) / 14}))
+            waterOrb(g, at.x + dir * 22, at.y - 10, 10 + 10 * t, 0.96);
         });
       },
       release({ follow, angle = 0 }) {
@@ -11600,7 +11908,8 @@ export function createPbMoveScripts(api) {
               g.top.moveTo(core[i - 1][0], core[i - 1][1]).lineTo(core[i][0], core[i][1]).stroke({ color: 0xe6faff, width: 2.5 * pf, alpha: 0.96 * pf });
             }
           }
-          waterOrb(g, hx, hy, 17, 0.98);
+          if (!g.part?.("tidal", "globule", (h.age * 2) % 1, hx, hy, {scale: 1.2}))
+            waterOrb(g, hx, hy, 17, 0.98);
           if (t >= 0.45) {
             for (let i = -1; i <= 1; i++) {
               g.top.moveTo(at.x - dir * 8, at.y + i * 11).lineTo(at.x - dir * 56, at.y - 14 + i * 11)
@@ -11627,7 +11936,8 @@ export function createPbMoveScripts(api) {
             const ck = Math.min(1, (post - 0.08) / 0.62);
             const grow = ck < 0.22 ? ck / 0.22 : ck < 0.68 ? 1 : 1 - (ck - 0.68) / 0.32;
             // Tall arching fountain geysers curving outward from the target!
-            waterCrown(g, tx, fy, 138 * (0.86 + 0.2 * ck), 116 * grow, 7, Math.min(1, grow * 1.45));
+            if (!g.part?.("tidal", "crown", ck, tx, fy, {scaleX: 1.6, scaleY: 2.9 * grow, alpha: Math.min(1, grow * 1.45)}))
+              waterCrown(g, tx, fy, 138 * (0.86 + 0.2 * ck), 116 * grow, 7, Math.min(1, grow * 1.45));
             px.ring(g.top, tx, fy, 34 + 124 * ck, 0x2692ff, 0xffffff, 0.92 * (1 - ck), 6 - 3 * ck);
             px.ring(g.top, tx, fy, 20 + 82 * ck, 0x9ce8ff, 0xffffff, 0.85 * (1 - ck), 3);
           }
@@ -11689,8 +11999,10 @@ export function createPbMoveScripts(api) {
           if (at && arrivedAt === null && h.age < 0.28) {
             headX = at.x; headY = at.y;
             // Bold frothy waterfall prow & rushing sheath hugging the FRONT of the charging caster!
-            px.slash(g.top, headX + dir * 18, headY + 2, 46, dir > 0 ? 0 : Math.PI, 1.35, 16, 0x0e469a, 0xe8faff, 0.94);
-            px.slash(g.top, headX + dir * 20, headY + 2, 36, dir > 0 ? 0 : Math.PI, 1.15, 8, 0x76dcff, 0xffffff, 0.96);
+            if (!g.part?.("estuary", "bow-spray", (h.age * 4) % 1, headX + dir * 10, headY + 2, {scale: 1.2, flip: dir})) {
+              px.slash(g.top, headX + dir * 18, headY + 2, 46, dir > 0 ? 0 : Math.PI, 1.35, 16, 0x0e469a, 0xe8faff, 0.94);
+              px.slash(g.top, headX + dir * 20, headY + 2, 36, dir > 0 ? 0 : Math.PI, 1.15, 8, 0x76dcff, 0xffffff, 0.96);
+            }
           } else if (arrivedAt === null) {
             arrivedAt = h.age;
           }
@@ -11763,6 +12075,7 @@ export function createPbMoveScripts(api) {
             const bx = tx + f * spread * 0.72 + dir * 10;
             const by = groundY - 12 - rise * (1 - Math.abs(f) * 0.45) - (i % 2) * 14 * fade;
             const r = (18 + (1 - Math.abs(f)) * 12) * (0.7 + 0.4 * Math.sin(k * Math.PI));
+            if (g.part?.("estuary", "break-foam", (k + i / 7) % 1, bx, by, {scale: r / 14, alpha: fade})) continue;
             px.puff(g.top, bx, by + 3, r + 3, 0x1254aa, 0.85 * fade);
             px.puff(g.top, bx, by, r, 0x58c4ff, 0.9 * fade);
             px.puff(g.top, bx - 2, by - 4, r * 0.72, 0xffffff, 0.96 * fade);
@@ -11833,26 +12146,28 @@ export function createPbMoveScripts(api) {
           const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
           const pulse = 1 + 0.08 * Math.sin(h.age * 48);
           const hw0 = 15 * taper * pulse, hw1 = 27 * taper * pulse;
-          // Deep-navy cel outline -> vivid azure body -> bright cyan inner band -> pure white core!
-          g.top.poly([mx + nx * (hw0 + 4), my + ny * (hw0 + 4), ex + nx * (hw1 + 4), ey + ny * (hw1 + 4), ex - nx * (hw1 + 4), ey - ny * (hw1 + 4), mx - nx * (hw0 + 4), my - ny * (hw0 + 4)])
-            .fill({ color: 0x0b3a84, alpha: 0.94 * taper });
-          g.top.poly([mx + nx * hw0, my + ny * hw0, ex + nx * hw1, ey + ny * hw1, ex - nx * hw1, ey - ny * hw1, mx - nx * hw0, my - ny * hw0])
-            .fill({ color: 0x2692ff, alpha: 0.96 * taper });
-          g.top.poly([mx + nx * hw0 * 0.64, my + ny * hw0 * 0.64, ex + nx * hw1 * 0.66, ey + ny * hw1 * 0.66, ex - nx * hw1 * 0.66, ey - ny * hw1 * 0.66, mx - nx * hw0 * 0.64, my - ny * hw0 * 0.64])
-            .fill({ color: 0x8ae6ff, alpha: 0.96 * taper });
-          g.top.poly([mx + nx * hw0 * 0.3, my + ny * hw0 * 0.3, ex + nx * hw1 * 0.3, ey + ny * hw1 * 0.3, ex - nx * hw1 * 0.3, ey - ny * hw1 * 0.3, mx - nx * hw0 * 0.3, my - ny * hw0 * 0.3])
-            .fill({ color: 0xffffff, alpha: 0.98 * taper });
-          // Signature diagonal spiral white chevrons/ribs scrolling down the mega cannon shaft!
-          const ribSpacing = 24;
-          const scroll = (h.age * 420) % ribSpacing;
-          for (let d = scroll; d < len - 10; d += ribSpacing) {
-            const frac = d / len;
-            const rw = (hw0 + (hw1 - hw0) * frac) * 0.92;
-            const rx = mx + ux * d, ry = my + uy * d;
-            g.top.moveTo(rx - ux * 6 + nx * rw, ry - uy * 6 + ny * rw)
-              .lineTo(rx + ux * 6, ry + uy * 6)
-              .lineTo(rx - ux * 6 - nx * rw, ry - uy * 6 - ny * rw)
-              .stroke({ color: 0xffffff, width: 3.2 * taper, alpha: 0.92 * taper });
+          if (!g.part?.("estuary", "pressure-stream", (h.age * 4) % 1, mx, my, {rotation: Math.atan2(dy, dx), scaleX: len / 90, scaleY: hw1 / 11, alpha: taper})) {
+            // Deep-navy cel outline -> vivid azure body -> bright cyan inner band -> pure white core!
+            g.top.poly([mx + nx * (hw0 + 4), my + ny * (hw0 + 4), ex + nx * (hw1 + 4), ey + ny * (hw1 + 4), ex - nx * (hw1 + 4), ey - ny * (hw1 + 4), mx - nx * (hw0 + 4), my - ny * (hw0 + 4)])
+              .fill({ color: 0x0b3a84, alpha: 0.94 * taper });
+            g.top.poly([mx + nx * hw0, my + ny * hw0, ex + nx * hw1, ey + ny * hw1, ex - nx * hw1, ey - ny * hw1, mx - nx * hw0, my - ny * hw0])
+              .fill({ color: 0x2692ff, alpha: 0.96 * taper });
+            g.top.poly([mx + nx * hw0 * 0.64, my + ny * hw0 * 0.64, ex + nx * hw1 * 0.66, ey + ny * hw1 * 0.66, ex - nx * hw1 * 0.66, ey - ny * hw1 * 0.66, mx - nx * hw0 * 0.64, my - ny * hw0 * 0.64])
+              .fill({ color: 0x8ae6ff, alpha: 0.96 * taper });
+            g.top.poly([mx + nx * hw0 * 0.3, my + ny * hw0 * 0.3, ex + nx * hw1 * 0.3, ey + ny * hw1 * 0.3, ex - nx * hw1 * 0.3, ey - ny * hw1 * 0.3, mx - nx * hw0 * 0.3, my - ny * hw0 * 0.3])
+              .fill({ color: 0xffffff, alpha: 0.98 * taper });
+            // Signature diagonal spiral white chevrons/ribs scrolling down the mega cannon shaft!
+            const ribSpacing = 24;
+            const scroll = (h.age * 420) % ribSpacing;
+            for (let d = scroll; d < len - 10; d += ribSpacing) {
+              const frac = d / len;
+              const rw = (hw0 + (hw1 - hw0) * frac) * 0.92;
+              const rx = mx + ux * d, ry = my + uy * d;
+              g.top.moveTo(rx - ux * 6 + nx * rw, ry - uy * 6 + ny * rw)
+                .lineTo(rx + ux * 6, ry + uy * 6)
+                .lineTo(rx - ux * 6 - nx * rw, ry - uy * 6 - ny * rw)
+                .stroke({ color: 0xffffff, width: 3.2 * taper, alpha: 0.92 * taper });
+            }
           }
           // Glowing muzzle flare & fierce spiky water-splash impact head at beam tip!
           px.disc(g.top, mx, my, 16 * taper, 0xe8faff, 0.96 * taper);
@@ -11907,7 +12222,9 @@ export function createPbMoveScripts(api) {
           drawWaterJet(g.top, sx, sy, ex, ey, h.age, 6 * (1 - detach * .4),
             21 * pulse * (1 - detach * .25), false, extend < 1);
           if (detach < .05) waterOrb(g, sx, sy, 9 * pulse);
-          px.burst(g.top, ex, ey, 24 * pulse * (1 - detach * .4), 7, 0x39c3de, 0xdcfffa, .9, h.seed + h.age * 8);
+          if (!g.part?.("estuary", "impact-spray", (h.age * 5) % 1, ex, ey,
+            {rotation: Math.atan2(ey - sy, ex - sx) + Math.PI / 2, scale: 1.12, alpha: 1 - detach}))
+            px.burst(g.top, ex, ey, 24 * pulse * (1 - detach * .4), 7, 0x39c3de, 0xdcfffa, .9, h.seed + h.age * 8);
           if (h.age >= 0.92) this._active = false;
         });
         // Scattered wet splash droplets dotting the ground underneath the Hydro Pump jet!
@@ -11946,6 +12263,7 @@ export function createPbMoveScripts(api) {
       drawMudPuddle(g, x, fy, rx, ry, alpha = 1, seed = 1) {
         if (!g || alpha <= 0.02 || rx < 4) return;
         const baseL = g.under ?? g.top;
+        if (g.part?.("estuary", "mud-bed", 0, x, fy, {layer: "under", scaleX: rx / 28, scaleY: ry / 9, flip: Math.cos(seed) < 0 ? -1 : 1, alpha})) return;
         const lobes = [
           [0, 0, 1.0, 1.0],
           [Math.cos(seed * 2.1) * rx * 0.42, Math.sin(seed * 2.1) * ry * 0.36, 0.64, 0.68],
@@ -11961,6 +12279,8 @@ export function createPbMoveScripts(api) {
         const baseL = g.under ?? g.top;
         const backX = x0, frontX = x1;
         const span = Math.max(24, Math.abs(frontX - backX));
+        if (g.part?.("estuary", "silt-wave", (phase * 2) % 1, backX, fy,
+          {scaleX: span / 80, scaleY: crestH / 58, flip: dir, alpha})) return;
         const curlReach = dir * (22 + 16 * Math.min(1, span / 180) + 18 * crashK);
         // Dark cast shadow beneath the surging mud tsunami on g.under!
         baseL.poly([backX, fy + 4, frontX + curlReach, fy + 4, frontX + curlReach * 0.4, fy + 22, backX + dir * 16, fy + 16])
@@ -12174,7 +12494,8 @@ export function createPbMoveScripts(api) {
           const mx = at.x + c * 22, my = at.y - 4 + s * 6;
           waterOrb(g, mx, my, 7 + 6 * t, 0.95);
           // Rising hot white steam wisp above the boiling water orb!
-          px.puff(g.top, mx + Math.sin(t * 9) * 5, my - 10 - t * 14, 7 * t + 3, 0xf2fbff, 0.75 * (1 - t * 0.3));
+          if (!g.part?.("estuary", "steam", t, mx, my - 10, {scale: 0.65 + t * 0.3}))
+            px.puff(g.top, mx + Math.sin(t * 9) * 5, my - 10 - t * 14, 7 * t + 3, 0xf2fbff, 0.75 * (1 - t * 0.3));
         });
       },
       release({ follow, foe = null, angle = 0 }) {
@@ -12219,7 +12540,8 @@ export function createPbMoveScripts(api) {
           if (extend >= 0.95 && h.age < 0.62) {
             for (let k = 0; k < 2; k++) {
               const ph = ((h.age * 3.5 + k * 0.5) % 1);
-              px.puff(g.top, ex + (k === 0 ? -10 : 12), ey - 8 - ph * 34, 9 + 6 * ph, 0xf2fbff, 0.85 * (1 - ph));
+              if (!g.part?.("estuary", "steam", ph, ex + (k === 0 ? -10 : 12), ey - 8 - ph * 25, {alpha: 1 - ph}))
+                px.puff(g.top, ex + (k === 0 ? -10 : 12), ey - 8 - ph * 34, 9 + 6 * ph, 0xf2fbff, 0.85 * (1 - ph));
             }
           }
           if (h.age >= 0.7) this._active = false;
@@ -12236,7 +12558,8 @@ export function createPbMoveScripts(api) {
           px.burst(g.top, tx, y - 4, 34 * (0.85 + 0.3 * t), 8, 0x62d2ff, 0xffffff, 0.92 * fade, h.seed);
           for (let i = 0; i < 3; i++) {
             const ox = (i - 1) * 16;
-            px.puff(g.top, tx + ox, y - 10 - t * (34 + i * 8), 10 + 7 * t, 0xf4fcff, 0.86 * fade);
+            if (!g.part?.("estuary", "steam", (t + i / 5) % 1, tx + ox, y - 10 - t * (34 + i * 8), {scale: 1.2, alpha: fade}))
+              px.puff(g.top, tx + ox, y - 10 - t * (34 + i * 8), 10 + 7 * t, 0xf4fcff, 0.86 * fade);
           }
         });
         if (final) {
@@ -12337,15 +12660,17 @@ export function createPbMoveScripts(api) {
           const len = 58 * (0.75 + 0.3 * Math.min(1, t * 2.5));
           const hw = 22 * (1 - t * 0.25);
           const bx = x - dir * 10, tipX = x + dir * len;
-          g.top.poly([bx, y - hw - 2, tipX + dir * 3, y, bx, y + hw + 2]).fill({ color: 0x0b3a84, alpha: 0.92 * fade });
-          g.top.poly([bx + dir * 2, y - hw, tipX, y, bx + dir * 2, y + hw]).fill({ color: 0x36a6ff, alpha: 0.94 * fade });
-          g.top.poly([bx + dir * 4, y - hw * 0.55, tipX - dir * 4, y, bx + dir * 4, y + hw * 0.55]).fill({ color: 0xb4f2ff, alpha: 0.92 * fade });
-          // Spinning spiral rib bands across the cone!
-          for (let i = 0; i < 3; i++) {
-            const u = ((i / 3) + h.age * 4.5) % 1;
-            const rx = bx + (tipX - bx) * u;
-            const rh = hw * (1 - u);
-            g.top.moveTo(rx, y - rh).lineTo(rx + dir * 6, y + rh).stroke({ color: 0xffffff, width: 2.6, alpha: 0.9 * fade });
+          if (!g.part?.("estuary", "water-drill", (h.age * 6) % 1, bx, y, {flip: dir, scaleX: (len + 10) / 64, scaleY: hw / 17, alpha: fade})) {
+            g.top.poly([bx, y - hw - 2, tipX + dir * 3, y, bx, y + hw + 2]).fill({ color: 0x0b3a84, alpha: 0.92 * fade });
+            g.top.poly([bx + dir * 2, y - hw, tipX, y, bx + dir * 2, y + hw]).fill({ color: 0x36a6ff, alpha: 0.94 * fade });
+            g.top.poly([bx + dir * 4, y - hw * 0.55, tipX - dir * 4, y, bx + dir * 4, y + hw * 0.55]).fill({ color: 0xb4f2ff, alpha: 0.92 * fade });
+            // Spinning spiral rib bands across the cone!
+            for (let i = 0; i < 3; i++) {
+              const u = ((i / 3) + h.age * 4.5) % 1;
+              const rx = bx + (tipX - bx) * u;
+              const rh = hw * (1 - u);
+              g.top.moveTo(rx, y - rh).lineTo(rx + dir * 6, y + rh).stroke({ color: 0xffffff, width: 2.6, alpha: 0.9 * fade });
+            }
           }
           px.ring(g.top, x + dir * 8, groundY + 4, 24 + 54 * t, 0x3ea8ff, 0xffffff, 0.9 * fade, 4);
         });
@@ -12364,8 +12689,21 @@ export function createPbMoveScripts(api) {
       // Faithful broad vertical-backed royal-blue ocean tsunami wall (~174px tall, ref 1110-2013ms):
       // straight vertical speckled back wall -> sweeping forward-leaning diagonal front barrel ->
       // animated jagged boiling pixel seafoam crest + undulating front flow ribbons + trailing back-edge mist + irregular waterline foam!
-      drawSurfWall(g, cx, fy, h, w, dir, alpha = 1, phase = 0, crashK = 0, riderY = null) {
+      drawSurfWall(g, cx, fy, h, w, dir, alpha = 1, phase = 0, crashK = 0, riderY = null, angle = 0) {
         if (!g || alpha <= 0.02 || h < 14) return;
+        const scaleX = w/103 * (1 - .27*Math.abs(Math.sin(angle)));
+        // The shoulder beneath the rider is 47 atlas pixels above the waterline.
+        const rideFoot = riderY === null ? null : Math.min(fy, riderY+22);
+        const height = rideFoot === null ? h/89 : Math.min(h/89,Math.max(.23,(fy-rideFoot)/47));
+        const originX = cx + dir*scaleX*27;
+        const wall = {layer:'under',flip:dir,scaleX,scaleY:height,alpha};
+        const cycle = (phase * 1.45) % 1;
+        if (g.part?.('surf-breaker','wave-face',cycle,originX,fy,wall)) {
+          g.part('surf-breaker','breaking-lip',cycle,originX,fy,{...wall,layer:'top'});
+          if (riderY !== null && crashK < .65)
+            g.part('surf-breaker','rail-foam',cycle,cx,rideFoot,{flip:dir,scale:1.1,alpha});
+          return;
+        }
         const backL = g.under ?? g.top;
         const backX = cx - dir * w * (0.64 - 0.32 * crashK);
         const topY = fy - h;
@@ -12512,8 +12850,10 @@ export function createPbMoveScripts(api) {
         g.top.poly([backX - dir * 6, fy + 4, ...wlTop.map((v, idx) => idx % 2 === 1 ? v + 1.8 : v), frontBotX + dir * 8, fy + 4]).fill({ color: 0xecfcff, alpha: 0.94 * alpha });
       },
       // Frothy curved ocean wash & liquid splash arcs sweeping cleanly forward AFTER the tsunami passes through target!
-      drawSurfWash(g, cx, fy, w, h, dir, alpha = 1, phase = 0) {
+      drawSurfWash(g, cx, fy, w, h, dir, alpha = 1, phase = 0, angle = 0) {
         if (!g || alpha <= 0.02 || h < 4) return;
+        if (g.part?.('surf-breaker','wash',phase*2%1,cx,fy,
+          {layer:'under',scaleX:w/104,scaleY:Math.max(.30,h/28),flip:dir,rotation:Math.sin(angle)*dir*.22,alpha})) return;
         const baseL = g.under ?? g.top;
         baseL.ellipse(cx + dir * w * 0.14, fy + 4, w * 0.66, Math.max(10, h * 0.24)).fill({ color: 0x0a3478, alpha: 0.56 * alpha });
         baseL.ellipse(cx + dir * w * 0.16, fy + 3, w * 0.56, Math.max(8, h * 0.18)).fill({ color: 0x2692ff, alpha: 0.74 * alpha });
@@ -12546,7 +12886,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.08, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fy = (at.footY ?? (at.y + 22)) + 3;
-          this.drawSurfWall(g, at.x, fy, 70 + 104 * t, 112 + 34 * t, dir, 0.96, h.age, 0, at.y);
+          this.drawSurfWall(g, at.x, fy, 70 + 104 * t, 112 + 34 * t, dir, 0.96, h.age, 0, at.y, angle);
         });
       },
       release({ follow, angle = 0 }) {
@@ -12560,17 +12900,17 @@ export function createPbMoveScripts(api) {
           const post = this._crashAt === null ? -1 : (h.age - this._crashAt);
           if (post < 0.16) {
             if (!at && post < 0) { h.age = h.life; return; }
-            this.drawSurfWall(g, lastX - dir * 6, lastFy, 176, 146, dir, 0.98, h.age, 0, lastY);
+            this.drawSurfWall(g, lastX - dir * 6, lastFy, 176, 146, dir, 0.98, h.age, 0, lastY, angle);
           } else {
             const brk = post - 0.16;
             if (brk < 0.24) {
               const ck = brk / 0.24;
-              this.drawSurfWall(g, lastX + dir * (28 * ck), lastFy, 176 * (1 - ck * 0.58), 146 * (1 + ck * 0.24), dir, 0.96 * (1 - ck * 0.9), h.age, ck, lastY);
+              this.drawSurfWall(g, lastX + dir * (28 * ck), lastFy, 176 * (1 - ck * 0.58), 146 * (1 + ck * 0.24), dir, 0.96 * (1 - ck * 0.9), h.age, ck, lastY, angle);
             }
             if (brk < 0.36) {
               const wk = brk / 0.36;
               const env = wk < 0.25 ? wk / 0.25 : 1 - (wk - 0.25) / 0.75;
-              this.drawSurfWash(g, lastX + dir * (24 + 54 * wk), lastFy, 136 + 44 * wk, 56 * env, dir, Math.min(1, env * 1.35), h.age);
+              this.drawSurfWash(g, lastX + dir * (24 + 54 * wk), lastFy, 136 + 44 * wk, 56 * env, dir, Math.min(1, env * 1.35), h.age, angle);
             } else {
               h.age = h.life;
             }
@@ -12618,6 +12958,11 @@ export function createPbMoveScripts(api) {
         const backL = g.under ?? g.top;
         const h = 124 * sc * (1 - 0.56 * crashK);
         const w = 136 * sc * (1 + 0.42 * crashK);
+        const wall = {layer: "under", scaleX: w / 103, scaleY: h / 89, flip: dir, alpha};
+        if (g.part?.("surf-breaker", "wave-face", (phase * 2) % 1, cx, fy, wall)) {
+          g.part("surf-breaker", "breaking-lip", (phase * 2) % 1, cx, fy, {...wall, layer: "top"});
+          return;
+        }
         const tailX = cx - dir * w * 0.78;
         // 10 smooth concave rise points + 8 smooth semicircular curling hook points (zero angular flat top!).
         const spine = [];
@@ -12867,17 +13212,19 @@ export function createPbMoveScripts(api) {
             const ck = Math.min(1, (h.age - 0.26) / 0.28);
             const cf = h.age < 1.12 ? ck : ck * (1 - (h.age - 1.12) / 0.26);
             const cy = sy - 146;
-            const clouds = [
-              [-96, 8, 52, 26], [-44, -4, 64, 32], [18, -8, 70, 34], [78, 2, 58, 28], [126, 10, 46, 22]
-            ];
-            for (const [ox, oy, rx, ry] of clouds) {
-              const sc = 0.55 + 0.45 * ck;
-              g.top.ellipse(sx + ox * sc, cy + oy + 8, rx * sc + 6, ry * sc + 4).fill({ color: 0x1c222e, alpha: 0.72 * cf });
-            }
-            for (const [ox, oy, rx, ry] of clouds) {
-              const sc = 0.55 + 0.45 * ck;
-              g.top.ellipse(sx + ox * sc, cy + oy, rx * sc, ry * sc).fill({ color: 0x2c3444, alpha: 0.94 * cf });
-              g.top.ellipse(sx + ox * sc - 4, cy + oy - 5, rx * sc * 0.72, ry * sc * 0.62).fill({ color: 0x465268, alpha: 0.88 * cf });
+            if (!g.part?.("estuary", "storm-cloud", h.age % 1, sx + 10, cy, {scaleX: 2.1 + 1.8 * ck, scaleY: 2.2, alpha: cf})) {
+              const clouds = [
+                [-96, 8, 52, 26], [-44, -4, 64, 32], [18, -8, 70, 34], [78, 2, 58, 28], [126, 10, 46, 22]
+              ];
+              for (const [ox, oy, rx, ry] of clouds) {
+                const sc = 0.55 + 0.45 * ck;
+                g.top.ellipse(sx + ox * sc, cy + oy + 8, rx * sc + 6, ry * sc + 4).fill({ color: 0x1c222e, alpha: 0.72 * cf });
+              }
+              for (const [ox, oy, rx, ry] of clouds) {
+                const sc = 0.55 + 0.45 * ck;
+                g.top.ellipse(sx + ox * sc, cy + oy, rx * sc, ry * sc).fill({ color: 0x2c3444, alpha: 0.94 * cf });
+                g.top.ellipse(sx + ox * sc - 4, cy + oy - 5, rx * sc * 0.72, ry * sc * 0.62).fill({ color: 0x465268, alpha: 0.88 * cf });
+              }
             }
             // Diagonal blue-grey rain streaks pouring down from the dark storm clouds + ground raindrop splash rings!
             if (h.age >= 0.42) {
@@ -12886,8 +13233,10 @@ export function createPbMoveScripts(api) {
                 const u = (d.phase + h.age * 1.45) % 1;
                 const rx = sx + d.ox - u * 44;
                 const ry = (cy + 14) + u * 210;
-                g.top.moveTo(rx, ry).lineTo(rx - 5, ry + d.len).stroke({ color: 0x76b8ec, width: 2.2, alpha: 0.78 * rf });
-                g.top.moveTo(rx - 1, ry + 2).lineTo(rx - 5, ry + d.len * 0.7).stroke({ color: 0xdcf4ff, width: 1.2, alpha: 0.82 * rf });
+                if (!g.part?.("estuary", "rain", 0, rx - 3, ry + d.len, {scaleY: d.len / 12, alpha: rf})) {
+                  g.top.moveTo(rx, ry).lineTo(rx - 5, ry + d.len).stroke({ color: 0x76b8ec, width: 2.2, alpha: 0.78 * rf });
+                  g.top.moveTo(rx - 1, ry + 2).lineTo(rx - 5, ry + d.len * 0.7).stroke({ color: 0xdcf4ff, width: 1.2, alpha: 0.82 * rf });
+                }
                 if (u > 0.88) {
                   const sk = (u - 0.88) / 0.12;
                   baseL.ellipse(rx - 5, ry + d.len, 5 + 9 * sk, 2 + 3 * sk).stroke({ color: 0x9ce2ff, width: 1.6, alpha: 0.72 * (1 - sk) * rf });
@@ -12946,7 +13295,9 @@ export function createPbMoveScripts(api) {
             if (extend >= 0.95 && detach < 0.9) {
               const sp = 0.88 + 0.16 * Math.sin(h.age * 38);
               waterCrown(g, ex + dir * 4, targetFy, 60 * sp, 39 * sp, 5, 0.92);
-              px.burst(g.top, ex, ey, 23 * sp, 7, 0x36a4ff, 0xffffff, 0.96, h.seed + h.age * 6);
+              if (!g.part?.("estuary", "impact-spray", (h.age * 5) % 1, ex, ey,
+                {rotation: Math.atan2(ey - sy, ex - sx) + Math.PI / 2, scale: 1.12, alpha: 1 - detach}))
+                px.burst(g.top, ex, ey, 23 * sp, 7, 0x36a4ff, 0xffffff, 0.96, h.seed + h.age * 6);
             }
           }
           if (h.age >= 0.8) this._active = false;
@@ -12963,7 +13314,8 @@ export function createPbMoveScripts(api) {
       hit({ x, y, groundY, final = false }) {
         live(0.36, (h, t, dt, g) => {
           const fade = 1 - t;
-          px.burst(g.top, x, y - 4, (final ? 58 : 46) * (0.85 + 0.3 * t), 10, 0x2692ff, 0xffffff, 0.96 * fade, h.seed);
+          if (!g.part?.("estuary", "break-foam", t, x, y - 4, {scale: 1.3 + t, alpha: fade}))
+            px.burst(g.top, x, y - 4, (final ? 58 : 46) * (0.85 + 0.3 * t), 10, 0x2692ff, 0xffffff, 0.96 * fade, h.seed);
         });
         waterDrops(x, y - 4, final ? 28 : 16, 215, 0.48);
       }
@@ -12972,8 +13324,9 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Water Pledge (pb-310)
     waterPledge: {
       // Jagged crystalline-blue water splash crown (ref 2072-2820ms).
-      drawSpikeCrown(g, x, fy, w, h, alpha = 1) {
+      drawSpikeCrown(g, x, fy, w, h, alpha = 1, phase = 0) {
         if (!g || alpha <= 0.02 || h < 6) return;
+        if (g.part?.("tidal", "crown", phase, x, fy, {scaleX: w / 88, scaleY: h / 40, alpha})) return;
         const spikes = [-0.88, -0.58, -0.26, 0.05, 0.36, 0.66, 0.92];
         const heights = [0.62, 0.88, 1.0, 0.82, 0.96, 0.78, 0.58];
         for (let i = 0; i < spikes.length; i++) {
@@ -12995,7 +13348,7 @@ export function createPbMoveScripts(api) {
           } else if (h.age < 0.48) {
             const k = (h.age - 0.16) / 0.32;
             const env = Math.sin(Math.min(1, k * 1.15) * Math.PI);
-            this.drawSpikeCrown(g, sx, sfy, 88 + 24 * k, 74 * env, Math.min(1, env * 1.4));
+            this.drawSpikeCrown(g, sx, sfy, 88 + 24 * k, 74 * env, Math.min(1, env * 1.4), k);
             baseL.ellipse(sx, sfy + 2, 46, 15).fill({ color: 0x1674ea, alpha: 0.72 * env });
           } else {
             const k = (h.age - 0.48) / Math.max(0.01, h.life - 0.48);
@@ -13043,6 +13396,15 @@ export function createPbMoveScripts(api) {
             const shrink = k < 0.72 ? 1 : 1 - (k - 0.72) / 0.28;
             const mainH = 220 * grow * shrink;
             const mainW = (26 + 5 * Math.sin(h.age * 36)) * (0.65 + 0.35 * shrink);
+            if (g.part?.("tidal", "fountain", (h.age * 4) % 1, x, fy,
+              {scaleX: mainW / 13, scaleY: mainH / 98, alpha: shrink})) {
+              for (const side of [-1, 1]) {
+                g.part("tidal", "crown", k, x + side * 32, fy + 2,
+                  {scaleX: 0.66, scaleY: 2.6 * grow * shrink, flip: side, alpha: shrink});
+              }
+              g.part("tidal", "foam-ring", k, x, fy + 2, {layer: "under", scale: (46 + 22 * k) / 30, alpha: shrink});
+              return;
+            }
             // Colossal central tapered pressurized geyser column!
             g.top.poly([x - mainW - 3, fy + 2, x - mainW * 0.76 - 3, fy - mainH, x + mainW * 0.76 + 3, fy - mainH, x + mainW + 3, fy + 2])
               .fill({ color: 0x082a68, alpha: 0.94 * shrink });
@@ -13080,7 +13442,13 @@ export function createPbMoveScripts(api) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         live(Math.max(0.16, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          waterOrb(g, at.x + dir * 20, at.y - 6, 8 + 8 * t, 0.98);
+          if (!g.part?.("tidal", "globule", t, at.x + dir * 20, at.y - 6, {scale: (8 + 8 * t) / 14}))
+            waterOrb(g, at.x + dir * 20, at.y - 6, 8 + 8 * t, 0.98);
+          if (t > 0.28) {
+            const pulse = (t - 0.28) / 0.72;
+            g.part?.("tidal", "pulse-hoop", pulse, at.x + dir * (20 + 7 * pulse), at.y - 6,
+              {scale: 0.45 + 0.4 * pulse, alpha: Math.sin(Math.PI * pulse) * 0.85});
+          }
           // Subtle blue targeting ring on floor under foe (ref 3559-3958ms).
           const tgt = foe?.();
           if (tgt) {
@@ -13113,12 +13481,14 @@ export function createPbMoveScripts(api) {
             if (age > 0.34) continue;
             const rk = age / 0.34, rf = 1 - rk;
             const rx = 9 + 5 * rk, ry = 24 + 14 * rk;
+            if (g.part?.("tidal", "pulse-hoop", rk, rg.x, rg.y, {scaleX: rx / 10, scaleY: ry / 24, alpha: rf})) continue;
             g.top.ellipse(rg.x, rg.y, rx, ry).stroke({ color: 0x0b3a84, width: 6.5, alpha: 0.86 * rf });
             g.top.ellipse(rg.x, rg.y, rx, ry).stroke({ color: 0x2694ff, width: 4.2, alpha: 0.96 * rf });
             g.top.ellipse(rg.x, rg.y, rx, ry).stroke({ color: 0xdcf8ff, width: 1.8, alpha: 0.96 * rf });
           }
           // Glowing cel-shaded water pulse orb!
-          waterOrb(g, bx, by, 14 + 2 * Math.sin(h.age * 36), 0.98);
+          if (!g.part?.("tidal", "globule", (h.age * 2) % 1, bx, by, {scale: (14 + 2 * Math.sin(h.age * 36)) / 14}))
+            waterOrb(g, bx, by, 14 + 2 * Math.sin(h.age * 36), 0.98);
         });
       },
       hit({ x, y, groundY }) {
@@ -13134,6 +13504,13 @@ export function createPbMoveScripts(api) {
           // Concentric widening flat perspective ripple rings on g.under!
           const r1 = 22 + 98 * t;
           const f1 = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
+          if (g.part?.("tidal", "foam-ring", t, x, fy, {layer: "under", scale: r1 / 30, alpha: f1})) {
+            if (h.age >= 0.1) {
+              const second = (h.age - 0.1) / 0.52;
+              g.part("tidal", "foam-ring", second, x, fy, {layer: "under", scale: (16 + 74 * second) / 30, alpha: Math.min(1, (1 - second) / 0.4)});
+            }
+            return;
+          }
           baseL.ellipse(x, fy, r1, r1 * 0.42).stroke({ color: 0x0b3a84, width: 7.5 - 3 * t, alpha: 0.86 * f1 });
           baseL.ellipse(x, fy, r1, r1 * 0.42).stroke({ color: 0x2692ff, width: 5 - 2 * t, alpha: 0.95 * f1 });
           baseL.ellipse(x, fy, r1, r1 * 0.42).stroke({ color: 0xdcf8ff, width: 2.2 - t, alpha: 0.94 * f1 });
@@ -13152,6 +13529,8 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Water Shuriken (pb-312)
     waterShuriken: {
       drawShuriken(g, bx, by, rot, rOut = 22) {
+        const turns = rot / TAU;
+        if (g.part?.("tidal", "water-star", turns - Math.floor(turns), bx, by, {scale: rOut / 22})) return;
         const rIn = rOut * 0.3;
         const starPts = [];
         for (let i = 0; i < 8; i++) {
@@ -13304,6 +13683,7 @@ export function createPbMoveScripts(api) {
           px.ring(g.under ?? g.top, at.x, fy, 20 + 28 * t, 0x2692ff, 0xffffff, 0.88, 4);
           // Rising bubbling spout collar building behind caster's back on g.under right before vertical blast!
           const sh = 18 + 72 * t * t;
+          if (g.part?.("tidal", "fountain", t, at.x, at.y - 6, {layer: "under", scaleX: 0.9, scaleY: sh / 98})) return;
           const backL = g.under ?? g.top;
           backL.poly([at.x - 14, at.y - 6, at.x - 9, at.y - 6 - sh, at.x + 9, at.y - 6 - sh, at.x + 14, at.y - 6]).fill({ color: 0x0a3478, alpha: 0.92 });
           backL.poly([at.x - 11, at.y - 6, at.x - 6.5, at.y - 6 - sh + 2, at.x + 6.5, at.y - 6 - sh + 2, at.x + 11, at.y - 6]).fill({ color: 0x36a4ff, alpha: 0.96 });
@@ -13326,6 +13706,11 @@ export function createPbMoveScripts(api) {
             const dropK = t < 0.68 ? 0 : (t - 0.68) / 0.32;
             const fade = 1 - dropK * 0.6;
             const topY = (at.y - 360) + dropK * 330;
+            if (g.part?.("tidal", "fountain", (h.age * 4) % 1, at.x, at.y - 8,
+              {scaleX: 1 - dropK * 0.45, scaleY: (at.y - 8 - topY) / 98, alpha: fade})) {
+              g.part("tidal", "foam-ring", t, at.x, fy, {layer: "under", scale: (24 + 26 * ((h.age * 3) % 1)) / 30, alpha: fade});
+              return;
+            }
             const segs = 10;
             const leftPts = [], rightPts = [], corePts = [];
             for (let i = 0; i <= segs; i++) {
@@ -13367,7 +13752,7 @@ export function createPbMoveScripts(api) {
             g.top.moveTo(gx, gy - 46).lineTo(gx, gy).stroke({ color: 0x8ce6ff, width: 3.5, alpha: 0.65 });
             (g.under ?? g.top).ellipse(gx, tfy, 9 + 14 * u, 3.5 + 4.5 * u).fill({ color: 0x162436, alpha: 0.38 * u });
             // Large glossy round water globule with subtle top droplet tail!
-            waterOrb(g, gx, gy, gl.r, 0.98);
+            if (!g.part?.("tidal", "globule", u, gx, gy, {scale: gl.r / 14})) waterOrb(g, gx, gy, gl.r, 0.98);
           }
         });
       },
@@ -13381,7 +13766,8 @@ export function createPbMoveScripts(api) {
           px.burst(g.top, x, y - 6, (final ? 72 : 52) * (0.82 + 0.36 * t), 10, 0x36a4ff, 0xffffff, 0.98 * fade, h.seed);
           if (final) {
             const env = Math.sin(Math.min(1, t * 1.35) * Math.PI);
-            waterCrown(g, x, fy, 108, 66 * env, 7, Math.min(1, env * 1.4) * fade);
+            if (!g.part?.("tidal", "crown", t, x, fy, {scaleX: 1.22, scaleY: 1.65 * env, alpha: fade}))
+              waterCrown(g, x, fy, 108, 66 * env, 7, Math.min(1, env * 1.4) * fade);
           }
           px.ring(g.under ?? g.top, x, fy, 20 + (final ? 74 : 52) * t, 0x2692ff, 0xffffff, 0.94 * fade, 5 - 2 * t);
         });
@@ -13448,6 +13834,11 @@ export function createPbMoveScripts(api) {
             const grow = Math.min(1, h.age / 0.14);
             const fade = t < 0.78 ? grow : grow * (1 - (t - 0.78) / 0.22);
             const rx = 56 * (0.65 + 0.35 * grow), ry = 22 * (0.65 + 0.35 * grow);
+            if (g.part?.("tidal", "undertow", (h.age * 1.5) % 1, vx, fy,
+              {layer: "under", scaleX: rx / 54, scaleY: ry / 21, alpha: fade})) {
+              if (h.age >= 1.12) this._vortexActive = false;
+              return;
+            }
             // Outer dark-navy ink rim -> rich swirling ocean azure disc -> deep dark vortex center eye!
             baseL.ellipse(vx, fy, rx + 4, ry + 2.5).fill({ color: 0x072458, alpha: 0.92 * fade });
             baseL.ellipse(vx, fy, rx, ry).fill({ color: 0x1674ea, alpha: 0.94 * fade });
@@ -14690,24 +15081,22 @@ export function createPbMoveScripts(api) {
         const dir = Math.cos(angle) >= 0 ? 1 : -1;
         const tgt = foe?.();
         const tx = tgt ? tgt.x : (at0.x + dir * 300), ty = tgt ? tgt.y : at0.y;
+        const aimedFootY=tgt?.footY??ty+20;
         this._st = { dir, tx, ty };
         live(windup + 0.06, (h, t, dt, g) => {
           const at = follow?.() ?? at0;
-          const tn = foe?.();
-          const ex = tn ? tn.x : tx, efy = tn ? (tn.footY ?? (tn.y + 20)) : (ty + 20);
+          const ex=tx, efy=aimedFootY;
           const baseL = g.under ?? g.top;
           // White hand glint in front of outstretched arm!
           const gx = at.x + dir * 24, gy = at.y - 16;
           px.disc(g.top, gx, gy, 8 + 4 * Math.sin(t * Math.PI), 0xffffff, 0.96);
           px.disc(g.top, gx, gy, 14, 0xf4a8ff, 0.52);
-          // 3 crisp white concentric lock-on rings around foe!
-          if(tn && bindTarget(g,tn,h.age,false))return;
+          // The mark stays on the aimed patch of ground even if the target dodges.
           const sc = 0.75 + 0.25 * Math.min(1, t * 2.2);
           for (let r = 0; r < 3; r++) {
             const rad = (20 + r * 14) * sc;
-            baseL.circle(ex, efy - 12, rad).stroke({ color: 0xffffff, width: 3.2 - r * 0.6, alpha: 0.96 - r * 0.14 });
+            baseL.ellipse(ex, efy, rad,rad*.35).stroke({ color: r===1?0xd999ff:0xfff0e1, width: 2, alpha: 0.76 - r * 0.13 });
           }
-          px.disc(baseL, ex, efy - 12, 22, 0xff8ce8, 0.42);
         });
       },
       release({ follow, foe = null }) {
@@ -14721,7 +15110,7 @@ export function createPbMoveScripts(api) {
           const ex = tn ? tn.x : fx0;
           const ey = tn ? tn.y : (fy0 - 20);
           if(tn && tn.tkHeld && bindTarget(g,tn,h.age,true)){h.bound=true;return;}
-          if(h.bound || !tn)return;
+          if(h.bound || !tn?.tkHeld)return;
           // Phase 1 (0..0.48s): Levitation phase! Real foe sprite rises in airZ wrapped in glowing pink-white psychic orb!
           if (h.age < 0.48) {
             const p = h.age / 0.48;

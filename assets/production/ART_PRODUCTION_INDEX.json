@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 829,
+    "registeredRuntimeBundles": 846,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -8808,6 +8808,178 @@
       "manifestPath": "assets/production/data-arena/pb-pixel-parts/flight.json",
       "rightsStatus": "ORIGINAL_CREATED",
       "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:alloy-mill",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:dragon-sigil",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:estuary",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/estuary.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:fae-prism",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/fae-prism.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:data-arena:pb-glacier-pixel-parts:v1",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/glacier.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "LOCAL_PIXEL_VFX_FIVE_DIRECTION_REVIEW"
+    },
+    {
+      "assetId": "art:arena:pb-parts:granite",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/granite.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:grove",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/grove.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:insect-wing",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:martial",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/martial.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:nocturne",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/nocturne.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:normal-ink",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:data-arena:pb-psion-pixel-parts:v1",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/psion.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "LOCAL_FIVE_DIRECTION_PSYCHIC_VFX_REVIEW"
+    },
+    {
+      "assetId": "art:arena:pb-parts:surf-breaker",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:terrain",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/terrain.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:tidal",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/tidal.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:venom-mire",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/venom-mire.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:wraith",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/wraith.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_REVIEW_CANDIDATE",
       "shippingStatus": "NOT_SHIPPING_READY",
       "humanApproved": false,
       "runtimeEligible": true,
