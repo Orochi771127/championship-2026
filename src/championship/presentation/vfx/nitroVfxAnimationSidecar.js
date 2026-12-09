@@ -88,7 +88,7 @@ export function applyNitroMaterialAnimation(root, sidecar, frame) {
     const material = materials.get(sample.materialName);
     if (!material) throw new Error(`Material-animation target is missing from the model: ${sample.materialName}`);
     material.opacity = sample.polygonAlpha / sample.polygonAlphaDenominator;
-    material.transparent = material.userData?.preserveTextureAlpha === true || sample.polygonAlpha < sample.polygonAlphaDenominator;
+    material.transparent = sample.polygonAlpha < sample.polygonAlphaDenominator;
     const [red, green, blue] = sample.diffuseRgb8;
     material.color?.setRGB?.(red / 255, green / 255, blue / 255);
     material.needsUpdate = true;

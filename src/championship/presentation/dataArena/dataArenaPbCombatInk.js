@@ -142,24 +142,6 @@ export function createNormalEffects(live) {
       scaleX:length/64, scaleY:thickness, rotation:Math.atan2(dy,dx), alpha, tint, layer:'top'
     });
   }
-  function breathGlyph(g,x,y,size,alpha) {
-    const edge=size*.55, tint=0xeac8ff;
-    bandBetween(g,x-edge,y-edge,x+edge,y-edge,tint,.35,alpha);
-    bandBetween(g,x+edge,y-edge,x-edge,y+edge,tint,.35,alpha);
-    bandBetween(g,x-edge,y+edge,x+edge,y+edge,tint,.35,alpha);
-  }
-  function triad(g,x,y,angle,radius,t) {
-    const colors=[0xff9055,0x92dcff,0xffde66];
-    const points=colors.map((color,i)=>{
-      const a=angle+i*tau/3;
-      return {x:x+radius*Math.cos(a),y:y+radius*Math.sin(a),color};
-    });
-    for (let i=0;i<3;i++) {
-      const p=points[i], next=points[(i+1)%3];
-      bandBetween(g,p.x,p.y,next.x,next.y,p.color,.34,.92);
-    }
-    for (const p of points) put(g,'star',t,p.x,p.y,.86,angle,1,'top',p.color);
-  }
   function aura(icon,accent,size,tint,formation) {
     return {
       cast:charge(icon,size,tint),
@@ -552,75 +534,9 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-244': {
-      cast(args) {
-        attach(args.windup+.11,args,(g,phase,x,y,angle,age)=>{
-          const t=clamp(age/Math.max(.01,args.windup));
-          const radius=57*(1-t)+8;
-          for (let i=0;i<6;i++) {
-            const a=tau*(i/6+.8*t);
-            put(g,'star',t,x+radius*Math.cos(a),y+radius*Math.sin(a),.42+.32*t,a,t);
-          }
-          if (t>.58) {
-            const glow=(t-.58)/.42;
-            put(g,'burst',.08,x,y,.4+1.55*glow,0,glow);
-            put(g,'hit',.22,x,y,1+2*glow,0,glow);
-          }
-        });
-      },
-      burst({x,y,radius}) {
-        live(1.28,(slot,t,dt,g)=>{
-          const fade=1-t*t;
-          const spread=clamp(slot.age/.19);
-          put(g,'hit',.24,x,y-20,4+5*spread,0,clamp(1-slot.age/.28));
-          put(g,'burst',t,x,y-20,3+radius/29*spread,0,fade);
-          for (let i=0;i<8;i++) {
-            const a=tau*i/8, reach=radius*(.16+.43*spread);
-            put(g,'burst',t,x+Math.cos(a)*reach,y-18+Math.sin(a)*reach,
-              2.2+2.5*spread,a,fade,'top',0xffde94);
-          }
-          for (let i=0;i<16;i++) {
-            const a=tau*i/16, reach=radius*(.75+.17*(i%2)+.15*t);
-            const px=x+Math.cos(a)*reach, py=y-18+Math.sin(a)*reach;
-            put(g,'burst',t,px,py,1.45+.55*t,a,fade,'top',0xffc56d);
-            if (t<.24) put(g,'hit',.24,px,py,1.5,a,1-t/.24);
-          }
-        });
-      }
-    },
-    'pb-250': {
-      cast:charge('shell',1.25,gold),
-      bloom({x,y}) {
-        live(2.2,(slot,t,dt,g)=>{
-          const u=clamp(slot.age/.55), fade=clamp((1-t)*5);
-          if (slot.age<.20) put(g,'shell',u,x,y-25,1.6+.4*u,0,1-slot.age/.20);
-          if (u<1) put(g,'rim',u,x,y,.65+1.8*u,0,1-u,'under');
-          for (let i=0;i<9;i++) {
-            const a=tau*i/9, r=(33+(i%3)*12)*u;
-            const h=(1-u)*24+Math.sin(Math.PI*u)*(27+7*(i%2));
-            put(g,'chip',u*.65,x+r*Math.cos(a),y+r*.55*Math.sin(a)-h,.94-.25*u,a+2*u,fade,u<1?'top':'under');
-          }
-        });
-      }
-    },
-    'pb-254': {
-      cast:charge('note',.7,rose),
-      bloom({caster,foe}) {
-        const start=caster?.(), target=foe?.();
-        if (!start || !target) return;
-        const dx=target.x-start.x, dy=target.y-start.y, angle=Math.atan2(dy,dx);
-        live(1.75,(slot,t,dt,g)=>{
-          for (let i=0;i<6;i++) {
-            const u=(slot.age-i*.15)/.94;
-            if (u<0 || u>1) continue;
-            const side=(i%2?1:-1)*Math.sin(Math.PI*u)*(17+3*i);
-            const x=start.x+dx*(.06+.89*u)-Math.sin(angle)*side;
-            const y=start.y+dy*(.06+.89*u)+Math.cos(angle)*side-12*Math.sin(Math.PI*u);
-            put(g,'note',u,x,y,.74+.24*Math.sin(Math.PI*u),.16*Math.sin(tau*u),clamp((1-u)*7),'top',i%2?0xaedbff:rose);
-          }
-        });
-      }
-    },
+    'pb-244':detonate('chip',1.48,rose),
+    'pb-250':aura('shell','chip',1.17,gold,'split'),
+    'pb-254':aura('note','sound',1.02,rose,'rise'),
     'pb-255':{
       ...melee('spiral-shell','sonic-impact',1.43,white,'heavy'),
       cast(args) {
@@ -647,34 +563,11 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-258': {
-      cast: charge('bubble',.8,lilac),
-      bloom({x,y}) {
-        live(1.55,(slot,t,dt,g)=>{
-          const beat=slot.age/.55, phase=beat%1, fade=clamp((1-t)*5);
-          put(g,'rim',phase,x,y,.56+.80*phase,0,(1-phase)*fade,'under',rose);
-          for (let i=0;i<3;i++)
-            put(g,'bubble',phase,x+(i-1)*(12+8*phase),y-14-28*phase,.48,0,(1-phase)*fade,'top',lilac);
-        });
-      }
-    },
-    'pb-259': {
-      ...melee('jab','dust',1.34,gold,'heavy'),
-      hit(args) {
-        contact(args,'dust',1.34,gold,true);
-        const y=args.groundY??args.y;
-        live(.58,(slot,t,dt,g)=>{
-          put(g,'rim',t,args.x,y,.64+2*t,0,1-t,'under',gold);
-          for(let i=0;i<7;i++) {
-            const a=tau*i/7, r=14+62*t;
-            put(g,'dust',t,args.x+r*Math.cos(a),y+.5*r*Math.sin(a),.81,a,1-t,'under');
-          }
-        });
-      }
-    },
+    'pb-258':aura('bubble','note',1.02,lilac,'rise'),
+    'pb-259':melee('jab','dust',1.34,gold,'heavy'),
     'pb-260':melee('claw','claw',1.27,rose,'cut'),
     'pb-262':field('bubble','note',lilac),
-    'pb-267':missile('arc','sonic-pressure-wave','arc',1.92,white),
+    'pb-267':missile('sonic-pressure-wave','pulse','sound',.88,blue),
     'pb-272':{
       cast(args) {
         attach(args.windup,args,(g,t,x,y,a)=>{
@@ -738,134 +631,69 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-280': {
-      cast:charge('bubble',.6,lilac),
-      bloom({caster,foe}) {
-        const a=caster?.(), b=foe?.();
-        if (!a) return;
-        const angle=b?Math.atan2(b.y-a.y,b.x-a.x):0;
-        const x=a.x+56*Math.cos(angle), y=(a.footY??a.y+22)+56*Math.sin(angle);
-        // This is the cast's visual decoy; Relay does not spawn a shield entity.
-        live(3.65,(slot,t,dt,g)=>{
-          const rise=clamp(slot.age/.21), fade=clamp((1-t)*8);
-          put(g,'egg-shadow',.4,x,y,.94,0,.7*fade,'under');
-          put(g,'decoy',.22,x,y-22*rise,1.28,0,fade,'top',rise<.45?0x715642:0xb7ffa0);
-        });
-      }
-    },
-    'pb-284': {
-      cast:charge('sound',.8,mint),
-      bloom({caster,foe}) {
-        const a=caster?.(), b=foe?.();
-        if (!a || !b) return;
-        const angle=Math.atan2(b.y-a.y,b.x-a.x);
-        live(1.74,(slot,t,dt,g)=>{
-          for(let i=0;i<7;i++) {
-            const u=(slot.age-i*.115)/.92;
-            if (u<0 || u>1) continue;
-            const along=.08+1.05*u;
-            put(g,'sound',u,a.x+(b.x-a.x)*along,a.y+(b.y-a.y)*along,
-              .74+2.45*u,angle,clamp((1-u)*8),'top',0xc0fff3);
-          }
-        });
-      }
-    },
-    'pb-286': {
-      ...missile('star','speed-wake','star',1.12,gold,false),
-      projectile(args) {
-        attach(args.life,args,(g,t,x,y,a,age)=>{
-          for(let i=2;i>=0;i--) {
-            const gap=i*Math.min(27,age*340), u=(age*5+.13*i)%1;
-            put(g,'star',u,x-gap*Math.cos(a),y-gap*Math.sin(a),1.18-i*.18,age*4,.98-i*.23,'top',gold);
-          }
-        });
-      }
-    },
-    'pb-287': {
-      cast(args) {
-        attach(args.windup,args,(g,t,x,y)=>{
-          const lift=clamp((t-.58)/.42), r=53-37*lift;
-          for(let i=0;i<8;i++){
-            const a=tau*(i/8+t);
-            put(g,'horn',t,x+r*Math.cos(a),y+20+r*.36*Math.sin(a)-66*lift,
-              1.32,a*(1-lift)-Math.PI/2*lift,1,'top',0xcdedff);
-          }
-        });
-      },
+    'pb-280':{
+      cast:charge('bubble',.86,lilac),
       bloom({x,y}) {
-        live(.63,(slot,t,dt,g)=>{
-          put(g,'rim',t,x,y,1+1.5*t,0,1-t,'under');
-          g.part('normal-ink','band',.45,x,y-89,{scaleX:2.6,scaleY:1.2,rotation:-Math.PI/2,alpha:1-t,tint:0xd4f2ff});
-          put(g,'star',t,x,y-63,1.6,0,1-t);
+        live(.85,(slot,t,dt,g)=>{
+          const u=clamp((t-.14)/.56), dx=29*u;
+          put(g,'egg-shadow',t,x+dx,y+1,.88,0,.60*(1-t*t),'under');
+          put(g,'decoy',(slot.age*3)%1,x+dx,y-20*Math.sin(Math.PI*u),.64+.23*clamp(t*5),
+            -.16*Math.sin(Math.PI*u),clamp((1-t)*4));
+          if (t<.35) put(g,'dust',t/.35,x,y,.72,0,1-t/.35,'under');
+        });
+      }
+    },
+    'pb-284':aura('sound','pulse',1.12,blue,'orbit'),
+    'pb-286':missile('star','speed-wake','star',.84,gold,false),
+    'pb-287':{
+      cast:charge('arc',1.10,white),
+      bloom({x,y}) {
+        live(.83,(slot,t,dt,g)=>{
+          const lift=clamp((t-.24)/.50), radius=32-19*lift;
+          for(let i=0;i<7;i++) {
+            const a=i*tau/7+2.6*t;
+            put(g,'horn',t,x+radius*Math.cos(a),y-5-58*lift+radius*.37*Math.sin(a),
+              .72,-Math.PI/2+.56*Math.cos(a),clamp((1-t)*4),'top',0xc8ecff);
+          }
+          if(lift>.7)put(g,'star',t,x,y-62,.92,0,clamp((1-t)*3));
         });
       }
     },
     'pb-289':melee('gust','speed-tap',.88,white,'thrust'),
     'pb-291':melee('speed-wake','sonic-impact',1.30,gold,'heavy'),
     'pb-293':cannon('gear',rose),
-    'pb-304': {
-      cast(args) {
-        attach(args.windup,args,(g,t,x,y,a)=>{
-          triad(g,x+Math.cos(a)*24,y+Math.sin(a)*24-5,a+t*2.4,8+t*25,t);
-        });
-      },
+    'pb-304':{
+      ...missile('star','pulse','burst',1.12,rose),
       projectile(args) {
-        attach(args.life,args,(g,t,x,y,a,age)=>triad(g,x,y,a+2.4+age*7,34+18*clamp(age*5),t));
-      },
-      hit(args) {
-        live(.52,(slot,t,dt,g)=>{
-          for(let i=0;i<3;i++) {
-            const a=tau*i/3+args.angle, reach=8+33*t;
-            put(g,'hit',t,args.x+reach*Math.cos(a),args.y+reach*Math.sin(a),
-              1.85-.55*t,a,1-t*t,'top',[0xff9055,0x92dcff,0xffde66][i]);
-          }
-        });
-      }
-    },
-    'pb-320': {
-      cast(args) {
-        attach(args.windup,args,(g,t,x,y)=>{
-          const lift=clamp(t/.24)*(1-clamp((t-.66)/.34));
-          put(g,'star',.23,x,y-9-91*lift,1.34,0,1,'top',gold);
-          if(t>.66)g.part('normal-ink','band',.3,x,y-51,{scaleX:1.35,scaleY:.65,rotation:-Math.PI/2,alpha:.82,tint:gold});
-        });
-      },
-      bloom({x,y}) {
-        live(.54,(slot,t,dt,g)=>{
-          put(g,'hit',t,x,y-26,2.1-.4*t,0,1-t,'top',gold);
-          put(g,'rim',t,x,y,1+1.5*t,0,1-t,'under',gold);
-        });
-      }
-    },
-    'pb-323': {
-      cast(args) {
-        attach(args.windup,args,(g,t,x,y,a)=>{
-          const mouth=16+9*t;
-          put(g,'bubble',t,x+Math.cos(a)*mouth,y+Math.sin(a)*mouth-5,.35+.5*t,0,t,'top',lilac);
-        });
-      },
-      projectile(args) {
+        // Three lobes share one simulated projectile, including on a miss.
         attach(args.life,args,(g,t,x,y,a,age)=>{
-          const grow=clamp(age*4), dx=Math.cos(a), dy=Math.sin(a);
-          for(let i=0;i<3;i++) {
-            const gap=i*Math.min(39,age*380);
-            put(g,'sound',grow,x-dx*gap,y-dy*gap,1.14+1.85*grow-i*.28,a,.96-i*.12,'top',lilac);
+          const dx=Math.cos(a),dy=Math.sin(a),phase=age*5%1;
+          put(g,'pulse',phase,x-dx*19,y-dy*19,.84,a,.92);
+          for (let i=0;i<3;i++) {
+            const orbit=i*tau/3+age*6;
+            const along=8*Math.sin(orbit), across=13*Math.cos(orbit);
+            put(g,['star','gear','bubble'][i],phase,x+dx*along-dy*across,
+              y+dy*along+dx*across,.62,a,1,'top',[rose,blue,gold][i]);
           }
-          breathGlyph(g,x-dx*18,y-dy*18-12,6+4*grow,.91);
         });
-      },
-      hit({x,y,angle=0}) {
-        live(.88,(slot,t,dt,g)=>{
-          const travel=clamp(slot.age/.34);
-          for(let i=0;i<3;i++) {
-            const gap=i*34*(1-travel);
-            const opacity=clamp(1-(slot.age-i*.09)/.32);
-            if(opacity>0) put(g,'sound',.42,x-Math.cos(angle)*gap,y-Math.sin(angle)*gap,
-              2.45-i*.32,angle,opacity,'top',lilac);
+      }
+    },
+    'pb-320':{
+      cast:charge('star',1.04,gold),
+      bloom({x,y}) {
+        live(.78,(slot,t,dt,g)=>{
+          const height=t<.57 ? 26+42*Math.sin(Math.min(1,t/.39)*Math.PI/2) : 68-47*clamp((t-.57)/.28);
+          put(g,'star',(slot.age*2)%1,x,y-height,1.07+.25*Math.sin(Math.PI*t),0,clamp((1-t)*4));
+          for(const side of [-1,1]) {
+            put(g,'pulse',t,x+side*(12+8*t),y-29,.56,Math.PI/2,1-t*t,'top',gold);
           }
-          // The glyph rises out of the last breath on impact. It has no status duration.
-          breathGlyph(g,x+9+13*t,y-14-38*t,12-4*t,clamp((1-t)*3));
         });
+      }
+    },
+    'pb-323':{
+      ...missile('bubble','gust','bubble',1.01,lilac,false),
+      hit(args) {
+        live(.31,(slot,t,dt,g)=>put(g,'bubble',t,args.x,args.y-9*t,1.04-.48*t,0,1-t*t));
       }
     }
   };

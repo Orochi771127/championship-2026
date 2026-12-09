@@ -13,7 +13,7 @@ const medals=new Map(source.medals.map(m=>[m.titleId,m]));for(const medal of cor
 write('src/data/championship/public-ui-selection.v1.json',{schemaVersion:1,
  medals:[...medals.values()].map(m=>pick(m,[...renderFields,'titleId','artIdentity','artName','detailSrc','detailSha256','detailBytes','detailRasterSize'])),
  database:source.database.filter(row=>row.bindingEvidence!=='UNKNOWN_REQUIRES_TRACE').map(row=>pick(row,[...renderFields,'cell','destination'])),
- items:read('assets/production/items-pixel-original-20261210/manifest.json').items.map(row=>pick(row,[...renderFields,'assetId','frame','shopRecordIndex','itemIndex','productItemId','category','subcategory'])),
+ items:source.items.map(row=>pick(row,[...renderFields,'assetId','frame','shopRecordIndex','itemIndex','productItemId','category','subcategory'])),
  toolbar:toolbar.assets.map(row=>{const value=pick(row,[...renderFields,'role','assetId','frameCount']),mapped=clean.get(value.src);return mapped?{...value,src:mapped.path,sha256:mapped.sha256,bytes:mapped.bytes}:value;})});
 const policy=read('src/data/championship/public-playtest.r1.json');
 write('src/data/championship/public-playtest-runtime.v1.json',{schemaVersion:1,id:policy.id,status:policy.status,origin:policy.origin,basePath:policy.basePath,

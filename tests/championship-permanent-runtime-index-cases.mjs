@@ -80,7 +80,7 @@ test('raising feedback retains the same 48 selected reaction/treatment/star cell
 test('Hunt lazily loads only carried kinds and uses the same approved care-meat pose/scale without fetching its production manifest',async()=>{
  const data=byRole.get('hunt-feedback').value,calls=[],all=data.banks.flatMap(bank=>bank.cells),PIXI=pixi(new Map(all.map(row=>[row.src,row])));
  const art=await loadRegisteredHuntFeedbackArt({PIXI,baseUrl,fetchImpl:transport(calls),kinds:['MEAT']});
- const frame=art.getFrame({kind:'MEAT',itemIndex:0,tier:3});assert.equal(frame.src,'assets/production/items-pixel-original-20261210/care19/meat-0.png');assert.equal(frame.displayScale,.5);
+ const frame=art.getFrame({kind:'MEAT',itemIndex:0,tier:3});assert.equal(frame.src,'assets/production/original-ui-intake-20261007/items/care19/meat-0.png');assert.equal(frame.displayScale,.5);
  assert.equal(PIXI.loads.length,data.banks.filter(bank=>bank.kind==='MEAT').flatMap(bank=>bank.cells).length);assert.equal(calls.length,1);
  await art.dispose();
 });

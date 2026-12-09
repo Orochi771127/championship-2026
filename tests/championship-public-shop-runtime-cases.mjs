@@ -18,11 +18,11 @@ function fixture(t){
   const write=(file,data)=>{fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});fs.writeFileSync(path.join(dir,file),data);};
   return {dir,write};
 }
-test('four original fallback icons keep the same rest poses without the source toolbar manifest or authority import',()=>{
-  const expected=['feed','protein','woundMedicine','medicine'].map(name=>`assets/production/toolbar-original-20261209/${name}-rest.png`);
+test('four licensed fallback icons keep the same rest poses without the source toolbar manifest or authority import',()=>{
+  const expected=['feed','protein','woundMedicine','medicine'].map(name=>`assets/production/toolbar/licensed-runtime-v1/${name}-rest.png`);
   assert.deepEqual([0,1,2,3].map(id=>shopGoodsPresentation(id)?.src),expected);
   for(const name of ['feed','protein','woundMedicine','medicine']){
-    const selected=publicRuntimeAsset(`art:toolbar:original:${name}-rest`);
+    const selected=publicRuntimeAsset(`art:toolbar:licensed:${name}-rest`);
     assert.equal(hash(fs.readFileSync(path.join(root,selected.src))),selected.sha256);
   }
   const code=fs.readFileSync(path.join(root,'src/championship/presentation/shopGoodsUiArt.js'),'utf8');

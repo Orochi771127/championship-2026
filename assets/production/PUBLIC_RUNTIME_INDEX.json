@@ -14,12 +14,12 @@
     {
       "id": "art:public:battle-effects:v1",
       "src": "assets/production/public-runtime/battle-effects.render.v1.json",
-      "sha256": "424ff9c2733feea86bc9bbc5296409fb4a01182bba52883a1eebb8f4f26bca54"
+      "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6"
     },
     {
       "id": "art:public:hunt-feedback:v1",
       "src": "assets/production/public-runtime/hunt-feedback.render.v1.json",
-      "sha256": "d16303f7e93550a0e028d5bca99d75b7260f89e60af4f8d4bb8b2a3c0ccf3f2f"
+      "sha256": "b8bd1f823511a21f26953343a79647e982d59f0eb85793ca98ac7ac69e539e72"
     },
     {
       "id": "art:public:map:cage-ui:v1",
@@ -199,7 +199,7 @@
     {
       "id": "art:public:metadata:vfx-runtime:v1",
       "src": "assets/production/public-runtime/metadata/vfx-runtime.v1.json",
-      "sha256": "a401ef7a9c437f8be26673d0cdde0f09d543df6c7283a0e60b5bb097da796aef"
+      "sha256": "57f61635532c290384120762f506b14b2a8040533e8bedb64d67f2a578d472d8"
     },
     {
       "id": "art:public:metadata:vfx-visibility:v1",
@@ -209,7 +209,7 @@
     {
       "id": "art:public:raising-feedback:v1",
       "src": "assets/production/public-runtime/raising-feedback.render.v1.json",
-      "sha256": "2670d9180fae335a9fe6750af1ea4d88317b66df13a7fe4d94cc141b8b3a03de"
+      "sha256": "0117557917ec500cc9a8c7f8c5167b5c79cc25059dec8df07cba7d8e4891a23a"
     },
     {
       "id": "art:public:shared-vfx:v1",
@@ -217,30 +217,30 @@
       "sha256": "6fb4c5c36e3c59a478e11376b062a78cf35884b4017287882c702ef494dd84fa"
     },
     {
-      "id": "art:toolbar:original:feed-rest",
-      "src": "assets/production/toolbar-original-20261209/feed-rest.png",
-      "sha256": "6cf6152b6006b38c63c4faaa1cca1eb01a45fc31382708d4d242723ae10a62ae",
+      "id": "art:toolbar:licensed:feed-rest",
+      "src": "assets/production/toolbar/licensed-runtime-v1/feed-rest.png",
+      "sha256": "86811d0ff41964fffe7c843b76fe44d8a6f8f33786710a6f95f0f115b5bb9fb5",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:original:medicine-rest",
-      "src": "assets/production/toolbar-original-20261209/medicine-rest.png",
-      "sha256": "231784038c53e4405c74c114b67a63034168981b529af64fd5b82eb661c283da",
+      "id": "art:toolbar:licensed:medicine-rest",
+      "src": "assets/production/toolbar/licensed-runtime-v1/medicine-rest.png",
+      "sha256": "61da78324ee0ab1345e4ddcc8975b113380efdde0eab6093031972dce64cf63b",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:original:protein-rest",
-      "src": "assets/production/toolbar-original-20261209/protein-rest.png",
-      "sha256": "3eccc6a9eb2293f5e21de9238ac0b8512c557bbb03cbeeec0f5f080e4d5d605c",
+      "id": "art:toolbar:licensed:protein-rest",
+      "src": "assets/production/toolbar/licensed-runtime-v1/protein-rest.png",
+      "sha256": "6815ea424b466b3ab812041a3241046ef47b8ba194a5d629a1decd9096c5e8d4",
       "width": 64,
       "height": 64
     },
     {
-      "id": "art:toolbar:original:woundMedicine-rest",
-      "src": "assets/production/toolbar-original-20261209/woundMedicine-rest.png",
-      "sha256": "df62c6cee6bbb850724071e5829328e04721a6960a2b0b301a366e1c8657e366",
+      "id": "art:toolbar:licensed:woundMedicine-rest",
+      "src": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png",
+      "sha256": "6925fd121cd7cf5e9185de5e93cf8256e39038a1b9208715db3e0850728ea570",
       "width": 64,
       "height": 64
     },
