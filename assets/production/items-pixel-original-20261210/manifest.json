@@ -1,0 +1,3529 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:original:items-pixel:20261210",
+  "manifestPath": "assets/production/items-pixel-original-20261210/manifest.json",
+  "rightsStatus": "ORIGINAL_CREATED",
+  "productionStatus": "ORIGINAL_PIXEL_RUNTIME",
+  "shippingStatus": "SHIPPING_READY",
+  "runtimeEligible": true,
+  "publicReleasePermitted": true,
+  "shippingReady": true,
+  "generator": "scripts/vfx/draw_inventory_pixels.py",
+  "scale": 4,
+  "items": [
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-0.png",
+      "sha256": "fce7d120ddaf0e3f64eea8ece62e5bcaebf6555bc2a87958c9610e29f1a25f43",
+      "bytes": 604,
+      "rasterSize": [
+        128,
+        96
+      ],
+      "nativeSize": [
+        32,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/meat-0",
+      "frame": {
+        "role": "meat",
+        "pose": 0,
+        "sequenceId": 0,
+        "rawDurationTicks": 2,
+        "sourceCellId": 0,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 0,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-1.png",
+      "sha256": "5a4786b9e343005b6e3f640d5da41461a1a62db8092ffa523ed5b40cc1e3cf8f",
+      "bytes": 565,
+      "rasterSize": [
+        128,
+        96
+      ],
+      "nativeSize": [
+        32,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/meat-1",
+      "frame": {
+        "role": "meat",
+        "pose": 1,
+        "sequenceId": 1,
+        "rawDurationTicks": 2,
+        "sourceCellId": 1,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 1,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-2.png",
+      "sha256": "b9c88676812142b7d219b431adcee7a0f3ed1199520944925d70f9b7cc78a21e",
+      "bytes": 533,
+      "rasterSize": [
+        128,
+        96
+      ],
+      "nativeSize": [
+        32,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/meat-2",
+      "frame": {
+        "role": "meat",
+        "pose": 2,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "sourceCellId": 2,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 2,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-3.png",
+      "sha256": "6fe36d4e65bbeabaac464cd162cd18d07e0b6bcb0b0031e1506a22408e503211",
+      "bytes": 488,
+      "rasterSize": [
+        128,
+        96
+      ],
+      "nativeSize": [
+        32,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/meat-3",
+      "frame": {
+        "role": "meat",
+        "pose": 3,
+        "sequenceId": 3,
+        "rawDurationTicks": 2,
+        "sourceCellId": 3,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 3,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-rot-0.png",
+      "sha256": "61ee06b53feb68823264fbe820128f1dbeee0035e65c3d14b9d8b60cb13d27ea",
+      "bytes": 675,
+      "rasterSize": [
+        128,
+        128
+      ],
+      "nativeSize": [
+        32,
+        32
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/meat-rot-0",
+      "frame": {
+        "role": "meat-rot",
+        "pose": 0,
+        "sequenceId": 4,
+        "rawDurationTicks": 18,
+        "sourceCellId": 4,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 4,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 5,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-rot-1.png",
+      "sha256": "cb83aaf124578f47e102a297ec91dce752e4a72971ae35afe9e28f53aaf8fc3f",
+      "bytes": 694,
+      "rasterSize": [
+        128,
+        128
+      ],
+      "nativeSize": [
+        32,
+        32
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/meat-rot-1",
+      "frame": {
+        "role": "meat-rot",
+        "pose": 1,
+        "sequenceId": 4,
+        "rawDurationTicks": 18,
+        "sourceCellId": 5,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 4,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 5,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-0.png",
+      "sha256": "c1bce7df064712a7abf6b3a938eeb222263ad25c468bcb9b353cb6bd0932e868",
+      "bytes": 497,
+      "rasterSize": [
+        96,
+        96
+      ],
+      "nativeSize": [
+        24,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/protein-0",
+      "frame": {
+        "role": "protein",
+        "pose": 0,
+        "sequenceId": 5,
+        "rawDurationTicks": 2,
+        "sourceCellId": 6,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 6,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-1.png",
+      "sha256": "9c9a5fbb935d8b2a5f39fa7fe53070c9cfb132e65445b29e93f733d28997a680",
+      "bytes": 479,
+      "rasterSize": [
+        96,
+        96
+      ],
+      "nativeSize": [
+        24,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/protein-1",
+      "frame": {
+        "role": "protein",
+        "pose": 1,
+        "sequenceId": 6,
+        "rawDurationTicks": 2,
+        "sourceCellId": 7,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 7,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-2.png",
+      "sha256": "120de057ee94745af7f44218ea3678a22bdb9103cf17a4fc03817948a874ab19",
+      "bytes": 326,
+      "rasterSize": [
+        96,
+        64
+      ],
+      "nativeSize": [
+        24,
+        16
+      ],
+      "origin": [
+        15,
+        11
+      ],
+      "density": 4,
+      "assetId": "care19/protein-2",
+      "frame": {
+        "role": "protein",
+        "pose": 2,
+        "sequenceId": 7,
+        "rawDurationTicks": 2,
+        "sourceCellId": 8,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 8,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-3.png",
+      "sha256": "f50e04144bacb1beac75d1f278707139bed84496aac6ae489cebca97e59949cc",
+      "bytes": 290,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        15,
+        11
+      ],
+      "density": 4,
+      "assetId": "care19/protein-3",
+      "frame": {
+        "role": "protein",
+        "pose": 3,
+        "sequenceId": 8,
+        "rawDurationTicks": 2,
+        "sourceCellId": 9,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 9,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "remaining_quantity_state"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-rot-0.png",
+      "sha256": "abf17a9306de58453e8a63dd70d8c39ae130ecfb715b91b15ba6fa32bc8d4d2f",
+      "bytes": 661,
+      "rasterSize": [
+        96,
+        128
+      ],
+      "nativeSize": [
+        24,
+        32
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/protein-rot-0",
+      "frame": {
+        "role": "protein-rot",
+        "pose": 0,
+        "sequenceId": 9,
+        "rawDurationTicks": 18,
+        "sourceCellId": 10,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 10,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 11,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-rot-1.png",
+      "sha256": "c3de938587398b162272ea73a0b058162e7d30a73455bdba0d695cbe7141e5fb",
+      "bytes": 664,
+      "rasterSize": [
+        128,
+        96
+      ],
+      "nativeSize": [
+        32,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/protein-rot-1",
+      "frame": {
+        "role": "protein-rot",
+        "pose": 1,
+        "sequenceId": 9,
+        "rawDurationTicks": 18,
+        "sourceCellId": 11,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 10,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 11,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/broom-0.png",
+      "sha256": "9d9c2873fe7a84147c4e179a8b1050f108822952def93c88845bd39498e65eb9",
+      "bytes": 648,
+      "rasterSize": [
+        128,
+        128
+      ],
+      "nativeSize": [
+        32,
+        32
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/broom-0",
+      "frame": {
+        "role": "broom",
+        "pose": 0,
+        "sequenceId": 11,
+        "rawDurationTicks": 18,
+        "sourceCellId": 14,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 14,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 15,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/broom-1.png",
+      "sha256": "08952c8432b4a056c40253ef4fe61e163d42316630a24372eefe189c8418f37b",
+      "bytes": 444,
+      "rasterSize": [
+        96,
+        128
+      ],
+      "nativeSize": [
+        24,
+        32
+      ],
+      "origin": [
+        15,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/broom-1",
+      "frame": {
+        "role": "broom",
+        "pose": 1,
+        "sequenceId": 11,
+        "rawDurationTicks": 18,
+        "sourceCellId": 15,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 14,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 15,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/waste-0.png",
+      "sha256": "8a4a74a397713d1ecb7fc749cc76a44388acc90cd9f9b67fffe52c7830bb1b8e",
+      "bytes": 477,
+      "rasterSize": [
+        96,
+        128
+      ],
+      "nativeSize": [
+        24,
+        32
+      ],
+      "origin": [
+        7,
+        27
+      ],
+      "density": 4,
+      "assetId": "care19/waste-0",
+      "frame": {
+        "role": "waste",
+        "pose": 0,
+        "sequenceId": 10,
+        "rawDurationTicks": 18,
+        "sourceCellId": 12,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 12,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 13,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/waste-1.png",
+      "sha256": "f9dc8cdb4ce9c701ee1b00d21622154b6d0b786881e07abbabe75c7a505ee2a7",
+      "bytes": 444,
+      "rasterSize": [
+        96,
+        96
+      ],
+      "nativeSize": [
+        24,
+        24
+      ],
+      "origin": [
+        15,
+        19
+      ],
+      "density": 4,
+      "assetId": "care19/waste-1",
+      "frame": {
+        "role": "waste",
+        "pose": 1,
+        "sequenceId": 10,
+        "rawDurationTicks": 18,
+        "sourceCellId": 13,
+        "frameCount": 2,
+        "sequenceFrames": [
+          {
+            "frameIndex": 0,
+            "cellId": 12,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          },
+          {
+            "frameIndex": 1,
+            "cellId": 13,
+            "rawDurationTicks": 18,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "two_pose_animation"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/feed-rest.png",
+      "sha256": "d6d0771504d67bab70f925904b043c5e0a92fd28cde920f52a14435e05fc8d4f",
+      "bytes": 355,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        8,
+        8
+      ],
+      "density": 4,
+      "assetId": "care19/feed-rest",
+      "frame": {
+        "role": "feed-rest",
+        "pose": 0,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "sourceCellId": 26,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "sequenceId": 2,
+            "loopStartFrame": 0,
+            "rawWordA": 65536,
+            "rawWordB": 1,
+            "frameIndex": 2,
+            "cellId": 26,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "static_toolbar_rest"
+      },
+      "shopRecordIndex": 0,
+      "itemIndex": 0,
+      "productItemId": null,
+      "category": "TRAINING_GOODS",
+      "subcategory": "TRAINING_GOODS"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-rest.png",
+      "sha256": "94babb1e702d6195cd0d1829c395625e9a2aa8b6b7142604c5e8feacf6e0e55d",
+      "bytes": 356,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        8,
+        8
+      ],
+      "density": 4,
+      "assetId": "care19/protein-rest",
+      "frame": {
+        "role": "protein-rest",
+        "pose": 0,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "sourceCellId": 27,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "sequenceId": 2,
+            "loopStartFrame": 0,
+            "rawWordA": 65536,
+            "rawWordB": 1,
+            "frameIndex": 3,
+            "cellId": 27,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "static_toolbar_rest"
+      },
+      "shopRecordIndex": 1,
+      "itemIndex": 1,
+      "productItemId": null,
+      "category": "TRAINING_GOODS",
+      "subcategory": "TRAINING_GOODS"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/clean-rest.png",
+      "sha256": "0bb43ebc7e6d3439ebc78404018e954a40e6f40ecfbe6e09d4944d78a202c5ba",
+      "bytes": 373,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        8,
+        8
+      ],
+      "density": 4,
+      "assetId": "care19/clean-rest",
+      "frame": {
+        "role": "clean-rest",
+        "pose": 0,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "sourceCellId": 28,
+        "frameCount": 1,
+        "sequenceFrames": [
+          {
+            "sequenceId": 2,
+            "loopStartFrame": 0,
+            "rawWordA": 65536,
+            "rawWordB": 1,
+            "frameIndex": 4,
+            "cellId": 28,
+            "rawDurationTicks": 2,
+            "rawMarker": 48879
+          }
+        ],
+        "meaning": "static_toolbar_rest"
+      },
+      "shopRecordIndex": null,
+      "itemIndex": null,
+      "productItemId": null,
+      "category": null,
+      "subcategory": null
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/shop2/woundMedicine-rest.png",
+      "sha256": "4ddbdb82548f57da0ceb308b82e421156b2b59f746c2182b95b4435d1209d91f",
+      "bytes": 253,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        8,
+        8
+      ],
+      "density": 4,
+      "assetId": "shop2/woundMedicine-rest",
+      "frame": {
+        "kind": "static_shop_toolbar_rest",
+        "frameCount": 1,
+        "pose": 0,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "timingStatus": "source sequence metadata; do not create a looping rest icon"
+      },
+      "shopRecordIndex": 2,
+      "itemIndex": 3,
+      "productItemId": null,
+      "category": "TRAINING_GOODS",
+      "subcategory": "TRAINING_GOODS"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/shop2/medicine-rest.png",
+      "sha256": "d45334b7543d99625f620f163d5eb956a92079c21c125bca03cbec57db84f93c",
+      "bytes": 330,
+      "rasterSize": [
+        64,
+        64
+      ],
+      "nativeSize": [
+        16,
+        16
+      ],
+      "origin": [
+        8,
+        8
+      ],
+      "density": 4,
+      "assetId": "shop2/medicine-rest",
+      "frame": {
+        "kind": "static_shop_toolbar_rest",
+        "frameCount": 1,
+        "pose": 0,
+        "sequenceId": 2,
+        "rawDurationTicks": 2,
+        "timingStatus": "source sequence metadata; do not create a looping rest icon"
+      },
+      "shopRecordIndex": 3,
+      "itemIndex": 2,
+      "productItemId": null,
+      "category": "TRAINING_GOODS",
+      "subcategory": "TRAINING_GOODS"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--000.png",
+      "sha256": "05e0822fe2566cb79b86ade291e6981bb0114361e950fac17353629651443a95",
+      "bytes": 587,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--000",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 53,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-generation",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--001.png",
+      "sha256": "de630b1070c39f30d05fa85e35e2a746f8355dd6a1510c47738692ce5b694ac8",
+      "bytes": 623,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--001",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 54,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-family",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--002.png",
+      "sha256": "4207c055fd4d9c11258f34cb6c4285e88b8d7664de8cf07b4d8fb618eaefc6b8",
+      "bytes": 641,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--002",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 55,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-alignment",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--003.png",
+      "sha256": "3553dc167ffbece384f6a90bddf12ca7ed18ae3eacbebdf3366a16a05d57ddf0",
+      "bytes": 645,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--003",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 56,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-hp",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--004.png",
+      "sha256": "d0d36dd8f5bd2df5cc636c3526ae041d3231ddd5ab5614cad9bd5c06d553d2e9",
+      "bytes": 604,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--004",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 57,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-personality",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--005.png",
+      "sha256": "b200618137650fe9c34c98fe0c8cd3155ff4594075f69a3df4ca6d56c0079e03",
+      "bytes": 618,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--005",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 58,
+      "itemIndex": 5,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-capacity",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--006.png",
+      "sha256": "0f5a49150743c71a9bc3278e5d95f544dc084b0c82b587a36f893a596b552c75",
+      "bytes": 645,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--006",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 59,
+      "itemIndex": 6,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-06",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--007.png",
+      "sha256": "afe2e1e488c937e0663487950c3b311b5eddb5740888d18e2a0f7666046c0ab3",
+      "bytes": 640,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--007",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 60,
+      "itemIndex": 7,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-07",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--008.png",
+      "sha256": "3f98a783dfad707bfc3901f03ec03c81ce367f541ab1203738fac30bca309837",
+      "bytes": 630,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--008",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 61,
+      "itemIndex": 8,
+      "productItemId": "championship:2026:hunt-plugin:analyzer-full",
+      "category": "PLUGINS",
+      "subcategory": "ANALYZER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--009.png",
+      "sha256": "ba78ce0058f701f75973bf04435b6ca8aa34d42381b027deab58fc7f5d207b1d",
+      "bytes": 619,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--009",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 62,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-plugin:checker-shot",
+      "category": "PLUGINS",
+      "subcategory": "CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--010.png",
+      "sha256": "92e3970f085095ff535bc7aed5f23d4389188062bcad7352b446869885017ff6",
+      "bytes": 601,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--010",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 63,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-plugin:checker-wire",
+      "category": "PLUGINS",
+      "subcategory": "CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--011.png",
+      "sha256": "f52960cf7e2a1436ede56832a544a1454747606685daa58e5aa7a69d3c93df89",
+      "bytes": 573,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--011",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 64,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-plugin:checker-entrap",
+      "category": "PLUGINS",
+      "subcategory": "CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--012.png",
+      "sha256": "a66ea8d924e21c9f7565f29e8f5b6ba426e939c126125535048489d8fda4b743",
+      "bytes": 621,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--012",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 65,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-plugin:checker-damage-trap",
+      "category": "PLUGINS",
+      "subcategory": "CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--013.png",
+      "sha256": "ff65837267cb78bac3492c3dc1d94f75b88248b3088c5cb20b3b6a890ebba0d5",
+      "bytes": 577,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--013",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 66,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-plugin:checker-all",
+      "category": "PLUGINS",
+      "subcategory": "CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--014.png",
+      "sha256": "526fd1bc8686c3ed17de9d382f820a601a9bf63fd4f2d1dda66ebe034519a548",
+      "bytes": 646,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--014",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 67,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-plugin:radar-generation",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--015.png",
+      "sha256": "bb0f003523b4dd6eb6c9252eacced967afd4573f9397c12a76f06982bc519c70",
+      "bytes": 656,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--015",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 68,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-01",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--016.png",
+      "sha256": "754c827313f5d661e248b32ca2577bac3ab6593bf4e6f55c823114310b1162ba",
+      "bytes": 635,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--016",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 69,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-02",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--017.png",
+      "sha256": "b16808e7cccda22e98fc74ed65fadaedff7891661803f198c7dcbdc356a9f481",
+      "bytes": 664,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--017",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 70,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-03",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--018.png",
+      "sha256": "b961e6182083c54697fd1db3fcab77c3444d26d16750df46bbf94c3af9f0558d",
+      "bytes": 638,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--018",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 71,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-plugin:radar-alignment",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--019.png",
+      "sha256": "31ad2a41096f352421df902cd4e566bcd15a58ccadc4b2b04dc15b20d49ac810",
+      "bytes": 639,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--019",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 72,
+      "itemIndex": 5,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-05",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--020.png",
+      "sha256": "dcea0dac8305d6aba2f9cb75bc49ae3df663f25485a2df6075bc9c67b5743edc",
+      "bytes": 650,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--020",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 73,
+      "itemIndex": 6,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-06",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--021.png",
+      "sha256": "bdebf8db99a9ef632086f0033f8c75fdfd7a81d3e836d1e16f6f5f3230b5ab14",
+      "bytes": 655,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--021",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 74,
+      "itemIndex": 7,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-07",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--022.png",
+      "sha256": "0c3fedb5fcb0a31aa66f366a258ffd347316ad430552b04b3a42dd337e6b52e4",
+      "bytes": 618,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--022",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 75,
+      "itemIndex": 8,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-08",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--023.png",
+      "sha256": "cd183b95e931a09c2314d19360fba06af1a8b4aa4fc0d4839c894e4134f2d870",
+      "bytes": 633,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--023",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 76,
+      "itemIndex": 9,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-09",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--024.png",
+      "sha256": "d581719c97ac88d37bf3de25773d561a04724a9f12c28e54c9795ed9953c2aea",
+      "bytes": 644,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--024",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 77,
+      "itemIndex": 10,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-10",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--025.png",
+      "sha256": "913f0bd71c77fd54d64693af3737851f22517f65b78d28d8ad51cce47cd878d2",
+      "bytes": 653,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--025",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 78,
+      "itemIndex": 11,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-11",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--026.png",
+      "sha256": "96f1af09bf9f65b1850dfff47934e6c274dc65e45471f070468c546b9bafe0cc",
+      "bytes": 629,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--026",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 79,
+      "itemIndex": 12,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-12",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--027.png",
+      "sha256": "1198bcdd74ab94db931c945500033e2aa0f5d44f780c9799838bf00bd7c4a1ea",
+      "bytes": 652,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--027",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 80,
+      "itemIndex": 13,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-13",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--028.png",
+      "sha256": "6c1aa963cb0b7d9f318194b6e28f7eb6198e13ecb7542ba29b822bb4c5aa8bc1",
+      "bytes": 628,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--028",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 81,
+      "itemIndex": 14,
+      "productItemId": "championship:2026:hunt-plugin:radar-search-14",
+      "category": "PLUGINS",
+      "subcategory": "RADAR_SEARCH"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/plugin30/ui--setting_obj_plug_main_lt--029.png",
+      "sha256": "ee77c9978caa329a1050c0e078f7cb0e5ae3dc984d6e4a4cc417e5332d3bf534",
+      "bytes": 610,
+      "rasterSize": [
+        256,
+        64
+      ],
+      "nativeSize": [
+        64,
+        16
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "density": 4,
+      "assetId": "plugin30/ui--setting_obj_plug_main_lt--029",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 82,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-plugin:memory-checker",
+      "category": "PLUGINS",
+      "subcategory": "MEMORY_CHECKER"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--000.png",
+      "sha256": "c2bdec17a53dc13ebf1422a71fec6d4949715cdd83be5820fb4effe4cf4ad966",
+      "bytes": 893,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--000",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 4,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:rope-i",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--001.png",
+      "sha256": "377e99090626c22b8df0be149e339a5198b80ddf6eb32e38a87a4ab06087a6f4",
+      "bytes": 895,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--001",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 5,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:rope-ii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--002.png",
+      "sha256": "67298d7652867761e7dfa3aa2f58130b4ef97589ce26c2695355d81984ba5258",
+      "bytes": 897,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--002",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 6,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-item:rope-iii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--003.png",
+      "sha256": "2cb0c5fe4485f3d5f69c2aa2ece3ffcf5dc5edf3e1dafe0c92004b6020ff5cf7",
+      "bytes": 891,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--003",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 7,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-item:rope-03",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--004.png",
+      "sha256": "7a9331a0b460b9207af03cbb1f808bb9cc072d985e8160373a68f3232acc5e69",
+      "bytes": 895,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--004",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 8,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-item:rope-04",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--005.png",
+      "sha256": "6862a40f717a2f4d2a1da398d1eaa3c40b296bd39e6544e42df30ebbc0ea52fe",
+      "bytes": 890,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--005",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 9,
+      "itemIndex": 5,
+      "productItemId": "championship:2026:hunt-item:rope-05",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--006.png",
+      "sha256": "631466e6172c4a9b426b79e5d8d15c6dd7c7ec69d248e77d112eed4690b00bb0",
+      "bytes": 1017,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--006",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 10,
+      "itemIndex": 6,
+      "productItemId": "championship:2026:hunt-item:rope-06",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--007.png",
+      "sha256": "67e5569c8b1b733ef40ea7a8914c90f5f49084b92f466cbc184e295bc4b7b318",
+      "bytes": 1022,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--007",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 11,
+      "itemIndex": 7,
+      "productItemId": "championship:2026:hunt-item:rope-07",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--008.png",
+      "sha256": "6dfc3ccc39985241f51fa3b84faa2e21e1406b6f9a2e658c7e688108ef73ae9d",
+      "bytes": 1020,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--008",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 12,
+      "itemIndex": 8,
+      "productItemId": "championship:2026:hunt-item:rope-08",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--009.png",
+      "sha256": "dbfc994f14c7cff616a817cfd5a018a281f33a2110425f68e82feb60f2c374cb",
+      "bytes": 1015,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--009",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 13,
+      "itemIndex": 9,
+      "productItemId": "championship:2026:hunt-item:rope-09",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--010.png",
+      "sha256": "520f89277fde34eeb7312d410b6d98ac0325946950541b09eb2d1959ee7503fe",
+      "bytes": 1016,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--010",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 14,
+      "itemIndex": 10,
+      "productItemId": "championship:2026:hunt-item:rope-10",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--011.png",
+      "sha256": "a285b45a358703c9b20e84bfbeb2f2ef44dbbd92079d9326bdcb8564778c68ab",
+      "bytes": 1013,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--011",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 15,
+      "itemIndex": 11,
+      "productItemId": "championship:2026:hunt-item:rope-11",
+      "category": "HUNT_ITEMS",
+      "subcategory": "ROPE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--012.png",
+      "sha256": "73b4da273362157ba2ca1caf42b8d9b9dcf7fa0d843eeb0fd6c9a2455de76d8e",
+      "bytes": 607,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--012",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 16,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:shot-i",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--013.png",
+      "sha256": "cfc473b524a87aac8b9cc6cfdbbadae4dfde9a3c4ff8e7846643253edda5e235",
+      "bytes": 718,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--013",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 17,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:shot-ii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--014.png",
+      "sha256": "a9b1dcb29c01bef025b5165a1cf86213aea98c12e94e8f72cf658b958f2375b9",
+      "bytes": 521,
+      "rasterSize": [
+        96,
+        192
+      ],
+      "nativeSize": [
+        24,
+        48
+      ],
+      "origin": [
+        12,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--014",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 18,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-item:shot-iii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--015.png",
+      "sha256": "68fa32481796ff3ab3f187e8cc745a8484fc8a3e7e086dcaa2bd44a34d7aa1a2",
+      "bytes": 706,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--015",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 19,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-item:shot-03",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--016.png",
+      "sha256": "77e87d11262516cfbf7ed3b6e3b6ffa5cd15e6948d37c0d86f0d1817f1a1e20a",
+      "bytes": 635,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--016",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 20,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-item:shot-04",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--017.png",
+      "sha256": "928e4e0f5c0557b738b64c57199c07e920045ac70b04106443aadb1ed273b1ad",
+      "bytes": 746,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--017",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 21,
+      "itemIndex": 5,
+      "productItemId": "championship:2026:hunt-item:shot-05",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--018.png",
+      "sha256": "cacdb9c21dd40d963dbcd7e9ac50ff39b116c4eddc22f32d4ca7f1dd021d3db3",
+      "bytes": 630,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--018",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 22,
+      "itemIndex": 6,
+      "productItemId": "championship:2026:hunt-item:shot-06",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--019.png",
+      "sha256": "884967c336b72105d666f8b7527853846429c851ecad30fe91aa15dbefe095f3",
+      "bytes": 730,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--019",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 23,
+      "itemIndex": 7,
+      "productItemId": "championship:2026:hunt-item:shot-07",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--020.png",
+      "sha256": "f00e3eaad6685c9f544a4197ba2f67395fa7d1171f19d4d21280eaedf5cc51db",
+      "bytes": 638,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--020",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 24,
+      "itemIndex": 8,
+      "productItemId": "championship:2026:hunt-item:shot-08",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--021.png",
+      "sha256": "1c0ff211d974e5a494efae2962c84fda4e122e16c863618d3d055c3b72ff1f7f",
+      "bytes": 756,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--021",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 25,
+      "itemIndex": 9,
+      "productItemId": "championship:2026:hunt-item:shot-09",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--022.png",
+      "sha256": "2bcc7bf46834299281b7d31b686b09c15e0271b044c4f6b43bc352ffea84d6b1",
+      "bytes": 642,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--022",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 26,
+      "itemIndex": 10,
+      "productItemId": "championship:2026:hunt-item:shot-10",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--023.png",
+      "sha256": "dd3168084d831e5721a153f11045d5d2588b348d858a5d98c343463c793fe2a4",
+      "bytes": 733,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--023",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 27,
+      "itemIndex": 11,
+      "productItemId": "championship:2026:hunt-item:shot-11",
+      "category": "HUNT_ITEMS",
+      "subcategory": "SHOT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--024.png",
+      "sha256": "b8b66c505daddc76751884efc41155857830196ff5aaede5329fef04311e4050",
+      "bytes": 680,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--024",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 28,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:wire-i",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--025.png",
+      "sha256": "63b9cd8ca8217b651c8f6036f71330386136ebd047bb1cea241e5910a26fc7c8",
+      "bytes": 695,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--025",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 29,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:wire-ii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--026.png",
+      "sha256": "fd16783e8fa526b6d059ba14269570a019cc895404b9b23498af95db408b8760",
+      "bytes": 707,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--026",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 30,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-item:wire-iii",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--027.png",
+      "sha256": "7a71b31f8b7b320f8cbd8f1b690f934ed5c4d2101a94a3462c4e885ac82e70da",
+      "bytes": 705,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--027",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 31,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-item:wire-03",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--028.png",
+      "sha256": "f0bbc81b52f8305f080a7939dff6d830f9e7390b4b03fbf7a6116676ca2786f6",
+      "bytes": 700,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--028",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 32,
+      "itemIndex": 4,
+      "productItemId": "championship:2026:hunt-item:wire-04",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--029.png",
+      "sha256": "bae02e5bb415c58c54b47a47e7bd7d6e0dffd0102a72fd46f8d6a4d926ee39e5",
+      "bytes": 703,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--029",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 33,
+      "itemIndex": 5,
+      "productItemId": "championship:2026:hunt-item:wire-05",
+      "category": "HUNT_ITEMS",
+      "subcategory": "WIRE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--030.png",
+      "sha256": "3c132b1e6f6c3065e994761431109e6e1fa7696e688fe130a899e542ddb484f4",
+      "bytes": 646,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--030",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 34,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:meat-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEAT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--031.png",
+      "sha256": "f386f3f250ba2c1743297e6b3a1ea6c3d2f97e07b4eb1e7da14014a57ffe2438",
+      "bytes": 675,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--031",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 35,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:meat-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEAT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--032.png",
+      "sha256": "96a67932510bd92aed00d36ca887426336bce307eb3e69a378129030d646ee1f",
+      "bytes": 745,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--032",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 36,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-item:meat-02",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEAT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--033.png",
+      "sha256": "83d4f37f18cf4a837b80eecb63192f2e7a087febe06ff9a1f01da09e70dc494a",
+      "bytes": 745,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--033",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 37,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-item:meat-03",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEAT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--034.png",
+      "sha256": "f669b6ecdbec5c3cab80c0bdaeea37babbeb8653095d209176a272ffe1dcd03f",
+      "bytes": 597,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--034",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 38,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:decoy-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "DECOY"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--035.png",
+      "sha256": "85b1baeddbd5c90c24646b13292b5f5e7925059cee09f3a83974e0924be85e91",
+      "bytes": 527,
+      "rasterSize": [
+        160,
+        128
+      ],
+      "nativeSize": [
+        40,
+        32
+      ],
+      "origin": [
+        20,
+        8
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--035",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 39,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:decoy-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "DECOY"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--036.png",
+      "sha256": "625677f283d53c01774b6fb304f062362135fe6583a6cbc66d7d1fe7a5aba255",
+      "bytes": 619,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--036",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 40,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:light-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "LIGHT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--037.png",
+      "sha256": "a9a39771772be65035baa85b6e0fab2532f2af5e85665da2f41eccb4a903f658",
+      "bytes": 627,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--037",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 41,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:light-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "LIGHT"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--038.png",
+      "sha256": "203b7a25c98166df32a6621f6c68ee24e326435d5bf035bcaaf9e17f0e0632a6",
+      "bytes": 628,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--038",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 42,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:bomb-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "BOMB"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--039.png",
+      "sha256": "676cba1c0207235b5beddd1f3b2b695a04f699effbbd269f83f99aef686f07e2",
+      "bytes": 616,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--039",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 43,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:bomb-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "BOMB"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--040.png",
+      "sha256": "4e040022fbdf94a9b907707ec73cd669da0f1ec443e97f6fd82bae97d09e7102",
+      "bytes": 615,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--040",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 44,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-item:bomb-02",
+      "category": "HUNT_ITEMS",
+      "subcategory": "BOMB"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--041.png",
+      "sha256": "41430877d01b6b4b4aa9502d81ff9d8496b5d5a586b179851e50ca1f674996fe",
+      "bytes": 641,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--041",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 45,
+      "itemIndex": 3,
+      "productItemId": "championship:2026:hunt-item:bomb-03",
+      "category": "HUNT_ITEMS",
+      "subcategory": "BOMB"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--042.png",
+      "sha256": "62459eb705813e331f764c6eaf79dba8530b791eb6ab31accf3bdedf0fc9d496",
+      "bytes": 435,
+      "rasterSize": [
+        160,
+        160
+      ],
+      "nativeSize": [
+        40,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--042",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 46,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:mine-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MINE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--043.png",
+      "sha256": "ed67f309bb3d85b39320d97f8a4bed67a1960001f0956f457c6645fe12f8ee62",
+      "bytes": 596,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--043",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 47,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:mine-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MINE"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--044.png",
+      "sha256": "0e00241aa70cf41d6a1dc873a4c8bad941f6ae528ca0718a34c6985def5e896e",
+      "bytes": 828,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--044",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 48,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-item:capture-trap-00",
+      "category": "HUNT_ITEMS",
+      "subcategory": "CAPTURE_TRAP"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--045.png",
+      "sha256": "3a4bfb175bdac491e344bb2052bb8c7684dea7f42df6828f9f231b455f6bc774",
+      "bytes": 1102,
+      "rasterSize": [
+        160,
+        192
+      ],
+      "nativeSize": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        24
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--045",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 49,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-item:capture-trap-01",
+      "category": "HUNT_ITEMS",
+      "subcategory": "CAPTURE_TRAP"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--046.png",
+      "sha256": "cb582df5f940ed437fe4093be88fd2105af1fd800826858d26b6366ed5108e3d",
+      "bytes": 562,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--046",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 50,
+      "itemIndex": 0,
+      "productItemId": "championship:2026:hunt-memory:card-32",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEMORY_CARD"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--047.png",
+      "sha256": "5a554123655525128fb6c4d81a3ccd6279669775d9a60f507029f93bfbd89db1",
+      "bytes": 571,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--047",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 51,
+      "itemIndex": 1,
+      "productItemId": "championship:2026:hunt-memory:card-64",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEMORY_CARD"
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/hunt49/ui--itemiconL_main--048.png",
+      "sha256": "c4e51cdbe0647b5470097f4be85cb1a759f6efa0050b3eeb0848fb0f844c3275",
+      "bytes": 615,
+      "rasterSize": [
+        128,
+        160
+      ],
+      "nativeSize": [
+        32,
+        40
+      ],
+      "origin": [
+        20,
+        16
+      ],
+      "density": 4,
+      "assetId": "hunt49/ui--itemiconL_main--048",
+      "frame": {
+        "kind": "static_shop_icon",
+        "frameCount": 1,
+        "frameIndex": 0,
+        "rawDurationTicks": null,
+        "timingStatus": "not applicable to static shop binding"
+      },
+      "shopRecordIndex": 52,
+      "itemIndex": 2,
+      "productItemId": "championship:2026:hunt-memory:card-96",
+      "category": "HUNT_ITEMS",
+      "subcategory": "MEMORY_CARD"
+    }
+  ],
+  "cells": [
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-0.png",
+      "sha256": "fce7d120ddaf0e3f64eea8ece62e5bcaebf6555bc2a87958c9610e29f1a25f43",
+      "role": "meat",
+      "pose": 0,
+      "nativeWidth": 32,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-1.png",
+      "sha256": "5a4786b9e343005b6e3f640d5da41461a1a62db8092ffa523ed5b40cc1e3cf8f",
+      "role": "meat",
+      "pose": 1,
+      "nativeWidth": 32,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-2.png",
+      "sha256": "b9c88676812142b7d219b431adcee7a0f3ed1199520944925d70f9b7cc78a21e",
+      "role": "meat",
+      "pose": 2,
+      "nativeWidth": 32,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-3.png",
+      "sha256": "6fe36d4e65bbeabaac464cd162cd18d07e0b6bcb0b0031e1506a22408e503211",
+      "role": "meat",
+      "pose": 3,
+      "nativeWidth": 32,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-rot-0.png",
+      "sha256": "61ee06b53feb68823264fbe820128f1dbeee0035e65c3d14b9d8b60cb13d27ea",
+      "role": "meat-rot",
+      "pose": 0,
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/meat-rot-1.png",
+      "sha256": "cb83aaf124578f47e102a297ec91dce752e4a72971ae35afe9e28f53aaf8fc3f",
+      "role": "meat-rot",
+      "pose": 1,
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-0.png",
+      "sha256": "c1bce7df064712a7abf6b3a938eeb222263ad25c468bcb9b353cb6bd0932e868",
+      "role": "protein",
+      "pose": 0,
+      "nativeWidth": 24,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-1.png",
+      "sha256": "9c9a5fbb935d8b2a5f39fa7fe53070c9cfb132e65445b29e93f733d28997a680",
+      "role": "protein",
+      "pose": 1,
+      "nativeWidth": 24,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-2.png",
+      "sha256": "120de057ee94745af7f44218ea3678a22bdb9103cf17a4fc03817948a874ab19",
+      "role": "protein",
+      "pose": 2,
+      "nativeWidth": 24,
+      "nativeHeight": 16,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 11
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-3.png",
+      "sha256": "f50e04144bacb1beac75d1f278707139bed84496aac6ae489cebca97e59949cc",
+      "role": "protein",
+      "pose": 3,
+      "nativeWidth": 16,
+      "nativeHeight": 16,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 11
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-rot-0.png",
+      "sha256": "abf17a9306de58453e8a63dd70d8c39ae130ecfb715b91b15ba6fa32bc8d4d2f",
+      "role": "protein-rot",
+      "pose": 0,
+      "nativeWidth": 24,
+      "nativeHeight": 32,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/protein-rot-1.png",
+      "sha256": "c3de938587398b162272ea73a0b058162e7d30a73455bdba0d695cbe7141e5fb",
+      "role": "protein-rot",
+      "pose": 1,
+      "nativeWidth": 32,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/broom-0.png",
+      "sha256": "9d9c2873fe7a84147c4e179a8b1050f108822952def93c88845bd39498e65eb9",
+      "role": "broom",
+      "pose": 0,
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/broom-1.png",
+      "sha256": "08952c8432b4a056c40253ef4fe61e163d42316630a24372eefe189c8418f37b",
+      "role": "broom",
+      "pose": 1,
+      "nativeWidth": 24,
+      "nativeHeight": 32,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/waste-0.png",
+      "sha256": "8a4a74a397713d1ecb7fc749cc76a44388acc90cd9f9b67fffe52c7830bb1b8e",
+      "role": "waste",
+      "pose": 0,
+      "nativeWidth": 24,
+      "nativeHeight": 32,
+      "nativeAnchorX": 7,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items-pixel-original-20261210/care19/waste-1.png",
+      "sha256": "f9dc8cdb4ce9c701ee1b00d21622154b6d0b786881e07abbabe75c7a505ee2a7",
+      "role": "waste",
+      "pose": 1,
+      "nativeWidth": 24,
+      "nativeHeight": 24,
+      "nativeAnchorX": 15,
+      "nativeAnchorY": 19
+    }
+  ]
+}

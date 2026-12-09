@@ -37,3 +37,24 @@ test('medals follow the approved original-runtime location while local intake an
  assert.equal(originalDatabaseIcon('DATABASE',local).cell,0);assert.equal(originalDatabaseIcon('MEDALS',local).cell,1);assert.equal(originalDatabaseIcon('HELP',local),null);
  assert.equal(originalMedalArt(61,local),null);
 });
+
+
+test('every pixel inventory replacement preserves shop identity, native dimensions and anchors',()=>{
+ const entries=JSON.parse(readFileSync(new URL('../src/data/championship/public-ui-selection.v1.json',import.meta.url))).items;
+ const source=new Map(manifest.items.map(r=>[r.assetId,r]));
+ const care=JSON.parse(readFileSync(new URL('../assets/production/public-runtime/raising-care.v1.json',import.meta.url))).cells;
+ const hunt=JSON.parse(readFileSync(new URL('../assets/production/public-runtime/hunt-feedback.render.v1.json',import.meta.url))).banks.find(b=>b.kind==='MEAT'&&b.itemIndex===0);
+ assert.equal(entries.length,100);assert.equal(new Set(entries.map(e=>e.src)).size,100);
+ for(const e of entries){
+  const before=source.get(e.assetId);
+  for(const key of ['nativeSize','rasterSize','origin','density','productItemId','itemIndex','shopRecordIndex','subcategory','frame'])assert.deepEqual(e[key],before[key],e.assetId+':'+key);
+  assert.equal(e.src,'assets/production/items-pixel-original-20261210/'+e.assetId+'.png');
+  const data=readFileSync(new URL('../'+e.src,import.meta.url));
+  assert.equal(createHash('sha256').update(data).digest('hex'),e.sha256);assert.equal(data.length,e.bytes);
+  assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],e.nativeSize.map(n=>4*n));
+  if(e.assetId.startsWith('care19/meat-')&&/^care19\/meat-[0-3]$/.test(e.assetId)){
+   const c=care.find(r=>r.src===e.src),h=hunt.cells.find(r=>r.src===e.src);
+   assert.equal(c.sha256,e.sha256);assert.equal(h.sha256,e.sha256);assert.deepEqual(h.origin,e.origin);
+  }
+ }
+});

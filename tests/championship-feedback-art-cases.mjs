@@ -114,7 +114,7 @@ test('shared care19 texture lifecycle across Raising -> Hunt -> Raising -> Hunt 
     unload: async src => { unloaded.push(src); }
   };
   const PIXI = { Assets: mockPixiAssets };
-  const meatSrc = 'assets/production/original-ui-intake-20261007/items/care19/meat-0.png';
+  const meatSrc = 'assets/production/items-pixel-original-20261210/care19/meat-0.png';
 
   // 1. Raising Home opens and loads care19 meat
   const raisingScope1 = createPixiAssetScope(PIXI, 'http://127.0.0.1:8897/championship.html');
@@ -263,7 +263,7 @@ test('public Hunt loader retains carried banks, original meat poses and exact fr
  const loaded=[],unloaded=[];
  const art=await loadPublicHuntFeedback({baseUrl:'https://orochi771127.github.io/championship-2026/',fetchImpl:publicRuntimeFetchFixture({calls}),kinds:['MEAT','SHOT'],PIXI:{Assets:{load:async src=>{loaded.push(src);const c=cells.get(src);return {width:c.rasterWidth??c.width,height:c.rasterHeight??c.height,source:{}};},unload:async src=>unloaded.push(src)}}});
  assert.deepEqual(loaded,descriptor.banks.filter(b=>['MEAT','SHOT'].includes(b.kind)).flatMap(b=>b.cells.map(c=>c.src)));
- for(const tier of [0,1,2,3])assert.equal(art.getFrame({kind:'MEAT',itemIndex:0,tier}).src,`assets/production/original-ui-intake-20261007/items/care19/meat-${3-tier}.png`);
+ for(const tier of [0,1,2,3])assert.equal(art.getFrame({kind:'MEAT',itemIndex:0,tier}).src,`assets/production/items-pixel-original-20261210/care19/meat-${3-tier}.png`);
  assert.equal(art.getFrame({kind:'TOOL_BURST',sourceKind:'MINE',itemIndex:3,sequence:0,remaining:20}),null);
  assert.deepEqual(calls,['assets/production/public-runtime/hunt-feedback.render.v1.json']);
  await art.dispose();await art.dispose();assert.deepEqual(unloaded,loaded);

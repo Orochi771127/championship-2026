@@ -906,8 +906,8 @@
       "cells": [
         {
           "cell": 0,
-          "src": "assets/production/original-ui-intake-20261007/items/care19/meat-0.png",
-          "sha256": "57f4f8cb02bf67d696d573c3bc886e9c3a857e0b2031482119da92186650e418",
+          "src": "assets/production/items-pixel-original-20261210/care19/meat-0.png",
+          "sha256": "fce7d120ddaf0e3f64eea8ece62e5bcaebf6555bc2a87958c9610e29f1a25f43",
           "width": 32,
           "height": 24,
           "origin": [
@@ -921,8 +921,8 @@
         },
         {
           "cell": 1,
-          "src": "assets/production/original-ui-intake-20261007/items/care19/meat-1.png",
-          "sha256": "b0c9e766bfecaa4da9500107b660402f6da031ea45b66898e15cf8f33c603f8a",
+          "src": "assets/production/items-pixel-original-20261210/care19/meat-1.png",
+          "sha256": "5a4786b9e343005b6e3f640d5da41461a1a62db8092ffa523ed5b40cc1e3cf8f",
           "width": 32,
           "height": 24,
           "origin": [
@@ -936,8 +936,8 @@
         },
         {
           "cell": 2,
-          "src": "assets/production/original-ui-intake-20261007/items/care19/meat-2.png",
-          "sha256": "7d920ec5c525821ecfe0a01b9877efeb09ffbad5a143c9bf31f0775ae382fdbf",
+          "src": "assets/production/items-pixel-original-20261210/care19/meat-2.png",
+          "sha256": "b9c88676812142b7d219b431adcee7a0f3ed1199520944925d70f9b7cc78a21e",
           "width": 32,
           "height": 24,
           "origin": [
@@ -951,8 +951,8 @@
         },
         {
           "cell": 3,
-          "src": "assets/production/original-ui-intake-20261007/items/care19/meat-3.png",
-          "sha256": "e1d5184b7d1b874418edde7aa1d3abaf8abdd7f2d0fdeef04ee67df1c59df3da",
+          "src": "assets/production/items-pixel-original-20261210/care19/meat-3.png",
+          "sha256": "6fe36d4e65bbeabaac464cd162cd18d07e0b6bcb0b0031e1506a22408e503211",
           "width": 32,
           "height": 24,
           "origin": [

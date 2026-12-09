@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {validateRaisingFeedbackArt} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
-import {validateHuntFeedbackArt,originalHuntMeatCells} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
+import {validateHuntFeedbackArt} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
 import {validateOriginalSharedVfx} from '../../tools/authoring/legacy-render/originalSharedVfxReview.mjs';
 import {PUBLIC_RENDER_KINDS,publicRenderId,validatePublicRenderDescriptor} from '../../src/championship/presentation/publicRenderDescriptors.js';
@@ -18,6 +18,18 @@ const validators={'raising-feedback':validateRaisingFeedbackArt,'hunt-feedback':
 
 // Projection is field-by-field, never a renamed/cloned authority entry. Source
 // review/provenance/ROM hashes and production flags cannot enter the output.
+function originalCareMeat(source,bank){
+ const root='assets/production/items-pixel-original-20261210/care19/';
+ if(source?.assetId!=='art:original:items-pixel:20261210'||source.shippingReady!==true||source.scale!==4)
+  throw Error('PUBLIC_RENDER_CARE_MEAT_REGISTRATION');
+ return [0,1,2,3].map(pose=>{
+  const matches=source.cells.filter(row=>row.role==='meat'&&row.pose===pose);
+  const frame=bank.cells.find(row=>row.cell===pose),care=matches[0];
+  if(matches.length!==1||!frame||care.src!==root+'meat-'+pose+'.png'||care.nativeWidth!==frame.width||care.nativeHeight!==frame.height||
+   care.nativeAnchorX!==frame.origin[0]||care.nativeAnchorY!==frame.origin[1])throw Error('PUBLIC_RENDER_CARE_MEAT_GEOMETRY');
+  return {...frame,src:care.src,sha256:care.sha256,rasterWidth:frame.width*4,rasterHeight:frame.height*4,displayScale:.5,art:'ORIGINAL_CARE_MEAT'};
+ });
+}
 export function projectPublicRenderSources({root,input,index}){
  const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
  const recipe=read(PUBLIC_RENDER_RECIPE),policy=read('src/data/championship/public-playtest.r1.json');
@@ -72,7 +84,7 @@ export function projectPublicRenderSources({root,input,index}){
    value.cells.forEach(mediaImage);
   }else if(role==='hunt-feedback'){
    value.banks=source.banks.map(bank=>{
-    const originals=bank.kind==='MEAT'&&bank.itemIndex===0?originalHuntMeatCells(sources.get('care-meat'),bank):[];
+    const originals=bank.kind==='MEAT'&&bank.itemIndex===0?originalCareMeat(sources.get('care-meat'),bank):[];
     const selected=originals.length?[...originals,...bank.cells.filter(row=>row.cell>3)]:bank.cells;
     const result={kind:bank.kind,itemIndex:bank.itemIndex,cells:selected.map(cell),sequences:bank.sequences.map(sequence)};
     result.cells.forEach(mediaImage);return result;
