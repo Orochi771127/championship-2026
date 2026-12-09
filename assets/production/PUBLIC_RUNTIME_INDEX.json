@@ -199,7 +199,7 @@
     {
       "id": "art:public:metadata:vfx-runtime:v1",
       "src": "assets/production/public-runtime/metadata/vfx-runtime.v1.json",
-      "sha256": "57f61635532c290384120762f506b14b2a8040533e8bedb64d67f2a578d472d8"
+      "sha256": "a401ef7a9c437f8be26673d0cdde0f09d543df6c7283a0e60b5bb097da796aef"
     },
     {
       "id": "art:public:metadata:vfx-visibility:v1",

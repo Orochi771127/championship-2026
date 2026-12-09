@@ -11903,61 +11903,61 @@
     "assets/production/vfx/auto-moves/98.png",
     "assets/production/vfx/auto-moves/99.json",
     "assets/production/vfx/auto-moves/99.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/atkup/atkup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/atkup/atkup.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/circle_my/circle_my.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/circle_my/circle_my.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/circle/circle.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/circle/circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/critup/critup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/critup/critup.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/defup/defup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/defup/defup.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/earth_hit/earth_hit.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/earth_hit/etc_circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/hit_spark.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/hitspark_big.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/ip_circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/hit_spark.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/hitspark_small.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/ip_circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitup/hitup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/hitup/hitup.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hypereffect_ring/hypereff.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hypereffect_ring/hypereffect_ring.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/hitmark.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/hypereffect.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/new1.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/s_impact_b/ip_circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/s_impact_b/s_impact_b.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/s_impact_s/ip_circle.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/s_impact_s/s_impact_s.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/speedup/speedup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/speedup/speedup.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/test_buff/scrolltest.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/test_buff/test_buff.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/test_eff/_e_X_g.png",
-    "assets/production/vfx/licensed-runtime-v1/battle/test_eff/test_eff.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/toleup/toleup.glb",
-    "assets/production/vfx/licensed-runtime-v1/battle/toleup/toleup.png",
-    "assets/production/vfx/licensed-runtime-v1/common/lightup/light_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/lightup/lightup.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/mist/mist_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/mist/mist.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/rain/rain_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/rain/rain.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/sandstome/sand_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/sandstome/sandstome.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/snow/snow_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/snow/snow.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/snowstome/snowstome_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/snowstome/snowstome.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/spark/m_spark_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/spark/spark.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/time_pl/time_p.png",
-    "assets/production/vfx/licensed-runtime-v1/common/time_pl/time_pl.glb",
-    "assets/production/vfx/licensed-runtime-v1/common/wind/wind_eff.png",
-    "assets/production/vfx/licensed-runtime-v1/common/wind/wind.glb",
+    "assets/production/vfx-original-20261210/battle/atkup/atkup.glb",
+    "assets/production/vfx-original-20261210/battle/atkup/atkup.png",
+    "assets/production/vfx-original-20261210/battle/circle_my/circle_my.glb",
+    "assets/production/vfx-original-20261210/battle/circle_my/circle_my.png",
+    "assets/production/vfx-original-20261210/battle/circle/circle.glb",
+    "assets/production/vfx-original-20261210/battle/circle/circle.png",
+    "assets/production/vfx-original-20261210/battle/critup/critup.glb",
+    "assets/production/vfx-original-20261210/battle/critup/critup.png",
+    "assets/production/vfx-original-20261210/battle/defup/defup.glb",
+    "assets/production/vfx-original-20261210/battle/defup/defup.png",
+    "assets/production/vfx-original-20261210/battle/earth_hit/earth_hit.glb",
+    "assets/production/vfx-original-20261210/battle/earth_hit/etc_circle.png",
+    "assets/production/vfx-original-20261210/battle/hitspark_big/hit_spark.png",
+    "assets/production/vfx-original-20261210/battle/hitspark_big/hitspark_big.glb",
+    "assets/production/vfx-original-20261210/battle/hitspark_big/ip_circle.png",
+    "assets/production/vfx-original-20261210/battle/hitspark_small/hit_spark.png",
+    "assets/production/vfx-original-20261210/battle/hitspark_small/hitspark_small.glb",
+    "assets/production/vfx-original-20261210/battle/hitspark_small/ip_circle.png",
+    "assets/production/vfx-original-20261210/battle/hitup/hitup.glb",
+    "assets/production/vfx-original-20261210/battle/hitup/hitup.png",
+    "assets/production/vfx-original-20261210/battle/hypereffect_ring/hypereff.png",
+    "assets/production/vfx-original-20261210/battle/hypereffect_ring/hypereffect_ring.glb",
+    "assets/production/vfx-original-20261210/battle/hypereffect/hitmark.png",
+    "assets/production/vfx-original-20261210/battle/hypereffect/hypereffect.glb",
+    "assets/production/vfx-original-20261210/battle/hypereffect/new1.png",
+    "assets/production/vfx-original-20261210/battle/s_impact_b/ip_circle.png",
+    "assets/production/vfx-original-20261210/battle/s_impact_b/s_impact_b.glb",
+    "assets/production/vfx-original-20261210/battle/s_impact_s/ip_circle.png",
+    "assets/production/vfx-original-20261210/battle/s_impact_s/s_impact_s.glb",
+    "assets/production/vfx-original-20261210/battle/speedup/speedup.glb",
+    "assets/production/vfx-original-20261210/battle/speedup/speedup.png",
+    "assets/production/vfx-original-20261210/battle/test_buff/scrolltest.png",
+    "assets/production/vfx-original-20261210/battle/test_buff/test_buff.glb",
+    "assets/production/vfx-original-20261210/battle/test_eff/_e_X_g.png",
+    "assets/production/vfx-original-20261210/battle/test_eff/test_eff.glb",
+    "assets/production/vfx-original-20261210/battle/toleup/toleup.glb",
+    "assets/production/vfx-original-20261210/battle/toleup/toleup.png",
+    "assets/production/vfx-original-20261210/common/lightup/light_eff.png",
+    "assets/production/vfx-original-20261210/common/lightup/lightup.glb",
+    "assets/production/vfx-original-20261210/common/mist/mist_eff.png",
+    "assets/production/vfx-original-20261210/common/mist/mist.glb",
+    "assets/production/vfx-original-20261210/common/rain/rain_eff.png",
+    "assets/production/vfx-original-20261210/common/rain/rain.glb",
+    "assets/production/vfx-original-20261210/common/sandstome/sand_eff.png",
+    "assets/production/vfx-original-20261210/common/sandstome/sandstome.glb",
+    "assets/production/vfx-original-20261210/common/snow/snow_eff.png",
+    "assets/production/vfx-original-20261210/common/snow/snow.glb",
+    "assets/production/vfx-original-20261210/common/snowstome/snowstome_eff.png",
+    "assets/production/vfx-original-20261210/common/snowstome/snowstome.glb",
+    "assets/production/vfx-original-20261210/common/spark/m_spark_eff.png",
+    "assets/production/vfx-original-20261210/common/spark/spark.glb",
+    "assets/production/vfx-original-20261210/common/time_pl/time_p.png",
+    "assets/production/vfx-original-20261210/common/time_pl/time_pl.glb",
+    "assets/production/vfx-original-20261210/common/wind/wind_eff.png",
+    "assets/production/vfx-original-20261210/common/wind/wind.glb",
     "assets/production/vfx/original-battle-2d-v1/effects.png",
     "assets/production/vfx/original-shared-review-292-r1/effects.png",
     "assets/production/vfx/original-shared-review-292-r1/effects.webp",
@@ -48514,7 +48514,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "43599e2201f5709bf0eba87fb6229966c82f696c9fdb66ce54782c38010fa752"
+        "sha256": "1601eaecc6f5b75e253db1a14c648d4da210b8970d6059516d033b6a540efb06"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -48738,7 +48738,7 @@
       },
       {
         "path": "assets/production/public-runtime/metadata/vfx-runtime.v1.json",
-        "sha256": "57f61635532c290384120762f506b14b2a8040533e8bedb64d67f2a578d472d8"
+        "sha256": "a401ef7a9c437f8be26673d0cdde0f09d543df6c7283a0e60b5bb097da796aef"
       },
       {
         "path": "assets/production/public-runtime/metadata/vfx-visibility.v1.json",
@@ -58021,224 +58021,224 @@
         "sha256": "33329678540975366eb876eab57b5565982024a7060da20c35b7061a1a60faef"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/atkup/atkup.glb",
-        "sha256": "59cbcfb85b25d0411797c21f127a43659570cb5da9581273e74593dfc80528da"
+        "path": "assets/production/vfx-original-20261210/battle/atkup/atkup.glb",
+        "sha256": "ccae367e0fb18977e7f082d026db512b75632af3e13eea97e5b11d857853978a"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/atkup/atkup.png",
-        "sha256": "8b28839ad0e910a78cbfbd457ae0f73ed0ec5439e530188a34ad39a7f81b8add"
+        "path": "assets/production/vfx-original-20261210/battle/atkup/atkup.png",
+        "sha256": "8f1e500a6cf9978796b1b8eff86c7d87503f43b4c2580651477f7cd8f36951cd"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/circle_my/circle_my.glb",
-        "sha256": "703ce76be930ab7bb0618c42aa6185b2ae344ea63099b9cc533130a00c403a7b"
+        "path": "assets/production/vfx-original-20261210/battle/circle_my/circle_my.glb",
+        "sha256": "523db9665a6ae3f5a65c8aa6147068f7a8482b17c741f4d9cec63aad14b6c2dc"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/circle_my/circle_my.png",
-        "sha256": "fdc12aacc071a2f1458877d361595d5700aba115b393d1127ecd3b136ea492bc"
+        "path": "assets/production/vfx-original-20261210/battle/circle_my/circle_my.png",
+        "sha256": "670dd0a88f5fc004174925f7d3dfe1d93686e925e54aec4c560bf257d0fa73c2"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/circle/circle.glb",
-        "sha256": "c9ecb319c8ff83f5e236d6e1495b26a071f89727441c5fdbd190ad5123bb0034"
+        "path": "assets/production/vfx-original-20261210/battle/circle/circle.glb",
+        "sha256": "9c8c64fef146f2db6b44803880b2d356be9d10a1a5ef411595ab34a52d262a32"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/circle/circle.png",
-        "sha256": "8144f3df78fc748ea492c61ab77e0bc1f6da8c12a82c46980cb05937387f7df4"
+        "path": "assets/production/vfx-original-20261210/battle/circle/circle.png",
+        "sha256": "91cbab965963fb2c4e590b00b0a22ff21a7c5c4902b7588185fe0d77da7f9578"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/critup/critup.glb",
-        "sha256": "621b6e651ae13c711482543ecbb03c5bffb7447cc3d29995734af547e2ec7264"
+        "path": "assets/production/vfx-original-20261210/battle/critup/critup.glb",
+        "sha256": "afcd95b359761c0c70700f197c00f6efcc9f4460c6eaaf1c78cafc9b6b78eea5"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/critup/critup.png",
-        "sha256": "07a287cb4cb2cf50fd78fa858c176c9c6a135e0ef37759d8d3bcccc33af7de80"
+        "path": "assets/production/vfx-original-20261210/battle/critup/critup.png",
+        "sha256": "9d75a8b927a9ad8daabfe24422e2752ad0992cd4007d1bc9a8a73909efd04e82"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/defup/defup.glb",
-        "sha256": "f1b1f6b39714a3e31b38c8d71cba8ab19b982e40f3e530bb6a1b95fc8d622f03"
+        "path": "assets/production/vfx-original-20261210/battle/defup/defup.glb",
+        "sha256": "1560ae04b78ab8327ec4add5019b0cdc2cfe44ca342b1b50d3754291d2ad4ecc"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/defup/defup.png",
-        "sha256": "0be270103563537f1815510b8f65d6a3bdc3fa57418338c90391964417d8ed7a"
+        "path": "assets/production/vfx-original-20261210/battle/defup/defup.png",
+        "sha256": "09bb71bebedae921dacd99f4871acc02b735f110863366bced30de8ebd6599b1"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/earth_hit/earth_hit.glb",
-        "sha256": "b802288bbf23a5bac325f7cba77e11e80f45030978142a52139a77583dd0e837"
+        "path": "assets/production/vfx-original-20261210/battle/earth_hit/earth_hit.glb",
+        "sha256": "eb75913c283a6792e8ba90acca9522706d149f5700aa880a2d4536b10e5a3b5d"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/earth_hit/etc_circle.png",
-        "sha256": "ecfe163ec678cb34e9c0961284951b5207a968fa10de3dc37fd8f0606c85db82"
+        "path": "assets/production/vfx-original-20261210/battle/earth_hit/etc_circle.png",
+        "sha256": "a2f7e57c12cb2aeb13cf8adc58f7ece2eaa7f0645371fc8c728dc37b2e40011a"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/hit_spark.png",
-        "sha256": "4a1e10bd8e4d05b667fc08f461741c230682642d3472f110a05944518f823a51"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_big/hit_spark.png",
+        "sha256": "19f2412fbd877d0c7ec5c2301bc65e1d61d1d5b3ea831613b0aae7834218a446"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/hitspark_big.glb",
-        "sha256": "56fdb4267a5fa08fe0437da69e821777496bbff94f562522e0f2c3493e7513f2"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_big/hitspark_big.glb",
+        "sha256": "c8c272a59a571d8c2bd343710ed76ba6cb27cbceb62c2817cfa06d97cc170541"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_big/ip_circle.png",
-        "sha256": "41ce4ebdde69d6a8537164505e981816c591c5e9d315ca2cd9fc4f68b8a6c0e6"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_big/ip_circle.png",
+        "sha256": "d37f4e5a30c469faa207c93f558f9214f2dbea527db11e43d3a3ac255955c33c"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/hit_spark.png",
-        "sha256": "4a1e10bd8e4d05b667fc08f461741c230682642d3472f110a05944518f823a51"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_small/hit_spark.png",
+        "sha256": "25eaec255c1cdc27f3c3bf422962dcbd35585caa0bb84f11b7cadc275811314e"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/hitspark_small.glb",
-        "sha256": "e671d45d14f0fb4d62a906d0ab3e8743628259af4305e85b9974c7b8fdb058d3"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_small/hitspark_small.glb",
+        "sha256": "b5dc556042b71b46d1f7aa158034cda8f2d383bca98e5a5aaad96dfa4f8ea113"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitspark_small/ip_circle.png",
-        "sha256": "41ce4ebdde69d6a8537164505e981816c591c5e9d315ca2cd9fc4f68b8a6c0e6"
+        "path": "assets/production/vfx-original-20261210/battle/hitspark_small/ip_circle.png",
+        "sha256": "d37f4e5a30c469faa207c93f558f9214f2dbea527db11e43d3a3ac255955c33c"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitup/hitup.glb",
-        "sha256": "dd458513310a0baf99c775b3d94353c0727396937bd4154168d48cfa2005c06d"
+        "path": "assets/production/vfx-original-20261210/battle/hitup/hitup.glb",
+        "sha256": "71364e5a36b0417f382a289689986f7f047c234fa4eb9ebeaa80c4f2489e0926"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hitup/hitup.png",
-        "sha256": "3206af081f636bc8e3569f7a449e41c9032ff50562c4e433657e10f71abc6ff1"
+        "path": "assets/production/vfx-original-20261210/battle/hitup/hitup.png",
+        "sha256": "115631f4be2b1a58f617799822d2774b3fe2e522ae469ede952a0466d2d872e8"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hypereffect_ring/hypereff.png",
-        "sha256": "79e708a16bcbd3c5df0ca5a5cdc03a9a0a6024a487673f61c02a459b05f18d02"
+        "path": "assets/production/vfx-original-20261210/battle/hypereffect_ring/hypereff.png",
+        "sha256": "58227babcda126ff13532416e8d0320836c1098bf6631c63fd0d06edb7801daf"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hypereffect_ring/hypereffect_ring.glb",
-        "sha256": "5e4641ef0731f62ec2d44a7076457e29bcb1d0d1ea8a2f7e86cd6a9f3f809621"
+        "path": "assets/production/vfx-original-20261210/battle/hypereffect_ring/hypereffect_ring.glb",
+        "sha256": "21cc55fd755d26b019730b6b6bdb6136f1d94d720020c7fdc73ab22d18bf626e"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/hitmark.png",
-        "sha256": "b65c00106eb65e79745538572cc1dd4a8338b633b0a7be9ab1a4afece02da763"
+        "path": "assets/production/vfx-original-20261210/battle/hypereffect/hitmark.png",
+        "sha256": "656e233719ea96e267bb81a5b2892688166b9034e1e36793a27bf790d34f1289"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/hypereffect.glb",
-        "sha256": "4abe7b99f20ee21196fc3ba43947bb1f6b5aa15dbf47f7ff270ac38cd1f9dcac"
+        "path": "assets/production/vfx-original-20261210/battle/hypereffect/hypereffect.glb",
+        "sha256": "445d1ece4b110fdea61a5d208bf3999ee949b6bbec52928df7bbbfa0f61d667e"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/hypereffect/new1.png",
-        "sha256": "4a491ed0096631c28affa4742b1a2a3791ceac597862dadbf830a4a8cde59f84"
+        "path": "assets/production/vfx-original-20261210/battle/hypereffect/new1.png",
+        "sha256": "8fcdc060ad00a90e5b19f11080dcb7e20073c944a948d46483f8584a0e0c5e19"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/s_impact_b/ip_circle.png",
-        "sha256": "41ce4ebdde69d6a8537164505e981816c591c5e9d315ca2cd9fc4f68b8a6c0e6"
+        "path": "assets/production/vfx-original-20261210/battle/s_impact_b/ip_circle.png",
+        "sha256": "d37f4e5a30c469faa207c93f558f9214f2dbea527db11e43d3a3ac255955c33c"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/s_impact_b/s_impact_b.glb",
-        "sha256": "b400fd13ef2cd1e7daf89d187eabc753e7610440d7df804d20b09a0fb82375da"
+        "path": "assets/production/vfx-original-20261210/battle/s_impact_b/s_impact_b.glb",
+        "sha256": "881eab8bfc5fa620a4b92b9173f5b67da3595406169dca5c1832895334cb3c15"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/s_impact_s/ip_circle.png",
-        "sha256": "41ce4ebdde69d6a8537164505e981816c591c5e9d315ca2cd9fc4f68b8a6c0e6"
+        "path": "assets/production/vfx-original-20261210/battle/s_impact_s/ip_circle.png",
+        "sha256": "d37f4e5a30c469faa207c93f558f9214f2dbea527db11e43d3a3ac255955c33c"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/s_impact_s/s_impact_s.glb",
-        "sha256": "7569816d35c6210dccf55e5260b4fd5acfa10bf683b68c5e65bbac482674b737"
+        "path": "assets/production/vfx-original-20261210/battle/s_impact_s/s_impact_s.glb",
+        "sha256": "36e17f88dfdd0a519c13d7ccb0c2515ccd786bc7f960798b91cd298b911e0588"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/speedup/speedup.glb",
-        "sha256": "998f6dab76b88dd63065fa52b0269aad69e43a66632363bbb79910d243fb5f28"
+        "path": "assets/production/vfx-original-20261210/battle/speedup/speedup.glb",
+        "sha256": "092a40f32f354814a132d3b4a429b0df539997f40420d015ac05f7d45ce74b55"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/speedup/speedup.png",
-        "sha256": "6bf230db59fc9ddc3c42a5fab641e7e519f2f9985441040f7f8c5bcefc1ee0de"
+        "path": "assets/production/vfx-original-20261210/battle/speedup/speedup.png",
+        "sha256": "b74d47e263c8dca96655337d9d0df378a5bda878e5be83ddcfbd15e9cff070db"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/test_buff/scrolltest.png",
-        "sha256": "5254419a16af8ebbdea5c0d2fc68f485aa82b608395c52bc578a40bb4b40e021"
+        "path": "assets/production/vfx-original-20261210/battle/test_buff/scrolltest.png",
+        "sha256": "0859ed64a2baadae28ffa4ccdee53ea487b4ec62bd9154de79bd5843cc987bf1"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/test_buff/test_buff.glb",
-        "sha256": "40fd269884dad59380ac0e97761b361bb7df7fb48bd88358584f6ff98b150327"
+        "path": "assets/production/vfx-original-20261210/battle/test_buff/test_buff.glb",
+        "sha256": "81c9b571e8b3d1ad19c389ec57ed7b22c24fd0e26a5a9b13e89d4e2d59d46246"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/test_eff/_e_X_g.png",
-        "sha256": "4b144df348bda77e03ba214ba441ba773abc3445bccbb7609e286518f5661878"
+        "path": "assets/production/vfx-original-20261210/battle/test_eff/_e_X_g.png",
+        "sha256": "4e206bf726719b298f86ca16e4dc96f15891214eb52122089819a6b5ddad6b5e"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/test_eff/test_eff.glb",
-        "sha256": "f9b3d1c4328317e02a3c27571de9bde3ff7f7956cb8077a510344419c6bfb75e"
+        "path": "assets/production/vfx-original-20261210/battle/test_eff/test_eff.glb",
+        "sha256": "3a87bf36a2ba10082cbcbea7bc910601437d4cdcb34eb4631c41879d74767a5f"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/toleup/toleup.glb",
-        "sha256": "fff0a2a54c389e6db143b8592fbad23ef0873a311253e72941b7c0091570c229"
+        "path": "assets/production/vfx-original-20261210/battle/toleup/toleup.glb",
+        "sha256": "1f47c678f240a1d0e3818164357deaf48358ae1f2ddfa0747f237aa4a8255d39"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/battle/toleup/toleup.png",
-        "sha256": "1392763fd236d9f64504bc32035974905684a0b808c00406957f24b84a963f6a"
+        "path": "assets/production/vfx-original-20261210/battle/toleup/toleup.png",
+        "sha256": "783047d51279db6391fc621e8f7e905ddb42556431cf102c6b6c66739325a9f2"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/lightup/light_eff.png",
-        "sha256": "ee66c8d4bf9b22b69466e3ec689b487d1875aab0b286c183b9131e1f9d99cb09"
+        "path": "assets/production/vfx-original-20261210/common/lightup/light_eff.png",
+        "sha256": "71dae54df2410c1dadb27fbd8968f553ee0a53a84aa87301c7afa535f839fe46"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/lightup/lightup.glb",
-        "sha256": "cae56317ef555af59c105d905af887348c0b88bb0880bf7d966352f5bb4cf53d"
+        "path": "assets/production/vfx-original-20261210/common/lightup/lightup.glb",
+        "sha256": "032c4756fa2334526b0f4ab25c8a9455d01960f16b1eee5cc463437e17f645d4"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/mist/mist_eff.png",
-        "sha256": "6bb310d51570d446082edc8acef8a94a693a9d4b7b6c28147320840e4b21f53d"
+        "path": "assets/production/vfx-original-20261210/common/mist/mist_eff.png",
+        "sha256": "e7b44e883fb378396a4feb072ed3380aba897635f14438be1516e56d3411493a"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/mist/mist.glb",
-        "sha256": "c607d1033cfddca39d4a03b5e51cf93cd79d30de1748824b4f49a4c38268ef13"
+        "path": "assets/production/vfx-original-20261210/common/mist/mist.glb",
+        "sha256": "e5800525a7c4b750ae8c3af6cb5d688c2999f7488169c77b362ef66ca4e9a5cc"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/rain/rain_eff.png",
-        "sha256": "5eb28a78831fee5e8f83a44ed35d93c245e04b38d8aa48cc5207b56dca6bdc8e"
+        "path": "assets/production/vfx-original-20261210/common/rain/rain_eff.png",
+        "sha256": "a485d7f0453f0e8a25716acd3dd405ee18b1534cd4ec7eb47671d8c77797c181"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/rain/rain.glb",
-        "sha256": "4ebc766b968c7b17dc097b1f7566212134346d768ed17dcd840e11f4fe4b6294"
+        "path": "assets/production/vfx-original-20261210/common/rain/rain.glb",
+        "sha256": "7b196a8d5e628dce844c3181c82b119bfde86227e43f51d1bf48c24a7f6b8646"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/sandstome/sand_eff.png",
-        "sha256": "77f27fd02983d0f4e0514ff65ed273e15df29059b067b9a4a831aa6f6a066da8"
+        "path": "assets/production/vfx-original-20261210/common/sandstome/sand_eff.png",
+        "sha256": "64d2756bebcc15daec063bca60c52e053b8f8729448c8ce98f2bdb96ac652646"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/sandstome/sandstome.glb",
-        "sha256": "9ec983f0f7b8b3ac77f1734a5931ace55bbb8998b291e7d12a7f62225b30a38e"
+        "path": "assets/production/vfx-original-20261210/common/sandstome/sandstome.glb",
+        "sha256": "aeea1132be33e527a49561463407084ef388b114afbeb7ac29f92ada424660b8"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/snow/snow_eff.png",
-        "sha256": "bdf6ea83bd6110d82a1c1b18922efef62626a8d3515d187b27aa21d8423b019e"
+        "path": "assets/production/vfx-original-20261210/common/snow/snow_eff.png",
+        "sha256": "32ba5c9c58648b068a5bb172aa8d7b3ac718aa5642505c6b63135c4e256959b8"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/snow/snow.glb",
-        "sha256": "2a4434d8f50dcf1c4bca9ad8e9cf1ec31380a5f23973fa83d6ae3a4c60882ea1"
+        "path": "assets/production/vfx-original-20261210/common/snow/snow.glb",
+        "sha256": "d7f64e37c61e6b271df9f98c791b26aab9e9652de9cfc8f51f9cd4d085cb9eb6"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/snowstome/snowstome_eff.png",
-        "sha256": "6972369b5153792d62af2f475a5bc833146a31f2ea451baaf27dc4e48a6423bc"
+        "path": "assets/production/vfx-original-20261210/common/snowstome/snowstome_eff.png",
+        "sha256": "4c4faa861819579472b56a306707cf77a23a8014a73603d6339e08efe4ba3657"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/snowstome/snowstome.glb",
-        "sha256": "9ec4556ebe1d91cf78eccdc8ec60629dbdbb3292f760fcd09dff24be233b96d3"
+        "path": "assets/production/vfx-original-20261210/common/snowstome/snowstome.glb",
+        "sha256": "4f1cec2b038775c8cd571365ead6711cb56b9b8ebed51a95ef86786cc9f604f3"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/spark/m_spark_eff.png",
-        "sha256": "1990cde42ccb98cc4dd729808fe937e6d94523061b8f8c44c58ae1b85eb5c1a2"
+        "path": "assets/production/vfx-original-20261210/common/spark/m_spark_eff.png",
+        "sha256": "849b5bb0b560c3024bc008f93d89adecc821183fd302b5a8f4e44728acee01f5"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/spark/spark.glb",
-        "sha256": "6da6827b8951c5b8684e2237838250e4174d6ab9b0e3d604e01c967e01f9ce1c"
+        "path": "assets/production/vfx-original-20261210/common/spark/spark.glb",
+        "sha256": "2d0537e9769f318acc34709ddc2b5e5882a6a54d87fc6cd13ace61f3e7c00077"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/time_pl/time_p.png",
-        "sha256": "043ad0381bb259874663bcc3abb979c8b57121d89abf9edb2e643e7b210956d3"
+        "path": "assets/production/vfx-original-20261210/common/time_pl/time_p.png",
+        "sha256": "04b745140387ae1ab26eda05387556ce45a95d1ea4d65d251d79934c29826c29"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/time_pl/time_pl.glb",
-        "sha256": "f80e1b07c7a9950f7d2ead83ab2fab176b777cc71f4ac37eeb99134564238129"
+        "path": "assets/production/vfx-original-20261210/common/time_pl/time_pl.glb",
+        "sha256": "c9eb282d0818227f17765f8d4989c511d4fd6724c1f3c74eb6f39ab1ee230878"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/wind/wind_eff.png",
-        "sha256": "4165afd3ac3e165958ae406d4dfca6b2aa49d665ae16ca633f9a683211108d8a"
+        "path": "assets/production/vfx-original-20261210/common/wind/wind_eff.png",
+        "sha256": "236fd8218ec18f2f64bd5e44b01411c46c53252bd34ac1504454c23c0720fba1"
       },
       {
-        "path": "assets/production/vfx/licensed-runtime-v1/common/wind/wind.glb",
-        "sha256": "cb1d2d276e3d8f9a3bcce981f01a6c291c491e0eed67951ec3e4bac499a8f997"
+        "path": "assets/production/vfx-original-20261210/common/wind/wind.glb",
+        "sha256": "e78d920e21a72c54fec1e8985f9ece518755251eb0b96d1df5ac39f65ff259c2"
       },
       {
         "path": "assets/production/vfx/original-battle-2d-v1/effects.png",
@@ -60454,7 +60454,7 @@
       },
       {
         "path": "src/championship/presentation/vfx/licensedVfxRuntimeBundle.js",
-        "sha256": "21348765d50ea585c730e508f0d29dcc6b154ba499bec5fd2e5ebdb5768ab1cc"
+        "sha256": "a7fa74e9d7a0a04b46c8b75dc64457f97d32c7c0ccc6657b0d67b9de138f67da"
       },
       {
         "path": "src/championship/presentation/vfx/moveVfx00GameDevsBatch2Sprites.js",
@@ -60534,7 +60534,7 @@
       },
       {
         "path": "src/championship/presentation/vfx/nitroVfxAnimationSidecar.js",
-        "sha256": "c5e96402c50a96f067a3f0d03132f8e8dcfb77e00e33950d58caa758085d2fb7"
+        "sha256": "dc3adf888b839b7d3bcd0cae9b88187970100e0a17a1cfa4358a78fffe8e9de8"
       },
       {
         "path": "src/championship/presentation/vfx/originalVfxCellArt.js",

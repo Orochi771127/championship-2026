@@ -293,8 +293,8 @@
     {
       "path": "assets/production/vfx/licensed-runtime-v1/manifest.json",
       "sha256": "43bc2839d60037efab7db4eb482103c8f3fa35c6025039af5e0122aad7995eba",
-      "role": "vfx-runtime",
-      "type": "VFX_RUNTIME"
+      "role": null,
+      "type": "AUTHORING_ONLY"
     },
     {
       "path": "assets/production/vfx/original-battle-2d-v1/manifest.json",
@@ -313,6 +313,12 @@
       "sha256": "0370ad9efa4eac35152ecd51cffcb617d5e4463c5c609da4b59e79dbe91fe570",
       "role": "hunt-pieces-0370ad9efa4eac35",
       "type": "HUNT_DEPTH"
+    },
+    {
+      "path": "assets/production/vfx-original-20261210/manifest.json",
+      "sha256": "abb6d97837edb5b3678ef16a1914375bf2cc73b4afc3f0cbb62a1e9194b16852",
+      "role": "vfx-runtime",
+      "type": "VFX_RUNTIME"
     }
   ]
 }
