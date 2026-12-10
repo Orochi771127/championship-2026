@@ -349,6 +349,7 @@
     "src/championship/online/onlineServiceConfig.js",
     "src/championship/online/playerAnalyticsConsent.js",
     "src/championship/online/playerAnalyticsCore.js",
+    "src/championship/online/playerAnalyticsTransport.js",
     "src/championship/online/pvpRoomSession.js",
     "src/championship/online/supabaseLoader.js",
     "src/championship/online/supabaseMode.js",
@@ -11977,6 +11978,7 @@
     "docs/contracts/championship/CHAMPIONSHIP_TOOLBAR_CONTRACT.v1.json",
     "docs/contracts/championship/raising-home-presentation.v1.json",
     "manifest.webmanifest",
+    "privacy.html",
     "node_modules/three/build/three.core.js",
     "node_modules/three/build/three.module.js",
     "node_modules/three/examples/jsm/libs/draco/draco_decoder.wasm",
@@ -12344,6 +12346,7 @@
     "src/championship/online/onlineServiceConfig.js",
     "src/championship/online/playerAnalyticsConsent.js",
     "src/championship/online/playerAnalyticsCore.js",
+    "src/championship/online/playerAnalyticsTransport.js",
     "src/championship/online/pvpRoomSession.js",
     "src/championship/online/supabaseLoader.js",
     "src/championship/online/supabaseMode.js",
@@ -58310,6 +58313,10 @@
         "sha256": "eb5138d81791c6057febefc514ad211f92852ff72698acfa65be70810af65154"
       },
       {
+        "path": "privacy.html",
+        "sha256": "8506be6132940cdd6e2f2b980e2631befd17c71625b8d688a79d53e68cb32f87"
+      },
+      {
         "path": "node_modules/three/build/three.core.js",
         "sha256": "3718df126d69c125362a03340913204470d8c50238605150e57f808840fb7759"
       },
@@ -58567,7 +58574,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "4ae61a22f92fe4cf67cde51e044fb76bb9b4ee747d88f8b646cbebb418cd354d"
+        "sha256": "2438faec6f82185eff79a1f934becd7fc0855e1d067ee431aaebacc2e98cb905"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -58739,7 +58746,7 @@
       },
       {
         "path": "src/championship/app/settings/settingsPanel.js",
-        "sha256": "4603f65e9d43c8f6c9d7d89aacee7e20ac72ec617ea1b182d6e35475b7d5e6ae"
+        "sha256": "01e6288715de36ebd53f7c8b6e020fc8013bbba007546e15a1c52b761c866350"
       },
       {
         "path": "src/championship/app/socialLinkDock.js",
@@ -59776,6 +59783,10 @@
       {
         "path": "src/championship/online/playerAnalyticsCore.js",
         "sha256": "ae99ad2cc6a3b915523e94526eff86af92825dc82a13e6ec0f5b27834f6ae37f"
+      },
+      {
+        "path": "src/championship/online/playerAnalyticsTransport.js",
+        "sha256": "5bc3e31cc6e45403e46f877c93861f83ea17fa73c5caec55ec0b0170cc0d88b7"
       },
       {
         "path": "src/championship/online/pvpRoomSession.js",
@@ -61175,23 +61186,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "d363c3488c622600497446ea39b58dd6d589724e35fce8eeeb21415b4f90566d"
+        "sha256": "6b07844da87eae5128aa4f0df1a735de5602058ff81218c6a7247ac766e7b4c1"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "1b9a97d4902866d4963113e76f761a31e13b3f1b5a739930f72c280f060e258a"
+        "sha256": "274b0b56985bfcf4e9216a67c61010e6e1bfac9aa5eb1b5ce883e8715f6b58a9"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "698951b0f1aaaa16a37e986a345285d3783575ea8ca3ec39d4d655dbfaf6a269"
+        "sha256": "33cfafca6fa15d6f32682818c99652fe96424b10bc6d862e110235cfae620885"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "52add771d5850b49fa441acb81085f5432f3265eab996d6933cfcdb4d2c747d7"
+        "sha256": "69512315ce5fbc98890f5dd34fff78ba2a4901aee7e3bcebca40e876d313d0fa"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "4fb2a30ae0da0b4fe6f76d97cf1883a3b565cc1e44c8eb06d1a13d7af672f867"
+        "sha256": "ab173dbbf54c16cd392fd664528f35671799b5bfa2e1ccab0f8a53a5cc8c5489"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -61223,7 +61234,7 @@
       },
       {
         "path": "src/data/championship/analytics-service.v1.json",
-        "sha256": "bfd278c075cf1589e685324631933e031db30886ee688a9d774c74952bd2d011"
+        "sha256": "ec8f74e8a508b231d1490874ec53b3aa954f5b17c465ee96325226b494d665a2"
       },
       {
         "path": "src/data/championship/battleCharacterGeometry.js",
@@ -61619,7 +61630,7 @@
       },
       {
         "path": "src/championship/app/playerAnalyticsConsentUi.js",
-        "sha256": "e53d3f948e8958dfc0531e784b388064b6557eba38d13828bc41367970b371c6"
+        "sha256": "46b2d2d6196c0a6037014b3145106b6dd58c02692a783fb8384d5f835f33eed1"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaChain.js",

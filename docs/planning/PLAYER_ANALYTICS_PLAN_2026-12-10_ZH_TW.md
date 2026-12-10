@@ -399,6 +399,42 @@ P1 依本計畫實作，有五處依實際程式調整，P2 以後照此為準�
 
 P1 檔案：`src/championship/online/playerAnalyticsCore.js`（白名單、流量分類、UTM、設定檔）、`src/championship/online/playerAnalyticsConsent.js`（同意紀錄）、`src/championship/app/playerAnalyticsBridge.js`（觀察點轉事件、本機除錯接收器）、`src/championship/app/playerAnalyticsConsentUi.js`（同意卡與設定區塊）、`src/data/championship/analytics-service.v1.json`（空的評估 ID）、存檔埠新增 `createChampionshipAnalyticsConsentPort`、診斷紀錄器新增唯讀 `observe`、五語文案、`tests/championship-player-analytics-cases.mjs`（15 項）。隱私權政策草稿：[PRIVACY_POLICY_DRAFT_ZH_TW.md](player-analytics-20261210/PRIVACY_POLICY_DRAFT_ZH_TW.md)。
 
+### 10.4 P2 實作紀錄（2026-12-10）
+
+Owner 說「開始第二階段」。這一批接上 GA4，但**合併到 main 就等於發布**，所以發布前要再問 Owner 一次。
+
+**程式行為**
+
+- 設定檔填入評估 ID `G-DCQSKV46SE`。
+- 新模組 `src/championship/online/playerAnalyticsTransport.js` 是唯一含外部網址的檔案（D4 列名例外，見遷移防火牆測試），行為如下：
+  - 收到第一個「已同意」事件才建立 `dataLayer`；頁面載入完成後，在閒置時段才插入 gtag.js。
+  - `consent default` 中廣告三項為 denied，`allow_google_signals` 與 `allow_ad_personalization_signals` 都是 false，`send_page_view` 也是 false。
+  - `page_location` 一律用清洗過的網址：只有網址本體加 `utm_*`，不帶真實查詢參數，以免 `code`、`state` 等外洩。`page_referrer` 只留來源網站的網域。
+  - `user_id` 用分析 ID，Cookie 路徑限定在遊戲資料夾。
+- 撤回：設 `ga-disable-<ID>`、送 `consent update` 把 analytics 改為 denied、刪除本網域所有 `_ga*` Cookie，之後一律不送。重新同意時恢復。
+- 重設分析 ID：刪除 GA 的 Cookie，`user_id` 換成新 ID。
+- 只有「內部裝置」在公開站加上 `?analyticsDebug=1` 時，事件才帶 `debug_mode`，用來在 DebugView 驗收 D1。開發主機仍然只記在記憶體。
+- 自動化與開發主機照舊不建立 transport，所以 CI 的瀏覽器閘門不會看到 Google 的請求。
+
+**新增與改寫的內容**
+
+- `privacy.html`（五語、無腳本）放在網站根目錄，`web-build-plan.mjs` 的 `permittedCopyPath` 與兩份建置清單都已列入。同意卡與設定頁都有「隱私權政策」連結，會依介面語言開啟對應段落。
+- 文案改寫（E7）：
+  - 帳號段的「資料不會上傳」改為「存檔只保存在這台裝置」。
+  - `DIAGNOSTIC_HINT` 說明診斷紀錄不上傳，並指向「資料分析」。
+
+**測試**
+
+- 分析測試從 15 項增為 19 項，新增 transport 三項與隱私權頁一項。
+- 138 個相關測試檔的失敗清單與改動前完全相同，都是精簡複本缺少美術或研究檔所致。
+
+**發布後要做**
+
+- Owner 裝置以 `?analytics=internal&analyticsDebug=1` 開啟，在 DebugView 驗收 D1、D2、D5。
+- 註冊自訂維度（D3）。
+- 24 小時後把兩個篩選器改為「啟用」。
+- 量測 gtag 的大小與長任務。
+
 ## 11. 分階段實作計畫
 
 每一階段都是獨立 PR；**任何階段發布到正式站都需要 Owner 明確核准**（本計畫不構成發布授權）。設定檔評估 ID 為空時，即使程式碼合併也不會送出任何資料。

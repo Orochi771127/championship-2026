@@ -61,6 +61,14 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       assert.match(text,/'http:\/\/localhost\/'/);
       return EXTERNAL_DEPENDENCY.test(text.replaceAll("'http://localhost/'","''"));
     }
+    if (relative(file) === 'src/championship/online/playerAnalyticsTransport.js') {
+      // Owner 2026-12-10 (analytics plan D4): the one file that may name the
+      // gtag.js address, loaded only after the player grants analytics. Any
+      // second URL, or a Meta / relay address before phase P5, fails here.
+      const declaration = 'const GTAG_SCRIPT = "https://www.googletagmanager.com/gtag/js";';
+      assert.equal(text.split(declaration).length, 2);
+      return EXTERNAL_DEPENDENCY.test(text.replace(declaration, ''));
+    }
     if (relative(file) === 'src/data/championship/online-service.v1.json') {
       // Owner 2026-10-28: the one place a Supabase project URL may live. It is
       // empty in Git (offline first); when filled it must be that host shape and

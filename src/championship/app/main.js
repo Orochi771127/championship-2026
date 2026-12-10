@@ -165,8 +165,9 @@ import {
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
 import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
 // Player analytics (Owner 2026-12-10): off until a GA4 measurement id is configured; see playerAnalyticsBridge.js.
-import { ANALYTICS_AUTOMATION_GLOBALS, analyticsInternalMarkRequested, classifyAnalyticsTraffic, parseAnalyticsFirstTouch,
+import { ANALYTICS_AUTOMATION_GLOBALS, analyticsInternalMarkRequested, analyticsTouchQuery, classifyAnalyticsTraffic, parseAnalyticsFirstTouch,
   resolveAnalyticsServiceConfig } from '../online/playerAnalyticsCore.js';
+import { createGa4Transport } from '../online/playerAnalyticsTransport.js';
 import { createAnalyticsConsentStore } from '../online/playerAnalyticsConsent.js';
 import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
 import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
@@ -786,10 +787,13 @@ const analyticsConsent=createAnalyticsConsentStore({port:(()=>{try{return create
 const analyticsTraffic=classifyAnalyticsTraffic({approvedPublic:isApprovedOriginalPublicLocation(location),
   webdriver:globalThis.navigator?.webdriver===true,injectedGlobal:ANALYTICS_AUTOMATION_GLOBALS.some(name=>globalThis[name]!==undefined),
   search:location.search,internalDevice:analyticsConsent.read().internalDevice,friendsActive:FRIENDS_PLAYTEST_POLICY.enabled===true});
-const analyticsDebug=analyticsTraffic==='dev'&&new URLSearchParams(location.search).get('analyticsDebug')==='1';
+const analyticsDebugRequested=new URLSearchParams(location.search).get('analyticsDebug')==='1';
+// Development hosts: memory only. The public site: an internal device asking for it shows in GA4 DebugView.
+const analyticsDebug=analyticsTraffic==='dev'&&analyticsDebugRequested;
+const analyticsDebugView=analyticsTraffic==='internal'&&analyticsDebugRequested;
 const analyticsFirstTouch=parseAnalyticsFirstTouch(location.search);
 const analyticsDebugSink=analyticsDebug?createAnalyticsDebugSink():null;
-let analyticsBridge=null,analyticsRestoredBackup=false;
+let analyticsBridge=null,analyticsTransport=null,analyticsRestoredBackup=false;
 if(analyticsConfig.configured&&analyticsTraffic==='internal'&&analyticsInternalMarkRequested(location.search))analyticsConsent.markInternalDevice();
 
 // Bounded local technical evidence survives a new document. It never reads the
@@ -4800,14 +4804,35 @@ function startPlayerAnalytics() {
   const measured = ['internal', 'friends_playtest', 'public_player'].includes(analyticsTraffic);
   if (analyticsBridge || !app || !(analyticsDebug || (analyticsConfig.configured && measured))) return;
   try {
+    // GA4 only on the approved public site, for measured traffic; gtag.js loads after the first consented event.
+    if (!analyticsDebug) analyticsTransport = createGa4Transport({ measurementId: analyticsConfig.ga4MeasurementId,
+      pageLocation: `${location.origin}${location.pathname}${analyticsTouchQuery(analyticsFirstTouch)}`,
+      pageReferrer: analyticsReferrer(), debug: analyticsDebugView, cookiePath: location.pathname.replace(/[^/]*$/, '') || '/' });
+  } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_TRANSPORT_UNAVAILABLE', error?.message); analyticsTransport = null; }
+  if (!analyticsDebug && !analyticsTransport) return;
+  try {
     analyticsBridge = createPlayerAnalyticsBridge({ app, consent: analyticsConsent, currentView: analyticsView, lessonOf: tutorialGuideLesson,
       traffic: analyticsTraffic, configured: analyticsConfig.configured, debug: analyticsDebug,
       build: document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0] ?? 'source',
       locale: () => settings.store.get().locale, displayMode: () => isInstalledWebApp(window) ? 'standalone' : 'browser',
-      origin: location.origin, pathname: location.pathname, firstTouch: analyticsFirstTouch, sink: analyticsDebugSink?.sink ?? null });
+      origin: location.origin, pathname: location.pathname, firstTouch: analyticsFirstTouch, sink: analyticsDebugSink?.sink ?? (event => analyticsTransport?.send(event)) });
   } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_UNAVAILABLE', error?.message); analyticsBridge = null; }
+  if (analyticsTransport) {
+    // Switching analytics off stops GA at once and deletes its cookies; a new id drops GA's client cookies too.
+    let lastId = analyticsConsent.read().analyticsId;
+    analyticsConsent.subscribe(record => {
+      if (analyticsConsent.analyticsGranted()) analyticsTransport.resume(); else analyticsTransport.revoke();
+      if (lastId && record.analyticsId && record.analyticsId !== lastId) analyticsTransport.resetClient();
+      lastId = record.analyticsId;
+    });
+    if (analyticsConsent.decided() && !analyticsConsent.analyticsGranted()) analyticsTransport.revoke();
+  }
   if (analyticsDebugSink) window.__CHAMPIONSHIP_ANALYTICS_DEBUG__ = Object.freeze({ events: analyticsDebugSink.events,
     inspect: () => analyticsBridge?.inspect() ?? null, consent: () => analyticsConsent.read() });
+}
+/** The referring site's origin, or '' for none or this site: never its path or query. */
+function analyticsReferrer() {
+  try { const from = new URL(document.referrer); return from.origin === location.origin ? '' : `${from.origin}/`; } catch { return ''; }
 }
 function analyticsNeedsConsent() { return Boolean(analyticsBridge) && !analyticsConsent.decided(); }
 async function askAnalyticsConsent() {

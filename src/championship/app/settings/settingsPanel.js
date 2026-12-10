@@ -441,7 +441,7 @@ export function createSettingsPanel({
       if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
       const account = block("帳號");
       if (typeof renderAccount === "function") renderAccount(account);
-      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，這台裝置的資料不會上傳。"));
+      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
       account.append(node("p", "cm-settings__text", "標示為「帳號偏好」的設定將來可隨帳號同步；目前與「此裝置」設定一樣只保存在本機。"));
       const prefs = block("偏好設定");
       const status = store.status();

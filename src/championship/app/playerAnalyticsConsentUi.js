@@ -7,9 +7,26 @@
 // kept on this device only and is never sent.
 
 import { uiText, setText } from "../text/uiText.js";
+import { getLocale } from "../text/locale.js";
+
+const POLICY_SECTIONS = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+/** The static privacy page (privacy.html, five languages), opened at the reader's language. */
+export function analyticsPolicyHref(locale = getLocale()) {
+  return `./privacy.html#${POLICY_SECTIONS.includes(locale) ? locale : "zh-Hant"}`;
+}
+function policyLink(doc) {
+  const link = doc.createElement("a");
+  link.className = "cm-settings__text";
+  link.href = analyticsPolicyHref();
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.dataset.analyticsPolicy = "";
+  setText(link, "ANALYTICS_POLICY");
+  return link;
+}
 
 /** Asks once; resolves true (granted), false (refused) or null (dismissed, asked again next visit). */
-export async function promptAnalyticsConsent({ showDialog }) {
+export async function promptAnalyticsConsent({ showDialog, doc = globalThis.document }) {
   const choice = await showDialog({
     title: uiText("ANALYTICS_PROMPT_TITLE"),
     message: uiText("ANALYTICS_PROMPT_BODY"),
@@ -18,6 +35,7 @@ export async function promptAnalyticsConsent({ showDialog }) {
       { id: "allow", label: uiText("ANALYTICS_ALLOW"), tone: "secondary" }
     ],
     focusId: "deny",
+    content: policyLink(doc),
     variant: "analytics-consent"
   });
   return choice === "allow" ? true : choice === "deny" ? false : null;
@@ -67,7 +85,7 @@ export function renderAnalyticsSettings(container, { consent, decide, resetId, d
     say(!consent.persisted() ? "ANALYTICS_NOT_SAVED" : input.checked ? "ANALYTICS_ON_DONE" : "ANALYTICS_OFF_DONE");
   });
   reset.addEventListener("click", () => { resetId(); paint(); say("ANALYTICS_RESET_DONE"); });
-  container.append(node("p", "cm-settings__text", "ANALYTICS_HINT"), label, idLine, reset, status);
+  container.append(node("p", "cm-settings__text", "ANALYTICS_HINT"), label, idLine, reset, status, policyLink(doc));
   paint();
   return container;
 }
