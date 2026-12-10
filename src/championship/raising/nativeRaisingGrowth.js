@@ -11,7 +11,7 @@ const subtract=(fields,key,delta)=>fields[key]=Math.max(0,(fields[key]-delta)|0)
 /** Residents use the native Cage list order, including its head. */
 export function applyNativeRaisingGrowth(profile, actorFields, input, rng) {
   if((input.peerCount!==0 && (!Array.isArray(input.residents)||input.residents.length!==input.peerCount)) || !Number.isInteger(input.ageDelta) || input.ageDelta<0 || input.ageDelta>2
-      || !Number.isInteger(input.baseUnit) || input.baseUnit<1)
+      || !Number.isInteger(input.baseUnit) || input.baseUnit<1 || (input.hungerScale!=null && (!Number.isInteger(input.hungerScale) || input.hungerScale<1)))
     throw new TypeError("VERIFIED_RAISING_GROWTH_CONTEXT_REQUIRED");
   // RANCH_CROWD_20261206: a profile is flat (two maps of numbers and a name), so a spread copy is the same as
   // structuredClone at a fraction of the cost; an unchanged profile is handed back without a second validation.
@@ -20,7 +20,8 @@ export function applyNativeRaisingGrowth(profile, actorFields, input, rng) {
   let f=p.fields;const a={...actorFields}, events=[];
   const {state,ageDelta:d,baseUnit:unit,generation,mode,minute,ranchSize,effects}=input;
   if(state!==5 && signed(f["008"])>0) {
-    const elapsed=mode===2 && f["018"]===4 && (minute&1)===0 ? (d||1)*10 : d;
+    // hungerScale: the real-time ranch's faster hunger (realtimeClock.js RANCH_HUNGER_PACE); native passes none.
+    const elapsed=(mode===2 && f["018"]===4 && (minute&1)===0 ? (d||1)*10 : d)*(input.hungerScale??1);
     if(f["174"]<unit*4)f["174"]=Math.min(unit*4,(f["174"]+elapsed)>>>0);
     else {add(f,"170",elapsed);if(f["170"]>=unit*2){f["170"]=0;add(f,"008",-1);}}
   }
