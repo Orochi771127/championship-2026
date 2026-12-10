@@ -9750,21 +9750,13 @@
     "assets/production/title-multilingual-r1/logo-th.png",
     "assets/production/title-multilingual-r1/logo-vi.png",
     "assets/production/toolbar/licensed-runtime-v1/clean-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/clean-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/feed-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/feed-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/hand-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/hand-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/manage-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/manage-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/medicine-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/medicine-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/protein-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/protein-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/system-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/system-selected.png",
     "assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png",
-    "assets/production/toolbar/licensed-runtime-v1/woundMedicine-selected.png",
     "assets/production/ui/battle-glyphs-r1/resist_dark_64.webp",
     "assets/production/ui/battle-glyphs-r1/resist_fire_64.webp",
     "assets/production/ui/battle-glyphs-r1/resist_light_64.webp",
@@ -49409,64 +49401,32 @@
         "sha256": "b021bf21c4fd4b609ec6e9892fc574dff0d1e9e67b0615865fefc20003ebb2f2"
       },
       {
-        "path": "assets/production/toolbar/licensed-runtime-v1/clean-selected.png",
-        "sha256": "feda8c83e2ca1f79d344c4f7d81d0aa728241a1747af85663ea637458565b625"
-      },
-      {
         "path": "assets/production/toolbar/licensed-runtime-v1/feed-rest.png",
         "sha256": "86811d0ff41964fffe7c843b76fe44d8a6f8f33786710a6f95f0f115b5bb9fb5"
-      },
-      {
-        "path": "assets/production/toolbar/licensed-runtime-v1/feed-selected.png",
-        "sha256": "395d8f9411061097167d056acd1dc1e51560cc6e104163c65d557e5d67f47421"
       },
       {
         "path": "assets/production/toolbar/licensed-runtime-v1/hand-rest.png",
         "sha256": "6a2df798f9f74a03235d64815eafe9d88c3ab3cda9f5757f943c45d9565c45ab"
       },
       {
-        "path": "assets/production/toolbar/licensed-runtime-v1/hand-selected.png",
-        "sha256": "e192cf1bebf5d2d8c07002b6827da31b2069ab4e61482a922e7615369fbaf536"
-      },
-      {
         "path": "assets/production/toolbar/licensed-runtime-v1/manage-rest.png",
         "sha256": "d5aaeafe4f79d5091a38ee570c4e4518f25c6993fa210254e7edbf79b117d740"
-      },
-      {
-        "path": "assets/production/toolbar/licensed-runtime-v1/manage-selected.png",
-        "sha256": "0640c9f80e54a4e74937f2fcbb42ee915d80d2ea8b7ffb2acb4d163596e0962e"
       },
       {
         "path": "assets/production/toolbar/licensed-runtime-v1/medicine-rest.png",
         "sha256": "61da78324ee0ab1345e4ddcc8975b113380efdde0eab6093031972dce64cf63b"
       },
       {
-        "path": "assets/production/toolbar/licensed-runtime-v1/medicine-selected.png",
-        "sha256": "31b869a97c8a22ea6e877fd645fdd35e9fd81c2f23762997c0234a72d46ccd9a"
-      },
-      {
         "path": "assets/production/toolbar/licensed-runtime-v1/protein-rest.png",
         "sha256": "6815ea424b466b3ab812041a3241046ef47b8ba194a5d629a1decd9096c5e8d4"
-      },
-      {
-        "path": "assets/production/toolbar/licensed-runtime-v1/protein-selected.png",
-        "sha256": "3809673a9b8f002e7cceeea55f94c2d858c55ecfe2dc4f8e1821f42ef998f5f0"
       },
       {
         "path": "assets/production/toolbar/licensed-runtime-v1/system-rest.png",
         "sha256": "98ff1ed7e0401ada0ea3325274bb4c54932a5ea2cfefe11b1ae113541fd67c8f"
       },
       {
-        "path": "assets/production/toolbar/licensed-runtime-v1/system-selected.png",
-        "sha256": "8a381f7393b0531c42233559ae8ae3d572e66ee3f6e984583c56ecad34ee7246"
-      },
-      {
         "path": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-rest.png",
         "sha256": "6925fd121cd7cf5e9185de5e93cf8256e39038a1b9208715db3e0850728ea570"
-      },
-      {
-        "path": "assets/production/toolbar/licensed-runtime-v1/woundMedicine-selected.png",
-        "sha256": "9ec8c04e64d00f7db52f5f33b768e0e910fee8310d944f9d43cfd4d129c4a59c"
       },
       {
         "path": "assets/production/ui/battle-glyphs-r1/resist_dark_64.webp",
