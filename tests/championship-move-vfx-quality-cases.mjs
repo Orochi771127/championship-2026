@@ -359,7 +359,8 @@ test("3v3 loads every fielded kit's pixel atlases at the start and again wheneve
   const fs = await import("node:fs");
   const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
   assert.match(scene, /function prepareFieldedKits\(\)/, "one preload pass over player, rivals and team");
-  assert.match(scene, /preparedKits\.get\(body\) === kit/, "a body is prepared again when its kit object changes");
+  assert.match(scene, /preparedKits\.get\(body\) !== kit/, "a body is prepared again when its kit object changes");
+  assert.match(scene, /preparedForms\.get\(body\) === form/, "a burst form that gains Flame Charge preloads it once per form");
   const render = scene.slice(scene.indexOf("function render(dtMs"));
   assert.match(render.slice(0, 1200), /prepareFieldedKits\(\);/, "the render loop catches later rivals, swaps and burst forms");
 });
