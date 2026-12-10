@@ -59134,7 +59134,7 @@
       },
       {
         "path": "src/championship/cage/ranchConnections.js",
-        "sha256": "416fe8cfa5183ba11f887b0aa21819a88d81efd4783013a73b85bfa93e6ee1ee"
+        "sha256": "000a2a73ac789c845f35d69d75d082c4b49e11df5f094c2252539aa25d628ad7"
       },
       {
         "path": "src/championship/cage/ranchEcology.js",
@@ -60754,7 +60754,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingActor.js",
-        "sha256": "2185583a2465fe1f522e7b5ae15eb3b9ea42cfd74db229973d21bf1383edae17"
+        "sha256": "d033b38aadde192217c9c89788896f8667126434b97b184d49681776ae00bfa7"
       },
       {
         "path": "src/championship/raising/nativeRaisingCalendar.js",

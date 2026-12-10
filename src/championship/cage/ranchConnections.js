@@ -227,6 +227,17 @@ export function connectRanchGround(ground) {
       const rawPoints=path.slice(1).map(i=>point(i,width));
       return pullSightWaypoints(startPosition,rawPoints,width,height,allowedCell);
     },
+    // RANCH_FOOD_ROUTE: a point-to-point way inside the start's connected cages (food stations). null when the
+    // straight line is already clear, so an open walk stays the native straight walk.
+    route(startPosition,goalPosition){
+      const start=cellAt(startPosition),goal=cellAt(goalPosition);
+      if(start<0||goal<0||component[start]<0||component[start]!==component[goal])return null;
+      const permitted=new Set(connectedOwners(owners[start]>=0?owners[start]:corridorOwner[start]));
+      const allowedCell=i=>terrain[i]!==1&&permitted.has(owners[i]>=0?owners[i]:corridorOwner[i]);
+      if(!allowedCell(goal)||clearSightLine(startPosition,goalPosition,width,height,allowedCell))return null;
+      const path=search8(start,new Set([goal]),ground,allowedCell);
+      return path&&path.length>1?pullSightWaypoints(startPosition,path.slice(1).map(i=>point(i,width)),width,height,allowedCell):null;
+    },
     ownerAt:p=>{const i=cellAt(p);return i<0?null:byOwner.get(owners[i]>=0?owners[i]:corridorOwner[i])??null;}
   });
   return {...ground,navigation};
