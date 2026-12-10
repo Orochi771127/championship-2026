@@ -74,6 +74,9 @@ export function createBattleFxEventTracker() {
           if (entry.type === 'STATUS_APPLIED') events.push(Object.freeze({type: 'STATUS', frame, slot: entry.slot, code: entry.code, ...(entry.tauntId ? {tauntId:entry.tauntId} : {})}));
           else if (entry.type === 'SUPPORT_APPLIED') events.push(Object.freeze({type: 'SUPPORT', frame, slot: entry.slot, statusCode: entry.statusCode, ...(entry.receipt ? {receipt:entry.receipt} : {})}));
           else if (entry.type === 'LANDED') events.push(Object.freeze({type: 'LANDED', frame, slot: entry.slot}));
+          // REVIVE_RELEASE_20261210: getting back up with Revive alpha/beta plays that skill's own release.
+          else if (entry.type === 'RECOVERED' && Number.isInteger(entry.moveId)) events.push(Object.freeze({type: 'NEUTRAL_RELEASE',
+            actionId: `recovered:${entry.frame}:${entry.slot}`, moveId: entry.moveId, slot: entry.slot, frame, hp: entry.hp, recovered: true}));
           else if (entry.type === 'HIT_STATE_WRITTEN') {
             const prevMeta = hitMetaBySlot.get(entry.slot);
             hitMetaBySlot.set(entry.slot, {

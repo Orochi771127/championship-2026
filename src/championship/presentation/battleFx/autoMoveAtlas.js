@@ -61,9 +61,15 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     if (set.size > 256) set.delete(set.values().next().value);
   }
   const recipients = new Map(), ownedSupport = new Set(), heals = new Set();
+  // REVIVE_RELEASE_20261210: a revive is never launched, so its sheet would never be requested. Revive alpha and
+  // beta load with the battle, and a revive whose sheet is still decoding waits up to 30 frames for it.
+  const waitingRevives = new Map();
+  let revivesRequested = false;
   function update(view, rect, scale, dt, events, bodies) {
     ownedTaunts.clear(); owned.clear(); contactIds.clear(); ownedSupport.clear(); heals.clear(); atlas.beginFrame();
-    for (const event of events) {
+    if (!revivesRequested) { revivesRequested = true; atlas.request(28); atlas.request(29); }
+    for (const [event, frames] of waitingRevives) if (frames >= 30) waitingRevives.delete(event); else waitingRevives.set(event, frames + 1);
+    for (const event of [...waitingRevives.keys(), ...events]) {
       const neutral = event.type === 'NEUTRAL_RELEASE';
       const taunt=event.type==='TAUNT_RECIPIENT';
       const r = neutral ? event : (taunt || event.type === 'SUPPORT') ? event.receipt : null;
@@ -71,10 +77,14 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       const supportKey=r.actionId+'/'+r.targetSlot;
       if (!neutral && !r.result) { remember(claimedSupport,supportKey); continue; }
       const phase = neutral ? 'release' : 'recipient';
-      if (!atlas.ready(r.moveId, phase)) continue;
+      if (!atlas.ready(r.moveId, phase)) {
+        if (event.recovered && !waitingRevives.has(event)) { atlas.request(r.moveId); waitingRevives.set(event, 0); }
+        continue;
+      }
+      waitingRevives.delete(event);
       const slot = neutral ? r.slot : r.targetSlot;
       if (!bodies?.get(slot)) continue;
-      recipients.set(r, {key:r.moveId,phase,slot,age:0});
+      recipients.set(r, {key:r.moveId,phase,slot,age:0,recovered:Boolean(event.recovered)});
       if (taunt) ownedTaunts.add(r.id);
       else if (!neutral) {
         ownedSupport.add(r); remember(claimedSupport,supportKey);
@@ -82,8 +92,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       }
     }
     for (const [id, recipient] of recipients) {
-      const {key,phase,slot,age} = recipient, body=bodies?.get(slot);
-      if (!body || body.down || age >= atlas.duration(key,phase)) { recipients.delete(id); continue; }
+      const {key,phase,slot,age,recovered} = recipient, body=bodies?.get(slot);
+      // A revive plays while the partner is still getting up from the floor.
+      if (!body || (body.down && !recovered) || age >= atlas.duration(key,phase)) { recipients.delete(id); continue; }
       atlas.place(id,key,phase,body.x,body.top+body.height*0.5,0,scale,age,false);
       recipient.age += dt;
     }
@@ -179,5 +190,5 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds]}),
-    dispose(){attachedContacts.clear();ownedTaunts.clear();claimedContacts.clear();claimedSupport.clear();cues.clear();recipients.clear();ownedSupport.clear();heals.clear();flights.clear();owned.clear();contactIds.clear();atlas.dispose();}};
+    dispose(){waitingRevives.clear();attachedContacts.clear();ownedTaunts.clear();claimedContacts.clear();claimedSupport.clear();cues.clear();recipients.clear();ownedSupport.clear();heals.clear();flights.clear();owned.clear();contactIds.clear();atlas.dispose();}};
 }

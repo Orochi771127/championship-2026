@@ -1039,12 +1039,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         detail.append(holder);
         image.src = shadowHero.src;
       }
-      // An unregistered partner previews as an encrypted signal: the move's
-      // energy and colour, never its body, name or move name.
-      const signature = showcaseOn() && selected.kind !== 'ILLUSTRATION' ? juicySignatureMove(databaseVerifiedData(selected.speciesIndex)?.moves) : null;
-      const locked = signature ? showcase.specialButton({speciesIndex: selected.speciesIndex, speciesId: selected.speciesId,
-        name: '????', move: signature, encrypted: true}) : null;
-      if (locked) { const section = element('section', 'cm-dex-locked-showcase'); section.append(locked); detail.append(section); }
+      // DEX_NO_MOVE_PREVIEW_20261210: the Dex offers no move preview (see the registered detail below).
       return;
     }
     const hero = databaseHeroPortrait(selected.speciesIndex);
@@ -1104,11 +1099,9 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       const dataTitle = element('h3', 'cm-dex-profile__heading');
       dataTitle.textContent = dataHeading;
       dataSection.append(dataTitle);
-      const signature = showcaseOn() && !illustration ? juicySignatureMove(verifiedData.moves) : null;
-      // A viewable but unregistered partner previews as an encrypted signal.
-      const specialPreview = signature ? showcase.specialButton({speciesIndex: selected.speciesIndex, speciesId: selected.speciesId,
-        name: speciesName(selected.speciesIndex, selected.displayName), move: signature, encrypted: selected.state !== 'REGISTERED', silhouette: true}) : null;
-      if (specialPreview) dataSection.append(specialPreview);
+      // DEX_NO_MOVE_PREVIEW_20261210 (Owner 2026-12-10 「也可以把圖鑑裡的技能預覽給移除」): the Dex's move
+      // preview drew moves with its own DOM effects, which never matched the battle's pixel version.
+      // Moves are seen in battle only; the partner's motion and evolution previews stay.
 
       const traitsGrid = element('div', 'cm-dex-traits-grid');
       // Faction, race and element as emblems (Owner 2026-10-29); each tag still reads "label: value".

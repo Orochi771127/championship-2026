@@ -15,7 +15,6 @@
 //
 // Pure: numbers in, numbers out. The saved record lives at progression.syncLevels.
 
-import { arenaMoveRecordIndex } from "./productArenaMoves.js";
 import { getPassiveSkillII } from "../gacha/skillScrolls.js";
 import { deepFreeze } from "./championshipContracts.js";
 import { normalizePartnerGrade, fusionExp, FUSION_MAX_FODDER } from "./productLineFusion.js";
@@ -110,13 +109,14 @@ export function normalizeSyncLevels(value) {
     const lv = level(entry.level);
     const exp = lv >= SYNC_LEVEL_MAX ? 0 : Math.min(count(entry.exp), syncExpRequired(lv) - 1);
     const grade = normalizePartnerGrade(entry.grade);
-    // UNIFIED_MOVES_20261118: the Data Arena move this partner learned for the auto battle (an arena move id)
-    const arenaMove = typeof entry.arenaMove === "string" && arenaMoveRecordIndex(entry.arenaMove) !== null ? entry.arenaMove : null;
+    // RETIRED_ARENA_MOVES_20261210 (Owner 「舊的招式都下架移出遊戲封存」): an old save's learned arena move
+    // (UNIFIED_MOVES_20261118) is dropped on load; the 49 records stay archived in productArenaMoves.js for
+    // the Data Arena, names, icons and effects.
     const passiveSkillII = getPassiveSkillII(entry.passiveSkillII)?.id ?? null;
     // ROADMAP_R3: stars and the meter. A record from before stars gets the stars its level needs.
     const star = Math.max(starOfValue(entry.star), starForLevel(lv));
     const starPoints = star >= STAR_MAX ? 0 : Math.min(count(entry.starPoints), STAR_POINTS_NEEDED[star] - 1);
-    partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(arenaMove ? { arenaMove } : {}), ...(passiveSkillII ? { passiveSkillII } : {}),
+    partners[id] = { level: lv, exp: lv >= starLevelCap(star) ? 0 : exp, rebirths: count(entry.rebirths), ...(grade ? { grade } : {}), ...(passiveSkillII ? { passiveSkillII } : {}),
       ...(star > 1 ? { star } : {}), ...(starPoints > 0 ? { starPoints } : {}) };
   }
   return { version: 1, partners, crystals: count(value.crystals) };
@@ -188,7 +188,8 @@ export function learnedArenaMoveOf(state, instanceId) {
 export function recordLearnedArenaMove(state, instanceId, moveId) {
   const current = normalizeSyncLevels(state);
   if (typeof instanceId !== "string" || !instanceId) return current;
-  if (moveId !== null && arenaMoveRecordIndex(moveId) === null) return current;
+  // RETIRED_ARENA_MOVES_20261210: nothing can be learned any more; null still clears.
+  if (moveId !== null) return current;
   const { arenaMove: _old, ...entry } = current.partners[instanceId] ?? { level: 1, exp: 0, rebirths: 0 };
   return { ...current, partners: { ...current.partners, [instanceId]: { ...entry, ...(moveId ? { arenaMove: moveId } : {}) } } };
 }

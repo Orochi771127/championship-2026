@@ -101,12 +101,17 @@ export function createBattleHitRuntime({session,actors,onSound=null,onImpactFeed
       const ordinary=session.normalFlow&&n>=0&&n<=12;
       if(!ordinary&&![1,15,18,19,20,21].includes(n))return;
       const h=host(slot),oldZ=h.point[2],oldReaction=c.field84;
+      // REVIVE_RELEASE_20261210: a downed partner that gets back up names the special skill it spent
+      // (Revive alpha 28 / beta 29), so the screen can play that move's own release. Record only: the
+      // scan is pure and is the same one updateBattleRecovery makes this frame.
+      const downedBefore=n===20&&c.currentHp<=0,recovery=downedBefore?h.recoveryMove():0;
       if(c.field180<0)c.field180=0;
       if(ordinary)updateNormalBattleNotification(c,h);
       else if(n===15)updateBattleHitReaction(c,h);
       else if(n===1){if(c.field180===0){c.field40=0;h.sequence(0);h.writeActor(0x440,0);}}
       else updateBattleRecovery(c,h);
       if(oldZ>0 && h.point[2]<=0)record(slot,'LANDED',{reaction:oldReaction,nextReaction:c.field84});
+      if(downedBefore&&c.currentHp>0)record(slot,'RECOVERED',{moveId:recovery||null,hp:c.currentHp});
       if(c.field17C!==n)record(slot,'NOTIFICATION_CHANGED',{from:n,to:c.field17C,hp:c.currentHp});
       if(session.normalFlow)moveNormalBattleNotification(c,h);
       finishBattleHitNotification(c,h);writePoint(h);

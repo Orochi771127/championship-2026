@@ -352,3 +352,41 @@ test('two casters retain independent hit details after a late projectile, with o
   assert.deepEqual(events.filter(e=>e.type==='MOVE_CONTACT').map(e=>e.contact),[first,second]);
   assert.equal(tracker.consume(view).filter(e=>e.type==='HIT'||e.type==='MOVE_CONTACT').length,0);
 });
+
+test('getting back up with Revive alpha/beta plays that skill once as a release on the revived body (REVIVE_RELEASE_20261210)', () => {
+  const tracker=createBattleFxEventTracker(),view=fakeView({frame:20,hps:[300,null,null,800]});
+  view.nativeLifecycle.reactions={...(view.nativeLifecycle.reactions??{}),history:[
+    {frame:19,slot:0,type:'NOTIFICATION_CHANGED',from:19,to:20,hp:0},
+    {frame:20,slot:0,type:'RECOVERED',moveId:29,hp:300},
+    {frame:20,slot:3,type:'RECOVERED',moveId:null,hp:40}]};
+  const revives=tracker.consume(view).filter(e=>e.type==='NEUTRAL_RELEASE');
+  assert.deepEqual(revives.map(e=>[e.moveId,e.slot,e.recovered]),[[29,0,true]],'a skill-less get-up plays nothing of its own');
+  assert.equal(tracker.consume(view).filter(e=>e.type==='NEUTRAL_RELEASE').length,0,'once per get-up');
+});
+
+test('a real battle records which revive skill a downed partner spent: beta gets up at 30 %, alpha at 5 % (REVIVE_RELEASE_20261210)', async () => {
+  const {createBattleRuntime} = await import('../src/championship/app/battleRuntime.js');
+  const {createNativeHuntIndividual} = await import('../src/championship/hunt/capture/nativeHuntIndividual.js');
+  const {nativeHuntSpeciesByIndex} = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  const {nativeIndividualProfile} = await import('../src/championship/raising/nativeIndividualProfile.js');
+  const individual = (id, species, seed, skill) => {
+    const profile = structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species: nativeHuntSpeciesByIndex(species), rng: {next: () => seed}})));
+    profile.fields['054'] = 999; profile.fields['05c'] = 999; profile.fields['12c'] = skill;
+    return {instanceId: id, nativeProfile: profile};
+  };
+  const runtime = createBattleRuntime({mode: 5, battleType: 0, seed: 3, aiPolicy: 'IMPROVED_V1',
+    playerIndividuals: [159, 148, 61].map((s, i) => individual('A' + i, s, 3 + i, i === 0 ? 29 : 28)),
+    opponentIndividuals: [124, 149, 186].map((s, i) => individual('B' + i, s, 21 + i, 29))});
+  runtime.choosePracticeBattle({arenaIndex: 2});
+  const source = runtime.startMatch(), found = new Map();
+  try {
+    for (let t = 0; t < 12000 && !source.getView().outcome.ended; t++) {
+      source.tick();
+      const view = source.getView();
+      for (const e of view.nativeLifecycle?.reactions?.history ?? []) if (e.type === 'RECOVERED') found.set(`${e.frame}:${e.slot}`, {...e, max: view.combatants[e.slot].hp.maximum});
+    }
+  } finally { runtime.dispose(); }
+  const revives = [...found.values()];
+  assert.ok(revives.some(e => e.moveId === 29 && Math.abs(e.hp - Math.floor(e.max * 0.3)) <= 1), JSON.stringify(revives));
+  assert.ok(revives.some(e => e.moveId === 28 && Math.abs(e.hp - Math.floor(e.max * 0.05)) <= 1), JSON.stringify(revives));
+});

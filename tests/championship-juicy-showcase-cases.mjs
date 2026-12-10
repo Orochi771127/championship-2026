@@ -630,3 +630,9 @@ test("a ranged special is cast standing: an airborne cell comes down to the feet
   assert.equal(standing.muzzle().dy, -10, "the muzzle moves down with the cell");
   assert.match(fs.readFileSync("src/championship/presentation/juicy/codexShowcaseTheater.js", "utf8"), /grounded: !showcaseStyleIsMelee\(payload\.look\.style\)/);
 });
+
+test("the Dex offers no move preview: moves are seen only in battle, in their pixel version (Owner 2026-12-10)", () => {
+  const source = fs.readFileSync("src/championship/app/vs4Screens.js", "utf8");
+  assert.doesNotMatch(source, /showcase\.specialButton\(/, "no Dex screen builds a move preview button");
+  assert.match(source, /showcase\.evolutionButton\(/, "the evolution preview stays");
+});

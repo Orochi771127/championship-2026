@@ -354,3 +354,13 @@ test("refinement pass 11: the field's hazard events and charged-water arcs play 
   assert.match(ambient, /if \(eventPiece\(e\.type, x, y\)\) continue;/, "a baked event replaces the drawn burst and its rings");
   assert.match(ambient, /pieces\.play\("ring-pop"/, "charged water pops instead of drawn zigzags");
 });
+
+test("3v3 loads every fielded kit's pixel atlases at the start and again whenever a new kit enters (audit 2026-12-10)", async () => {
+  const fs = await import("node:fs");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /function prepareFieldedKits\(\)/, "one preload pass over player, rivals and team");
+  assert.match(scene, /preparedKits\.get\(body\) !== kit/, "a body is prepared again when its kit object changes");
+  assert.match(scene, /preparedForms\.get\(body\) === form/, "a burst form that gains Flame Charge preloads it once per form");
+  const render = scene.slice(scene.indexOf("function render(dtMs"));
+  assert.match(render.slice(0, 1200), /prepareFieldedKits\(\);/, "the render loop catches later rivals, swaps and burst forms");
+});
