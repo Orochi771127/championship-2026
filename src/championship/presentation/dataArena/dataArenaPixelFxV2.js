@@ -20,6 +20,7 @@ import { createPbPixelBrush } from "./dataArenaPbPixelBrush.js";
 import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
+import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
 
@@ -476,6 +477,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px });
   const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
+  const firebirdEffect = createFirebirdEffect(inkLive);
+  const firebirdReady = (id, species) => usesFirebird(id,species) && parts.ready(id);
   const psionicEffects = createPsionicEffects(inkLive);
   // Short psychic casts can release before an image fetched on CAST finishes decoding.
   void parts.prepare('pb-216');
@@ -488,7 +491,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const fairyEffects = createFairyEffects(inkLive);
   const normalEffects = createNormalEffects(inkLive);
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
-  const scriptFor = (moveId) => {
+  const scriptFor = (moveId, speciesId) => {
+    if (usesFirebird(moveId,speciesId)) return firebirdEffect;
     if (psionicEffects[moveId] && parts.ready(moveId)) return psionicEffects[moveId];
     if (moveId !== 'pb-248' && readyGhostEffect(moveId)) return ghostEffects[moveId];
     if (darkEffects[moveId] && parts.ready(moveId)) return darkEffects[moveId];
@@ -1357,6 +1361,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const api = {
     isPixelFxV2: true,
     prepareMoveParts: parts.prepare,
+    firebirdReady,
     spikeEntry(x, y, layers) {
       pbScripts.spikes.entry(x, y, layers);
     },
@@ -1417,8 +1422,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0, foe = null }) {
-      const script = scriptFor(moveId);
+    cast({ x, y, moveId, speciesId=null, windup = 0.2, follow = null, angle = 0, foe = null }) {
+      const script = scriptFor(moveId,speciesId);
       // A staged move shows only its own windup: no generic charge when its script has none.
       if (script) { script.cast?.({ x, y, follow, angle, windup, foe }); stats.casts++; return; }
       const spec = resolveMoveSpecV2(moveId);
@@ -1491,7 +1496,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
-      const script = scriptFor(moveId);
+      const script = scriptFor(moveId,speciesId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
       if (beamHeld) {
@@ -1598,8 +1603,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    hit({ x, y, groundY = y, moveId, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
-      const script = scriptFor(moveId);
+    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
+      const script = scriptFor(moveId,speciesId);
       if (script?.requiresForge && !reducedMotion) {
         const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;
         const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;

@@ -12,6 +12,7 @@
 //  * Budgets: particles 380 high / 120 low, shots capped by the rules (320),
 //    per-cell fire/ice sprites pooled, everything outside the view culled.
 
+import { firebirdPose, usesFirebird } from './dataArenaFirebird.js';
 import { pb324MoveName } from '../../modes/dataArena/dataArenaPb324Catalog.js';
 import { getLocale } from '../../text/locale.js';
 import { voltInkRays } from "./dataArenaVoltPixelArt.js";
@@ -33,7 +34,7 @@ import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
 import { pbActorBody, pbMoveBody } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
-import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relaySequence, relayEffectStyle, relayAnimPlan,
+import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayKit, relaySequence, relayEffectStyle, relayAnimPlan,
   RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds,
   RELAY_SWAP_LAND_SECONDS } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
@@ -232,14 +233,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // stage, a swapped-in partner or a burst form brings a new kit mid-match, so the render loop checks
   // again; a move whose atlas is still decoding draws its procedural art instead (audit 2026-12-10:
   // pb-005, pb-110 and pb-227 cast before their atlases were ready).
-  const preparedKits = new WeakMap();
+  const preparedKits = new WeakMap(), preparedForms = new WeakMap();
   function prepareFieldedKits() {
     if (!elementFx?.prepareMoveParts) return;
     for (const body of [state.player, ...(state.relay?.rivals ?? state.rivals ?? []), ...(state.relay?.team ?? [])]) {
       const kit = body?.kit;
-      if (!kit || preparedKits.get(body) === kit) continue;
-      preparedKits.set(body, kit);
-      for (const id of [...(kit.moves ?? []), kit.ultimate]) if (id) elementFx.prepareMoveParts(id);
+      if (kit && preparedKits.get(body) !== kit) {
+        preparedKits.set(body, kit);
+        for (const id of [...(kit.moves ?? []), kit.ultimate]) if (id) elementFx.prepareMoveParts(id);
+      }
+      // A burst form can gain Flame Charge even when the lead's four moves omit it.
+      const form = body?.burst?.form;
+      if (!body || form == null || preparedForms.get(body) === form) continue;
+      preparedForms.set(body, form);
+      if (usesFirebird('pb-098',form)) {
+        const partner = RELAY_ROSTER.find(entry => entry.speciesIndex === form);
+        if (partner && relayKit(partner.id, [], 4).moves.includes('pb-098')) elementFx.prepareMoveParts('pb-098');
+      }
     }
   }
   prepareFieldedKits();
@@ -1416,6 +1426,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (step % 3 === 1) sprite.scale.x *= -1;
         }
         if (scriptHops.has(body.id)) actionAlphaMult = 0;
+        let firebirdShadow = 1;
+        if (elementFx?.firebirdReady?.(body.action?.moveId, body.speciesId)) {
+          const action = body.action;
+          if (body.cast && action.releasedAt == null) {
+            const pose = firebirdPose((state.time-action.startedAt)/Math.max(0.01,action.windup));
+            const height = pose.lift * (reducedMotion ? 0.45 : 1);
+            sprite.y -= height;
+            actionHop += height;
+            actionAlphaMult *= 1-pose.cover;
+            firebirdShadow = 1-height/95;
+          } else if (body.lunge) actionAlphaMult = 0;
+        }
+        shadow.scale.set(roleHeight/64*0.9*firebirdShadow,roleHeight/64*0.75*firebirdShadow);
         const solidRush = stage.cue?.dash?.solid && body.lunge && stage.id === body.action?.id;
         sprite.alpha = solidRush ? 1 : alpha * actionAlphaMult;
         if (wingSprite || silverWing) syncSteelWing(impactFlashTimer > 0 ? 0 : silverWing, facing);
@@ -1455,7 +1478,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         } else if (!grounded || dash === null) {
           dashSample = null; dashRemainder = 0;
         }
-        shadow.alpha = actionAlphaMult <= 0.01 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
+        shadow.alpha = actionAlphaMult <= 0.01 && firebirdShadow === 1 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
       },
       syncGradeAura() {
         if (!gradeAura) return;
@@ -2432,6 +2455,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
                   if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0),
+                    ...(event.moveId === 'pb-098' ? {firebirdDashing:Boolean(dasher.lunge)} : {}),
                     ...(event.moveId === 'pb-099' ? {wheelTravelling:Boolean(dasher.lunge)} : {}),
                     ...(hopBody?.axelCross ? {axelIndex:dasher.lunge?.combo?.i ?? 0, axelLeft:dasher.lunge?.combo?.timer ?? 0,
                       axelLift:dasher.lunge?.axelLift ?? 0, facing:dasher.facing,

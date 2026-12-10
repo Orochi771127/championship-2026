@@ -35,7 +35,9 @@ function placeContact(atlas, binding, c, rect, scale, bodies, age=0) {
   return atlas.place(c, c.moveId, phase, at.x, at.y, 0, scale, age, false, !offset,
     binding.family === 'melee' ? facing : 1);
 }
-const pilotFlightSelector = 0x0702;
+// These native actors carry the flying art themselves without a contactProbe flag.
+// Sibling actors in the same cast own preparation or impact and keep their own visuals.
+const nativeFlightSelectors = new Map([[76, 0x0702], [441, 0x4302], [565, 0x5301]]);
 const shrinkSteps = [0.77, 0.54, 0.31];
 
 // Scale only along the painted beam axis. The measured extremities meet the native endpoints.
@@ -110,7 +112,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       const o = a.origin;
       const family = autoMoveBindings.get(o?.moveId)?.family;
       if (family !== 'travel' && family !== 'beam') continue;
-      if (!o.contactProbe && !(o.moveId === 76 && o.selector === pilotFlightSelector)) continue;
+      if (!o.contactProbe && !(nativeFlightSelectors.has(o.moveId) && nativeFlightSelectors.get(o.moveId) === o.selector)) continue;
       live.add(a.id);
       let shot = flights.get(a.id);
       if (!shot) {
