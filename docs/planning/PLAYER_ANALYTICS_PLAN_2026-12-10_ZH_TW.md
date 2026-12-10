@@ -375,6 +375,18 @@ navigator.sendBeacon(relay, …) ────┘   event_time, fbp, fbc, page_pa
 
 建立後只取得**評估 ID**（`G-` 開頭，屬公開識別碼，不是秘密）。P1 期間設定檔維持空值，P2 才填入並接上。
 
+### 10.3 P1 實作紀錄（2026-12-10）
+
+P1 依本計畫實作，有五處依實際程式調整，P2 以後照此為準：
+
+1. **P1 只問「遊戲改善分析」一個開關。** 「廣告成效衡量」到 P5 接上 Meta 時才出現；不先詢問用不到的同意，同意紀錄的 `marketing` 維持 `null`。
+2. **同意卡在標題按「進入遊戲」時出現。** 這是「新遊戲」「繼續」之前唯一的入口，同意卡用既有 `showChoiceDialog`，「不要」「同意」兩鍵同樣大小，預設焦點在「不要」。按 Esc 或點背景不算選擇，下次造訪再問。
+3. **沒有評估 ID 時完全不啟動。** 設定檔 `ga4MeasurementId` 為空（出貨預設），分析橋不建立，不問同意、設定頁不出現分析區塊、不寫任何儲存鍵，玩家看不到任何差異。本機開發主機加 `?analyticsDebug=1` 才會啟動，事件只進記憶體（`window.__CHAMPIONSHIP_ANALYTICS_DEBUG__`）。
+4. **防火牆精確例外（D4）延到 P2。** P1 沒有任何外部網址，現有防火牆不用放寬；P2 加入 gtag 載入時才為 `playerAnalyticsTransport.js` 列名例外。
+5. **延到 P3 的 P1 項目**：`V_SETTINGS`、`V_GACHA` 兩個覆蓋層的頁面瀏覽，以及 `game_new_start.egg_element`。這三項要改設定面板與商店的開關流程，放進 P3 的唯讀觀察一起做；P1 不送這些值，也不補假值。
+
+P1 檔案：`src/championship/online/playerAnalyticsCore.js`（白名單、流量分類、UTM、設定檔）、`src/championship/online/playerAnalyticsConsent.js`（同意紀錄）、`src/championship/app/playerAnalyticsBridge.js`（觀察點轉事件、本機除錯接收器）、`src/championship/app/playerAnalyticsConsentUi.js`（同意卡與設定區塊）、`src/data/championship/analytics-service.v1.json`（空的評估 ID）、存檔埠新增 `createChampionshipAnalyticsConsentPort`、診斷紀錄器新增唯讀 `observe`、五語文案、`tests/championship-player-analytics-cases.mjs`（15 項）。隱私權政策草稿：[PRIVACY_POLICY_DRAFT_ZH_TW.md](player-analytics-20261210/PRIVACY_POLICY_DRAFT_ZH_TW.md)。
+
 ## 11. 分階段實作計畫
 
 每一階段都是獨立 PR；**任何階段發布到正式站都需要 Owner 明確核准**（本計畫不構成發布授權）。設定檔評估 ID 為空時，即使程式碼合併也不會送出任何資料。
@@ -421,3 +433,4 @@ navigator.sendBeacon(relay, …) ────┘   event_time, fbp, fbc, page_pa
 | `docs/planning/player-analytics-20261210/ACCEPTANCE_TESTS_ZH_TW.md` | 驗收測試（A～H 組） |
 | `docs/planning/player-analytics-20261210/MARKETING_AGENT_REPORT_FORMAT_ZH_TW.md` | AI 行銷代理人報告格式與指標定義 |
 | `docs/planning/player-analytics-20261210/MARKETING_AGENT_REPORT.v1.schema.json` | 報告 JSON schema |
+| `docs/planning/player-analytics-20261210/PRIVACY_POLICY_DRAFT_ZH_TW.md` | 隱私權政策草稿（P1，未發布） |

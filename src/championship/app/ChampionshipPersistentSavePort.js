@@ -171,6 +171,31 @@ export function createChampionshipGuestIdentityPort({ storage } = {}) {
   });
 }
 
+// Analytics consent (Owner 2026-12-10, docs/planning/PLAYER_ANALYTICS_PLAN_2026-12-10_ZH_TW.md):
+// the player's device-level choice about anonymous play analytics. Beside the
+// save and never inside it, so a new game cannot wipe it and it can be decided
+// before any save exists. Written only when the player chooses (or a device is
+// marked internal); text only, parsed by online/playerAnalyticsConsent.js.
+export const CHAMPIONSHIP_ANALYTICS_CONSENT_KEY = "championshipModernSave:analytics:v1";
+export function createChampionshipAnalyticsConsentPort({ storage } = {}) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    throw new TypeError("Championship analytics consent port requires a Storage-like object");
+  }
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_ANALYTICS_CONSENT_KEY);
+  const guarded = guardChampionshipStorage(storage);
+  return Object.freeze({
+    storageKey: key,
+    read() {
+      try { return Object.freeze({ text: guarded.getItem(key), error: null }); }
+      catch (error) { return Object.freeze({ text: null, error: `STORAGE_UNAVAILABLE: ${error.message}` }); }
+    },
+    write(text) {
+      try { guarded.setItem(key, text); return Object.freeze({ ok: true, error: null }); }
+      catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    }
+  });
+}
+
 // Active Session Checkpoint (iOS Standalone Web App Silent Reload Auto-Resume):
 // Lightweight throttled checkpoint of the active in-game screen and micro-state,
 // separate from the durable save so it never mutates or corrupts save progress.

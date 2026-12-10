@@ -108,6 +108,8 @@ export function createSettingsPanel({
   exportDiagnostics = null,
   // Owner 2026-10-28: the account & cloud sync panel renders into the 帳號 block.
   renderAccount = null,
+  // Owner 2026-12-10: the anonymous play analytics switch; null while analytics is off.
+  renderAnalytics = null,
   confirm,
   history = globalThis.history,
   win = globalThis.window
@@ -436,6 +438,7 @@ export function createSettingsPanel({
         });
         viewport.append(summary,values);diagnostics.append(viewport);
       }
+      if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
       const account = block("帳號");
       if (typeof renderAccount === "function") renderAccount(account);
       else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，這台裝置的資料不會上傳。"));

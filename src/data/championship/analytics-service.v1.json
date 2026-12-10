@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "ga4MeasurementId": "",
+  "note": "Owner: the GA4 web stream's Measurement ID (G-XXXXXXXXXX) goes on line 3; it is a public identifier, not a secret. Empty means nothing is measured or sent. Never paste a Measurement Protocol api_secret or any access token here. See docs/planning/PLAYER_ANALYTICS_PLAN_2026-12-10_ZH_TW.md."
+}
