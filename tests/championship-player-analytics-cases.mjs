@@ -1,5 +1,6 @@
-// Player analytics P1 (Owner 2026-12-10): core rules, consent record, the
-// bridge against a fake app, and the consent port. No network, no DOM.
+// Player analytics P1 + P2 (Owner 2026-12-10): core rules, consent record, the
+// bridge against a fake app, the consent port and the GA4 transport against a
+// fake window. No network, no DOM.
 // Plan: docs/planning/PLAYER_ANALYTICS_PLAN_2026-12-10_ZH_TW.md; acceptance groups A and F.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -86,15 +87,16 @@ test("first touch keeps only utm values of the allowed shape and whether click i
   assert.equal(analyticsTouchQuery(null), "");
 });
 
-test("the service config accepts only a G- measurement id and ships empty", () => {
-  assert.equal(resolveAnalyticsServiceConfig().configured, false, "the repository ships with analytics off");
+test("the service config accepts only a G- measurement id and ships the Owner's GA4 stream", () => {
+  // Phase P2 (Owner 2026-12-10): the GA4 web stream "Pages playtest". A different id needs the Owner.
+  assert.equal(resolveAnalyticsServiceConfig().ga4MeasurementId, "G-DCQSKV46SE");
   assert.equal(resolveAnalyticsServiceConfig({ file: { ga4MeasurementId: "G-ABC123XYZ9" } }).configured, true);
   for (const bad of ["UA-1234-1", "abc123SECRET", "G-abc", "EAAB" + "x".repeat(30), " "]) {
     assert.equal(resolveAnalyticsServiceConfig({ file: { ga4MeasurementId: bad } }).configured, false, bad);
   }
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/analytics-service.v1.json", "utf8"));
   assert.deepEqual(Object.keys(shipped).sort(), ["ga4MeasurementId", "note", "schemaVersion"]);
-  assert.equal(shipped.ga4MeasurementId, "");
+  assert.equal(shipped.ga4MeasurementId, "G-DCQSKV46SE");
 });
 
 test("days, weeks, buckets, modes and error codes", () => {
@@ -318,4 +320,90 @@ test("the consent port writes only its own key and refuses a missing storage", (
   port.write("{}");
   assert.deepEqual(storage.writes, [CHAMPIONSHIP_ANALYTICS_CONSENT_KEY]);
   assert.equal(storage.dump()["championshipModernSave:v1"], "SAVE");
+});
+
+// ---- P2: GA4 transport (fake window and document; nothing is fetched) --------
+
+function transportWorld({ readyState = "complete", cookies = [] } = {}) {
+  const jar = new Map(cookies.map(name => [name, "1"]));
+  const appended = [], idle = [], writes = [];
+  const doc = {
+    readyState,
+    head: { append: node => appended.push(node) },
+    createElement: tag => ({ tag, dataset: {} }),
+    get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join("; "); },
+    set cookie(text) { writes.push(text); if (/Max-Age=0/.test(text)) jar.delete(text.split("=")[0]); else jar.set(text.split("=")[0], "1"); }
+  };
+  const win = { location: { hostname: "orochi771127.github.io" }, requestIdleCallback: fn => idle.push(fn), addEventListener() {} };
+  return { win, doc, appended, idle, writes, jar, calls: () => (win.dataLayer ?? []).map(args => [...args]) };
+}
+const PAGE = "https://orochi771127.github.io/championship-2026/?utm_source=meta";
+const event = (name, params = {}, userId = "a".repeat(32)) => ({ name, params, user: { userId, properties: { traffic_class: "public_player" } } });
+
+test("transport: nothing happens before the first event, and gtag.js loads once at an idle moment", async () => {
+  const { createGa4Transport } = await import("../src/championship/online/playerAnalyticsTransport.js");
+  const w = transportWorld();
+  const transport = createGa4Transport({ measurementId: "G-DCQSKV46SE", pageLocation: PAGE, win: w.win, doc: w.doc });
+  assert.equal(w.win.dataLayer, undefined);
+  assert.equal(w.appended.length + w.idle.length, 0);
+  transport.send(event("game_open", { has_save: false }));
+  transport.send(event("page_view", { page_title: "TITLE" }));
+  assert.equal(w.appended.length, 0, "the script waits for an idle moment");
+  assert.equal(w.idle.length, 1);
+  w.idle[0]();
+  assert.equal(w.appended.length, 1);
+  assert.equal(w.appended[0].src, "https://www.googletagmanager.com/gtag/js?id=G-DCQSKV46SE");
+  assert.equal(w.appended[0].async, true);
+  const calls = w.calls();
+  const config = calls.find(call => call[0] === "config");
+  assert.deepEqual(calls.find(call => call[0] === "consent")[2], { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: "granted" });
+  assert.equal(config[1], "G-DCQSKV46SE");
+  for (const [key, value] of Object.entries({ send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+    page_location: PAGE, page_referrer: "", user_id: "a".repeat(32) })) assert.equal(config[2][key], value, key);
+  assert.equal(config[2].debug_mode, undefined);
+  assert.deepEqual(calls.filter(call => call[0] === "event").map(call => call[1]), ["game_open", "page_view"]);
+});
+
+test("transport: revoking stops sending, sets GA's opt-out and deletes _ga cookies only", async () => {
+  const { createGa4Transport } = await import("../src/championship/online/playerAnalyticsTransport.js");
+  const w = transportWorld({ cookies: ["_ga", "_ga_DCQSKV46SE", "other_cookie"] });
+  const transport = createGa4Transport({ measurementId: "G-DCQSKV46SE", pageLocation: PAGE, cookiePath: "/championship-2026/", win: w.win, doc: w.doc });
+  transport.send(event("game_open"));
+  transport.revoke();
+  assert.equal(w.win["ga-disable-G-DCQSKV46SE"], true);
+  assert.deepEqual(w.calls().find(call => call[0] === "consent" && call[1] === "update")[2], { analytics_storage: "denied" });
+  assert.deepEqual([...w.jar.keys()], ["other_cookie"]);
+  assert.ok(w.writes.some(text => /^_ga=;.*path=\/championship-2026\/; domain=\.orochi771127\.github\.io$/.test(text)));
+  const before = w.calls().length;
+  assert.equal(transport.send(event("mode_enter")), false);
+  assert.equal(w.calls().length, before);
+  transport.resume();
+  assert.equal(w.win["ga-disable-G-DCQSKV46SE"], false);
+  assert.equal(transport.send(event("mode_enter")), true);
+});
+
+test("transport: a revoked page never requests gtag.js, debug marks DebugView, a new id updates user_id", async () => {
+  const { createGa4Transport } = await import("../src/championship/online/playerAnalyticsTransport.js");
+  const w = transportWorld();
+  const transport = createGa4Transport({ measurementId: "G-DCQSKV46SE", pageLocation: PAGE, debug: true, win: w.win, doc: w.doc });
+  transport.send(event("game_open"));
+  transport.send(event("mode_enter", {}, "b".repeat(32)));
+  const calls = w.calls();
+  assert.equal(calls.find(call => call[0] === "config")[2].debug_mode, true);
+  assert.ok(calls.filter(call => call[0] === "event").every(call => call[2].debug_mode === true));
+  assert.deepEqual(calls.find(call => call[0] === "set" && call[1]?.user_id)?.[1], { user_id: "b".repeat(32) });
+  transport.revoke();
+  w.idle[0]();
+  assert.equal(w.appended.length, 0, "gtag.js is not requested after the player said no");
+  assert.throws(() => createGa4Transport({ measurementId: "UA-1", pageLocation: PAGE }), TypeError);
+  assert.throws(() => createGa4Transport({ measurementId: "G-DCQSKV46SE", pageLocation: "https://x/#/TITLE" }), TypeError);
+});
+
+test("the privacy page and the consent link agree with the policy version and the five languages", async () => {
+  const html = fs.readFileSync(new URL("../privacy.html", import.meta.url), "utf8");
+  const { ANALYTICS_POLICY_VERSION } = await import("../src/championship/online/playerAnalyticsConsent.js");
+  for (const lang of ["zh-Hant", "en", "ja", "th", "vi"]) assert.match(html, new RegExp(`<section id="${lang}" lang="${lang}">`));
+  for (const section of html.split("<section ").slice(1)) assert.match(section, new RegExp(`${ANALYTICS_POLICY_VERSION}(?!-\\d)`), "every language states the policy version");
+  assert.doesNotMatch(html, /<script|待補|TODO/i);
 });
