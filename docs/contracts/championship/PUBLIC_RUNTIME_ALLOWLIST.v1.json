@@ -159295,12 +159295,16 @@
       "sha256": "73dce26b27a3933f7fb550558175b5a36535c77d8951d71d727fc10124f7a0f4"
     },
     {
+      "path": "src/championship/presentation/dataArena/dataArenaFirebird.js",
+      "sha256": "0eebb8a5a21975edfcd2e1d273eb19cd300221c45fb6cb15249b7a74ab9ad422"
+    },
+    {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "3f426d1a1ecb155eaef4fa1b99039734ac8873dc8962c2a13c15b47e03c7d993"
+      "sha256": "9d57078ff5b6633e867616e3907cf372ae5194bddda730d1b40133ff0eb9cdd1"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "1eb4788a3f3ebf1039048c50e2bf4db7db92dc7604f2e180bd336a90e3a338bc"
+      "sha256": "67144d5e944303a14a67e9acd06fb8ca3249b95e9dda89ee80cbc2c846478722"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",

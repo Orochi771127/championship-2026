@@ -66,3 +66,13 @@ test('ice and fire salvos can be equipped by their element without replacing exi
     }
   }
 });
+
+
+test('Flame Charge takes the phoenix presentation only for casters with wings and a beak', async () => {
+  const { usesFirebird } = await import('../src/championship/presentation/dataArena/dataArenaFirebird.js');
+  for (const bird of [56, 110, 192]) {
+    assert.equal(usesFirebird('pb-098', 'species-'+String(bird).padStart(3,'0')), true);
+    assert.equal(usesFirebird('pb-099', bird), false);
+  }
+  for (const other of [40, 34, null]) assert.equal(usesFirebird('pb-098', other), false);
+});
