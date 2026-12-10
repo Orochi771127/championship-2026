@@ -172,7 +172,7 @@ export function listMoveRecordsForCombatant(combatant) {
   for(const id of [combatant.source12C,combatant.source130]){
     if(id!==undefined&&id!==0)moves.push(getBattleCatalogRecord('moves',id));
   }
-  // UNIFIED_MOVES_20261118: a learned Data Arena move joins the partner's own moves (local battles only).
-  if(Number.isSafeInteger(combatant.arenaMoveRecord)&&productArenaMoveRecord(combatant.arenaMoveRecord))moves.push(productArenaMoveRecord(combatant.arenaMoveRecord));
+  // RETIRED_ARENA_MOVES_20261210: the 49 learnable arena moves (records 623-671) are archived; a fighter
+  // never casts one, whatever an old save or a QA hook hands in as arenaMoveRecord.
   return moves;
 }

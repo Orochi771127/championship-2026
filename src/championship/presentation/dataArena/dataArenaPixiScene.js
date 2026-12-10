@@ -228,11 +228,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // One-style move effects (MOVE_VFX_KIT_20261105); ?moveVfx=classic keeps the cells over vector heads.
         kit: moveVfxParam !== 'classic' }) : null);
   const usesCandidateShot = id => elementFx?.poisonReady?.(id) || elementFx?.fairyReady?.(id) || elementFx?.normalReady?.(id);
-  if (elementFx?.prepareMoveParts) {
+  // Every fielded kit's pixel atlases load before its first cast. A rival that arrives in a later
+  // stage, a swapped-in partner or a burst form brings a new kit mid-match, so the render loop checks
+  // again; a move whose atlas is still decoding draws its procedural art instead (audit 2026-12-10:
+  // pb-005, pb-110 and pb-227 cast before their atlases were ready).
+  const preparedKits = new WeakMap();
+  function prepareFieldedKits() {
+    if (!elementFx?.prepareMoveParts) return;
     for (const body of [state.player, ...(state.relay?.rivals ?? state.rivals ?? []), ...(state.relay?.team ?? [])]) {
-      if (body?.kit) for (const id of [...(body.kit.moves ?? []), body.kit.ultimate]) elementFx.prepareMoveParts(id);
+      const kit = body?.kit;
+      if (!kit || preparedKits.get(body) === kit) continue;
+      preparedKits.set(body, kit);
+      for (const id of [...(kit.moves ?? []), kit.ultimate]) if (id) elementFx.prepareMoveParts(id);
     }
   }
+  prepareFieldedKits();
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
   const toxicSpikeMarks = new PIXI.Graphics();
   toxicSpikeMarks.label = 'planted toxic spikes';
@@ -3755,6 +3765,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const swapOnly = Boolean(film?.cues.length) && film.cues.every(c => c.kind === 'SWAP');
     const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs) / 1000);
     stepSendIns(film);
+    prepareFieldedKits();
     if (film) dtMs = 0;
     if(ambientPaused)dtMs=0;
     const realDt = Math.min(0.1, observedFrameMs / 1000);
