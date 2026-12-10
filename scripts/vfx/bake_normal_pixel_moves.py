@@ -142,6 +142,45 @@ def stamp(canvas, key, age, color, x, y, width, height, angle=0, mirror=False):
         image = image.rotate(round(angle/8)*8, resample=NEAREST, expand=True)
     canvas.alpha_composite(image,(round(x-image.width/2),round(y-image.height/2)))
 
+def bloom_bind(draw, px, ground, t, colors):
+    ink, green, light, _ = colors
+    # The two stems twist in opposite directions, then the outer lash snaps across them.
+    rise = math.sin(min(1, t * 1.7) * math.pi / 2)
+    for side in (-1, 1):
+        spine = []
+        for step in range(22):
+            u = step / 21
+            turn = u * 5.4 + t * 1.8
+            spine.append((round(px + side * (4 + 7 * math.sin(turn)) * u),
+                          round(ground - u * (5 + 28 * rise))))
+        draw.line(spine, fill=ink, width=4)
+        draw.line(spine, fill=green, width=2)
+        draw.line(spine[11:20], fill=light, width=1)
+        for index in (8, 17):
+            x, y = spine[index]
+            leaf = [(x, y), (x + side * 4, y - 1), (x + side * 5, y - 5), (x + side, y - 4)]
+            draw.polygon(leaf, fill=ink)
+            draw.line([(x + side, y - 1), (x + side * 3, y - 3)], fill=light, width=2)
+    swing = math.sin(min(1, t * 1.55) * math.pi / 2)
+    lash = []
+    for step in range(27):
+        u = step / 26
+        lash.append((round(px - 12 + u * (6 + 23 * swing)),
+                     round(ground - 1 - u * (6 + 23 * swing) - 6 * math.sin(5 * u - 4 * t) * u)))
+    draw.line(lash, fill=ink, width=4)
+    draw.line(lash, fill=green, width=2)
+    draw.line(lash[13:23], fill=light, width=1)
+    for index in (11, 19):
+        x, y = lash[index]
+        draw.polygon([(x - 1, y), (x - 2, y - 5), (x + 2, y - 2)], fill=green)
+    # Front lip anchors the rising vines on the struck partner's floor tile.
+    rim = [(px-12,ground-2),(px-9,ground-4),(px-2,ground-4),(px+3,ground-3),
+           (px+10,ground-4),(px+13,ground-2),(px+10,ground),(px+3,ground+1),
+           (px-6,ground+1),(px-12,ground-2)]
+    draw.line(rim, fill=ink, width=4)
+    draw.line(rim, fill=green, width=2)
+    draw.line(rim[6:9], fill=light, width=1)
+
 def build_frame(r, phase, frame, t):
     w,h = frame['w'],frame['h']
     canvas = Image.new('RGBA',(w,h))
@@ -195,7 +234,10 @@ def build_frame(r, phase, frame, t):
             stamp(canvas,'tidal/pulse-hoop',t,color,cx+side*w*(.17+.09*t),cy+h*.27,w*.44,h*.33)
     # Travel art is attached to the native projectile. Small echoes describe its
     # shape without adding extra simulated projectiles or a second hit.
-    if motif=='bind' and move in (112,669) and phasekey in ('contact','target_single'):
+    if move == 112 and phasekey == 'contact':
+        bloom_bind(draw, px, py, t, PALETTES[color])
+        return canvas
+    if motif=='bind' and move == 669 and phasekey in ('contact','target_single'):
         # Two thin vines climb opposite sides of the body from a common ground root.
         base_y=min(h-2,cy+h*.36)
         extension=.25+.70*math.sin(min(1,t*1.8)*math.pi/2)

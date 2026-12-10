@@ -340,6 +340,7 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
     const env = ceremonyEnvironment(doc);
     const full = env.motion !== "reduced";
     const T = SHOWCASE_SPECIAL_TIMING;
+    const bloomBind = payload.move?.recordIndex === 112;
     const stage = theater.stage;
     stage.dataset.mode = "special";
     const arena = node(doc, "div", "cm-showcase__arena");
@@ -544,6 +545,11 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
       fx.dataset.bodyH = String(Math.round(from.h));
       const dx = to.x - from.x;
       const style = payload.look.style;
+      if (bloomBind) {
+        // The ground coils lead into the same rooted whip-and-stem sheet used in battle.
+        streamCells("ground", from, to, styleContext().ground);
+        return;
+      }
       if (theater.moveAtlas?.play(['travel', 'beam'], {layer:fx, from, to, width:Math.max(48, to.h), duration:T.contact-T.travel, reduced:!full, later})) return;
       playCell("launch", from.x, from.y) ?? playCell("prepare", from.x, from.y);
       // Release: a shock ring across the shot and seven recoil sparks at the muzzle.
@@ -605,7 +611,11 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
       playCeremonySound("impact", doc);
       const binding = theater.moveBinding;
       const at = binding?.anchor.startsWith('caster_') ? casterPoint() : binding?.anchor === 'target_ground' ? point(dummy.body, 1) : to;
-      if (!theater.moveAtlas?.play(['contact', 'target_single'], {layer:fx, from:at, width:Math.max(48, to.h), reduced:!full, later})) {
+      const contactWidth = bloomBind ? Math.max(68, to.h * 1.4) : Math.max(48, to.h);
+      const painted = theater.moveAtlas?.play(['contact', 'target_single'], {layer:fx, from:at, width:contactWidth, reduced:!full, later});
+      if (!painted && bloomBind) {
+        playCell("body", at.x, at.y) ?? playCell("hit", at.x, at.y);
+      } else if (!painted) {
         const core = spawn("cm-showcase__impact", to.x, to.y);
         animate(core, [{ opacity: 1, transform: "translate(-50%, -50%) scale(0.3)" }, { opacity: 0.9, offset: 0.3, transform: "translate(-50%, -50%) scale(1)" },
           { opacity: 0, transform: "translate(-50%, -50%) scale(1.6)" }], { duration: 300, easing: "ease-out" });
