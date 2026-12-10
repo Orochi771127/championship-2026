@@ -152,7 +152,7 @@ def bloom_bind(draw, px, ground, t, colors):
             u = step / 21
             turn = u * 5.4 + t * 1.8
             spine.append((round(px + side * (4 + 7 * math.sin(turn)) * u),
-                          round(ground - u * (5 + 28 * rise))))
+                          round(ground - u * (3 + 16 * rise))))
         draw.line(spine, fill=ink, width=4)
         draw.line(spine, fill=green, width=2)
         draw.line(spine[11:20], fill=light, width=1)
@@ -166,7 +166,7 @@ def bloom_bind(draw, px, ground, t, colors):
     for step in range(27):
         u = step / 26
         lash.append((round(px - 12 + u * (6 + 23 * swing)),
-                     round(ground - 1 - u * (6 + 23 * swing) - 6 * math.sin(5 * u - 4 * t) * u)))
+                     round(ground - 1 - u * (3 + 15 * swing) - 4 * math.sin(5 * u - 4 * t) * u)))
     draw.line(lash, fill=ink, width=4)
     draw.line(lash, fill=green, width=2)
     draw.line(lash[13:23], fill=light, width=1)
