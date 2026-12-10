@@ -12,12 +12,9 @@
 // presentation-only and never touches simulation, input or the Pixi ticker.
 
 import { publicCharacterConfigs, publicCharacterConfig } from "../presentation/publicCharacterCatalog.js";
-import { validatePublicCharacterRender } from "../presentation/publicCharacterRoster.js";
 import { isOriginalRuntimeLocation } from "../presentation/originalRuntimeLocation.js";
 import { speciesNameForId } from "../text/zhHant.js";
-import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
-import { stageBodyScale } from "../presentation/stageBodySize.js";
-import {characterAssetUrl,characterRelativeAssetUrl} from '../presentation/characterAssetDelivery.js';
+import { loadReviewedDomFrames, reviewedCharacterSelection } from "../presentation/reviewedSelection.js";
 import { raisingNativeScreenPixels, initialRaisingReferenceViewport } from "../presentation/intRh2/raisingFieldViewport.js";
 
 /** The in-game walk request (Data Arena and Battle sequence id 2). */
@@ -53,6 +50,16 @@ export function drawParadeFrame(ctx, canvas, current) {
   else ctx.drawImage(current.image, current.rect.x, current.rect.y, current.rect.w, current.rect.h, 0, 0, canvas.width, canvas.height);
 }
 
+/**
+ * Catalog entries the parade may show: species drawn with reviewed (chibi-pixel) artwork here.
+ * OLD_ART_LEAKS_20261211: the original runtime pages are retired (Owner 2026-11-26: the chibi set is the
+ * action animation everywhere), so a species without a reviewed set never walks; it used to walk its
+ * October original (e.g. MA34's old lava form, the babies).
+ */
+export function paradeDrawableConfigs(configs, href) {
+  return configs.filter((entry) => entry?.speciesId && reviewedCharacterSelection(entry.speciesId, href));
+}
+
 /** Pick `count` distinct catalog species, the walk sequence permitting. */
 export function pickParadeSpecies(configs, count = TITLE_PARADE_SIZE, random = Math.random) {
   const pool = configs.filter((entry) => entry?.speciesId && !/digitama|egg/i.test(entry.entityId ?? ""));
@@ -61,46 +68,13 @@ export function pickParadeSpecies(configs, count = TITLE_PARADE_SIZE, random = M
   return picked;
 }
 
-async function sha256(text) {
-  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 /** One walker's frames: [{ image, rect, ticks }], or null when the art is not available. */
 export async function loadParadeWalker(speciesId, { href, fetchImpl = globalThis.fetch, signal, loadImage } = {}) {
   const config = publicCharacterConfig(speciesId);
   if (!config || !href || !isOriginalRuntimeLocation(href)) return null;
-  // Species drawn with reviewed artwork walk with it (their original pages are retired).
+  // Only reviewed artwork walks: the original pages are retired (OLD_ART_LEAKS_20261211).
   const reviewed = await loadReviewedDomFrames(speciesId, { href, fetchImpl, signal, sequences: [TITLE_PARADE_WALK_SEQUENCE] });
-  if (reviewed) return reviewedParadeWalker(speciesId, reviewed, { signal, loadImage });
-  const runtimeUrl = new URL(characterAssetUrl(config.runtimePath, href));
-  const response = await fetchImpl(runtimeUrl.href, { signal });
-  if (!response.ok) return null;
-  const text = await response.text();
-  if (await sha256(text) !== config.runtimeSha256) throw Error("TITLE_PARADE_ART_HASH");
-  const runtime = JSON.parse(text);
-  await validatePublicCharacterRender(runtime, config);
-  const walk = runtime.sides?.main?.animations?.find((animation) => animation.id === TITLE_PARADE_WALK_SEQUENCE);
-  if (!walk?.frames?.length) return null;
-  const pages = new Map();
-  const frames = [];
-  for (const frame of walk.frames) {
-    const pageIndex = runtime.streaming?.texturePages?.[frame.texture] ?? 0;
-    if (!pages.has(pageIndex)) {
-      const atlas = runtime.sides.main.atlases[pageIndex];
-      const dataResponse = await fetchImpl(characterRelativeAssetUrl(atlas.data, config.runtimePath, href), { signal });
-      if (!dataResponse.ok) return null;
-      const data = await dataResponse.json();
-      const image = await loadImage(characterRelativeAssetUrl(atlas.image, config.runtimePath, href), signal);
-      pages.set(pageIndex, { data, image });
-    }
-    const page = pages.get(pageIndex);
-    const rect = page.data.frames?.[frame.texture]?.frame;
-    if (!rect) return null;
-    frames.push({ image: page.image, rect, ticks: Math.max(1, frame.ticks ?? 8) });
-  }
-  // The stage body size (stageBodySize.js) applies here as in the ranch: a larger density draws smaller.
-  return { speciesId, name: speciesNameForId(speciesId), frames, density: (runtime.artProfile?.scale ?? 4) / stageBodyScale(speciesId), anchor: runtime.artProfile?.anchor ?? { x: 0.5, y: 0.9 } };
+  return reviewed ? reviewedParadeWalker(speciesId, reviewed, { signal, loadImage }) : null;
 }
 
 /** Reviewed frames are trimmed crops: place each on one shared canvas by its pivot. */
@@ -155,7 +129,7 @@ export function installTitleParade({ doc = globalThis.document, view = globalThi
     (title.querySelector(".cm-title__panel") ?? title).append(host);
     const signal = controller.signal;
     const size = (view.innerWidth ?? 0) > 900 ? TITLE_PARADE_WIDE_SIZE : TITLE_PARADE_SIZE;
-    const species = pickParadeSpecies(publicCharacterConfigs(), size, random);
+    const species = pickParadeSpecies(paradeDrawableConfigs(publicCharacterConfigs(), href()), size, random);
     (async () => {
       for (const speciesId of species) {
         if (signal.aborted) return;

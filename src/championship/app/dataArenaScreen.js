@@ -53,6 +53,7 @@ import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.j
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
 import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
+import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
@@ -2394,14 +2395,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const painted = paintBakedPieceFrames(pieceName, pal, { doc: document });
           frames = painted?.frames ?? null;
         }).catch(() => {});
-        // Load real partner portrait sprite thumbnail if available
+        // The partner's own chibi idle cell (OLD_ART_LEAKS_20261211: this used to draw the retired October HUD cell).
         let actorImg = null;
         const pArt = partnerArt(partnerIdForMove);
-        if (pArt?.portraitUrl) {
+        if (pArt?.speciesId) loadReviewedDomFrames(pArt.speciesId, { href, sequences: [0] }).then((dom) => {
+          const step = dom?.sequences.get(0)?.[0];
+          if (!step || !box.isConnected) return;
           const img = new Image();
-          img.onload = () => { actorImg = img; };
-          img.src = pArt.portraitUrl;
-        }
+          img.onload = () => { actorImg = { img, step, facesRight: dom.facesRight === true }; };
+          img.src = step.url;
+        }).catch(() => {});
         let last = performance.now();
         const hexStr = (c) => `#${(c >>> 0).toString(16).padStart(6, "0")}`;
         const draw = () => {
@@ -2487,7 +2490,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
           ctx.beginPath(); ctx.ellipse(fx, fy + 14, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
           if (actorImg) {
-            ctx.drawImage(actorImg, fx - 20, fy - 28, 40, 40);
+            // Fit the crop in the old 40 px box, feet on the same line, facing the target.
+            const [sx, sy, sw, sh] = actorImg.step.rect, k = Math.min(40 / sw, 40 / sh), dw = sw * k, dh = sh * k;
+            const flip = ((fx <= dtx) !== actorImg.facesRight) !== actorImg.step.mirror;
+            ctx.translate(fx, fy + 12);
+            if (flip) ctx.scale(-1, 1);
+            ctx.drawImage(actorImg.img, sx, sy, sw, sh, -dw / 2, -dh, dw, dh);
           } else {
             ctx.fillStyle = hexStr(pal.main);
             ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;

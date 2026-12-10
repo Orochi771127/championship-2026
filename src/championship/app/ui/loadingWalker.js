@@ -16,7 +16,8 @@
 // element moves, so nothing is left behind.
 
 import { publicCharacterConfigs } from "../../presentation/publicCharacterCatalog.js";
-import { drawParadeFrame, loadParadeWalker, pickParadeSpecies } from "../titleParade.js";
+import { drawParadeFrame, loadParadeWalker, paradeDrawableConfigs, pickParadeSpecies } from "../titleParade.js";
+import { reviewedCharacterSelection } from "../../presentation/reviewedSelection.js";
 
 const TICK_HZ = 60;
 /** The walker's height on screen, in CSS pixels (the height its own canvas used to have). */
@@ -39,11 +40,19 @@ export function loadingWalkerPlacement({ x, width, height, spriteWidth, spriteHe
   return Object.freeze({ x: Math.max(0, Math.min(width - w, left)), y: floor - h, w, h });
 }
 
-/** Prefer a partner whose runtime file this page already fetched (it is cached). */
-export function pickLoadingWalkerSpecies(configs, fetched = [], random = Math.random) {
-  const seen = new Set(fetched.map((url) => { try { return new URL(url).pathname; } catch { return url; } }));
-  const cached = configs.filter((entry) => entry?.runtimePath && [...seen].some((path) => path.endsWith(entry.runtimePath.replace(/^\.?\//, ""))));
-  return pickParadeSpecies(cached.length ? cached : configs, 1, random)[0] ?? null;
+/**
+ * Prefer a partner whose animation file this page already fetched (it is cached). Only partners drawn
+ * with reviewed (chibi-pixel) artwork walk (OLD_ART_LEAKS_20261211); the cache match reads their
+ * reviewed set's path, since the original runtime pages are no longer fetched.
+ */
+export function pickLoadingWalkerSpecies(configs, fetched = [], random = Math.random, href = globalThis.location?.href) {
+  const drawable = paradeDrawableConfigs(configs, href);
+  const seen = [...new Set(fetched.map((url) => { try { return new URL(url).pathname; } catch { return url; } }))];
+  const cached = drawable.filter((entry) => {
+    const path = reviewedCharacterSelection(entry.speciesId, href)?.path?.replace(/^\.?\//, "");
+    return path && seen.some((url) => url.endsWith(path));
+  });
+  return pickParadeSpecies(cached.length ? cached : drawable, 1, random)[0] ?? null;
 }
 
 function loadImageElement(doc) {
@@ -129,7 +138,7 @@ export function mountLoadingWalker(track, { doc = globalThis.document, view = gl
   (async () => {
     try {
       const fetched = view.performance?.getEntriesByType?.("resource")?.map((entry) => entry.name) ?? [];
-      const speciesId = pickLoadingWalkerSpecies(publicCharacterConfigs(), fetched, random);
+      const speciesId = pickLoadingWalkerSpecies(publicCharacterConfigs(), fetched, random, href());
       if (!speciesId) return;
       const loaded = await loadParadeWalker(speciesId, { href: href(), fetchImpl, signal: controller.signal, loadImage: loadImageElement(doc) });
       if (!loaded || controller.signal.aborted) return;

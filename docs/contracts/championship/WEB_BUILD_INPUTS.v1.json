@@ -58420,7 +58420,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "9a84cd85dc9c87c833819a0f279347e7ba1d0ba322a869dcb1b1b387528d3b5d"
+        "sha256": "c9983b51ab9068e5434f039f4ea02cb51d783c55cb7dbf26a603497809a9fe90"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
@@ -58724,7 +58724,7 @@
       },
       {
         "path": "src/championship/app/titleParade.js",
-        "sha256": "e76afcb804690d44330bdc343bb2dfff878bd69cf28cd04ffecbd58058fddeef"
+        "sha256": "bae7d82f9282a93ded13aa9aa59927afa2d82b875c82680f15a81c5dc2ac9756"
       },
       {
         "path": "src/championship/app/transientHint.js",
@@ -58784,7 +58784,7 @@
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
-        "sha256": "6ceea4fcb7ca21eea4b236f2ddb134367424d6ccb48e7ea0a58bb662c497ba7d"
+        "sha256": "36d0a5a9bcf85ad97f9409f6d8e5c0d8cafa59cb19fcde91d75567f9a3ab298a"
       },
       {
         "path": "src/championship/app/ui/menuEntryGlyphs.js",
@@ -58856,7 +58856,7 @@
       },
       {
         "path": "src/championship/app/vs3Screens.js",
-        "sha256": "d04bc6410cf6cd2fad2965a2fee8f4bdc9f62de297e2995af14e377d83236070"
+        "sha256": "65312ad45b51400f4388f243e9bec4c5916164bdae1f4a5c5fb5788fdc6d442e"
       },
       {
         "path": "src/championship/app/vs4Screens.js",
