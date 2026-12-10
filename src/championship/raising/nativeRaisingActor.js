@@ -160,7 +160,7 @@ export function notifyNativeRaisingResidentAdded(actor,existing,rng){
 }
 function detachFood(actor,foods) {
   for(const food of foods)food.occupants?.forEach((slot,i)=>{if(slot===actor.poolSlot)food.occupants[i]=null;});
-  actor.foodSlot=null;actor.station=-1;
+  actor.foodSlot=null;actor.station=-1;actor.foodRoute=null;
 }
 // The original state table at 02128630 handles the medicine commands only
 // in these states. The toolbar's debit gate is separate (02116C14); it must
@@ -318,6 +318,13 @@ function react(actor,sequence,ticks,icon=-1) {
   if(sequence>=0)request(actor,actor.slow&&sequence===0?1:sequence);
   requestNativeRaisingFeedback(actor,icon);
 }
+// RANCH_FOOD_ROUTE (product ranch only): walk to a food station round fences and props along the ranch navigation.
+// A straight line stopped at the first obstacle, and the partner chose the same food again and again without eating.
+function aimAtFood(actor,ground,target){
+  actor.destinationQ12=target;actor.mode=0;actor.foodRoute=null;
+  const route=ground?.navigation?.route?.(actor.positionQ12.slice(0,2).map(v=>v/4096),target.slice(0,2).map(v=>v/4096));
+  if(route?.length>1){actor.foodRoute=route.slice(0,-1).map(([x,y])=>[Math.round(x*4096),Math.round(y*4096),0]);actor.destinationQ12=[...actor.foodRoute[0]];}
+}
 function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ranchAvoidance=false,fullGrowth=false}) {
   let next=profile,changed=false,foodChanged=false;
   const modify=()=>{if(next===profile||Object.isFrozen(next.fields))next=structuredClone(next);changed=true;return next.fields;};
@@ -361,7 +368,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId);
     if(found&&found.station>=0) {
       found.food.occupants[found.station]=actor.poolSlot;
-      actor.foodSlot=found.food.slot;actor.station=found.station;actor.destinationQ12=found.target;actor.mode=0;
+      actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
       actor.state=2;request(actor,actor.slow?12:2);
     }
   }
@@ -369,7 +376,10 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     if(actor.state===3&&(f['00c']|0)>=Math.trunc((f['178']|0)/10)*9){actor.state=2;request(actor,actor.slow?12:2);}
     const movement=stepNativeRaisingMovement({...actor,fast:f["01c"]>=90?1:0,hasFood:actor.foodSlot!==null},ground,{ranchPeers:ranchAvoidance&&!actor.detached?actors:null});Object.assign(actor,movement);
     if(!advanceRanchExplorationWalk(actor,ground)&&nativeRaisingMovementArrived(actor)){
-      if(actor.foodSlot!==null)actor.state=5;
+      const routedFood=actor.foodSlot!==null&&actor.foodRoute?.length&&actor.mode===0?foods.find(f=>f.slot===actor.foodSlot):null;
+      if(routedFood?.present){actor.foodRoute.shift();
+        actor.destinationQ12=actor.foodRoute.length?[...actor.foodRoute[0]]:nativeFoodStation(routedFood,actor.station);}
+      else if(actor.foodSlot!==null){actor.foodRoute=null;actor.state=5;}
       else if(finishNativeActivityMovement(actor,request))enterIdle(actor,rng);
     }
   } else if(actor.state===5) {
@@ -390,7 +400,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
         } else {
           detachFood(actor,foods);
           const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId);
-          if(found&&found.station>=0){found.food.occupants[found.station]=actor.poolSlot;actor.foodSlot=found.food.slot;actor.station=found.station;actor.destinationQ12=found.target;actor.mode=0;
+          if(found&&found.station>=0){found.food.occupants[found.station]=actor.poolSlot;actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
             actor.state=2;request(actor,actor.slow?12:2);}
           else enterIdle(actor,rng);
         }
