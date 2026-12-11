@@ -50,5 +50,8 @@ test('reviewed art multiplies its selected display scale; every General path use
   assert.match(loader, /display=reviewedGeneralDisplayScale\(entry\);/);
   assert.match(source('src/championship/presentation/reviewedSelection.js'), /density:\(density\?\?4\)\/reviewedGeneralDisplayScale\(entry\),/);
   assert.match(source('src/championship/presentation/publicCharacterRoster.js'), /scaleNativeGeometry\(runtime\.geometry,stageBodyScale\(config\.speciesId\)\)/);
-  assert.match(source('src/championship/app/titleParade.js'), /density: \(runtime\.artProfile\?\.scale \?\? 4\) \/ stageBodyScale\(speciesId\)/);
+  // OLD_ART_LEAKS_20261211: the parade walks reviewed sets only, so its size is the reviewed density (stage scale included).
+  const parade = source('src/championship/app/titleParade.js');
+  assert.match(parade, /density: reviewed\.density/);
+  assert.doesNotMatch(parade, /runtimePath|artProfile/, 'no native (October original) walk path is left in the parade');
 });
