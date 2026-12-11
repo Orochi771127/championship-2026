@@ -114,7 +114,7 @@ import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
-import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial} from './interactiveTutorialPreview.js';
+import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
 import { assetPrefetcher, createAssetPrefetcher, withPrefetchedTextures } from './assetPrefetch.js';
 import { createLoadWatchdog, createLoadAttempt, LOAD_MAX_MS } from './loadWatchdog.js';
 import {
@@ -157,12 +157,19 @@ import {
   createChampionshipFriendsSwitchPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
-  createChampionshipOnlineSessionPort
+  createChampionshipOnlineSessionPort,
+  createChampionshipAnalyticsConsentPort
 } from './ChampionshipPersistentSavePort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
 import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
+// Player analytics (Owner 2026-12-10): off until a GA4 measurement id is configured; see playerAnalyticsBridge.js.
+import { ANALYTICS_AUTOMATION_GLOBALS, analyticsInternalMarkRequested, classifyAnalyticsTraffic, parseAnalyticsFirstTouch,
+  resolveAnalyticsServiceConfig } from '../online/playerAnalyticsCore.js';
+import { createAnalyticsConsentStore } from '../online/playerAnalyticsConsent.js';
+import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
+import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow } from './onlineAccountPanel.js';
 import { createFriendsDrawer } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
@@ -769,10 +776,27 @@ function listenPartnerFinds() {
   });
 }
 
+// ---- Player analytics (Owner 2026-12-10) ------------------------------------
+// docs/planning/PLAYER_ANALYTICS_PLAN_2026-12-10_ZH_TW.md. Off unless a GA4
+// measurement id is configured, or ?analyticsDebug=1 on a development host
+// (memory only). Development hosts and test-driven browsers are never
+// measured, and nothing is measured before the player says yes.
+const analyticsConfig=resolveAnalyticsServiceConfig();
+const analyticsConsent=createAnalyticsConsentStore({port:(()=>{try{return createChampionshipAnalyticsConsentPort({storage:window.localStorage});}catch{return null;}})()});
+const analyticsTraffic=classifyAnalyticsTraffic({approvedPublic:isApprovedOriginalPublicLocation(location),
+  webdriver:globalThis.navigator?.webdriver===true,injectedGlobal:ANALYTICS_AUTOMATION_GLOBALS.some(name=>globalThis[name]!==undefined),
+  search:location.search,internalDevice:analyticsConsent.read().internalDevice,friendsActive:FRIENDS_PLAYTEST_POLICY.enabled===true});
+const analyticsDebug=analyticsTraffic==='dev'&&new URLSearchParams(location.search).get('analyticsDebug')==='1';
+const analyticsFirstTouch=parseAnalyticsFirstTouch(location.search);
+const analyticsDebugSink=analyticsDebug?createAnalyticsDebugSink():null;
+let analyticsBridge=null,analyticsRestoredBackup=false;
+if(analyticsConfig.configured&&analyticsTraffic==='internal'&&analyticsInternalMarkRequested(location.search))analyticsConsent.markInternalDevice();
+
 // Bounded local technical evidence survives a new document. It never reads the
 // save, captures player text, uploads data or controls recovery/navigation.
 const recoveryDiagnostics=createRuntimeRecoveryDiagnostics({
   storage:()=>window.localStorage,
+  observe:row=>analyticsBridge?.observeDiagnostic(row),
   getScreen:()=>root.hidden?'TITLE':app?.getScreen()??'TITLE',
   getRenderer:canvas=>canvas===pixiStage?.app.canvas?'PIXI':'OTHER',
   build:document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0]
@@ -889,6 +913,8 @@ const storageDurability = createStorageDurability({ onChange: () => settingsPane
 function openSettings(from = null, category = null) {
   settingsPanel ??= createSettingsPanel({
     renderAccount: container => { accountPanel().mount(container); },
+    renderAnalytics: analyticsBridge ? container => renderAnalyticsSettings(container, { consent: analyticsConsent,
+      decide: granted => applyAnalyticsDecision(granted, 'settings'), resetId: () => analyticsConsent.resetId() }) : null,
     store: settings.store,
     environment: settings.environment,
     audio: settings.audio,
@@ -3578,6 +3604,7 @@ async function returnToTitle(source = 'save-and-quit') {
   newGameButton.disabled = false;
   refreshContinue();
   recoveryDiagnostics.record('TITLE_RETURN',{source,phase:'done'});
+  analyticsBridge?.refresh();
   scheduleRanchTitlePreload();
 }
 
@@ -4477,6 +4504,7 @@ async function startNewGame(names={}) {
   newGameButton.disabled = true;
   continueButton.disabled = true;
   try {
+    const hadSave = app.inspectSave?.()?.present === true;
     await app.newGame(names);
     // PL-011: a checkpoint left by the replaced game must not resume into the new one.
     sessionCheckpoint?.clear();
@@ -4484,6 +4512,7 @@ async function startNewGame(names={}) {
     // page is next hidden there would be no save at all. Write the new game
     // once now, through the same port, so Continue always has something.
     try { app.save(); } catch (error) { console.warn(`CHAMPIONSHIP_NEW_GAME_SAVE: ${error.message}`); }
+    analyticsBridge?.noteNewGame({ overwroteSave: hadSave });
     // The guest pass the licence terminal promised: issued with the first save.
     try { futureSystems().auth.getSessionIdentity(); } catch (error) { console.warn(`CHAMPIONSHIP_GUEST_IDENTITY: ${error.message}`); }
     if(shouldOfferInteractiveTutorial(location))app.offerInteractiveTutorial();
@@ -4512,6 +4541,7 @@ async function continueGame({ beforeFirstMount = null } = {}) {
       return;
     }
     await openGameplay({ beforeFirstMount });
+    analyticsBridge?.noteContinue({ restoredBackup: analyticsRestoredBackup });
     // Owner 2026-11-04: a refused ranch layout no longer locks the save; say once what was tidied.
     const repair = app.takeRanchLoadRepair?.();
     if (repair) {
@@ -4537,6 +4567,7 @@ function refreshContinue() {
   if (!inspected.present && !inspected.newer && inspected.backup?.present) {
     restored = app.restoreSaveBackup?.() ?? null;
     if (restored?.ok) {
+      analyticsRestoredBackup = true;
       sessionCheckpoint?.clear();
       console.info('CHAMPIONSHIP_SAVE_BACKUP_RESTORED', { revision: restored.revision, error: inspected.error });
       inspected = app.inspectSave();
@@ -4657,6 +4688,7 @@ async function enterWorldMap() {
       onExit: restore
     });
     root.hidden = true;
+    analyticsBridge?.refresh();
   } catch (error) {
     console.warn("WORLD_MAP_OPEN_FAILED", error);
     restore();
@@ -4732,6 +4764,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     });
     dataArenaSession = session;
     root.hidden = true;
+    analyticsBridge?.refresh();
     if (typeof setActionPortraitsSuspended === "function") setActionPortraitsSuspended(root, true);
     sessionCheckpoint?.write({ screen: "DATA_ARENA", substate: null }, { force: true });
   } catch (error) {
@@ -4754,6 +4787,41 @@ function ensureSessionHistoryGuard() {
   } catch {}
 }
 
+// Player analytics helpers (Owner 2026-12-10). The view adds the overlays that have no screen id.
+function analyticsView() {
+  if (!titleScreen || !titleScreen.hidden) return 'TITLE';
+  if (dataArenaSession && dataArenaSession !== 'OPENING') return 'V_DATA_ARENA';
+  if (worldMapSession && worldMapSession !== 'OPENING') return 'V_WORLD_MAP';
+  if (vnRun || storyRun || storyMap?.isOpen) return 'V_STORY';
+  if (journeyView && journeyView !== 'OPENING') return 'V_JOURNEY';
+  return app?.getScreen?.() ?? 'TITLE';
+}
+function startPlayerAnalytics() {
+  const measured = ['internal', 'friends_playtest', 'public_player'].includes(analyticsTraffic);
+  if (analyticsBridge || !app || !(analyticsDebug || (analyticsConfig.configured && measured))) return;
+  try {
+    analyticsBridge = createPlayerAnalyticsBridge({ app, consent: analyticsConsent, currentView: analyticsView, lessonOf: tutorialGuideLesson,
+      traffic: analyticsTraffic, configured: analyticsConfig.configured, debug: analyticsDebug,
+      build: document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0] ?? 'source',
+      locale: () => settings.store.get().locale, displayMode: () => isInstalledWebApp(window) ? 'standalone' : 'browser',
+      origin: location.origin, pathname: location.pathname, firstTouch: analyticsFirstTouch, sink: analyticsDebugSink?.sink ?? null });
+  } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_UNAVAILABLE', error?.message); analyticsBridge = null; }
+  if (analyticsDebugSink) window.__CHAMPIONSHIP_ANALYTICS_DEBUG__ = Object.freeze({ events: analyticsDebugSink.events,
+    inspect: () => analyticsBridge?.inspect() ?? null, consent: () => analyticsConsent.read() });
+}
+function analyticsNeedsConsent() { return Boolean(analyticsBridge) && !analyticsConsent.decided(); }
+async function askAnalyticsConsent() {
+  let granted = null;
+  try { granted = await promptAnalyticsConsent({ showDialog: showChoiceDialog }); } catch { granted = null; }
+  if (granted !== null) applyAnalyticsDecision(granted, 'first_prompt');
+}
+function applyAnalyticsDecision(granted, surface) {
+  let hasSave = false;
+  try { hasSave = app?.inspectSave?.()?.present === true; } catch { hasSave = false; }
+  analyticsConsent.decide({ analytics: granted, hasSave, firstTouch: analyticsFirstTouch });
+  if (granted) analyticsBridge?.noteConsentGranted(surface);
+}
+
 function recordSessionScreenMounted(target) {
   const activeScreen = dataArenaSession && dataArenaSession !== "OPENING" ? "DATA_ARENA" : target;
   const gateId = activeScreen === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT || activeScreen === CHAMPIONSHIP_SCREENS.HUNT_FIELD
@@ -4774,6 +4842,7 @@ function recordSessionScreenMounted(target) {
     substate
   });
   ensureSessionHistoryGuard();
+  analyticsBridge?.refresh();
 }
 
 function handleSessionPopState() {
@@ -4850,7 +4919,13 @@ function boot() {
     return;
   }
 
-  loginButton.addEventListener('click',()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});});
+  loginButton.addEventListener('click',()=>{
+    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});};
+    // Owner 2026-12-10: the one analytics question, asked before anything is measured and only while analytics can run.
+    if(!analyticsNeedsConsent()){enter();return;}
+    loginButton.disabled=true;
+    void askAnalyticsConsent().finally(()=>{loginButton.disabled=false;enter();});
+  });
   newGameButton.addEventListener("click", async () => {
     stopRanchTitlePreload();
     // The opening ends by replacing whatever is stored, so a player who
@@ -4903,7 +4978,10 @@ function boot() {
     openingFilm.start();
     syncTitleArt();
   }
+  startPlayerAnalytics();
   window.dispatchEvent(new Event("championship:ready"));
+  analyticsBridge?.noteOpen({ entry: shouldAutoResume ? 'auto_resume' : 'title' });
+  analyticsBridge?.refresh();
   if (!shouldAutoResume) {
     scheduleRanchTitlePreload();
     syncMusic();
