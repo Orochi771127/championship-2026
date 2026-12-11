@@ -1,0 +1,190 @@
+// GOAL_CHAIN_20261211 (plan 「新手引導重整規劃」, batch 2): the goal chain, pressed with a finger.
+// 「觸控測試能領一次獎勵，並看到解鎖演出。」
+//
+// A new game (tutorial declined) on a phone-sized or desktop-sized page:
+//   1. the Shop key wears a padlock; a press says which goal opens it and the ranch stays;
+//   2. with the first two goals met (seeded in the save, the way the rules tests do), 領取 pays the first
+//      goal's Bits, and the second claim plays the unlock card: the Shop's icon flies to its key;
+//   3. the Shop then opens, and its gachapon tab is the next thing under a padlock.
+// The game is started through the shared opening helper; every press this gate judges is a touch on what
+// the screen shows (no app API, no element.click()).
+//
+// The page is the source tree (or CHAMPIONSHIP_QA_ARTIFACT, a built site) on an ephemeral 127.0.0.1:0
+// server -- never 8732 or a player's save. Usage: node tests/championship-goal-chain-browser.cjs
+// GOAL_CHAIN_WIDTH / GOAL_CHAIN_HEIGHT pick the page size (default 375x812; also run 1440x900).
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {login,playOpening}=require('./championship-browser-opening.cjs');
+const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'.');
+const output=require('./browser-qa-output.cjs')('goal-chain');fs.mkdirSync(output,{recursive:true});
+const KEY='championshipModernSave:v1',PREFS='championshipModernSave:preferences:v1';
+const VIEW={width:Number(process.env.GOAL_CHAIN_WIDTH)||375,height:Number(process.env.GOAL_CHAIN_HEIGHT)||812};
+const PHONE=VIEW.width<768;
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.mp4':'video/mp4','.webm':'video/webm','.glb':'model/gltf-binary','.woff2':'font/woff2','.wasm':'application/wasm'};
+const missing=[],consoleErrors=[],pageErrors=[];
+const server=http.createServer((req,res)=>{
+  const relative=decodeURIComponent(new URL(req.url,'http://local').pathname).replace(/^\/championship-2026\//,'/');
+  const file=path.resolve(root,'.'+(relative==='/'?'/championship.html':relative));
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){missing.push(relative);res.writeHead(404);res.end();return;}
+  const size=fs.statSync(file).size,range=/^bytes=(\d+)-(\d*)/.exec(req.headers.range||'');
+  const headers={'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-cache'};
+  let start=0,end=size-1;
+  if(range){start=Number(range[1]);end=range[2]?Math.min(Number(range[2]),size-1):size-1;
+    res.writeHead(206,{...headers,'Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':end-start+1});}
+  else res.writeHead(200,{...headers,'Content-Length':size});
+  fs.createReadStream(file,{start,end}).pipe(res);
+});
+
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base=`http://127.0.0.1:${server.address().port}/`;
+  // ?friends=0: the public game's rules. The loopback playtest holds nothing shut.
+  const url=base+(process.env.CHAMPIONSHIP_QA_ARTIFACT?'index.html':'championship.html')+'?friends=0';
+  const browser=await chromium.launch({headless:true,args:['--enable-gpu','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
+  const context=await browser.newContext({viewport:VIEW,deviceScaleFactor:1,isMobile:PHONE,hasTouch:true,locale:'zh-TW'});
+  await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await context.addInitScript(({PREFS})=>{if(!localStorage.getItem(PREFS))localStorage.setItem(PREFS,JSON.stringify({bgmVolume:0,sfxVolume:0,reducedMotion:'off'}));},{PREFS});
+  const page=await context.newPage();page.setDefaultTimeout(60000);
+  page.on('pageerror',e=>pageErrors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text().slice(0,300));});
+  const cdp=await context.newCDPSession(page);
+  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1,radiusX:4,radiusY:4,force:1}]});
+  const sleep=ms=>page.waitForTimeout(ms);
+  const tapAt=async(x,y)=>{await touch('touchStart',x,y);await sleep(50);await touch('touchEnd');};
+  const shot=name=>page.screenshot({path:path.join(output,`${name}-${VIEW.width}.png`)});
+  /** Centre of the first on-screen element matching `selector` that a finger would really hit, or null. */
+  const find=selector=>page.evaluate(selector=>{
+    for(const e of document.querySelectorAll(selector)){
+      const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+      if(r.width<=0||r.height<=0||s.visibility==='hidden'||s.pointerEvents==='none'||e.disabled||e.closest('[hidden],[inert]'))continue;
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      if(x<0||y<0||x>innerWidth||y>innerHeight)continue;
+      const hit=document.elementFromPoint(x,y);
+      if(hit&&(hit===e||e.contains(hit)||hit.contains(e)))return {x,y,w:r.width,h:r.height};
+    }
+    return null;
+  },selector);
+  const where=()=>page.evaluate(()=>JSON.stringify({screen:document.getElementById('cm-root')?.dataset.activeScreen??null,
+    goal:document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null,text:(document.body.innerText||'').replace(/\s+/g,' ').slice(0,160)}));
+  const waitTap=async(selector,timeout=30000)=>{
+    for(const end=Date.now()+timeout;Date.now()<end;){const at=await find(selector);if(at){await tapAt(at.x,at.y);return at;}await sleep(200);}
+    throw new Error(`nothing to press: ${selector} (${await where()})`);
+  };
+  const screen=()=>page.evaluate(()=>document.getElementById('cm-root')?.dataset.activeScreen??null);
+  const save=()=>page.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)||'null'),KEY);
+  const line=()=>page.evaluate(()=>{const r=document.querySelector('.int-rh2-goal');if(!r||r.hidden)return null;const q=s=>{const n=r.querySelector(s);return n&&!n.hidden?n.textContent:null;};
+    return {goal:r.dataset.goal,state:r.dataset.state,text:q('.int-rh2-goal__text'),count:q('.int-rh2-goal__count'),reward:q('.int-rh2-goal__reward'),key:q('.int-rh2-goal__cta')};});
+  const waitLine=async(test,what)=>{let last=null;
+    for(const end=Date.now()+30000;Date.now()<end;){last=await line();if(last&&test(last))return last;await sleep(200);}
+    throw new Error(`the goal line never showed ${what}: ${JSON.stringify(last)} (${await where()})`);};
+  const toasts=()=>page.evaluate(()=>[...document.querySelectorAll('.cm-arcade-toast')].map(n=>n.textContent));
+  const waitToast=async part=>{for(const end=Date.now()+5000;Date.now()<end;){const seen=await toasts();if(seen.some(text=>text.includes(part)))return seen;await sleep(100);}
+    throw new Error(`no toast naming "${part}": ${JSON.stringify(await toasts())}`);};
+  /** The Shop's key as the ranch shows it now: on the dock, or in the System menu once that is open. */
+  const shopKey=async()=>{
+    let at=await find('.cm-toolbar [data-entry-id="shop"]');
+    if(!at){const fold=await find('.cm-toolbar__quick-toggle[aria-expanded="false"]');if(fold){await tapAt(fold.x,fold.y);await sleep(400);at=await find('.cm-toolbar [data-entry-id="shop"]');}}
+    if(!at){await waitTap('.cm-toolbar__cell[data-menu-id="SYSTEM"]');await sleep(400);at=await find('.cm-toolbar [data-entry-id="shop"]');}
+    assert.ok(at,'the Shop key is on the ranch');
+    return at;
+  };
+  const shopLock=()=>page.evaluate(()=>[...document.querySelectorAll('.cm-toolbar [data-entry-id="shop"],.cm-toolbar [data-quick-id="shop"]')].map(n=>n.dataset.firstStepLock??null));
+  const waitHome=async()=>{await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen==='RAISING_HOME'
+    &&document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready',null,{timeout:120000});};
+
+  let failure=null;const facts={view:VIEW};
+  try{
+    // ---- A new game, the tutorial declined, the goal chain kept ----------------------------------
+    await page.goto(url,{waitUntil:'networkidle'});
+    await login(page);
+    await playOpening(page,{goals:'keep'});
+    await waitHome();
+    const first=await waitLine(l=>l.goal==='FIRST_BATTLE','the first goal');
+    assert.deepEqual([first.state,first.text,first.key],['open','征途 1-1 過關','前往']);
+    assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),
+      ['SHOP','GACHA','CAGE_LAYOUT','LAND','STORY','ARENA','TALENTS','SKILL_CARDS','HUNT_MAP_2','WORLD_MAP','CHAMPIONSHIP','SCHEDULE']);
+
+    // ---- 1. A held key: padlock, the goal in a toast, and the ranch stays -------------------------
+    let key=await shopKey();
+    assert.ok((await shopLock()).includes('CATCH_TWO'),'the Shop key wears the padlock of its goal');
+    assert.ok(await page.evaluate(()=>Boolean(document.querySelector('.cm-toolbar [data-first-step-lock] > .cm-goal-lock'))),'the padlock is drawn');
+    await shot('01-locked');
+    await tapAt(key.x,key.y);
+    facts.lockedToast=(await waitToast('抓到 2 隻夥伴')).at(-1);
+    await sleep(600);
+    assert.equal(await screen(),'RAISING_HOME','a held key opens nothing');
+
+    // ---- Seed: the first battle won and two partners caught ---------------------------------------
+    const seeded=await save();
+    assert.ok(seeded?.progression?.firstSteps,'the declined game was saved with its goal chain');
+    seeded.progression.firstSteps={...seeded.progression.firstSteps,counts:{...seeded.progression.firstSteps.counts,catch:2}};
+    const journey=seeded.progression.journey??{version:1};
+    seeded.progression.journey={...journey,version:1,campaign:{...(journey.campaign??{}),stars:{...(journey.campaign?.stars??{}),'1-1':3}}};
+    await page.evaluate(({KEY,text})=>localStorage.setItem(KEY,text),{KEY,text:JSON.stringify(seeded)});
+    await page.reload({waitUntil:'networkidle'});
+    // A reload in the same tab resumes the game where it was; a cold one stops at the title first.
+    await page.waitForFunction(()=>{const seen=id=>{const n=document.getElementById(id);return Boolean(n&&!n.disabled&&n.getClientRects().length);};
+      return document.getElementById('cm-root')?.dataset.activeScreen==='RAISING_HOME'||seen('cm-continue')||seen('cm-login');},null,{timeout:90000});
+    if(await screen()!=='RAISING_HOME'){
+      if(!await page.locator('#cm-continue').isVisible())await login(page);
+      await page.click('#cm-continue');
+    }
+    await waitHome();
+
+    // ---- 2. 領取: the first goal pays its Bits ---------------------------------------------------
+    const met=await waitLine(l=>l.goal==='FIRST_BATTLE'&&l.state==='met','the first goal met');
+    assert.deepEqual([met.key,met.reward,met.count],['領取','Bits +300',null]);
+    const claimKey=await find('.int-rh2-goal__go');
+    assert.ok(claimKey&&claimKey.h>=44,`the claim key is finger-sized (${claimKey?.h})`);
+    assert.ok(claimKey.x+claimKey.w/2<=VIEW.width&&claimKey.x-claimKey.w/2>=0,'the goal line fits the page');
+    await shot('02-claim-ready');
+    const bitsBefore=(await save()).shop.bits;
+    await tapAt(claimKey.x,claimKey.y);
+    const second=await waitLine(l=>l.goal==='CATCH_TWO','the second goal');
+    assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +500']);
+    let now=await save();
+    assert.equal(now.progression.firstSteps.index,1);
+    assert.equal(now.shop.bits,bitsBefore+300,'300 Bits, already in the save');
+    assert.equal(await page.evaluate(()=>document.querySelectorAll('.cm-goal-unlock').length),0,'the first goal opens nothing');
+    await sleep(1200);
+
+    // ---- 3. The second claim plays the unlock card and the Shop key opens --------------------------
+    await waitTap('.int-rh2-goal__go');
+    await page.waitForSelector('.cm-goal-unlock__card',{timeout:5000});
+    facts.unlockCard=await page.evaluate(()=>document.querySelector('.cm-goal-unlock__card').innerText.replace(/\s+/g,' '));
+    assert.ok(facts.unlockCard.includes('新玩法開放')&&facts.unlockCard.includes('商店'),facts.unlockCard);
+    const card=await page.evaluate(()=>{const r=document.querySelector('.cm-goal-unlock__card').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};});
+    assert.ok(card.left>=0&&card.right<=VIEW.width&&card.top>=0&&card.bottom<=VIEW.height,'the card is whole on the page: '+JSON.stringify(card));
+    await sleep(350);await shot('03-unlock-card');
+    // The icon leaves the card for the key.
+    let flew=false;
+    for(const end=Date.now()+4000;Date.now()<end&&!flew;){flew=await page.evaluate(()=>Boolean(document.querySelector('.cm-goal-unlock__token')));if(!flew)await sleep(40);}
+    assert.ok(flew,'an icon flew from the card');
+    await shot('04-icon-flying');
+    await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:6000});
+    assert.ok((await shopLock()).every(lock=>lock===null),'the padlock came off the Shop key');
+    now=await save();
+    assert.equal(now.progression.firstSteps.index,2);
+    assert.equal(now.shop.bits,bitsBefore+800,'300 + 500 Bits');
+    const third=await waitLine(l=>l.goal==='JOURNEY_1_3','the third goal');
+    assert.deepEqual([third.state,third.key],['open','前往']);
+    await shot('05-next-goal');
+
+    // ---- The Shop opens; its gachapon tab is the next thing held ---------------------------------
+    key=await shopKey();
+    await tapAt(key.x,key.y);
+    await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen==='SHOP',null,{timeout:30000});
+    const tab=await (async()=>{for(const end=Date.now()+15000;Date.now()<end;){const at=await find('.cm-vs2-shop__tab[data-category="PLUGINS"]');if(at)return at;await sleep(200);}return null;})();
+    assert.ok(tab,'the gachapon tab is in the Shop');
+    assert.equal(await page.evaluate(()=>document.querySelector('.cm-vs2-shop__tab[data-category="PLUGINS"]').dataset.firstStepLock??null),'JOURNEY_1_3');
+    await shot('06-shop');
+    await tapAt(tab.x,tab.y);
+    facts.gachaToast=(await waitToast('征途 1-3 過關')).at(-1);
+    assert.equal(await page.evaluate(()=>document.querySelector('[data-gacha="open"]')),null,'the gachapon stays shut');
+  }catch(error){failure=error;try{await shot('failure');}catch{}}
+  finally{await browser.close();server.close();}
+  fs.writeFileSync(path.join(output,`results-${VIEW.width}.json`),JSON.stringify({facts,pageErrors,missing:[...new Set(missing)],consoleErrors},null,1));
+  if(pageErrors.length&&!failure)failure=new Error('page errors: '+pageErrors.join(' | '));
+  if(failure){console.error('GOAL_CHAIN_FAIL',JSON.stringify({facts,missing:[...new Set(missing)].slice(0,12),consoleErrors:consoleErrors.slice(0,8),pageErrors}));console.error(failure);process.exit(1);}
+  console.log('GOAL_CHAIN_PASS',JSON.stringify(facts));
+})();

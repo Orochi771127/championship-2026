@@ -367,11 +367,11 @@ test("product rank zero keeps four residents and two early fusion catches at the
 test("result confirmation counts the catch for the goal line and saves every progression slice", async () => {
   const store = storage(), app = appFor(store); await app.newGame({ trainerName: "Test", eggName: "Egg" }); app.save();
   const before = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
-  assert.deepEqual(before.firstSteps, { version: 1, index: 0, counts: { catch: 0 } });
+  assert.deepEqual(before.firstSteps, { version: 1, index: 0, counts: { catch: 0, train: 0, story: 0, title: 0 } });
   await enter(app); card(app); app.exitHunt();
   assert.equal(app.confirmHuntResult(), "RAISING_HOME");
   const after = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
-  assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1 } });
+  assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1, train: 0, story: 0, title: 0 } });
   for (const key of Object.keys(before)) assert.ok(key in after, `the hunt's save keeps ${key}`);
   assert.equal(app.getFirstSteps().id, "FIRST_BATTLE", "a catch does not skip the first battle");
   // A game without the line (an older save, a harness game) counts nothing and grows no slice.

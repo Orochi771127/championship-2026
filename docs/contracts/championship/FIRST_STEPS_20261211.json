@@ -6,7 +6,7 @@
     "sourceLock": "src/championship/app/championshipStandaloneSave.js"
   },
   "saveField": {
-    "path": "progression.firstSteps = { version: 1, index, counts: { catch } } (optional; only a new game started with a trainer name writes it)",
+    "path": "progression.firstSteps = { version: 1, index, counts: { catch, train, story, title } } (optional; only a new game started with a trainer name writes it; index is the number of goals claimed, GOAL_CHAIN_20261211)",
     "migration": "none: a save without the field loads unchanged and has every goal behind it; the save key and schemaVersion are unchanged"
   },
   "sourceLocks": {

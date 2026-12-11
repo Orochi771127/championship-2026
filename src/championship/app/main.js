@@ -140,6 +140,8 @@ import { createActionPortrait, setActionPortrait, clearActionPortrait, warmActio
 const ACTION_PORTRAITS = Object.freeze({ set: setActionPortrait, clear: clearActionPortrait });
 const speciesBody = options => createActionPortrait(options).element;
 import { installArcadeFx, requestArcadeFx } from './ui/arcadeFx.js';
+import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
+import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
 import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
 import { buildMedal, buildVersus } from '../presentation/ceremony/ceremonyScenes.js';
@@ -216,7 +218,10 @@ const worldMapEntryEnabled = () => { try { return new URLSearchParams(location.s
 const mountBattleSelectThreePresentation = async (options) => {
   const prism = await import("../presentation/vs5/createBattleSelectThreePresentation.js");
   const faces = worldMapEntryEnabled() ? [...prism.BATTLE_HUB_FACES, prism.BATTLE_WORLD_FACE] : prism.BATTLE_HUB_FACES;
-  return prism.mountBattleSelectThreePresentation({ ...options, faces, ticker: pixiStage?.app?.ticker ?? null });
+  return prism.mountBattleSelectThreePresentation({ ...options, faces, ticker: pixiStage?.app?.ticker ?? null,
+    // GOAL_CHAIN_20261211: a mode a new player's goal still holds reads its goal on the prism and answers a press with it.
+    heldBy: (id) => { const lock = battleModeLock(id); return lock ? uiText('FIRST_STEPS_LOCKED_HINT', { goal: firstStepGoalText(lock) }) : null; },
+    onHeld: (id) => { const lock = battleModeLock(id); if (lock) refuseFirstStepLock(document.body, lock); } });
 };
 const mountGateSelectThreePresentation = async (options) =>
   (await import("../presentation/vs2/createGateSelectThreePresentation.js")).mountGateSelectThreePresentation(options);
@@ -1336,6 +1341,7 @@ async function mountRaisingHome() {
     // FIRST_STEPS_20261211: the new player's goal line and the key that goes where the goal is done.
     getFirstStep: () => app.getFirstSteps?.() ?? null,
     openFirstStep: (goal) => openFirstStep(goal),
+    claimFirstStep: (goal, element) => claimFirstStepFromLine(goal, element),
     takeGoalWelcome: () => takeGoalWelcome(),
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
@@ -1974,8 +1980,11 @@ async function mountBattleSelect() {
     },
     onlineLobby: onlineLobbies(),
     prefill: (() => { const spar = pendingSpar; pendingSpar = null; return spar; })(),
-    onOpenChampionship() { app.openChampionship(); },
-    onOpenDataArena: enterDataArena,
+    onOpenChampionship() { if (!refusedByGoal('CHAMPIONSHIP')) app.openChampionship(); },
+    // The pillar is the arena's own door; a Journey stage enters the arena directly and is never held here.
+    onOpenDataArena: (button, options) => (refusedByGoal('ARENA') ? undefined : enterDataArena(button, options)),
+    getModeLock: (id) => battleModeLock(id),
+    markModeLock: (node, id) => markFirstStepLock(node, battleModeLock(id), { size: 22 }),
     onOpenJourney: (prefill = null) => void openJourney(prefill),
     onOpenWorldMap: worldMapEntryEnabled() ? () => void enterWorldMap() : null,
     onGoHunt: () => { if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); expeditionSource?.intents.openGate(); },
@@ -2098,6 +2107,8 @@ async function openJourney(prefill = null) {
       },
       // JOURNEY_MAIN_LINE_20261208: the story rides on the zone maps; a chapter plays on the ranch and comes back.
       openStory: (request) => openStoryFromJourney(request),
+      // GOAL_CHAIN_20261211: what a new player's goal still holds (the story keys, the talent web).
+      featureLock: (feature) => heldFeature(feature),
       story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tamer hub opens the talent web and switches the builds.
       learnTalent: (id) => app.learnTamerTalent(id),
@@ -2190,6 +2201,7 @@ function closeJourney() {
  * the same zone when the chapter ends, is refused or the chart is closed.
  */
 function openStoryFromJourney({ chapterId = null, zone = null, map = false } = {}) {
+  if (refusedByGoal('STORY')) return;
   closeJourney();
   app.leaveScreen();
   let tries = 0;
@@ -2222,10 +2234,47 @@ async function playFromJourney({ chapterId, zone, map }) {
 }
 // FIRST_STEPS_20261211: the goal line's key. The first battle opens the Journey on zone 1 with its challenge key
 // brought on screen (it sits under the map on a phone); a hunting goal opens the gates like the Go menu does.
+// GOAL_CHAIN_20261211: the later goals open their own place; training happens on the ranch itself, so its key
+// says how in one line.
+const JOURNEY_GOAL_ZONE = Object.freeze({ FIRST_BATTLE: 1, JOURNEY_1_3: 1, ZONE_ONE: 1, ZONE_TWO: 2 });
 function openFirstStep(goal) {
   if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME || app.hasRaisingPresentation()) return;
-  if (goal?.go === 'JOURNEY') { pendingJourney = Object.freeze({ tab: 'ZONES', zone: 1, coach: 'challenge' }); app.openBattle(); }
+  if (goal?.go === 'JOURNEY') {
+    const zone = JOURNEY_GOAL_ZONE[goal.id] ?? null;
+    pendingJourney = Object.freeze({ tab: 'ZONES', ...(zone ? { zone } : {}), ...(goal.id === 'FIRST_BATTLE' ? { coach: 'challenge' } : {}) });
+    app.openBattle();
+  }
   else if (goal?.go === 'HUNT') expeditionSource?.intents.openGate();
+  else if (goal?.go === 'STORY') void openStoryMap({ source: 'goal' });
+  else if (goal?.go === 'TITLE') app.openBattle();
+  else if (goal?.go === 'TRAIN') requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_TRAIN_HOW'));
+}
+// GOAL_CHAIN_20261211: what a new player's goal still holds. The application decides (`getFirstStepLock`);
+// here a held mode answers a press with its goal, and a claimed goal plays its reward and its unlock card.
+const heldFeature = (feature) => app.getFirstStepLock?.(feature) ?? null;
+/** True, after saying why, when `feature` is still held: the caller stops there. */
+function refusedByGoal(feature, target = null) {
+  const lock = heldFeature(feature);
+  if (lock) refuseFirstStepLock(target ?? document.body, lock);
+  return lock !== null;
+}
+const BATTLE_MODE_FEATURE = Object.freeze({ CHAMPIONSHIP: 'CHAMPIONSHIP', WORLD_MAP: 'WORLD_MAP', ARENA: 'ARENA' });
+const battleModeLock = (id) => (BATTLE_MODE_FEATURE[id] ? heldFeature(BATTLE_MODE_FEATURE[id]) : null);
+const TOOLBAR_ENTRY_FEATURE = Object.freeze({ shop: 'SHOP', schedule: 'SCHEDULE', cageEdit: 'CAGE_LAYOUT', story: 'STORY' });
+// The key each mode is reached by from the ranch: where its icon lands when it opens.
+const FEATURE_TOOLBAR_ENTRY = Object.freeze({ SHOP: 'shop', GACHA: 'shop', CAGE_LAYOUT: 'cageEdit', LAND: 'cageEdit', STORY: 'story', ARENA: 'battle',
+  TALENTS: 'tamer', SKILL_CARDS: 'battle', HUNT_MAP_2: 'hunt', WORLD_MAP: 'battle', CHAMPIONSHIP: 'battle', SCHEDULE: 'schedule' });
+function claimFirstStepFromLine(goal, element) {
+  const receipt = app.claimFirstStep?.() ?? null;
+  if (!receipt?.ok) { if (receipt?.reason && receipt.reason !== 'NOT_MET') requestArcadeFx(element, 'denied'); return; }
+  if (receipt.bits > 0) requestArcadeFx(element, 'purchase', uiText('FIRST_STEPS_REWARD', { n: receipt.bits }));
+  refreshStatusBar();
+  // The reward's float text reads first; then the card says what opened and its icon goes home.
+  setTimeout(() => {
+    playFirstStepUnlock({ unlocks: [...receipt.unlocks], entryOf: (feature) => FEATURE_TOOLBAR_ENTRY[feature] ?? null,
+      anchorOf: (feature) => toolbar?.getEntryAnchor(FEATURE_TOOLBAR_ENTRY[feature]) ?? null, onLanded: () => toolbar?.refreshEntryLocks() });
+    if (!receipt.next) requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_ALL_DONE'));
+  }, receipt.unlocks.length > 0 ? 650 : 0);
 }
 // What the guided session handed over, kept until the ranch has said it. While the hunt's result card is up
 // the ranch behind it waits, so Ai-chan's line starts when the player can read it.
@@ -2260,9 +2309,11 @@ async function startZoneStage(zone, stage, overclock = false) {
   closeJourney();
   const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
   // FIRST_STEPS_20261211: the battle the goal line asked for goes straight home once it is won -- the result's
-  // key says so -- where the line marks the goal and shows the next one. Every other stage returns to its zone.
-  const askedFor = app.getFirstSteps?.()?.id === 'FIRST_BATTLE';
-  const goalWon = () => askedFor && app.getFirstSteps?.()?.id !== 'FIRST_BATTLE';
+  // key says so -- where the line holds its reward for the player to claim. Every other stage returns to its zone.
+  // (GOAL_CHAIN_20261211: a met goal now waits on the line for its claim, so "won" is the goal turning met.)
+  const firstBattle = () => { const goal = app.getFirstSteps?.() ?? null; return goal?.id === 'FIRST_BATTLE' ? goal : null; };
+  const askedFor = firstBattle()?.met === false;
+  const goalWon = () => askedFor && firstBattle()?.met !== false;
   return enterDataArena(arenaButton, {
     campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0,
       exitLabel: () => goalWon() ? uiText('返回牧場') : null }),
@@ -3348,7 +3399,10 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
       getFoodStock:()=>raisingToolStock(app.getShopFrame()?.listings??[]),
       subscribeInventory:listener=>app.subscribeShop(listener),
       // Owner 2026-10-29: the System menu ends with the passport strip and the community dock.
-      menuExtras: systemMenuExtras
+      menuExtras: systemMenuExtras,
+      // GOAL_CHAIN_20261211: destinations a new player's goal still holds wear a padlock and answer with the goal.
+      getEntryLock: (entryId) => (TOOLBAR_ENTRY_FEATURE[entryId] ? heldFeature(TOOLBAR_ENTRY_FEATURE[entryId]) : null),
+      onLockedEntry: (entry, lock) => refuseFirstStepLock(document.body, lock)
     });
   }
   listenPartnerFinds();
@@ -3357,6 +3411,11 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("partnerLifeQa"))
     globalThis.__championshipPartnerLifeQa = { grant: (reward, partnerB = null) => app.grantStrollDiscoveryReward({ partnerId: app.getSelectedCreatureId(), reward, partnerB, quantity: partnerB ? 2 : 1 }),
       frame: () => app.getPartnerLifeFrame(), reading: () => app.getPartnerReading(app.getSelectedCreatureId()) };
+  // Loopback gates only: a gate written for the open ranch retires the new player's goal chain on its fresh
+  // game (tests/championship-browser-opening.cjs), and the goal gates read the frame. Public hosts never bind it.
+  if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname))
+    globalThis.__championshipGoalsQa = { retire: () => { const retired = app.retireFirstSteps(); toolbar?.refreshEntryLocks(); return retired; },
+      frame: () => app.getFirstSteps(), locks: () => app.getFirstStepLocks().map((lock) => lock.feature) };
   // Loopback review only (?gachaQa): top up gacha tickets so the machine, the ten-pull
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
@@ -3447,7 +3506,7 @@ function openBackpack({ tab = 'supplies', partnerId = null } = {}) {
       deployCore: (coreId, cageId) => app.gachaDeployCore(coreId, cageId),
       disarm: (itemId) => app.gachaDisarmItem(itemId),
       selectTool: (toolId) => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) document.querySelector(`.cm-toolbar [data-tool-id="${toolId}"]`)?.click(); },
-      openFacilities: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) expeditionSource?.intents.openCageEdit(); },
+      openFacilities: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME && !refusedByGoal('CAGE_LAYOUT')) expeditionSource?.intents.openCageEdit(); },
       openHunt: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) expeditionSource?.intents.openGate(); }
     }
   });
@@ -3828,6 +3887,8 @@ async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = '
     const result = await storyRun;
     if (result.outcome === 'completed' || result.outcome === 'skipped') {
       if (chapterId === STORY_FIRST_CHAPTER_ID) { try { settings.store.set('storyRiftChapter1Seen', true); } catch { /* read-only store */ } }
+      // GOAL_CHAIN_20261211: a chapter played to its end, or skipped, is a chapter read.
+      app.noteStoryRead?.();
       document.querySelector('.int-rh2-story')?.setAttribute('data-new', 'false');
       // Cyber Gachapon: a chapter sealed for the first time pays one ticket into the save.
       if (result.outcome === 'completed') {
@@ -3853,6 +3914,7 @@ function storyNodeSeen(node) {
 }
 async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null } = {}) {
   if (storyRun || storyMap?.isBusy) return false;
+  if (source !== 'qa' && refusedByGoal('STORY')) return false;
   const refusal = await storyStageReady();
   if (refusal) {
     recoveryDiagnostics.record('STORY', { source, stage: 'map-refused', reason: refusal });
@@ -3922,6 +3984,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
     claim: id => {
       const key = storyVnRewardKey(id);
       const claimedBefore = (app.getGachaClaimedRewards?.() ?? []).includes(key);
+      app.noteStoryRead?.();
       try {
         const reward = app.claimGachaReward?.(key, STORY_VN_CHAPTERS[id]?.reward?.tickets ?? 0);
         const lines = reward?.diamonds ? [uiText('鑽石 +{n}', { n: reward.diamonds })] : [];
@@ -4490,7 +4553,10 @@ function renderTamerOnline(shell) {
     // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the partner on the ranch stands at the root of the talent web.
     partner: () => storyPartner(view?.storyStage?.getFrame?.() ?? null)?.portrait ?? null });
   panel.element.hidden = true;
+  markFirstStepLock(talents, heldFeature('TALENTS'));
   talents.addEventListener('click', () => {
+    if (refusedByGoal('TALENTS')) return;
+    markFirstStepLock(talents, null);
     const open = panel.element.hidden; panel.render(); panel.element.hidden = !open; talents.setAttribute('aria-expanded', String(open));
     if (open) panel.element.scrollIntoView?.({ block: 'start' });
   });
@@ -4655,6 +4721,8 @@ function relabelChrome() {
 let worldMapSession = null;
 async function enterWorldMap() {
   if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
+  // GOAL_CHAIN_20261211: every way in stops here while a new player's goal still holds the world map.
+  if (refusedByGoal('WORLD_MAP')) return;
   worldMapSession = "OPENING";
   stopRanchTitlePreload();
   clockDriver?.setActive(false);

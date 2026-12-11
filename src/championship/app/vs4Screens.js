@@ -36,6 +36,7 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
+import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
 import { NATIVE_RANCH_LAYOUT, RANCH_EXPANSION_DECK_SLOTS } from '../cage/ranchExpansion.js';
@@ -235,6 +236,8 @@ export function createShopView({ root, source }) {
   // OWNER_APPROVED_ADAPTATION 2026-10-29: with the app's gacha frame, the
   // third tab (still data-category PLUGINS) is the Cyber Gachapon centre.
   const gachaEnabled = Boolean(block.gacha);
+  // GOAL_CHAIN_20261211: a tab a new player's goal still holds stays on the row under a padlock.
+  const heldTab = (category, shop) => (category === "PLUGINS" && gachaEnabled ? shop?.gachaLock : category === "CAGES" ? shop?.cagesLock : null) ?? null;
   let gachaPanel = null;
   if (gachaEnabled) tabs.dataset.gacha = "true";
   for (const category of categories) {
@@ -245,6 +248,8 @@ export function createShopView({ root, source }) {
     tab.dataset.category = category;
     tab.setAttribute("role", "tab");
     tab.addEventListener("click", () => {
+      const held = heldTab(category, source.getFrame()?.shop);
+      if (held) { refuseFirstStepLock(tab, held); return; }
       activeCategory = category;
       revealSelectedCard = true;
       paint(source.getFrame());
@@ -474,6 +479,7 @@ export function createShopView({ root, source }) {
     paintedReceipt = receipt ?? null;
 
     for (const [category, tab] of tabButtons) {
+      markFirstStepLock(tab, heldTab(category, shop), { size: 20 });
       tab.dataset.active = category === activeCategory ? "true" : "false";
       tab.setAttribute("aria-selected", category === activeCategory ? "true" : "false");
     }

@@ -104,7 +104,7 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, getFirstStep=null, openFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
   evolutionCinematic=null, actionPortraits=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
@@ -357,7 +357,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
 
   // FIRST_STEPS_20261211: the new player's goal line, under the status bar (ui/firstStepsLine.js).
   const goalLine = typeof getFirstStep === "function"
-    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal), takeWelcome: takeGoalWelcome }) : null;
+    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal),
+        onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
   shell.append(fieldFrame, hint, glance, companion, notice);
   if (goalLine) shell.append(goalLine.element);
   root.append(shell, detail);

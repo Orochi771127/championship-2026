@@ -316,6 +316,7 @@
     "tests/championship-tutorial-touch-cases.mjs",
     "tests/championship-tutorial-graduation-cases.mjs",
     "tests/championship-first-steps-cases.mjs",
+    "tests/championship-goal-chain-cases.mjs",
     "tests/championship-interactive-tutorial-onboarding-cases.mjs",
     "tests/championship-interactive-tutorial-raising-cases.mjs",
     "tests/championship-interactive-tutorial-save-cases.mjs",

@@ -1,5 +1,36 @@
 # Championship Owner Direction
 
+<!-- record-id: GOAL_CHAIN_20261211 -->
+## 2026-12-11 — New-player goal chain: claim a reward, open a mode
+
+Owner, on the plan 「新手引導重整規劃」 (decision 2: modes open step by step through the new-player goals; older saves open everything): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 2 of 4:
+
+- **One goal at a time on the ranch, and a met goal waits to be claimed.** The line shows the goal, its count and a key that goes there; when the goal is met the key reads 「領取」 with the reward beside it. The claim pays Bits and opens the modes that goal held, in one save (`progression.firstSteps.index` is the number of goals claimed, so what is open can never drift from what was paid).
+- **The chain as built** (the plan's table was a suggested order to be adjusted after batch 1):
+
+  | # | Goal | Bits | Opens |
+  |---|---|---|---|
+  | 1 | 征途 1-1 過關 | 300 | — |
+  | 2 | 抓到 2 隻夥伴 | 500 | 商店 |
+  | 3 | 征途 1-3 過關 | 500 | 轉蛋 |
+  | 4 | 訓練 3 次 | 800 | 設施配置、擴地（商店的籠子設施分頁一起開） |
+  | 5 | 征途第 1 戰區全過 | 1,000 | 故事章節 |
+  | 6 | 讀完故事 1 章 | 1,000 | 數據競技場 |
+  | 7 | 馴獸師 Lv.5 | 1,500 | 天賦、技能卡、第 1 張以外的狩獵地圖 |
+  | 8 | 征途第 2 戰區全過 | 1,500 | 大地圖 |
+  | 9 | 報名頭銜賽 1 次 | 2,000 | 冠軍賽、賽程 |
+
+  Total 9,100 Bits. Differences from the plan's table, decided while building: the Journey 1-1 goal of batch 1 stays first, so there are nine; 「報名頭銜賽」 moved to the end because a new tamer's title matches open only in real-clock daytime slots and a goal that waits for the clock must not stand in front of another mode; training counts every session a partner starts (entering another cage, every 300 s in one, once after a battle or a hunt), so the goal's key explains it instead of leading somewhere.
+- **Always open:** the ranch, partner list, backpack, Dex, settings, help, letters, the first hunt field, every Journey tab, and title, free, practice, link and password battles.
+- **A held mode stays where it is, under a padlock** (the existing `lock-level` emblem; no new art, no emoji): toolbar keys and menu rows, the Shop's gachapon and cage tabs, the arena pillar and the world-map face of the battle prism, the Journey's star-map chapters and talent key, the Tamer Info talent tab. A press answers with one line, 「完成「…」後開放」, and opens nothing.
+- **Unlock ceremony:** after the claim's reward a cream card says 「新玩法開放」 with the mode's own menu icon and name; the icon then flies to the key that reaches it, which answers with the existing snap and sparkle. Reduced motion shows the card only.
+- **Who has no chain:** a save without `progression.firstSteps` (every game started before 2026-12-11) shows no line and holds nothing; the friends playtest (`?friends=1`) keeps every mode open; nothing is counted, claimed or held during the guided first session. The locks do apply to a new game that skips the tutorial.
+- Batches 3–4 of the plan (picture cards on first entry to seven modes, the just-in-time hints) are approved but not built by this record.
+
+Code: `src/championship/contracts/productFirstSteps.js`, `src/championship/app/championshipStandaloneApp.js` (claim, counts, locks), `main.js`, `ui/firstStepsLine.js`, `ui/firstStepLocks.js`, `ui/firstStepUnlock.js`, `championshipToolbar.js`, `vs2Screens.js`, `vs4Screens.js`, `vs5Screens.js`, `journeyScreen.js`, `presentation/vs5/createBattleSelectThreePresentation.js`; tests `tests/championship-first-steps-cases.mjs`, `tests/championship-goal-chain-cases.mjs` (the whole chain), `tests/championship-goal-chain-browser.cjs` (touch: a held key, one claim, the unlock card, 375×812 and 1440×900). Browser gates written for the open ranch retire the chain after declining the tutorial through a loopback-only seam (`tests/championship-browser-opening.cjs`).
+
 <!-- record-id: FIRST_STEPS_20261211 -->
 ## 2026-12-11 — First ten minutes: the player's own egg, kept results, a goal line
 

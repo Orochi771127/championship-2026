@@ -198,7 +198,9 @@ const server=http.createServer((req,res)=>{
     assert.ok(home.creature.nativeProfile.fields['000']>=8,'the player\'s own egg hatched and stayed hatched');
     assert.equal(home.creature.displayName??null,facts.eggName,'the partner kept the name the player gave the egg');
     assert.equal(home.raising.collection.length,1,'the wild partner the player caught came home');
-    assert.deepEqual(home.progression.firstSteps,{version:1,index:0,counts:{catch:0}});
+    // The goal chain starts here: nothing claimed, and the guided hunt's catch is not counted toward it.
+    assert.deepEqual([home.progression.firstSteps.version,home.progression.firstSteps.index,home.progression.firstSteps.counts.catch],[1,0,0]);
+    assert.deepEqual(Object.keys(home.progression.firstSteps.counts).sort(),['catch','story','title','train']);
     facts.partners=[home.creature.speciesId,...home.raising.collection.map(e=>e.speciesId)];
     assert.ok(key.h>=44,`the goal key is finger-sized (${key.h})`);
 
@@ -224,10 +226,20 @@ const server=http.createServer((req,res)=>{
     await waitTap('.da-btn','返回牧場',30000);
     for(const end=Date.now()+30000;await screen()!=='RAISING_HOME';){if(Date.now()>end)throw new Error('could not get back to the ranch: '+await where());await sleep(300);}
     for(const end=Date.now()+30000;!await find('.int-rh2-goal__go');){if(Date.now()>end)throw new Error('no goal line back on the ranch: '+await where());await sleep(200);}
-    mark('home-again');await sleep(800);await shot('09-next-goal');
+    mark('home-again');
+    // GOAL_CHAIN_20261211: the won battle turns the line into a reward waiting for a finger.
+    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.state==='met',null,{timeout:15000});
+    await sleep(800);await shot('09-claim');
+    facts.claim=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
+    const before=await save();
+    assert.equal(before.progression.firstSteps.index,0,'nothing is paid until the player claims it');
+    await waitTap('.int-rh2-goal__go');
+    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.goal==='CATCH_TWO',null,{timeout:15000});
+    mark('claimed');await sleep(900);await shot('10-next-goal');
     facts.nextGoal=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
     const end=await save();
-    assert.equal(end.progression.firstSteps.index,1,'the first battle is done: the line moved on');
+    assert.equal(end.progression.firstSteps.index,1,'the first battle is claimed: the line moved on');
+    assert.equal(end.shop.bits,before.shop.bits+300,'the claim paid 300 Bits');
     assert.ok(end.progression.journey.campaign.stars['1-1']>0);
     assert.ok(1+end.raising.collection.length>=2,'the session ends with at least two partners');
     facts.totalSeconds=clock();
