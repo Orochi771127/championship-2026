@@ -6,7 +6,7 @@
     "sourceLock": "src/championship/app/championshipStandaloneSave.js"
   },
   "saveField": {
-    "path": "progression.firstSteps = { version: 1, index, counts: { catch, train, story, title } } (optional; only a new game started with a trainer name writes it; index is the number of goals claimed, GOAL_CHAIN_20261211)",
+    "path": "progression.firstSteps = { version: 1, index, counts: { catch, train, story, title }, cards? } (optional; only a new game started with a trainer name writes it; index is the number of goals claimed, GOAL_CHAIN_20261211; cards, present once it is not empty, lists the modes whose first-visit picture cards have been shown, in MODE_CARD_IDS order, MODE_CARDS_20261212)",
     "migration": "none: a save without the field loads unchanged and has every goal behind it; the save key and schemaVersion are unchanged"
   },
   "sourceLocks": {

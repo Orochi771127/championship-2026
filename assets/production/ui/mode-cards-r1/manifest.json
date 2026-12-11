@@ -1,0 +1,197 @@
+{
+  "id": "art:ui:mode-cards:r1",
+  "rightsStatus": "PRODUCT_SCREEN_CAPTURE_NO_NEW_RIGHTS",
+  "provenance": "Captured 2026-12-12 by scripts/qa/capture-mode-cards.cjs from this product's own screens: the source tree served on an ephemeral loopback port, the repository's QA save (qa/championship-full-qa-save.json), a 375 x 812 phone view at 3x. Each picture is one screen region cropped to 4:3, reduced to 640 x 480 and stored as WebP (quality 0.86). Every pixel is a screen this product already shows its players; no ROM frame, research-library file or new drawing was an input, and the pack claims no rights beyond those of the screens it shows. The screens are Traditional Chinese; the caption under each picture is text and is localized. The frames drawn over a picture are not in it: they are percent boxes in src/championship/app/ui/modeCardMarks.js, written by the same run.",
+  "scope": "21 pictures for MODE_CARDS_20261212 (plan batch 3): three first-visit cards for each of seven modes (Journey, gachapon, cage layout, story, title match, talents and tamer cards, world map); presentation only, no gameplay or commercial-rights claim",
+  "files": [
+    {
+      "path": "assets/production/ui/mode-cards-r1/journey-1.webp",
+      "key": "journey-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "8a4048ce326c11dab7db4f6ecab931aaca730fa56741601229dbb7abebbdeb10"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/journey-2.webp",
+      "key": "journey-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "390bc76ed53749fc1ca62a07f9ca6d754013c957084488ea40ac86a850c5c778"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/journey-3.webp",
+      "key": "journey-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "b22b30656fed5a400d078348daf9093d4651b926eb28acfb1a51762b1c722053"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/gacha-1.webp",
+      "key": "gacha-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "0fc4d50175d4c02322b3a70bd4549d7dc033845dfc48b865b688ec64ce634b88"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/gacha-2.webp",
+      "key": "gacha-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "7b123bd5d619dd41704735126c9a88d32159f5061106bf03a45fdfb657bb4a89"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/gacha-3.webp",
+      "key": "gacha-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "3fc308a359191cf498f3e5b90e22b414c423e6710df7394edc6ea79253241b41"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/cage-1.webp",
+      "key": "cage-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "e7d403bca315393a072b8c43c34a749569ea1c748fcedf0a61d3d0cb6bed8ef3"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/cage-2.webp",
+      "key": "cage-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "2299923788003e1908e61559cf48e0f6077784f2b764340c78105faff4775dcf"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/cage-3.webp",
+      "key": "cage-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "6ef418288140e1656a0e8c1979c7b596cc67a4bc4d0e40cbfa6a1841939dc5c3"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/story-1.webp",
+      "key": "story-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "0b728b30e990fc8baceea35d33f4f33c6e8ed2d4861effefac9ec705f6ff5380"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/story-2.webp",
+      "key": "story-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "072f709f8ab4ae9fc00e9115b32ebb1dec4dd3b5106b9755269cb9a43c961e47"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/story-3.webp",
+      "key": "story-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "fe8745d031c221dd2243ffb5b91e4f607bbec7a91e9c415f6630227b94272ae6"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/title-1.webp",
+      "key": "title-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "f24aece18953a4a10d5ee3c737f3921c4f6d0b76e68bce53e40adf674a7aa645"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/title-2.webp",
+      "key": "title-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "2b4db05d2fba3e3b3e014dc060275bbe5e2c8aefa5ec6c4f2e5b48ed8868b1de"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/title-3.webp",
+      "key": "title-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "a1a42651ef158fd03afc10bd29700020329b42b0da983afaed3a3a2780c7e0e8"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/talents-1.webp",
+      "key": "talents-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "758b23354c9f5e1727ae13bf7f131c82fd9f4d2dc3a614cb96e182a73d8233f2"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/talents-2.webp",
+      "key": "talents-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "b6d3c435be48c7c3cbb31fb9172bd021292789a5a431947d68909375dc42bc5c"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/talents-3.webp",
+      "key": "talents-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "b6ced5f4e8b36d0d35c9e4007ace3a43e80ad6314c7ca98e398b1341bc417439"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/world-1.webp",
+      "key": "world-1",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "31eec1894b88f986e6250756aae3b2d7dff81d24352047a2454806e6d98dcf13"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/world-2.webp",
+      "key": "world-2",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "6ae9e2d04b4b70ea47ae59a38122701ea78a12ea5775248cc3e3990bbb786c50"
+    },
+    {
+      "path": "assets/production/ui/mode-cards-r1/world-3.webp",
+      "key": "world-3",
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "e4ac22023bfb549669604f9a9c7b05e649b493e5ddb8b2793636ba7194659c41"
+    }
+  ]
+}

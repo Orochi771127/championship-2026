@@ -132,7 +132,8 @@ function bindBrowseBack(root, back) {
   return () => root.removeEventListener('keydown', onKey);
 }
 
-export function createShopView({ root, source }) {
+export function createShopView({ root, source, onGachaOpen = null }) {
+  let gachaShown = false;
   const frame = source.getFrame();
   const block = frame.shop;
   if (!block) throw new Error("CHAMPIONSHIP_SHOP_NOT_ACTIVE");
@@ -492,7 +493,11 @@ export function createShopView({ root, source }) {
       paintGachaTicketBadge(badge, tickets);
       shelf.hidden = Boolean(gachaActive);
       status.hidden = Boolean(gachaActive);
+      // MODE_CARDS_20261212: the host hears the machine open, once per opening.
+      const gachaOpened = Boolean(gachaActive) && !gachaShown;
+      gachaShown = Boolean(gachaActive);
       root.dataset.gacha = gachaActive ? "open" : "closed";
+      if (gachaOpened) queueMicrotask(() => onGachaOpen?.());
       if (gachaActive) {
         gachaPanel ??= createCyberGachaPanel({ host: body, intents: source.intents });
         gachaPanel.root.hidden = false;

@@ -656,6 +656,7 @@ export function createJourneyScreen(host) {
     doc?.addEventListener?.("keydown", onKey);
     talentSheet = { sheet, panel, release: () => doc?.removeEventListener?.("keydown", onKey) };
     shut.focus?.({ preventScroll: true });
+    host.onTalentsOpen?.();
   }
   function closeTalentSheet({ returnFocus = true } = {}) {
     if (!talentSheet) return;

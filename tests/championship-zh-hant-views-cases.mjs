@@ -85,6 +85,32 @@ test("mounted Help translates all 84 entries and all 68 selectable bodies", t =>
   }
 });
 
+// MODE_CARDS_20261212: 「說明頁補上這些玩法的條目，並加「再看一次」。」
+test("Help replays the seven modes' picture cards when the host can, above the cartridge's untouched list", t => {
+  const root = useDocument(t);
+  const asked = [];
+  createHelpView({ root, onReplayModeCards: id => asked.push(id) });
+  const block = root.querySelector(".cm-help-modes"), keys = root.querySelectorAll(".cm-help-mode");
+  assert.equal(block.dataset.authority, "PRODUCT_AUTHORED");
+  assert.equal(block.querySelector(".cm-help-modes__heading").textContent, "玩法圖卡");
+  assert.deepEqual(keys.map(key => [key.dataset.modeCards, key.querySelector("b").textContent, key.querySelector(".cm-help-mode__again").textContent]),
+    [["JOURNEY", "征途"], ["GACHA", "轉蛋"], ["CAGE_LAYOUT", "設施配置"], ["STORY", "故事"], ["TITLE_MATCH", "頭銜賽"], ["TALENTS", "天賦與技能卡"], ["WORLD_MAP", "大地圖"]]
+      .map(row => [...row, "再看一次"]));
+  assert.ok(keys.every(key => key.type === "button" && !Object.hasOwn(key.dataset, "entryIndex")), "keys, and none of them a cartridge entry");
+  for (const key of keys) key.click();
+  assert.deepEqual(asked, ["JOURNEY", "GACHA", "CAGE_LAYOUT", "STORY", "TITLE_MATCH", "TALENTS", "WORLD_MAP"]);
+  assert.equal(root.querySelectorAll(".cm-help-topic").length, 68);
+  assert.equal(root.querySelectorAll("[data-entry-index]").length, 84, "the cartridge's 84 entries, as before");
+  const shell = root.querySelector(".cm-help-shell");
+  assert.ok(shell.children.indexOf(block) < shell.children.indexOf(root.querySelector(".cm-help-list")), "the block sits above the list");
+  noForeignCopy(root);
+  // A host that cannot replay shows no block.
+  const bare = useDocument(t);
+  createHelpView({ root: bare });
+  assert.equal(bare.querySelectorAll(".cm-help-mode").length, 0);
+  assert.equal(bare.querySelector(".cm-help-modes"), null);
+});
+
 test("mounted Schedule translates each fixture while preserving season/day/rank and fee", t => {
   const root = useDocument(t);
   const view = createScheduleView({ root, calendar: { season: 0, dayOfSeason: 0 } });

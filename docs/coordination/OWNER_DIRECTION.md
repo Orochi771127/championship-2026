@@ -1,5 +1,35 @@
 # Championship Owner Direction
 
+<!-- record-id: MODE_CARDS_20261212 -->
+## 2026-12-12 — First visit to a mode: three picture cards
+
+Owner, on the plan 「新手引導重整規劃」 (batch 3: 「7 個玩法第一次進入時，給 3 張可跳過的圖卡，每張配一句不超過 12 字的說明。7 個玩法是：征途、大地圖、轉蛋、故事、天賦與技能卡、頭銜賽、設施配置。」 「圖卡用遊戲內的實際畫面加標示，不另外畫新圖。」 「沿用數據競技場簡報的做法：看過一次就記住，不再出現。」 「說明頁補上這些玩法的條目，並加「再看一次」。」): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 3 of 4:
+
+- **Three cards over the mode that just opened**, one at a time: a picture of that mode's own screen, a yellow frame round the control the line is about, and one line. The Next key, a press on the picture, a swipe and the arrow keys turn the card; 「跳過」, Escape and the last card's 「開始」 end it. While the cards are up nothing under them hears a press or a key.
+- **The lines** (Traditional Chinese, each at most 12 characters; English, Japanese, Thai and Vietnamese are said beside them):
+
+  | Mode | 1 | 2 | 3 |
+  |---|---|---|---|
+  | 征途 | 點關卡，按挑戰 | 三星：90 秒內無人倒下 | 巡航每小時送結晶 |
+  | 轉蛋 | 點單抽，機器自己轉 | 抽到的去晶片背包用 | 5 個晶片熔 1 塊金屬 |
+  | 設施配置 | 點設施，再點空格放 | 擺在可連通設施旁 | 擴充土地 +10 格 |
+  | 故事 | 點星點，選章節 | 可自動播放或跳過 | 首通獎勵在轉蛋禮盒 |
+  | 頭銜賽 | 依行事曆時段開賽 | 賽程表看每天的場次 | 贏了拿頭銜與徽章 |
+  | 天賦與技能卡 | 升級得點數，點亮天賦 | 4 條路線各有專長 | 同線投 3 點得技能卡 |
+  | 大地圖 | 你走位，拍檔自動打 | 卡片、閃避靠你按 | 到撤離點站 3 秒帶走 |
+
+  Each states a rule the game already has (three stars = cleared, inside 90 s, nobody down; five chips smelt one metal; land grows by ten cells; the first tamer card of a line at three points; three seconds stood still at an extraction point).
+- **The pictures are the game's own screens, not new art:** 21 captures (640 × 480 WebP, 666 KB in all) taken by `scripts/qa/capture-mode-cards.cjs` on an ephemeral loopback server with the repository's QA save, recorded as `art:ui:mode-cards:r1` with rights status `PRODUCT_SCREEN_CAPTURE_NO_NEW_RIGHTS`. The frames are not in the pictures; the same run writes them as percent boxes. The screens in the pictures are Traditional Chinese in every language; only the line under them is translated.
+- **Seen once, kept in the save:** `progression.firstSteps.cards` lists the modes whose set has been shown. It is part of the new player's goal slice, so the cards belong to games that have that slice: a save from before 2026-12-11 owes none, and neither does the guided first session. The set is marked seen when it opens, so a reload half-way does not bring it back.
+- **Where a set opens:** the Journey screen, the world map, the Shop's gachapon tab, the cage layout screen, the story star map, the title-match list of the battle prism, and the talent web (from the Tamer page and from the Journey feed).
+- **Help:** a product-authored block 「玩法圖卡」 above the cartridge's list, one key per mode with 「再看一次」. A replay works in every game, marks nothing, and ends on 「關閉」.
+- **Wording aligned with the game:** the goal chain's lines of batches 1–2 said 「夥伴」; they now say 「拍檔」, the word the game uses everywhere else (「抓到拍檔」, 「拍檔訓練」, 「拍檔到齊，先打第一場！」).
+- Batch 4 of the plan (the just-in-time hints) is approved but not built by this record.
+
+Code: `src/championship/contracts/productFirstSteps.js` (`MODE_CARD_IDS`, `modeCardsDue`, `markModeCardsShown`), `src/championship/app/championshipStandaloneApp.js`, `main.js` (`offerModeCards`), `ui/modeCards.js`, `ui/modeCardSets.js`, `ui/modeCardMarks.js`, `helpScreen.js`, `vs4Screens.js`, `journeyScreen.js`, `styles.css`; pictures `assets/production/ui/mode-cards-r1/`; tests `tests/championship-mode-cards-cases.mjs`, `tests/championship-zh-hant-views-cases.mjs`, and the touch gate `tests/championship-mode-cards-browser.cjs` (375 × 812 and 1440 × 900: every card whole on the page, photographed, turned and ended every way, and absent on a second visit).
+
 <!-- record-id: GOAL_CHAIN_20261211 -->
 ## 2026-12-11 — New-player goal chain: claim a reward, open a mode
 

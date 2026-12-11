@@ -78,7 +78,7 @@ import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement
 import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
 import {tutorialHuntStep,TUTORIAL_GATE} from './interactiveTutorialHuntSteps.js';
 import {tutorialReached,tutorialOwnPartner,graduateTutorialRequest} from './tutorialGraduation.js';
-import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks} from '../contracts/productFirstSteps.js';
+import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,modeCardsDue,markModeCardsShown} from '../contracts/productFirstSteps.js';
 import {tutorialBattleStep} from './interactiveTutorialBattleSteps.js';
 // Championship Modern -- standalone application core.
 //
@@ -5146,6 +5146,16 @@ export function createChampionshipStandaloneApp({
     getFirstStepLocks(){return session&&!tutorialBaseline&&playtestPolicy?.enabled!==true?firstStepLocks(firstSteps):Object.freeze([]);},
     /** A story chapter played to its end or skipped: it counts toward the story goal. */
     noteStoryRead(){if(session)countFirstStep('story');},
+    /** MODE_CARDS_20261212: true while `id`'s first-visit cards are owed (a new game that has not shown them). */
+    getModeCardsDue(id){return Boolean(session)&&!tutorialBaseline&&modeCardsDue(firstSteps,id);},
+    /** The cards were shown: the next save remembers it. True when that changed anything. */
+    markModeCardsShown(id){
+      if(!session||tutorialBaseline)return false;
+      const next=markModeCardsShown(firstSteps,id);
+      if(next===firstSteps)return false;
+      firstSteps=next;savePort.markDirty();
+      return true;
+    },
     /**
      * Treat this game as an older one: no goal line, nothing held shut. The browser gates written for the open
      * ranch use it on loopback (main.js); the game itself never calls it. True once nothing is held (also when
