@@ -599,6 +599,16 @@ export const UI_COPY = Object.freeze({
   "MODE_CARDS_STEP": "第 {n} 張，共 {total} 張",
   "MODE_CARDS_HELP_HEADING": "玩法圖卡",
   "MODE_CARDS_REPLAY": "再看一次",
+  // FIRST_HINTS_20261212: the one line each first-time hint says beside its lit key.
+  "FIRST_HINT_ILLNESS": "生病了！選藥品，點牠治療",
+  "FIRST_HINT_INJURY": "受傷了！選傷藥，點牠治療",
+  "FIRST_HINT_WASTE": "有便便！選清潔，點它掃掉",
+  "FIRST_HINT_FOOD_OLD": "食物放 4 小時會壞，壞了要掃掉",
+  "FIRST_HINT_NIGHT": "22:00–7:00 睡覺，吵醒親密 -5",
+  "FIRST_HINT_TALENT_POINT": "有天賦點！到馴獸師點亮天賦",
+  "FIRST_HINT_HUNT_BAIT": "選肉餌，點地面放下引牠來",
+  "FIRST_HINT_HUNT_SLEEP_SHOT": "選睡眠射擊，點牠，射中會想睡",
+  "FIRST_HINT_DISMISS": "點一下關閉提示",
 
   "SWIPE TO VIEW": "滑動查看場地", "Waiting Room": "待機區",
   "Moonwell Pool": "月井池", "Quiet Hollow": "靜謐谷地",

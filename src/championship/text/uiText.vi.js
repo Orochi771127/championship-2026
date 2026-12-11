@@ -613,6 +613,16 @@ export const UI_COPY_VI = Object.freeze({
   "MODE_CARDS_STEP": "Thẻ {n} trên {total}",
   "MODE_CARDS_HELP_HEADING": "Thẻ giới thiệu chế độ",
   "MODE_CARDS_REPLAY": "Xem lại",
+  // FIRST_HINTS_20261212: the one line each first-time hint says beside its lit key.
+  "FIRST_HINT_ILLNESS": "Bị ốm! Chọn Thuốc rồi chạm vào nó",
+  "FIRST_HINT_INJURY": "Bị thương! Chọn Thuốc mỡ rồi chạm vào nó",
+  "FIRST_HINT_WASTE": "Có chất thải! Chọn Dọn dẹp rồi chạm",
+  "FIRST_HINT_FOOD_OLD": "Thức ăn hỏng sau 4 giờ. Hỏng thì dọn đi",
+  "FIRST_HINT_NIGHT": "22:00–7:00 ngủ. Đánh thức: Thân mật -5",
+  "FIRST_HINT_TALENT_POINT": "Có điểm thiên phú! Dùng ở Huấn luyện viên",
+  "FIRST_HINT_HUNT_BAIT": "Chọn mồi thịt, chạm mặt đất để dụ",
+  "FIRST_HINT_HUNT_SLEEP_SHOT": "Chọn Đạn gây ngủ rồi chạm: trúng là buồn ngủ",
+  "FIRST_HINT_DISMISS": "Chạm để đóng gợi ý",
 
   "NAME THIS ONE": "Đặt tên",
   "NAMING": "Đang đặt tên",

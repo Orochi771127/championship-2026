@@ -78,7 +78,8 @@ import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement
 import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
 import {tutorialHuntStep,TUTORIAL_GATE} from './interactiveTutorialHuntSteps.js';
 import {tutorialReached,tutorialOwnPartner,graduateTutorialRequest} from './tutorialGraduation.js';
-import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,modeCardsDue,markModeCardsShown} from '../contracts/productFirstSteps.js';
+import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,modeCardsDue,markModeCardsShown,
+  firstHintDue,markFirstHintShown,FIRST_HINT_FOOD_FRESHNESS} from '../contracts/productFirstSteps.js';
 import {tutorialBattleStep} from './interactiveTutorialBattleSteps.js';
 // Championship Modern -- standalone application core.
 //
@@ -1549,6 +1550,25 @@ export function createChampionshipStandaloneApp({
   }
   // ---- Tamer level and talents (TAMER_TALENTS_20261117) ----
   function talentState(){return tamerTalents??(tamerTalents=createTamerTalentState());}
+  /**
+   * FIRST_HINTS_20261212: what is true on the ranch right now, keyed by hint id. A sick or hurt partner (native
+   * fields 138 and 134, the ones 藥品 and 傷藥 treat), droppings on the ground, food with a quarter of its four
+   * hours left, the night nap with a hatched partner at home, and a talent point to spend once talents are open.
+   */
+  function firstHintRanchFacts(){
+    const hatched=[...raisingActors].filter(([,actor])=>actor.speciesIndex>=8&&!actor.detached);
+    const has=field=>hatched.some(([id])=>(raisingNativeProfile(id)?.fields?.[field]??0)!==0);
+    return {ILLNESS:has('138'),INJURY:has('134'),WASTE:raisingWaste.some(waste=>waste.present),
+      FOOD_OLD:realtime&&raisingFoods.some(food=>food.present&&food.freshness>0&&food.freshness<=FIRST_HINT_FOOD_FRESHNESS),
+      NIGHT:realtime&&hatched.length>0&&isNightNap(requireSession().getRaisingHomeSnapshot().clockMinutes),
+      TALENT_POINT:!firstStepLock(firstSteps,'TALENTS')&&talentPointsNow()>talentSpent(talentState())};
+  }
+  /** The same for a hunt: a 肉餌 in the lure slot, a 睡眠射擊 in the shot slot (each only while some is owned). */
+  function firstHintHuntFacts(){
+    const carried=(huntLoadout?.getSelectedEquipment?.()??[]).filter(row=>row.itemId!==null&&row.quantity>0).map(row=>getHuntCatalogItem(row.itemId));
+    return {HUNT_BAIT:carried.some(item=>item?.nativeSubcategory==='MEAT'),
+      HUNT_SLEEP_SHOT:carried.some(item=>item?.nativeSubcategory==='SHOT'&&(item.nativeItemIndex===4||item.nativeItemIndex===5))};
+  }
   /** Points to spend: worked out, never stored. The friends playtest opens the whole tree. */
   function talentPointsNow(){
     return playtestPolicy?.enabled===true?TALENT_TREE_POINTS
@@ -5152,6 +5172,25 @@ export function createChampionshipStandaloneApp({
     markModeCardsShown(id){
       if(!session||tutorialBaseline)return false;
       const next=markModeCardsShown(firstSteps,id);
+      if(next===firstSteps)return false;
+      firstSteps=next;savePort.markDirty();
+      return true;
+    },
+    /**
+     * FIRST_HINTS_20261212: the first-time hint the screen in front owes ({id, where, light, text}), or null. Only
+     * a new player's game is told; nothing is said during the guided session or while the ranch plays something.
+     */
+    getFirstHint(){
+      if(!session||tutorialBaseline||!firstSteps)return null;
+      const screen=screens.current();
+      if(screen===CHAMPIONSHIP_SCREENS.RAISING_HOME)return this.hasRaisingPresentation()?null:firstHintDue(firstSteps,'RANCH',firstHintRanchFacts());
+      if(screen===CHAMPIONSHIP_SCREENS.HUNT_FIELD)return firstHintDue(firstSteps,'HUNT',firstHintHuntFacts());
+      return null;
+    },
+    /** The hint was shown: the next save remembers it. True when that changed anything (so also "this is the first"). */
+    markFirstHintShown(id){
+      if(!session||tutorialBaseline)return false;
+      const next=markFirstHintShown(firstSteps,id);
       if(next===firstSteps)return false;
       firstSteps=next;savePort.markDirty();
       return true;

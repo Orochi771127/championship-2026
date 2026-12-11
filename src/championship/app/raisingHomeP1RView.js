@@ -104,7 +104,7 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
   evolutionCinematic=null, actionPortraits=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
@@ -347,6 +347,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const glanceActionKey = (action) => action ? `${action.kind}:${action.partnerId ?? ""}:${action.amount ?? action.count ?? action.need ?? ""}` : null;
   glanceGo.addEventListener("click", () => {
     if (!activeGlance) return;
+    glance.dataset.first = "false";
     if (activeGlance.kind === "PATROL_READY") openPatrol?.();
     else openRoster?.(activeGlance.partnerId ?? null);
   });
@@ -788,6 +789,9 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     if (key !== lastGlanceKey) {
       lastGlanceKey = key;
       writeData(glance, "kind", action.kind);
+      // FIRST_HINTS_20261212 GROWTH (「沿用現有提示列」): the first time a partner can grow (an evolution waiting on
+      // its level, a fusion), this row is the hint. It wears the yellow frame until it is pressed or put away.
+      writeData(glance, "first", action.kind !== "PATROL_READY" && markGlanceFirst?.(action.kind) === true ? "true" : "false");
       const copy = action.kind === "EVOLVE_LEVEL"
         ? uiText("RANCH_GLANCE_EVOLVE_LEVEL", { name: action.name, need: action.need })
         : action.kind === "STAR_FUSION"

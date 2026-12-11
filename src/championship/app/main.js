@@ -142,7 +142,8 @@ const speciesBody = options => createActionPortrait(options).element;
 import { installArcadeFx, requestArcadeFx } from './ui/arcadeFx.js';
 import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
-import { showModeCards } from './ui/modeCards.js';
+import { showModeCards, liveModeCards } from './ui/modeCards.js';
+import { showFirstHint, liveFirstHint } from './ui/firstHint.js';
 import { MODE_CARD_IDS } from '../contracts/productFirstSteps.js';
 import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
@@ -731,6 +732,7 @@ function listenPartnerFinds() {
   if (partnerFindListening) return;
   partnerFindListening = true;
   setInterval(showBurstUnlockToast, 2000);
+  setInterval(offerFirstHint, FIRST_HINT_POLL_MS);
   setInterval(showOverdriveToast, 1000);
   // The card follows a moment after the form stands, so the player sees the form first.
   document.addEventListener('cm-awakening', (event) => setTimeout(() => showAwakeningCard(event.detail), 650));
@@ -1340,6 +1342,8 @@ async function mountRaisingHome() {
     renderCreatureDetail: appendCreatureDetail,
     openRoster: (instanceId = null) => { rosterOpenOn = instanceId; runToolbarMenuEntry({ id: "partner", screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST }); },
     getGlanceAction: () => app.getRanchGlanceAction?.() ?? null,
+    // FIRST_HINTS_20261212 GROWTH: the row itself is the hint the first time a partner can grow.
+    markGlanceFirst: () => { const first = app.markFirstHintShown?.('GROWTH') === true; if (first) autosave.request(); return first; },
     // FIRST_STEPS_20261211: the new player's goal line and the key that goes where the goal is done.
     getFirstStep: () => app.getFirstSteps?.() ?? null,
     openFirstStep: (goal) => openFirstStep(goal),
@@ -2264,6 +2268,33 @@ function refusedByGoal(feature, target = null) {
 }
 // MODE_CARDS_20261212: a new player's first visit to a mode opens its three picture cards over the mode.
 // The goal slice keeps the visit, so a set opens once; Help replays any set, in any game.
+// FIRST_HINTS_20261212: the first time something a new player has not met happens (droppings, a sick or hurt
+// partner, the night, food about to spoil, a bait or a sleep shot on a hunt, a talent point), its key is lit and
+// one line says what to do. The game decides what is owed (app.getFirstHint); this only finds the key on the page.
+const FIRST_HINT_POLL_MS = 1000;
+let firstHintScreen = null;
+function firstHintTargets(light) {
+  if (!light) return [];
+  if (light.tool) return [`.cm-toolbar__cell[data-tool-id="${light.tool}"]`];
+  if (light.huntTool) return [`.cm-hunt-tools button[data-tool="${light.huntTool}"]`];
+  return [`.cm-toolbar__cell[data-menu-id="${light.menu}"]`, `.cm-toolbar [data-entry-id="${light.entry}"]`];
+}
+function offerFirstHint() {
+  const shown = liveFirstHint();
+  // A hint belongs to the screen it was shown on.
+  if (shown && firstHintScreen !== app?.getScreen?.()) shown.end('left');
+  if (liveFirstHint() || liveModeCards() || document.querySelector('.cm-goal-unlock')) return false;
+  const hint = app?.getFirstHint?.() ?? null;
+  if (!hint) return false;
+  const live = showFirstHint({ id: hint.id, text: uiText(hint.text), targets: firstHintTargets(hint.light), anchor: '.cm-toolbar',
+    avoid: ['.cm-toolbar__quick-toggle', '.cm-toolbar__quick', '.int-rh2-glance'],
+    // A partner's card opens right where the bubble lands: the hint waits for it to close.
+    hold: ['.int-rh2-root[data-selection="selected"]'], dismiss: uiText('FIRST_HINT_DISMISS') });
+  if (!live) return false;
+  firstHintScreen = app.getScreen();
+  if (app.markFirstHintShown(hint.id)) autosave.request();
+  return true;
+}
 function offerModeCards(id) {
   if (!app?.getModeCardsDue?.(id) || !showModeCards({ id })) return false;
   if (app.markModeCardsShown(id)) autosave.request();
@@ -3429,6 +3460,10 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname))
     globalThis.__championshipGoalsQa = { retire: () => { const retired = app.retireFirstSteps(); toolbar?.refreshEntryLocks(); return retired; },
       frame: () => app.getFirstSteps(), locks: () => app.getFirstStepLocks().map((lock) => lock.feature),
+      // FIRST_HINTS_20261212: the hint the screen in front still owes, and the first partner's cage (so a gate
+      // can lay a dropping where the partner lives).
+      hintDue: () => app.getFirstHint()?.id ?? null,
+      homeCage: () => app.getRaisingActorFrame(app.getRaisingInstances()[0]?.instanceId)?.cageDefinitionIndex ?? null,
       // MODE_CARDS_20261212: the modes whose first-visit cards this game still owes.
       cardsDue: () => MODE_CARD_IDS.filter((id) => app.getModeCardsDue(id)) };
   // Loopback review only (?gachaQa): top up gacha tickets so the machine, the ten-pull

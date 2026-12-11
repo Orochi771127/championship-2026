@@ -613,6 +613,16 @@ export const UI_COPY_JA = Object.freeze({
   "MODE_CARDS_STEP": "{total} 枚中 {n} 枚目",
   "MODE_CARDS_HELP_HEADING": "モード紹介カード",
   "MODE_CARDS_REPLAY": "もう一度見る",
+  // FIRST_HINTS_20261212: the one line each first-time hint says beside its lit key.
+  "FIRST_HINT_ILLNESS": "病気！くすりを選んでタップ",
+  "FIRST_HINT_INJURY": "ケガ！キズぐすりを選んでタップ",
+  "FIRST_HINT_WASTE": "フンだ！そうじを選んでタップ",
+  "FIRST_HINT_FOOD_OLD": "エサは 4 時間で傷む。傷んだらそうじ",
+  "FIRST_HINT_NIGHT": "22:00–7:00 は就寝。起こすと親密度 -5",
+  "FIRST_HINT_TALENT_POINT": "天賦ポイント獲得！テイマーで使おう",
+  "FIRST_HINT_HUNT_BAIT": "肉餌を選び、地面をタップして誘う",
+  "FIRST_HINT_HUNT_SLEEP_SHOT": "睡眠ショットを選んでタップ。当たると眠くなる",
+  "FIRST_HINT_DISMISS": "タップでヒントを閉じる",
 
   "NAME THIS ONE": "名前を付ける",
   "NAMING": "命名中",
