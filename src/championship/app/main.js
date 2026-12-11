@@ -400,6 +400,17 @@ function readRaisingLayoutSample() {
       &&globalThis.window?.innerWidth<=globalThis.window?.innerHeight};
 }
 
+// TUTORIAL_TOUCH_20261211: the band of the screen the ranch chrome leaves clear, in viewport pixels,
+// for the carry lesson's drop pad. The DOM measures its own chrome; the scene receives only the band.
+function readRaisingClearBand() {
+  const doc=globalThis.document,height=globalThis.window?.innerHeight??0,mid=height/2;
+  const box=selector=>{const r=doc?.querySelector?.(selector)?.getBoundingClientRect?.();return r&&r.width>0&&r.height>0?r:null;};
+  let top=0,bottom=height;
+  for(const selector of ['.int-rh2-companion','.cm-tutorial-guidance']){const r=box(selector);if(r&&r.top<mid)top=Math.max(top,r.bottom);}
+  const dock=box('.cm-toolbar');if(dock&&dock.top>mid)bottom=Math.min(bottom,dock.top);
+  return {top,bottom};
+}
+
 const titleScreen = document.getElementById("cm-title");
 let sessionCheckpoint = null;
 try {
@@ -1441,7 +1452,7 @@ async function mountRaisingHome() {
             const pending = mountRaisingFieldPixiPresentation({
               stage, source: fieldSource, fieldArt, characterBundle, signal: owner.signal,
               responsiveLayout: RESPONSIVE_LAYOUT_CANDIDATE,
-              getLayoutSample: readRaisingLayoutSample,
+              getLayoutSample: readRaisingLayoutSample, getClearBand: readRaisingClearBand,
               getSelectedTool: () => toolbar?.getSelectedTool() ?? null, onTrainingFrame, onCageBadgeFrame,
               onResidentAssetState(states) {
                 if (!active(owner)) return;

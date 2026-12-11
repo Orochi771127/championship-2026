@@ -112,6 +112,7 @@ export async function mountRaisingFieldPixiPresentation({
   source,
   responsiveLayout = false,
   getLayoutSample = () => null,
+  getClearBand = () => null,
   onFallback = () => {},
   fieldArt = null,
   characterBundle = null,
@@ -1162,6 +1163,76 @@ export async function mountRaisingFieldPixiPresentation({
     cameraFocus = { from: cameraX, distance: 0, fromY: cameraY, distanceY, elapsed: 0, duration: 260 };
   }
 
+  // TUTORIAL_TOUCH_20261211 (Owner 「修 1–3 項」): the carry lesson's drop target. A pulsing pad with a
+  // bouncing marker where it can be seen; an arrow on the screen edge where it cannot. The clear part of
+  // the screen is the band the DOM reports its chrome leaves free (getClearBand), in viewport pixels.
+  let tutorialSafe=null,tutorialSafeAt=-Infinity,tutorialPulse=0;
+  function tutorialSafeArea(){
+    const now=globalThis.performance?.now?.()??Date.now();
+    if(tutorialSafe&&now-tutorialSafeAt<250)return tutorialSafe;
+    tutorialSafeAt=now;
+    const w=app.screen.width,h=app.screen.height,band=getClearBand(),rect=app.canvas.getBoundingClientRect?.();
+    let top=16,bottom=h-16;
+    if(band&&rect&&rect.height>0&&Number.isFinite(band.top)&&Number.isFinite(band.bottom)){
+      const sy=h/rect.height;
+      top=Math.max(top,(band.top-rect.top)*sy+16);bottom=Math.min(bottom,(band.bottom-rect.top)*sy-16);
+    }
+    if(bottom-top<96){top=16;bottom=h-16;}
+    return tutorialSafe={left:32,right:w-32,top,bottom};
+  }
+  function tutorialPadOffset(p,safe,inset=0){
+    const left=safe.left-inset,right=safe.right+inset;
+    return {x:p.x<left?p.x-left:p.x>right?p.x-right:0,
+      y:p.y-22<safe.top?p.y-22-safe.top:p.y>safe.bottom?p.y-safe.bottom:0};
+  }
+  function tutorialCarryGlide(deltaMS){
+    const tutorial=source.getFrame().tutorial,target=tutorial?.targets?.[0];
+    if(!target||tutorial.finished||tutorial.action!=="carry"||!drag?.tutorialCheckpoint||drag.glideDone)return null;
+    const p=raisingNativeToScreen([target[0]*4096,target[1]*4096,0],fieldArt.field,view,cameraX);
+    if(!p)return null;
+    const off=tutorialPadOffset(p,tutorialSafeArea()),distance=Math.hypot(off.x,off.y);
+    if(distance<1)return null;
+    const step=reducedMotion||prefersReducedMotion()?distance:Math.min(distance,Math.max(260,distance*5)*Math.min(50,Math.max(0,deltaMS))/1000);
+    return {x:off.x/distance*step,y:off.y/distance*step};
+  }
+  // Moves the camera under a stationary carry, as the edge scroll does, and keeps the partner under the
+  // finger. The world's edge can stop it short; the edge arrow still points the way.
+  function glideCarryCamera(delta){
+    const fit=raisingFieldViewport(fieldArt.field,view,12,cameraX);
+    const next=cameraX+delta.x/fit.scale,maxX=Math.max(0,fieldArt.field.worldWidthPx-(app.screen.width-24)/fit.scale);
+    const nextX=fieldArt.field.wrapWidthPx?wrapRaisingCamera(next,fieldArt.field.wrapWidthPx):clamp(next,0,maxX);
+    const nextY=clamp(cameraY-delta.y,fit.scrollMinY??0,fit.scrollMaxY??0);
+    if(Math.abs(nextX-cameraX)<0.01&&Math.abs(nextY-cameraY)<0.01){drag.glideDone=true;return;}
+    cameraX=nextX;cameraY=nextY;
+    layoutFieldArt();
+    const point=screenToNativeGround(drag.lastPoint);
+    if(point){
+      const pointer={...point,cameraX:cameraX/fieldArt.field.nativePixelWorldScale,inside:true,checkpoint:drag.tutorialCheckpoint};
+      if(drag.nativeHand)source.intents.updateHand?.(drag.creatureId,pointer);
+      source.intents.updateCarry?.(drag.creatureId,pointer);
+    }
+  }
+  function drawTutorialDropPad(p,deltaMS){
+    const still=reducedMotion||prefersReducedMotion(),held=Boolean(drag?.carried);
+    tutorialPulse=(tutorialPulse+Math.min(100,Math.max(0,deltaMS))/1000)%1;
+    const safe=tutorialSafeArea(),off=tutorialPadOffset(p,safe,24),g=tutorialTargets;
+    const teal=0x65dbc4,gold=0xffd23f,ink=0x14141f;
+    if(off.x||off.y){
+      // Off screen: an arrow on the clear area's edge, pointing at the pad.
+      const x=Math.min(safe.right-14,Math.max(safe.left+14,p.x)),y=Math.min(safe.bottom-14,Math.max(safe.top+14,p.y));
+      const a=Math.atan2(p.y-y,p.x-x),nudge=still?0:4*Math.sin(tutorialPulse*Math.PI*2),c=Math.cos(a),s=Math.sin(a);
+      const tip=[x+c*(14+nudge),y+s*(14+nudge)],l=[x+c*(nudge-8)-s*12,y+s*(nudge-8)+c*12],r=[x+c*(nudge-8)+s*12,y+s*(nudge-8)-c*12];
+      g.poly([...tip,...l,...r]).fill({color:gold}).stroke({color:ink,width:3,alignment:1});
+      return;
+    }
+    const rx=held?30:26,ry=rx*0.5;
+    g.ellipse(p.x,p.y,rx,ry).fill({color:teal,alpha:held?0.38:0.24}).stroke({color:teal,width:3,alpha:0.95});
+    if(!still){const k=tutorialPulse;g.ellipse(p.x,p.y,rx+16*k,ry+8*k).stroke({color:teal,width:2,alpha:0.7*(1-k)});}
+    // A bouncing marker over the pad: put it here.
+    const bob=still?0:-5*Math.abs(Math.sin(tutorialPulse*Math.PI*2)),top=p.y-ry-40+bob;
+    g.poly([p.x-14,top,p.x+14,top,p.x,top+20]).fill({color:gold}).stroke({color:ink,width:3,alignment:1});
+  }
+
   function updateAnimations(ticker) {
     samplePortraitReference();
     const tutorial=source.getFrame().tutorial;
@@ -1175,7 +1246,11 @@ export async function mountRaisingFieldPixiPresentation({
         // Preserve native predicates while framing their targets in the much
         // narrower phone viewport. Carry keeps the resident visible; the
         // existing edge-scroll gesture reaches destinations outside the view.
-        const center=tutorial.action==="carry"?(native?.positionQ12?.[0]/4096)+30:xs.length?(Math.min(...xs)+Math.max(...xs))/2:128;
+        // This runs once per step, often before the phone layout settles (a later resize keeps the centre),
+        // so carry centres on the partner leaning toward the pad; the carry glide brings the pad in.
+        const residentX=native?.positionQ12?.[0]/4096,padX=tutorial.targets?.[0]?.[0];
+        const lean=Number.isFinite(padX)&&Number.isFinite(residentX)&&padX<residentX?-30:30;
+        const center=tutorial.action==="carry"?residentX+lean:xs.length?(Math.min(...xs)+Math.max(...xs))/2:128;
         const viewNative=Math.max(0,center-(app.screen.width-24)/pixelScale/2);
         tutorialCameraOffset=viewNative-tutorial.cameraX;
         cameraX=viewNative*fieldArt.field.nativePixelWorldScale;cameraFocus=null;
@@ -1193,7 +1268,9 @@ export async function mountRaisingFieldPixiPresentation({
     if(tutorial&&!tutorial.finished&&!tutorial.dialogue&&!tutorial.pendingSave){
       for(const target of tutorial.targets??[]){
         const p=raisingNativeToScreen([target[0]*4096,target[1]*4096,0],fieldArt?.field,view,cameraX);
-        if(p)tutorialTargets.circle(p.x,p.y,14).stroke({color:0x65dbc4,width:3});
+        if(!p)continue;
+        if(tutorial.action==="carry")drawTutorialDropPad(p,ticker.deltaMS);
+        else tutorialTargets.circle(p.x,p.y,14).stroke({color:0x65dbc4,width:3});
       }
     }
     stepCameraFocus(ticker.deltaMS);
@@ -1201,6 +1278,12 @@ export async function mountRaisingFieldPixiPresentation({
     appearanceFrames.retain(appearanceResidents.map(r=>r.creatureId));
     stepStoryPuppets(ticker.deltaMS);
     if(drag?.nativeHand)drag.carried=source.getActorFrame?.(drag.creatureId)?.state===6;
+    // TUTORIAL_TOUCH_20261211: in the carry lesson, picking the partner up glides the camera until the
+    // drop pad is in the clear band of the screen; the partner stays under the finger meanwhile.
+    if(drag?.carried&&drag.lastPoint&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'){
+      const glide=tutorialCarryGlide(ticker.deltaMS);
+      if(glide)glideCarryCamera(glide);
+    }
     if(drag?.carried&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'){
       const fit=raisingFieldViewport(fieldArt.field,view,12,cameraX);
       const delta=raisingCarryEdgeScroll(drag.lastPoint,view,ticker.deltaMS);
@@ -1336,6 +1419,9 @@ export async function mountRaisingFieldPixiPresentation({
       // check can size a gesture in the original's native units at any zoom.
       const fit=fieldArt?.field?raisingFieldViewport(fieldArt.field,view,12,cameraX):null;
       const nativeScreenPixels=fit&&fieldArt.field.nativePixelWorldScale>0?fit.scale*fieldArt.field.nativePixelWorldScale:null;
+      // TUTORIAL_TOUCH_20261211: the lesson's drop pads on this canvas, so a touch check can aim at them.
+      const lesson=source.getFrame().tutorial;
+      const tutorialPads=lesson&&!lesson.finished&&lesson.action==="carry"&&fieldArt?.field?(lesson.targets??[]).map(t=>raisingNativeToScreen([t[0]*4096,t[1]*4096,0],fieldArt.field,view,cameraX)).filter(Boolean).map(p=>({x:p.x,y:p.y})):null;
       onActorFrame([...actors].map(([creatureId,entry])=>{
         const area=entry.root.hitArea,point=entry.root.toGlobal(new PIXI.Point(area.x+area.width/2,area.y+area.height/2));
         const native=source.getActorFrame?.(creatureId);
@@ -1346,6 +1432,7 @@ export async function mountRaisingFieldPixiPresentation({
           bodyTop,footY:entry.root.y,nativeY:native?.positionQ12?native.positionQ12[1]/4096:null,
           boardTop:fit?.y??null,scrollY:fit?.scrollY??0,scrollMinY:fit?.scrollMinY??0,scrollMaxY:fit?.scrollMaxY??0,
           nativePositionQ12:native?.positionQ12,
+          tutorialPads,
           groundScreen:native?.positionQ12?raisingNativeToScreen([native.positionQ12[0],native.positionQ12[1],0],fieldArt?.field,view,cameraX):null};
       }));
     }

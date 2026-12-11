@@ -2616,7 +2616,8 @@ export function createChampionshipStandaloneApp({
     if(actor.tutorialCheckpointKey===key)return true;
     const prior=actor.tutorialStage,changed=prior!==stage;
     actor.tutorialCheckpointKey=key;actor.tutorialStage=stage;actor.tutorialElapsed=0;actor.tutorialCleanPending=[0,0,0];raisingHand=null;
-    actor.tutorialSelectedTool=step.action==="select"||step.action==="camera"?null:step.tool??"hand";
+    // TUTORIAL_TOUCH_20261211: the camera lesson starts with the hand in hand (it is the lit key); a drag pans at once.
+    actor.tutorialSelectedTool=step.action==="select"?null:step.tool??"hand";
     const stages=Object.keys(TUTORIAL_RAISING_STEPS),index=stages.indexOf(stage),at=name=>index>=stages.indexOf(name);
     actor.tutorialCameraX=at("raising-injury-intro")?200:at("raising-recovery-intro")?260:at("raising-carry-intro")?100:0;
     let profile=raisingNativeProfile(id);
@@ -3615,7 +3616,7 @@ export function createChampionshipStandaloneApp({
         .map(([x,y])=>[x+dx,y+dy]);
       return Object.freeze({checkpoint,finished:['declined','completed'].includes(checkpoint.stage),textId:step?.textId??null,
         dialogue:step?.dialogue??false,action:step?.action??null,waiting:Boolean(step?.wait)||checkpoint.stage==="raising-hatch",
-        tool:step?.tool??"hand",menuEntry:step?.menuEntry??'hunt',selectTool:step?.action!=="select"&&step?.action!=="camera",
+        tool:step?.tool??"hand",menuEntry:step?.menuEntry??'hunt',selectTool:step?.action!=="select",
         targets:Object.freeze(targets.map(Object.freeze)),cameraX:actor?.tutorialCameraX??0,viewRevision:actor?.tutorialViewRevision??0,
         boundary:step?.boundary??false,pendingSave:tutorialPendingOpening!==null,restoring:tutorialTransitionActive,
         available:!step?.boundary});
@@ -4240,7 +4241,16 @@ export function createChampionshipStandaloneApp({
     },
     interactiveHuntInput(kind,args,expected){
       if(!tutorialExpeditionInput(expected)||screens.current()!=='HUNT_FIELD'||!huntRuntime)return false;
-      const step=tutorialHuntStep(nativeOpening.checkpoint);
+      let step=tutorialHuntStep(nativeOpening.checkpoint);
+      // TUTORIAL_TOUCH_20261211 (Owner 「修 1–3 項」): in a pick-the-tool step the step's tool is the only
+      // lit key in the dock, so players press the field with it at once. That press picks the tool and,
+      // once the step has moved on, carries on as the tool's own press -- no second tap on a lit key.
+      if(kind==='down'&&step.action==='select'){
+        if(!huntRuntime.selectTool(step.tool))return false;
+        tutorialNext(step.next);
+        if(!tutorialExpeditionInput(nativeOpening.checkpoint))return true;
+        step=tutorialHuntStep(nativeOpening.checkpoint);
+      }
       if(kind==='select'){
         if(args[0]!==step.tool||step.action!=='select')return false;
         const ok=huntRuntime.selectTool(args[0]);if(ok)tutorialNext(step.next);return ok;

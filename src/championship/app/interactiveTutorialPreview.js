@@ -118,11 +118,20 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
   }
   // Renders follow every Raising publish; restyle only when the frame moves.
   let placedKey=null;
+  // TUTORIAL_TOUCH_20261211: the arrow (32x36, 8 px off the frame) takes the side the guide strip, the
+  // vitals card and the toolbar leave free; above when both are free.
+  function arrowBlocked(cx,top,bottom){
+    if(top<0)return true;
+    return [banner,doc.querySelector(".int-rh2-companion"),doc.querySelector(".cm-toolbar")].some(node=>{
+      const r=visible(node);return Boolean(r&&r.bottom>top&&r.top<bottom&&r.right>cx-16&&r.left<cx+16);});
+  }
   function placeSpotlight(rect,shape){
-    const box=[rect.left,rect.top,rect.width,rect.height].map(Math.round),next=shape+":"+box.join(",");
+    const box=[rect.left,rect.top,rect.width,rect.height].map(Math.round),cx=box[0]+box[2]/2;
+    const arrow=box[1]<96||arrowBlocked(cx,box[1]-44,box[1]-8)?(arrowBlocked(cx,box[1]+box[3]+8,box[1]+box[3]+44)?"above":"below"):"above";
+    const next=shape+":"+box.join(",")+":"+arrow;
     if(next!==placedKey){
       placedKey=next;
-      spotlight.dataset.shape=shape;spotlight.dataset.arrow=box[1]<96?"below":"above";
+      spotlight.dataset.shape=shape;spotlight.dataset.arrow=arrow;
       ["--spot-x","--spot-y","--spot-w","--spot-h"].forEach((name,i)=>spotlight.style.setProperty(name,`${box[i]}px`));
     }
     spotlight.hidden=false;
@@ -132,6 +141,9 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
     let positions=null;try{positions=JSON.parse(host?.dataset.residentScreenPositions??"null");}catch{positions=null;}
     const actor=Array.isArray(positions)?positions[0]:null;
     if(!hostRect||!Number.isFinite(actor?.x)||!Number.isFinite(actor?.y))return null;
+    // TUTORIAL_TOUCH_20261211: in hand (native state 6) the field's own drop pad takes over; the dimmed
+    // frame would hide it.
+    if(actor.state===6&&current()?.action==="carry")return {carried:true};
     const top=Number.isFinite(actor.bodyTop)?actor.bodyTop:actor.y-24,bottom=Number.isFinite(actor.footY)?actor.footY:actor.y+24;
     const size=Math.max(64,(bottom-top)*1.8),cx=hostRect.left+actor.x,cy=hostRect.top+(top+bottom)/2;
     if(cx<hostRect.left||cx>hostRect.right||cy<hostRect.top||cy>hostRect.bottom)return null;
@@ -146,6 +158,7 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
     if(stepKey!==spotStep){spotStep=stepKey;spotTries=0;}
     if(!target){spotlight.hidden=true;spotTries=0;delete banner.dataset.spotlight;return;}
     const rect=target.resident?residentRect():visible(target.node);
+    if(rect?.carried){spotTries=0;spotlight.hidden=true;banner.dataset.spotlight="carry";return;}
     if(rect){spotTries=0;banner.dataset.spotlight="target";placeSpotlight(rect,target.resident?"point":"control");return;}
     spotlight.hidden=true;
     // Not laid out yet: retry next frame, a bounded number of times.

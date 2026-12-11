@@ -302,6 +302,7 @@
     "src/championship/hunt/capture/productHuntHerds.js",
     "src/championship/hunt/capture/productHuntSpawnSpread.js",
     "src/championship/hunt/capture/ropeLassoGesture.js",
+    "src/championship/hunt/capture/ropeStrokeFeedback.js",
     "src/championship/hunt/capture/wildCaptureFlow.js",
     "src/championship/hunt/huntFieldCoordinates.js",
     "src/championship/hunt/huntPresentationBinding.js",
@@ -12288,6 +12289,7 @@
     "src/championship/hunt/capture/productHuntHerds.js",
     "src/championship/hunt/capture/productHuntSpawnSpread.js",
     "src/championship/hunt/capture/ropeLassoGesture.js",
+    "src/championship/hunt/capture/ropeStrokeFeedback.js",
     "src/championship/hunt/capture/wildCaptureFlow.js",
     "src/championship/hunt/huntFieldCoordinates.js",
     "src/championship/hunt/huntPresentationBinding.js",
@@ -58240,7 +58242,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "d7c7b4d497a2f2074ba9371b61c594761677d54833ef0ef24a1a7be995739982"
+        "sha256": "9c26fa911635d980eae626bb9b7553185a5fd328d135becba2ae518f5dfd68ae"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58372,7 +58374,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "4d0ed07172558bec7c796cf83ffb4551f35e935670d3493319ea61148b47f8ae"
+        "sha256": "dcb6e697075dd1a9e5769a230b5a6457f5da14d1ab8d14b198de85ac180198d3"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58448,7 +58450,7 @@
       },
       {
         "path": "src/championship/app/gateHuntPresentationSource.js",
-        "sha256": "c24ec10de54c9b77fb3df05c478b23e3c0cb39842b84fe96a38571220e23b647"
+        "sha256": "eab3e950c6bdcac58fbc1e118bf5cb85df353582dd7eddf47a5eba3578051b5c"
       },
       {
         "path": "src/championship/app/helpScreen.js",
@@ -58492,7 +58494,7 @@
       },
       {
         "path": "src/championship/app/interactiveTutorialPreview.js",
-        "sha256": "744481ac5e9edf296ba62a37f0b67b37e15ae52bbec5ca3a51b81b8ee687456d"
+        "sha256": "11751e055a6d58c9fb9c611d2d4dd1c1e9bd4bee573218c0e141531b88ac9659"
       },
       {
         "path": "src/championship/app/interactiveTutorialRaisingSteps.js",
@@ -58520,7 +58522,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "82a648384517fa7c4a349be27904748184945ed2721c1322c52c7fd8ac480845"
+        "sha256": "2a339a19f14ecd1c6d4793eb70ddd156aac4be3fe5ef52c0559dc99e0880d143"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -58804,7 +58806,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "979fea12039ab26aa0bb50d457b4df8658b586d0debabebd3c4717b46571600c"
+        "sha256": "4f5033ec1f584dc900025b9ecab5d2c8e57b242a379d7f959370be8bb0d40440"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -58848,7 +58850,7 @@
       },
       {
         "path": "src/championship/app/vs2Screens.js",
-        "sha256": "626ced2b5c740b87641a3679c0ef1053e7da967ae0d4c4b91d14a11f762d7a0f"
+        "sha256": "d84c3dc59804211900d736573efee81a14045b4d62f6f690121532c85479b00a"
       },
       {
         "path": "src/championship/app/vs2Styles.css",
@@ -59456,7 +59458,7 @@
       },
       {
         "path": "src/championship/hunt/capture/nativeHuntFieldControls.js",
-        "sha256": "1ec88aecafb7a64c876b0e8974b5a9fe191ff2528b03329da8d36ae5b16017d9"
+        "sha256": "7a2158e77e11400f743d47edd3c4bbc264b9ceb36e3cc80c8a3d7a595919f537"
       },
       {
         "path": "src/championship/hunt/capture/nativeHuntGateVariant.js",
@@ -59549,6 +59551,10 @@
       {
         "path": "src/championship/hunt/capture/ropeLassoGesture.js",
         "sha256": "1d1a0fe5ea6e8465fa2c3a6d633bfce2551e6f37b8eceac3b9db33c5010fa6af"
+      },
+      {
+        "path": "src/championship/hunt/capture/ropeStrokeFeedback.js",
+        "sha256": "b2a448bf71fecd2bddb65384437aa6490edd6471d79972b89d43ed11da58aec0"
       },
       {
         "path": "src/championship/hunt/capture/wildCaptureFlow.js",
@@ -60036,7 +60042,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "4284c08ac8f0ecd71a8852672377c3d168058df6c406bbd5b7824a35dac0f45e"
+        "sha256": "8b11f0307c47661951b877479777480e4760561c43951e689d5255ed587eb6b5"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -60584,7 +60590,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntRopeVfx.js",
-        "sha256": "dc039ad68b8e0310542cc881741e7cb9cc56e10f2224e2d083dfe44bbc925849"
+        "sha256": "deeb98774d5f1f1ce4fd4b36b95f1442131fedb3077a8120cd917ac8298a0b5e"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/actorBounds.mjs",
@@ -61104,31 +61110,31 @@
       },
       {
         "path": "src/championship/text/tutorialMessages.en.js",
-        "sha256": "053ae1f50105f0a9707a66426ccaed415e9de6986e21f388c8b4ca7e8f80d2ea"
+        "sha256": "39f5dacbdfbc580358d402eba6355bc96ea46c225497a9c127146c8068d8cf9e"
       },
       {
         "path": "src/championship/text/tutorialMessages.ja.js",
-        "sha256": "4b02496390735c938b16cf190954f1f4be6e402b8c5899321e022d5fa13b5e29"
+        "sha256": "37dca0e6ff2fa5cc0a73b4c5b8ffbdeff96d881d7739f7d532cdf48a084e03db"
       },
       {
         "path": "src/championship/text/tutorialMessages.th.js",
-        "sha256": "e57d9aaa605142a63013c808e227e9fb087269aadef8c2442d375deb97ccdf02"
+        "sha256": "2fbc49761d5f8d965c58e0b5c36d14787c1a6a152d631106c0469e4ef71266cf"
       },
       {
         "path": "src/championship/text/tutorialMessages.vi.js",
-        "sha256": "ed61029ad37db84b29d3436d0451662614539e23ec8189befeae7e4fc6ba5cb7"
+        "sha256": "741100c811756f8363e92f3fafeaa4fef6a39d2f5acc402a3e4b21384415d1f6"
       },
       {
         "path": "src/championship/text/tutorialMessages.zhHant.js",
-        "sha256": "e32340cda76660620a557af8ea4a33462e209a272f7446685a31dde218b9efe4"
+        "sha256": "a7e36db89eb1cb90b3960b3538fcc51d6d8e425af83e0c2abd96663b8fd83726"
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "235938dbc6413d8559186c977bf832660468d7143e55e32c0b04a3ac7a644f6a"
+        "sha256": "699f51bb6fca89d5f6568ef1552112754c317a209f7b918d8485d803c921c466"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "367490fb2367ce35a57994285129815e64013fa7ee1d14170697fff9f026c5fe"
+        "sha256": "a4d56fc5c18da940b1937251f8f9c7d7a072fa439ce46d5fd0b40e4d88a280b1"
       },
       {
         "path": "src/championship/text/uiText.js",
@@ -61136,11 +61142,11 @@
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "e66fe7a7899b46a18dddd93ea99bafd22305fecbe9a9501ffdef910ce5fb6f8e"
+        "sha256": "b74a18e23573466e82f5bded37e405abd772b1f3d38aebcd8ffa3af8d7021bbf"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "e3f09e96228a55c43867fe781b710bed74f8b3ed84ecd7e87a8a942b3c295448"
+        "sha256": "210abc0a9fae7e3919fdb2121d549605c6f82de2bdaadbf39638923280a3f7be"
       },
       {
         "path": "src/championship/text/waveRunText.js",
