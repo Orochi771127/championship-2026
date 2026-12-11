@@ -10,6 +10,7 @@ import { queryNativeHuntActors } from "./nativeWildSpatial.js";
 import { getHuntCatalogItem } from "../loadout/huntEquipmentCatalog.js";
 import {separateGroundFootpoints,canTraverseGroundStep} from '../../field/groundFootpointSeparation.js';
 import { createLassoTracker, lassoContains, LASSO_RULES } from "./ropeLassoGesture.js";
+import { ropeStrokeMissReason } from "./ropeStrokeFeedback.js";
 import { prepareHuntPathSteering, clearHuntPathSteering } from "./huntPathSteering.js";
 const Q12=4096;
 const FRAME_MS=1000*560190/33513982;
@@ -37,7 +38,7 @@ export function separateNativeHuntGroundActors(actors,environment){
 export function createNativeHuntFieldControls({ records,wildIds,environment,rng,loadout,consumeItem,maxCardG,night=false,onChange=()=>{},boosts=null,ropeLedger=null,talents=null }) {
   if (!rng?.next || !loadout?.getSelectedEquipment || typeof consumeItem!=="function") throw Error("NATIVE_HUNT_CONTROL_AUTHORITIES_REQUIRED");
   const actors=records.map((r,i)=>createNativeWildActor(r,wildIds[i]));
-  let activeTool="HAND", pointer=null, stroke=null, closure=null, rope=null, selectedWildId=null, strokePending=false, ropeTrail=[], ropeSnap=null;
+  let activeTool="HAND", pointer=null, stroke=null, closure=null, rope=null, selectedWildId=null, strokePending=false, ropeTrail=[], ropeTrailTicks=[], ropeSnap=null;
   // OWNER_APPROVED_ADAPTATION 2026-10-27: the drawn loop itself (ropeLassoGesture.js)
   // decides who is caught; the native sampler still runs for its RNG and fallback.
   const lasso=createLassoTracker();let closureSerial=0,lassoClosed=false;
@@ -207,6 +208,8 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     if(stroke) {
       const shape=recognizeNativeRopeStroke(stroke);
       if(shape)closure={...shape,ticks:cinchTicks(),serial:++closureSerial,trail:ropeTrail.slice()};
+      // HUNT_ROPE_FEEDBACK_20261211: a refused stroke says why (presentation; the shape rule is unchanged).
+      else{const reason=ropeStrokeMissReason(ropeTrail,ropeTrailTicks);if(reason)emit(reason);}
     }
     stroke=null;ages.fill(0);
   }
@@ -245,6 +248,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
         const caught=closure.polygon?[...new Set([...actors.filter(a=>held.has(a.wildId)&&a.actorActive&&!a.hidden&&!a.cardState),...lassoCaught(closure.polygon)])]
           :queryNativeHuntActors(actors,closure.centerQ12,[-48,-48,48,48]);
         bindCaught(caught,closure.serial,[closure.centerQ12[0],closure.centerQ12[1],0]);
+        if(!caught.length)emit("ROPE_STROKE_MISS"); // HUNT_ROPE_FEEDBACK_20261211: a good loop round nobody
         closure=null;
       } else closure.ticks--;
     }
@@ -351,7 +355,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
           if(rope.state.rage)notice="RAGE_GUARD";else if(rope.state.fragile)notice="ROPE_FRAGILE";
         }
         else {stroke=createNativeRopeStroke();ages.fill(0);lasso.reset({x:p[0]>>12,y:p[1]>>12});lassoClosed=false;
-          ropeTrail=[{x:p[0]>>12,y:p[1]>>12}];} // the drawn path, for the rope VFX only (HUNT_ROPE_VFX_20261111)
+          ropeTrail=[{x:p[0]>>12,y:p[1]>>12}];ropeTrailTicks=[frame];} // the drawn path, for the rope VFX only (HUNT_ROPE_VFX_20261111)
         onChange();return true;
       }
       if(consumables.canUse(activeTool)) {
@@ -371,7 +375,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
       pointer.pixels=finger.slice(0,2).map(n=>n>>12);
       if(pointer.kind==="ROPE_STROKE"){strokePending=true;
         const head={x:finger[0]>>12,y:finger[1]>>12},last=ropeTrail.at(-1);
-        if(!last||Math.hypot(head.x-last.x,head.y-last.y)>=2){ropeTrail.push(head);if(ropeTrail.length>240)ropeTrail.shift();}}
+        if(!last||Math.hypot(head.x-last.x,head.y-last.y)>=2){ropeTrail.push(head);ropeTrailTicks.push(frame);if(ropeTrail.length>240){ropeTrail.shift();ropeTrailTicks.shift();}}}
       return true;},
     pointerUp(x,y){if(!pointer)return false;this.pointerMove(x,y);pointer.released=true;return true;},
     cancel(){if(rope)rope.actor.events.push({code:0x12});consumables.cancel();pointer=null;stroke=null;rope=null;ages.fill(0);lasso.reset();},

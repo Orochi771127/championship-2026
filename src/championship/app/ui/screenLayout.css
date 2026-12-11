@@ -3178,6 +3178,11 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools .cm-vs2-action[data-tool="ROPE"]:not([data-overheat="0"]):not([data-overheat=""]) { filter: saturate(0.4) sepia(0.6) hue-rotate(-30deg); }
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice="PERFECT_COMBO"], .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice="GOOD_COMBO"] { color: #ffd23f; font-weight: 900; }
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint:is([data-notice="ROPE_TOO_HEAVY"], [data-notice="ROPE_OVERHEATED"], [data-notice="RAGE_GUARD"], [data-notice="ROPE_FRAGILE"]) { color: #ff8a5c; font-weight: 800; }
+/* HUNT_ROPE_FEEDBACK_20261211: a refused loop says why and nudges the hint once (the next press clears it). */
+.cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { font-weight: 900; animation: cm-hunt-rope-miss 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
+@keyframes cm-hunt-rope-miss { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+:root[data-motion="reduced"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { animation: none; } }
 
 /* ======================================================================== *
  * Hunt tactical dock (Owner 2026-10-28, huntTacticalDock.js): a floating

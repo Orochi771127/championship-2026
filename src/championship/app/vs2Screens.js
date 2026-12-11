@@ -1165,6 +1165,9 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     GOOD_COMBO:"連攜捕獲！",DATA_IMPRINT:"數據拓印成功！",ROPE_SWITCHED:"已切換繩索",SURE_CAPTURE:"量子必中鋼索：一擊捕獲！",
     // 連獵 (the hunter keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B).
     CHAIN_HUNT:"連獵！時間 +5 秒",
+    // Why a rope loop failed (HUNT_ROPE_FEEDBACK_20261211); the original shape rule is unchanged.
+    ROPE_STROKE_SLOW:"太慢了！一筆快速畫一圈",ROPE_STROKE_SMALL:"圈太小了！畫大一點",ROPE_STROKE_OPEN:"要繞完一整圈",
+    ROPE_STROKE_SHAPE:"圈歪了！畫圓一點",ROPE_STROKE_MISS:"沒圈到！把目標圈在中間",
     // Counted ropes (HUNT_TOOL_TIERS_20261103).
     ROPE_REPLACED:"啪嚓！繩索拉斷了 · 已換上新繩索（剩 {n} 根）",ROPE_EXHAUSTED:"繩索耗盡 · 點繩索鍵緊急補充 5 根（{bits} 位元幣）"};
   const INSTRUCTIONS={ROPE:"快速畫圈綑綁：{item} · 按住目標拉動繩索",SHOT:"按住目標射擊：{item}",WIRE:"拖曳拉出鋼索：{item} · 放手完成",

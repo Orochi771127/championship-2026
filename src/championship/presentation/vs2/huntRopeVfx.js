@@ -33,6 +33,12 @@ export const HUNT_ROPE_VFX = Object.freeze({
   }),
   drawGlow: 0x6fe3ff, cinchGlow: 0xffd34d, missGlow: 0x9aa7b0,
   worn: 0.3,              // durability share below which the rope flickers and frays
+  // HUNT_ROPE_FEEDBACK_20261211: the pull's own distance bands drawn round the partner, in world units
+  // (2 per native pixel). They restate stepNativeRope (wildCaptureFlow.js): no damage inside 40 native
+  // pixels, a pull from 40, a strong pull from 80, and the rope breaks past 160. The rule is not changed.
+  zones: Object.freeze({ pull: 80, strong: 160, snap: 320 }),
+  snapWarn: 0.7,          // the break ring shows once the finger is this far towards it
+  gauge: Object.freeze({ radius: 15, width: 4, full: 0x46ff86, half: 0xffd23f, low: 0xff4a24 }),
   // Rope families in native item order (items 0-2, 3-5, 6-8, 9-11), coloured after their shop icons.
   families: Object.freeze([
     Object.freeze({ id: 'BASIC', light: '#a8d4ff', mid: '#2f6ff0', dark: '#163fa8', deep: '#0a1d55', glow: 0x6fb8ff }),
@@ -176,6 +182,16 @@ export function createHuntRopeVfx({ PIXI, layer }) {
     }
   };
 
+  // A dashed circle as one path of short arcs (HUNT_ROPE_FEEDBACK_20261211).
+  const dashedRing = (g, x, y, r, color, alpha, width = 2) => {
+    const n = Math.max(12, Math.round(r / 6)), step = Math.PI * 2 / n;
+    for (let i = 0; i < n; i++) {
+      const a = i * step;
+      g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r).arc(x, y, r, a, a + step * 0.55);
+    }
+    g.stroke({ color, width, alpha });
+  };
+
   let lookKey = '0-0';
   const ropes = [trailRope, loopRope, tetherRope, snapA, snapB];
   // γ: a short bright run travelling along the rope's points.
@@ -296,6 +312,24 @@ export function createHuntRopeVfx({ PIXI, layer }) {
       over.rect(rope.to[0] - 3, rope.to[1] - 3, 6, 6).fill({ color: 0xfff3d0 }).stroke({ color: 0x3b1f10, width: 1 });
       over.circle(rope.from[0], rope.from[1], 5).fill({ color: band.glow, alpha: 0.35 });
       over.rect(rope.from[0] - 3, rope.from[1] - 3, 6, 6).fill({ color: knot }).stroke({ color: hex(family.deep), width: 1 });
+      // HUNT_ROPE_FEEDBACK_20261211: where the pull starts to hurt, where it turns strong, and -- as the
+      // finger nears it -- where the rope breaks; and the rope's life at the finger, draining while it
+      // pulls and refilling while it is slack.
+      const zones = HUNT_ROPE_VFX.zones, reach = Math.hypot(rope.to[0] - rope.from[0], rope.to[1] - rope.from[1]);
+      dashedRing(under, rope.from[0], rope.from[1], zones.pull, HUNT_ROPE_VFX.bands.PULL.glow, rope.band === 'SLACK' ? 0.8 : 0.3);
+      dashedRing(under, rope.from[0], rope.from[1], zones.strong, HUNT_ROPE_VFX.bands.STRONG.glow, rope.band === 'STRONG' ? 0.6 : 0.25);
+      const warn = (reach / zones.snap - HUNT_ROPE_VFX.snapWarn) / (1 - HUNT_ROPE_VFX.snapWarn);
+      if (warn > 0) under.circle(rope.from[0], rope.from[1], zones.snap)
+        .stroke({ color: 0xff2a10, width: 3, alpha: Math.min(1, 0.35 + 0.65 * warn) * (reduced ? 1 : 0.75 + 0.25 * Math.sin(t * 18)) });
+      const gauge = HUNT_ROPE_VFX.gauge, life = Math.max(0, Math.min(1, share));
+      over.circle(rope.to[0], rope.to[1], gauge.radius).stroke({ color: 0x14141f, width: gauge.width + 2, alpha: 0.6 });
+      if (life > 0) {
+        const start = -Math.PI / 2, end = start + life * Math.PI * 2;
+        over.moveTo(rope.to[0] + Math.cos(start) * gauge.radius, rope.to[1] + Math.sin(start) * gauge.radius)
+          .arc(rope.to[0], rope.to[1], gauge.radius, start, end)
+          .stroke({ color: life > 0.5 ? gauge.full : life > HUNT_ROPE_VFX.worn ? gauge.half : gauge.low, width: gauge.width,
+            alpha: worn && !reduced && Math.floor(now / 120) % 2 ? 0.45 : 1 });
+      }
       if (look.tier === 2) pulseRun(pts, now, reduced, family.glow);
       if (!reduced && (rope.band === 'STRONG' || worn) && Math.random() < (worn ? 0.6 : 0.4)) {
         const p = pts[Math.floor(Math.random() * pts.length)];
