@@ -58372,7 +58372,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "e48a20aa0238ed240be91ebbab1bb0d1ee96942f1c59f6a5d9450d977794f20d"
+        "sha256": "4d0ed07172558bec7c796cf83ffb4551f35e935670d3493319ea61148b47f8ae"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -60780,7 +60780,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingFood.js",
-        "sha256": "18f21826f08fe239f745db39ab5ec169abc2b1bf7b55eaccb42b76ed074d0834"
+        "sha256": "d2fc400b6ce5a74586bc82f6e5cc443f979fbfcf772906ab9638bdd3195aafd2"
       },
       {
         "path": "src/championship/raising/nativeRaisingGround.js",
@@ -61164,7 +61164,7 @@
       },
       {
         "path": "src/championship/time/realtimeClock.js",
-        "sha256": "9cacb881aeb90c475cf6b5a98cd7e7bb52f1714e579b8d5ad60e9b2cfabf4f5c"
+        "sha256": "32c669254cb400376830b397e21871d51f7fa462ffb83bd6a1dbad92d4dacd95"
       },
       {
         "path": "src/championship/time/weeklyTitleSchedule.js",
