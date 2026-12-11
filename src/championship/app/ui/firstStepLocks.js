@@ -8,9 +8,9 @@ import { requestArcadeFx } from "./arcadeFx.js";
 
 const LOCK_CLASS = "cm-goal-lock";
 
-/** What has to be done, in the player's words: 「抓到 2 隻夥伴」. */
+/** What has to be done, in the player's words: 「抓到 2 隻拍檔」. */
 export const firstStepGoalText = (lock) => (lock?.id ? uiText(`FIRST_STEPS_NEED_${lock.id}`) : "");
-/** The whole line: 「完成「抓到 2 隻夥伴」後開放」. */
+/** The whole line: 「完成「抓到 2 隻拍檔」後開放」. */
 export const firstStepLockText = (lock) => (lock?.id ? uiText("FIRST_STEPS_LOCKED", { goal: firstStepGoalText(lock) }) : "");
 /** A held mode's name, for the unlock card. */
 export const firstStepFeatureText = (feature) => uiText(`FIRST_STEPS_FEATURE_${feature}`);

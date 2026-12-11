@@ -208,6 +208,20 @@ const server=http.createServer((req,res)=>{
     // One press: the key opens the Journey itself, on zone 1, with the challenge key marked.
     await waitTap('.int-rh2-goal__go');
     await page.waitForFunction(()=>document.querySelector('[data-journey-action="zone"]')?.dataset.coach==='true',null,{timeout:30000});
+    // MODE_CARDS_20261212: the first visit opens the Journey's three picture cards over it; the player turns them.
+    await page.waitForSelector('.cm-mode-cards[data-mode="JOURNEY"]',{timeout:10000});
+    await sleep(500);
+    facts.journeyCards=[];
+    for(let card=0;card<3;card+=1){
+      await page.waitForFunction(at=>document.querySelector('.cm-mode-cards')?.dataset.step===String(at),card,{timeout:5000});
+      facts.journeyCards.push(await page.evaluate(()=>document.querySelector('.cm-mode-cards__text').textContent));
+      if(card===0)await shot('07a-journey-cards');
+      assert.equal(await find('[data-journey-action="zone"]'),null,'nothing under the cards can be pressed');
+      await waitTap('.cm-mode-cards__next');await sleep(350);
+    }
+    assert.deepEqual(facts.journeyCards,['點關卡，按挑戰','三星：90 秒內無人倒下','巡航每小時送結晶']);
+    await page.waitForFunction(()=>!document.querySelector('.cm-mode-cards'),null,{timeout:5000});
+    await page.waitForFunction(KEY=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.cards?.join()==='JOURNEY',KEY,{timeout:15000});
     await sleep(900);
     const challenge=await find('[data-journey-action="zone"]');
     assert.ok(challenge,'the marked challenge key is on screen without scrolling');

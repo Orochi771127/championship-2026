@@ -142,6 +142,8 @@ const speciesBody = options => createActionPortrait(options).element;
 import { installArcadeFx, requestArcadeFx } from './ui/arcadeFx.js';
 import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
+import { showModeCards } from './ui/modeCards.js';
+import { MODE_CARD_IDS } from '../contracts/productFirstSteps.js';
 import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
 import { buildMedal, buildVersus } from '../presentation/ceremony/ceremonyScenes.js';
@@ -1960,7 +1962,7 @@ async function mountBattleSelect() {
     getPartySelection:async(recordIndex,mode)=>mode==='FREE_BATTLE'
       ?{candidates:await app.getBattlePartyCandidates(null),limit:app.getFreeBattleMatches().find(m=>m.id===recordIndex)?.slots??3}
       :{candidates:await app.getBattlePartyCandidates(recordIndex),limit:await app.getBattlePartyLimit(recordIndex)},
-    getModeMatches:async mode=>mode==='TITLE_MATCH'?battleRuntime.listMatches():app.openFreeBattle().map(match=>({
+    getModeMatches:async mode=>mode==='TITLE_MATCH'?(offerModeCards('TITLE_MATCH'),battleRuntime.listMatches()):app.openFreeBattle().map(match=>({
       ...match,recordIndex:match.id,crestSpecies:Number.isSafeInteger(match.speciesIndices?.[0])?match.speciesIndices[0]:null,
       title:uiText('{kind} — {species}',{kind:uiText(match.kind==='SINGLE'?'單隻對戰':'三隻對戰'),species:formatList(match.speciesIndices.map(index=>speciesName(index)))})})),
     menuCopy: {
@@ -2109,6 +2111,7 @@ async function openJourney(prefill = null) {
       openStory: (request) => openStoryFromJourney(request),
       // GOAL_CHAIN_20261211: what a new player's goal still holds (the story keys, the talent web).
       featureLock: (feature) => heldFeature(feature),
+      onTalentsOpen: () => offerModeCards('TALENTS'),
       story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tamer hub opens the talent web and switches the builds.
       learnTalent: (id) => app.learnTamerTalent(id),
@@ -2187,6 +2190,7 @@ async function openJourney(prefill = null) {
         app.openPartnerList?.();
       }
     });
+    offerModeCards('JOURNEY');
     if (app) recordSessionScreenMounted(app.getScreen());
   } catch (error) { console.warn('Journey unavailable', error); closeJourney(); }
 }
@@ -2257,6 +2261,13 @@ function refusedByGoal(feature, target = null) {
   const lock = heldFeature(feature);
   if (lock) refuseFirstStepLock(target ?? document.body, lock);
   return lock !== null;
+}
+// MODE_CARDS_20261212: a new player's first visit to a mode opens its three picture cards over the mode.
+// The goal slice keeps the visit, so a set opens once; Help replays any set, in any game.
+function offerModeCards(id) {
+  if (!app?.getModeCardsDue?.(id) || !showModeCards({ id })) return false;
+  if (app.markModeCardsShown(id)) autosave.request();
+  return true;
 }
 const BATTLE_MODE_FEATURE = Object.freeze({ CHAMPIONSHIP: 'CHAMPIONSHIP', WORLD_MAP: 'WORLD_MAP', ARENA: 'ARENA' });
 const battleModeLock = (id) => (BATTLE_MODE_FEATURE[id] ? heldFeature(BATTLE_MODE_FEATURE[id]) : null);
@@ -3103,7 +3114,7 @@ async function mountCurrentScreen() {
     if (target !== CHAMPIONSHIP_SCREENS.RAISING_HOME) raisingSource = null;
 
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
-    else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource });
+    else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
     else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({ root, source: expeditionSource });
@@ -3206,6 +3217,7 @@ async function mountCurrentScreen() {
     }
     else if (target === CHAMPIONSHIP_SCREENS.HELP) view = createHelpView({
       root,
+      onReplayModeCards(id) { showModeCards({ id, replay: true }); },
       onExit() { app.leaveScreen(); }
     });
     else if (target === CHAMPIONSHIP_SCREENS.TAMER_INFO) {
@@ -3247,6 +3259,7 @@ async function mountCurrentScreen() {
     // views' own data-screen stays theirs (the status bar also carries one).
     root.dataset.activeScreen = target;
     if (app.getScreen() === target) systemBackgrounds.enter(target);
+    if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT && app.getScreen() === target) offerModeCards('CAGE_LAYOUT');
     if (returningFromBrowse && target === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.getScreen() === target) {
       document.querySelector('button[data-menu-id="SYSTEM"]')?.focus({preventScroll:true});
     }
@@ -3415,7 +3428,9 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   // game (tests/championship-browser-opening.cjs), and the goal gates read the frame. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname))
     globalThis.__championshipGoalsQa = { retire: () => { const retired = app.retireFirstSteps(); toolbar?.refreshEntryLocks(); return retired; },
-      frame: () => app.getFirstSteps(), locks: () => app.getFirstStepLocks().map((lock) => lock.feature) };
+      frame: () => app.getFirstSteps(), locks: () => app.getFirstStepLocks().map((lock) => lock.feature),
+      // MODE_CARDS_20261212: the modes whose first-visit cards this game still owes.
+      cardsDue: () => MODE_CARD_IDS.filter((id) => app.getModeCardsDue(id)) };
   // Loopback review only (?gachaQa): top up gacha tickets so the machine, the ten-pull
   // stage and the synthesizer can be checked on an isolated QA save. Public hosts never bind it.
   if (["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname) && new URLSearchParams(location.search).has("gachaQa"))
@@ -3939,6 +3954,7 @@ async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null
     } });
   recoveryDiagnostics.record('STORY', { source, stage: 'map' });
   const opened = storyMap.open({ chapterId });
+  if (opened) offerModeCards('STORY');
   if (opened && app) recordSessionScreenMounted(app.getScreen());
   return opened;
 }
@@ -4558,7 +4574,7 @@ function renderTamerOnline(shell) {
     if (refusedByGoal('TALENTS')) return;
     markFirstStepLock(talents, null);
     const open = panel.element.hidden; panel.render(); panel.element.hidden = !open; talents.setAttribute('aria-expanded', String(open));
-    if (open) panel.element.scrollIntoView?.({ block: 'start' });
+    if (open) { panel.element.scrollIntoView?.({ block: 'start' }); offerModeCards('TALENTS'); }
   });
   const glyphs = [
     [friends, 'M3 5h18v14H3z M6 14c1-3 5-3 6 0 M8 9h2 M14 9h4 M14 13h4'],
@@ -4774,6 +4790,7 @@ async function enterWorldMap() {
       onExit: restore
     });
     root.hidden = true;
+    offerModeCards('WORLD_MAP');
   } catch (error) {
     console.warn("WORLD_MAP_OPEN_FAILED", error);
     restore();

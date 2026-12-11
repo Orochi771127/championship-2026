@@ -13,6 +13,10 @@
 // A goal is met either by a fact read from the save (`facts`) or by a count of things done since the new game
 // (`counts`). The counts run whichever goal is showing, so a player who hunts or trains before the line asks
 // is not asked again.
+//
+// MODE_CARDS_20261212 (batch 3 of the same plan): seven modes greet their first visit with three picture
+// cards. The slice remembers which of them were shown (`cards`, kept only once there is one), so the cards
+// are a new game's: an older game owes none, and its Help page can still replay them.
 
 import { CAMPAIGN_STAGES, stageKey } from "./productCampaign.js";
 
@@ -25,6 +29,9 @@ const COUNT_KEYS = Object.freeze(["catch", "train", "story", "title"]);
 /** Every mode a goal can hold shut. Anything not named here is open from the start. */
 export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "CAGE_LAYOUT", "LAND", "STORY", "ARENA",
   "TALENTS", "SKILL_CARDS", "HUNT_MAP_2", "WORLD_MAP", "CHAMPIONSHIP", "SCHEDULE"]);
+
+/** The modes whose first visit shows three picture cards, in the order a new player reaches them. */
+export const MODE_CARD_IDS = Object.freeze(["JOURNEY", "GACHA", "CAGE_LAYOUT", "STORY", "TITLE_MATCH", "TALENTS", "WORLD_MAP"]);
 
 const cleared = (facts, zone, stage) => (facts?.campaignStars?.[stageKey(zone, stage)] > 0 ? 1 : 0);
 const zoneCleared = (facts, zone) => Array.from({ length: CAMPAIGN_STAGES }, (_, i) => cleared(facts, zone, i + 1)).reduce((a, b) => a + b, 0);
@@ -55,6 +62,9 @@ const HOLDER = Object.freeze(Object.fromEntries(FIRST_STEP_GOALS.flatMap((goal, 
 
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.min(value, COUNT_LIMIT) : 0);
 const counts = (value) => Object.freeze(Object.fromEntries(COUNT_KEYS.map((key) => [key, count(value?.[key])])));
+// The cards already shown, in the list's own order; unknown names and repeats drop out.
+const shownCards = (value) => (Array.isArray(value) ? MODE_CARD_IDS.filter((id) => value.includes(id)) : []);
+const withCards = (slice, cards) => Object.freeze(cards.length > 0 ? { ...slice, cards: Object.freeze(cards) } : slice);
 
 /** A new game's line: the first goal, nothing counted. */
 export function createFirstSteps() {
@@ -65,7 +75,8 @@ export function createFirstSteps() {
 export function normalizeFirstSteps(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== FIRST_STEPS_VERSION) return null;
   if (!Number.isSafeInteger(value.index) || value.index < 0) return null;
-  return Object.freeze({ version: FIRST_STEPS_VERSION, index: Math.min(value.index, FIRST_STEP_GOALS.length), counts: counts(value.counts) });
+  return withCards({ version: FIRST_STEPS_VERSION, index: Math.min(value.index, FIRST_STEP_GOALS.length), counts: counts(value.counts) },
+    shownCards(value.cards));
 }
 
 /** One more of `kind` done (a catch brought home, ...). Unknown kinds and an absent slice change nothing. */
@@ -109,4 +120,16 @@ export function firstStepLock(state, feature) {
 /** Every mode still shut, in chain order ({feature, id, index}); empty for an older game. */
 export function firstStepLocks(state) {
   return Object.freeze(FIRST_STEP_FEATURES.map((feature) => firstStepLock(state, feature)).filter(Boolean));
+}
+
+/** True while `id`'s first-visit cards are owed: a new game that has not shown them. An older game owes none. */
+export function modeCardsDue(state, id) {
+  return Boolean(state) && MODE_CARD_IDS.includes(id) && !(state.cards ?? []).includes(id);
+}
+
+/** The slice with `id`'s cards shown; the same slice when nothing changes. */
+export function markModeCardsShown(state, id) {
+  if (!modeCardsDue(state, id)) return state;
+  const { cards = [], ...rest } = state;
+  return withCards(rest, shownCards([...cards, id]));
 }

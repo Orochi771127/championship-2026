@@ -110,7 +110,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(await page.evaluate(()=>Boolean(document.querySelector('.cm-toolbar [data-first-step-lock] > .cm-goal-lock'))),'the padlock is drawn');
     await shot('01-locked');
     await tapAt(key.x,key.y);
-    facts.lockedToast=(await waitToast('抓到 2 隻夥伴')).at(-1);
+    facts.lockedToast=(await waitToast('抓到 2 隻拍檔')).at(-1);
     await sleep(600);
     assert.equal(await screen(),'RAISING_HOME','a held key opens nothing');
 

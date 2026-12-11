@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 899,
+    "registeredRuntimeBundles": 900,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -1947,6 +1947,20 @@
       "shippingReady": false,
       "scope": "Wave run field pieces (drops, loot bag, threat mark, leave/continue keys, wave flag), WAVE_RUN_20261118; presentation only, no gameplay or commercial-rights claim",
       "count": 7
+    },
+    {
+      "assetId": "art:ui:mode-cards:r1",
+      "manifestPath": "assets/production/ui/mode-cards-r1/manifest.json",
+      "manifestSha256": "285e33fa78391960211300b2b2d97aa98de3743c52915bc69ad6429d8b37b808",
+      "rightsStatus": "PRODUCT_SCREEN_CAPTURE_NO_NEW_RIGHTS",
+      "productionStatus": "PRODUCT_SCREEN_CAPTURE_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "21 pictures of this product's own screens (640 x 480) for the first-visit cards of seven modes, MODE_CARDS_20261212; presentation only, no new rights, no gameplay or commercial-rights claim",
+      "count": 21
     },
     {
       "assetId": "art:vfx:arena:arcField",
