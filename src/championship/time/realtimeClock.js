@@ -31,6 +31,12 @@ export const REALTIME_AGE_UNITS_PER_SECOND = Object.freeze([61 / 180, 0.8, 5760 
 export const REALTIME_STARTER_EGG_SECONDS = 30;
 export const REALTIME_EGG_SECONDS = 180;
 export const REALTIME_STARTER_EGG_UNITS_PER_SECOND = 61 / REALTIME_STARTER_EGG_SECONDS;
+// RANCH_HUNGER_PACE (Owner 2026-12-11 「飢餓速度要改成餓快一倍」): from 成熟期 on, hunger runs twice as fast as the
+// stage's age rate. At 0.05 units a second a meal now holds 40 min (was 80) and then a satiety point goes every
+// 20 min (was 40); meat and the protein capsule share that one satiety, so both are eaten twice as often. Only
+// hunger: rest, care, sleep and the hungry-too-long faint (184) keep the age rate.
+export const REALTIME_HUNGER_SCALE = Object.freeze([1, 1, 1, 1, 2, 2, 2]);
+export function realtimeHungerScale(generation) { return REALTIME_HUNGER_SCALE[generation] ?? REALTIME_HUNGER_SCALE[4]; }
 // Food left out spoils at the 成長期 pace.
 export const REALTIME_FOOD_UNITS_PER_SECOND = 0.1;
 

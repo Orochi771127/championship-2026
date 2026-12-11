@@ -58372,7 +58372,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "75cc9833850c08177f8d357944617dc0a70dc5724dfe84139c5acc61f2820e7f"
+        "sha256": "e48a20aa0238ed240be91ebbab1bb0d1ee96942f1c59f6a5d9450d977794f20d"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -60760,7 +60760,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingActor.js",
-        "sha256": "d033b38aadde192217c9c89788896f8667126434b97b184d49681776ae00bfa7"
+        "sha256": "1fdf3b6573367d51e4e5273891d4ca2e52c90bbb06afe5bff2c6cb41e7281ab9"
       },
       {
         "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -60788,7 +60788,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingGrowth.js",
-        "sha256": "805beac1ff876f61c5a93c4fe130ab397090e336e8b53e710494277516e80531"
+        "sha256": "2cccfdbc13a96462c3407ef349f37706b1bf5769e8f3f712d3546cc5ab15eacf"
       },
       {
         "path": "src/championship/raising/nativeRaisingHand.js",
@@ -61164,7 +61164,7 @@
       },
       {
         "path": "src/championship/time/realtimeClock.js",
-        "sha256": "8dcd4fc56218b6f37166a06b0cf7e5cefb0a9661933c1c266dcb2b32674572fc"
+        "sha256": "9cacb881aeb90c475cf6b5a98cd7e7bb52f1714e579b8d5ad60e9b2cfabf4f5c"
       },
       {
         "path": "src/championship/time/weeklyTitleSchedule.js",
