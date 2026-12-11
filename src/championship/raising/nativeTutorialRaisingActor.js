@@ -2,7 +2,6 @@
 // Shared animation, geometry, food, medicine and cage-program primitives retain
 // their existing owners. The application supplies the sole ticker and RNG.
 import {requestNativeRaisingSequence as request} from "./nativeRaisingActor.js";
-import {constructNativeIndividualForm} from "./nativeIndividualEvolution.js";
 import {normalizeNativeIndividualProfile} from "./nativeIndividualProfile.js";
 import {nativeHuntSpeciesByIndex} from "../hunt/capture/nativeHuntSources.js";
 import {findNativeRaisingFood,nativeFoodStation} from "./nativeRaisingFood.js";
@@ -36,10 +35,15 @@ export function requestNativeTutorialHatch(actor) {
   if(!actor?.tutorialSpecial||actor.state!==18||actor.eggPhase!==0||actor.pendingHatch)return false;
   actor.pendingHatch=true;return true;
 }
-export function restoreNativeTutorialHatchedActor(actor,profile,rng) {
-  const next=constructNativeIndividualForm(profile,17,rng);
-  actor.speciesIndex=17;actor.eggPhase=0;actor.pendingHatch=false;actor.sequenceId=null;tutorialRaisingIdle(actor);
-  return {profile:next,hatched:true};
+// TUTORIAL_OWN_EGG_20261211 (Owner 「照你的建議」): the guided ranch hatches the player's own egg, not a demo
+// partner. `hatched` is that partner's profile, settled once from the new game (app/tutorialGraduation.js), so a
+// reload shows the same partner the player keeps.
+const species=actor=>nativeHuntSpeciesByIndex(actor.speciesIndex);
+export function restoreNativeTutorialHatchedActor(actor,hatched) {
+  const profile=normalizeNativeIndividualProfile(hatched);
+  if(profile.fields["000"]<8)throw new TypeError("TUTORIAL_HATCHED_PARTNER_REQUIRED");
+  actor.speciesIndex=profile.fields["000"];actor.eggPhase=0;actor.pendingHatch=false;actor.sequenceId=null;tutorialRaisingIdle(actor);
+  return {profile,hatched:true};
 }
 export function tutorialRaisingCondition(profile,selector){
   const p=structuredClone(profile),f=p.fields;
@@ -54,19 +58,19 @@ export function tutorialRaisingStatus(actor,profile,hungry=false){
 }
 export function tutorialRaisingSleep(actor){tutorialRaisingIdle(actor);actor.state=4;request(actor,13);}
 export function tutorialRaisingFeed(actor,profile,foods){
-  const found=findNativeRaisingFood(profile,actor.positionQ12,foods,actor.cageDefinitionIndex,nativeHuntSpeciesByIndex(17).field1c);
+  const found=findNativeRaisingFood(profile,actor.positionQ12,foods,actor.cageDefinitionIndex,species(actor).field1c);
   if(!found||found.station<0)return false;
   actor.foodSlot=found.food.slot;actor.station=found.station;actor.destinationQ12=found.target;
   actor.mode=0;actor.state=2;request(actor,2);return true;
 }
 export function tutorialRaisingTreat(actor,profile,kind,rng){
   if(!actor?.tutorialSpecial||![1,15,16].includes(actor.state))return null;
-  const result=applyNativeMedicine(profile,{kind,generation:nativeHuntSpeciesByIndex(17).generation,poolSlot:actor.poolSlot,mode:6,rng});
+  const result=applyNativeMedicine(profile,{kind,generation:species(actor).generation,poolSlot:actor.poolSlot,mode:6,rng});
   if(!result.hasCondition)return null;
   const previous=actor.state;actor.state=17;
   actor.treatment=createNativeTreatmentPresentation({...result,kind,previous});return result;
 }
-const height=actor=>{const box=BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[17]].cells[actor.animator.getSnapshot().cell];return box[3]-box[1];};
+const height=actor=>{const box=BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[actor.speciesIndex]].cells[actor.animator.getSnapshot().cell];return box[3]-box[1];};
 // The ground bounds a carry on a taller product ranch, as in normal Raising.
 export function tutorialRaisingCarry(actor,pointer,ground=null){
   if(![1,15,16].includes(actor.state))return false;
@@ -85,14 +89,14 @@ export function tutorialRaisingTraining(actor,profile,{rng,season}){
   actor.training=createNativeTrainingTimeline(trained.commands);if(trained.commands?.length)request(actor,30);
   return trained.profile;
 }
-export function stepNativeTutorialRaisingActor(actor,profile,{rng,ground,foods=[],season=0}={}) {
+export function stepNativeTutorialRaisingActor(actor,profile,{rng,ground,foods=[],season=0,hatched=null}={}) {
   if(!actor?.tutorialSpecial)return {profile,hatched:false};
   actor.animator.advanceNative(4096);actor.nativeFrame++;
   stepNativeRaisingStatusFeedback(actor,profile);stepNativeRaisingRecoveryStars(actor);
   if(actor.state===9)actor.feedback?.animator.advanceNative(4096);
   if(actor.state===18){
     if(actor.eggPhase===0&&actor.pendingHatch){actor.pendingHatch=false;actor.eggPhase=1;request(actor,1,true);}
-    else if(actor.eggPhase===1&&!actor.animator.getSnapshot().active)return restoreNativeTutorialHatchedActor(actor,profile,rng);
+    else if(actor.eggPhase===1&&!actor.animator.getSnapshot().active)return restoreNativeTutorialHatchedActor(actor,hatched);
   }else if(actor.state===2||actor.state===3){
     Object.assign(actor,stepNativeRaisingMovement({...actor,fast:0,hasFood:actor.foodSlot!==null},ground));
     if(nativeRaisingMovementArrived(actor)){
@@ -108,7 +112,7 @@ export function stepNativeTutorialRaisingActor(actor,profile,{rng,ground,foods=[
       if(square<0x100000){actor.flipBits=actor.positionQ12[0]<food.positionQ12[0]?1:0;food.occupants[actor.station]=actor.poolSlot;request(actor,14);}
       else tutorialRaisingFeed(actor,profile,foods);
     }else{
-      const s=nativeHuntSpeciesByIndex(17),result=applyNativeFoodFrame(profile,{generation:s.generation,satietyMaximum:s.field1c,food,
+      const s=species(actor),result=applyNativeFoodFrame(profile,{generation:s.generation,satietyMaximum:s.field1c,food,
         animationFrame:actor.animator.getSnapshot().frameIndex,biteLatched:actor.biteLatched});
       actor.biteLatched=result.biteLatched;profile=result.profile;
       if(result.consumed)Object.assign(food,result.food);
@@ -144,9 +148,11 @@ export function stepNativeTutorialRaisingActor(actor,profile,{rng,ground,foods=[
   }else if(actor.state===11&&stepNativeTrainingTimeline(actor.training)){
     // Special 02123988 shares the evolution predicate; this fixed first
     // training must not silently enter an unimplemented special evolution.
+    // With the player's own partner the species varies: one whose rule already passes simply does not
+    // evolve here. This profile is the guided copy's; the partner the player keeps is settled elsewhere.
     const result=evaluateNativeEvolution(profile,{rank:0,roster:[],lifetime:false,lifeThreshold:0xffffffff},rng);
-    if(result.code===1)throw new Error("TUTORIAL_SPECIAL_EVOLUTION_REQUIRES_TRACE");
-    profile=result.profile;tutorialRaisingIdle(actor);
+    if(result.code!==1)profile=result.profile;
+    tutorialRaisingIdle(actor);
   }
   // State4 deliberately has no fatigue/growth wake path (02121C10).
   return {profile,hatched:false};

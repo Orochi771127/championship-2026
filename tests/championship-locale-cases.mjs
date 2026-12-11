@@ -156,7 +156,7 @@ test("English catalogs: names, help, events, shop, mail, tutorial", (t) => {
   assert.equal(raisingMessageText(196, "Pico"), "Pico seems to have found something!");
   assert.equal(raisingMessageSender(4), "Shop Manager");
   assert.equal(raisingMessageSender(5), "浩司", "a personal name without an approved English form");
-  assert.equal(tutorialLine(1500), "First, choose the meat icon.");
+  assert.equal(tutorialLine(1500), "Tap [Feed] on the toolbar.");
   assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Circle it with the rope");
 });
 

@@ -532,6 +532,16 @@ export const UI_COPY_JA = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} は同系 {count} 体と融合して星上げ可能",
   "RANCH_GLANCE_GO": "確認",
   "RANCH_GLANCE_DISMISS": "閉じる",
+  // FIRST_STEPS_20261211: the new player's goal line on the ranch.
+  "FIRST_STEPS_LABEL": "はじめの目標",
+  "FIRST_STEPS_TAG": "目標",
+  "FIRST_STEPS_FIRST_BATTLE": "征途 1-1 をクリア",
+  "FIRST_STEPS_CATCH_TWO": "仲間を捕まえる",
+  "FIRST_STEPS_GO_LABEL": "この目標へ進む",
+  "FIRST_STEPS_MET": "目標達成！",
+  "FIRST_STEPS_WELCOME_DONE": "仲間がそろった。まず初戦へ！",
+  "FIRST_STEPS_WELCOME_LEFT": "上の目標を一歩ずつ進めよう。",
+  "FIRST_STEPS_CAUGHT": "{name} が牧場に加わった！",
 
   "NAME THIS ONE": "名前を付ける",
   "NAMING": "命名中",

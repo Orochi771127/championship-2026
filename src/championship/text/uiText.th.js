@@ -532,6 +532,16 @@ export const UI_COPY_TH = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} มีคู่หูสายเดียวกัน {count} ตัวให้ผสานเพิ่มดาว",
   "RANCH_GLANCE_GO": "ไป",
   "RANCH_GLANCE_DISMISS": "ปิด",
+  // FIRST_STEPS_20261211: the new player's goal line on the ranch.
+  "FIRST_STEPS_LABEL": "เป้าหมายแรก",
+  "FIRST_STEPS_TAG": "เป้าหมาย",
+  "FIRST_STEPS_FIRST_BATTLE": "ผ่านการเดินทาง 1-1",
+  "FIRST_STEPS_CATCH_TWO": "จับคู่หู",
+  "FIRST_STEPS_GO_LABEL": "ไปยังเป้าหมายนี้",
+  "FIRST_STEPS_MET": "สำเร็จเป้าหมาย!",
+  "FIRST_STEPS_WELCOME_DONE": "คู่หูพร้อมแล้ว ไปสู้ศึกแรกกัน!",
+  "FIRST_STEPS_WELCOME_LEFT": "ทำตามเป้าหมายด้านบนทีละขั้น",
+  "FIRST_STEPS_CAUGHT": "{name} เข้าฟาร์มแล้ว!",
 
   "NAME THIS ONE": "ตั้งชื่อ",
   "NAMING": "กำลังตั้งชื่อ",

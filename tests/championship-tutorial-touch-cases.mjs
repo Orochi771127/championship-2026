@@ -56,7 +56,7 @@ const cp=a=>a.getInteractiveTutorial().checkpoint;
 test('pressing the field in a pick-the-tool step picks the lit tool and keeps the press',async t=>{
   const a=await at(t,'hunt-first-rope');
   assert.equal(cp(a).stage,'hunt-first-rope');
-  const wild=a.getHuntRuntime().getWildCreatures().find(x=>x.speciesIndex===(TUTORIAL_HUNT_STEPS['hunt-first-rope'].target===1?21:13));
+  const wild=a.getHuntRuntime().getWildCreatures().find(x=>x.speciesIndex===(TUTORIAL_HUNT_STEPS['hunt-first-rope'].target===1?21:44)); // 44: the partner the player keeps
   const x=wild.worldX,y=wild.worldY-10,first=cp(a);
   assert.equal(a.interactiveHuntInput('down',[x+70,y],first),true,'the press is taken');
   assert.equal(cp(a).stage,'hunt-first-enclose','the select step moved on');

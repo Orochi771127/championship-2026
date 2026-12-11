@@ -114,6 +114,8 @@ export function createJourneyScreen(host) {
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-label", t("title"));
   let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
+  // FIRST_STEPS_20261211: arriving from the ranch's goal line (`prefill.coach`), the key to press is marked.
+  let coach = host.prefill?.coach ?? null, coachShown = false;
   let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
@@ -838,6 +840,12 @@ export function createJourneyScreen(host) {
     field.append(map, detail);
     panel.append(field);
     body.replaceChildren(panel);
+    if (coach === "challenge" && st.open && st.stars === 0) {
+      // On a phone the key sits under the map: bring it up once, and keep it marked until the stage is won.
+      go.dataset.coach = "true";
+      // (Looked up again when it runs: a repaint in between replaces the key.)
+      if (!coachShown) { coachShown = true; setTimeout(() => { if (!disposed) root.querySelector('[data-coach="true"]')?.scrollIntoView?.({ block: "center" }); }, 350); }
+    }
   }
 
   // Practice series: one partner, three rivals, the battle plan chosen (or kept) between bouts.
