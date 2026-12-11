@@ -410,8 +410,10 @@ test('the game: one hint at a time on the screen it belongs to, never over a goa
   assert.match(offer,/hold: \['\.int-rh2-root\[data-selection="selected"\]'\], dismiss: uiText\('FIRST_HINT_DISMISS'\)/,'and waits while a partner\'s card is open');
   assert.match(block0(),/\.cm-first-hint\[data-side="over"\] \.cm-first-hint__tip \{ visibility: hidden; \}/);
   // The keys it can light are the ranch toolbar's and the hunt dock's own.
-  assert.match(main,/`\.cm-toolbar__cell\[data-tool-id="\$\{light\.tool\}"\]`/);
-  assert.match(main,/`\.cm-hunt-tools button\[data-tool="\$\{light\.huntTool\}"\]`/);
+  // A tool already in hand is not lit: pressing its key again would put it down.
+  assert.match(main,/const FIRST_HINT_FREE_KEY = ':not\(\[aria-pressed="true"\]\)';/);
+  assert.match(main,/`\.cm-toolbar__cell\[data-tool-id="\$\{light\.tool\}"\]\$\{FIRST_HINT_FREE_KEY\}`/);
+  assert.match(main,/`\.cm-hunt-tools button\[data-tool="\$\{light\.huntTool\}"\]\$\{FIRST_HINT_FREE_KEY\}`/);
   assert.match(main,/`\.cm-toolbar__cell\[data-menu-id="\$\{light\.menu\}"\]`, `\.cm-toolbar \[data-entry-id="\$\{light\.entry\}"\]`/);
   const toolbar=source('src/championship/app/championshipToolbar.js'),hunt=source('src/championship/app/vs2Screens.js');
   assert.match(toolbar,/button\.dataset\.toolId = cell\.tool\.id;/);assert.match(toolbar,/button\.dataset\.menuId = cell\.menu\.id;/);

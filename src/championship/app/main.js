@@ -2273,10 +2273,12 @@ function refusedByGoal(feature, target = null) {
 // one line says what to do. The game decides what is owed (app.getFirstHint); this only finds the key on the page.
 const FIRST_HINT_POLL_MS = 1000;
 let firstHintScreen = null;
+// A tool that is already in hand is not lit (pressing its key again would put it down): the hint waits.
+const FIRST_HINT_FREE_KEY = ':not([aria-pressed="true"])';
 function firstHintTargets(light) {
   if (!light) return [];
-  if (light.tool) return [`.cm-toolbar__cell[data-tool-id="${light.tool}"]`];
-  if (light.huntTool) return [`.cm-hunt-tools button[data-tool="${light.huntTool}"]`];
+  if (light.tool) return [`.cm-toolbar__cell[data-tool-id="${light.tool}"]${FIRST_HINT_FREE_KEY}`];
+  if (light.huntTool) return [`.cm-hunt-tools button[data-tool="${light.huntTool}"]${FIRST_HINT_FREE_KEY}`];
   return [`.cm-toolbar__cell[data-menu-id="${light.menu}"]`, `.cm-toolbar [data-entry-id="${light.entry}"]`];
 }
 function offerFirstHint() {
