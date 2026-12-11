@@ -3,6 +3,7 @@ import {isOriginalUiIntakeLocal,originalToolbarArt} from "../presentation/comple
 import {isOriginalRuntimeLocation} from "../presentation/originalRuntimeLocation.js";
 import { uiText } from "../text/uiText.js";
 import { menuEntryGlyph, menuEntryGlyphPlacement } from "./ui/menuEntryGlyphs.js";
+import { firstStepLockText, markFirstStepLock } from "./ui/firstStepLocks.js";
 // The contextual toolbar -- the original's ui/toolbar.nxr.
 //
 // WHAT IS ROM_VERIFIED HERE
@@ -159,7 +160,7 @@ function element(tag, className, text) {
  * @param {(entry: object) => void} options.onMenuEntry
  * @param {(toolId: string|null) => void} [options.onToolChange]
  */
-export function createChampionshipToolbar({ responsiveLayout = false, root, onMenuEntry, onToolChange, getFoodStock=()=>null, subscribeInventory=null, getTutorialCheckpoint=()=>null, menuExtras = null, relabelEntry = null } = {}) {
+export function createChampionshipToolbar({ responsiveLayout = false, root, onMenuEntry, onToolChange, getFoodStock=()=>null, subscribeInventory=null, getTutorialCheckpoint=()=>null, menuExtras = null, relabelEntry = null, getEntryLock = null, onLockedEntry = null } = {}) {
   if (!root) throw new TypeError("The toolbar requires a root element");
   if (typeof onMenuEntry !== "function") throw new TypeError("The toolbar requires an onMenuEntry handler");
 
@@ -232,6 +233,15 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
     const reachable = Boolean(entry.screen || entry.action);
     button.disabled = !reachable || (tutorialTool!==null&&!(tutorialTool==="SYSTEM"&&entry.id===tutorialMenuEntry));
     const tutorialCheckpoint=getTutorialCheckpoint();
+    // GOAL_CHAIN_20261211: a destination a new player's goal still holds stays in its place with a padlock
+    // and the goal that opens it; the guided session has its own rules, so it shows none.
+    const held = reachable && tutorialTool === null ? getEntryLock?.(entry.id) ?? null : null;
+    if (held) {
+      markFirstStepLock(button, held);
+      const line = button.querySelector(".cm-toolbar__entry-hint");
+      if (line) line.textContent = firstStepLockText(held);
+      button.setAttribute("aria-label", `${uiText(entry.label)} ${firstStepLockText(held)}`);
+    }
     if (!reachable) {
       // The original has this destination; this build has not made it yet.
       button.dataset.state = "NOT_IMPLEMENTED";
@@ -240,6 +250,8 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
     button.addEventListener("click", () => {
       closeMenu();
       if(button.disabled)return;
+      const lock = held ? getEntryLock?.(entry.id) ?? null : null;
+      if (lock) { onLockedEntry?.(entry, lock, button); return; }
       onMenuEntry(entry,{checkpoint:tutorialCheckpoint});
     });
     return button;
@@ -545,6 +557,18 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
 
     getSelectedTool() {
       return selectedTool;
+    },
+
+    /** GOAL_CHAIN_20261211: a goal was claimed; the dock keys read their padlocks again. */
+    refreshEntryLocks() { closeMenu(); paintQuick(); },
+    /** The key a destination is reached by right now: its dock key, or the menu cell that lists it. */
+    getEntryAnchor(entryId) {
+      if (disposed || bar.hidden) return null;
+      const dock = quick.querySelector(`[data-entry-id="${entryId}"]`);
+      if (dock) return dock;
+      const menu = TOOLBAR_MENUS.find((candidate) => candidate.entries.some((entry) => entry.id === entryId))
+        ?? Object.entries(TOOLBAR_PRODUCT_ENTRIES).map(([id, entries]) => (entries.some((entry) => entry.id === entryId) ? { id } : null)).find(Boolean);
+      return menu ? rail.querySelector(`[data-menu-id="${menu.id}"]`) : null;
     },
 
     /** The tool button a stroll find flies to, or null when it is not shown. */

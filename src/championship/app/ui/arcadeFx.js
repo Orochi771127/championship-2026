@@ -569,6 +569,11 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         juice.burst(at.x, at.y, { count: 12, colors: ["#2fd8ff", "#ffd23f", "#ffffff"], speed: [140, 300], shape: "star", gravity: 160 });
         if (text) juice.floatText(at.x, at.y - 24, text, { kind: "heal" });
         break;
+      // GOAL_CHAIN_20261211: one line of good news or guidance, with no refusal in it.
+      case "notice":
+        sound.play("sparkle");
+        if (text) juice.toast(text, "good");
+        break;
       case "levelup":
         sound.play("levelup");
         juice.burst(at.x, at.y, { count: 16, colors: ["#3ddc84", "#ffd23f", "#ffffff"], speed: [180, 360] });

@@ -167,6 +167,16 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
 .int-rh2-goal__text { min-width: 0; line-height: 1.25; }
 .int-rh2-goal__count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .int-rh2-goal__count[hidden] { display: none; }
+/* GOAL_CHAIN_20261211: a met goal shows what it pays, and its key breathes until it is taken. */
+.int-rh2-goal__reward { flex: 0 0 auto; color: var(--c-accent-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.int-rh2-goal__reward[hidden] { display: none; }
+.int-rh2-goal[data-state="met"] .int-rh2-goal__go { border-color: var(--c-accent); animation: int-rh2-goal-ready 1100ms var(--ease-loop) infinite alternate; }
+@keyframes int-rh2-goal-ready {
+  from { box-shadow: var(--shadow-float), 0 0 0 0 color-mix(in srgb, var(--c-accent) 60%, transparent); }
+  to { box-shadow: var(--shadow-float), 0 0 0 6px color-mix(in srgb, var(--c-accent) 0%, transparent); }
+}
+:root[data-motion="reduced"] .int-rh2-goal[data-state="met"] .int-rh2-goal__go { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .int-rh2-goal[data-state="met"] .int-rh2-goal__go { animation: none; } }
 .int-rh2-goal__cta {
   flex: 0 0 auto;
   padding: 5px 12px;

@@ -2,28 +2,56 @@
 // game's goal line. One goal shows at a time, each of them something the player does in the real game; the
 // ranch names it, counts it and offers a key that goes there.
 //
+// GOAL_CHAIN_20261211 (batch 2 of the same plan): a goal that is met waits to be claimed. The claim pays its
+// reward and opens the modes it holds; until then those modes show a padlock and the goal that opens them.
+// `index` is the number of goals claimed, so what is open is read from it alone and can never drift from
+// what was paid.
+//
 // Only a new game carries the slice (progression.firstSteps). A save without it is an older game with every
-// goal behind it: nothing shows and nothing is counted.
+// goal behind it: nothing shows, nothing is counted and nothing is locked.
 //
 // A goal is met either by a fact read from the save (`facts`) or by a count of things done since the new game
-// (`counts`). The counts run whichever goal is showing, so a player who hunts before the first battle is not
-// asked to hunt again. Meeting a goal moves the line on by itself; nothing here is spent or granted.
-//
-// Batch 1 ships the first two goals: the first battle (Journey 1-1, which closes the first ten minutes) and
-// two catches made without the guide.
+// (`counts`). The counts run whichever goal is showing, so a player who hunts or trains before the line asks
+// is not asked again.
+
+import { CAMPAIGN_STAGES, stageKey } from "./productCampaign.js";
 
 export const FIRST_STEPS_VERSION = 1;
 const COUNT_LIMIT = 9999;
-const COUNT_KEYS = Object.freeze(["catch"]);
+// catch: partners brought home from a hunt. train: training sessions a partner started on the ranch.
+// story: story chapters played to their end or skipped. title: title matches entered.
+const COUNT_KEYS = Object.freeze(["catch", "train", "story", "title"]);
+
+/** Every mode a goal can hold shut. Anything not named here is open from the start. */
+export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "CAGE_LAYOUT", "LAND", "STORY", "ARENA",
+  "TALENTS", "SKILL_CARDS", "HUNT_MAP_2", "WORLD_MAP", "CHAMPIONSHIP", "SCHEDULE"]);
+
+const cleared = (facts, zone, stage) => (facts?.campaignStars?.[stageKey(zone, stage)] > 0 ? 1 : 0);
+const zoneCleared = (facts, zone) => Array.from({ length: CAMPAIGN_STAGES }, (_, i) => cleared(facts, zone, i + 1)).reduce((a, b) => a + b, 0);
+const level = (facts) => (Number.isSafeInteger(facts?.tamerLevel) && facts.tamerLevel > 0 ? facts.tamerLevel : 0);
 
 /**
- * `go` names where the line's key leads; the application maps it to a screen.
+ * In the order they are asked.
+ * `go` names where the line's key leads (the application maps it to a screen).
  * `read(state, facts)` is the goal's progress, counted up to `target`.
+ * `bits` is paid once, on the claim; `unlocks` are the modes the claim opens.
  */
 export const FIRST_STEP_GOALS = Object.freeze([
-  Object.freeze({ id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => (facts?.campaignStars?.["1-1"] > 0 ? 1 : 0) }),
-  Object.freeze({ id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch })
-]);
+  { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: [] },
+  { id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch, bits: 500, unlocks: ["SHOP"] },
+  { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 500, unlocks: ["GACHA"] },
+  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 800, unlocks: ["CAGE_LAYOUT", "LAND"] },
+  { id: "ZONE_ONE", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 1), bits: 1000, unlocks: ["STORY"] },
+  { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.storyRead ? 1 : 0), bits: 1000, unlocks: ["ARENA"] },
+  { id: "TAMER_FIVE", target: 5, go: "JOURNEY", read: (state, facts) => level(facts), bits: 1500, unlocks: ["TALENTS", "SKILL_CARDS", "HUNT_MAP_2"] },
+  { id: "ZONE_TWO", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 2), bits: 1500, unlocks: ["WORLD_MAP"] },
+  // Last on purpose: a new tamer's title matches open by the real clock (weeklyTitleSchedule.js, daytime slots),
+  // so a goal that waits for one must not stand in front of another mode.
+  { id: "TITLE_ENTRY", target: 1, go: "TITLE", read: (state) => state.counts.title, bits: 2000, unlocks: ["CHAMPIONSHIP", "SCHEDULE"] }
+].map((goal) => Object.freeze({ ...goal, unlocks: Object.freeze(goal.unlocks) })));
+
+// The goal that opens each mode, by its place in the chain.
+const HOLDER = Object.freeze(Object.fromEntries(FIRST_STEP_GOALS.flatMap((goal, index) => goal.unlocks.map((feature) => [feature, index]))));
 
 const count = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.min(value, COUNT_LIMIT) : 0);
 const counts = (value) => Object.freeze(Object.fromEntries(COUNT_KEYS.map((key) => [key, count(value?.[key])])));
@@ -46,22 +74,39 @@ export function recordFirstStep(state, kind, amount = 1) {
   return Object.freeze({ ...state, counts: Object.freeze({ ...state.counts, [kind]: count(state.counts[kind] + amount) }) });
 }
 
-/** Past every goal already met. Returns the same object when nothing moved. */
-export function advanceFirstSteps(state, facts = null) {
-  if (!state) return state;
-  let index = state.index;
-  while (index < FIRST_STEP_GOALS.length && FIRST_STEP_GOALS[index].read(state, facts) >= FIRST_STEP_GOALS[index].target) index += 1;
-  return index === state.index ? state : Object.freeze({ ...state, index });
+/**
+ * What the line shows: the goal in play, how far along it is, whether it waits to be claimed, what the claim
+ * pays and opens, and where its key leads. Null when there is no line (an older game, or every goal claimed).
+ */
+export function firstStepFrame(state, facts = null) {
+  if (!state || state.index >= FIRST_STEP_GOALS.length) return null;
+  const goal = FIRST_STEP_GOALS[state.index];
+  const done = Math.min(goal.read(state, facts), goal.target);
+  return Object.freeze({ index: state.index, total: FIRST_STEP_GOALS.length, id: goal.id, go: goal.go,
+    count: done, target: goal.target, met: done >= goal.target, bits: goal.bits, unlocks: goal.unlocks });
 }
 
 /**
- * What the line shows: the goal in play, how far along it is and where its key leads. Null when there is no
- * line (an older game, or every goal met).
+ * Claim the goal in play. Returns {state, goal} with the line moved on, or null when there is nothing to
+ * claim (no line, or the goal is not met yet). The caller pays `goal.bits` in the same save.
  */
-export function firstStepFrame(state, facts = null) {
-  const settled = advanceFirstSteps(state, facts);
-  if (!settled || settled.index >= FIRST_STEP_GOALS.length) return null;
-  const goal = FIRST_STEP_GOALS[settled.index];
-  return Object.freeze({ index: settled.index, total: FIRST_STEP_GOALS.length, id: goal.id, go: goal.go,
-    count: Math.min(goal.read(settled, facts), goal.target), target: goal.target });
+export function claimFirstStep(state, facts = null) {
+  const frame = firstStepFrame(state, facts);
+  if (!frame?.met) return null;
+  return Object.freeze({ state: Object.freeze({ ...state, index: state.index + 1 }), goal: FIRST_STEP_GOALS[frame.index] });
+}
+
+/**
+ * Null when `feature` is open: an older game, a mode no goal holds, or its goal claimed. Otherwise the goal
+ * that opens it: {feature, id, index}.
+ */
+export function firstStepLock(state, feature) {
+  if (!state || !Object.hasOwn(HOLDER, feature)) return null;
+  const index = HOLDER[feature];
+  return state.index > index ? null : Object.freeze({ feature, id: FIRST_STEP_GOALS[index].id, index });
+}
+
+/** Every mode still shut, in chain order ({feature, id, index}); empty for an older game. */
+export function firstStepLocks(state) {
+  return Object.freeze(FIRST_STEP_FEATURES.map((feature) => firstStepLock(state, feature)).filter(Boolean));
 }

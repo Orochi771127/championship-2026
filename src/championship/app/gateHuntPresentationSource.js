@@ -355,7 +355,11 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         const shop = app.getShopFrame();
         return { ...shop, supplements:(app.getSuppliesFrame?.()?.items??[]).filter(item=>item.shop!==false), listings: shop.listings.map(row => ({
           ...row, displayName: getHuntCatalogItem(row.productItemId)?.displayName ?? row.displayName
-        })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}) };
+        })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}),
+          // GOAL_CHAIN_20261211: the gachapon tab stays in the Shop under a padlock until its goal is claimed.
+          gachaLock: app.getFirstStepLock?.("GACHA") ?? null,
+          // The cage shelf goes with the cage layout: a cage bought before it opens could not be placed.
+          cagesLock: app.getFirstStepLock?.("CAGE_LAYOUT") ?? null };
       })() : null,
       database: screen === CHAMPIONSHIP_SCREENS.DATABASE ? app.getDatabaseFrame() : null,
       cageEdit: screen === CHAMPIONSHIP_SCREENS.CAGE_EDIT ? app.getCageEditFrame() : null,

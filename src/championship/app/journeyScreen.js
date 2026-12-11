@@ -26,6 +26,7 @@ import { talentIcon } from "../presentation/talentIconArt.js";
 import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
 import { buildCapture } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
+import { markFirstStepLock, refuseFirstStepLock } from "./ui/firstStepLocks.js";
 import { supplementArt } from "../presentation/shopGoodsUiArt.js";
 import { findEvolutionGateCrossings } from "./battleResultDiagnosis.js";
 import { tamerRankName } from "../text/zhHant.js";
@@ -576,6 +577,7 @@ export function createJourneyScreen(host) {
     // The red dot sits beside the key, not in it: the arcade key clips what spills over its edge.
     const openWrap = el("span", "cm-journey__talent-open");
     openWrap.append(open);
+    markFirstStepLock(openWrap, host.featureLock?.("TALENTS") ?? null);
     if (tamer.free > 0) {
       const dot = el("b", "cm-journey__dot", String(tamer.free));
       dot.setAttribute("aria-label", t("talents.free", { free: tamer.free }));
@@ -622,6 +624,8 @@ export function createJourneyScreen(host) {
   let talentSheet = null;
   function openTalentSheet() {
     if (talentSheet || !host.tamer) return;
+    const held = host.featureLock?.("TALENTS") ?? null;
+    if (held) { refuseFirstStepLock(null, held); return; }
     const sheet = el("div", "cm-journey__sheet");
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-label", t("talents.title"));
@@ -726,6 +730,8 @@ export function createJourneyScreen(host) {
     if (story) {
       const chart = button("cm-journey__chart cm-arcade-key", t("map.starMap"), () => host.openStory({ map: true, zone: zone.zone, chapterId: journeyZoneFocusChapter(zone.zone, story) }));
       chart.dataset.journeyAction = "star-map";
+      // GOAL_CHAIN_20261211: the story stays on the map under a padlock until its goal is claimed.
+      markFirstStepLock(chart, host.featureLock?.("STORY") ?? null);
       head.append(chart);
     }
     panel.append(head);
@@ -786,6 +792,7 @@ export function createJourneyScreen(host) {
       key.dataset.kind = chapter.kind;
       key.dataset.state = chapter.state;
       key.dataset.journeyAction = "chapter";
+      markFirstStepLock(key, host.featureLock?.("STORY") ?? null);
       if (chapter.unread) key.dataset.unread = "true";
       key.setAttribute("aria-label", `${chapter.kind === "side" ? t("map.side") : t("map.chapter", { n: chapter.number })}・${t(`chapter.${chapter.state}`)}`);
       key.append(glyph("book"), el("b", "cm-journey__chapter-no", chapter.kind === "side" ? t("map.side") : String(chapter.number)));

@@ -118,7 +118,12 @@ function actionButton(label, { primary = false } = {}) {
   return button;
 }
 
+// The same line every held mode reads (ui/firstStepLocks.js); built here because this screen imports display copy only.
+const goalLockLine = (lock) => uiText("FIRST_STEPS_LOCKED", { goal: uiText(`FIRST_STEPS_NEED_${lock.id}`) });
+
 function gateAdmissionMessage(admission) {
+  // GOAL_CHAIN_20261211: the rank would let this field open; a new player's goal still holds it.
+  if (admission?.reason === "GATE_LOCKED" && admission.firstStepLock) return goalLockLine(admission.firstStepLock);
   if (admission?.reason === "GATE_LOCKED") return admission.unlockKind === 1
     ? uiText("階級 {rank}／Lv.{level}", { rank: admission.unlockParameter, level: admission.unlockLevel }) // short: it sits beside the padlock sticker
     : "取得對應比賽勝利後開放。";
@@ -324,7 +329,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
     })();
   });
 
-  let shownGateId = null;
+  let shownGateId = null, gatePainted = false;
   const reducedMotion = () => globalThis.document?.documentElement?.dataset.motion === "reduced"
     || Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   // Bring a card to the middle of the carousel (or, where the cards stack, of the
@@ -447,8 +452,15 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         if (button && previous !== null) { button.dataset.pop = "false"; void button.offsetWidth; button.dataset.pop = "true"; }
         if (previous !== null) { preview.dataset.pop = "false"; void preview.offsetWidth; preview.dataset.pop = "true"; }
         worldPresentation?.focus?.(chosen, { animate: previous !== null && !reducedMotion() });
+        // GOAL_CHAIN_20261211: the heading keeps one line and may cut the reason short on a phone, so a field
+        // a new player's goal still holds says it whole, once, when it is picked (not when the screen opens on it).
+        if (gatePainted && block.admission?.firstStepLock) {
+          const Event = preview.ownerDocument?.defaultView?.CustomEvent ?? globalThis.CustomEvent;
+          try { preview.dispatchEvent(new Event('cm-fx', { bubbles: true, detail: { kind: 'denied', text: goalLockLine(block.admission.firstStepLock) } })); } catch { /* optional */ }
+        }
       }
     }
+    gatePainted = true;
     if (!block.selection.gateId) {
       previewName.textContent = uiText("請選擇目的地");
       previewId.textContent = uiText("");

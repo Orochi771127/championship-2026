@@ -40,6 +40,8 @@ const write=()=>fs.writeFileSync(path.join(output,'normal-flow.json'),JSON.strin
   if(await page.locator('[data-egg-confirm]').isVisible())await page.locator('[data-egg-confirm]').click();
   await page.locator('#cm-opening-name').fill('驗收夥伴');await page.locator('.cm-opening__name button[type="submit"]').click();
   await home();const decline=page.locator('dialog[open] [data-action="decline"]');await decline.waitFor({state:'visible',timeout:15000});await decline.click();await decline.waitFor({state:'hidden'});
+  // GOAL_CHAIN_20261211: this gate edits cages on a fresh game, so it retires the new player's goal chain (loopback seam).
+  await page.waitForFunction(()=>{const qa=globalThis.__championshipGoalsQa;return !qa||qa.retire()===true;},null,{timeout:15000});
   await page.waitForFunction(key=>Boolean(localStorage.getItem(key)),saveKey);
   let state=await saved();assert.equal(state.shop.bits,8000000);assert.equal(state.flags.friendsPlaytest.diamonds,20000);
   report.assertions.push({newSaveBits:state.shop.bits,newSaveDiamonds:state.flags.friendsPlaytest.diamonds});write();console.log('Fresh normal onboarding complete');

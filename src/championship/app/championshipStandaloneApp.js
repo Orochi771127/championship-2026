@@ -78,7 +78,7 @@ import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement
 import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
 import {tutorialHuntStep,TUTORIAL_GATE} from './interactiveTutorialHuntSteps.js';
 import {tutorialReached,tutorialOwnPartner,graduateTutorialRequest} from './tutorialGraduation.js';
-import {createFirstSteps,normalizeFirstSteps,recordFirstStep,advanceFirstSteps,firstStepFrame} from '../contracts/productFirstSteps.js';
+import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks} from '../contracts/productFirstSteps.js';
 import {tutorialBattleStep} from './interactiveTutorialBattleSteps.js';
 // Championship Modern -- standalone application core.
 //
@@ -1251,7 +1251,7 @@ export function createChampionshipStandaloneApp({
             syncLevel:playtestPolicy?.enabled===true?null:()=>syncLevelOf(id).level,
             // Open Blind-Box Evolution v1 (2026-11-21): active in live realtime ranch, off in native/tutorial baseline.
             openEvolution:realtime&&!tutorialBaseline?{enabled:true,registeredSpecies:()=>registeredSpeciesValue}:null,
-            overdrive:realtime?training=>{shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
+            overdrive:realtime?training=>{countFirstStep('train');shapePartnerTendencyFromCage(id,actor.cageDefinitionIndex);return overdriveTraining(id,training);}:null,
             cageEffects:realtime&&REALTIME_RECOVERY_CAGES.includes(actor.cageDefinitionIndex)?[]:undefined,
             // The breeder talent 精心照料: +4 % training growth a rank.
             growthBonusPercent:talent('growthPercent')+(realtime?ranchSupplyGrowthPercent(tamerSupplies,realNowMs(),talent('supplementPercent')):0), // + 成長粉 while it runs (藥膳 makes it stronger)
@@ -2483,15 +2483,26 @@ export function createChampionshipStandaloneApp({
     return burstPlanFor(profile.fields['000'],burstUnlocksOf(state,instanceId),{maxTier:burstTierForRank(tamerRankValue),preferred:preferredBurstForm(state,instanceId)});
   }
 
-  // Settled on read: a goal met in another mode has moved the line on by the time the ranch, or a save, looks.
-  const firstStepFacts=()=>({campaignStars:journey?.campaign?.stars??null});
-  function settledFirstSteps(){if(firstSteps)firstSteps=advanceFirstSteps(firstSteps,firstStepFacts());return firstSteps;}
+  // GOAL_CHAIN_20261211: what the goals read from the live game. Counted goals read the slice itself.
+  // A chapter sealed before the count existed is read from the once-only reward ledger (story:<chapter>).
+  const firstStepFacts=()=>({campaignStars:journey?.campaign?.stars??null,tamerLevel:talentState().level,
+    storyRead:gachaState().claimed.some(key=>key.startsWith('story:'))});
+  /** One more of `kind` toward the goals, kept by the next save. Nothing during the guided session or in an older game. */
+  function countFirstStep(kind,amount=1){
+    if(!firstSteps||tutorialBaseline)return;
+    const next=recordFirstStep(firstSteps,kind,amount);
+    if(next!==firstSteps){firstSteps=next;savePort.markDirty();}
+  }
+  /** GOAL_CHAIN_20261211: null when `feature` is open, else the goal that opens it ({feature, id, index}). */
+  // The friends playtest is there to try everything, so it keeps every mode open.
+  const firstStepLockOf=feature=>tutorialBaseline||playtestPolicy?.enabled===true?null:firstStepLock(firstSteps,feature);
+  const lockedRefusal=lock=>Object.freeze({ok:false,reason:'FIRST_STEP_LOCKED',lock});
 
   function liveSaveRequest(nextRevision=revision) {
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
       interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
-      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,firstSteps:settledFirstSteps(),journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
+      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,firstSteps,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
     };
@@ -4198,8 +4209,10 @@ export function createChampionshipStandaloneApp({
 
     getGates() {
       if(tutorialBaseline)return Object.freeze([TUTORIAL_GATE]);
+      // GOAL_CHAIN_20261211: until its goal is claimed, only the first field is open.
+      const held=firstStepLockOf('HUNT_MAP_2');
       return Object.freeze(listChampionshipGates().map(gate => Object.freeze({ ...gate,
-        state: isGateUnlocked(gate, progressionContext()) ? "AVAILABLE" : "LOCKED" })));
+        state: isGateUnlocked(gate, progressionContext())&&!(held&&gate.unlockKind!==0) ? "AVAILABLE" : "LOCKED" })));
     },
 
     getGateHabitatSummary(biomeId) {
@@ -4270,6 +4283,9 @@ export function createChampionshipStandaloneApp({
         canEnter:false,chargeBits:0,walletBits:requireShop().getBits(),reason:gateId===TUTORIAL_GATE.gateId?'AVAILABLE':'NO_GATE_SELECTED'});
       // R1b: a rank lock also says which tamer level opens it.
       const gate=getChampionshipGate(gateId),admission=gateAdmission(gate, requireShop().getBits(), progressionContext());
+      // GOAL_CHAIN_20261211: a field the rank already allows still waits for the goal that opens the second field.
+      const held=gate&&gate.unlockKind!==0&&admission.canConfigure?firstStepLockOf('HUNT_MAP_2'):null;
+      if(held)return Object.freeze({...admission,canConfigure:false,canEnter:false,reason:'GATE_LOCKED',firstStepLock:held});
       return gate?.unlockKind===1?Object.freeze({...admission,unlockLevel:tamerLevelForRank(gate.unlockParameter)}):admission;
     },
 
@@ -4526,6 +4542,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       requireShop();
       if (screens.current() === CHAMPIONSHIP_SCREENS.SHOP) return screens.current();
+      if (firstStepLockOf('SHOP')) return screens.current(); // GOAL_CHAIN_20261211: held shut until its goal is claimed
       lastShopReceipt = null;
       lastGachaResult = null;
       // OVL18 exit and OVL17 entry both call the shared clock stop routine.
@@ -4591,6 +4608,7 @@ export function createChampionshipStandaloneApp({
     openChampionship() {
       requireSession();
       if (screens.current() === CHAMPIONSHIP_SCREENS.CHAMPIONSHIP) return screens.current();
+      if (firstStepLockOf('CHAMPIONSHIP')) return screens.current();
       screens.enter(CHAMPIONSHIP_SCREENS.CHAMPIONSHIP);
       publishScreens();
       return screens.current();
@@ -4599,6 +4617,7 @@ export function createChampionshipStandaloneApp({
     openSchedule() {
       requireSession();
       if (screens.current() === CHAMPIONSHIP_SCREENS.SCHEDULE) return screens.current();
+      if (firstStepLockOf('SCHEDULE')) return screens.current();
       screens.enter(CHAMPIONSHIP_SCREENS.SCHEDULE);
       publishScreens();
       return screens.current();
@@ -4725,6 +4744,7 @@ export function createChampionshipStandaloneApp({
       requireSession();
       requireCageEdit();
       if (screens.current() === CHAMPIONSHIP_SCREENS.CAGE_EDIT) return screens.current();
+      if (firstStepLockOf('CAGE_LAYOUT')) return screens.current();
       cageEdit.selectModule(null, ...cageEditArgs());
       draftRoyalEditions=null;pendingRoyalEdition=null;
       screens.enter(CHAMPIONSHIP_SCREENS.CAGE_EDIT);
@@ -4840,6 +4860,8 @@ export function createChampionshipStandaloneApp({
      */
     expandRanchLand() {
       requireSession();
+      const landLock=firstStepLockOf('LAND');
+      if(landLock)return lockedRefusal(landLock);
       const frame=this.getCageEditFrame(),land=frame?.land;
       if(!land)return Object.freeze({...frame,ok:false,reason:'LAND_EXPANSION_UNAVAILABLE'});
       if(land.max)return Object.freeze({...frame,ok:false,reason:'LAND_AT_MAXIMUM'});
@@ -5090,7 +5112,49 @@ export function createChampionshipStandaloneApp({
     /** FIRST_STEPS_20261211: the goal line's frame, or null (an older game, the guided session still on, every goal met). */
     getFirstSteps(){
       if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening))return null;
-      return firstStepFrame(settledFirstSteps(),firstStepFacts());
+      return firstStepFrame(firstSteps,firstStepFacts());
+    },
+    /**
+     * GOAL_CHAIN_20261211: claim the goal in play. Its Bits and the modes it opens land in one save; the
+     * receipt says what was paid, what opened and what the line asks next.
+     */
+    claimFirstStep(){
+      if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening)||battleTransactionActive||huntCommitActive)
+        return Object.freeze({ok:false,reason:'UNAVAILABLE'});
+      const claim=claimFirstStep(firstSteps,firstStepFacts());
+      if(!claim)return Object.freeze({ok:false,reason:'NOT_MET'});
+      // Speculative wallet: the live Shop changes only once the save holds.
+      const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
+        allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
+      const bits=Math.max(0,Math.min(claim.goal.bits,BITS_WALLET_CAP-candidate.getBits()));
+      if(bits>0)candidate.creditBits(bits);
+      const status=savePort.save({...liveSaveRequest(revision+1),shop:candidate.toSave(),firstSteps:claim.state});
+      if(status.phase!=='SAVED'){savePort.discardPendingWrite();return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
+      firstSteps=claim.state;revision++;
+      shop=createShopRuntime({snapshot:candidate.toSave(),huntInventory,allowRepeatedCages:playtestPolicy?.enabled===true,
+        allItemsVisible:playtestPolicy?.shopOpen===true,progression:progressionContext()});
+      applyMappedHuntInventoryFromShop(shop,huntInventory);bindShopRuntime();
+      const frame=shop.getFrame();
+      for(const listener of [...shopListeners])try{listener(frame);}catch{/* observers never break the shop */}
+      publishScreens();
+      return Object.freeze({ok:true,id:claim.goal.id,index:claim.state.index-1,bits,unlocks:claim.goal.unlocks,
+        next:firstStepFrame(firstSteps,firstStepFacts())});
+    },
+    /** Null when `feature` is open, else the goal that opens it ({feature, id, index}). */
+    getFirstStepLock(feature){return session?firstStepLockOf(feature):null;},
+    /** Every mode a goal still holds shut, in chain order; empty for an older game. */
+    getFirstStepLocks(){return session&&!tutorialBaseline&&playtestPolicy?.enabled!==true?firstStepLocks(firstSteps):Object.freeze([]);},
+    /** A story chapter played to its end or skipped: it counts toward the story goal. */
+    noteStoryRead(){if(session)countFirstStep('story');},
+    /**
+     * Treat this game as an older one: no goal line, nothing held shut. The browser gates written for the open
+     * ranch use it on loopback (main.js); the game itself never calls it. True once nothing is held (also when
+     * nothing was), false while there is no game or the guided session still owns the ranch.
+     */
+    retireFirstSteps(){
+      if(!session||tutorialBaseline)return false;
+      if(firstSteps){firstSteps=null;savePort.markDirty();publishScreens();}
+      return true;
     },
     /** What the guided session just handed over ({hatched, fed, trained, caught, ...}); read once, then null. */
     consumeTutorialGraduation(){const notice=tutorialGraduationNotice;tutorialGraduationNotice=null;return notice;},
@@ -5328,6 +5392,8 @@ export function createChampionshipStandaloneApp({
      */
     getBattleSkillHand(mode){
       if(!session||tutorialBaseline)return null;
+      // GOAL_CHAIN_20261211: no hand until the goal that opens the skill cards is claimed.
+      if(firstStepLockOf('SKILL_CARDS'))return null;
       const size=skillCardHandSize(mode,tamerRankValue);
       if(size<=0)return null;
       const hand=drawSkillHand(ownedSkillCards(talentState()),size,gachaRandom);
@@ -5945,6 +6011,8 @@ export function createChampionshipStandaloneApp({
     learnTamerTalent(id){
       requireSession();
       if(tutorialBaseline)return Object.freeze({ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'});
+      const talentLock=firstStepLockOf('TALENTS');
+      if(talentLock)return lockedRefusal(talentLock);
       const state=talentState(),points=talentPointsNow();
       const refusal=TALENT_NODES.some(node=>node.id===id)?talentRefusal(state,id,points):keystoneRefusal(state,id,points);
       if(refusal)return Object.freeze({ok:false,reason:refusal});
@@ -6078,6 +6146,7 @@ export function createChampionshipStandaloneApp({
 
     gachaPull(machine,count=1){
       if(screens.current()!==CHAMPIONSHIP_SCREENS.SHOP)throw new Error('CHAMPIONSHIP_SHOP_NOT_ACTIVE');
+      if(firstStepLockOf('GACHA'))return gachaRefusal('FIRST_STEP_LOCKED');
       const result=pullCyberGacha(gachaState(),{machine,count,diamonds:friendsPlaytest?.diamonds??null,
         bits:requireShop().getBits(),random:gachaRandom});
       if(!result.ok)return gachaRefusal(result.reason);
@@ -6610,6 +6679,8 @@ export function createChampionshipStandaloneApp({
     beginChampionship(category) {
       requireSession();
       if(battleTransactionActive)return Object.freeze({ok:false,reason:'TRANSACTION_ACTIVE'});
+      const championshipLock=firstStepLockOf('CHAMPIONSHIP');
+      if(championshipLock)return lockedRefusal(championshipLock);
       if(championshipRun)return Object.freeze({ok:false,reason:'CHAMPIONSHIP_ALREADY_RUNNING'});
       const record=NATIVE_CHAMPIONSHIP_CATEGORIES[category];
       if(!record)return Object.freeze({ok:false,reason:'UNKNOWN_CATEGORY'});
@@ -6813,6 +6884,7 @@ export function createChampionshipStandaloneApp({
         entryFee: matchEntryFee(recordIndex), payout: matchPayout(recordIndex), expectedRounds: 1
       }, requireShop().getBits()),[],preparedRng?.rng,[],{begin:attemptId,kind:'TITLE'});
       if (!result.ok || result.duplicate) return result;
+      countFirstStep('title'); // GOAL_CHAIN_20261211: the entry is the goal, whatever the result
       if(rngPreparation)battleRngPreparations.delete(rngPreparation);
       battlePartyIds=playerInstanceIds===null?null:[...playerInstanceIds];
       screens.enter(CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
@@ -7326,7 +7398,7 @@ export function createChampionshipStandaloneApp({
             ? Object.freeze({ ...entry, nativeProfile: inherited.profile }) : entry)) });
         }
         // FIRST_STEPS_20261211: every partner brought home counts toward the new player's catch goal.
-        const candidateFirstSteps = recordFirstStep(settledFirstSteps(), 'catch', entries.length);
+        const candidateFirstSteps = recordFirstStep(firstSteps, 'catch', entries.length);
         huntCommitActive = true;
         let status;
         try {
