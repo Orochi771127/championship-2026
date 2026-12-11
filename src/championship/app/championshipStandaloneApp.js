@@ -142,7 +142,7 @@ import {createNativeRaisingActor,initializeNativeRaisingActor,interruptNativeRai
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../raising/nativeRaisingLifecycle.js';
 import {CLOCK_POLICIES,CLOCK_POLICY_NATIVE,CLOCK_POLICY_REALTIME,REALTIME_FOOD_UNITS_PER_SECOND,REALTIME_WAKE_SECONDS,REALTIME_DISTURBANCE,isNightNap,offlineGrowthSeconds,
   realtimeAgeRate,realtimeClockAdvance,realtimeDayPeriod,realtimeHungerScale,takeAgeUnits,REALTIME_RECOVERY_CAGES,REALTIME_RECOVERY_TICKS_PER_SECOND,
-  realtimeRecoveryEffect} from '../time/realtimeClock.js';
+  realtimeRecoveryEffect,realtimeFoodAwayAmount} from '../time/realtimeClock.js';
 import {monthlyCalendarFor,monthlyCalendarMatches} from '../time/monthlyCalendar.js';
 import {selectWeeklyEligibleMatches,projectWeeklyRaisingCalendar} from '../time/weeklyTitleSchedule.js';
 import {applyNativeRaisingCondition} from '../raising/nativeRaisingCare.js';
@@ -150,7 +150,7 @@ import {applyNativeRaisingCondition} from '../raising/nativeRaisingCare.js';
 // prototype) the same ring continued into its annex.
 import {createRanchRaisingGround as createNativeRaisingGround,ranchRaisingSpawnPosition as nativeRaisingSpawnPosition,
   ranchRaisingEntryPosition as nativeRaisingEntryPosition,alignRanchRaisingPosition} from "../raising/nativeRaisingRanchRing.js";
-import {createNativeRaisingFood,stepNativeRaisingFood,foodVisualQuarter,nativeRaisingFeast,reconcileNativeFoodReservations} from "../raising/nativeRaisingFood.js";
+import {createNativeRaisingFood,stepNativeRaisingFood,foodVisualQuarter,nativeRaisingFeast,reconcileNativeFoodReservations,spoilNativeRaisingFoods} from "../raising/nativeRaisingFood.js";
 import {separateNativeRaisingGroundActors} from '../raising/nativeGroundSpacing.js';
 import {stepRanchConveyor} from '../raising/ranchConveyor.js';
 import {productRanchRankG} from '../raising/productRanchCapacity.js';
@@ -295,6 +295,8 @@ export function createChampionshipStandaloneApp({
   const realtime = clockPolicy === CLOCK_POLICY_REALTIME;
   // Real time: when the clock last matched the device, fractional age per partner, and who is awake at night.
   let realtimeLastMs = null, realtimeSyncAt = -Infinity, huntRealtime = null;
+  // FOOD_SPOILS_REALTIME_20261211: the real time of the last ranch frame (or of the save, after loading).
+  let raisingFoodClockMs = null;
   const realtimeAge = new Map(), realtimeWake = new Map();
   const realNowMs = () => { const ms = Date.parse(now()); return Number.isFinite(ms) ? ms : Date.now(); };
   // The original clock runs 02:00-23:59 and its field lighting is undefined at 00:xx/01:xx (negative trig index).
@@ -1300,6 +1302,19 @@ export function createChampionshipStandaloneApp({
     if(Math.floor(end/60)>Math.floor(start/60))for(const actor of raisingActors.values())actor.evolutionChecked=false;
     savePort.markDirty();
     return minutes;
+  }
+  /**
+   * FOOD_SPOILS_REALTIME_20261211 (Owner 2026-12-11 「A」): food left out spoils on real time. The ranch runs only on
+   * its own screen, so the time since its last frame (the game closed, in the background, another screen, a hunt) is
+   * caught up here at the same pace, at most twelve hours at a time. Hunger and growth keep their own rules.
+   */
+  function catchUpRaisingFood(nowMs){
+    const last=raisingFoodClockMs;raisingFoodClockMs=nowMs;
+    if(last===null||tutorialBaseline||!raisingFoods.length)return;
+    const amount=realtimeFoodAwayAmount(nowMs-last);if(!(amount>0))return;
+    const units=takeAgeUnits(realtimeAge,'food',amount,Infinity);
+    for(const food of spoilNativeRaisingFoods(raisingFoods,units))raisingDirtySignals.set(food.cageInstanceId??food.cageDefinitionIndex,{dirtyAdded:true});
+    if(units>0)savePort.markDirty();
   }
   /** Growth while the game was closed: age only (no hunger, sickness or death), at most to the end of a stage. */
   function applyOfflineGrowth(seconds){
@@ -2751,6 +2766,8 @@ export function createChampionshipStandaloneApp({
       // Up to twelve hours of growth while the game was closed, then the clock shows the device's time.
       realtimeAge.clear(); realtimeWake.clear(); realtimeSyncAt = -Infinity;
       realtimeLastMs = Date.parse(saved.updatedAt);
+      // The food on the ranch spoiled while the game was closed: caught up on the first ranch frame.
+      raisingFoodClockMs = Number.isFinite(realtimeLastMs) ? realtimeLastMs : null;
       applyOfflineGrowth(offlineGrowthSeconds(realtimeLastMs, realNowMs()));
       if (!(realtimeLastMs <= realNowMs())) realtimeLastMs = realNowMs();
       syncRealtimeClock(realNowMs(), { rollForward: true });
@@ -3060,7 +3077,7 @@ export function createChampionshipStandaloneApp({
       selectedDatabaseSpeciesIndex = null;
       resetExpedition();
       // Real time: the first day starts at the device's current time.
-      if (realtime) { realtimeAge.clear(); realtimeWake.clear(); realtimeSyncAt = -Infinity; realtimeLastMs = realNowMs(); syncRealtimeClock(realtimeLastMs, { rollForward: true }); }
+      if (realtime) { realtimeAge.clear(); realtimeWake.clear(); realtimeSyncAt = -Infinity; realtimeLastMs = realNowMs(); raisingFoodClockMs = null; syncRealtimeClock(realtimeLastMs, { rollForward: true }); }
       return { creature, snapshot: session.getRaisingHomeSnapshot(), raising };
     },
 
@@ -3942,6 +3959,7 @@ export function createChampionshipStandaloneApp({
           return Object.freeze({ accepted: true, code: "HUNT_COUNTDOWN" });
         }
         let last = Object.freeze({ accepted: false, code: "NO_ELAPSED_FRAMES" });
+        catchUpRaisingFood(nowMs);
         publishHold++;
         tickLandBonusG = ranchLandBonusG();
         try {

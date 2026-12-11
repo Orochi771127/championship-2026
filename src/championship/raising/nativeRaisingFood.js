@@ -58,6 +58,20 @@ export function stepNativeRaisingFood(food,ageDelta) {
   const search=food.counter>=30;if(search)food.counter=0;
   return {search,landed};
 }
+/**
+ * FOOD_SPOILS_REALTIME_20261211 (Owner 2026-12-11 「A」): freshness lost while the ranch was not running (the game
+ * closed, in the background or on another screen), in whole freshness units. Returns the foods that spoiled now.
+ */
+export function spoilNativeRaisingFoods(foods,units) {
+  const spoiled=[];
+  if(!Number.isSafeInteger(units)||units<=0)return spoiled;
+  for(const food of foods) {
+    if(!food.present||food.freshness<=0)continue;
+    food.freshness=Math.max(0,food.freshness-units);
+    if(food.freshness===0)spoiled.push(food);
+  }
+  return spoiled;
+}
 export function foodVisualQuarter(food) {
   const scale=food.kind===2?2:1;
   return food.remaining>12*scale?0:food.remaining>8*scale?1:food.remaining>4*scale?2:3;
