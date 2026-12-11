@@ -28,7 +28,9 @@ async function start(t){
  const f=fixture(t);await f.app.newGame({trainerName:"玩家甲",eggName:"小蛋乙"});f.app.save();
  f.baseline=normal(f.storage);f.app.offerInteractiveTutorial();await f.app.chooseInteractiveTutorial(true);return f;
 }
-function hatchPrompt(app){for(let i=0;i<3;i++)assert.equal(app.acknowledgeInteractiveTutorial(cp(app)).ok,true);}
+function hatchPrompt(app){for(let i=0;i<2;i++)assert.equal(app.acknowledgeInteractiveTutorial(cp(app)).ok,true);}
+// TUTORIAL_OWN_EGG_20261211: the egg is the player's own and hatches into a real 幼年期 I, the partner they keep.
+const hatchPool=index=>index>=8&&index<20;
 function finishHatch(app){for(let i=0;i<10&&cp(app).stage==="raising-hatch"&&!app.getInteractiveTutorial().pendingSave;i++)app.advanceRaisingPresentation({frames:60});}
 
 test("accepted preview owns a special state18 body and cannot use normal Raising actions",async t=>{
@@ -42,7 +44,7 @@ test("accepted preview owns a special state18 body and cannot use normal Raising
  assert.equal(frame(app).state,18);assert.deepEqual(app.getCreature().nativeProfile,before);
 });
 
-test("180 native updates issue forced hatch, then animation completion alone saves state1 species17",async t=>{
+test("180 native updates issue forced hatch, then animation completion alone saves state1 and the own partner",async t=>{
  const {app,storage,baseline}=await start(t);hatchPrompt(app);
  app.advanceRaisingPresentation({frames:120});app.advanceRaisingPresentation({frames:59});
  assert.equal(frame(app).eggPhase,0);assert.equal(cp(app).stage,"raising-hatch");
@@ -50,7 +52,8 @@ test("180 native updates issue forced hatch, then animation completion alone sav
  assert.equal(frame(app).speciesIndex,0);assert.equal(cp(app).stage,"raising-hatch");
  finishHatch(app);
  assert.equal(cp(app).stage,"raising-hatched");assert.equal(frame(app).state,1);
- assert.equal(frame(app).speciesIndex,17);assert.equal(frame(app).actorAuthority,"TUTORIAL_SPECIAL_19_STATE");
+ assert.ok(hatchPool(frame(app).speciesIndex));assert.equal(frame(app).actorAuthority,"TUTORIAL_SPECIAL_19_STATE");
+ assert.equal(app.getCreature().nativeProfile.fields["000"],frame(app).speciesIndex);
  assert.equal(app.getCreature().displayName,"小蛋乙");assert.equal(app.getCreature().nativeProfile.name,"小蛋乙");
  assert.equal(app.getInteractiveTutorial().textId,1498);assert.equal(app.getInteractiveTutorial().finished,false);
  assert.equal(app.getInteractiveTutorial().available,true);
@@ -65,10 +68,10 @@ test("actor-target touch requires current expected checkpoint; wrong target/stal
  assert.equal(app.touchRaisingEgg(id,cp(app)),true);assert.equal(app.touchRaisingEgg(id,cp(app)),false);
  app.advanceRaisingPresentation({frames:1});assert.equal(frame(app).eggPhase,1);
  assert.equal(app.acknowledgeInteractiveTutorial(cp(app)).ok,false);
- finishHatch(app);assert.equal(frame(app).speciesIndex,17);
+ finishHatch(app);assert.ok(hatchPool(frame(app).speciesIndex));
 });
 
-test("reload during hatch resumes the saved safe egg boundary without serializing an animation or demo profile",async t=>{
+test("reload during hatch resumes the saved safe egg boundary without serializing an animation or a hatched profile",async t=>{
  const {app,storage,baseline}=await start(t);hatchPrompt(app);
  app.touchRaisingEgg(app.getCreature().creatureId,cp(app));app.advanceRaisingPresentation({frames:2});app.save();
  assert.equal(frame(app).eggPhase,1);assert.deepEqual(normal(storage),baseline);
@@ -77,7 +80,7 @@ test("reload during hatch resumes the saved safe egg boundary without serializin
  finishHatch(next);assert.equal(cp(next).stage,"raising-hatched");assert.deepEqual(normal(storage),baseline);
 });
 
-test("saved post-hatch checkpoint reconstructs exactly the demo form while retaining the normal baseline",async t=>{
+test("saved post-hatch checkpoint reconstructs exactly the same partner while retaining the normal baseline",async t=>{
  const {app,storage,baseline}=await start(t);hatchPrompt(app);finishHatch(app);
  const profile=app.getCreature().nativeProfile,rng=app.getGameplayRngState();
  await app.dispose();const next=fixture(t,storage).app;await next.continueGame();
@@ -90,23 +93,28 @@ test("failed hatch checkpoint freezes pending state and retry never reconstructs
  const {app,storage,baseline}=await start(t);hatchPrompt(app);const before=storage.getItem(KEY);
  storage.fail=true;finishHatch(app);
  assert.equal(app.getInteractiveTutorial().pendingSave,true);assert.equal(cp(app).stage,"raising-hatch");
- assert.equal(frame(app).speciesIndex,17);assert.equal(storage.getItem(KEY),before);
+ assert.ok(hatchPool(frame(app).speciesIndex));assert.equal(storage.getItem(KEY),before);
  const rng=app.getGameplayRngState();app.advanceRaisingPresentation({frames:120});
  assert.deepEqual(app.getGameplayRngState(),rng);assert.equal(app.touchRaisingEgg(app.getCreature().creatureId,cp(app)),false);
  storage.fail=false;app.persistenceFacade().retry();assert.equal(cp(app).stage,"raising-hatched");
  assert.deepEqual(app.getGameplayRngState(),rng);assert.deepEqual(normal(storage),baseline);
 });
 
-test("post-hatch exit restores starter/name and retries an immutable baseline after late mutations",async t=>{
+test("post-hatch exit keeps the hatched partner and its name, and retries an immutable result after late mutations",async t=>{
  const {app,storage,baseline}=await start(t);hatchPrompt(app);finishHatch(app);
- const checkpoint=cp(app);storage.fail=true;
+ const checkpoint=cp(app),shown=frame(app).speciesIndex;storage.fail=true;
  assert.equal((await app.exitInteractiveTutorial(checkpoint)).ok,false);
  assert.equal(app.getInteractiveTutorial().finished,false);
  app.creditBits(777);app.setTamerRank(2);app.nextGameplayRandom(1);
  storage.fail=false;app.persistenceFacade().retry();
  assert.equal(app.getInteractiveTutorial().finished,true);assert.equal(frame(app).actorAuthority,"NORMAL_RAISING");
- assert.equal(app.getCreature().nativeProfile.fields["000"],0);assert.equal(app.getCreature().displayName,"小蛋乙");
- app.save();assert.deepEqual(normal(storage),baseline);
+ assert.equal(app.getCreature().nativeProfile.fields["000"],shown);assert.equal(app.getCreature().displayName,"小蛋乙");
+ assert.equal(app.getCreature().nativeProfile.name,"小蛋乙");
+ // Nothing but the partner, its Dex entry and the RNG its hatch drew from differs from the new game.
+ app.save();const saved=normal(storage);
+ assert.equal(saved.creature.speciesId,`species-${String(shown).padStart(3,"0")}`);assert.ok(saved.progression.registeredSpecies.includes(shown));
+ saved.creature=baseline.creature;saved.gameplayRng=baseline.gameplayRng;saved.progression.registeredSpecies=baseline.progression.registeredSpecies;
+ assert.deepEqual(saved,baseline);
 });
 
 test("Raising presentation unsubscribes old session, binds hydrated session, then disposes both subscriptions",async t=>{

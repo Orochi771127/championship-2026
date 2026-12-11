@@ -34,10 +34,12 @@ export function shouldOfferInteractiveTutorial(location){
 }
 
 // Lessons in play order, by checkpoint stage prefix. Presentation grouping only.
+// ONBOARDING_FIRST_TEN_20261211: four lessons -- hatch, feed, train, hunt. The steps of the lessons that left the
+// guided path (a game saved inside one still plays them) count under the lesson they used to follow.
 export const TUTORIAL_GUIDE_LESSONS=Object.freeze([
-  ["raising-intro","raising-hatch"],["raising-hunger","raising-feed"],["raising-clean"],["raising-illness"],
-  ["raising-camera","raising-carry","raising-training"],["raising-recovery"],["raising-injury"],["raising-sleep","raising-gate"],
-  ["gate-","hunt-","raising-after-hunt"],["raising-battle-ready","battle-","raising-after-battle"]
+  ["raising-intro","raising-hatch"],["raising-hunger","raising-feed","raising-clean","raising-illness"],
+  ["raising-camera","raising-carry","raising-training","raising-recovery","raising-injury","raising-sleep"],
+  ["raising-gate","gate-","hunt-","raising-after-hunt","raising-battle-ready","battle-","raising-after-battle"]
 ].map(Object.freeze));
 /** { index, total } of the lesson a stage belongs to, or null outside the lessons. */
 export function tutorialGuideLesson(stage){

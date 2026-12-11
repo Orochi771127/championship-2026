@@ -36,10 +36,10 @@ const offered=()=>({version:1,stage:"invitation",message:0});
 test("interactive checkpoint accepts only implemented semantic boundaries and exact keys",()=>{
   for(const stage of ["invitation","raising-hatch","declined","completed"])
     assert.deepEqual(normalizeInteractiveTutorialCheckpoint({version:1,stage,message:0}),{version:1,stage,message:0});
-  for(const message of [0,1,2])assert.equal(normalizeInteractiveTutorialCheckpoint({version:1,stage:"raising-intro",message}).message,message);
+  for(const message of [0,1])assert.equal(normalizeInteractiveTutorialCheckpoint({version:1,stage:"raising-intro",message}).message,message);
   for(const bad of [null,[],{},true,
     {version:2,stage:"invitation",message:0},{version:1,stage:"battle",message:0},
-    {version:1,stage:"completed",message:1},{version:1,stage:"raising-intro",message:3},
+    {version:1,stage:"completed",message:1},{version:1,stage:"raising-intro",message:2},
     {version:1,stage:"invitation",message:1},{version:1,stage:"invitation",message:-1},
     {version:1,stage:"invitation",message:0.1},{version:1,stage:"invitation",message:NaN},
     {version:1,stage:"invitation",message:Infinity},{version:1,stage:"invitation",message:"0"},
@@ -112,7 +112,7 @@ test("demo wallet, items, rank, badges, care, and RNG never enter the canonical 
   restored.save();assert.deepEqual(progress(saved(storage)),baseline);
 });
 
-test("accept and three explicit acknowledgments persist, reject stale taps, and require the hatch actor predicate",async t=>{
+test("accept and two explicit acknowledgments persist, reject stale taps, and require the hatch actor predicate",async t=>{
   const {app,storage}=await start(t);app.offerInteractiveTutorial();
   assert.equal((await app.chooseInteractiveTutorial(true)).ok,true);
   const old=cp(app);
@@ -122,8 +122,6 @@ test("accept and three explicit acknowledgments persist, reject stale taps, and 
   await app.dispose();
   const restored=fixture(t,storage).app;await restored.continueGame();
   assert.equal(restored.getInteractiveTutorial().textId,1496);
-  assert.equal(restored.acknowledgeInteractiveTutorial(cp(restored)).ok,true);
-  assert.equal(restored.getInteractiveTutorial().textId,1497);
   assert.equal(restored.acknowledgeInteractiveTutorial(cp(restored)).ok,true);
   assert.equal(cp(restored).stage,"raising-hatch");
   assert.equal(restored.getInteractiveTutorial().available,true);

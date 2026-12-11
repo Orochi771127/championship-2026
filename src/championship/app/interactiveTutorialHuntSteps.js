@@ -1,11 +1,15 @@
 // OVL0 tutorial VM; persistent semantic boundaries, never a second simulation.
 const dialog=(texts,next,extra={})=>({texts,next,count:texts.length,...extra});
+// ONBOARDING_FIRST_TEN_20261211 (Owner 「照你的建議」): the guided hunt is look around -> three shown moves ->
+// rope, pull and collect one wild partner -> home, and that catch is kept. The second target (escape, trap food,
+// stun shot) and the ranch steps after the hunt are no longer on that path; they stay below so a game saved
+// inside one still loads and plays on from there.
 export const TUTORIAL_HUNT_STEPS=Object.freeze({
   'gate-intro':dialog([1527],'gate-select',{screen:'GATE_SELECT'}),
   'gate-select':{count:1,screen:'GATE_SELECT',action:'gate',text:1527},
-  'hunt-intro':dialog([1528,1529,1530,1531],'hunt-camera'),
+  'hunt-intro':dialog([1528],'hunt-camera'),
   'hunt-camera':{count:1,tool:'HAND',action:'camera',text:1531,next:'hunt-explain'},
-  'hunt-explain':dialog([1532,1533,1534],'hunt-demo-rope-intro'),
+  'hunt-explain':dialog([1534],'hunt-demo-rope-intro'),
   'hunt-demo-rope-intro':dialog([1535],'hunt-demo-rope'),
   'hunt-demo-rope':{count:1,wait:90,next:'hunt-demo-pull-intro',demo:'rope'},
   'hunt-demo-pull-intro':dialog([1536],'hunt-demo-pull'),
@@ -18,7 +22,7 @@ export const TUTORIAL_HUNT_STEPS=Object.freeze({
   'hunt-first-pull-intro':dialog([1540],'hunt-first-pull'),
   'hunt-first-pull':{count:1,tool:'ROPE',action:'pull',text:1540,next:'hunt-first-hand'},
   'hunt-first-hand':{count:1,tool:'HAND',action:'select',text:1541,next:'hunt-first-collect'},
-  'hunt-first-collect':{count:1,tool:'HAND',action:'collect',text:1541,next:'hunt-second-intro'},
+  'hunt-first-collect':{count:1,tool:'HAND',action:'collect',text:1541,next:'hunt-return-wait'},
   'hunt-second-intro':dialog([1543],'hunt-second-rope',{target:1}),
   'hunt-second-rope':{count:1,tool:'ROPE',action:'select',text:1543,next:'hunt-second-enclose',target:1},
   'hunt-second-enclose':{count:1,tool:'ROPE',action:'enclose',text:1543,next:'hunt-escape-demo',target:1},
@@ -37,7 +41,8 @@ export const TUTORIAL_HUNT_STEPS=Object.freeze({
   'hunt-final-capture':{count:1,tool:'ROPE',action:'capture',text:1549,next:'hunt-final-hand',target:1},
   'hunt-final-hand':{count:1,tool:'HAND',action:'select',text:1549,next:'hunt-final-collect',target:1},
   'hunt-final-collect':{count:1,tool:'HAND',action:'collect',text:1549,next:'hunt-return-wait',target:1},
-  'hunt-return-wait':{count:1,wait:210,next:'raising-after-hunt',target:1},
+  // The session ends here: the app settles what the player keeps and opens the real ranch.
+  'hunt-return-wait':{count:1,wait:90,next:'completed'},
   'raising-after-hunt':dialog([1553,1554],'raising-battle-ready',{screen:'RAISING_HOME',tool:'SYSTEM'}),
   'raising-battle-ready':{count:1,action:'menu',tool:'SYSTEM',menuEntry:'battle',text:1554,screen:'RAISING_HOME'}
 });

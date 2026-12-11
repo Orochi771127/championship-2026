@@ -115,7 +115,7 @@ test('the Hunt Result fusions hand over on the candidates only, and both preview
   const app = source('src/championship/app/championshipStandaloneApp.js');
   assert.match(app, /let candidateCreature = creature;\s*for \(const fusion of stagedFusions\) \{/);
   assert.match(app, /const inherited = fusionInheritOf\(fusion\.baseId, profile, \[fusion\.grade\]\);/);
-  assert.match(app, /status = savePort\.save\(\{ snapshot: candidateSnapshot, creature: candidateCreature, sessionId,/);
+  assert.match(app, /status = savePort\.save\(\{ \.\.\.liveSaveRequest\(revision \+ 1\), snapshot: candidateSnapshot, creature: candidateCreature,/);
   assert.match(app, /raising = candidateRaising; creature = candidateCreature; instanceIdentity = candidateIdentity; revision \+= 1;/);
   assert.match(app, /if\(!profile\|\|!hasKeystone\(talentState\(\),'breeder\.inherit'\)\)return null;/);
   assert.match(source('src/championship/app/partnerListScreen.js'), /preview\.inherit\?\.length \? uiText\("FUSION_INHERIT", \{ n: number\(preview\.inherit\.length\) \}\) : null/);

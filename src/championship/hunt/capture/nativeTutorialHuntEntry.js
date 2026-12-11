@@ -8,11 +8,15 @@ import {restoreChannelRng} from '../../battle/battleRngChannel.js';
 import {createHuntInventory} from '../loadout/huntInventory.js';
 import {createHuntLoadout} from '../loadout/huntLoadoutRuntime.js';
 import {HUNT_EQUIPMENT_ITEMS,HUNT_STARTING_INVENTORY} from '../loadout/huntEquipmentCatalog.js';
+// TUTORIAL_GRADUATION_20261211 (Owner 「照你的建議」): the guided hunt's first target is the partner the player
+// keeps, and the first battle (Journey 1-1) needs a 成長期 on the team. The original demo roped a 幼年期 I
+// (species 13) that was thrown away afterwards; the kept one is the commonest 成長期 of the first hunt map.
+export const TUTORIAL_CATCH_SPECIES=44;
 export function prepareNativeTutorialHuntEntry(rngSnapshot){
  if(source.fields.length!==1||source.fields[0].nativeHuntIndex!==32||source.fields[0].fieldId!=='field_hm00_01')throw Error('TUTORIAL_FIELD32_REQUIRED');
  const rng=restoreChannelRng(rngSnapshot);
  // Original constructor builds both individuals before registering the two actors.
- const individuals=[13,21].map(index=>createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(index),rng,traitOverride:-1}));
+ const individuals=[TUTORIAL_CATCH_SPECIES,21].map(index=>createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(index),rng,traitOverride:-1}));
  const actors=individuals.map((individual,index)=>{const speciesIndex=individual.fields['000'];individual.fields['004']=index;
   return {speciesIndex,individual,positionQ12:(index?[640,600,0]:[400,400,0]).map(n=>n*4096),facing:0,
    ai:{...initializeNativeHuntAi(rng),speedQ12:nativeHuntInitialSpeed(nativeHuntSpeciesByIndex(speciesIndex),individual.fields['018'])}};});

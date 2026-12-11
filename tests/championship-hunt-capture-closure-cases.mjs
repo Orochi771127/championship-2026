@@ -361,3 +361,22 @@ test("product rank zero keeps four residents and two early fusion catches at the
   assert.equal(app.getRanchCapacity().used, 108);
   await app.dispose();
 });
+// FIRST_STEPS_20261211: a confirmed hunt counts its catches for the new player's goal line, in the same save as
+// the catch itself. That save is the whole live game with the hunt's results on top: the slices a hand-written
+// list had left out (tamer supplies, the wave run, the world map) are in it.
+test("result confirmation counts the catch for the goal line and saves every progression slice", async () => {
+  const store = storage(), app = appFor(store); await app.newGame({ trainerName: "Test", eggName: "Egg" }); app.save();
+  const before = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
+  assert.deepEqual(before.firstSteps, { version: 1, index: 0, counts: { catch: 0 } });
+  await enter(app); card(app); app.exitHunt();
+  assert.equal(app.confirmHuntResult(), "RAISING_HOME");
+  const after = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
+  assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1 } });
+  for (const key of Object.keys(before)) assert.ok(key in after, `the hunt's save keeps ${key}`);
+  assert.equal(app.getFirstSteps().id, "FIRST_BATTLE", "a catch does not skip the first battle");
+  // A game without the line (an older save, a harness game) counts nothing and grows no slice.
+  const plainStore = storage(), plain = appFor(plainStore); await plain.newGame(); await enter(plain); card(plain); plain.exitHunt();
+  assert.equal(plain.confirmHuntResult(), "RAISING_HOME");
+  assert.equal("firstSteps" in JSON.parse(plainStore.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression, false);
+  await app.dispose(); await plain.dispose();
+});

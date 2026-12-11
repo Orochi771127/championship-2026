@@ -544,6 +544,16 @@ export const UI_COPY_EN = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} can fuse with {count} same-line partner(s)",
   "RANCH_GLANCE_GO": "Go",
   "RANCH_GLANCE_DISMISS": "Dismiss",
+  // FIRST_STEPS_20261211: the new player's goal line on the ranch.
+  "FIRST_STEPS_LABEL": "First goals",
+  "FIRST_STEPS_TAG": "Goal",
+  "FIRST_STEPS_FIRST_BATTLE": "Clear Journey 1-1",
+  "FIRST_STEPS_CATCH_TWO": "Catch partners",
+  "FIRST_STEPS_GO_LABEL": "Go to this goal",
+  "FIRST_STEPS_MET": "Goal met!",
+  "FIRST_STEPS_WELCOME_DONE": "Both partners are yours. First battle!",
+  "FIRST_STEPS_WELCOME_LEFT": "Follow the goal above, one step at a time.",
+  "FIRST_STEPS_CAUGHT": "{name} joined the ranch!",
 
   "SWIPE TO VIEW": "Swipe to look around", "Waiting Room": "Waiting Room",
   "Moonwell Pool": "Moonwell Pool", "Quiet Hollow": "Quiet Hollow",

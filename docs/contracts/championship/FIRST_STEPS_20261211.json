@@ -1,0 +1,15 @@
+{
+  "id": "FIRST_STEPS_20261211",
+  "classification": "OWNER_APPROVED_ADAPTATION: a new game keeps its new-player goal progress in the save, and the guided first session keeps what the player did instead of putting the untouched new game back (Owner 2026-12-11 「照你的建議」, docs/coordination/OWNER_DIRECTION.md FIRST_STEPS_20261211)",
+  "supersedes": {
+    "contract": "docs/contracts/championship/BATTLE_PERSONALITY_20261201.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "saveField": {
+    "path": "progression.firstSteps = { version: 1, index, counts: { catch } } (optional; only a new game started with a trainer name writes it)",
+    "migration": "none: a save without the field loads unchanged and has every goal behind it; the save key and schemaVersion are unchanged"
+  },
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "0b6bb4e9cf5fe036bf20818306ce73804e73e1c81f8482f287b095fa4351b9de"
+  }
+}

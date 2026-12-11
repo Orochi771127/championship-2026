@@ -1333,6 +1333,10 @@ async function mountRaisingHome() {
     renderCreatureDetail: appendCreatureDetail,
     openRoster: (instanceId = null) => { rosterOpenOn = instanceId; runToolbarMenuEntry({ id: "partner", screen: CHAMPIONSHIP_SCREENS.PARTNER_LIST }); },
     getGlanceAction: () => app.getRanchGlanceAction?.() ?? null,
+    // FIRST_STEPS_20261211: the new player's goal line and the key that goes where the goal is done.
+    getFirstStep: () => app.getFirstSteps?.() ?? null,
+    openFirstStep: (goal) => openFirstStep(goal),
+    takeGoalWelcome: () => takeGoalWelcome(),
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
     nextHintDuration: () => consumeRaisingHintDuration(settings.store),
@@ -2216,6 +2220,22 @@ async function playFromJourney({ chapterId, zone, map }) {
   if (!result || result.outcome === 'refused' || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
   back();
 }
+// FIRST_STEPS_20261211: the goal line's key. The first battle opens the Journey on zone 1 with its challenge key
+// brought on screen (it sits under the map on a phone); a hunting goal opens the gates like the Go menu does.
+function openFirstStep(goal) {
+  if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME || app.hasRaisingPresentation()) return;
+  if (goal?.go === 'JOURNEY') { pendingJourney = Object.freeze({ tab: 'ZONES', zone: 1, coach: 'challenge' }); app.openBattle(); }
+  else if (goal?.go === 'HUNT') expeditionSource?.intents.openGate();
+}
+// What the guided session handed over, kept until the ranch has said it. While the hunt's result card is up
+// the ranch behind it waits, so Ai-chan's line starts when the player can read it.
+let graduationNotice = null, graduationCardUp = false;
+function readGraduation() { const fresh = app.consumeTutorialGraduation?.() ?? null; if (fresh) graduationNotice = fresh; return fresh; }
+function takeGoalWelcome() {
+  readGraduation();
+  if (!graduationNotice || graduationCardUp) return null;
+  const notice = graduationNotice; graduationNotice = null; return notice;
+}
 /** Back to the Journey's main line, on `zone`, from the ranch (a chapter that ended or a chart that closed). */
 function returnToJourney(zone) {
   const prefill = Object.freeze({ tab: 'ZONES', ...(Number.isInteger(zone) ? { zone } : {}) });
@@ -2239,8 +2259,14 @@ async function startZoneStage(zone, stage, overclock = false) {
   }
   closeJourney();
   const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
+  // FIRST_STEPS_20261211: the battle the goal line asked for goes straight home once it is won -- the result's
+  // key says so -- where the line marks the goal and shows the next one. Every other stage returns to its zone.
+  const askedFor = app.getFirstSteps?.()?.id === 'FIRST_BATTLE';
+  const goalWon = () => askedFor && app.getFirstSteps?.()?.id !== 'FIRST_BATTLE';
   return enterDataArena(arenaButton, {
-    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0 }),
+    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0,
+      exitLabel: () => goalWon() ? uiText('返回牧場') : null }),
+    home: goalWon,
     onCampaignResult: (result) => {
       const settled = app.settleCampaignStage(result);
       autosave?.request('campaign-stage');
@@ -3006,10 +3032,16 @@ async function mountCurrentScreen() {
     if (mountedScreen === CHAMPIONSHIP_SCREENS.HUNT_FIELD && view?.isPlayable !== false
       && app.getInteractiveTutorial?.()?.finished !== false
       && (target === CHAMPIONSHIP_SCREENS.HUNT_RESULT || target === CHAMPIONSHIP_SCREENS.RAISING_HOME)) {
-      huntGate?.dispose();
-      huntGate = createHuntGateCurtain({ text: uiText, reducedMotion: prefersReducedMotion(), fx: requestArcadeFx });
-      gateOutcome = target === CHAMPIONSHIP_SCREENS.HUNT_RESULT ? 'CATCH' : 'EMPTY';
-      await huntGate.close();
+      // TUTORIAL_GRADUATION_20261211: the guided hunt ends here too. Its catch came home, so the gate shows it
+      // (not "caught 0"); a session left before the catch has nothing to show and gets no gate, as before.
+      const graduation = target === CHAMPIONSHIP_SCREENS.RAISING_HOME ? readGraduation() : null;
+      if (!graduation || graduation.caught) {
+        huntGate?.dispose();
+        huntGate = createHuntGateCurtain({ text: uiText, reducedMotion: prefersReducedMotion(), fx: requestArcadeFx });
+        gateOutcome = target === CHAMPIONSHIP_SCREENS.HUNT_RESULT ? 'CATCH' : graduation ? { graduation } : 'EMPTY';
+        if (graduation) graduationCardUp = true;
+        await huntGate.close();
+      }
     }
     systemBackgrounds.leave();
     view?.dispose?.();
@@ -3196,9 +3228,15 @@ let huntGate = null, gateOutcome = null;
 function settleHuntGate(gate, outcome) {
   void (async () => {
     if (outcome === 'EMPTY') await gate.showEmptyResult({ find: app.getLastHuntScavenge?.() ?? null });
+    else if (outcome?.graduation) {
+      const index = juicySpeciesIndex(outcome.graduation.caughtSpeciesId);
+      await gate.showResult({ kicker: uiText('狩獵結算'), count: 1, countLabel: uiText('捕獲 {count} 隻', { count: 1 }),
+        notes: [index === null ? null : uiText('FIRST_STEPS_CAUGHT', { name: speciesName(index) })], button: uiText('返回牧場') });
+    }
     await gate.open();
     if (huntGate === gate) huntGate = null;
-  })().catch(() => { gate.dispose(); if (huntGate === gate) huntGate = null; });
+    if (outcome?.graduation) graduationCardUp = false;
+  })().catch(() => { gate.dispose(); if (huntGate === gate) huntGate = null; graduationCardUp = false; });
 }
 
 // An explicit acceptance-testing grant, off unless the address asks for it.
@@ -4674,7 +4712,7 @@ async function enterWorldMap() {
   }
 }
 
-async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null } = {}) {
+async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
   dataArenaButton.disabled = true;
@@ -4692,8 +4730,9 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     autosave?.request('data-arena');
     syncMusic();
     dataArenaButton.focus({ preventScroll: true });
-    // A Journey zone stage returns to its zone.
-    if (reopen) queueMicrotask(() => void openJourney(reopen));
+    // A Journey zone stage returns to its zone -- or, when it was the new player's first goal, to the ranch.
+    if (home?.() && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) app.leaveScreen();
+    else if (reopen) queueMicrotask(() => void openJourney(reopen));
   };
   let storage = null;
   try { storage = window.localStorage; } catch { storage = null; }

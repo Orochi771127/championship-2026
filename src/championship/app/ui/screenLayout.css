@@ -1631,6 +1631,9 @@
   overflow: visible;
 }
 :root body .cm-vs2-root[data-screen][data-gate-layout="HOLO_NAV_R1"][data-gate-presentation$="FALLBACK"] .cm-vs2-gate3d[hidden] + .cm-vs2-gate-fallback { grid-row: 1 / -1; }
+/* The card grids give the visor a row of its own, so with the globe gone the cards start under it, not behind it
+   (the guided hunt's one gate card had its picture covered on a phone). */
+:root body .cm-vs2-root[data-screen][data-gate-layout="HOLO_NAV_R1"]:is([data-gate-presentation="ACCESSIBILITY_FALLBACK"], [data-gate-presentation="LOW_CAPABILITY_FALLBACK"]) .cm-vs2-gate3d[hidden] + .cm-vs2-gate-fallback { grid-row: 3 / -1; }
 
 /* Short landscape phones: globe left with its visor, cartridges on the right. */
 @media (max-height: 500px) and (orientation: landscape) {

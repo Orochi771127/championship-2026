@@ -3439,7 +3439,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === "RELAY" && lastReplay?.totalSteps > 0) {
       actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { syncPanel?.dispose(); startReplay(lastReplay); }, signal));
     }
-    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", t("result.exit"), () => close(), signal));
+    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
     // A short beat so the crowd reaction and the last hit read before the panel.
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);

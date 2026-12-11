@@ -111,8 +111,11 @@ test('every tutorial stage maps to a lesson, in play order, for the STEP counter
   for(const stage of stages)assert.ok(tutorialGuideLesson(stage),stage);
   const raising=Object.keys(TUTORIAL_RAISING_STEPS).map(stage=>tutorialGuideLesson(stage).index);
   assert.deepEqual(raising,[...raising].sort((a,b)=>a-b));assert.equal(raising[0],0);
-  assert.equal(tutorialGuideLesson('gate-intro').index,8);assert.equal(tutorialGuideLesson('battle-start').index,9);
-  assert.equal(tutorialGuideLesson('raising-after-battle').index,9);assert.equal(tutorialGuideLesson('invitation'),null);
+  // ONBOARDING_FIRST_TEN_20261211: four lessons (hatch, feed, train, hunt); the retired steps count under the lesson they followed.
+  assert.equal(TUTORIAL_GUIDE_LESSONS.length,4);
+  assert.equal(tutorialGuideLesson('raising-feed-place').index,1);assert.equal(tutorialGuideLesson('raising-training-drop').index,2);
+  assert.equal(tutorialGuideLesson('gate-intro').index,3);assert.equal(tutorialGuideLesson('hunt-first-collect').index,3);assert.equal(tutorialGuideLesson('battle-start').index,3);
+  assert.equal(tutorialGuideLesson('raising-after-battle').index,3);assert.equal(tutorialGuideLesson('invitation'),null);
 });
 
 test('each starter egg carries its element tag on local and public selections',()=>{

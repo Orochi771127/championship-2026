@@ -361,6 +361,7 @@ export function createChampionshipPersistentSavePort({
         ...(request.tamerSupplies!=null?{tamerSupplies:request.tamerSupplies}:{}),
         ...(request.waveRun!=null?{waveRun:request.waveRun}:{}),
         ...(request.worldSurvival!=null?{worldSurvival:request.worldSurvival}:{}),
+        ...(request.firstSteps!=null?{firstSteps:request.firstSteps}:{}),
         ...(request.nativeTitles!==undefined?{nativeTitles:request.nativeTitles}:{}),
         ...(request.championshipRun!==undefined?{championshipRun:request.championshipRun}:{}),
         ...(request.nativeMessages!==undefined?{nativeMessages:request.nativeMessages}:{}),

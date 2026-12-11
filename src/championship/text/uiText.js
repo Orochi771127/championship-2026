@@ -518,6 +518,16 @@ export const UI_COPY = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} 有 {count} 位同系拍檔可融合升星",
   "RANCH_GLANCE_GO": "前往",
   "RANCH_GLANCE_DISMISS": "稍後再看",
+  // FIRST_STEPS_20261211: the new player's goal line on the ranch.
+  "FIRST_STEPS_LABEL": "新手目標",
+  "FIRST_STEPS_TAG": "目標",
+  "FIRST_STEPS_FIRST_BATTLE": "征途 1-1 過關",
+  "FIRST_STEPS_CATCH_TWO": "抓到夥伴",
+  "FIRST_STEPS_GO_LABEL": "前往這個目標",
+  "FIRST_STEPS_MET": "目標達成！",
+  "FIRST_STEPS_WELCOME_DONE": "夥伴到齊，先打第一場！",
+  "FIRST_STEPS_WELCOME_LEFT": "照上面的目標，一步一步來。",
+  "FIRST_STEPS_CAUGHT": "{name} 加入牧場！",
 
   "SWIPE TO VIEW": "滑動查看場地", "Waiting Room": "待機區",
   "Moonwell Pool": "月井池", "Quiet Hollow": "靜謐谷地",

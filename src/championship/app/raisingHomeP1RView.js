@@ -17,6 +17,7 @@ import { buildEvolve } from '../presentation/ceremony/ceremonyScenes.js';
 import { taxonomyGlyph, TAXONOMY_COLORS } from '../presentation/taxonomyBadgeArt.js';
 import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 import { partnerCardIcon } from './ui/partnerCardIcon.js';
+import { createFirstStepsLine } from './ui/firstStepsLine.js';
 import { starEmblem, starLevelGauge } from '../presentation/starEmblemArt.js';
 import { tamerEmblem } from '../presentation/tamerEmblemArt.js';
 import { taxonomyText } from '../text/taxonomyText.js';
@@ -103,7 +104,7 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, getFirstStep=null, openFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
   evolutionCinematic=null, actionPortraits=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
@@ -354,7 +355,11 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     writeHidden(glance, true);
   });
 
+  // FIRST_STEPS_20261211: the new player's goal line, under the status bar (ui/firstStepsLine.js).
+  const goalLine = typeof getFirstStep === "function"
+    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal), takeWelcome: takeGoalWelcome }) : null;
   shell.append(fieldFrame, hint, glance, companion, notice);
+  if (goalLine) shell.append(goalLine.element);
   root.append(shell, detail);
   const discoveryJournal=mountRanchDiscoveryJournal(root,presentation);
   // Story theater entry (Owner 2026-10-28): the rift-watch badge under the journal.
@@ -752,10 +757,10 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     presentation.intents.setEvolutionPlayback?.(1);
   }
   function paintGlance(frame) {
-    if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
-    const lifecycle = frame.lifecycle;
-    const blocked = Boolean(
-      selectedResident(frame) || !hint.hidden
+    const lifecycle = frame?.lifecycle;
+    // The ranch is showing something that owns the player's eye: neither the glance pill nor the goal line talks over it.
+    const busy = disposed || !frame || Boolean(
+      selectedResident(frame)
       || fieldHost.getAttribute("aria-busy") === "true"
       || field.isPlayable === false
       || (frame.tutorial && !frame.tutorial.finished)
@@ -763,6 +768,9 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.day || lifecycle?.evolution || lifecycle?.confirmation
       || lifecycle?.mailbox?.activeId
     );
+    goalLine?.paint(busy);
+    if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
+    const blocked = busy || !hint.hidden;
     if (blocked) { writeHidden(glance, true); return; }
     // RANCH_CROWD_20261206: the hint reads every partner (fusion fodder, levels); twice a second is enough for a
     // hint, and the ranch publishes every frame.
@@ -1051,6 +1059,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       actionPortraits?.clear?.(portraitSlot);
       discoveryJournal.dispose();
       storyBadge.dispose();
+      goalLine?.dispose();
       hintTimer.dispose();
       fieldHost.removeEventListener?.('pointerdown', dismissHintOnTouch);
       hintSizeObserver?.disconnect();

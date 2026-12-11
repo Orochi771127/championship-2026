@@ -102,6 +102,11 @@
 /* Key faces name .cm-arcade-key too: the theme's default face (:root[data-theme] :where(*)) weighs a class plus one. */
 .cm-journey__go.cm-arcade-key { justify-self: stretch; min-height: 52px; border-radius: 999px; font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh); --key-ink: var(--ax-ink); }
 .cm-journey__go:disabled { opacity: 0.55; }
+/* FIRST_STEPS_20261211: the key the ranch's goal line sent the player here to press. */
+.cm-journey__go[data-coach="true"] { animation: cm-journey-coach 1.1s var(--ease-loop) infinite; }
+@keyframes cm-journey-coach { 0%, 100% { outline: 3px solid color-mix(in srgb, var(--ax-yellow) 0%, transparent); outline-offset: 2px; } 50% { outline: 3px solid var(--ax-yellow); outline-offset: 7px; } }
+:root[data-motion="reduced"] .cm-journey__go[data-coach="true"] { animation: none; outline: 3px solid var(--ax-yellow); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-journey__go[data-coach="true"] { animation: none; outline: 3px solid var(--ax-yellow); outline-offset: 4px; } }
 
 /* Feed */
 .cm-journey__feed { display: grid; gap: 6px; }

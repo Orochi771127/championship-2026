@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: FIRST_STEPS_20261211 -->
+## 2026-12-11 — First ten minutes: the player's own egg, kept results, a goal line
+
+Owner, on the plan 「新手引導重整規劃」 and its three decisions (own egg and no rollback; modes unlock through eight new-player goals; the first battle is Journey 1-1): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 1 of 4:
+
+- **The guided first session uses the player's own egg and keeps what was done.** The species-0 demo egg and its species-17 partner are gone: the hatch is the real draw from the new game's own RNG, under the name the player gave. Leaving the session, finished or early, writes in the hatch, the meal, the training and the guided hunt's catch (species 44) for the steps the player reached. It is settled once from the new game itself, so a reload or a retried save gives the same partners and nothing is paid twice (`src/championship/app/tutorialGraduation.js`).
+- **Order:** hatch → feed once → carry to the training cage once → hunt (rope, pull, collect by hand) → back on the ranch; the guide speaks 18 lines on this path (64 before). The clean, treat, rest, wound-medicine, trap-food and stun-shot lessons leave the first session and return as just-in-time hints in batch 4. A save that was already part-way through the old session keeps its stages.
+- **A goal line on the ranch for a new game** (`progression.firstSteps`, `docs/contracts/championship/FIRST_STEPS_20261211.json`): first 「征途 1-1 過關」, whose key opens the Journey at zone 1 and whose result key returns to the ranch, then 「抓到夥伴 0/2」. A save without the field has every goal behind it and shows no line. With fewer than three partners the Journey lends practice partners, as the arena already did.
+- Batches 2–4 of the same plan (the eight goals and the modes they unlock, three picture cards on first entry to seven modes, the just-in-time hints) are approved but not built by this record.
+
+Code: `src/championship/app/tutorialGraduation.js`, `championshipStandaloneApp.js`, `championshipStandaloneSave.js`, `main.js`, `ui/firstStepsLine.js`, `src/championship/contracts/productFirstSteps.js`; tests `tests/championship-tutorial-graduation-cases.mjs`, `tests/championship-first-steps-cases.mjs`, `tests/championship-first-session-browser.cjs` (touch, new game to the goal line).
+
 <!-- record-id: BATTLE_PERSONALITY_20261201 -->
 ## 2026-12-01 — Personality in the ordinary auto battle
 
