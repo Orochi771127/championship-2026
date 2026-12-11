@@ -2766,7 +2766,7 @@ export function createChampionshipStandaloneApp({
       // Up to twelve hours of growth while the game was closed, then the clock shows the device's time.
       realtimeAge.clear(); realtimeWake.clear(); realtimeSyncAt = -Infinity;
       realtimeLastMs = Date.parse(saved.updatedAt);
-      // The food on the ranch spoiled while the game was closed: caught up on the first ranch frame.
+      // The food on the ranch spoiled while the game was closed: caught up below, once the foods are restored.
       raisingFoodClockMs = Number.isFinite(realtimeLastMs) ? realtimeLastMs : null;
       applyOfflineGrowth(offlineGrowthSeconds(realtimeLastMs, realNowMs()));
       if (!(realtimeLastMs <= realNowMs())) realtimeLastMs = realNowMs();
@@ -2794,6 +2794,9 @@ export function createChampionshipStandaloneApp({
     trainingTendencies=normalizePartnerTendencies(saved.progression.trainingTendencies);
 
     initializeNativeRaisingHome({tutorialBoundary});
+    // FOOD_SPOILS_REALTIME_20261211: like offline growth, at load, so a save written before the first ranch frame
+    // already holds the spoiled food.
+    if (realtime) catchUpRaisingFood(realNowMs());
     selectedDatabaseSpeciesIndex = null;
     resetExpedition();
   }

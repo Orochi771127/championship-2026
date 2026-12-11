@@ -400,7 +400,7 @@ test('FOOD_SPOILS_REALTIME_20261211 (Owner 2026-12-11 「A」): food left out sp
 
 test('FOOD_SPOILS_REALTIME_20261211: food on the ranch keeps spoiling while the game is closed', async () => {
   const clock = {ms: at(13)};
-  const {make} = harness(clock);
+  const {data, make} = harness(clock);
   const first = make('REALTIME_V1');
   await first.newGame();
   clock.ms += 16; first.advanceNaturalClock({frames: 1});
@@ -424,6 +424,9 @@ test('FOOD_SPOILS_REALTIME_20261211: food on the ranch keeps spoiling while the 
   const third = make('REALTIME_V1');
   assert.ok(await third.continueGame());
   try {
+    assert.equal(third.getRaisingFoodFrame()[0].freshness, 0, 'caught up at load, before any ranch frame');
+    assert.equal(third.save().phase, 'SAVED');
+    assert.equal(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.nativeHome.foods[0].freshness, 0, 'a save right after loading keeps it');
     clock.ms += 16; third.advanceNaturalClock({frames: 1});
     assert.equal(third.getRaisingFoodFrame()[0].freshness, 0);
   } finally { await third.dispose(); }
