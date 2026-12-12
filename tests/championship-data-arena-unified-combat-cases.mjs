@@ -2063,3 +2063,50 @@ test("an equipped passive stays with the individual through tier-two burst", () 
       e.side === "player" && e.abilityId === "SPEED_BOOST").length, owner === original ? 1 : 0);
   }
 });
+
+test("a cast cut short takes its drawn windup, telegraph and sparks with it (Owner 2026-12-12)", async () => {
+  // 「施放到一半結果衝刺然後結果招式還在放」: a dash cancelled the cast but its windup kept playing where the body stood.
+  const { loadMoveVfxPieceSprites } = await import("../src/championship/presentation/vfx/moveVfxSetPieces.js");
+  await loadMoveVfxPieceSprites();
+  class Node {
+    constructor() { this.children = []; this.anchor = { set() {} }; this.scale = { set() {} }; this.position = { set() {} }; }
+    addChild(c) { c.parent = this; this.children.push(c); return c; }
+    removeChild(c) { this.children = this.children.filter((x) => x !== c); }
+    destroy() { this.destroyed = true; }
+  }
+  const MockPIXI = {
+    Container: Node,
+    Sprite: class extends Node { constructor(t) { super(); this.texture = t; } },
+    Rectangle: class { constructor(x, y, w, h) { this.x = x; this.y = y; this.w = w; this.h = h; } },
+    Texture: class { static from() { return { width: 48, height: 48, source: { scaleMode: "nearest" }, destroy() {} }; } destroy() {} }
+  };
+  const origDoc = globalThis.document;
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} }) }) };
+  try {
+    const count = (fx) => { const d = fx.getDiagnostics(); return d.particles + d.heroes; };
+    const only = createDataArenaPixelFxV2({ PIXI: MockPIXI, ground: new Node(), front: new Node(), quality: "high" });
+    only.cast({ x: 300, y: 300, moveId: "quakeSlam", windup: 0.6, tag: "rival:2" });
+    const kept = count(only);
+    assert.ok(kept > 0, "a windup draws");
+    const fx = createDataArenaPixelFxV2({ PIXI: MockPIXI, ground: new Node(), front: new Node(), quality: "high" });
+    fx.cast({ x: 100, y: 300, moveId: "quakeSlam", windup: 0.6, tag: "player:7" });
+    fx.telegraph({ x: 100, y: 300, moveId: "quakeSlam", tag: "player:7" });
+    fx.cast({ x: 300, y: 300, moveId: "quakeSlam", windup: 0.6, tag: "rival:2" });
+    assert.ok(fx.cancel("player:7") > 0, "the cut cast's pieces go");
+    assert.equal(count(fx), kept, "the other fighter's windup plays on untouched");
+    assert.equal(fx.cancel("player:7"), 0, "nothing is left to cancel");
+    assert.equal(fx.cancel(null), 0, "an untagged cancel touches nothing");
+    // A scripted windup (Flamethrower's ember) goes too.
+    fx.cast({ x: 100, y: 300, moveId: "pb-100", windup: 0.5, angle: 0, tag: "player:8", follow: () => ({ x: 100, y: 300 }) });
+    fx.update(16);
+    const before = fx.getDiagnostics().heroes;
+    fx.cancel("player:8");
+    assert.ok(fx.getDiagnostics().heroes < before || before === 0, "the scripted windup leaves with its cast");
+    fx.dispose();
+  } finally {
+    globalThis.document = origDoc;
+  }
+  const scene = readFileSync(new URL("../src/championship/presentation/dataArena/dataArenaPixiScene.js", import.meta.url), "utf8");
+  assert.match(scene, /elementFx\?\.cancel\?\.\(castTagOf\(event\)\);/, "the scene cancels a cut cast's drawing");
+  assert.equal((scene.match(/\btag ?: ?castTag\b/g) ?? []).length, (scene.match(/elementFx\.cast\(\{/g) ?? []).length, "every windup the scene starts carries its cast");
+});

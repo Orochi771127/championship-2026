@@ -1125,6 +1125,24 @@ test("a burn or poison drains a rival without re-arming its hit flash every fram
   }
 });
 
+test("a dash takes the caster out of a held beam: the beam ends there and lands nothing more (Owner 2026-12-12)", () => {
+  // 「施放到一半結果衝刺然後結果招式還在放」: the beam used to keep firing for its whole length behind the dashing body.
+  const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 144);
+  const cast = playerCasts(ctx, "pb-100");
+  const events = []; let beamAt = null, dashed = null;
+  for (let f = 0; f < 120; f++) {
+    let input = cast(f);
+    if (beamAt != null && dashed == null && f >= beamAt + 6) { input = { dash: true, moveY: 1 }; dashed = f; }
+    ctx.sim.step(input);
+    for (const e of ctx.sim.drainEvents()) { events.push({ f, ...e }); if (e.type === "BEAM_START" && beamAt == null) beamAt = f; }
+  }
+  assert.ok(beamAt != null && dashed != null, "the beam starts and the player dashes during it");
+  assert.ok(events.some(e => e.type === "DASH" && e.f === dashed), "the dash happens");
+  const end = events.find(e => e.type === "BEAM_END");
+  assert.deepEqual([end.reason, end.f], ["DASH", dashed], "the beam ends with the dash");
+  assert.equal(events.filter(e => e.type === "RIVAL_HIT" && e.cause === "BEAM" && e.f > dashed).length, 0, "no beam tick after the dash");
+});
+
 test("a burn topped up while it burns is not announced again (Owner 2026-12-12)", () => {
   // Fire zones re-apply their burn on every tick; the 「燒傷！」 label used to pop up again each time.
   const sim = fs.readFileSync("src/championship/modes/dataArena/dataArenaSimulation.js", "utf8");

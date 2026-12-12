@@ -2357,10 +2357,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     return bounds;
   }
+  /** Which cast a drawn windup belongs to: the caster and its action. */
+  const castTagOf = (event) => event?.casterId != null && event?.actionId != null ? `${event.casterId}:${event.actionId}` : null;
   function handleEvents(events) {
     for (const event of events) {
       if (landscapeRelay && event.framing) areaActions.set(event.actionId, { event });
-      if (event.type === "CAST_INTERRUPTED") areaActions.delete(event.actionId);
+      if (event.type === "CAST_INTERRUPTED") {
+        areaActions.delete(event.actionId);
+        // Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」: a cast cut short (a dash, a guard, a stun) stops drawing at
+        // once; its windup, telegraph and screen dim do not play on where the body stood.
+        elementFx?.cancel?.(castTagOf(event));
+        if (sceneDimUntil > elapsed) sceneDimUntil = elapsed;
+      }
       if (!purePixelFx && (event.type === 'CAST' || event.type === 'ULT_CAST')) atlas.request(event.moveId);
         if (event.type === 'ROUND_INTRO') {atlas.clear(); activeGuard = null; atlasLunges.clear(); actionEvents.clear(); hitTimes.clear(); comboBeats.clear();playerView.resetAction();mateView.resetAction();bossView?.resetAction();for(const view of rivalViews.values())view.resetAction();}
       else if (['PLAYER_DOWN', 'PLAYER_RESPAWN'].includes(event.type)) actionEvents.delete(state.player.id);
@@ -2416,27 +2424,28 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.055);
         }
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (!event.performance || pbMoveBody(event.moveId)?.weatherFinisher) && pbMoveBody(event.moveId)?.dim) sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim;
+        const castTag = event.type === 'CAST' || event.type === 'ULT_CAST' ? castTagOf(event) : null;
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (ghostMove || pbMoveBody(event.moveId))) {
           const b = casterBody(event), cue = pbMoveBody(event.moveId);
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
-          elementFx.cast({ x: event.x, y: event.y - 30, speciesId: casterSpecies(event), moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
+          elementFx.cast({ tag: castTag, x: event.x, y: event.y - 30, speciesId: casterSpecies(event), moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
             follow: () => { if (!b || b.hp <= 0) return null; const cv = casterView(b.id); return { ...(cv && (cue?.axialTurnHz || cue?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : b.x, y: cv ? cv.visualY() : (b.y - 30), footY: b.y, gold: b.cast?.move?.gold, actionId: event.actionId, casterId: b.id }; }, foe: bodyCenter(castFoe) });
         } else if (event.type === 'ULT_CAST' && event.performance && elementFx.forgeWindup?.(event.moveId)) {
           const caster = casterBody(event);
           const enemy = caster === state.player ? (state.rivals ?? []).find(r => r.active && r.hp > 0) : state.player;
-          elementFx.cast({x:event.x, y:event.y-26, moveId:event.moveId, angle:event.angle ?? 0,
+          elementFx.cast({tag:castTag, x:event.x, y:event.y-26, moveId:event.moveId, angle:event.angle ?? 0,
             windup:event.windup, follow:bodyCenter(caster), foe:bodyCenter(enemy)});
         } else if (event.type === 'ULT_CAST' && event.moveId === 'pb-276' && event.performance && purePixelFx) {
           const at=releaseAt(event);
-          elementFx.cast({...at,moveId:event.moveId,angle:event.angle??0,windup:event.windup});
+          elementFx.cast({...at,tag:castTag,moveId:event.moveId,angle:event.angle??0,windup:event.windup});
         } else if (event.type === 'ULT_CAST' && event.moveId === 'pb-065' && event.performance && purePixelFx) {
-          elementFx.cast({...releaseAt(event),moveId:event.moveId,angle:event.angle??0,windup:event.windup});
+          elementFx.cast({...releaseAt(event),tag:castTag,moveId:event.moveId,angle:event.angle??0,windup:event.windup});
         } else if ((event.type === 'CAST' || event.type === 'ULT_CAST') && elementFx.poisonReady?.(event.moveId)) {
           const b=casterBody(event);
-          elementFx.cast({...releaseAt(event),moveId:event.moveId,angle:event.angle??0,windup:event.windup,follow:bodyCenter(b,true)});
+          elementFx.cast({...releaseAt(event),tag:castTag,moveId:event.moveId,angle:event.angle??0,windup:event.windup,follow:bodyCenter(b,true)});
         } else if (event.type === 'CAST' && event.moveType !== 'LUNGE') {
           const at = releaseAt(event);
-          elementFx.cast({x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup,
+          elementFx.cast({tag: castTag, x: at.x, y: at.y, moveId: event.moveId, speciesId: casterSpecies(event), windup: event.windup,
             angle: event.angle, follow: event.moveId === 'pb-004' ? () => releaseAt(event) : undefined});
         }
         else if (!ghostMove && ((event.type === 'ULT_CAST' && !event.performance) ||
@@ -3291,7 +3300,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y, relayLook(event.moveId, event.team)); break;
         case "CAST_TELEGRAPH":
           if (purePixelFx && !(event.team === "player" && pbMoveBody(event.moveId))) {
-            elementFx.telegraph?.({ x: event.x, y: event.y, angle: event.angle ?? 0, shape: event.shape, radius: event.radius, range: event.range, team: event.team, moveId: event.moveId });
+            elementFx.telegraph?.({ tag: castTagOf(event), x: event.x, y: event.y, angle: event.angle ?? 0, shape: event.shape, radius: event.radius, range: event.range, team: event.team, moveId: event.moveId });
           }
           break;
         // 3v3 trial move chains: a link lands with a short freeze and a ring at the caster; a launch rings the feet;
