@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cyber-partner.marketing-report.v1",
+  "title": "Cyber Partner marketing-agent report v1 (PLANNING_DRAFT)",
+  "description": "Output contract for AI marketing agents reading player-behaviour data. Every number must cite a source; missing data is reported as NOT_COLLECTED or UNKNOWN, never filled in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "period", "generatedAt", "sources", "filters", "metrics", "campaigns", "dataQuality", "recommendations"],
+  "properties": {
+    "schema": { "const": "cyber-partner.marketing-report.v1" },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "timezone"],
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" },
+        "timezone": { "const": "Asia/Taipei" }
+      }
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "retrievedAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$" },
+          "kind": { "enum": ["GA4_REPORT", "GA4_EXPLORATION", "GA4_DATA_API", "BIGQUERY_EXPORT", "AD_PLATFORM_EXPORT", "MANUAL_OWNER_INPUT"] },
+          "retrievedAt": { "type": ["string", "null"], "format": "date-time" },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traffic_class", "builds"],
+      "properties": {
+        "traffic_class": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["public_player", "friends_playtest"] }
+        },
+        "builds": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{7,12}$" } }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "campaigns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["utmSource", "utmMedium", "utmCampaign", "spend", "spendSource", "newPlayers", "qualifiedPlayers", "cac", "qualifiedCac", "platformReportedConversions"],
+        "properties": {
+          "utmSource": { "type": "string", "maxLength": 100 },
+          "utmMedium": { "type": "string", "maxLength": 100 },
+          "utmCampaign": { "type": "string", "maxLength": 100 },
+          "spend": { "type": ["number", "null"], "minimum": 0 },
+          "spendCurrency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "spendSource": { "type": "string" },
+          "newPlayers": { "$ref": "#/$defs/metric" },
+          "qualifiedPlayers": { "$ref": "#/$defs/metric" },
+          "cac": { "$ref": "#/$defs/metric" },
+          "qualifiedCac": { "$ref": "#/$defs/metric" },
+          "platformReportedConversions": {
+            "type": ["integer", "null"],
+            "description": "As reported by the ad platform. Never merged with GA4 counts."
+          }
+        }
+      }
+    },
+    "dataQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consentRate", "knownLimitations"],
+      "properties": {
+        "consentRate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "knownLimitations": {
+          "type": "array",
+          "items": { "enum": ["CONSENT_OPT_IN_ONLY", "SAFARI_7_DAY_COOKIE_CAP", "LOCAL_SAVE_ONLY", "AD_BLOCKERS", "PLATFORM_ATTRIBUTION_DIFFERS", "FRIENDS_ECONOMY"] }
+        },
+        "notes": { "type": "array", "items": { "type": "string", "maxLength": 300 } }
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "description": "Optional, always separate from measured metrics.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "value", "formula", "assumptions"],
+        "properties": {
+          "id": { "type": "string" },
+          "value": { "type": "number" },
+          "formula": { "type": "string" },
+          "assumptions": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "basedOnMetricIds", "expectedImpact", "confidence"],
+        "properties": {
+          "action": { "type": "string", "maxLength": 300 },
+          "basedOnMetricIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "expectedImpact": { "type": "string", "maxLength": 300 },
+          "confidence": { "enum": ["high", "medium", "low"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "value", "status", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]{1,48}$" },
+        "value": { "type": ["number", "null"] },
+        "numerator": { "type": ["number", "null"] },
+        "denominator": { "type": ["number", "null"] },
+        "status": { "enum": ["OK", "INSUFFICIENT_SAMPLE", "NOT_COLLECTED", "UNKNOWN", "ESTIMATE"] },
+        "source": { "type": ["string", "null"] },
+        "segment": { "type": ["object", "null"], "additionalProperties": { "type": "string", "maxLength": 100 } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "OK" } } },
+          "then": { "properties": { "value": { "type": "number" }, "source": { "type": "string" } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["NOT_COLLECTED", "UNKNOWN"] } } },
+          "then": { "properties": { "value": { "const": null } } }
+        }
+      ]
+    }
+  }
+}
