@@ -1151,6 +1151,9 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
   const ctx = fight(); stage(ctx, 200);
   ctx.st.reviewPuppetRivals = true;
   const moveId = ctx.P.kit.moves[0];
+  // running at full speed into the cast: the body stops on the spot, no slide into the windup
+  for (let k = 0; k < 20; k++) ctx.sim.step({ moveX: 1, moveY: 0.5 });
+  assert.ok(Math.hypot(ctx.P.vx, ctx.P.vy) > 50, "running before the cast");
   assert.ok(ctx.sim.internals.beginCast(ctx.P, moveId, ctx.R.x, ctx.R.y));
   const x0 = ctx.P.x, y0 = ctx.P.y, locked = [];
   let f = 0, released = null, freed = null, dashed = null;
@@ -1172,6 +1175,15 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
   assert.ok(dashed != null && freed != null && dashed >= freed - 1 && dashed <= freed + 1, `the late dash fires as the move ends (freed ${freed}, dashed ${dashed})`);
   for (let k = 0; k < 20; k++) ctx.sim.step({ moveX: 1, moveY: 0.5 });
   assert.ok(Math.hypot(ctx.P.x - x0, ctx.P.y - y0) > 20, "and the fighter moves again afterwards");
+
+  // A buffered dash is stamped with the match clock: one pressed long ago (time spent in another state) never fires.
+  ctx.sim.drainEvents();
+  ctx.P.dashCharges = 2; ctx.P.dashRecharge = 0;
+  for (let k = 0; k < 30 && ctx.P.state !== "NORMAL"; k++) ctx.sim.step({});
+  ctx.P.dashBuffer = { at: ctx.st.time - 1, moveX: 0, moveY: 1 };
+  for (let k = 0; k < 5; k++) ctx.sim.step({});
+  assert.ok(!ctx.sim.drainEvents().some(e => e.type === "DASH"), "a stale buffered dash does not fire");
+  assert.equal(ctx.P.dashBuffer, null);
 });
 
 test("a burn topped up while it burns is not announced again (Owner 2026-12-12)", () => {

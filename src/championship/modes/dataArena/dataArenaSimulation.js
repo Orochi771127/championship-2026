@@ -1209,7 +1209,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const tx = input.moveX * speed, ty = input.moveY * speed;
         const k = Math.min(1, DT * 14);
         player.vx += (tx - player.vx) * k; player.vy += (ty - player.vy) * k;
-        if (player.hitstun > 0) player.vx = player.vy = 0; // staggered: no walking drift; knockback is separate
+        if (player.hitstun > 0 || moveLocked(player)) player.vx = player.vy = 0; // staggered or playing a move: no walking drift; knockback is separate
         moveBody(player, player.vx * DT, player.vy * DT, movementKind(player));
         if (input.ride) { if (tryMount()) break; }
         if (input.guard) tryStartGuard(player);
@@ -1228,10 +1228,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
         // A dash pressed while a move is still playing waits for it: pressed in the move's last moments it fires as the
         // move ends (the same grace a skill tap gets), earlier presses are dropped.
+        // The buffer is stamped with the match clock, so time spent outside this branch ages it too.
         const locked = moveLocked(player);
-        if (input.dash && locked) player.dashBuffer = { ttl: DATA_ARENA_ENERGY.inputBuffer, moveX: input.moveX, moveY: input.moveY };
+        if (input.dash && locked) player.dashBuffer = { at: state.time, moveX: input.moveX, moveY: input.moveY };
+        if (player.dashBuffer && state.time - player.dashBuffer.at > DATA_ARENA_ENERGY.inputBuffer) player.dashBuffer = null;
         const buffered = !locked ? player.dashBuffer : null;
-        if (player.dashBuffer && (player.dashBuffer.ttl -= DT) <= 0) player.dashBuffer = null;
         if ((input.dash || buffered) && !locked && player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0) {
           player.dashBuffer = null;
           interruptAction(player, "DASH");
@@ -5582,7 +5583,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules && stepHomeRun(rival)) return;
     if (pbRules && rival.air) { rival.vx = rival.vy = 0; rival.dodge = null; rival.dashTimer = 0; return; }
     // Trial chain: inside a link window the rival takes the next move on the route at once (no attack wait).
-    if (pbRules && rival.chain && (!map.basaltPilot || hasSight(rival.x, rival.y, player.x, player.y))) {
+    // Not while still sliding out of a dodge: a move begun mid-dash would travel with the dash (play-to-end rule).
+    if (pbRules && rival.chain && (rival.dashTimer ?? 0) <= 0 && (!map.basaltPilot || hasSight(rival.x, rival.y, player.x, player.y))) {
       const link = chainLinkChoice(rival);
       if (link && beginCast(rival, link.id, player.x, player.y)) return;
     }
@@ -5705,7 +5707,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       * (pbRules ? rivalMirror.speed : 1);
     const k = Math.min(1, DT * 7);
     rival.vx += (ax * speed - rival.vx) * k; rival.vy += (ay * speed - rival.vy) * k;
-    if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
+    if (rival.hitstun > 0 || moveLocked(rival)) rival.vx = rival.vy = 0; // staggered or playing a move: no walking drift; knockback is separate
     moveBody(rival, rival.vx * DT, rival.vy * DT, movementKind(rival));
     stepKnock(rival);
     if (!rival.canSwim && grid.surfaceAt(rival.x, rival.y) === "WATER") {
@@ -6366,7 +6368,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
     for (const key of relayFields) player[key] = entry[key];
     Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
-      state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, followThrough: 0, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
+      state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, followThrough: 0, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       encoreLock: null, lastEncoreMove: null,
       tauntTurns: 0, tauntFlashUntil: 0, silencedUntil: 0, slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,

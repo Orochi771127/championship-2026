@@ -1562,7 +1562,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     else if (cue.topple) targetPoses.set(bodyId, { from: state.time, until: state.time + cue.topple, dir });
   }
   // A staged move can dim the whole scene through its charge (elapsed time it lasts until).
-  let sceneDimUntil = 0, impactQueued = null;
+  let sceneDimUntil = 0, sceneDimTag = null, impactQueued = null; // sceneDimTag: the cast that owns the dim, if any
   function releaseAt(event) {
     const view = casterView(event.casterId);
     if (event.moveId === 'pb-004' && view) {
@@ -2367,7 +2367,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」: a cast cut short (a dash, a guard, a stun) stops drawing at
         // once; its windup, telegraph and screen dim do not play on where the body stood.
         elementFx?.cancel?.(castTagOf(event));
-        if (sceneDimUntil > elapsed) sceneDimUntil = elapsed;
+        // Only the cut cast's own dim ends; another fighter's darkening (its blow may be what cut this cast) plays on.
+        if (sceneDimTag != null && sceneDimTag === castTagOf(event) && sceneDimUntil > elapsed) { sceneDimUntil = elapsed; sceneDimTag = null; }
       }
       if (!purePixelFx && (event.type === 'CAST' || event.type === 'ULT_CAST')) atlas.request(event.moveId);
         if (event.type === 'ROUND_INTRO') {atlas.clear(); activeGuard = null; atlasLunges.clear(); actionEvents.clear(); hitTimes.clear(); comboBeats.clear();playerView.resetAction();mateView.resetAction();bossView?.resetAction();for(const view of rivalViews.values())view.resetAction();}
@@ -2423,7 +2424,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             (event.type === 'CAST_RELEASE' && event.performance))) {
           hitStop = Math.max(hitStop, reducedMotion ? 0 : 0.055);
         }
-        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (!event.performance || pbMoveBody(event.moveId)?.weatherFinisher) && pbMoveBody(event.moveId)?.dim) sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim;
+        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (!event.performance || pbMoveBody(event.moveId)?.weatherFinisher) && pbMoveBody(event.moveId)?.dim) { sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim; sceneDimTag = castTagOf(event); }
         const castTag = event.type === 'CAST' || event.type === 'ULT_CAST' ? castTagOf(event) : null;
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (ghostMove || pbMoveBody(event.moveId))) {
           const b = casterBody(event), cue = pbMoveBody(event.moveId);
@@ -2721,7 +2722,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "COFFIN_SEIZED":
           if (purePixelFx) elementFx.ghostEvent("erupt",event.moveId,{...event,angle:event.angle ?? 0});
-          sceneDimUntil = Math.max(sceneDimUntil,elapsed+3.18);
+          sceneDimUntil = Math.max(sceneDimUntil,elapsed+3.18); sceneDimTag = null;
           floatText(event.x,event.y-76,t("fct.seized"),"statDown");
           break;
         case "AIR_PRESSURE_CRIT":
@@ -3395,7 +3396,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
           damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff, state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null);
-          const struckR = struckAt((state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2), event.x, event.y);
+          const struckR = struckAt((state.rivals ?? []).find(r => r.id === event.contact?.targetId) ?? (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2), event.x, event.y);
           heavyHit(event.amount, struckR.x, struckR.y, { angle: hitAng, guarded: event.guarded, side: "player", moveId: hitSource(event, 'player')?.moveId ?? null, ultimate: hitSource(event, 'player')?.ultimate,
             matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
           break;

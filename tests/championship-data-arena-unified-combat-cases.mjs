@@ -2109,4 +2109,5 @@ test("a cast cut short takes its drawn windup, telegraph and sparks with it (Own
   const scene = readFileSync(new URL("../src/championship/presentation/dataArena/dataArenaPixiScene.js", import.meta.url), "utf8");
   assert.match(scene, /elementFx\?\.cancel\?\.\(castTagOf\(event\)\);/, "the scene cancels a cut cast's drawing");
   assert.equal((scene.match(/\btag ?: ?castTag\b/g) ?? []).length, (scene.match(/elementFx\.cast\(\{/g) ?? []).length, "every windup the scene starts carries its cast");
+  assert.match(scene, /sceneDimTag != null && sceneDimTag === castTagOf\(event\)/, "a cut cast ends only its own dim, not another fighter's");
 });
