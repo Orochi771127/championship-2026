@@ -144,6 +144,7 @@ import { firstStepGoalText, markFirstStepLock, refuseFirstStepLock } from './ui/
 import { playFirstStepUnlock } from './ui/firstStepUnlock.js';
 import { showModeCards, liveModeCards } from './ui/modeCards.js';
 import { showFirstHint, liveFirstHint } from './ui/firstHint.js';
+import { createRanchPartnerPointer } from './ui/ranchPartnerPointer.js';
 import { MODE_CARD_IDS } from '../contracts/productFirstSteps.js';
 import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
@@ -1336,6 +1337,8 @@ async function mountRaisingHome() {
     // Owner 2026-11-03: the partner card's portrait is the encyclopedia's own thumbnail (every published species has one).
     // Owner 2026-11-12: the partner card shows the partner's own idle animation (raisingHomeP1RView).
     actionPortraits: ACTION_PORTRAITS,
+    // RANCH_PARTNER_POINTER_20261212: no partner in view -> a key on the edge it walked past.
+    mountPartnerPointer: createRanchPartnerPointer,
     // Arcade evolution (Owner 2026-10-28); null keeps the original sequence.
     evolutionCinematic: await loadRaisingEvolutionCinematic(),
     getRosterEntry: creatureId => projectRoster().find(entry => entry.instanceId === creatureId) ?? null,

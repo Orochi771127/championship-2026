@@ -532,6 +532,7 @@ export const UI_COPY_VI = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} có {count} bạn cùng hệ để hợp nhất tăng sao",
   "RANCH_GLANCE_GO": "Mở",
   "RANCH_GLANCE_DISMISS": "Để sau",
+  "RANCH_FIND_PARTNER": "Tới bạn đồng hành",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "Mục tiêu đầu",
   "FIRST_STEPS_TAG": "Mục tiêu",

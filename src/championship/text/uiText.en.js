@@ -544,6 +544,7 @@ export const UI_COPY_EN = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} can fuse with {count} same-line partner(s)",
   "RANCH_GLANCE_GO": "Go",
   "RANCH_GLANCE_DISMISS": "Dismiss",
+  "RANCH_FIND_PARTNER": "Find partner",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "First goals",
   "FIRST_STEPS_TAG": "Goal",

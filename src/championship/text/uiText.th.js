@@ -532,6 +532,7 @@ export const UI_COPY_TH = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} มีคู่หูสายเดียวกัน {count} ตัวให้ผสานเพิ่มดาว",
   "RANCH_GLANCE_GO": "ไป",
   "RANCH_GLANCE_DISMISS": "ปิด",
+  "RANCH_FIND_PARTNER": "ไปหาคู่หู",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "เป้าหมายแรก",
   "FIRST_STEPS_TAG": "เป้าหมาย",

@@ -518,6 +518,7 @@ export const UI_COPY = Object.freeze({
   "RANCH_GLANCE_FUSION_READY": "{name} 有 {count} 位同系拍檔可融合升星",
   "RANCH_GLANCE_GO": "前往",
   "RANCH_GLANCE_DISMISS": "稍後再看",
+  "RANCH_FIND_PARTNER": "找拍檔",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "新手目標",
   "FIRST_STEPS_TAG": "目標",

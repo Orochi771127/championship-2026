@@ -16,6 +16,7 @@
     "test:browser:goal-chain": "node tests/championship-goal-chain-browser.cjs",
     "test:browser:mode-cards": "node tests/championship-mode-cards-browser.cjs",
     "test:browser:first-hints": "node tests/championship-first-hints-browser.cjs",
+    "test:browser:ranch-pointer": "node tests/championship-ranch-partner-pointer-browser.cjs",
     "test:browser:cage-candidate": "node tests/championship-cage-art-candidate-browser.cjs",
     "art:promote:licensed-hunt-runtime": "node scripts/promote-licensed-hunt-runtime.mjs",
     "art:promote:licensed-cage-runtime": "node scripts/promote-licensed-cage-runtime.mjs",

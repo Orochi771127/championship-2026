@@ -48,12 +48,15 @@
   scroll-snap-type: none;
 }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__row {
-  display: grid;
-  /* One column no wider than the card: a long unbroken word (the series pill in Vietnamese) widened
-     the implicit auto column past the card on a 375 px phone (ui audit, 2026-11-15). */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: start;
+  /* A column of picture, name and keys. It was a one-column grid, and WebKit sized the picture's
+     row from the picture's height at an earlier width: after a phone was turned sideways and back,
+     every card kept a tall empty gap under its picture (Owner iPhone screenshot, 2026-12-12).
+     Flex children are stretched to the card's width, so a long unbroken word (the series pill in
+     Vietnamese) still cannot widen the card past its column (ui audit, 2026-11-15). */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: 8px;
   width: auto;
   height: auto;
@@ -63,6 +66,7 @@
   text-align: left;
   scroll-snap-align: none;
 }
+:root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__row > * { flex-shrink: 0; min-width: 0; }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art:where(:not([hidden])) {
   display: grid;
   place-items: center;
