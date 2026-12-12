@@ -17,6 +17,11 @@
 // MODE_CARDS_20261212 (batch 3 of the same plan): seven modes greet their first visit with three picture
 // cards. The slice remembers which of them were shown (`cards`, kept only once there is one), so the cards
 // are a new game's: an older game owes none, and its Help page can still replay them.
+//
+// FIRST_HINTS_20261212 (batch 4 of the same plan): seven things a new player meets later each get one line and
+// a lit key the first time they happen (droppings, illness or injury, the first night, food about to spoil, a
+// bait or a sleep shot taken on a hunt, a partner that can grow, a talent point). The slice remembers which
+// were shown (`hints`), so each is said once and an older game is told none.
 
 import { CAMPAIGN_STAGES, stageKey } from "./productCampaign.js";
 
@@ -57,6 +62,26 @@ export const FIRST_STEP_GOALS = Object.freeze([
   { id: "TITLE_ENTRY", target: 1, go: "TITLE", read: (state) => state.counts.title, bits: 2000, unlocks: ["CHAMPIONSHIP", "SCHEDULE"] }
 ].map((goal) => Object.freeze({ ...goal, unlocks: Object.freeze(goal.unlocks) })));
 
+/**
+ * The first-time hints, in the order they are offered when several are owed at once (what hurts a partner comes
+ * first). `where` is the screen that shows it: the ranch, a hunt, or the ranch's own growth row. `light` names
+ * the key that is lit: a care tool, a hunt tool, or a toolbar menu and its entry; the night has none.
+ */
+export const FIRST_HINTS = Object.freeze([
+  { id: "ILLNESS", where: "RANCH", light: { tool: "medicine" } },
+  { id: "INJURY", where: "RANCH", light: { tool: "woundMedicine" } },
+  { id: "WASTE", where: "RANCH", light: { tool: "clean" } },
+  { id: "FOOD_OLD", where: "RANCH", light: { tool: "clean" } },
+  { id: "NIGHT", where: "RANCH", light: null },
+  { id: "TALENT_POINT", where: "RANCH", light: { menu: "MANAGEMENT", entry: "tamer" } },
+  { id: "GROWTH", where: "ROW", light: null },
+  { id: "HUNT_BAIT", where: "HUNT", light: { huntTool: "ENTRAP" } },
+  { id: "HUNT_SLEEP_SHOT", where: "HUNT", light: { huntTool: "SHOT" } }
+].map((hint) => Object.freeze({ ...hint, text: `FIRST_HINT_${hint.id}`, light: hint.light && Object.freeze(hint.light) })));
+export const FIRST_HINT_IDS = Object.freeze(FIRST_HINTS.map((hint) => hint.id));
+/** Food is 「快腐壞了」 once three of its four hours are gone: a quarter of a fresh food's 1440 freshness is left. */
+export const FIRST_HINT_FOOD_FRESHNESS = 360;
+
 // The goal that opens each mode, by its place in the chain.
 const HOLDER = Object.freeze(Object.fromEntries(FIRST_STEP_GOALS.flatMap((goal, index) => goal.unlocks.map((feature) => [feature, index]))));
 
@@ -64,7 +89,10 @@ const count = (value) => (Number.isSafeInteger(value) && value > 0 ? Math.min(va
 const counts = (value) => Object.freeze(Object.fromEntries(COUNT_KEYS.map((key) => [key, count(value?.[key])])));
 // The cards already shown, in the list's own order; unknown names and repeats drop out.
 const shownCards = (value) => (Array.isArray(value) ? MODE_CARD_IDS.filter((id) => value.includes(id)) : []);
-const withCards = (slice, cards) => Object.freeze(cards.length > 0 ? { ...slice, cards: Object.freeze(cards) } : slice);
+const shownHints = (value) => (Array.isArray(value) ? FIRST_HINT_IDS.filter((id) => value.includes(id)) : []);
+// The slice as it is saved: the two lists are kept only once they hold something.
+const slice = (base, cards, hints) => Object.freeze({ version: base.version, index: base.index, counts: base.counts,
+  ...(cards.length > 0 ? { cards: Object.freeze(cards) } : null), ...(hints.length > 0 ? { hints: Object.freeze(hints) } : null) });
 
 /** A new game's line: the first goal, nothing counted. */
 export function createFirstSteps() {
@@ -75,8 +103,8 @@ export function createFirstSteps() {
 export function normalizeFirstSteps(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== FIRST_STEPS_VERSION) return null;
   if (!Number.isSafeInteger(value.index) || value.index < 0) return null;
-  return withCards({ version: FIRST_STEPS_VERSION, index: Math.min(value.index, FIRST_STEP_GOALS.length), counts: counts(value.counts) },
-    shownCards(value.cards));
+  return slice({ version: FIRST_STEPS_VERSION, index: Math.min(value.index, FIRST_STEP_GOALS.length), counts: counts(value.counts) },
+    shownCards(value.cards), shownHints(value.hints));
 }
 
 /** One more of `kind` done (a catch brought home, ...). Unknown kinds and an absent slice change nothing. */
@@ -130,6 +158,21 @@ export function modeCardsDue(state, id) {
 /** The slice with `id`'s cards shown; the same slice when nothing changes. */
 export function markModeCardsShown(state, id) {
   if (!modeCardsDue(state, id)) return state;
-  const { cards = [], ...rest } = state;
-  return withCards(rest, shownCards([...cards, id]));
+  return slice(state, shownCards([...(state.cards ?? []), id]), shownHints(state.hints));
+}
+
+/**
+ * The hint to show on `where` ("RANCH", "HUNT" or the ranch's growth "ROW"): the first one not yet shown whose
+ * fact holds (`facts` is keyed by hint id). Null when there is none, and always for an older game.
+ */
+export function firstHintDue(state, where, facts) {
+  if (!state || !facts) return null;
+  const shown = state.hints ?? [];
+  return FIRST_HINTS.find((hint) => hint.where === where && facts[hint.id] === true && !shown.includes(hint.id)) ?? null;
+}
+
+/** The slice with hint `id` shown; the same slice when nothing changes. */
+export function markFirstHintShown(state, id) {
+  if (!state || !FIRST_HINT_IDS.includes(id) || (state.hints ?? []).includes(id)) return state;
+  return slice(state, shownCards(state.cards), shownHints([...(state.hints ?? []), id]));
 }

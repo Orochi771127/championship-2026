@@ -1,5 +1,35 @@
 # Championship Owner Direction
 
+<!-- record-id: FIRST_HINTS_20261212 -->
+## 2026-12-12 — First-time hints: the key lights up and one line says what to do
+
+Owner, on the plan 「新手引導重整規劃」 (batch 4: 「7 個觸發點見上一節，每個觸發時亮起對應工具，並給一行提示。」 「完成標準：每個觸發點各有一個單元測試；手機實測至少跑過便便、生病、夜間三種。」): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 4 of 4:
+
+- **What a hint is:** the first time something a new player has not met happens, the key it needs wears a yellow frame and a one-line bubble points at it. Nothing is blocked. The hint leaves when the lit key is pressed, when the bubble is pressed, when the player leaves that screen, or after 30 seconds (12 for the one that lights no key). One hint at a time; it waits while picture cards or a goal reward are up, and while its key cannot be pressed (a sheet over it, a hunt still opening).
+- **The triggers and their lines** (Traditional Chinese, each at most 24 characters; English, Japanese, Thai and Vietnamese are said beside them), in the order they are offered when several are owed:
+
+  | Plan trigger | Hint | When | Lit key | Line |
+  |---|---|---|---|---|
+  | 第一次生病或受傷 | ILLNESS | a hatched partner is sick | 藥品 | 生病了！選藥品，點牠治療 |
+  | 第一次生病或受傷 | INJURY | a hatched partner is hurt | 傷藥 | 受傷了！選傷藥，點牠治療 |
+  | 第一次出現便便 | WASTE | droppings on the ground | 清潔 | 有便便！選清潔，點它掃掉 |
+  | 食物放超過 3 小時 | FOOD_OLD | food with one of its four hours left (real clock) | 清潔 | 食物放 4 小時會壞，壞了要掃掉 |
+  | 第一個晚上 22:00 | NIGHT | 22:00–7:00 with a hatched partner (real clock) | none | 22:00–7:00 睡覺，吵醒親密 -5 |
+  | 第一次拿到天賦點 | TALENT_POINT | a point to spend, once talents are open | 管理, then 馴獸師 | 有天賦點！到馴獸師點亮天賦 |
+  | 第一次可以進化、融合或覺醒 | GROWTH | the ranch's own growth row shows | the row itself | (the row's own words) |
+  | 第一次帶陷阱食物去狩獵 | HUNT_BAIT | a 肉餌 carried into a hunt | 誘餌 key of the hunt dock | 選肉餌，點地面放下引牠來 |
+  | 第一次帶麻醉彈去狩獵 | HUNT_SLEEP_SHOT | a 睡眠射擊 carried into a hunt | 射擊 key of the hunt dock | 選睡眠射擊，點牠，射中會想睡 |
+
+  Every number is the game's own: food spoils after four real hours, the night nap runs 22:00–7:00, and waking a sleeping partner costs 5 affection (and one care mistake). Illness and injury are separate hints because they need different tools; the two hunt tools likewise.
+- **Growth reuses what exists** (「沿用現有提示列」): the ranch row that already says an evolution is waiting or a fusion is ready wears the yellow frame the first time it shows, until it is pressed. Awakening keeps its existing toast. Patrol results on the same row are not growth and are not framed.
+- **Said once, kept in the save:** `progression.firstSteps.hints` lists the hints already shown. It is part of the new player's goal slice, so hints belong to games that have that slice: a save from before 2026-12-11 is told none, and neither is the guided first session (it teaches its own steps). A hint is recorded only when it is really on the page.
+- **Out of the way of the game's own lines:** while a hint is up, the ranch's tool caption, its passing 「點選…」 line and the hunt field's line step aside (the hunt's line takes over once the lit tool is picked); the bubble never lies on the ranch's 出發 key or its growth row; and while a partner's card is open (it sits where the bubble lands) the hint waits out of sight.
+- This completes the four batches of the plan.
+
+Code: `src/championship/contracts/productFirstSteps.js` (`FIRST_HINTS`, `firstHintDue`, `markFirstHintShown`), `src/championship/app/championshipStandaloneApp.js` (`getFirstHint`, `markFirstHintShown`), `main.js` (`offerFirstHint`), `ui/firstHint.js`, `raisingHomeP1RView.js` (the growth row), `styles.css`; lines in `src/championship/text/uiText*.js`. Tests: `tests/championship-first-hints-cases.mjs` (one per trigger), `tests/championship-first-hints-browser.cjs` (`npm run test:browser:first-hints`: droppings, illness, a talent point, a bait on a hunt and the night, by touch, at 375×812 and 1440×900).
+
 <!-- record-id: MODE_CARDS_20261212 -->
 ## 2026-12-12 — First visit to a mode: three picture cards
 
@@ -26,7 +56,7 @@ Owner, on the plan 「新手引導重整規劃」 (batch 3: 「7 個玩法第一
 - **Where a set opens:** the Journey screen, the world map, the Shop's gachapon tab, the cage layout screen, the story star map, the title-match list of the battle prism, and the talent web (from the Tamer page and from the Journey feed).
 - **Help:** a product-authored block 「玩法圖卡」 above the cartridge's list, one key per mode with 「再看一次」. A replay works in every game, marks nothing, and ends on 「關閉」.
 - **Wording aligned with the game:** the goal chain's lines of batches 1–2 said 「夥伴」; they now say 「拍檔」, the word the game uses everywhere else (「抓到拍檔」, 「拍檔訓練」, 「拍檔到齊，先打第一場！」).
-- Batch 4 of the plan (the just-in-time hints) is approved but not built by this record.
+- Batch 4 of the plan (the just-in-time hints) is approved but not built by this record (built by `FIRST_HINTS_20261212`).
 
 Code: `src/championship/contracts/productFirstSteps.js` (`MODE_CARD_IDS`, `modeCardsDue`, `markModeCardsShown`), `src/championship/app/championshipStandaloneApp.js`, `main.js` (`offerModeCards`), `ui/modeCards.js`, `ui/modeCardSets.js`, `ui/modeCardMarks.js`, `helpScreen.js`, `vs4Screens.js`, `journeyScreen.js`, `styles.css`; pictures `assets/production/ui/mode-cards-r1/`; tests `tests/championship-mode-cards-cases.mjs`, `tests/championship-zh-hant-views-cases.mjs`, and the touch gate `tests/championship-mode-cards-browser.cjs` (375 × 812 and 1440 × 900: every card whole on the page, photographed, turned and ended every way, and absent on a second visit).
 

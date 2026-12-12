@@ -625,6 +625,16 @@ export const UI_COPY_EN = Object.freeze({
   "MODE_CARDS_STEP": "Card {n} of {total}",
   "MODE_CARDS_HELP_HEADING": "Mode cards",
   "MODE_CARDS_REPLAY": "Watch again",
+  // FIRST_HINTS_20261212: the one line each first-time hint says beside its lit key.
+  "FIRST_HINT_ILLNESS": "Sick! Pick Meds, then tap it",
+  "FIRST_HINT_INJURY": "Hurt! Pick Salve, then tap it",
+  "FIRST_HINT_WASTE": "Droppings! Pick Clean, tap them",
+  "FIRST_HINT_FOOD_OLD": "Food spoils after 4 h. Sweep it once bad",
+  "FIRST_HINT_NIGHT": "Asleep 22:00–7:00. Waking one: Affection -5",
+  "FIRST_HINT_TALENT_POINT": "A talent point! Spend it under Tamer",
+  "FIRST_HINT_HUNT_BAIT": "Pick Meat Bait, tap the ground to lure",
+  "FIRST_HINT_HUNT_SLEEP_SHOT": "Pick Sleep Shot, tap one: a hit makes it drowsy",
+  "FIRST_HINT_DISMISS": "Tap to close the hint",
 
   "SWIPE TO VIEW": "Swipe to look around", "Waiting Room": "Waiting Room",
   "Moonwell Pool": "Moonwell Pool", "Quiet Hollow": "Quiet Hollow",

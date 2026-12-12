@@ -1155,6 +1155,31 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   .cm-mode-cards__stage { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
   .cm-mode-cards__head, .cm-mode-cards__text, .cm-mode-cards__foot { grid-column: 2; }
 }
+/* FIRST_HINTS_20261212: a first-time hint is a yellow frame on the key and a one-line bubble that points at it.
+   Both float over the page and block nothing but the bubble's own press (ui/firstHint.js). */
+.cm-first-hint:where(:not([hidden])) { position: fixed; z-index: 90; display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px;
+  max-width: min(calc(calc(100 * var(--cm-vw, 1vw)) - 16px), 340px); margin: 0; padding: 8px 16px; border: 3px solid var(--ax-ink, #14141f); border-radius: 16px;
+  background: var(--ax-yellow, #ffd23f); color: var(--ax-ink, #14141f); box-shadow: 0 4px 0 var(--ax-ink, #14141f);
+  font: inherit; font-size: var(--fs-body, 15px); font-weight: 900; line-height: 1.3; text-align: left; cursor: pointer;
+  animation: cm-first-hint-in 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+.cm-first-hint__text { text-wrap: balance; }
+.cm-first-hint__tip { position: absolute; left: var(--tip-x, 50%); bottom: -11px; box-sizing: border-box; width: 14px; height: 14px; margin-left: -7px;
+  border: solid var(--ax-ink, #14141f); border-width: 0 3px 3px 0; background: var(--ax-yellow, #ffd23f); transform: rotate(45deg); }
+.cm-first-hint[data-side="below"] .cm-first-hint__tip { top: -11px; bottom: auto; border-width: 3px 0 0 3px; }
+/* Lifted over something it must not cover (the growth row, the Go key): no tip, the frame alone marks the key. */
+.cm-first-hint[data-side="over"] .cm-first-hint__tip { visibility: hidden; }
+.cm-first-hint__ring:where(:not([hidden])) { position: fixed; z-index: 89; display: block; box-sizing: border-box; border: 3px solid var(--ax-yellow, #ffd23f); border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ax-ink, #14141f), inset 0 0 0 2px var(--ax-ink, #14141f); animation: cm-mode-cards-mark 900ms var(--ease-loop) infinite alternate; }
+/* While a hint is up, the lines that sit where the bubble lands step aside: the ranch's tool caption, its passing
+   "tap a partner" line, and the hunt field's own line (which takes over once the lit tool is picked). */
+:root[data-first-hint] :is(.cm-toolbar__tool-hint, .int-rh2-hint, .cm-vs2-field__hint) { visibility: hidden; }
+/* The ranch's own growth row, the first time it has something to say (FIRST_HINTS GROWTH). */
+.int-rh2-glance[data-first="true"]::after { content: ""; position: absolute; inset: -7px; border: 3px solid var(--ax-yellow, #ffd23f); border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ax-ink, #14141f); animation: cm-mode-cards-mark 900ms var(--ease-loop) infinite alternate; }
+@keyframes cm-first-hint-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+:root[data-motion="reduced"] :is(.cm-first-hint, .cm-first-hint__ring) { animation: none; }
+:root[data-motion="reduced"] .int-rh2-glance[data-first="true"]::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-first-hint, .cm-first-hint__ring) { animation: none; } :root:not([data-motion]) .int-rh2-glance[data-first="true"]::after { animation: none; } }
 .cm-tamer-badge { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--badge-size, 52px); height: var(--badge-size, 52px); }
 .cm-tamer-badge > .cm-emblem { width: 100%; height: 100%; }
 .cm-tamer-badge__level { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; color: #0e101a; font-weight: 900; font-size: calc(var(--badge-size, 52px) * 0.3); line-height: 1;

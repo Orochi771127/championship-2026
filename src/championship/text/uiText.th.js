@@ -613,6 +613,16 @@ export const UI_COPY_TH = Object.freeze({
   "MODE_CARDS_STEP": "ใบที่ {n} จาก {total}",
   "MODE_CARDS_HELP_HEADING": "การ์ดแนะนำโหมด",
   "MODE_CARDS_REPLAY": "ดูอีกครั้ง",
+  // FIRST_HINTS_20261212: the one line each first-time hint says beside its lit key.
+  "FIRST_HINT_ILLNESS": "ป่วยแล้ว! เลือกยา แล้วแตะที่ตัว",
+  "FIRST_HINT_INJURY": "บาดเจ็บ! เลือกยาทา แล้วแตะที่ตัว",
+  "FIRST_HINT_WASTE": "มีมูล! เลือกเก็บกวาด แล้วแตะ",
+  "FIRST_HINT_FOOD_OLD": "อาหารเสียใน 4 ชม. เสียแล้วต้องเก็บกวาด",
+  "FIRST_HINT_NIGHT": "22:00–7:00 นอนหลับ ปลุกแล้วความสนิท -5",
+  "FIRST_HINT_TALENT_POINT": "ได้แต้มพรสวรรค์! ไปใช้ที่เทมเมอร์",
+  "FIRST_HINT_HUNT_BAIT": "เลือกเหยื่อเนื้อ แตะพื้นเพื่อวางล่อ",
+  "FIRST_HINT_HUNT_SLEEP_SHOT": "เลือกกระสุนหลับ แล้วแตะ โดนแล้วจะง่วง",
+  "FIRST_HINT_DISMISS": "แตะเพื่อปิดคำแนะนำ",
 
   "NAME THIS ONE": "ตั้งชื่อ",
   "NAMING": "กำลังตั้งชื่อ",
