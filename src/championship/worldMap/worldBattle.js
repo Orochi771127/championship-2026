@@ -72,7 +72,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   function makeBody(kind, team, x, y, fields) {
     return {
       id: nextId++, kind, team, speciesId: null, x, y, vx: 0, vy: 0, facing: 1, radius: 5, hp: 1, maxHp: 1,
-      hitUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false,
+      hitUntil: 0, flashUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false,
       speed: 80, guard: 1, element: null, scale: 1, kbx: 0, kby: 0, cast: null, dash: null, thinkAt: 0, lastHurtBy: 0,
       imode: 'HOLD', ix: x, iy: y, ispeed: 0, istop: 2, targetId: 0,
       burnUntil: 0, slowUntil: 0, slowMove: 1, rootUntil: 0, poisonUntil: 0, markUntil: 0, coverUntil: 0, cover: 0,
@@ -237,6 +237,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     if (target === tamer && dealt >= target.hp && tamer.guts > 0) { tamer.guts--; dealt = target.hp - 1; emit({ type: 'GUTS', x: tamer.x, y: tamer.y }); if (dealt <= 0) return 0; }
     target.hp = Math.max(0, target.hp - dealt);
     target.hitUntil = state.time + 0.22;
+    // The body's hurt flash (the scene reads flashUntil). A burn or poison tick (`dot`) drains HP without it, so a burning
+    // body no longer blinks every half second. Owner 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」. hitUntil keeps its rule role.
+    if (!opts.dot) target.flashUntil = state.time + 0.22;
     if (source) target.lastHurtBy = source.id;
     if (opts.bullet) target.invulnUntil = state.time + 0.25;
     if (opts.knock) knock(target, opts.fromX ?? source?.x ?? target.x, opts.fromY ?? source?.y ?? target.y, opts.knock);
@@ -806,8 +809,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
 
   function stepStatuses(body, dt) {
     if (!alive(body)) return;
-    if (state.time < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, rules.status.burn.perSecond * 0.5 * body.guard, bodyById(body.burnBy), { crit: false, bullet: false }); } }
-    if (alive(body) && state.time < body.poisonUntil) { body.poisonTick = (body.poisonTick ?? 0) + dt; if (body.poisonTick >= 0.5) { body.poisonTick = 0; hurt(body, Math.min(40, body.maxHp * rules.status.poison.share * 0.5) * body.guard, bodyById(body.burnBy), { crit: false }); } }
+    if (state.time < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, rules.status.burn.perSecond * 0.5 * body.guard, bodyById(body.burnBy), { crit: false, bullet: false, dot: true }); } }
+    if (alive(body) && state.time < body.poisonUntil) { body.poisonTick = (body.poisonTick ?? 0) + dt; if (body.poisonTick >= 0.5) { body.poisonTick = 0; hurt(body, Math.min(40, body.maxHp * rules.status.poison.share * 0.5) * body.guard, bodyById(body.burnBy), { crit: false, dot: true }); } }
     if (body.kbx || body.kby) {
       const next = terrain.slide(body.x, body.y, body.kbx * dt, body.kby * dt, body.radius);
       body.x = next.x; body.y = next.y;

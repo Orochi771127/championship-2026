@@ -346,7 +346,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     }
     for (const body of [lead, mate]) {
       if (!alive(body)) continue;
-      if (now < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, battleRules.status.burn.perSecond * 0.5 * body.guard, null, { crit: false }); } }
+      if (now < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, battleRules.status.burn.perSecond * 0.5 * body.guard, null, { crit: false, dot: true }); } }
       if (body.kbx || body.kby) { const next = terrain.slide(body.x, body.y, body.kbx * dt, body.kby * dt, body.radius); body.x = next.x; body.y = next.y; const fade = Math.exp(-9 * dt); body.kbx *= fade; body.kby *= fade; }
     }
   }

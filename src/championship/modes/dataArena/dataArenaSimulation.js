@@ -396,6 +396,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       actionId: stopped.actionId, moveId: stopped.moveId, reason, x: body.x, y: body.y });
     if (body.cast) { removeTelegraph(`cast:${body.id}`); body.cast = null; }
     if (cancelLunge) body.lunge = null;
+    // Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」: a dash takes the caster out of a held beam; the beam stops
+    // instead of sweeping along behind the dashing body.
+    if (reason === "DASH" && body.beam && !body.beam.dead) endBeam(body.beam, "DASH");
   }
 
   /** Precision Active Guard (0.5 s brace, -65 % dmg, no knockback; 3.0 s miss CD; blocked in hitstun). */
@@ -1634,8 +1637,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       body.poisonStacks = Math.min(AILMENT_RULES.poisonMaxStacks, (body.poisonStacks ?? 0) + (effect.poisonStacks ?? 1));
       applied = applied ?? "POISON";
     }
+    let burnRefresh = false;
     if (effect.burn) {
       if ((body.wet ?? 0) > 0) { body.wet = 0; }
+      burnRefresh = (body.burn ?? 0) > 0;
       body.burn = Math.max(body.burn ?? 0, effect.burn);
       applied = applied ?? "BURN";
     }
@@ -1646,7 +1651,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         stacks: applied === "POISON" ? (body.poisonStacks ?? 1) : 1,
         x: body.x,
         y: body.y,
-        target: body === player ? "PLAYER" : "HOSTILE"
+        target: body === player ? "PLAYER" : "HOSTILE",
+        // A burn topped up while it still burns (fire zones each tick): the scene does not announce it again.
+        ...(applied === "BURN" && burnRefresh ? { refresh: true } : {})
       });
     }
   }
@@ -5426,8 +5433,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     rival.hp = Math.max(0, rival.hp - amount);
     if (relayMode && amount > 0 && cause !== 'BURN' && cause !== 'WATER') rival.lastStruckAt = state.time;
-    rival.hitFlash = 0.12;
-    rival.hurtTimer = guarded ? 0.1 : 0.23;
+    // A burn or poison tick (cause BURN, every frame) drains HP without a blow: it no longer re-arms the hit flash
+    // and shake, which kept a burning rival flashing white for the whole burn. Owner 2026-12-12 「燃燒狀態的只要閃一下
+    // 不要一直閃」: the burn's single flash comes from its status look (battleStatusAilmentFx `once`). Display only.
+    if (cause !== "BURN") {
+      rival.hitFlash = 0.12;
+      rival.hurtTimer = guarded ? 0.1 : 0.23;
+    }
     const rdx = rival.x - player.x, rdy = rival.y - player.y, rd = Math.hypot(rdx, rdy) || 1;
     rival.hitDirX = rdx / rd;
     rival.hitDirY = rdy / rd;
@@ -5570,6 +5582,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return;
     }
     let activeThreat = false;
+    // A rival in the middle of a dash attack does not also sidestep (the player cannot dash out of one either).
+    if (rival.lunge) rival.dodge = null;
     if (rival.dodge) {
       rival.dodge.wait -= DT;
       if (rival.dodge.wait <= 0) {

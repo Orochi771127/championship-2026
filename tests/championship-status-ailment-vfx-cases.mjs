@@ -186,6 +186,24 @@ test("reduced motion holds one frame and a steady glow; saver drops the glow", (
   saver.dispose();
 });
 
+test("a burn flashes once as it starts, then keeps its flames and tint (Owner 2026-12-12)", () => {
+  // 「燃燒狀態的只要閃一下不要一直閃」: the burning glow used to flicker every 260 ms for the whole burn.
+  const PIXI = fakePixi(), layer = new PIXI.Container();
+  const fx = createBattleStatusAilmentFx({ PIXI, layer, doc });
+  const box = { x: 0, y: 100, top: 40, width: 60, height: 60 };
+  fx.place(0, 14, box);
+  const alphas = [];
+  for (let i = 0; i < 180; i++) { fx.update(1000 / 60); fx.place(0, 14, box); alphas.push(fx.body(0).glowAlpha); }
+  const lit = alphas.map(a => a > 0.02);
+  const flashes = lit.filter((on, i) => on && !lit[i - 1]).length;
+  assert.equal(flashes, 1, "one flash");
+  assert.ok(Math.max(...alphas) > 0.3, "the flash is bright enough to read");
+  assert.ok(alphas.slice(30).every(a => a === 0), "nothing after the first half second");
+  assert.equal(fx.body(0).tint, STATUS_AILMENT_LOOKS.burning.tint, "the warm tint stays");
+  assert.equal(layer.children[0].visible, true, "the flames stay");
+  fx.dispose();
+});
+
 // Second part: pixel move-hit bursts in the AI battle and the Data Arena.
 import { PIXEL_HIT_BURST_SPRITES } from "../src/championship/presentation/vfx/pixelHitBurstSprites.js";
 import { PIXEL_HIT_BURST_CAP, createPixelHitBursts, pixelHitBurstFor, pixelHitBurstScale } from "../src/championship/presentation/vfx/pixelHitBursts.js";
