@@ -692,7 +692,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const hasOwnRelease = Boolean(info && choreo?.release && setPieces && piecesBaked());
         // The release flash rides the caster's muzzle: a move that steps or rushes while it casts no longer leaves its
         // flash behind (Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」).
-        const atMuzzle = () => { const now = slot(event.slot); return now ? muzzleOf(now) : null; };
+        // It keeps the side it was cast on: a caster that turns mid-cast does not swing it across its body.
+        const muzzleSide = info ? muzzleOf(info).x - info.x : 0;
+        const atMuzzle = () => { const now = slot(event.slot); return now ? {x: now.x + muzzleSide, y: muzzleOf(now).y} : null; };
         // Clean PixelFX + 00GameDevs: skip legacy fallback cell when a clean baked release plays.
         if (!hasOwnRelease && info && vfx?.fallback && !vfx.melee) {
           const launchCell = vfx.cells.find(c => c.role === 'launch' || c.role === 'prepare');

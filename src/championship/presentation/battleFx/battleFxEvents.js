@@ -29,7 +29,7 @@ export const BATTLE_FX_DOT_PERCENT = Object.freeze({7: 3, 13: 3, 14: 5});
 
 /**
  * An HP drop that is a status tick, not a blow: no contact and no hit state wrote it, the fighter carried a
- * damage-over-time status, and the drop is whole ticks of it (or the tick that emptied the bar). Owner
+ * damage-over-time status, and the drop is whole ticks of it (or the last part-tick that emptied the bar). Owner
  * 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」: a burn ticks six times a second, and each tick read as a full hit.
  */
 export function battleFxDotTick({code, maxHp, hpBefore, hpAfter}) {
@@ -38,7 +38,8 @@ export function battleFxDotTick({code, maxHp, hpBefore, hpAfter}) {
   const tick = Math.trunc((maxHp * share) / 100);
   if (tick <= 0) return false;
   const drop = hpBefore - hpAfter;
-  return (drop % tick === 0 && drop / tick <= 6) || (hpAfter === 0 && drop < tick * 6);
+  // The tick that empties the bar takes what is left, never more than one tick: a bigger drop to 0 is a blow.
+  return (drop % tick === 0 && drop / tick <= 6) || (hpAfter === 0 && drop < tick);
 }
 
 export function createBattleFxEventTracker() {

@@ -173,6 +173,10 @@ test('a burn, poison or curse tick drains HP without reading as a hit (Owner 202
   const last = createBattleFxEventTracker();
   last.consume(fakeView({frame: 1, hps: hps(40), status: {3: 14}}));
   assert.deepEqual(types(last.consume(fakeView({frame: 2, hps: hps(0), down: [3]}))), ['DOT', 'KO']);
+  // A drop to 0 bigger than one tick is a blow, even on a burning fighter.
+  const finish = createBattleFxEventTracker();
+  finish.consume(fakeView({frame: 1, hps: hps(130), status: {3: 14}}));
+  assert.deepEqual(types(finish.consume(fakeView({frame: 2, hps: hps(0), down: [3]}))), ['HIT', 'KO']);
   // Poison and curse tick 3 %; a fighter with no damage-over-time status never reads a tick.
   const poisoned = createBattleFxEventTracker();
   poisoned.consume(fakeView({frame: 1, hps: hps(1000), status: {3: 7}}));
