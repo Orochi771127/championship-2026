@@ -815,7 +815,7 @@ test("trial rival is an AI player: its own raising share (not the player's), Syn
 
 test("trial shared dodge and guard: a fighter winding up its own move commits (no self-cancel), both sides", () => {
   const src = fs.readFileSync(new URL("../src/championship/modes/dataArena/dataArenaSimulation.js", import.meta.url), "utf8");
-  assert.equal(src.split("winding up its own move: it commits").length - 1, 2);
+  assert.equal(src.split("still playing its own move: it commits").length - 1, 2);
   const ctx = fight({ controlMode: "AUTO" }); stage(ctx, 300);
   ctx.st.reviewPuppetRivals = true;
   let cancelled = 0;
@@ -1125,22 +1125,53 @@ test("a burn or poison drains a rival without re-arming its hit flash every fram
   }
 });
 
-test("a dash takes the caster out of a held beam: the beam ends there and lands nothing more (Owner 2026-12-12)", () => {
-  // 「施放到一半結果衝刺然後結果招式還在放」: the beam used to keep firing for its whole length behind the dashing body.
-  const ctx = fight({ partnerId: "ember-lizard" }); stage(ctx, 144);
-  const cast = playerCasts(ctx, "pb-100");
-  const events = []; let beamAt = null, dashed = null;
-  for (let f = 0; f < 120; f++) {
+test("a move plays to its end before its caster acts: no walk, dash or guard mid-move; a late dash fires as it ends (Owner 2026-12-12)", () => {
+  // 「施放到一半結果衝刺然後結果招式還在放」 → 「應該是要放完才能有動作」.
+  // A held beam: a dash pressed while it fires does nothing, the beam runs its full length, every tick lands.
+  const beam = fight({ partnerId: "ember-lizard" }); stage(beam, 144);
+  const cast = playerCasts(beam, "pb-100");
+  const events = []; let beamAt = null, endAt = null, dashAt = null;
+  for (let f = 0; f < 150; f++) {
     let input = cast(f);
-    if (beamAt != null && dashed == null && f >= beamAt + 6) { input = { dash: true, moveY: 1 }; dashed = f; }
-    ctx.sim.step(input);
-    for (const e of ctx.sim.drainEvents()) { events.push({ f, ...e }); if (e.type === "BEAM_START" && beamAt == null) beamAt = f; }
+    if (beamAt != null && endAt == null && f >= beamAt + 6) input = { dash: true, moveY: 1, guard: f === beamAt + 8 };
+    beam.sim.step(input);
+    for (const e of beam.sim.drainEvents()) {
+      events.push({ f, ...e });
+      if (e.type === "BEAM_START" && beamAt == null) beamAt = f;
+      if (e.type === "BEAM_END" && endAt == null) endAt = f;
+      if (e.type === "DASH" && dashAt == null) dashAt = f;
+    }
   }
-  assert.ok(beamAt != null && dashed != null, "the beam starts and the player dashes during it");
-  assert.ok(events.some(e => e.type === "DASH" && e.f === dashed), "the dash happens");
-  const end = events.find(e => e.type === "BEAM_END");
-  assert.deepEqual([end.reason, end.f], ["DASH", dashed], "the beam ends with the dash");
-  assert.equal(events.filter(e => e.type === "RIVAL_HIT" && e.cause === "BEAM" && e.f > dashed).length, 0, "no beam tick after the dash");
+  assert.ok(beamAt != null && endAt != null, "the beam fires and ends");
+  assert.equal(events.find(e => e.type === "BEAM_END").reason, "DONE", "the beam runs its full length");
+  assert.ok(endAt - beamAt >= 12, "the beam is held, not cut short");
+  assert.ok(!events.some(e => (e.type === "DASH" || e.type === "GUARD_START") && e.f < endAt), "no dash or guard while the beam fires");
+
+  // A windup: walking and dashing do nothing until the move has played out; a dash pressed just before the end fires then.
+  const ctx = fight(); stage(ctx, 200);
+  ctx.st.reviewPuppetRivals = true;
+  const moveId = ctx.P.kit.moves[0];
+  assert.ok(ctx.sim.internals.beginCast(ctx.P, moveId, ctx.R.x, ctx.R.y));
+  const x0 = ctx.P.x, y0 = ctx.P.y, locked = [];
+  let f = 0, released = null, freed = null, dashed = null;
+  for (; f < 200 && dashed == null; f++) {
+    const busy = Boolean(ctx.P.cast || ctx.P.beam || ctx.P.burstShots || ctx.P.followThrough > 0);
+    if (busy) locked.push(f);
+    // walk the whole time; tap dash on every 6th frame while busy and once just before the play-out ends
+    const late = busy && !ctx.P.cast && ctx.P.followThrough > 0 && ctx.P.followThrough <= 0.1;
+    ctx.sim.step({ moveX: 1, moveY: 0.5, dash: busy && (f % 6 === 0 || late) });
+    for (const e of ctx.sim.drainEvents()) {
+      if (e.type === "CAST_RELEASE" && released == null) released = f;
+      if (e.type === "CAST_INTERRUPTED") assert.fail(`the move was cut short (${e.reason})`);
+      if (e.type === "DASH") dashed = f;
+    }
+    if (freed == null && released != null && !ctx.P.cast && !ctx.P.burstShots && !(ctx.P.followThrough > 0)) freed = f;
+    if (dashed == null && busy) assert.ok(Math.hypot(ctx.P.x - x0, ctx.P.y - y0) < 1.5, `no walking while the move plays (frame ${f})`);
+  }
+  assert.ok(released != null, "the move releases");
+  assert.ok(dashed != null && freed != null && dashed >= freed - 1 && dashed <= freed + 1, `the late dash fires as the move ends (freed ${freed}, dashed ${dashed})`);
+  for (let k = 0; k < 20; k++) ctx.sim.step({ moveX: 1, moveY: 0.5 });
+  assert.ok(Math.hypot(ctx.P.x - x0, ctx.P.y - y0) > 20, "and the fighter moves again afterwards");
 });
 
 test("a burn topped up while it burns is not announced again (Owner 2026-12-12)", () => {

@@ -152,15 +152,17 @@ test('an actual grab during withdrawal holds the outgoing fighter for the existi
   assert.ok(p.hp < p.maxHp);
 });
 
-test('guard cancels a windup once and a cancelled action never releases', () => {
+test('a guard pressed during a windup waits: the move plays out and releases once (Owner 2026-12-12)', () => {
+  // 「應該是要放完才能有動作」: a move plays to its end before its caster guards, walks or dashes.
   const { sim, s } = match(), p = s.player;
   assert.ok(sim.internals.beginCast(p, 'pb-026', p.x - 200, p.y));
   const id = p.cast.actionId;
   sim.step({ guard: true });
+  assert.ok(!(p.guardTimer > 0), 'no guard while the move winds up');
   for (let i = 0; i < 100; i++) sim.step({});
   const events = sim.drainEvents().filter(e => e.actionId === id);
-  assert.deepEqual(events.filter(e => e.type === 'CAST_INTERRUPTED').map(e => e.reason), ['GUARD']);
-  assert.ok(!events.some(e => e.type === 'CAST_RELEASE'));
+  assert.ok(!events.some(e => e.type === 'CAST_INTERRUPTED'));
+  assert.equal(events.filter(e => e.type === 'CAST_RELEASE').length, 1);
 });
 
 test('committed attack recovers after a real hit and visits its terminal key before returning to neutral', () => {
