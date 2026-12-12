@@ -58435,7 +58435,7 @@
       },
       {
         "path": "src/championship/app/battleFxLookups.js",
-        "sha256": "e61be233afc559a55a9e6aa6ee1f8e37307db156f623b9abadec7a17d36cbe84"
+        "sha256": "c0672c717d2da5eeab8822fff779318bf6601dc7ddcb1840f9a98d30ce171326"
       },
       {
         "path": "src/championship/app/battleGlyphs.js",
@@ -58647,7 +58647,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "1b255c885179907eb52e9d773ba1cba7cfa95c4e5de981daaa6c6a234425a22f"
+        "sha256": "69501920169dc2f39de91a8c1df0b38aa9b00a7386de58ccdd26214e4aa3402f"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -59963,11 +59963,11 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxEvents.js",
-        "sha256": "18b245a98cbb7077a86cda6e0aee8145f2e2aa6f145833d1364e76855ce3a876"
+        "sha256": "3dc9455600add4d9f83b2e9a30a5d2d96852cf9e4e7775cdf27a2027facb9610"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "550be2c7e4efcbe90da3bc85c04f57d9a3715b053763f8a81f1596bd7888835b"
+        "sha256": "ca73b120e1ce974bc22044676f5800a58418c5266c5c0668dbf4a197b2d35d57"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -60663,7 +60663,7 @@
       },
       {
         "path": "src/championship/presentation/vfx/moveVfxSetPieces.js",
-        "sha256": "909104de7f99b4780b1c53f33173069501e2a19cce7ba1f892e37edfb4f286bd"
+        "sha256": "4d4ecd1d5340eb370a56c01aa3bb94794c8e431c7c797490c60541bb699eb93a"
       },
       {
         "path": "src/championship/presentation/vfx/moveVfxSignatures.js",

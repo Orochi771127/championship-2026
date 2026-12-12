@@ -193,6 +193,28 @@ test("set pieces are baked energy effects recoloured to the move, played once on
   assert.equal(layer.children.length, 0);
 });
 
+test("a release piece rides a caster that steps while it casts (Owner 2026-12-12 「施放到一半結果衝刺…招式還在放」)", async () => {
+  const palette = { core: 0xfff4c2, main: 0xff8a1c, edge: 0xd8360f };
+  assert.ok(await loadMoveVfxPieceSprites());
+  const PIXI = fakePixi(), layer = new PIXI.Container();
+  const pieces = createMoveVfxSetPieces({ PIXI, layer, doc, sprites: MOVE_VFX_PIECE_SPRITES });
+  let caster = { x: 100, y: 50 };
+  assert.equal(pieces.play("muzzle", { x: 100, y: 50, palette, size: 60, follow: () => caster }), true);
+  assert.equal(pieces.play("muzzle", { x: 300, y: 50, palette, size: 60 }), true);
+  const shown = layer.children.filter(s => s.visible);
+  const rider = shown.find(s => Math.abs(s.position.x - 100) < 60), still = shown.find(s => Math.abs(s.position.x - 300) < 60);
+  assert.ok(rider && still);
+  const start = [rider.position.x, rider.position.y], fixed = [still.position.x, still.position.y];
+  caster = { x: 130, y: 44 };
+  pieces.update(16);
+  assert.deepEqual([rider.position.x - start[0], rider.position.y - start[1]], [30, -6], "it moves as far as the caster moved");
+  assert.deepEqual([still.position.x, still.position.y], fixed, "a piece without an anchor stays put");
+  caster = null;
+  pieces.update(16);
+  assert.deepEqual([rider.position.x - start[0], rider.position.y - start[1]], [30, -6], "a gone caster leaves it where it was");
+  pieces.dispose();
+});
+
 test("every signature move has its own choreography, and every drawing it names exists", async () => {
   const { moveVfxSignature } = await import("../src/championship/presentation/vfx/moveVfxSignatures.js");
   const { MOVE_VFX_PIECE_DRAWINGS } = await import("../src/championship/presentation/vfx/moveVfxSetPieces.js");

@@ -97,7 +97,7 @@ export function createBattleFxLookups({getView, localTeam = () => 0, onFeed = nu
       } else if (event.type === 'KO') {
         onFeed(uiText('{name}倒下了！', {name: feedName(event.slot)}));
         lastSkillFeedAt = now();
-      } else if (event.type === 'HIT' && event.damage > 0) {
+      } else if ((event.type === 'HIT' || event.type === 'DOT') && event.damage > 0) {
         // Owner 2026-11-03: the record kept a knockout line for the rest of the
         // match. Ordinary exchanges now feed it too, throttled, and never over
         // a fresh skill or knockout line.
