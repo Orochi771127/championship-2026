@@ -1955,7 +1955,9 @@ export async function mountRaisingFieldPixiPresentation({
       return { x: rect.left + point.x * rect.width / Math.max(1, app.screen.width), y: rect.top + point.y * rect.height / Math.max(1, app.screen.height) };
     },
 
-    focusResident(creatureId, { reducedMotion = false } = {}) {
+    // `center` (RANCH_PARTNER_POINTER_20261212): also bring it to the middle of the height. The default only
+    // lifts a body the top or bottom edge cuts, which leaves a partner behind the dock where it was.
+    focusResident(creatureId, { reducedMotion = false, center = false } = {}) {
       const field = fieldArt?.field;
       const native = source.getActorFrame?.(creatureId);
       if (!field || field.presentationMode !== 'NATIVE_RANCH' || !native?.positionQ12 || drag || cameraDrag) return false;
@@ -1971,7 +1973,9 @@ export async function mountRaisingFieldPixiPresentation({
         const maxX = Math.max(0, field.worldWidthPx - (app.screen.width - 24) / fit.scale);
         distance = clamp(target, 0, maxX) - cameraX;
       }
-      const distanceY = verticalRevealDistance(creatureId);
+      const distanceY = center
+        ? clamp(centerRaisingNativeY(field, view, native.positionQ12[1] / 4096, cameraX), scrollMinY(), scrollMaxY()) - cameraY
+        : verticalRevealDistance(creatureId);
       if (Math.abs(distance) < 0.5 && Math.abs(distanceY) < 0.5) return true;
       if (reducedMotion) { cameraX = field.wrapWidthPx ? wrapRaisingCamera(cameraX + distance, field.wrapWidthPx) : cameraX + distance; cameraY += distanceY; layoutFieldArt(); return true; }
       cameraFocus = { from: cameraX, distance, fromY: cameraY, distanceY, elapsed: 0, duration: 380 };

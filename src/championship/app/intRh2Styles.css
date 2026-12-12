@@ -271,6 +271,63 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
   line-height: 1;
   cursor: pointer;
 }
+
+/* ---- Partner pointer (RANCH_PARTNER_POINTER_20261212): no partner in view -> a key on the edge it walked past.
+   The script sets left/top (the key's middle) and data-side; a tap eases the camera to that partner. ---- */
+.int-rh2-find {
+  --find-dx: 0px;
+  --find-dy: 0px;
+  appearance: none;
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid var(--c-accent-line);
+  border-radius: 999px;
+  background: var(--c-surface-hud);
+  box-shadow: var(--shadow-float);
+  color: var(--c-accent);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  animation: int-rh2-find-nudge 900ms var(--ease-loop) infinite alternate;
+}
+.int-rh2-find[hidden],
+.int-rh2-root[data-selection="selected"] .int-rh2-find { display: none; }
+.int-rh2-find[data-side="left"] { --find-dx: -4px; }
+.int-rh2-find[data-side="right"] { --find-dx: 4px; }
+.int-rh2-find[data-side="up"] { --find-dy: -4px; }
+.int-rh2-find[data-side="down"] { --find-dy: 4px; }
+@keyframes int-rh2-find-nudge { to { translate: var(--find-dx) var(--find-dy); } }
+.int-rh2-find:active { scale: 0.94; }
+.int-rh2-find__face {
+  display: block;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--c-surface-3);
+  pointer-events: none;
+}
+.int-rh2-find__face > * { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.int-rh2-find[data-face="none"] .int-rh2-find__face { display: none; }
+/* The chevron sits outside the ring, on the side the partner is: arcade yellow, read on any ranch. */
+.int-rh2-find__arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  color: var(--ax-yellow, #ffd23f);
+  pointer-events: none;
+}
+.int-rh2-find[data-side="left"] .int-rh2-find__arrow { right: calc(100% + 3px); top: calc(50% - 9px); border-right-color: currentColor; border-left-width: 0; }
+.int-rh2-find[data-side="right"] .int-rh2-find__arrow { left: calc(100% + 3px); top: calc(50% - 9px); border-left-color: currentColor; border-right-width: 0; }
+.int-rh2-find[data-side="up"] .int-rh2-find__arrow { bottom: calc(100% + 3px); left: calc(50% - 9px); border-bottom-color: currentColor; border-top-width: 0; }
+.int-rh2-find[data-side="down"] .int-rh2-find__arrow { top: calc(100% + 3px); left: calc(50% - 9px); border-top-color: currentColor; border-bottom-width: 0; }
+:root[data-motion="reduced"] .int-rh2-find { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .int-rh2-find { animation: none; } }
 .int-rh2-companion__goal {
   display: inline-flex;
   align-items: center;
