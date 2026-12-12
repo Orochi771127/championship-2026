@@ -375,6 +375,22 @@ const ARENA_HAZARDS_REVIEW = ["localhost", "127.0.0.1", "[::1]", "::1"].includes
 let gradeQaRanchScene=null;
 const loadArenaHazards = async () => ARENA_HAZARDS_REVIEW
   ? (await importLocalReviewModule("../battle/battleArenaHazards.js")).createBattleArenaHazards : null;
+// Loopback review only (?battleQaParty=159,145,105): a Free Battle fields hunt-built partners of those species in place
+// of the owned party, so any species' moves can be filmed and measured (normal battle move audit, 2026-12-13).
+// Public hosts never bind it.
+// ?battleQaFoe=… does the same for a Practice Battle's B team.
+const battleQaSpecies = key => ["localhost", "127.0.0.1", "[::1]", "::1"].includes(globalThis.location?.hostname)
+  ? (new URLSearchParams(globalThis.location?.search ?? "").get(key) ?? "").split(",").filter(Boolean).map(Number)
+    .filter(Number.isInteger).slice(0, 3) : [];
+const BATTLE_QA_PARTY = battleQaSpecies("battleQaParty"), BATTLE_QA_FOE = battleQaSpecies("battleQaFoe");
+async function battleQaParty(owned, species = BATTLE_QA_PARTY, side = "a") {
+  if (!species.length) return owned;
+  const [{createNativeHuntIndividual}, {nativeHuntSpeciesByIndex}, {nativeIndividualProfile}] = await Promise.all([
+    importLocalReviewModule("../hunt/capture/nativeHuntIndividual.js"), importLocalReviewModule("../hunt/capture/nativeHuntSources.js"),
+    importLocalReviewModule("../raising/nativeIndividualProfile.js")]);
+  return species.map((index, i) => ({instanceId: `qa-${side}-${index}-${i}`,
+    nativeProfile: structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species: nativeHuntSpeciesByIndex(index), rng: {next: () => 7 + i}})))}));
+}
 function exposeArenaHazardsQa(runtime) {
   if (!ARENA_HAZARDS_REVIEW || !String(globalThis.location?.search ?? '').includes('battleFxDebug')) return;
   globalThis.__championshipArenaHazardsQa = { heatAt: slot => runtime.qaArenaHeat?.(slot) ?? 0,
@@ -2005,7 +2021,7 @@ async function mountBattleSelect() {
       }
       if(mode==='FREE_BATTLE'){
         const party=await app.prepareFreeBattle(recordIndex,playerInstanceIds,selectedArena);if(!party.ok)return party;
-        const prepared=(await loadBattleRuntime())({mode:2,battleType:0,playerIndividuals:party.individuals,rng:party.rngPreparation.rng,
+        const prepared=(await loadBattleRuntime())({mode:2,battleType:0,playerIndividuals:await battleQaParty(party.individuals),rng:party.rngPreparation.rng,
           personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY,arenaHazards:await loadArenaHazards()});
         try{
           prepared.chooseFreeBattle({presetIndices:party.match.presetIndices,arenaIndex:party.arenaIndex});prepared.startMatch();exposeArenaHazardsQa(prepared);
@@ -2015,7 +2031,8 @@ async function mountBattleSelect() {
       }
       if(mode==='PRACTICE_BATTLE'){
         const party=await app.preparePracticeBattle(playerInstanceIds,selectedArena);if(!party.ok)return party;
-        const prepared=(await loadBattleRuntime())({mode:5,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],rng:party.rngPreparation.rng,
+        const prepared=(await loadBattleRuntime())({mode:5,battleType:0,playerIndividuals:await battleQaParty(party.parties[0]),
+          opponentIndividuals:await battleQaParty(party.parties[1],BATTLE_QA_FOE,"b"),rng:party.rngPreparation.rng,
           personalityPolicy:FREE_PRACTICE_PERSONALITY_POLICY,arenaHazards:await loadArenaHazards()});
         try{
           prepared.choosePracticeBattle({arenaIndex:party.arenaIndex});prepared.startMatch();exposeArenaHazardsQa(prepared);
