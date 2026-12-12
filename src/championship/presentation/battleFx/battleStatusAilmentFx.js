@@ -44,7 +44,8 @@ export const STATUS_AILMENT_BY_RUNTIME_CODE = Object.freeze({
  * Per look: where the overlay sits on the fighter's box (`head`: the stand-in's
  * top on the body's top; `feet`: on the ground; `body`: centred), and what the
  * fighter's own frame wears -- `tint` multiplies it, `glow` is an additive copy
- * (alpha `glowAlpha`) that pulses every `pulseMs` (or flickers when `flicker`).
+ * (alpha `glowAlpha`) that pulses every `pulseMs` (or flickers when `flicker`;
+ * `once` flashes it a single time over the first `pulseMs`, then leaves the tint).
  * `behind` draws the loop behind its fighter: flames and smoke rise round the
  * silhouette instead of covering it.
  * `petrified` has no overlay: stone is the body itself.
@@ -56,7 +57,8 @@ export const STATUS_AILMENT_LOOKS = Object.freeze({
   sleep: Object.freeze({align: 'head', tint: 0xc8ccff, glow: null}),
   frozen: Object.freeze({align: 'feet', tint: 0xa8dcff, glow: 0x7fd8ff, glowAlpha: 0.3, pulseMs: 2000}),
   poisoned: Object.freeze({align: 'feet', tint: 0xb4f09a, glow: 0x7cff4a, glowAlpha: 0.26, pulseMs: 1600}),
-  burning: Object.freeze({align: 'feet', tint: 0xffc8a0, glow: 0xff6a1a, glowAlpha: 0.34, pulseMs: 260, flicker: true}),
+  // Owner 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」: a burn flashes once as it starts; the flames and warm tint stay.
+  burning: Object.freeze({align: 'feet', tint: 0xffc8a0, glow: 0xff6a1a, glowAlpha: 0.5, pulseMs: 360, once: true}),
   bleeding: Object.freeze({align: 'feet', tint: 0xffb4b4, glow: 0xff2a2a, glowAlpha: 0.2, pulseMs: 900}),
   cursed: Object.freeze({align: 'feet', behind: true, tint: 0xd2b4f4, glow: 0x9b52d6, glowAlpha: 0.28, pulseMs: 1800}),
   rage: Object.freeze({align: 'feet', tint: 0xffb0a0, glow: 0xff3a2a, glowAlpha: 0.3, pulseMs: 500}),
@@ -252,7 +254,10 @@ export function createBattleStatusAilmentFx({PIXI, layer, reducedMotion = false,
       const style = entry ? STATUS_AILMENT_LOOKS[entry.look] : null;
       if (!style || (!style.tint && !style.glow)) return null;
       let glowAlpha = 0;
-      if (style.glow && quality !== 'saver') {
+      if (style.glow && quality !== 'saver' && style.once) {
+        // One flash, rising and falling over pulseMs from the moment the look starts; none under reduced motion.
+        glowAlpha = reducedMotion || entry.ms >= style.pulseMs ? 0 : style.glowAlpha * Math.sin(Math.PI * entry.ms / style.pulseMs);
+      } else if (style.glow && quality !== 'saver') {
         const phase = reducedMotion ? 0.5 : style.flicker
           ? (Math.floor(entry.ms / style.pulseMs) * 2654435761 >>> 0) % 1000 / 1000
           : 0.5 - 0.5 * Math.cos(entry.ms / style.pulseMs * Math.PI * 2);
