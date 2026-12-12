@@ -105,7 +105,7 @@ function cageName(frame, cageId) {
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
   renderCreatureDetail=null, openRoster=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
-  evolutionCinematic=null, actionPortraits=null } = {}) {
+  evolutionCinematic=null, actionPortraits=null, mountPartnerPointer=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
   if (typeof mountField !== "function") {
@@ -360,6 +360,16 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const goalLine = typeof getFirstStep === "function"
     ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal),
         onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
+  // RANCH_PARTNER_POINTER_20261212: while no partner is in view, a key on the edge it walked past brings it back.
+  // (`mountPartnerPointer` is ui/ranchPartnerPointer.js, handed in by the page like the goal line's ports.)
+  const partnerPointer = typeof mountPartnerPointer !== "function" ? null : mountPartnerPointer({ doc: root.ownerDocument ?? document, portraits: actionPortraits,
+    onGo: (creatureId) => { field.focusResident?.(creatureId, { reducedMotion: reducedMotion(), center: true }); } });
+  if (partnerPointer) fieldFrame.append(partnerPointer.element);
+  // The band of the field that is under neither the status bar nor the tool dock.
+  const POINTER_TOP = 60, POINTER_DOCK = 90;
+  const pointerView = () => ({ width: fieldHost.clientWidth, height: fieldHost.clientHeight, top: POINTER_TOP,
+    bottom: fieldHost.clientHeight - POINTER_DOCK, offsetX: fieldHost.offsetLeft, offsetY: fieldHost.offsetTop });
+  const pointerRect = (creatureId) => field.actorScreenRect?.(creatureId) ?? null;
   shell.append(fieldFrame, hint, glance, companion, notice);
   if (goalLine) shell.append(goalLine.element);
   root.append(shell, detail);
@@ -771,6 +781,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.mailbox?.activeId
     );
     goalLine?.paint(busy);
+    partnerPointer?.paint({ blocked: busy, residents: frame?.residents ?? [], rectOf: pointerRect, view: pointerView,
+      now: root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now() });
     if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
     const blocked = busy || !hint.hidden;
     if (blocked) { writeHidden(glance, true); return; }
@@ -1065,6 +1077,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       discoveryJournal.dispose();
       storyBadge.dispose();
       goalLine?.dispose();
+      partnerPointer?.dispose();
       hintTimer.dispose();
       fieldHost.removeEventListener?.('pointerdown', dismissHintOnTouch);
       hintSizeObserver?.disconnect();

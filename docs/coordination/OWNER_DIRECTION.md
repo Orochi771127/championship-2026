@@ -1,5 +1,21 @@
 # Championship Owner Direction
 
+<!-- record-id: RANCH_PARTNER_POINTER_20261212 -->
+## 2026-12-12 — A partner out of view: a key on the edge brings it back
+
+Owner, asked which of two fixes was better for a ranch that looks empty on a phone (the camera following the only partner, or an arrow on the edge of the screen), took Claude's recommendation of the arrow: 「好」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **The problem:** a new player has one partner. On a phone most of the ranch lies past the edge of the screen, and the partner walks there, so the ranch looked empty after the tutorial. (The currency HUD gate on CI met the same thing on 2026-12-11.)
+- **The key:** while no partner is in view, a round key sits on the edge the nearest one walked past. It wears that partner's own action picture and a yellow chevron pointing its way. A touch eases the camera to that partner, across and up or down. As soon as any partner is in view the key is gone.
+- **Not a following camera:** the camera is never moved for the player. A following camera fights the player's own swipe, has no answer for a second partner, and moves the ground under a feed or a clean.
+- **Manners:** it waits 0.7 s, so a partner that steps over the edge and back does not flash it. It is not shown during the guided first session, while a partner's card is open, or during a ceremony, a day change or a letter. It keeps to the middle of the height, clear of the status bar, the goal line, the glance pill, the dock and the 出發 key. A partner the camera cannot bring in (the ranch ends there) is not offered twice.
+- **Entering the ranch** already opens on the first partner (unchanged).
+- No new drawn art: the picture is the partner's own action animation (Owner 2026-11-12), the key uses the ranch's existing pill style. The label 「找拍檔」 is said in five languages.
+
+Code: `src/championship/app/ui/ranchPartnerPointer.js`, `raisingHomeP1RView.js` (mounted in the field frame, painted with the glance pill's "something owns the ranch" rule), `createRaisingFieldPixiPresentation.js` (`focusResident(…, { center: true })`), `intRh2Styles.css` (`.int-rh2-find`). Tests: `tests/championship-ranch-partner-pointer-cases.mjs`; real touch: `npm run test:browser:ranch-pointer` (375x812, 844x390 and 1440x900).
+
 <!-- record-id: FIRST_HINTS_20261212 -->
 ## 2026-12-12 — First-time hints: the key lights up and one line says what to do
 

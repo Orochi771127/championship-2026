@@ -345,6 +345,7 @@
     "tests/championship-migration-firewall-cases.mjs",
     "tests/championship-mobile-touch-cases.mjs",
     "tests/championship-first-hints-cases.mjs",
+    "tests/championship-ranch-partner-pointer-cases.mjs",
     "tests/championship-mode-cards-cases.mjs",
     "tests/championship-morning-messages-app-cases.mjs",
     "tests/championship-morning-messages-cases.mjs",
