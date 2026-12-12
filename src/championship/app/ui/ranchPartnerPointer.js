@@ -15,6 +15,9 @@ export const POINTER_EDGE = 40;
 export const POINTER_DWELL_MS = 700;
 // After a tap the key steps aside while the camera eases over (380 ms) and the field redraws.
 export const POINTER_SETTLE_MS = 1200;
+// The key is a thing to tap, not a gauge: it holds its place on the edge while the partner strolls, and moves
+// only once the partner's place along that edge has changed by this much.
+export const POINTER_HOLD = 40;
 // A partner the camera could not bring in (it stands under the dock at the very end of its ranch) is left alone
 // until it, or the ranch under the finger, has moved this far.
 const STUCK_SLACK = 48;
@@ -51,7 +54,8 @@ export function partnerPointerTarget(rects, view) {
 }
 
 /**
- * The key itself. `paint()` is asked on every ranch frame and reads the field a few times a second.
+ * The key itself. `paint()` is asked on every ranch frame and on the ranch's own slow beat between frames (the
+ * player's swipe moves the view without a frame), and reads the field a few times a second.
  * `portraits` is the page's action-portrait port ({set, clear}); without one the key shows the chevron alone.
  */
 export function createRanchPartnerPointer({ doc = globalThis.document, onGo, portraits = null, readMs = 200 } = {}) {
@@ -92,6 +96,9 @@ export function createRanchPartnerPointer({ doc = globalThis.document, onGo, por
       if (blocked || !residents.length || typeof rectOf !== "function") return rest();
       if (now - readAt < readMs && now >= readAt) return target;
       readAt = now;
+      // A ranch that is not on the page (another screen is up) has nothing to point at, and nothing to measure.
+      const seen = typeof view === "function" ? view() : view;
+      if (!(seen?.width > 2 * POINTER_EDGE) || !(seen?.height > 2 * POINTER_EDGE)) return rest();
       const rects = [];
       for (const resident of residents) {
         const rect = rectOf(resident.creatureId);
@@ -99,7 +106,6 @@ export function createRanchPartnerPointer({ doc = globalThis.document, onGo, por
         if (!rect) return rest();
         rects.push({ creatureId: resident.creatureId, x: rect.x, y: rect.y, width: rect.width, height: rect.height });
       }
-      const seen = typeof view === "function" ? view() : view;
       const next = partnerPointerTarget(rects, seen);
       if (!next) return rest();
       if (went) {
@@ -114,9 +120,11 @@ export function createRanchPartnerPointer({ doc = globalThis.document, onGo, por
       }
       if (awaySince === null) awaySince = now;
       if (now - awaySince < POINTER_DWELL_MS) { hide(); return null; }
-      target = next;
+      const held = target && target.creatureId === next.creatureId && target.side === next.side
+        && Math.hypot(next.x - target.x, next.y - target.y) < POINTER_HOLD;
+      target = held ? { ...next, x: target.x, y: target.y } : next;
       // The field may sit inside its frame (a wide screen keeps it at the phone's width).
-      const left = `${next.x + (seen.offsetX ?? 0)}px`, top = `${next.y + (seen.offsetY ?? 0)}px`;
+      const left = `${target.x + (seen.offsetX ?? 0)}px`, top = `${target.y + (seen.offsetY ?? 0)}px`;
       if (key.style.left !== left) key.style.left = left;
       if (key.style.top !== top) key.style.top = top;
       if (key.dataset.side !== next.side) key.dataset.side = next.side;

@@ -132,8 +132,8 @@ const server=http.createServer((req,res)=>{
     const pastRight=Object.assign(b=>b.cx>b.left+b.width+40,{dx:1,dy:0});
     const pastLeft=Object.assign(b=>b.cx<b.left-40,{dx:-1,dy:0});
     const pastDock=Object.assign(b=>b.cy>b.top+b.height+10,{dx:0,dy:1});
-    const waitKey=async(side)=>{let last=null;
-      for(const end=Date.now()+8000;Date.now()<end;){last=await key();if(last&&last.side===side)return last;await sleep(150);}
+    const waitKey=async(side,ms=8000)=>{let last=null;
+      for(const end=Date.now()+ms;Date.now()<end;){last=await key();if(last&&last.side===side)return last;await sleep(150);}
       throw new Error(`no ${side} key: ${JSON.stringify({key:last,body:await body()})}`);};
     const judge=(seen,side)=>{
       const b=seen.box;
@@ -148,12 +148,41 @@ const server=http.createServer((req,res)=>{
     };
     /** Touch the key; the camera brings the partner into view and the key leaves. */
     const follow=async(seen,side)=>{
-      await tapAt(seen.box.left+seen.box.width/2,seen.box.top+seen.box.height/2);
+      // A finger goes to where the key is now.
+      const now=await key()??seen;
+      await tapAt(now.box.left+now.box.width/2,now.box.top+now.box.height/2);
       let b=null;
       for(const end=Date.now()+5000;Date.now()<end;){b=await body();if(inView(b)&&!await key())break;await sleep(120);}
       assert.ok(inView(b),`${side}: the partner is in view after the key ${JSON.stringify(b)}`);
       assert.equal(await key(),null,`${side}: the key leaves once the partner is seen`);
       return b;
+    };
+    /** Push the partner past an edge and wait for that edge's key. A partner that wandered past another edge on the
+     *  way gets the key of that edge instead: fetch it with that key and push again. */
+    const offer=async(past,side)=>{
+      for(let attempt=0;;attempt++){
+        const pushed=await push(past);
+        if(!past(pushed.body))return {pushed,seen:null};
+        try{return {pushed,seen:await waitKey(side,4000)};}
+        catch(error){const other=await key();if(!other||attempt>=2)throw error;await follow(other,other.side);}
+      }
+    };
+    /** The player's own swipe brings the partner back: the key must not outstay it (the ranch draws no frame for a swipe). */
+    const swipeBack=async(side)=>{
+      const dx=side==='right'?-1:1;
+      let b=await body(),gone=null;
+      for(let i=0;i<8&&!inView(b);i++){
+        const y0=Math.min(b.top+b.height*0.62,Math.max(b.top+b.height*0.3,b.cy+(b.cy>b.top+b.height*0.45?-130:130)));
+        const x0=dx<0?b.left+b.width*0.75:b.left+b.width*0.25,reach=b.width*0.45;
+        await touch('touchStart',x0,y0);
+        for(let k=1;k<=12;k++){await touch('touchMove',x0+dx*reach*k/12,y0);await sleep(20);}
+        await touch('touchEnd');
+        const landed=Date.now();
+        for(const end=landed+2500;Date.now()<end;){b=await body();if(inView(b)&&!await key()){gone=Date.now()-landed;break;}if(!inView(b)&&Date.now()-landed>500)break;await sleep(40);}
+      }
+      assert.ok(inView(b),`${side}: a swipe brings the partner back ${JSON.stringify(b)}`);
+      assert.ok(gone!==null&&gone<=900,`${side}: the key leaves within 0.9 s of the partner coming back (${gone} ms)`);
+      return gone;
     };
 
     // ---- 1. In view: no key ---------------------------------------------------------------------
@@ -164,17 +193,37 @@ const server=http.createServer((req,res)=>{
 
     // ---- 2-3. Past the right edge ---------------------------------------------------------------
     for(const [name,past,side] of [['right',pastRight,'right'],['left',pastLeft,'left'],['down',pastDock,'down']]){
-      const pushed=await push(past);
-      if(!past(pushed.body)){
+      const offered=await offer(past,side),pushed=offered.pushed;
+      if(!offered.seen){
         // A ranch that does not travel that far on this screen keeps its partner in view: nothing to point at.
         facts[name]={reachable:false,swipes:pushed.swipes};
         assert.ok(name!=='right'||!PHONE,`a phone's ranch reaches past the right edge ${JSON.stringify(pushed)}`);
         continue;
       }
-      const seen=await waitKey(side);
+      let seen=offered.seen;
       judge(seen,side);
+      if(!facts.chapter){
+        // A chapter playing on the ranch owns it: the key is gone at once (the style alone), stays gone, and returns after.
+        const atOnce=await page.evaluate(()=>{document.body.dataset.storyStage='playing';return getComputedStyle(document.querySelector('.int-rh2-find')).display;});
+        assert.equal(atOnce,'none','a chapter on the ranch clears the key before another frame is drawn');
+        const began=Date.now();let rested=false;
+        for(const end=began+900;Date.now()<end&&!rested;){rested=await page.evaluate(()=>document.querySelector('.int-rh2-find').hidden);if(!rested)await sleep(50);}
+        facts.chapterRestMs=Date.now()-began;
+        assert.ok(rested,'the ranch stops offering the key during a chapter');
+        await noKey(1200,'no key during a chapter');
+        await page.evaluate(()=>{delete document.body.dataset.storyStage;});
+        seen=await waitKey(side);
+        judge(seen,side);
+        facts.chapter=true;
+      }
       await shot(`0${['right','left','down'].indexOf(name)+1}-${name}-key`);
       const back=await follow(seen,side);
+      if(name==='right'){
+        // Once more past the edge, and this time the player swipes the partner back instead of using the key.
+        const again=await offer(past,side);
+        assert.ok(again.seen||!PHONE,`a phone's ranch reaches past the right edge twice ${JSON.stringify(again.pushed)}`);
+        if(again.seen)facts.swipeBackMs=await swipeBack(side);
+      }
       facts[name]={reachable:true,swipes:pushed.swipes,face:seen.face,key:{x:Math.round(seen.box.left+seen.box.width/2),y:Math.round(seen.box.top+seen.box.height/2)},
         back:{cx:Math.round(back.cx),cy:Math.round(back.cy)}};
     }

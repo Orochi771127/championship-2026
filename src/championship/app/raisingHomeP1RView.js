@@ -768,10 +768,10 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     run.dispose();
     presentation.intents.setEvolutionPlayback?.(1);
   }
-  function paintGlance(frame) {
+  // The ranch is showing something that owns the player's eye: neither the glance pill nor the goal line talks over it.
+  const ranchBusy = (frame) => {
     const lifecycle = frame?.lifecycle;
-    // The ranch is showing something that owns the player's eye: neither the glance pill nor the goal line talks over it.
-    const busy = disposed || !frame || Boolean(
+    return disposed || !frame || Boolean(
       selectedResident(frame)
       || fieldHost.getAttribute("aria-busy") === "true"
       || field.isPlayable === false
@@ -780,9 +780,23 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.day || lifecycle?.evolution || lifecycle?.confirmation
       || lifecycle?.mailbox?.activeId
     );
-    goalLine?.paint(busy);
-    partnerPointer?.paint({ blocked: busy, residents: frame?.residents ?? [], rectOf: pointerRect, view: pointerView,
+  };
+  const paintPointer = (frame, busy = ranchBusy(frame)) => {
+    // A chapter playing on the ranch owns it too (storyTheater.css clears the rest of the HUD by itself).
+    const chapter = Boolean(root.ownerDocument?.body?.hasAttribute?.("data-story-stage"));
+    partnerPointer?.paint({ blocked: busy || chapter, residents: frame?.residents ?? [], rectOf: pointerRect, view: pointerView,
       now: root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now() });
+  };
+  // The ranch publishes a frame when its state changes (about once a second at rest), but the player's own swipe
+  // moves the view between frames. The key keeps a slow beat of its own, so it leaves as soon as a partner is seen.
+  const pointerWindow = partnerPointer ? root.ownerDocument?.defaultView ?? null : null;
+  const pointerBeat = typeof pointerWindow?.setInterval === "function" ? pointerWindow.setInterval(() => {
+    if (!disposed && !root.ownerDocument.hidden) paintPointer(presentation.getFrame());
+  }, 250) : null;
+  function paintGlance(frame) {
+    const busy = ranchBusy(frame);
+    goalLine?.paint(busy);
+    paintPointer(frame, busy);
     if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
     const blocked = busy || !hint.hidden;
     if (blocked) { writeHidden(glance, true); return; }
@@ -1077,6 +1091,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       discoveryJournal.dispose();
       storyBadge.dispose();
       goalLine?.dispose();
+      if (pointerBeat !== null) pointerWindow.clearInterval(pointerBeat);
       partnerPointer?.dispose();
       hintTimer.dispose();
       fieldHost.removeEventListener?.('pointerdown', dismissHintOnTouch);

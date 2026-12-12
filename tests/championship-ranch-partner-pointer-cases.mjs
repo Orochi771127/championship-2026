@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {partnerPointerTarget,createRanchPartnerPointer,POINTER_EDGE,POINTER_DWELL_MS,POINTER_SETTLE_MS} from '../src/championship/app/ui/ranchPartnerPointer.js';
+import {partnerPointerTarget,createRanchPartnerPointer,POINTER_EDGE,POINTER_DWELL_MS,POINTER_SETTLE_MS,POINTER_HOLD} from '../src/championship/app/ui/ranchPartnerPointer.js';
 import {uiText} from '../src/championship/text/uiText.js';
 import {setLocale} from '../src/championship/text/locale.js';
 
@@ -171,15 +171,58 @@ test('reads are spaced out: the ranch paints every frame, the key reads a few ti
   assert.ok(reads>=4&&reads<=6,`${reads} reads in a second`);
 });
 
+test('the key holds its place while the partner strolls, and moves once it has gone a step along the edge',()=>{
+  const {pointer}=mounted({readMs:0});
+  const at=cy=>({a:body('a',600,cy)});
+  pointer.paint({residents:one,rectOf:rects(at(450)),view:PHONE,now:0});
+  pointer.paint({residents:one,rectOf:rects(at(450)),view:PHONE,now:POINTER_DWELL_MS});
+  assert.equal(pointer.element.style.top,'450px');
+  let now=POINTER_DWELL_MS;
+  for(const cy of [460,475,489,470,452]){
+    const held=pointer.paint({residents:one,rectOf:rects(at(cy)),view:PHONE,now:now+=250});
+    assert.equal(pointer.element.style.top,'450px',`a stroll to ${cy} does not move the key`);
+    assert.equal(held.bodyY,cy,'it still knows where the partner is');
+  }
+  pointer.paint({residents:one,rectOf:rects(at(450+POINTER_HOLD)),view:PHONE,now:now+=250});
+  assert.equal(pointer.element.style.top,`${450+POINTER_HOLD}px`,'a step along the edge moves it');
+  // The other edge is a new place at once.
+  pointer.paint({residents:one,rectOf:rects({a:body('a',-80,450+POINTER_HOLD+5)}),view:PHONE,now:now+=250});
+  assert.equal(pointer.element.dataset.side,'left');
+  assert.equal(pointer.element.style.top,`${450+POINTER_HOLD+5}px`);
+});
+
+test('a ranch that is not on the page is not measured, and a key it was showing is let go',()=>{
+  const {pointer}=mounted();
+  const away={a:body('a',600,450)};
+  pointer.paint({residents:one,rectOf:rects(away),view:PHONE,now:0});
+  assert.ok(pointer.paint({residents:one,rectOf:rects(away),view:PHONE,now:POINTER_DWELL_MS}));
+  let reads=0;
+  const rectOf=id=>{reads++;return away[id];};
+  // Another screen is up: the ranch has no size.
+  assert.equal(pointer.paint({residents:one,rectOf,view:()=>({width:0,height:0,top:60,bottom:-90}),now:POINTER_DWELL_MS+300}),null);
+  assert.equal(pointer.element.hidden,true);
+  assert.equal(reads,0,'no body is measured for a ranch that is not on the page');
+  // Back on the ranch the wait starts over.
+  assert.equal(pointer.paint({residents:one,rectOf,view:PHONE,now:POINTER_DWELL_MS+600}),null);
+  assert.ok(pointer.paint({residents:one,rectOf,view:PHONE,now:2*POINTER_DWELL_MS+600}));
+});
+
 test('the ranch mounts the key in the field frame, and the label is in five languages',()=>{
   const view=source('src/championship/app/raisingHomeP1RView.js');
   assert.match(view,/if \(partnerPointer\) fieldFrame\.append\(partnerPointer\.element\);/);
-  assert.match(view,/partnerPointer\?\.paint\(\{ blocked: busy,/,'the same "something owns the ranch" rule as the glance pill');
+  assert.match(view,/partnerPointer\?\.paint\(\{ blocked: busy \|\| chapter,/,'the same "something owns the ranch" rule as the glance pill, and a chapter');
+  // The ranch publishes a frame about once a second at rest; the player's swipe moves the view in between.
+  assert.match(view,/pointerWindow\.setInterval\(\(\) => \{\s*if \(!disposed && !root\.ownerDocument\.hidden\) paintPointer\(presentation\.getFrame\(\)\);\s*\}, 250\)/,'the key keeps its own beat between frames');
+  assert.match(view,/if \(pointerBeat !== null\) pointerWindow\.clearInterval\(pointerBeat\);/,'and the beat ends with the ranch');
+  assert.match(view,/goalLine\?\.paint\(busy\);\s*paintPointer\(frame, busy\);/,'one busy rule for the goal line and the key');
+  assert.match(view,/const chapter = Boolean\(root\.ownerDocument\?\.body\?\.hasAttribute\?\.\("data-story-stage"\)\);/);
+  assert.match(source('src/championship/app/intRh2Styles.css'),/body\[data-story-stage\] \.int-rh2-find \{ display: none; \}/,'a chapter on the ranch clears the key even if no frame is drawn');
+  assert.match(source('src/championship/app/ui/storyTheater.css'),/\.int-rh2-shell > :not\(\.int-rh2-field-frame\)/,'the story stage keeps the field frame, where the key lives');
   assert.match(source('src/championship/app/main.js'),/mountPartnerPointer: createRanchPartnerPointer,/,'the page hands the key to the ranch');
   assert.match(view,/onGo: \(creatureId\) => \{ field\.focusResident\?\.\(creatureId, \{ reducedMotion: reducedMotion\(\), center: true \}\); \}/);
   assert.match(view,/partnerPointer\?\.dispose\(\);/);
   const css=source('src/championship/app/intRh2Styles.css');
-  assert.match(css,/\.int-rh2-find\[hidden\],\s*\.int-rh2-root\[data-selection="selected"\] \.int-rh2-find \{ display: none; \}/);
+  assert.match(css,/\.int-rh2-find\[hidden\],\s*\.int-rh2-root\[data-selection="selected"\] \.int-rh2-find,/);
   assert.match(css,/:root\[data-motion="reduced"\] \.int-rh2-find \{ animation: none; \}/);
   const said={};
   for(const locale of ['zh-Hant','en','ja','th','vi']){setLocale(locale);said[locale]=uiText('RANCH_FIND_PARTNER');}

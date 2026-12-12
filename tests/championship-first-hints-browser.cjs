@@ -171,7 +171,8 @@ const LINES={WASTE:'有便便！選清潔，點它掃掉',ILLNESS:'生病了！�
     await login(page);
     await playOpening(page,{goals:'keep'});
     await waitHome();
-    assert.equal(await page.evaluate(()=>new Date().getHours()),12,'the day page reads noon');
+    // (A run that crosses the top of the hour reads one o'clock: still day.)
+    assert.ok([12,13].includes(await page.evaluate(()=>new Date().getHours())),'the day page reads noon');
     const actor=()=>page.evaluate(()=>JSON.parse(document.querySelector('.int-rh2-field-host')?.dataset.residentScreenPositions||'[]')[0]??null);
     let hatched=null;
     for(const end=Date.now()+60000;Date.now()<end;){

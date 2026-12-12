@@ -294,8 +294,11 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
   cursor: pointer;
   animation: int-rh2-find-nudge 900ms var(--ease-loop) infinite alternate;
 }
+/* A chapter playing on the ranch clears the HUD (storyTheater.css); this key lives in the field frame, which that
+ * rule keeps as the stage, so it steps away here. */
 .int-rh2-find[hidden],
-.int-rh2-root[data-selection="selected"] .int-rh2-find { display: none; }
+.int-rh2-root[data-selection="selected"] .int-rh2-find,
+body[data-story-stage] .int-rh2-find { display: none; }
 .int-rh2-find[data-side="left"] { --find-dx: -4px; }
 .int-rh2-find[data-side="right"] { --find-dx: 4px; }
 .int-rh2-find[data-side="up"] { --find-dy: -4px; }
