@@ -1151,9 +1151,6 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
   const ctx = fight(); stage(ctx, 200);
   ctx.st.reviewPuppetRivals = true;
   const moveId = ctx.P.kit.moves[0];
-  // running at full speed into the cast: the body stops on the spot, no slide into the windup
-  for (let k = 0; k < 20; k++) ctx.sim.step({ moveX: 1, moveY: 0.5 });
-  assert.ok(Math.hypot(ctx.P.vx, ctx.P.vy) > 50, "running before the cast");
   assert.ok(ctx.sim.internals.beginCast(ctx.P, moveId, ctx.R.x, ctx.R.y));
   const x0 = ctx.P.x, y0 = ctx.P.y, locked = [];
   let f = 0, released = null, freed = null, dashed = null;

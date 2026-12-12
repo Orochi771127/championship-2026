@@ -1209,7 +1209,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const tx = input.moveX * speed, ty = input.moveY * speed;
         const k = Math.min(1, DT * 14);
         player.vx += (tx - player.vx) * k; player.vy += (ty - player.vy) * k;
-        if (player.hitstun > 0 || moveLocked(player)) player.vx = player.vy = 0; // staggered or playing a move: no walking drift; knockback is separate
+        if (player.hitstun > 0) player.vx = player.vy = 0; // staggered: no walking drift; knockback is separate
         moveBody(player, player.vx * DT, player.vy * DT, movementKind(player));
         if (input.ride) { if (tryMount()) break; }
         if (input.guard) tryStartGuard(player);
@@ -5707,7 +5707,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       * (pbRules ? rivalMirror.speed : 1);
     const k = Math.min(1, DT * 7);
     rival.vx += (ax * speed - rival.vx) * k; rival.vy += (ay * speed - rival.vy) * k;
-    if (rival.hitstun > 0 || moveLocked(rival)) rival.vx = rival.vy = 0; // staggered or playing a move: no walking drift; knockback is separate
+    if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
     moveBody(rival, rival.vx * DT, rival.vy * DT, movementKind(rival));
     stepKnock(rival);
     if (!rival.canSwim && grid.surfaceAt(rival.x, rival.y) === "WATER") {
