@@ -3497,7 +3497,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             st.player.vx = st.player.vy = st.player.kbx = st.player.kby = 0; rival.vx = rival.vy = rival.kbx = rival.kby = 0;
             rival.hp = rival.maxHp = 99999; st.player.cast = null; st.player.recovery = 0;
             // A clean stage: no shot, zone, beam or warning left over from the live match.
-            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0; }
+            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0;
+              // no burn, poison or other condition carried over from the move filmed before
+              body.burn = 0; body.poison = 0; body.poisonStacks = 0; body.paralyze = 0; body.sleep = 0; body.root = 0; body.slow = 0; body.slowTimer = 0; body.wet = 0; }
             st.projectiles.length = 0; st.zones.length = 0; st.telegraphs.length = 0; if (st.beams) st.beams.length = 0;
             if (moveId) st.player.kit = ultimate ? { ...st.player.kit, ultimate: moveId } : { ...st.player.kit, moves: [moveId, ...st.player.kit.moves.slice(1)] };
             st.player.energy = 100; st.player.cooldowns = {}; st.player.dashCharges = Math.max(1, st.player.dashCharges ?? 1); st.player.dashRecharge = 0; st.player.guardCooldown = 0;

@@ -1,6 +1,7 @@
 // World map survival, batch 2: the field fight of one zone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 import { createZoneBattle, insideWorldMark } from '../src/championship/worldMap/worldBattle.js';
 import { WORLD_BATTLE_RULES, worldEnemyScale, worldXpToNext } from '../src/championship/worldMap/worldBattleRules.js';
@@ -288,4 +289,28 @@ test('a body that must go round a wall is given a way', () => {
   }
   assert.ok(Math.hypot(x - 1700, y - 800) <= 12, `arrived after ${steps} steps`);
   assert.equal(nav.fieldTo(1700, 800), field, 'the same goal reuses its flood');
+});
+
+test('a burn or poison drains HP without re-flashing the body on every tick (Owner 2026-12-12)', () => {
+  // 「燃燒狀態的只要閃一下不要一直閃」: each half-second tick used to re-arm the hurt flash, so a burning body blinked
+  // for the whole burn. The scene flashes on flashUntil; ticks leave it alone, and hitUntil keeps its rule role.
+  for (const status of ['burnUntil', 'poisonUntil']) {
+    const battle = battleOf();
+    const mate = battle.state.partner;
+    mate.flashUntil = 0;
+    mate[status] = battle.state.time + 3;
+    const hp0 = mate.hp;
+    let flashed = 0, ticked = 0;
+    for (let t = 0; t < 2.5; t += 1 / 30) {
+      battle.step(1 / 30, { x: 0, y: 0 }); battle.takeEvents();
+      if (battle.state.time < mate.flashUntil) flashed++;
+      if (battle.state.time < mate.hitUntil) ticked++;
+    }
+    assert.ok(mate.hp < hp0, `${status} still drains HP`);
+    assert.ok(ticked > 0, `${status} ticks still mark the body as hit for the rules`);
+    assert.equal(flashed, 0, `${status} ticks do not flash the body`);
+  }
+  // The scene flashes and tints from flashUntil, not from the rules' hitUntil.
+  const scene = fs.readFileSync(new URL('../src/championship/worldMap/worldZoneScene.js', import.meta.url), 'utf8');
+  assert.equal((scene.match(/time < \(unit\.flashUntil \?\? unit\.hitUntil\)/g) ?? []).length, 2);
 });

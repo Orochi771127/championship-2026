@@ -1105,3 +1105,31 @@ test("Spark traverses both floor corners and recoils without pushing the recipie
     assert.ok(Math.hypot(caster.x-x,caster.y-y)<100);
   }
 });
+
+test("a burn or poison drains a rival without re-arming its hit flash every frame (Owner 2026-12-12)", () => {
+  // 「燃燒狀態的只要閃一下不要一直閃」: the per-frame burn tick used to set hitFlash and hurtTimer, so a burning rival
+  // flashed white and shook for the whole burn. Its one flash now comes from the status look.
+  for (const status of ["burn", "poison"]) {
+    const ctx = fight();
+    stage(ctx, 400);
+    ctx.sim.reviewPuppetRivals(true);
+    Object.assign(ctx.R, { [status]: 3, poisonStacks: status === "poison" ? 1 : 0, hitFlash: 0, hurtTimer: 0 });
+    const hp0 = ctx.R.hp;
+    let flashed = 0;
+    for (let frame = 0; frame < 90; frame++) {
+      ctx.sim.step({});
+      if (ctx.R.hitFlash > 0 || (ctx.R.hurtTimer ?? 0) > 0) flashed++;
+    }
+    assert.ok(ctx.R.hp < hp0 - 1, `${status} still drains HP`);
+    assert.equal(flashed, 0, `${status} ticks leave the hit flash alone`);
+  }
+});
+
+test("a burn topped up while it burns is not announced again (Owner 2026-12-12)", () => {
+  // Fire zones re-apply their burn on every tick; the 「燒傷！」 label used to pop up again each time.
+  const sim = fs.readFileSync("src/championship/modes/dataArena/dataArenaSimulation.js", "utf8");
+  assert.match(sim, /burnRefresh = \(body\.burn \?\? 0\) > 0;\n\s+body\.burn = Math\.max/, "the refresh is read before the burn is topped up");
+  assert.match(sim, /\.\.\.\(applied === "BURN" && burnRefresh \? \{ refresh: true \} : \{\}\)/, "the status event says so");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /!\(event\.status === "BURN" && event\.refresh\)/, "the scene skips the label for a top-up");
+});

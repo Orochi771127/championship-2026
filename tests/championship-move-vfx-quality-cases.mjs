@@ -364,3 +364,16 @@ test("3v3 loads every fielded kit's pixel atlases at the start and again wheneve
   const render = scene.slice(scene.indexOf("function render(dtMs"));
   assert.match(render.slice(0, 1200), /prepareFieldedKits\(\);/, "the render loop catches later rivals, swaps and burst forms");
 });
+
+test("3v3 blows land on the struck body's drawn torso, not a fixed 30 px over its feet (Owner 2026-12-12)", async () => {
+  const fs = await import("node:fs");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  // A fixed height struck tall partners at the shins and small ones over the head.
+  assert.match(scene, /visualY: \(\) => container\.position\.y \+ sprite\.y - \(torsoLift \?\? 30 \* displayScale\)/, "the body centre is its drawn torso");
+  assert.match(scene, /trim\.y \+ trim\.height \* 0\.58/, "the torso sits where waistPoint puts it");
+  assert.match(scene, /const struckAt = \(target, x, y\) =>/, "one struck point for hits and hit feel");
+  assert.equal((scene.match(/elementFx\.hit\(\{ x: struck\.x, y: struck\.y, groundY: struck\.groundY/g) ?? []).length, 2, "hits on rivals and on the player");
+  assert.equal((scene.match(/heavyHit\(event\.amount, struck[PR]\.x, struck[PR]\.y/g) ?? []).length, 2, "sparks and impact frames on the same point");
+  assert.doesNotMatch(scene, /elementFx\.hit\(\{ x: event\.x, y: event\.y - 30, groundY: event\.y, \.\.\.hitBy/, "no move hit left at the fixed height");
+  assert.match(scene, /const height = view\.drawnHeight\?\.\(\) \?\? grain;/, "status loops wrap the body as drawn");
+});
