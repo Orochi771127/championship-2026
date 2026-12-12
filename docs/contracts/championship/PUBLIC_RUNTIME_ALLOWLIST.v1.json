@@ -157387,7 +157387,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "824f62664101d2c2fe53b9f5a7ce7a16bdc7fdfca98f0457e818239d43306e2e"
+      "sha256": "090e3bb5cb45cfbbb719fb0af19b8f123455fdd90f9579faf78a2214830a905b"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -158280,7 +158280,7 @@
     },
     {
       "path": "src/championship/app/ui/screenLayout.css",
-      "sha256": "7d996a331280ac67a891c5e70b3bad545cc3dc3d9ed040c4de56f9a453e66938"
+      "sha256": "0e924a6d983919c28faf83e89a2c5a1a6e103fd93dd5548984df9a4d37651db2"
     },
     {
       "path": "src/championship/app/ui/settings.css",
