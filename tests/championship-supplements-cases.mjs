@@ -14,9 +14,8 @@ test('the shelf: two that recover, two that run on the ranch, four carried into 
   assert.deepEqual(SUPPLEMENTS.map(s => [s.id, s.kind, s.bits]),
     [['supply:vigor', 'RECOVERY', 150], ['supply:snack', 'RECOVERY', 400], ['supply:growth', 'RANCH', 800], ['supply:sleep', 'RANCH', 300],
       ['supply:power', 'BATTLE', 600], ['supply:guard', 'BATTLE', 600], ['supply:gale', 'BATTLE', 600], ['supply:sync', 'BATTLE', 1000],
-      // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the 高級 kinds and the 高資質誘餌, never on the Bits shelf.
-      ['supply:snack-hi', 'RECOVERY', 600], ['supply:growth-hi', 'RANCH', 1200], ['supply:power-hi', 'BATTLE', 900],
-      ['supply:guard-hi', 'BATTLE', 900], ['supply:gale-hi', 'BATTLE', 900], ['supply:sync-hi', 'BATTLE', 1500], ['supply:grade-lure', 'HUNT', 2000]]);
+      // SUPPLEMENTS_ONE_KIND_20261213: the six 高級 kinds are gone; the 高資質誘餌 is never on the Bits shelf.
+      ['supply:grade-lure', 'HUNT', 2000]]);
   assert.equal(getSupplement('supply:nope'), null);
 });
 
@@ -72,7 +71,7 @@ test('ranch supplements run on real time: growth for two hours (extended from it
   assert.equal(startRanchSupply(null, 'supply:sleep', now).reason, 'SUPPLY_NO_EFFECT', 'needs the next morning');
   assert.equal(startRanchSupply(null, 'supply:vigor', now).reason, 'SUPPLY_NOT_RANCH');
   assert.equal(ranchSupplyActive(null, 'supply:growth', now), false);
-  assert.equal(SUPPLY_STACK_MAX, 99); assert.equal(SUPPLEMENT_IDS.length, 15);
+  assert.equal(SUPPLY_STACK_MAX, 99); assert.equal(SUPPLEMENT_IDS.length, 9);
 });
 
 // ---- The application ----
@@ -131,7 +130,7 @@ test('a recovery supplement writes the partner and leaves the bag in one save; a
     assert.equal(profileOf(saved())['020'], 45);
     await app.dispose();
     reloaded = make(); await reloaded.continueGame();
-    assert.deepEqual(reloaded.getSuppliesFrame().items.map(item => item.owned), new Array(15).fill(0));
+    assert.deepEqual(reloaded.getSuppliesFrame().items.map(item => item.owned), new Array(9).fill(0));
   } finally { await (reloaded ?? app).dispose(); }
 });
 
@@ -168,10 +167,11 @@ test('a partner carries one pre-battle supplement: arming spends it, a second sw
 });
 
 test('a carried supplement adds one curve step on the battle copy, never past step 26, and is used up by the battle', () => {
-  const source = {fields: {'084': 3, '088': 26, '090': 7}}, frozen = structuredClone(source);
-  assert.deepEqual(supplyBattleProfile(source, ['supply:power']).fields, {'084': 4, '088': 26, '090': 7});
-  assert.deepEqual(supplyBattleProfile(source, ['supply:guard']).fields, {'084': 3, '088': 26, '090': 7}, 'already at the top step');
-  assert.deepEqual(supplyBattleProfile(source, ['supply:gale']).fields['090'], 8);
+  const source = {fields: {'084': 3, '088': 26, '08c': 7, '090': 7}}, frozen = structuredClone(source);
+  assert.deepEqual(supplyBattleProfile(source, ['supply:power']).fields, {'084': 4, '088': 26, '08c': 7, '090': 7});
+  assert.deepEqual(supplyBattleProfile(source, ['supply:guard']).fields, {'084': 3, '088': 26, '08c': 7, '090': 7}, 'already at the top step');
+  // SUPPLEMENTS_ONE_KIND_20261213: 疾風錠 stands on the action word 08c (090 is read by no ported battle routine).
+  assert.deepEqual(supplyBattleProfile(source, ['supply:gale']).fields, {'084': 3, '088': 26, '08c': 8, '090': 7});
   assert.equal(supplyBattleProfile(source, []), source, 'nothing carried: the same profile');
   assert.deepEqual(source, frozen);
   assert.equal(supplySyncExpPercent(['supply:sync']), 50); assert.equal(supplySyncExpPercent(['supply:power']), 0);

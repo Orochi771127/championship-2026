@@ -38,15 +38,15 @@ test('app: a workshop purchase spends the crystals, counts the week and gives th
     assert.equal(app.getWorkshopFrame().week, '2026-W50');
     assert.deepEqual(app.buyWorkshopOffer('ticket', 'ticket:gacha'), {ok: true, offerId: 'ticket', choice: 'ticket:gacha', spent: 15000, crystals: 85000});
     assert.equal(saved().progression.cyberGacha.tickets, tickets + 1, 'the same ticket the gacha gives');
-    assert.equal(app.buyWorkshopOffer('supply', 'supply:power-hi').ok, true);
+    assert.deepEqual(app.buyWorkshopOffer('supply', 'supply:power'), {ok: true, offerId: 'supply', choice: 'supply:power', spent: 8000, crystals: 77000, quantity: 3});
     assert.equal(app.buyWorkshopOffer('supply', 'scroll:blank:SR').reason, 'WORKSHOP_UNKNOWN', 'the scroll is its own offer');
     assert.equal(app.buyWorkshopOffer('scroll', 'scroll:blank:SR').ok, true);
     const after = saved().progression;
     assert.equal(after.syncLevels.crystals, 100000 - 15000 - 8000 - 20000);
     assert.deepEqual(after.tamerTalents.workshop.bought, {ticket: 1, supply: 1, scroll: 1});
-    assert.equal(after.tamerSupplies.owned['supply:power-hi'], 1);
+    assert.equal(after.tamerSupplies.owned['supply:power'], 3, 'SUPPLEMENTS_ONE_KIND_20261213: a 補給包 is three of the kind');
     assert.equal(after.cyberGacha.scrolls['scroll:blank:SR'] >= 1, true);
-    assert.equal(app.getSuppliesFrame().items.find(item => item.id === 'supply:power-hi').shop, false, 'never on the Bits shelf');
+    assert.equal(app.getSuppliesFrame().items.find(item => item.id === 'supply:grade-lure').shop, false, 'never on the Bits shelf');
     assert.equal(app.buyWorkshopOffer('ticket', 'ticket:gacha').ok, true);
     assert.equal(app.buyWorkshopOffer('ticket', 'ticket:gacha').ok, true);
     assert.equal(app.buyWorkshopOffer('ticket', 'ticket:gacha').reason, 'WORKSHOP_SOLD_OUT', 'three a week');
@@ -85,22 +85,20 @@ test('app: an overclocked zone stage pays the stake back twice and its first cle
   } finally { await app.dispose(); }
 });
 
-test('app: 行商 trades three of a basic supplement for its premium kind, only with the keystone', async () => {
+// SUPPLEMENTS_ONE_KIND_20261213: 行商 traded three for one 高級 kind; with those gone it enlarges the workshop's pack.
+test('app: 行商 puts two more supplements in a workshop 補給包, only with the keystone', async () => {
   const plain = await endgameApp(maxed([]));
   try {
-    assert.equal(plain.app.buySupply('supply:power', 3).ok, true);
-    assert.equal(plain.app.peddleSupply('supply:power').reason, 'TALENT_NOT_OPEN');
-    assert.equal(plain.app.getSuppliesFrame().items.find(item => item.id === 'supply:power').peddle, null);
+    assert.equal(plain.app.getWorkshopFrame().offers.find(offer => offer.id === 'supply').pack, 3);
+    assert.equal(plain.app.peddleSupply, undefined, 'the three-for-one trade is gone');
   } finally { await plain.app.dispose(); }
   const {app, saved} = await endgameApp(maxed(lineNodes('trader'), {trader: 'trader.peddler'}));
   try {
-    assert.equal(app.buySupply('supply:power', 3).ok, true);
-    assert.equal(app.getSuppliesFrame().items.find(item => item.id === 'supply:power').peddle, 'supply:power-hi');
-    const traded = app.peddleSupply('supply:power');
-    assert.equal(traded.ok, true, traded.reason);
-    const owned = saved().progression.tamerSupplies.owned;
-    assert.deepEqual([owned['supply:power'] ?? 0, owned['supply:power-hi']], [0, 1]);
-    assert.equal(app.peddleSupply('supply:power').reason, 'SUPPLY_NONE_OWNED');
+    assert.equal(app.getWorkshopFrame().offers.find(offer => offer.id === 'supply').pack, 5);
+    assert.equal(app.getWorkshopFrame().offers.find(offer => offer.id === 'ticket').pack, 1, 'only the pack grows');
+    const bought = app.buyWorkshopOffer('supply', 'supply:gale');
+    assert.equal(bought.ok, true, bought.reason); assert.equal(bought.quantity, 5);
+    assert.equal(saved().progression.tamerSupplies.owned['supply:gale'], 5);
   } finally { await app.dispose(); }
 });
 

@@ -396,12 +396,14 @@ export function createJourneyScreen(host) {
       const name = el("b", "cm-journey__offer-name", workshopChoiceName(choice));
       const left = el("span", "cm-journey__offer-left", t("workshop.left", { left: offer.left, weekly: offer.weekly }));
       if (WORKSHOP_NOTE[choice]) left.append(el("b", "cm-journey__offer-note", t(WORKSHOP_NOTE[choice])));
+      // SUPPLEMENTS_ONE_KIND_20261213: a 補給包 says how many it holds (three, five with 行商).
+      if (offer.pack > 1) left.append(el("b", "cm-journey__offer-note", `×${offer.pack}`));
       const buy = button("cm-journey__offer-buy cm-arcade-key", t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
         if (busy) return;
         const result = host.workshop.buy(offer.id, choice);
         if (!result?.ok) { requestArcadeFx(buy, "denied"); say(reasonText(result?.reason)); return; }
         lastWorkshopBuy = { offerId: offer.id };
-        say(t("workshop.got", { name: workshopChoiceName(choice) }));
+        say(t("workshop.got", { name: offer.pack > 1 ? `${workshopChoiceName(choice)} ×${offer.pack}` : workshopChoiceName(choice) }));
         paint();
       });
       buy.dataset.journeyAction = "workshop-buy";

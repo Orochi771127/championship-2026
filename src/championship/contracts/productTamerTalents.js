@@ -144,7 +144,7 @@ export const KEYSTONE_RULES = deepFreeze({
   bountyHunterPercent: 50,            // 賞金獵人: the bounty beacon's extra Bits half as large again
   keenEyeGrades: ["UR", "S", "A"],     // 慧眼: these grades glow under a wild partner's feet during a hunt (gold, silver)
   chainHunt: { windowSeconds: 20, bonusSeconds: 5 }, // 連獵: the same species again within 20 s -- no rope wear, +5 s
-  peddleCost: 3                        // 行商: three of a basic supplement become one 高級
+  peddlerPackBonus: 2                  // 行商: a 結晶工坊 補給包 holds two more (SUPPLEMENTS_ONE_KIND_20261213; it traded three for one 高級)
 });
 export function talentOpen(id) {
   const entry = nodeById.get(id);

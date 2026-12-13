@@ -3570,7 +3570,6 @@ function openBackpack({ tab = 'supplies', partnerId = null } = {}) {
       useSupernovaAlloy:(id,star)=>app.useSupernovaAlloy(id,star),
       useSupply: (id, instanceId) => app.useSupply(id, instanceId),
       unequipSupply: (id, instanceId) => app.unequipSupply(id, instanceId),
-      peddleSupply: (id) => app.peddleSupply(id),
       useItem: (itemId, instanceId, options) => app.gachaUseItem(itemId, instanceId, options),
       reshape: (instanceId, personality) => app.gachaReshapePersonality(instanceId, personality),
       imprintScroll: (instanceId, grade, slot) => app.gachaImprintScroll(instanceId, grade, slot),

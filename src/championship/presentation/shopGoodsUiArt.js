@@ -57,8 +57,7 @@ export function huntToolIconPresentation(tool, baseUrl) {
 
 export function supplementArt(id) {
   const name = id.slice('supply:'.length);
-  // Batch B (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the 高資質誘餌 is a hunt cartridge; a 高級 kind wears its
-  // basic kind's art (the bag and the workshop add the 高級 badge).
+  // Batch B (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the 高資質誘餌 is a hunt cartridge.
   if (name === 'grade-lure') return 'assets/production/items/hunt-cartridges-r1/cartridge-64.png';
-  return 'assets/production/partner-supplements-r1/' + name.replace(/-hi$/, '') + '.png';
+  return 'assets/production/partner-supplements-r1/' + name + '.png';
 }
