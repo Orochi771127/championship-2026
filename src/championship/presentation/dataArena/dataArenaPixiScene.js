@@ -1700,15 +1700,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const muzzle = airborneInsect ? casterView(projectile.casterId)?.waistPoint() : null;
       const launchLift = muzzle ? Math.max(0,projectile.y-12-muzzle.waistY) : 26;
       const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
-      const windShot = projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
-      const aim = arc || windShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
+      const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
+      const torsoShot = palmShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
-      const lift = windShot && aim ? aim.y - struckAt(aim, aim.x, aim.y).y : BEAM_ELEVATION;
-      const followWind = () => {
+      const lift = torsoShot && aim ? aim.y - struckAt(aim, aim.x, aim.y).y : BEAM_ELEVATION;
+      const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
-        const contact = projectile.moveId === 'pb-181' && aim && approachingTorso(projectile, aim);
+        const contact = (palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
         if (contact && contact.flight < 0.1) {
           const blend = 1 - contact.flight / 0.1;
           point.x += (contact.x - point.x) * blend;
@@ -1717,7 +1718,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         return point;
       };
       entry.kitDrawn = elementFx.projectile({
-        follow: windShot ? followWind : useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
+        follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
           waterArc: aim ? approachingTorso(projectile, aim) : null,
           gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) } : null),
         moveId: projectile.moveId,
@@ -1746,7 +1747,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (shotConduit) return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
             return { x: ownerBody.x + Math.cos(ang) * 20, y: ownerBody.y - BEAM_ELEVATION + Math.sin(ang) * 14 };
           },
-          followEnd: windShot ? followWind : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
+          followEnd: torsoShot ? followTorso : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
         });
       }
     }

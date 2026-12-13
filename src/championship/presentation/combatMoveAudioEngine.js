@@ -103,7 +103,7 @@ function bakeNoiseBanks(context) {
   return { white: whiteBuf, pink: pinkBuf, brown: brownBuf, crackle: crackleBuf };
 }
 
-export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now = () => Date.now() } = {}) {
+export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, now = () => Date.now() } = {}) {
   const resolveOutput = () => {
     if (typeof getOutput === "function") return getOutput() ?? null;
     return bus?.output?.("sfx") ?? null;
@@ -393,8 +393,9 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
   }
 
   /** Canonical 10-Element Acoustic Signature Layer (金木水火土日月雷冰風). */
-  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0) {
-    const rawScale = Math.max(0.25, Math.min(1.5, scale));
+  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null) {
+    const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : 1;
+    const rawScale = Math.max(0.25, Math.min(1.5, scale)) * trim;
     const sampleEnd = canonEl !== "NEUTRAL"
       ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan })
       : null;
@@ -567,14 +568,14 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
           end = Math.max(
             noise(graph, { bank: "pink", at: t, a: 0.02, h: 0.12, r: 0.34, peak: 0.2 * s, type: "bandpass", f0: 240, f1: 1280, q: 1.2, pan }),
             noise(graph, { bank: "white", at: t + 0.05, a: 0.015, h: 0.07, r: 0.26, peak: 0.11 * s, type: "highpass", f0: 2600, f1: 980, pan }),
-            elementAccent(graph, t + 0.02, canon, 0.85 * s, rate, pan)
+            elementAccent(graph, t + 0.02, canon, 0.85 * s, rate, pan, moveId)
           );
           break;
         case "VORTEX_PULL":
           end = Math.max(
             noise(graph, { bank: "pink", at: t, a: 0.03, h: 0.16, r: 0.4, peak: 0.18 * s, type: "bandpass", f0: 300, f1: 1520, q: 4.0, pan }),
             noise(graph, { bank: "pink", at: t + 0.08, a: 0.03, h: 0.14, r: 0.32, peak: 0.13 * s, type: "bandpass", f0: 1260, f1: 420, q: 3.6, pan }),
-            elementAccent(graph, t + 0.02, canon, 0.9 * s, rate, pan)
+            elementAccent(graph, t + 0.02, canon, 0.9 * s, rate, pan, moveId)
           );
           break;
         case "BURROW_AMBUSH":
@@ -587,7 +588,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
             end = Math.max(
               subPunch(graph, { at: t, f0: 145, f1: 28, duration: 0.3, peak: 0.28 * s, click: 0.16 * s, pan }),
               noise(graph, { bank: "brown", at: t, a: 0.004, h: 0.06, r: 0.28, peak: 0.22 * s, type: "lowpass", f0: 1150, f1: 240, pan }),
-              elementAccent(graph, t + 0.02, canon, 0.95 * s, rate, pan)
+              elementAccent(graph, t + 0.02, canon, 0.95 * s, rate, pan, moveId)
             );
           }
           break;
@@ -595,7 +596,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
           end = Math.max(
             subPunch(graph, { at: t, f0: 160 * rate, f1: 48 * rate, duration: 0.11, peak: 0.19 * s, click: 0.13 * s, pan }),
             noise(graph, { bank: "crackle", at: t, a: 0.002, h: 0.02, r: 0.12, peak: 0.16 * s, type: "bandpass", f0: 1450 * rate, f1: 520, q: 1.8, pan }),
-            elementAccent(graph, t, canon, 0.7 * s, rate, pan)
+            elementAccent(graph, t, canon, 0.7 * s, rate, pan, moveId)
           );
           break;
         case "SHOCKWAVE_RING":
@@ -608,7 +609,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
             slamEnd ?? t,
             subPunch(graph, { at: t, f0: 155, f1: 26, duration: 0.32, peak: 0.3 * s * m, click: 0.2 * s * m, pan }),
             noise(graph, { bank: "brown", at: t, a: 0.004, h: 0.07, r: 0.3, peak: 0.22 * s * m, type: "lowpass", f0: 980, f1: 190, pan }),
-            elementAccent(graph, t + 0.018, canon, 0.9 * s, rate, pan)
+            elementAccent(graph, t + 0.018, canon, 0.9 * s, rate, pan, moveId)
           );
           break;
         }
@@ -619,7 +620,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
             beamEnd ?? t,
             fmTone(graph, { carrierType: "sawtooth", f0: 360 * rate, f1: 195 * rate, modRatio: 2.0, modIndex: 380, endModIndex: 80, at: t, a: 0.005, h: 0.12, r: 0.26, peak: 0.14 * s * m, filter: { type: "bandpass", f0: 1600, f1: 580, q: 1.6 }, pan }),
             tone(graph, { type: "triangle", f0: 1020 * rate, f1: 460 * rate, at: t, a: 0.004, h: 0.08, r: 0.22, peak: 0.1 * s * m, pan }),
-            elementAccent(graph, t, canon, 1.0 * s, rate, pan)
+            elementAccent(graph, t, canon, 1.0 * s, rate, pan, moveId)
           );
           break;
         }
@@ -628,13 +629,13 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
             end = Math.max(
               tone(graph, { type: "sine", f0: 840 * rate, f1: 160, at: t, a: 0.015, h: 0.08, r: 0.32, peak: 0.1 * s, pan }),
               noise(graph, { bank: "pink", at: t, a: 0.02, h: 0.12, r: 0.28, peak: 0.13 * s, type: "bandpass", f0: 1950, f1: 320, q: 1.4, pan }),
-              elementAccent(graph, t + 0.05, canon, 0.75 * s, rate, pan)
+              elementAccent(graph, t + 0.05, canon, 0.75 * s, rate, pan, moveId)
             );
           } else {
             end = Math.max(
               subPunch(graph, { at: t, f0: 138, f1: 24, duration: 0.36, peak: 0.32 * s, click: 0.18 * s, pan }),
               noise(graph, { bank: "brown", at: t, a: 0.004, h: 0.1, r: 0.36, peak: 0.25 * s, type: "lowpass", f0: 1100, f1: 160, pan }),
-              elementAccent(graph, t + 0.015, canon, 1.15 * s, rate, pan)
+              elementAccent(graph, t + 0.015, canon, 1.15 * s, rate, pan, moveId)
             );
           }
           break;
@@ -647,7 +648,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
           } else {
             end = Math.max(
               subPunch(graph, { at: t, f0: 150, f1: 28, duration: 0.28, peak: 0.28 * s, click: 0.16 * s, pan }),
-              elementAccent(graph, t, canon, 0.9 * s, rate, pan)
+              elementAccent(graph, t, canon, 0.9 * s, rate, pan, moveId)
             );
           }
           break;
@@ -664,7 +665,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
             end = Math.max(
               fmTone(graph, { f0: 780 * rate, f1: 310 * rate, modRatio: 2.71, modIndex: 440, endModIndex: 28, at: t, a: 0.0015, h: 0.012, r: 0.12, peak: 0.13 * s, pan }),
               noise(graph, { bank: "white", at: t, a: 0.002, h: 0.012, r: 0.09, peak: 0.15 * s, type: "bandpass", f0: 2900 * rate, f1: 820, q: 1.5, pan }),
-              elementAccent(graph, t + 0.005, canon, 0.72 * s, rate, pan)
+              elementAccent(graph, t + 0.005, canon, 0.72 * s, rate, pan, moveId)
             );
           }
           break;
@@ -675,7 +676,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
               noise(graph, { bank: "white", at: t + i * 0.036, a: 0.002, h: 0.008, r: 0.06, peak: 0.09 * s, type: "bandpass", f0: 2300 + i * 260, q: 1.6, pan })
             );
           }
-          end = Math.max(end, elementAccent(graph, t + 0.02, canon, 0.75 * s, rate, pan));
+          end = Math.max(end, elementAccent(graph, t + 0.02, canon, 0.75 * s, rate, pan, moveId));
           break;
         case "SELF_BUFF":
           end = Math.max(
@@ -698,7 +699,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
         default: // HOMING_ORB & general projectiles
           end = Math.max(
             fmTone(graph, { f0: 540 * rate, f1: 270 * rate, modRatio: 1.8, modIndex: 210, endModIndex: 20, at: t, a: 0.004, h: 0.02, r: 0.14, peak: 0.12 * s, pan }),
-            elementAccent(graph, t, canon, 0.9 * s, rate, pan)
+            elementAccent(graph, t, canon, 0.9 * s, rate, pan, moveId)
           );
           break;
       }
@@ -783,7 +784,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
       }));
       // Element timbre color on impact
       if (canon !== "NEUTRAL") {
-        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan));
+        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan, moveId));
       }
       // Super-effective or Critical 2-stage delayed chime burst!
       if (critical || effectiveness === "super") {

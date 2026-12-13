@@ -317,6 +317,8 @@ const movePacks = {
   "pb-324": "psion"
 };
 
+export function isMartialMove(id) { return movePacks[id] === "martial"; }
+
 export function createPbPartLibrary(PIXI, ground, front) {
   const packs = new Map(), pools = { under: [], top: [] }, used = { under: 0, top: 0 };
   let disposed = false, draws = 0;

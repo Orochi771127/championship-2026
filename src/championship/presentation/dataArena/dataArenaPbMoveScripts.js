@@ -166,7 +166,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Focus Blast: stands in place gathering an orange spiked sphere, recoils on launch, topples target on blast.
   'pb-107': { key: 'focusBlast', windup: { lean: -0.18, shake: 1.2 }, strike: { lean: -0.22, hold: 0.28 }, target: { topple: 0.45 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
   // Bulk Up: stands in place, swells twice with foot dust and body sparks, then twin roaring orange pillars erupt.
-  'pb-031': { key: 'bulkUp', windup: { pump: { count: 2, amount: 0.34 } }, strike: { tint: 0xffc88a, hold: 0.58 } },
+  'pb-031': { key: 'bulkUp', pose: { windup: 'charge', release: 'special', holdKey: 0.72 }, windup: { pump: { count: 2, amount: 0.34 } }, strike: { tint: 0xffc88a, hold: 0.58 } },
   // Body Press: flattens wide before leaping in a high belly-flop arc and squashing onto the target.
   'pb-023': { key: 'bodyPress', windup: { squash: 0.46 }, dash: { arc: 148, bellyFlop: true, lean: 1.35 }, strike: { squash: 0.46, lean: 0.28, hold: 0.36 }, impactFrame: true, impactStyle: 'black' },
   // Rock Smash: stands in place, rears up with glowing fist, slams a big boulder whose chunks soar high to the target.
@@ -691,6 +691,11 @@ export function createPbMoveScripts(api) {
     for (let i = 0; i < count; i++) { const sz = 3 + rand() * big; spawnP({ shape: 'px', x: x + (rand() - 0.5) * spread, y: y + (rand() - 0.5) * spread * 0.4, size: sz, size1: sz, stops, add: false, life: life * (0.7 + rand() * 0.5), drag: 1 }); }
   };
   const whiteBloom = (x, y, from, to, life = 0.18) => spawnP({ shape: 'glow', x, y, size: from * 0.8, size1: to * 0.8, stops: [[0, [255, 255, 255], 0.95], [0.6, [255, 255, 255], 0.7], [1, [255, 255, 255], 0]], add: false, life });
+  const martialContact = (x, y, scale) => live(0.14, (h, t, dt, g) => {
+    if (!g.part?.("martial", "hit-petals", t, x, y, { scale, alpha: 1 - t })) {
+      spiky(g.add, x, y, 30 * scale * (1 - t), 8, 0xfff2bc, 1 - t, h.seed);
+    }
+  });
   const sparks = (x, y, angle, count, pal, speed = 260, spread = 2.2) => {
     for (let i = 0; i < count; i++) { const a = angle + (rand() - 0.5) * spread; spawnP({ shape: 'streak', x, y, vx: Math.cos(a) * (speed * (0.6 + rand() * 0.7)), vy: Math.sin(a) * speed * 0.6 - 30, size: 5, size1: 1, rot: a, pal, add: true, life: 0.2 + rand() * 0.1 }); }
   };
@@ -1809,7 +1814,7 @@ export function createPbMoveScripts(api) {
         whiteBloom(x, y, 34, 72, 0.16);
         // Three quick jets of orange sparks out of the target's back, a pale glow on the ground under it.
         live(0.24, (h, t, dt, g) => {
-          g.add.ellipse(x, groundY + 4, 40, 13).fill({ color: 0xffffff, alpha: 0.5 * (1 - t) });
+          (g.under ?? g.add).ellipse(x, groundY + 4, 40, 13).fill({ color: 0xffffff, alpha: 0.5 * (1 - t) });
           star4(g.add, x, y, 30 * (1 - t * 0.5), 0xffb040, 1 - t);
           const pulse = Math.min(2, Math.floor(h.age / 0.07));
           if (pulse !== h.pulse) {
@@ -1941,7 +1946,7 @@ export function createPbMoveScripts(api) {
           if (t > 0.72 && !h.smoke) { h.smoke = true; dust(px0, groundY - 216, 4, [176, 150, 130], 30); }
         });
         // Where the target comes back down: a pale purple ring for a moment.
-        live(1.05, (h, t, dt, g) => { if (t > 0.72) { const k = (t - 0.72) / 0.28; groundRing(g.top, x, groundY + 4, 26 + 18 * k, 0xc8b4f0, 0.8 * (1 - k), 3); } });
+        live(1.05, (h, t, dt, g) => { if (t > 0.72) { const k = (t - 0.72) / 0.28; groundRing(g.under ?? g.top, x, groundY + 4, 26 + 18 * k, 0xc8b4f0, 0.8 * (1 - k), 3); } });
         dizzy(x, y - 80, 0.7);
       }
     },
@@ -1970,7 +1975,7 @@ export function createPbMoveScripts(api) {
             g.add.poly([x - c * 90, y + 8, x + c * 44, y + 6, x - c * 90, y + 12]).fill({ color: 0xfff0d0, alpha: 0.9 * fade });
             }
             this.sweep(g, x - c * 20, groundY - 6, 80 + 30 * t, h.age * 22, 0.9 * fade);
-            groundRing(g.top, x, groundY + 4, 60 + 50 * t, 0xf2e8d0, 0.85 * fade, 4);
+            groundRing(g.under ?? g.top, x, groundY + 4, 60 + 50 * t, 0xf2e8d0, 0.85 * fade, 4);
           });
           dust(x, groundY + 2, 4);
           return;
@@ -1979,7 +1984,7 @@ export function createPbMoveScripts(api) {
         // The stomp: an orange burst, a pale ring under the target, then a ring of flame turning round both bodies.
         live(0.34, (h, t, dt, g) => {
           spiky(g.add, x, y, 40 * (1 - t * 0.4), 8, 0xffc060, 1 - t, h.seed); star4(g.add, x, y, 16, 0xffffff, 1 - t);
-          groundRing(g.top, x, groundY + 4, 26 + 30 * t, 0xf2e8d0, 0.9 * (1 - t * 0.5), 4);
+          groundRing(g.under ?? g.top, x, groundY + 4, 26 + 30 * t, 0xf2e8d0, 0.9 * (1 - t * 0.5), 4);
           if (t > 0.25) this.sweep(g, x - c * 24, groundY - 8, 86, h.age * 22, 0.9 * Math.min(1, (t - 0.25) / 0.2));
         });
         dizzy(x, y, 0.5);
@@ -2010,7 +2015,7 @@ export function createPbMoveScripts(api) {
             g.top.circle(bx, y, r * 0.78).fill({ color: 0xff7a1c, alpha: 0.95 * fade });
             g.add.circle(bx, y, r * 0.45).fill({ color: 0xffd070, alpha: 0.9 * fade });
           }
-          groundRing(g.top, bx, groundY + 4, 30 + 80 * Math.min(1, t / 0.6), 0xff8a1c, 0.85 * (1 - Math.min(1, t / 0.6)), 4);
+          groundRing(g.under ?? g.top, x, groundY + 4, 30 + 80 * Math.min(1, t / 0.6), 0xff8a1c, 0.85 * (1 - Math.min(1, t / 0.6)), 4);
           if (t > 0.74 && !h.smoke) { h.smoke = true; dust(bx, y - 50, 6, [70, 66, 66], 40); for (let i = 0; i < 6; i++) { const a = rand() * TAU; spawnP({ shape: 'px', x: bx, y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 160 - 60, vz: 80, gravity: 380, size: 5, size1: 4, stops: [[0, [130, 124, 118], 1], [1, [130, 124, 118], 0]], add: false, life: 0.5 }); } }
         });
         // Confusion: yellow and purple marks circle the struck head.
@@ -2033,7 +2038,7 @@ export function createPbMoveScripts(api) {
           g.part?.("martial", "focus-lines", t, fistX, fistY, {scale: 1.18 - 0.54 * t});
           h.acc = (h.acc ?? 0) + dt; const every = 0.09 - 0.07 * t;
           while (h.acc >= every) { h.acc -= every; const a = rand() * TAU; spawnP({ shape: 'streak', x: at.x + Math.cos(a) * 34, y: at.y + Math.sin(a) * 30, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 60 - 20, size: 6, size1: 1, rot: a, pal: 'fire', add: true, life: 0.2 }); }
-          if (t > 0.8) g.add.ellipse(at.x, at.footY + 2, 30, 11).fill({ color: 0xffffff, alpha: 0.7 * (t - 0.8) / 0.2 });
+          if (t > 0.8) (g.under ?? g.add).ellipse(at.x, at.footY + 2, 30, 11).fill({ color: 0xffffff, alpha: 0.7 * (t - 0.8) / 0.2 });
           if (!h.mark) { h.mark = true; h.sx = at.x; h.sy = at.footY; }
           if (t > 0.9 && !h.cracked) { h.cracked = true; addDecal({ x: h.sx, y: h.sy + 6, kind: 'crack', radius: 16, pal: 'earth', life: 3.2 }); }
         });
@@ -2048,8 +2053,8 @@ export function createPbMoveScripts(api) {
           if (!g.part?.("martial", "thrust-flare", t, x + Math.cos(angle) * 16, y + Math.sin(angle) * 16, {rotation: angle, scaleX: 1.32, scaleY: 1 - 0.7 * t, alpha: 1 - t})) {
             spiky(g.top, x, y, 66 * (0.6 + 0.4 * Math.min(1, t / 0.2)), 10, 0xff8a1c, 1 - t * 0.7, h.seed); spiky(g.add, x, y, 36, 10, 0xffe9a0, 1 - t, h.seed + 0.5);
           }
-          groundRing(g.top, x, groundY + 4, 40 + 76 * t, 0xc8a878, 0.95 * (1 - t), 6);
-          groundRing(g.top, x, groundY + 4, 24 + 60 * t, 0xe8d4a8, 0.7 * (1 - t), 3);
+          groundRing(g.under ?? g.top, x, groundY + 4, 40 + 76 * t, 0xc8a878, 0.95 * (1 - t), 6);
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 60 * t, 0xe8d4a8, 0.7 * (1 - t), 3);
           const pulse = Math.min(2, Math.floor(h.age / 0.07));
           if (pulse !== h.pulse) { h.pulse = pulse; const bx = x + Math.cos(angle) * 22, by = y + Math.sin(angle) * 14; for (let i = 0; i < 9; i++) { const a = angle + (rand() - 0.5) * 0.45; spawnP({ shape: 'streak', x: bx, y: by, vx: Math.cos(a) * (460 + rand() * 360), vy: Math.sin(a) * (460 + rand() * 360), size: 8, size1: 1, stretch: 2.8, rot: a, pal: 'fire', add: true, life: 0.22 + rand() * 0.08 }); } }
         });
@@ -2072,7 +2077,7 @@ export function createPbMoveScripts(api) {
         live(0.36, (h, t, dt, g) => {
           spiky(g.top, x, y, 52 * (0.7 + 0.3 * Math.min(1, t / 0.2)), 10, 0x38c85a, 0.95 * (1 - t * 0.5), h.seed); spiky(g.top, x, y, 28, 10, 0xc8ffd0, 0.95 * (1 - t), h.seed + 0.5);
           if (t > 0.6) { const k = (t - 0.6) / 0.4; for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU + h.seed; g.top.poly([x + Math.cos(a) * 34, y + Math.sin(a) * 30, x + Math.cos(a + 0.035) * 108, y + Math.sin(a + 0.035) * 94, x + Math.cos(a - 0.035) * 108, y + Math.sin(a - 0.035) * 94]).fill({ color: 0x4cd86a, alpha: 0.9 * (1 - k) }); } }
-          groundRing(g.top, x, groundY + 4, 30 + 60 * t, 0xd8c8a8, 0.85 * (1 - t), 3);
+          groundRing(g.under ?? g.top, x, groundY + 4, 30 + 60 * t, 0xd8c8a8, 0.85 * (1 - t), 3);
         });
         dust(x, groundY + 2, 3, [150, 120, 90]);
         // Thick green tendrils run from the target into the striker for half a second; then green rings spiral up it.
@@ -2090,7 +2095,7 @@ export function createPbMoveScripts(api) {
               g.top.poly([...pts, ...back]).fill({ color: j === 1 ? 0x8af0a0 : 0x38c85a, alpha: 0.9 * Math.sin(Math.PI * k) });
             }
           }
-          if (t > 0.66) { const k = (t - 0.66) / 0.34; for (let i = 0; i < 3; i++) { const yy = to.y + 34 - 70 * Math.min(1, k * 1.5) - i * 14; groundRing(g.top, to.x, yy, 26, i % 2 ? 0xc8ffd0 : 0x38c85a, 0.95 * (1 - k), 4); } g.add.ellipse(to.x, to.y, 24, 34).fill({ color: 0xc8ffd0, alpha: 0.5 * (1 - k) }); }
+          if (t > 0.66) { const k = (t - 0.66) / 0.34; for (let i = 0; i < 3; i++) { const yy = to.y + 34 - 70 * Math.min(1, k * 1.5) - i * 14; groundRing(g.under ?? g.top, to.x, yy, 26, i % 2 ? 0xc8ffd0 : 0x38c85a, 0.95 * (1 - k), 4); } g.add.ellipse(to.x, to.y, 24, 34).fill({ color: 0xc8ffd0, alpha: 0.5 * (1 - k) }); }
         });
         dizzy(x, y, 0.5);
       }
@@ -2153,12 +2158,12 @@ export function createPbMoveScripts(api) {
           // Expanding organic pale-blue ground shockwave ripple + soft translucent energy wash over target.
           const rk = Math.min(1, post / 0.34);
           const fade = rk < 0.65 ? 1 : 1 - (rk - 0.65) / 0.35;
-          const rx = at.x + c * 4;
+          const rx = x;
           const rOut = 22 + 56 * rk;
           g.part?.("martial", "palm-pulse", rk, x + Math.cos(angle) * 19 * rk, y + Math.sin(angle) * 19 * rk, {scale: 0.6 + rk * 0.7, rotation: angle, alpha: fade});
-          g.top.ellipse(rx, groundY + 4, rOut, rOut * 0.42).fill({ color: 0x7cb8ff, alpha: 0.16 * fade });
-          groundRing(g.top, rx, groundY + 4, rOut, 0x5ca8ff, 0.85 * fade, 4.5 - 2 * rk);
-          groundRing(g.top, rx, groundY + 4, 14 + 42 * rk, 0xc4e2ff, 0.65 * fade, 2.5);
+          (g.under ?? g.top).ellipse(rx, groundY + 4, rOut, rOut * 0.42).fill({ color: 0x7cb8ff, alpha: 0.16 * fade });
+          groundRing(g.under ?? g.top, rx, groundY + 4, rOut, 0x5ca8ff, 0.85 * fade, 4.5 - 2 * rk);
+          groundRing(g.under ?? g.top, rx, groundY + 4, 14 + 42 * rk, 0xc4e2ff, 0.65 * fade, 2.5);
           if (rk < 0.75) {
             const wk = 1 - rk / 0.75;
             g.add.ellipse(at.x, at.y - 2, 26 + 10 * rk, 28 + 8 * rk).fill({ color: 0x8ec4ff, alpha: 0.34 * wk });
@@ -2168,8 +2173,8 @@ export function createPbMoveScripts(api) {
         live(0.95, (h, t, dt, g) => {
           const fade = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
           const sx = x - c * 14, ex = x + c * 34;
-          g.top.poly([sx, groundY + 5, ex, groundY + 6, ex, groundY + 10, sx, groundY + 9]).fill({ color: 0x5c4632, alpha: 0.42 * fade });
-          g.top.poly([sx + c * 6, groundY + 7, ex - c * 4, groundY + 7, ex - c * 4, groundY + 9, sx + c * 6, groundY + 9]).fill({ color: 0x2c2016, alpha: 0.38 * fade });
+          (g.under ?? g.top).poly([sx, groundY + 5, ex, groundY + 6, ex, groundY + 10, sx, groundY + 9]).fill({ color: 0x5c4632, alpha: 0.42 * fade });
+          (g.under ?? g.top).poly([sx + c * 6, groundY + 7, ex - c * 4, groundY + 7, ex - c * 4, groundY + 9, sx + c * 6, groundY + 9]).fill({ color: 0x2c2016, alpha: 0.38 * fade });
         });
         // Paralysis: the struck body flickers yellow-white as it slides off, with jagged bolts tracking its real position.
         const bolt = [-13, -3, -2, -7, -1, -2, 13, -6, 3, 4, 1, -1, -9, 6];
@@ -2211,7 +2216,7 @@ export function createPbMoveScripts(api) {
         for (let i = 0; i < 4; i++) quad(len * 0.9, len, -w * 1.2 + i * w * 0.6 + 1.5, -w * 1.2 + (i + 1) * w * 0.6 - 1.5, 0xf05a26); // knuckles
         quad(len * 0.58, len * 0.76, w * 0.7, w * 1.5, 0xd83c18);                   // thumb
       },
-      shadow(g, x, y, wide = 34) { g.top.ellipse(x, y, wide, wide * 0.32).fill({ color: 0x1a1210, alpha: 0.34 }); },
+      shadow(g, x, y, wide = 34) { (g.under ?? g.top).ellipse(x, y, wide, wide * 0.32).fill({ color: 0x1a1210, alpha: 0.34 }); },
       cast({ follow, windup = 0.3 }) {
         // A red line shoots up from the raised hand, then the arm grows out of it.
         live(Math.max(0.2, windup), (h, t, dt, g) => {
@@ -2242,10 +2247,10 @@ export function createPbMoveScripts(api) {
         // The arm lies flat on the target for a third of a second; an orange ring and dust under it.
         live(0.42, (h, t, dt, g) => {
           const fade = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
-          this.shadow(g, x - c * 30, groundY + 6, 60);
+          this.shadow(g, x, groundY + 6, 60);
           this.arm(g, ex, ey, angle + Math.PI / 2, 1, fade);
           spiky(g.add, x, y, 40 * (1 - t), 8, 0xff9a2c, Math.max(0, 1 - t * 2.5), h.seed);
-          groundRing(g.top, x, groundY + 4, 30 + 46 * Math.min(1, t / 0.6), 0xff8a1c, 0.9 * (1 - Math.min(1, t / 0.6)), 4);
+          groundRing(g.under ?? g.top, x, groundY + 4, 30 + 46 * Math.min(1, t / 0.6), 0xff8a1c, 0.9 * (1 - Math.min(1, t / 0.6)), 4);
         });
         dust(x, groundY, 9, [150, 150, 150], 110);
         sparks(x, groundY - 10, -Math.PI / 2, 12, 'fire', 300, 2.4);
@@ -2316,7 +2321,6 @@ export function createPbMoveScripts(api) {
       },
       hit({ x, y, groundY, angle = 0 }) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
-        const cx = x - c * 10;
         // Post-HS blue gear-sun disc expanding into a 12-point radiant starburst inside double rings + wide blue ground ellipse.
         live(0.56, (h, t, dt, g) => {
           const post = Math.max(0, h.age - 0.06);
@@ -2324,30 +2328,30 @@ export function createPbMoveScripts(api) {
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
           const rDisc = 24 + 34 * Math.min(1, k * 1.45);
           // Expanding flat blue ground shockwave ellipse.
-          groundRing(g.top, cx, groundY + 4, 28 + 90 * k, 0x3e78cc, 0.88 * fade, 5 - 2 * k);
-          groundRing(g.top, cx, groundY + 4, 18 + 62 * k, 0x9ecaff, 0.55 * fade, 2.5);
+          groundRing(g.under ?? g.top, x, groundY + 4, 28 + 90 * k, 0x3e78cc, 0.88 * fade, 5 - 2 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 18 + 62 * k, 0x9ecaff, 0.55 * fade, 2.5);
           // Blue disc with white rim and 12-pointed radiant starburst inside.
           if (g.part?.("martial", "aura-burst", k, x, y, {rotation: angle, scale: 1.05 + 0.2 * k, alpha: fade})) return;
-          g.top.circle(cx, y, rDisc + 3).stroke({ color: 0x2b5088, width: 3, alpha: 0.85 * fade });
-          g.top.circle(cx, y, rDisc).fill({ color: 0x3574e0, alpha: 0.72 * fade }).stroke({ color: 0xffffff, width: 3.5, alpha: 0.9 * fade });
-          spiky(g.add, cx, y, rDisc * (0.58 + 0.38 * Math.min(1, k * 1.6)), 12, 0xbce6ff, 0.9 * fade, 0.15);
-          g.add.circle(cx, y, rDisc * (0.42 - 0.18 * k)).fill({ color: 0xffffff, alpha: 0.95 * fade });
+          g.top.circle(x, y, rDisc + 3).stroke({ color: 0x2b5088, width: 3, alpha: 0.85 * fade });
+          g.top.circle(x, y, rDisc).fill({ color: 0x3574e0, alpha: 0.72 * fade }).stroke({ color: 0xffffff, width: 3.5, alpha: 0.9 * fade });
+          spiky(g.add, x, y, rDisc * (0.58 + 0.38 * Math.min(1, k * 1.6)), 12, 0xbce6ff, 0.9 * fade, 0.15);
+          g.add.circle(x, y, rDisc * (0.42 - 0.18 * k)).fill({ color: 0xffffff, alpha: 0.95 * fade });
           // Outer short gear ticks in early phase.
           if (k < 0.55) {
             const gk = 1 - k / 0.55;
             for (let i = 0; i < 12; i++) {
               const a = (i / 12) * TAU;
               g.top.poly([
-                cx + Math.cos(a - 0.07) * rDisc, y + Math.sin(a - 0.07) * rDisc,
-                cx + Math.cos(a) * (rDisc + 8), y + Math.sin(a) * (rDisc + 8),
-                cx + Math.cos(a + 0.07) * rDisc, y + Math.sin(a + 0.07) * rDisc
+                x + Math.cos(a - 0.07) * rDisc, y + Math.sin(a - 0.07) * rDisc,
+                x + Math.cos(a) * (rDisc + 8), y + Math.sin(a) * (rDisc + 8),
+                x + Math.cos(a + 0.07) * rDisc, y + Math.sin(a + 0.07) * rDisc
               ]).fill({ color: 0xffffff, alpha: 0.9 * gk });
             }
           }
         });
         // Brief ground scuff mark that fades in 0.45 s.
         live(0.45, (h, t, dt, g) => {
-          g.top.ellipse(x, groundY + 6, 18, 7).fill({ color: 0x7c6650, alpha: 0.38 * (1 - t) });
+          (g.under ?? g.top).ellipse(x, groundY + 6, 18, 7).fill({ color: 0x7c6650, alpha: 0.38 * (1 - t) });
         });
         dizzy(x + c * 18, y, 0.5);
       }
@@ -2503,9 +2507,9 @@ export function createPbMoveScripts(api) {
           const pulse = (t * 2) % 1;
           const isSecond = t >= 0.5;
           const ringR = 24 + 44 * pulse;
-          g.top.ellipse(at.x, at.footY + 3, 24, 10).fill({ color: 0xff8a24, alpha: 0.32 + 0.25 * t });
-          groundRing(g.top, at.x, at.footY + 3, ringR, isSecond ? 0xff9a38 : 0xe4dcd0, 0.92 * (1 - pulse * 0.55), 5.5 - 2 * pulse);
-          groundRing(g.top, at.x, at.footY + 3, 14 + 34 * pulse, 0xb8aea2, 0.72 * (1 - pulse * 0.6), 3.5);
+          (g.under ?? g.top).ellipse(at.x, at.footY + 3, 24, 10).fill({ color: 0xff8a24, alpha: 0.32 + 0.25 * t });
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, ringR, isSecond ? 0xff9a38 : 0xe4dcd0, 0.92 * (1 - pulse * 0.55), 5.5 - 2 * pulse);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 14 + 34 * pulse, 0xb8aea2, 0.72 * (1 - pulse * 0.6), 3.5);
           // Billowing grey dust puffs emitted along the expanding foot ring on each pump.
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.045) {
@@ -2540,9 +2544,9 @@ export function createPbMoveScripts(api) {
           // Wide outer pale shockwave ring + jagged fiery orange ground crown under the caster.
           if (t < 0.55) {
             const sk = t / 0.55;
-            groundRing(g.top, at.x, at.footY + 4, 48 + 56 * sk, 0xe8dfd0, 0.82 * (1 - sk), 4.5 - 2 * sk);
+            groundRing(g.under ?? g.top, at.x, at.footY + 4, 48 + 56 * sk, 0xe8dfd0, 0.82 * (1 - sk), 4.5 - 2 * sk);
           }
-          groundRing(g.top, at.x, at.footY + 3, 44 + 14 * Math.min(1, t * 2), 0xff7a18, 0.88 * fade, 4);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 44 + 14 * Math.min(1, t * 2), 0xff7a18, 0.88 * fade, 4);
           // Jagged fiery crown teeth ring at ground level during eruption.
           if (t < 0.65) {
             const cf = 1 - t / 0.65;
@@ -2566,8 +2570,8 @@ export function createPbMoveScripts(api) {
           // Brief pair of small dark dust flecks left at the two pillar bases as the flames vanish.
           if (t > 0.75) {
             const df = (1 - t) / 0.25;
-            g.top.ellipse(at.x - 36, at.footY + 3, 7, 3.5).fill({ color: 0x5c544a, alpha: 0.65 * df });
-            g.top.ellipse(at.x + 36, at.footY + 3, 7, 3.5).fill({ color: 0x5c544a, alpha: 0.65 * df });
+            (g.under ?? g.top).ellipse(at.x - 36, at.footY + 3, 7, 3.5).fill({ color: 0x5c544a, alpha: 0.65 * df });
+            (g.under ?? g.top).ellipse(at.x + 36, at.footY + 3, 7, 3.5).fill({ color: 0x5c544a, alpha: 0.65 * df });
           }
         });
       },
@@ -2579,7 +2583,7 @@ export function createPbMoveScripts(api) {
       cast({ follow, windup = 0.22 }) {
         live(Math.max(0.12, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
-          groundRing(g.top, at.x, at.footY + 3, 24 + 10 * t, 0xb8a894, 0.65 * (1 - t * 0.4), 3);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 24 + 10 * t, 0xb8a894, 0.65 * (1 - t * 0.4), 3);
         });
       },
       release({ follow, angle = 0 }) {
@@ -2597,28 +2601,29 @@ export function createPbMoveScripts(api) {
           g.part?.("martial", "floor-wave", k, at.x + c * 8, at.footY + 3 + s * 8,
             {layer: "under", scale: 0.86 - 0.32 * k, alpha: Math.sin(Math.PI * k) * 0.7});
           const sx = at.x + c * 22 * (1 - k * 0.5), sy = at.footY + 4;
-          g.top.ellipse(sx, sy, 22 + 24 * k, (22 + 24 * k) * 0.42).fill({ color: 0x262830, alpha: 0.48 * k });
+          (g.under ?? g.top).ellipse(sx, sy, 22 + 24 * k, (22 + 24 * k) * 0.42).fill({ color: 0x262830, alpha: 0.48 * k });
         });
       },
       hit({ x, y, groundY }) {
+        martialContact(x, y, 0.82);
         // Post-HS: white squash flash + 3 concentric white/beige expanding flat ground rings + beige dust cloud + flying pebbles.
         live(0.56, (h, t, dt, g) => {
           const post = Math.max(0, h.age - 0.06);
           const k = Math.min(1, post / 0.48);
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
           if (g.part?.("martial", "floor-wave", k, x, groundY + 3, {scale: 0.62 + 1.48 * k, alpha: fade, layer: "under"})) {
-            g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.35, alpha: fade});
+            g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.2, alpha: fade, layer: "under"});
             return;
           }
           if (post < 0.14) {
             const fk = 1 - post / 0.14;
-            g.add.ellipse(x, groundY, 44 + 20 * (1 - fk), 20 + 8 * (1 - fk)).fill({ color: 0xffffff, alpha: 0.92 * fk });
+            (g.under ?? g.add).ellipse(x, groundY, 44 + 20 * (1 - fk), 20 + 8 * (1 - fk)).fill({ color: 0xffffff, alpha: 0.92 * fk });
           }
           // Cream-beige central dust cloud + 3 concentric shockwave rings.
-          g.top.ellipse(x, groundY + 2, 26 + 38 * k, (26 + 38 * k) * 0.44).fill({ color: 0xf4ead8, alpha: 0.52 * fade });
-          groundRing(g.top, x, groundY + 4, 24 + 84 * k, 0xffffff, 0.92 * fade, 4.5 - 2 * k);
-          groundRing(g.top, x, groundY + 4, 16 + 64 * k, 0xd8cab8, 0.85 * fade, 3.5 - 1.5 * k);
-          groundRing(g.top, x, groundY + 4, 10 + 44 * k, 0x9c8e7e, 0.7 * fade, 2.5);
+          (g.under ?? g.top).ellipse(x, groundY + 2, 26 + 38 * k, (26 + 38 * k) * 0.44).fill({ color: 0xf4ead8, alpha: 0.52 * fade });
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 84 * k, 0xffffff, 0.92 * fade, 4.5 - 2 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 16 + 64 * k, 0xd8cab8, 0.85 * fade, 3.5 - 1.5 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 10 + 44 * k, 0x9c8e7e, 0.7 * fade, 2.5);
         });
         dust(x, groundY + 2, 10, [224, 212, 192], 125);
         for (let i = 0; i < 10; i++) {
@@ -2635,10 +2640,10 @@ export function createPbMoveScripts(api) {
 
     // ------------------------------------------------------------------ Rock Smash
     rockSmash: {
-      rockPoly(g, x, y, r, alpha = 1) {
+      rockPoly(g, x, y, r, alpha = 1, layer = "top") {
         if (!g || alpha <= 0.02) return;
-        if (g.part?.("martial", "stone", 0, x, y, {scale: r / 36, alpha})) return;
-        g = g.top;
+        if (g.part?.("martial", "stone", 0, x, y, {scale: r / 36, alpha, layer})) return;
+        g = g[layer] ?? g.top;
         const pts = [x - r, y + r * 0.35, x - r * 0.84, y - r * 0.58, x - r * 0.14, y - r * 0.96, x + r * 0.72, y - r * 0.64, x + r, y + r * 0.26, x + r * 0.54, y + r * 0.72, x - r * 0.5, y + r * 0.72];
         g.poly(pts).fill({ color: 0x352e26, alpha });
         const inner = [x - r * 0.84, y + r * 0.26, x - r * 0.7, y - r * 0.46, x - r * 0.12, y - r * 0.8, x + r * 0.6, y - r * 0.52, x + r * 0.84, y + r * 0.2, x + r * 0.44, y + r * 0.56, x - r * 0.42, y + r * 0.56];
@@ -2670,7 +2675,7 @@ export function createPbMoveScripts(api) {
             const fk = 1 - t / 0.65;
             spiky(g.top, bx, by + 3, 38 * fk, 9, 0xd84610, 0.92 * fk, h.seed);
             spiky(g.add, bx, by + 3, 26 * fk, 9, 0xffb838, 0.95 * fk, h.seed);
-            groundRing(g.top, bx, by + 5, 22 + 34 * (1 - fk), 0xff8c24, 0.78 * fk, 3.5);
+            groundRing(g.under ?? g.top, bx, by + 5, 22 + 34 * (1 - fk), 0xff8c24, 0.78 * fk, 3.5);
           }
         });
         dust(bx, by + 4, 11, [164, 146, 124], 115);
@@ -2694,7 +2699,7 @@ export function createPbMoveScripts(api) {
             const gy = (at.footY ?? (at.y + 12)) + s * ch.dx + ny * ch.dy;
             const lift = Math.max(6, ch.peak * arcPhase);
             // Crisp ground shadow directly under each high-arcing angular boulder.
-            g.top.ellipse(gx, gy + 4, ch.r * 1.05, ch.r * 0.42).fill({ color: 0x1e1a16, alpha: 0.45 });
+            (g.under ?? g.top).ellipse(gx, gy + 4, ch.r * 1.05, ch.r * 0.42).fill({ color: 0x1e1a16, alpha: 0.45 });
             this.rockPoly(g, gx, gy - lift, ch.r, 0.98);
           }
           h.acc = (h.acc ?? 0) + dt;
@@ -2713,7 +2718,7 @@ export function createPbMoveScripts(api) {
           spiky(g.top, x, y - 4, r + 4, 10, 0xc84e10, 0.9 * fade, h.seed);
           spiky(g.add, x, y - 4, r, 10, 0xffd24a, 0.95 * fade, h.seed);
           g.add.circle(x, y - 4, 16 * fade).fill({ color: 0xffffff, alpha: 0.96 * fade });
-          groundRing(g.top, x, groundY + 4, 24 + 44 * t, 0xd8a868, 0.8 * fade, 3.5);
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 44 * t, 0xd8a868, 0.8 * fade, 3.5);
         });
         dust(x, groundY + 2, 11, [168, 150, 128], 130);
         for (let i = 0; i < 12; i++) {
@@ -2725,10 +2730,10 @@ export function createPbMoveScripts(api) {
         // Persistent dark rubble piles around the target lasting 4.5 s.
         live(4.5, (h, t, dt, g) => {
           const fade = t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18;
-          this.rockPoly(g, x - 34, groundY + 4, 11, 0.88 * fade);
-          this.rockPoly(g, x + 36, groundY + 6, 10, 0.88 * fade);
-          this.rockPoly(g, x - 18, groundY + 13, 8.5, 0.85 * fade);
-          this.rockPoly(g, x + 22, groundY - 4, 8, 0.82 * fade);
+          this.rockPoly(g, x - 34, groundY + 4, 11, 0.88 * fade, "under");
+          this.rockPoly(g, x + 36, groundY + 6, 10, 0.88 * fade, "under");
+          this.rockPoly(g, x - 18, groundY + 13, 8.5, 0.85 * fade, "under");
+          this.rockPoly(g, x + 22, groundY - 4, 8, 0.82 * fade, "under");
         });
         pebbles(x, groundY + 6, 18, 130, [96, 84, 70], 4.5, 7);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 52, pal: 'earth', life: 4.5 });
@@ -2789,7 +2794,7 @@ export function createPbMoveScripts(api) {
             this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2 - travel * 0.16, length, 0.22 * Math.sin(k * Math.PI));
           }
           this.drawBlade(g, aim.x, aim.y, swing + Math.PI / 2, length, 0.98);
-          groundRing(g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), 0xffd858, 0.65, 2.5);
+          groundRing(g.under ?? g.add, at.x, at.footY + 3, 24 + 14 * Math.sin(t * Math.PI), 0xffd858, 0.65, 2.5);
         });
       },
       release({ follow, foe, angle = 0, x, y }) {
@@ -2827,9 +2832,9 @@ export function createPbMoveScripts(api) {
           const fade = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
           const dx = Math.cos(angle), dy = Math.sin(angle), sx = from.x + dx * 12, sy = from.y + 30 + dy * 12;
           const ex = x + dx * 14, ey = groundY + 6 + dy * 14;
-          g.top.moveTo(sx, sy).lineTo(ex, ey).stroke({width: 3.5, color: 0x262018, alpha: 0.75 * fade});
+          (g.under ?? g.top).moveTo(sx, sy).lineTo(ex, ey).stroke({width: 3.5, color: 0x262018, alpha: 0.75 * fade});
           if (h.age < 0.5)
-            g.add.moveTo(sx, sy).lineTo(ex, ey).stroke({width: 1.5, color: 0xffd858, alpha: 0.72 * (1 - h.age / 0.5)});
+            (g.under ?? g.add).moveTo(sx, sy).lineTo(ex, ey).stroke({width: 1.5, color: 0xffd858, alpha: 0.72 * (1 - h.age / 0.5)});
         });
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 22, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.45);
@@ -2844,7 +2849,7 @@ export function createPbMoveScripts(api) {
         if (g.part?.("martial", "corner", Math.max(0, Math.min(1, sag / 12)), x, footY - 13, {scale: 1.2, alpha})) return;
         const lx = x - 34, rx = x + 34, botY = footY + 4, h = 54;
         // Ground shadow under the ring posts.
-        g.top.ellipse(x, botY + 2, 40, 10).fill({ color: 0x1a1816, alpha: 0.3 * alpha });
+        (g.under ?? g.top).ellipse(x, botY + 2, 40, 10).fill({ color: 0x1a1816, alpha: 0.3 * alpha });
         // Twin dark turnbuckle posts with metallic caps.
         for (const px of [lx, rx]) {
           g.top.rect(px - 5, botY - h - 4, 10, h + 4).fill({ color: 0x262832, alpha });
@@ -2905,20 +2910,21 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, groundY }) {
+        martialContact(x, y, 1.03);
         // Post-HS: white squash flash + orange spiky starburst + white->orange expanding ground ring + white dust + crack.
         live(0.48, (h, t, dt, g) => {
           const post = Math.max(0, h.age - 0.12);
           const k = Math.min(1, post / 0.34);
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
-          if (g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.75, alpha: fade})) return;
+          if (g.part?.("martial", "dust-shear", k, x, groundY, {scale: 1.52, alpha: fade, layer: "under"})) return;
           if (post < 0.14) {
             const fk = 1 - post / 0.14;
-            g.add.ellipse(x, groundY, 46, 20).fill({ color: 0xffffff, alpha: 0.94 * fk });
+            (g.under ?? g.add).ellipse(x, groundY, 46, 20).fill({ color: 0xffffff, alpha: 0.94 * fk });
           }
           spiky(g.top, x, y - 2, 48 * (0.7 + 0.3 * (1 - k)), 10, 0xff7818, 0.92 * fade, h.seed);
           spiky(g.add, x, y - 2, 26 * (1 - k * 0.4), 10, 0xfff4c8, 0.95 * fade, h.seed);
-          groundRing(g.top, x, groundY + 4, 24 + 62 * k, k < 0.4 ? 0xffffff : 0xff8a24, 0.9 * fade, 4.5 - 2 * k);
-          groundRing(g.top, x, groundY + 4, 14 + 44 * k, 0xffd288, 0.65 * fade, 2.5);
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 62 * k, k < 0.4 ? 0xffffff : 0xff8a24, 0.9 * fade, 4.5 - 2 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 14 + 44 * k, 0xffd288, 0.65 * fade, 2.5);
         });
         dust(x, groundY + 2, 7, [232, 228, 220], 95);
         pebbles(x, groundY + 8, 12, 95, [96, 92, 88], 4.5, 6);
@@ -2940,9 +2946,9 @@ export function createPbMoveScripts(api) {
       hit({ x, y, groundY, hitIndex = null, final = null }) {
         // Hit 0 = Grab: curved orange & white spin arcs follow the 2-turn ascent, then a tall vertical orange plunge pillar!
         if (hitIndex === 0 && final === false) {
-          whiteBloom(x, y - 6, 16, 36, 0.1);
+          whiteBloom(x, y, 16, 36, 0.1);
           live(1.38, (h, t, dt, g) => {
-            g.part?.("martial", "clinch", t, x, y - 6, {scale: 0.9, alpha: Math.max(0, 1 - h.age * 7)});
+            if (h.age < 1 / 7) g.part?.("martial", "clinch", t, x, y, {scale: 0.9, alpha: Math.max(0, 1 - h.age * 7)});
             const age = h.age;
             if (age < 1.0) {
               // Climbing + spinning 2 turns: height mirrors target lift (up 0.34s, hang 0.66s).
@@ -2971,6 +2977,7 @@ export function createPbMoveScripts(api) {
           return;
         }
         // Final Hit = Slam: ring of 9 grey boulder chunks + brown dust cloud + persistent black radial crack & rock ring.
+        martialContact(x, y, 1.18);
         const rocks = Array.from({ length: 9 }, (_, i) => {
           const a = (i / 9) * TAU + 0.18;
           return { a, dist: 38 + (i % 3) * 14, r: 9 + (i % 3) * 3 };
@@ -2980,16 +2987,16 @@ export function createPbMoveScripts(api) {
           const spread = Math.min(1, h.age / 0.18);
           if (h.age < 0.45) {
             const rf = 1 - h.age / 0.45;
-            groundRing(g.top, x, groundY + 4, 28 + 74 * (h.age / 0.45), 0xd8a868, 0.85 * rf, 4);
+            groundRing(g.under ?? g.top, x, groundY + 4, 28 + 74 * (h.age / 0.45), 0xd8a868, 0.85 * rf, 4);
           }
           for (const rk of rocks) {
             const rx = x + Math.cos(rk.a) * rk.dist * spread;
             const ry = groundY + 4 + Math.sin(rk.a) * rk.dist * 0.46 * spread;
             const r = rk.r;
-            if (g.part?.("martial", "stone", t, rx, ry, {rotation: rk.a, scale: r / 34, alpha: fade})) continue;
-            g.top.poly([rx - r, ry + r * 0.3, rx - r * 0.7, ry - r * 0.7, rx + r * 0.2, ry - r * 0.85, rx + r, ry + r * 0.1, rx + r * 0.4, ry + r * 0.6, rx - r * 0.5, ry + r * 0.6])
+            if (g.part?.("martial", "stone", t, rx, ry, {rotation: rk.a, scale: r / 34, alpha: fade, layer: "under"})) continue;
+            (g.under ?? g.top).poly([rx - r, ry + r * 0.3, rx - r * 0.7, ry - r * 0.7, rx + r * 0.2, ry - r * 0.85, rx + r, ry + r * 0.1, rx + r * 0.4, ry + r * 0.6, rx - r * 0.5, ry + r * 0.6])
               .fill({ color: 0x423e3a, alpha: 0.95 * fade });
-            g.top.poly([rx - r * 0.75, ry + r * 0.2, rx - r * 0.5, ry - r * 0.52, rx + r * 0.15, ry - r * 0.65, rx + r * 0.75, ry, rx + r * 0.3, ry + r * 0.42, rx - r * 0.4, ry + r * 0.42])
+            (g.under ?? g.top).poly([rx - r * 0.75, ry + r * 0.2, rx - r * 0.5, ry - r * 0.52, rx + r * 0.15, ry - r * 0.65, rx + r * 0.75, ry, rx + r * 0.3, ry + r * 0.42, rx - r * 0.4, ry + r * 0.42])
               .fill({ color: 0x98948e, alpha: 0.95 * fade });
           }
         });
@@ -3005,13 +3012,13 @@ export function createPbMoveScripts(api) {
       // Faceted blue-purple crystal/rock pillar tilted at angle `tilt` from base (bx, by).
       crystalPillar(g, bx, by, tilt, len, hw, alpha) {
         if (!g || alpha <= 0.02 || len < 6) return;
-        if (g.part?.("martial", "crystal", 0.5, bx + Math.sin(tilt) * len * 0.31, by - Math.cos(tilt) * len * 0.31, {rotation: tilt, scaleX: hw / 17, scaleY: len / 91, alpha})) return;
+        if (g.part?.("martial", "crystal", 0.5, bx + Math.sin(tilt) * len * 0.31, by - Math.cos(tilt) * len * 0.31, {rotation: tilt, scaleX: hw / 17, scaleY: len / 91, alpha, layer: "under"})) return;
         const ux = Math.sin(tilt), uy = -Math.cos(tilt), vx = Math.cos(tilt), vy = Math.sin(tilt);
         const pt = (al, si) => [bx + ux * al + vx * si, by + uy * al + vy * si];
         const poly = (list, col, a = alpha) => {
           const flat = [];
           for (const [al, si] of list) { const p = pt(al, si); flat.push(p[0], p[1]); }
-          g.top.poly(flat).fill({ color: col, alpha: a });
+          (g.under ?? g.top).poly(flat).fill({ color: col, alpha: a });
         };
         poly([[0, -hw - 2.5], [len * 0.84, -hw * 0.88 - 2.5], [len + 4, 0], [len * 0.84, hw * 0.88 + 2.5], [0, hw + 2.5]], 0x222a5a);
         poly([[0, -hw], [len * 0.84, -hw * 0.86], [len, 0], [len * 0.84, hw * 0.86], [0, hw]], 0x627ae0);
@@ -3030,7 +3037,7 @@ export function createPbMoveScripts(api) {
             flameSpike(g.top, at.x + i * 12, at.footY + 2, (36 + 24 * t - Math.abs(i) * 7) + flick * (i % 2 ? 1 : -1), 10, 0xe85a14, 0.9, i * 4);
             flameSpike(g.add, at.x + i * 10, at.footY + 2, (22 + 16 * t - Math.abs(i) * 4), 5, 0xffd868, 0.85, i * 2);
           }
-          groundRing(g.top, at.x, at.footY + 3, 28 + 24 * t, 0xff8c28, 0.75 * (1 - t * 0.3), 3.5);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 28 + 24 * t, 0xff8c28, 0.75 * (1 - t * 0.3), 3.5);
         });
         // 7 blue-purple rock chunks erupting around the takeoff feet and staying on ground for 4.5 s (greying later).
         const chips = Array.from({ length: 7 }, (_, i) => {
@@ -3068,7 +3075,8 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y, groundY }) {
-        // Thick orange-brown shockwave ring + fan of 6 tall blue-purple crystal pillars standing ~2.2 s + smoke & blue shards.
+        martialContact(x, y, 0.94);
+        // Thick orange-brown shockwave ring + fan of 6 tall blue-purple crystal pillars standing ~1.6 s + smoke & blue shards.
         const pillars = [
           { ox: -54, oy: 4, tilt: -0.62, len: 86, hw: 13 },
           { ox: -34, oy: -4, tilt: -0.32, len: 108, hw: 14.5 },
@@ -3077,14 +3085,14 @@ export function createPbMoveScripts(api) {
           { ox: 36, oy: -2, tilt: 0.34, len: 112, hw: 14.5 },
           { ox: 56, oy: 4, tilt: 0.6, len: 84, hw: 13 }
         ];
-        live(2.35, (h, t, dt, g) => {
+        live(1.6, (h, t, dt, g) => {
           const post = Math.max(0, h.age - 0.06);
           const grow = Math.min(1, post / 0.16);
-          const fade = h.age < 2.0 ? 1 : 1 - (h.age - 2.0) / 0.35;
+          const fade = h.age < 1.15 ? 1 : (1.6 - h.age) / 0.45;
           if (post < 0.48) {
             const rk = post / 0.48;
-            groundRing(g.top, x, groundY + 6, 36 + 104 * rk, 0xd86e22, 0.92 * (1 - rk), 8 - 4 * rk);
-            groundRing(g.top, x, groundY + 6, 22 + 78 * rk, 0xffbe68, 0.72 * (1 - rk), 4 - 2 * rk);
+            groundRing(g.under ?? g.top, x, groundY + 6, 36 + 104 * rk, 0xd86e22, 0.92 * (1 - rk), 8 - 4 * rk);
+            groundRing(g.under ?? g.top, x, groundY + 6, 22 + 78 * rk, 0xffbe68, 0.72 * (1 - rk), 4 - 2 * rk);
           }
           for (const p of pillars) {
             this.crystalPillar(g, x + p.ox, groundY + 8 + p.oy, p.tilt, p.len * grow, p.hw, 0.96 * fade);
@@ -3092,7 +3100,7 @@ export function createPbMoveScripts(api) {
           // Billowing grey-white smoke at center of crystal fan during first 1.0 s.
           if (post < 1.05) {
             const sf = 1 - post / 1.05;
-            g.top.ellipse(x, groundY - 12, 34 + 14 * (1 - sf), 24).fill({ color: 0xe6e8ee, alpha: 0.46 * sf });
+            (g.under ?? g.top).ellipse(x, groundY - 12, 34 + 14 * (1 - sf), 24).fill({ color: 0xe6e8ee, alpha: 0.46 * sf });
           }
         });
         for (let i = 0; i < 14; i++) {
@@ -3117,8 +3125,8 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) return;
           g.part?.("martial", "clinch", t, at.x, at.y, {scale: 1.1, alpha: 0.84});
           const pulse = 0.85 + 0.15 * Math.sin(h.age * 38);
-          groundRing(g.top, at.x, at.footY + 3, 28 + 22 * t, 0xd81c3a, 0.9, 3.5);
-          groundRing(g.top, at.x, at.footY + 3, 18 + 14 * t, 0xff5a7a, 0.78, 2.5);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 28 + 22 * t, 0xd81c3a, 0.9, 3.5);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 18 + 14 * t, 0xff5a7a, 0.78, 2.5);
           for (let i = -2; i <= 2; i++) {
             const ox = i * 11;
             const len = (36 + 18 * t - Math.abs(i) * 6) * pulse;
@@ -3132,7 +3140,7 @@ export function createPbMoveScripts(api) {
         live(0.24, (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fade = 1 - t;
-          groundRing(g.top, at.x, at.footY + 3, 38 + 16 * t, 0xd81c3a, 0.85 * fade, 3.5);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 38 + 16 * t, 0xd81c3a, 0.85 * fade, 3.5);
           spiky(g.top, at.x, at.y, 32 * fade, 9, 0xc81434, 0.72 * fade, h.seed);
         });
       },
@@ -3149,7 +3157,7 @@ export function createPbMoveScripts(api) {
             spiky(g.top, x - c * 8, y - 4, r, 11, 0xd81842, 0.95 * bf, h.seed);
             spiky(g.add, x - c * 8, y - 4, r * 0.56, 11, 0xff82a4, 0.92 * bf, h.seed);
             g.add.circle(x - c * 8, y - 4, 15 * bf).fill({ color: 0xffffff, alpha: 0.98 * bf });
-            groundRing(g.top, x, groundY + 4, 34 + 38 * bk, 0xd81c3a, 0.85 * bf, 3.5);
+            groundRing(g.under ?? g.top, x, groundY + 4, 34 + 38 * bk, 0xd81c3a, 0.85 * bf, 3.5);
           }
           if (post >= 0.16) {
             const sk = Math.min(1, (post - 0.16) / 0.38);
@@ -3226,7 +3234,7 @@ export function createPbMoveScripts(api) {
           if (g.part?.("martial", "knife-hand", t, bx, top + 30, {rotation: Math.PI / 2 + 0.2 * Math.cos(angle), scaleX: 1.15, scaleY: 0.87})) return;
           g.top.poly([bx - 9, top, bx + 10, top + 6, bx + 4, top + 76]).fill({ color: 0xff8a1c, alpha: 0.94 });
           g.add.poly([bx - 3, top + 6, bx + 6, top + 9, bx + 3, top + 56]).fill({ color: 0xffe9b0, alpha: 0.9 });
-          groundRing(g.top, at.x, at.footY + 2, 22, 0xff8a1c, 0.6, 2);
+          groundRing(g.under ?? g.top, at.x, at.footY + 2, 22, 0xff8a1c, 0.6, 2);
         });
       },
       hit({ x, y, groundY, angle = 0 }) {
@@ -3245,8 +3253,8 @@ export function createPbMoveScripts(api) {
         // An orange ring turns brown as it spreads wide under the target; rocks stay on the ground.
         live(0.55, (h, t, dt, g) => {
           if (t < 0.25) return; const k = (t - 0.25) / 0.75;
-          groundRing(g.top, x, groundY + 4, 30 + 52 * k, k < 0.4 ? 0xff8a1c : 0x9a6a3c, 0.95 * (1 - k * 0.8), 5);
-          groundRing(g.top, x, groundY + 4, 18 + 40 * k, 0xc89058, 0.6 * (1 - k), 3);
+          groundRing(g.under ?? g.top, x, groundY + 4, 30 + 52 * k, k < 0.4 ? 0xff8a1c : 0x9a6a3c, 0.95 * (1 - k * 0.8), 5);
+          groundRing(g.under ?? g.top, x, groundY + 4, 18 + 40 * k, 0xc89058, 0.6 * (1 - k), 3);
         });
         pebbles(x, groundY + 6, 24, 150, [112, 90, 70], 2.8, 7);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 20, pal: 'earth', life: 4.5 });
@@ -3293,7 +3301,7 @@ export function createPbMoveScripts(api) {
           const yy = at.y - 44 - 38 * Math.min(1, t * 1.4);
           g.part?.("martial", "drive", t, at.x + 8, yy, {rotation: -1.42, scale: 0.60});
           g.add.circle(at.x + 8, yy, 12).fill({ color: 0xff8a1c, alpha: 0.8 }); g.add.circle(at.x + 8, yy, 6).fill({ color: 0xffffff, alpha: 0.95 });
-          groundRing(g.top, at.x, at.footY + 2, 20 + 6 * t, 0xff8a1c, 0.6, 2);
+          groundRing(g.under ?? g.top, at.x, at.footY + 2, 20 + 6 * t, 0xff8a1c, 0.6, 2);
         });
       },
       hit({ x, y, groundY, angle = 0 }) {
@@ -3309,7 +3317,7 @@ export function createPbMoveScripts(api) {
               g.top.poly([x, y, mx - 2, my - 2, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9, mx + 2, my + 2]).fill({ color: 0xffffff, alpha: 0.96 });
             }
             for (const rr of [30, 58, 84]) { const pts = []; for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + Math.sin(seed + i * 2.3) * 0.2; pts.push(x + Math.cos(a) * rr * grow, y + Math.sin(a) * rr * 0.9 * grow); } g.top.poly(pts).stroke({ color: 0xffffff, width: 2, alpha: 0.9 }); }
-            groundRing(g.top, x, groundY + 4, 30 + 80 * t, 0xffb060, 0.8 * (1 - t), 3);
+            groundRing(g.under ?? g.top, x, groundY + 4, 30 + 80 * t, 0xffb060, 0.8 * (1 - t), 3);
           }
           if (t > 0.84 && !h.burst) {
             h.burst = true;
@@ -3329,7 +3337,7 @@ export function createPbMoveScripts(api) {
       release({ follow, angle = 0 }) { trail(follow, angle, [190, 150, 255], { life: 0.3, every: 0.02, spread: 14, size: 7 }); },
       hit({ x, y, groundY, angle = 0 }) {
         const c = Math.cos(angle) >= 0 ? 1 : -1;
-        whiteBloom(x - c * 10, groundY - 8, 14, 34, 0.12);
+        martialContact(x, y, 0.58);
         dust(x, groundY + 2, 3);
         // A pale purple sweep mark lies low between the two bodies, open side up.
         live(0.24, (h, t, dt, g) => {
