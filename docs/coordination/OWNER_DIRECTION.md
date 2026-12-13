@@ -1,5 +1,18 @@
 # Championship Owner Direction
 
+<!-- record-id: ALLOY_WORKSHOP_20261213 -->
+## 2026-12-13 — The supernova alloy gets a source: the crystal workshop, one a week
+
+Second of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`). The 超新星合金 could be used from the backpack (one whole star for one partner, five stars still the most, fusion progress kept) but nothing granted it. Owner, asked what it does: 「我記得超新星合金是讓夥伴加一星等！對嗎？」 (yes), then approved Claude's proposal: sold in the 結晶工坊, one a week, priced high.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **結晶工坊 offer `alloy`: 60,000 crystals, one a week** (resets with the other offers on Monday). The price is Claude's call inside 「定價高」: three times the dearest offer so far (拓印卷 20,000) and more than a full day of the patrol pod for a Lv.50 tamer with about a hundred points of Journey progress (47,000 for a twelve-hour pod). A partner taken from one star to five by alloy alone is four weeks and 240,000 crystals; fusing the same species still fills the star meter for nothing.
+- The card shows the alloy's own picture and a short note beside the weekly count: 「拍檔 +1 星」 (five languages). The alloy is used where it always was, in the backpack.
+- No other source: not the gachapon, not a mode reward. The star rule (「最高是五星」, played for, never in the gachapon) is unchanged.
+
+Code: `contracts/productCrystalWorkshop.js` (`WORKSHOP_OFFERS`), `app/championshipStandaloneApp.js` (`buyWorkshopOffer`), `app/journeyScreen.js` (`WORKSHOP_ART`, `WORKSHOP_NOTE`), `app/ui/journey.css`, `text/journeyText.js`. Tests: `tests/championship-alloy-workshop-cases.mjs`.
+
 <!-- record-id: TRAINING_BATTLE_STEP_20261213 -->
 ## 2026-12-13 — Training reaches the auto battle: one curve step for a stat trained past 35 of 50 points
 

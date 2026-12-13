@@ -157816,7 +157816,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "67d6e46b747350e9d65bd5891c76fcae046f1f5ec5e540074c9e9e7ae3f9e7dd"
+      "sha256": "c82b72d18a3fd32847602694f6add0e20ff242c8cffcdc1b33f40cfca10a5c6f"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157948,7 +157948,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "9e4918ff884e06eadc0df668dbab5ba7366362a934436924fd417b9742adbbb4"
+      "sha256": "94e5cd5289bbed7cbf52ff9c9b3a5378a7ca7b2e60a02a7b052ec42ff6b2f49e"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -158236,7 +158236,7 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "0bd3f6b6767a3157266fe7b99bae92a38a505477f21785ae01cbe310fa8df142"
+      "sha256": "a518bcbe9169d076f273bef19fb3b33f1263e2ad98b60d36ab638049ffb0e64e"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
@@ -158688,7 +158688,7 @@
     },
     {
       "path": "src/championship/contracts/productCrystalWorkshop.js",
-      "sha256": "38b19711bde135a412c14f9101e0dcdde9f473307f41fc1e1ac28c8b82815349"
+      "sha256": "2dc42709da8ae7067648b9d76477acdacc2c4ef22ff5f4df9200bdbcfbf69ea0"
     },
     {
       "path": "src/championship/contracts/productCyberDungeon.js",
@@ -160492,7 +160492,7 @@
     },
     {
       "path": "src/championship/text/journeyText.js",
-      "sha256": "a77b8c3584b81324054a26c0c95c8fd5fdc708d3932b00b6d03c474eca0a94e3"
+      "sha256": "5b4d5903c423dcc25a533aa4ee564884201932cc0bf884e19e0d9c98d3160b99"
     },
     {
       "path": "src/championship/text/juicyShowcaseText.js",

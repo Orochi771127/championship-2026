@@ -4,7 +4,7 @@
 // NOT original behaviour. Past Lv.50 (and past the 超載認證 drain) Sync crystals keep a use:
 //
 //   結晶工坊  weekly exchanges that reset each ISO week (Monday, the player's local date):
-//               轉蛋券 15,000 x3 | 高級補給 8,000 x5 | 拓印卷 20,000 x1 | 高資質誘餌 20,000 x2
+//               轉蛋券 15,000 x3 | 高級補給 8,000 x5 | 拓印卷 20,000 x1 | 高資質誘餌 20,000 x2 | 超新星合金 60,000 x1
 //   超頻協議  5,000 crystals switch on a hard, well-paid modifier for ONE run of the Sync Tower, a main-line zone
 //             stage or the world map. The crystals are spent when the run starts, win or lose.
 //
@@ -14,6 +14,12 @@
 //   - the protocol pays only on the front line: an overclocked replay of floor 1 or stage 1-1 was a sure +5,000.
 //     Tower: the five highest floors the player may fight. Zones: the furthest zone reached. World map: getting out
 //     counts as a win only at danger 4 or more (about six minutes in).
+//
+// ALLOY_WORKSHOP_20261213 (Owner 2026-12-13): the 超新星合金 (one whole star for one partner, STAR_MAX still five) could be
+//   used and was listed in the backpack, but nothing granted it. The workshop is its one source: one a week, and the
+//   dearest offer by three times (a 拓印卷 is 20,000). At one full patrol pod a day a Lv.50 tamer with about a
+//   hundred points of Journey progress earns 47,000 crystals, so it is more than a day's pod; a partner taken from
+//   one star to five by alloy alone is four weeks and 240,000. Fusing the same species still fills the meter for free.
 //
 // Neither touches the gachapon odds, diamonds or a native individual: a ticket is the same ticket the gacha
 // already gives, a scroll the same blank scroll, and a supplement acts only on a battle copy.
@@ -38,7 +44,8 @@ export const WORKSHOP_OFFERS = deepFreeze([
   { id: "supply", crystals: 8000, weekly: 5,
     choices: ["supply:power-hi", "supply:guard-hi", "supply:gale-hi", "supply:sync-hi", "supply:growth-hi", "supply:snack-hi"] },
   { id: "scroll", crystals: 20000, weekly: 1, choices: ["scroll:blank:SR"] },
-  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] }
+  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] },
+  { id: "alloy", crystals: 60000, weekly: 1, choices: ["alloy:supernova"] }
 ]);
 const offerById = new Map(WORKSHOP_OFFERS.map((offer) => [offer.id, offer]));
 export function getWorkshopOffer(id) { return offerById.get(id) ?? null; }
