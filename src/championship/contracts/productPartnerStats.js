@@ -132,3 +132,77 @@ export function applyPartnerStatRules(profile, grade = null) {
   }
   return changed ? { ...profile, fields: next } : profile;
 }
+
+// ---- Training in the auto battle (TRAINING_BATTLE_STEP_20261213, Owner 2026-12-13) ------------------------------------
+// NOT original behaviour. The original's damage reads a curve step that only the species and its stage set; training
+// moves the value words (+0x60..+0x6C) between their bounds and reaches a battle only by way of an evolution. The 3v3
+// has read the trained share since 2026-11-30, so the same partner was stronger in one battle and not in the other.
+// The Owner: 「透過訓練增加數值以後會反映在自動對戰包括3v3」.
+//
+// The rule: a battle stat with 35 of its 50 training points (seven tenths of the way to its upper bound) stands one
+// curve step higher in the battle copy. With 100 training points that is at most two of the six stats, and HP and TP
+// already reach the battle as they are. It is the same kind of step a Sync breakthrough, a mood or a supplement adds,
+// on the battle copy only: the result restore (productSyncLevel.restoreSyncNativeProfile) puts the saved words back.
+//
+// Why 35 and not the bound itself: a caught partner starts some way up every stat (14 points in all at the median,
+// 36 at the most, over 400 catches), so two stats at their bound seldom fit the budget, and one training past the
+// budget would scale a stat off its bound and take the step away. At 35 two stats fit beside the largest starting
+// points (70 + at most 24 in the other four), three never do (105), and a stat keeps its step through a small
+// reallocation.
+//
+// What each step does in the ported battle (scripts/qa/training-battle-step-measure.mjs, 20 seeds, three of one
+// species a side, the trained side's wins out of 20 against 8 / 14 / 10 untrained for a 成長期 / 完全體 / 究極體):
+//   +0x84 attack    damage dealt                      20 / 19 / 11
+//   +0x88 defence   damage taken from plain moves     15 / 13 / 10
+//   +0x8C           the action cooldown, 90 - 2 x step  9 / 14 / 12  (two steps: 13 / 16)
+//   +0x90           nothing: no ported routine reads it (four steps added there: the same battles, tick for tick)
+// So wisdom stands on its own word, +0x8C, and speed, whose own word the battle does not read, stands there too:
+// both make the partner act sooner. If the original's use of +0x90 is traced and ported, speed moves back to it.
+
+export const TRAINING_BATTLE_STEP_RECORD = "TRAINING_BATTLE_STEP_20261213";
+/** The curve word of the action cooldown: the only "speed" the ported auto battle reads. */
+export const BATTLE_ACTION_STEP = "08c";
+/** The four battle stats: the index in GRADE_STATS and the curve word of the battle copy that its step is added to. */
+export const TRAINING_BATTLE_STATS = deepFreeze([
+  { id: "ATK", stat: 2, step: "084" },
+  { id: "DEF", stat: 3, step: "088" },
+  { id: "WIS", stat: 4, step: BATTLE_ACTION_STEP },
+  { id: "SPD", stat: 5, step: BATTLE_ACTION_STEP }
+]);
+/** The training points (of 50) a battle stat needs for its step. */
+export const TRAINING_BATTLE_STEP_POINTS = 35;
+/** The most stats that can stand a step higher: what the budget pays for. */
+export const TRAINING_BATTLE_STEP_MAX_STATS = Math.floor(TRAINING_BUDGET.total / TRAINING_BATTLE_STEP_POINTS);
+const CURVE_STEP_MAX = 26;
+
+/** The ids of the battle stats trained far enough for their step, the furthest along first, at most two. */
+export function trainedBattleStats(fields) {
+  const trained = [];
+  for (const entry of TRAINING_BATTLE_STATS) {
+    const upper = fields?.[upperKey(entry.stat)] | 0, lower = fields?.[lowerKey(entry.stat)] | 0;
+    const value = fields?.[GRADE_STATS[entry.stat].key] | 0;
+    if (upper <= lower) continue;
+    // Whole numbers on both sides: (value - lower) / span >= 35 / 50. A boost above the bound counts as it stands.
+    if ((value - lower) * TRAINING_BUDGET.perStat >= TRAINING_BATTLE_STEP_POINTS * (upper - lower)) trained.push({ id: entry.id, share: (value - lower) / (upper - lower) });
+  }
+  // Array.prototype.sort is stable, so equal stats keep the ATK, DEF, WIS, SPD order.
+  return Object.freeze(trained.sort((a, b) => b.share - a.share).slice(0, TRAINING_BATTLE_STEP_MAX_STATS).map((entry) => entry.id));
+}
+
+/** The curve steps training adds to the battle copy: { "084": 0 | 1, "088": 0 | 1, "08c": 0 | 1 | 2 }. */
+export function trainingBattleSteps(fields) {
+  const trained = trainedBattleStats(fields), steps = {};
+  for (const entry of TRAINING_BATTLE_STATS) steps[entry.step] = (steps[entry.step] ?? 0) + (trained.includes(entry.id) ? 1 : 0);
+  return Object.freeze(steps);
+}
+
+/** The battle copy of an individual with its training steps in place; the same object when there are none. */
+export function trainingBattleProfile(profile) {
+  const fields = profile?.fields;
+  if (!fields) return profile;
+  const steps = Object.entries(trainingBattleSteps(fields)).filter(([, step]) => step > 0);
+  if (!steps.length) return profile;
+  const next = structuredClone(profile);
+  for (const [key, step] of steps) next.fields[key] = Math.min(CURVE_STEP_MAX, (next.fields[key] | 0) + step);
+  return next;
+}

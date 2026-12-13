@@ -1,4 +1,5 @@
 import { uiText } from "../text/uiText.js";
+import { TRAINING_BATTLE_STATS, TRAINING_BATTLE_STEP_POINTS, TRAINING_BUDGET } from "../contracts/productPartnerStats.js";
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { moveIcon } from './moveIcons.js';
 import { listMoveRecordsForSpecies } from '../battle/battleCatalogs.js';
@@ -329,6 +330,8 @@ const MILESTONE_ICONS = { DEEP_BOND: 'heart-full', VETERAN: 'trophy', REBIRTH: '
 // (clockwise from the top: HP, attack, speed, TP, wisdom, defense). The numbers stay in the system; the list shows the
 // shape, the share and the stage bonus. The SVG namespace comes from the document's own parser (no URL literal).
 const RAISE_AXES = Object.freeze(["HP", "ATK", "SPD", "TP", "WIS", "DEF"]);
+const BATTLE_STEP_AXES = new Set(TRAINING_BATTLE_STATS.map((entry) => entry.id));
+const BATTLE_STEP_AT = Math.round(100 * TRAINING_BATTLE_STEP_POINTS / TRAINING_BUDGET.perStat);
 function raiseHexagonRow(profile, stats = {}) {
   const probe = document.createElement("div"); probe.innerHTML = "<svg></svg>";
   const NS = probe.firstChild.namespaceURI;
@@ -370,8 +373,16 @@ function raiseHexagonRow(profile, stats = {}) {
     const meter = element("span", "cm-growth-stat__meter");
     meter.style.setProperty("--progress", `${pct}%`);
     meter.setAttribute("aria-hidden", "true");
+    // TRAINING_BATTLE_STEP_20261213: a battle stat trained past its line (35 of 50 points) stands one step higher in
+    // the auto battle too. The meter shows the line; past it the stat reads the step in place of the percentage.
+    const stepped = Array.isArray(profile.battleSteps) && profile.battleSteps.includes(axis);
+    if (Array.isArray(profile.battleSteps) && BATTLE_STEP_AXES.has(axis)) {
+      item.dataset.stepAt = String(BATTLE_STEP_AT);
+      meter.style.setProperty("--step-at", `${BATTLE_STEP_AT}%`);
+    }
+    if (stepped) item.dataset.battleStep = "1";
     item.append(element("span", "", label), element("strong", "", String(stats[key]), false),
-      meter, element("small", "", `${pct}%`, false));
+      meter, element("small", "", stepped ? uiText("PARTNER_BATTLE_STEP") : `${pct}%`, false));
     list.append(item);
   }
   cell.append(overview, list);

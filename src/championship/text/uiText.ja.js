@@ -535,6 +535,7 @@ export const UI_COPY_JA = Object.freeze({
   "RANCH_FIND_PARTNER": "パートナーへ",
   "PARTNER_MORE": "くわしく",
   "PARTNER_LESS": "とじる",
+  "PARTNER_BATTLE_STEP": "バトル +1 段",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "はじめの目標",
   "FIRST_STEPS_TAG": "目標",

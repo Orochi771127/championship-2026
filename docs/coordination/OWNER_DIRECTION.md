@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: TRAINING_BATTLE_STEP_20261213 -->
+## 2026-12-13 — Training reaches the auto battle: one curve step for a stat trained past 35 of 50 points
+
+Claude reported the measured finding of `NUMBERS_RESTRAINT_20261213` (training reached the 3v3 only) and proposed one curve step in the auto battle for a trained stat, after a simulation. Owner: 「的確那時候有把一些素質往下調，然後透過訓練增加數值以後會反映在自動對戰包括3v3的data arena，好就讓你照順序來」. This is the first of four items the Owner approved in that order (the others: a source for the supernova alloy; one job for each consumable family; two layers of income multipliers).
+
+`OWNER_APPROVED_ADAPTATION`, not original behaviour (the original's training reaches a battle only through an evolution):
+
+- **The rule.** A battle stat (攻擊, 防禦, 智力, 速度) with 35 of its 50 training points stands one curve step higher in the battle copy of every local auto battle (Sync Tower, Journey stages, story, dungeon, free and practice battles, sparring, title matches and championships). The 100-point budget pays for at most two stats. HP and TP already reach the battle as they are. Password, link and online battles do not read it. The saved partner is unchanged: the step is added to the battle copy before the Sync, mood and supplement steps, and the result restore takes it back with them.
+- **Why 35 and not "trained to the bound"** (Claude's call, differs from the wording first proposed): a caught partner starts 14 points up its stats at the median and 36 at the most (400 catches), so two stats at their bound seldom fit the budget and one training past the budget would take a step away. At 35 two stats always fit (70 + at most 24) and three never do (105).
+- **What each step does** (measured, `scripts/qa/training-battle-step-measure.mjs`, mirror matches of three a side, 20 seeds, the trained side's wins out of 20; untrained 8 / 14 / 10 for a 成長期 / 完全體 / 究極體): 攻擊 20 / 19 / 11; 防禦 15 / 13 / 10; the action cooldown word, one step 9 / 14 / 12 and two steps 13 / 16 (third not run), which is inside the run-to-run spread except for the 成長期. The effect of 攻擊 and 防禦 is large early, where one curve step is +27 % of the curve, and small late (+7 %).
+- **智力 and 速度 share one word.** The ported battle reads +0x8C (the action cooldown, 90 - 2 x step frames) and never reads +0x90: four steps added to +0x90 gave the same battles tick for tick. So 智力 stands on its own word, +0x8C, and 速度, whose own word does nothing, stands there too: both make the partner act sooner. What the original does with +0x90 is `UNKNOWN_REQUIRES_TRACE`.
+- **On screen.** The partner sheet's stat list draws a line at 70 % on the four battle stats; a stat past it reads 「戰鬥 +1 階」 (five languages) in place of its percentage.
+- **Enemies are not retuned.** A step is the same size as a 攻擊強化劑 or the Sync Lv.10 breakthrough, and the measured late-game effect is one win in twenty.
+
+Found on the way, NOT changed here: 疾風強化劑 (`supply:gale`, 「下一場速度 +1 階」) and the 速度 step of the Sync Lv.50 breakthrough add to +0x90, which the battle does not read, so they do nothing today. The supplement is corrected with the consumable item (third of the four).
+
+Code: `contracts/productPartnerStats.js` (`trainedBattleStats`, `trainingBattleSteps`, `trainingBattleProfile`, `TRAINING_BATTLE_STEP_POINTS`), `app/championshipStandaloneApp.js` (`boostBattleProfile`, `getArenaPartnerProfile().battleSteps`), `app/partnerListScreen.js`, `app/ui/screenLayout.css`, `text/uiText*.js` (`PARTNER_BATTLE_STEP`). Tests: `tests/championship-training-battle-step-cases.mjs`.
+
 <!-- record-id: NUMBERS_RESTRAINT_20261213 -->
 ## 2026-12-13 — Fewer numbers on screen: one tamer level, a shorter partner sheet
 

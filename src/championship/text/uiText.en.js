@@ -547,6 +547,7 @@ export const UI_COPY_EN = Object.freeze({
   "RANCH_FIND_PARTNER": "Find partner",
   "PARTNER_MORE": "More details",
   "PARTNER_LESS": "Less",
+  "PARTNER_BATTLE_STEP": "Battle +1 step",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "First goals",
   "FIRST_STEPS_TAG": "Goal",

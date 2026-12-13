@@ -109,7 +109,12 @@ test('owned Free Battle singles and teams finish through the shared settlement a
       assert.equal(app.finishMatch({...result,attemptId:entry.attempt.attemptId}).duplicate,true);
       app.exitBattle();runtime.dispose();runtime=null;
       app.openBattle();assert.equal(app.enterFreeBattle({playerInstanceIds:[id],rngPreparation:retry.rngPreparation}).reason,'BATTLE_PREPARATION_STALE');
-      app.leaveScreen();app.save();const stored=JSON.parse(data.get(key));assert.deepEqual(stored.creature.nativeProfile,result.individualResults[0].nativeProfile);
+      app.leaveScreen();app.save();const stored=JSON.parse(data.get(key));
+      // TRAINING_BATTLE_STEP_20261213: every stat of this partner is far past its line, so the battle copy stood two steps
+      // higher (the two furthest along, both on the action word); the save keeps the partner's own curve words.
+      assert.equal(prepared.individuals[0].nativeProfile.fields['08c'],stored.creature.nativeProfile.fields['08c']+2);
+      assert.equal(result.individualResults[0].nativeProfile.fields['08c'],stored.creature.nativeProfile.fields['08c']+2);
+      assert.deepEqual(stored.creature.nativeProfile,restoreSyncNativeProfile(result.individualResults[0].nativeProfile,stored.creature.nativeProfile));
     }
   }finally{runtime?.dispose();await app.dispose();}
 });
