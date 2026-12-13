@@ -58,8 +58,9 @@ export async function mountBattleAudioPresentation({source,baseUrl=globalThis.lo
     loadSignal.throwIfAborted();
     context=ownsContext?new AudioContextClass():output.context;master=context.createGain();
     master.connect(ownsContext?context.destination:output.destination);
-    // Leave headroom for the source's two sequence voices plus one stream.
-    master.gain.value=.5;
+    // Shared battles layer the impact engine and music over the sampled
+    // sequence. Reserve headroom for simultaneous hits on the same frame.
+    master.gain.value = ownsContext ? 0.5 : 0.25;
     let next=0;
     await Promise.all(Array.from({length:BATTLE_AUDIO_LOAD_CONCURRENCY},async()=>{
       while(next<manifest.sounds.length){

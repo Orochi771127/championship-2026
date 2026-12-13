@@ -1134,7 +1134,15 @@ async function loadOptionalHuntFieldArt(stage, { signal = null, onProgress = nul
     try { await assetPrefetcher.fetchAll(frameUrls, { signal }); } finally { stopReporting(); }
     if (signal?.aborted) return null;
     const PIXI = withPrefetchedTextures(createPixiAssetScope(stage.PIXI), (url) => assetPrefetcher.blobOf(url));
-    const art = await createRuntimeMapArtFieldLoader({ PIXI }).load({ manifest, fieldId: wanted });
+    // The local base grid shares the expanded map's origin. Its extra tiles
+    // are east and south only. Never stretch the map or change walkability.
+    const world = app.getHuntRuntime()?.world;
+    const baseCrop = isOriginalLoopbackLocation() && !HUNT_ART_PREVIEW_FIELD
+      && world?.worldWidthPx === 2048 && world.worldHeightPx === 2048
+      && field.worldWidthPx === 2880 && field.worldHeightPx === 2880
+      && authoredFallback && field.fieldId === world.artFieldId;
+    const art = await createRuntimeMapArtFieldLoader({ PIXI }).load({ manifest, fieldId: wanted,
+      ...(baseCrop ? { sourceRect: { x: 0, y: 0, width: world.worldWidthPx, height: world.worldHeightPx } } : {}) });
     // 2.5D: a field rendered from 3D may carry occluder pieces; without them it stays flat.
     const shutters = factoryShutterSpec(field, manifest.assetId);
     const occluders = await loadHuntDepthOccluders({ PIXI, field, cutouts: shutters?.cutouts ?? [], solidRegions: shutters?.solidRegions ?? [] }).catch((error) => {
@@ -1713,7 +1721,8 @@ async function mountHuntField() {
           return { isPlayable: false, render() {}, dispose() {} };
         }
         let threePilot = null;
-        if (huntThreeProductionRequest(location, fieldArt?.getDiagnostics?.().fieldId)) {
+        const mapRequest = huntThreeProductionRequest(location, fieldArt?.getDiagnostics?.().fieldId);
+        if (mapRequest && mapRequest.worldSize === fieldArt.getDiagnostics().worldWidthPx) {
           huntLoad('arena', 'start');
           try {
             const {loadHuntThreeMap} = await import('../presentation/vs2/huntThree/loadHuntThreeMap.mjs');

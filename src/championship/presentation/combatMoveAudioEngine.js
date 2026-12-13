@@ -138,14 +138,14 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
     masteringNodes = [mix];
 
     // Broadcast-grade mastering chain (graceful fallback on minimal mock AudioContexts in tests):
-    // mix -> High-Shelf (-2.8 dB @ 3800 Hz) -> Warm WaveShaper -> Glue Compressor (-18 dB, 4:1) -> Brickwall Limiter (-2.5 dB, 20:1)
+    // mix -> High-Shelf (-4.5 dB @ 3800 Hz) -> Warm WaveShaper -> Glue Compressor (-18 dB, 4:1) -> Brickwall Limiter (-2.5 dB, 20:1)
     let tail = mix;
     if (typeof ctx.createBiquadFilter === "function") {
       try {
         const shelf = ctx.createBiquadFilter();
         shelf.type = "highshelf";
         shelf.frequency.value = 3800;
-        if (shelf.gain) shelf.gain.value = -2.8;
+        if (shelf.gain) shelf.gain.value = -4.5;
         tail.connect(shelf);
         tail = shelf;
         masteringNodes.push(shelf);
@@ -184,7 +184,12 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, now 
         masteringNodes.push(limiter);
       } catch { /* mock compressor */ }
     }
-    tail.connect(out.destination);
+    // Leave room for concurrent music and UI transients after compressor makeup gain.
+    const trim = ctx.createGain();
+    trim.gain.value = 0.56;
+    tail.connect(trim);
+    trim.connect(out.destination);
+    masteringNodes.push(trim);
     banks = bakeNoiseBanks(ctx);
     primeGameSfxGroup("arena", { context: ctx, destination: mix });
     return { context: ctx, mix };
