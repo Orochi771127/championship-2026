@@ -535,6 +535,7 @@ export const UI_COPY_TH = Object.freeze({
   "RANCH_FIND_PARTNER": "ไปหาคู่หู",
   "PARTNER_MORE": "รายละเอียด",
   "PARTNER_LESS": "ย่อ",
+  "PARTNER_BATTLE_STEP": "ต่อสู้ +1 ขั้น",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "เป้าหมายแรก",
   "FIRST_STEPS_TAG": "เป้าหมาย",

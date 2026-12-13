@@ -41,7 +41,7 @@ import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattl
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
 import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
-import {applyPartnerStatRules,partnerTrainingPoints} from '../contracts/productPartnerStats.js';
+import {applyPartnerStatRules,partnerTrainingPoints,trainingBattleProfile,trainedBattleStats} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
   learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
   TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX,
@@ -1514,7 +1514,9 @@ export function createChampionshipStandaloneApp({
   function boostBattleProfile(profile,syncLevel,moodTier,supplyIds=[],moodCap=0){
     // Pre-battle supplements (SUPPLEMENTS_20261118 S2) add their curve steps last; the result restore puts the curve words back.
     // `moodCap` is the commander talent 好心情 as this battle counts it (TAMER_TALENTS_T3_20261118).
-    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(profile,syncLevel),moodTier??'normal',moodCap),supplyIds);
+    // TRAINING_BATTLE_STEP_20261213: a stat trained to its bound stands one step higher first; it is the partner's own, so
+    // a capped match reads it too. The result restore puts the saved curve words back like the others.
+    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel),moodTier??'normal',moodCap),supplyIds);
   }
   /** The commander line as one battle counts it: all of it in open battles, the first 6 + 3 x rank points in title matches and tournaments. */
   function commanderTalentsFor(sync){return sync?.capped?commanderCappedTalents(talentState(),tamerRankValue):talentState();}
@@ -5483,7 +5485,8 @@ export function createChampionshipStandaloneApp({
       const index=Number(fields['000']);let generation=3;
       if(Number.isSafeInteger(index)&&index>=8){try{generation=nativeHuntSpeciesByIndex(index)?.generation??3;}catch{generation=3;}}
       const profile=arenaPartnerProfile({fields,generation,grade:partnerStatRulesOn()?partnerGradeOf(syncLevels,instanceId):null});
-      return Object.freeze({...profile,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId)});
+      // TRAINING_BATTLE_STEP_20261213: the stats trained to their bound, which stand one step higher in the auto battle.
+      return Object.freeze({...profile,passiveSkillII:equippedPassiveSkillIIOf(syncLevels,instanceId),battleSteps:trainedBattleStats(fields)});
     },
     /** The mood face and tier name for a battle roster row (Owner 2026-11-16); null when partner life is off. */
     getPartnerMoodBadge(instanceId){

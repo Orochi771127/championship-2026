@@ -361,6 +361,7 @@
     "tests/championship-new-art-portrait-cases.mjs",
     "tests/championship-new-mode-map-release-cases.mjs",
     "tests/championship-numbers-restraint-cases.mjs",
+    "tests/championship-training-battle-step-cases.mjs",
     "tests/championship-onboarding-future-ports-cases.mjs",
     "tests/championship-online-cloud-service-cases.mjs",
     "tests/championship-online-migration-sql-cases.mjs",
