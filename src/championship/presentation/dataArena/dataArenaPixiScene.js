@@ -1686,8 +1686,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const airborneInsect = projectile.moveId === 'pb-030' || projectile.moveId === 'pb-253';
       const muzzle = airborneInsect ? casterView(projectile.casterId)?.waistPoint() : null;
       const launchLift = muzzle ? Math.max(0,projectile.y-12-muzzle.waistY) : 26;
+      const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
+      const aim = arc ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       entry.kitDrawn = elementFx.projectile({
-        follow: useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y, gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) } : null),
+        follow: useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
+          waterArc: aim ? waterArc(projectile, aim) : null,
+          gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) } : null),
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
         angle: Math.atan2(projectile.vy, projectile.vx),
@@ -2314,6 +2318,25 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     return { x: waist?.waistX ?? (cv ? cv.visualX() : target.x), y: waist?.waistY ?? (cv ? cv.visualY() : target.y - 30),
       moveId: target.cast?.moveId ?? target.lunge?.moveId, footY: target.y, coffinHeld: (target.coffinHeldUntil ?? 0) > state.time, coffinAction: target.coffinAction, confuseAction:target.confuseAction, confused:(target.confusedUntil ?? 0)>state.time, airZ: target.airZ ?? 0, struckAgo: state.time - (target.lastStruckAt ?? -Infinity), asleep: target.sleep > 0, tkHeld: Boolean(target.tkHeld), gold };
   };
+  // Read the current bolt's remaining travel, without moving it or changing collision.
+  // A water arc ends at the near edge of the hitbox, where the torso flash takes over.
+  function waterFlight(shot, target) {
+    if (!shot || !target) return null;
+    const speed = Math.hypot(shot.vx, shot.vy);
+    if (!speed) return null;
+    const distance = Math.hypot(shot.x - target.x, shot.y - target.y);
+    return Math.max(1 / 60, (distance - shot.radius - target.radius) / speed);
+  }
+  function waterArc(shot, target) {
+    const flight = waterFlight(shot, target);
+    if (!flight || target.hp <= 0) return null;
+    const dx = target.x - shot.x, dy = target.y - shot.y;
+    // Don't bend a miss into a hit. Only bridge the collision radius on the last few frames.
+    if (dx * shot.vx + dy * shot.vy <= 0 ||
+        Math.abs(dx * shot.vy - dy * shot.vx) > (shot.radius + target.radius) * Math.hypot(shot.vx, shot.vy)) return null;
+    const at = struckAt(target, target.x, target.y);
+    return { flight, x: at.x, y: at.y };
+  }
   const bodyFoot = (target) => () => target && target.hp > 0 ? { x: target.x, y: target.y } : null;
   /** Where a blow lands on a body: its drawn torso and the floor it is drawn on (raised floors, ice), so a hit sits on
    *  the body whatever its size and wherever it stands. Falls back to the old 30 px above the sim feet. */
@@ -2477,7 +2500,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
-              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE', foe: bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053')),
+              const foe = bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053'));
+              const shot = hopBody?.waterFlight && state.projectiles.findLast(p => p.actionId === event.actionId && p.moveId === event.moveId);
+              const flight = shot && waterFlight(shot, foeBody);
+              elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
+                foe: flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
                 zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
                   ? state.zones.find(z => z.actionId === event.actionId && z.moveId === event.moveId) : null,
