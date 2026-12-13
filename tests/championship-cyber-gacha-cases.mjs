@@ -159,7 +159,9 @@ test('the app saves each pull, metal use and bloodline before showing it, and re
     const partner = app.getCyberGachaFrame().partners[0];
     const used = app.gachaUseItem(metal.id, partner.instanceId, {mode: 'ENHANCE'});
     assert.equal(used.ok, true, used.reason);
-    assert.ok(used.after.attack > used.before.attack);
+    // METALS_EVOLUTION_ONLY_20261213: a metal raises no stat; a whole one feeds every evolution counter.
+    assert.deepEqual(used.after, used.before);
+    if (!metal.id.endsWith('-shard')) assert.deepEqual([...new Set(Object.values(used.counters))], [30]);
     assert.equal(app.getPartnerBloodline(partner.instanceId).family, metal.family);
     saved = JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY));
     assert.equal(saved.progression.cyberGacha.bloodlines[partner.instanceId], metal.family);

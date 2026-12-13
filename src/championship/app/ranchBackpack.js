@@ -488,7 +488,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         : intents.useItem?.(item.id, state.partner, { mode })));
       actions.append(button);
     };
-    if (item.kind === 'METAL') { go('ENHANCE', '強化銘刻', true, 'spark'); go('CATALYST', '催化進化', false, 'evolve'); }
+    if (item.kind === 'METAL') { go('ENHANCE', '進化銘刻', true, 'spark'); go('CATALYST', '催化進化', false, 'evolve'); }
     else go('USE', '使用晶片', true, 'spark');
     panel.append(actions);
     return panel;

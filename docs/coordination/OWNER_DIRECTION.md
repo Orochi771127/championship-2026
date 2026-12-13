@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: METALS_EVOLUTION_ONLY_20261213 -->
+## 2026-12-13 — A metal pushes an evolution or an awakening, never a stat
+
+Third of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`), first half; the supplements follow in their own record. The audit found three item families raising the same four stats: growth chips, metals and supplements. Claude proposed one job each; Owner: 「好就讓你照順序來」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **A metal raises no stat.** Used on a partner (the key now reads 「進化銘刻」, it read 「強化銘刻」) it no longer adds 攻擊/防禦/智力/速度 +10..40, 最大 HP +100..400 and 最大 TP. What it does there:
+  - a shard (all six, not only the two basic ones): +25 to the evolution counter the partner's next evolution lacks most;
+  - a whole metal: +30 to all eleven counters (an evolution asks 10 to 30 of one counter), and the bond points it always gave (艾瑪/貝塔 9, 時之 15, 超新星 20) because the awakening's own road asks for the bond (超越);
+  - SSR and above still inscribe the bloodline.
+- **Unchanged:** 催化進化 (a shard waives two unmet conditions, a whole metal any number, never the level), feeding an awakening (the whole metal still raises the bond there, and no longer the stats), the fusing of shards, every drop rate.
+- **A shard is not spent for nothing.** On a partner with no evolution left (a 成熟期 or later) a shard is refused and kept (「這隻拍檔沒有進化路線，用不到這塊金屬。」).
+- **Growth chips are the one item that raises a stat for good.** Their numbers are unchanged.
+- The numbers 25 and 30 are Claude's call: 25 is what the two basic shards already gave; 30 is the largest counter any evolution asks for.
+
+Code: `gacha/cyberGacha.js` (`GACHA_METALS`, `METAL_SHARD_GAP_EXP`, `METAL_WHOLE_EVERY_EXP`, `metalUseEffect`, `gachaMetalEffectLines`), `app/championshipStandaloneApp.js` (`gachaUseItem`, `feedAwakening`), `app/cyberGachaView.js` (`gachaMetalNote`, the receipt line), `app/ranchBackpack.js`, `text/uiText*.js`. Tests: `tests/championship-metals-evolution-only-cases.mjs`.
+
 <!-- record-id: ALLOY_WORKSHOP_20261213 -->
 ## 2026-12-13 — The supernova alloy gets a source: the crystal workshop, one a week
 

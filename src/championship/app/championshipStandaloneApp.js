@@ -1,7 +1,7 @@
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
-  grantGachaWelcome,grantGachaTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalBoostEffect,
+  grantGachaWelcome,grantGachaTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
   inscribesBloodline,catalystRarityForGeneration,spendGachaItem,fuseGachaShards,shardFusionTarget,GACHA_SHARD_FUSION_COST,settleGachaBattleWin,takeArmedHuntChips,gachaBloodlineOf,claimGachaReward} from '../gacha/cyberGacha.js';
 import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
@@ -5350,7 +5350,8 @@ export function createChampionshipStandaloneApp({
       const spent=spendGachaItem(state,itemId,{instanceId,bloodline});
       if(!spent.ok)return gachaRefusal(spent.reason);
       const before={creature,raising,registered:registeredSpeciesValue,burst:burstEvolution};
-      if(!shard)writeRaisingNativeProfile(instanceId,normalizeNativeIndividualProfile(applyGachaBoost(profile,metalBoostEffect(metal)),
+      // METALS_EVOLUTION_ONLY_20261213: a whole metal fed to an awakening raises the bond as before, and no stat.
+      if(metal.bond)writeRaisingNativeProfile(instanceId,normalizeNativeIndividualProfile(applyGachaBoost(profile,{bond:metal.bond}),
         this.resolveRaisingInstance(instanceId).speciesId),{markDirty:false});
       burstEvolution=nextBurst;
       if(!commitGacha({state:spent.state})){
@@ -6299,9 +6300,15 @@ export function createChampionshipStandaloneApp({
         return gachaReceipt({ok:true,kind:'CATALYST',itemId,instanceId,target:rule.target,
           waived:route.unmetCount,bloodline});
       }
+      // METALS_EVOLUTION_ONLY_20261213: a metal raises no stat, so a shard used where no evolution is left (a 成熟期 or
+      // later) would be spent for nothing: it is refused. A whole metal still gives its bond and its bloodline there.
+      if(metal&&!bloodline&&!metal.bond){
+        const generation=nativeHuntSpeciesByIndex(profile.fields['000']).generation;
+        if(generation===0||generation>=4||!evolutionRouteGaps(profile,PRODUCT_GROWTH_RULES).length)return gachaRefusal('METAL_NO_USE');
+      }
       // Race/faction/gap points and growth age become this partner's own native words.
       const actor=raisingActors.get(instanceId);
-      const effect=resolveGachaEffect(chip?chip.effect:metalBoostEffect(metal),profile,{table:PRODUCT_GROWTH_RULES,
+      const effect=resolveGachaEffect(chip?chip.effect:metalUseEffect(metal),profile,{table:PRODUCT_GROWTH_RULES,
         lifeThreshold:actor?.growthFields?.['428']??null,gapExp:metal?.gapExp??0});
       const nextProfile=normalizeNativeIndividualProfile(applyGachaBoost(profile,effect),speciesId);
       const spent=spendGachaItem(state,itemId,{instanceId,bloodline});
