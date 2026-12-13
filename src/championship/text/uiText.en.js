@@ -2135,8 +2135,6 @@ export const TEXT_EN = Object.freeze({
   "狩獵戰術卡匣": "Hunt tactics cartridge",
   "深網強敵信標": "Deep-net rival beacon",
   "背包還是空的。去轉蛋機轉一次吧！": "Your bag is empty. Give the gachapon a spin!",
-  "強化：全能力 +{n}。SSR 以上會為拍檔銘刻「[{title}]」金屬血統與腳底流光。催化：無視不足條件，強制突破進化。": "Enhance: all stats +{n}. SSR or better inscribes the [{title}] metal bloodline and a flowing ground halo. Catalyse: evolve now, ignoring unmet conditions.",
-  "強化：全能力 +{n}。催化：無視不足條件，強制突破進化。": "Enhance: all stats +{n}. Catalyse: evolve now, ignoring unmet conditions.",
   "催化：幼年期無視不足條件，強制進化。": "Catalyse: a Baby evolves now, ignoring unmet conditions.",
   "催化：成長期以前無視不足條件，強制進化。": "Catalyse: up to Rookie, evolve now, ignoring unmet conditions.",
   "注入：下一次進化最缺的經驗 +{n}。": "Infuse: the evolution points the next form lacks most +{n}. ",

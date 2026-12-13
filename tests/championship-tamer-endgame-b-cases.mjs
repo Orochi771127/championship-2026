@@ -31,7 +31,10 @@ async function endgameApp(talents, crystals = 100000) {
 }
 const crystalsOf = app => app.getWorkshopFrame().crystals;
 
-test('app: a workshop purchase spends the crystals, counts the week and gives the item in one save', async () => {
+test('app: a workshop purchase spends the crystals, counts the week and gives the item in one save', async t => {
+  // The workshop week comes from the device clock (PL-005), so the test fixes it: without this the
+  // week label below is only right during the week the test was written.
+  t.mock.method(Date, 'now', () => new Date(2026, 11, 8, 12, 0, 0).getTime());
   const {app, saved} = await endgameApp(maxed([]));
   try {
     const tickets = saved().progression.cyberGacha.tickets;

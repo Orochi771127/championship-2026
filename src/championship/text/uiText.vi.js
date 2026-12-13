@@ -2363,8 +2363,6 @@ export const TEXT_VI = Object.freeze({
   "狩獵戰術卡匣": "Băng chiến thuật săn",
   "深網強敵信標": "Đèn hiệu đối thủ mạng sâu",
   "背包還是空的。去轉蛋機轉一次吧！": "Túi còn trống. Hãy quay máy gacha một lần!",
-  "強化：全能力 +{n}。SSR 以上會為拍檔銘刻「[{title}]」金屬血統與腳底流光。催化：無視不足條件，強制突破進化。": "Cường hóa: mọi chỉ số +{n}. Từ SSR trở lên khắc huyết thống kim loại [{title}] và vầng sáng dưới chân. Xúc tác: tiến hóa ngay, bỏ qua điều kiện còn thiếu.",
-  "強化：全能力 +{n}。催化：無視不足條件，強制突破進化。": "Cường hóa: mọi chỉ số +{n}. Xúc tác: tiến hóa ngay, bỏ qua điều kiện còn thiếu.",
   "催化：幼年期無視不足條件，強制進化。": "Xúc tác: giai đoạn Ấu thơ tiến hóa ngay, bỏ qua điều kiện còn thiếu.",
   "催化：成長期以前無視不足條件，強制進化。": "Xúc tác: đến giai đoạn Trưởng thành sơ, tiến hóa ngay, bỏ qua điều kiện còn thiếu.",
   "注入：下一次進化最缺的經驗 +{n}。": "Truyền: điểm tiến hóa còn thiếu nhiều nhất +{n}. ",
