@@ -1,5 +1,22 @@
 # Championship Owner Direction
 
+<!-- record-id: SUPPLEMENTS_ONE_KIND_20261213 -->
+## 2026-12-13 — A supplement has one kind and one job
+
+Third of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`), second half; the metals are `METALS_EVOLUTION_ONLY_20261213`. Claude proposed: 「補品只做『下一場／兩小時』的臨時效果，移除高級款（工坊改賣三包一組的基本款，天賦『行商』換一個效果）」; Owner: 「好就讓你照順序來」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **The six 高級 supplements are gone** (親密零食+, 成長粉+, 力量錠+, 鐵壁錠+, 疾風錠+, 同步飲+: the same effect x1.5, a curve step +2). Nine supplements remain, one kind each, each good for one battle or two hours.
+- **結晶工坊:** the supply offer is a 補給包, three of one kind, at the same 8,000 crystals and 5 a week. The card says 「×3」.
+- **行商** (the trader keystone, which traded three for one 高級): a 補給包 holds two more, five in all. The three-for-one key in the bag is gone.
+- **萃取** (the breeder keystone): an S partner becomes two curve supplements and a UR one two 同步飲, where each gave one 高級 kind. C, B and A are unchanged.
+- **疾風錠 now does something.** It stood on native word `090`, which no ported battle routine reads (measured in `TRAINING_BATTLE_STEP_20261213`), so it never changed a battle. It stands on `08c`, the action cooldown, the same word a trained 速度 reaches. 萃取 reads the same three words (084, 088, 08c) to pick an S partner's supplement.
+- **Older saves:** a kept 高級 supplement becomes two of its kind (99 at most); one a partner carries stays on as its kind; a running 成長粉+ runs on as the 成長粉 until its own end.
+- The pack of three, the +2 and the two-for-one conversion are Claude's numbers: three basic ones were the old trade price of one 高級.
+
+Not changed: the Bits prices, the nine effects, the carry slots, the 高資質誘餌, the Sync breakthroughs (TEMPO and CROWN still list `090` beside `08c`; the `08c` step is the one that works, the `090` one is inert and left as it is), password, link and online battles.
+
 <!-- record-id: METALS_EVOLUTION_ONLY_20261213 -->
 ## 2026-12-13 — A metal pushes an evolution or an awakening, never a stat
 

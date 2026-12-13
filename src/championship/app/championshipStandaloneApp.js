@@ -56,7 +56,7 @@ import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurv
 import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
   supplySyncExpPercent,settleArmedSupplies,armedSupplyItems,supplyDiscount,supplyValue,scavengeSupply,SUPPLY_BATTLE_SLOTS,
-  supplyOnShelf,supplyPremiumOf,setHuntLure,takeHuntLure,peddleSupply,extractSupplies,SUPPLY_PEDDLE_COST} from '../contracts/productSupplements.js';
+  supplyOnShelf,setHuntLure,takeHuntLure,extractSupplies} from '../contracts/productSupplements.js';
 import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponents,towerOpponentSpecies,towerRewards,towerNextFloor,
   clearTowerFloor,patrolStatus,claimPatrol,quickPatrol,nextJourneyClock} from '../contracts/productJourney.js';
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
@@ -1651,8 +1651,9 @@ export function createChampionshipStandaloneApp({
   let pendingOverclock=null;
   function workshopContext(){
     const state=talentState();
+    // 行商 (SUPPLEMENTS_ONE_KIND_20261213): the trader keystone puts two more supplements in a 補給包.
     return {level:state.level,crystals:normalizeSyncLevels(syncState()).crystals,workshop:state.workshop??null,day:journeyLocalDay(),
-      frontier:overclockFrontier()};
+      frontier:overclockFrontier(),packBonus:hasKeystone(state,'trader.peddler')?KEYSTONE_RULES.peddlerPackBonus:0};
   }
   /** ENDGAME_BALANCE_20261208: the front line the protocol pays on (the next tower floor, the furthest zone reached). */
   function overclockFrontier(){
@@ -2459,7 +2460,7 @@ export function createChampionshipStandaloneApp({
     return inherited.gains.length?Object.freeze({profile:normalizeNativeIndividualProfile(inherited.profile),gains:Object.freeze(inherited.gains.map(gain=>Object.freeze({...gain})))}):null;
   }
   /** Validate a ranch fusion and work out what it pays. */
-  /** 萃取 (Batch B): the bag with one supplement for each partner given up, chosen by its grade and best stat. */
+  /** 萃取 (Batch B): the bag with each given-up partner's supplements, chosen by its grade and best stat. */
   function fusionExtractOf(ids){
     const grades=ids.map(id=>{const g=partnerGradeOf(syncLevels,id);return typeof g==='string'?g:g?.grade??'C';});
     return extractSupplies(suppliesState(),grades,ids.map(id=>syncProfileOf(id)?.fields??{}));
@@ -5562,8 +5563,9 @@ export function createChampionshipStandaloneApp({
         if(held>=GACHA_STACK_CAP)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
         extra.cyberGacha=normalizeCyberGacha({...gacha,supernovaAlloys:held+1});
       }else{
-        const added=addSupply(suppliesState(),choice,1);
-        if(added.added!==1)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
+        // A 補給包 is three of the kind (five with 行商); a bag that cannot take them all refuses the purchase.
+        const added=addSupply(suppliesState(),choice,bought.grant.quantity);
+        if(added.added!==bought.grant.quantity)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
         extra.tamerSupplies=added.state;
       }
       const status=savePort.save({...liveSaveRequest(revision+1),syncLevels:candidateSync,tamerTalents:candidateTalents,...extra});
@@ -5572,7 +5574,7 @@ export function createChampionshipStandaloneApp({
       if(extra.cyberGacha)cyberGacha=extra.cyberGacha;
       if(extra.tamerSupplies)tamerSupplies=extra.tamerSupplies;
       publishRaising();publishScreens();
-      return Object.freeze({ok:true,offerId,choice,spent:bought.spent,crystals:candidateSync.crystals});
+      return Object.freeze({ok:true,offerId,choice,spent:bought.spent,crystals:candidateSync.crystals,...(bought.grant.quantity>1?{quantity:bought.grant.quantity}:{})});
     },
     /** The 超頻協議 key for one mode ('TOWER' | 'ZONE' | 'WORLD') and its target (a floor or a zone): price, runs
      *  left today and why it cannot start. */
@@ -5950,15 +5952,13 @@ export function createChampionshipStandaloneApp({
       const state=suppliesState(),nowMs=realNowMs(),deal=supplyDeal();
       // `price` is what the next unit costs (熟客 takes its share off the day's first); `carried` says how many settled
       // battles each carried one has left and whether it is still whole (only a whole one comes off again).
-      // Batch B: `shop` is false for the 高級 kinds and the 高資質誘餌 (never on the Bits shelf); `peddle` is the 高級 kind
-      // three of a basic one become with the trader keystone 行商; `lure` is the 高資質誘餌 set for the next hunt.
-      const peddler=hasKeystone(talentState(),'trader.peddler');
+      // Batch B: `shop` is false for the 高資質誘餌 (never on the Bits shelf); `lure` is the one set for the next hunt.
       return Object.freeze({bits:shop?shop.getBits():0,now:nowMs,slots:supplyCarry().slots,battles:supplyCarry().battles,
-        lure:state.lure??null,peddleCost:SUPPLY_PEDDLE_COST,
+        lure:state.lure??null,
         items:Object.freeze(SUPPLEMENTS.map(entry=>{
           const carried=Object.keys(state.armed).map(id=>({id,item:armedSupplyItems(state,id).find(item=>item.id===entry.id)})).filter(row=>row.item);
           return Object.freeze({id:entry.id,kind:entry.kind,bits:entry.bits,price:entry.bits-supplyDiscount(state,entry.id,deal),value:supplyValue(entry.id,talent('supplementPercent')),
-            shop:supplyOnShelf(entry.id),premium:Boolean(entry.premium),peddle:peddler?supplyPremiumOf(entry.id):null,
+            shop:supplyOnShelf(entry.id),
             owned:supplyOwned(state,entry.id),activeUntil:ranchSupplyActive(state,entry.id,nowMs)?state.ranch[entry.id]:null,
             carriedBy:Object.freeze(carried.map(row=>row.id)),
             carried:Object.freeze(carried.map(row=>Object.freeze({instanceId:row.id,battlesLeft:row.item.battlesLeft,whole:row.item.whole})))});
@@ -6016,17 +6016,6 @@ export function createChampionshipStandaloneApp({
       if(!commitSupplies(spent)){creature=before.creature;raising=before.raising;return Object.freeze({ok:false,reason:'SAVE_FAILED'});}
       publishRaising();publishScreens();
       return Object.freeze({ok:true,id,instanceId});
-    },
-    /** 行商 (the trader keystone, Batch B): three of a basic supplement become one of its 高級 kind, in one save. */
-    peddleSupply(id){
-      requireSession();
-      if(tutorialBaseline||battleTransactionActive||battleEconomy.active||huntCommitActive)return Object.freeze({ok:false,reason:'SUPPLY_NOT_AVAILABLE'});
-      if(!hasKeystone(talentState(),'trader.peddler'))return Object.freeze({ok:false,reason:'TALENT_NOT_OPEN'});
-      const traded=peddleSupply(suppliesState(),id);
-      if(!traded.ok)return Object.freeze({ok:false,reason:traded.reason});
-      if(!commitSupplies(traded.state))return Object.freeze({ok:false,reason:'SAVE_FAILED'});
-      publishRaising();publishScreens();
-      return Object.freeze({ok:true,id:traded.id,from:id,owned:supplyOwned(tamerSupplies,traded.id)});
     },
     /** Take a carried pre-battle supplement off a partner, back into the bag. */
     unequipSupply(id,instanceId){
