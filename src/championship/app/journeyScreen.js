@@ -75,8 +75,11 @@ function glyph(name, className) {
 // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the workshop shows the game's own item art for each offer.
 const WORKSHOP_ART = Object.freeze({
   "ticket:gacha": "assets/production/ui/cyber-gacha-r1/gacha_ticket.webp",
-  "scroll:blank:SR": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp"
+  "scroll:blank:SR": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp",
+  "alloy:supernova": "assets/production/items/star-alloy/supernova-alloy.png"
 });
+// ALLOY_WORKSHOP_20261213: an offer whose name does not say what it does carries a short note beside its weekly count.
+const WORKSHOP_NOTE = Object.freeze({ "alloy:supernova": "workshop.note.alloy:supernova" });
 const workshopArt = (choice) => WORKSHOP_ART[choice] ?? (choice.startsWith("supply:") ? supplementArt(choice) : null);
 /** One workshop choice's short name: a supplement's own name, the scroll's or the offer's. */
 const workshopChoiceName = (choice) => choice.startsWith("supply:") ? uiText(choice) : t(`workshop.item.${choice}`);
@@ -392,6 +395,7 @@ export function createJourneyScreen(host) {
       art.append(image);
       const name = el("b", "cm-journey__offer-name", workshopChoiceName(choice));
       const left = el("span", "cm-journey__offer-left", t("workshop.left", { left: offer.left, weekly: offer.weekly }));
+      if (WORKSHOP_NOTE[choice]) left.append(el("b", "cm-journey__offer-note", t(WORKSHOP_NOTE[choice])));
       const buy = button("cm-journey__offer-buy cm-arcade-key", t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
         if (busy) return;
         const result = host.workshop.buy(offer.id, choice);

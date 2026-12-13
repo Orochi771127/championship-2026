@@ -5537,7 +5537,7 @@ export function createChampionshipStandaloneApp({
     },
     /**
      * Buy one `choice` of `offerId` with crystals: the crystals, the week's count and the item (a gacha ticket, a blank
-     * 拓印卷 or a supplement) are written in one save; a failed save changes nothing.
+     * 拓印卷, a 超新星合金 or a supplement) are written in one save; a failed save changes nothing.
      */
     buyWorkshopOffer(offerId,choice){
       requireSession();
@@ -5555,6 +5555,11 @@ export function createChampionshipStandaloneApp({
         const gacha=gachaState(),held=gacha.scrolls?.[choice]??0;
         if(held>=GACHA_STACK_CAP)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
         extra.cyberGacha={...gacha,scrolls:{...(gacha.scrolls??{}),[choice]:held+1}};
+      }else if(choice==='alloy:supernova'){
+        // ALLOY_WORKSHOP_20261213: the alloy's one source; it is used from the backpack (useSupernovaAlloy).
+        const gacha=gachaState(),held=gacha.supernovaAlloys??0;
+        if(held>=GACHA_STACK_CAP)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});
+        extra.cyberGacha=normalizeCyberGacha({...gacha,supernovaAlloys:held+1});
       }else{
         const added=addSupply(suppliesState(),choice,1);
         if(added.added!==1)return Object.freeze({ok:false,reason:'WORKSHOP_STACK_FULL'});

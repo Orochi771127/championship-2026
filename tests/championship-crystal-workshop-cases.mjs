@@ -10,7 +10,7 @@ const offer = id => WORKSHOP_OFFERS.find(entry => entry.id === id);
 
 test('the weekly offers carry the Owner numbers, the blank scroll on its own (ENDGAME_BALANCE_20261208)', () => {
   assert.deepEqual(WORKSHOP_OFFERS.map(entry => [entry.id, entry.crystals, entry.weekly]),
-    [['ticket', 15000, 3], ['supply', 8000, 5], ['scroll', 20000, 1], ['lure', 20000, 2]]);
+    [['ticket', 15000, 3], ['supply', 8000, 5], ['scroll', 20000, 1], ['lure', 20000, 2], ['alloy', 60000, 1]]);
   assert.ok(!offer('supply').choices.includes('scroll:blank:SR'), 'the 拓印卷 left the supply count');
   assert.deepEqual([...offer('scroll').choices], ['scroll:blank:SR']);
   assert.equal(WORKSHOP_LEVEL, 50);

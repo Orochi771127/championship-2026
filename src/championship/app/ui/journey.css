@@ -465,7 +465,9 @@
 .cm-journey__offer-art { grid-area: art; display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--ax-ink); border-radius: 12px; background: var(--ax-paper-2) var(--ax-dots, none); overflow: hidden; }
 .cm-journey__offer-art > img { width: 48px; height: 48px; object-fit: contain; image-rendering: auto; }
 .cm-journey__offer-name { grid-area: name; min-width: 0; font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; overflow-wrap: anywhere; }
-.cm-journey__offer-left { grid-area: left; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+.cm-journey__offer-left { grid-area: left; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+/* ALLOY_WORKSHOP_20261213: what the offer does, beside its weekly count (under it where the card is narrow). */
+.cm-journey__offer-note { padding: 0 5px; border: 2px solid var(--ax-ink); border-radius: 6px; background: var(--ax-yellow, #ffd84a); color: var(--ax-ink); font-weight: 900; white-space: nowrap; }
 .cm-journey__offer-buy.cm-arcade-key { grid-area: buy; min-width: 44px; min-height: 44px; padding: 4px 12px; font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums;
   --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh, var(--ax-orange)); --key-ink: var(--ax-ink); }
 .cm-journey__offer-choices { grid-area: pick; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
