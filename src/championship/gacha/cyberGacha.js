@@ -84,21 +84,27 @@ export const GACHA_BLOODLINES = deepFreeze({
 // Names and rarities follow the Antigravity item specification that shipped
 // with the art (艾瑪/貝塔/時之 families); supernova is the Codex-made completion.
 const METAL_ART = "assets/production/items/digital-metals-r1/";
+/** Evolution counter points a metal gives when it is used on a partner: a shard to the one counter most lacking, a whole metal to every counter. */
+export const METAL_SHARD_GAP_EXP = 25;
+export const METAL_WHOLE_EVERY_EXP = 30;
 export const GACHA_METALS = deepFreeze([
-  // GACHA_FULL_EFFECTS_20261109: the two basic shards add 25 points to the counter the partner's next
-  // evolution lacks most (gapExp) on top of every stat +10.
-  { id: "metal:emma-shard", family: "emma", rarity: "R", name: "艾瑪金屬碎片", art: `${METAL_ART}emma_shard_160.webp`, boost: 10, gapExp: 25 },
-  { id: "metal:beta-shard", family: "beta", rarity: "R", name: "貝塔礦石碎片", art: `${METAL_ART}beta_shard_160.webp`, boost: 10, gapExp: 25 },
-  { id: "metal:chrono-ore-shard", family: "chronoOre", rarity: "SR", name: "時之礦石碎片", art: `${METAL_ART}chrono_ore_shard_160.webp`, boost: 10 },
-  { id: "metal:chrono-metal-shard", family: "chronoMetal", rarity: "SR", name: "時之金屬碎片", art: `${METAL_ART}chrono_metal_shard_160.webp`, boost: 10 },
-  { id: "metal:chrono-alloy-shard", family: "chronoAlloy", rarity: "SR", name: "時之合金碎片", art: `${METAL_ART}chrono_alloy_shard_160.webp`, boost: 10 },
-  { id: "metal:supernova-shard", family: "supernova", rarity: "SSR", name: "超新星金屬碎片", art: `${METAL_ART}supernova_shard_160.webp`, boost: 18 },
-  { id: "metal:emma", family: "emma", rarity: "SSR", name: "艾瑪金屬", art: `${METAL_ART}emma_metal_160.webp`, boost: 18 },
-  { id: "metal:beta", family: "beta", rarity: "SSR", name: "貝塔礦石", art: `${METAL_ART}beta_ore_160.webp`, boost: 18 },
-  { id: "metal:chrono-ore", family: "chronoOre", rarity: "UR", name: "時之礦石", art: `${METAL_ART}chrono_ore_160.webp`, boost: 30 },
-  { id: "metal:chrono-metal", family: "chronoMetal", rarity: "UR", name: "時之金屬", art: `${METAL_ART}chrono_metal_160.webp`, boost: 30 },
-  { id: "metal:chrono-alloy", family: "chronoAlloy", rarity: "UR", name: "時之合金", art: `${METAL_ART}chrono_alloy_160.webp`, boost: 30 },
-  { id: "metal:supernova", family: "supernova", rarity: "UR", name: "超新星金屬", art: `${METAL_ART}supernova_metal_160.webp`, boost: 40 }
+  // METALS_EVOLUTION_ONLY_20261213 (Owner 2026-12-13): a metal no longer raises a stat. Used on a partner, a shard adds
+  // METAL_SHARD_GAP_EXP to the counter its next evolution lacks most (as the two basic shards always did, GACHA_FULL_EFFECTS_20261109)
+  // and a whole metal adds METAL_WHOLE_EVERY_EXP to all eleven counters (an evolution asks 10 to 30 of one). Forcing an
+  // evolution, feeding an awakening and the SSR+ bloodline are as they were, and a whole metal still raises the bond by the points it
+  // always did (`bond`: the awakening's own road, 超越 asks for it). Growth chips are the one item that raises a stat for good.
+  { id: "metal:emma-shard", family: "emma", rarity: "R", name: "艾瑪金屬碎片", art: `${METAL_ART}emma_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:beta-shard", family: "beta", rarity: "R", name: "貝塔礦石碎片", art: `${METAL_ART}beta_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-ore-shard", family: "chronoOre", rarity: "SR", name: "時之礦石碎片", art: `${METAL_ART}chrono_ore_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-metal-shard", family: "chronoMetal", rarity: "SR", name: "時之金屬碎片", art: `${METAL_ART}chrono_metal_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-alloy-shard", family: "chronoAlloy", rarity: "SR", name: "時之合金碎片", art: `${METAL_ART}chrono_alloy_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:supernova-shard", family: "supernova", rarity: "SSR", name: "超新星金屬碎片", art: `${METAL_ART}supernova_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:emma", family: "emma", rarity: "SSR", name: "艾瑪金屬", art: `${METAL_ART}emma_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 9 },
+  { id: "metal:beta", family: "beta", rarity: "SSR", name: "貝塔礦石", art: `${METAL_ART}beta_ore_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 9 },
+  { id: "metal:chrono-ore", family: "chronoOre", rarity: "UR", name: "時之礦石", art: `${METAL_ART}chrono_ore_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:chrono-metal", family: "chronoMetal", rarity: "UR", name: "時之金屬", art: `${METAL_ART}chrono_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:chrono-alloy", family: "chronoAlloy", rarity: "UR", name: "時之合金", art: `${METAL_ART}chrono_alloy_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:supernova", family: "supernova", rarity: "UR", name: "超新星金屬", art: `${METAL_ART}supernova_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 20 }
 ]);
 
 // Everyday prizes: existing stackable shop rows, delivered into the Shop's own
@@ -687,16 +693,19 @@ export function applyGachaBoost(profile, effect) {
   return p;
 }
 
-/** Metal used as an enhancement: every stat by its boost; SSR+ also inscribes the bloodline. */
-export const metalBoostEffect = (metal) => ({ all: metal.boost, hp: metal.boost * 10, bond: Math.round(metal.boost / 2) });
+/**
+ * A metal used on a partner: evolution counter points (a shard's gap points are passed beside it as `gapExp`) and,
+ * for a whole metal, its bond. Never a stat. SSR+ also inscribes the bloodline.
+ */
+export const metalUseEffect = (metal) => ({ ...(metal.everyExp ? { everyExp: metal.everyExp } : {}), ...(metal.bond ? { bond: metal.bond } : {}) });
 
-/** What a metal does when used as an enhancement, one line each (the basic shards also name their gap points). */
+/** What a metal does when it is used on a partner, one line each. */
 export function gachaMetalEffectLines(metal) {
-  const e = metalBoostEffect(metal), lines = [];
+  const lines = [];
   const line = (text, params) => lines.push(Object.freeze(params ? { text, params: Object.freeze(params) } : { text }));
-  line("攻擊・防禦・智力・速度 +{n}", { n: e.all });
-  line("最大 HP +{n}", { n: e.hp });
   if (metal.gapExp) line("下一次進化最缺的種族或陣營經驗 +{n}", { n: metal.gapExp });
+  if (metal.everyExp) line("八種族與三陣營的進化經驗各 +{n}", { n: metal.everyExp });
+  if (metal.bond) line("親密度 +{n}", { n: metal.bond });
   if (inscribesBloodline(metal)) line("銘刻{title}血統", { title: GACHA_BLOODLINES[metal.family]?.title ?? "" });
   return Object.freeze(lines);
 }
