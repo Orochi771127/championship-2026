@@ -1,4 +1,4 @@
-// One shared Web Audio graph: sources -> sfx/music category -> master -> destination.
+// One shared Web Audio graph: sources -> sfx/music category -> master -> peak guard -> destination.
 // Original music uses two streaming media sources, with per-cue headroom before its category.
 export const AUDIO_CATEGORIES = Object.freeze(["sfx", "music"]);
 const RAMP_SECONDS = 0.03;
@@ -9,6 +9,17 @@ export function effectiveGain({ muted = false, masterVolume = 100, sfxVolume = 1
   return Math.max(0, Math.min(1, (masterVolume / 100) * (categoryVolume / 100)));
 }
 
+// Leave normal samples linear. A simultaneous signature, sampled hit and
+// BGM can exceed full scale even when each input has its own limiter.
+// A memoryless knee adds no lookahead or recovery pumping to the mix.
+export function outputPeakCurve() {
+  return Float32Array.from({ length: 4097 }, (_, i) => {
+    const x = (i - 2048) / 2048;
+    const excess = Math.abs(x) - 0.65;
+    return excess <= 0 ? x : Math.sign(x) * (0.65 + 0.18 * Math.tanh(excess / 0.18));
+  });
+}
+
 export function createAudioBus({
   AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
   eventTarget = globalThis.document,
@@ -17,6 +28,7 @@ export function createAudioBus({
   let levels = { muted: false, masterVolume: 100, sfxVolume: 100, musicVolume: 100, ...initial };
   let context = null;
   let master = null;
+  let peakGuard = null;
   const categories = new Map();
   let unlockInstalled = false;
   let previewVoice = null;
@@ -57,7 +69,12 @@ export function createAudioBus({
     master = context.createGain();
     // Set, not ramped: the very first sample already plays at the saved level.
     master.gain.value = masterLevel();
-    master.connect(context.destination);
+    if (typeof context.createWaveShaper === "function") {
+      peakGuard = context.createWaveShaper();
+      peakGuard.curve = outputPeakCurve();
+      master.connect(peakGuard);
+      peakGuard.connect(context.destination);
+    } else master.connect(context.destination);
     installUnlock();
     resume();
     return context;
@@ -185,6 +202,8 @@ export function createAudioBus({
       ducks.clear(); musicDuck = null;
       if (context) void context.close().catch(() => {});
       context = null;
+      peakGuard?.disconnect();
+      peakGuard = null;
       master = null;
     }
   });

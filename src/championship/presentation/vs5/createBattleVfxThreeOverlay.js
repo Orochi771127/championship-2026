@@ -50,6 +50,12 @@ export function battleWeatherCover(viewport, box, bleed = 1.06) {
   return {scale, x: -(box?.center?.x ?? 0) * scale, y: -(box?.center?.y ?? 0) * scale};
 }
 
+// Leave a readable tail after the signature cut-in. Sample the existing
+// spark material track past its blank frames 60–89, without an extra clock.
+export function weatherCueDuration(system) {
+  return system === 'common-spark' || system === 'common-sandstome' ? 2100 : 1500;
+}
+
 export async function mountBattleVfxThreeOverlay({
   host,
   stage,
@@ -148,7 +154,7 @@ export async function mountBattleVfxThreeOverlay({
   // a cue comes from the dynamic layer's events, never from damage guesses.
   const cueSystems = new Map(); // systemId -> {fx, container, until, loop, span, ready}
   const CUE_COMPANION = Object.freeze({'common-snowstome': 'common-snow', 'common-rain': 'common-mist'});
-  const WEATHER_MS = 1500, BUFF_MS = 1100, IMPACT_MAX_MS = 1500;
+  const BUFF_MS = 1100, IMPACT_MAX_MS = 1500;
   const HIT_SPARK_TYPES = new Set([0, 1]); // battle-hitspark_small, battle-hitspark_big (BATTLE_IMPACT_FAMILIES order)
   function cueSystem(systemId) {
     if (!runtime.resolveSystemId(systemId)) return null;
@@ -164,8 +170,10 @@ export async function mountBattleVfxThreeOverlay({
       entry.fx = fx;
       // Weather spans the whole field: its small source textures read as haze
       // with linear filtering instead of magnified blocks.
+      if (systemId === 'common-spark') entry.sparkMaterials = new Set();
       if (weather) fx.object3d.traverse(node => {
         for (const material of [node.material].flat().filter(Boolean)) {
+          entry.sparkMaterials?.add(material);
           if (!material.map) continue;
           material.map.magFilter = THREE.LinearFilter; material.map.minFilter = THREE.LinearFilter; material.map.needsUpdate = true;
         }
@@ -183,7 +191,7 @@ export async function mountBattleVfxThreeOverlay({
     for (const systemId of systems) {
       const entry = cueSystem(systemId);
       if (!entry) continue;
-      entry.until = entry.weather ? WEATHER_MS : BUFF_MS;
+      entry.until = entry.weather ? weatherCueDuration(systemId) : BUFF_MS;
       entry.age = 0;
       entry.point = {x: cue.x, y: cue.y};
       entry.cue = cue.type;
@@ -270,11 +278,30 @@ export async function mountBattleVfxThreeOverlay({
         entry.container.visible = live;
         if (!live) continue;
         visibleImpacts++;
-        entry.fx.update(effectiveDeltaMS);
+        if (systemId === 'common-spark') {
+          // Frames 105–209 overlap two moving traces. The leading 90
+          // frames otherwise finish in a blank interval under the banner.
+          entry.fx.sampleNativeFrame(105 + Math.floor(entry.age / 20));
+          // The track sets full-alpha panels opaque. Keep actors legible,
+          // including on the second arc after the banner has cleared.
+          const fade = Math.min(1, (entry.until - entry.age) / 260);
+          // The texture is almost entirely clear. Boost only its sparse
+          // emissive texels, never the rectangular opaque carrier.
+          const opacity = 2.8 * flashScale() * fade;
+          for (const material of entry.sparkMaterials) {
+            material.transparent = true;
+            material.depthWrite = false;
+            material.blending = THREE.AdditiveBlending;
+            material.opacity *= opacity;
+          }
+        } else entry.fx.update(effectiveDeltaMS);
         if (entry.weather) {
           // Weather covers the whole view, edge to edge (battleWeatherCover): no edge of its plane is ever on screen.
           const cover = battleWeatherCover(field, entry.box);
-          entry.container.position.set(cover.x, cover.y, 2);
+          // A small crosswind within the 6% overscan keeps the dust moving
+          // even on low-contrast terrain, without exposing the plane edge.
+          const drift = systemId === 'common-sandstome' ? field.width * 0.05 * (entry.age / entry.until - 0.5) : 0;
+          entry.container.position.set(cover.x + drift, cover.y, 2);
           entry.container.scale.setScalar(cover.scale);
         } else {
           entry.container.position.set(entry.point.x * field.zoom + field.x - field.width / 2, field.height / 2 - (entry.point.y * field.zoom + field.y), 2);

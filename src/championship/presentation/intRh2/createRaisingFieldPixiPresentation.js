@@ -589,6 +589,8 @@ export async function mountRaisingFieldPixiPresentation({
     };
   }
 
+  const fieldSound = kind => app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
@@ -597,10 +599,13 @@ export async function mountRaisingFieldPixiPresentation({
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
-          source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint});
+          if (source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint})) fieldSound('sweep');
           // Tool feedback is transient presentation; removal stays app-owned.
           cleanFeedback={point,elapsed:0};
-        } else source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});}
+        } else {
+          const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
+          if (placed?.ok) fieldSound('feed');
+        }}
       }
       // Owner 2026-09-16: the readout now floats over the habitat, so tapping
       // bare ground with a tool that places nothing puts it away again.
@@ -628,12 +633,15 @@ export async function mountRaisingFieldPixiPresentation({
     const point = event.global ?? completed.lastPoint;
     const nativeFrame=source.getActorFrame?.(completed.creatureId)?.nativeFrame;
     if(!completed.moved&&event.type!=='pointercancel'&&event.type!=='pointerupoutside'
-      &&['medicine','woundMedicine'].includes(completed.tool))source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
+      &&['medicine','woundMedicine'].includes(completed.tool)) {
+      const treatment = source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
+      if (treatment?.applied) fieldSound('treatment');
+    }
     // OVL18 0210C4FC: release before ten native frames selects request 7E.
     // A cancelled pointer never becomes a tool action.
     if (!completed.moved && event.type !== "pointercancel" && event.type !== "pointerupoutside" && completed.tool === "hand"
-        && Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10)
-      source.intents.touchEgg?.(completed.creatureId,completed.tutorialCheckpoint);
+        && Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10
+        && source.intents.touchEgg?.(completed.creatureId,completed.tutorialCheckpoint)) fieldSound('egg-tap');
     if (completed.moved && point && event.type!=="pointercancel" && event.type!=="pointerupoutside") {
       if(isNativeRanchLayout(latestFrame?.ranch?.layoutVersion)) {
         const nativePoint=screenToNativeGround(point);
@@ -952,6 +960,8 @@ export async function mountRaisingFieldPixiPresentation({
       const resident = shownResident(frameResident);
       const previous = actors.get(resident.creatureId);
       if (previous && previous.speciesId !== resident.speciesId) {
+        const species = id => Number(/species-(\d+)$/.exec(id)?.[1]);
+        if (species(previous.speciesId) < 8 && species(resident.speciesId) >= 8) fieldSound('hatch');
         previous.loadToken++;
         if (drag?.creatureId === resident.creatureId) drag=null;
         actorLayer.removeChild(previous.root);previous.root.destroy({children:true});
@@ -1339,6 +1349,8 @@ export async function mountRaisingFieldPixiPresentation({
     for (const [creatureId, entry] of actors) {
       entry.root.visible=!covered||creatureId===lifecycle?.instanceId;
       const native=actorFrameFor(creatureId);
+      if (!covered && native?.state === 8 && !entry.stroking) fieldSound('stroke');
+      entry.stroking = native?.state === 8;
       drawNativeFeedback(entry,native,covered,'feedback');
       drawNativeFeedback(entry,native,covered,'statusFeedback');
       // OVL18 02110FB0: native stars in the recovery cages, same effect bank as the icons.

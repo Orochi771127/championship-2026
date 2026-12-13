@@ -113,6 +113,36 @@ function assertDependencies(stage, source) {
   }
 }
 
+// Compare rendered tool states, never input attempts. A burst may contain
+// dozens of particles, and the DOM can request multiple paints of one tick.
+export function createHuntSoundObserver(play) {
+  let previous = null;
+  return tools => {
+    if (!tools) { previous = null; return; }
+    if (previous && tools.frame != null && tools.frame === previous.frame) return;
+    const now = { frame: tools.frame, bait: 0, armed: 0, burst: false, trap: false,
+      rope: tools.rope?.wildId, loop: tools.closure?.serial, notice: tools.notice };
+    for (const object of tools.objects ?? []) {
+      switch (object.kind) {
+        case 'MEAT': now.bait++; break;
+        case 'BOMB': case 'MINE': now.armed++; break;
+        case 'CAPTURE_TRAP': now.armed++; now.trap ||= object.triggered; break;
+        case 'TOOL_BURST': case 'FLASH': now.burst = true; break;
+      }
+    }
+    const last = previous;
+    previous = now;
+    if (!last) { play('hunt-prime'); return; }
+    if (now.burst && !last.burst) play('detonate');
+    else if (now.trap && !last.trap) play('trap');
+    else if (now.armed > last.armed) play('arm');
+    if (now.bait > last.bait) play('bait');
+    if (now.rope && now.rope !== last.rope) play('pull');
+    else if (now.loop != null && now.loop !== last.loop && tools.closure.caught > 0) play('lasso');
+    if (now.notice === 'BLOCKED_TERRAIN' && last.notice !== now.notice) play('blocked');
+  };
+}
+
 /**
  * Mount the Hunt field scene.
  *
@@ -613,7 +643,11 @@ export async function mountHuntFieldPixiPresentation({
 
   const reducedFx=()=>globalThis.document?.documentElement?.dataset.motion==='reduced';
 
+  const observeTools = createHuntSoundObserver(kind => {
+    app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
+  });
   function syncEnclosure(view) {
+    observeTools(view.tools);
     let nativeCount=0;
     for(const sprite of toolSprites)sprite.visible=false;
     strokeGraphic.clear();

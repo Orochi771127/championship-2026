@@ -49,6 +49,7 @@ test('late audio skips old sounds and stop commands, plays new publications once
   gate.resolve();const audio=await loading;audio.update();assert.equal(audio.getDiagnostics().played,0);
   f.view.nativeLifecycle.sound.events.push({id:3,kind:'SEQUENCE',soundId:0x200,volume:127});
   audio.update();audio.update();assert.equal(audio.getDiagnostics().played,1);
+  assert.equal(f.contexts[0].gains[0].gain.value,0.25,'sampled effects leave room for impact and BGM');
   f.controller.abort();await audio.dispose();assert.equal(f.contexts[0].state,'running');assert.equal(f.contexts[0].closeCount,0);
   assert.equal(audio.getDiagnostics().active,0);assert.equal(audio.getDiagnostics().loaded,0);assert.equal(f.contexts[0].gains[0].disconnected,true);
   assert.equal(f.observers.size,0);assert.equal(f.listeners.size,0);

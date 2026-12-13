@@ -9,6 +9,8 @@ import {
   createGameSfxSampleBank,
   setGameSfxBuffer
 } from "../src/championship/presentation/gameSfxSampleBank.js";
+import { createHuntSoundObserver } from "../src/championship/presentation/vs2/createHuntFieldPixiPresentation.js";
+import { outputPeakCurve } from "../src/championship/presentation/audioBus.js";
 import { ArcadeSound } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
@@ -299,4 +301,41 @@ test("layerArenaSample skips panner creation when uncached and disconnects Stere
   uncachedEngine.playCue("dash", { pan: 0.35 });
   assert.equal(uncached.events.panners.length, coldPanners, "uncached sample path allocates zero StereoPannerNodes");
   uncachedEngine.dispose();
+});
+
+test("hunt cues follow rendered transitions, not button presses, redraws or particle counts", () => {
+  const played = [];
+  const observe = createHuntSoundObserver(cue => played.push(cue));
+  const frame = (frame, objects, extra = {}) => observe({ frame, objects, ...extra });
+  const meat = { kind: "MEAT" }, bomb = { kind: "BOMB" }, burst = { kind: "TOOL_BURST" };
+  frame(1, []);
+  frame(2, [], { notice: "BLOCKED_TERRAIN" });
+  frame(3, [], { notice: "BLOCKED_TERRAIN" });
+  frame(4, [meat]);
+  frame(5, [meat, bomb]);
+  frame(5, [meat, bomb]);
+  frame(6, [meat, burst, burst]);
+  frame(7, [burst, burst, burst]);
+  frame(8, []);
+  frame(9, [{ kind: "MINE" }]);
+  frame(10, [burst]);
+  frame(11, [{ kind: "CAPTURE_TRAP", triggered: true }]);
+  frame(12, [{ kind: "CAPTURE_TRAP", triggered: true }]);
+  frame(13, [], { closure: { serial: 1, caught: 0 } });
+  frame(14, [], { closure: { serial: 2, caught: 1 } });
+  frame(15, [], { rope: { wildId: "a" } });
+  frame(16, [], { rope: { wildId: "a" } });
+  assert.deepEqual(played, ["hunt-prime", "blocked", "bait", "arm", "detonate", "arm", "detonate", "trap", "lasso", "pull"]);
+});
+
+test("final peak protection keeps quiet audio linear and bounds both polarities", () => {
+  const curve = outputPeakCurve();
+  assert.equal(curve[2048], 0);
+  for (let i = 0; i < curve.length; i++) {
+    const input = (i - 2048) / 2048;
+    if (Math.abs(input) < 0.65) assert.equal(curve[i], input);
+    assert.ok(Math.abs(curve[i]) < 0.83);
+    assert.ok(curve[i] === -curve[4096 - i]);
+    if (i) assert.ok(curve[i] >= curve[i - 1]);
+  }
 });
