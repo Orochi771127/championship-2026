@@ -167,3 +167,57 @@ test('wind support poses last until their own final sweep without borrowing a hi
     assert.equal(draws.length, 0, key);
   }
 });
+
+test('martial shockwaves stay under the original impact even as the target recoils', () => {
+  for (const key of ['auraSphere', 'forcePalm', 'dynamicPunch', 'hammerArm']) {
+    for (const angle of [0, Math.PI]) {
+      for (const atlas of [true, false]) {
+        const draws = [], { scripts, run } = harness(draws, atlas);
+        scripts[key].hit({ x: 410, y: 320, groundY: 378, angle, follow: () => ({ x: 505, y: 311 }) });
+        run(0.35);
+        const floor = draws.filter(([, kind, , y]) => kind === 'ellipse' && y >= 378);
+        assert.ok(floor.length, key);
+        for (const [layer, , x] of floor) {
+          assert.equal(layer, 'under', key);
+          assert.equal(x, 410, key);
+        }
+      }
+    }
+  }
+});
+
+test('martial slams read at the torso before dust, rubble and pillars settle behind the actors', () => {
+  for (const [key, mark] of [['bodyPress', 'dust-shear'], ['flyingPress', 'dust-shear'],
+    ['superpower', 'crystal'], ['seismicToss', 'stone'], ['rockSmash', 'stone'], ['lowKick', null]]) {
+    const draws = [], { scripts, run, decals } = harness(draws, true);
+    scripts[key].hit({ x: 412, y: 322, groundY: 380, angle: Math.PI, hitIndex: 1, final: true });
+    run(1 / 60);
+    if (key !== 'rockSmash') {
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === 'hit-petals' && x === 412 && y === 322), key);
+    }
+    run(0.6);
+    if (mark) {
+      const parts = draws.filter(([, k]) => k === mark);
+      assert.ok(parts.length && parts.every(([l]) => l === 'under'), key);
+      assert.ok(decals.some(d => d.x === 412 && d.y === 388 && d.kind === 'crack'), key);
+    }
+    run(1.05);
+    draws.length = 0;
+    run(0.2);
+    assert.ok(!draws.some(([, k]) => k === 'crystal' || k === 'hit-petals'), key);
+  }
+});
+
+test('bulk up holds the release through the final flex without waiting for a victim', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.bulkUp.release({ follow: () => ({ x: 500, y: 310, footY: 350 }) });
+  const hold = pbMoveBody('pb-031').pose.holdKey;
+  run(hold - 0.1);
+  draws.length = 0;
+  run(0.04);
+  assert.ok(draws.length > 0);
+  run(0.15);
+  draws.length = 0;
+  run(0.1);
+  assert.equal(draws.length, 0);
+});

@@ -6,6 +6,7 @@
 // Zero external audio files; routes through settings.audio's shared "sfx" category.
 
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
+import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 
 const NOOP_AUDIO = Object.freeze({
   play() {},
@@ -24,5 +25,9 @@ const NOOP_AUDIO = Object.freeze({
 export function createDataArenaAudio({ bus } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
-  return createCombatMoveAudioEngine({ getOutput: () => output });
+  return createCombatMoveAudioEngine({
+    getOutput: () => output,
+    // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.
+    metalAccentGain: id => isMartialMove(id) && id !== "pb-239" ? 0.24 : 1
+  });
 }
