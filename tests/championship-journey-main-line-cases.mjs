@@ -139,7 +139,7 @@ test("each zone map is a crop of the hunt maps' own Blender render, listed with 
 
 test("the map's words are short and in five languages", () => {
   for (const locale of LOCALES) {
-    for (const key of ["map.starMap", "map.side", "map.here", "chapter.open", "chapter.cleared", "chapter.locked", "od.title", "talents.open", "preset.title", "workshop.title", "workshop.soon"]) {
+    for (const key of ["map.starMap", "map.side", "map.here", "chapter.open", "chapter.cleared", "chapter.locked", "od.point", "talents.open", "preset.title", "workshop.title", "workshop.soon"]) {
       const word = journeyText(key, { n: 3, level: 2, stars: 9, total: 18, spent: 4, points: 9, free: 5 }, locale);
       assert.ok(word && word !== key, `${locale} ${key}`);
       assert.ok([...word].length <= 18, `${locale} ${key}: ${word}`);

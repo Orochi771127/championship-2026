@@ -84,6 +84,13 @@ const TRACED_DETAIL_ROWS = Object.freeze([
   // (faction renames the attribute, race renames the family), drawn as emblems by appendCreatureDetail.
 ]);
 
+/**
+ * PARTNER_SHEET_RESTRAINT_20261213 (Owner 2026-12-13): rows a player does not read before a fight. They are marked
+ * `data-fold="more"`; the roster moves them behind one key (foldPartnerDetail). An empty skill slot folds too, and
+ * so does a species name that only repeats the name above it.
+ */
+const FOLDED_DETAIL_ROWS = Object.freeze(new Set(["size", "num_battle", "win_rate", "digitama", "sp1", "sp2"]));
+
 /** Rows the original shows that this build has no traced source for. */
 export const UNTRACED_DETAIL_ROWS = Object.freeze([
   "ap"
@@ -586,6 +593,9 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     const group = element("div", "cm-partner-stat");
     group.dataset.row = row.id;
     group.dataset.group = ROW_GROUPS[row.id] ?? "identity";
+    // A skill row reaches this plain cell only when the slot is empty (a real skill drew its own cell above).
+    // A partner without a nickname would read its species name twice; the second one folds as well.
+    if (FOLDED_DETAIL_ROWS.has(row.id) || (row.id === "species" && value === entry.displayName)) group.dataset.fold = "more";
     // Vital bars read their fill from the same numbers the text shows.
     const pair = row.id === "HP" ? [entry.stats?.currentHp, entry.stats?.maxHp] : row.id === "TP" ? [entry.stats?.currentTp, entry.stats?.maxTp] : null;
     if (pair && Number.isFinite(pair[0]) && Number.isFinite(pair[1]) && pair[1] > 0) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, pair[0] / pair[1]))));
@@ -644,6 +654,7 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
   const graphValues = entry.stats?.resistanceGraph;
   if (Array.isArray(graphValues) && graphValues.length === 5) {
     const graph = element('div', 'cm-partner-resistance');
+    graph.dataset.fold = 'more';
     graph.setAttribute('role', 'img');
     graph.setAttribute('aria-label', formatList(graphValues.map(part => `${uiText(RESISTANCE_LABELS[part.id] ?? part.id)} ${part.pixels}`)));
     graph.append(element('span', 'cm-partner-resistance__title', '抗性'));
@@ -665,6 +676,31 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     graph.append(axes);
     detail.append(graph);
   }
+}
+
+/**
+ * PARTNER_SHEET_RESTRAINT_20261213: the roster sheet opens on what a player reads before a fight. Everything marked
+ * `data-fold="more"` (memory-card weight, the record, an empty skill slot, the resistance bar) moves to the end of
+ * the sheet behind one key. Nothing is removed and no value changes; the ranch's shared sheet does not call this.
+ *
+ * @returns {HTMLButtonElement|null} the key, or null when the sheet holds nothing to fold
+ */
+export function foldPartnerDetail(detail, { open = false, onToggle = null } = {}) {
+  const folded = [...detail.children].filter((child) => child.dataset?.fold === "more");
+  if (!folded.length) { delete detail.dataset.more; return null; }
+  let shown = open === true;
+  const key = element("button", "cm-partner-more");
+  key.type = "button";
+  const paint = () => {
+    detail.dataset.more = shown ? "open" : "closed";
+    key.setAttribute("aria-expanded", String(shown));
+    key.textContent = uiText(shown ? "PARTNER_LESS" : "PARTNER_MORE");
+  };
+  key.addEventListener("click", () => { shown = !shown; paint(); onToggle?.(shown); });
+  paint();
+  for (const node of folded) node.remove?.();
+  detail.append(key, ...folded);
+  return key;
 }
 
 /**
@@ -697,6 +733,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const initial = initialInstanceId === null ? -1 : entries.findIndex((entry) => entry.instanceId === initialInstanceId);
   let selectedIndex = initial >= 0 ? initial : entries.length > 0 ? 0 : -1;
 
+  // PARTNER_SHEET_RESTRAINT_20261213: whether the folded rows are open; kept while the roster stays open.
+  let detailMore = false;
   function renderDetail() {
     detail.replaceChildren();
     const entry = entries[selectedIndex];
@@ -730,6 +768,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     note.dataset.untraced = UNTRACED_DETAIL_ROWS.join(",");
     note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
     detail.append(note);
+    foldPartnerDetail(detail, { open: detailMore, onToggle: (open) => { detailMore = open; } });
   }
 
   function renderList() {

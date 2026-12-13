@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: NUMBERS_RESTRAINT_20261213 -->
+## 2026-12-13 — Fewer numbers on screen: one tamer level, a shorter partner sheet
+
+Owner asked whether systems and numbers were over-full and should be merged (「看看有沒有需要把系統數值做太滿的給整合」). Claude audited player resources, partner numbers and tamer progression, proposed to start with the two display-only items and to measure one finding. Owner: 「好，繼續」.
+
+`OWNER_APPROVED_ADAPTATION`, display only (no rule, cost, gate or save field changes):
+
+- **One tamer level.** The 超載認證 (overdrive 0..20) past Lv.50 was a second number beside the level ("Lv.50 OD 7"). It now reads on as the tamer level: Lv.51..70, on the one badge, in the Journey 馴獸師 station, the talent sheet and the pour line (`Lv.57 → Lv.58`). The third talent build's lock reads `Lv.55` instead of `超載 5`. The save still keeps `level` (1..50) and `overdriveLevel` (0..20) apart; costs (20,000 + 8,000 per level), the talent point per level and the build gates are unchanged.
+- **A shorter partner sheet.** In the roster (拍檔名單) the sheet opens on what a player reads before a fight: who it is, grade, stage, personality, element, HP/TP, the raising hexagon, battle style and skills, moves, the awakening path. The memory-card weight (容量), the record (戰鬥次數, 勝率, 退化次數), an empty skill slot, a species name that only repeats the nickname and the resistance bar move to the end behind one key, 「詳細資料」 / 「收起」 (five languages). Nothing is removed. Measured on a 375 x 812 phone with a 成熟期 partner: the sheet went from 1,877 px to 1,591 px and from 40 numbers to 36. The ranch's shared sheet is unchanged.
+
+Measured and reported to the Owner, NOT changed here (each needs an Owner decision because it changes balance or the economy):
+
+- **Training does not reach auto-battle damage.** The same partner with ATK/DEF/WIS/SPD at its lowest and at its highest bound has the same battle curve steps (the 0x84.. words) and deals the same damage core (45 at power 100) in tower, free and title battles. The trained values only enter the 3v3 (melee/ranged x1.00 -> x1.25, guard x1.20, speed x1.15) and evolution conditions.
+- Supernova alloy (超新星合金) can be used and is listed in the backpack, but nothing grants it.
+- Three consumable families raise the same four stats (growth chips, metals, supplements); income multipliers stack six deep for Bits, five for crystals and four for Sync EXP; the training budget (100 points, 50 per stat) is shown nowhere.
+
+Code: `contracts/productTamerTalents.js` (`tamerShownLevel`, `TAMER_SHOWN_LEVEL_MAX`), `app/journeyScreen.js`, `app/tamerTalentPanel.js`, `app/partnerListScreen.js` (`foldPartnerDetail`, `data-fold="more"`), `app/ui/screenLayout.css`, `app/ui/journey.css`, `app/styles.css`, `text/journeyText.js`, `text/tamerTalentText.js`, `text/uiText*.js`. Tests: `tests/championship-numbers-restraint-cases.mjs`.
+
 <!-- record-id: RANCH_PARTNER_POINTER_20261212 -->
 ## 2026-12-12 — A partner out of view: a key on the edge brings it back
 

@@ -519,6 +519,8 @@ export const UI_COPY = Object.freeze({
   "RANCH_GLANCE_GO": "前往",
   "RANCH_GLANCE_DISMISS": "稍後再看",
   "RANCH_FIND_PARTNER": "找拍檔",
+  "PARTNER_MORE": "詳細資料",
+  "PARTNER_LESS": "收起",
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "新手目標",
   "FIRST_STEPS_TAG": "目標",

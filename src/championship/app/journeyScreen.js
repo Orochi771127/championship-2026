@@ -13,6 +13,7 @@ import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
 import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
+import { tamerShownLevel, TAMER_SHOWN_LEVEL_MAX } from "../contracts/productTamerTalents.js";
 import { journeyZoneStoryNodes, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneFocusChapter, journeyChapterNeeds,
   journeyZoneMapSrc } from "../data/journeyZoneRoutes.js";
 import { createTamerTalentPanel } from "./tamerTalentPanel.js";
@@ -515,36 +516,35 @@ export function createJourneyScreen(host) {
     row.append(badge, text, side);
     return { row, fill, ratio, purse, gauge, badge };
   }
-  /** Lv.50: the 超載認證. The same station, a prism gauge, and an OD medal beside the Lv.50 badge. */
+  /**
+   * Lv.50 and on: the same station with a prism gauge. NUMBERS_RESTRAINT_20261213: the overdrive levels read as
+   * tamer levels (Lv.51..70) on the one badge; there is no second number beside it.
+   */
   function overdriveStation(frame, tamer) {
     const od = tamer.overdrive, top = od.level >= od.max, need = top ? 0 : od.next - od.exp, pour = Math.min(need, frame.crystals);
     const ratio = top ? 1 : od.exp / Math.max(1, od.next);
     const row = el("div", "cm-journey__feed-row cm-journey__pour cm-journey__overdrive");
     row.dataset.feedTarget = "overdrive";
     row.dataset.top = String(top);
-    const badges = el("span", "cm-journey__od-badges");
-    const medal = el("span", "cm-journey__od-medal");
-    medal.setAttribute("aria-label", t("od.level", { n: od.level }));
-    medal.append(el("small", "", "OD"), el("b", "", String(od.level)));
-    badges.append(tamerLevelBadge({ level: tamer.level, size: 48 }), medal);
+    const badge = tamerLevelBadge({ level: tamerShownLevel(tamer.level, od.level), size: 56 });
     const gauge = el("span", "cm-journey__pour-gauge cm-journey__od-gauge");
     gauge.dataset.top = String(top);
     const fill = el("i", "cm-journey__pour-fill");
     fill.style.transform = `scaleX(${ratio})`;
-    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? t("od.max") : `${od.exp.toLocaleString()} / ${od.next.toLocaleString()}`));
+    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? `Lv.${TAMER_SHOWN_LEVEL_MAX}` : `${od.exp.toLocaleString()} / ${od.next.toLocaleString()}`));
     const text = el("span", "cm-journey__feed-text");
-    const gain = el("span", "cm-journey__od-gain", top ? t("od.done") : t("od.point"));
+    const gain = el("span", "cm-journey__od-gain", top ? t("feed.max") : t("od.point"));
     if (top) gain.prepend(glyph("crown", "cm-journey__od-crown"));
-    text.append(el("strong", "", t("od.title")), gauge, gain);
+    text.append(el("strong", "", t("feed.tamer")), gauge, gain);
     const purse = el("span", "cm-journey__pour-purse");
     const gem = tamerEmblem("exp-crystal", { size: 22 });
     if (gem) purse.append(gem);
     purse.append(el("b", "", frame.crystals.toLocaleString()));
-    const label = top ? t("od.done") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
+    const label = top ? t("feed.max") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
     const key = button("cm-journey__key cm-arcade-key", label, () => {
       const result = host.feedTamer?.(pour);
       if (result?.ok) {
-        say(t("od.pourDone", { before: result.gain.before.level, after: result.gain.after.level, spent: result.spent.toLocaleString() }));
+        say(t("feed.done", { before: tamerShownLevel(tamer.level, result.gain.before.level), after: tamerShownLevel(tamer.level, result.gain.after.level), spent: result.spent.toLocaleString() }));
         lastPour = { ratio, unlockRank: null, overdrive: true, leveled: result.gain.levels > 0, levels: result.gain.levels };
       }
       paint();
@@ -554,8 +554,8 @@ export function createJourneyScreen(host) {
     key.dataset.feedAmount = String(pour);
     const side = el("span", "cm-journey__pour-side");
     side.append(purse, key);
-    row.append(badges, text, side);
-    return { row, fill, ratio, purse, gauge, badge: medal };
+    row.append(badge, text, side);
+    return { row, fill, ratio, purse, gauge, badge };
   }
   /** The talent web at a glance: four line emblems with their points, spent / total, a red dot for points left. */
   function talentCard(tamer) {

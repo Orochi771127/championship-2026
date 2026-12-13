@@ -160,6 +160,17 @@ export const TAMER_OVERDRIVE_MAX = 20;
 // overclock bring 110-280k a day); 20,000 + 8,000n (1.92M) keeps the twenty points a goal for two to three weeks.
 export const TAMER_OVERDRIVE_BASE = 20000;
 export const TAMER_OVERDRIVE_STEP = 8000;
+/**
+ * NUMBERS_RESTRAINT_20261213 (Owner 2026-12-13): a player reads ONE tamer level. Past Lv.50 the overdrive levels
+ * count on, so the level shown runs 1..70. Display only: the save, the costs and every gate keep `level` (1..50)
+ * and `overdriveLevel` (0..20) apart.
+ */
+export const TAMER_SHOWN_LEVEL_MAX = TAMER_LEVEL_MAX + TAMER_OVERDRIVE_MAX;
+export function tamerShownLevel(level, overdriveLevel = 0) {
+  const lv = Number.isFinite(level) ? Math.max(1, Math.min(TAMER_LEVEL_MAX, Math.floor(level))) : 1;
+  const od = Number.isFinite(overdriveLevel) ? Math.max(0, Math.min(TAMER_OVERDRIVE_MAX, Math.floor(overdriveLevel))) : 0;
+  return lv < TAMER_LEVEL_MAX ? lv : lv + od;
+}
 export const TALENT_PRESET_SLOTS = 3;
 export const TALENT_PRESET_NAME_MAX = 24;
 /** What opens a preset slot: the first always, the second at Lv.50, the third at overdrive 5. */
@@ -362,7 +373,7 @@ export function feedTamerCrystals(state, crystals, amount) {
 // ---- 超載認證: crystals past Lv.50 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) ----
 //
 // At Lv.50 the crystals no longer go to waste: they pour into the overdrive, 0..20. Each level is one more talent
-// point. A level costs 15,000 + 5,000 x level crystals (1,250,000 for all twenty); nothing is spent past 20.
+// point. A level costs 20,000 + 8,000 x level crystals (1,920,000 for all twenty); nothing is spent past 20.
 /** Crystals still missing from `state` to overdrive 20 (0 below Lv.50 and at the top). */
 export function tamerOverdriveToMax(state) {
   const current = normalizeTamerTalents(state);
