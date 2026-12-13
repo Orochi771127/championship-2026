@@ -11802,7 +11802,7 @@ export function createPbMoveScripts(api) {
         waterDrops(x + dir * 20, y, 26, 210, 0.54);
         // The pit stays where the claw landed, under the defender's feet at the blow; the knockback carries them out of it
         // (it used to trail them for 0.28 s and stop half way). Drawn on the floor layer, below bodies, 2026-12-13.
-        const pitX = follow?.()?.x ?? tx;
+        const pitX = follow?.()?.x ?? x; // a knocked-out foe has no body to follow: the blow's own point
         live(5.0, (h, t, dt, g) => {
           if (h.age < 0.2) return;
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15, floor = g.under ?? g.top;
@@ -11993,7 +11993,7 @@ export function createPbMoveScripts(api) {
         // Two-stage terrain aftermath where the blow landed: organic multi-tone pixel puddle (0.36..1.85s) fading into shaded
         // spiderweb ground cracks (1.35..4.8s). Pinned to the defender's feet at the blow (it used to trail the knockback for
         // 0.28 s and stop half way) and drawn on the floor layer, below bodies, 2026-12-13.
-        const pitX = follow?.()?.x ?? tx;
+        const pitX = follow?.()?.x ?? x; // a knocked-out foe has no body to follow: the blow's own point
         live(4.8, (h, t, dt, g) => {
           const floor = g.under ?? g.top;
           if (h.age >= 1.25) {

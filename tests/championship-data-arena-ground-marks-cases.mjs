@@ -52,6 +52,11 @@ test('a water pit stays where the blow landed while the body is knocked back, on
       assert.equal(c.x, 500, `${key} pit stays where the blow landed`);
       assert.equal(c.layer, 'under', `${key} pit lies below the bodies`);
     }
+    // A blow that knocks the foe out has no body to follow: the pit stays on the blow's own point.
+    const ko = harness();
+    ko.scripts[key].hit({ x: 492, y: 370, groundY: 400, angle: Math.PI, follow: () => null });
+    ko.run(4);
+    assert.ok(ko.craters.length > 0 && ko.craters.every((c) => c.x === 492 && c.layer === 'under'), `${key} knockout pit`);
   }
 });
 
