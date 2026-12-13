@@ -3166,7 +3166,7 @@ export function createPbMoveScripts(api) {
             }
           }
         });
-        pebbles(x - c * 16, groundY + 8, 12, 95, [96, 86, 82], 4.5, 6);
+        pebbles(x, groundY + 8, 12, 95, [96, 86, 82], 4.5, 6);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 44, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.55);
       }
@@ -3247,7 +3247,7 @@ export function createPbMoveScripts(api) {
           groundRing(g.top, x, groundY + 4, 30 + 52 * k, k < 0.4 ? 0xff8a1c : 0x9a6a3c, 0.95 * (1 - k * 0.8), 5);
           groundRing(g.top, x, groundY + 4, 18 + 40 * k, 0xc89058, 0.6 * (1 - k), 3);
         });
-        pebbles(x - Math.cos(angle) * 10, groundY + 6, 24, 150, [112, 90, 70], 2.8, 7);
+        pebbles(x, groundY + 6, 24, 150, [112, 90, 70], 2.8, 7);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 20, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.5);
       }
@@ -3277,7 +3277,7 @@ export function createPbMoveScripts(api) {
           spiky(g.top, x, y, 62 * grow, 11, 0x7a0e1a, 0.96 * fade, seed);
           spiky(g.top, x, y, 40 * grow, 11, 0xc81e2e, 0.92 * fade * flick, seed + 0.4);
         });
-        pebbles(x - c * 26, groundY + 6, 7, 50, [120, 118, 116], 1.8);
+        pebbles(x, groundY + 6, 7, 50, [120, 118, 116], 1.8);
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 12, pal: 'earth', life: 1.8 });
         dizzy(x, y, 0.4);
       }
@@ -3297,7 +3297,7 @@ export function createPbMoveScripts(api) {
       },
       hit({ x, y, groundY, angle = 0 }) {
         whiteBloom(x, y, 26, 56, 0.12);
-        const seed = rand() * 10, c = Math.cos(angle) >= 0 ? 1 : -1;
+        const seed = rand() * 10;
         // A wide white web of cracks holds on the target, a ring spreads on the ground, then it all bursts into shards.
         live(0.36, (h, t, dt, g) => {
           const grow = Math.min(1, t / 0.16);
@@ -3316,10 +3316,10 @@ export function createPbMoveScripts(api) {
             dust(x, groundY, 6, [170, 140, 110], 90);
           }
         });
-        // A brown crater, black cracks and pebbles stay between the two bodies.
+        // A brown crater, black cracks and pebbles stay under the struck body (2026-12-13; they used to sit between the two bodies).
         addDecal({ x, y: groundY + 8, kind: 'scorch', radius: 40, pal: 'earth', life: 6 });
         addDecal({ x, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
-        pebbles(x - c * 30, groundY + 8, 12, 80, [104, 78, 56], 5.5);
+        pebbles(x, groundY + 8, 12, 80, [104, 78, 56], 5.5);
       }
     },
 
