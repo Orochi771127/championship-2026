@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: INCOME_BONUSES_ADD_20261213 -->
+## 2026-12-13 — Income bonuses already add; no cap is added
+
+Fourth of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`). The audit had said income multipliers stack six deep and proposed "base × (1 + small bonuses, at most +50%) × one event multiplier". Reading the code before building it showed the premise was wrong: the audit had counted sources, not multiplications. Claude reported this and recommended leaving income as it is; Owner: 「照你建議」.
+
+`OWNER_DECISION`: nothing is changed and no +50% cap is added.
+
+What the code does today (checked 2026-12-13):
+
+- **Bits of a won owned-party match:** purse × (1 + 賞金 talent 15% + the Bits skill card 20%) plus an armed beacon's extra (×1.5 to ×5 of the purse; the keystone 賞金獵人 makes that extra half as large again). Every share is taken from the purse, never from another share.
+- **Crystals:** base × (1 + 結晶 talent 30% + 塔 or 巡邏 talent 30%).
+- **Sync EXP:** base × (1 + 同步訓練 talent 15% + the Sync skill card 25% + 同步飲 50% + a wave run's streak share).
+- **Event multipliers never meet on one payout:** a beacon pays Bits on a match; 超頻協議 pays a tower floor's or zone's crystals again, or a world-map extraction's Bits again; a sponsor contract pays back its own stake (×2 to ×3) and never touches the purse.
+
+A cap of +50% would only have trimmed crystals (+60%) and Sync EXP with a 同步飲 (+90%), taking from players who filled the talents.
+
+Standing rule for later work: a new income bonus adds its share to the same sum; it does not multiply another bonus, and a second event multiplier is not put on a payout that already has one.
+
 <!-- record-id: SUPPLEMENTS_ONE_KIND_20261213 -->
 ## 2026-12-13 — A supplement has one kind and one job
 
