@@ -15,6 +15,7 @@ import { ArcadeSound } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
+import { createDataArenaAudio } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createCombatMoveAudioEngine } from "../src/championship/presentation/combatMoveAudioEngine.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -90,7 +91,7 @@ function makeMockAudioContext() {
         buffer: null,
         playbackRate: makeParam(),
         onended: null,
-        connect(n) { return n; },
+        connect(n) { this.destination = n; return n; },
         disconnect() { this.disconnected = true; },
         start(when = 0) { this.startedAt = when; },
         stop(when = 0) { this.stoppedAt = when; events.stoppedAt.push(when); this.onended?.(); }
@@ -337,5 +338,29 @@ test("final peak protection keeps quiet audio linear and bounds both polarities"
     assert.ok(Math.abs(curve[i]) < 0.83);
     assert.ok(curve[i] === -curve[4096 - i]);
     if (i) assert.ok(curve[i] >= curve[i - 1]);
+  }
+});
+
+test("martial release and impact keep the transient while trimming the metal sample only in Data Arena", () => {
+  const sampleGain = (moveId, phase, shared = false) => {
+    const mock = makeMockAudioContext();
+    const sample = { numberOfChannels: 1, duration: 0.36 };
+    setGameSfxBuffer(mock.context, "arena", "METAL", sample);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    engine[phase]({ moveId, element: "metal", archetype: "HOMING_ORB", amount: 32 });
+    const source = mock.events.bufferSources.find(s => s.buffer === sample);
+    assert.ok(source);
+    assert.ok(mock.events.osc > 0);
+    const gain = source.destination.gain.value;
+    engine.dispose();
+    return gain;
+  };
+  for (const phase of ["playMove", "playImpact"]) {
+    const reference = sampleGain("pb-013", phase, true);
+    assert.ok(reference > 0);
+    assert.equal(sampleGain("pb-239", phase), reference);
+    assert.equal(sampleGain("pb-021", phase), reference);
+    assert.ok(Math.abs(sampleGain("pb-013", phase) / reference - 0.24) < 1e-6);
   }
 });

@@ -1007,7 +1007,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   sprite.scale.y *= 1 + (sd.stretch ?? 0.35) * up;
                   sprite.scale.x *= 1 - (sd.stretch ?? 0.35) * 0.5 * up;
                   if (sd.tint) scriptTint = sd.tint;
-                  if (stage.lift > 350) { actionAlphaMult = 0; stage.alpha = 0; }
+                  if (sd.fadeAt != null) {
+                    stage.alpha = clamp((sd.maxLift - stage.lift) / (sd.maxLift - sd.fadeAt), 0, 1);
+                    actionAlphaMult *= stage.alpha;
+                  } else if (stage.lift > 350) { actionAlphaMult = 0; stage.alpha = 0; }
                 }
               } else {
                 if (cue.clapInterval) {
@@ -1081,11 +1084,21 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     actionAlphaMult = 0; stage.alpha = 0; stage.lift = sd.maxLift ?? 460;
                   } else {
                     const fk = (pr - fallAt) / Math.max(0.01, 1 - fallAt);
+                    // The simulation stops at the edge of the defender. Close that visual
+                    // gap during the dive, keeping the actual lunge and its target untouched.
+                    if (sd.trackLanding && pending.target) {
+                      const dx = clamp(pending.target.x - body.x, -52, 52);
+                      const dy = clamp(pending.target.y - body.y, -52, 52);
+                      stage.offX = dx;
+                      stage.offY = dy;
+                      sprite.x += dx; sprite.y += dy;
+                    }
                     if (sd.tint) scriptTint = sd.tint;
                     if (sd.diveBack) {
-                      stage.offX = -sCos * sd.diveBack * (1 - fk);
+                      const back = sCos * sd.diveBack * (1 - fk);
+                      stage.offX -= back;
                       stage.lift = (sd.diveLift ?? 200) * (1 - fk);
-                      sprite.x += stage.offX; sprite.y -= stage.lift; actionHop += stage.lift;
+                      sprite.x -= back; sprite.y -= stage.lift; actionHop += stage.lift;
                       actionTilt = sDir * (sd.diveTilt ?? 0.38);
                     } else {
                       stage.lift = (sd.dropHeight ?? 340) * (1 - fk);
@@ -1687,10 +1700,26 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const muzzle = airborneInsect ? casterView(projectile.casterId)?.waistPoint() : null;
       const launchLift = muzzle ? Math.max(0,projectile.y-12-muzzle.waistY) : 26;
       const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
-      const aim = arc ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
+      const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
+      const torsoShot = palmShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
+      // Keep the pressure ribbon and its head on the same line. A piercing
+      // shot keeps its launch height after the target is lifted into the air.
+      const lift = torsoShot && aim ? aim.y - struckAt(aim, aim.x, aim.y).y : BEAM_ELEVATION;
+      const followTorso = () => {
+        if (projectile.dead || !state.projectiles.includes(projectile)) return null;
+        const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
+        const contact = (palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
+        if (contact && contact.flight < 0.1) {
+          const blend = 1 - contact.flight / 0.1;
+          point.x += (contact.x - point.x) * blend;
+          point.y += (contact.y - point.y) * blend;
+        }
+        return point;
+      };
       entry.kitDrawn = elementFx.projectile({
-        follow: useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
-          waterArc: aim ? waterArc(projectile, aim) : null,
+        follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
+          waterArc: aim ? approachingTorso(projectile, aim) : null,
           gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) } : null),
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
@@ -1718,7 +1747,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if (shotConduit) return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
             return { x: ownerBody.x + Math.cos(ang) * 20, y: ownerBody.y - BEAM_ELEVATION + Math.sin(ang) * 14 };
           },
-          followEnd: () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
+          followEnd: torsoShot ? followTorso : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
         });
       }
     }
@@ -2327,7 +2356,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const distance = Math.hypot(shot.x - target.x, shot.y - target.y);
     return Math.max(1 / 60, (distance - shot.radius - target.radius) / speed);
   }
-  function waterArc(shot, target) {
+  function approachingTorso(shot, target) {
     const flight = waterFlight(shot, target);
     if (!flight || target.hp <= 0) return null;
     const dx = target.x - shot.x, dy = target.y - shot.y;
@@ -2512,6 +2541,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 follow: () => {
                   if (!dasher || dasher.hp <= 0) { scriptHops.delete(dasher?.id); return null; }
                   const cv = casterView(dasher.id);
+                  if (hopBody?.skyDrop?.trackLanding) {
+                    if (!dasher.lunge) return null;
+                    const landing = dasher.lunge.pending?.target;
+                    if (landing && cv?.stageAlpha?.() === 0) {
+                      return { x: landing.x, y: cv.visualY(), footY: landing.y - floorOffset(landing.x, landing.y), alpha: 0 };
+                    }
+                  }
                   if (dasher.lunge || dashGrace-- > 0 || event.moveType !== 'LUNGE') return { ...(cv && (hopBody?.axialTurnHz || hopBody?.attachToSprite) ? cv.waistPoint() : {}), x: cv ? cv.visualX() : (dasher.x + (cv?.stageOffX?.() ?? 0)), y: cv ? cv.visualY() : (dasher.y + (cv?.stageOffY?.() ?? 0) - 30 - (cv?.stageLift?.() ?? 0)), footY: dasher.y + (cv?.stageOffY?.() ?? 0),
                     ...(event.moveId === 'pb-098' ? {firebirdDashing:Boolean(dasher.lunge)} : {}),
                     ...(event.moveId === 'pb-099' ? {wheelTravelling:Boolean(dasher.lunge)} : {}),

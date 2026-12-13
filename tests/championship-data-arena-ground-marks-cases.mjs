@@ -3,7 +3,7 @@
 // knocked back, and lies on the floor layer below the bodies instead of being painted over their feet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPbMoveScripts } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
+import { createPbMoveScripts, pbMoveBody } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
 
 function harness(draws = [], atlas = false) {
   const decals = [], craters = [], heroes = [];
@@ -16,7 +16,7 @@ function harness(draws = [], atlas = false) {
     if (atlas) draws.push([opts?.layer ?? 'top', clip, x, y]);
     return atlas;
   } };
-  const brush = (name) => (target, x, y) => { if (name === 'crater') craters.push({ layer: target?.layerName, x, y }); return layer('brush'); };
+  const brush = (name) => (target, x, y) => { if (name === 'ring') draws.push([target.layerName, name, x, y]); if (name === 'crater') craters.push({ layer: target?.layerName, x, y }); return layer('brush'); };
   const px = new Proxy({}, { get: (_t, key) => brush(key) });
   const scripts = createPbMoveScripts({ spawnP() {}, addHero: (h) => heroes.push({ age: 0, ...h }), addDecal: (d) => decals.push(d), rand: () => 0.5, px });
   const run = (seconds, onStep = () => {}, dt = 1 / 30) => {
@@ -110,4 +110,114 @@ test('water spout drops finish on the torso at the bolt travel time and clear be
     run(0.5);
     assert.ok(!draws.some(([, kind]) => kind === 'globule'));
   }
+});
+
+test('flying landings keep the impact on the torso and ground rings underneath, with and without the atlas', () => {
+  for (const atlas of [false, true]) {
+    for (const key of ['drillPeck', 'bounce', 'braveBird', 'fly', 'skyAttack']) {
+      const draws = [], { scripts, decals, run } = harness(draws, atlas);
+      scripts[key].hit({ x: 512, y: 328, groundY: 380, angle: Math.PI, final: true });
+      run(0.7);
+      const marks = draws.filter(([, clip]) => ['ring', 'ellipse', 'takeoff-dust'].includes(clip));
+      assert.ok(marks.length, key);
+      for (const [layer, , x, y] of marks) {
+        assert.equal(layer, 'under', key);
+        assert.equal(x, 512);
+        assert.ok(y >= 380 && y <= 386);
+      }
+      if (key === 'fly' || key === 'skyAttack') {
+        assert.ok(decals.some(d => d.kind === 'crack' && d.x === 512 && d.y === 386));
+      }
+      if (atlas && ['fly', 'braveBird', 'skyAttack'].includes(key)) {
+        assert.ok(draws.some(([layer, clip, x, y]) => layer === 'top' &&
+          (clip === 'cross-hit' || clip === 'plume-burst') && x === 512 && y === 328), key);
+      }
+    }
+  }
+});
+
+test('each hidden diver keeps a ground cue that ends with the lunge', () => {
+  for (const key of ['bounce', 'fly', 'skyAttack']) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    let active = true;
+    scripts[key].release({ angle: Math.PI, follow: () => active ? { x: 460, y: 112, footY: 360, alpha: 0 } : null });
+    run(0.34);
+    assert.ok(draws.some(([layer, clip, x, y]) => layer === 'under' && x === 460 &&
+      Math.abs(y - 360) <= 3 && ['clear-ring', 'bird-shadow'].includes(clip)), key);
+    active = false;
+    draws.length = 0;
+    run(0.8);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('wind support poses last until their own final sweep without borrowing a hit', () => {
+  for (const [key, id] of [['tailwind', 'pb-290'], ['defog', 'pb-052']]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts[key].release({ follow: () => ({ x: 520, y: 304, footY: 340 }) });
+    const hold = pbMoveBody(id).pose.holdKey;
+    run(hold - 0.15);
+    assert.ok(draws.length);
+    draws.length = 0;
+    run(0.05);
+    assert.ok(draws.length, key + ' still has a visible tail');
+    run(0.15);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('martial shockwaves stay under the original impact even as the target recoils', () => {
+  for (const key of ['auraSphere', 'forcePalm', 'dynamicPunch', 'hammerArm']) {
+    for (const angle of [0, Math.PI]) {
+      for (const atlas of [true, false]) {
+        const draws = [], { scripts, run } = harness(draws, atlas);
+        scripts[key].hit({ x: 410, y: 320, groundY: 378, angle, follow: () => ({ x: 505, y: 311 }) });
+        run(0.35);
+        const floor = draws.filter(([, kind, , y]) => kind === 'ellipse' && y >= 378);
+        assert.ok(floor.length, key);
+        for (const [layer, , x] of floor) {
+          assert.equal(layer, 'under', key);
+          assert.equal(x, 410, key);
+        }
+      }
+    }
+  }
+});
+
+test('martial slams read at the torso before dust, rubble and pillars settle behind the actors', () => {
+  for (const [key, mark] of [['bodyPress', 'dust-shear'], ['flyingPress', 'dust-shear'],
+    ['superpower', 'crystal'], ['seismicToss', 'stone'], ['rockSmash', 'stone'], ['lowKick', null]]) {
+    const draws = [], { scripts, run, decals } = harness(draws, true);
+    scripts[key].hit({ x: 412, y: 322, groundY: 380, angle: Math.PI, hitIndex: 1, final: true });
+    run(1 / 60);
+    if (key !== 'rockSmash') {
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === 'hit-petals' && x === 412 && y === 322), key);
+    }
+    run(0.6);
+    if (mark) {
+      const parts = draws.filter(([, k]) => k === mark);
+      assert.ok(parts.length && parts.every(([l]) => l === 'under'), key);
+      assert.ok(decals.some(d => d.x === 412 && d.y === 388 && d.kind === 'crack'), key);
+    }
+    run(1.05);
+    draws.length = 0;
+    run(0.2);
+    assert.ok(!draws.some(([, k]) => k === 'crystal' || k === 'hit-petals'), key);
+  }
+});
+
+test('bulk up holds the release through the final flex without waiting for a victim', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.bulkUp.release({ follow: () => ({ x: 500, y: 310, footY: 350 }) });
+  const hold = pbMoveBody('pb-031').pose.holdKey;
+  run(hold - 0.1);
+  draws.length = 0;
+  run(0.04);
+  assert.ok(draws.length > 0);
+  run(0.15);
+  draws.length = 0;
+  run(0.1);
+  assert.equal(draws.length, 0);
 });
