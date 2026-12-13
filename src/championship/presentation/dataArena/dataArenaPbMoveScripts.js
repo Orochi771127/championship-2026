@@ -197,26 +197,26 @@ export const PB_MOVE_BODY = Object.freeze({
   // Wing Attack: hovering double wing-flap, sweeping dive, two wing slashes with circular 2nd hit + black-bg impact.
   'pb-319': { key: 'wingAttack', windup: { hop: 44, pump: { count: 2, amount: 0.18 } }, dash: { lean: 0.5 }, combo: { jab: 16, lean: 0.35 }, strike: { hold: 0.24 }, impactFrame: 'final', impactStyle: 'black' },
   // Defog: stationary rhythmic flapping emitting a wide spiky white wind ring and field-wide wind streaks.
-  'pb-052': { key: 'defog', windup: { hop: 14 }, strike: { hold: 0.85 } },
+  'pb-052': { key: 'defog', pose: { holdKey: 0.95 }, windup: { hop: 14 }, strike: { hold: 0.85 } },
   // Roost: stationary crouch-sit on glowing white disc, brief white flash, rising golden-tan feathers.
   'pb-237': { key: 'roost', windup: { crouch: 0.26 }, strike: { low: 0.28, hold: 0.72 } },
   // Acrobatics: spin-coil hover, wide downward U-swoop hit 1, crosses over to far-right flank & slashes back right-to-left for hit 2, < ricochet V-vault & smooth descent.
   'pb-002': { key: 'acrobatics', windup: { hop: 56, pump: { count: 2, amount: 0.18 }, shake: 1.4 }, dash: { swoop: 74, lean: 0.65 }, combo: { cross: { over: 162, rise: 84 } }, strike: { lift: 92, offX: 46, hold: 0.45 }, after: { hop: 12, time: 0.32 } },
-  // Bounce: squash crouch, straight vertical off-screen launch, empty sky dwell, vertical drop slam + black impact frame.
-  'pb-027': { key: 'bounce', windup: { squash: 0.44 }, skyDrop: { crouchFrac: 0.44, maxLift: 460, stretch: 0.42, fallAt: 0.86, dropHeight: 340 }, strike: { squash: 0.42, hold: 0.24 }, impactFrame: true, impactStyle: 'black' },
+  // Bounce: squash crouch, straight vertical off-screen launch, contracting landing ring, vertical drop slam + black impact frame.
+  'pb-027': { key: 'bounce', windup: { squash: 0.44 }, skyDrop: { crouchFrac: 0.44, maxLift: 265, trackLanding: true, fadeAt: 180, stretch: 0.42, fallAt: 0.69, dropHeight: 205 }, strike: { squash: 0.42, hold: 0.24 }, impactFrame: true, impactStyle: 'black' },
   // Brave Bird: rising hop wrapped in cobalt-blue aura, diving tackle, blinding white impact frame + recoil bounce.
   'pb-028': { key: 'braveBird', windup: { hop: 78, tint: 0x54a8ff }, dash: { lean: 0.72, tint: 0x3b88ff, afterimage: 0x5eb8ff }, strike: { hold: 0.14 }, after: { hop: 54, time: 0.28 }, impactFrame: true, impactStyle: 'white' },
   // Fly: vertical off-screen takeoff, dark tracking bird shadow slides to target, vertical plunge slam + black impact frame.
-  'pb-105': { key: 'fly', skyDrop: { crouchFrac: 0.08, maxLift: 460, stretch: 0.3, fallAt: 0.88, dropHeight: 360 }, strike: { low: 0.26, hold: 0.26 }, impactFrame: true, impactStyle: 'black' },
+  'pb-105': { key: 'fly', skyDrop: { crouchFrac: 0.08, maxLift: 280, trackLanding: true, fadeAt: 190, stretch: 0.3, fallAt: 0.74, dropHeight: 222 }, strike: { low: 0.26, hold: 0.26 }, impactFrame: true, impactStyle: 'black' },
   // Hurricane: stationary dimmed wing-flap sends towering dark-capped tornado that lifts and spirals target high in the storm.
   'pb-137': { key: 'hurricane', windup: { hop: 48, lean: -0.22 }, strike: { lift: 44, hold: 1.5 }, dim: 2.2, hideShotShadow: true,
     target: { lift: { height: 155, up: 0.95, hang: 0.35, down: 0.32, orbit: { radius: 24, turns: 4, delay: 0 } } } },
   // Mirror Move: stationary caster raises an upright pale blue-white mirror, flashes white, then fires reflected prism wave.
   'pb-181': { key: 'mirrorMove', windup: { hop: 12 }, strike: { lean: 0.18, hold: 0.24 }, hideShotShadow: true },
   // Sky Attack: dimmed golden charge, vertical takeoff, shallow diagonal golden comet dive + black impact frame.
-  'pb-256': { key: 'skyAttack', windup: { tint: 0xffd258 }, skyDrop: { crouchFrac: 0.46, maxLift: 440, stretch: 0.32, fallAt: 0.62, diveBack: 280, diveLift: 205, diveTilt: 0.36, tint: 0xffd258 }, strike: { lift: 24, tint: 0xffd258, hold: 0.34 }, dim: 1.6, impactFrame: true, impactStyle: 'black' },
+  'pb-256': { key: 'skyAttack', windup: { tint: 0xffd258 }, skyDrop: { crouchFrac: 0.46, maxLift: 270, trackLanding: true, fadeAt: 185, stretch: 0.32, fallAt: 0.62, diveBack: 236, diveLift: 155, diveTilt: 0.36, tint: 0xffd258 }, strike: { lift: 24, tint: 0xffd258, hold: 0.34 }, dim: 1.6, impactFrame: true, impactStyle: 'black' },
   // Tailwind: stationary rapid wing-flaps pushing 4 tall thin mint-cyan wind arcs mid-field.
-  'pb-290': { key: 'tailwind', windup: { hop: 16, pump: { count: 2, amount: 0.18 } }, strike: { hold: 0.72 } },
+  'pb-290': { key: 'tailwind', pose: { holdKey: 1.32 }, windup: { hop: 16, pump: { count: 2, amount: 0.18 } }, strike: { hold: 0.72 } },
   // ---- rock
   // Accelerock: lean windup, fast ground sprint leaving tan afterimages & floor scrape, white-bg impact frame.
   'pb-001': { key: 'accelerock', windup: { lean: -0.22 }, dash: { lean: 0.45, afterimage: 0xd8a862 }, strike: { lean: 0.2, hold: 0.14 }, impactFrame: true, impactStyle: 'white' },
@@ -3358,10 +3358,10 @@ export function createPbMoveScripts(api) {
         // One thin white cut slants through the target while the body lies across it.
         live(0.3, (h, t, dt, g) => {
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5, k = Math.min(1, t / 0.15);
-          const cut = angle - Math.PI / 3, dx = Math.cos(cut) * 128, dy = Math.sin(cut) * 128;
+          const cut = angle - Math.PI / 3, dx = Math.cos(cut) * 132, dy = Math.sin(cut) * 132;
           const ax = x - dx / 2, ay = y - dy / 2;
           if (g.part?.("flight", "reed-cut", t, ax + dx * k / 2, ay + dy * k / 2,
-            {rotation: cut, scaleX: 1.45 * k, scaleY: 1.15, alpha: fade})) return;
+            {rotation: cut, scaleX: 1.45 * k, scaleY: 1.55, alpha: fade})) return;
           g.add.moveTo(ax, ay).lineTo(ax + dx * k, ay + dy * k).stroke({ width: 4, color: 0xffffff, alpha: 0.96 * fade });
         });
         sparks(x, y, 0, 6, 'wind', 200, 6.2);
@@ -3567,9 +3567,9 @@ export function createPbMoveScripts(api) {
         const dx = Math.cos(angle), dy = Math.sin(angle);
         if (final === false) {
           // Rapid bright white-gold drill sparks on each of the 5 rapid jabs.
-          live(0.12, (h, t, dt, g) => {
+          const ox = (rand() - 0.5) * 12, oy = (rand() - 0.5) * 10;
+          live(0.095, (h, t, dt, g) => {
             const k = 1 - t;
-            const ox = (rand() - 0.5) * 18, oy = (rand() - 0.5) * 14;
             spiky(g.top, x + ox, y - 4 + oy, 22 * k, 6, 0xffd862, 0.88 * k, h.seed);
             star4(g.add, x + ox, y - 4 + oy, 18 * k, 0xffffff, 0.98 * k);
           });
@@ -3583,7 +3583,7 @@ export function createPbMoveScripts(api) {
           spiky(g.top, x, y - 4, 64 * (0.76 + 0.3 * grow), 12, 0xffc838, 0.96 * fade, h.seed + 0.25);
           spiky(g.add, x, y - 4, 42 * fade, 10, 0xffffff, 0.98 * fade, h.seed + 0.5);
           star4(g.add, x, y - 4, 52 * fade, 0xffffff, 0.98 * fade);
-          groundRing(g.top, x, groundY + 4, 28 + 64 * t, 0xffd268, 0.88 * fade, 4);
+          groundRing(g.under ?? g.top, x, groundY + 4, 28 + 64 * t, 0xffd268, 0.88 * fade, 4);
         });
         // Trailing brown skid dust cloud following the knocked-back target.
         for (let i = 0; i < 4; i++) {
@@ -3700,15 +3700,15 @@ export function createPbMoveScripts(api) {
             const r = 24 + 240 * rk;
             const fade = rk < 0.65 ? 0.92 : 0.92 * (1 - (rk - 0.65) / 0.35);
             if (!g.part?.("flight", "clear-ring", rk, cx, fy, {layer: "under", scale: r / 35, alpha: fade})) {
-              groundRing(g.add, cx, fy, r, 0xffffff, fade, 4 - 2 * rk);
-              groundRing(g.top, cx, fy, r * 0.72, 0xdcf4ff, fade * 0.65, 2);
+              groundRing(g.under ?? g.top, cx, fy, r, 0xffffff, fade, 4 - 2 * rk);
+              groundRing(g.under ?? g.top, cx, fy, r * 0.72, 0xdcf4ff, fade * 0.65, 2);
             }
             // Spiky white radial wind teeth protruding outward around the expanding ring.
             for (let i = 0; i < 18; i++) {
               const a = (i / 18) * TAU + h.age * 1.4;
               const rx0 = cx + Math.cos(a) * r, ry0 = fy + Math.sin(a) * r * 0.42;
               const len = 14 + 14 * (1 - rk);
-              g.add.moveTo(rx0, ry0).lineTo(rx0 + Math.cos(a) * len, ry0 + Math.sin(a) * len * 0.42)
+              (g.under ?? g.top).moveTo(rx0, ry0).lineTo(rx0 + Math.cos(a) * len, ry0 + Math.sin(a) * len * 0.42)
                 .stroke({ color: 0xffffff, width: 2.5, alpha: fade * 0.9 });
             }
           }
@@ -3720,7 +3720,7 @@ export function createPbMoveScripts(api) {
               const dist = w.r0 + w.spd * (h.age - 0.22);
               const wx = cx + Math.cos(w.a) * dist;
               const wy = fy + Math.sin(w.a) * dist * 0.42;
-              if (g.part?.("flight", "reed-cut", t, wx, wy, {scaleX: w.len / 90, scaleY: 0.55, alpha: wf})) continue;
+              if (g.part?.("flight", "reed-cut", t, wx, wy, {scaleX: w.len / 90, scaleY: 0.92, alpha: wf})) continue;
               g.add.moveTo(wx - w.len * 0.5, wy).lineTo(wx + w.len * 0.5, wy)
                 .stroke({ color: 0xffffff, width: 2.2, alpha: wf });
             }
@@ -3812,7 +3812,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.18, windup + 0.08), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fade = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
-          groundRing(g.top, at.x, at.footY + 3, 24 + 34 * t, 0x74ccff, 0.78 * fade, 3.5);
+          groundRing(g.under ?? g.top, at.x, at.footY + 3, 24 + 34 * t, 0x74ccff, 0.78 * fade, 3.5);
           for (let i = 0; i < 3; i++) {
             const a0 = h.age * 24 + i * 2.094;
             for (let k = 0; k < 5; k++) {
@@ -3840,7 +3840,7 @@ export function createPbMoveScripts(api) {
               const a = Math.max(0, 1 - (h.age - p1.born) / 0.36);
               const dx = p1.x - p0.x, dy = p1.y - p0.y;
             if (g.part?.("flight", "reed-cut", (h.age * 3) % 1, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2,
-              {rotation: Math.atan2(dy, dx), scaleX: (Math.hypot(dx, dy) + 3) / 90, scaleY: 1.15, alpha: a})) continue;
+              {rotation: Math.atan2(dy, dx), scaleX: (Math.hypot(dx, dy) + 3) / 90, scaleY: 1.45, alpha: a})) continue;
               g.top.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0x4cc2ff, width: 8.5 * a + 2, alpha: 0.86 * a });
               g.add.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0xf0fbff, width: 3.6 * a + 1, alpha: 0.96 * a });
             }
@@ -3853,9 +3853,9 @@ export function createPbMoveScripts(api) {
         // Sharp 6-point white-blue radial star-slash burst with long razor-thin diagonal cut lines on each hit.
         live(0.24, (h, t, dt, g) => {
           const fade = t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55;
-          if (!g.part?.("flight", "cross-hit", t, x, y - 6, {scale: 1.5, rotation: angle, alpha: fade})) {
-            spiky(g.top, x, y - 6, 54 * (0.75 + 0.35 * t), 6, 0x4cc2ff, 0.92 * fade, h.seed);
-            spiky(g.add, x, y - 6, 38 * fade, 6, 0xffffff, 0.98 * fade, h.seed + 0.25);
+          if (!g.part?.("flight", "cross-hit", t, x, y, {scale: 1.5, rotation: angle, alpha: fade})) {
+            spiky(g.top, x, y, 54 * (0.75 + 0.35 * t), 6, 0x4cc2ff, 0.92 * fade, h.seed);
+            spiky(g.add, x, y, 38 * fade, 6, 0xffffff, 0.98 * fade, h.seed + 0.25);
           }
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * TAU + h.seed;
@@ -3901,11 +3901,29 @@ export function createPbMoveScripts(api) {
             const k = (h.age - windup * 0.44) / 0.28;
             if (k < 1) {
               const fade = k < 0.35 ? k / 0.35 : 1 - (k - 0.35) / 0.65;
-              if (!g.part?.("flight", "reed-cut", k, sx, sFoot - 150, {rotation: -Math.PI / 2, scaleX: 3.45, scaleY: 2, alpha: fade})) {
-                g.add.rect(sx - 12, sFoot - 290, 24, 290).fill({ color: 0xfff8d8, alpha: 0.58 * fade });
-                g.add.rect(sx - 5, sFoot - 310, 10, 310).fill({ color: 0xffffff, alpha: 0.85 * fade });
+              if (!g.part?.("flight", "reed-cut", k, sx, sFoot - 112, {rotation: -Math.PI / 2, scaleX: 2.45, scaleY: 2, alpha: fade})) {
+                g.add.rect(sx - 12, sFoot - 212, 24, 212).fill({ color: 0xfff8d8, alpha: 0.58 * fade });
+                g.add.rect(sx - 5, sFoot - 226, 10, 226).fill({ color: 0xffffff, alpha: 0.85 * fade });
               }
             }
+          }
+        });
+      },
+      release({ follow }) {
+        // The body leaves the frame during the high bounce. Contract the landing
+        // cue over its real ground position, then hand off to the descending body.
+        live(0.85, (h, t, dt, g) => {
+          const at = follow?.();
+          if (!at) { h.age = h.life; return; }
+          if (at.alpha > 0.1) return;
+          const k = Math.min(1, h.age / 0.55);
+          const alpha = Math.min(1, k * 6);
+          const fy = at.footY + 3;
+          const radius = 60 - 32 * k;
+          groundRing(g.under ?? g.top, at.x, fy, radius, 0x32455c, alpha * 0.78, 6);
+          if (!g.part?.("flight", "clear-ring", k, at.x, fy,
+            {layer: "under", scale: radius / 35, alpha})) {
+            groundRing(g.under ?? g.top, at.x, fy, radius, 0xffefb4, alpha);
           }
         });
       },
@@ -3918,7 +3936,7 @@ export function createPbMoveScripts(api) {
           if (post < 0.34) {
             const df = 1 - post / 0.34;
             if (!g.part?.("flight", "takeoff-dust", k, x, groundY + 4, {layer: "under", scale: 1.65 + k, alpha: df}))
-            g.top.ellipse(x, groundY + 4, 54, 22).fill({ color: 0x5c422c, alpha: 0.72 * df });
+            (g.under ?? g.top).ellipse(x, groundY + 4, 54, 22).fill({ color: 0x5c422c, alpha: 0.72 * df });
           }
           if (post < 0.28) {
             const of = 1 - post / 0.28;
@@ -3932,7 +3950,7 @@ export function createPbMoveScripts(api) {
               .lineTo(x + Math.cos(a) * r1, y - 4 + Math.sin(a) * r1 * 0.78)
               .stroke({ color: 0xffffff, width: 2.5, alpha: 0.92 * fade });
           }
-          groundRing(g.add, x, groundY + 4, 34 + 98 * k, 0xffffff, 0.94 * fade, 4.5 - 2 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 34 + 98 * k, 0xffffff, 0.94 * fade, 4.5 - 2 * k);
         });
         dust(x, groundY + 2, 7, [186, 164, 134], 98);
         dizzy(x, y, 0.5);
@@ -3981,12 +3999,12 @@ export function createPbMoveScripts(api) {
           const post = Math.max(0, h.age - 0.06);
           const k = Math.min(1, post / 0.32);
           const fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
-          g.add.circle(x, y - 4, 68 * (0.7 + 0.4 * k)).fill({ color: 0xffffff, alpha: 0.92 * fade });
-          if (!g.part?.("flight", "plume-burst", k, x, y - 4, {scale: 1.85, alpha: fade})) {
-            spiky(g.top, x, y - 4, 64 * (0.75 + 0.35 * k), 11, 0x2878f4, 0.92 * fade, h.seed);
-            spiky(g.add, x, y - 4, 42 * fade, 10, 0xdcf4ff, 0.96 * fade, h.seed + 0.3);
+          g.add.circle(x, y, 54 * (0.7 + 0.4 * k)).fill({ color: 0xffffff, alpha: 0.92 * fade });
+          if (!g.part?.("flight", "plume-burst", k, x, y, {scale: 1.85, alpha: fade})) {
+            spiky(g.top, x, y, 64 * (0.75 + 0.35 * k), 11, 0x2878f4, 0.92 * fade, h.seed);
+            spiky(g.add, x, y, 42 * fade, 10, 0xdcf4ff, 0.96 * fade, h.seed + 0.3);
           }
-          groundRing(g.top, x, groundY + 4, 30 + 76 * k, 0x58a8ff, 0.88 * fade, 4.5 - 2 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 30 + 76 * k, 0x58a8ff, 0.88 * fade, 4.5 - 2 * k);
         });
         pebbles(x, groundY + 6, 10, 95, [118, 106, 94], 2.6, 5);
         dust(x, groundY + 2, 8, [186, 174, 158], 105);
@@ -4005,8 +4023,8 @@ export function createPbMoveScripts(api) {
           const rk = Math.min(1, h.age / 0.48);
           const rf = rk < 0.65 ? 0.9 : 0.9 * (1 - (rk - 0.65) / 0.35);
           if (!g.part?.("flight", "takeoff-dust", rk, sx, sFoot + 4, {layer: "under", scale: (24 + 78 * rk) / 32, alpha: rf})) {
-            groundRing(g.top, sx, sFoot + 4, 24 + 78 * rk, 0x7c5c3e, rf, 6 - 3 * rk);
-            groundRing(g.top, sx, sFoot + 4, 14 + 46 * rk, 0xb8946c, rf * 0.8, 3.5);
+            groundRing(g.under ?? g.top, sx, sFoot + 4, 24 + 78 * rk, 0x7c5c3e, rf, 6 - 3 * rk);
+            groundRing(g.under ?? g.top, sx, sFoot + 4, 14 + 46 * rk, 0xb8946c, rf * 0.8, 3.5);
           }
           if (h.age < windup) {
             const at = follow?.();
@@ -4023,24 +4041,29 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           if (at.alpha <= 0.1) {
             // Slide shadow from takeoff midpoint onto target's feet over first 0.25s, then lock onto target!
-            const sk = Math.min(1, h.age / 0.26);
+            const sk = Math.min(1, h.age / 0.34);
             const sx = startX + (at.x - startX) * (0.45 + 0.55 * sk);
             const sy = startY + (at.footY - startY) * (0.45 + 0.55 * sk);
             // Stylized dark bird shadow (body + swept wings) on ground.
-            if (!g.part?.("flight", "bird-shadow", (h.age * 3) % 1, sx, sy, {layer: "under", alpha: 0.76})) {
-              g.top.poly([sx - 30, sy + 2, sx - 8, sy - 9, sx + 22, sy - 2, sx - 6, sy + 10]).fill({ color: 0x16181e, alpha: 0.72 });
-              g.top.ellipse(sx, sy + 2, 22, 9).fill({ color: 0x16181e, alpha: 0.65 });
+            if (!g.part?.("flight", "bird-shadow", (h.age * 3) % 1, sx, sy, {layer: "under", scale: 1.35, alpha: 0.91})) {
+              (g.under ?? g.top).poly([sx - 30, sy + 2, sx - 8, sy - 9, sx + 22, sy - 2, sx - 6, sy + 10]).fill({ color: 0x16181e, alpha: 0.72 });
+              (g.under ?? g.top).ellipse(sx, sy + 2, 22, 9).fill({ color: 0x16181e, alpha: 0.65 });
             }
           } else {
             // Vertical plunge: crisp white V-shaped dive speed lines above the plunging body!
             for (let i = -2; i <= 2; i++) {
-              const ox = i * 11, len = 62 - Math.abs(i) * 12;
+              const ox = i * 11, len = 48 - Math.abs(i) * 9;
               g.add.rect(at.x + ox - 1.5, at.y - 20 - len, 3, len).fill({ color: 0xffffff, alpha: 0.88 });
             }
           }
         });
       },
       hit({ x, y, groundY }) {
+        // A short torso flash reads separately from the dust below the fighter.
+        live(0.16, (h, t, dt, g) => {
+          if (!g.part?.("flight", "cross-hit", t, x, y, {scale: 1.26, rotation: Math.PI / 2, alpha: 1 - t}))
+            star4(g.top, x, y, 36 * (1 - t), 0xe2fff7, 1 - t);
+        });
         // Post-black-HS: brown dirt mound + expanding thick brown earth shock ring + flying debris + persistent radial crack!
         live(0.56, (h, t, dt, g) => {
           const post = Math.max(0, h.age - 0.06);
@@ -4048,11 +4071,11 @@ export function createPbMoveScripts(api) {
           const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
           if (post < 0.22) {
             const mf = 1 - post / 0.22;
-            g.top.ellipse(x, groundY + 4, 52, 22).fill({ color: 0x6b4c30, alpha: 0.92 * mf });
-            g.top.ellipse(x, groundY + 2, 38, 15).fill({ color: 0xa47a52, alpha: 0.85 * mf });
+            (g.under ?? g.top).ellipse(x, groundY + 4, 52, 22).fill({ color: 0x6b4c30, alpha: 0.92 * mf });
+            (g.under ?? g.top).ellipse(x, groundY + 2, 38, 15).fill({ color: 0xa47a52, alpha: 0.85 * mf });
           }
-          groundRing(g.top, x, groundY + 4, 38 + 92 * k, 0x745438, 0.92 * fade, 11 - 6 * k);
-          groundRing(g.top, x, groundY + 4, 28 + 74 * k, 0xb88e64, 0.78 * fade, 5 - 2.5 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 38 + 92 * k, 0x745438, 0.92 * fade, 11 - 6 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 28 + 74 * k, 0xb88e64, 0.78 * fade, 5 - 2.5 * k);
         });
         for (let i = 0; i < 10; i++) {
           const a = -Math.PI / 2 + (rand() - 0.5) * 2.0;
@@ -4173,7 +4196,7 @@ export function createPbMoveScripts(api) {
           const w = 44, hh = 64;
           const flash = t >= 0.45 && t <= 0.65;
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
-          if (g.part?.("flight", "sky-mirror", t, mx, my, {flip: dir, alpha: fade})) return;
+          if (g.part?.("flight", "sky-mirror", t, mx, my, {flip: dir, scale: 1.22, alpha: fade})) return;
           // Crisp dark-slate rim + pure white inner border + pale sky-blue mirror glass.
           g.top.rect(mx - w / 2 - 2, my - hh / 2 - 2, w + 4, hh + 4).fill({ color: 0x3c5878, alpha: 0.92 * fade });
           g.top.rect(mx - w / 2, my - hh / 2, w, hh).fill({ color: 0xffffff, alpha: 0.96 * fade });
@@ -4200,7 +4223,7 @@ export function createPbMoveScripts(api) {
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const heading = at.angle ?? angle;
-          if (g.part?.("flight", "airfoil", t, at.x, at.y - 4, {rotation: heading, scale: 0.78})) return;
+          if (g.part?.("flight", "airfoil", t, at.x, at.y - 4, {rotation: heading, scale: 1.02})) return;
           g.top.poly([at.x + dir * 24, at.y - 4, at.x - dir * 8, at.y - 26, at.x - dir * 22, at.y - 4, at.x - dir * 8, at.y + 18])
             .fill({ color: 0x72c8ff, alpha: 0.92 });
           g.add.poly([at.x + dir * 18, at.y - 4, at.x - dir * 6, at.y - 16, at.x - dir * 14, at.y - 4, at.x - dir * 6, at.y + 8])
@@ -4210,8 +4233,9 @@ export function createPbMoveScripts(api) {
       hit({ x, y }) {
         live(0.28, (h, t, dt, g) => {
           const fade = 1 - t;
-          spiky(g.top, x, y - 4, 48 * (0.7 + 0.4 * t), 8, 0x86d8ff, 0.9 * fade, h.seed);
-          star4(g.add, x, y - 4, 38 * fade, 0xffffff, 0.98 * fade);
+          if (!g.part?.("flight", "cross-hit", t, x, y, {scale: 1.38, alpha: fade}))
+            spiky(g.top, x, y, 48 * (0.7 + 0.4 * t), 8, 0x86d8ff, 0.9 * fade, h.seed);
+          star4(g.add, x, y, 38 * fade, 0xffffff, 0.98 * fade);
         });
       }
     },
@@ -4227,7 +4251,7 @@ export function createPbMoveScripts(api) {
           const takeAt = windup * 0.46;
           if (h.age < takeAt) {
             const k = h.age / Math.max(0.01, takeAt);
-            groundRing(g.top, sx, sFoot + 3, 24 + 14 * k, 0xffd258, 0.78, 3);
+            groundRing(g.under ?? g.top, sx, sFoot + 3, 24 + 14 * k, 0xffd258, 0.78, 3);
             const at = follow?.();
             if (at) spiky(g.add, at.x, at.y, 26 + 8 * k, 8, 0xffe488, 0.55 * k, h.age * 12);
           } else {
@@ -4235,16 +4259,16 @@ export function createPbMoveScripts(api) {
             if (post < 0.46) {
               const rk = post / 0.46;
               const rf = rk < 0.6 ? 0.9 : 0.9 * (1 - (rk - 0.6) / 0.4);
-              g.top.ellipse(sx, sFoot + 4, 28 * (1 - rk * 0.3), 11).fill({ color: 0x484440, alpha: 0.6 * rf });
+              (g.under ?? g.top).ellipse(sx, sFoot + 4, 28 * (1 - rk * 0.3), 11).fill({ color: 0x484440, alpha: 0.6 * rf });
               if (!g.part?.("flight", "takeoff-dust", rk, sx, sFoot + 4, {layer: "under", scale: (26 + 106 * rk) / 32, alpha: rf})) {
-                groundRing(g.top, sx, sFoot + 4, 26 + 106 * rk, 0x8e7c68, rf, 7 - 4 * rk);
-                groundRing(g.top, sx, sFoot + 4, 16 + 64 * rk, 0xb8a690, rf * 0.8, 3.5);
+                groundRing(g.under ?? g.top, sx, sFoot + 4, 26 + 106 * rk, 0x8e7c68, rf, 7 - 4 * rk);
+                groundRing(g.under ?? g.top, sx, sFoot + 4, 16 + 64 * rk, 0xb8a690, rf * 0.8, 3.5);
               }
             }
             if (post < 0.34) {
               const pf = 1 - post / 0.34;
-              g.add.rect(sx - 5, sFoot - 310, 10, 310).fill({ color: 0xfff8dc, alpha: 0.85 * pf });
-              g.add.rect(sx - 2.5, sFoot - 330, 5, 330).fill({ color: 0xffffff, alpha: 0.98 * pf });
+              g.add.rect(sx - 5, sFoot - 210, 10, 210).fill({ color: 0xfff8dc, alpha: 0.85 * pf });
+              g.add.rect(sx - 2.5, sFoot - 230, 5, 230).fill({ color: 0xffffff, alpha: 0.98 * pf });
             }
           }
         });
@@ -4254,12 +4278,18 @@ export function createPbMoveScripts(api) {
         // During shallow diagonal dive (at.alpha > 0.5): yellow crescent shock bow ahead + long tapering orange-gold comet tail behind!
         live(0.95, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          if (at.alpha <= 0.5) { last = null; return; }
+          if (at.alpha <= 0.5) {
+            last = null;
+            const k = Math.min(1, h.age / 0.54);
+            g.part?.("flight", "bird-shadow", k, at.x, at.footY + 3,
+              {layer: "under", scale: 0.72 + 0.62 * k, flip: Math.cos(angle) < 0 ? -1 : 1, alpha: 0.8 * Math.min(1, k * 5)});
+            return;
+          }
           if (last && Math.hypot(at.x - last.x, at.y - last.y) > 1.5) heading = Math.atan2(at.y - last.y, at.x - last.x);
           last = {x: at.x, y: at.y};
           const ux = Math.cos(heading), uy = Math.sin(heading), nx = -uy, ny = ux;
           const tailX = at.x - ux * 175, tailY = at.y - uy * 175;
-          if (!g.part?.("flight", "sun-wake", (h.age * 4) % 1, at.x, at.y, {rotation: Math.atan2(uy, ux), scaleX: 1.85, scaleY: 1.52})) {
+          if (!g.part?.("flight", "sun-wake", (h.age * 4) % 1, at.x, at.y, {rotation: Math.atan2(uy, ux), scaleX: 1.46, scaleY: 1.52})) {
             g.top.poly([at.x + nx * 26, at.y + ny * 26, at.x + ux * 26, at.y + uy * 26, at.x - nx * 26, at.y - ny * 26, tailX, tailY])
               .fill({ color: 0xf49824, alpha: 0.86 });
             g.add.poly([at.x + nx * 14, at.y + ny * 14, at.x + ux * 20, at.y + uy * 20, at.x - nx * 14, at.y - ny * 14, at.x - ux * 125, at.y - uy * 125])
@@ -4279,21 +4309,21 @@ export function createPbMoveScripts(api) {
           const fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
           if (post < 0.22) {
             const of = 1 - post / 0.22;
-            g.top.circle(x, y - 4, 58 * (0.8 + 0.25 * (post / 0.22))).fill({ color: 0xffb824, alpha: 0.92 * of });
-            g.add.circle(x, y - 4, 38 * of).fill({ color: 0xfff8d4, alpha: 0.98 * of });
+            g.top.circle(x, y, 58 * (0.8 + 0.25 * (post / 0.22))).fill({ color: 0xffb824, alpha: 0.92 * of });
+            g.add.circle(x, y, 38 * of).fill({ color: 0xfff8d4, alpha: 0.98 * of });
           }
-          if (post >= 0.12) {
-            const sk = Math.min(1, (post - 0.12) / 0.36);
+          if (post >= 0.05) {
+            const sk = Math.min(1, (post - 0.05) / 0.43);
             const sf = sk < 0.55 ? 1 : 1 - (sk - 0.55) / 0.45;
-            if (!g.part?.("flight", "plume-burst", sk, x, y - 4, {tint: 0xffc453, scale: 2.15, alpha: sf})) {
+            if (!g.part?.("flight", "plume-burst", sk, x, y, {tint: 0xffc453, scale: 2.15, alpha: sf})) {
               spiky(g.top, x, y - 4, 68 * (0.75 + 0.35 * sk), 12, 0xff981c, 0.94 * sf, h.seed);
               spiky(g.add, x, y - 4, 44 * sf, 10, 0xfffce0, 0.98 * sf, h.seed + 0.3);
             }
             // Expanding pixel-stepped orange ground shockwave ring + sunlit pixel dust clouds.
             const rr = 58 + 76 * sk;
-            px.ring(g.top, x, groundY + 4, rr, 0xff8c1c, 0xfff0a8, 0.94 * sf, 7 - 3 * sk);
-            px.puff(g.top, x - rr * 0.45, groundY - 4, 15 * (0.7 + 0.35 * sk), 0x8e7c66, 0.78 * sf);
-            px.puff(g.top, x + rr * 0.45, groundY - 4, 15 * (0.7 + 0.35 * sk), 0x8e7c66, 0.78 * sf);
+            px.ring(g.under ?? g.top, x, groundY + 4, rr, 0xff8c1c, 0xfff0a8, 0.94 * sf, 7 - 3 * sk);
+            px.puff(g.under ?? g.top, x - rr * 0.45, groundY - 4, 15 * (0.7 + 0.35 * sk), 0x8e7c66, 0.78 * sf);
+            px.puff(g.under ?? g.top, x + rr * 0.45, groundY - 4, 15 * (0.7 + 0.35 * sk), 0x8e7c66, 0.78 * sf);
           }
         });
         pebbles(x, groundY + 6, 12, 110, [86, 82, 78], 4.5, 6);
@@ -4324,7 +4354,7 @@ export function createPbMoveScripts(api) {
             const fade = k < 0.15 ? k / 0.15 : k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
             const reach = 28 + 250 * k, ax = sx + dx * reach, ay = sy + dy * reach;
             // Tall (~1.5x body = 108px) very thin mint-cyan crescent bulging forward!
-            if (!g.part?.("flight", "airfoil", k, ax, ay, {rotation: angle, scale: 1.22, tint: 0xabffe0, alpha: fade})) {
+            if (!g.part?.("flight", "airfoil", k, ax, ay, {rotation: angle, scaleX: 1.52, scaleY: 1.55, tint: 0xabffe0, alpha: fade})) {
               crescent(g.top, ax, ay, 108, dir, 0x7ef5dc, 0.84 * fade, 9);
               crescent(g.add, ax + dx * 1.5, ay + dy * 1.5, 100, dir, 0xe8fff8, 0.94 * fade, 4.5);
             }
@@ -4337,7 +4367,7 @@ export function createPbMoveScripts(api) {
             const reach = 22 + w.spd * age;
             const wx = sx + dx * reach - dy * w.oy, wy = fy - 12 + dy * reach + dx * w.oy;
             g.add.moveTo(wx - dx * w.len * 0.5, wy - dy * w.len * 0.5).lineTo(wx + dx * w.len * 0.5, wy + dy * w.len * 0.5)
-              .stroke({ color: 0xc8fff0, width: 2.2, alpha: fade });
+              .stroke({ color: 0xc8fff0, width: 3, alpha: fade });
           }
         });
       },
