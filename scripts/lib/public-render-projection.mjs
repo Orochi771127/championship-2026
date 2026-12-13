@@ -3,7 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {validateBattleEffectArt} from '../../tools/authoring/legacy-render/battleEffectArt.mjs';
 import {validateRaisingFeedbackArt} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
-import {validateHuntFeedbackArt,originalHuntMeatCells} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
+import {validateHuntFeedbackArt,originalHuntMeatCells,originalHuntPlacedCells} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
 import {validateOriginalSharedVfx} from '../../tools/authoring/legacy-render/originalSharedVfxReview.mjs';
 import {PUBLIC_RENDER_KINDS,publicRenderId,validatePublicRenderDescriptor} from '../../src/championship/presentation/publicRenderDescriptors.js';
@@ -53,8 +53,11 @@ export function projectPublicRenderSources({root,input,index}){
    value.cells.forEach(mediaImage);
   }else if(role==='hunt-feedback'){
    value.banks=source.banks.map(bank=>{
+    // Every cell the game draws is this game's own picture: the care meat for the ordinary meat's four
+    // eaten states, the redrawn placed-tool frames for the rest. The reference bank only gives the timelines.
     const originals=bank.kind==='MEAT'&&bank.itemIndex===0?originalHuntMeatCells(sources.get('care-meat'),bank):[];
-    const selected=originals.length?[...originals,...bank.cells.filter(row=>row.cell>3)]:bank.cells;
+    const placed=originalHuntPlacedCells(sources.get('hunt-placed'),bank,originals.map(row=>row.cell));
+    const selected=[...originals,...placed].sort((a,b)=>a.cell-b.cell);
     const result={kind:bank.kind,itemIndex:bank.itemIndex,cells:selected.map(cell),sequences:bank.sequences.map(sequence)};
     result.cells.forEach(mediaImage);return result;
    });

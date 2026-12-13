@@ -15,7 +15,7 @@ import { uiText } from '../text/uiText.js';
 import { arenaText } from '../text/dataArenaText.js';
 import { formatNumber } from '../text/locale.js';
 import { shopItemName, cageName, personalityName } from '../text/zhHant.js';
-import { shopGoodsPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopItemIcon } from '../presentation/shopGoodsUiArt.js';
 import { GACHA_PERSONALITY_CHOICES, gachaChipEffectLines } from '../gacha/cyberGacha.js';
 import { automationEffectLines, coreRunSeconds, formatRunClock } from '../gacha/ranchAutomation.js';
 import { gachaIcon } from './cyberGachaIcons.js';
@@ -102,9 +102,7 @@ function key(doc, className, label, { primary = false, icon = null } = {}) {
 function itemArt(doc, item) {
   let src = null;
   try {
-    if (item.kind === 'SUPPLY' && item.shopRecordIndex >= 53 && item.shopRecordIndex <= 82) {
-      src = `assets/production/items/hunt-cartridges-r1/cartridge-${item.shopRecordIndex}.png`;
-    } else src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
+    src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopItemIcon(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
   } catch { src = null; }
   const frame = el(doc, 'span', 'cm-backpack__art');
   if (item.rarity) frame.dataset.rarity = item.rarity;

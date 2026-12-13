@@ -1,0 +1,129 @@
+// Lists the item icon programme's files (ITEM_ICON_STYLE_20261214) in the two publication lists and
+// refreshes their hashes (WEB_BUILD_INPUTS.v1.json, PUBLIC_RUNTIME_ALLOWLIST.v1.json).
+//
+//   node scripts/item-icons/pin-item-icon-files.mjs [--check]
+//
+// The pictures come from the programme's own manifest (assets/production/items/icon-style-r1/manifest.json)
+// and from the folder manifests named below; the modules are the ones whose icon paths the programme
+// changed. Only rows this script names are touched; every other row stays as it is. A picture that is not
+// listed yet is added to all three lists. Writes LF, never CRLF.
+//
+// It also keeps the hunt map's placed-tool pictures in step: the redrawn cells' geometry file is pinned in
+// PUBLIC_RENDER_SOURCES.v1.json, the old reference cells the game no longer draws leave the lists, and the
+// hunt effect descriptor and PUBLIC_RUNTIME_INDEX.json are written again from the projection.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { projectPublicRenderSources, PUBLIC_RENDER_RECIPE } from '../lib/public-render-projection.mjs';
+import { selectedMapProjections } from '../lib/public-map-projection.mjs';
+import { projectPublicMetadata } from '../lib/public-metadata-projection.mjs';
+import { publicRuntimeIndex, PUBLIC_RUNTIME_INDEX_PATH } from '../lib/public-runtime-boundary.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const WEB = 'docs/contracts/championship/WEB_BUILD_INPUTS.v1.json';
+const ALLOW = 'docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json';
+const MANIFESTS = Object.freeze([
+  'assets/production/items/icon-style-r1/manifest.json',
+  'assets/production/ui/move-icons-pb-r1/manifest.json'
+]);
+// Modules and data whose bytes the programme changed (already listed; only their hashes move).
+const CHANGED_SOURCES = Object.freeze([
+  'src/championship/gacha/cyberGacha.js',
+  'src/championship/app/cyberGachaView.js',
+  'src/championship/app/cyberGacha.css',
+  'src/championship/app/ui/screenLayout.css',
+  'src/championship/app/vs2Screens.js',
+  'src/championship/app/vs4Screens.js',
+  'src/championship/app/ranchBackpack.js',
+  'src/championship/app/ranchDiscoveryJournal.js',
+  'src/championship/app/main.js',
+  'src/championship/app/championshipStandaloneApp.js',
+  'src/championship/presentation/shopGoodsUiArt.js',
+  'src/championship/worldMap/worldEventHud.js',
+  'src/championship/worldMap/worldHud.js'
+]);
+
+const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
+const HUNT_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/hunt-feedback-v1/';
+const ART_INDEX = 'assets/production/ART_PRODUCTION_INDEX.json';
+
+const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file))).digest('hex');
+const read = file => JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
+const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.stringify(value, null, 2)}\n`);
+
+export function itemIconFiles() {
+  const pictures = MANIFESTS.flatMap(file => read(file).files.map(row => row.path));
+  return Object.freeze({ pictures: Object.freeze([...new Set(pictures)]), sources: CHANGED_SOURCES });
+}
+
+export function pinItemIconFiles({ check = false } = {}) {
+  const web = read(WEB), allow = read(ALLOW), problems = [];
+  const { pictures, sources } = itemIconFiles();
+  const upsert = (list, path, hash, mayAdd) => {
+    const row = list.find(entry => entry.path === path);
+    if (!row) {
+      if (!mayAdd) throw new Error(`ITEM_ICON_SOURCE_NOT_LISTED ${path}`);
+      problems.push(`missing ${path}`); list.push({ path, sha256: hash });
+    } else if (row.sha256 !== hash) { problems.push(`stale ${path}`); row.sha256 = hash; }
+  };
+  for (const [paths, mayAdd] of [[pictures, true], [sources, false]]) {
+    for (const path of paths) {
+      if (!existsSync(resolve(ROOT, path))) throw new Error(`ITEM_ICON_FILE_MISSING ${path}`);
+      const hash = sha(path);
+      if (!web.files.includes(path)) {
+        if (!mayAdd) throw new Error(`ITEM_ICON_SOURCE_NOT_LISTED ${path}`);
+        problems.push(`unlisted ${path}`); web.files.push(path);
+      }
+      upsert(web.publicPlaytest.files, path, hash, mayAdd);
+      upsert(allow.files, path, hash, mayAdd);
+    }
+  }
+  syncHuntPlacedFrames({ web, allow, problems, check });
+  if (!check && problems.length) { write(WEB, web); write(ALLOW, allow); }
+  return problems;
+}
+
+// The projection reads the recipe from disk, so the recipe is the one file written before the lists.
+function syncHuntPlacedFrames({ web, allow, problems, check }) {
+  const recipe = read(PUBLIC_RENDER_RECIPE), placedHash = sha(HUNT_PLACED);
+  const source = recipe.sources.find(row => row.role === 'hunt-placed');
+  if (source?.path !== HUNT_PLACED || source.sha256 !== placedHash) {
+    problems.push(`stale ${PUBLIC_RENDER_RECIPE} hunt-placed`);
+    if (check) return;
+    if (source) Object.assign(source, { path: HUNT_PLACED, sha256: placedHash });
+    else recipe.sources.push({ role: 'hunt-placed', path: HUNT_PLACED, sha256: placedHash });
+    write(PUBLIC_RENDER_RECIPE, recipe);
+  }
+  const index = read(ART_INDEX);
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS);
+  const before = allow.files.length;
+  web.files = web.files.filter(file => !dropped(file));
+  web.publicPlaytest.files = web.publicPlaytest.files.filter(row => !dropped(row.path));
+  allow.files = allow.files.filter(row => !dropped(row.path));
+  if (allow.files.length !== before) problems.push(`${before - allow.files.length} reference cell row(s) no longer drawn`);
+  const setHash = (path, hash) => {
+    for (const row of [web.publicPlaytest.files.find(entry => entry.path === path), allow.files.find(entry => entry.path === path),
+      ...allow.assets.filter(entry => entry.src === path)]) {
+      if (!row) throw new Error(`ITEM_ICON_SOURCE_NOT_LISTED ${path}`);
+      if (row.sha256 !== hash) { problems.push(`stale ${path}`); row.sha256 = hash; }
+    }
+  };
+  const settle = (path, bytes) => {
+    const file = resolve(ROOT, path);
+    if (!existsSync(file) || !readFileSync(file).equals(bytes)) { problems.push(`rewrite ${path}`); if (!check) writeFileSync(file, bytes); }
+    setHash(path, createHash('sha256').update(bytes).digest('hex'));
+  };
+  const render = projectPublicRenderSources({ root: ROOT, input: web, index });
+  const descriptor = render.descriptors.find(row => row.role === 'hunt-feedback');
+  settle(descriptor.path, descriptor.bytes);
+  const selected = new Map([...render.media, ...selectedMapProjections({ root: ROOT, input: web }).files, ...projectPublicMetadata({ root: ROOT, input: web }).media]);
+  settle(PUBLIC_RUNTIME_INDEX_PATH, Buffer.from(`${JSON.stringify(publicRuntimeIndex(allow, index, selected), null, 2)}\n`));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const check = process.argv.includes('--check');
+  const problems = pinItemIconFiles({ check });
+  if (check && problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log(check ? 'item icon files: lists are current' : `item icon files: ${problems.length} row(s) updated`);
+}

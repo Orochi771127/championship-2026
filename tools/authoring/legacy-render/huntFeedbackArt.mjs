@@ -80,6 +80,28 @@ export function originalHuntMeatCells(manifest,nativeBank){
   });
 }
 
+// Placed-tool pictures drawn for this game (ITEM_ICON_STYLE_20261214) take the place of the old reference
+// cells in what the game is given to draw. The old bank still supplies kinds, item indexes, cell numbers and
+// timelines, so a redrawn bank must cover exactly the cells its bank plays; the ordinary meat's four eaten
+// states stay the care-meat cells above. Raster density 4, so the sprite is drawn at HUNT_NATIVE_SCALE/4.
+export const ORIGINAL_HUNT_PLACED_ART_ID='art:items:hunt-placed:r1';
+export const ORIGINAL_HUNT_PLACED_MANIFEST='assets/production/items/hunt-placed-r1/manifest.json';
+export function originalHuntPlacedCells(manifest,nativeBank,keptCells=[]){
+  const density=manifest?.rasterScale,root=ORIGINAL_HUNT_PLACED_MANIFEST.replace('manifest.json','');
+  if(manifest?.schemaVersion!==1||manifest.assetId!==ORIGINAL_HUNT_PLACED_ART_ID||density!==4||!Array.isArray(manifest.banks))throw new Error('HUNT_ORIGINAL_PLACED_MANIFEST_INVALID');
+  const banks=manifest.banks.filter(b=>b.kind===nativeBank?.kind&&b.itemIndex===nativeBank.itemIndex),bank=banks[0];
+  if(banks.length!==1||!/^[a-z0-9-]+$/.test(bank.name)||!Array.isArray(bank.cells))throw new Error('HUNT_ORIGINAL_PLACED_BANK_INVALID');
+  const wanted=nativeBank.cells.map(c=>c.cell).filter(cell=>!keptCells.includes(cell)).sort((a,b)=>a-b);
+  if(JSON.stringify(bank.cells.map(c=>c.cell))!==JSON.stringify(wanted))throw new Error('HUNT_ORIGINAL_PLACED_CELLS_INCOMPLETE');
+  return bank.cells.map(c=>{
+    if(c.src!==`${root}${bank.name}/cell-${String(c.cell).padStart(3,'0')}.webp`||!/^[a-f0-9]{64}$/.test(c.sha256)
+      ||![c.width,c.height].every(n=>Number.isInteger(n)&&n>0)||!Array.isArray(c.origin)||c.origin.length!==2||!c.origin.every(Number.isInteger)
+      ||c.rasterWidth!==c.width*density||c.rasterHeight!==c.height*density)throw new Error('HUNT_ORIGINAL_PLACED_CELL_INVALID');
+    return {cell:c.cell,src:c.src,width:c.width,height:c.height,origin:[...c.origin],sha256:c.sha256,
+      rasterWidth:c.rasterWidth,rasterHeight:c.rasterHeight,displayScale:HUNT_NATIVE_SCALE/density,art:'ORIGINAL_HUNT_PLACED'};
+  });
+}
+
 export async function loadRegisteredHuntFeedbackArt({PIXI,baseUrl,fetchImpl=globalThis.fetch,kinds=null}){
   if(!isLocalBattleEffectPreview(baseUrl))return null;
   const indexResponse=await fetchImpl(new URL('assets/production/ART_PRODUCTION_INDEX.json',baseUrl));

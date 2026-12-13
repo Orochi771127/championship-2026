@@ -35,37 +35,39 @@ export const GACHA_MACHINES = deepFreeze({
 
 // kind GROWTH is used on a partner, HUNT arms the next hunt, BOUNTY arms the next win.
 // `locked` chips are never offered to the synthesizer's one-tap fill.
+// ITEM_ICON_STYLE_20261214 (Owner 2026-12-13/14): every chip has its own icon in the supplement style (64-grid pixel art).
+const CHIP_ART = "assets/production/items/gacha-chips-r1/";
 export const GACHA_CHIPS = deepFreeze([
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09): the growth numbers, the race/faction points (raceExp /
   // factionExp go to the partner's own evolution counters), fatigue, growth age and care mistakes follow the
   // Owner's sheet. The capacity chip keeps raising +0x10: that word is a tournament entry minimum, so more is better.
-  { id: "chip:hp", shopRecordIndex: 56, kind: "GROWTH", rarity: "R", name: "生命超頻晶片", origin: "生命值分析器", effect: { hp: 120, fatigue: true } },
-  { id: "chip:attack", shopRecordIndex: 55, kind: "GROWTH", rarity: "R", name: "攻擊超頻晶片", origin: "陣營分析器", effect: { attack: 18, raceExp: 15 } },
-  { id: "chip:defense", shopRecordIndex: 54, kind: "GROWTH", rarity: "R", name: "防禦超頻晶片", origin: "種族分析器", effect: { defense: 18, factionExp: 15 } },
-  { id: "chip:speed", shopRecordIndex: 53, kind: "GROWTH", rarity: "R", name: "速度超頻晶片", origin: "世代分析器", effect: { speed: 18, wisdom: 12, age: 0.15 } },
-  { id: "chip:personality", shopRecordIndex: 57, kind: "GROWTH", rarity: "SR", name: "性格重塑晶片", origin: "性格分析器", effect: { personality: 1 }, locked: true },
-  { id: "chip:memory", shopRecordIndex: 58, kind: "GROWTH", rarity: "SR", name: "記憶體擴充晶片", origin: "容量分析器", effect: { capacity: 2 } },
-  { id: "chip:core-alpha", shopRecordIndex: 59, kind: "GROWTH", rarity: "SR", name: "全能超頻核心 α", origin: "綜合分析器 α", effect: { all: 12, hp: 80, bond: 10 } },
-  { id: "chip:core-beta", shopRecordIndex: 60, kind: "GROWTH", rarity: "SSR", name: "全能超頻核心 β", origin: "綜合分析器 β", effect: { all: 25, hp: 180, bond: 25, careMistakes: -1 } },
-  { id: "chip:core-omega", shopRecordIndex: 61, kind: "GROWTH", rarity: "UR", name: "全能超頻核心 Ω", origin: "綜合分析器 Ω", effect: { all: 50, hp: 350, bond: 100, careMistakes: "CLEAR", everyExp: 20 }, locked: true, omega: true },
+  { id: "chip:hp", shopRecordIndex: 56, kind: "GROWTH", rarity: "R", name: "生命超頻晶片", origin: "生命值分析器", art: `${CHIP_ART}hp_128.webp`, effect: { hp: 120, fatigue: true } },
+  { id: "chip:attack", shopRecordIndex: 55, kind: "GROWTH", rarity: "R", name: "攻擊超頻晶片", origin: "陣營分析器", art: `${CHIP_ART}attack_128.webp`, effect: { attack: 18, raceExp: 15 } },
+  { id: "chip:defense", shopRecordIndex: 54, kind: "GROWTH", rarity: "R", name: "防禦超頻晶片", origin: "種族分析器", art: `${CHIP_ART}defense_128.webp`, effect: { defense: 18, factionExp: 15 } },
+  { id: "chip:speed", shopRecordIndex: 53, kind: "GROWTH", rarity: "R", name: "速度超頻晶片", origin: "世代分析器", art: `${CHIP_ART}speed_128.webp`, effect: { speed: 18, wisdom: 12, age: 0.15 } },
+  { id: "chip:personality", shopRecordIndex: 57, kind: "GROWTH", rarity: "SR", name: "性格重塑晶片", origin: "性格分析器", art: `${CHIP_ART}personality_128.webp`, effect: { personality: 1 }, locked: true },
+  { id: "chip:memory", shopRecordIndex: 58, kind: "GROWTH", rarity: "SR", name: "記憶體擴充晶片", origin: "容量分析器", art: `${CHIP_ART}memory_128.webp`, effect: { capacity: 2 } },
+  { id: "chip:core-alpha", shopRecordIndex: 59, kind: "GROWTH", rarity: "SR", name: "全能超頻核心 α", origin: "綜合分析器 α", art: `${CHIP_ART}core-alpha_128.webp`, effect: { all: 12, hp: 80, bond: 10 } },
+  { id: "chip:core-beta", shopRecordIndex: 60, kind: "GROWTH", rarity: "SSR", name: "全能超頻核心 β", origin: "綜合分析器 β", art: `${CHIP_ART}core-beta_128.webp`, effect: { all: 25, hp: 180, bond: 25, careMistakes: -1 } },
+  { id: "chip:core-omega", shopRecordIndex: 61, kind: "GROWTH", rarity: "UR", name: "全能超頻核心 Ω", origin: "綜合分析器 Ω", art: `${CHIP_ART}core-omega_128.webp`, effect: { all: 50, hp: 350, bond: 100, careMistakes: "CLEAR", everyExp: 20 }, locked: true, omega: true },
   // The sure wire downs the first partner it ropes this hunt, and that partner keeps +15% on its four stats.
-  { id: "chip:stun-mag", shopRecordIndex: 62, kind: "HUNT", rarity: "R", name: "高壓麻痺彈匣", origin: "射擊檢查器", effect: { stunRate: 2 } },
-  { id: "chip:sure-wire", shopRecordIndex: 63, kind: "HUNT", rarity: "SR", name: "量子必中鋼索晶片", origin: "鋼索檢查器", effect: { sureCapture: true, captureStatPercent: 15 } },
-  { id: "chip:rare-bait", shopRecordIndex: 64, kind: "HUNT", rarity: "R", name: "高純度異色誘餌", origin: "誘引道具檢查器", effect: { rareLure: true } },
-  { id: "chip:gravity", shopRecordIndex: 65, kind: "HUNT", rarity: "R", name: "重力緩速力場匣", origin: "傷害陷阱檢查器", effect: { slow: 0.5 } },
+  { id: "chip:stun-mag", shopRecordIndex: 62, kind: "HUNT", rarity: "R", name: "高壓麻痺彈匣", origin: "射擊檢查器", art: `${CHIP_ART}stun-mag_128.webp`, effect: { stunRate: 2 } },
+  { id: "chip:sure-wire", shopRecordIndex: 63, kind: "HUNT", rarity: "SR", name: "量子必中鋼索晶片", origin: "鋼索檢查器", art: `${CHIP_ART}sure-wire_128.webp`, effect: { sureCapture: true, captureStatPercent: 15 } },
+  { id: "chip:rare-bait", shopRecordIndex: 64, kind: "HUNT", rarity: "R", name: "高純度異色誘餌", origin: "誘引道具檢查器", art: `${CHIP_ART}rare-bait_128.webp`, effect: { rareLure: true } },
+  { id: "chip:gravity", shopRecordIndex: 65, kind: "HUNT", rarity: "R", name: "重力緩速力場匣", origin: "傷害陷阱檢查器", art: `${CHIP_ART}gravity_128.webp`, effect: { slow: 0.5 } },
   // `extraSeconds` is hunt-clock minutes (the field keeps its name): 288 minutes are 120 real seconds of the
   // 200-second real-time hunt (16 clock units a frame, 400 a minute).
   // HUNT_INSTINCT_RARITY_20261110 (Owner): veteran elites and ancestral partners are rare; these two radars call
-  // them. They reuse two radar plugins' rows and art (龍族雷達 74, 星靈族雷達 78) that no chip used, so nothing new
-  // is drawn. SR / SSR, so only the premium machine pays them.
-  { id: "chip:elite-radar", shopRecordIndex: 74, kind: "HUNT", rarity: "SR", name: "歷戰菁英雷達", origin: "龍族雷達", effect: { eliteCall: true } },
-  { id: "chip:ancestor-radar", shopRecordIndex: 78, kind: "HUNT", rarity: "SSR", name: "祖靈血脈雷達", origin: "星靈族雷達", effect: { ancestorCall: true } },
-  { id: "chip:chrono", shopRecordIndex: 66, kind: "HUNT", rarity: "SSR", name: "次元時鐘擴充匣", origin: "全道具檢查器", effect: { extraSeconds: 288 } },
+  // them. They reuse two radar plugins' rows (龍族雷達 74, 星靈族雷達 78) that no chip used; like every chip they
+  // have their own icon (ITEM_ICON_STYLE_20261214). SR / SSR, so only the premium machine pays them.
+  { id: "chip:elite-radar", shopRecordIndex: 74, kind: "HUNT", rarity: "SR", name: "歷戰菁英雷達", origin: "龍族雷達", art: `${CHIP_ART}elite-radar_128.webp`, effect: { eliteCall: true } },
+  { id: "chip:ancestor-radar", shopRecordIndex: 78, kind: "HUNT", rarity: "SSR", name: "祖靈血脈雷達", origin: "星靈族雷達", art: `${CHIP_ART}ancestor-radar_128.webp`, effect: { ancestorCall: true } },
+  { id: "chip:chrono", shopRecordIndex: 66, kind: "HUNT", rarity: "SSR", name: "次元時鐘擴充匣", origin: "全道具檢查器", art: `${CHIP_ART}chrono_128.webp`, effect: { extraSeconds: 288 } },
   // battles: extra won battles on every partner who fought; exp: race and faction points on each of them.
-  { id: "chip:bounty-alpha", shopRecordIndex: 67, kind: "BOUNTY", rarity: "R", name: "強敵賞金信標 α", origin: "世代雷達 α", effect: { bitsRate: 1.5, extraTickets: 1, exp: 8 } },
-  { id: "chip:bounty-beta", shopRecordIndex: 68, kind: "BOUNTY", rarity: "SR", name: "強敵賞金信標 β", origin: "世代雷達 β", effect: { bitsRate: 2, extraTickets: 2, battles: 2 } },
-  { id: "chip:bounty-gamma", shopRecordIndex: 69, kind: "BOUNTY", rarity: "SSR", name: "強敵賞金信標 γ", origin: "世代雷達 γ", effect: { bitsRate: 3, extraTickets: 3, battles: 3 } },
-  { id: "chip:bounty-omega", shopRecordIndex: 70, kind: "BOUNTY", rarity: "UR", name: "強敵賞金信標 Ω", origin: "世代雷達 Ω", effect: { bitsRate: 5, extraTickets: 5, battles: 5, shards: 1 }, locked: true, omega: true }
+  { id: "chip:bounty-alpha", shopRecordIndex: 67, kind: "BOUNTY", rarity: "R", name: "強敵賞金信標 α", origin: "世代雷達 α", art: `${CHIP_ART}bounty-alpha_128.webp`, effect: { bitsRate: 1.5, extraTickets: 1, exp: 8 } },
+  { id: "chip:bounty-beta", shopRecordIndex: 68, kind: "BOUNTY", rarity: "SR", name: "強敵賞金信標 β", origin: "世代雷達 β", art: `${CHIP_ART}bounty-beta_128.webp`, effect: { bitsRate: 2, extraTickets: 2, battles: 2 } },
+  { id: "chip:bounty-gamma", shopRecordIndex: 69, kind: "BOUNTY", rarity: "SSR", name: "強敵賞金信標 γ", origin: "世代雷達 γ", art: `${CHIP_ART}bounty-gamma_128.webp`, effect: { bitsRate: 3, extraTickets: 3, battles: 3 } },
+  { id: "chip:bounty-omega", shopRecordIndex: 70, kind: "BOUNTY", rarity: "UR", name: "強敵賞金信標 Ω", origin: "世代雷達 Ω", art: `${CHIP_ART}bounty-omega_128.webp`, effect: { bitsRate: 5, extraTickets: 5, battles: 5, shards: 1 }, locked: true, omega: true }
 ]);
 export const GACHA_PERSONALITY_COUNT = 9;
 // The reshape chip offers the eight traced personalities; 8 (？？？) has no battle table.

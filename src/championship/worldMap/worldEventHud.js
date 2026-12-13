@@ -14,6 +14,8 @@
 import { uiText as T } from '../text/uiText.js';
 
 const GLYPH = name => `assets/production/ui/battle-glyphs-r1/${name}_64.webp`;
+// ITEM_ICON_STYLE_20261214: what the tamer picks up is drawn as the item itself, in the supplement style.
+const LOOT = name => `assets/production/ui/world-loot-r1/${name}_128.webp`;
 const ACTION = Object.freeze({
   SPRING: { art: GLYPH('skill_heal'), words: () => T('喝水') },
   SHRINE: { art: GLYPH('skill_sense'), words: event => T('供奉 −{n}% 生命', { n: Math.round((event.cost ?? 0.25) * 100) }) },
@@ -21,12 +23,12 @@ const ACTION = Object.freeze({
   TRIAL: { art: GLYPH('skill_attack_up'), words: () => T('挑戰') }
 });
 export const WORLD_WARE_VIEW = Object.freeze({
-  'supply:vigor': { art: GLYPH('skill_heal'), name: () => T('元氣飲') },
-  'field:medkit': { art: GLYPH('skill_courage'), name: () => T('急救包') },
-  'field:revive': { art: GLYPH('skill_revive'), name: () => T('喚醒針') },
-  'card:charge': { art: 'assets/production/ui/skill-cards-r1/basic.cheer_128.webp', name: () => T('卡片 +1') },
-  'patch:both': { art: GLYPH('style_support'), name: () => T('雙人藥膏') },
-  'boon:choice': { art: GLYPH('skill_attack_up'), name: () => T('祝福三選一') }
+  'supply:vigor': { art: 'assets/production/partner-supplements-r1/vigor.png', name: () => T('元氣飲') },
+  'field:medkit': { art: LOOT('first-aid-kit'), name: () => T('急救包') },
+  'field:revive': { art: LOOT('revive-needle'), name: () => T('喚醒針') },
+  'card:charge': { art: LOOT('card-plus'), name: () => T('卡片 +1') },
+  'patch:both': { art: LOOT('duo-salve'), name: () => T('雙人藥膏') },
+  'boon:choice': { art: LOOT('blessing-pick'), name: () => T('祝福三選一') }
 });
 const CUES = Object.freeze({
   EVENT_NEAR: 'toggle', SHRINE_PAID: 'damage', CURSE: 'damage', TRIAL_START: 'open', TRIAL_WAVE: 'snap', TRIAL_OUTSIDE: 'denied',
