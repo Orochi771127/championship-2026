@@ -219,25 +219,25 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-290': { key: 'tailwind', pose: { holdKey: 1.32 }, windup: { hop: 16, pump: { count: 2, amount: 0.18 } }, strike: { hold: 0.72 } },
   // ---- rock
   // Accelerock: lean windup, fast ground sprint leaving tan afterimages & floor scrape, white-bg impact frame.
-  'pb-001': { key: 'accelerock', windup: { lean: -0.22 }, dash: { lean: 0.45, afterimage: 0xd8a862 }, strike: { lean: 0.2, hold: 0.14 }, impactFrame: true, impactStyle: 'white' },
+  'pb-001': { key: 'accelerock', pose: { holdKey: 0.2 }, windup: { lean: -0.22 }, dash: { lean: 0.45, afterimage: 0xd8a862 }, strike: { lean: 0.2, hold: 0.14 }, impactFrame: true, impactStyle: 'white' },
   // Ancient Power: stationary caster raises and orbits 6 mossy boulders, launching them one by one.
-  'pb-009': { key: 'ancientPower', windup: { hop: 8 }, strike: { hold: 0.16 }, hideShotShadow: true },
+  'pb-009': { key: 'ancientPower', pose: { holdKey: 0.4 }, windup: { hop: 8 }, strike: { hold: 0.16 }, hideShotShadow: true },
   // Head Smash: head-down tan-rock charge, high-speed ram into starburst & huge dust cloud, recoil hop back.
-  'pb-127': { key: 'headSmash', windup: { tint: 0xd4a25e, crouch: 0.18, lean: -0.25, shake: 1.4 }, dash: { tint: 0xd4a25e, lean: 0.65, afterimage: 0xd4a25e }, strike: { tint: 0xd4a25e, lean: 0.45, hold: 0.36 }, after: { hop: 34, time: 0.24 }, impactFrame: true, impactStyle: 'black' },
+  'pb-127': { key: 'headSmash', pose: { holdKey: 0.55 }, windup: { tint: 0xd4a25e, crouch: 0.18, lean: -0.25, shake: 1.4 }, dash: { tint: 0xd4a25e, lean: 0.65, afterimage: 0xd4a25e }, strike: { tint: 0xd4a25e, lean: 0.45, hold: 0.36 }, after: { hop: 34, time: 0.24 }, impactFrame: true, impactStyle: 'black' },
   // Power Gem: stationary red chest gem charge, forward crouch beam streaming multicolored jewel beads.
-  'pb-210': { key: 'powerGem', windup: { lean: -0.1 }, strike: { lean: 0.36, low: 0.14, hold: 0.52 }, hideShotShadow: true },
+  'pb-210': { key: 'powerGem', pose: { holdKey: 0.62 }, windup: { lean: -0.1 }, strike: { lean: 0.36, low: 0.14, hold: 0.52 }, hideShotShadow: true },
   // Rock Tomb: stationary high vertical jump & stomp triggers dual W/B impact frame + massive conical stone tomb.
-  'pb-234': { key: 'rockTomb', windup: { jump: { crouch: 0.26, height: 185, hang: 0.24, camLift: 120 } }, strike: { low: 0.28, hold: 0.24 }, impactFrame: true, impactStyle: ['white', 'black'], hideShotShadow: true },
+  'pb-234': { key: 'rockTomb', pose: { holdKey: 1.15 }, windup: { jump: { crouch: 0.26, height: 185, hang: 0.24, camLift: 120 } }, strike: { low: 0.28, hold: 0.24 }, impactFrame: true, impactStyle: ['white', 'black'], hideShotShadow: true },
   // Rock Wrecker: stationary rock shards converge into a giant faceted purple-grey boulder hurled with recoil.
-  'pb-235': { key: 'rockWrecker', windup: { lean: -0.14 }, strike: { lean: -0.28, hold: 0.45 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
+  'pb-235': { key: 'rockWrecker', pose: { holdKey: 0.5 }, windup: { lean: -0.14 }, strike: { lean: -0.28, hold: 0.45 }, impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Rock Slide: burrows to 3 ambush spots around target (left, right, below), pops out of mounds to hoist & lob 3 boulders onto target's head.
   'pb-232': { key: 'rockSlide', windup: { crouch: 0.32 }, dash: { hide: true }, ready: { lean: -0.22, hop: 10 }, combo: { popupSpots: [{ ox: 158, oy: -6, flip: true }, { ox: 58, oy: 66 }] }, strike: { lean: 0.24, hold: 0.14 }, after: { hop: 42, time: 0.24 } },
   // Rollout: curled 360-degree spinning charge looping in widening 2D arcs across 4 hits, white impact on hit 3, heavy knockback on hit 4.
-  'pb-236': { key: 'rollout', windup: { crouch: 0.34 }, dash: { low: 0.26, flip: 2 }, combo: { rollLoop: { back: 112, step: 52 } }, strike: { low: 0.18, hold: 0.16 }, after: { hop: 48, time: 0.28, spin: 1 }, impactFrame: 2, impactStyle: 'white' },
+  'pb-236': { key: 'rollout', pose: { holdKey: 0.55 }, windup: { crouch: 0.34 }, dash: { low: 0.26, flip: 2 }, combo: { rollLoop: { back: 112, step: 52 } }, strike: { low: 0.18, hold: 0.16 }, after: { hop: 48, time: 0.28, spin: 1 }, impactFrame: 2, impactStyle: 'white' },
   // Sandstorm: stationary crouch conjures inverted sand funnel, 4x ground ring, sweeping sandstorm pillar and drifting streaks.
-  'pb-240': { key: 'sandstorm', windup: { crouch: 0.2 }, strike: { hop: 12, hold: 0.68 } },
+  'pb-240': { key: 'sandstorm', pose: { holdKey: 1.6 }, windup: { crouch: 0.2 }, strike: { hop: 12, hold: 0.68 } },
   // Stealth Rock: short hop & stomp erupts pointed stone cluster at feet and lobs 9 bobbing floating rocks around opponent's side.
-  'pb-275': { key: 'stealthRock', windup: { jump: { crouch: 0.3, height: 48, hang: 0.14 } }, strike: { low: 0.24, hold: 0.28 } },
+  'pb-275': { key: 'stealthRock', pose: { holdKey: 1.14 }, windup: { jump: { crouch: 0.3, height: 48, hang: 0.14 } }, strike: { low: 0.24, hold: 0.28 } },
   // Stone Edge: crouched ring of 8 stone pillars -> stomp sends continuous marching palisade of jagged spikes -> black impact + lift.
   'pb-278': { key: 'stoneEdge', windup: { crouch: 0.28, shake: 1.2 }, strike: { low: 0.2, lean: 0.34, hold: 0.38 }, target: { lift: { height: 115, up: 0.18, hang: 0.18, down: 0.22 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
   // ---- Ground Batch D2 (pb-078 Earthquake, pb-173 Magnitude, pb-185 Mud Bomb, pb-186 Mud Shot, pb-269 Spikes) ----
@@ -4393,9 +4393,9 @@ export function createPbMoveScripts(api) {
           const fade = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
           const r = 16 + 34 * Math.min(1, t * 1.4);
           if (g.part?.("granite", "ripple", t, sx - Math.cos(angle) * 9, fy - Math.sin(angle) * 9, {layer: "under", scale: r / 50, alpha: fade})) return;
-          groundRing(g.add, sx - dir * 10, fy, r, 0xffffff, 0.92 * fade, 3.5);
+          groundRing(g.under ?? g.add, sx - dir * 10, fy, r, 0xffffff, 0.92 * fade, 3.5);
           for (let i = -1; i <= 1; i++) {
-            g.add.moveTo(sx - dir * 24, fy + i * 5).lineTo(sx - dir * 4, fy + i * 5)
+            (g.under ?? g.add).moveTo(sx - dir * 24, fy + i * 5).lineTo(sx - dir * 4, fy + i * 5)
               .stroke({ color: 0xffffff, width: 2.2, alpha: 0.85 * fade });
           }
         });
@@ -4432,17 +4432,17 @@ export function createPbMoveScripts(api) {
           const at = follow?.();
           if (at && h.age < 0.45) { endX = at.x; endFy = at.footY + 4; }
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
-          g.top.moveTo(sx - dir * 6, sfy).lineTo(endX, endFy).stroke({ color: 0x3c3a38, width: 3.2, alpha: 0.78 * fade });
+          (g.under ?? g.top).moveTo(sx - dir * 6, sfy).lineTo(endX, endFy).stroke({ color: 0x3c3a38, width: 3.2, alpha: 0.78 * fade });
           for (let i = -1; i <= 1; i++) {
-            g.top.moveTo(sx - dir * 16, sfy + i * 5).lineTo(sx - dir * 4, sfy + i * 5)
+            (g.under ?? g.top).moveTo(sx - dir * 16, sfy + i * 5).lineTo(sx - dir * 4, sfy + i * 5)
               .stroke({ color: 0x3c3a38, width: 2, alpha: 0.72 * fade });
           }
         });
       },
       hit({ x, y, angle = 0 }) {
         // Post-white-HS: bright white flash bloom + crisp flying white rock chips.
-        live(0.20, (h, t, dt, g) => { g.part?.("granite", "shale-spray", t, x, y - 4, {rotation: angle, scale: 0.95, alpha: 1 - t}); });
-        whiteBloom(x, y - 4, 34, 72, 0.16);
+        live(0.20, (h, t, dt, g) => { g.part?.("granite", "shale-spray", t, x, y, {rotation: angle, scale: 0.95, alpha: 1 - t}); });
+        whiteBloom(x, y, 34, 72, 0.16);
         for (let i = 0; i < 8; i++) {
           const a = rand() * TAU;
           spawnP({ shape: 'shard', x, y: y - 4, vx: Math.cos(a) * (110 + rand() * 140), vy: Math.sin(a) * 90 - 40,
@@ -4483,8 +4483,8 @@ export function createPbMoveScripts(api) {
           if (h.age < 0.28) {
             const rk = h.age / 0.28, rf = 1 - rk;
             for (const pt of pits) {
-              groundRing(g.top, pt.x, pt.y, 12 + 16 * rk, 0x726e68, 0.82 * rf, 2.5);
-              groundRing(g.top, pt.x, pt.y, 6 + 10 * rk, 0xb8b2a8, 0.65 * rf, 1.5);
+              groundRing(g.under ?? g.top, pt.x, pt.y, 12 + 16 * rk, 0x726e68, 0.82 * rf, 2.5);
+              groundRing(g.under ?? g.top, pt.x, pt.y, 6 + 10 * rk, 0xb8b2a8, 0.65 * rf, 1.5);
             }
           }
           // Number of boulders still orbiting drops by 1 every 0.19s after windup.
@@ -4503,7 +4503,7 @@ export function createPbMoveScripts(api) {
         live(5.5, (h, t, dt, g) => {
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
           for (const pt of pits) {
-            g.top.ellipse(pt.x, pt.y, 11, 5).fill({ color: 0x3a3834, alpha: 0.72 * fade });
+            (g.under ?? g.top).ellipse(pt.x, pt.y, 11, 5).fill({ color: 0x3a3834, alpha: 0.72 * fade });
           }
         });
       },
@@ -4512,7 +4512,7 @@ export function createPbMoveScripts(api) {
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const arcY = -Math.sin(Math.min(1, h.age / 0.34) * Math.PI) * 22;
-          const bx = at.x, by = at.y - 6 + arcY;
+          const bx = at.x, by = at.y + arcY * (1 - (at.approach ?? 0));
           pts.push({ x: bx, y: by, born: h.age });
           while (pts.length > 0 && h.age - pts[0].born > 0.14) pts.shift();
           if (pts.length >= 2) {
@@ -4530,7 +4530,7 @@ export function createPbMoveScripts(api) {
         live(0.24, (h, t, dt, g) => {
           const fade = 1 - t;
           g.part?.("granite", "shale-spray", t, x, y, {scale: 0.60, alpha: fade});
-          groundRing(g.top, x, groundY + 4, 18 + 34 * t, 0x8a847c, 0.88 * fade, 3.5);
+          groundRing(g.under ?? g.top, x, groundY + 4, 18 + 34 * t, 0x8a847c, 0.88 * fade, 3.5);
         });
         pebbles(x, groundY + 5, 5, 76, [84, 80, 74], 5.5, 4);
       }
@@ -4576,7 +4576,7 @@ export function createPbMoveScripts(api) {
         });
         live(5.5, (h, t, dt, g) => {
           const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
-          g.top.moveTo(sx, sfy).lineTo(endX, endFy).stroke({ color: 0x423a32, width: 3.5, alpha: 0.72 * fade });
+          (g.under ?? g.top).moveTo(sx, sfy).lineTo(endX, endFy).stroke({ color: 0x423a32, width: 3.5, alpha: 0.72 * fade });
         });
       },
       hit({ x, y, groundY }) {
@@ -4591,19 +4591,19 @@ export function createPbMoveScripts(api) {
             const sk = post / 0.38;
             const sf = sk < 0.72 ? 1 : 1 - (sk - 0.72) / 0.28;
             const beat = 0.88 + 0.12 * Math.sin(h.age * 48);
-            g.part?.("granite", "shale-spray", sk, x, y - 4, {scale: 1.45, alpha: sf});
-            spiky(g.top, x, y - 4, 62 * beat, 10, 0xd88820, 0.94 * sf, h.seed);
-            spiky(g.top, x, y - 4, 52 * beat, 10, 0xffd258, 0.96 * sf, h.seed + 0.2);
-            spiky(g.add, x, y - 4, 34 * beat, 10, 0xffffff, 0.98 * sf, h.seed + 0.4);
+            g.part?.("granite", "shale-spray", sk, x, y, {scale: 1.45, alpha: sf});
+            spiky(g.top, x, y, 62 * beat, 10, 0xd88820, 0.94 * sf, h.seed);
+            spiky(g.top, x, y, 52 * beat, 10, 0xffd258, 0.96 * sf, h.seed + 0.2);
+            spiky(g.add, x, y, 34 * beat, 10, 0xffffff, 0.98 * sf, h.seed + 0.4);
           }
           if (post >= 0.3) {
             const ck = Math.min(1, (post - 0.3) / 0.56);
             const cf = ck < 0.25 ? ck / 0.25 : ck < 0.65 ? 1 : 1 - (ck - 0.65) / 0.35;
-            px.ring(g.top, x, groundY + 4, 48 + 96 * ck, 0x8e7c66, 0xe8dac4, 0.92 * cf, 7 - 3.5 * ck);
-            if (g.part?.("granite", "salt-dust", ck, x, groundY, {scale: 2.15, alpha: cf})) return;
+            px.ring(g.under ?? g.top, x, groundY + 4, 48 + 96 * ck, 0x8e7c66, 0xe8dac4, 0.92 * cf, 7 - 3.5 * ck);
+            if (g.part?.("granite", "salt-dust", ck, x, groundY, {layer: "under", scale: 1.98, alpha: cf})) return;
             for (const pf of puffs) {
               const ex = 0.6 + 0.65 * ck;
-              px.puff(g.top, x + pf.ox * ex, groundY + pf.oy * ex, pf.r * (0.72 + 0.32 * ck), 0x8a7d6d, 0.88 * cf);
+              px.puff(g.under ?? g.top, x + pf.ox * ex, groundY + pf.oy * ex, pf.r * (0.72 + 0.32 * ck), 0x8a7d6d, 0.88 * cf);
             }
           }
         });
@@ -4642,17 +4642,20 @@ export function createPbMoveScripts(api) {
       },
       projectile({ follow, life = 0.85 }) {
         const at0 = follow?.();
-        const ox = at0?.x ?? 0, oy = (at0?.y ?? 0) - 4;
+        const ox = at0?.x ?? 0, oy = at0?.y ?? 0;
         const colors = [0xff2a5a, 0xffd22a, 0xa84cff];
         const col = colors[Math.floor(rand() * 3)];
-        // Thin tri-color pink/orange/violet straight beam linking caster to orb + bright highlighted jewel bead!
+        // A short, stepped trail follows each jewel without drawing a solid beam through the caster.
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          const bx = at.x, by = at.y - 4;
-          g.top.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xff4898, width: 9, alpha: 0.58 });
-          g.add.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xff9c38, width: 5, alpha: 0.72 });
-          g.add.moveTo(ox, oy).lineTo(bx, by).stroke({ color: 0xf4dcff, width: 2.2, alpha: 0.92 });
-          if (g.part?.("granite", "ruby", (h.age * 4) % 1, bx, by, {scale: 0.59, tint: col === 0xffd22a ? 0xffdf9d : col === 0xa84cff ? 0xdab1ff : 0xffffff})) return;
+          const bx = at.x, by = at.y;
+          const dx = bx - ox, dy = by - oy;
+          const tail = Math.min(1, 52 / Math.max(1, Math.hypot(dx, dy)));
+          for (let i = 1; i <= 5; i++) {
+            const u = tail * i / 5;
+            px.disc(g.top, bx - dx * u, by - dy * u, 7 - i, i < 3 ? 0xffe4be : col, 0.96 - i * 0.12);
+          }
+          if (g.part?.("granite", "ruby", (h.age * 4) % 1, bx, by, {scale: 0.72, tint: col === 0xffd22a ? 0xffdf9d : col === 0xa84cff ? 0xdab1ff : 0xffffff})) return;
           g.top.circle(bx, by, 12).fill({ color: 0x3a1230, alpha: 0.94 });
           g.top.circle(bx, by, 9.5).fill({ color: col, alpha: 0.98 });
           g.add.circle(bx + 3, by - 3, 4).fill({ color: 0xffffff, alpha: 0.98 });
@@ -4662,8 +4665,8 @@ export function createPbMoveScripts(api) {
         // Pink-white star sparkle on every gem impact.
         live(0.22, (h, t, dt, g) => {
           const fade = 1 - t;
-          if (g.part?.("granite", "prism-flash", t, x, y - 4, {scale: 0.96, alpha: fade})) return;
-          spiky(g.top, x, y - 4, 34 * (0.75 + 0.35 * t), 8, 0xff58b4, 0.92 * fade, h.seed);
+          if (g.part?.("granite", "prism-flash", t, x, y, {scale: 0.96, alpha: fade})) return;
+          spiky(g.top, x, y, 34 * (0.75 + 0.35 * t), 8, 0xff58b4, 0.92 * fade, h.seed);
           star4(g.add, x, y - 4, 28 * fade, 0xffffff, 0.98 * fade);
         });
       }
@@ -4680,8 +4683,8 @@ export function createPbMoveScripts(api) {
           const takeAt = windup * 0.26, landAt = windup * 0.94;
           if (h.age >= takeAt && h.age < takeAt + 0.34) {
             const rk = (h.age - takeAt) / 0.34, rf = 1 - rk;
-            groundRing(g.top, sx, sFoot, 24 + 86 * rk, 0x866848, 0.9 * rf, 6 - 3 * rk);
-            groundRing(g.top, sx, sFoot, 16 + 58 * rk, 0xb8966e, 0.75 * rf, 3);
+            groundRing(g.under ?? g.top, sx, sFoot, 24 + 86 * rk, 0x866848, 0.9 * rf, 6 - 3 * rk);
+            groundRing(g.under ?? g.top, sx, sFoot, 16 + 58 * rk, 0xb8966e, 0.75 * rf, 3);
           }
           if (h.age >= landAt) {
             if (!h.landed) {
@@ -4691,8 +4694,8 @@ export function createPbMoveScripts(api) {
               addDecal({ x: sx, y: sFoot + 3, kind: 'crack', radius: 42, pal: 'earth', life: 5.5 });
             }
             const lk = Math.min(1, (h.age - landAt) / 0.32), lf = 1 - lk;
-            g.top.ellipse(sx, sFoot, 34 + 62 * lk, 15 + 26 * lk).fill({ color: 0x9e886e, alpha: 0.35 * lf });
-            groundRing(g.top, sx, sFoot, 24 + 78 * lk, 0x7e6042, 0.92 * lf, 6 - 3.5 * lk);
+            (g.under ?? g.top).ellipse(sx, sFoot, 34 + 62 * lk, 15 + 26 * lk).fill({ color: 0x9e886e, alpha: 0.35 * lf });
+            groundRing(g.under ?? g.top, sx, sFoot, 24 + 78 * lk, 0x7e6042, 0.92 * lf, 6 - 3.5 * lk);
           }
         });
       },
@@ -4706,8 +4709,14 @@ export function createPbMoveScripts(api) {
           { bx0: 40, bx1: 76, tipX: 14, tipH: 174, col: 0x644e38 }
         ];
         const fy = groundY + 8;
-        live(1.12, (h, t, dt, g) => {
+        live(0.88, (h, t, dt, g) => {
           const post = h.age;
+          if (post < 0.16) {
+            const k = post / 0.16;
+            if (!g.part?.("granite", "shale-spray", k, x, y, {scale: 1.24, alpha: 1 - k})) {
+              px.burst(g.add, x, y, 38, 8, 0xffc584, 0xfff0cc, 1 - k, h.seed);
+            }
+          }
           if (!h.erupted) {
             h.erupted = true;
             for (let i = 0; i < 12; i++) {
@@ -4723,7 +4732,7 @@ export function createPbMoveScripts(api) {
             const scaleH = grow * (1 - crumble * 0.85);
             const alpha = 1 - crumble * 0.75;
             if (crumble > 0.05 && !h.shattered) {
-              live(0.44, (chip, u, step, draw) => { draw.part?.("granite", "shale-spray", u, x, fy - 46, {scale: 1.85, alpha: 1 - u}); });
+              live(0.44, (chip, u, step, draw) => { draw.part?.("granite", "shale-spray", u, x, y, {scale: 1.85, alpha: 1 - u}); });
               h.shattered = true;
               for (let i = 0; i < 28; i++) {
                 const a = -Math.PI / 2 + (rand() - 0.5) * 2.6;
@@ -4737,9 +4746,9 @@ export function createPbMoveScripts(api) {
             for (const sl of slabs) {
               const th = sl.tipH * scaleH;
               const mid = (sl.bx0 + sl.bx1) * 0.5, lean = sl.tipX - mid;
-              if (g.part?.("granite", "strata-pillar", grow, x + mid, fy, {rotation: Math.atan2(lean * grow, Math.max(1, th)), scaleX: (sl.bx1 - sl.bx0) / 50, scaleY: Math.hypot(th, lean * grow) / 92, tint: sl.col === 0xa68864 ? 0xffebcc : 0xd3bbac, alpha})) continue;
-              g.top.poly([x + sl.bx0 - 2, fy + 2, x + sl.tipX, fy - th - 4, x + sl.bx1 + 2, fy + 2]).fill({ color: 0x34281c, alpha });
-              g.top.poly([x + sl.bx0, fy, x + sl.tipX, fy - th, x + sl.bx1, fy]).fill({ color: sl.col, alpha });
+              if (g.part?.("granite", "strata-pillar", grow, x + mid, fy, {layer: "under", rotation: Math.atan2(lean * grow, Math.max(1, th)), scaleX: (sl.bx1 - sl.bx0) / 50, scaleY: Math.hypot(th, lean * grow) / 92, tint: sl.col === 0xa68864 ? 0xffebcc : 0xd3bbac, alpha})) continue;
+              (g.under ?? g.top).poly([x + sl.bx0 - 2, fy + 2, x + sl.tipX, fy - th - 4, x + sl.bx1 + 2, fy + 2]).fill({ color: 0x34281c, alpha });
+              (g.under ?? g.top).poly([x + sl.bx0, fy, x + sl.tipX, fy - th, x + sl.bx1, fy]).fill({ color: sl.col, alpha });
             }
           }
         });
@@ -4803,6 +4812,11 @@ export function createPbMoveScripts(api) {
         // Crisp tall white curved arm-throw sweep arc right at launch + dust puff behind.
         dust(rx - dir * 18, at.footY + 2, 5, [152, 146, 142], 70);
         live(0.18, (h, t, dt, g) => {
+          // CAST_RELEASE precedes the first projectile draw by one simulation step.
+          if (!h.thrown) {
+            h.thrown = true;
+            this.facetedBoulder(g, rx + Math.cos(angle) * 48, ry + Math.sin(angle) * 48 - 9, 35, 0.98);
+          }
           crescent(g.add, rx + dir * 24, ry, 84, dir, 0xffffff, 0.94 * (1 - t), 11);
         });
       },
@@ -4811,8 +4825,8 @@ export function createPbMoveScripts(api) {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const fy = at.footY ?? (at.y + 20);
           // Ground shadow directly beneath the massive straight-flying boulder.
-          g.top.ellipse(at.x, fy + 5, 34, 12).fill({ color: 0x262630, alpha: 0.45 });
-          this.facetedBoulder(g, at.x, at.y - 8, 35, 0.98);
+          (g.under ?? g.top).ellipse(at.x, fy + 5, 34, 12).fill({ color: 0x262630, alpha: 0.45 });
+          this.facetedBoulder(g, at.x, at.y, 35, 0.98);
         });
       },
       hit({ x, y, groundY }) {
@@ -4823,13 +4837,13 @@ export function createPbMoveScripts(api) {
           const fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
           if (post < 0.24) {
             const sf = 1 - post / 0.24;
-            spiky(g.add, x, y - 4, 48 * (0.8 + 0.3 * (post / 0.24)), 10, 0xffffff, 0.98 * sf, h.seed);
+            spiky(g.add, x, y, 48 * (0.8 + 0.3 * (post / 0.24)), 10, 0xffffff, 0.98 * sf, h.seed);
           }
-          g.part?.("granite", "shale-spray", k, x, y - 4, {scale: 1.72, tint: 0xd9bffa, alpha: fade});
-          groundRing(g.top, x, groundY + 4, 34 + 102 * k, 0x56526c, 0.92 * fade, 5 - 2.5 * k);
-          groundRing(g.top, x, groundY + 4, 24 + 78 * k, 0x8a86a4, 0.84 * fade, 3.5 - 1.5 * k);
-          groundRing(g.top, x, groundY + 4, 14 + 52 * k, 0xb8b4cc, 0.72 * fade, 2);
-          g.top.circle(x, groundY - 12, 34 * (0.7 + 0.4 * k)).fill({ color: 0x6e6a82, alpha: 0.55 * fade });
+          g.part?.("granite", "shale-spray", k, x, y, {scale: 1.72, tint: 0xd9bffa, alpha: fade});
+          groundRing(g.under ?? g.top, x, groundY + 4, 34 + 102 * k, 0x56526c, 0.92 * fade, 5 - 2.5 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 78 * k, 0x8a86a4, 0.84 * fade, 3.5 - 1.5 * k);
+          groundRing(g.under ?? g.top, x, groundY + 4, 14 + 52 * k, 0xb8b4cc, 0.72 * fade, 2);
+          (g.under ?? g.top).circle(x, groundY - 12, 34 * (0.7 + 0.4 * k)).fill({ color: 0x6e6a82, alpha: 0.55 * fade });
         });
         for (let i = 0; i < 14; i++) {
           const a = -Math.PI / 2 + (rand() - 0.5) * 2.4;
@@ -4956,7 +4970,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fy = at.footY ?? (at.y + 22);
-          px.ring(g.top, at.x, fy + 3, 18 + 16 * t, 0xc8965c, 0xfff0cc, 0.86, 4);
+          px.ring(g.under ?? g.top, at.x, fy + 3, 18 + 16 * t, 0xc8965c, 0xfff0cc, 0.86, 4);
         });
       },
       release({ follow, angle = 0 }) {
@@ -4993,7 +5007,7 @@ export function createPbMoveScripts(api) {
             const a = trackPts[i - 1], b = trackPts[i];
             if (Math.hypot(b.x - a.x, b.y - a.y) > 95) continue;
             if (i % 3 === 0) continue;
-            g.top.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x4c3d30, width: 4.5, alpha: 0.72 * fade });
+            (g.under ?? g.top).moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0x4c3d30, width: 4.5, alpha: 0.72 * fade });
           }
         });
       },
@@ -5025,26 +5039,26 @@ export function createPbMoveScripts(api) {
         });
         live(big ? 0.72 : 0.34, (h, t, dt, g) => {
           const fade = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
-          if (g.part?.("granite", "shale-spray", t, x, y - 4, {scale: big ? 1.8 : 0.65 + idx * 0.18, rotation: angle, alpha: fade})) return;
-          if (t < 0.5) {
+          const sprayed = g.part?.("granite", "shale-spray", t, x, y, {scale: big ? 1.8 : 0.65 + idx * 0.18, rotation: angle, alpha: fade});
+          if (!sprayed && t < 0.5) {
             const bf = 1 - t / 0.5;
             if (big) {
               // Massive spiky white starburst finisher!
-              px.burst(g.top, x, y - 4, 76 * (0.85 + 0.3 * t), 12, 0xf2e4cc, 0xffffff, 0.98 * bf, h.seed);
-              px.burst(g.add, x, y - 4, 58 * (0.88 + 0.25 * t), 12, 0xffffff, 0xffffff, 0.98 * bf, h.seed + 0.25);
+              px.burst(g.top, x, y, 76 * (0.85 + 0.3 * t), 12, 0xf2e4cc, 0xffffff, 0.98 * bf, h.seed);
+              px.burst(g.add, x, y, 58 * (0.88 + 0.25 * t), 12, 0xffffff, 0xffffff, 0.98 * bf, h.seed + 0.25);
             } else {
-              px.burst(g.top, x, y - 4, 34 * sc * (0.82 + 0.3 * t), 8, idx >= 2 ? 0xffe49c : 0xc8965c, 0xffffff, 0.96 * bf, h.seed);
+              px.burst(g.top, x, y, 34 * sc * (0.82 + 0.3 * t), 8, idx >= 2 ? 0xffe49c : 0xc8965c, 0xffffff, 0.96 * bf, h.seed);
             }
             if (idx >= 2) {
-              px.slash(g.add, x, y - 4, (big ? 58 : 46) * sc, angle, 1.4, (big ? 15 : 12) * sc, 0xf2e4cc, 0xffffff, 0.96 * bf);
+              px.slash(g.add, x, y, (big ? 58 : 46) * sc, angle, 1.4, (big ? 15 : 12) * sc, 0xf2e4cc, 0xffffff, 0.96 * bf);
             }
           }
-          px.ring(g.top, x, groundY + 4, (22 + (big ? 96 : 50) * t) * sc, 0xb88652, 0xfff0cc, 0.9 * fade, (big ? 7 : 5) * (1 - t * 0.4));
+          px.ring(g.under ?? g.top, x, groundY + 4, (22 + (big ? 96 : 50) * t) * sc, 0xb88652, 0xfff0cc, 0.9 * fade, (big ? 7 : 5) * (1 - t * 0.4));
           if (big) {
-            px.ring(g.top, x, groundY + 4, (14 + 64 * t) * sc, 0x8e6c46, 0xe8dac4, 0.78 * fade, 4);
+            px.ring(g.under ?? g.top, x, groundY + 4, (14 + 64 * t) * sc, 0x8e6c46, 0xe8dac4, 0.78 * fade, 4);
           }
           for (const pf of puffs) {
-            px.puff(g.top, x + pf.ox * (0.5 + 0.65 * t), groundY + pf.oy * (0.5 + 0.65 * t), pf.r * (0.7 + 0.35 * t), 0x94806a, 0.85 * fade);
+            px.puff(g.under ?? g.top, x + pf.ox * (0.5 + 0.65 * t), groundY + pf.oy * (0.5 + 0.65 * t), pf.r * (0.7 + 0.35 * t), 0x94806a, 0.85 * fade);
           }
         });
         pebbles(x, groundY + 5, big ? 14 : 5, big ? 112 : 60, [98, 84, 68], 4.2, big ? 5.5 : 4);
@@ -5067,7 +5081,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fy = at.footY ?? (at.y + 22);
-          px.ring(g.top, at.x, fy + 3, 28 + 16 * t, 0xd4a058, 0xfff0cc, 0.88, 5);
+          px.ring(g.under ?? g.top, at.x, fy + 3, 28 + 16 * t, 0xd4a058, 0xfff0cc, 0.88, 5);
           px.puff(g.top, at.x - 16, fy - 12 * t, 12 + 6 * t, 0xc89a60, 0.82);
           px.puff(g.top, at.x + 16, fy - 16 * t, 11 + 6 * t, 0xb8864c, 0.8);
         });
@@ -5082,51 +5096,49 @@ export function createPbMoveScripts(api) {
           if (h.age < 0.44) {
             const fk = h.age / 0.44;
             const ff = fk < 0.25 ? fk / 0.25 : 1 - (fk - 0.25) / 0.75;
-            if (!g.part?.("granite", "sand-column", (h.age * 1.2) % 1, cx, fy, {scale: 1.05, alpha: 0.88 * ff})) {
+            if (!g.part?.("granite", "sand-column", (h.age * 1.2) % 1, cx, fy, {layer: "under", scale: 1.05, alpha: 0.88 * ff})) {
               for (let k = 0; k < 6; k++) {
                 const tierY = fy - 4 - k * 20;
                 const tierR = 16 + k * 12;
                 const wob = Math.sin(h.age * 24 + k * 1.1) * 7;
-                px.ring(g.top, cx + wob, tierY, tierR, k % 2 ? 0xd8a258 : 0xb87e3c, 0xfff0cc, 0.9 * ff, 6);
-                if (k % 2 === 1) px.puff(g.top, cx + wob * 1.4, tierY - 4, 14 + k * 2, 0xc89454, 0.72 * ff);
+                px.ring(g.under ?? g.top, cx + wob, tierY, tierR, k % 2 ? 0xd8a258 : 0xb87e3c, 0xfff0cc, 0.9 * ff, 6);
+                if (k % 2 === 1) px.puff(g.under ?? g.top, cx + wob * 1.4, tierY - 4, 14 + k * 2, 0xc89454, 0.72 * ff);
               }
             }
           }
           if (h.age >= 0.16) {
             const rk = Math.min(1, (h.age - 0.16) / 0.62);
             const rf = rk < 0.2 ? rk / 0.2 : 1 - (rk - 0.2) / 0.8;
-            px.ring(g.top, cx, fy, 30 + 172 * rk, 0xc88e48, 0xffe8b0, 0.92 * rf, 8 - 4 * rk);
-            px.ring(g.top, cx, fy, 18 + 120 * rk, 0x9c6c34, 0xe8c488, 0.76 * rf, 5 - 2 * rk);
+            px.ring(g.under ?? g.top, cx, fy, 30 + 172 * rk, 0xc88e48, 0xffe8b0, 0.92 * rf, 8 - 4 * rk);
+            px.ring(g.under ?? g.top, cx, fy, 18 + 120 * rk, 0x9c6c34, 0xe8c488, 0.76 * rf, 5 - 2 * rk);
           }
         });
-        // Phase 3 (0.32..2.5s): giant twisted sand pillar sweeping across the upper-mid arena + sandy haze + diagonal drifting streaks!
-        live(2.45, (h, t, dt, g) => {
+        // Keep the recovery column around the caster. The rolling sand clears with the pose.
+        live(1.6, (h, t, dt, g) => {
           if (h.age < 0.3) return;
-          const pk = (h.age - 0.3) / 2.15;
+          const pk = (h.age - 0.3) / 1.3;
           const pf = pk < 0.12 ? pk / 0.12 : pk < 0.8 ? 1 : 1 - (pk - 0.8) / 0.2;
-          // Warm sandy screen veil band across the arena.
-          g.top.rect(cx - 420, cy - 260, 840, 440).fill({ color: 0xd49c52, alpha: 0.14 * pf });
-          // Giant sweeping twisted sandstorm tornado moving across the arena.
-          const travel = -85 + 350 * pk;
+          // A shallow sweep keeps the funnel distinct from a travelling attack.
+          const travel = -44 + 88 * pk;
           const tx = cx + Math.cos(angle) * travel, baseY = fy + Math.sin(angle) * travel;
-          if (!g.part?.("granite", "sand-column", (h.age * 1.15) % 1, tx, baseY, {scaleX: 1.80, scaleY: 1.90, alpha: 0.89 * pf})) {
+          if (!g.part?.("granite", "sand-column", (h.age * 1.15) % 1, tx, baseY, {layer: "under", scaleX: 1.52, scaleY: 1.54, alpha: 0.98 * pf})) {
             for (let k = 0; k < 10; k++) {
               const frac = k / 9;
               const sy = baseY - k * 22;
               const sway = Math.sin(h.age * 16 + k * 0.85) * (10 + k * 2.5);
               const rw = 24 + frac * 68;
-              px.ring(g.top, tx + sway, sy, rw, k % 2 ? 0xd69a4e : 0xb07634, 0xffebc2, 0.86 * pf, 7);
+              px.ring(g.under ?? g.top, tx + sway, sy, rw, k % 2 ? 0xd69a4e : 0xb07634, 0xffebc2, 0.86 * pf, 7);
               if (k % 2 === 0) {
-                px.puff(g.top, tx + sway + (k % 4 === 0 ? -rw * 0.45 : rw * 0.45), sy - 4, 16 + frac * 14, 0xc8904c, 0.76 * pf);
+                px.puff(g.under ?? g.top, tx + sway + (k % 4 === 0 ? -rw * 0.45 : rw * 0.45), sy - 4, 16 + frac * 14, 0xc8904c, 0.76 * pf);
               }
             }
           }
-          // Continuous diagonal drifting orange-tan sand streaks across the whole viewport.
+          // Continuous diagonal drifting orange-tan sand streaks around the caster.
           h.acc = (h.acc ?? 0) + dt;
           while (h.acc >= 0.035) {
             h.acc -= 0.035;
-            const sx = cx + (rand() - 0.35) * 520;
-            const sy = cy - 150 + rand() * 240;
+            const sx = cx + (rand() - 0.5) * 188;
+            const sy = cy - 128 + rand() * 158;
             spawnP({ shape: 'streak', x: sx, y: sy, vx: Math.cos(angle) * (280 + rand() * 140), vy: Math.sin(angle) * 280 + 45 + rand() * 40,
               size: 6 + rand() * 4, size1: 2, stretch: 3.4, rot: angle + 0.16,
               stops: [[0, [238, 186, 108], 0.88], [0.6, [198, 140, 68], 0.72], [1, [160, 108, 48], 0]], add: false, life: 0.42 + rand() * 0.18 });
@@ -5161,7 +5173,7 @@ export function createPbMoveScripts(api) {
         live(Math.max(0.14, windup), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const fy = at.footY ?? (at.y + 22);
-          px.ring(g.top, at.x, fy + 3, 18 + 18 * t, 0xa88662, 0xe8d4b8, 0.82 * (1 - t * 0.3), 4);
+          px.ring(g.under ?? g.top, at.x, fy + 3, 18 + 18 * t, 0xa88662, 0xe8d4b8, 0.82 * (1 - t * 0.3), 4);
         });
       },
       release({ follow, angle = 0 }) {
@@ -5189,13 +5201,13 @@ export function createPbMoveScripts(api) {
         // Stomp eruption cluster at caster's feet (0..0.46s).
         live(0.48, (h, t, dt, g) => {
           const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
-          px.ring(g.top, cx, fy, 22 + 54 * t, 0x9c7c58, 0xe8d4b8, 0.9 * fade, 6 - 3 * t);
+          px.ring(g.under ?? g.top, cx, fy, 22 + 54 * t, 0x9c7c58, 0xe8d4b8, 0.9 * fade, 6 - 3 * t);
           px.crater(g.under ?? g.top, cx, fy + 2, 34, 0x30241a, 0x9c7c58, 0.84 * fade, h.seed);
           for (let i = 0; i < 6; i++) {
             const ox = cx + (i - 2.5) * 22;
             const rise = Math.sin(Math.min(1, t * 1.4) * Math.PI);
             this.pointedStone(g, ox, fy - 8 - 18 * rise, 9 + (i % 2) * 3, 0.96 * fade);
-            px.puff(g.top, ox, fy - 4, 11 * (0.6 + 0.4 * t), 0x8e7c68, 0.72 * fade);
+            px.puff(g.under ?? g.top, ox, fy - 4, 11 * (0.6 + 0.4 * t), 0x8e7c68, 0.72 * fade);
           }
         });
         pebbles(cx, fy + 2, 8, 76, [108, 92, 74], 4.2, 4.5);
@@ -5218,12 +5230,12 @@ export function createPbMoveScripts(api) {
                 const py0 = st.sy + (st.ey - st.sy) * pu - (Math.sin(pu * Math.PI) * st.arcH + st.hoverH * pu);
                 px.disc(g.top, px0, py0, Math.max(2, 4.5 - k), 0xd8be94, 0.72 * (1 - k * 0.22));
               }
-              g.top.ellipse(gx, gy + 3, st.r * 0.9, st.r * 0.36).fill({ color: 0x241e18, alpha: 0.38 });
+              (g.under ?? g.top).ellipse(gx, gy + 3, st.r * 0.9, st.r * 0.36).fill({ color: 0x241e18, alpha: 0.38 });
               this.pointedStone(g, gx, gy - lift, st.r, 0.98);
             } else {
               const bob = Math.sin((fl - st.dur) * 4.2 + st.phase) * 6;
               const sx = st.ex, sy = st.ey - st.hoverH + bob;
-              g.top.ellipse(st.ex, st.ey + 4, st.r * 0.95, st.r * 0.38).fill({ color: 0x241e18, alpha: 0.4 * fade });
+              (g.under ?? g.top).ellipse(st.ex, st.ey + 4, st.r * 0.95, st.r * 0.38).fill({ color: 0x241e18, alpha: 0.4 * fade });
               this.pointedStone(g, sx, sy, st.r, 0.96 * fade);
               if (Math.sin(h.age * 7 + st.phase) > 0.72) {
                 px.disc(g.add, sx - 2, sy - st.r * 0.7, 3, 0xfff6dc, 0.9 * fade);
