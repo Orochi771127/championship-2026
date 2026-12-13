@@ -5010,7 +5010,8 @@ export function createPbTemplateEngine(api, px) {
             }
           }
           if (tmpl === "GROUND_ERUPT" && t < 0.75) {
-            brush.crater(g.top, x, groundY + 6, 48 * sc, pal.deep, pal.main, 0.9 * fade, h.seed);
+            // A pit is a floor mark: below the bodies standing in it, 2026-12-13.
+            brush.crater(g.under ?? g.top, x, groundY + 6, 48 * sc, pal.deep, pal.main, 0.9 * fade, h.seed);
           }
         });
         if (spec.hitMound) {

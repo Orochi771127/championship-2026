@@ -1893,7 +1893,7 @@ export function createPbMoveScripts(api) {
           const ox = [0, 12, -8, 6][n] * c, oy = [0, -12, 8, -4][n];
           star4(g.add, x + ox, y + oy, 36 * (1 - k * 0.5), n % 2 ? 0xff9a2c : 0xfff0d0, 1 - k * 0.7); star4(g.add, x + ox, y + oy, 15, 0xffffff, 1 - k);
         });
-        addDecal({ x: x - c * 34, y: groundY + 8, kind: 'crack', radius: 26, pal: 'earth', life: 3 }); pebbles(x - c * 34, groundY + 8, 6, 50, [112, 90, 70], 2.4); dust(x - c * 30, groundY + 2, 4); dizzy(x, y, 0.6);
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 26, pal: 'earth', life: 3 }); pebbles(x, groundY + 8, 6, 50, [112, 90, 70], 2.4); dust(x, groundY + 2, 4); dizzy(x, y, 0.6);
       }
     },
 
@@ -2014,9 +2014,10 @@ export function createPbMoveScripts(api) {
         });
         // Confusion: yellow and purple marks circle the struck head.
         live(0.9, (h, t, dt, g) => { for (let i = 0; i < 4; i++) { const a = h.age * 7 + i * 1.571; star4(g.top, x + Math.cos(a) * 18, y - 52 + Math.sin(a) * 6, 5, i % 2 ? 0xffe14a : 0xb478ff, 0.95 * (1 - t * 0.3)); } });
-        addDecal({ x: bx, y: groundY + 8, kind: 'scorch', radius: 46, pal: 'fire', life: 6 });
-        addDecal({ x: bx, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
-        pebbles(bx, groundY + 8, 8, 80, [112, 96, 84], 4);
+        // Floor marks under the struck body (not in the gap in front of it), 2026-12-13.
+        addDecal({ x, y: groundY + 8, kind: 'scorch', radius: 46, pal: 'fire', life: 6 });
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
+        pebbles(x, groundY + 8, 8, 80, [112, 96, 84], 4);
       }
     },
 
@@ -3165,8 +3166,8 @@ export function createPbMoveScripts(api) {
             }
           }
         });
-        pebbles(x - c * 16, groundY + 8, 12, 95, [96, 86, 82], 4.5, 6);
-        addDecal({ x: x - c * 16, y: groundY + 8, kind: 'crack', radius: 44, pal: 'earth', life: 4.5 });
+        pebbles(x, groundY + 8, 12, 95, [96, 86, 82], 4.5, 6);
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 44, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.55);
       }
     },
@@ -3246,8 +3247,8 @@ export function createPbMoveScripts(api) {
           groundRing(g.top, x, groundY + 4, 30 + 52 * k, k < 0.4 ? 0xff8a1c : 0x9a6a3c, 0.95 * (1 - k * 0.8), 5);
           groundRing(g.top, x, groundY + 4, 18 + 40 * k, 0xc89058, 0.6 * (1 - k), 3);
         });
-        pebbles(x - Math.cos(angle) * 10, groundY + 6, 24, 150, [112, 90, 70], 2.8, 7);
-        addDecal({ x: x - Math.cos(angle) * 20, y: groundY + 8, kind: 'crack', radius: 20, pal: 'earth', life: 4.5 });
+        pebbles(x, groundY + 6, 24, 150, [112, 90, 70], 2.8, 7);
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 20, pal: 'earth', life: 4.5 });
         dizzy(x, y, 0.5);
       }
     },
@@ -3276,8 +3277,8 @@ export function createPbMoveScripts(api) {
           spiky(g.top, x, y, 62 * grow, 11, 0x7a0e1a, 0.96 * fade, seed);
           spiky(g.top, x, y, 40 * grow, 11, 0xc81e2e, 0.92 * fade * flick, seed + 0.4);
         });
-        pebbles(x - c * 26, groundY + 6, 7, 50, [120, 118, 116], 1.8);
-        addDecal({ x: x - c * 26, y: groundY + 8, kind: 'crack', radius: 12, pal: 'earth', life: 1.8 });
+        pebbles(x, groundY + 6, 7, 50, [120, 118, 116], 1.8);
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 12, pal: 'earth', life: 1.8 });
         dizzy(x, y, 0.4);
       }
     },
@@ -3296,7 +3297,7 @@ export function createPbMoveScripts(api) {
       },
       hit({ x, y, groundY, angle = 0 }) {
         whiteBloom(x, y, 26, 56, 0.12);
-        const seed = rand() * 10, c = Math.cos(angle) >= 0 ? 1 : -1;
+        const seed = rand() * 10;
         // A wide white web of cracks holds on the target, a ring spreads on the ground, then it all bursts into shards.
         live(0.36, (h, t, dt, g) => {
           const grow = Math.min(1, t / 0.16);
@@ -3315,10 +3316,10 @@ export function createPbMoveScripts(api) {
             dust(x, groundY, 6, [170, 140, 110], 90);
           }
         });
-        // A brown crater, black cracks and pebbles stay between the two bodies.
-        addDecal({ x: x - c * 24, y: groundY + 8, kind: 'scorch', radius: 40, pal: 'earth', life: 6 });
-        addDecal({ x: x - c * 30, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
-        pebbles(x - c * 30, groundY + 8, 12, 80, [104, 78, 56], 5.5);
+        // A brown crater, black cracks and pebbles stay under the struck body (2026-12-13; they used to sit between the two bodies).
+        addDecal({ x, y: groundY + 8, kind: 'scorch', radius: 40, pal: 'earth', life: 6 });
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 54, pal: 'earth', life: 6 });
+        pebbles(x, groundY + 8, 12, 80, [104, 78, 56], 5.5);
       }
     },
 
@@ -5150,7 +5151,7 @@ export function createPbMoveScripts(api) {
         live(0.48, (h, t, dt, g) => {
           const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
           px.ring(g.top, cx, fy, 22 + 54 * t, 0x9c7c58, 0xe8d4b8, 0.9 * fade, 6 - 3 * t);
-          px.crater(g.top, cx, fy + 2, 34, 0x30241a, 0x9c7c58, 0.84 * fade, h.seed);
+          px.crater(g.under ?? g.top, cx, fy + 2, 34, 0x30241a, 0x9c7c58, 0.84 * fade, h.seed);
           for (let i = 0; i < 6; i++) {
             const ox = cx + (i - 2.5) * 22;
             const rise = Math.sin(Math.min(1, t * 1.4) * Math.PI);
@@ -5236,7 +5237,7 @@ export function createPbMoveScripts(api) {
         live(0.32, (h, t, dt, g) => {
           const fade = 1 - t;
           px.ring(g.top, sx, sfy, 24 + 54 * t, 0xc4945c, 0xfff0cc, 0.9 * fade, 6 - 3 * t);
-          px.crater(g.top, sx, sfy + 2, 32, 0x30241a, 0xa8865c, 0.82 * fade, h.seed);
+          px.crater(g.under ?? g.top, sx, sfy + 2, 32, 0x30241a, 0xa8865c, 0.82 * fade, h.seed);
         });
       },
       projectile({ follow, angle = 0, life = 1.0 }) {
@@ -11799,18 +11800,18 @@ export function createPbMoveScripts(api) {
           waterCrown(g, tx, groundY + 4, 152 * (0.86 + 0.18 * ck), 124 * grow, 9, Math.min(1, grow * 1.45));
         });
         waterDrops(x + dir * 20, y, 26, 210, 0.54);
-        // Shaded sunken grey pixel crater + cracks centered directly underneath the defender!
+        // The pit stays where the claw landed, under the defender's feet at the blow; the knockback carries them out of it
+        // (it used to trail them for 0.28 s and stop half way). Drawn on the floor layer, below bodies, 2026-12-13.
+        const pitX = follow?.()?.x ?? x; // a knocked-out foe has no body to follow: the blow's own point
         live(5.0, (h, t, dt, g) => {
-          const at = follow?.();
-          if (at && h.age < 0.28) tx = at.x;
           if (h.age < 0.2) return;
-          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15, floor = g.under ?? g.top;
           // Recessed shadowed crater basin + crisp pixel cracks.
-          g.top.ellipse(tx, groundY + 5, 52, 20).fill({ color: 0x3c3e44, alpha: 0.74 * fade });
-          g.top.ellipse(tx, groundY + 6, 38, 14).fill({ color: 0x22242a, alpha: 0.8 * fade });
-          px.crater(g.top, tx, groundY + 5, 58, 0x1a1c22, 0x7a7e86, 0.94 * fade, 2.3);
+          floor.ellipse(pitX, groundY + 5, 52, 20).fill({ color: 0x3c3e44, alpha: 0.74 * fade });
+          floor.ellipse(pitX, groundY + 6, 38, 14).fill({ color: 0x22242a, alpha: 0.8 * fade });
+          px.crater(floor, pitX, groundY + 5, 58, 0x1a1c22, 0x7a7e86, 0.94 * fade, 2.3);
         });
-        pebbles(x + dir * 24, groundY + 5, 14, 136, [88, 90, 96], 5.0, 6);
+        pebbles(pitX, groundY + 5, 14, 136, [88, 90, 96], 5.0, 6);
       }
     },
 
@@ -11989,23 +11990,25 @@ export function createPbMoveScripts(api) {
           }
         });
         waterDrops(x + dir * 22, y, 26, 205, 0.54);
-        // Two-stage terrain aftermath directly UNDERNEATH the defender: organic multi-tone pixel puddle (0.36..1.85s) fading into shaded spiderweb ground cracks (1.35..4.8s)!
+        // Two-stage terrain aftermath where the blow landed: organic multi-tone pixel puddle (0.36..1.85s) fading into shaded
+        // spiderweb ground cracks (1.35..4.8s). Pinned to the defender's feet at the blow (it used to trail the knockback for
+        // 0.28 s and stop half way) and drawn on the floor layer, below bodies, 2026-12-13.
+        const pitX = follow?.()?.x ?? x; // a knocked-out foe has no body to follow: the blow's own point
         live(4.8, (h, t, dt, g) => {
-          const at = follow?.();
-          if (at && h.age < 0.28) tx = at.x;
+          const floor = g.under ?? g.top;
           if (h.age >= 1.25) {
             const cf = Math.min(1, (h.age - 1.25) / 0.35) * (t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15);
-            g.top.ellipse(tx, fy + 2, 48, 18).fill({ color: 0x32363e, alpha: 0.62 * cf });
-            px.crater(g.top, tx, fy + 2, 56, 0x1c1e24, 0x767a82, 0.92 * cf, 4.1);
+            floor.ellipse(pitX, fy + 2, 48, 18).fill({ color: 0x32363e, alpha: 0.62 * cf });
+            px.crater(floor, pitX, fy + 2, 56, 0x1c1e24, 0x767a82, 0.92 * cf, 4.1);
           }
           if (h.age >= 0.34 && h.age < 1.95) {
             const pk = (h.age - 0.34) / 1.61;
             const pa = pk < 0.14 ? pk / 0.14 : pk < 0.68 ? 1 : 1 - (pk - 0.68) / 0.32;
             const sc = 1 - pk * 0.14;
-            waterPuddle(g, tx, fy + 2, 62 * sc, 23 * sc, pa, 5.4);
+            waterPuddle({ top: floor }, pitX, fy + 2, 62 * sc, 23 * sc, pa, 5.4);
           }
         });
-        pebbles(x + dir * 24, fy + 2, 7, 98, [92, 96, 102], 4.8, 4.5);
+        pebbles(pitX, fy + 2, 7, 98, [92, 96, 102], 4.8, 4.5);
       }
     },
 
