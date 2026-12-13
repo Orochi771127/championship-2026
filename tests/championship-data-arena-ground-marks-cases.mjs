@@ -221,3 +221,94 @@ test('bulk up holds the release through the final flex without waiting for a vic
   run(0.1);
   assert.equal(draws.length, 0);
 });
+
+test('granite impacts use the torso while the ground stays under the hit in either direction', () => {
+  for (const angle of [0, Math.PI]) {
+    for (const key of ['accelerock', 'ancientPower', 'headSmash', 'powerGem', 'rockTomb', 'rockWrecker', 'rollout']) {
+      const draws = [], { scripts, decals, run } = harness(draws, true);
+      scripts[key].hit({ x: 440, y: 290, groundY: 354, angle, hitIndex: 3, final: true });
+      run(0.1);
+      const clip = key === 'powerGem' ? 'prism-flash' : 'shale-spray';
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === clip && x === 440 && y === 290), key);
+      run(0.8);
+      for (const d of decals) {
+        assert.equal(d.x, 440);
+        assert.ok(d.y >= 354 && d.y <= 362);
+      }
+      if (key === 'rockTomb' || key === 'headSmash') {
+        const part = key === 'rockTomb' ? 'strata-pillar' : 'salt-dust';
+        const ground = draws.filter(([, k]) => k === part);
+        assert.ok(ground.length && ground.every(([l]) => l === 'under'), key);
+      }
+      if (key === 'rollout') {
+        assert.ok(draws.some(([l, k, x, y]) => l === 'under' && k === 'ring' && x === 440 && y === 358));
+      }
+    }
+  }
+});
+
+test('granite floor marks stay on the lower layer with or without loaded art', () => {
+  for (const atlas of [false, true]) {
+    const draws = [], { scripts, run } = harness(draws, atlas);
+    const follow = () => ({ x: 350, y: 300, footY: 348 });
+    scripts.ancientPower.cast({ follow, windup: 0.72 });
+    scripts.rockTomb.hit({ x: 400, y: 310, groundY: 350 });
+    scripts.rockWrecker.projectile({ follow });
+    scripts.stealthRock.release({ follow });
+    run(1.5);
+    const floor = draws.filter(([, k, , y]) => k === 'ellipse' && y >= 347);
+    assert.ok(floor.length);
+    assert.ok(floor.every(([l]) => l === 'under'));
+    if (!atlas) {
+      const pillars = draws.filter(([, k, pts]) => k === 'poly' && pts.length === 6 && pts[1] === 360);
+      assert.ok(pillars.length && pillars.every(([l]) => l === 'under'));
+    }
+  }
+});
+
+test('sand recovery stays near the caster without a rectangular veil and ends with the pose', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts.sandstorm.release({ follow: () => ({ x: 450, y: 295, footY: 354 }), angle });
+    const hold = pbMoveBody('pb-240').pose.holdKey;
+    run(hold - 0.1);
+    const sand = draws.filter(([, k]) => k === 'sand-column');
+    assert.ok(sand.length && sand.every(([l, , x]) => l === 'under' && Math.abs(x - 450) <= 44));
+    assert.ok(!draws.some(([, k]) => k === 'rect'));
+    draws.length = 0;
+    run(0.05);
+    assert.ok(draws.some(([, k]) => k === 'sand-column'));
+    run(0.1);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0);
+  }
+});
+
+test('floating stones finish their flight before the release pose ends and leave no sprites after expiry', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.stealthRock.release({ follow: () => ({ x: 440, y: 290, footY: 350 }), angle: Math.PI });
+  run(pbMoveBody('pb-275').pose.holdKey);
+  draws.length = 0;
+  run(1 / 60);
+  assert.equal(draws.filter(([l, k]) => l === 'top' && k === 'trap-flint').length, 9);
+  assert.equal(draws.filter(([l, k]) => l === 'under' && k === 'ellipse').length, 9);
+  run(4.5);
+  draws.length = 0;
+  run(0.2);
+  assert.equal(draws.length, 0);
+});
+
+test('rock wrecker bridges the release frame once, then yields to the projectile', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts.rockWrecker.release({ follow: () => ({ x: 400, y: 315, footY: 360 }), angle });
+    run(1 / 60, undefined, 1 / 60);
+    const rocks = draws.filter(([, k]) => k === 'basalt-core');
+    assert.equal(rocks.length, 1);
+    assert.equal(rocks[0][2], 400 + Math.cos(angle) * 48);
+    draws.length = 0;
+    run(0.25);
+    assert.ok(!draws.some(([, k]) => k === 'basalt-core'));
+  }
+});

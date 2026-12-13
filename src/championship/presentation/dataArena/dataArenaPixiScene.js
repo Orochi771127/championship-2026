@@ -1701,7 +1701,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const launchLift = muzzle ? Math.max(0,projectile.y-12-muzzle.waistY) : 26;
       const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
       const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
-      const torsoShot = palmShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const stoneShot = projectile.moveId === 'pb-009' || projectile.moveId === 'pb-210' || projectile.moveId === 'pb-235';
+      const torsoShot = palmShot || stoneShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
       const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
@@ -1709,12 +1710,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
-        const contact = (palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
+        const contact = (stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
         if (contact && contact.flight < 0.1) {
           const blend = 1 - contact.flight / 0.1;
+          if (stoneShot) point.approach = blend;
           point.x += (contact.x - point.x) * blend;
           point.y += (contact.y - point.y) * blend;
         }
+        if (stoneShot) point.footY = projectile.y;
         return point;
       };
       entry.kitDrawn = elementFx.projectile({
