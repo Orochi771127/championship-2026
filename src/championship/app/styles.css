@@ -1224,8 +1224,6 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   background: linear-gradient(180deg, #2a1f4a, #171226); color: #fff; }
 .cm-talents[hidden] { display: none; }
 .cm-talents__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 10px; }
-.cm-talents__od { padding: 2px 8px; border: 2px solid #0e101a; border-radius: 999px; background: linear-gradient(90deg, #ffe98a, #ff9de2, #8be9ff); color: #0e101a;
-  font-size: var(--fs-label, 12px); font-weight: 900; font-variant-numeric: tabular-nums; }
 .cm-talents__bar { position: relative; display: block; height: 16px; box-sizing: border-box; border: 2px solid #0e101a; border-radius: 999px; overflow: hidden;
   background: linear-gradient(90deg, #56e3c2 calc(var(--fill, 0) * 100%), rgba(14, 16, 26, 0.65) 0); }
 .cm-talents__points { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 4px; border: 2px solid #0e101a; border-radius: 999px; background: rgba(14, 16, 26, 0.7);

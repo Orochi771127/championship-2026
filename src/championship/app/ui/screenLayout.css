@@ -4184,6 +4184,29 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-partner-root .cm-partner-stat[data-group="growth"],
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="arena-move"] { grid-column: 1 / -1; }
 .cm-partner-root .cm-partner-stat[data-group="growth"] { order: 2; }
+
+/* PARTNER_SHEET_RESTRAINT_20261213: the memory-card weight, the record, an empty skill slot and the resistance bar
+   sit at the end of the roster sheet behind one key (foldPartnerDetail). Closed, they are not drawn. */
+:root body .cm-partner-root .cm-partner-detail:not([data-more="open"]) > [data-fold="more"] { display: none; }
+:root[data-theme] body .cm-partner-root .cm-partner-detail[data-more] > [data-fold="more"] { order: 7; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-detail[data-more] > .cm-partner-stat:is([data-row="HP"], [data-row="TP"]) { grid-column: span 6; }
+.cm-partner-root .cm-partner-more {
+  grid-column: 1 / -1; order: 6; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 6px 14px; border: 1px solid var(--c-line-2); border-radius: var(--r-control);
+  background: var(--c-surface-2); color: var(--c-text-1); font: inherit; font-size: var(--fs-label); font-weight: 800; cursor: pointer;
+}
+.cm-partner-root .cm-partner-more::after {
+  content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  transform: rotate(45deg); transition: transform 160ms var(--ease-out, ease-out);
+}
+.cm-partner-root .cm-partner-more[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-more {
+  border: 2px solid var(--ax-ink); border-radius: 12px; background: #fff; color: var(--ax-ink);
+  font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; box-shadow: 0 3px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-more:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ax-ink); }
+:root[data-motion="reduced"] .cm-partner-root .cm-partner-more::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-partner-root .cm-partner-more::after { transition: none; } }
 .cm-partner-root .cm-partner-stat--raise .cm-raise { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr); gap: 12px; }
 .cm-raise__overview, .cm-raise__overview .cm-raise__read { display: grid; justify-items: center; align-content: center; gap: 4px; }
 .cm-raise__overview .cm-raise__hex { width: min(100%, 112px); height: auto; }
