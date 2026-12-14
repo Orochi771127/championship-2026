@@ -61,6 +61,21 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const PARTICLE_CAP = Object.freeze({ high: 380, low: 120 });
 const ROLE_HEIGHT = Object.freeze({ PLAYER: 78, MATE: 112, BOSS: 196, RIVAL: 96, CHAMPION: 132 });
 const BEAM_ELEVATION = 22;
+
+// The sweep touches the edge of the collision circle before it crosses the torso.
+// Use simulation time so hit-stop holds the rotor still, then ease back onto the sweep.
+export function stormBeamTip(beam, release) {
+  let impact = null;
+  return (tip) => {
+    if (beam.clash) return tip;
+    if (!impact && release?.stormContact) impact = { ...release.stormContact, time: beam.t };
+    if (!impact) return tip;
+    const u = Math.max(0, (beam.t - impact.time - 0.21) / 0.13);
+    if (u >= 1) return tip;
+    const blend = u * u * (3 - 2 * u);
+    return { x: impact.x + (tip.x - impact.x) * blend, y: impact.y + (tip.y - impact.y) * blend };
+  };
+}
 // Optical size by species, measured on alpha-trimmed facing-right frames.
 // Applied once at view creation. The simulation and camera never read this table.
 const RELAY_FIELD_BODY_SCALE = 0.90;
@@ -2661,6 +2676,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const sparkTarget = followsAirborneHit ? state.rivals?.find(r => r.id === event.contact?.targetId) ?? rival : rival;
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
               const struck = struckAt(sparkTarget, event.x, event.y);
+              if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
               if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(sparkTarget, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
@@ -2669,6 +2685,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
               const struck = struckAt(state.player, event.x, event.y);
+              if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
               if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
@@ -2875,7 +2892,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const beam = (state.beams ?? []).find((b) => b.id === event.beamId);
           if (beam && typeof elementFx?.beamStream === "function") {
             const alive = () => !beam.dead && (state.beams ?? []).includes(beam);
-            const tip = () => (alive() && beam.o ? { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION } : null);
+            const storm = beam.moveId === 'pb-140' ? stormBeamTip(beam, releasedActions.get(beam.actionId)) : null;
+            const tip = () => {
+              if (!alive() || !beam.o) return null;
+              const end = { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION };
+              return storm ? storm(end) : end;
+            };
             beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
               followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
               followEnd: tip }) !== false;

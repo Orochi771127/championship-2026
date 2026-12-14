@@ -175,6 +175,7 @@
     "tests/championship-data-arena-stick-style-cases.mjs",
     "tests/championship-data-arena-survival-cases.mjs",
     "tests/championship-data-arena-unified-combat-cases.mjs",
+    "tests/championship-data-arena-wind-contact-cases.mjs",
     "tests/championship-database-211-preview-cases.mjs",
     "tests/championship-database-body-stats-cases.mjs",
     "tests/championship-database-conditions-cases.mjs",
