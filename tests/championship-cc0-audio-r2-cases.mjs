@@ -451,7 +451,8 @@ test("Arena chains shorten early hits and preserve the confirmed final sample", 
     ["pb-049", "MOON", 0.105, 0.34],
     ["pb-209", "MOON", 0.090, 0.39],
     ["pb-010", "WATER", 0.085, 0.31],
-    ["pb-312", "WATER", 0.115, 0.37]
+    ["pb-312", "WATER", 0.115, 0.37],
+    ["pb-223", "WOOD", 0.068, 0.26]
   ]) {
     for (const final of [false, true]) {
       const mock = makeMockAudioContext(), sample = { numberOfChannels: 1, duration: 0.62 };
