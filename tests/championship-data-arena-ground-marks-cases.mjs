@@ -450,3 +450,17 @@ test('Solar Beam keeps the original charge, ray, and hit when the grove pack is 
   run(0.13);
   for (const layer of ['top', 'under']) assert.ok(draws.some(d => d[0] === layer && d[1] === 'poly'));
 });
+
+test('gem glints hold the actual contact past the volley and then clear', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.powerGem.hit({ x: 407, y: 276 });
+  run(0.23);
+  draws.length = 0;
+  run(0.04);
+  assert.ok(draws.some(([layer, clip, x, y]) =>
+    layer === 'top' && clip === 'prism-flash' && x === 407 && y === 276));
+  run(0.1);
+  draws.length = 0;
+  run(0.1);
+  assert.equal(draws.length, 0);
+});
