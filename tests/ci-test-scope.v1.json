@@ -277,6 +277,7 @@
     "tests/championship-hunt-held-pickup-cases.mjs",
     "tests/championship-hunt-placed-animation-cases.mjs",
     "tests/championship-hunt-tool-outcome-cases.mjs",
+    "tests/championship-ranch-food-grounded-cases.mjs",
     "tests/championship-hunt-rope-lasso-cases.mjs",
     "tests/championship-hunt-rope-tactics-cases.mjs",
     "tests/championship-hunt-rope-vfx-cases.mjs",

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "art:items:ranch-food:r1",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "rasterScale": 4,
+  "note": "The celebration platter and the birthday cake as they lie on the ranch floor, RANCH_FOOD_GROUNDED_20261215: poses 0..3 = whole to last bite, role \"<food>-rot\" = spoiled (two poses that differ only by the flies). Same fields as assets/production/public-runtime/raising-care.v1.json: native size and floor point in native px, rasterScale raster px each.",
+  "provenance": "Generated 2026-12-15 by Codex (codex.exe exec, gpt-6.3-astra, reasoning high) from BRIEF.md in this folder, at the Owner's direction: the flat vector platter and cake (assets/production/raising-care-r1) were rejected as a different art style, and the Owner asked for them to be made again by this model so they match the meat, tablet and dropping the Owner had already redrawn. The only pictures given to the model were this project's own: those Owner-drawn care pictures (assets/production/original-ui-intake-20261007/items/care19) as the style to match, the rejected vectors as subject references, and crops of this game's own ranch floor. No ROM frame, research-library file, third-party character or other game's art was an input. Masters are the 128 x 128 RGBA PNGs Codex delivered, kept outside the repository; each runtime file is its master, lossless.",
+  "scope": "Presentation of the two celebration foods on the ranch floor only; no gameplay or commercial-rights claim",
+  "cells": [
+    {
+      "role": "feast",
+      "pose": 0,
+      "src": "assets/production/items/ranch-food-r1/feast-0.webp",
+      "sha256": "f62cf6a0743036e8b7e4baddf19b47e2643a9922001a3be65751345470b7a013",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "5063eb4784d606384fe1e437dc8e3485b78df1cbcf29638338544b97e9cef030"
+    },
+    {
+      "role": "feast",
+      "pose": 1,
+      "src": "assets/production/items/ranch-food-r1/feast-1.webp",
+      "sha256": "d24ee38d2f8201321c3e85c61f0993692bb2bb7a3ebbf2d23fb56d7e2a16ee96",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "48522effd8f468c979d6cee38ac92fc6461097f0c1d9a85bdde8872465ef7c9a"
+    },
+    {
+      "role": "feast",
+      "pose": 2,
+      "src": "assets/production/items/ranch-food-r1/feast-2.webp",
+      "sha256": "4c2607354450ae269da5f9d6414cd943f27b40ad11f0b58a4e00c58af01ab286",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "18bb1273d758cd8a9481b34f490f2bd6c34bc4d3a001c03d6bf42daed6a840df"
+    },
+    {
+      "role": "feast",
+      "pose": 3,
+      "src": "assets/production/items/ranch-food-r1/feast-3.webp",
+      "sha256": "4d83a71f836a72fafd625ef287b3467250e42a9b8ded891b9c69f2618fa98967",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "835715a29b054b11f7c64be74aebcd248427ecbc680a07e7297e2833d31fc38d"
+    },
+    {
+      "role": "feast-rot",
+      "pose": 0,
+      "src": "assets/production/items/ranch-food-r1/feast-rot-0.webp",
+      "sha256": "5c1067f6b24f90d1192fe2aebf65d85f5e81b17f78f84787640e05ff530d3ac5",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "48fa94ab5989d36ee2d4cd9c4c71f9850460746b8f78ed4d1ea124dfb841b0cf"
+    },
+    {
+      "role": "feast-rot",
+      "pose": 1,
+      "src": "assets/production/items/ranch-food-r1/feast-rot-1.webp",
+      "sha256": "a98e1d51737ffcdede5411fb0480c5e72e99d42879ca67df7d1dcac5c2eca713",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "92da6bf8e3c8619b00f1d67713ff5395f60b5aa29e717e32c89f65fedf300b49"
+    },
+    {
+      "role": "cake",
+      "pose": 0,
+      "src": "assets/production/items/ranch-food-r1/cake-0.webp",
+      "sha256": "ece17a260522883caa48baa0abe4f243a22449dc9a1eab3e28831fa7aecded1a",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "b1d6969c633d40cc9a3c618362b2fb6cb90ebdf8de3ca3701596a56e599e3aa9"
+    },
+    {
+      "role": "cake",
+      "pose": 1,
+      "src": "assets/production/items/ranch-food-r1/cake-1.webp",
+      "sha256": "5e0ec75656b3b92ecdb6e197419f3cecd90f7833099c0d8dfb05b8a99cad8890",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "6a929e3d92f49fb6e6c49829d3460fe2f569f1707d6394ef83a6aa1666ae9115"
+    },
+    {
+      "role": "cake",
+      "pose": 2,
+      "src": "assets/production/items/ranch-food-r1/cake-2.webp",
+      "sha256": "42c065981a229a0fd9fffc8270dfad2c97c9c4da1545b53e1a44d066055c7149",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "c83ab355fcde667c1db167375b0f13fbe86539e78a254d7b7e5ad7ee50ee9db3"
+    },
+    {
+      "role": "cake",
+      "pose": 3,
+      "src": "assets/production/items/ranch-food-r1/cake-3.webp",
+      "sha256": "61c098ada6bee272a2b3bad95cd5fa6a8d1ced5699903ed8ec5f53ebe3d6589f",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "90cd1ca66402ebfc23ba85ce3fdb7955adbb59fadfb9e12ae45cb32b71b1d493"
+    },
+    {
+      "role": "cake-rot",
+      "pose": 0,
+      "src": "assets/production/items/ranch-food-r1/cake-rot-0.webp",
+      "sha256": "2fd17fd5addbe8c1e291886cb7793d8199b8857b9d5ae529c7e3039a05745b78",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "a7d43769651e9ba9fc1b92771e2e5e2d93d24bcdf26eb6f10784714c28e80135"
+    },
+    {
+      "role": "cake-rot",
+      "pose": 1,
+      "src": "assets/production/items/ranch-food-r1/cake-rot-1.webp",
+      "sha256": "240f77e9d7c78db1d49f951fe8bd732c8e4adcf1ac2a9655779bd44035b539ee",
+      "nativeWidth": 32,
+      "nativeHeight": 32,
+      "nativeAnchorX": 16,
+      "nativeAnchorY": 27,
+      "masterSha256": "006cdbb226b7b8def7b31d2b5b907c9e42b6842f4957b0309d09526067a2cb42"
+    }
+  ]
+}
