@@ -2366,7 +2366,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (hitIndex != null && final === false && !(frameCue === 'first' && hitIndex === 0)) { camera.addTrauma(ownShake === null ? 0.1 : ownShake * 0.5); return; }
     const heavy = (amount >= 28 || Boolean(pbFeel?.impact)) && !guarded;
     const medium = amount >= 16 && !guarded;
-    const light = amount >= 6 && !guarded;
+    // A light final kick can fall below the damage threshold. Keep the quick
+    // contacts moving and give only the confirmed last hit a short stop.
+    const lightFinish = final === true && moveId === 'pb-305';
+    const light = (amount >= 6 || lightFinish) && !guarded;
     if (critical || finisher) {
       hitStop = Math.max(hitStop, Math.max(0.3, pbStop));
       camera.addTrauma(ownShake ?? Math.max(0.5, pbShake));
