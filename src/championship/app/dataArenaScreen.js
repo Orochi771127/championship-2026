@@ -23,6 +23,7 @@ import { createDataArenaRecordStore, DATA_ARENA_TOUCH_LAYOUTS, pbRankForPoints }
 import { createChampionshipDataArenaPort } from "./ChampionshipPersistentSavePort.js";
 import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena/dataArenaRoster.js";
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
+import { preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
 import { createDataArenaAudio } from "../presentation/dataArena/dataArenaAudio.js";
@@ -2124,6 +2125,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
 
+  const MOVE_ART_WAIT_MS = 12000;
   async function startMatchBody(owner) {
     root.dataset.state = "LOADING";
     const panel = el("div", "da-panel da-panel--loading");
@@ -2195,6 +2197,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
       }
     }
+    // The match's move art loads alongside the field (Owner 2026-12-14 「招式動畫有時候都不顯示」): every move the three
+    // partners, their burst forms and the rivals can cast has its pack before the first cast, not seconds after it.
+    const moveArt = gameMode === "RELAY" && typeof preloadPbMoveParts === "function" ? preloadPbMoveParts(sim.relayMoveIds?.() ?? []) : null;
     // Harbor art is loaded on entry only; a failed pack keeps the playable
     // geometry and existing presentation available. No character texture changes.
     const scopedMatchPIXI = typeof createPixiAssetScope === "function" ? createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }) : stage.PIXI;
@@ -2210,6 +2215,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         PIXI: createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }), href, fetchImpl: owner.fetch
       }), "DATA_ARENA_ORIGINAL_VFX_FALLBACK");
       owner.signal.throwIfAborted(); effectArt = next; owner.transfer(next);
+    }
+    if (moveArt) {
+      // A dead link must not hold the fight: after MOVE_ART_WAIT_MS it starts, and a late pack joins mid-match as before.
+      let capTimer = null;
+      try { await owner.wait(Promise.race([moveArt, new Promise((resolve) => { capTimer = setTimeout(resolve, MOVE_ART_WAIT_MS); })])); }
+      finally { clearTimeout(capTimer); }
     }
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);

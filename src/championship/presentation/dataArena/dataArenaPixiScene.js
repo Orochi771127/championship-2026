@@ -236,6 +236,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // again; a move whose atlas is still decoding draws its procedural art instead (audit 2026-12-10:
   // pb-005, pb-110 and pb-227 cast before their atlases were ready).
   const preparedKits = new WeakMap(), preparedForms = new WeakMap();
+  // The whole match's moves first -- bench partners and their burst forms carry no kit until they come in, so the
+  // per-body pass below never saw them (Owner 2026-12-14). The screen has loaded these packs already; this adopts them.
+  if (elementFx?.prepareMoveParts) for (const id of sim.relayMoveIds?.() ?? []) elementFx.prepareMoveParts(id);
   function prepareFieldedKits() {
     if (!elementFx?.prepareMoveParts) return;
     for (const body of [state.player, ...(state.relay?.rivals ?? state.rivals ?? []), ...(state.relay?.team ?? [])]) {
