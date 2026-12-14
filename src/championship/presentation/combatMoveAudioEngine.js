@@ -103,7 +103,7 @@ function bakeNoiseBanks(context) {
   return { white: whiteBuf, pink: pinkBuf, brown: brownBuf, crackle: crackleBuf };
 }
 
-export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, now = () => Date.now() } = {}) {
+export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, beamReleaseGain = null, now = () => Date.now() } = {}) {
   const resolveOutput = () => {
     if (typeof getOutput === "function") return getOutput() ?? null;
     return bus?.output?.("sfx") ?? null;
@@ -614,7 +614,8 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
           break;
         }
         case "STREAM_BEAM": {
-          const beamEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.56 * s, rate: rate * 1.08, pan });
+          const chargeGain = beamReleaseGain?.(moveId) ?? 1;
+          const beamEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.56 * s * chargeGain, rate: rate * 1.08, pan });
           const m = beamEnd !== null ? 0.4 : 1;
           end = Math.max(
             beamEnd ?? t,

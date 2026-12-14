@@ -165,6 +165,7 @@
     "tests/championship-data-arena-interaction-cases.mjs",
     "tests/championship-data-arena-field-controls-cases.mjs",
     "tests/championship-data-arena-loading-cases.mjs",
+    "tests/championship-data-arena-metal-contact-cases.mjs",
     "tests/championship-data-arena-relay-arena-cases.mjs",
     "tests/championship-data-arena-relay-cases.mjs",
     "tests/championship-data-arena-relay-clash-cases.mjs",
