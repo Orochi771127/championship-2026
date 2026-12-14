@@ -156824,7 +156824,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "9227d3bc429a150c154ec056b934d42b44d260d459fe1e1643c8fc5acb94183d"
+      "sha256": "c2e49dc0ab91b92dbdf54b532cab41071832dd1b8c83904a8e05c8704aef6722"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -156868,11 +156868,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "33c937c3028dcc4497e1a38c81a3ac177b0d9442e66ae938b465dcfbaf7e90cb"
+      "sha256": "38d8b86fa4dac28c271c8358311b24dd364c5fb6ddbf78951f9d5e3bdad45e0e"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "2d681d2c208c47d4b3d9b3aaecff8e207d95f156a181b77105cc14ed0caa6a3e"
+      "sha256": "ae1f59eb151d644c5f790430693e386e8e6067431bc96e624d328e909aeb20c3"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -156956,7 +156956,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "e8fba21092a1ecf22ff12c3a6d7e3a887da00c2ecd6879771cb1fecdd86760a1"
+      "sha256": "4aef4c7583b2ac5a3fb6d8635ee33442ee9e725959ae1ae2aab121bc15a973a1"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -156972,7 +156972,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "4ad5311ee7f82a1eaae684daa9d089ab9b4f74c4177be9f062b4746866815e17"
+      "sha256": "3ce73148cdff6368948e94b08a0deaa59f5a97d6f2575b39469e77e74a6d91e2"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157244,7 +157244,7 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "a518bcbe9169d076f273bef19fb3b33f1263e2ad98b60d36ab638049ffb0e64e"
+      "sha256": "ffe927dc727589b9bbd8dac47c99c81f36b379a67ccc589e4da14ae61fd69fab"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
@@ -157692,7 +157692,7 @@
     },
     {
       "path": "src/championship/contracts/productCampaign.js",
-      "sha256": "d3198939a2b51abb559e530b4b959257b81fc11a01a0a76f7c363296ddb98dee"
+      "sha256": "c7ce327e150cf2b6cfb2ce53762b9c1f3e67243cdc1ef47541bec5497f1f3478"
     },
     {
       "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -158156,7 +158156,11 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
-      "sha256": "b5270b3a8623e728cf8f8a598f256dc910bf2bc68b2dd0ca22647ac6b8466b9a"
+      "sha256": "db900cdcf97b49eb844cc3741d684e8f2eb8eccc912bf05f8c47bac1e479dddc"
+    },
+    {
+      "path": "src/championship/modes/dataArena/dataArenaStageMechanic.js",
+      "sha256": "889afb8aab2dd293ca3e8f4141e732fb3a29beb04de0eda8148138b3de86fb5d"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayElements.js",
@@ -158184,7 +158188,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "2bc2b7e945f5c4aedf35ce3e562e7125f67122a1e1923d171bf939422645aa6b"
+      "sha256": "7bce8bc5cef40a12850670b8be3b8f6ecb858d67395c50bf0df7bb9ca6dbab1a"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -158440,7 +158444,11 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "f9e460e8ecb4cf1603a5c14b2cf3efbaaa04ce4c6c5ba57148927abfb85c854f"
+      "sha256": "611bdc1592643fe137062f1385ef4adf5029912fc8bc3555a3319cc80236457c"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
+      "sha256": "6dd03c58b4fe73712f68b4d67bf3a0b953976a71d9334ee75b48c8a2772b6d1a"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -159500,7 +159508,7 @@
     },
     {
       "path": "src/championship/text/journeyText.js",
-      "sha256": "5321b6ab6fea4ffc614db874eb464f5a055ebc358cda2ff89fc1a769f75c4514"
+      "sha256": "03b098f9859dc71f401b3375ce231ed27eb4088cdd6e0956f63f5d6657304b95"
     },
     {
       "path": "src/championship/text/juicyShowcaseText.js",
