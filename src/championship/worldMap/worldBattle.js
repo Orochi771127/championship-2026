@@ -394,14 +394,14 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     if (alive(target)) { cast.tx = target.x; cast.ty = target.y; cast.angle = Math.atan2(target.y - body.y, target.x - body.x); }
     const angle = cast.angle, base = { moveId: move.id, heavy: move.heavy, element };
     emit({ type: 'MOVE_RELEASE', sourceId: body.id, targetId: cast.targetId, kind: body.kind, moveId: move.id, moveType: move.type, shape: move.shape, slot: move.slot,
-      x: body.x, y: body.y, tx: cast.tx, ty: cast.ty, angle, radius: move.radius, length: move.length, heavy: move.heavy });
+      x: body.x, y: body.y, tx: cast.tx, ty: cast.ty, angle, radius: move.radius, length: move.length, heavy: move.heavy, beam: Boolean(move.beam) });
     const strike = (foe, share = 1, knockSpeed = 90) => { hurt(foe, damage * share, body, { ...base, knock: knockSpeed, fromX: body.x, fromY: body.y }); addStatus(foe, move.status, body); };
     if (move.shape === 'SHOT') {
       if (!alive(target)) return;
       const far = gap(body, target), travel = clamp(far / Math.max(60, move.speed), 0.06, 0.6);
       for (let i = 0; i < Math.max(1, move.count); i++) pendingHits.push({ at: state.time + travel + i * 0.08, sourceId: body.id, targetId: target.id, damage, element, moveId: move.id,
         heavy: move.heavy, status: move.status, angle, knock: 70, fromX: body.x, fromY: body.y });
-      emit({ type: 'SHOT', sourceId: body.id, targetId: target.id, moveId: move.id, x: body.x, y: body.y, tx: target.x, ty: target.y, travel, count: move.count });
+      emit({ type: 'SHOT', sourceId: body.id, targetId: target.id, moveId: move.id, x: body.x, y: body.y, tx: target.x, ty: target.y, travel, count: move.count, beam: Boolean(move.beam) });
     } else if (move.shape === 'CONE') {
       const mark = { shape: 'CONE', x: body.x, y: body.y, angle, spread: move.spread, radius: move.radius }, share = Math.max(1, Math.round(move.count * 0.67));
       for (const foe of foes) if (insideWorldMark(mark, foe)) strike(foe, share, 60);

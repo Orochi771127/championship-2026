@@ -162,9 +162,9 @@ test("all 326 moves play their own animation and draw their own art in the 3v3 s
         // The session asks for the art before the zone opens; here the layer's own request finds it already loaded.
         state.partner.kit = { moves: [{ id: move.id }] };
         play([{ ...base, type: "CAST", moveType: kit.type, slot: kit.slot, windup: kit.windup }], 20);
-        const release = { ...base, type: "MOVE_RELEASE", moveType: kit.type, shape: kit.shape, slot: kit.slot, radius: kit.radius, length: kit.length };
+        const release = { ...base, type: "MOVE_RELEASE", moveType: kit.type, shape: kit.shape, slot: kit.slot, radius: kit.radius, length: kit.length, beam: kit.beam };
         if (kit.shape === "SHOT") {
-          play([release, { type: "SHOT", sourceId: 2, targetId: 3, moveId: move.id, x: 100, y: 100, tx: 190, ty: 106, travel: 0.25, count: kit.count }], 16);
+          play([release, { type: "SHOT", sourceId: 2, targetId: 3, moveId: move.id, x: 100, y: 100, tx: 190, ty: 106, travel: 0.25, count: kit.count, beam: kit.beam }], 16);
           play([{ type: "MOVE_HIT", moveId: move.id, sourceId: 2, targetId: 3, x: 190, y: 106, angle, heavy: kit.heavy }, hurt], 1);
         } else if (kit.shape === "ZONE") {
           const mark = { id: 9, shape: "CIRCLE", x: 190, y: 106, radius: kit.radius, startedAt: state.time, hitsAt: state.time + kit.delay, friendly: true, resolved: false, moveId: move.id, weight: 2, sourceId: 2 };
@@ -205,4 +205,22 @@ test("the world map loads its roster's move art behind the gate and keeps late a
   assert.match(session, /MOVE_ART_WAIT_MS/, "a dead link cannot hold the gate");
   const fx = fs.readFileSync("src/championship/worldMap/worldBattleFx.js", "utf8");
   assert.match(fx, /for \(const id of worldKitMoveIds\(kit\)\) moves\.prepareMoveParts\?\.\(id\);/, "a unit that walks in later has its art asked for at once");
+});
+
+test("the world map draws as held beams the same moves the 3v3 does", async () => {
+  const { PB324_MOVES } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+  const { relayMove, relayHeldBeam } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  const { resolveMoveSpecV2 } = await import("../src/championship/modes/dataArena/dataArenaMoveCatalogV2.js");
+  const { worldMove } = await import("../src/championship/worldMap/worldBattleMoves.js");
+  const beams = [];
+  for (const move of PB324_MOVES) {
+    const relay = relayMove(move.id, Boolean(move.ultimate));
+    // The 3v3 asks with the effect look's archetype, the world map with the move's own: one answer.
+    assert.equal(relayHeldBeam(relay), relayHeldBeam(relay, resolveMoveSpecV2(move.id)?.v2Archetype), move.id);
+    assert.equal(worldMove(move.id, { ultimate: Boolean(move.ultimate) }).beam, relayHeldBeam(relay), move.id);
+    if (relayHeldBeam(relay)) beams.push(move.id);
+  }
+  assert.ok(beams.length >= 5, `held beams: ${beams}`);
+  const simulation = fs.readFileSync("src/championship/modes/dataArena/dataArenaSimulation.js", "utf8");
+  assert.match(simulation, /const isTrialBeam = \(moveId, move, v2\) => relayHeldBeam\(move, v2\?\.v2Archetype\);/);
 });

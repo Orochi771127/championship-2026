@@ -135,9 +135,9 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
       const caster = aimAt(event.sourceId, event.x, event.y), foe = aimAt(event.targetId, event.tx, event.ty);
       released.set(event.sourceId, { moveId: event.moveId, touch: event.shape === 'DASH' || event.shape === 'BLINK', angle: event.angle, hits: 0 });
       if (released.size > 64) released.delete(released.keys().next().value);
-      safely(() => moves.release({ ...pointAt(event.x, event.y), angle: event.angle, moveId: event.moveId, melee: event.shape === 'DASH' || event.shape === 'BLINK', follow: followBody(event.sourceId), foe }));
-      // A stream (a beam held from the mouth or the hand) is drawn between the two bodies, as the 3v3 draws it.
-      if ((event.shape === 'LINE' || event.shape === 'SHOT') && moves.look?.(event.moveId)?.v2Archetype === 'STREAM_BEAM') safely(() => moves.beamStream({ moveId: event.moveId, followStart: caster, followEnd: foe, durationSec: 0.5 }));
+      safely(() => moves.release({ ...pointAt(event.x, event.y), angle: event.angle, moveId: event.moveId, melee: event.shape === 'DASH' || event.shape === 'BLINK', follow: followBody(event.sourceId), foe, beamHeld: Boolean(event.beam) }));
+      // A held beam is drawn between the two bodies, as the 3v3 draws it; it has no shot of its own (see SHOT).
+      if (event.beam) safely(() => moves.beamStream({ moveId: event.moveId, followStart: caster, followEnd: foe, durationSec: 0.5 }));
       if (event.shape === 'NOVA' || event.shape === 'CONE' || event.shape === 'LINE') safely(() => moves.hit({ x: sx(event.tx), y: sy(event.tx, event.ty) - BODY_LIFT / FX_SCALE, groundY: sy(event.tx, event.ty), moveId: event.moveId, heavy: event.heavy, angle: event.angle, follow: foe, caster }));
       if (event.shape === 'NOVA') slam(event.moveId, sx(event.x), sy(event.x, event.y));
     } else if (type === 'HIT' && event.moveId && released.get(event.sourceId)?.touch && released.get(event.sourceId).moveId === event.moveId) {
@@ -150,6 +150,7 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
     } else if (type === 'TELEGRAPH') {
       if (event.moveId) zonePlaced(event);
     } else if (type === 'SHOT') {
+      if (event.beam) return;
       // The engine draws a shot wherever `follow` says it is: fly it from the caster to where the target is now.
       const from = { x: event.x, y: event.y }, startedAt = clock, travel = Math.max(0.05, event.travel);
       const follow = () => {
