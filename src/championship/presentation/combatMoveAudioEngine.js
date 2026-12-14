@@ -103,7 +103,7 @@ function bakeNoiseBanks(context) {
   return { white: whiteBuf, pink: pinkBuf, brown: brownBuf, crackle: crackleBuf };
 }
 
-export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, beamReleaseGain = null, fireEnvelope = null, now = () => Date.now() } = {}) {
+export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, beamReleaseGain = null, sampleEnvelope = null, now = () => Date.now() } = {}) {
   const resolveOutput = () => {
     if (typeof getOutput === "function") return getOutput() ?? null;
     return bus?.output?.("sfx") ?? null;
@@ -395,11 +395,11 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
 
   /** Canonical 10-Element Acoustic Signature Layer (金木水火土日月雷冰風). */
   function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null, final = false) {
-    const fire = canonEl === "FIRE" ? fireEnvelope?.(moveId, final) : null;
-    const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : fire?.gain ?? 1;
+    const envelope = sampleEnvelope?.(moveId, final);
+    const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : envelope?.gain ?? 1;
     const rawScale = Math.max(0.25, Math.min(1.5, scale)) * trim;
     const sampleEnd = canonEl !== "NEUTRAL"
-      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan, fadeBy: fire?.seconds })
+      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan, fadeBy: envelope?.seconds })
       : null;
     // When the real CC0 elemental foley layer is active, tame synthetic oscillators to a subtle accent.
     const s = sampleEnd !== null ? rawScale * 0.34 : rawScale;

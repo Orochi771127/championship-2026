@@ -32,27 +32,40 @@ const NOOP_AUDIO = Object.freeze({
   available: false
 });
 
-// Keep a gap between the six closely spaced meteors and between the four
-// rushes. The confirmed finisher gets a longer tail even on a fresh combo.
-const METEOR = Object.freeze({ gain: 0.88, seconds: 0.15 });
-const RUSH = Object.freeze({ gain: 0.75, seconds: 0.23 });
-const FINISH = Object.freeze({ gain: 1, seconds: 0.46 });
-function fireEnvelope(id, final) {
-  if (id === "pb-060") return final ? FINISH : METEOR;
-  if (id === "pb-193") return final ? FINISH : RUSH;
-  return null;
+// Only the listed Arena chains use shortened sample tails. The shared
+// engine still plays the complete samples for other modes and moves.
+function chain(element, gain, seconds, finishSeconds) {
+  return Object.freeze({
+    element,
+    strike: Object.freeze({ gain, seconds }),
+    finish: Object.freeze({ gain: 1, seconds: finishSeconds })
+  });
+}
+const CHAINS = Object.freeze({
+  "pb-060": chain("fire", 0.88, 0.15, 0.46),
+  "pb-193": chain("fire", 0.75, 0.23, 0.46),
+  "pb-049": chain("moon", 0.64, 0.105, 0.34),
+  "pb-209": chain("moon", 0.68, 0.090, 0.39)
+});
+function chainFor(id) {
+  return Object.hasOwn(CHAINS, id) ? CHAINS[id] : null;
+}
+function sampleEnvelope(id, final) {
+  const profile = chainFor(id);
+  return final ? profile?.finish : profile?.strike;
 }
 
 // Use the simulation's final flag, never the attacker's running combo count.
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;
   const id = contact?.moveId;
-  if (id !== "pb-060" && id !== "pb-193") {
+  const profile = chainFor(id);
+  if (!profile) {
     audio?.playImpact(options);
     return null;
   }
   const final = contact.final === true;
-  const played = audio?.playImpact({ ...options, moveId: id, element: "fire", final,
+  const played = audio?.playImpact({ ...options, moveId: id, element: profile.element, final,
     tier: final ? "heavy" : null });
   return played && !options.guarded && id === "pb-060" ? contact : null;
 }
@@ -68,7 +81,7 @@ export function createDataArenaAudio({ bus } = {}) {
   if (!output) return NOOP_AUDIO;
   return createCombatMoveAudioEngine({
     getOutput: () => output,
-    fireEnvelope,
+    sampleEnvelope,
     // The charge sample retriggers for every bolt, including the second gear.
     beamReleaseGain: id => id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
     // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.

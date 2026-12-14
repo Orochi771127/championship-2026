@@ -1689,11 +1689,11 @@ export function createDarkEffects(live) {
       },
       vortex({x,y,radius,durationSec}) {
         live(durationSec,(h,t,dt,g)=>{
-          const r=radius*(.63-.34*t);
+          const r=radius*(.76-.42*t);
           for(let i=0;i<5;i++){
             const a=i*tau/5+h.age*3.8,dy=Math.sin(a)*r*.48;
             part(g,'eclipse',(t*2+i*.17)%1,x+Math.cos(a)*r,y+dy-9-Math.sin(t*Math.PI)*9,
-              .73,0,dy<0?.76:1,dy<0?'under':'top');
+              .97,0,dy<0?.95:1,dy<0?'under':'top');
           }
         });return true;
       },
