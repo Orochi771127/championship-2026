@@ -445,3 +445,22 @@ test("Only the two Data Arena fire chains fade their samples early, on the audio
     } finally { engine.dispose(); }
   }
 });
+
+test("Arena chains shorten early hits and preserve the confirmed final sample", () => {
+  for (const [moveId, element, early, finish] of [
+    ["pb-049", "MOON", 0.105, 0.34],
+    ["pb-209", "MOON", 0.090, 0.39]
+  ]) {
+    for (const final of [false, true]) {
+      const mock = makeMockAudioContext(), sample = { numberOfChannels: 1, duration: 0.62 };
+      setGameSfxBuffer(mock.context, "arena", element, sample);
+      const engine = createDataArenaAudio({ bus: { output: () => mock.output } });
+      try {
+        playRelayImpact(engine, { contact: { moveId, final } }, { amount: 4, combo: final ? 1 : 9 });
+        const source = mock.events.bufferSources.find(s => s.buffer === sample);
+        assert.ok(source, moveId);
+        assert.ok(Math.abs(source.stoppedAt - source.startedAt - (final ? finish : early)) < 1e-6);
+      } finally { engine.dispose(); }
+    }
+  }
+});
