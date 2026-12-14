@@ -15396,7 +15396,7 @@ export function createPbMoveScripts(api) {
     psychoCut: {
       drawBlade(g, bx, by, ang, len, wid, alpha) {
         if (alpha <= 0.02) return;
-        if(ink(g,'back-cut',.30,bx,by,0xabcaff,len/62,ang+.95,alpha))return;
+        if(ink(g,'back-cut',.30,bx,by,0xc5ebff,len/50,ang+.95,alpha))return;
           const c = Math.cos(ang), s = Math.sin(ang);
         const nx = -s, ny = c;
         const pts = [
@@ -15472,16 +15472,16 @@ export function createPbMoveScripts(api) {
         const st = this._st;
         const count = st ? ++st.stuck : 1;
         const dir = st?.dir ?? 1;
-        live(final ? 0.44 : 0.34, (h, t, dt, g) => {
+        live(final ? 0.38 : 0.14, (h, t, dt, g) => {
           const fade = Math.max(0, 1 - t);
           // Crisp cyan-white spark burst + crossed embedded cyan blades stuck on target (ref 3710-4410ms)!
           if (t < 0.35) {
-            px.burst(g.top, x, y - 12, (final ? 54 : 32) * (0.8 + 0.3 * t), final ? 10 : 6, 0x4cb8ff, 0xffffff, 0.96 * (1 - t / 0.35), h.seed);
+            px.burst(g.top, x, y, (final ? 54 : 32) * (0.8 + 0.3 * t), final ? 10 : 6, 0x4cb8ff, 0xffffff, 0.96 * (1 - t / 0.35), h.seed);
           }
-          const blades = final ? 3 : Math.min(2, count);
-          const angles = [-0.65, 0.72, -1.45];
+          const blades = final ? 2 : 1;
+          const angles = final ? [-0.65, 0.72] : [count % 2 ? -0.65 : 0.72];
           for (let b = 0; b < blades; b++) {
-            this.drawBlade(g, x + (b - 1) * 8, y - 14 + (b === 2 ? -6 : 4), angles[b] * dir, final ? 52 : 36, final ? 10 : 7, 0.95 * fade);
+            this.drawBlade(g, x, y, angles[b] * dir, final ? 61 : 44, final ? 10 : 7, 0.95 * fade);
           }
         });
       }

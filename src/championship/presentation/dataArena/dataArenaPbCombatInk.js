@@ -2010,13 +2010,14 @@ export function createPsionicEffects(live) {
     };
   }
   function barrier(clip,count,radius,standing) {
+    const screen=clip==='screen';
     return self((g,p,t,angle,alpha)=>{
       const open=Math.min(1,t*4),turn=t*.56;
       for (let i=0;i<count;i++) {
         const a=i*tau/count+turn, near=Math.sin(a);
         const x=p.x+Math.cos(a)*radius*open, y=p.foot-17+near*10-open*(standing?13:3);
-        part(g,clip,(t+i/count)%1,x,y,(standing ? 0.64 : 0.45)*open,standing?Math.cos(a)*.08:a+.82,
-          alpha*(near<0 ? 0.62 : 0.96),near<0?'under':'top');
+        part(g,clip,(t+i/count)%1,x,y,(screen ? 0.89 : standing ? 0.64 : 0.45)*open,standing?Math.cos(a)*.08:a+.82,
+          alpha*(near<0 ? (screen ? 0.86 : 0.62) : 0.96),near<0?'under':'top',screen ? 0xc196ff : 0xffffff);
       }
     },.81);
   }
@@ -2038,10 +2039,10 @@ export function createPsionicEffects(live) {
     'pb-034':self((g,p,t,a,alpha)=>{
       const turn=t*tau*.67;
       for(const side of [-1,1]){
-        const rx=Math.cos(turn)*22*side,ry=Math.sin(turn)*8*side;
-        part(g,side<0?'seal':'spindle',t,p.x+rx,p.y+ry-7,side<0 ? 0.52 : 0.48,side>0?-1.2:0,alpha,ry<0?'under':'top');
+        const rx=Math.cos(turn)*33*side,ry=Math.sin(turn)*13*side;
+        part(g,side<0?'seal':'spindle',t,p.x+rx,p.y+ry-7,side<0 ? 0.76 : 0.69,side>0?-1.2:0,alpha,ry<0?'under':'top',0xd5b2ff);
       }
-      if(t>.32)ornament('prayer',p.x,p.y-27,g,t,alpha,.45);
+      if(t>.32)ornament('prayer',p.x,p.y-32,g,t,alpha,.62);
     },.85),
     'pb-039':self((g,p,t,a,alpha)=>{
       for(let i=0;i<3;i++){
@@ -2062,7 +2063,7 @@ export function createPsionicEffects(live) {
         part(g,'prayer',t,x+Math.cos(ang)*5,y-5,.21,0,alpha*.89);
       }
     },.81),
-    'pb-164':barrier('screen',4,37,true),
+    'pb-164':barrier('screen',4,46,true),
     'pb-226':self((g,p,t,a,alpha)=>{
       const c=Math.cos(a),s=Math.sin(a);
       const close=clamp((t-.46)/.45),offset=27*(1-close);
