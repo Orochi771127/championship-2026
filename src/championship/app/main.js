@@ -2388,7 +2388,10 @@ async function startZoneStage(zone, stage, overclock = false) {
   const askedFor = firstBattle()?.met === false;
   const goalWon = () => askedFor && firstBattle()?.met !== false;
   return enterDataArena(arenaButton, {
-    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0,
+    // STAGE_MECHANICS_20261215: the stage's one special rule rides along with its name and one-line rule.
+    campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, mechanic: begun.mechanic ?? null,
+      mechanicLabel: begun.mechanic ? Object.freeze({ name: journeyText(`mechanic.${begun.mechanic.id}.name`), rule: journeyText(`mechanic.${begun.mechanic.id}.rule`) }) : null,
+      rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0,
       exitLabel: () => goalWon() ? uiText('返回牧場') : null }),
     home: goalWon,
     onCampaignResult: (result) => {

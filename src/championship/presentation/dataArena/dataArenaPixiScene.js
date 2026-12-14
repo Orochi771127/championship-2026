@@ -29,6 +29,7 @@ import { createDataArenaRelayEffects } from './dataArenaRelayEffects.js';
 import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
 import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
+import { drawStagePatches, drawStageThorns, stageGroundKey } from './dataArenaStagePatchArt.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
@@ -106,6 +107,30 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
   const scale=reviewedArenaGeometryScale(sample?.geometry,roleHeight);
  sprite.scale.set(scale*(sample?.mirrorX?-1:1),scale*(1-sink*.5));
  return scale;
+}
+
+// The first camera kick can reveal a tiled border. Compile that shader and
+// measure the two Pixi label styles before play, using the scene renderer.
+// No fake contact events or changes to the game clock are needed.
+export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, numberLayer, recycle }) {
+  const sample = new PIXI.Container();
+  const target = PIXI.RenderTexture.create({ width: 1, height: 1 });
+  try {
+    if (edgeTexture) {
+      sample.addChild(new PIXI.TilingSprite({ texture: edgeTexture, width: 2, height: 2 }));
+    }
+    const digit = makeText(false, sample);
+    const word = makeText(true, sample);
+    digit.text = '0';
+    word.text = 'Hit';
+    renderer.render({ container: sample, target, clear: true });
+    numberLayer.addChild(digit, word);
+    recycle({ text: digit, word: false });
+    recycle({ text: word, word: true });
+  } finally {
+    sample.destroy({ children: true, texture: false, textureSource: false });
+    target.destroy(true);
+  }
 }
 
 export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, sound = null }) {
@@ -282,6 +307,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   prepareFieldedKits();
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
+  // STAGE_MECHANICS_20261215: the mud or vines a Journey stage lays as its rule, under every other ground mark.
+  // The still part is redrawn only when it changes (stageGroundKey); the few moving marks are redrawn each frame.
+  const stagePatchMarks = new PIXI.Graphics();
+  stagePatchMarks.label = 'stage rule ground';
+  zoneSigils.addChild(stagePatchMarks);
+  const stagePatchLife = new PIXI.Graphics();
+  stagePatchLife.label = 'stage rule ground motion';
+  zoneSigils.addChild(stagePatchLife);
+  let stageGroundDrawn = '';
   const toxicSpikeMarks = new PIXI.Graphics();
   toxicSpikeMarks.label = 'planted toxic spikes';
   zoneSigils.addChild(toxicSpikeMarks);
@@ -1906,13 +1940,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     entry.text.visible = false; (entry.word ? wordPool : numberPool).push(entry.text);
     if (entry.ghost) { entry.ghost.visible = false; wordPool.push(entry.ghost); }
   }
-  function makeText(word) {
+  function makeText(word, layer = numberLayer) {
     const text = new PIXI.Text({ text: "", style: { fontFamily: '"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif', fontSize: word ? 22 : 26, fontWeight: "900",
       fontStyle: word ? "italic" : "normal", fill: 0xffffff, stroke: { color: 0x05060d, width: 5, join: "round" },
       dropShadow: { color: 0x000000, alpha: 0.45, blur: 0, distance: 2, angle: Math.PI / 2 } } });
     text.anchor.set(0.5);
-    numberLayer.addChild(text);
+    layer.addChild(text);
     return text;
+  }
+  if (landscapeRelay && state.relayRules === 'pb') {
+    prepareArenaContact({
+      PIXI, renderer: stage.app.renderer, edgeTexture: outskirts[0]?.texture,
+      makeText, numberLayer, recycle
+    });
   }
   function damageNumber(x, y, amount, tint, key = null) {
     if (!(amount >= 1)) return;
@@ -3220,6 +3260,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "TEMP_PROP_EXPIRE":
           puff(event.x, event.y - 10, event.material === "ICE" ? 0xd8f6ff : 0xb7bec2, 4, 1.1);
           break;
+        // STAGE_MECHANICS_20261215: a Journey stage's ground rule pushes up through the field where it is laid or grows back.
+        case "STAGE_MECHANIC": {
+          if (event.phase !== "LAY" && event.phase !== "REGROW") break;
+          if (event.kind === "ENTRY_HAZARD") break; // the hedge itself is the mark (drawStageThorns)
+          const mud = event.patch === "MUD_PATCH";
+          ring(event.x, event.y, event.radius ?? 72, mud ? 0xb98a5a : 0x6fd36b, 0.42);
+          burst(event.x, event.y - 8, { count: mud ? 10 : 14, speed: mud ? 150 : 210, tint: mud ? 0x8a6239 : 0x58b84f, texture: textures.shard, gravity: 420, life: 0.5 });
+          puff(event.x, event.y, mud ? 0xa8845e : 0x9be08f, 3, 1.0);
+          break;
+        }
         case "SUDDEN_DEATH":
           ring(state.player.x, state.player.y, 180, 0xff3b5c, 0.55);
           camera.addTrauma(0.32);
@@ -4521,6 +4571,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
+    const stageKind = state.relay?.mechanic?.kind;
+    if (stageKind === 'PATCHES' || stageKind === 'ENTRY_HAZARD') {
+      const thorns = stageKind === 'ENTRY_HAZARD', clock = reducedMotion ? 0 : elapsed;
+      const cell = grid.map.cell, gate = (spawn) => spawn ? { x: (spawn[0] + 0.5) * cell, y: (spawn[1] + 0.5) * cell } : null;
+      const paint = (gfx, layer) => thorns
+        ? drawStageThorns(gfx, { player: gate(grid.map.playerSpawn), rival: gate(grid.map.rivalSpawn ?? grid.map.bossSpawn) }, state.hazards, { x: worldWidth / 2, y: worldHeight / 2 }, clock, layer)
+        : drawStagePatches(gfx, state.puddles, clock, layer);
+      const groundKey = thorns ? stageGroundKey(null, state.hazards) : stageGroundKey(state.puddles);
+      if (groundKey !== stageGroundDrawn) { stageGroundDrawn = groundKey; stagePatchMarks.clear(); paint(stagePatchMarks, 'ground'); }
+      stagePatchLife.clear();
+      paint(stagePatchLife, 'life');
+    }
     toxicSpikeMarks.clear();
     conditionMarks.clear();
     const g = marks;
@@ -4781,6 +4843,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Entry Hazard Crystal Spikes on each side's own end (which end is the player's changes per match).
       const drawHazardSide = (side, layers) => {
         if (!(layers > 0) || elapsed < (hazardVisualDelayUntil[side] ?? 0)) return;
+        // A stage's own thorn rows are drawn as a hedge at each side's way in (drawStageThorns); a move's spikes keep their art.
+        if (state.relay?.mechanic?.kind === "ENTRY_HAZARD" && !hazardArt[side]) return;
         const playerEast = (grid.map.playerSpawn?.[0] ?? 0) >= (grid.map.rivalSpawn?.[0] ?? grid.map.bossSpawn?.[0] ?? 0);
         const baseX = (side === "player") === playerEast ? worldWidth * 0.74 : worldWidth * 0.26;
         const baseY = worldHeight * 0.5;

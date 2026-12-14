@@ -192,6 +192,12 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
   const consumables=createNativeHuntConsumables(host,{equipped,consumeItem,request:nativeWildRequest});
   Object.assign(host,consumables);
   const targetAt=p=>queryNativeHuntActors(actors,p,[0,0,0,0]).at(-1)??null;
+  // HUNT_HELD_PICKUP_20261214: herd-mates gather round a partner held in a trap or on a rope and
+  // stand in front of it, so the frontmost body under a tap was one of them and the hand could not
+  // collect. The hand takes the collectable partner under the tap first; every other tool is unchanged.
+  const collectable=a=>a.aiState===11||a.aiState===16&&a.trapReady;
+  const collectableAt=p=>actors.slice(0,32).filter(a=>a&&a.actorActive&&!a.hidden&&!a.passage&&collectable(a)&&queryNativeHuntActors([a],p,[0,0,0,0]).length)
+    .sort((a,b)=>b.positionQ12[1]-a.positionQ12[1])[0]??null;
   function sample() {
     const before=stroke;
     stroke=sampleNativeRopeStroke(stroke,pointer.pixels,[0,0],()=>wildRandom(0x7fff)%2);
@@ -323,12 +329,12 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     pointerDown(x,y){
       if(pointer)return false;
       if(!Number.isFinite(x)||!Number.isFinite(y))return false;
-      const p=[Math.floor(x/2)*Q12,Math.floor(y/2)*Q12,0],a=targetAt(p);
+      const p=[Math.floor(x/2)*Q12,Math.floor(y/2)*Q12,0],a=activeTool==="HAND"?collectableAt(p)??targetAt(p):targetAt(p);
       selectedWildId=a?.wildId??null;
       notice=null;
       if(activeTool==="HAND"){
         if(actors.some(actor=>actor.cardState==='HAND_ANIMATION'))return true;
-        if(a?.aiState===11||a?.aiState===16&&a.trapReady){a.events.push({code:0x16});onChange();return true;}
+        if(a&&collectable(a)){a.events.push({code:0x16});onChange();return true;}
         onChange();return false;
       }
       if(activeTool==="ROPE"){
