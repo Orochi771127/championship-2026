@@ -137991,40 +137991,8 @@
       "sha256": "7cb4cede076b09f0d3f8318b5f7f8fbbf4e2417f9f660a19b04d544f57d81332"
     },
     {
-      "path": "assets/production/raising-care-r1/cake-0.svg",
-      "sha256": "14e2bdafa26d4550108433bdf2f52cfbc37154268b9f509b2ff3e3e6cb7cfd0e"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-1.svg",
-      "sha256": "d71db94d33f22f595fe65a44f75ff234408abe0c7d207ca85d716c8d58ebfbf7"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-2.svg",
-      "sha256": "b9709171685f3f02b0d50321a06054d644ca4895a6ad91998717d9652e09ff03"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-3.svg",
-      "sha256": "4d43057a650c22b5a953bdc73f383e14be210851e3c95732fe76ebe368d061ee"
-    },
-    {
       "path": "assets/production/raising-care-r1/clean.svg",
       "sha256": "1073571254aed30996bc10928e86392bf5f7036e504dccd1d4936a76136132cc"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-0.svg",
-      "sha256": "5ed076b3a915d2c7e2358fe2d19ebc6ca253713fb4426d7679135787bdc985b6"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-1.svg",
-      "sha256": "df130c25dbe111cb748ed3aa9f76ca7aa9205a1c246482eddf0cda1b6aabe573"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-2.svg",
-      "sha256": "357135dfb330f6017fdd73d25466c8b2082a657fbea35276f137f69647f6f1d5"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-3.svg",
-      "sha256": "c78b3336b1511c1ac06d3ae3be8d17e34954cdcc1a7991e8972e07f8ea221c14"
     },
     {
       "path": "assets/production/raising-care-r1/meat-0.svg",
@@ -158540,7 +158508,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "36bb0e59fd3d483209272aa8387bea7be2f9521b10d1943dcc2aac786257c16f"
+      "sha256": "35d3a4d52a50b6a52fa69916f07514ce3959a11b1259c1e1d26ce02457918336"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -158804,7 +158772,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "29d19c9530713125358ce25cbb1fa49ceaab9b5cf41652b0d732e38a1a6a30d7"
+      "sha256": "4c92a2f93e34949871986b6ae06f2c6696cdad8b09f3a4f16556c75e5db5b5c0"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -167856,6 +167824,82 @@
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-023.webp",
       "sha256": "08643001b0ada5817687251bef2b3862af7383918866830a520649f681db4253"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-0.webp",
+      "sha256": "f62cf6a0743036e8b7e4baddf19b47e2643a9922001a3be65751345470b7a013"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-1.webp",
+      "sha256": "d24ee38d2f8201321c3e85c61f0993692bb2bb7a3ebbf2d23fb56d7e2a16ee96"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-2.webp",
+      "sha256": "4c2607354450ae269da5f9d6414cd943f27b40ad11f0b58a4e00c58af01ab286"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-3.webp",
+      "sha256": "4d83a71f836a72fafd625ef287b3467250e42a9b8ded891b9c69f2618fa98967"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-rot-0.webp",
+      "sha256": "5c1067f6b24f90d1192fe2aebf65d85f5e81b17f78f84787640e05ff530d3ac5"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-rot-1.webp",
+      "sha256": "a98e1d51737ffcdede5411fb0480c5e72e99d42879ca67df7d1dcac5c2eca713"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-0.webp",
+      "sha256": "ece17a260522883caa48baa0abe4f243a22449dc9a1eab3e28831fa7aecded1a"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-1.webp",
+      "sha256": "5e0ec75656b3b92ecdb6e197419f3cecd90f7833099c0d8dfb05b8a99cad8890"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-2.webp",
+      "sha256": "42c065981a229a0fd9fffc8270dfad2c97c9c4da1545b53e1a44d066055c7149"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-3.webp",
+      "sha256": "61c098ada6bee272a2b3bad95cd5fa6a8d1ced5699903ed8ec5f53ebe3d6589f"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-rot-0.webp",
+      "sha256": "2fd17fd5addbe8c1e291886cb7793d8199b8857b9d5ae529c7e3039a05745b78"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-rot-1.webp",
+      "sha256": "240f77e9d7c78db1d49f951fe8bd732c8e4adcf1ac2a9655779bd44035b539ee"
+    },
+    {
+      "path": "src/data/championship/raising-care-ground.v1.json",
+      "sha256": "d8817b75c79620a1c3e975eb59ff0c97b56853b22e5b1e21ef9d00f0a96c38db",
+      "jsonFields": [
+        "schemaVersion",
+        "rows"
+      ]
+    },
+    {
+      "path": "src/championship/presentation/intRh2/raisingCareGround.js",
+      "sha256": "eee12d3be64e9777d861230784fc36862a1c138d1fe2da505373fb88bbcb89dc"
+    },
+    {
+      "path": "src/data/championship/ranch-food-cells.v1.json",
+      "sha256": "30238e21ed5ce7e0cec89eb29f0c2a2cd160ddc3232f6e31227e9c407b9312aa",
+      "jsonFields": [
+        "schemaVersion",
+        "cells",
+        "src",
+        "sha256",
+        "role",
+        "pose",
+        "nativeWidth",
+        "nativeHeight",
+        "nativeAnchorX",
+        "nativeAnchorY"
+      ]
     }
   ],
   "assets": [

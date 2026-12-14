@@ -974,6 +974,15 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     sprite.renderable=false;
   }
 
+  // Owner 2026-12-15: a prop must look placed in the map, not like a sticker on it. A care picture gets what
+  // a partner gets: the contact shadow on the floor and the sun's silhouette shadow, both in the depth buffer.
+  function syncCareGround(key,entry,bounds,pixelScale,castEnabled){
+    const item=sprites.get(key);
+    syncDecalHeight(entry,bounds,pixelScale);// the visible floor sheet can lie over the walk height
+    groundShadows.sync(key,entry,bounds,pixelScale,item?.seen===true,view);
+    castShadows.sync(key,{enabled:castEnabled,spriteItem:item,entry,map:item?.mesh?.material?.map,
+      uvArray:item?.lastUvs,rawUvs:item?.lastRawUvs,rightVec:right,sun});
+  }
   function groundUnder(world,definitionIndex){
     for(const {grids,offset,definitionIndex:own} of placedGroundGrids){if(own!==definitionIndex)continue;for(const {grid,beach} of grids){
       const sample=sampleCageGround(grid,world.x-offset.x,world.z-offset.z);
@@ -1096,8 +1105,11 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       syncGroundContact(id,entry,spriteItem,pixelScale,effectiveDeltaMS);
     }
     groundTouch.end(new Set(actors.keys()));
-    for(const [id,root] of food??[])syncSprite('food:'+id,root.children?.[1],root,bounds,pixelScale);
-    for(const [id,sprite] of waste??[])syncSprite('waste:'+id,sprite,sprite,bounds,pixelScale);
+    // Food and droppings lie on the same floor as the partners (syncCareGround).
+    for(const [id,root] of food??[]){const key='food:'+id;syncSprite(key,root.children?.[1],root,bounds,pixelScale);
+      syncCareGround(key,{shadow:root.children?.[0],root,groundShadowEllipses:root.groundShadowEllipses},bounds,pixelScale,castEnabled);}
+    for(const [id,sprite] of waste??[]){const key='waste:'+id;syncSprite(key,sprite,sprite,bounds,pixelScale);
+      syncCareGround(key,{shadow:sprite.careShadow,root:sprite,groundShadowEllipses:sprite.groundShadowEllipses},bounds,pixelScale,castEnabled);}
     autoCareProps.sync(autoCare,{time:prefersReducedMotion()?0:sceneClock,visible:!covered});
     for(const [key,item] of sprites){if(!item.seen){item.mesh.visible=false;item.upperMesh.visible=false;if(item.sprite.destroyed){disposeSpriteItem(item);sprites.delete(key);}else item.sprite.renderable=true;}}
     const usedMaps=new Set([...sprites.values()].map(item=>item.mesh.material.map));
