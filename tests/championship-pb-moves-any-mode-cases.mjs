@@ -11,12 +11,10 @@ import { createHash } from "node:crypto";
 
 const ART = "assets/production/data-arena/pb-pixel-parts/";
 const sha = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-// The eleven electric moves and Solar Beam draw their pixel parts in code and need no pack.
-const DRAWN_IN_CODE = ["pb-055", "pb-080", "pb-172", "pb-252", "pb-266", "pb-268", "pb-295", "pb-298", "pb-299", "pb-300", "pb-308", "pb-317"];
 
 // A renderer that accepts every call: the check is about which art a move asks for, not about pixels.
 class Node {
-  constructor() { this.children = []; this.scale = { set() {}, x: 1, y: 1 }; this.position = { set() {}, x: 0, y: 0 }; this.pivot = { set() {} }; this.anchor = { set() {} }; this.visible = true; this.alpha = 1; }
+  constructor() { this.children = []; this.scale = { set() {}, x: 1, y: 1 }; this.position = { set() {}, x: 0, y: 0 }; this.pivot = { set() {} }; this.anchor = { set() {} }; this.visible = true; this.alpha = 1; this.parent = null; }
   addChild(child) { this.children.push(child); return child; } addChildAt(child) { this.children.push(child); return child; } removeChild(child) { return child; } removeChildren() { this.children = []; } setChildIndex() {} destroy() {}
 }
 const anyCall = { get(target, key) { if (key in target) return target[key]; return typeof key === "symbol" ? undefined : () => target.self; } };
@@ -53,7 +51,7 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
     if (!packs.length) bare.push(move.id);
     for (const pack of packs) used.add(pack);
   }
-  assert.deepEqual(bare, DRAWN_IN_CODE, "a move with no pack is one of the twelve drawn in code");
+  assert.deepEqual(bare, [], "every move names the packs its art comes from (the last twelve joined on 2026-12-14)");
   const onDisk = fs.readdirSync(ART).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -5)).sort();
   assert.deepEqual([...used].sort(), onDisk, "every pack is used by a move and every used pack exists");
 
@@ -91,60 +89,96 @@ test("the loader takes the WebP and falls back to the PNG master", async () => {
   }, { failImage: (src) => src.endsWith("forge.webp") });
 });
 
-test("all 326 moves play their own animation the way the 3v3 scene and the world map call them", async () => {
+test("all 326 moves play their own animation and draw their own art in the 3v3 scene and on the world map", async () => {
   await withBrowser(async () => {
     const { PB324_MOVES } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+    const { relayMove } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
     const { createDataArenaPixelFxV2 } = await import("../src/championship/presentation/dataArena/dataArenaPixelFxV2.js");
     const { preloadPbMoveParts } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
-    const WORLD_SHAPE = { BOLT: "SHOT", SPREAD: "CONE", LUNGE: "DASH", LANCE: "LINE", WAVE: "LINE", NOVA: "NOVA", ZONE: "ZONE", BLINK: "BLINK", BARRIER: "SHIELD" };
+    const { createWorldBattleFx } = await import("../src/championship/worldMap/worldBattleFx.js");
+    const { worldMove } = await import("../src/championship/worldMap/worldBattleMoves.js");
     const problems = [];
     let packDraws = 0;
-    for (const host of ["arena", "world"]) for (const move of PB324_MOVES) {
+    const judge = (host, move, seen, faults = 0) => {
+      const note = (text) => problems.push(`${host} ${move.id} ${move.nameZh}: ${text}`);
+      packDraws += seen.libraryDraws;
+      if (faults) note(`${faults} drawing errors`);
+      if (!seen.libraryDraws) note("none of its pack art was drawn");
+      for (const miss of seen.libraryMisses) note(miss.startsWith("pack:") ? `draws from a pack it does not list (${miss.slice(5)})` : `asks for a clip its pack does not have (${miss.slice(5)})`);
+    };
+    for (const move of PB324_MOVES) {
       // Only this move's packs are loaded: art it takes from another move's pack would be missing in a real match.
       await preloadPbMoveParts([move.id]);
-      const fx = createDataArenaPixelFxV2({ PIXI, ground: new Node(), front: new Node(), quality: "high" });
-      const note = (text) => problems.push(`${host} ${move.id} ${move.nameZh}: ${text}`);
-      const run = (work) => { try { work(); } catch (error) { note(String(error?.message ?? error)); } };
-      const step = (frames) => run(() => { for (let i = 0; i < frames; i++) fx.update(16); });
-      fx.prepareMoveParts(move.id);
-      const art = fx.moveArt(move.id);
-      if (!art.own) note("no animation of its own");
-      if (!art.ready) note(`its packs are not ready after the preload (${art.packs})`);
-      const caster = () => ({ x: 200, y: 200, footY: 210 }), foe = () => ({ x: 420, y: 210, footY: 220 });
-      const at = { x: 200, y: 200, angle: 0.05, moveId: move.id }, hitAt = { x: 420, y: 210, groundY: 218, angle: 0.05, moveId: move.id, heavy: Boolean(move.ultimate) };
-      let flying = true, shotX = 220;
-      const shot = () => (flying ? { x: (shotX += 12), y: 204, footY: 214 } : null);
-      if (host === "world") {
-        // worldMap/worldBattleFx.js: CAST, MOVE_RELEASE, SHOT, MOVE_HIT and a friendly TELEGRAPH_HIT.
-        const shape = WORLD_SHAPE[move.relayType] ?? "SHOT";
-        run(() => fx.cast({ ...at, windup: 0.3, follow: caster })); step(20);
-        run(() => fx.release({ ...at, melee: shape === "DASH" || shape === "BLINK", follow: caster }));
-        if (shape === "NOVA" || shape === "CONE" || shape === "LINE") run(() => fx.hit(hitAt));
-        if (shape === "SHOT") run(() => fx.projectile({ follow: shot, moveId: move.id, angle: 0.05, lifeMs: 320 }));
-        step(16); flying = false;
-        if (shape === "ZONE") run(() => fx.area({ x: 420, y: 210, radius: 100, moveId: move.id }));
-        run(() => fx.hit(hitAt));
-      } else {
-        // presentation/dataArena/dataArenaPixiScene.js: the same phases with both bodies followed, plus the archetype's set piece.
+      const type = relayMove(move.id, Boolean(move.ultimate))?.type;
+
+      // The 3v3 scene (presentation/dataArena/dataArenaPixiScene.js): every phase with both bodies followed, plus the
+      // set pieces its own events start for the move's archetype.
+      {
+        const fx = createDataArenaPixelFxV2({ PIXI, ground: new Node(), front: new Node(), quality: "high" });
+        const note = (text) => problems.push(`arena ${move.id} ${move.nameZh}: ${text}`);
+        const run = (work) => { try { work(); } catch (error) { note(String(error?.message ?? error)); } };
+        const step = (frames) => run(() => { for (let i = 0; i < frames; i++) fx.update(16); });
+        fx.prepareMoveParts(move.id);
+        const art = fx.moveArt(move.id);
+        if (!art.own) note("no animation of its own");
+        if (!art.ready) note(`its packs are not ready after the preload (${art.packs})`);
+        const caster = () => ({ x: 200, y: 200, footY: 210 }), foe = () => ({ x: 420, y: 210, footY: 220 });
+        const at = { x: 200, y: 200, angle: 0.05, moveId: move.id }, hitAt = { x: 420, y: 210, groundY: 218, angle: 0.05, moveId: move.id, heavy: Boolean(move.ultimate) };
+        const zone = { moveId: move.id, x: 420, y: 218, radius: 110, delay: 0.3, actionId: 7 };
+        let flying = true, shotX = 220;
+        const shot = () => (flying ? { x: (shotX += 12), y: 204, footY: 214 } : null);
         run(() => fx.cast({ ...at, windup: 0.3, follow: caster, foe })); step(20);
-        run(() => fx.release({ ...at, melee: move.relayType === "LUNGE", follow: caster, foe }));
+        run(() => fx.release({ ...at, melee: type === "LUNGE" || type === "BLINK", follow: caster, foe }));
         if (move.archetype === "METEOR_RAIN") run(() => fx.meteorDrop({ x: 420, y: 210, moveId: move.id, radius: 120 }));
         if (move.archetype === "VORTEX_PULL") run(() => fx.vortex({ x: 420, y: 210, moveId: move.id, radius: 118 }));
         if (move.archetype === "GROUND_SPIKES") run(() => fx.groundSpike({ x: 380, y: 210, moveId: move.id }));
-        if (move.archetype === "SHOCKWAVE_RING" || move.archetype === "LEAP_SLAM") run(() => fx.craterShockwave({ x: 380, y: 210, moveId: move.id, radius: 135 }));
         if (move.archetype === "TELEKINESIS_SLAM") run(() => fx.psychicCage({ x: 420, y: 210, moveId: move.id, radius: 100 }));
         if (move.archetype === "STREAM_BEAM") run(() => fx.beamStream({ moveId: move.id, followStart: caster, followEnd: foe }));
+        if (move.archetype === "RADIAL_SALVO") run(() => fx.radialSalvo({ moveId: move.id, x: 200, y: 210, salvo: [0, 1, 2, 3, 4, 5].map((spoke) => ({ x: 200 + Math.cos(spoke) * 150, y: 210 + Math.sin(spoke) * 90, bearing: spoke, launch: spoke * 0.02, flight: 0.3 })) }));
+        if (type === "ZONE") run(() => fx.darkEvent("place", zone));
         if (move.ultimate) run(() => fx.ult({ moveId: move.id, center: { x: 200, y: 200 }, target: foe(), angle: 0.05 }));
         run(() => fx.projectile({ follow: shot, moveId: move.id, angle: 0.05 }));
         step(16); flying = false;
-        run(() => fx.hit({ ...hitAt, follow: foe, caster }));
-        run(() => fx.area({ x: 420, y: 210, radius: 100, moveId: move.id }));
+        run(() => fx.hit({ ...hitAt, follow: foe, caster, hitIndex: 0 }));
+        if (move.archetype === "FLURRY_COMBO") run(() => fx.hit({ ...hitAt, follow: foe, caster, hitIndex: 2, final: true }));
+        if (["SHOCKWAVE_RING", "LEAP_SLAM", "GRAB_SLAM", "TELEKINESIS_SLAM"].includes(move.archetype)) run(() => fx.craterShockwave({ x: 420, y: 218, moveId: move.id, radius: 132 }));
+        if (type === "ZONE") run(() => { if (!fx.darkEvent("burst", zone)) fx.area({ x: 420, y: 210, radius: 100, moveId: move.id }); });
+        else run(() => fx.area({ x: 420, y: 210, radius: 100, moveId: move.id }));
+        step(100);
+        judge("arena", move, fx.getDiagnostics());
+        fx.dispose();
       }
-      step(100);
-      const seen = fx.getDiagnostics();
-      packDraws += seen.libraryDraws;
-      for (const miss of seen.libraryMisses) note(miss.startsWith("pack:") ? `draws from a pack it does not list (${miss.slice(5)})` : `asks for a clip its pack does not have (${miss.slice(5)})`);
-      fx.dispose();
+
+      // The world map: its own effect layer (worldMap/worldBattleFx.js), fed the events worldMap/worldBattle.js
+      // emits for this move's shape there.
+      {
+        const kit = worldMove(move.id, { ultimate: Boolean(move.ultimate) });
+        const state = { time: 0, tamer: { id: 1, x: 70, y: 104, hp: 1 }, partner: { id: 2, x: 100, y: 100, hp: 100, kit: null },
+          enemies: [{ id: 3, x: 190, y: 106, hp: 100 }], telegraphs: [], zones: [], events: [], extraction: null, nearEvent: null };
+        const layer = createWorldBattleFx({ PIXI, ground: new Node(), front: new Node(), liftAt: () => 0, battle: { state }, reducedMotion: false, baseUrl: null });
+        const play = (events, frames) => { layer.frame(events, 16); for (let i = 1; i < frames; i++) layer.frame([], 16); state.time += frames * 0.016; };
+        const angle = Math.atan2(6, 90), base = { sourceId: 2, targetId: 3, kind: "PARTNER", moveId: move.id, x: 100, y: 100, tx: 190, ty: 106, angle, heavy: kit.heavy };
+        const hurt = { type: "HIT", targetId: 3, kind: "MINION", x: 190, y: 106, amount: 20, sourceId: 2, sourceKind: "PARTNER", moveId: move.id, heavy: kit.heavy };
+        // The session asks for the art before the zone opens; here the layer's own request finds it already loaded.
+        state.partner.kit = { moves: [{ id: move.id }] };
+        play([{ ...base, type: "CAST", moveType: kit.type, slot: kit.slot, windup: kit.windup }], 20);
+        const release = { ...base, type: "MOVE_RELEASE", moveType: kit.type, shape: kit.shape, slot: kit.slot, radius: kit.radius, length: kit.length };
+        if (kit.shape === "SHOT") {
+          play([release, { type: "SHOT", sourceId: 2, targetId: 3, moveId: move.id, x: 100, y: 100, tx: 190, ty: 106, travel: 0.25, count: kit.count }], 16);
+          play([{ type: "MOVE_HIT", moveId: move.id, sourceId: 2, targetId: 3, x: 190, y: 106, angle, heavy: kit.heavy }, hurt], 1);
+        } else if (kit.shape === "ZONE") {
+          const mark = { id: 9, shape: "CIRCLE", x: 190, y: 106, radius: kit.radius, startedAt: state.time, hitsAt: state.time + kit.delay, friendly: true, resolved: false, moveId: move.id, weight: 2, sourceId: 2 };
+          state.telegraphs.push(mark);
+          play([release, { type: "TELEGRAPH", id: 9, shape: "CIRCLE", x: 190, y: 106, weight: 2, friendly: true, sourceId: 2, moveId: move.id, radius: kit.radius, delay: kit.delay }], Math.ceil(kit.delay / 0.016));
+          state.telegraphs.length = 0;
+          play([{ type: "TELEGRAPH_HIT", mark, weight: 2, moveId: move.id, friendly: true }, hurt], 1);
+        } else if (kit.shape === "SHIELD") play([release], 1);
+        else play([release, hurt], 1);
+        play([], 100);
+        const seen = layer.diagnostics();
+        judge("world", move, seen.moves, seen.faults);
+        layer.dispose();
+      }
     }
     await preloadPbMoveParts([]);
     assert.deepEqual(problems, [], `${problems.length} problems`);

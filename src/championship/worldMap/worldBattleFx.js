@@ -103,13 +103,52 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
     return { x: sx(body.x), y: foot - BODY_LIFT / FX_SCALE, footY: foot };
   };
 
+  // A move's drawing has both ends, as in the 3v3 scene: the body while it stands, else the point it was aimed at.
+  const pointAt = (x, y) => ({ x: sx(x), y: sy(x, y) - BODY_LIFT / FX_SCALE, footY: sy(x, y) });
+  const aimAt = (id, x, y) => { const body = followBody(id); return () => body() ?? pointAt(x, y); };
+  // What each caster last let go: a blow that lands by touch (a dash, a blink) or a placed move that has just struck
+  // draws its hit on the body it struck.
+  const released = new Map();
+  const archetypeOf = moveId => moves.look?.(moveId)?.v2Archetype ?? null;
+  // Slams end in a ground shock: the 3v3 draws it on the slam's own event, here it lands with the blow.
+  const SLAMS = new Set(['GRAB_SLAM', 'TELEKINESIS_SLAM', 'LEAP_SLAM', 'SHOCKWAVE_RING']);
+  const slam = (moveId, x, y, radius = 128) => { if (SLAMS.has(archetypeOf(moveId))) safely(() => moves.craterShockwave?.({ x, y, moveId, radius })); };
+  // A placed move (a zone that lands after `delay`): the set pieces the 3v3 starts when the zone is put down.
+  function zonePlaced(event) {
+    const x = sx(event.x), y = sy(event.x, event.y), radius = event.radius / FX_SCALE, delay = Math.max(0.2, event.delay);
+    if (archetypeOf(event.moveId) === 'RADIAL_SALVO') {
+      // Four rings of six shots, as in the 3v3, timed and aimed to land inside this one circle when it strikes.
+      const from = followBody(event.sourceId)() ?? { x, footY: y }, salvo = [];
+      for (let wave = 0; wave < 4; wave++) for (let spoke = 0; spoke < 6; spoke++) {
+        const bearing = spoke * Math.PI / 3 + [0, 0.26, -0.2, 0.12][wave], span = radius * [0.86, 0.52, 0.7, 0.3][wave];
+        const launch = delay * (wave * 0.14 + spoke * 0.006), flight = Math.max(0.12, delay * (0.5 + wave * 0.02 + (spoke % 3) * 0.02));
+        salvo.push({ x: x + Math.cos(bearing) * span, y: y + Math.sin(bearing) * span * 0.6, bearing, launch, flight });
+      }
+      safely(() => moves.radialSalvo?.({ moveId: event.moveId, x: from.x, y: from.footY ?? from.y, salvo }));
+    } else safely(() => moves.darkEvent?.('place', { moveId: event.moveId, x, y, radius, delay }));
+  }
   function onEvent(event) {
     const type = event.type;
     if (type === 'CAST') {
-      safely(() => moves.cast({ x: sx(event.x), y: sy(event.x, event.y) - BODY_LIFT / FX_SCALE, moveId: event.moveId, windup: event.windup, follow: followBody(event.sourceId), angle: event.angle }));
+      safely(() => moves.cast({ ...pointAt(event.x, event.y), moveId: event.moveId, windup: event.windup, follow: followBody(event.sourceId), foe: aimAt(event.targetId, event.tx, event.ty), angle: event.angle }));
     } else if (type === 'MOVE_RELEASE') {
-      safely(() => moves.release({ x: sx(event.x), y: sy(event.x, event.y) - BODY_LIFT / FX_SCALE, angle: event.angle, moveId: event.moveId, melee: event.shape === 'DASH' || event.shape === 'BLINK', follow: followBody(event.sourceId) }));
-      if (event.shape === 'NOVA' || event.shape === 'CONE' || event.shape === 'LINE') safely(() => moves.hit({ x: sx(event.tx), y: sy(event.tx, event.ty) - BODY_LIFT / FX_SCALE, groundY: sy(event.tx, event.ty), moveId: event.moveId, heavy: event.heavy, angle: event.angle }));
+      const caster = aimAt(event.sourceId, event.x, event.y), foe = aimAt(event.targetId, event.tx, event.ty);
+      released.set(event.sourceId, { moveId: event.moveId, touch: event.shape === 'DASH' || event.shape === 'BLINK', angle: event.angle, hits: 0 });
+      if (released.size > 64) released.delete(released.keys().next().value);
+      safely(() => moves.release({ ...pointAt(event.x, event.y), angle: event.angle, moveId: event.moveId, melee: event.shape === 'DASH' || event.shape === 'BLINK', follow: followBody(event.sourceId), foe }));
+      // A stream (a beam held from the mouth or the hand) is drawn between the two bodies, as the 3v3 draws it.
+      if ((event.shape === 'LINE' || event.shape === 'SHOT') && moves.look?.(event.moveId)?.v2Archetype === 'STREAM_BEAM') safely(() => moves.beamStream({ moveId: event.moveId, followStart: caster, followEnd: foe, durationSec: 0.5 }));
+      if (event.shape === 'NOVA' || event.shape === 'CONE' || event.shape === 'LINE') safely(() => moves.hit({ x: sx(event.tx), y: sy(event.tx, event.ty) - BODY_LIFT / FX_SCALE, groundY: sy(event.tx, event.ty), moveId: event.moveId, heavy: event.heavy, angle: event.angle, follow: foe, caster }));
+      if (event.shape === 'NOVA') slam(event.moveId, sx(event.x), sy(event.x, event.y));
+    } else if (type === 'HIT' && event.moveId && released.get(event.sourceId)?.touch && released.get(event.sourceId).moveId === event.moveId) {
+      const blow = released.get(event.sourceId);
+      // One blow a body here: it is the move's first and its last, so a combo's finisher is drawn too.
+      safely(() => moves.hit({ x: sx(event.x), y: sy(event.x, event.y) - BODY_LIFT / FX_SCALE, groundY: sy(event.x, event.y), moveId: event.moveId, heavy: event.heavy, angle: blow.angle, hitIndex: blow.hits++, final: true,
+        follow: aimAt(event.targetId, event.x, event.y), caster: aimAt(event.sourceId, event.x, event.y) }));
+      slam(event.moveId, sx(event.x), sy(event.x, event.y));
+      if (event.heavy && event.sourceKind === 'PARTNER') { freeze(0.05); shake(3); }
+    } else if (type === 'TELEGRAPH') {
+      if (event.moveId) zonePlaced(event);
     } else if (type === 'SHOT') {
       // The engine draws a shot wherever `follow` says it is: fly it from the caster to where the target is now.
       const from = { x: event.x, y: event.y }, startedAt = clock, travel = Math.max(0.05, event.travel);
@@ -122,12 +161,23 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
       };
       safely(() => moves.projectile({ follow, moveId: event.moveId, angle: Math.atan2(event.ty - event.y, event.tx - event.x), lifeMs: travel * 1000 + 60 }));
     } else if (type === 'MOVE_HIT') {
-      safely(() => moves.hit({ x: sx(event.x), y: sy(event.x, event.y) - BODY_LIFT / FX_SCALE, groundY: sy(event.x, event.y), moveId: event.moveId, heavy: event.heavy, angle: event.angle }));
+      safely(() => moves.hit({ x: sx(event.x), y: sy(event.x, event.y) - BODY_LIFT / FX_SCALE, groundY: sy(event.x, event.y), moveId: event.moveId, heavy: event.heavy, angle: event.angle,
+        follow: aimAt(event.targetId, event.x, event.y), caster: aimAt(event.sourceId, event.x, event.y) }));
+      slam(event.moveId, sx(event.x), sy(event.x, event.y));
       if (event.heavy) { freeze(0.06); shake(4); }
     } else if (type === 'TELEGRAPH_HIT') {
       const mark = event.mark;
-      if (event.friendly) safely(() => moves.area({ x: sx(mark.x), y: sy(mark.x, mark.y), radius: mark.radius / FX_SCALE, moveId: event.moveId }));
-      else {
+      // A placed move strikes: its own burst, whoever threw it. A foe's also keeps the warning marks below.
+      if (event.moveId) {
+        const at = { x: sx(mark.x), y: sy(mark.x, mark.y), radius: mark.radius / FX_SCALE, moveId: event.moveId };
+        let drawn = false;
+        safely(() => { drawn = Boolean(moves.darkEvent?.('burst', { ...at, actionId: mark.id })); });
+        if (!drawn) safely(() => moves.area(at));
+        slam(event.moveId, at.x, at.y, at.radius);
+        // The strikes that follow this event are this move landing: each is drawn on the body it lands on.
+        released.set(mark.sourceId, { moveId: event.moveId, touch: true, angle: 0, hits: 0 });
+      }
+      if (!event.friendly) {
         // The blow lands: the heavier it is, the longer the world holds its breath.
         const weight = event.weight ?? 1;
         if (weight >= 2) freeze(weight >= 3 ? 0.11 : 0.06);

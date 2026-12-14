@@ -308,7 +308,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const mark = { id: nextId++, shape: 'CIRCLE', x: 0, y: 0, radius: 0, inner: 0, angle: 0, spread: 0, length: 0, halfWidth: 0,
       startedAt: state.time, hitsAt: state.time, resolved: false, team: 'W', sourceId: 0, damage: 0, weight: 1, element: null, status: null, moveId: null, friendly: false, ...fields };
     state.telegraphs.push(mark);
-    emit({ type: 'TELEGRAPH', id: mark.id, shape: mark.shape, x: mark.x, y: mark.y, weight: mark.weight, friendly: mark.friendly, sourceId: mark.sourceId });
+    emit({ type: 'TELEGRAPH', id: mark.id, shape: mark.shape, x: mark.x, y: mark.y, weight: mark.weight, friendly: mark.friendly, sourceId: mark.sourceId,
+      moveId: mark.moveId, radius: mark.radius, delay: Math.max(0, mark.hitsAt - state.time) });
     return mark;
   }
   function cancelMarks(sourceId) {
@@ -383,7 +384,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       tx: target.x, ty: target.y, angle, targetId: target.id ?? 0, released: false };
     body.attackUntil = body.cast.endAt; body.attackAngle = angle; body.castId++;
     if (Math.abs(Math.cos(angle)) > 0.2) body.facing = Math.sign(Math.cos(angle));
-    emit({ type: 'CAST', sourceId: body.id, kind: body.kind, moveId: move.id, moveType: move.type, slot: move.slot, x: body.x, y: body.y, tx: target.x, ty: target.y, angle, windup: move.windup, heavy: move.heavy });
+    emit({ type: 'CAST', sourceId: body.id, targetId: target.id ?? 0, kind: body.kind, moveId: move.id, moveType: move.type, slot: move.slot, x: body.x, y: body.y, tx: target.x, ty: target.y, angle, windup: move.windup, heavy: move.heavy });
     return true;
   }
   function releaseMove(body) {
@@ -392,7 +393,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     // Aim follows a living target until the release; a point stays where it was thrown.
     if (alive(target)) { cast.tx = target.x; cast.ty = target.y; cast.angle = Math.atan2(target.y - body.y, target.x - body.x); }
     const angle = cast.angle, base = { moveId: move.id, heavy: move.heavy, element };
-    emit({ type: 'MOVE_RELEASE', sourceId: body.id, kind: body.kind, moveId: move.id, moveType: move.type, shape: move.shape, slot: move.slot,
+    emit({ type: 'MOVE_RELEASE', sourceId: body.id, targetId: cast.targetId, kind: body.kind, moveId: move.id, moveType: move.type, shape: move.shape, slot: move.slot,
       x: body.x, y: body.y, tx: cast.tx, ty: cast.ty, angle, radius: move.radius, length: move.length, heavy: move.heavy });
     const strike = (foe, share = 1, knockSpeed = 90) => { hurt(foe, damage * share, body, { ...base, knock: knockSpeed, fromX: body.x, fromY: body.y }); addStatus(foe, move.status, body); };
     if (move.shape === 'SHOT') {
