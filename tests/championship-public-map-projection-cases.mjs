@@ -47,7 +47,7 @@ test('public map format excludes private source evidence and refuses unknown met
  }
  for(const row of recipe.sources){assert.equal(sha(fs.readFileSync(row.path)),row.sha256);assert.ok(!input.files.includes(row.path));}
  assert.ok(!input.files.includes('assets/production/hunt/licensed-runtime-v1/manifest.json'));
- assert.equal(sha(fs.readFileSync('assets/production/ART_PRODUCTION_INDEX.json')),'2925edec10162dd9d3632d273e51ddc580180fa798887d0d9dd1b3a9255b2195');
+ assert.equal(sha(fs.readFileSync('assets/production/ART_PRODUCTION_INDEX.json')),'23994979053edfd42318b5b7fc89d1f94c492d01cc9cce18acf845b0a47d055b');
 });
 
 test('map exports require existing media hash approvals, including all final cages and night fields',()=>{

@@ -3303,130 +3303,130 @@
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 0",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "4a4644c3c945ed1c2a94fee1baebba6669ca3a031b9ae58eb73bdd51de2a64d6",
-      "masterSha256": "6a82edc10cf0e7998f9b00dd7103ffa5e1c58fe6e21e761c339df952e56e7682"
+      "sha256": "76be755036fa6897de1668c8c8cac06e76dfc89dd3cb227b9c6c3ea29b4e9930",
+      "masterSha256": "ddd266ea8c9b4ad72343f5ca3bb566ae024607b99db2a534f58b235442a4d544"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-001.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 1",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "bc55f488a11f36b19ac4bc4ed863b0d74c2c319d5289363f844ea9874aa733e5",
-      "masterSha256": "82fcd992f65d6172cb9dc21f7f14925864676498f482986cdca2c6944639a9cd"
+      "sha256": "37036fac35f9353c32059f44d6f04377cc8242228564004726edcfa8262c76fc",
+      "masterSha256": "e10779c85a797e4fefd494e63680e5b4585a7e03bebce14d46bb00f495b1075b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-002.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 2",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "5a46307d05ab3f3fa8498bc277b40295ecf67726f9fee1079376de9f62a0d4fc",
-      "masterSha256": "e86cda1ace9a564430588ad4f276f24d23ebc7647a6db4a0dbc200bc77da4821"
+      "sha256": "62dcf9ff4204442151aa3e035d3ba31b4796e0d198ca30f319902cb970c8e499",
+      "masterSha256": "7a24e8ee53fe9e2e458efe780499c44b17ecd2dfe00c9d56305c21a081e9c162"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-003.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 3",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "85f07c57ffc8a3f67a6d0fd8798727421baf36cf0ad5016a8a86a1109bc9c795",
-      "masterSha256": "4d0d4719eab2a647ba578ea63cabb2a90c56cca6c2270fb80c5c183d09fd49fe"
+      "sha256": "825f4ff05fc4609341a07292b10ec76e79f16a5fa1272e712648feb40a1eead7",
+      "masterSha256": "6fdb2f00ada0b15f1facaac0f71631d423c2379b0e104a49d3af463f3aeb5882"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-004.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 4",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "53b7154740b7fe0e875e7812673a449459c6896571a19ba0a6e54355a1fb6d50",
-      "masterSha256": "6c05676ba2cb8f17770fce21266d96fbaae01f5e2ee561603d423edd7d2452f3"
+      "sha256": "e0f0566fbe69ab8a2104df81580c18edb983bebf327f71cf06328d1a3adf5215",
+      "masterSha256": "9c8ba16b9d6e98b73f2d1bdeaa137540824d9e141123819ea71dfbfd556199a5"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-005.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 5",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "1b3467270b944f8ab142828bf7d11ec9732d4ac60a43f5c53ee19a60ab911923",
-      "masterSha256": "17847f35e4d8be0d04c45c88d9b7b9dde4efdba32d530c3fa52324b87cec022f"
+      "sha256": "c6c30042792305f3c28f558a4756dcad25f199737b27c1e56213d7f162d0b8e1",
+      "masterSha256": "143a22f62840ae03772325a0b90e7e2997742a4be3e07b16a9628e8d25f8dea0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-006.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 6",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "d452f5ed2137fce53bdc67b2083157d93c17010b0ee06ea904e225c3af965b4f",
-      "masterSha256": "748efbdb0d72ef9eab44965118e9a1c367a94fc5e7c0d822705d285e527bc47c"
+      "sha256": "3c726dbf4559fec23e2d19efcbf181c1ffd7d892253669d71c8bd143db651f03",
+      "masterSha256": "d59854e186983fed290b8b65f46103c90673cd755b1638668bd0bbf9299bf4d2"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-007.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 7",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "a210cd64cdf947801cf508492503487b9aabf263ac89545c23f71924e154db98",
-      "masterSha256": "52fee1d50740637f16dfe38e5851d8f5c4b8697b6fce8356e48633590495cb33"
+      "sha256": "73d4ed993cc68fa0701267f2ff2181173b01c35ced338d011c77f24bb5d04853",
+      "masterSha256": "cadd4f857c588d5f787e7955e0667d71c585335b499a726d8447d8572500895d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-008.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 8",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "17ca4d6ea42f6648923875bbd21cf5d8eb9c1d5c00be924904af2ea53cad4073",
-      "masterSha256": "a747607d20c5edbe29ac71699cefdd4e959ac82cac565eec84be79d860e5146b"
+      "sha256": "aa86d9cf0ed53af27a49bbec062532a3f391fcc33bc5bb0f67b6c428d38e3edc",
+      "masterSha256": "4240c74ff8db917e0d78b1b99cce33aa7708c6d432c921b12de339e9abdc73be"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-009.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 9",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "e694194f57c73d3c6e4d433f3901a3bb9f06ebdd10330dbbe71ceb89f81244b2",
-      "masterSha256": "ba31376b8dbeff8efb2087d25c322336bcfea02a8d2cae323c2a4fe2a4c9a697"
+      "sha256": "198005afc33be3518e823f485e5991298c01c82de4b365b3966a9d7d7fc18604",
+      "masterSha256": "fbc153290ce3d6d4390265f7c0aaca4e1b5c5acf853c1b2e732f350f20839201"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-010.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 10",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "e97022b440b3617b632928602d81cfafd9acfd0e5285dc1d3bc8bfd966ad77e4",
-      "masterSha256": "df44922668fc34959973f59ef25fa27a88490bb6ec93a0ba7b859cbb8237c432"
+      "sha256": "c31030671ed62c7f66f277bf29ee47eac20b0ebe8a0830d8c59907d210adcbfe",
+      "masterSha256": "1dff3389c03d5bb9b24582fe751505578ce331a6d2e4dc9314750fa9da073d66"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-011.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 11",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "bc31b469a88af8d70bc19eb921659ae17ab0434fd7d173b50df4011e221b2b58",
-      "masterSha256": "4209693d045c8cd527e814e5e8ddc315c14b5f97b86d88b7d22cb06be44fd0cd"
+      "sha256": "ad5862f26afe9823f24a044b19f949165c9932d8221b8ae9440fe51748607fe7",
+      "masterSha256": "e4807789690feb70dfde6d39cecc4d098882676efd1f09b8f47cf61c8952efaa"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-012.webp",
       "use": "hunt map placed frame: MINE 1 (mine-giant) cell 12",
       "size": [
         152,
-        112
+        120
       ],
-      "sha256": "2bb72e0b74b4728afffdd44d7ed28dbc517e79bf48ff12c4c4cf9dc81a6b4438",
-      "masterSha256": "d0e3c4af1d89198f81f45a8b4f2eb4e4d34d9f8f81e3f76b38dbf9228ffc330e"
+      "sha256": "4f5de20a39899748eb2a8d6bc12d214540a22328454987b1e723006b8e931b9c",
+      "masterSha256": "101750b381878ce96debf775759a69d74fac38cb002de3d3863a57f011aad757"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-013.webp",
@@ -3705,8 +3705,8 @@
         152,
         112
       ],
-      "sha256": "b1d5cf8ceabbd3da52fac9dd69ce48508bfe25e161d450046f69053c38297fd6",
-      "masterSha256": "0534457dab88766decc6b582a4a98421d6263baa9b238b88b25115b8a05639fd"
+      "sha256": "d171a87a0430de43c049c3331af0ccf1c909872d1b9b63519b12970391d59f6f",
+      "masterSha256": "d962d1a2eb65b6977ceee0782bbb316b7e5ec08c81b66853b6b316f97f4ede29"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-001.webp",
@@ -3715,8 +3715,8 @@
         152,
         112
       ],
-      "sha256": "d37ea39d7aa230de2693422c56bce1ff430c726b261308be4709c2667e7e6b0e",
-      "masterSha256": "2a607066deb4d09e385d29a0b8dce438166dbc27c5825bad2855c6d696396dd8"
+      "sha256": "878dc1d7bae1a4b1b36e5b455f0d674a841dc35f9eaa095f19c32646c007e92a",
+      "masterSha256": "2e4523d00c2bdef775071302a10c42ec2f0f72ad7c660f542efe473c4281d164"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-002.webp",
@@ -3725,8 +3725,8 @@
         152,
         112
       ],
-      "sha256": "76065eebd9f572bdd5b1f5d0fee55c4c97f9c723dd7f14e1e54c95780a4f58f0",
-      "masterSha256": "75a2f6a6c91f97632775d604a8a363d94feb08d4e02c9b0fd0025a696ee8c597"
+      "sha256": "7f36f11ee020bdc2d937674953ed57b307cf0883313b201355d3e2ce3c2b37a3",
+      "masterSha256": "31ec9328132aec0a3f3dcb3aa8d278a2b1bc2320b324f2ed52d8d5bc550e38a9"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-003.webp",
@@ -3735,8 +3735,8 @@
         152,
         112
       ],
-      "sha256": "eb1c6f0065d4eb8192495acade6b6f6c404c07f7f662c943e1b0bb5acae3c4df",
-      "masterSha256": "31101302fefe86b7ed1fbe4860ae5c45a8a58738a0448390a64b10b41c89a9ab"
+      "sha256": "007078a0bb85fbcd5574244a1c739c031489f99ece392f6715b45d3aa6c27075",
+      "masterSha256": "9cde71949cfebf4e1f26b0b74fbe69bf9a5ea6a7a57e172530083bd72aee8722"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-004.webp",
@@ -3745,8 +3745,8 @@
         152,
         112
       ],
-      "sha256": "d9ec7f1a11f3e90d2ed19e7f6aee8092d6e1569674b8c4ee42e4342acdb51294",
-      "masterSha256": "333a9ef97204ab66115af91be99e3865d4cdef783cdad810fdac9965a5376865"
+      "sha256": "4f6ace2dde6474fcc2b8d398ffff0710fcd549a0bc98d82343a99239d4938fec",
+      "masterSha256": "0b960bf01ef2befbec586b025b43308aea5c60d07b9d192603f24775aedb1cb3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-005.webp",
@@ -3755,8 +3755,8 @@
         152,
         112
       ],
-      "sha256": "625a50259b1931c5d7891922d38b36c26dd7b5a7217845397d1ff77bfe761bf5",
-      "masterSha256": "fc1841a76d488e3f6a48c789c021c95926dea9cf4dac1d8b05e34d70de6771c0"
+      "sha256": "3a8eefd345533cbf0cd577a4e0125acb88af555a98f0b077f6c012ab43ca79f5",
+      "masterSha256": "b8682359f001416127ee8ca956c160c479b85839ebf145d3e2129648e6af6be6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-006.webp",
@@ -3765,8 +3765,8 @@
         152,
         112
       ],
-      "sha256": "2e7571b960c89bb232a378232c6706dc7d76c692af20b6c1c661e89ecc1f641d",
-      "masterSha256": "88eb374de77319f8b4143e41d529939c998eb50265541b34bc3ac3586fac0cec"
+      "sha256": "685cb4bdb3c96b3a1017e7796233b162f1ee89fd2e38b9edc76b646ab980a41c",
+      "masterSha256": "2c4a62dfdaefcd040802e7e5550052a6a4a2d8261098613894122ade9b632feb"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-007.webp",
@@ -3775,8 +3775,8 @@
         152,
         112
       ],
-      "sha256": "d2f675dbeafa3f4606e7cb8ebf75d08fceabf461e27d705445443cddd0fd89d4",
-      "masterSha256": "856634c8a8e1bcdcea4cbe3195172bc4c129ddd0f40bacfbe642070b9a083a40"
+      "sha256": "49fc31f3e4948a9bce5a2df4f56a2ee4741febf856683d2bea76e56c36d89e4e",
+      "masterSha256": "df02bef80bdd2d57217eb6fce4cdf6e19b34461a990fb832655786ec2e5dcc91"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-008.webp",
@@ -3785,8 +3785,8 @@
         152,
         112
       ],
-      "sha256": "4687e6dac8539bd5a658274bfe36827286cbea276ceb146347696ba9b6492871",
-      "masterSha256": "647b719e7ad71c6927f00593857168e39d9a9f0b63b14dfef9aae3cd03ce9fd3"
+      "sha256": "2d94726861488587350f8ad67cd43c97940d5ef9a21816394f92b22784bc8714",
+      "masterSha256": "f5c307c59f26cb34c4bfb901b62abb540a1122f8d16b848a8d11812cbaf6d8ad"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-009.webp",
@@ -3795,8 +3795,8 @@
         152,
         112
       ],
-      "sha256": "bf1f5e476fb7b8c5a421288dc05c664eeabdc70645df3761115b56e665d71cb5",
-      "masterSha256": "51423c100774e5fca489dfdd6450ae2271a09ee514de6384b67c0fa36b4687b8"
+      "sha256": "af2df79eec9487fa95370fbcd71f3123d8f75e5daedf64ffa1c4b3393d843be0",
+      "masterSha256": "aec847536d9943f1f6ff675ff7d173de689abec388dd14417a2e0cd9dbc266fa"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-010.webp",
@@ -3805,8 +3805,8 @@
         152,
         112
       ],
-      "sha256": "0c6fd6130bd28a4a798937bdbba3641b415e0ce0ddae31691ba23fb6955d1c13",
-      "masterSha256": "f839f1460208d547d70c7297f87cc4b4399bfa0917e984a0379a48a0a4ba9a10"
+      "sha256": "ac43a8e8f8359d64c04fa04caa4b220e06bcf3fa78e014ed59774e8bfc2c503d",
+      "masterSha256": "1c5a3a4b46d9cc34ad621432633adeba9a2f373ffb9a13f67f8ef79318a8843b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-011.webp",
@@ -3815,8 +3815,8 @@
         152,
         112
       ],
-      "sha256": "ce4e9248275e2496cf519c4ab18e87375ec83fce7ee45b68b1ab5285453d7f7b",
-      "masterSha256": "87637eda0f830b0b6e29dcec63bf3da975e32575402b89e1b6ef962ec6ce30a0"
+      "sha256": "41cad4e369c51a4cb31d8b86163a584423e3d718cfd889d419c2147726a828e3",
+      "masterSha256": "a36c295fd823d0a4f9aaecab576dd0ca6df94257683406f7ab5ba076cc353794"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-012.webp",
@@ -3825,8 +3825,8 @@
         152,
         112
       ],
-      "sha256": "9a95a84ffc4e989bc2c5299dc732f2514ff9c766f1f80ce51abaac3929cfa1bc",
-      "masterSha256": "0b9e78443ff88c4218837927721eb5aebeec5d3335438197ab92c1795115a7ef"
+      "sha256": "3262c2ddbf4b32360d27cb8cbf4f7b24e8222ee80b4cd4534361140d2263344a",
+      "masterSha256": "95c138e85c0d753bdd545c4756b4cc94d506c7fecb566ae32e3c51c4a0cf1031"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-013.webp",
