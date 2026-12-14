@@ -32,11 +32,43 @@ const NOOP_AUDIO = Object.freeze({
   available: false
 });
 
+// Keep a gap between the six closely spaced meteors and between the four
+// rushes. The confirmed finisher gets a longer tail even on a fresh combo.
+const METEOR = Object.freeze({ gain: 0.88, seconds: 0.15 });
+const RUSH = Object.freeze({ gain: 0.75, seconds: 0.23 });
+const FINISH = Object.freeze({ gain: 1, seconds: 0.46 });
+function fireEnvelope(id, final) {
+  if (id === "pb-060") return final ? FINISH : METEOR;
+  if (id === "pb-193") return final ? FINISH : RUSH;
+  return null;
+}
+
+// Use the simulation's final flag, never the attacker's running combo count.
+export function playRelayImpact(audio, event, options) {
+  const contact = event.contact;
+  const id = contact?.moveId;
+  if (id !== "pb-060" && id !== "pb-193") {
+    audio?.playImpact(options);
+    return null;
+  }
+  const final = contact.final === true;
+  const played = audio?.playImpact({ ...options, moveId: id, element: "fire", final,
+    tier: final ? "heavy" : null });
+  return played && !options.guarded && id === "pb-060" ? contact : null;
+}
+
+// Only replace the ground burst if the matching impact voice actually started.
+export function meteorHasImpact(burst, contact) {
+  return burst.moveId === "pb-060" && burst.instanceId != null &&
+    contact?.instanceId === burst.instanceId && contact.actionId === burst.actionId;
+}
+
 export function createDataArenaAudio({ bus } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
   return createCombatMoveAudioEngine({
     getOutput: () => output,
+    fireEnvelope,
     // The charge sample retriggers for every bolt, including the second gear.
     beamReleaseGain: id => id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
     // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.

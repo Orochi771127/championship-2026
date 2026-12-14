@@ -15,7 +15,7 @@ import { ArcadeSound } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
-import { createDataArenaAudio } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createCombatMoveAudioEngine } from "../src/championship/presentation/combatMoveAudioEngine.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -394,5 +394,54 @@ test("Data Arena metal volleys keep every impact and trim only the designated PB
       else if (id === '102' || id === '119') assert.ok(arena.charge > 0 && arena.charge <= base.charge * 0.51);
       else assert.equal(arena.charge, base.charge);
     }
+  }
+});
+
+test("PB fire contacts separate the finisher from the combo count and keep a ground cue on misses", () => {
+  const contact = { moveId: "pb-060", actionId: 4, instanceId: 17, final: false };
+  const burst = { ...contact, type: "ZONE_BURST" };
+  const calls = [];
+  const audio = { playImpact(options) { calls.push(options); return true; } };
+  const impact = playRelayImpact(audio, { contact }, { amount: 4, combo: 12 });
+  assert.equal(calls.at(-1).tier, null);
+  assert.equal(meteorHasImpact(burst, impact), true);
+  for (const variant of [{ instanceId: 18 }, { actionId: 7 }, { moveId: "pb-084" }]) {
+    assert.equal(meteorHasImpact({ ...burst, ...variant }, impact), false);
+  }
+  assert.equal(meteorHasImpact(burst, null), false);
+  assert.equal(playRelayImpact({ playImpact: () => false }, { contact }, {}), null);
+  assert.equal(playRelayImpact(audio, { contact }, { guarded: true }), null);
+  for (const moveId of ["pb-060", "pb-193"]) {
+    playRelayImpact(audio, { contact: { ...contact, moveId, final: true } }, { amount: 5, combo: 1 });
+    assert.equal(calls.at(-1).tier, "heavy");
+    assert.equal(calls.at(-1).moveId, moveId);
+  }
+  const options = { amount: 16, guarded: false };
+  playRelayImpact(audio, { contact: { moveId: "pb-021", final: true } }, options);
+  assert.equal(calls.at(-1), options);
+});
+
+test("Only the two Data Arena fire chains fade their samples early, on the audio clock", () => {
+  for (const [moveId, final, duration, shared] of [
+    ["pb-060", false, 0.15], ["pb-193", false, 0.23],
+    ["pb-060", true, 0.46], ["pb-193", true, 0.46],
+    ["pb-021", true, null], ["pb-060", true, null, true], ["pb-193", false, null, true]
+  ]) {
+    const mock = makeMockAudioContext(), fire = { numberOfChannels: 1, duration: 0.62 };
+    setGameSfxBuffer(mock.context, "arena", "FIRE", fire);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    try {
+      assert.ok(engine.playImpact({ moveId, element: "fire", amount: 12, final, pan: 0.25 }));
+      const source = mock.events.bufferSources.find(s => s.buffer === fire);
+      assert.ok(source);
+      if (duration === null) {
+        assert.equal(source.stoppedAt, undefined);
+        continue;
+      }
+      assert.ok(Math.abs(source.stoppedAt - source.startedAt - duration) < 1e-6);
+      assert.ok(mock.events.ramps.some(r => r.v === 0 && r.t === source.stoppedAt));
+      assert.ok(source.disconnected && source.destination.disconnected);
+    } finally { engine.dispose(); }
   }
 });

@@ -26,7 +26,7 @@ import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScen
 import { preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
-import { createDataArenaAudio } from "../presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../presentation/dataArena/dataArenaAudio.js";
 import { selectDataArenaMusic } from "../presentation/originalMusicCatalog.js";
 import { createPixiAssetScope, loadPixiCharacterRuntimeBundle } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { arenaText as t } from "../text/dataArenaText.js";
@@ -1453,6 +1453,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (qaRecentEvents.length > 128) qaRecentEvents.splice(0, qaRecentEvents.length - 128);
     }
     scene?.handleEvents(events);
+    // Each zone emits its damage events immediately before its own ZONE_BURST.
+    let meteorImpact = null;
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
@@ -1516,7 +1518,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const isCage = event.moveId === 'iceCage' || event.moveId === 'vineSnare';
             audio?.playMove({ archetype: isCage ? 'TELEKINESIS_SLAM' : 'VORTEX_PULL', element: spec.element, phase: isCage ? 'cage' : 'release' });
           } else {
-            audio?.playMove({ archetype: 'METEOR_RAIN', element: spec.element, phase: 'drop' });
+            audio?.playMove({ archetype: 'METEOR_RAIN', element: spec.element, phase: 'drop',
+              moveId: event.moveId === 'pb-060' ? event.moveId : null });
           }
           break;
         }
@@ -1579,7 +1582,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
-          if (gameMode === "RELAY") audio?.playImpact({ amount: event.amount ?? 16, guarded: Boolean(event.guarded) });
+          if (gameMode === "RELAY") {
+            meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 16, guarded: Boolean(event.guarded) }) ?? meteorImpact;
+          }
           else audio?.play("hurt");
           flashVignette();
           break;
@@ -1667,7 +1672,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CAST_RELEASE":
           if (gameMode === "RELAY" && event.moveId) {
             const spec = moveAudioSpec(event.moveId, event.team);
-            audio?.playMove({ ...spec, phase: "release", ultimate: Boolean(event.ultimate), pan: panOf(event.x) });
+            // ZONE_PLACED already plays the falling cue before the first meteor lands.
+            if (event.moveId !== 'pb-060') audio?.playMove({ ...spec, phase: "release", ultimate: Boolean(event.ultimate), pan: panOf(event.x) });
           } else if (event.team === "player") {
             audio?.play(event.moveType === "LUNGE" ? "dash" : "burst", { pan: panOf(event.x) });
           }
@@ -1692,6 +1698,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "NOVA":
         case "ZONE_BURST":
           if (gameMode === "RELAY" && event.moveId) {
+            if (meteorHasImpact(event, meteorImpact)) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             audio?.playMove({ archetype: event.type === "ZONE_BURST" ? "METEOR_RAIN" : spec.archetype, element: spec.element, moveId: spec.moveId, phase: "burst", pan: panOf(event.x) });
           } else audio?.play("burst", { pan: panOf(event.x) });
@@ -1703,7 +1710,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           audioComboAt = nowT;
           const mId = event.contact?.moveId ?? null;
           const spec = mId ? moveAudioSpec(mId, "player") : null;
-          audio?.playImpact({ amount: event.amount ?? 14, guarded: Boolean(event.guarded), combo: audioComboCount, element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) });
+          meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 14, guarded: Boolean(event.guarded),
+            combo: audioComboCount, element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
           break;
         }
         case "SKILL_HIT": {

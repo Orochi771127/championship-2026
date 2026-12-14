@@ -231,6 +231,7 @@ export function createGameSfxSampleBank({
     playbackRate = 1,
     pitchVariance = 0,
     destination = null,
+    fadeBy = null,
     onStop = null,
     lazyLoad = true,
     fetchImpl: customFetch = undefined,
@@ -278,9 +279,17 @@ export function createGameSfxSampleBank({
       }
     };
     source.onended = release;
+    let rawDuration = Number(buffer.duration) > 0 ? Number(buffer.duration) / rate : 0.25;
+    // Optional duration in playback seconds, independent of sample pitch and start delay.
+    const fade = Number.isFinite(fadeBy) && fadeBy > 0 && fadeBy < rawDuration &&
+      typeof amp.gain?.setValueAtTime === "function" && typeof amp.gain.linearRampToValueAtTime === "function";
+    if (fade) {
+      amp.gain.setValueAtTime(gain, startAt + fadeBy * 0.35);
+      amp.gain.linearRampToValueAtTime(0, startAt + fadeBy);
+      rawDuration = fadeBy;
+    }
     source.start(startAt);
-
-    const rawDuration = Number(buffer.duration) > 0 ? Number(buffer.duration) / rate : 0.25;
+    if (fade) source.stop(startAt + fadeBy);
     const durationMs = Math.max(1, Math.round((Math.max(0, Number(delay) || 0) + rawDuration) * 1000));
 
     return Object.freeze({

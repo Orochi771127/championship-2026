@@ -109,6 +109,30 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
  return scale;
 }
 
+// The first camera kick can reveal a tiled border. Compile that shader and
+// measure the two Pixi label styles before play, using the scene renderer.
+// No fake contact events or changes to the game clock are needed.
+export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, numberLayer, recycle }) {
+  const sample = new PIXI.Container();
+  const target = PIXI.RenderTexture.create({ width: 1, height: 1 });
+  try {
+    if (edgeTexture) {
+      sample.addChild(new PIXI.TilingSprite({ texture: edgeTexture, width: 2, height: 2 }));
+    }
+    const digit = makeText(false, sample);
+    const word = makeText(true, sample);
+    digit.text = '0';
+    word.text = 'Hit';
+    renderer.render({ container: sample, target, clear: true });
+    numberLayer.addChild(digit, word);
+    recycle({ text: digit, word: false });
+    recycle({ text: word, word: true });
+  } finally {
+    sample.destroy({ children: true, texture: false, textureSource: false });
+    target.destroy(true);
+  }
+}
+
 export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), quality = "high", reducedMotion = false, shake = true, partnerId, environment = null, interactionArt = null, effectArt = null, landscapeRelay = false, gradeOf = () => null, starOf = () => 1, sound = null }) {
   // Construction is transactional: even a renderer failure before a scene is
   // returned must release this scene's resources, not the shared Application.
@@ -1916,13 +1940,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     entry.text.visible = false; (entry.word ? wordPool : numberPool).push(entry.text);
     if (entry.ghost) { entry.ghost.visible = false; wordPool.push(entry.ghost); }
   }
-  function makeText(word) {
+  function makeText(word, layer = numberLayer) {
     const text = new PIXI.Text({ text: "", style: { fontFamily: '"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif', fontSize: word ? 22 : 26, fontWeight: "900",
       fontStyle: word ? "italic" : "normal", fill: 0xffffff, stroke: { color: 0x05060d, width: 5, join: "round" },
       dropShadow: { color: 0x000000, alpha: 0.45, blur: 0, distance: 2, angle: Math.PI / 2 } } });
     text.anchor.set(0.5);
-    numberLayer.addChild(text);
+    layer.addChild(text);
     return text;
+  }
+  if (landscapeRelay && state.relayRules === 'pb') {
+    prepareArenaContact({
+      PIXI, renderer: stage.app.renderer, edgeTexture: outskirts[0]?.texture,
+      makeText, numberLayer, recycle
+    });
   }
   function damageNumber(x, y, amount, tint, key = null) {
     if (!(amount >= 1)) return;
