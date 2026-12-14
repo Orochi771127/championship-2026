@@ -4662,10 +4662,10 @@ export function createPbMoveScripts(api) {
         });
       },
       hit({ x, y }) {
-        // Pink-white star sparkle on every gem impact.
-        live(0.22, (h, t, dt, g) => {
-          const fade = 1 - t;
-          if (g.part?.("granite", "prism-flash", t, x, y, {scale: 0.96, alpha: fade})) return;
+        // Spread shots carry no final flag. Let the last actual glint decay in place.
+        live(0.31, (h, t, dt, g) => {
+          const fade = 1 - t * t;
+          if (g.part?.("granite", "prism-flash", t, x, y, {scale: 1.12 - 0.2 * t, alpha: fade})) return;
           spiky(g.top, x, y, 34 * (0.75 + 0.35 * t), 8, 0xff58b4, 0.92 * fade, h.seed);
           star4(g.add, x, y - 4, 28 * fade, 0xffffff, 0.98 * fade);
         });
@@ -5096,7 +5096,7 @@ export function createPbMoveScripts(api) {
           if (h.age < 0.44) {
             const fk = h.age / 0.44;
             const ff = fk < 0.25 ? fk / 0.25 : 1 - (fk - 0.25) / 0.75;
-            if (!g.part?.("granite", "sand-column", (h.age * 1.2) % 1, cx, fy, {layer: "under", scale: 1.05, alpha: 0.88 * ff})) {
+            if (!g.part?.("granite", "sand-column", (h.age * 1.2) % 1, cx, fy, {layer: "under", scale: 1.18, tint: 0xf2c48b, alpha: ff})) {
               for (let k = 0; k < 6; k++) {
                 const tierY = fy - 4 - k * 20;
                 const tierR = 16 + k * 12;
@@ -5121,7 +5121,7 @@ export function createPbMoveScripts(api) {
           // A shallow sweep keeps the funnel distinct from a travelling attack.
           const travel = -44 + 88 * pk;
           const tx = cx + Math.cos(angle) * travel, baseY = fy + Math.sin(angle) * travel;
-          if (!g.part?.("granite", "sand-column", (h.age * 1.15) % 1, tx, baseY, {layer: "under", scaleX: 1.52, scaleY: 1.54, alpha: 0.98 * pf})) {
+          if (!g.part?.("granite", "sand-column", (h.age * 1.15) % 1, tx, baseY, {layer: "under", scaleX: 1.72, scaleY: 1.64, tint: 0xe7b87c, alpha: pf})) {
             for (let k = 0; k < 10; k++) {
               const frac = k / 9;
               const sy = baseY - k * 22;
