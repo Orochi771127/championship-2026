@@ -6401,7 +6401,7 @@ export function createChampionshipStandaloneApp({
       if(!session||(kind!=='HUNT'&&kind!=='BOUNTY'))return Object.freeze([]);
       const state=gachaState();
       return deepFreeze(GACHA_CHIPS.filter(chip=>chip.kind===kind).map(chip=>({id:chip.id,kind,name:chip.name,rarity:chip.rarity,
-        effect:chip.effect,shopRecordIndex:chip.shopRecordIndex,owned:state.chips[chip.id]??0,
+        effect:chip.effect,shopRecordIndex:chip.shopRecordIndex,art:chip.art,owned:state.chips[chip.id]??0,
         armed:kind==='HUNT'?state.armed.hunt?.includes(chip.id)===true:state.armed.bounty===chip.id})).filter(slot=>slot.owned>0||slot.armed));
     },
 

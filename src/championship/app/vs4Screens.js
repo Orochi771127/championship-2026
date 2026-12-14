@@ -41,7 +41,7 @@ import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
 import { NATIVE_RANCH_LAYOUT, RANCH_EXPANSION_DECK_SLOTS } from '../cage/ranchExpansion.js';
 import { openRanchExpansionPreview } from './ranchExpansionPreview.js';
-import { shopGoodsPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopGoodsPresentation, shopItemIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { showChoiceDialog } from './uiDialog.js';
 import { prefersReducedMotion } from '../presentation/presentationPreferences.js';
@@ -317,7 +317,7 @@ export function createShopView({ root, source, onGachaOpen = null }) {
       const img=element("img","cm-vs2-shop__art-img");img.src=supplementArt(row.supplement.id);img.alt="";
       host.replaceChildren(img);host.dataset.hasArt="true";return;
     }
-    const goods = shopGoodsPresentation(row.shopRecordIndex);
+    const goods = shopItemIcon(row.shopRecordIndex);
     const imageSrc = shopCageUiImage(row.shopRecordIndex);
     host.replaceChildren();
     host.dataset.hasArt = String(Boolean(imageSrc || goods?.src));

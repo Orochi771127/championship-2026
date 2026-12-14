@@ -11,9 +11,10 @@
     128,
     128
    ],
-   "sha256": "b7911f74945e0813eaf5bb4141cfb165cbde0fb1b47a447f34a555d07640578e",
-   "masterSha256": "eca3824ea77441e7947937042281076b20326b97ecb0522ac1af0babd2b324ec",
-   "brief": "briefs/wave-run.md"
+   "sha256": "0bb9be495444cc3b5b114628d5c1089ec1d115c51fd01a225a837ebee511067d",
+   "masterSha256": "2229eb7b2a43690fc97b967d9dc13a9c8d9ce85d34798021fb80297003130a3c",
+   "brief": "briefs/wave-run.md",
+   "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
   },
   {
    "path": "assets/production/ui/wave-run-r1/drop-coin-heap.webp",
@@ -22,9 +23,10 @@
     128,
     128
    ],
-   "sha256": "9478d9050fc0c7c4020264629238a136ebabab07a51492b0e7b8509f8dbbe676",
-   "masterSha256": "ca135475eb6317587d6c81d6de7f86b79def5fe1d164ed105d791eba4f3e1b83",
-   "brief": "briefs/wave-run.md"
+   "sha256": "baae66a10c9d987ebb86b0770b9ee9cbe75542405e9a01460556a1e1c5ddc168",
+   "masterSha256": "63a9a7219ace4c2cd03e103eb1b60864646cb5caad0f63da75f1ee8ead015af5",
+   "brief": "briefs/wave-run.md",
+   "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
   },
   {
    "path": "assets/production/ui/wave-run-r1/loot-bag.webp",
@@ -33,9 +35,10 @@
     128,
     128
    ],
-   "sha256": "457be7cf2e46c0dc78c300cfc21904dd38988cfb586976ead3421faa848939b8",
-   "masterSha256": "abe8b861bca30bbc2d4f6976591f12396787b3eb238e332f15a2e51b7cd7fc86",
-   "brief": "briefs/wave-run.md"
+   "sha256": "3e99e57b739632b4c3b8a3f768ba1d0a92c0861cf7552aa6a0ec61b81e6cfb82",
+   "masterSha256": "46d11cdd9077cc571ebd11001585c38256badfb53471ad9785b7a455703e15d4",
+   "brief": "briefs/wave-run.md",
+   "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
   },
   {
    "path": "assets/production/ui/wave-run-r1/threat.webp",

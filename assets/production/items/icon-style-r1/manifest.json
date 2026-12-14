@@ -1,0 +1,3991 @@
+{
+  "id": "art:items:icon-style:r1",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "provenance": "Generated 2026-12-13/14 by Codex (codex.exe exec, gpt-6.1-sol, reasoning high, built-in image tool) from the written briefs in briefs/, at the Owner's direction (2026-12-13: every item and currency icon is redrawn in the style of the eight partner supplements; weather icons stay). The only pictures given to the model were this project's own shipped art: the eight supplement icons (assets/production/partner-supplements-r1) as the style to match, the icons being replaced as subject references, and icons made earlier in the same job. No ROM frame, research-library file, third-party character or other game's art was an input. The ticket was redrawn at the Owner's word so that it shows a four-point star stamp and no two-colour ball. Five files are not Codex drawings: the two care machines, the royal core and the two royal cage icons are Blender 5.2 renders of this project's own in-world models (scripts/blender/build_auto_care_3d_props.py and the two cage GLBs), outlined in post, because the Owner asked that items whose in-world art is a Blender model keep a Blender icon. Masters are 1254 x 1254 RGBA PNG (Codex) or 640 px renders (Blender) kept outside the repository; each runtime file is the master trimmed to its drawn bounds, reduced with Lanczos to a 44-60 px pixel grid and enlarged by a whole factor (nearest) onto the slot's own canvas, lossless. The hunt-placed-r1 files are what a hunt tool looks like on the map after it is used (hit sparks, smoke, blasts, eaten meat, decoys, lamps, the trap and the prison): sheets drawn the same way from briefs/b07-hunt-placed-frames.md with only this job's own tool icons as reference, cut into the cell numbers the existing hunt effect timelines play (geometry in assets/production/items/hunt-placed-r1/manifest.json); status smoke is the grey smoke recoloured, the armed and flash frames are made from the tool's icon.",
+  "scope": "Item, currency, chip, plug-in, prize, scroll and world-map pick-up icons, and the hunt map placed-tool frames; presentation only, no gameplay or commercial-rights claim",
+  "briefs": [
+    "briefs/b01-pilot.md",
+    "briefs/b02-metals-ticket-alloy.md",
+    "briefs/b03-chips.md",
+    "briefs/b03-chips-redo.md",
+    "briefs/b04-plugins.md",
+    "briefs/b04-plugins-redo.md",
+    "briefs/b05-goods.md",
+    "briefs/b05-goods-redo.md",
+    "briefs/b06-hunt-tools.md",
+    "briefs/b06-hunt-tools-redo.md",
+    "briefs/b07-hunt-placed-frames.md"
+  ],
+  "files": [
+    {
+      "path": "assets/production/items/digital-metals-r1/attract_light_160.webp",
+      "use": "goods:light 誘引燈",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "5c4a46cb7db31a3020f0eff0eb1854d3fa3dbc5d3cb21e1e105f2ec9f1c144f3",
+      "masterSha256": "42d2255ceac34a953fe1e09212afcee8e2256bd326ab5485bfac5bf84e4cfd53"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/beta_ore_160.webp",
+      "use": "metal:beta 貝塔礦石",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "926c7395ad2026b928714d879b3e3e68c52d05834a1c717f4782fb86d4aa8172",
+      "masterSha256": "47cb6292873a5b39251b747c5f5c0e3a87a8370e13880a9af0d3d2cd5b7db889"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/beta_shard_160.webp",
+      "use": "metal:beta-shard 貝塔礦石碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8db1c209360013d8d365d0bf56cd31f5afab95932c2e93244c7e324566ca1fa3",
+      "masterSha256": "f6abef4aa3421c71614cd364eddd42947eba554b92cf1b85dddb9b673cad21d1"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_alloy_160.webp",
+      "use": "metal:chrono-alloy 時之合金",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "2547dbc0756150a5b018d291f992d1a3700d50afd47f5408502a27da48f1791e",
+      "masterSha256": "77f2dc5d9053952dbc1c34f6d933b7d354caa432b1a841521c61c6cd0ca54cc9"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_alloy_shard_160.webp",
+      "use": "metal:chrono-alloy-shard 時之合金碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "fe28d822f8c4c36bf8304269e8ca3c3ccf58e342a015a35b338d9fd06ff1cca2",
+      "masterSha256": "faba525266967ea4ca1b7838b137d8ecf0990dec30c4972af4471cd12c9f8a52"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_metal_160.webp",
+      "use": "metal:chrono-metal 時之金屬",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "ff0991e05a9a7bb40a05f8ace9080c8a76244ddc2c075efcef3f7d60a526645e",
+      "masterSha256": "14fb2b391179762086561a1f5543e0dc293e89b963222a67141ee0d36530d326"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_metal_shard_160.webp",
+      "use": "metal:chrono-metal-shard 時之金屬碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f2bb3d103cbada7bcfba525e0878faed99ff07a2d8da2e953a32d93e132e1eb8",
+      "masterSha256": "ca298ff6878254ad5fe9549bf1b1d98ea00e508f97ba07d54a6b2aad40f2ad22"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_ore_160.webp",
+      "use": "metal:chrono-ore 時之礦石",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8cd1aba4f922871d5142e2806adb0e0726537e6080ab52df65af8f11c2bbfa86",
+      "masterSha256": "2c7abb7528e604d642c4562fa82b8453ca04fc02de7add0046b367c412b5b809"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/chrono_ore_shard_160.webp",
+      "use": "metal:chrono-ore-shard 時之礦石碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "c53e8ae6c351901dafd42e255ac53e418d6922d9dac3b31bca93e4ef2259602d",
+      "masterSha256": "d51934e352d057cc07fc481152ddd0c41776384241280dd9e0500565c35a8dfe"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/decoy_doll_160.webp",
+      "use": "goods:decoy 誘餌玩偶",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "fe0625dc9b4691aecc8a823e42593ad78d55d3a58c6b3240a5f1eb933a773867",
+      "masterSha256": "495b7fc95bd0d654b8c7ba12a71ec0a9d75a746164c63c32bb76e6af973d76e4"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/emma_metal_160.webp",
+      "use": "metal:emma 艾瑪金屬",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "d9ff90bb9c13bbc4c42cd216f4291c064ae31ffe4d481275c3209e0ef7d9c56d",
+      "masterSha256": "6bbb88eb339954b5feb5e63294dde0d444825dabb22a620bdfdf6b756c3e3980"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/emma_shard_160.webp",
+      "use": "metal:emma-shard 艾瑪金屬碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8858f5ec9f7b638824a31860b7a8229a6fe82dab7b98afa678c9a5a4e8827d84",
+      "masterSha256": "cfdaeca45e6754434edd42d93603cc37501b05bd59e1d0ec17e017fa2c264219"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/hunt_ammo_160.webp",
+      "use": "goods:shot 手槍彈匣",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "ee8eb91056ee3bf43a2aa84b4c233c02a7fc904516f01b05027a0ac5fe890b8d",
+      "masterSha256": "53d18421a551833684f0c3a211e3b9d204143e4cdb0d209fa0e6eb3d361e08aa"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/hunt_meat_bait_160.webp",
+      "use": "goods:bait 狩獵肉餌",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "ced8dee287392c0b9eb28c46c170bd302f988fb7982d2164d113c5c6b6e744af",
+      "masterSha256": "fd930e99ff94d365f361c18f405901dabd7cdc39057bb41ce8431fc2819e63e3"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/magnetic_wire_160.webp",
+      "use": "goods:wire 鋼索捲盤",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "1aa6fe8214100c009f89165b97b1f8581769dc4108e5ad4fefeca2bf5187b7a3",
+      "masterSha256": "6018e2428b2b3d0572cee159e50b6f6543fc37cf9b420a9b397433641972d8fb"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/medicine_capsule_160.webp",
+      "use": "goods:medicine 藥品",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8621db722bc46463a7e0d474c591633c94a8ed56cbee554c68656a6beb53d368",
+      "masterSha256": "e610c2a848b74b64ad9f6802312c3e8f88372e71a69317c35f7e6b371cd00f07"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/paralysis_dart_160.webp",
+      "use": "goods:paralysis 麻痺彈",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "2362260a52d90bcc51295c928cab1da6f2679d37c9af8d7d75c199cbca1e1051",
+      "masterSha256": "95e2ec04fb027071b42840f630ab7600e6a939821de86df99cde79ac6431d7d9"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/protein_booster_160.webp",
+      "use": "goods:protein 蛋白質",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "eee2f10b56efd7a41ead70cc998d7b37173823fdcd1f8095e92a5b6f89fdfd23",
+      "masterSha256": "4f8b9797d022a508c79fa9e27b02e8c6bf9aadfb12e4dd99b03ecacbdbb33eda"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/proximity_mine_160.webp",
+      "use": "goods:mine 地雷",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e3f95f7def30ff3f6db7e62a04504b315b7755506e7cac9066f5ce7eece2633f",
+      "masterSha256": "4574420a748898232db1b07ac747b467b45addec89747292cfefc4d7d1191627"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/supernova_metal_160.webp",
+      "use": "metal:supernova 超新星金屬",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "eabaef5250821daed01ab0620ce971ea94e33142a5047b1ffe574020fa45218e",
+      "masterSha256": "f6329f13b563562d9baa9ef7fa303cedd976fef360a79adb8b238828192d68a4"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/supernova_shard_160.webp",
+      "use": "metal:supernova-shard 超新星金屬碎片",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "d3295297b6f64cee1f0fa2db75165df39bb056d409724ead006dcb78c310b557",
+      "masterSha256": "4f0616e3a5b36c63cf0f207bf3c56088029adad6e2f7b4fb62c110bf89f592f5"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/tactical_bomb_160.webp",
+      "use": "goods:bomb 炸彈",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "0fb85e304c89234ecbfb8a5b6fd93d0018b47cace980e78a606f0fe3e674c5b1",
+      "masterSha256": "253bbbd9d20d70d0e90c0019c1465aef7903331f58679bd5353d655b4c478f12"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/training_meat_160.webp",
+      "use": "goods:feed 飼料",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "5d7e425f63559256b644466768817ffb02718fdc48b97d0da2dedc0f276b03db",
+      "masterSha256": "5cd4111f6e1a73d0681b75e62e3f7352b1191783457f8f4fcce7c2c886907d55"
+    },
+    {
+      "path": "assets/production/items/digital-metals-r1/wound_medicine_160.webp",
+      "use": "goods:wound 傷藥",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "7ae94b40e50c25aa6c2e7b2ab47aef6833408fe71e4a911491bb6614e0123c40",
+      "masterSha256": "22ee75c3048c45804692a278d431965b79653a93ddf73034f467a1cddc4ac7ea"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/ancestor-radar_128.webp",
+      "use": "chip:ancestor-radar",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "6296645ab909170de93c1ed4a2537dab1e7d91ef7f7f902778b9146c3baf8c56",
+      "masterSha256": "925d9f7d499437b572f84708dcb97abb3daab27cfc708e91bdca8570e6ac478b"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/attack_128.webp",
+      "use": "chip:attack",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "5b706676d6c0b91f1361810c3b4068c5cf568d24356e2ba4f0f00b23e55df113",
+      "masterSha256": "e441a53e8c3bd22a3e93758633dc77eb8094048000b4b13dfdc8752b2d95d329"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/bounty-alpha_128.webp",
+      "use": "chip:bounty-alpha",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "4046b7df09a9adf9b8f18b0d7c69e09f2c9ae7b63cc9354e49fcb5410e80b55c",
+      "masterSha256": "6ba43d001120e0b74e498564166b66885449108dad7f74d92cea50e8a9b2d465"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/bounty-beta_128.webp",
+      "use": "chip:bounty-beta",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "d9a9bafac639f1171fb35dca72868ccb79eca822581b71002a3184034fc4ad6b",
+      "masterSha256": "05921f3e8da302016a11cd1518f80d825562ad000c63dc69fc75d2dea4b2eb4e"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/bounty-gamma_128.webp",
+      "use": "chip:bounty-gamma",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "bc6572f537ac924976c7848418cf59adbfacfceda4499c4335f1d95079bd32dc",
+      "masterSha256": "27fb2bbc624710f2ac1d88a0ec582743b117d80f3df549322cfc4c6fad11313d"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/bounty-omega_128.webp",
+      "use": "chip:bounty-omega",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "189b17c1d1dfefae827aedbd9286a04f659395b30df24fa5e8195c7cfc38e68a",
+      "masterSha256": "a1520c967b6d8e407435c442571715619eb316dd1d13905db04163f60919ce51"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/chrono_128.webp",
+      "use": "chip:chrono",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "66956344a3fb3615464f4a97ee8ee48191c1dcc6c0ddbdaabd07eb2b3e64d5f5",
+      "masterSha256": "ddd1cbfee366ee57ebfed5d69e9843c6d4ccd3c6bd35e831b6bd3619f0ec5bb9"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/core-alpha_128.webp",
+      "use": "chip:core-alpha",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "51947f39325df4fd88932ff6015d2cc0fafdddeebbbe60c0e8c9817cf06a96b0",
+      "masterSha256": "48a526ae8dae824565ff63641368ac846a33b9ce83401b50848e88d0f10d150b"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/core-beta_128.webp",
+      "use": "chip:core-beta",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "2215ae1e4b25146b5d3c51cea215268f7a77dcf1f487ec9aae876ab0646157cf",
+      "masterSha256": "ea9be8aa402ff07f509a95a8337c5958024ed77e3785eed4b0eed00ab5623012"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/core-omega_128.webp",
+      "use": "chip:core-omega",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "dd60fd1d23f90d8640a378885016c1f6142ca838c1b203942f921752b0cd00fe",
+      "masterSha256": "bd1b23db2ac8cb86a366dda5518471e114e3c4b89f932d9f31a02ce59857cb57"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/defense_128.webp",
+      "use": "chip:defense",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "dae5c1d70ebe0f45d7d9976a7bf6a2489d4441fdcbb7b8bc1395609ebd315f7a",
+      "masterSha256": "85ebbccce94df116a5d578df17ab5f434babc31ef20b2280475e0e8816923f79"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/elite-radar_128.webp",
+      "use": "chip:elite-radar",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "54b899b7de4a7539531cc1ba6cfbf59c3e3b0e02f5b9c4ae88cc92b9b0ba34d2",
+      "masterSha256": "e8083cedae935280a26791301b43ed19e5dbdfe4bfdd87692a8701163205b6d9"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/gravity_128.webp",
+      "use": "chip:gravity",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b18141e3d4aa9b4be5ab6ba1724a0ace8a73857965a26f9b2aa8c1cbf2fde344",
+      "masterSha256": "5f761a4db3be3b49a5a6c925ab14523ca0850b0adf6f956fb348f32fa00ae43b"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/hp_128.webp",
+      "use": "chip:hp",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "7e154956dee3382e087479d7308edf0d6956ebabca50e8ca42f2f0b8fb835464",
+      "masterSha256": "38cf93f27532dd51d0479ada8072e65568d7766d277f877df43e5a83d1182289"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/memory_128.webp",
+      "use": "chip:memory",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "cc7b918113c1c1e846b07b75cd9b22bd2763e05edb401210fe164e94b72d0797",
+      "masterSha256": "c8b5e2b517ae4ac2c3ce4bf2b999834411c01b49855c0afdbac0d42876cd8f12"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/personality_128.webp",
+      "use": "chip:personality",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b87270eda02eca1133a41c51cb812c20a55764bbe6522be36ae8310fafb38612",
+      "masterSha256": "f2bfa8bed3d3da5026f726d04d68ae1720c02fd05dee8007846cfb973e1bedb9"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/rare-bait_128.webp",
+      "use": "chip:rare-bait",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "c0a367f5ba2b7ac8622d44e6890e57b685ecc16914a1d114f12305b02cacdb6f",
+      "masterSha256": "a8e3b0c3583677c1f671de33f13ab807a41cde17e8e99699ffdb970b75ca6d8c"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/speed_128.webp",
+      "use": "chip:speed",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "e45377a943a795e32ec7ba52ad5021caf4be7135a61ed27bbb8dd7a5f01a3e47",
+      "masterSha256": "52cf09ef3c749c58ff0fd08f61bb1080c2e8f6ef29ed6d518f0e8f6e94366851"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/stun-mag_128.webp",
+      "use": "chip:stun-mag",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "7a28effbec4275646456656972787809727181823d9cc61dedd65a3d76eefb65",
+      "masterSha256": "c867ebcf5e1cdc17c145a7ddcc38477a49d816a266697d040bf7e02750f84ce7"
+    },
+    {
+      "path": "assets/production/items/gacha-chips-r1/sure-wire_128.webp",
+      "use": "chip:sure-wire",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "fda3f7b70bbb0930f2a1b1f0e93bae84e45d0429309cc8c74e2db773b6b9a795",
+      "masterSha256": "28586651cced394fd854e2ad76a3000f2bd9c7df6f7c29cb8425b37d351f3c51"
+    },
+    {
+      "path": "assets/production/items/gacha-prizes-r1/hunt_supply_crate_160.webp",
+      "use": "pack:hunt 狩獵戰備補給箱",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "b0362a67171e86833cb632a3cfc38824a53d206c17e24df0f4d9cdf72cc960eb",
+      "masterSha256": "3ea94703d48a2c8598aeef459a23a95ea37e933200489afed71c90a94e67e0f9"
+    },
+    {
+      "path": "assets/production/items/gacha-prizes-r1/ticket_pack_160.webp",
+      "use": "ticket:pack 幸運轉蛋券禮包",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8620a48e4c1eca5ac46de0f16f2062155bbad24a963029549c6602e50dcd3cef",
+      "masterSha256": "334b1a74593afd61626333279245b5dfdd355354886a90d92f8b23e9ce5026cc"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-53.png",
+      "use": "shop record 53 世代分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7e5db3f647e36e6eee5f0e0c0b1f8b865b5bb41d05f11d967d0d0b83198ed602",
+      "masterSha256": "afede02731e87892e537ccbd8b9ef490dc4c7692ebedd8f0058c9c2c43aa55d1"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-54.png",
+      "use": "shop record 54 種族分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e1291b2708bf7c9a8c7c0b1aa3033b23717925004b540170df531b82e0573152",
+      "masterSha256": "70ab5af430bd71825c63aeca2a6deaa82db4c434c283b6ce5d6a1fb96234fb4b"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-55.png",
+      "use": "shop record 55 陣營分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "911ef1e7fb6d2b2af204e0afad34a4732d78b0c4a705f850a7cc0ab935e54d18",
+      "masterSha256": "f7c704b653b29fbd0a699370ecb4eaaf4ce66845771886e4c1b93731f9a8cb57"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-56.png",
+      "use": "shop record 56 生命值分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0af5b4eba1c0889e2dd4f1a615249c5f5bd8ca55bf1866460c34769e8fb57e55",
+      "masterSha256": "7e6b45c47459965b400a5cdb3838d3bd47d364c04340f076cd7f75d568721ba8"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-57.png",
+      "use": "shop record 57 性格分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ba1d24b74a3be0fc5092bfc2076fd19db2fc18e0d7aadae282c2c5ea3725bbda",
+      "masterSha256": "4a7a20b57afc7a85f434a1750fc0d8f76de65244644c8f5ab06ffb65d9f11959"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-58.png",
+      "use": "shop record 58 容量分析器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "cbbadab9998a7047544da571a2b854625c2291791fcfe534558816580d560ec1",
+      "masterSha256": "db880e073d4797accab968ee8e7b89bdcd9268064d104c175b7c0ffd6cdf1271"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-59.png",
+      "use": "shop record 59 綜合分析器 α",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8cfd103663088c9c4363bbe0aabe8fcc8767a4b587b91570d1cc28601785c99b",
+      "masterSha256": "7f4dc977140f4601c36f8a94a4d95200532a8048f8c13a10269f6c133bb38176"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-60.png",
+      "use": "shop record 60 綜合分析器 β",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "530ebd19fdfb93bca5f49c4207aec551a3f8257c2bde97e240a4a754bff218a0",
+      "masterSha256": "3935e652ea95bfd56fe6ba5a00f77d33aa56fc50507e8cf2978ace7f813d9d87"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-61.png",
+      "use": "shop record 61 綜合分析器 Ω",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c0f0e8834c8fae1dc3f161bf82d15b88e3b27b870f408c41ba318d6a44b38bdb",
+      "masterSha256": "fdec41640d1b3e383135d8c3eaec103d7732f04f8dee4ad01493ad756d8e862f"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-62.png",
+      "use": "shop record 62 射擊檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7e895b417a760d47c2367921f1b9fc299437a6ebedaff9d0589cd002ca776729",
+      "masterSha256": "fa6fdcd7494ca98ba2bd9ebba0a9a99030bd83c5d3931bf1cf1fe5e2bbe92bbe"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-63.png",
+      "use": "shop record 63 鋼索檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "3f469070ce494638e35c5d02f333989549973ce814a2b6f74141e64df91286a1",
+      "masterSha256": "134288fe511d24ffa0e662e37a231ffdbef1d21c2d1a1994b4b7a23696601e28"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-64.png",
+      "use": "shop record 64 誘引道具檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "a2f0b3828cc8342489b955a5c3b298c244a708a48699a2652ccdca663a4a10f9",
+      "masterSha256": "73f72cbba5df1d6f11821746d2adf803815b6ff70f481551dddf9d863c594a39"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-65.png",
+      "use": "shop record 65 傷害陷阱檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "bc78f2b524ec2dbfdc1838b89ce87b35109ce50717bc6efa743c6b03ef6b2a64",
+      "masterSha256": "2ba07005d8edcbfe9b5633fd824581d906031b46d22ca829a8680b728eb6dc47"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-66.png",
+      "use": "shop record 66 全道具檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c0390bbc732b87f821740311c46f5dc61cd3386a8ac077bda97717531c232216",
+      "masterSha256": "e492cbf0eccee05e146187e11bace36530bffa7ec0f3c3422790e7e1660069d3"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-67.png",
+      "use": "shop record 67 世代雷達 α",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0a42175091c411e9c87602ded40bf433ce0b1b1d75191ec796fb19a21f04dc3d",
+      "masterSha256": "f1e2df83d1744c2d2018b75012191d23de560dd4cf062d33026f29c2f632540b"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-68.png",
+      "use": "shop record 68 世代雷達 β",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "35fa5519222b2f9d0ae0e701a16ef5868bf5e9b0432662b39cfab3094de7efcf",
+      "masterSha256": "c7d147acc1d650f263aed8d121d8a3d7a6300d154ad75a8e8e4d53139db28687"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-69.png",
+      "use": "shop record 69 世代雷達 γ",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "9c177d1fa331f6ecb1aca038ed8050f05fecc5b9d72db10c5e92c1bd489e5cad",
+      "masterSha256": "35aaebf2d6dbeafb1f65ebd080ab4501ed873cd2804d0c55d5bedbdea3875a43"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-70.png",
+      "use": "shop record 70 世代雷達 Ω",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8756b60bf81678e7d9d28fa4cf6954701b32e14fdf8e26451194c9f3cca8c8ba",
+      "masterSha256": "0b8da20b4491e22ce8ae4ac41dc87c3fe25678ed33438e13fb0c750d1ca07ea3"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-71.png",
+      "use": "shop record 71 黑鐵搜尋",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "bbaf3b73b0a1bf184960cb495b58e1bd4c4336f6669b32be5704d5dab925e4eb",
+      "masterSha256": "89bd943456eb387ceac73b9f639662d7ba88d73ff6e0a7310901579fc8100b0b"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-72.png",
+      "use": "shop record 72 心輝搜尋",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "1c7d784f88f0d91996a1295eb1e8be13744c4e39676cdeae207ae8dc16234ea6",
+      "masterSha256": "760781d6c4d14149ee890a22324e663b1eafa179b0b248e3270f142465cee3f6"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-73.png",
+      "use": "shop record 73 裂隙搜尋",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "470c454b883b6335a113a4da9fa4be140964b0da43c216a8edbcb070e8c9ada2",
+      "masterSha256": "a8e39aaa2d9e7ecfa7ed088b7cf52d4867b758878a08b7f793901cb8df0d7a2b"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-74.png",
+      "use": "shop record 74 龍族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ddf70e0131d3cf056dd056a81bf4ace90864082fbb97bc5a5b5e27c220075e69",
+      "masterSha256": "c0d306b24791f7598cc209f469fdd1026ab72470f95765245d79fe0b7ac19277"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-75.png",
+      "use": "shop record 75 獸族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "afa6b5014b74ba20166edd7e46d87f6a7724804b99d1b8ac9ece75079c330d41",
+      "masterSha256": "754c90a6ba3c8fdac4de749ad73b3f60c294e9c95fe67965c1a3fba1227b8ea0"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-76.png",
+      "use": "shop record 76 羽翼族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "2a1e9ce95d700c57c50421c99aa5326ea27dc5fc16c0aa1b288b6383a1e02b44",
+      "masterSha256": "79ed408b24f2f29f85f0bf7651481cfb496701b5d2004435c62e9abaf927ebe7"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-77.png",
+      "use": "shop record 77 海淵族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ec2124ad21c2387a9bb523f29897c22874b9954845f265db3c4372eb808dcff7",
+      "masterSha256": "1555c0443f1cdc193335c6b3088dfc338bd23d4db93082b55bc5eb983e8a320a"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-78.png",
+      "use": "shop record 78 星靈族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e43375c422a2a1ed08e4070b7c722f8bff45008e056f7fce1326da47218d345a",
+      "masterSha256": "8b100b1d1abe7a7686d84eb47e2e7f73e145e5d1f6e50a0825b40af35109c397"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-79.png",
+      "use": "shop record 79 幽冥族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0d254851f242ca02d948c19f43efbfd6b17d9eb55e294557b4a14dfbbfe10857",
+      "masterSha256": "869c248a0bf1bb7c5b6d9c640b9a5d4b02a5c03c820345e2f76c25a8f588479c"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-80.png",
+      "use": "shop record 80 森羅族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "b8692ca5a40e9a7b7f9680e9be77e19640747c617887b0cc5fdd0e0059459831",
+      "masterSha256": "bbafe1e28ecc020708d5892b5bc518ee06c8e7ce8de8026bef8fdab4932a2a2f"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-81.png",
+      "use": "shop record 81 機巧族雷達",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "cb3391dc2abeb861d8ccb30a3c13478655ee7aa8aa4f8ec12b53047aa8fc8c07",
+      "masterSha256": "df964b4ee48db74d384d0855141b6ed6441c0959d979bb11b09f71cef16159c1"
+    },
+    {
+      "path": "assets/production/items/hunt-cartridges-r1/cartridge-82.png",
+      "use": "shop record 82 記憶卡檢查器",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "b9fe35ee2ea64039202ef1ce94f67b0ad87f5a94efb1c2ea4e4debba51acc748",
+      "masterSha256": "ef567ffdc406aaa3abdad2aa285866cba033fa08e467448b8df1022a1bb1248a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-000.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 0",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "212a566b1deb8f531c55ef72907d026401ed00390d054c5a2e9f7ebddb1f2aa6",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-001.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 1",
+      "size": [
+        72,
+        92
+      ],
+      "sha256": "943dd42fb7e1c89285ff587324b33f42fe91b352c650226f5089a46baaca2ece",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-002.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 2",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "e2c1d211224139b4a758bc096346f8d5af9d27777c71df922594d6d757a795a1",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-003.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "2991a2dbd52efb76f4871943c749cf3008b1d8a6df12dd9afc9094f8f644c863",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-004.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "4593a2235d01202900201def2eec43e44ee31ac679701ceea09c484cb5aa5cc3",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-005.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "3c240ac3a9396d6346d6c9f60cfee48aaa1c71a5924f0b923e1281c9f74f9568",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-006.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "048ae42879425e4155dd66ac2e3f8b17085ab15ebe375d3e06a23160e3ec1b5d",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-007.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "95fc5ee9d1421d9872fa2831a82a490a05575a6ebcbb3c704bdc96f97e6526f0",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-008.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "6b488f3e144a5eb503bed7fab0def585aa0f4d53d47a348441e58c18a2521b60",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-009.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-010.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-011.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-012.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-013.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-014.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-015.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-016.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-017.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-018.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-019.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-020.webp",
+      "use": "hunt map placed frame: BOMB 3 (bomb-flash) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-000.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 0",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "145a784b0eefef97378fc75fc4ce364ef9db763fa502b87e4f7e011e000d8eff",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-001.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 1",
+      "size": [
+        72,
+        92
+      ],
+      "sha256": "a2bd8a6cd14f6c343aceb89de48b9675682bd3415fabe3117ffe2b0dbccc5f74",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-002.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 2",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "176b46540f2ec59037ad44784793545d763c8e3dab85ccf6491394bc51594a16",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-003.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-004.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-005.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-006.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-007.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-008.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-009.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-010.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-011.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-012.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-013.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-014.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-015.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-016.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-017.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-018.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-019.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-020.webp",
+      "use": "hunt map placed frame: BOMB 0 (bomb-normal) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-000.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 0",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "227566389afe32b709df0924a7318f68faa00146c5cf5a5ecf9b9ca0c2f04708",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-001.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 1",
+      "size": [
+        72,
+        92
+      ],
+      "sha256": "81880c6613e293d2e68259a070278ce2c3a0bfcb28c4d003b8675d0ccdf6b9eb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-002.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 2",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "2ad3fd93244e1ac04174dae9755d0334060385166c544eaa0010f68d79bb9adf",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-003.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-004.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-005.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-006.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-007.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-008.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-009.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-010.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-011.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-012.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-013.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-014.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-015.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-016.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-017.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-018.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-019.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-020.webp",
+      "use": "hunt map placed frame: BOMB 2 (bomb-paralysis) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-000.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 0",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "b137f9b1b91d62e4bf628cb5dbad2bfb7c61066f8aa3fe7e0dacc2d0a3092480",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-001.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 1",
+      "size": [
+        72,
+        92
+      ],
+      "sha256": "b7d75c0c2fa149e5a1a5a1e8e5362e9a0be83cc92c4e124f688b7d68a599c0cb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-002.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 2",
+      "size": [
+        72,
+        96
+      ],
+      "sha256": "13053d7b0bf8e137927f433c6525ee9acf24b58458043ca7b05df2cb0762e050",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-003.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-004.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-005.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-006.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-007.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-008.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-009.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-010.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-011.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-012.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-013.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-014.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-015.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-016.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-017.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-018.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-019.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-020.webp",
+      "use": "hunt map placed frame: BOMB 1 (bomb-sleep) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-000.webp",
+      "use": "hunt map placed frame: DECOY 1 (decoy-evolved) cell 0",
+      "size": [
+        68,
+        84
+      ],
+      "sha256": "c9849f58ed8712b0d89c07a60923bd85cd22c3f57b5350cbc3399b3101c74058",
+      "masterSha256": "dd507dba462ede6df03b70122218911193e5688a38035a1aa4d2503673b23fc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-001.webp",
+      "use": "hunt map placed frame: DECOY 1 (decoy-evolved) cell 1",
+      "size": [
+        68,
+        84
+      ],
+      "sha256": "127848f3793e82a85aee573af5c22d392d004f867637bbadd0e17e0e4be03225",
+      "masterSha256": "dd507dba462ede6df03b70122218911193e5688a38035a1aa4d2503673b23fc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-002.webp",
+      "use": "hunt map placed frame: DECOY 1 (decoy-evolved) cell 2",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "9a2511492371530563c187eb49da54fa9af34231d7d1e9ff8ec53fa8a7078d27",
+      "masterSha256": "dd507dba462ede6df03b70122218911193e5688a38035a1aa4d2503673b23fc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-003.webp",
+      "use": "hunt map placed frame: DECOY 1 (decoy-evolved) cell 3",
+      "size": [
+        84,
+        64
+      ],
+      "sha256": "b6451138a0ab3a0f2e1f90bf79401feafb6f2613b7a2f2d5c2e37ed8a0c96b94",
+      "masterSha256": "dd507dba462ede6df03b70122218911193e5688a38035a1aa4d2503673b23fc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-004.webp",
+      "use": "hunt map placed frame: DECOY 1 (decoy-evolved) cell 4",
+      "size": [
+        84,
+        64
+      ],
+      "sha256": "a04dbb350101a22f1cb29efeb7b6660dc79b6141da1b099fa699436b4ef5780e",
+      "masterSha256": "dd507dba462ede6df03b70122218911193e5688a38035a1aa4d2503673b23fc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-000.webp",
+      "use": "hunt map placed frame: DECOY 0 (decoy) cell 0",
+      "size": [
+        68,
+        84
+      ],
+      "sha256": "c21e68a8f3c8322245b6e2d565fdc298307c844d00fc13503c8e2fd595c9687b",
+      "masterSha256": "7fca5766bc81829c577287b6d635616f3718d364fbd5a15ab610b8ea300a5fbd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-001.webp",
+      "use": "hunt map placed frame: DECOY 0 (decoy) cell 1",
+      "size": [
+        68,
+        84
+      ],
+      "sha256": "2c7bf3869badbac25334c380618023754afeedac8cad634f1d5b89914ac490af",
+      "masterSha256": "7fca5766bc81829c577287b6d635616f3718d364fbd5a15ab610b8ea300a5fbd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-002.webp",
+      "use": "hunt map placed frame: DECOY 0 (decoy) cell 2",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a1d2a044dd19814fd002fdec6813e8d7125668bbd3bee1197d222c12e8c6901e",
+      "masterSha256": "7fca5766bc81829c577287b6d635616f3718d364fbd5a15ab610b8ea300a5fbd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-003.webp",
+      "use": "hunt map placed frame: DECOY 0 (decoy) cell 3",
+      "size": [
+        84,
+        72
+      ],
+      "sha256": "78682196062fe17a08bee86dbdfa580e151f13c60aaf597d1c93fd4ee091c65d",
+      "masterSha256": "7fca5766bc81829c577287b6d635616f3718d364fbd5a15ab610b8ea300a5fbd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-004.webp",
+      "use": "hunt map placed frame: DECOY 0 (decoy) cell 4",
+      "size": [
+        84,
+        72
+      ],
+      "sha256": "e38e895b3f5a4e428ad956d96ad774961c4de51ac3192c92216ee363eef6c1bc",
+      "masterSha256": "7fca5766bc81829c577287b6d635616f3718d364fbd5a15ab610b8ea300a5fbd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-000.webp",
+      "use": "hunt map placed frame: LIGHT 1 (lamp-blue) cell 0",
+      "size": [
+        104,
+        116
+      ],
+      "sha256": "7006c285fe997042298d22b8dc56cb6b813c90d9aa85ee1bf37d9f67230ccfba",
+      "masterSha256": "77127f215431fcd6b1b459df653a7b4fb451d639a4a79d9f6e29d2f735cd5016"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-001.webp",
+      "use": "hunt map placed frame: LIGHT 1 (lamp-blue) cell 1",
+      "size": [
+        104,
+        136
+      ],
+      "sha256": "56879e0f8cd5aaf49728041134ffb95af8bf905a3c3cb6ea49ef188de3f3775f",
+      "masterSha256": "77127f215431fcd6b1b459df653a7b4fb451d639a4a79d9f6e29d2f735cd5016"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-000.webp",
+      "use": "hunt map placed frame: LIGHT 0 (lamp-yellow) cell 0",
+      "size": [
+        104,
+        116
+      ],
+      "sha256": "032da6399b012984b685a5ecae398372b703c8feaf2fa10a06f3a0778f413065",
+      "masterSha256": "77127f215431fcd6b1b459df653a7b4fb451d639a4a79d9f6e29d2f735cd5016"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-001.webp",
+      "use": "hunt map placed frame: LIGHT 0 (lamp-yellow) cell 1",
+      "size": [
+        104,
+        136
+      ],
+      "sha256": "f97bf4be26cfa41fd8aa6db83e34018824b882b1a173aa3ad40c766d9ac56fcb",
+      "masterSha256": "77127f215431fcd6b1b459df653a7b4fb451d639a4a79d9f6e29d2f735cd5016"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-000.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 0",
+      "size": [
+        128,
+        116
+      ],
+      "sha256": "a3778093c057572e06e2fbd072d51a3581bc3da106ae9974c9e9ad0ef4101d3e",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-001.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 1",
+      "size": [
+        128,
+        124
+      ],
+      "sha256": "538bbbb96438bd0e650263686ce3e0f97699d5018255292545bc56d413193859",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-002.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 2",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "f90ebf8fba901326fb81f2128b5e02f9673c602ff5a9fcf8361f666fa222b9f9",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-003.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 3",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "00a7f96a83ab6d73f214c57ae25f05a8c4bdb4bcebe9bc80193456f139a03626",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-004.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 4",
+      "size": [
+        128,
+        124
+      ],
+      "sha256": "3e3e693ba3b1efd9c17cbe92783ebc32efef02557f30dd48ea356896ce499079",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-large/cell-005.webp",
+      "use": "hunt map placed frame: MEAT 1 (meat-large) cell 5",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "00a7f96a83ab6d73f214c57ae25f05a8c4bdb4bcebe9bc80193456f139a03626",
+      "masterSha256": "7c545f7ed2362ff7725d510567b3751d84e88e67acaceb2f22ab60748de0fe62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-normal/cell-004.webp",
+      "use": "hunt map placed frame: MEAT 0 (meat-normal) cell 4",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "0ec585595e2beb64887d4c7406adab90d7f68f43f2c1e163da661f408df205d0",
+      "masterSha256": "fde37617bd3338b2baf4372bf7037c5b39ec3a0538218d9b5522a7c9b30cc159"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-normal/cell-005.webp",
+      "use": "hunt map placed frame: MEAT 0 (meat-normal) cell 5",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "5e96cd4ba7c35ab342506f7fb4e6cc196d3a24e8e03b8ae15ea42f710c491f60",
+      "masterSha256": "fde37617bd3338b2baf4372bf7037c5b39ec3a0538218d9b5522a7c9b30cc159"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-000.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 0",
+      "size": [
+        84,
+        76
+      ],
+      "sha256": "bfb6cc01d1d90bfcb3e6a13413f77b02f1b644ae4c3cc25ee9370c535787bf5c",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-001.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 1",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "2f9b4c73133567e4155f79a05e05096e607623d044225a60260275d5d881a8a7",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-002.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 2",
+      "size": [
+        76,
+        84
+      ],
+      "sha256": "0c47c73091a77a301c70adad4bdb9dfe72158412785642f6c48eac3a463cc761",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-003.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 3",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "3ff50bbae7c831e12de6b3fff627e7b34384d35212677f50a4936cf52716a778",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-004.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 4",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "d3de98b5d4ec3a4d612a517193d74c2b0fe0b643cfe24451a5179f6fd3a513e1",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-005.webp",
+      "use": "hunt map placed frame: MEAT 3 (meat-paralysis) cell 5",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "3ff50bbae7c831e12de6b3fff627e7b34384d35212677f50a4936cf52716a778",
+      "masterSha256": "b4c678f46397b558cb8fc00e320613cd7434641fb64f72731417ce22f2f9fd08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-000.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 0",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "84b0ea193a36f22a17019abc6d4dc46cf70e9219685613f1fa44d640476ce935",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-001.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 1",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "7e5e8bf4bee2070ff7bfe9b4bfa7f5742948904592fbba112c91665e2410de85",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-002.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 2",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "8d6027fa53ab1769f48cad930418010f4c00a5953e624e0b865e5039a202de49",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-003.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 3",
+      "size": [
+        84,
+        76
+      ],
+      "sha256": "3e45d6f1c446d32fa1d4bbdbefc2eea69a2aa9e543d30849623bbc79b0a27203",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-004.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 4",
+      "size": [
+        84,
+        80
+      ],
+      "sha256": "9e09b626612dce0e0073548c84abc8462642d9abe6093a0c91b8f82227fc068e",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/meat-poison/cell-005.webp",
+      "use": "hunt map placed frame: MEAT 2 (meat-poison) cell 5",
+      "size": [
+        84,
+        76
+      ],
+      "sha256": "3e45d6f1c446d32fa1d4bbdbefc2eea69a2aa9e543d30849623bbc79b0a27203",
+      "masterSha256": "29447ee6a55c98dc0ad7f0b9c74d4de368c0df0d062fbaba9d24be48f81b7e01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-000.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 0",
+      "size": [
+        120,
+        68
+      ],
+      "sha256": "52ceb0cdf7ba3189229f5c4bc30265b9c9e52ad1ef0fd703677bf7054d705226",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-001.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 1",
+      "size": [
+        120,
+        68
+      ],
+      "sha256": "c86be7c03aaf3164b64d09cfe949fb9e55ba4c2fcc8f83c215f688a7d6e24c20",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-002.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 2",
+      "size": [
+        120,
+        68
+      ],
+      "sha256": "7a9bdb2a69f0abaa1cfa27cd1fca510b522c2e2fc0777e8e40a7ee397560ef2e",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-003.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-004.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-005.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-006.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-007.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-008.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-009.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-010.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-011.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-012.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-013.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-014.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-015.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-016.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-017.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-018.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-019.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-020.webp",
+      "use": "hunt map placed frame: MINE 1 (mine-giant) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-000.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 0",
+      "size": [
+        88,
+        72
+      ],
+      "sha256": "4d0924448c0826a731d1d71531a1be873ba283fd767ccaa97d39d95a6c6c4003",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-001.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 1",
+      "size": [
+        88,
+        72
+      ],
+      "sha256": "1069f322149bf37072d32bf3c94967de443c37536436eaefc02e156425b7ad56",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-002.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 2",
+      "size": [
+        88,
+        72
+      ],
+      "sha256": "2530b8799b8790e6fa2085069da6caf30655ab26dafa83e659392381645eee11",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-003.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 3",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-004.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 4",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-005.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 5",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-006.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 6",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-007.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 7",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-008.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 8",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-009.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 9",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-010.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 10",
+      "size": [
+        208,
+        208
+      ],
+      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-011.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 11",
+      "size": [
+        240,
+        240
+      ],
+      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-012.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 12",
+      "size": [
+        200,
+        184
+      ],
+      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-013.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 13",
+      "size": [
+        120,
+        96
+      ],
+      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-014.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 14",
+      "size": [
+        88,
+        48
+      ],
+      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-015.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 15",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-016.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 16",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-017.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 17",
+      "size": [
+        84,
+        84
+      ],
+      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-018.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 18",
+      "size": [
+        52,
+        52
+      ],
+      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-019.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 19",
+      "size": [
+        36,
+        12
+      ],
+      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-020.webp",
+      "use": "hunt map placed frame: MINE 0 (mine-normal) cell 20",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+      "masterSha256": "f1d0fa2d48bd56611a665970627fe686a5079a7dafdaad961e99fa5a3faa9a87"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-000.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 0",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-001.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 1",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-002.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 2",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-003.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 3",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-004.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 4",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-005.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 5",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-006.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 6",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-007.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 7",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-008.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 8",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-009.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 9",
+      "size": [
+        212,
+        76
+      ],
+      "sha256": "b92946523463831590534757935cd964966e629ff43ee68636ce7877edce932d",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-010.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 10",
+      "size": [
+        212,
+        144
+      ],
+      "sha256": "185d1837309a410dac16978af955e23a2bf225e64cfe51c182d09f6ba130e37d",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-011.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 11",
+      "size": [
+        212,
+        196
+      ],
+      "sha256": "ff352a515eca4d36e0ce520ce856155f0f02d9d8126800a33c40c8896b8098f4",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-012.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 12",
+      "size": [
+        212,
+        256
+      ],
+      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-013.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 13",
+      "size": [
+        212,
+        256
+      ],
+      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-014.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 14",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-015.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 15",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-016.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 16",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-017.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 17",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-018.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 18",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-019.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 19",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-020.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 20",
+      "size": [
+        204,
+        132
+      ],
+      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-021.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 21",
+      "size": [
+        212,
+        256
+      ],
+      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-022.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 1 (prison) cell 22",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "f53ba12f2e7bfe8cc8fde2c4521a8b96115594fd3ccf0c4be3373717945824cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-000.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 0",
+      "size": [
+        52,
+        56
+      ],
+      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-001.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 1",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-002.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 2",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-003.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 3",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-004.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 4",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-005.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 5",
+      "size": [
+        20,
+        16
+      ],
+      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-006.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 6",
+      "size": [
+        32,
+        36
+      ],
+      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-007.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 7",
+      "size": [
+        72,
+        36
+      ],
+      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-008.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 8",
+      "size": [
+        48,
+        52
+      ],
+      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-009.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 9",
+      "size": [
+        56,
+        60
+      ],
+      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-010.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 10",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-011.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 11",
+      "size": [
+        32,
+        12
+      ],
+      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-012.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 12",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-013.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 13",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-014.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 14",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-015.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 15",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-016.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 16",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-017.webp",
+      "use": "hunt map placed frame: SHOT 0 (shot-normal) cell 17",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-000.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 0",
+      "size": [
+        52,
+        56
+      ],
+      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-001.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 1",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-002.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 2",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-003.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 3",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-004.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 4",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-005.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 5",
+      "size": [
+        20,
+        16
+      ],
+      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-006.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 6",
+      "size": [
+        32,
+        36
+      ],
+      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-007.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 7",
+      "size": [
+        72,
+        36
+      ],
+      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-008.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 8",
+      "size": [
+        48,
+        52
+      ],
+      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-009.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 9",
+      "size": [
+        56,
+        60
+      ],
+      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-010.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 10",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-011.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 11",
+      "size": [
+        32,
+        12
+      ],
+      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-012.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 12",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-013.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 13",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-014.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 14",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-015.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 15",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-016.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 16",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-017.webp",
+      "use": "hunt map placed frame: SHOT 1 (shot-sleep) cell 17",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-000.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 0",
+      "size": [
+        52,
+        56
+      ],
+      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-001.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 1",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-002.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 2",
+      "size": [
+        68,
+        72
+      ],
+      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-003.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 3",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-004.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 4",
+      "size": [
+        36,
+        40
+      ],
+      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-005.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 5",
+      "size": [
+        20,
+        16
+      ],
+      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-006.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 6",
+      "size": [
+        32,
+        36
+      ],
+      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-007.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 7",
+      "size": [
+        72,
+        36
+      ],
+      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-008.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 8",
+      "size": [
+        48,
+        52
+      ],
+      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-009.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 9",
+      "size": [
+        56,
+        60
+      ],
+      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-010.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 10",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-011.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 11",
+      "size": [
+        32,
+        12
+      ],
+      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-012.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 12",
+      "size": [
+        48,
+        44
+      ],
+      "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-013.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 13",
+      "size": [
+        64,
+        52
+      ],
+      "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-014.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 14",
+      "size": [
+        96,
+        72
+      ],
+      "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-015.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 15",
+      "size": [
+        96,
+        60
+      ],
+      "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-016.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 16",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-017.webp",
+      "use": "hunt map placed frame: SHOT 2 (shot-stun) cell 17",
+      "size": [
+        40,
+        20
+      ],
+      "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2",
+      "masterSha256": "354a7e481f24f664d99d74af930ff395fae817bb969081f9e6e9dadb1cb3160a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-000.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 0",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-001.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 1",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-002.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 2",
+      "size": [
+        136,
+        84
+      ],
+      "sha256": "3f1bfbc8dd54941b3a4f12768c3ed2f04b20f819bddb43c08327325b319497d6",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-003.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 3",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "d63eff4ec4cd3ed5c74490d3f0986c9f745745340eaa66c6202cdc6846345c2a",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-004.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 4",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-005.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 5",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-006.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 6",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-007.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 7",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-008.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 8",
+      "size": [
+        144,
+        124
+      ],
+      "sha256": "71ea5cdf041af01ca2372f63bb467f5dece69372b55b1d3fbb9c7b0169a49a1b",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-009.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 9",
+      "size": [
+        152,
+        120
+      ],
+      "sha256": "8765cafbc36a5b01bc4e715b669afd06ffb637585a399c57f2243fb48761ce74",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-010.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 10",
+      "size": [
+        160,
+        124
+      ],
+      "sha256": "f78919bf6bd1e85830f233b9c24d64b53440a97f7c070d84174c327129d3c59c",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-011.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 11",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-012.webp",
+      "use": "hunt map placed frame: CAPTURE_TRAP 0 (trap) cell 12",
+      "size": [
+        136,
+        148
+      ],
+      "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2",
+      "masterSha256": "65d16c349c6a630fb45e80b1618736cda5ed173625ba042cd0e79d7c58f46df0"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-04_160.webp",
+      "use": "shop record 4 hunt tool icon (rope-capture-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "a1b1e575dab7e2b4c6a6196ceb3f41733f8eafadfc826c28797ea5fd2fc2b531",
+      "masterSha256": "428128019c6f50fe913d13f92246214751e71a40cbf2f6fd880d5622578862ed"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-05_160.webp",
+      "use": "shop record 5 hunt tool icon (rope-capture-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "48c92b28c33a59b24aef9385af95e10fcf1984345ac04680dc2e9cb5a16fa2f4",
+      "masterSha256": "f22bb5c5796e2ed12ee2669227beb4dd089f0b603bca1f572bbce4122ab1a58b"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-06_160.webp",
+      "use": "shop record 6 hunt tool icon (rope-capture-c)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "b9e2209d7093922c0d3ea3939da2fb6eb6b02dfef2f5aef060a0422788651e5f",
+      "masterSha256": "87db0a270936c02b66a5af1803b6e0b418f89f612fc243ccf6784877216f966c"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-07_160.webp",
+      "use": "shop record 7 hunt tool icon (rope-strong-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "2ab1b60c8d8238c2cbcaf4962557f4c5b79bcf39d52107aa22c972ddb23d97b9",
+      "masterSha256": "2266e0b364590332c995cdc3dff9975d101860b2e041e628917b477a077e7af2"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-08_160.webp",
+      "use": "shop record 8 hunt tool icon (rope-strong-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "fce42fa26bee979986920b9b8191300f15e5897993d2d36839487d56f0b11353",
+      "masterSha256": "3243b041dff9e575b91442420b6090f97428a17c81ec4fa7794ee2b7fea02243"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-09_160.webp",
+      "use": "shop record 9 hunt tool icon (rope-strong-c)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f211f281b042033f064ab06a5befa35ca5f65de420fdbd584d0bfc68bbf1adc4",
+      "masterSha256": "13c4ad58ab74fe3c5bfd4a1dc9c0b90e9b43d6a055454ace67c1780763c71d7a"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-10_160.webp",
+      "use": "shop record 10 hunt tool icon (rope-clone-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "a3c0d2cf5bf1165f13eee53cfb008d7d741cc117d0653dcab4075e6b0873e557",
+      "masterSha256": "aca9055db3085f5a69a7ef8c15ea05f080a1742a8a4cd754ad2aeced1f6e155d"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-11_160.webp",
+      "use": "shop record 11 hunt tool icon (rope-clone-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "40996b8c1389518d81ec19b470c06de59eef9a9c8d9ec6491313ec1e5be77388",
+      "masterSha256": "b6172fdf5f566719c30d5521021db7787566e9525f01aca42d828003750af0d6"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-12_160.webp",
+      "use": "shop record 12 hunt tool icon (rope-clone-c)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e897070637aa2ce557dfe7f28fd21d9588c3e188d2feddfea3278733343e45e1",
+      "masterSha256": "426baca519dd417462b1e054ce1db7db6bde0d2a8971714bf668cb2384a79be0"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-13_160.webp",
+      "use": "shop record 13 hunt tool icon (rope-ultimate-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "19688edfa87d78bfefc632fc6fa770815d7ee60a3e1e2dfb306dac470e93ff31",
+      "masterSha256": "0b12ed37eb6f835edc3021e5e869a7108880c53fc350439d3ff68f8c1d6d0b9b"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-14_160.webp",
+      "use": "shop record 14 hunt tool icon (rope-ultimate-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "ce8e6f804a57b6f5c43d5df3067bb9b70486b7c5e5c3515b7cdcf65ca77a6e07",
+      "masterSha256": "4fa43c1f2b9890e6e60bb0b1cf00a7cf0965d1c99d31dbd18ff7f702fa1df60c"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-15_160.webp",
+      "use": "shop record 15 hunt tool icon (rope-ultimate-c)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "845f3047ad556c8e85dd62c1b3e8c6f094e22a0c0b4f0848cc82fecea8a22d30",
+      "masterSha256": "26bd5457c9671ed77efa34234ca64b756b8044e20ae491d506930ecfd21438ad"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-16_160.webp",
+      "use": "shop record 16 hunt tool icon (pistol-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "9862b4100c87e95e8c27894807aa05a7d37a3d1260e8dc7d71418c90f932c324",
+      "masterSha256": "29c2aab3bee240d2c6754a4601ec65d5114fec761aa83e0fd2bc4a8b67ce62b2"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-17_160.webp",
+      "use": "shop record 17 hunt tool icon (pistol-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e50f65bdcffeb5f0c476e85217981544aa7abc210e7751e3269f1f8e353f1546",
+      "masterSha256": "9a76d7b7ebadcc9e23763795584d46e0493ad3fdf7ec80049b389916a9e6e2cb"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-18_160.webp",
+      "use": "shop record 18 hunt tool icon (burst-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "648756e53be9cabca140b2a6f92f9281b097486be3d35b2891b9747897b0dbd3",
+      "masterSha256": "21eabc81bb2423d97bd117205012c902df747f89b75603b5a4e1060d5e930e34"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-19_160.webp",
+      "use": "shop record 19 hunt tool icon (burst-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "b4019d8925b01f32f4e1e8411bc55de83a50814a1a3024e143afeffdda770e48",
+      "masterSha256": "f1ca7e05b7d5067d34ea8c1d9bcc940e1b56fe26a7a3d1900ff15689497e4324"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-20_160.webp",
+      "use": "shop record 20 hunt tool icon (sleep-rifle-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e8285dcc0555577d242c412c1663ff08f5d78a68da52f77b5e3f70ffdc16e157",
+      "masterSha256": "51320993ec7bb6108e1b6601cd92d2f4074016f8a878a9b36773d28f511f3eac"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-21_160.webp",
+      "use": "shop record 21 hunt tool icon (sleep-rifle-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f35ec074ae29884036ae7c2099fd1598f55f706540c8b8662973926e8e40f23e",
+      "masterSha256": "47d626d93bb4d06aacf742d097ec058a5762918f83c0dd6c886bc75bc1cc4b2c"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-22_160.webp",
+      "use": "shop record 22 hunt tool icon (para-rifle-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "53795dfcb34c5e73a2675651ebd527a2a88925fed545ecddaec6fb58e507807e",
+      "masterSha256": "b883830a66542850b4813bef553adf714b5623346ed722c6e8c32fbca10ec367"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-23_160.webp",
+      "use": "shop record 23 hunt tool icon (para-rifle-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "dcaa44bd03dca348985928aafd557ce46c0b045c0dfafd82c20cd8d4dc954e88",
+      "masterSha256": "00eb06356244b1e1d8c635eff8c93aee22fe713e7e8968099f68400293d94f41"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-24_160.webp",
+      "use": "shop record 24 hunt tool icon (shotgun-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "d7d5b43932b6623b2a38104053017bf1eec4074f651040ad6c5241aca7b9184a",
+      "masterSha256": "4c034ffa7efabe897ebdc9b78f663f25a3a1b850c9300c16893e1a42eca93bf3"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-25_160.webp",
+      "use": "shop record 25 hunt tool icon (shotgun-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "5133b017322f738451f6097357e1ecc098cf2f0e2a952b973a782c119e2415ba",
+      "masterSha256": "2f9b7d419c843c22d677014d638d2ebec9139e27fc72197a6b9eb088cb2c2baa"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-26_160.webp",
+      "use": "shop record 26 hunt tool icon (para-shotgun-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "da0662a0b45e015b0d007d401076001cb8c3808388a5c431dd405202e1e93677",
+      "masterSha256": "3d3b2daf869db054ce304b8cfc4fea6ee61ca3b6a2b8db7cc9687bdbb822bca5"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-27_160.webp",
+      "use": "shop record 27 hunt tool icon (para-shotgun-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "57cd0e0745d056f72a8b2055a962b1ac0221fc93183a283185d8c44c5dada58e",
+      "masterSha256": "5d37d8049e83eb32aa100d06eb124b0d59ef35f573fd3fe587dbc6ec09156419"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-28_160.webp",
+      "use": "shop record 28 hunt tool icon (wire-standard-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "96fcc19dadee90397c78e4712e51969ddefc36638014f155494a6a645db9dd85",
+      "masterSha256": "226f0c2f64eae37ec439d335df1f9155c7288c34c2cd77e8ae8c5cb13a93a3f0"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-29_160.webp",
+      "use": "shop record 29 hunt tool icon (wire-standard-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "d2dd88a4a016a390396b12ff5c14d17f8b17f3a073f79141fad34fcf769366d3",
+      "masterSha256": "dd07e5afe635e0a7a7eeaf2cf688ad5dd73a8b23f623b4df5824003d1f8dbb1d"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-30_160.webp",
+      "use": "shop record 30 hunt tool icon (wire-magnet-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "60a43d8d8b681b06c2d6e3afebc2958baf8ee749ee9d13792a59282501d0e31a",
+      "masterSha256": "513d905f74760124969e905461cd197537f13fe2e14055a3744754998729970f"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-31_160.webp",
+      "use": "shop record 31 hunt tool icon (wire-magnet-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "0827d20f57e96beeb6b8d486ef8acbba05e339172643d2c08de6ddcf37a17f44",
+      "masterSha256": "c6b95b4d1c3e1dda339cc29f8826bdffd5832caa32c6819ddfdaf6da46b530f8"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-32_160.webp",
+      "use": "shop record 32 hunt tool icon (wire-shock-a)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "3abf49b35251d339de25cb44ea890ebf5e1de453fbd81e3d53ab0fb5a0a64729",
+      "masterSha256": "c489c8f936c113a21d4aa3c8dc246370cc887b603ead83bf1247752996615ec7"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-33_160.webp",
+      "use": "shop record 33 hunt tool icon (wire-shock-b)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f7ec4b0caa368a4de6457bd7af5346740cdd3b866efb7e0892d2ef1fcfc0bca9",
+      "masterSha256": "e3c0a1f8e43cc56ec395becb49287775c9a82a74495b515c2c6010009c5170da"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-34_160.webp",
+      "use": "shop record 34 hunt tool icon (bait-normal)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "912ec54c729e640a835062ec36334734d029f017ec85f0e97afe1c05bb0a6031",
+      "masterSha256": "83035ecb5ac2c18ffd379af613f37d4184d5b9049c9d957bdde00d22c1c87298"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-35_160.webp",
+      "use": "shop record 35 hunt tool icon (bait-large)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e14dbbcc866f1a674c9ed3e6393de78f3f8aedcd21f90f28b5f1b5e3f5d660b4",
+      "masterSha256": "59ff21143c7542bed275204a002b9630a6c988ead7efa0dadcf68e1f29429200"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-36_160.webp",
+      "use": "shop record 36 hunt tool icon (bait-poison)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e7fcdeb3da2a65973a9d6f21927694c4c6086665057861893f1404f798378383",
+      "masterSha256": "8f960d9e970891299ff1b950b1e8223126b7d6c9500cd0dd54098adca68a4adf"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-37_160.webp",
+      "use": "shop record 37 hunt tool icon (bait-paralysis)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "85f273b76d9f4ad93b65ba0d69e7deb71b72f7de5ddf1b960d4354912d575292",
+      "masterSha256": "13f7f1bd39e4a8c86dc4252625d7b205db41d29b37a80d13973a81dc9d56a738"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-38_160.webp",
+      "use": "shop record 38 hunt tool icon (decoy)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "b476e86e90cdc218b9572b169ea69380da410f1654c968883295bb33d1773c00",
+      "masterSha256": "f4e3a27b54d30d867c1ff00761d97141ec775eae52dd048b5ee87eb141434d14"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-39_160.webp",
+      "use": "shop record 39 hunt tool icon (decoy-evolved)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f6af7caa9c2d1f694c00cc480dbdeb1bc5738a5dfbd1f091f6d79ed2de5bb608",
+      "masterSha256": "6f12d3ca294e28ec914e78144d82cf4710b3b276a03dd5d1b83ef8c260ef007f"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-40_160.webp",
+      "use": "shop record 40 hunt tool icon (lamp-yellow)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "136b77bb9a86fbf996f2aa333939f1287a784283da911922e2f9abe4f9c2407b",
+      "masterSha256": "ea44345674fba42a6df1b5eaeb7d7e2034e9cd129a9721bd1036e93bf3dee9f8"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-41_160.webp",
+      "use": "shop record 41 hunt tool icon (lamp-blue)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "8ae18b3a2cb036f8f3126c01ada10c85b494be41163dc0a93d41cae1503e38b5",
+      "masterSha256": "be4b14ed0d647ce48072b12100726932eb02a17f81590bb45632af4ccbdefbd6"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-42_160.webp",
+      "use": "shop record 42 hunt tool icon (bomb-normal)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "abccc939639fd7faf59ff1a10955e0de27ff9381775108167b76d1de7c7d25ac",
+      "masterSha256": "86273a60b7c5d7911871522dd179bd80cb8c3fa56a3173ff639f21972855eba7"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-43_160.webp",
+      "use": "shop record 43 hunt tool icon (bomb-sleep)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "4cffb843bdf22c83ec4b62e290f16aa55e5cc049793b2d2c2357757c506fa6bd",
+      "masterSha256": "0a4a4cdeef8207b19f438bac1fe86d6105e51c7d119153d49af860be9c478e0c"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-44_160.webp",
+      "use": "shop record 44 hunt tool icon (bomb-paralysis)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "6ba76b0c867ff050cf47b7912356fc37a9d69153c56c5e91a854c7007806e273",
+      "masterSha256": "69c582e296145c212fbe053644607e4042442b4c61cba29a9f09b4b7b0f0204f"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-45_160.webp",
+      "use": "shop record 45 hunt tool icon (bomb-flash)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "a17361e1705a4bab7855a14e3755181536f867c8c4100bd17afa7427fb859d41",
+      "masterSha256": "e06e48da58b119b0bc485338d2546735a4abf689c31853da76ad021524e147eb"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-46_160.webp",
+      "use": "shop record 46 hunt tool icon (mine-normal)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "900ab71682ce2f9a13ac49c75d600d322bba0ed40bb9944e7cfd036b7d2bd036",
+      "masterSha256": "ffd86f99ff745bb828d31982a6a01d093f0d949071efb2dd5dbe3e0f29d66d00"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-47_160.webp",
+      "use": "shop record 47 hunt tool icon (mine-giant)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e3eb3b7b3fe030a79614484e71a684c9a01af8c7f9c55ee28fb745c7612e05d2",
+      "masterSha256": "597cb74c9fd88f315ab21d2447e0b72985f9adefda40b672eaa97ecfafbeffb6"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-48_160.webp",
+      "use": "shop record 48 hunt tool icon (trap)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "ae7418185093faeec62e532c78ee2340aaf0d07c895078b2b755aa7ee25b92e8",
+      "masterSha256": "9ac2176c32428064a73af1ea206e76274537b8ba28a236af0d0590e346de9e02"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-49_160.webp",
+      "use": "shop record 49 hunt tool icon (prison)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "58e0a7f43d35704fab9319869e7872f5672e8156ea51b71292f3bb705dd672ad",
+      "masterSha256": "3a2f30cb84289d218255f10490527e5403cb27946b5a5e7255f2402e4bbb7c03"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-50_160.webp",
+      "use": "shop record 50 hunt tool icon (card-32)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "83410f15a24a9c6f48059e3a5858abe0bccce040a256d4298258abcc6842d4aa",
+      "masterSha256": "be0c5673e88f80aaa2bcd20f3598fe508882913e282e19219a646fdba9353810"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-51_160.webp",
+      "use": "shop record 51 hunt tool icon (card-64)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "f62242a87751334808a0b3ff77d2a884c4aed1b4be0497cd9b13ee59dedc35ec",
+      "masterSha256": "97eb8cee46adc2d4e1ad6881ca0b0ad4edb37b929ba6d9726e9b51867d831cc7"
+    },
+    {
+      "path": "assets/production/items/hunt-tools-r1/tool-52_160.webp",
+      "use": "shop record 52 hunt tool icon (card-96)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "d1e7a1bb5f7183a3394cd1b93a74d1c91a649b04482475d9bd365cbf0117ce8b",
+      "masterSha256": "e0dabc5f06508dfc22162af4800f3dc8a22c80bcd08262905958adcbf3165e54"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/auto_clean_core_160.webp",
+      "use": "奈米掃地機器人 (Blender render of the in-world model)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "195aff842d1cceb1a8c9cb361bf9206444429c541fafce5dff058309c7bcf293",
+      "masterSha256": "02f86a2835fdf5e1ed27c785e0d41d14b07c68c8236a095e15620f470fe6d94e"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/auto_feed_core_160.webp",
+      "use": "智慧自動餵食機 (Blender render of the in-world model)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "6c8b7ea5684b5f27613d6bd890b0e824bc98c5c6fabe1ebb0d2a90011711cd70",
+      "masterSha256": "ef6c6d096e78614ad6c046910a1522ea9ccdc41a65ac2ce8ddf2c1eea0ca4937"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/auto_royal_core_160.webp",
+      "use": "皇家雙效核心 (Blender render of the two in-world models)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "a545e3608774fadf0f5076b6505ea2c74f7ebbe6163eadcab1a7813b55d2954b",
+      "masterSha256": "149b7ae7cf4912257b340f78bbbb7ebc1be4709d58429d9805460dcdceff7350"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/founder_pack_160.webp",
+      "use": "創始馴獸師開拓禮盒",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "2d44c21f722ce2e38dcc5016c272495c2952890bf50eca88f5e6969c3b201cb8",
+      "masterSha256": "f76f21db01cb59a94e0aa5d551456a0bde2dec7795af440cd85250883e149299"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/royal_ranch_160.webp",
+      "use": "全自動皇家牧場 (Blender render of the cage landmark)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "9c1c68b578142b52894e9cc7650a57a50f6e0e165a006a24e8887954b53eb911",
+      "masterSha256": "888dfcf3b693c8ef67247f3eaab3b37dbd1f7af2eb49069b7069748924728f9c"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/stellar_zoo_160.webp",
+      "use": "全自動星際動物園 (Blender render of the cage landmark)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "e31820ae6aa69c4a298fa1d82d1e33e6b706c1fb08f1fcb5558e5a7d26c84ec2",
+      "masterSha256": "86efc1ac303360e54c082c0e1a586492a15e9769a28bb62eebf23a464e2f1af0"
+    },
+    {
+      "path": "assets/production/items/skill-scrolls-r1/holo_imprint_scroll_blank_160.webp",
+      "use": "scroll:blank:UR 全像拓印卷",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "c9ee9555834c07915fe66e899cfc6d44a71b25c6296df2fe4dfd68517f0ea9b1",
+      "masterSha256": "1696c7ad7e7acc2208e51be775b2517a7f1968c32cb6d0190b5ff7176b512d28"
+    },
+    {
+      "path": "assets/production/items/skill-scrolls-r1/holo_imprint_scroll_imprinted_160.webp",
+      "use": "scroll:imprinted:UR 已拓印的全像拓印卷",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "dddbad880958400c4af1ac7952eb5a964a5ab077a8bbb9450d56cca85a408032",
+      "masterSha256": "510a6ae49349551d08f7733b7c1d4efafc03d3ead1b3e40a8256bc0ee016a5aa"
+    },
+    {
+      "path": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp",
+      "use": "scroll:blank:SR 拓印卷",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "79392e0b8cbbcf261d01bf5e1399ff3c09273941a85fb68b6ef81ab701c09f8b",
+      "masterSha256": "fb8b267926f3aea4e41717d132e74bd126e9e94c260be4825dcfa4f4d702e561"
+    },
+    {
+      "path": "assets/production/items/skill-scrolls-r1/imprint_scroll_imprinted_160.webp",
+      "use": "scroll:imprinted:SR 已拓印的拓印卷",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "aee39cd7709632f76f6eab595d3b9f1be2d91b2b0aa12cd57fb958030f937342",
+      "masterSha256": "f66c10a8f505b51bb38a66061288ec24e58ee2fde452b9d4edf4f1e6ae8aa582"
+    },
+    {
+      "path": "assets/production/items/star-alloy/supernova-alloy.png",
+      "use": "超新星合金",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d60bd74ebffc362fba53464db8630e9e2ad0f2400a5a3303bca4155f27cfe77a",
+      "masterSha256": "96d1bf677ee09694ae5bb3cb34ce5b9aa065a231bc46441332c2e4e7597eb84e"
+    },
+    {
+      "path": "assets/production/partner-supplements-r1/grade-lure.png",
+      "use": "supply:grade-lure 高資質誘餌",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "699218868b57fcabb65f1f4c451a73eec7271639bfe0967e6d1b5f53b5fe6234",
+      "masterSha256": "1b72430c82ff9dd30afa1ca1add0229f191d79fbac68145b33e700d1a8d4372f"
+    },
+    {
+      "path": "assets/production/ui/cyber-gacha-r1/gacha_ticket.webp",
+      "use": "數碼轉蛋券",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "c3cdd9d64dc236b9911e7626f2d1fa861642eed0c11cc6fe65a21f4d667f6b2e",
+      "masterSha256": "57e11058fb986cbd92ade30407ea44ebcd2fbe8948fd0fc425c4748e34d7d681"
+    },
+    {
+      "path": "assets/production/ui/tamer-emblems-r1/exp-crystal_96.webp",
+      "use": "經驗結晶",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "d02b0342614d7b9d6d543b74395db4180ea6def19950a0ea5c722911534a9728",
+      "masterSha256": "b4c48cf96515fe343a458d5d8c1079ae9428b6f7d8059a2c36c01e874c4fcae9"
+    },
+    {
+      "path": "assets/production/ui/wave-run-r1/drop-coin-heap.webp",
+      "use": "wave run drop-coin-heap",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "baae66a10c9d987ebb86b0770b9ee9cbe75542405e9a01460556a1e1c5ddc168",
+      "masterSha256": "63a9a7219ace4c2cd03e103eb1b60864646cb5caad0f63da75f1ee8ead015af5"
+    },
+    {
+      "path": "assets/production/ui/wave-run-r1/drop-coins.webp",
+      "use": "wave run drop-coins",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "0bb9be495444cc3b5b114628d5c1089ec1d115c51fd01a225a837ebee511067d",
+      "masterSha256": "2229eb7b2a43690fc97b967d9dc13a9c8d9ce85d34798021fb80297003130a3c"
+    },
+    {
+      "path": "assets/production/ui/wave-run-r1/loot-bag.webp",
+      "use": "wave run loot-bag",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "3e99e57b739632b4c3b8a3f768ba1d0a92c0861cf7552aa6a0ec61b81e6cfb82",
+      "masterSha256": "46d11cdd9077cc571ebd11001585c38256badfb53471ad9785b7a455703e15d4"
+    },
+    {
+      "path": "assets/production/ui/world-loot-r1/blessing-pick_128.webp",
+      "use": "world loot: blessing pick",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "ecd1b87df210e6723d46b147602cad4339cee42e6d08d3242d9ff281d8d8b72b",
+      "masterSha256": "b1c634213ca412e668592f1d2924ab956d3b1a5a82f8d46b433722b00e214eb5"
+    },
+    {
+      "path": "assets/production/ui/world-loot-r1/card-plus_128.webp",
+      "use": "world loot: skill card charge",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "23d8995afaec7fda42e7795bdb0e432476604d8795c982aed902d9f1bb62178b",
+      "masterSha256": "f8d24533101cab1b4a1a87a4de00bc2ef9e32d75a73698566c0112d9e9b38cec"
+    },
+    {
+      "path": "assets/production/ui/world-loot-r1/duo-salve_128.webp",
+      "use": "world ware",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "f452ea2f5fb729805fa521b4cd3f071c4acffbc68f44f9b80751d1243a89b136",
+      "masterSha256": "b884cdfcfa051ae1a5f107b376927438183b4f3c2f45dfcbf4d737f3c51407b2"
+    },
+    {
+      "path": "assets/production/ui/world-loot-r1/first-aid-kit_128.webp",
+      "use": "world ware",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "d804d68d2513cb9200dc638bdbaf59d5130d6d12a8b70a8b0b41d6bb87a076c6",
+      "masterSha256": "c11ea817eaec95e77f06b9738043a1e2879e783b77c0802de6d12a8d2930354b"
+    },
+    {
+      "path": "assets/production/ui/world-loot-r1/revive-needle_128.webp",
+      "use": "world ware",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "1318ebaaa2f5dca93ca373f7f2123769b8f27f2ece2b8b430443dfd417332e88",
+      "masterSha256": "14bf87220b278ab526bbf8020d2ca621d65e8ce3b5e78a2532b01234a611848a"
+    }
+  ]
+}

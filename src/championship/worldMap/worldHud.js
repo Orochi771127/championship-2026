@@ -21,14 +21,12 @@ import { uiText as T } from '../text/uiText.js';
 import { skillCardText } from '../text/skillCardText.js';
 import { WORLD_ITEMS, WORLD_ITEM_RULES, WORLD_FOE_CARDS, worldCardRadius } from './worldItems.js';
 
-const GLYPH_BASE = 'assets/production/ui/battle-glyphs-r1/';
 const CARD_ART_BASE = 'assets/production/ui/skill-cards-r1/';
-// The game's own battle glyphs: the green cross heals the partner, the red heart the tamer,
-// the haloed heart wakes the partner up.
+// ITEM_ICON_STYLE_20261214: the three quick items are drawn as the items themselves (the same pictures the pick-up shows).
 const SUPPLY_VIEW = Object.freeze({
-  'supply:vigor': Object.freeze({ glyph: 'skill_heal', key: '1', name: () => T('元氣飲') }),
-  'field:medkit': Object.freeze({ glyph: 'skill_courage', key: '2', name: () => T('急救包') }),
-  'field:revive': Object.freeze({ glyph: 'skill_revive', key: '3', name: () => T('喚醒針') })
+  'supply:vigor': Object.freeze({ art: 'assets/production/partner-supplements-r1/vigor.png', key: '1', name: () => T('元氣飲') }),
+  'field:medkit': Object.freeze({ art: 'assets/production/ui/world-loot-r1/first-aid-kit_128.webp', key: '2', name: () => T('急救包') }),
+  'field:revive': Object.freeze({ art: 'assets/production/ui/world-loot-r1/revive-needle_128.webp', key: '3', name: () => T('喚醒針') })
 });
 const LOOT_NAME = Object.freeze({ ...Object.fromEntries(Object.entries(SUPPLY_VIEW).map(([id, view]) => [id, view.name])),
   'shop:wound': () => T('傷藥'), 'shop:medicine': () => T('藥品') });
@@ -149,7 +147,7 @@ export function mountWorldHud({ hud, battle, scene, signal, reducedMotion = fals
       if (!key) {
         key = make('button', 'cm-arcade-key wm-btn wm-item');
         key.type = 'button'; key.dataset.item = row.id;
-        const art = make('img'); art.alt = ''; art.decoding = 'async'; art.draggable = false; art.src = `${GLYPH_BASE}${view.glyph}_64.webp`;
+        const art = make('img'); art.alt = ''; art.decoding = 'async'; art.draggable = false; art.src = view.art;
         key.append(art, make('b', 'wm-item__count'));
         key.setAttribute('aria-label', view.name());
         key.title = `${view.name()} (${view.key.toUpperCase()})`;

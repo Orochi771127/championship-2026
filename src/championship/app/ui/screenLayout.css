@@ -3399,6 +3399,8 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   box-shadow: 0 0 0 1.5px rgba(20, 20, 31, 0.6), 0 0 16px rgba(255, 168, 48, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(176, 82, 8, 0.35);
 }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"] .cm-hunt-tools__icon { width: 30px; height: 30px; }
+/* ITEM_ICON_STYLE_20261214: a redrawn tool icon fills its square, so in the lit slot it keeps the row's 26px and stays clear of the count tag; the hand keeps 30px. */
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"]:not([data-tool="HAND"]) .cm-hunt-tools__icon { width: 26px; height: 26px; }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"] .cm-hunt-dock__tag { display: none; }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"][aria-pressed="true"] {
   transform: translateY(-2px);
