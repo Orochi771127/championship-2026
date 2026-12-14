@@ -103,7 +103,7 @@ function bakeNoiseBanks(context) {
   return { white: whiteBuf, pink: pinkBuf, brown: brownBuf, crackle: crackleBuf };
 }
 
-export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, beamReleaseGain = null, now = () => Date.now() } = {}) {
+export function createCombatMoveAudioEngine({ bus = null, getOutput = null, metalAccentGain = null, beamReleaseGain = null, fireEnvelope = null, now = () => Date.now() } = {}) {
   const resolveOutput = () => {
     if (typeof getOutput === "function") return getOutput() ?? null;
     return bus?.output?.("sfx") ?? null;
@@ -227,7 +227,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Layer a real CC0 arena element / action sample through the mastered pan bus when cached. */
-  function layerArenaSample(graph, key, { at, gain = 0.52, rate = 1, pitchVariance = 0.03, pan = 0 } = {}) {
+  function layerArenaSample(graph, key, { at, gain = 0.52, rate = 1, pitchVariance = 0.03, pan = 0, fadeBy = null } = {}) {
     if (!getGameSfxBuffer(graph.context, "arena", key)) {
       primeGameSfxSample("arena", key, { context: graph.context, destination: graph.mix });
       return null;
@@ -258,6 +258,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
       delay,
       playbackRate: rate,
       pitchVariance,
+      fadeBy,
       destination: dest,
       onStop: disconnectPanner
     });
@@ -393,11 +394,12 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Canonical 10-Element Acoustic Signature Layer (金木水火土日月雷冰風). */
-  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null) {
-    const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : 1;
+  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null, final = false) {
+    const fire = canonEl === "FIRE" ? fireEnvelope?.(moveId, final) : null;
+    const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : fire?.gain ?? 1;
     const rawScale = Math.max(0.25, Math.min(1.5, scale)) * trim;
     const sampleEnd = canonEl !== "NEUTRAL"
-      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan })
+      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan, fadeBy: fire?.seconds })
       : null;
     // When the real CC0 elemental foley layer is active, tame synthetic oscillators to a subtle accent.
     const s = sampleEnd !== null ? rawScale * 0.34 : rawScale;
@@ -719,7 +721,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   /** Phase 3: Arcade fighting-game 3-layer impact punch (light / medium / heavy / crit / super / resist / guard / parry / break / clash). */
   function playImpact({
     amount = 16, tier = null, effectiveness = "neutral", guarded = false, parry = false,
-    guardBreak = false, clash = false, critical = false, combo = 1, element = null, moveId = null, pan = 0
+    guardBreak = false, clash = false, critical = false, combo = 1, element = null, moveId = null, pan = 0, final = false
   } = {}) {
     const canon = canonicalAudioElement(element, moveId);
     const rate = movePitchRate(moveId);
@@ -785,7 +787,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
       }));
       // Element timbre color on impact
       if (canon !== "NEUTRAL") {
-        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan, moveId));
+        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan, moveId, final));
       }
       // Super-effective or Critical 2-stage delayed chime burst!
       if (critical || effectiveness === "super") {
