@@ -21,7 +21,7 @@ import { createHuntActorMotion, stepHuntActorMotion, stepHuntDust, HUNT_ACTOR_MO
 import { stepFacingTurn } from "../grounding/facingTurn.js";
 import { flashScale } from '../presentationPreferences.js';
 import { applyNativeCharacterCellGeometry } from '../nativeHuntCharacterAction.js';
-import {huntTrapLayers} from '../huntFeedbackArt.js';
+import {huntTrapLayers,huntPlacedDepth} from '../huntFeedbackArt.js';
 import { captureStorageTarget, captureStorageVfxFrame } from '../vfx/captureStorageVfx.js';
 import { createHuntRopeVfx } from './huntRopeVfx.js';
 import { createHuntWireVfx } from './huntWireVfx.js';
@@ -659,11 +659,11 @@ export async function mountHuntFieldPixiPresentation({
         if(frame){
           const sprite=toolSprites[nativeCount]??new PIXI.Sprite(frame.texture);
           if(!toolSprites[nativeCount]){toolSprites.push(sprite);nativeTools.addChild(sprite);}
-          // Meat is a ground object: the same foot-Y sort as the creatures.
+          // Meat and the traps' ground parts sort with the creatures (huntPlacedDepth).
           // Rope, cursor and other feedback retain the overlay layer.
-          const layer=o.kind==='MEAT'?actorLayer:nativeTools;
+          const depth=huntPlacedDepth(o),layer=depth===null?nativeTools:actorLayer;
           if(sprite.parent!==layer)layer.addChild(sprite);
-          sprite.zIndex=Math.round(o.y);
+          sprite.zIndex=Math.round(o.y)+(depth??0);
           nativeCount++;sprite.texture=frame.texture;sprite.anchor.set(frame.origin[0]/frame.width,frame.origin[1]/frame.height);
           sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;continue;
         }

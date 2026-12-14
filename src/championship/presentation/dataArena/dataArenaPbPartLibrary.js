@@ -1,5 +1,6 @@
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
+const ATLAS_IMAGE_TYPES = [".webp", ".png"];
 const movePacks = {
   "pb-325": "ice-salvo",
   "pb-326": "fire-salvo",
@@ -342,9 +343,14 @@ async function fetchPackSource(pack) {
   const response = await fetch(new URL(pack + ".json", root));
   if (!response.ok) throw new Error("Missing PB part manifest " + pack);
   const data = await response.json();
-  const image = new Image();
-  image.src = new URL(pack + ".png", root).href;
-  await image.decode();
+  // The lossless WebP holds the same pixels as the PNG master in under half the bytes
+  // (scripts/vfx/encode_pb_pixel_parts_webp.py); the PNG stays as the fallback.
+  let image;
+  for (const type of ATLAS_IMAGE_TYPES) {
+    image = new Image();
+    image.src = new URL(pack + type, root).href;
+    try { await image.decode(); break; } catch (error) { if (type === ATLAS_IMAGE_TYPES.at(-1)) throw error; }
+  }
   return { data, image };
 }
 function loadPackSource(pack) {
@@ -373,7 +379,9 @@ export function missingPbMoveParts(moveIds = []) {
 export function createPbPartLibrary(PIXI, ground, front) {
   const packs = new Map(), pools = { under: [], top: [] }, used = { under: 0, top: 0 };
   let disposed = false, draws = 0;
-  const pending = new Map();
+  // Art a script asked for and did not get: "pack:<pack>/<clip>" while the pack is not loaded, "clip:<pack>/<clip>"
+  // when a loaded pack has no such clip. Read by the all-moves check; a draw that misses shows nothing.
+  const pending = new Map(), misses = new Set();
   function ready(id) {
     const names = movePacks[id] ?? id;
     return Array.isArray(names) ? names.every(name => packs.has(name)) : packs.has(names);
@@ -402,7 +410,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
   }
   function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, crossScale = scale, scaleX = scale, scaleY = crossScale, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
     const entry = packs.get(pack), ids = entry?.data.clips[clip];
-    if (!ids?.length) return false;
+    if (!ids?.length) { if (misses.size < 64) misses.add((entry ? "clip:" : "pack:") + pack + "/" + clip); return false; }
     const i = ids[Math.min(ids.length-1, Math.floor(Math.max(0,phase)*ids.length))];
     const [left, top, w, h, pivotX, pivotY] = entry.data.frames[i];
     const texture = entry.textures[i] ??= new PIXI.Texture({source: entry.base.source, frame: new PIXI.Rectangle(left,top,w,h)});
@@ -435,6 +443,8 @@ export function createPbPartLibrary(PIXI, ground, front) {
       }
     },
     drawCount: () => draws,
+    misses: () => [...misses],
+    packsOf: id => packNamesOf(id),
     dispose() {
       disposed = true;
       for (const pool of Object.values(pools)) for (const sprite of pool) sprite.destroy();

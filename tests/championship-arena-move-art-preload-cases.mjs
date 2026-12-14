@@ -57,7 +57,8 @@ test("packs loaded ahead of the match are ready in the scene's library on the sa
     const loaded = await preloadPbMoveParts(["pb-021", "pb-015", "relayRam"]);
     assert.deepEqual([...loaded].sort(), ["alloy-mill", "forge", "motion-ink"]);
     assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]), []);
-    assert.equal(requests.filter((url) => url.endsWith(".png")).length, 3, "one image per pack");
+    assert.equal(requests.filter((url) => url.endsWith(".webp")).length, 3, "one image per pack, the web copy");
+    assert.equal(requests.filter((url) => url.endsWith(".png")).length, 0, "the PNG master is only the fallback");
 
     const library = createPbPartLibrary(PIXI, null, null);
     assert.equal(library.ready("pb-021"), false);
