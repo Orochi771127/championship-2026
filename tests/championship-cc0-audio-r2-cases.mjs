@@ -364,3 +364,35 @@ test("martial release and impact keep the transient while trimming the metal sam
     assert.ok(Math.abs(sampleGain("pb-013", phase) / reference - 0.24) < 1e-6);
   }
 });
+
+test("Data Arena metal volleys keep every impact and trim only the designated PB layers", () => {
+  function gains(moveId, shared = false, impact = false) {
+    const mock = makeMockAudioContext();
+    const metal = { numberOfChannels: 1, duration: 0.62 };
+    const charge = { numberOfChannels: 1, duration: 0.72 };
+    setGameSfxBuffer(mock.context, "arena", "METAL", metal);
+    setGameSfxBuffer(mock.context, "arena", "beam_charge", charge);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    try {
+      engine[impact ? 'playImpact' : 'playMove']({ moveId, element: 'metal', archetype: 'STREAM_BEAM', amount: 16 });
+      const gain = buffer => mock.events.bufferSources.find(s => s.buffer === buffer)?.destination.gain.value;
+      assert.ok(mock.events.osc > 0);
+      return { metal: gain(metal), charge: gain(charge) };
+    } finally { engine.dispose(); }
+  }
+  for (const id of ['032','037','087','102','116','196','057','119','229','276','293','239','024']) {
+    const moveId = 'pb-' + id;
+    for (const impact of [false, true]) {
+      const base = gains(moveId, true, impact), arena = gains(moveId, false, impact);
+      assert.ok(arena.metal > 0);
+      const ratio = arena.metal / base.metal;
+      if (['024', '239'].includes(id)) assert.equal(ratio, 1);
+      else if (['276', '293'].includes(id)) assert.ok(ratio > 0.3 && ratio < 0.5);
+      else assert.ok(ratio > 0.05 && ratio < 0.25);
+      if (impact) assert.equal(arena.charge, undefined);
+      else if (id === '102' || id === '119') assert.ok(arena.charge > 0 && arena.charge <= base.charge * 0.51);
+      else assert.equal(arena.charge, base.charge);
+    }
+  }
+});

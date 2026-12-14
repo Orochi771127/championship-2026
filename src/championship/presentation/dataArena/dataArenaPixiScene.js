@@ -62,6 +62,14 @@ const PARTICLE_CAP = Object.freeze({ high: 380, low: 120 });
 const ROLE_HEIGHT = Object.freeze({ PLAYER: 78, MATE: 112, BOSS: 196, RIVAL: 96, CHAMPION: 132 });
 const BEAM_ELEVATION = 22;
 
+// A piercing gear can overlap the collision radius for several frames. Keep the
+// conduit and projectile on the confirmed chest point until the shot passes it.
+export function gearContactPoint(point, contact) {
+  if (!contact) return point;
+  const along = (point.x - contact.x) * Math.cos(point.angle) + (point.y - contact.y) * Math.sin(point.angle);
+  return along > 0 ? point : { ...point, x: contact.x, y: contact.y };
+}
+
 // The sweep touches the edge of the collision circle before it crosses the torso.
 // Use simulation time so hit-stop holds the rotor still, then ease back onto the sweep.
 export function stormBeamTip(beam, release) {
@@ -1721,7 +1729,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
       const stoneShot = projectile.moveId === 'pb-009' || projectile.moveId === 'pb-210' || projectile.moveId === 'pb-235';
       const electricShot = projectile.moveId === 'pb-080' || projectile.moveId === 'pb-300';
-      const torsoShot = palmShot || stoneShot || electricShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const gearShot = projectile.moveId === 'pb-293';
+      const torsoShot = gearShot || palmShot || stoneShot || electricShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
       const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
@@ -1729,7 +1738,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
-        const contact = (electricShot || stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
+        if (gearShot) {
+          const hit = releasedActions.get(projectile.actionId)?.metalContact;
+          if (hit) return gearContactPoint(point, hit);
+        }
+        const contact = (gearShot || electricShot || stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
         if (contact && contact.flight < 0.1) {
           const blend = 1 - contact.flight / 0.1;
           if (stoneShot) point.approach = blend;
@@ -2676,6 +2689,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const sparkTarget = followsAirborneHit ? state.rivals?.find(r => r.id === event.contact?.targetId) ?? rival : rival;
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
               const struck = struckAt(sparkTarget, event.x, event.y);
+              if (hitBy.moveId === 'pb-276' || hitBy.moveId === 'pb-293') hitBy.metalContact = { ...struck, targetId: event.contact?.targetId };
               if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
               if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(sparkTarget, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
@@ -2685,6 +2699,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
               const struck = struckAt(state.player, event.x, event.y);
+              if (hitBy.moveId === 'pb-276' || hitBy.moveId === 'pb-293') hitBy.metalContact = { ...struck, targetId: event.contact?.targetId };
               if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
               if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
@@ -2896,6 +2911,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const tip = () => {
               if (!alive() || !beam.o) return null;
               const end = { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION };
+              // Only the centre lance pins on a confirmed steel hit. Free travel
+              // and beam clashes retain the simulation's endpoint.
+              if (beam.moveId === 'pb-276' && beam.contact && !beam.clash) {
+                const hit = releasedActions.get(beam.actionId)?.metalContact;
+                if (hit && hit.targetId === beam.contact.targetId) {
+                  const id = beam.contact.targetId;
+                  const target = state.player.id === id ? state.player : state.rivals?.find(r => r.id === id);
+                  return hitStop > 0 || !target ? hit : struckAt(target, target.x, target.y);
+                }
+              }
               return storm ? storm(end) : end;
             };
             beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,

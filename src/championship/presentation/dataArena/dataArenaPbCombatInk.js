@@ -231,16 +231,16 @@ export function createNormalEffects(live) {
             g.part('normal-ink','band',(phase+.35)%1,x,y,{scale:scale*1.02,crossScale:1.15,
               rotation:angle,alpha:1,layer:'top',tint:0xffffff});
           } else {
-            g.part('normal-ink','band',phase,x,y,{scale:scale*1.04,crossScale:2.35,
-              rotation:angle,alpha:.95,layer:'top',tint:0xffa7bf});
+            g.part('normal-ink','band',phase,x,y,{scale:scale*1.04,crossScale:2.65,
+              rotation:angle,alpha:1,layer:'top',tint:0xffbdcc});
             // Ivory pulses stay inside the conduit and run from muzzle to gear.
             const runner=(slot.age*5)%1;
             const uPulse=(i+runner)/n;
             g.part('normal-ink','band',(phase+.48)%1,start.x+dx*uPulse,start.y+dy*uPulse,
-              {scale:scale*.60,crossScale:.88,rotation:angle,alpha:1,layer:'top',tint:0xffefd3});
+              {scale:scale*.86,crossScale:1.28,rotation:angle,alpha:1,layer:'top',tint:0xfff4df});
           }
         }
-        put(g,head,(slot.age*5)%1,end.x,end.y,1,angle,1,'top',tint);
+        put(g,head,(slot.age*5)%1,end.x,end.y,head==='gear'?1.28:1,angle,1,'top',tint);
       });
       return true;
     };
@@ -1566,7 +1566,7 @@ export function createSteelEffects(live) {
           for (const spread of [-.16,0,.16]) {
             const angle = a + spread, ux = Math.cos(angle), uy = Math.sin(angle);
             const tipX = start.x + ux*length, tipY = start.y + uy*length;
-            plate(g,'alloy-lance',t,tipX,tipY,1.15,angle,1);
+            plate(g,'alloy-lance',t,tipX,tipY,spread===0?1.34:1.05,angle,spread===0?1:.82);
             for(let i=0;i<4;i++) {
               const d=53+i*19;
               if(d>=length)break;
