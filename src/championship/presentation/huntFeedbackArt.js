@@ -32,6 +32,19 @@ export function huntTrapLayers(object){
   return [object,...secondary.map(binding=>({...object,visualBinding:binding}))];
 }
 
+// HUNT_PLACED_DEPTH_20261214. Where a placed picture sorts against the partners: null keeps it on the
+// overlay above everyone, a number puts it among them at its ground line plus that many screen pixels.
+// The strong trap is a solid pad with a cage over it; on the overlay the pad covered the partner it
+// held, so nothing could be seen inside the cage. Its pad now lies under whoever stands on it and its
+// cage, rim and glints stand in front of the held partner, behind anyone walking past in front.
+// The plain trap's ground marks lie under the partners too. Its pillars and arcs stay on the overlay.
+export function huntPlacedDepth(object){
+  if(object.kind==='MEAT')return 0;
+  if(object.kind!=='CAPTURE_TRAP')return null;
+  if(object.itemIndex===1)return object.visualBinding?36:-30;
+  return object.triggered?null:-41;
+}
+
 export function validateHuntFeedbackArt(manifest){return structuredClone(validatePublicRenderDescriptor(manifest,'hunt-feedback'));}
 
 export async function loadRegisteredHuntFeedbackArt({PIXI,baseUrl,fetchImpl=globalThis.fetch,kinds=null}){

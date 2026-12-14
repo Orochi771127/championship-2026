@@ -84,6 +84,15 @@
 .cm-journey__detail { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--ax-paper-2); }
 .cm-journey__rewards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cm-journey__rewards[data-claimed="true"] { opacity: 0.55; }
+/* STAGE_MECHANICS_20261215: the stage's one special rule -- mark, name, one line. */
+.cm-journey__mechanic { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ax-yellow) 30%, var(--ax-white)); box-shadow: inset 0 0 0 2px var(--ax-ink); color: var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; line-height: 1.3; }
+.cm-journey__mechanic > .cm-journey__glyph { flex: none; width: 22px; height: 22px; color: var(--ax-green, #4caf50); }
+.cm-journey__mechanic > b { flex: none; font-weight: 900; }
+.cm-journey__mechanic > span { min-width: 0; }
+.cm-journey__mechanic[data-mechanic="SUN"] > .cm-journey__glyph { color: var(--ax-yellow); }
+.cm-journey__mechanic[data-mechanic="MUD"] > .cm-journey__glyph { color: #a9825a; }
+.cm-journey__mechanic[data-mechanic="BLOOM_RUSH"] > .cm-journey__glyph { color: var(--ax-pink); }
+.cm-journey__mechanic[data-mechanic="DUEL"] > .cm-journey__glyph { color: var(--ax-red, #e5484d); }
 .cm-journey__rewards-title { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-3); }
 .cm-journey__reward { padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ax-cyan) 32%, var(--ax-white)); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
 .cm-journey__reward--gem { background: color-mix(in srgb, var(--ax-pink) 34%, var(--ax-white)); }
