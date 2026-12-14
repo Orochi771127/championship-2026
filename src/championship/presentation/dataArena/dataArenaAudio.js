@@ -8,6 +8,16 @@
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 
+// Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
+// metallic overtone, leaving each attack's punch, noise transient and timing intact.
+const METAL_ACCENT = Object.freeze({
+  "pb-032": 0.16, "pb-037": 0.14, "pb-087": 0.12, "pb-116": 0.15,
+  // These volleys play the accent on each launch as well as each contact.
+  "pb-102": 0.09, "pb-196": 0.11,
+  "pb-057": 0.20, "pb-119": 0.14, "pb-229": 0.19,
+  "pb-276": 0.38, "pb-293": 0.36
+});
+
 const NOOP_AUDIO = Object.freeze({
   play() {},
   playWindup() {},
@@ -27,7 +37,9 @@ export function createDataArenaAudio({ bus } = {}) {
   if (!output) return NOOP_AUDIO;
   return createCombatMoveAudioEngine({
     getOutput: () => output,
+    // The charge sample retriggers for every bolt, including the second gear.
+    beamReleaseGain: id => id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
     // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.
-    metalAccentGain: id => isMartialMove(id) && id !== "pb-239" ? 0.24 : 1
+    metalAccentGain: id => Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
 }

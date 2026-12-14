@@ -29,6 +29,7 @@ const MANIFESTS = Object.freeze([
 ]);
 // Modules and data whose bytes the programme changed (already listed; only their hashes move).
 const CHANGED_SOURCES = Object.freeze([
+  'championship.html', // carries the ?v= cache tags of the two style sheets below
   'src/championship/gacha/cyberGacha.js',
   'src/championship/app/cyberGachaView.js',
   'src/championship/app/cyberGacha.css',

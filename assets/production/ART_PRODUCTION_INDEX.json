@@ -623,7 +623,7 @@
     {
       "assetId": "art:items:icon-style:r1",
       "manifestPath": "assets/production/items/icon-style-r1/manifest.json",
-      "manifestSha256": "6f542e31fe5d5a3a09048ca31df3a697a2be73574766bd24b12745d6320ecdfd",
+      "manifestSha256": "4e5bb1e050d0fd7d16015bd85cddc8e588ff1b60936b4dd72401c9e6cacac715",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",

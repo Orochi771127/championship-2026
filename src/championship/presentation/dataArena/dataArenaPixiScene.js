@@ -61,6 +61,29 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const PARTICLE_CAP = Object.freeze({ high: 380, low: 120 });
 const ROLE_HEIGHT = Object.freeze({ PLAYER: 78, MATE: 112, BOSS: 196, RIVAL: 96, CHAMPION: 132 });
 const BEAM_ELEVATION = 22;
+
+// A piercing gear can overlap the collision radius for several frames. Keep the
+// conduit and projectile on the confirmed chest point until the shot passes it.
+export function gearContactPoint(point, contact) {
+  if (!contact) return point;
+  const along = (point.x - contact.x) * Math.cos(point.angle) + (point.y - contact.y) * Math.sin(point.angle);
+  return along > 0 ? point : { ...point, x: contact.x, y: contact.y };
+}
+
+// The sweep touches the edge of the collision circle before it crosses the torso.
+// Use simulation time so hit-stop holds the rotor still, then ease back onto the sweep.
+export function stormBeamTip(beam, release) {
+  let impact = null;
+  return (tip) => {
+    if (beam.clash) return tip;
+    if (!impact && release?.stormContact) impact = { ...release.stormContact, time: beam.t };
+    if (!impact) return tip;
+    const u = Math.max(0, (beam.t - impact.time - 0.21) / 0.13);
+    if (u >= 1) return tip;
+    const blend = u * u * (3 - 2 * u);
+    return { x: impact.x + (tip.x - impact.x) * blend, y: impact.y + (tip.y - impact.y) * blend };
+  };
+}
 // Optical size by species, measured on alpha-trimmed facing-right frames.
 // Applied once at view creation. The simulation and camera never read this table.
 const RELAY_FIELD_BODY_SCALE = 0.90;
@@ -1705,7 +1728,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
       const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
       const stoneShot = projectile.moveId === 'pb-009' || projectile.moveId === 'pb-210' || projectile.moveId === 'pb-235';
-      const torsoShot = palmShot || stoneShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const electricShot = projectile.moveId === 'pb-080' || projectile.moveId === 'pb-300';
+      const gearShot = projectile.moveId === 'pb-293';
+      const torsoShot = gearShot || palmShot || stoneShot || electricShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
       const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
@@ -1713,14 +1738,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
-        const contact = (stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
+        if (gearShot) {
+          const hit = releasedActions.get(projectile.actionId)?.metalContact;
+          if (hit) return gearContactPoint(point, hit);
+        }
+        const contact = (gearShot || electricShot || stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
         if (contact && contact.flight < 0.1) {
           const blend = 1 - contact.flight / 0.1;
           if (stoneShot) point.approach = blend;
           point.x += (contact.x - point.x) * blend;
           point.y += (contact.y - point.y) * blend;
         }
-        if (stoneShot) point.footY = projectile.y;
+        if (stoneShot || electricShot) point.footY = projectile.y;
+        if (electricShot) point.gold = projectile.gold;
         return point;
       };
       entry.kitDrawn = elementFx.projectile({
@@ -2536,10 +2566,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               const foe = bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053'));
-              const shot = hopBody?.waterFlight && state.projectiles.findLast(p => p.actionId === event.actionId && p.moveId === event.moveId);
-              const flight = shot && waterFlight(shot, foeBody);
+              const shot = (hopBody?.waterFlight || hopBody?.solarFlight) && state.projectiles.findLast(p => p.actionId === event.actionId && p.moveId === event.moveId);
+              // The solar sweep crosses the body on arrival. A shot passing wide keeps its original aim.
+              const flight = shot && (hopBody?.solarFlight
+                ? foeBody && approachingTorso(shot, foeBody)?.flight
+                : waterFlight(shot, foeBody));
+              const aim = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
-                foe: flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe,
+                foe: hopBody?.solarFlight ? () => releasedActions.get(event.actionId)?.solarContact ?? aim() : aim,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
                 zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
                   ? state.zones.find(z => z.actionId === event.actionId && z.moveId === event.moveId) : null,
@@ -2655,6 +2689,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const sparkTarget = followsAirborneHit ? state.rivals?.find(r => r.id === event.contact?.targetId) ?? rival : rival;
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
               const struck = struckAt(sparkTarget, event.x, event.y);
+              if (hitBy.moveId === 'pb-276' || hitBy.moveId === 'pb-293') hitBy.metalContact = { ...struck, targetId: event.contact?.targetId };
+              if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
+              if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(sparkTarget, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, rival?.id, hitAng, event.contact);
@@ -2662,6 +2699,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
               const struck = struckAt(state.player, event.x, event.y);
+              if (hitBy.moveId === 'pb-276' || hitBy.moveId === 'pb-293') hitBy.metalContact = { ...struck, targetId: event.contact?.targetId };
+              if (hitBy.moveId === 'pb-140') hitBy.stormContact ??= struck;
+              if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, state.player.id, hitAng, event.contact);
@@ -2867,7 +2907,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const beam = (state.beams ?? []).find((b) => b.id === event.beamId);
           if (beam && typeof elementFx?.beamStream === "function") {
             const alive = () => !beam.dead && (state.beams ?? []).includes(beam);
-            const tip = () => (alive() && beam.o ? { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION } : null);
+            const storm = beam.moveId === 'pb-140' ? stormBeamTip(beam, releasedActions.get(beam.actionId)) : null;
+            const tip = () => {
+              if (!alive() || !beam.o) return null;
+              const end = { x: beam.o.x + beam.dirX * beam.len, y: beam.o.y + beam.dirY * beam.len - BEAM_ELEVATION };
+              // Only the centre lance pins on a confirmed steel hit. Free travel
+              // and beam clashes retain the simulation's endpoint.
+              if (beam.moveId === 'pb-276' && beam.contact && !beam.clash) {
+                const hit = releasedActions.get(beam.actionId)?.metalContact;
+                if (hit && hit.targetId === beam.contact.targetId) {
+                  const id = beam.contact.targetId;
+                  const target = state.player.id === id ? state.player : state.rivals?.find(r => r.id === id);
+                  return hitStop > 0 || !target ? hit : struckAt(target, target.x, target.y);
+                }
+              }
+              return storm ? storm(end) : end;
+            };
             beam.kitDrawn = elementFx.beamStream({ moveId: beam.moveId, width: Math.max(10, Math.min(26, beam.width * 0.8)), durationSec: beam.duration + 0.05,
               followStart: () => (alive() ? releaseAt({ casterId: beam.casterId, x: beam.caster.x, y: beam.caster.y, angle: beam.angle, moveId: beam.moveId }) : null),
               followEnd: tip }) !== false;
