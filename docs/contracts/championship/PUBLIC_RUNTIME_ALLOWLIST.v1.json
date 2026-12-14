@@ -135256,7 +135256,7 @@
     },
     {
       "path": "assets/production/items/ranch-automation-r1/stellar_zoo_160.webp",
-      "sha256": "e31820ae6aa69c4a298fa1d82d1e33e6b706c1fb08f1fcb5558e5a7d26c84ec2"
+      "sha256": "11e239a27c9d1421d13990f997bc20d77ff621d1d9d565c587c7c127dd5f297c"
     },
     {
       "path": "assets/production/items/skill-scrolls-r1/holo_imprint_scroll_blank_160.webp",
@@ -156387,7 +156387,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "225332f71fb49353e780c3c739b82493438cc5388b1d0f76ef8f2c857ff7e939"
+      "sha256": "822b84d70097f712f91465a51d6e11b507e23d481fabaa27e5de86f31dad21b2"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",

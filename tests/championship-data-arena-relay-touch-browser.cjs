@@ -80,8 +80,11 @@ const check=(name,value)=>{report.checks.push({name,pass:!!value});assert.ok(val
   await page.waitForTimeout(900);
   await page.locator('.da-tbtn--switch').tap();await page.waitForTimeout(350);
   check('separate switch button changes member',await page.evaluate(()=>__dataArenaQA.snapshot().relay.active===1));
-  await page.locator('.da-tbtn--dash').tap();await page.waitForTimeout(80);
-  check('dash button consumes a charge',await page.evaluate(()=>__dataArenaQA.snapshot().player.dashCharges<__dataArenaQA.snapshot().player.dashMax));
+  // The swap film stops the match clock and a dash tapped during it is not an input: wait for the clock to run again.
+  const swapClock=await page.evaluate(()=>__dataArenaQA.snapshot().time);
+  await page.waitForFunction(t=>__dataArenaQA.snapshot().time>t+.1,swapClock,{timeout:8000});
+  await page.locator('.da-tbtn--dash').tap();
+  check('dash button consumes a charge',await page.waitForFunction(()=>{const p=__dataArenaQA.snapshot().player;return p.dashCharges<p.dashMax;},null,{timeout:2000}).then(()=>true,()=>false));
   // A cancelled held contact must not stick. Pause also clears every input.
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[attack]});
   await page.waitForTimeout(100);await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
