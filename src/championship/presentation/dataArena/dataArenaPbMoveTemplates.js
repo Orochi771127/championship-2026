@@ -717,15 +717,15 @@ export function createPbTemplateEngine(api, px) {
         const {x,y}=placed, span=placed.radius ?? 62;
         live(placed.delay ?? .72,(h,t,dt,g)=>{
           const scale=.7+.3*t;
-          fieldRing(g.under,x,y,span*scale,span*.42*scale,h.age,.58+.26*t,0x8ed8f9);
+          fieldRing(g.under,x,y,span*scale,span*.42*scale,h.age,.80+.20*t,0x8ed8f9);
           for(const side of [-1,1]) netPulse(g.under,x+side*span*.34,y,side*.27,h.age,.92+t*.33,.78+t*.22);
           for (const side of [-1,1]) {
-            arcPart(g,"split-core",t,x+side*span*.34,y,side*.27,1.14,.68+.32*t,"under");
+            arcPart(g,"split-core",t,x+side*span*.34,y,side*.27,1.58,.88+.12*t,"under");
             // Keep the posts over the placed net, even while a trapped body is lifted.
             const post = x+side*span*.62;
             const rise = 22+46*t;
             electricBranch(g.under,post,y,post-side*9,y-rise,h.age*24,5,0x94e2ff,4,.55+t*.4);
-            arcPart(g,"charge-flecks",t,post-side*9,y-rise,side*.4,.82,.45+t*.4,"under");
+            arcPart(g,"charge-flecks",t,post-side*9,y-rise,side*.4,1.22,.78+t*.22,"under");
           }
         });
       },
@@ -734,7 +734,7 @@ export function createPbTemplateEngine(api, px) {
           const alpha=1-t*t;
           for(let j=-1;j<=1;j++) netPulse(g.under,x,y+j*radius*.16,j*.17,h.age,1.28,alpha);
           fieldRing(g.under,x,y,radius*(.7+.3*t),radius*(.29+.13*t),h.age,alpha);
-          arcPart(g,"contact-splinters",t,x,y,0,1.8,alpha,"under");
+          arcPart(g,"contact-splinters",t,x,y,0,2.14,alpha,"under");
         });
         return true;
       },

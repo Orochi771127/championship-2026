@@ -71,11 +71,22 @@ export function createPbElectricContactScripts(live) {
           const at=follow?.();
           if (!at) { h.age=h.life; return; }
           const a=at.angle ?? angle, phase=cycle(h.age*5);
-          stamp(g,"coil-wake",phase,at.x-19*Math.cos(a),at.y-19*Math.sin(a),a,1.14);
-          stamp(g,"lance-head",phase,at.x,at.y,a,1.15);
+          stamp(g,"coil-wake",phase,at.x-19*Math.cos(a),at.y-19*Math.sin(a),a,1.42);
+          stamp(g,"lance-head",phase,at.x,at.y,a,1.39);
         });
       },
-      hit(args) { impact(args,1.05); }
+      hit(args) {
+        impact(args,1.32);
+        // Close two pixel arcs around the confirmed contact, even for a diagonal shot.
+        const {x,y,angle=0}=args;
+        live(.29,(h,t,dt,g)=>{
+          const radius=38-14*Math.min(1,t*2);
+          for(const side of [-1,1]) {
+            stamp(g,"split-core",t,x-side*radius*Math.sin(angle),y+side*radius*Math.cos(angle),
+              angle+side*.26,1.42,1-t*t);
+          }
+        });
+      }
     }
   };
 }
