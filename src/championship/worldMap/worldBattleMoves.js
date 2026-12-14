@@ -109,6 +109,13 @@ export function resolveWorldPartner(partner, { rules = WORLD_BATTLE_RULES } = {}
   });
 }
 
+/** The move ids a resolved kit can cast (its moves, its ultimate and its burst form's), for loading their art. */
+export function worldKitMoveIds(kit) {
+  const ids = [];
+  for (const part of [kit, kit?.burst]) for (const move of [...(part?.moves ?? []), part?.ultimate]) if (move?.id) ids.push(move.id);
+  return ids;
+}
+
 /** The first burst form a species has in the 3v3's data, for an AI tamer's partner. */
 export function worldDefaultBurst(speciesId) {
   const entry = worldRosterEntry(speciesId);

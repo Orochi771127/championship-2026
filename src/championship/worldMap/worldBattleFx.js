@@ -2,8 +2,8 @@
 //
 // The zone scene (worldZoneScene.js) calls this once through its `fx` hook and then
 // every frame with the battle's events. It draws:
-//  - the partner's moves with the 3v3's own move effects (dataArenaPixelFxV2, pure
-//    Graphics, no assets), at the place the field fight says they happen;
+//  - the partner's moves with the 3v3's own move effects (dataArenaPixelFxV2 and its
+//    pixel art packs), at the place the field fight says they happen;
 //  - the weight of an elite's or a boss's blow: hit-stop and shake through the scene,
 //    a gathering ring during the wind-up and a mark left on the ground;
 //  - map events (worldEvents.js): their props from one CC0 sheet among the bodies (props()), a marker
@@ -18,6 +18,7 @@
 // dispose(); timed effects live in a capped list.
 
 import { createDataArenaPixelFxV2 } from '../presentation/dataArena/dataArenaPixelFxV2.js';
+import { worldKitMoveIds } from './worldBattleMoves.js';
 
 const FX_SCALE = 0.5;          // the 3v3 draws for a wider arena; half size sits right in a field
 const PULSE_CAP = 48;
@@ -58,6 +59,17 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
   moveGround.scale.set(FX_SCALE); moveFront.scale.set(FX_SCALE);
   ground.addChild(under, moveGround); front.addChild(moveFront, over);
   const moves = createDataArenaPixelFxV2({ PIXI, ground: moveGround, front: moveFront, quality: calm ? 'low' : 'high', reducedMotion: calm });
+  // Every kit on the field has its moves' art asked for as soon as its unit is there (the session loaded the entry
+  // roster's packs before the zone opened; a team that walks in later loads while it is still far away).
+  const preparedKits = new WeakSet();
+  function prepareKits() {
+    for (const unit of [state.partner, ...state.enemies]) {
+      const kit = unit?.kit;
+      if (!kit || typeof kit !== 'object' || preparedKits.has(kit)) continue;
+      preparedKits.add(kit);
+      for (const id of worldKitMoveIds(kit)) moves.prepareMoveParts?.(id);
+    }
+  }
   const pulses = [];             // { kind, x, y, r, color, at, life, ... } in seconds of this layer's own clock
   let clock = 0, faults = 0, disposed = false;
   // The props' sheet: one texture, cut into frames once it has loaded. Until then events show only their marks.
@@ -258,6 +270,7 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
       const dt = Math.min(100, Math.max(0, dtMs)) / 1000;
       clock += dt;
       for (const event of events) onEvent(event);
+      safely(prepareKits);
       safely(() => moves.update(dtMs));
       draw();
     },
