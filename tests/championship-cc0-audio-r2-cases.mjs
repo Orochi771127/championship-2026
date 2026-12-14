@@ -365,8 +365,8 @@ test("martial release and impact keep the transient while trimming the metal sam
   }
 });
 
-test("Data Arena metal volleys keep every impact and trim only the designated PB layers", () => {
-  function gains(moveId, shared = false, impact = false) {
+test("Data Arena volleys keep every impact and trim only the designated PB layers", () => {
+  function gains(moveId, shared = false, impact = false, element = "metal") {
     const mock = makeMockAudioContext();
     const metal = { numberOfChannels: 1, duration: 0.62 };
     const charge = { numberOfChannels: 1, duration: 0.72 };
@@ -375,12 +375,15 @@ test("Data Arena metal volleys keep every impact and trim only the designated PB
     const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
       : createDataArenaAudio({ bus: { output: () => mock.output } });
     try {
-      engine[impact ? 'playImpact' : 'playMove']({ moveId, element: 'metal', archetype: 'STREAM_BEAM', amount: 16 });
+      engine[impact ? 'playImpact' : 'playMove']({ moveId, element, archetype: 'STREAM_BEAM', amount: 16 });
       const gain = buffer => mock.events.bufferSources.find(s => s.buffer === buffer)?.destination.gain.value;
       assert.ok(mock.events.osc > 0);
       return { metal: gain(metal), charge: gain(charge) };
     } finally { engine.dispose(); }
   }
+  const charge = (id, shared) => gains(id, shared, false, 'wood').charge;
+  assert.ok(Math.abs(charge('pb-223', false) / charge('pb-223', true) - 0.16) < 1e-6);
+  assert.equal(charge('pb-266', false), charge('pb-266', true));
   for (const id of ['032','037','087','102','116','196','057','119','229','276','293','239','024']) {
     const moveId = 'pb-' + id;
     for (const impact of [false, true]) {

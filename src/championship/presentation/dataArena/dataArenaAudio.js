@@ -85,8 +85,8 @@ export function createDataArenaAudio({ bus } = {}) {
   return createCombatMoveAudioEngine({
     getOutput: () => output,
     sampleEnvelope,
-    // The charge sample retriggers for every bolt, including the second gear.
-    beamReleaseGain: id => id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
+    // Each leaf also triggers the charge layer, seven times in about half a second.
+    beamReleaseGain: id => id === "pb-223" ? 0.16 : id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
     // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.
     metalAccentGain: id => Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
