@@ -196,7 +196,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
   // stand in front of it, so the frontmost body under a tap was one of them and the hand could not
   // collect. The hand takes the collectable partner under the tap first; every other tool is unchanged.
   const collectable=a=>a.aiState===11||a.aiState===16&&a.trapReady;
-  const collectableAt=p=>actors.filter(a=>a&&a.actorActive&&!a.hidden&&!a.passage&&collectable(a)&&queryNativeHuntActors([a],p,[0,0,0,0]).length)
+  const collectableAt=p=>actors.slice(0,32).filter(a=>a&&a.actorActive&&!a.hidden&&!a.passage&&collectable(a)&&queryNativeHuntActors([a],p,[0,0,0,0]).length)
     .sort((a,b)=>b.positionQ12[1]-a.positionQ12[1])[0]??null;
   function sample() {
     const before=stroke;
