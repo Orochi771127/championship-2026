@@ -152,9 +152,9 @@ export function createNormalEffects(live) {
           const count=split?2:ring?5:3;
           for(let i=0;i<count;i++) {
             const a=tau*i/count+(ring?2.4*t:-Math.PI/2);
-            const reach=split?9+31*t:ring?25+10*beat:28-17*t;
+            const reach=split?9+31*t:ring?32+18*beat:28-17*t;
             put(g,accent,(t+i*.16)%1,x+Math.cos(a)*reach,bodyY+Math.sin(a)*reach*.56-(lift?24*t:0),
-              size*(split?.67:.40),a+.35*t,fade,'top',tint);
+              size*(split?.67:ring?.62:.40),a+.35*t,fade,'top',tint);
           }
           put(g,icon,t,x,bodyY-(lift?23*t:7*beat),size*(.79+.38*beat),0,fade,'top',tint);
         });
@@ -265,6 +265,11 @@ export function createNormalEffects(live) {
     'pb-024':melee('shell','sonic-impact',1.15,gold,'heavy'),
     'pb-026':{
       ...missile('sonic-head','pulse','sonic-pressure-wave',1.25,lilac),
+      hit(args) {
+        contact(args,'sonic-pressure-wave',1.54,lilac);
+        // One expanding pressure front, centred on the original impact.
+        live(.29,(slot,t,dt,g)=>put(g,'pulse',t,args.x,args.y,1.3+1.9*t,args.angle,1-t*t,'top',lilac));
+      },
       projectile(args) {
         attach(args.life,args,(g,t,x,y,a,age)=>{
           const dx=Math.cos(a),dy=Math.sin(a),phase=age*4%1;
@@ -503,7 +508,14 @@ export function createNormalEffects(live) {
       }
     },
     'pb-222':melee('rotor','arc',1.02,mint,'spin'),
-    'pb-224':missile('rotor','gust','arc',1.22,mint),
+    'pb-224':{
+      ...missile('rotor','gust','arc',1.22,mint),
+      hit(args) {
+        contact(args,'arc',1.35,mint);
+        // Clear the blade between successive cuts.
+        live(.22,(slot,t,dt,g)=>put(g,'rotor',t,args.x,args.y,1.7-.55*t,(args.angle??0)+t*Math.PI,1-t*t,'top',mint));
+      }
+    },
     'pb-225':aura('pulse','bubble',1.06,mint,'in'),
     'pb-227':{
       ...aura('bubble','star',1.05,blue,'rise'),
@@ -643,7 +655,7 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-284':aura('sound','pulse',1.12,blue,'orbit'),
+    'pb-284':aura('sound','pulse',1.34,blue,'orbit'),
     'pb-286':missile('star','speed-wake','star',.84,gold,false),
     'pb-287':{
       cast:charge('arc',1.10,white),
