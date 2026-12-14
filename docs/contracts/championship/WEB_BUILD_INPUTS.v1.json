@@ -57579,7 +57579,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "aeb508b2bd212d3036f6cbe3e8fb2c4181b4ab79496376ca2b703f86b4698a0a"
+        "sha256": "9227d3bc429a150c154ec056b934d42b44d260d459fe1e1643c8fc5acb94183d"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -57631,7 +57631,7 @@
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
-        "sha256": "ef92c287dbbe7e212d015400a27eb0f1fc16a21831182b6b4a4f8843c24b16d3"
+        "sha256": "e910d0a7c7dcd1a803a8037383e291ff0df4c7c10033e7658b4aad164c1376ee"
       },
       {
         "path": "src/championship/app/downloadSaveBackup.js",

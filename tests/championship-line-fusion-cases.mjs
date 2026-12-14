@@ -5,6 +5,7 @@ import {createChampionshipStandaloneApp} from '../src/championship/app/champions
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
 import {createFullQaSaveText} from '../scripts/lib/championshipFullQaSave.mjs';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
+import {speciesName} from '../src/championship/text/zhHant.js';
 import {fusionLineMultiplier, fusionExp, fusionGradeMultiplier, FUSION_MAX_FODDER} from '../src/championship/contracts/productLineFusion.js';
 import {syncExpRequired, fuseSyncPartners, syncTotalExp, syncOf, normalizeSyncLevels, SYNC_LEVEL_MAX}
   from '../src/championship/contracts/productSyncLevel.js';
@@ -84,7 +85,7 @@ function harness() {
 const idOf = n => `championship:2026:instance:000${n}`;
 
 /** The QA ranch (species 87, 96, 101, 79, 97) with partner 2 made a second 87 and partner 3 its lower stage 34. */
-async function fusionApp() {
+async function fusionApp(tweak = () => {}) {
   const {data, storage, cages, make} = harness();
   const first = make();
   await first.newGame(); first.save();
@@ -95,6 +96,7 @@ async function fusionApp() {
     const entry = byId(idOf(n));
     entry.nativeProfile.fields['000'] = species; entry.speciesId = `species-${String(species).padStart(3, '0')}`;
   }
+  tweak(byId);
   save.progression.syncLevels = {version: 1, crystals: 0, partners: {
     [idOf(1)]: {level: 12, exp: 100, rebirths: 0},
     [idOf(2)]: {level: 3, exp: 10, rebirths: 0, grade: S_GRADE}}};
@@ -103,6 +105,25 @@ async function fusionApp() {
   await app.continueGame();
   return {app, storage, make, saved: () => JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY))};
 }
+
+// FUSION_NAMES_20261214 (Owner phone report): an unnamed fodder read "SPECIES 044" in the partner page's fusion list.
+// The QA save names every partner, so the names are taken away here: none / an old saved code / a real nickname.
+test('fusion fodders carry the partner card name, never an internal species code', async () => {
+  const {app} = await fusionApp(byId => {
+    delete byId(idOf(3)).displayName;
+    byId(idOf(2)).displayName = 'SPECIES 087';
+  });
+  try {
+    const names = Object.fromEntries(app.getFusionCandidates(idOf(1)).fodders.map(f => [f.instanceId, f.displayName]));
+    assert.equal(names[idOf(3)], speciesName(34), 'no nickname: the species name');
+    assert.equal(names[idOf(2)], speciesName(87), 'a code saved as a name by an old build: localized');
+    for (const name of Object.values(names)) assert.doesNotMatch(name, /SPECIES|species-/i);
+  } finally { await app.dispose(); }
+  const named = await fusionApp(byId => { byId(idOf(3)).displayName = '小綠'; });
+  try {
+    assert.equal(named.app.getFusionCandidates(idOf(1)).fodders.find(f => f.instanceId === idOf(3)).displayName, '小綠');
+  } finally { await named.app.dispose(); }
+});
 
 test('the ranch lists only same-line fodder, with the line, grade and what a fodder would lose', async () => {
   const {app} = await fusionApp();
