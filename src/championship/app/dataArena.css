@@ -1085,6 +1085,15 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-hud__weather[data-weather="HAIL"] { border-color: rgba(186, 230, 253, .85); color: #e0f2fe; }
 .da-hud__weather[data-weather="SAND"] { border-color: rgba(245, 158, 11, .85); color: #fde68a; }
 .da-hud__weather[hidden] { display: none; }
+/* STAGE_MECHANICS_20261215: a Journey stage's one special rule -- HUD name pill and the team screen line. */
+.da-hud__mechanic { border-color: rgba(134, 239, 172, .85); color: #dcfce7; }
+.da-hud__mechanic[data-mechanic="DUEL"] { border-color: rgba(248, 113, 113, .9); color: #fee2e2; }
+.da-hud__mechanic[data-mechanic="MUD"] { border-color: rgba(217, 164, 108, .9); color: #fde8cf; }
+.da-mechanic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 6px; padding: 5px 10px; border-radius: 10px;
+  background: #fff3c4; color: #1b1630; border: 2px solid #1b1630; font-size: calc(12.5px * var(--text-scale-hud, 1)); line-height: 1.35; }
+.da-panel--select .da-panel__head .da-mechanic { order: 3; margin: 4px 0 0; }
+.da-mechanic > b { font-weight: 900; }
+.da-mechanic > span { font-weight: 700; }
 
 .da-replay-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 12; pointer-events: auto;
   display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; max-width: calc(calc(100 * var(--cm-vw, 1vw)) - 24px);

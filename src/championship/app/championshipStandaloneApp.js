@@ -61,7 +61,7 @@ import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponent
   clearTowerFloor,patrolStatus,claimPatrol,quickPatrol,nextJourneyClock} from '../contracts/productJourney.js';
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
 import {battleStyleOfProfile} from '../contracts/productBattleStyle.js';
-import {CAMPAIGN_ZONES,CAMPAIGN_STAGES,CAMPAIGN_ZONE_CHEST,campaignRivals,campaignStars,campaignRewards,recordCampaignStage,sweepCampaignStage,
+import {CAMPAIGN_ZONES,CAMPAIGN_STAGES,CAMPAIGN_ZONE_CHEST,campaignMechanic,campaignRivals,campaignStars,campaignRewards,recordCampaignStage,sweepCampaignStage,
   sweepsLeft,stageOpen,starsOf,zoneStars,totalStars} from '../contracts/productCampaign.js';
 import {ranchPositionAfterLayout} from '../raising/ranchLayoutPositions.js';
 import {assertPlayableProductSaveData,PRODUCT_RAISING_LIFECYCLE_RULES,productPartnerG} from '../contracts/productSpeciesData.js';
@@ -5527,7 +5527,7 @@ export function createChampionshipStandaloneApp({
           stars:zoneStars(campaign,zone.zone),chest:campaign.chests.includes(zone.zone),open:stageOpen(campaign,zone.zone,1),
           stages:Array.from({length:CAMPAIGN_STAGES},(_,i)=>{const stage=i+1;
             return {stage,stars:starsOf(campaign,zone.zone,stage),open:stageOpen(campaign,zone.zone,stage),boss:stage===3||stage===6,
-              lead:campaignRivals(zone.zone,stage)[2].speciesId,rewards:{...campaignRewards(zone.zone,stage)}};})}))});
+              lead:campaignRivals(zone.zone,stage)[2].speciesId,mechanic:campaignMechanic(zone.zone,stage)?.id??null,rewards:{...campaignRewards(zone.zone,stage)}};})}))});
     },
     /** The Data Arena set-up for one open zone stage; the next arena result settles it. */
     // ---- 結晶工坊 and 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) ----
@@ -5597,7 +5597,7 @@ export function createChampionshipStandaloneApp({
       if(!stageOpen(journeyState().campaign,zone,stage))return {ok:false,reason:'STAGE_LOCKED'};
       const info=CAMPAIGN_ZONES[zone-1];
       pendingCampaign=Object.freeze({zone,stage});
-      return {ok:true,zone,stage,field:info.field,map:info.map,rivals:campaignRivals(zone,stage)};
+      return {ok:true,zone,stage,field:info.field,map:info.map,rivals:campaignRivals(zone,stage),mechanic:campaignMechanic(zone,stage)};
     },
     /** A finished zone stage: stars, its first-clear prize and, at 18 stars, the zone chest. */
     settleCampaignStage({outcome,timeSeconds,fainted}={}){

@@ -45,6 +45,24 @@ const clampZone = (zone) => Math.max(1, Math.min(CAMPAIGN_ZONES.length, zone | 0
 const clampStage = (stage) => Math.max(1, Math.min(CAMPAIGN_STAGES, stage | 0));
 export const stageDepth = (zone, stage) => (clampZone(zone) - 1) * CAMPAIGN_STAGES + clampStage(stage);
 
+/**
+ * One special field rule per stage (Owner 2026-12-15: 一關一場＋特殊機制), on top of the same 3v3 fight.
+ * Rows are data the arena runs (modes/dataArena/dataArenaStageMechanic.js); spots are fractions of the field.
+ * A zone teaches, then tests: a helpful rule first, the mid boss and the boss get the two that change the plan most.
+ */
+export const CAMPAIGN_MECHANICS = deepFreeze({
+  // Zone 1, 綠野林間: the gardens, the ground, the sky, the way in, then all of it under a clock.
+  "1-1": { id: "BLOOM_RUSH", kind: "ZONE_PACE", firstWarning: 4, intervalSeconds: 13 },
+  "1-2": { id: "MUD", kind: "PATCHES", patch: "MUD_PATCH", radius: 80, regrow: 8, spots: [[0.38, 0.56], [0.5, 0.56], [0.62, 0.56]] },
+  "1-3": { id: "SUN", kind: "WEATHER", weather: "SUN" },
+  "1-4": { id: "THORNS", kind: "ENTRY_HAZARD", layers: 1, regrow: 10 },
+  "1-5": { id: "VINES", kind: "PATCHES", patch: "VINE_PATCH", radius: 72, regrow: 10, spots: [[0.36, 0.38], [0.5, 0.56], [0.64, 0.74]] },
+  "1-6": { id: "DUEL", kind: "DAMAGE_RAMP", start: 30, full: 90, max: 2.5 }
+});
+
+/** The stage's special rule, or null where a zone has none yet. */
+export const campaignMechanic = (zone, stage) => CAMPAIGN_MECHANICS[stageKey(clampZone(zone), clampStage(stage))] ?? null;
+
 /** The stage's three rivals in fighting order: two guards, then its lead. */
 export function campaignRivals(zone, stage) {
   const z = clampZone(zone), s = clampStage(stage), info = CAMPAIGN_ZONES[z - 1], pool = GUARD_POOLS[z - 1];

@@ -2316,9 +2316,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
     holding: () => holdMs > 0,
 
+    /** For the all-moves check: whether this move plays an animation of its own now, and which art packs it needs. */
+    moveArt: (moveId, speciesId = null) => Object.freeze({ own: Boolean(scriptFor(moveId, speciesId)), ready: parts.packsOf(moveId).every(pack => parts.ready(pack)), packs: parts.packsOf(moveId) }),
     getDiagnostics: () => Object.freeze({
       ...stats,
       libraryDraws: parts.drawCount(),
+      libraryMisses: parts.misses(),
       particles: particles.length,
       heroes: heroEffects.length,
       decals: decals.length,

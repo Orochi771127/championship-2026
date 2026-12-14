@@ -33,8 +33,9 @@ test('v2 permanently excludes authoring index and policy from public file select
 });
 
 test('all five render descriptions re-export byte-for-byte without production, source or rights metadata',()=>{
- // 362: the shared web atlas ships its lossless webp beside the png (Owner 2026-11-02).
- assert.equal(projection.descriptors.length,5);assert.equal(projection.media.size,362);
+ // The shared web atlas ships its lossless webp beside the png (Owner 2026-11-02). The hunt placed-tool banks that
+ // were animated again bring more frames than the bank they replace (HUNT_PLACED_ANIMATION_V2_20261214).
+ assert.equal(projection.descriptors.length,5);assert.equal(projection.media.size,564);
  const prohibited=/"(?:localOnly|reviewOnly|runtimeEligible|publicReleasePermitted|shippingReady|humanApproved|rightsStatus|provenance|romSha256|sourceBankSha256|sourceHashes|sourceSha256|sourceRgbaSha256|pcmSha256)"|libfile_|Sentinel_/;
  for(const row of projection.descriptors){assert.ok(fs.readFileSync(row.path).equals(row.bytes));assert.equal(sha(row.bytes),row.sha256);assert.doesNotMatch(row.bytes.toString(),prohibited);}
 });
