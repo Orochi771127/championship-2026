@@ -40,6 +40,12 @@ jobs:
           mkdir -p .tmp/browser-qa/evolution
           git show 3b3ff45a0bd6486b8e24b45f3010bb8e8f2dec97:src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js > .tmp/evolution-baseline-presenter.js
           git show 3b3ff45a0bd6486b8e24b45f3010bb8e8f2dec97:src/championship/presentation/intRh2/raisingZoomInput.js > .tmp/evolution-baseline-zoom.js
+          # The historical presenter draws the celebration platter and cake from eight vector files that have
+          # since left the repository (items/ranch-food-r1 replaced them): give it its own historical copies.
+          mkdir -p .tmp/evolution-baseline-care
+          for kind in feast cake; do for quarter in 0 1 2 3; do
+            git show "3b3ff45a0bd6486b8e24b45f3010bb8e8f2dec97:assets/production/raising-care-r1/$kind-$quarter.svg" > ".tmp/evolution-baseline-care/$kind-$quarter.svg"
+          done; done
           python3 -u -m http.server 8765 --bind 127.0.0.1 > .tmp/browser-qa/evolution/server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
