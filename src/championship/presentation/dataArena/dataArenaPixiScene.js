@@ -1705,7 +1705,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const arc = projectile.moveId === "pb-311" || projectile.moveId === "pb-312";
       const palmShot = projectile.moveId === 'pb-013' || projectile.moveId === 'pb-107';
       const stoneShot = projectile.moveId === 'pb-009' || projectile.moveId === 'pb-210' || projectile.moveId === 'pb-235';
-      const torsoShot = palmShot || stoneShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
+      const electricShot = projectile.moveId === 'pb-080' || projectile.moveId === 'pb-300';
+      const torsoShot = palmShot || stoneShot || electricShot || projectile.moveId === 'pb-004' || projectile.moveId === 'pb-181';
       const aim = arc || torsoShot ? (projectile.owner === "player" ? state.rivals.find(r => r.active && r.hp > 0) : state.player) : null;
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
@@ -1713,14 +1714,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
         const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
-        const contact = (stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
+        const contact = (electricShot || stoneShot || palmShot || projectile.moveId === 'pb-181') && aim && approachingTorso(projectile, aim);
         if (contact && contact.flight < 0.1) {
           const blend = 1 - contact.flight / 0.1;
           if (stoneShot) point.approach = blend;
           point.x += (contact.x - point.x) * blend;
           point.y += (contact.y - point.y) * blend;
         }
-        if (stoneShot) point.footY = projectile.y;
+        if (stoneShot || electricShot) point.footY = projectile.y;
+        if (electricShot) point.gold = projectile.gold;
         return point;
       };
       entry.kitDrawn = elementFx.projectile({

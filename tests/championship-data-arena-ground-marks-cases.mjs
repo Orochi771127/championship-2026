@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPbMoveScripts, pbMoveBody } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
 
+import { createPbTemplateEngine, PB_DECLARATIVE_MOVES } from '../src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js';
+
 function harness(draws = [], atlas = false) {
   const decals = [], craters = [], heroes = [];
   // A drawing layer that accepts any chained call (ellipse().fill(), moveTo().lineTo().stroke(), ...).
@@ -18,7 +20,8 @@ function harness(draws = [], atlas = false) {
   } };
   const brush = (name) => (target, x, y) => { if (name === 'ring') draws.push([target.layerName, name, x, y]); if (name === 'crater') craters.push({ layer: target?.layerName, x, y }); return layer('brush'); };
   const px = new Proxy({}, { get: (_t, key) => brush(key) });
-  const scripts = createPbMoveScripts({ spawnP() {}, addHero: (h) => heroes.push({ age: 0, ...h }), addDecal: (d) => decals.push(d), rand: () => 0.5, px });
+  const api = { spawnP() {}, addHero: (h) => heroes.push({ age: 0, ...h }), addDecal: (d) => decals.push(d), rand: () => 0.5, px };
+  const scripts = createPbMoveScripts(api);
   const run = (seconds, onStep = () => {}, dt = 1 / 30) => {
     for (let s = 0; s < seconds; s += dt) {
       onStep(s);
@@ -29,7 +32,7 @@ function harness(draws = [], atlas = false) {
       }
     }
   };
-  return { scripts, decals, craters, run };
+  return { scripts, decals, craters, run, get electric() { return createPbTemplateEngine(api, px).compileAll(PB_DECLARATIVE_MOVES); } };
 }
 
 test('chops, kicks and punches crack the floor under the struck body, facing either way', () => {
@@ -310,5 +313,79 @@ test('rock wrecker bridges the release frame once, then yields to the projectile
     draws.length = 0;
     run(0.25);
     assert.ok(!draws.some(([, k]) => k === 'basalt-core'));
+  }
+});
+
+test('electric shots arrive at chest height and keep the floor ring at contact through recoil', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { electric, run } = harness(draws, true);
+    const follow = () => ({ x: 405, y: 286, footY: 336, angle, gold: true });
+    for (const [key, clip] of [['electroBall','charge-flecks'], ['thunderbolt','lance-head']]) {
+      electric[key].projectile({ follow, life: 0.1 });
+      run(0.15);
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === clip && x === 405 && y === 286));
+    }
+    draws.length = 0;
+    electric.electroBall.hit({ x: 410, y: 298, groundY: 348, follow });
+    run(0.4);
+    const rings = draws.filter(([l,k,,,rx]) => l === 'under' && k === 'ellipse' && rx > 20);
+    assert.ok(rings.length && rings.every(([, , x, y]) => x === 410 && y === 348));
+  }
+});
+
+test('electric attacks keep their own contacts on the target with the atlas loaded', () => {
+  for (const [key, clip] of Object.entries({
+    discharge: 'contact-splinters', spark: 'contact-splinters', thunder: 'contact-splinters',
+    thunderPunch: 'knuckle-cuff', shockWave: 'split-core', thunderbolt: 'contact-splinters',
+    voltTackle: 'contact-splinters', wildCharge: 'contact-splinters'
+  })) {
+    const draws = [], { electric, run } = harness(draws, true);
+    electric[key].hit({ x: 406, y: 282, groundY: 354, angle: Math.PI, hitIndex: 1, final: true,
+      caster: () => ({x: 600, y: 290}) });
+    run(0.1);
+    assert.ok(draws.some(([l,k,x,y]) => l === 'top' && k === clip && x === 406 && y === 282), key);
+    run(6);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('placed electric net stays on its original floor and magnet poles finish with the pose', () => {
+  for (const atlas of [true, false]) {
+    const draws = [], { electric, run } = harness(draws, atlas);
+    const spot = {x: 402, y: 330, radius: 90, delay: 0.6};
+    electric.thunderWave.release({ foe: () => spot });
+    run(0.6);
+    assert.ok(draws.length && draws.every(([l]) => l === 'under'));
+    electric.thunderWave.area(spot);
+    run(0.52);
+    if (atlas) assert.ok(draws.some(([l,k,x,y]) => l === 'under' && k === 'contact-splinters' && x === 402 && y === 330));
+    draws.length = 0;
+    electric.magnetRise.release({ follow: () => ({x: 380, y: 302, footY: 344}) });
+    const hold = pbMoveBody('pb-172').pose.holdKey;
+    run(hold - 0.08);
+    draws.length = 0;
+    run(0.04);
+    assert.ok(draws.length);
+    run(0.15);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0);
+  }
+});
+
+test('electric shots and impact crowns still draw when the atlas is cold', () => {
+  for (const key of ['thunderbolt','wildCharge','thunder','spark']) {
+    const draws = [], { electric, run } = harness(draws);
+    if (key === 'thunderbolt') {
+      electric[key].projectile({follow: () => ({x: 350, y: 244, angle: 0}), life: 0.1});
+      run(0.15);
+      assert.ok(draws.length > 0);
+      draws.length = 0;
+    }
+    electric[key].hit({ x: 350, y: 244, groundY: 300, angle: 0, final: true });
+    run(0.08);
+    assert.ok(draws.some(([l]) => l === 'top'), key);
   }
 });
