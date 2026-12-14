@@ -7098,6 +7098,22 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return state.controlMode;
     },
     getControlMode: () => state.controlMode,
+    /** Every move a fighter of this relay match can cast: the three partners' kits, their burst forms' kits and the
+     *  rivals' kits. Read-only; the screen loads their art before the fight starts (Owner 2026-12-14). */
+    relayMoveIds() {
+      if (!relayMode || !state.relay) return [];
+      const ids = new Set();
+      const add = (kit) => { for (const id of [...(kit?.moves ?? []), kit?.ultimate]) if (id) ids.add(id); };
+      const kitOf = (id) => { try { return relayKit(id, relayLoadouts[id], kitSize); } catch { return null; } };
+      add(player.kit);
+      for (const entry of state.relay.team) {
+        add(kitOf(entry.partnerId));
+        const form = Number.isInteger(entry.burst?.form) ? relayPartner(`relay-species-${String(entry.burst.form).padStart(3, '0')}`) : null;
+        if (form) add(kitOf(form.id));
+      }
+      for (const rival of state.relay.rivals ?? []) add(rival.kit);
+      return [...ids];
+    },
     setAiDifficulty(level) {
       state.aiDifficulty = normalizeAiDifficulty(level);
       emit({ type: "AI_DIFFICULTY", aiDifficulty: state.aiDifficulty });

@@ -57,6 +57,7 @@ const movePacks = {
   "pb-052": "flight",
   "pb-053": ["wraith", "motion-ink"],
   "pb-054": "burrow",
+  "pb-055": "arc-contact",
   "pb-056": "normal-ink",
   "pb-057": "motion-ink",
   "pb-058": "normal-ink",
@@ -81,6 +82,7 @@ const movePacks = {
   "pb-077": ["terrain", "granite"],
   "pb-078": "rocks",
   "pb-079": "normal-ink",
+  "pb-080": "arc-contact",
   "pb-081": "normal-ink",
   "pb-082": "normal-ink",
   "pb-083": "grove",
@@ -172,6 +174,7 @@ const movePacks = {
   "pb-169": "psion",
   "pb-170": "martial",
   "pb-171": "foliage",
+  "pb-172": "arc-contact",
   "pb-173": ["terrain", "granite"],
   "pb-174": "insect-wing",
   "pb-175": ["alloy-mill", "motion-ink"],
@@ -251,6 +254,7 @@ const movePacks = {
   "pb-249": "glacier",
   "pb-250": "normal-ink",
   "pb-251": ["alloy-mill", "motion-ink"],
+  "pb-252": "arc-contact",
   "pb-253": "insect-wing",
   "pb-254": "normal-ink",
   "pb-255": "normal-ink",
@@ -264,7 +268,9 @@ const movePacks = {
   "pb-263": "venom-mire",
   "pb-264": "venom-mire",
   "pb-265": "estuary",
+  "pb-266": "grove",
   "pb-267": "normal-ink",
+  "pb-268": "arc-contact",
   "pb-269": "terrain",
   "pb-270": "foliage",
   "pb-271": "fae-prism",
@@ -291,8 +297,12 @@ const movePacks = {
   "pb-292": "nocturne",
   "pb-293": "normal-ink",
   "pb-294": "nocturne",
+  "pb-295": "arc-contact",
   "pb-296": "arc-contact",
   "pb-297": "fangs",
+  "pb-298": "arc-contact",
+  "pb-299": "arc-contact",
+  "pb-300": "arc-contact",
   "pb-301": "martial",
   "pb-302": "venom-mire",
   "pb-303": "venom-mire",
@@ -300,6 +310,7 @@ const movePacks = {
   "pb-305": "glacier",
   "pb-306": "insect-wing",
   "pb-307": "foliage",
+  "pb-308": "arc-contact",
   "pb-309": "estuary",
   "pb-310": "tidal",
   "pb-311": "tidal",
@@ -308,6 +319,7 @@ const movePacks = {
   "pb-314": "estuary",
   "pb-315": "surf-breaker",
   "pb-316": "tidal",
+  "pb-317": "arc-contact",
   "pb-318": "forge",
   "pb-319": "motion-ink",
   "pb-320": "normal-ink",
@@ -319,10 +331,48 @@ const movePacks = {
 
 export function isMartialMove(id) { return movePacks[id] === "martial"; }
 
+// Pack sources (manifest + decoded image) outlive one scene. The screen loads a match's packs while its loading panel
+// is up and the scene's library adopts them at once, so no move is cast before its art is there (Owner 2026-12-14
+// 「招式動畫有時候都不顯示」: a pack used to start downloading when its fighter first cast, or when a bench partner came in,
+// and on a phone connection the first casts drew only the small procedural flash).
+const packSources = new Map(), packLoads = new Map();
+const packNamesOf = id => { const names = movePacks[id]; return names ? [].concat(names) : []; };
+async function fetchPackSource(pack) {
+  const root = new URL(ATLAS_DIRECTORY, document.baseURI);
+  const response = await fetch(new URL(pack + ".json", root));
+  if (!response.ok) throw new Error("Missing PB part manifest " + pack);
+  const data = await response.json();
+  const image = new Image();
+  image.src = new URL(pack + ".png", root).href;
+  await image.decode();
+  return { data, image };
+}
+function loadPackSource(pack) {
+  if (packSources.has(pack)) return Promise.resolve(packSources.get(pack));
+  if (!packLoads.has(pack)) {
+    // One more try: a burst of requests to the static host can answer 503 once.
+    packLoads.set(pack, fetchPackSource(pack).catch(() => fetchPackSource(pack))
+      .then(source => { packSources.set(pack, source); return source; })
+      .finally(() => packLoads.delete(pack)));
+  }
+  return packLoads.get(pack);
+}
+/** Load the art packs of these moves ahead of the match. Packs no listed move uses are let go, so only one match's
+ *  packs stay decoded. Resolves when every pack has loaded or failed (a failed one loads again on its first cast). */
+export function preloadPbMoveParts(moveIds = []) {
+  if (!globalThis.Image || !globalThis.document || typeof fetch !== "function") return Promise.resolve([]);
+  const wanted = [...new Set([...moveIds].flatMap(packNamesOf))];
+  for (const pack of [...packSources.keys()]) if (!wanted.includes(pack)) packSources.delete(pack);
+  return Promise.all(wanted.map(pack => loadPackSource(pack).then(() => pack, () => null)));
+}
+/** Which of these moves' packs are not loaded yet (for the load check and the browser gate). */
+export function missingPbMoveParts(moveIds = []) {
+  return [...new Set([...moveIds].flatMap(packNamesOf))].filter(pack => !packSources.has(pack));
+}
+
 export function createPbPartLibrary(PIXI, ground, front) {
   const packs = new Map(), pools = { under: [], top: [] }, used = { under: 0, top: 0 };
   let disposed = false, draws = 0;
-  const abort = new AbortController();
   const pending = new Map();
   function ready(id) {
     const names = movePacks[id] ?? id;
@@ -332,28 +382,23 @@ export function createPbPartLibrary(PIXI, ground, front) {
     const names = movePacks[id];
     return Array.isArray(names) ? Promise.all(names.map(preparePack)) : preparePack(names);
   }
+  function adopt(pack, source) {
+    if (disposed || packs.has(pack)) return;
+    const base = PIXI.Texture.from(source.image, true);
+    base.source.scaleMode = "nearest";
+    packs.set(pack, { data: source.data, base, textures: [] });
+  }
   function preparePack(pack) {
     if (!pack || disposed || !globalThis.Image || !PIXI.Texture || !PIXI.Rectangle || !PIXI.Sprite || packs.has(pack)) return;
-    if (!pending.has(pack)) pending.set(pack, loadPack(pack).finally(() => pending.delete(pack)));
-    return pending.get(pack);
-  }
-  async function loadPack(pack) {
-    try {
-      const root = new URL(ATLAS_DIRECTORY, document.baseURI);
-      const response = await fetch(new URL(pack + ".json", root), {signal: abort.signal});
-      if (!response.ok) throw new Error("Missing PB part manifest " + pack);
-      const data = await response.json();
-      const image = new Image();
-      image.src = new URL(pack + ".png", root).href;
-      await image.decode();
-      if (disposed) return;
-      const base = PIXI.Texture.from(image, true);
-      base.source.scaleMode = "nearest";
-      packs.set(pack, { data, base, textures: [] });
-    } catch (error) {
-      packs.delete(pack);
-      if (!disposed) console.warn("PB part unavailable; using the move's procedural art", pack, error);
+    // Loaded ahead of the match: ready on this same frame.
+    const held = packSources.get(pack);
+    if (held) { adopt(pack, held); return; }
+    if (!pending.has(pack)) {
+      pending.set(pack, loadPackSource(pack).then(source => adopt(pack, source), error => {
+        if (!disposed) console.warn("PB part unavailable; using the move's procedural art", pack, error);
+      }).finally(() => pending.delete(pack)));
     }
+    return pending.get(pack);
   }
   function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, crossScale = scale, scaleX = scale, scaleY = crossScale, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
     const entry = packs.get(pack), ids = entry?.data.clips[clip];
@@ -391,7 +436,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
     },
     drawCount: () => draws,
     dispose() {
-      disposed = true; abort.abort();
+      disposed = true;
       for (const pool of Object.values(pools)) for (const sprite of pool) sprite.destroy();
       for (const pack of packs.values()) if (pack) {
         for (const tex of pack.textures) tex?.destroy(false);
