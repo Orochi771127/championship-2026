@@ -1666,14 +1666,14 @@ export function createPbTemplateEngine(api, px) {
         const x=at.x,y=at.footY??at.y, facing=Math.cos(angle)<0?-1:1;
         live(2.66,(h,t,dt,g)=>{
           const fade=Math.min(1,h.age*8,(1-t)*8);
-          if (g.part?.('glacier','drift',(h.age*1.8)%1,x,y+8,{layer:'under',scale:0.87,alpha:0.45*fade})) {
+          if (g.part?.('glacier','drift',(h.age*1.8)%1,x,y+8,{layer:'under',scale:1.04,alpha:0.71*fade})) {
             for (let lane=0;lane<11;lane++) {
               const phase=h.age*(4.3+lane%3*0.28)+lane*2.4;
-              const radius=29+(lane%4)*13;
+              const radius=34+(lane%4)*14;
               const sx=x+Math.cos(phase)*radius*facing, sy=y-8-lane*4+Math.sin(phase)*radius*0.36;
               const layer=Math.sin(phase)<0?'under':'top';
               g.part('glacier',lane%3?'snow-star':'drift',(h.age*2+lane*0.17)%1,sx,sy,
-                {layer,scale:lane%3?0.50:0.69,alpha:fade*(layer==='top'?0.89:0.64)});
+                {layer,scale:lane%3?0.72:0.86,alpha:fade*(layer==='top'?0.96:0.84)});
             }
             return;
           }
