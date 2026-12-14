@@ -7,7 +7,7 @@
 // cooldown and energy; only reaches are scaled to a field (rules.arenaDistance).
 
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
-import { relayKit, relayMove } from '../modes/dataArena/dataArenaRelay.js';
+import { relayHeldBeam, relayKit, relayMove } from '../modes/dataArena/dataArenaRelay.js';
 import { relayOwnMoveInfo } from '../modes/dataArena/dataArenaRelayKits.js';
 import { pb324MoveName } from '../modes/dataArena/dataArenaPb324Catalog.js';
 import { arenaPartnerProfile } from '../contracts/productArenaProfile.js';
@@ -52,7 +52,9 @@ export function worldMove(id, { ultimate = false, slot = 'MOVE', rules = WORLD_B
     id, slot, type: move.type, shape, melee: move.type === 'LUNGE' || move.type === 'BLINK',
     damage: move.damage ?? 0, cooldown: move.cooldown ?? 1, energy: move.energy ?? 0,
     windup: move.windup ?? 0.2, recovery: move.recovery ?? 0.25, status: statusOf(move), heavy: ultimate || (move.damage ?? 0) >= 60,
-    range: 0, radius: 0, length: 0, halfWidth: 0, spread: 0, speed: 0, delay: 0, count: move.count ?? 1
+    range: 0, radius: 0, length: 0, halfWidth: 0, spread: 0, speed: 0, delay: 0, count: move.count ?? 1,
+    // Drawn as a held beam, as in the 3v3: the same rule picks the moves. It lands as a shot here all the same.
+    beam: shape === 'SHOT' && relayHeldBeam(move)
   };
   if (shape === 'SHOT') { out.range = px(move.range ?? 520); out.speed = px(move.speed ?? 700); out.radius = 8; }
   else if (shape === 'CONE') { out.range = px(move.range ?? 380); out.radius = out.range; out.spread = Math.max(0.3, (move.spread ?? 0.4) * Math.max(1, (out.count - 1) / 2)); }
@@ -107,6 +109,13 @@ export function resolveWorldPartner(partner, { rules = WORLD_BATTLE_RULES } = {}
     speciesId: entry.speciesId, name: speciesNameForId(entry.speciesId), element: worldSpeciesElement(entry.speciesId),
     generation: entry.generationIndex, stats: Object.freeze(stats), ...kitOf(entry, rules), burst
   });
+}
+
+/** The move ids a resolved kit can cast (its moves, its ultimate and its burst form's), for loading their art. */
+export function worldKitMoveIds(kit) {
+  const ids = [];
+  for (const part of [kit, kit?.burst]) for (const move of [...(part?.moves ?? []), part?.ultimate]) if (move?.id) ids.push(move.id);
+  return ids;
 }
 
 /** The first burst form a species has in the 3v3's data, for an AI tamer's partner. */

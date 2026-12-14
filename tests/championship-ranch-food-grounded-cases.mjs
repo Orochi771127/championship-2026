@@ -1,0 +1,99 @@
+// RANCH_FOOD_GROUNDED_20261215 (Owner): the flat vector platter and cake were a different art style and
+// are drawn again to match the Owner's own care pictures; food and droppings must look placed in the map,
+// not like a sticker on it, so each one gets the partners' contact shadow on the 3D floor.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+const read=path=>readFileSync(new URL(`../${path}`,import.meta.url));
+const json=path=>JSON.parse(read(path).toString('utf8'));
+const FOOD='assets/production/items/ranch-food-r1/manifest.json';
+const food=json(FOOD),care=json('assets/production/public-runtime/raising-care.v1.json');
+const cells=json('src/data/championship/ranch-food-cells.v1.json');
+const ground=json('src/data/championship/raising-care-ground.v1.json');
+const allow=json('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json');
+const scene=read('src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js').toString('utf8');
+const three=read('src/championship/presentation/ranchThreeScene.js').toString('utf8');
+
+// A lossless WebP: RIFF....WEBPVP8L, signature byte 0x2f, then 14 bits of width-1 and 14 bits of height-1.
+function losslessWebpSize(bytes){
+  assert.equal(bytes.toString('latin1',0,4),'RIFF');assert.equal(bytes.toString('latin1',8,16),'WEBPVP8L');assert.equal(bytes[20],0x2f);
+  const bits=bytes.readUInt32LE(21);
+  return [(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1];
+}
+
+test('the platter and the cake each have four eaten states and two spoiled poses',()=>{
+  const names=food.cells.map(cell=>`${cell.role}-${cell.pose}`);
+  assert.deepEqual(names,['feast','cake'].flatMap(kind=>[...[0,1,2,3].map(pose=>`${kind}-${pose}`),`${kind}-rot-0`,`${kind}-rot-1`]));
+  assert.equal(food.rightsStatus,'ORIGINAL_GENERATED');
+  assert.match(food.provenance,/No ROM frame, research-library file/);
+  // The scene reads a small published copy with the Owner's cells' fields; the manifest stays an authoring record.
+  const publicFields=({role,pose,src,sha256,nativeWidth,nativeHeight,nativeAnchorX,nativeAnchorY})=>({src,sha256,role,pose,nativeWidth,nativeHeight,nativeAnchorX,nativeAnchorY});
+  assert.deepEqual(cells,{schemaVersion:1,cells:food.cells.map(publicFields)});
+  assert.deepEqual(Object.keys(cells.cells[0]),Object.keys(care.cells[0]),'same fields, same order as raising-care.v1.json');
+  assert.match(scene,/import ranchFood from '\.\.\/\.\.\/\.\.\/data\/championship\/ranch-food-cells\.v1\.json'/);
+  assert.equal(allow.files.some(row=>row.path===FOOD),false,'the manifest with its provenance text is not published');
+});
+
+test('every picture is a published lossless file with one floor point',()=>{
+  const listed=new Map(allow.files.map(row=>[row.path,row.sha256]));
+  for(const cell of food.cells){
+    const bytes=read(cell.src),hash=createHash('sha256').update(bytes).digest('hex');
+    assert.equal(hash,cell.sha256,cell.src);assert.equal(listed.get(cell.src),hash,`${cell.src} is published with this hash`);
+    assert.deepEqual(losslessWebpSize(bytes),[cell.nativeWidth*food.rasterScale,cell.nativeHeight*food.rasterScale],cell.src);
+    // One floor point for all twelve: a dish must not slide when it is eaten or goes bad.
+    assert.deepEqual([cell.nativeWidth,cell.nativeHeight,cell.nativeAnchorX,cell.nativeAnchorY],[32,32,16,27],cell.src);
+  }
+});
+
+test('the rejected flat vector platter and cake are no longer drawn or published',()=>{
+  assert.doesNotMatch(scene,/raising-care-r1|\.svg/);
+  assert.doesNotMatch(scene,/sprite\.tint=spoiled/,'spoiled food is its own picture, not a green tint');
+  for(const kind of ['feast','cake'])for(const pose of [0,1,2,3]){
+    const path=`assets/production/raising-care-r1/${kind}-${pose}.svg`;
+    assert.equal(existsSync(new URL(`../${path}`,import.meta.url)),false,path);
+    assert.equal(allow.files.some(row=>row.path===path),false,`${path} is not published`);
+  }
+});
+
+test('every food and dropping picture has a measured floor contact inside its own picture',()=>{
+  const pictures=[...care.cells.filter(cell=>cell.role!=='broom'),...food.cells],rows=new Map(ground.rows.map(([key,...row])=>[key,row]));
+  assert.deepEqual([...rows.keys()].sort(),pictures.map(cell=>`${cell.role}-${cell.pose}`).sort());
+  assert.deepEqual(Object.keys(ground),['schemaVersion','rows']);
+  for(const cell of pictures){
+    const [x,base,half]=rows.get(`${cell.role}-${cell.pose}`);
+    assert.ok(half>=2&&half<=cell.nativeWidth/2,`${cell.role}-${cell.pose} base half width ${half}`);
+    assert.ok(cell.nativeAnchorX+x-half>=0&&cell.nativeAnchorX+x+half<=cell.nativeWidth,`${cell.role}-${cell.pose} base lies inside the picture`);
+    assert.ok(base>=0&&cell.nativeAnchorY+base<=cell.nativeHeight,`${cell.role}-${cell.pose} base row ${base}`);
+  }
+});
+
+test('the contact shadow is a shallow ellipse that shows under the base once the 3D floor raises it',async()=>{
+  const {careGroundEllipse,careGroundRow,CARE_GROUND}=await import('../src/championship/presentation/intRh2/raisingCareGround.js');
+  const {RANCH_CONTACT_SHADOW_RAISE,RANCH_CONTACT_SHADOW_SOFT_CORE}=await import('../src/championship/presentation/ranchGroundShadows.js');
+  assert.equal(CARE_GROUND.raise,RANCH_CONTACT_SHADOW_RAISE,'the module assumes the raise of the 3D floor');
+  // The picture covers its own footprint: only what lies ahead of the base row can be seen, so the
+  // dark core (the shader's soft core) has to clear that row or the shadow is invisible (found in the browser).
+  assert.ok(CARE_GROUND.front>1-RANCH_CONTACT_SHADOW_SOFT_CORE,'the dark core reaches past the base row');
+  for(const [key] of ground.rows){
+    const [x,base,half]=careGroundRow(key),ellipse=careGroundEllipse(key);
+    assert.equal(ellipse.x,x,key);assert.ok(Math.abs(ellipse.radiusX-half*CARE_GROUND.widen)<1e-9,key);
+    assert.ok(ellipse.radiusY>=CARE_GROUND.minDepth&&ellipse.radiusY<=CARE_GROUND.maxDepth,`${key} depth ${ellipse.radiusY}`);
+    const nearEdgeOn3dFloor=ellipse.y-ellipse.radiusY*RANCH_CONTACT_SHADOW_RAISE+ellipse.radiusY;
+    assert.ok(Math.abs(nearEdgeOn3dFloor-(base+ellipse.radiusY*CARE_GROUND.front))<1e-9,key);
+  }
+  assert.equal(careGroundEllipse('broom-0'),null,'the broom is held, it has no floor contact');
+});
+
+test('food and droppings use the same 3D ground and sun shadows as the partners',()=>{
+  // Flat scene: the food's first child and the dropping's sibling are drawn from the measured contact.
+  assert.match(scene,/g\.groundShadowEllipses=ellipse\?\[ellipse\]:null;drawCareGroundShadow\(g\.children\[0\],ellipse\)/);
+  assert.match(scene,/g\.careShadow=new PIXI\.Graphics\(\)/);
+  assert.match(scene,/g\.careShadow\.position\.copyFrom\(g\.position\);g\.careShadow\.scale\.set\(scale\*0\.6\);g\.careShadow\.zIndex=g\.zIndex-\.5/);
+  assert.doesNotMatch(scene,/ellipse\(0,2,10,3\)/,'the one thin fixed oval is gone');
+  // 3D scene: both get the partners' contact shadow and the sun's silhouette shadow, on the visible floor and in the depth buffer.
+  assert.match(three,/syncCareGround\(key,\{shadow:root\.children\?\.\[0\],root,groundShadowEllipses:root\.groundShadowEllipses\}/);
+  assert.match(three,/syncCareGround\(key,\{shadow:sprite\.careShadow,root:sprite,groundShadowEllipses:sprite\.groundShadowEllipses\}/);
+  assert.match(three,/function syncCareGround\(key,entry,bounds,pixelScale,castEnabled\)\{[\s\S]*?syncDecalHeight\(entry,bounds,pixelScale\)[\s\S]*?groundShadows\.sync\(key,entry,[\s\S]*?castShadows\.sync\(key,\{enabled:castEnabled,spriteItem:item,entry,/);
+});

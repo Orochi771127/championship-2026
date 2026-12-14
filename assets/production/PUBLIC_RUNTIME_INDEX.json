@@ -19,7 +19,7 @@
     {
       "id": "art:public:hunt-feedback:v1",
       "src": "assets/production/public-runtime/hunt-feedback.render.v1.json",
-      "sha256": "5e1d083845a9c284b23399d070debbe88bf04e3bcff257758dfce987bdef8f8a"
+      "sha256": "0dba4f7fecd0bdd87ac375ec443b7e628b8e4d6f10794d73d815f8fc83ac808e"
     },
     {
       "id": "art:public:map:cage-ui:v1",
