@@ -33,7 +33,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
-import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
+import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -4570,12 +4570,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // Round 1 filmed the pair Draco Fire Ray (pb-100) and Rime Stream (pb-113); round 2 gives the same beam to every
   // stream move of the 324 pool the reference draws as a pure beam (flag "beam" without "projectile", or a stream hit),
   // except a move staged one at a time (it keeps its own script). Energy shots, lances and own moves stay shots.
-  function isTrialBeam(moveId, move, v2) {
-    if (move?.beamTick) return true;
-    if (move?.type !== "BOLT" || v2?.v2Archetype !== "STREAM_BEAM" || move.stagedTuning || !move.pb324) return false;
-    const flags = move.pb324.motion?.flags ?? [];
-    return (flags.includes("beam") && !flags.includes("projectile")) || move.pb324.hitFeel?.stream === true;
-  }
+  const isTrialBeam = (moveId, move, v2) => relayHeldBeam(move, v2?.v2Archetype);
   function beamOrigin(beam) {
     const c = beam.caster;
     return { x: c.x + beam.dirX * ((c.radius ?? 20) + 8), y: c.y + beam.dirY * ((c.radius ?? 20) + 8) };
