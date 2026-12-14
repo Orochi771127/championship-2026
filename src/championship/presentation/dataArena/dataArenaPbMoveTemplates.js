@@ -555,6 +555,20 @@ export function createPbTemplateEngine(api, px) {
     live(0.36,(h,t,dt,g)=>pixelDust(pixelBrush(g.under,origin,0,0.88),t,4));
   }
 
+  // The existing pixel scripts still own the silhouettes, timing and fallback.
+  // These highlights share the contact atlas with Plasma Fists and Thunder Cage.
+  function arcPart(g, clip, phase, x, y, rotation, scale, alpha, layer = "top") {
+    if (alpha <= 0) return false;
+    return g.part?.("arc-contact", clip, phase, x, y, { rotation, scale, alpha, layer });
+  }
+  function arcContact(x, y, angle, scale, duration) {
+    live(duration, (h,t,dt,g) => {
+      if (!arcPart(g, "contact-splinters", t, x, y, angle, scale, 1-t*t)) {
+        contactCrown(g.top, x, y, 23*scale, angle, h.age, 1-t*t);
+      }
+    });
+  }
+
   // Both rushes leave their ground traces where the fighter actually passed.
   function chargedRush(wild) {
     const hot=wild?0xf9c533:0xffe67c, light=wild?0xffe879:0xffffdb;
@@ -618,7 +632,8 @@ export function createPbTemplateEngine(api, px) {
           const age=h.age, ball=wild?0.48:0.40;
           const fade=clamp((1-t)*7,0,0.94);
           if(!wild)voltScorch(g.under,x,groundY,fade);
-          if(!wild && age<ball)voltImpact(g.top,x,groundY-31,age);
+          if(!wild && age<ball)voltImpact(g.top,x,y,age);
+          if (!wild && age < .23) arcPart(g,"contact-splinters",age/.23,x,y,0,1.52,1-age/.23);
           if(wild && age<ball){
             const reach=91*(0.79+0.21*Math.sin(age*Math.PI/ball));
             const cy=groundY-31;
@@ -661,6 +676,8 @@ export function createPbTemplateEngine(api, px) {
         const dx=lastEnd.x-x, dy=lastEnd.y-y, length=Math.hypot(dx,dy);
         if (length<2) return;
         const c=dx/length, s=dy/length, tick=Math.floor(h.age*24), bend=12*Math.min(1,length/80);
+        arcPart(g,"split-core",(h.age*5)%1,x,y,Math.atan2(dy,dx),1.12,1-spent);
+        arcPart(g,"coil-wake",(h.age*4)%1,x+dx*.62,y+dy*.62,Math.atan2(dy,dx),Math.min(1.45,length/55),.86*(1-spent));
         for(const side of [-1,1]){
           const weave=bend*side*Math.cos(h.age*23);
           const mx=x+dx*.53-s*weave, my=y+dy*.53+c*weave;
@@ -681,7 +698,7 @@ export function createPbTemplateEngine(api, px) {
       cast: chargedRush(true).cast,
       beam: heldCurrent(),
       hit({x,y,angle=0,final}) {
-        live(final ? .26 : .14,(h,t,dt,g)=>contactCrown(g.top,x,y,final?36:16,angle,h.age,1-t*t));
+        arcContact(x,y,angle,final ? 1.42 : .73,final ? .26 : .09);
       }
     },
     thunderWave: {
@@ -701,7 +718,15 @@ export function createPbTemplateEngine(api, px) {
         live(placed.delay ?? .72,(h,t,dt,g)=>{
           const scale=.7+.3*t;
           fieldRing(g.under,x,y,span*scale,span*.42*scale,h.age,.58+.26*t,0x8ed8f9);
-          for(const side of [-1,1]) netPulse(g.under,x+side*span*.34,y,side*.27,h.age,.58+t*.25,.57+t*.35);
+          for(const side of [-1,1]) netPulse(g.under,x+side*span*.34,y,side*.27,h.age,.92+t*.33,.78+t*.22);
+          for (const side of [-1,1]) {
+            arcPart(g,"split-core",t,x+side*span*.34,y,side*.27,1.14,.68+.32*t,"under");
+            // Keep the posts over the placed net, even while a trapped body is lifted.
+            const post = x+side*span*.62;
+            const rise = 22+46*t;
+            electricBranch(g.under,post,y,post-side*9,y-rise,h.age*24,5,0x94e2ff,4,.55+t*.4);
+            arcPart(g,"charge-flecks",t,post-side*9,y-rise,side*.4,.82,.45+t*.4,"under");
+          }
         });
       },
       area({x,y,radius}) {
@@ -709,6 +734,7 @@ export function createPbTemplateEngine(api, px) {
           const alpha=1-t*t;
           for(let j=-1;j<=1;j++) netPulse(g.under,x,y+j*radius*.16,j*.17,h.age,1.28,alpha);
           fieldRing(g.under,x,y,radius*(.7+.3*t),radius*(.29+.13*t),h.age,alpha);
+          arcPart(g,"contact-splinters",t,x,y,0,1.8,alpha,"under");
         });
         return true;
       },
@@ -743,14 +769,15 @@ export function createPbTemplateEngine(api, px) {
         live(life,(h,t,dt,g)=>{
           const p=follow();
           if (!p) {h.age=h.life;return;}
-          const a=p.angle ?? 0, c=Math.cos(a), sn=Math.sin(a), x=p.x,y=p.y-15;
+          const a=p.angle ?? 0, c=Math.cos(a), sn=Math.sin(a), x=p.x,y=p.y;
           pixelBallTrail(g.top,x,y,c,sn,false,h.age);
+          if (arcPart(g,"lance-head",(h.age*5)%1,x,y,a,1.2,1)) return;
           const bolt=pixelBrush(g.top,{x,y},a);
           bolt.poly([-22,-4,-4,-5,-8,-9,19,-2,24,0,-2,6,1,2,-21,5],0x5597c7);
           bolt.poly([-13,-2,1,-3,-2,-5,19,0,-4,3,1,0],0xf5ffd5);
         });
       },
-      hit({x,y,angle=0}) { live(.24,(h,t,dt,g)=>contactCrown(g.top,x,y,34,angle,h.age,1-t*t)); },
+      hit({x,y,angle=0}) { arcContact(x,y,angle,1.44,.24); },
       cast({follow,windup}) {
         live(windup,(h,t,dt,g)=>{
           const at=follow?.();
@@ -859,6 +886,7 @@ export function createPbTemplateEngine(api, px) {
           const x=(at.waistX??at.x)+Math.cos(angle)*(11+5*t);
           const y=(at.waistY??at.y)+1+Math.sin(angle)*9;
           const r=3+t*5;
+          arcPart(g,"charge-flecks",t,x,y,angle,1.15,t);
           knuckle(g.top,x,y,angle,.45+r*.12,1);
         });
       },
@@ -867,6 +895,7 @@ export function createPbTemplateEngine(api, px) {
         const followUp=hitIndex===1, strike=angle+(followUp?-.38:.24), time=followUp ? .27 : .14;
         live(time,(h,t,dt,g)=>{
           const alpha=1-t*t, reach=(1-t)*(followUp?18:12);
+          arcPart(g,"knuckle-cuff",t,x,y,strike,followUp ? 1.65 : 1.12,alpha);
           knuckle(g.top,x-Math.cos(strike)*reach,y-Math.sin(strike)*reach,strike,(followUp?1.75:1.15)*(1-t*.3),alpha);
           if (followUp) {
             forkStrike(g.top,x,y,79*(1-.24*t),h.age,alpha,.85);
@@ -902,6 +931,7 @@ export function createPbTemplateEngine(api, px) {
           if(at && h.age<0.30 && cells.length>1){
             const bx=at.waistX??at.x,by=at.waistY??at.y;
             g.add.ellipse(bx,by,27,17).fill({color:0xdeff3f,alpha:0.30});
+            arcPart(g,"coil-wake",(h.age*6)%1,bx,by,Math.atan2(at.footY-cells[0].y,at.x-cells[0].x),1.35,1-h.age/.30);
             electricCorona(g.top,bx,by,26,18,5,h.age,0.88,0xe1ed36,0xffffab);
           }
           for(let i=1;i<cells.length;i++){
@@ -915,6 +945,7 @@ export function createPbTemplateEngine(api, px) {
         return true;
       },
       hit({x,y,groundY,follow}) {
+        arcContact(x,y,0,1.1,.19);
         live(0.63,(h,t,dt,g)=>{
           const at=follow?.()??{x,y},radius=19+25*Math.sin(Math.min(1,t*1.4)*Math.PI/2);
           electricCorona(g.top,at.x,at.y,radius,radius*0.90,8,h.age,clamp((1-t)*2,0,1),0xe1e534,0xfeffa6);
@@ -948,8 +979,9 @@ export function createPbTemplateEngine(api, px) {
         live(life,(h,t,dt,g)=>{
           const at=follow?.(); if(!at){h.age=h.life;return;}
           const r=at.gold?28:23, dx=Math.cos(at.angle),dy=Math.sin(at.angle);
-          pixelBallTrail(g.top,at.x,at.y-15,dx,dy,at.gold,h.age);
-          electricOrb(g,at.x,at.y-15,at.footY,r,at.gold,h.age,1);
+          pixelBallTrail(g.top,at.x,at.y,dx,dy,at.gold,h.age);
+          electricOrb(g,at.x,at.y,at.footY,r,at.gold,h.age,1);
+          arcPart(g,"charge-flecks",(h.age*4)%1,at.x,at.y,at.angle,1.48,.87);
         });
       },
       hit({x,y,groundY,follow}) {
@@ -959,7 +991,7 @@ export function createPbTemplateEngine(api, px) {
           const r=(gold?50:42)*(0.42+0.58*rise),alpha=clamp((0.61-h.age)/0.24,0,1);
           pixelBallImpact(g.top,at.x,at.y,r,gold,h.age,alpha);
           if(h.age<0.34)electricOrb(g,at.x-7,at.y+5,at.footY,r*(0.37-0.19*t),gold,h.age,alpha);
-          g.under.ellipse(at.x,at.footY,19+t*70,6+t*24).stroke({color:rim,width:4*(1-t)+1.5,alpha});
+          g.under.ellipse(x,groundY,19+t*70,6+t*24).stroke({color:rim,width:4*(1-t)+1.5,alpha});
         });
         live(3.5,(h,t,dt,g)=>{
           if (h.age<1.2) for(let j=0;j<7;j++) {
@@ -990,6 +1022,7 @@ export function createPbTemplateEngine(api, px) {
           const fade = clamp((1-t)/0.35,0,1), phase = Math.floor(h.age*40);
           const ex=x,ey=y;
           contactCrown(g.top,ex,ey,35+5*Math.sin(t*Math.PI),Math.atan2(dy,dx),h.age,fade);
+          arcPart(g,"split-core",t,ex,ey,Math.atan2(dy,dx),1.68,fade);
           for (const side of [-1,1]) {
             const bend=5+7*Math.sin(h.age*42);
             const mx=(sx+x)*0.5-dy/len*side*bend,my=(sy+y)*0.5+dx/len*side*bend;
@@ -1010,6 +1043,7 @@ export function createPbTemplateEngine(api, px) {
           electricBranch(g.top, x, y, x + 8, y - 14, h.age * 45, 4, 0xffef8a, 2.2, Math.min(1,t*6));
         });
       },
+      hit({x,y}) { arcContact(x,y,Math.PI/2,1.68,.25); },
       area({x,y}) {
         live(.51,(h,t,dt,g)=>{
           const alpha=1-t*t;
@@ -1028,6 +1062,7 @@ export function createPbTemplateEngine(api, px) {
         live(1.20, (h,t,dt,g) => {
           const age = h.age, opacity = clamp(age / 0.16, 0, 1) * clamp((0.94-age) / 0.18, 0, 1);
           stormCloud(g.top,x,top,h.age,opacity);
+          arcPart(g,"charge-flecks",age/1.2,x,top,0,1.6,opacity);
           if(age<0.55){
             const pulse=(0.5+0.5*Math.sin(age*34))*clamp(age/0.42,0,1);
             g.add.ellipse(x,top,31,10).fill({color:0xffdfae,alpha:0.31*pulse});
@@ -1071,6 +1106,7 @@ export function createPbTemplateEngine(api, px) {
         const x = at.x, y = at.footY;
         live(0.46, (h, t, dt, g) => {
           fieldRing(g.under,x,y,116*Math.min(1,.12+t*6),52*Math.min(1,.12+t*6),h.age,Math.min(1,(1-t)*2));
+          arcPart(g,"charge-flecks",t,x,y-18,0,2.15,1-t);
           for (let j = 0; j < 10; j++) {
             const a = j * TAU / 10 + 0.14 * Math.cos(j * 4), r = (93 + (j % 4) * 11) * Math.min(1, 0.16 + t * 7);
             const dx = Math.cos(a) * r, dy = Math.sin(a) * r * 0.49;
@@ -1095,6 +1131,7 @@ export function createPbTemplateEngine(api, px) {
         return true;
       },
       hit({x, y, caster}) {
+        arcContact(x,y,0,1.28,.2);
         const at = caster?.();
         if (!at) return;
         live(0.31, (h, t, dt, g) => {
@@ -1117,15 +1154,17 @@ export function createPbTemplateEngine(api, px) {
         });
       },
       release({follow}) {
-        live(0.50, (h, t, dt, g) => {
+        live(0.68, (h, t, dt, g) => {
           const at = follow?.();
           if (!at) return;
           const alpha = Math.sin(Math.PI * t);
-          fieldRing(g.under,at.x,at.footY,19+8*t,6+4*t,h.age,alpha*.82,0x79caf6);
+          fieldRing(g.under,at.x,at.footY,32+22*t,12+8*t,h.age,alpha*.82,0x79caf6);
+          fieldRing(g.under,at.x,at.footY-10-19*t,24+18*t,9+7*t,h.age,alpha*.9,0xffe681);
           for (const side of [-1, 1]) {
-            const x = (at.waistX ?? at.x) + side * 18;
+            const x = (at.waistX ?? at.x) + side * (30 + 8*alpha);
             const y = (at.waistY ?? at.y) - 7 - t * 5;
-            magnetPole(g.top,x,y,side,h.age,1+Math.sin(t*Math.PI)*.27,alpha);
+            magnetPole(g.top,x,y,side,h.age,1.26+alpha*.44,alpha);
+            arcPart(g,"charge-flecks",t,x,y,side*.42,1.28,alpha);
 
           }
         });
@@ -5695,12 +5734,12 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   }),
   "pb-299": Object.freeze({
     key: "thunderWave", template: "ORB_SHOT", palette: "thunder",
-    body: { attachToSprite: true, stationaryPose: true, pose: { windup: "charge", release: "ranged", holdKey: 0.18 },
+    body: { attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.46 },
       windup: { crouch: 0.12 }, strike: { lean: 0.22, low: 0.07, hold: 0.15 }, after: { time: 0.16 } }
   }),
   "pb-300": Object.freeze({
     key: "thunderbolt", template: "GROUND_ERUPT", palette: "thunder",
-    body: { attachToSprite: true, scriptedGround: true, stationaryPose: true, dim: 1.57,
+    body: { attachToSprite: true, scriptedGround: true, dim: 1.57,
       pose: { windup: "charge", release: "special", holdKey: 0.72 }, windup: { lean: -0.05, shake: 0.6 },
       strike: { lean: -0.04, hold: 0.69 }, after: { time: 0.20 } }
   }),
@@ -5724,28 +5763,28 @@ export const PB_DECLARATIVE_MOVES = Object.freeze({
   }),
   "pb-080": Object.freeze({
     key: "electroBall", template: "ORB_SHOT", palette: "thunder", impactFrame: true, impactStyle: "white",
-    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.26 },
+    body: { attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.42 },
       windup: { lean: -0.24, crouch: 0.12 }, strike: { lean: 0.36, low: 0.17, hold: 0.21 }, after: { time: 0.23 } }
   }),
   "pb-252": Object.freeze({
     key: "shockWave", template: "BEAM_STREAM", palette: "thunder", impactFrame: true, impactStyle: "white",
-    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.26 },
+    body: { attachToSprite: true, pose: { windup: "charge", release: "ranged", holdKey: 0.28 },
       windup: { lean: -0.32, crouch: 0.16 }, strike: { lean: 0.42, low: 0.15, hold: 0.20 }, after: { time: 0.18 } }
   }),
   "pb-295": Object.freeze({
     key: "thunder", template: "GROUND_ERUPT", palette: "thunder", impactFrame: true, impactStyle: ["white","black"],
-    body: { scriptedGround: true, weatherFinisher: true, dim: 0.77, stationaryPose: true, attachToSprite: true,
-      pose: { windup: "charge", release: "special", holdKey: 0.70 }, windup: { lean: -0.17, crouch: 0.08 },
+    body: { scriptedGround: true, weatherFinisher: true, dim: 0.77, attachToSprite: true,
+      pose: { windup: "charge", release: "special", holdKey: 0.94 }, windup: { lean: -0.17, crouch: 0.08 },
       strike: { lean: -0.10, hold: 0.68 }, after: { time: 0.20 } }
   }),
   "pb-055": Object.freeze({
     key: "discharge", template: "SELF_BUFF_AURA", palette: "thunder", impactFrame: true, impactStyle: "black",
-    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.25 },
+    body: { attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.46 },
       windup: { crouch: 0.22, lean: -0.09, tint: 0xffe68a }, strike: { lean: 0.20, hold: 0.19 }, after: { time: 0.22 } }
   }),
   "pb-172": Object.freeze({
     key: "magnetRise", template: "SELF_BUFF_AURA", palette: "thunder",
-    body: { stationaryPose: true, attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.22 },
+    body: { attachToSprite: true, pose: { windup: "charge", release: "special", holdKey: 0.68 },
       windup: { crouch: 0.12 }, strike: { lean: -0.08, hold: 0.18 }, after: { time: 0.14 } }
   }),
   "pb-305": Object.freeze({
