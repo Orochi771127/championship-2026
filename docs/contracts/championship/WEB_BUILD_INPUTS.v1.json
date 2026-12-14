@@ -8185,8 +8185,10 @@
     "assets/production/data-arena/interactions-v1/timber-intact-low.webp",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.json",
     "assets/production/data-arena/pb-pixel-parts/fire-salvo.png",
+    "assets/production/data-arena/pb-pixel-parts/fire-salvo.webp",
     "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
     "assets/production/data-arena/pb-pixel-parts/ice-salvo.png",
+    "assets/production/data-arena/pb-pixel-parts/ice-salvo.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-low.webp",
     "assets/production/data-arena/tournament-detail-r3/cargo-10-damaged-high.webp",
@@ -13078,66 +13080,97 @@
     "assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png",
     "assets/production/data-arena/pb-pixel-parts/arc-contact.json",
     "assets/production/data-arena/pb-pixel-parts/arc-contact.png",
+    "assets/production/data-arena/pb-pixel-parts/arc-contact.webp",
     "assets/production/data-arena/pb-pixel-parts/blades.json",
     "assets/production/data-arena/pb-pixel-parts/blades.png",
+    "assets/production/data-arena/pb-pixel-parts/blades.webp",
     "assets/production/data-arena/pb-pixel-parts/burrow.json",
     "assets/production/data-arena/pb-pixel-parts/burrow.png",
+    "assets/production/data-arena/pb-pixel-parts/burrow.webp",
     "assets/production/data-arena/pb-pixel-parts/fangs.json",
     "assets/production/data-arena/pb-pixel-parts/fangs.png",
+    "assets/production/data-arena/pb-pixel-parts/fangs.webp",
     "assets/production/data-arena/pb-pixel-parts/firebird.json",
     "assets/production/data-arena/pb-pixel-parts/firebird.png",
+    "assets/production/data-arena/pb-pixel-parts/firebird.webp",
     "assets/production/data-arena/pb-pixel-parts/flight.json",
     "assets/production/data-arena/pb-pixel-parts/forge.json",
     "assets/production/data-arena/pb-pixel-parts/flight.png",
+    "assets/production/data-arena/pb-pixel-parts/flight.webp",
     "assets/production/data-arena/pb-pixel-parts/forge.png",
+    "assets/production/data-arena/pb-pixel-parts/forge.webp",
     "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
     "assets/production/data-arena/pb-pixel-parts/alloy-mill.png",
+    "assets/production/data-arena/pb-pixel-parts/alloy-mill.webp",
     "assets/production/data-arena/pb-pixel-parts/dragon-sigil.json",
     "assets/production/data-arena/pb-pixel-parts/dragon-sigil.png",
+    "assets/production/data-arena/pb-pixel-parts/dragon-sigil.webp",
     "assets/production/data-arena/pb-pixel-parts/estuary.json",
     "assets/production/data-arena/pb-pixel-parts/estuary.png",
+    "assets/production/data-arena/pb-pixel-parts/estuary.webp",
     "assets/production/data-arena/pb-pixel-parts/fae-prism.json",
     "assets/production/data-arena/pb-pixel-parts/fae-prism.png",
+    "assets/production/data-arena/pb-pixel-parts/fae-prism.webp",
     "assets/production/data-arena/pb-pixel-parts/glacier.json",
     "assets/production/data-arena/pb-pixel-parts/glacier.png",
+    "assets/production/data-arena/pb-pixel-parts/glacier.webp",
     "assets/production/data-arena/pb-pixel-parts/granite.json",
     "assets/production/data-arena/pb-pixel-parts/granite.png",
+    "assets/production/data-arena/pb-pixel-parts/granite.webp",
     "assets/production/data-arena/pb-pixel-parts/grove.json",
     "assets/production/data-arena/pb-pixel-parts/grove.png",
+    "assets/production/data-arena/pb-pixel-parts/grove.webp",
     "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
     "assets/production/data-arena/pb-pixel-parts/insect-wing.png",
+    "assets/production/data-arena/pb-pixel-parts/insect-wing.webp",
     "assets/production/data-arena/pb-pixel-parts/martial.json",
     "assets/production/data-arena/pb-pixel-parts/martial.png",
+    "assets/production/data-arena/pb-pixel-parts/martial.webp",
     "assets/production/data-arena/pb-pixel-parts/nocturne.json",
     "assets/production/data-arena/pb-pixel-parts/nocturne.png",
+    "assets/production/data-arena/pb-pixel-parts/nocturne.webp",
     "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
     "assets/production/data-arena/pb-pixel-parts/normal-ink.png",
+    "assets/production/data-arena/pb-pixel-parts/normal-ink.webp",
     "assets/production/data-arena/pb-pixel-parts/psion.json",
     "assets/production/data-arena/pb-pixel-parts/psion.png",
+    "assets/production/data-arena/pb-pixel-parts/psion.webp",
     "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
     "assets/production/data-arena/pb-pixel-parts/surf-breaker.png",
+    "assets/production/data-arena/pb-pixel-parts/surf-breaker.webp",
     "assets/production/data-arena/pb-pixel-parts/terrain.json",
     "assets/production/data-arena/pb-pixel-parts/terrain.png",
+    "assets/production/data-arena/pb-pixel-parts/terrain.webp",
     "assets/production/data-arena/pb-pixel-parts/tidal.json",
     "assets/production/data-arena/pb-pixel-parts/tidal.png",
+    "assets/production/data-arena/pb-pixel-parts/tidal.webp",
     "assets/production/data-arena/pb-pixel-parts/venom-mire.json",
     "assets/production/data-arena/pb-pixel-parts/venom-mire.png",
+    "assets/production/data-arena/pb-pixel-parts/venom-mire.webp",
     "assets/production/data-arena/pb-pixel-parts/wraith.json",
     "assets/production/data-arena/pb-pixel-parts/wraith.png",
+    "assets/production/data-arena/pb-pixel-parts/wraith.webp",
     "assets/production/data-arena/pb-pixel-parts/foliage.json",
     "assets/production/data-arena/pb-pixel-parts/foliage.png",
+    "assets/production/data-arena/pb-pixel-parts/foliage.webp",
     "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
     "assets/production/data-arena/pb-pixel-parts/motion-ink.png",
+    "assets/production/data-arena/pb-pixel-parts/motion-ink.webp",
     "assets/production/data-arena/pb-pixel-parts/petals.json",
     "assets/production/data-arena/pb-pixel-parts/petals.png",
+    "assets/production/data-arena/pb-pixel-parts/petals.webp",
     "assets/production/data-arena/pb-pixel-parts/rocks.json",
     "assets/production/data-arena/pb-pixel-parts/rocks.png",
+    "assets/production/data-arena/pb-pixel-parts/rocks.webp",
     "assets/production/data-arena/pb-pixel-parts/seeds.json",
     "assets/production/data-arena/pb-pixel-parts/seeds.png",
+    "assets/production/data-arena/pb-pixel-parts/seeds.webp",
     "assets/production/data-arena/pb-pixel-parts/spores.json",
     "assets/production/data-arena/pb-pixel-parts/spores.png",
+    "assets/production/data-arena/pb-pixel-parts/spores.webp",
     "assets/production/data-arena/pb-pixel-parts/wind.json",
     "assets/production/data-arena/pb-pixel-parts/wind.png",
+    "assets/production/data-arena/pb-pixel-parts/wind.webp",
     "src/championship/presentation/dataArena/arenaPixelParts.js",
     "src/championship/presentation/dataArena/dataArenaPbCombatInk.js",
     "src/championship/presentation/dataArena/dataArenaElectricPixelArt.js",
@@ -43400,12 +43433,20 @@
         "sha256": "b22ed312cf9830fc61cff24da16018f52087855ddd24a2d5d4b9b0e0e64a1ee6"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/fire-salvo.webp",
+        "sha256": "a5ae63a8fba1f992e3ba6d8558a40ac182ee122038344c12a16f6161fe772131"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
         "sha256": "dba8150f3bb2d8b4eb8e3dfd6304025a4ff1948a2bd57e6d6749d80e3797b9bf"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.png",
         "sha256": "a92e308ff9b317ab2207b49b97b10ad79f77d8120723d226b7d114600ad2e2e8"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.webp",
+        "sha256": "f74f859e17907de377ce86a9a1eb2794011629c4007436f668f2e666a577e45f"
       },
       {
         "path": "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
@@ -59109,7 +59150,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-        "sha256": "af07ac5ea5f8982773c0feaa7912defa358a35f0a793833d3005a378f9d0d9b6"
+        "sha256": "75194d15dbc5dc2415d1fbe559ad9ec4fb368b6a158b9814cae08af55374494d"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
@@ -59141,7 +59182,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "04cb865558991a511fea8609de45685c6d0e3701006871af8392e617f2bc67ae"
+        "sha256": "2bc2b7e945f5c4aedf35ce3e562e7125f67122a1e1923d171bf939422645aa6b"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -59393,7 +59434,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "ead5dea1e1da1680ba1659e115391e71aa18adbdbf23e49109130879fcd883fc"
+        "sha256": "883fa3ae3d56c6e0bd73a790597c3f9c533aa362749c0a989ba70584b283eced"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
@@ -60921,7 +60962,7 @@
       },
       {
         "path": "src/championship/worldMap/worldMapSession.js",
-        "sha256": "f05eae7b7195bb336d113edf84d3b4674ca7762f0b4d52c22e01431d2afc0797"
+        "sha256": "615035fce63e9bc5413f34940fcd15eec5895a3b7c4c2ff524994111b383f6e8"
       },
       {
         "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -60953,7 +60994,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "5dbff130cf40b27706847025ffc523ae43ba1da40d70cf09feb51bd0a8b8e744"
+        "sha256": "37c8d43c636e3f1fd0d8ce2a3c32f1dda04606405470acfd0bd3c8517e477721"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
@@ -60961,11 +61002,11 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
-        "sha256": "b031de0a20a85015c6618b3df49e76b3369f65e89c37c71791f37efa21d1a7be"
+        "sha256": "5f6f70edd5f63800012e77ad6931dede3115ca2e5b411de7cca5241f215906a2"
       },
       {
         "path": "src/championship/worldMap/worldBattleMoves.js",
-        "sha256": "884a8ee9c09e787d13649c4ac822cf6249cabf185df57d0d602ddc34c8bab36d"
+        "sha256": "47513f05a938afbd150824aec764d3d4d86c7882490568f6250a8311100a3627"
       },
       {
         "path": "src/championship/worldMap/worldBattleNav.js",
@@ -62972,12 +63013,20 @@
         "sha256": "7e7c61dbee27104d376c0e4c4097949ea6c185a6eb2fdb34df3e154810f7831a"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/arc-contact.webp",
+        "sha256": "250e4a2846984210735483bdcebe5d232d70b5d9778ca4a77382172f94d23b34"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/blades.json",
         "sha256": "a73422b4f67c73e8039e2b0c50b3022d6be1196eadfde4af70f3fb19d78b0ea3"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/blades.png",
         "sha256": "e2715bea5560da64c93b251a0d9944d4954da87f991cf263af8ca862de9688bf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/blades.webp",
+        "sha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/burrow.json",
@@ -62988,6 +63037,10 @@
         "sha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/burrow.webp",
+        "sha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/fangs.json",
         "sha256": "3b603fd5d5ed4de135cc34cab62dadb3d6620ed15fe43c1da00ece2327f1e422"
       },
@@ -62996,12 +63049,20 @@
         "sha256": "e2fdc2b0c752b1f8824604ed80e245ddcb6d355b6092459fadbcca278754eac6"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/fangs.webp",
+        "sha256": "a19560f6ed3c58367a35c9254190707c9d0261b5f46c34aa0d671cd716869c93"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/firebird.json",
         "sha256": "c658767b45c8b4742522744aba709f084526eec322fc6b327e0d5c163ca70d29"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/firebird.png",
         "sha256": "cc0b943789e2752c4fa0c59c23aced98cd0f428b3fb5f43f9d17fbedf6bcdfe5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/firebird.webp",
+        "sha256": "5e2ee1111a441bf58d8391040b4f952ca629c3a6280fecce9982ee55b9e76e2e"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/flight.json",
@@ -63016,8 +63077,16 @@
         "sha256": "f164c291d93a483c5308b1a8aef8131c094384c20ec159d70933e6961e509fe9"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/flight.webp",
+        "sha256": "e580c0c64786345ec66fddf24635f6a5014529d3c403f6f1d916c3b35313399c"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/forge.png",
         "sha256": "bdaca838f0357af5765c4e41c3062ffc159f7389359bf9321c5a559a57297207"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/forge.webp",
+        "sha256": "ddec957c4c12b0a85397b7027f389ad05f43a3416bd5215c385edf38eb848baf"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
@@ -63028,12 +63097,20 @@
         "sha256": "eede60f020e5c572c3d316c966c91ec79b72dd089cc12cec04bbc50a5e29d3b4"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.webp",
+        "sha256": "70e75bfc51c82c3f56bb4f89d478954f43de1037e3fd044bd99376c057e48419"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.json",
         "sha256": "7872f48ca5b2be16ab765c5635d1fd9f85c292e9c3b97ed986ed15c22fae5255"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.png",
         "sha256": "a48fdefd858d34c3342beb8e23be59c90530dff4c8144f8c90714f89f95e57ee"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.webp",
+        "sha256": "ff31e66d84093bd51a4845b4bb2f6768188e39e5499f4c138f4b2f4a3ce7b7f8"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/estuary.json",
@@ -63044,12 +63121,20 @@
         "sha256": "2bd87a8f9cd2a962ce5c96e68af70ae87733699d76af40ace3bf9d23a20c9702"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/estuary.webp",
+        "sha256": "70d7d534aecbe58c43637320f1c3725cf6857a42c33578b4e039097748b9147e"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.json",
         "sha256": "19d591c9a79b54aff0972b3ddbf2bf87899d92338255316c4ddff0091c2171e9"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.png",
         "sha256": "8eb69550421f0cc73ac9c1d39082edd40a8181244494b87aec11ade1fae707f6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.webp",
+        "sha256": "036c5ddfbf03c7ae820b98a13f268908fd0333f41dd57e99eb2a5ce6e752aa49"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/glacier.json",
@@ -63060,12 +63145,20 @@
         "sha256": "1cb749bad8da58166ef80d4744292c7b675d5f74fa6fe0e84256a19d3ef6d324"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/glacier.webp",
+        "sha256": "e912ce2eeb19e69f053ed5905d8f340035dccfab1d633cb43ee7530692367d21"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/granite.json",
         "sha256": "88fb3ff6d85e52ff8990f36beebfb227fe83b7da18beb7aed30aaddf07884c3e"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/granite.png",
         "sha256": "05a80abc5e6c25c7e8dd428af50ec97d18be5a99b446a95c52b9b04f69ece401"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/granite.webp",
+        "sha256": "a9c2294bfb357079ef210b7f13d7f57faf9bad1a4f0d6619e556ec043bccd9ec"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/grove.json",
@@ -63076,12 +63169,20 @@
         "sha256": "4d44fa52639af292c37e2d30e6fdc90286e8af06a527ba275b110e157be1c787"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/grove.webp",
+        "sha256": "2999947f1384219b9bff2d760e10139129f031073af4cc181fc658760b9e4f63"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
         "sha256": "b5d234a5e1905bc2fe4af33e23801f4f89a4e97b818a25012216b0a0e4c5b155"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.png",
         "sha256": "a72e744249d7cfc882ea1c9cdc086d6694842d92895608a8fa032f24fe2ac2ff"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.webp",
+        "sha256": "b5b84fe86d15c879e9c57ed79d7fe4dd8265f3f3037b529229f207fc11356bd9"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/martial.json",
@@ -63092,12 +63193,20 @@
         "sha256": "07072f7f61627318cb49024fe0d2001734cdf220956e7552cc261727c1c40d74"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/martial.webp",
+        "sha256": "a681c0a944b6aea211250e2e1b55b9dfc9be59f0525e550086cdf1ca5362e85d"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/nocturne.json",
         "sha256": "22c7dfee84006260629868e867299ae11648c45e52da74732cd36ab7d036393e"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/nocturne.png",
         "sha256": "f3ae43f13c0d1749fa3a8d8677130902024b7504ff90be4a059f9bd3b83e668a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/nocturne.webp",
+        "sha256": "0913c3cff066da6ef0d5d976c0a6f2d4e11da9935a2ce3d8e43a59e57e648d83"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
@@ -63108,12 +63217,20 @@
         "sha256": "db45c630001660aa242d684c9fb5f665b459636fb9e80c4fce39082c467333f8"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/normal-ink.webp",
+        "sha256": "f4d15f6e4de2b68dc0b28113a47823bded9f09c2958d5392fb170dea9b682c02"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/psion.json",
         "sha256": "daad6ce29a4a2a8a131ec9c9d2f2fc3d138ad79548255dc413f40dbcb578073c"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/psion.png",
         "sha256": "382a4c029f337528414a8497506657cd01bd2d77a14ff1ccbd26314417d7ccb7"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/psion.webp",
+        "sha256": "f9bc6919a2716fc21aa17a3c92777935d2c5734ede705929d1feed934530ed73"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
@@ -63124,12 +63241,20 @@
         "sha256": "58e9ad4eaef99b27b8aaf7da89b5ce592ee135024766b1fa1333f6e672a10663"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.webp",
+        "sha256": "a10755d63930ee567d8d68285d3ead8c442011a14ca283224ffed713c37bcc5c"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/terrain.json",
         "sha256": "3a27265358fc240d7957c8195d00a0b6dce2f23f85a6db9f59c2b984444d7ee4"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/terrain.png",
         "sha256": "72a050b1e3ccc0315d1b39b7d23be0992c247429c904ba0d21758f01ccf7b655"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/terrain.webp",
+        "sha256": "58db7b0d05052add3810510ccb04c10034abf17bf6a1a930e50b30dd1f01ff42"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/tidal.json",
@@ -63140,12 +63265,20 @@
         "sha256": "193512abaac97bf6af269fba7d67efac56de8434cf94891b07f44dd341fb3ae2"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/tidal.webp",
+        "sha256": "6b3ed5ae6949b18b652bd8016ba225d6d9426d32e2bb0ce62c94e9c6df3ba2ea"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/venom-mire.json",
         "sha256": "9760ab1c584661cf50d30f60c4dfedaec34e80019296caa2864564b6aeac491d"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/venom-mire.png",
         "sha256": "e8ac0c5dd3b053a6e87dce7a50dd7ca3438583dfa09d0bf4aacd8efd21f17486"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/venom-mire.webp",
+        "sha256": "09bcdb0d89b6554cf08e88366d73260e9460ebe5a5e82fef788a031fe9c6106b"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/wraith.json",
@@ -63156,12 +63289,20 @@
         "sha256": "2fb85f314af776779c2b7b95b879437c88f615334a72f16cb9301b0fb41e3e0c"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/wraith.webp",
+        "sha256": "29baa0622f46db578882dde4608adf59d6459758e8c1390174b9d76546628692"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/foliage.json",
         "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/foliage.png",
         "sha256": "c2b641f17dae211bcc837392734fd02f527aaec91332a6b4eb18c3cb424c92d5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/foliage.webp",
+        "sha256": "b0b776d97ae0638d449e004484b7796b480511e67ab00e207b05fbbb58f9ddc9"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
@@ -63172,12 +63313,20 @@
         "sha256": "fd074db41889b91e371b5775b5e7730669bbbabd110c395654b288617c7dbd85"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/motion-ink.webp",
+        "sha256": "d50e8654aade49923e15a98419fa03afb349dcf211fa37d79fa9e127205c9e7a"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/petals.json",
         "sha256": "972b6f7a2b6fb7071c118a9e3d1ca91b83a29b49122ba19aaaea7c19fef92580"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/petals.png",
         "sha256": "9442a66890ad2b2c561d1cbd56ef9969b81534ac3297da0c135b192b4f1bdd41"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/petals.webp",
+        "sha256": "449d182e4dda44a3a8b1ba3dbd1f5515daf90c60fdc55d087d5f792390f6565d"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/rocks.json",
@@ -63188,12 +63337,20 @@
         "sha256": "f97a40e2a0b3f3e52ef5809f0a4e096b48ffc98ca933dabaf4b94de46aa0aaf6"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/rocks.webp",
+        "sha256": "4243d86766cf03c28397f54af46a15064dfb57898ed66daa145eeabe812a8a8f"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/seeds.json",
         "sha256": "1b1c759f4ea471578b81d591ba2bc93b8bcfac06f2c2d158783e9f6215319670"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/seeds.png",
         "sha256": "c485260dc0a14cef8ccb4d3c248e2273dc7a8c0dd9236eeb899ee302ea2435cb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/seeds.webp",
+        "sha256": "0237cca11d36a416beb3ff69f0661b1289b685cbd1cd3bd77a50108fa2022785"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/spores.json",
@@ -63204,12 +63361,20 @@
         "sha256": "8a6117ae1974b729c9b3276bf040cf7934760aa5f5a209ba600cb6e7b31ccd50"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/spores.webp",
+        "sha256": "ae0fd9782b50a011e468cf8f0487e6e9835f26b5838d76fe680785aec65772ec"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/wind.json",
         "sha256": "c8f09f3f98141d617df1a8a5c57687ba388c47512ab0ed4d5ecc332791dac374"
       },
       {
         "path": "assets/production/data-arena/pb-pixel-parts/wind.png",
         "sha256": "7afb6f4be75a5de8ffc2cd5f61d2c1b947884dd83640a06f90108d0a8ae348f0"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/wind.webp",
+        "sha256": "efb54dd91523c984b0974049176fa1fa2e3042d98a534928b7af95e18a64158d"
       },
       {
         "path": "src/championship/presentation/dataArena/arenaPixelParts.js",
@@ -63245,7 +63410,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-        "sha256": "99f0284c7a2523eac69a56d803089a602f46395a85e163d03d03427b200026b3"
+        "sha256": "093d81247abb2a8297fa9cebfa1c1be2a78d712c7f8b3a565f3e6079d2351fb9"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",

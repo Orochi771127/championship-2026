@@ -18,6 +18,8 @@ import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
+import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
+import { worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
@@ -300,6 +302,16 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const wanted = new Set(units.filter(unit => !fodderOf(unit)).map(speciesOf).filter(Boolean));
     for (const speciesId of wanted) await bundleFor(speciesId);
   }
+  // The moves of everyone in the zone at entry: their art loads behind the gate curtain, so the first cast already has
+  // it (Owner 2026-12-14: a move's animation must show in every mode). A dead link holds the gate MOVE_ART_WAIT_MS at
+  // most; a pack that comes late joins the fight when it lands, as before.
+  const MOVE_ART_WAIT_MS = 8000;
+  async function preloadMoveArt() {
+    const ids = [battle.state.partner, ...battle.state.enemies].flatMap(unit => worldKitMoveIds(unit?.kit));
+    let cap = null;
+    try { await Promise.race([preloadPbMoveParts(ids), new Promise(resolve => { cap = setTimeout(resolve, MOVE_ART_WAIT_MS); })]); }
+    finally { clearTimeout(cap); }
+  }
   const art = {
     speciesOf,
     ready: unit => bundles.has(speciesOf(unit)),
@@ -356,7 +368,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
     battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, ...(carry ? null : loadout) });
+    const moveArt = preloadMoveArt();
     await preloadBodies();
+    await moveArt;
     signal.throwIfAborted();
     releaseUnusedBundles();
     scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal: zoneLife.life.signal });
