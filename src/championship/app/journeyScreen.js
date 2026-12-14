@@ -62,7 +62,14 @@ const GLYPHS = Object.freeze({
   book: ["M12 6.6C9.9 5 7 4.4 3 4.6v13.9c4-.2 6.9.4 9 2z", "M12 6.6c2.1-1.6 5-2.2 9-2v13.9c-4-.2-6.9.4-9 2z"],
   pin: ["M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 13.5 7.5 13.5s7.5-8.1 7.5-13.5A7.5 7.5 0 0 0 12 1.5z", "M12 6.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z"],
   chest: ["M3 10.5h18v8.3c0 .7-.6 1.2-1.2 1.2H4.2c-.7 0-1.2-.5-1.2-1.2z", "M4 10.5V8.3A4.3 4.3 0 0 1 8.3 4h7.4A4.3 4.3 0 0 1 20 8.3v2.2z", "M10.6 11.5h2.8v4h-2.8z"],
-  crown: ["M2.5 8.5l5 4.2L12 4.5l4.5 8.2 5-4.2-2.2 10.5H4.7z"]
+  crown: ["M2.5 8.5l5 4.2L12 4.5l4.5 8.2 5-4.2-2.2 10.5H4.7z"],
+  // STAGE_MECHANICS_20261215: one mark per stage rule (flower, mud, sun, thorns, vine leaf, hourglass).
+  BLOOM_RUSH: ["M12 2.5a3 3 0 0 1 3 3a3 3 0 0 1 5 3.2a3 3 0 0 1-2 5.3a3 3 0 0 1-4.6 3.6a3 3 0 0 1-2.8 0A3 3 0 0 1 6 14a3 3 0 0 1-2-5.3a3 3 0 0 1 5-3.2a3 3 0 0 1 3-3z", "M12 8.6a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z"],
+  MUD: ["M3 15.5c0-2.6 4-4.5 9-4.5s9 1.9 9 4.5S17 20 12 20s-9-1.9-9-4.5z", "M8 5.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z", "M15.5 3.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z"],
+  SUN: ["M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z", "M11 1.5h2v3h-2zM11 19.5h2v3h-2zM1.5 11h3v2h-3zM19.5 11h3v2h-3z"],
+  THORNS: ["M2.5 20l3.5-11 3.5 11z", "M8.5 20L12 4l3.5 16z", "M14.5 20l3.5-9 3.5 9z"],
+  VINES: ["M4 20C4 10 10 4 20 4c0 10-6 16-16 16z", "M4 20L14 10"],
+  DUEL: ["M6 3h12v3l-5 6 5 6v3H6v-3l5-6-5-6z"]
 });
 function glyph(name, className) {
   const svg = svgElement("svg");
@@ -829,7 +836,14 @@ export function createJourneyScreen(host) {
     rewards.append(el("span", "cm-journey__rewards-title", t("tower.rewards")), el("span", "cm-journey__reward", t("tower.crystals", { value: st.rewards.crystals.toLocaleString() })));
     if (st.rewards.tickets) rewards.append(el("span", "cm-journey__reward", t("tower.tickets", { value: st.rewards.tickets })));
     if (st.stars > 0) rewards.dataset.claimed = "true";
-    detail.append(title, rewards);
+    // STAGE_MECHANICS_20261215: the stage's one special rule, read before the fight -- mark, name, one line.
+    if (st.mechanic) {
+      const mechanic = el("p", "cm-journey__mechanic");
+      mechanic.dataset.mechanic = st.mechanic;
+      mechanic.append(glyph(st.mechanic), el("b", "", t(`mechanic.${st.mechanic}.name`)), el("span", "", t(`mechanic.${st.mechanic}.rule`)));
+      mechanic.setAttribute("aria-label", `${t("mechanic.label")}: ${t(`mechanic.${st.mechanic}.name`)}`);
+      detail.append(title, mechanic, rewards);
+    } else detail.append(title, rewards);
     const actions = el("div", "cm-journey__pod-actions");
     const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
       const overclock = overclockArmed.ZONE;

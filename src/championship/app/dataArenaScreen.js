@@ -785,6 +785,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.hitTelemetry = el("div", "da-hud__hit");
     hudRefs.hitTelemetry.hidden = true;
     center.append(hudRefs.timer, hudRefs.suddenDeath, hudRefs.phase, hudRefs.objective);
+    // STAGE_MECHANICS_20261215: the stage's rule stays named on the HUD for the whole fight.
+    if (campaign?.mechanic && campaign.mechanicLabel) {
+      hudRefs.mechanic = el("div", "da-hud__weather da-hud__mechanic", campaign.mechanicLabel.name);
+      hudRefs.mechanic.dataset.mechanic = campaign.mechanic.id;
+      hudRefs.mechanic.title = campaign.mechanicLabel.rule;
+      center.append(hudRefs.mechanic);
+    }
     const right = el("div", "da-hud__right");
     hudRefs.score = el("div", "da-hud__score");
     hudRefs.level = el("div", "da-hud__level");
@@ -1000,7 +1007,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       if (hudRefs.weather) {
         const w = snap.weather;
-        const wStr = w?.kind ? `${t(`weather.${w.kind}`)} ${Math.ceil(w.remaining)}s` : '';
+        // A stage's own weather is held for the whole fight (STAGE_MECHANICS_20261215): no countdown to show.
+        const wStr = w?.kind ? (w.remaining > 900 ? t(`weather.${w.kind}`) : `${t(`weather.${w.kind}`)} ${Math.ceil(w.remaining)}s`) : '';
         put('weatherPill', hudRefs.weather, (node, val) => {
           node.hidden = !val;
           node.dataset.weather = w?.kind ?? '';
@@ -1517,6 +1525,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_SPAWN': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
+        // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
+        case 'STAGE_MECHANIC':
+          if (event.phase === 'START' && campaign?.mechanicLabel) {
+            tactical(`${campaign.mechanicLabel.name}｜${campaign.mechanicLabel.rule}`, { tone: 'warn', key: 'stage-mechanic', ms: 4200 });
+            if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
+            else if (event.kind === 'ENTRY_HAZARD') audio?.playMove({ archetype: 'GROUND_SPIKES', element: 'nature', step: 1 });
+            else if (event.kind === 'ZONE_PACE') audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' });
+            else if (event.kind === 'DAMAGE_RAMP') audio?.play('warn');
+          } else if (event.phase === 'REGROW') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.patch === 'MUD_PATCH' ? 'earth' : 'nature', step: 2 });
+          break;
         case 'RELAY_CHOOSE': audio?.play('warn'); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
         case 'TRAINER_CALLOUT': if (relayTrial && event.ultimate) break; tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
         case 'RELAY_PERFECT_SWITCH': audio?.play('perfect'); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
@@ -2165,7 +2183,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY",
       // Journey zones fight the same 3v3: swaps and bursts are held and filmed there too (Owner 2026-12-08).
       relayFilms: typeof relayTrial !== "undefined" && relayTrial,
-      relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
+      relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign), relayMechanic: campaign?.mechanic ?? null,
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
@@ -2322,6 +2340,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rankBadge = el("span", "da-rank-pill", `${t("rank.pill", { badge: rankInfo.badge, tier: t(`rank.${rankInfo.id}`), rp: rankInfo.rp })}${rankRec.streak >= 2 ? ` · ${t("rank.streak", { streak: rankRec.streak })}` : ""}`);
     rankBadge.dataset.rankTier = rankInfo.id;
     head.append(eyebrow, el("h2", "da-title", campaign ? campaign.title : t("mode.title")), rankBadge);
+    // STAGE_MECHANICS_20261215: the stage's one special rule is on the team screen before the fight is.
+    if (campaign?.mechanicLabel) {
+      const mechanicLine = el("p", "da-mechanic");
+      mechanicLine.dataset.mechanic = campaign.mechanic.id;
+      mechanicLine.append(el("b", "", campaign.mechanicLabel.name), el("span", "", campaign.mechanicLabel.rule));
+      head.append(mechanicLine);
+    }
     // Plan A (2026-11-23): Manual Battle is ONE single PB-Rank 3v3 real-time mode; hide legacy mode cartridges unless explicitly requested via ?mode=.
     const modes = el("div", "da-modes");
     if (campaign || !urlMode) modes.hidden = true;

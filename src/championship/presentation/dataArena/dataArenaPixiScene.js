@@ -29,6 +29,7 @@ import { createDataArenaRelayEffects } from './dataArenaRelayEffects.js';
 import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
 import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
+import { drawStagePatches, drawStageThorns } from './dataArenaStagePatchArt.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
@@ -282,6 +283,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   prepareFieldedKits();
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
+  // STAGE_MECHANICS_20261215: the mud or vines a Journey stage lays as its rule, under every other ground mark.
+  const stagePatchMarks = new PIXI.Graphics();
+  stagePatchMarks.label = 'stage rule ground';
+  zoneSigils.addChild(stagePatchMarks);
   const toxicSpikeMarks = new PIXI.Graphics();
   toxicSpikeMarks.label = 'planted toxic spikes';
   zoneSigils.addChild(toxicSpikeMarks);
@@ -3217,6 +3222,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "TEMP_PROP_EXPIRE":
           puff(event.x, event.y - 10, event.material === "ICE" ? 0xd8f6ff : 0xb7bec2, 4, 1.1);
           break;
+        // STAGE_MECHANICS_20261215: a Journey stage's ground rule pushes up through the field where it is laid or grows back.
+        case "STAGE_MECHANIC": {
+          if (event.phase !== "LAY" && event.phase !== "REGROW") break;
+          if (event.kind === "ENTRY_HAZARD") break; // the hedge itself is the mark (drawStageThorns)
+          const mud = event.patch === "MUD_PATCH";
+          ring(event.x, event.y, event.radius ?? 72, mud ? 0xb98a5a : 0x6fd36b, 0.42);
+          burst(event.x, event.y - 8, { count: mud ? 10 : 14, speed: mud ? 150 : 210, tint: mud ? 0x8a6239 : 0x58b84f, texture: textures.shard, gravity: 420, life: 0.5 });
+          puff(event.x, event.y, mud ? 0xa8845e : 0x9be08f, 3, 1.0);
+          break;
+        }
         case "SUDDEN_DEATH":
           ring(state.player.x, state.player.y, 180, 0xff3b5c, 0.55);
           camera.addTrauma(0.32);
@@ -4518,6 +4533,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
+    stagePatchMarks.clear();
+    if (state.relay?.mechanic?.kind === 'PATCHES') drawStagePatches(stagePatchMarks, state.puddles, reducedMotion ? 0 : elapsed);
+    if (state.relay?.mechanic?.kind === 'ENTRY_HAZARD') {
+      const cell = grid.map.cell, gate = (spawn) => spawn ? { x: (spawn[0] + 0.5) * cell, y: (spawn[1] + 0.5) * cell } : null;
+      drawStageThorns(stagePatchMarks, { player: gate(grid.map.playerSpawn), rival: gate(grid.map.rivalSpawn ?? grid.map.bossSpawn) }, state.hazards,
+        { x: worldWidth / 2, y: worldHeight / 2 }, reducedMotion ? 0 : elapsed);
+    }
     toxicSpikeMarks.clear();
     conditionMarks.clear();
     const g = marks;
@@ -4778,6 +4800,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Entry Hazard Crystal Spikes on each side's own end (which end is the player's changes per match).
       const drawHazardSide = (side, layers) => {
         if (!(layers > 0) || elapsed < (hazardVisualDelayUntil[side] ?? 0)) return;
+        // A stage's own thorn rows are drawn as a hedge at each side's way in (drawStageThorns); a move's spikes keep their art.
+        if (state.relay?.mechanic?.kind === "ENTRY_HAZARD" && !hazardArt[side]) return;
         const playerEast = (grid.map.playerSpawn?.[0] ?? 0) >= (grid.map.rivalSpawn?.[0] ?? grid.map.bossSpawn?.[0] ?? 0);
         const baseX = (side === "player") === playerEast ? worldWidth * 0.74 : worldWidth * 0.26;
         const baseY = worldHeight * 0.5;
