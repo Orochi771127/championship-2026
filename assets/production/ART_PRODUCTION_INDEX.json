@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 901,
+    "registeredRuntimeBundles": 902,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -335,7 +335,7 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false,
-      "maturity": "Meat, capsule, waste-tool icon, broom/dustpan, cake and celebration platter on existing Home"
+      "maturity": "Meat, capsule, waste-tool icon and broom/dustpan vectors; the cake and celebration platter moved to art:items:ranch-food:r1 (2026-12-15)"
     },
     {
       "assetId": "art:vfx:raising-feedback:local-reference:v1",
@@ -623,7 +623,7 @@
     {
       "assetId": "art:items:icon-style:r1",
       "manifestPath": "assets/production/items/icon-style-r1/manifest.json",
-      "manifestSha256": "4e5bb1e050d0fd7d16015bd85cddc8e588ff1b60936b4dd72401c9e6cacac715",
+      "manifestSha256": "7008f8d2149d1ed24f404378f31b636c4884bd345d82f594248ca9e5db5aea5e",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -631,8 +631,22 @@
       "assistantReviewed": true,
       "runtimeEligible": true,
       "shippingReady": false,
-      "scope": "397 item, currency, chip, plug-in, prize, scroll and world-map pick-up icons and hunt map placed-tool frames redrawn in the supplement style, ITEM_ICON_STYLE_20261214; presentation only, no gameplay or commercial-rights claim",
-      "count": 397
+      "scope": "599 item, currency, chip, plug-in, prize, scroll and world-map pick-up icons and hunt map placed-tool frames redrawn in the supplement style, ITEM_ICON_STYLE_20261214; presentation only, no gameplay or commercial-rights claim",
+      "count": 599
+    },
+    {
+      "assetId": "art:items:ranch-food:r1",
+      "manifestPath": "assets/production/items/ranch-food-r1/manifest.json",
+      "manifestSha256": "e41352d97406040c7d26307008e72fd868b52f1d9246a675d20d3333b5546fce",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "12 ranch floor pictures of the celebration platter and birthday cake in the Owner's care-item style, RANCH_FOOD_GROUNDED_20261215; presentation only, no gameplay or commercial-rights claim",
+      "count": 12
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",

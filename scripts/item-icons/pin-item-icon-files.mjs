@@ -41,9 +41,27 @@ const CHANGED_SOURCES = Object.freeze([
   'src/championship/app/main.js',
   'src/championship/app/championshipStandaloneApp.js',
   'src/championship/presentation/shopGoodsUiArt.js',
+  // HUNT_PLACED_DEPTH_20261214 / HUNT_HELD_PICKUP_20261214: trap art sorted with the partners, hand takes the held one
+  'src/championship/presentation/huntFeedbackArt.js',
+  'src/championship/presentation/vs2/createHuntFieldPixiPresentation.js',
+  'src/championship/hunt/capture/nativeHuntFieldControls.js',
   'src/championship/worldMap/worldEventHud.js',
-  'src/championship/worldMap/worldHud.js'
+  'src/championship/worldMap/worldHud.js',
+  // RANCH_FOOD_GROUNDED_20261215: food and droppings get the partners' ground shadow
+  'src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js',
+  'src/championship/presentation/ranchThreeScene.js'
 ]);
+
+// RANCH_FOOD_GROUNDED_20261215: the platter and cake in the Owner's care style (their manifest lists `cells` and
+// stays an authoring record), the two small data files the scene reads and the module that reads the floor
+// contacts. A published JSON file must name its fields. The flat vectors they replace leave the lists.
+const RANCH_FOOD = 'assets/production/items/ranch-food-r1/manifest.json';
+const RANCH_FOOD_JSON = Object.freeze({
+  'src/data/championship/ranch-food-cells.v1.json': ['schemaVersion', 'cells', 'src', 'sha256', 'role', 'pose', 'nativeWidth', 'nativeHeight', 'nativeAnchorX', 'nativeAnchorY'],
+  'src/data/championship/raising-care-ground.v1.json': ['schemaVersion', 'rows']
+});
+const RANCH_FOOD_FILES = Object.freeze([...Object.keys(RANCH_FOOD_JSON), 'src/championship/presentation/intRh2/raisingCareGround.js']);
+const REJECTED_VECTOR_FOOD = /^assets\/production\/raising-care-r1\/(?:feast|cake)-\d\.svg$/;
 
 const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
 const HUNT_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/hunt-feedback-v1/';
@@ -54,7 +72,8 @@ const read = file => JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
 const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.stringify(value, null, 2)}\n`);
 
 export function itemIconFiles() {
-  const pictures = MANIFESTS.flatMap(file => read(file).files.map(row => row.path));
+  const pictures = [...MANIFESTS.flatMap(file => read(file).files.map(row => row.path)),
+    ...read(RANCH_FOOD).cells.map(cell => cell.src), ...RANCH_FOOD_FILES];
   return Object.freeze({ pictures: Object.freeze([...new Set(pictures)]), sources: CHANGED_SOURCES });
 }
 
@@ -68,6 +87,10 @@ export function pinItemIconFiles({ check = false } = {}) {
       problems.push(`missing ${path}`); list.push({ path, sha256: hash });
     } else if (row.sha256 !== hash) { problems.push(`stale ${path}`); row.sha256 = hash; }
   };
+  const fields = (list, path) => {
+    const row = list.find(entry => entry.path === path), want = RANCH_FOOD_JSON[path];
+    if (want && JSON.stringify(row.jsonFields) !== JSON.stringify(want)) { problems.push(`fields ${path}`); row.jsonFields = [...want]; }
+  };
   for (const [paths, mayAdd] of [[pictures, true], [sources, false]]) {
     for (const path of paths) {
       if (!existsSync(resolve(ROOT, path))) throw new Error(`ITEM_ICON_FILE_MISSING ${path}`);
@@ -78,6 +101,7 @@ export function pinItemIconFiles({ check = false } = {}) {
       }
       upsert(web.publicPlaytest.files, path, hash, mayAdd);
       upsert(allow.files, path, hash, mayAdd);
+      fields(allow.files, path);
     }
   }
   syncHuntPlacedFrames({ web, allow, problems, check });
@@ -97,12 +121,15 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
     write(PUBLIC_RENDER_RECIPE, recipe);
   }
   const index = read(ART_INDEX);
-  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS);
+  // A placed frame the manifest no longer lists (a bank animated again with other cell numbers) leaves the lists too.
+  const placedRoot = HUNT_PLACED.replace('manifest.json', ''), placedNow = new Set(read(HUNT_PLACED).banks.flatMap(bank => bank.cells.map(cell => cell.src)));
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
+    || file.startsWith(placedRoot) && file.endsWith('.webp') && !placedNow.has(file);
   const before = allow.files.length;
   web.files = web.files.filter(file => !dropped(file));
   web.publicPlaytest.files = web.publicPlaytest.files.filter(row => !dropped(row.path));
   allow.files = allow.files.filter(row => !dropped(row.path));
-  if (allow.files.length !== before) problems.push(`${before - allow.files.length} reference cell row(s) no longer drawn`);
+  if (allow.files.length !== before) problems.push(`${before - allow.files.length} row(s) of pictures no longer drawn`);
   const setHash = (path, hash) => {
     for (const row of [web.publicPlaytest.files.find(entry => entry.path === path), allow.files.find(entry => entry.path === path),
       ...allow.assets.filter(entry => entry.src === path)]) {

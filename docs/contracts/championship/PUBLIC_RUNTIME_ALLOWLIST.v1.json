@@ -131725,6 +131725,10 @@
       "sha256": "b22ed312cf9830fc61cff24da16018f52087855ddd24a2d5d4b9b0e0e64a1ee6"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/fire-salvo.webp",
+      "sha256": "a5ae63a8fba1f992e3ba6d8558a40ac182ee122038344c12a16f6161fe772131"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.json",
       "sha256": "dba8150f3bb2d8b4eb8e3dfd6304025a4ff1948a2bd57e6d6749d80e3797b9bf",
       "jsonFields": [
@@ -131742,6 +131746,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.png",
       "sha256": "a92e308ff9b317ab2207b49b97b10ad79f77d8120723d226b7d114600ad2e2e8"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/ice-salvo.webp",
+      "sha256": "f74f859e17907de377ce86a9a1eb2794011629c4007436f668f2e666a577e45f"
     },
     {
       "path": "assets/production/data-arena/tournament-detail-r3/cargo-10-burnt-high.webp",
@@ -136676,7 +136684,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "cef300fc6272f3758d9211f5e8cdf57cdf3f6669e2f147afd03213c79c7b4880"
+      "sha256": "6acd692d87283329b0e650b34901cf111e8aac5aa4841828fd46fa8e8472425d"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -137054,7 +137062,7 @@
     },
     {
       "path": "assets/production/public-runtime/hunt-feedback.render.v1.json",
-      "sha256": "5e1d083845a9c284b23399d070debbe88bf04e3bcff257758dfce987bdef8f8a",
+      "sha256": "0dba4f7fecd0bdd87ac375ec443b7e628b8e4d6f10794d73d815f8fc83ac808e",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -137983,40 +137991,8 @@
       "sha256": "7cb4cede076b09f0d3f8318b5f7f8fbbf4e2417f9f660a19b04d544f57d81332"
     },
     {
-      "path": "assets/production/raising-care-r1/cake-0.svg",
-      "sha256": "14e2bdafa26d4550108433bdf2f52cfbc37154268b9f509b2ff3e3e6cb7cfd0e"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-1.svg",
-      "sha256": "d71db94d33f22f595fe65a44f75ff234408abe0c7d207ca85d716c8d58ebfbf7"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-2.svg",
-      "sha256": "b9709171685f3f02b0d50321a06054d644ca4895a6ad91998717d9652e09ff03"
-    },
-    {
-      "path": "assets/production/raising-care-r1/cake-3.svg",
-      "sha256": "4d43057a650c22b5a953bdc73f383e14be210851e3c95732fe76ebe368d061ee"
-    },
-    {
       "path": "assets/production/raising-care-r1/clean.svg",
       "sha256": "1073571254aed30996bc10928e86392bf5f7036e504dccd1d4936a76136132cc"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-0.svg",
-      "sha256": "5ed076b3a915d2c7e2358fe2d19ebc6ca253713fb4426d7679135787bdc985b6"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-1.svg",
-      "sha256": "df130c25dbe111cb748ed3aa9f76ca7aa9205a1c246482eddf0cda1b6aabe573"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-2.svg",
-      "sha256": "357135dfb330f6017fdd73d25466c8b2082a657fbea35276f137f69647f6f1d5"
-    },
-    {
-      "path": "assets/production/raising-care-r1/feast-3.svg",
-      "sha256": "c78b3336b1511c1ac06d3ae3be8d17e34954cdcc1a7991e8972e07f8ea221c14"
     },
     {
       "path": "assets/production/raising-care-r1/meat-0.svg",
@@ -156816,7 +156792,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "9227d3bc429a150c154ec056b934d42b44d260d459fe1e1643c8fc5acb94183d"
+      "sha256": "c2e49dc0ab91b92dbdf54b532cab41071832dd1b8c83904a8e05c8704aef6722"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -156860,11 +156836,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "33c937c3028dcc4497e1a38c81a3ac177b0d9442e66ae938b465dcfbaf7e90cb"
+      "sha256": "38d8b86fa4dac28c271c8358311b24dd364c5fb6ddbf78951f9d5e3bdad45e0e"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "69cce4b7bd8a6f0a397f9a42d64f189cc41d2076a8d57638e3f4c030268f190a"
+      "sha256": "96cabbf38c916ef3cf9e590a02f81b6872259b48b7798bf63c9f0f71f8e3b193"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -156948,7 +156924,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "e8fba21092a1ecf22ff12c3a6d7e3a887da00c2ecd6879771cb1fecdd86760a1"
+      "sha256": "4aef4c7583b2ac5a3fb6d8635ee33442ee9e725959ae1ae2aab121bc15a973a1"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -156964,7 +156940,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "4ad5311ee7f82a1eaae684daa9d089ab9b4f74c4177be9f062b4746866815e17"
+      "sha256": "3ce73148cdff6368948e94b08a0deaa59f5a97d6f2575b39469e77e74a6d91e2"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157236,7 +157212,7 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "a518bcbe9169d076f273bef19fb3b33f1263e2ad98b60d36ab638049ffb0e64e"
+      "sha256": "ffe927dc727589b9bbd8dac47c99c81f36b379a67ccc589e4da14ae61fd69fab"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
@@ -157684,7 +157660,7 @@
     },
     {
       "path": "src/championship/contracts/productCampaign.js",
-      "sha256": "d3198939a2b51abb559e530b4b959257b81fc11a01a0a76f7c363296ddb98dee"
+      "sha256": "c7ce327e150cf2b6cfb2ce53762b9c1f3e67243cdc1ef47541bec5497f1f3478"
     },
     {
       "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -157940,7 +157916,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntFieldControls.js",
-      "sha256": "7a2158e77e11400f743d47edd3c4bbc264b9ceb36e3cc80c8a3d7a595919f537"
+      "sha256": "4a39105ce7d5a7193f7b278a1f881e88eabd07b9cbb08f8d263e247ac52dffc6"
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntGateVariant.js",
@@ -158144,11 +158120,15 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-      "sha256": "af07ac5ea5f8982773c0feaa7912defa358a35f0a793833d3005a378f9d0d9b6"
+      "sha256": "75194d15dbc5dc2415d1fbe559ad9ec4fb368b6a158b9814cae08af55374494d"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
-      "sha256": "b5270b3a8623e728cf8f8a598f256dc910bf2bc68b2dd0ca22647ac6b8466b9a"
+      "sha256": "db900cdcf97b49eb844cc3741d684e8f2eb8eccc912bf05f8c47bac1e479dddc"
+    },
+    {
+      "path": "src/championship/modes/dataArena/dataArenaStageMechanic.js",
+      "sha256": "889afb8aab2dd293ca3e8f4141e732fb3a29beb04de0eda8148138b3de86fb5d"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayElements.js",
@@ -158176,7 +158156,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "04cb865558991a511fea8609de45685c6d0e3701006871af8392e617f2bc67ae"
+      "sha256": "7bce8bc5cef40a12850670b8be3b8f6ecb858d67395c50bf0df7bb9ca6dbab1a"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -158428,11 +158408,15 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-      "sha256": "ead5dea1e1da1680ba1659e115391e71aa18adbdbf23e49109130879fcd883fc"
+      "sha256": "883fa3ae3d56c6e0bd73a790597c3f9c533aa362749c0a989ba70584b283eced"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "4060f113a39bfbb90ecb0296616cbe3dcbc990affdb0b8805f5408bba466309c"
+      "sha256": "21d2554ab58c82180264f95d6dfefb78ea500fbb5eb88ef0fd55c804836ab37d"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
+      "sha256": "6dd03c58b4fe73712f68b4d67bf3a0b953976a71d9334ee75b48c8a2772b6d1a"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
@@ -158512,7 +158496,7 @@
     },
     {
       "path": "src/championship/presentation/huntFeedbackArt.js",
-      "sha256": "3d74d448d788351afc5d2e71ad62818a1f6e60f73db5f0a88ef1ac470a8a6d05"
+      "sha256": "96a79b958c00662aa50ed3bc8d1d7759e1b57bf6917532c1a0c3d293860b8221"
     },
     {
       "path": "src/championship/presentation/huntMobileReadouts.js",
@@ -158524,7 +158508,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "36bb0e59fd3d483209272aa8387bea7be2f9521b10d1943dcc2aac786257c16f"
+      "sha256": "35d3a4d52a50b6a52fa69916f07514ce3959a11b1259c1e1d26ce02457918336"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -158788,7 +158772,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "29d19c9530713125358ce25cbb1fa49ceaab9b5cf41652b0d732e38a1a6a30d7"
+      "sha256": "4c92a2f93e34949871986b6ae06f2c6696cdad8b09f3a4f16556c75e5db5b5c0"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159036,7 +159020,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-      "sha256": "08acb2c05cc2b2f2bfe365bfe85fa04d21111bfb24b5e64c203f7b0b12f7c7f8"
+      "sha256": "6d89d54c89f3989719a529a6698ad67e6362ee26f1984f7ab111a0688955c929"
     },
     {
       "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -159492,7 +159476,7 @@
     },
     {
       "path": "src/championship/text/journeyText.js",
-      "sha256": "5321b6ab6fea4ffc614db874eb464f5a055ebc358cda2ff89fc1a769f75c4514"
+      "sha256": "03b098f9859dc71f401b3375ce231ed27eb4088cdd6e0956f63f5d6657304b95"
     },
     {
       "path": "src/championship/text/juicyShowcaseText.js",
@@ -161667,7 +161651,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "f05eae7b7195bb336d113edf84d3b4674ca7762f0b4d52c22e01431d2afc0797"
+      "sha256": "615035fce63e9bc5413f34940fcd15eec5895a3b7c4c2ff524994111b383f6e8"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -161699,7 +161683,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "5dbff130cf40b27706847025ffc523ae43ba1da40d70cf09feb51bd0a8b8e744"
+      "sha256": "37c8d43c636e3f1fd0d8ce2a3c32f1dda04606405470acfd0bd3c8517e477721"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",
@@ -161707,11 +161691,11 @@
     },
     {
       "path": "src/championship/worldMap/worldBattleFx.js",
-      "sha256": "b031de0a20a85015c6618b3df49e76b3369f65e89c37c71791f37efa21d1a7be"
+      "sha256": "5f6f70edd5f63800012e77ad6931dede3115ca2e5b411de7cca5241f215906a2"
     },
     {
       "path": "src/championship/worldMap/worldBattleMoves.js",
-      "sha256": "884a8ee9c09e787d13649c4ac822cf6249cabf185df57d0d602ddc34c8bab36d"
+      "sha256": "47513f05a938afbd150824aec764d3d4d86c7882490568f6250a8311100a3627"
     },
     {
       "path": "src/championship/worldMap/worldBattleNav.js",
@@ -163729,6 +163713,10 @@
       "sha256": "7e7c61dbee27104d376c0e4c4097949ea6c185a6eb2fdb34df3e154810f7831a"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/arc-contact.webp",
+      "sha256": "250e4a2846984210735483bdcebe5d232d70b5d9778ca4a77382172f94d23b34"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/blades.json",
       "sha256": "a73422b4f67c73e8039e2b0c50b3022d6be1196eadfde4af70f3fb19d78b0ea3",
       "jsonFields": [
@@ -163746,6 +163734,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/blades.png",
       "sha256": "e2715bea5560da64c93b251a0d9944d4954da87f991cf263af8ca862de9688bf"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/blades.webp",
+      "sha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/burrow.json",
@@ -163768,6 +163760,10 @@
       "sha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/burrow.webp",
+      "sha256": "70616e8182f8fb43c0f9300e7d42642de668964f2b6f16c755bc1fe0eb6e602c"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/fangs.json",
       "sha256": "3b603fd5d5ed4de135cc34cab62dadb3d6620ed15fe43c1da00ece2327f1e422",
       "jsonFields": [
@@ -163784,6 +163780,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/fangs.png",
       "sha256": "e2fdc2b0c752b1f8824604ed80e245ddcb6d355b6092459fadbcca278754eac6"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/fangs.webp",
+      "sha256": "a19560f6ed3c58367a35c9254190707c9d0261b5f46c34aa0d671cd716869c93"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/firebird.json",
@@ -163830,6 +163830,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/firebird.png",
       "sha256": "cc0b943789e2752c4fa0c59c23aced98cd0f428b3fb5f43f9d17fbedf6bcdfe5"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/firebird.webp",
+      "sha256": "5e2ee1111a441bf58d8391040b4f952ca629c3a6280fecce9982ee55b9e76e2e"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/flight.json",
@@ -163900,8 +163904,16 @@
       "sha256": "f164c291d93a483c5308b1a8aef8131c094384c20ec159d70933e6961e509fe9"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/flight.webp",
+      "sha256": "e580c0c64786345ec66fddf24635f6a5014529d3c403f6f1d916c3b35313399c"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/forge.png",
       "sha256": "bdaca838f0357af5765c4e41c3062ffc159f7389359bf9321c5a559a57297207"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/forge.webp",
+      "sha256": "ddec957c4c12b0a85397b7027f389ad05f43a3416bd5215c385edf38eb848baf"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.json",
@@ -163928,6 +163940,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.png",
       "sha256": "eede60f020e5c572c3d316c966c91ec79b72dd089cc12cec04bbc50a5e29d3b4"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/alloy-mill.webp",
+      "sha256": "70e75bfc51c82c3f56bb4f89d478954f43de1037e3fd044bd99376c057e48419"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.json",
@@ -163957,6 +163973,10 @@
       "sha256": "a48fdefd858d34c3342beb8e23be59c90530dff4c8144f8c90714f89f95e57ee"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/dragon-sigil.webp",
+      "sha256": "ff31e66d84093bd51a4845b4bb2f6768188e39e5499f4c138f4b2f4a3ce7b7f8"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/estuary.json",
       "sha256": "c27dfff57de745392be58c9467680b05f5702048866b2494031cf7a215ba6302",
       "jsonFields": [
@@ -163980,6 +164000,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/estuary.png",
       "sha256": "2bd87a8f9cd2a962ce5c96e68af70ae87733699d76af40ace3bf9d23a20c9702"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/estuary.webp",
+      "sha256": "70d7d534aecbe58c43637320f1c3725cf6857a42c33578b4e039097748b9147e"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.json",
@@ -164006,6 +164030,10 @@
       "sha256": "8eb69550421f0cc73ac9c1d39082edd40a8181244494b87aec11ade1fae707f6"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/fae-prism.webp",
+      "sha256": "036c5ddfbf03c7ae820b98a13f268908fd0333f41dd57e99eb2a5ce6e752aa49"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/glacier.json",
       "sha256": "a7c1a2b09dfc5f4d506817b96353eea51d6f626dba20d031f9d5bf10937d50f1",
       "jsonFields": [
@@ -164027,6 +164055,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/glacier.png",
       "sha256": "1cb749bad8da58166ef80d4744292c7b675d5f74fa6fe0e84256a19d3ef6d324"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/glacier.webp",
+      "sha256": "e912ce2eeb19e69f053ed5905d8f340035dccfab1d633cb43ee7530692367d21"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/granite.json",
@@ -164054,6 +164086,10 @@
       "sha256": "05a80abc5e6c25c7e8dd428af50ec97d18be5a99b446a95c52b9b04f69ece401"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/granite.webp",
+      "sha256": "a9c2294bfb357079ef210b7f13d7f57faf9bad1a4f0d6619e556ec043bccd9ec"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/grove.json",
       "sha256": "ff58f7a4e41a128b817931b2a2809a38bf5206e07abe43293858c0e21741f279",
       "jsonFields": [
@@ -164069,6 +164105,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/grove.png",
       "sha256": "4d44fa52639af292c37e2d30e6fdc90286e8af06a527ba275b110e157be1c787"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/grove.webp",
+      "sha256": "2999947f1384219b9bff2d760e10139129f031073af4cc181fc658760b9e4f63"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.json",
@@ -164094,6 +164134,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.png",
       "sha256": "a72e744249d7cfc882ea1c9cdc086d6694842d92895608a8fa032f24fe2ac2ff"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/insect-wing.webp",
+      "sha256": "b5b84fe86d15c879e9c57ed79d7fe4dd8265f3f3037b529229f207fc11356bd9"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/martial.json",
@@ -164134,6 +164178,10 @@
       "sha256": "07072f7f61627318cb49024fe0d2001734cdf220956e7552cc261727c1c40d74"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/martial.webp",
+      "sha256": "a681c0a944b6aea211250e2e1b55b9dfc9be59f0525e550086cdf1ca5362e85d"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/nocturne.json",
       "sha256": "22c7dfee84006260629868e867299ae11648c45e52da74732cd36ab7d036393e",
       "jsonFields": [
@@ -164157,6 +164205,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/nocturne.png",
       "sha256": "f3ae43f13c0d1749fa3a8d8677130902024b7504ff90be4a059f9bd3b83e668a"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/nocturne.webp",
+      "sha256": "0913c3cff066da6ef0d5d976c0a6f2d4e11da9935a2ce3d8e43a59e57e648d83"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
@@ -164213,6 +164265,10 @@
       "sha256": "db45c630001660aa242d684c9fb5f665b459636fb9e80c4fce39082c467333f8"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/normal-ink.webp",
+      "sha256": "f4d15f6e4de2b68dc0b28113a47823bded9f09c2958d5392fb170dea9b682c02"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/psion.json",
       "sha256": "daad6ce29a4a2a8a131ec9c9d2f2fc3d138ad79548255dc413f40dbcb578073c",
       "jsonFields": [
@@ -164242,6 +164298,10 @@
       "sha256": "382a4c029f337528414a8497506657cd01bd2d77a14ff1ccbd26314417d7ccb7"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/psion.webp",
+      "sha256": "f9bc6919a2716fc21aa17a3c92777935d2c5734ede705929d1feed934530ed73"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.json",
       "sha256": "368a9acdb586ef026a6153757498e56a567ad98e02faf4252711aa67b2a32c0e",
       "jsonFields": [
@@ -164256,6 +164316,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.png",
       "sha256": "58e9ad4eaef99b27b8aaf7da89b5ce592ee135024766b1fa1333f6e672a10663"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/surf-breaker.webp",
+      "sha256": "a10755d63930ee567d8d68285d3ead8c442011a14ca283224ffed713c37bcc5c"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/terrain.json",
@@ -164281,6 +164345,10 @@
       "sha256": "72a050b1e3ccc0315d1b39b7d23be0992c247429c904ba0d21758f01ccf7b655"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/terrain.webp",
+      "sha256": "58db7b0d05052add3810510ccb04c10034abf17bf6a1a930e50b30dd1f01ff42"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/tidal.json",
       "sha256": "72a37aa475a936010985aa883bea73c609851d7b88107d289e934ed5dcb22b14",
       "jsonFields": [
@@ -164298,6 +164366,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/tidal.png",
       "sha256": "193512abaac97bf6af269fba7d67efac56de8434cf94891b07f44dd341fb3ae2"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/tidal.webp",
+      "sha256": "6b3ed5ae6949b18b652bd8016ba225d6d9426d32e2bb0ce62c94e9c6df3ba2ea"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/venom-mire.json",
@@ -164325,6 +164397,10 @@
       "sha256": "e8ac0c5dd3b053a6e87dce7a50dd7ca3438583dfa09d0bf4aacd8efd21f17486"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/venom-mire.webp",
+      "sha256": "09bcdb0d89b6554cf08e88366d73260e9460ebe5a5e82fef788a031fe9c6106b"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/wraith.json",
       "sha256": "0e77e78b2610207ce0085b76346722ae353d530800787405687f25753026da21",
       "jsonFields": [
@@ -164346,6 +164422,10 @@
       "sha256": "2fb85f314af776779c2b7b95b879437c88f615334a72f16cb9301b0fb41e3e0c"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/wraith.webp",
+      "sha256": "29baa0622f46db578882dde4608adf59d6459758e8c1390174b9d76546628692"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/foliage.json",
       "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9",
       "jsonFields": [
@@ -164364,6 +164444,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/foliage.png",
       "sha256": "c2b641f17dae211bcc837392734fd02f527aaec91332a6b4eb18c3cb424c92d5"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/foliage.webp",
+      "sha256": "b0b776d97ae0638d449e004484b7796b480511e67ab00e207b05fbbb58f9ddc9"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
@@ -164395,6 +164479,10 @@
       "sha256": "fd074db41889b91e371b5775b5e7730669bbbabd110c395654b288617c7dbd85"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/motion-ink.webp",
+      "sha256": "d50e8654aade49923e15a98419fa03afb349dcf211fa37d79fa9e127205c9e7a"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/petals.json",
       "sha256": "972b6f7a2b6fb7071c118a9e3d1ca91b83a29b49122ba19aaaea7c19fef92580",
       "jsonFields": [
@@ -164408,6 +164496,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/petals.png",
       "sha256": "9442a66890ad2b2c561d1cbd56ef9969b81534ac3297da0c135b192b4f1bdd41"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/petals.webp",
+      "sha256": "449d182e4dda44a3a8b1ba3dbd1f5515daf90c60fdc55d087d5f792390f6565d"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/rocks.json",
@@ -164425,6 +164517,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/rocks.png",
       "sha256": "f97a40e2a0b3f3e52ef5809f0a4e096b48ffc98ca933dabaf4b94de46aa0aaf6"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/rocks.webp",
+      "sha256": "4243d86766cf03c28397f54af46a15064dfb57898ed66daa145eeabe812a8a8f"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/seeds.json",
@@ -164445,6 +164541,10 @@
       "sha256": "c485260dc0a14cef8ccb4d3c248e2273dc7a8c0dd9236eeb899ee302ea2435cb"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/seeds.webp",
+      "sha256": "0237cca11d36a416beb3ff69f0661b1289b685cbd1cd3bd77a50108fa2022785"
+    },
+    {
       "path": "assets/production/data-arena/pb-pixel-parts/spores.json",
       "sha256": "06723d35ca1efaef538f83d3a7412d826a5b4bbe8167c55092f4ed6fed71ab05",
       "jsonFields": [
@@ -164461,6 +164561,10 @@
     {
       "path": "assets/production/data-arena/pb-pixel-parts/spores.png",
       "sha256": "8a6117ae1974b729c9b3276bf040cf7934760aa5f5a209ba600cb6e7b31ccd50"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/spores.webp",
+      "sha256": "ae0fd9782b50a011e468cf8f0487e6e9835f26b5838d76fe680785aec65772ec"
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/wind.json",
@@ -164496,6 +164600,10 @@
       "sha256": "7afb6f4be75a5de8ffc2cd5f61d2c1b947884dd83640a06f90108d0a8ae348f0"
     },
     {
+      "path": "assets/production/data-arena/pb-pixel-parts/wind.webp",
+      "sha256": "efb54dd91523c984b0974049176fa1fa2e3042d98a534928b7af95e18a64158d"
+    },
+    {
       "path": "src/championship/presentation/dataArena/arenaPixelParts.js",
       "sha256": "86a40d1f4316208b9e0d5e1951072d859a16c22b302e3163dd3a8b22d788b22d"
     },
@@ -164529,7 +164637,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-      "sha256": "99f0284c7a2523eac69a56d803089a602f46395a85e163d03d03427b200026b3"
+      "sha256": "093d81247abb2a8297fa9cebfa1c1be2a78d712c7f8b3a565f3e6079d2351fb9"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
@@ -165911,395 +166019,395 @@
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-000.webp",
-      "sha256": "212a566b1deb8f531c55ef72907d026401ed00390d054c5a2e9f7ebddb1f2aa6"
+      "sha256": "14fa362f910f78bab6a61847fd58d45175f42bc4db43d1ac014a3c9350ae5bdf"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-001.webp",
-      "sha256": "943dd42fb7e1c89285ff587324b33f42fe91b352c650226f5089a46baaca2ece"
+      "sha256": "f698975f33ad93f05cd7938c8abfe819f796bd7d5c87ab16db7ecada5c7d4720"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-002.webp",
-      "sha256": "e2c1d211224139b4a758bc096346f8d5af9d27777c71df922594d6d757a795a1"
+      "sha256": "8be798885221756d384334f40de7191cf09e5030fefb9a100c8f5ffd21b7ea84"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-003.webp",
-      "sha256": "2991a2dbd52efb76f4871943c749cf3008b1d8a6df12dd9afc9094f8f644c863"
+      "sha256": "3c80b555b66d38f028e5d29e54fb2fe556ee68dea8a1936ee4a61bcb083e5c2d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-004.webp",
-      "sha256": "4593a2235d01202900201def2eec43e44ee31ac679701ceea09c484cb5aa5cc3"
+      "sha256": "9ff3effac138eb11d9fc2cec3aad2212df0f0d2d3a8bcd6b2b9eb16478ae1302"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-005.webp",
-      "sha256": "3c240ac3a9396d6346d6c9f60cfee48aaa1c71a5924f0b923e1281c9f74f9568"
+      "sha256": "d9eea6c118cc47cc0ff5ef5e2f4e987c2055b61789cf31764f187537ecbc341a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-006.webp",
-      "sha256": "048ae42879425e4155dd66ac2e3f8b17085ab15ebe375d3e06a23160e3ec1b5d"
+      "sha256": "06a0e80bdad8b2d91dea37c80b0b54ae2cd741407469ef2aa6bfcef7d6e09a80"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-007.webp",
-      "sha256": "95fc5ee9d1421d9872fa2831a82a490a05575a6ebcbb3c704bdc96f97e6526f0"
+      "sha256": "230af11c2fc0e640ae20102486b539b5e3fd54856e0d3b8a75832936dbe3107c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-008.webp",
-      "sha256": "6b488f3e144a5eb503bed7fab0def585aa0f4d53d47a348441e58c18a2521b60"
+      "sha256": "045016842d1619311505dd9f18fe1d97169bd813a0914522305c2f737e2c2d64"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "fed9efcdcc299d086a5cc5ec2bcc56907ef7eceb5166c2574feb0ae9f68d7f7d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "73e41783af5adf0f103e6984c2345720365480a8feace54f613e26ebedd9cb95"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "1ceff82679febf509f2c94c09791594c09df7a12be5a08c7561327464612fa60"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "ff61e026a8289c08ef0d322f6f401e321f82eca3b80d019c6c88c1deb5b2911f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "87571f901397dfca0bed705fb73d460ccdd3ff3f7d792f93d3a2c78b0057cb37"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "389b9cec396341bfec2d879fdee2cd6a67a0d229e9dcc6fd60ff22377110e1b9"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "8a29083fcf40f390bb309462f1e9a705104c257f533981808f161683f6f3590e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "95e0d7fca52d1317d0869113f0586f9c82f43b06fa79df0cdc5adfd093a3e6a9"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "5049a2b7abaec7d477f5c0d686e5748998f66037d7edb5bd094c63eec572b575"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "5679dbb69002d5671d7368cb4e700cf0a89e32f6fd95eff10b20a54697857e3c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "36cd8f7955444fbab3c7f2c45b1f89ad3970de076d5f8aca848772f5176029ff"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "e6b30f4989ad29126b721c297056a52dd8ee1d7e55446e23009ef2e63370dffd"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-000.webp",
-      "sha256": "145a784b0eefef97378fc75fc4ce364ef9db763fa502b87e4f7e011e000d8eff"
+      "sha256": "37dc5409b8200f88a8b01f1b452643373fc6b4c5b8f836b23c4af195a845a145"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-001.webp",
-      "sha256": "a2bd8a6cd14f6c343aceb89de48b9675682bd3415fabe3117ffe2b0dbccc5f74"
+      "sha256": "03f6c2e01d84b92bbf8826189be67710bbb80ee15d4a16c19502d243a47d6f1b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-002.webp",
-      "sha256": "176b46540f2ec59037ad44784793545d763c8e3dab85ccf6491394bc51594a16"
+      "sha256": "12005217566784470116ffe45fea9615c7e9a2254a2fac65308d161483f82375"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-003.webp",
-      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1"
+      "sha256": "a04801292275db0121676a00dbc4cf03840a2f6f775d65aa05c22c3c0a443594"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-004.webp",
-      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2"
+      "sha256": "e7a9f39810790081cea9f6f6ba894a8044f56ded62a575ab74f3bf7d1ace8a33"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-005.webp",
-      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da"
+      "sha256": "8d983656af3ef5c0386e12db4f7e10bb8298695d268659cfbacc0c8ad0c33fd2"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-006.webp",
-      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557"
+      "sha256": "88ff117096716b7dc413c1ae988be64aebb26dce40b49b0c41ae67c689b2eea2"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-007.webp",
-      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0"
+      "sha256": "0bb4ad28f56ad3e32c416e8c45e81ef72bbc4878e9ae47d1f10e4c8a04063fa0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-008.webp",
-      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020"
+      "sha256": "3e914317aa5ce9b42e29f8a358ae84759baae539a4b0dc49a592e7a030e17273"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "b4eb06459fe527ff82254ac98c6f723a23e1d80ab1019b9fa7278555ad378ecc"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "73e41783af5adf0f103e6984c2345720365480a8feace54f613e26ebedd9cb95"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "620e65ea8370ea0240c81b05a2df08c2e20984ac3b71e8b90df319bc236a369d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "2e018a0605c9f04133fdf91700d09a6e2b570a538253ec01132d130a3a8bb0ab"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "3f3a595c6c96480ff46c24a43037d332e6708ab78909071f9cf1f631e4cd8a3f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "e681a00836825df2c3c56ed26bebf23ca4c7d794f52f0b6ab5d88821552f135c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "9dc174f63466f4d2bc313f81fc508321d4ed6be606f9cc2f480601c2c4620472"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "91f020354dc35894394942fc7c96a8298cd9fa43483f7c7f3c3d982bdb3e808e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "01a2d10e016fe1799e896482fd1c39e168d09ad391672528de7119cda5d7e4e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "ed6050ae21da27d4358335c68a7f990e95d9394492d099b7e25412cbc8d23e1e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "2d891d3b348fbd5a3090a18834d12226e483bc33f5dc21d29b25791f9ebc096c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "61b51d5389a9c15c2834ded63581bb726428e6308b49c100b9ce0dddd0fc59c0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-000.webp",
-      "sha256": "227566389afe32b709df0924a7318f68faa00146c5cf5a5ecf9b9ca0c2f04708"
+      "sha256": "bed78c7306c75a45ac8782d5633ff2fe1e16791c3c8ad0954cc4e140e1d20ab6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-001.webp",
-      "sha256": "81880c6613e293d2e68259a070278ce2c3a0bfcb28c4d003b8675d0ccdf6b9eb"
+      "sha256": "e9f9dc1882e90c135fb42c5e5c1020071eafd976b8140ab10f18c4cfb0425a62"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-002.webp",
-      "sha256": "2ad3fd93244e1ac04174dae9755d0334060385166c544eaa0010f68d79bb9adf"
+      "sha256": "5eddf90ace03be299a945b15667e8d8eac1f9fe831fbcef85dd6ba790500d10b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-003.webp",
-      "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730"
+      "sha256": "2bdb84ea3805668f3b8ceb2922c777a7f907aaae173a4360ed0bb9b5ec39efdd"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-004.webp",
-      "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45"
+      "sha256": "637782574542a1f2b686edf06cd2dbb6a0dcf51873c670e7936731ab938d55bc"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-005.webp",
-      "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598"
+      "sha256": "5cf390fbc122e2a59867d246aba97c3952207ffc7ae2d9a822c2eff17a51e7f0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-006.webp",
-      "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a"
+      "sha256": "6777d04987766f8f4ae09c507d171129e21b350514bb43362c8229c01ea042f6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-007.webp",
-      "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3"
+      "sha256": "0690434f73e2d7586245836689bb915777ff35671e524d7e687b36a9533a4dc8"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-008.webp",
-      "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2"
+      "sha256": "7be1633f9f6458dbf3b557a806951fdac405ba4927585517c18f97747d45b533"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "ad3257dfa2aceb0ab1a8e8e580c702072f85a3e8ad68fefc51ac91891febc99c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "73e41783af5adf0f103e6984c2345720365480a8feace54f613e26ebedd9cb95"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "9d65581b0188084f5232be6811af7e37860fee28879f0a7095c22d17ffc6b52e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "9956ddde19407e93f038937fd593dca565163084e545e9bce2643af00656efae"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "c0d70dade1cf21cf7bbc24853adf3c3e675008d167494ab4e3d95e550027cc76"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "5fc5a71e8e3f44ed17240efc8e26fe3324faee701a104e57826989c922cc5863"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "2d9c766c7b16297589b6931c7e0bbe101374f85e16d53f9cf342e6beda820cb3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "205e4637ad162ca30edfa59211dfed42db19330c63ab7d8f42acc086b781547a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "ad56188e75afef678b01c718982e6f0a163911962d251fbce9142a5ec2319c40"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "bc2b568baf9653c2fcc9a212437d7c24cb8ae1211e00a70f9e5cceb71e6e8030"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "3d09e8b906cf03a4657b63dd794f4d465ec6b09aa1af73b9fd1e940ae671bf55"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "71db7b17039d30ecd01d293c3807355cbede05c72c5bf72dd8cfd41918fd89e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-000.webp",
-      "sha256": "b137f9b1b91d62e4bf628cb5dbad2bfb7c61066f8aa3fe7e0dacc2d0a3092480"
+      "sha256": "f7bed62e4f92fd7bdb04c13b16a7096e32a27ed3e0bb2db45e5832f30cd61cfc"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-001.webp",
-      "sha256": "b7d75c0c2fa149e5a1a5a1e8e5362e9a0be83cc92c4e124f688b7d68a599c0cb"
+      "sha256": "6746250475a33972ce16036daa94b080c9ffcbc745b38bf95764396626765ade"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-002.webp",
-      "sha256": "13053d7b0bf8e137927f433c6525ee9acf24b58458043ca7b05df2cb0762e050"
+      "sha256": "a75c699128abd8367088ccf3313c8be7b504e071c74957dc744f212f44b00b1b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-003.webp",
-      "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29"
+      "sha256": "657dc823147e28d19eab138b9557474eb58561214b1eaef1c06b3750aea4bfbe"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-004.webp",
-      "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3"
+      "sha256": "8dbe2e815350791309b6b267be6914f96f6a6ee35196dfc44bb822ae656b6066"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-005.webp",
-      "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b"
+      "sha256": "4e955ee78b5ed06b347fd8e9c13526a8c43236a6d0b1387587d01a85a9832e56"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-006.webp",
-      "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00"
+      "sha256": "06ede8e39b818613eda6e88d2416d444387650f6cfca36ad7bc118a895f2ae75"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-007.webp",
-      "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b"
+      "sha256": "1859fb5f4872ec11ff02dbf3a24df6c984a725543f5ab5d67b350062fb6e7655"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-008.webp",
-      "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62"
+      "sha256": "cb60bf2dc3478090ca0997da63359ad87586c2ebbe860794a0f5ad177c910512"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "bcf0e36ca034b20b53f5e278c20c374d96da5dabd6fe075bfbeca7af5fff8ea7"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "73e41783af5adf0f103e6984c2345720365480a8feace54f613e26ebedd9cb95"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "13af456846e0b218d32848dc7ae42a90d8cf856cba8fab9005f85272a6396ad6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "5c1f252e0763c5267d775b0579199f6063492ec6491f98b8049cf82dd676c250"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "4a68f72b2219e4e40fbafbc8d63f31e2e654e46862ff6b134c6bc0ba5a207456"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "bfd1f2e93f749a2bd1631ef7f5b66244a482678cf5d6fe8df19c47bbfbbc6a9d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "a72104a7bec5fb256ee7acb04ea0bd024a6534ded20e57111f93e9cd81dcaf56"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "e2afc4f7967287c69345d8a9389c0f9a8aca3e60c78d281735c6d4e6bba5db0f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "1a18652cc51991cc4f96f068ba9da4ef86d27a4fea8bc7eb0a9179c7e419b7bf"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "0b981fae791e66812241d20eac944380ad27580bad9ddae02cf21cd68d04f094"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "94bab7cf18d021895731036dd2f032ea658e4e0e02c346239c61beff88805a7a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "074b6563d1bbaf357a36fd88cf871a0109902c4b43aca43a27973991dd8c7db6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-000.webp",
-      "sha256": "c9849f58ed8712b0d89c07a60923bd85cd22c3f57b5350cbc3399b3101c74058"
+      "sha256": "f87be4fa226099eb8a00119e45f2225f01cf87e72a811e0c6a8dbac6b41a1145"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-001.webp",
-      "sha256": "127848f3793e82a85aee573af5c22d392d004f867637bbadd0e17e0e4be03225"
+      "sha256": "4d8beee923cb72d20311e615054d21d54f3b02fcc2808585d79de3464cde3001"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-002.webp",
-      "sha256": "9a2511492371530563c187eb49da54fa9af34231d7d1e9ff8ec53fa8a7078d27"
+      "sha256": "b68e263d4f8b68d60c8e10c0fdf02656588fffec4a5f50e8d58701b17879e57e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-003.webp",
-      "sha256": "b6451138a0ab3a0f2e1f90bf79401feafb6f2613b7a2f2d5c2e37ed8a0c96b94"
+      "sha256": "0efc5a7d8709402efa3ffc8aa6452ae0499551d449714663e33707a28140326b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-004.webp",
-      "sha256": "a04dbb350101a22f1cb29efeb7b6660dc79b6141da1b099fa699436b4ef5780e"
+      "sha256": "a28367deb766485e07cfcb1ff3cd72adcf2d76d97f1a6112ef03fa8b95c38175"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy/cell-000.webp",
-      "sha256": "c21e68a8f3c8322245b6e2d565fdc298307c844d00fc13503c8e2fd595c9687b"
+      "sha256": "e8e8ffa72ba1e5652fc2a16904a7bd88c89628585bdc052d930a764dd995fdd7"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy/cell-001.webp",
-      "sha256": "2c7bf3869badbac25334c380618023754afeedac8cad634f1d5b89914ac490af"
+      "sha256": "8b71e44e455306c41f3fc4cda09a737d5c71a42f78b16046af2879943d8e8181"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy/cell-002.webp",
-      "sha256": "a1d2a044dd19814fd002fdec6813e8d7125668bbd3bee1197d222c12e8c6901e"
+      "sha256": "6fd0ac19bb58dbf606091765cf2f735e0ebd3ed086abb1f0bdfb85a5fe7f3e55"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy/cell-003.webp",
-      "sha256": "78682196062fe17a08bee86dbdfa580e151f13c60aaf597d1c93fd4ee091c65d"
+      "sha256": "5fb126f8fd63ece3857766f2e8f967364be3ccfd425bfd2f4e2af1f64ccff7e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/decoy/cell-004.webp",
-      "sha256": "e38e895b3f5a4e428ad956d96ad774961c4de51ac3192c92216ee363eef6c1bc"
+      "sha256": "2c9792ddefe2ab434cdf8520f3301dde207560e1baa4a71933bd5c3866ea9e3c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-000.webp",
-      "sha256": "7006c285fe997042298d22b8dc56cb6b813c90d9aa85ee1bf37d9f67230ccfba"
+      "sha256": "b63fe5cbb7e38d5091ef0a942f4250edc4b0a8ba0d055b308ad05a47cbad8c59"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-001.webp",
-      "sha256": "56879e0f8cd5aaf49728041134ffb95af8bf905a3c3cb6ea49ef188de3f3775f"
+      "sha256": "26a03866ea3c9aa28569d5782a9f4cec8a6657e30f4711b8ebf0df476153b3e3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-000.webp",
-      "sha256": "032da6399b012984b685a5ecae398372b703c8feaf2fa10a06f3a0778f413065"
+      "sha256": "9f75457ec129b343e8af3ae5ccdd722a725745f85170e57cf6cd24835c4ad425"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-001.webp",
-      "sha256": "f97bf4be26cfa41fd8aa6db83e34018824b882b1a173aa3ad40c766d9ac56fcb"
+      "sha256": "3072b63464bea757d2ee4242ec59c40c7e44bde1583fc27d1ed680ae7d5cb942"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/meat-large/cell-000.webp",
@@ -166383,531 +166491,1415 @@
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-000.webp",
-      "sha256": "52ceb0cdf7ba3189229f5c4bc30265b9c9e52ad1ef0fd703677bf7054d705226"
+      "sha256": "76be755036fa6897de1668c8c8cac06e76dfc89dd3cb227b9c6c3ea29b4e9930"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-001.webp",
-      "sha256": "c86be7c03aaf3164b64d09cfe949fb9e55ba4c2fcc8f83c215f688a7d6e24c20"
+      "sha256": "37036fac35f9353c32059f44d6f04377cc8242228564004726edcfa8262c76fc"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-002.webp",
-      "sha256": "7a9bdb2a69f0abaa1cfa27cd1fca510b522c2e2fc0777e8e40a7ee397560ef2e"
+      "sha256": "62dcf9ff4204442151aa3e035d3ba31b4796e0d198ca30f319902cb970c8e499"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-003.webp",
-      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1"
+      "sha256": "825f4ff05fc4609341a07292b10ec76e79f16a5fa1272e712648feb40a1eead7"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-004.webp",
-      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2"
+      "sha256": "e0f0566fbe69ab8a2104df81580c18edb983bebf327f71cf06328d1a3adf5215"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-005.webp",
-      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da"
+      "sha256": "c6c30042792305f3c28f558a4756dcad25f199737b27c1e56213d7f162d0b8e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-006.webp",
-      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557"
+      "sha256": "3c726dbf4559fec23e2d19efcbf181c1ffd7d892253669d71c8bd143db651f03"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-007.webp",
-      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0"
+      "sha256": "73d4ed993cc68fa0701267f2ff2181173b01c35ced338d011c77f24bb5d04853"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-008.webp",
-      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020"
+      "sha256": "aa86d9cf0ed53af27a49bbec062532a3f391fcc33bc5bb0f67b6c428d38e3edc"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "198005afc33be3518e823f485e5991298c01c82de4b365b3966a9d7d7fc18604"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "c31030671ed62c7f66f277bf29ee47eac20b0ebe8a0830d8c59907d210adcbfe"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "ad5862f26afe9823f24a044b19f949165c9932d8221b8ae9440fe51748607fe7"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "4f5de20a39899748eb2a8d6bc12d214540a22328454987b1e723006b8e931b9c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "3f3a595c6c96480ff46c24a43037d332e6708ab78909071f9cf1f631e4cd8a3f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "e681a00836825df2c3c56ed26bebf23ca4c7d794f52f0b6ab5d88821552f135c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "9dc174f63466f4d2bc313f81fc508321d4ed6be606f9cc2f480601c2c4620472"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "91f020354dc35894394942fc7c96a8298cd9fa43483f7c7f3c3d982bdb3e808e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "01a2d10e016fe1799e896482fd1c39e168d09ad391672528de7119cda5d7e4e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "ed6050ae21da27d4358335c68a7f990e95d9394492d099b7e25412cbc8d23e1e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "2d891d3b348fbd5a3090a18834d12226e483bc33f5dc21d29b25791f9ebc096c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "61b51d5389a9c15c2834ded63581bb726428e6308b49c100b9ce0dddd0fc59c0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-000.webp",
-      "sha256": "4d0924448c0826a731d1d71531a1be873ba283fd767ccaa97d39d95a6c6c4003"
+      "sha256": "d171a87a0430de43c049c3331af0ccf1c909872d1b9b63519b12970391d59f6f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-001.webp",
-      "sha256": "1069f322149bf37072d32bf3c94967de443c37536436eaefc02e156425b7ad56"
+      "sha256": "878dc1d7bae1a4b1b36e5b455f0d674a841dc35f9eaa095f19c32646c007e92a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-002.webp",
-      "sha256": "2530b8799b8790e6fa2085069da6caf30655ab26dafa83e659392381645eee11"
+      "sha256": "7f36f11ee020bdc2d937674953ed57b307cf0883313b201355d3e2ce3c2b37a3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-003.webp",
-      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1"
+      "sha256": "007078a0bb85fbcd5574244a1c739c031489f99ece392f6715b45d3aa6c27075"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-004.webp",
-      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2"
+      "sha256": "4f6ace2dde6474fcc2b8d398ffff0710fcd549a0bc98d82343a99239d4938fec"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-005.webp",
-      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da"
+      "sha256": "3a8eefd345533cbf0cd577a4e0125acb88af555a98f0b077f6c012ab43ca79f5"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-006.webp",
-      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557"
+      "sha256": "685cb4bdb3c96b3a1017e7796233b162f1ee89fd2e38b9edc76b646ab980a41c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-007.webp",
-      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0"
+      "sha256": "49fc31f3e4948a9bce5a2df4f56a2ee4741febf856683d2bea76e56c36d89e4e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-008.webp",
-      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020"
+      "sha256": "2d94726861488587350f8ad67cd43c97940d5ef9a21816394f92b22784bc8714"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-009.webp",
-      "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57"
+      "sha256": "af2df79eec9487fa95370fbcd71f3123d8f75e5daedf64ffa1c4b3393d843be0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-010.webp",
-      "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58"
+      "sha256": "ac43a8e8f8359d64c04fa04caa4b220e06bcf3fa78e014ed59774e8bfc2c503d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-011.webp",
-      "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2"
+      "sha256": "41cad4e369c51a4cb31d8b86163a584423e3d718cfd889d419c2147726a828e3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-012.webp",
-      "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c"
+      "sha256": "3262c2ddbf4b32360d27cb8cbf4f7b24e8222ee80b4cd4534361140d2263344a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-013.webp",
-      "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10"
+      "sha256": "3f3a595c6c96480ff46c24a43037d332e6708ab78909071f9cf1f631e4cd8a3f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-014.webp",
-      "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659"
+      "sha256": "e681a00836825df2c3c56ed26bebf23ca4c7d794f52f0b6ab5d88821552f135c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-015.webp",
-      "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4"
+      "sha256": "9dc174f63466f4d2bc313f81fc508321d4ed6be606f9cc2f480601c2c4620472"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-016.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "91f020354dc35894394942fc7c96a8298cd9fa43483f7c7f3c3d982bdb3e808e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-017.webp",
-      "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a"
+      "sha256": "01a2d10e016fe1799e896482fd1c39e168d09ad391672528de7119cda5d7e4e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-018.webp",
-      "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a"
+      "sha256": "ed6050ae21da27d4358335c68a7f990e95d9394492d099b7e25412cbc8d23e1e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-019.webp",
-      "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da"
+      "sha256": "2d891d3b348fbd5a3090a18834d12226e483bc33f5dc21d29b25791f9ebc096c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-020.webp",
-      "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb"
+      "sha256": "61b51d5389a9c15c2834ded63581bb726428e6308b49c100b9ce0dddd0fc59c0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-000.webp",
-      "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91"
+      "sha256": "a2fbe9f7ccde73f51d538c21390e3485e2090a32b14a337c23bc74dde97c27b4"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-001.webp",
-      "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91"
+      "sha256": "f2e87d98397b732ad629af55e094787bdb47fb8600ca972e2defb92be45a28eb"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-002.webp",
-      "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e"
+      "sha256": "d5e603e3487f79b31d3f91149ff5f7ea713e28515d5330ce75e7e4fd8fe19de0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-003.webp",
-      "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e"
+      "sha256": "9a56594cf567d4b61fe6dd11e8dc3fefc6d9ce7e39a1d93b0af8f0b37eebf3fd"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-004.webp",
-      "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab"
+      "sha256": "2ef7cf9009aafc756d0f8c532e8763cbf47700de72914de160209ef9a16eba62"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-005.webp",
-      "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab"
+      "sha256": "b896bdd203adcacb7a79103119b7266ccaa44036368d2a66b9c88a6c97f72304"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-006.webp",
-      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89"
+      "sha256": "48568452e66964e3eefd3f3fb3c221701150081c6f4fecb1a223c3e6ac72ff91"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-007.webp",
-      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89"
+      "sha256": "580fa8097321a06171f46f2a5a5ab0c6ebd20b0e43c00a29b29d40f8d212fa0b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-008.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "58eda04bd48d16fa41aa7e3bdcc2533648f80c649d81d72f6b7c2568f0541723"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-009.webp",
-      "sha256": "b92946523463831590534757935cd964966e629ff43ee68636ce7877edce932d"
+      "sha256": "f79960e09e72b38eaa93bab87bb6c36e5a5c9fe80b8bca1749dcd1c8332a5a13"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-010.webp",
-      "sha256": "185d1837309a410dac16978af955e23a2bf225e64cfe51c182d09f6ba130e37d"
+      "sha256": "b4497ce5089e34facb7dde245fd61c7c853f7f9819442601da3f28b382affbfd"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-011.webp",
-      "sha256": "ff352a515eca4d36e0ce520ce856155f0f02d9d8126800a33c40c8896b8098f4"
+      "sha256": "f971aa6eec3f9196ed0f125ac6aebc1ed852489d3bbb6f3c2addf0a58d918268"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-012.webp",
-      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335"
+      "sha256": "eba56c333269627b6871c85945e09e7638b935c9496d163e46ca63848bc00b13"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-013.webp",
-      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335"
+      "sha256": "6e563d0efc4f73f89757a606d091c56e56f28a2ddf82f05e1ad2f923b7517adb"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-014.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "7b06c9230f4f561269fa935b5e2373e41f37ccef0aa60c23a8192aecbfef5fd1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-015.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "0f6ab89e1338309b4cc50656fed078542ae7444a1e4bb9603b5c413054960925"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-016.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "4e90f89e33bcfa1ccf94d2ad8d79aad6d657acdc163a059e51987d26ee10e525"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-017.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "31990f3ca9f4fe4539410646798f0bad489e2b253d2f72a63b38b7ee8a990ae4"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-018.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "b4053284354b940ce063c89b041bd86d9d121437abcb7f8a0853ac34f984f4a8"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-019.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "c404bf75367aefabc7283146603292faab5105c024d1ea84879e65c119647005"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-020.webp",
-      "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89"
+      "sha256": "57fb6d5dc0d219517d63974fc0cd56e3074a36d3882083cfc3699af0d1c1151b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-021.webp",
-      "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335"
+      "sha256": "36d8c0248aeaa3bfbc045ee9e2f316b517a3aa1ef16696bc479d974c4eaf4c65"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/prison/cell-022.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "67c48a62e4bf4aa87ccec58d9d946a8cae054ed3c8b64d0da1f39a33743f69ae"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-000.webp",
-      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0"
+      "sha256": "1a3efbd5f7c48f63d02c0f85bf809ef906398542c7e4d1abac6effb1b1b26584"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-001.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "f2262b455d22fe613cb06d66516b925099c630311ac5e90f4e997225b6dbbe08"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-002.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "6a6ff073e39139ba0dbb71189237c6c56b9eabdc8f76a5b91bad9485c624dc38"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-003.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "91fe1e760c58f8bad87d971715fce3ea1a8871d6b2b6f2b886030c533044e492"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-004.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "fc15a20eb740fbbfe2cebf7ccfa094f5f182ee4db0867f1084f2383a341ccaa7"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-005.webp",
-      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4"
+      "sha256": "c6e7b7af59b5bd295bc0c04599ead14c4874427991aa7698452019519318b9c6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-006.webp",
-      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897"
+      "sha256": "81aed4a22781ae0d01e824e8c2aa693413f75ec0160f0990acf2142ee18281d2"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-007.webp",
-      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1"
+      "sha256": "832473a9f5123485df336462e4a7a7e4f3cdecf019717a4c1bb91be33d059fea"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-008.webp",
-      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64"
+      "sha256": "2755e5d8eef37df1d37936cd4481ae9943940836d63921f22d09ea409d141262"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-009.webp",
-      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b"
+      "sha256": "3f3a595c6c96480ff46c24a43037d332e6708ab78909071f9cf1f631e4cd8a3f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-010.webp",
-      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959"
+      "sha256": "e681a00836825df2c3c56ed26bebf23ca4c7d794f52f0b6ab5d88821552f135c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-011.webp",
-      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023"
+      "sha256": "9dc174f63466f4d2bc313f81fc508321d4ed6be606f9cc2f480601c2c4620472"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-012.webp",
-      "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1"
+      "sha256": "91f020354dc35894394942fc7c96a8298cd9fa43483f7c7f3c3d982bdb3e808e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-013.webp",
-      "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2"
+      "sha256": "01a2d10e016fe1799e896482fd1c39e168d09ad391672528de7119cda5d7e4e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-014.webp",
-      "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da"
+      "sha256": "ed6050ae21da27d4358335c68a7f990e95d9394492d099b7e25412cbc8d23e1e"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-015.webp",
-      "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557"
+      "sha256": "2d891d3b348fbd5a3090a18834d12226e483bc33f5dc21d29b25791f9ebc096c"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-016.webp",
-      "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0"
+      "sha256": "61b51d5389a9c15c2834ded63581bb726428e6308b49c100b9ce0dddd0fc59c0"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-017.webp",
-      "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020"
+      "sha256": "9f984bfa96cf09f17ee4b23775c11d627ed8851e294657fddef00ea5274d8c45"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-000.webp",
-      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0"
+      "sha256": "3643c074b3b5a767041dfd37d7db7381ef0a80dc177c3ce2e5c4aacf8f9cf734"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-001.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "e9856e3772da5c4268dc36811a6b533804afb96cf8fb76c11e008146a563896b"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-002.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "b5f6823826f25c6469cd89030c75efbd27599c594a25af1fd67cb0a183ad5614"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-003.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "634d5db6c58096435a8cb6c01eee28e594b275dcd034821ef71b00bc4d90f32f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-004.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "0c482ee4fd6c4da6c4e8b5c93ccd1b743de6e0fe5674bef6d9d3d8edb70268cb"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-005.webp",
-      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4"
+      "sha256": "4437d7c0c2302fe97384c71087ab8bc234fa9a5a784d9992e0dfecc80e7837e3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-006.webp",
-      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897"
+      "sha256": "301f9b2e98fee2d29cb6cee163c4c6aa48f588aee17616ba1d4f052d7c4e35bf"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-007.webp",
-      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1"
+      "sha256": "64d43be9efcd5c1b20cabe2c1661a06209339bcb9ac2345fe367f48c06d94c3d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-008.webp",
-      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64"
+      "sha256": "9b094f4aa373f33e23a41127f8afcc15e70603b01c209b20a1b3b91dc4f75066"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-009.webp",
-      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b"
+      "sha256": "4a68f72b2219e4e40fbafbc8d63f31e2e654e46862ff6b134c6bc0ba5a207456"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-010.webp",
-      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959"
+      "sha256": "bfd1f2e93f749a2bd1631ef7f5b66244a482678cf5d6fe8df19c47bbfbbc6a9d"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-011.webp",
-      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023"
+      "sha256": "a72104a7bec5fb256ee7acb04ea0bd024a6534ded20e57111f93e9cd81dcaf56"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-012.webp",
-      "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29"
+      "sha256": "e2afc4f7967287c69345d8a9389c0f9a8aca3e60c78d281735c6d4e6bba5db0f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-013.webp",
-      "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3"
+      "sha256": "1a18652cc51991cc4f96f068ba9da4ef86d27a4fea8bc7eb0a9179c7e419b7bf"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-014.webp",
-      "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b"
+      "sha256": "0b981fae791e66812241d20eac944380ad27580bad9ddae02cf21cd68d04f094"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-015.webp",
-      "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00"
+      "sha256": "94bab7cf18d021895731036dd2f032ea658e4e0e02c346239c61beff88805a7a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-016.webp",
-      "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b"
+      "sha256": "074b6563d1bbaf357a36fd88cf871a0109902c4b43aca43a27973991dd8c7db6"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-017.webp",
-      "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62"
+      "sha256": "24a74572c9388e7321a68c6758368a82a54bd61a29c8583b3777657b4c3c2b33"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-000.webp",
-      "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0"
+      "sha256": "896b828e59a71bb503cc5bd06a5fd104ca8ab68c9c464633c53b82da315e5058"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-001.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "dc8262c8a26e33dc10e0c4b5a1fe693317acdfba18e7e55ac9924dabfa24a192"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-002.webp",
-      "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9"
+      "sha256": "0f2f3c523de906bb6207f742ae386c28a9cef06f4d24c87c59976e63bcdc2cc2"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-003.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "a0aa1eb7e3747b523beb41863d69d9fa029657dc9ecbb0c7ed73445f690c4f4a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-004.webp",
-      "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7"
+      "sha256": "810cbe8823866fe2a416e4ef9f6ca4ed1e50f31620fde1b4e265c139200c4c93"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-005.webp",
-      "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4"
+      "sha256": "ba1b1596debf38fba38c29dea030419bf1549399e27ac7868b9722e86241da6f"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-006.webp",
-      "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897"
+      "sha256": "d4324506695651bb9d5996ca4dc83dd1a94f471c465dd730f08bba3b2e00a2d5"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-007.webp",
-      "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1"
+      "sha256": "c8b8ebfcb7318f2d4fe6b044376a0c9f921626758552a5d88cf10658b8220ece"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-008.webp",
-      "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64"
+      "sha256": "0cf3082a0b56278236d95b46f56c21aa4a4191a3b807567bcfbfb196d2931235"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-009.webp",
-      "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b"
+      "sha256": "c0d70dade1cf21cf7bbc24853adf3c3e675008d167494ab4e3d95e550027cc76"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-010.webp",
-      "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959"
+      "sha256": "5fc5a71e8e3f44ed17240efc8e26fe3324faee701a104e57826989c922cc5863"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-011.webp",
-      "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023"
+      "sha256": "2d9c766c7b16297589b6931c7e0bbe101374f85e16d53f9cf342e6beda820cb3"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-012.webp",
-      "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730"
+      "sha256": "205e4637ad162ca30edfa59211dfed42db19330c63ab7d8f42acc086b781547a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-013.webp",
-      "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45"
+      "sha256": "ad56188e75afef678b01c718982e6f0a163911962d251fbce9142a5ec2319c40"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-014.webp",
-      "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598"
+      "sha256": "bc2b568baf9653c2fcc9a212437d7c24cb8ae1211e00a70f9e5cceb71e6e8030"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-015.webp",
-      "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a"
+      "sha256": "3d09e8b906cf03a4657b63dd794f4d465ec6b09aa1af73b9fd1e940ae671bf55"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-016.webp",
-      "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3"
+      "sha256": "71db7b17039d30ecd01d293c3807355cbede05c72c5bf72dd8cfd41918fd89e1"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-017.webp",
-      "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2"
+      "sha256": "5483e52743ae6b5d09c5f250c121eb1a29bc46a337044d3b1ec455857927c4cb"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-000.webp",
-      "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44"
+      "sha256": "e80453ee9f7983a153b123abb4e49fd47a5677e95909f423920cc4aa840e503a"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-001.webp",
-      "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44"
+      "sha256": "a85c21b8fb48cd9f0d6a7edd93824f0618747f93f8ae234dc684b6892d6e32e5"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-002.webp",
-      "sha256": "3f1bfbc8dd54941b3a4f12768c3ed2f04b20f819bddb43c08327325b319497d6"
+      "sha256": "12f6b0899c3a125ee3d1220045286b87e03f5c8290dafabcc119d0a9faff4eac"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-003.webp",
-      "sha256": "d63eff4ec4cd3ed5c74490d3f0986c9f745745340eaa66c6202cdc6846345c2a"
+      "sha256": "52f22cf36d3648a1e695c1a29ab4ba1d7cd53bf638801558ce89b92276a5f1ff"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-004.webp",
-      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a"
+      "sha256": "76f25e9473fe35a79ecc27ea0cf36125118218d37a3948090ca3156976477f64"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-005.webp",
-      "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2"
+      "sha256": "7c19df6efbd3b2cae422af9b51cc107b6ca42bd2cdc3d983a86c21e285398afa"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-006.webp",
-      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a"
+      "sha256": "0c015a5ae6c7b42521b9c6e27b763788962e7fd624370e722eb5853ad5ef5548"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-007.webp",
-      "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab"
+      "sha256": "a7c23c98ab71381f4feea478ab3087b2a779595346e4865b828eabdabe8d0b09"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-008.webp",
-      "sha256": "71ea5cdf041af01ca2372f63bb467f5dece69372b55b1d3fbb9c7b0169a49a1b"
+      "sha256": "ec54d0dd76b82e36e653f590f43676931a4012900677c141369b016636405996"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-009.webp",
-      "sha256": "8765cafbc36a5b01bc4e715b669afd06ffb637585a399c57f2243fb48761ce74"
+      "sha256": "62af0859c8bd561e9655d96c5b3da0f3ccd16eed6422001207315a74abdffc14"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-010.webp",
-      "sha256": "f78919bf6bd1e85830f233b9c24d64b53440a97f7c070d84174c327129d3c59c"
+      "sha256": "c0829041a8974165bfaf6457ff0a41d385bfb30184dd5644958753f1cf113183"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-011.webp",
-      "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a"
+      "sha256": "1af4e5beaca259612785a23ada13cc4d1dc7c3dc789d6a52b91eca657e0e3244"
     },
     {
       "path": "assets/production/items/hunt-placed-r1/trap/cell-012.webp",
-      "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2"
+      "sha256": "9648f0615f37d671b3a03c91977d88243f2cdc22a38d9f15a8bde980b6247847"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-021.webp",
+      "sha256": "72628b1f075a709ae5f7cf71e49f98dee10794c95715cca40de4dadeaffb5ac5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-flash/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-021.webp",
+      "sha256": "9f984bfa96cf09f17ee4b23775c11d627ed8851e294657fddef00ea5274d8c45"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-normal/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-021.webp",
+      "sha256": "5483e52743ae6b5d09c5f250c121eb1a29bc46a337044d3b1ec455857927c4cb"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-021.webp",
+      "sha256": "24a74572c9388e7321a68c6758368a82a54bd61a29c8583b3777657b4c3c2b33"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-005.webp",
+      "sha256": "3953e548ec8889d0dcd4763b772d4ceb0ffb747d6372e13a8b0abf58faa37f96"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-006.webp",
+      "sha256": "9dc3825f37951d62b7dfbb265a2e32ca7ea1241926514eab46c16a88534ccf76"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-007.webp",
+      "sha256": "c8da3e76e8fba8cea2164391535cb316caed1b0b8a246aef4191866713df7028"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-008.webp",
+      "sha256": "d7437301b632633202a18ebecd9d51a7885c2c813f742e0d0699f17b5ddc064e"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-009.webp",
+      "sha256": "b3852c176290f8a2b6a22ff62ea99276a9bf2e6c2b39db24b00a094052921cc1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-010.webp",
+      "sha256": "706e1cd89f1353bc0505083067b84eebe8fd58a62d46878e1218a7821ce8dbc9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-011.webp",
+      "sha256": "731d77d16425bd9c6f518cb129b826357b63e52b7fef9503d57321c98d9573c0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-012.webp",
+      "sha256": "8fbfc9f424d8eea5a45e894424d9559504e240da91dfe89fa17f49617ed54978"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-013.webp",
+      "sha256": "c21c368481d5adf99a3370f0963aae8cf98a83f66637fe595d43f252da64efb1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-014.webp",
+      "sha256": "fe52e4613a6b291cba5a2f077bf4ccd752e4ac5af287d794651fd0a8f15c83cf"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-015.webp",
+      "sha256": "41eb51045eac1535476f2293294cfb6f015cd1dead5ebe41698e239d37937df7"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-016.webp",
+      "sha256": "762051e60e58d4e88c32cb3778cb7098f285fb5cf5168a97b6163bd88be7a057"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-017.webp",
+      "sha256": "9baed96f3bea9a282e61927843a185dce31fc84c53be052f1b2125866a6099d2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-018.webp",
+      "sha256": "f9839c03c417a220cbcd85dd5181753fbf16e3683ee53443c2cbda918177a6cc"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-019.webp",
+      "sha256": "021486dcf508506e7df247745d883c065d876455aa60acdf670e44567f83b21a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-020.webp",
+      "sha256": "9267da5063c5bf899c878c57361847f8547cf7b45f3501b017dafe245a9bf49a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-021.webp",
+      "sha256": "79f1578293ea1c0583914d1951e1cc515f1806dd370385bdda18f5adf0910b37"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-022.webp",
+      "sha256": "89d3453fe3c2fc56dd163dc0ecc47d4789ecdae66ddcaa02e7ac9a5afe093038"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-023.webp",
+      "sha256": "d8f5af3cfa100bc2f0152fdcf112a0c0a503bc7f8987531844a8dacc387b88da"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-005.webp",
+      "sha256": "795c2d011513149775602e13203296ef9156d6cab90203227c09a28f81888b62"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-006.webp",
+      "sha256": "79859ae21751b707074f69ebe1f32faa1f95313dc0d33b5f85dbb0a0de3eb990"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-007.webp",
+      "sha256": "e0cec7d137394e99cfff69347c5af6e550374d7b0e4263dbff5776d1462fa1b8"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-008.webp",
+      "sha256": "42e0fd36f827fdf21fb9ce6c6460662ab08bcc60118317b69938e40deaf344d7"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-009.webp",
+      "sha256": "8cbc5f5eeed30dafb4ebef22d552c4b2f12bc17734044fb59911d3344abe90bb"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-010.webp",
+      "sha256": "66c91040f79de19ae5af804216dabd3b8ce29d490f9277f06dff4fad1b5325c2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-011.webp",
+      "sha256": "90ab2b7d188bcb45c21578fa74a4336a5a337b55b6c03d5c08fb07d8d70ed4a5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-012.webp",
+      "sha256": "363fd318ef9e73ab59bf971956e8f956a1aaefce488faba591c4feba4296562c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-013.webp",
+      "sha256": "5b0543b703e28e4e663df05520aaebe3c91ac4240c7b7c4f854774b86ed75fd6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-014.webp",
+      "sha256": "c39e3e3c2aaa67df9352e2fc56a4e7c8dab38ea3a5f5ce9dd853efb23e3b1e69"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-015.webp",
+      "sha256": "7d46bcbc982b9dd5b60e6f66b40319db35dfb052c45b97b16e95f27b9706ac01"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-016.webp",
+      "sha256": "f974063a88ba6c0385cef1ce3a52a9e1e196bed0a85da0fa84b03a5dd6cf02d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-017.webp",
+      "sha256": "cd4702d94f17d6082be38d2fbc35d85352249c61fb9c98c2b8583de0238e2664"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-018.webp",
+      "sha256": "4bf2190a73c8770a46d5fba9d39246bb549b350b36c65480994f4c28a47a10e4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-019.webp",
+      "sha256": "ee4508e68ce40e5a7c14ace17161a22f16721787c4d9382dbaeef00d38a32ece"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-020.webp",
+      "sha256": "01a48ecc84bb3fece6a3cb5917979660735b757e49dcb3ba05ba29f08512f9f5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-021.webp",
+      "sha256": "79f1578293ea1c0583914d1951e1cc515f1806dd370385bdda18f5adf0910b37"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-022.webp",
+      "sha256": "89d3453fe3c2fc56dd163dc0ecc47d4789ecdae66ddcaa02e7ac9a5afe093038"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/decoy/cell-023.webp",
+      "sha256": "d8f5af3cfa100bc2f0152fdcf112a0c0a503bc7f8987531844a8dacc387b88da"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-002.webp",
+      "sha256": "fe6508277e916b215362fded33c0e58fea400b1cca9ed5161b6155bc75b26ede"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-003.webp",
+      "sha256": "f616c3d2987624359bbc69c1c350c45c55e1320c8d1983dda38f392ef7601de6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-004.webp",
+      "sha256": "edeb22965d1074db768e266ec0b80851c1b35d0e56fc277bba96283ae1bde803"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-005.webp",
+      "sha256": "13f536e70797d1b615774d5b612e57dcfb575bb3a438f371a8579e9913bc53f0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-006.webp",
+      "sha256": "5791e9ef6a5e64973ec489339a08c50b061dec44264f835065b34b23232f0b06"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-007.webp",
+      "sha256": "18ca68b6ce6c8dd02bd736536af105d696c5c353f77fcdf2d5c0c11a8b552f5f"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-008.webp",
+      "sha256": "7bf3cdbc24a62c999265e8dfcc5241d25b56dfa6b3d688505faf850e7ece15bd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-009.webp",
+      "sha256": "3bc137379b8be57672b990e9c7b13aee1e8941612b3b07b527c975048d5632c7"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-010.webp",
+      "sha256": "ff5b3b13974db90f15c592c83942cd21dd26bdd419f0e218f199b7fa5c35f201"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-blue/cell-011.webp",
+      "sha256": "6b239f22177b7227937ee3fbec91691407797cc29832e737c179c25a855e9bb3"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-002.webp",
+      "sha256": "c09102dbf6dca40a666c2845ce8983edfbb3ba20f89a61cd5c53278f75e6f8ff"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-003.webp",
+      "sha256": "44812997b4884d1700a061308623062ecd894f67533c0c162f92af922d9f9226"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-004.webp",
+      "sha256": "771d7893d2e9e3804c7556c91eed4e06b7be1502ced2de6b6fbb25a8cdf4ab39"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-005.webp",
+      "sha256": "ed055179087ca4bc0872ed4bd627849270a69e88c96bada2e8f198d84ca18998"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-006.webp",
+      "sha256": "c1157c990aee5b6a45092e946ac2506173f35d3b731fe654532892479c403120"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-007.webp",
+      "sha256": "4734e1c9168110e2f856f6a7b83e040d1ecdcf07b3e8b25e2d54a8bc59228872"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-008.webp",
+      "sha256": "6863d2d542ac5f48fda6324a4da8c39df206ddccea43a8d515aa9d8d0574e828"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-009.webp",
+      "sha256": "c28225e22b4f63d4b4837f807b17674b3426906686c907dd2e99bb4fe720aa08"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-010.webp",
+      "sha256": "fe1c562d1c3aeeedfbac0ad510d19748ce6f7c38f332079bd0281aff1bdc9900"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-011.webp",
+      "sha256": "61a3fd4d4d70f35804a1ed387b388f47ce408cb7af29252f21ff1e736f148737"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-021.webp",
+      "sha256": "9f984bfa96cf09f17ee4b23775c11d627ed8851e294657fddef00ea5274d8c45"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-giant/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-021.webp",
+      "sha256": "9f984bfa96cf09f17ee4b23775c11d627ed8851e294657fddef00ea5274d8c45"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-022.webp",
+      "sha256": "f0043198f5f991fc7d72b27222a61fb01d0f194acd916bb257657563aae4c1d0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-023.webp",
+      "sha256": "d14f74222f8e79717d6c57b5788bb20e4c6117a13112d6ac645569792f786922"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-024.webp",
+      "sha256": "c33e4412ccfffe72012adf60906f423deadaccf23bab35332f6d76ebbd4b04e9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-025.webp",
+      "sha256": "33267d130ec1b5817b54e51570a9ae0a0ca1eca486976cbcdfcaba9a5d9541d6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-026.webp",
+      "sha256": "c9f8e7bf72cf475c13dce60a91404b6193b000d8a7d69a9123fc35497ca8dba6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-027.webp",
+      "sha256": "6b3e9bf45eb8c5e6928961bbbb3f9a8ce3073750621d27c03a4679ee0d60398c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-028.webp",
+      "sha256": "b0c9a5e93613b6688791c34863dd8218176da65b94abc6a24ea9582082219977"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-029.webp",
+      "sha256": "64ec2ace1959c489bbf254882f2917c6703a915496d2fc1f054da8ad386c62ed"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-030.webp",
+      "sha256": "c928eb631602afb654c9219811571c20aa54c998d0242510da4953ddf768d111"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-031.webp",
+      "sha256": "9ee170e1b6410185a5cbb2d22d031e81e17092dae52604fb525d7fd976c926dd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-032.webp",
+      "sha256": "1eef35bb468f095f413c56204adcc9f1feda7c9855eec2a5990ba8352b226f66"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-033.webp",
+      "sha256": "4a2b163bf7f1b4c6c3dc275f7a2981f376c4f1d42e6e9db552cc0d10c998688b"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-034.webp",
+      "sha256": "e26d7771e1dd3284d0ee3e6ed73d2dcd06b228b7ac6221c3e877e98f6c6d8af0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-035.webp",
+      "sha256": "cbf623004c93f5a2c5ef73fd5b03d80c6fa873705882c7b1a3024179949c336c"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-036.webp",
+      "sha256": "e8e1c1553d714bcaddf68fae361eba7fa7d02f342a532f7041907b718c1eeea5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-037.webp",
+      "sha256": "36092b8b9834af1f0768a992b47af40b95bfee98a7fb80e8ba39fff52989c6a2"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-038.webp",
+      "sha256": "298684b79d24783970d4564bbed0c9faf22986b62f32774230546286a305d7c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/mine-normal/cell-039.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-023.webp",
+      "sha256": "8e66e0e467be64a57b6f69b826a6fa80aeef890db79aa2f46ebbca0c76237449"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-024.webp",
+      "sha256": "dca77246661c14d08897370375ca9b8be091430d7d0d56d3830cbaa7aae3135a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-025.webp",
+      "sha256": "9101f3560f80adc7c977b91674def5ff5a84f23d6b6ae9dadcae6d6621fea6c9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-026.webp",
+      "sha256": "3fce7c40903c8630526e543a26cfd54b5359330a227bec72d99aa8fe7a74eb6a"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-027.webp",
+      "sha256": "39797d9e471f895f259eb06f8d382a3803a2d9f45fc1fc155a44f8f9a1b3b7dc"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-028.webp",
+      "sha256": "135176054449b93a5058022b5f4083e6385eb890d65c1534d7179cf91fd160a5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-029.webp",
+      "sha256": "e9ba92a271dcf170b0402c9c103008f9583381b8ed36faefcc0defba06807897"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-030.webp",
+      "sha256": "6b03f153d747ec56fac4900c583304d56cdd64af7feba347334d982163e2a645"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-031.webp",
+      "sha256": "74dbba162cf4774dc00a858c1114503dc50037c1a34ea8895fe738081457eee1"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-032.webp",
+      "sha256": "698d4684d731992c4a4e0ebb799bc948dcd90cc85f9352457ac18eba189dfd40"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-033.webp",
+      "sha256": "ac7e9265cd3204aeaad011b05c41b4ffff6dd2c5506ba1f3285ac574e18bfd52"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-034.webp",
+      "sha256": "0b8c91d8ba07740240d9a6649e36b64a829e21e7e2f97ea1b132eef2f4a530cd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-035.webp",
+      "sha256": "0c89ac168351931fa14ffc70dc226eae4b6ef64f4a4b1c31a5418001515127cc"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-036.webp",
+      "sha256": "3a0a183c3a053563b3bf6b10becb3c131bf1ea4051cee65afe97618e5edf7daa"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-037.webp",
+      "sha256": "2b85b27f4c7fdefe4d53adc848642ab1d7df620cd97028c1a59c166e72979d73"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/prison/cell-038.webp",
+      "sha256": "d01b6b7b47a3873d4c347b307667fbf016dbe29db7540d80e35059106d3b7fe3"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-normal/cell-018.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-sleep/cell-018.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/shot-stun/cell-018.webp",
+      "sha256": "752e43aac067802abbaac7c44b5d9a4181dd5d9bf8bc52726ad68480fda4d060"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-013.webp",
+      "sha256": "86e2c716e0aa5a5eda7d516af306db3f55d62295b7a2e3a8c764c019f03b6f1f"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-014.webp",
+      "sha256": "8bd04e6fc450fa474ff89c747f683b9c9ccbe3bd20acb17b828e163da94591bd"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-015.webp",
+      "sha256": "ac69b4039f25f49c0b7fea088c620badde4c55d6b3d0dace933a55b00f3ea9a6"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-016.webp",
+      "sha256": "f5f6eea6b31e41e5fcadcae25f5457e32a1b70ff716f702975e44307ef71a6f0"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-017.webp",
+      "sha256": "f29c7667462336405c38fde7a56ba7860ebed583824ea2d72a9cb760d0219d92"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-018.webp",
+      "sha256": "88f8feb402607a3cd9df2777030d0b07012528349d0261b3d2236198e2f038b9"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-019.webp",
+      "sha256": "72431751a824c7fd1401aeafc6a4ae01d00168c4e2f3e1111d797a5970a395c4"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-020.webp",
+      "sha256": "fbe74ca36cb7d217ebd20a45de8026434971818f1af18ab4e8115b40865eae39"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-021.webp",
+      "sha256": "54ca7b31274d010264e1e46e60664f97997d51a98846ae2a7a3a8b3679c298b5"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-022.webp",
+      "sha256": "7681207ab78fa1a31a8cc5af1fc41acd55eda564dda32475e1d0b1e41a6e8cc3"
+    },
+    {
+      "path": "assets/production/items/hunt-placed-r1/trap/cell-023.webp",
+      "sha256": "08643001b0ada5817687251bef2b3862af7383918866830a520649f681db4253"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-0.webp",
+      "sha256": "f62cf6a0743036e8b7e4baddf19b47e2643a9922001a3be65751345470b7a013"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-1.webp",
+      "sha256": "d24ee38d2f8201321c3e85c61f0993692bb2bb7a3ebbf2d23fb56d7e2a16ee96"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-2.webp",
+      "sha256": "4c2607354450ae269da5f9d6414cd943f27b40ad11f0b58a4e00c58af01ab286"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-3.webp",
+      "sha256": "4d83a71f836a72fafd625ef287b3467250e42a9b8ded891b9c69f2618fa98967"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-rot-0.webp",
+      "sha256": "5c1067f6b24f90d1192fe2aebf65d85f5e81b17f78f84787640e05ff530d3ac5"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/feast-rot-1.webp",
+      "sha256": "a98e1d51737ffcdede5411fb0480c5e72e99d42879ca67df7d1dcac5c2eca713"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-0.webp",
+      "sha256": "ece17a260522883caa48baa0abe4f243a22449dc9a1eab3e28831fa7aecded1a"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-1.webp",
+      "sha256": "5e0ec75656b3b92ecdb6e197419f3cecd90f7833099c0d8dfb05b8a99cad8890"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-2.webp",
+      "sha256": "42c065981a229a0fd9fffc8270dfad2c97c9c4da1545b53e1a44d066055c7149"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-3.webp",
+      "sha256": "61c098ada6bee272a2b3bad95cd5fa6a8d1ced5699903ed8ec5f53ebe3d6589f"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-rot-0.webp",
+      "sha256": "2fd17fd5addbe8c1e291886cb7793d8199b8857b9d5ae529c7e3039a05745b78"
+    },
+    {
+      "path": "assets/production/items/ranch-food-r1/cake-rot-1.webp",
+      "sha256": "240f77e9d7c78db1d49f951fe8bd732c8e4adcf1ac2a9655779bd44035b539ee"
+    },
+    {
+      "path": "src/data/championship/raising-care-ground.v1.json",
+      "sha256": "d8817b75c79620a1c3e975eb59ff0c97b56853b22e5b1e21ef9d00f0a96c38db",
+      "jsonFields": [
+        "schemaVersion",
+        "rows"
+      ]
+    },
+    {
+      "path": "src/championship/presentation/intRh2/raisingCareGround.js",
+      "sha256": "eee12d3be64e9777d861230784fc36862a1c138d1fe2da505373fb88bbcb89dc"
+    },
+    {
+      "path": "src/data/championship/ranch-food-cells.v1.json",
+      "sha256": "30238e21ed5ce7e0cec89eb29f0c2a2cd160ddc3232f6e31227e9c407b9312aa",
+      "jsonFields": [
+        "schemaVersion",
+        "cells",
+        "src",
+        "sha256",
+        "role",
+        "pose",
+        "nativeWidth",
+        "nativeHeight",
+        "nativeAnchorX",
+        "nativeAnchorY"
+      ]
     }
   ],
   "assets": [
@@ -166929,7 +167921,7 @@
     {
       "id": "art:public:hunt-feedback:v1",
       "src": "assets/production/public-runtime/hunt-feedback.render.v1.json",
-      "sha256": "5e1d083845a9c284b23399d070debbe88bf04e3bcff257758dfce987bdef8f8a"
+      "sha256": "0dba4f7fecd0bdd87ac375ec443b7e628b8e4d6f10794d73d815f8fc83ac808e"
     },
     {
       "id": "art:public:map:cage-ui:v1",
