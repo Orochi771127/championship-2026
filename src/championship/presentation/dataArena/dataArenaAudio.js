@@ -45,7 +45,9 @@ const CHAINS = Object.freeze({
   "pb-060": chain("fire", 0.88, 0.15, 0.46),
   "pb-193": chain("fire", 0.75, 0.23, 0.46),
   "pb-049": chain("moon", 0.64, 0.105, 0.34),
-  "pb-209": chain("moon", 0.68, 0.090, 0.39)
+  "pb-209": chain("moon", 0.68, 0.090, 0.39),
+  "pb-010": chain("water", 0.69, 0.085, 0.31),
+  "pb-312": chain("water", 0.74, 0.115, 0.37)
 });
 function chainFor(id) {
   return Object.hasOwn(CHAINS, id) ? CHAINS[id] : null;
