@@ -41,6 +41,10 @@ const CHANGED_SOURCES = Object.freeze([
   'src/championship/app/main.js',
   'src/championship/app/championshipStandaloneApp.js',
   'src/championship/presentation/shopGoodsUiArt.js',
+  // HUNT_PLACED_DEPTH_20261214 / HUNT_HELD_PICKUP_20261214: trap art sorted with the partners, hand takes the held one
+  'src/championship/presentation/huntFeedbackArt.js',
+  'src/championship/presentation/vs2/createHuntFieldPixiPresentation.js',
+  'src/championship/hunt/capture/nativeHuntFieldControls.js',
   'src/championship/worldMap/worldEventHud.js',
   'src/championship/worldMap/worldHud.js'
 ]);
@@ -97,12 +101,14 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
     write(PUBLIC_RENDER_RECIPE, recipe);
   }
   const index = read(ART_INDEX);
-  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS);
+  // A placed frame the manifest no longer lists (a bank animated again with other cell numbers) leaves the lists too.
+  const placedRoot = HUNT_PLACED.replace('manifest.json', ''), placedNow = new Set(read(HUNT_PLACED).banks.flatMap(bank => bank.cells.map(cell => cell.src)));
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(placedRoot) && file.endsWith('.webp') && !placedNow.has(file);
   const before = allow.files.length;
   web.files = web.files.filter(file => !dropped(file));
   web.publicPlaytest.files = web.publicPlaytest.files.filter(row => !dropped(row.path));
   allow.files = allow.files.filter(row => !dropped(row.path));
-  if (allow.files.length !== before) problems.push(`${before - allow.files.length} reference cell row(s) no longer drawn`);
+  if (allow.files.length !== before) problems.push(`${before - allow.files.length} hunt cell row(s) no longer drawn`);
   const setHash = (path, hash) => {
     for (const row of [web.publicPlaytest.files.find(entry => entry.path === path), allow.files.find(entry => entry.path === path),
       ...allow.assets.filter(entry => entry.src === path)]) {
