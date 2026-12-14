@@ -32,6 +32,11 @@
       "role": "care-meat",
       "path": "assets/production/original-ui-intake-20261007/care/manifest.json",
       "sha256": "49c006667b7016f3a748873ca92df893f42c29fb13ed5b4701b6cf5eeb61e8ae"
+    },
+    {
+      "role": "hunt-placed",
+      "path": "assets/production/items/hunt-placed-r1/manifest.json",
+      "sha256": "d19a51f16e3ea354df3e94124c5c442ddfe8cf8198d55122b49bb78680e1c2fd"
     }
   ]
 }

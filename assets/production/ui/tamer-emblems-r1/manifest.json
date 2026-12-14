@@ -44,9 +44,10 @@
     96,
     96
    ],
-   "sha256": "05730a3baef00fbf6b2aab40f8b93d01a74da36b6e6be58f38ac958fd7de47ce",
-   "masterSha256": "4e4d1cca92087f84a8ac1cf0d5063e20f495b1dfa6f665cdf30c88aef00b2b59",
-   "brief": "briefs/b001.md"
+   "sha256": "d02b0342614d7b9d6d543b74395db4180ea6def19950a0ea5c722911534a9728",
+   "masterSha256": "b4c48cf96515fe343a458d5d8c1079ae9428b6f7d8059a2c36c01e874c4fcae9",
+   "brief": "briefs/b001.md",
+   "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
   },
   {
    "path": "assets/production/ui/tamer-emblems-r1/tamer-level-badge_96.webp",

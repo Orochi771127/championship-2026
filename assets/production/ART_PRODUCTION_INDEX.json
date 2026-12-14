@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 900,
+    "registeredRuntimeBundles": 901,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -595,7 +595,7 @@
     {
       "assetId": "art:gacha:prize-icons:r1",
       "manifestPath": "assets/production/items/gacha-prizes-r1/manifest.json",
-      "manifestSha256": "638ac439bbd2c96c8a0e0b763909738b1b4583696b960a9b6c161302a2c27097",
+      "manifestSha256": "2ede8cf0416c72661fd6a1c9ab37276a79bcabfb3d297b8cc854e97cf8bf70b8",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -609,7 +609,7 @@
     {
       "assetId": "art:gacha:skill-scrolls:r1",
       "manifestPath": "assets/production/items/skill-scrolls-r1/manifest.json",
-      "manifestSha256": "5f19ce1df311e4e7e6d0d254489e9357c3912d57620ad2445c25a7424d9205ee",
+      "manifestSha256": "d1efd28e0b806e05d48f5b34f967c7844de8fc161a090af66ac8d7c7e6040617",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -619,6 +619,20 @@
       "shippingReady": false,
       "scope": "Four skill imprint scroll icons (standard and holo, blank and imprinted), SKILL_IMPRINT_SCROLL 2026-11-17; no gameplay or commercial-rights claim",
       "count": 4
+    },
+    {
+      "assetId": "art:items:icon-style:r1",
+      "manifestPath": "assets/production/items/icon-style-r1/manifest.json",
+      "manifestSha256": "6f542e31fe5d5a3a09048ca31df3a697a2be73574766bd24b12745d6320ecdfd",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "397 item, currency, chip, plug-in, prize, scroll and world-map pick-up icons and hunt map placed-tool frames redrawn in the supplement style, ITEM_ICON_STYLE_20261214; presentation only, no gameplay or commercial-rights claim",
+      "count": 397
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",
@@ -1881,7 +1895,7 @@
     {
       "assetId": "art:ui:move-icons-pb:r1",
       "manifestPath": "assets/production/ui/move-icons-pb-r1/manifest.json",
-      "manifestSha256": "77e648fbbbcfdd25746e52a6c76e2bace2028ac26c59bb9410d9c9a2760e08ed",
+      "manifestSha256": "e37362da36da603ece97b9dc54c40f781143a1c878c2e785c09edb297551cd2a",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -1895,7 +1909,7 @@
     {
       "assetId": "art:ui:tamer-emblems:r1",
       "manifestPath": "assets/production/ui/tamer-emblems-r1/manifest.json",
-      "manifestSha256": "f94fa3572657ef75c92ac79a7460ff4f844f71fc88afb6c9b9c0288c99c39440",
+      "manifestSha256": "9a46b2298b138bc104c15498ae3016706d5b1a9222e6efcc9b34d83e5394c5d5",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -1937,7 +1951,7 @@
     {
       "assetId": "art:ui:wave-run:r1",
       "manifestPath": "assets/production/ui/wave-run-r1/manifest.json",
-      "manifestSha256": "428527963182d918a84e869f5e286429c050eed6eb4b05648527ccae4e430842",
+      "manifestSha256": "3dc911a3d862b16ba1727e566fca70aede0f45ca79a4c78ff08ff37297817e47",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",

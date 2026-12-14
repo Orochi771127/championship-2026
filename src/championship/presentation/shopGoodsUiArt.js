@@ -45,6 +45,26 @@ export function shopGoodsPresentation(shopRecordIndex, baseUrl) {
     identityEvidence:'VERIFIED_BINARY', imageEvidence:'OWNER_APPROVED_LICENSED_PIXEL_RUNTIME'});
 }
 
+// ITEM_ICON_STYLE_20261214: one icon style for every item. Where a screen shows an item as an icon (shop card,
+// backpack, loadout, hunt dock, reward), the daily goods, the hunt tools and the plug-ins wear the redrawn icons,
+// on every origin.
+// shopGoodsPresentation keeps answering with the delivered 2026-10-07 art, which the ranch toolbar and the
+// field still use.
+const DAILY_GOODS_ICON = Object.freeze(['training_meat', 'protein_booster', 'wound_medicine', 'medicine_capsule']
+  .map(name => `assets/production/items/digital-metals-r1/${name}_160.webp`));
+function redrawnItemIcon(shopRecordIndex) {
+  if (shopRecordIndex >= 0 && shopRecordIndex <= 3) return DAILY_GOODS_ICON[shopRecordIndex];
+  if (shopRecordIndex >= 4 && shopRecordIndex <= 52) return `assets/production/items/hunt-tools-r1/tool-${String(shopRecordIndex).padStart(2, '0')}_160.webp`;
+  if (shopRecordIndex >= 53 && shopRecordIndex <= 82) return `assets/production/items/hunt-cartridges-r1/cartridge-${shopRecordIndex}.png`;
+  return null;
+}
+export function shopItemIcon(shopRecordIndex, baseUrl) {
+  const art = shopGoodsPresentation(shopRecordIndex, baseUrl);
+  const src = Number.isSafeInteger(shopRecordIndex) ? redrawnItemIcon(shopRecordIndex) : null;
+  if (!src) return art;
+  return Object.freeze({ icon: 'plug', ...(art ?? {}), src, width: 40, height: 40, backgroundPosition: 'center' });
+}
+
 // Hunt, loadout and Shop share an equipped item's canonical identity. A class
 // such as ENTRAP is not an icon identity: it may hold meat, a toy or a light.
 export function huntToolIconPresentation(tool, baseUrl) {
@@ -55,9 +75,18 @@ export function huntToolIconPresentation(tool, baseUrl) {
   return shopGoodsPresentation(item.shopRecordIndex, baseUrl);
 }
 
+// The icon a hunt slot shows: the hand keeps its toolbar key, every tool wears its redrawn icon.
+export function huntToolIcon(tool, baseUrl) {
+  const art = huntToolIconPresentation(tool, baseUrl);
+  if (tool?.id === 'HAND') return art;
+  const item = getHuntCatalogItem(tool?.itemId);
+  if (!item || item.kind !== 'EQUIPMENT' || item.equipmentClass !== tool.id
+    || (Number.isSafeInteger(tool.shopRecordIndex) && tool.shopRecordIndex !== item.shopRecordIndex)) return null;
+  return shopItemIcon(item.shopRecordIndex, baseUrl);
+}
+
 export function supplementArt(id) {
   const name = id.slice('supply:'.length);
-  // Batch B (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the 高資質誘餌 is a hunt cartridge.
-  if (name === 'grade-lure') return 'assets/production/items/hunt-cartridges-r1/cartridge-64.png';
+  // 高資質誘餌 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208) has its own icon since ITEM_ICON_STYLE_20261214.
   return 'assets/production/partner-supplements-r1/' + name + '.png';
 }

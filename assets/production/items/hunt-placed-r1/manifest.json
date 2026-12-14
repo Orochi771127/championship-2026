@@ -1,0 +1,3892 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:items:hunt-placed:r1",
+  "rasterScale": 4,
+  "displayScale": 0.5,
+  "note": "Original pictures for the hunt map placed-tool effect bank, ITEM_ICON_STYLE_20261214. Same kinds, item indexes and cell numbers as the bank the game already plays, so sequences and ticks are unchanged; provenance and briefs are recorded in assets/production/items/icon-style-r1/manifest.json. The ordinary meat keeps its four approved care-meat cells, so MEAT 0 lists cells 4 and 5 only.",
+  "banks": [
+    {
+      "kind": "SHOT",
+      "itemIndex": 0,
+      "name": "shot-normal",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-000.webp",
+          "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+          "width": 13,
+          "height": 14,
+          "origin": [
+            6,
+            8
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 56,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-001.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-002.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-003.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-004.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-005.webp",
+          "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+          "width": 5,
+          "height": 4,
+          "origin": [
+            2,
+            3
+          ],
+          "rasterWidth": 20,
+          "rasterHeight": 16,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-006.webp",
+          "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+          "width": 8,
+          "height": 9,
+          "origin": [
+            2,
+            5
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-007.webp",
+          "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+          "width": 18,
+          "height": 9,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-008.webp",
+          "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+          "width": 12,
+          "height": 13,
+          "origin": [
+            4,
+            7
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-009.webp",
+          "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+          "width": 14,
+          "height": 15,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 56,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-010.webp",
+          "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-011.webp",
+          "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+          "width": 8,
+          "height": 3,
+          "origin": [
+            2,
+            2
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-012.webp",
+          "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-013.webp",
+          "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-014.webp",
+          "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-015.webp",
+          "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-016.webp",
+          "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/shot-normal/cell-017.webp",
+          "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "SHOT",
+      "itemIndex": 1,
+      "name": "shot-sleep",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-000.webp",
+          "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+          "width": 13,
+          "height": 14,
+          "origin": [
+            6,
+            8
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 56,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-001.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-002.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-003.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-004.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-005.webp",
+          "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+          "width": 5,
+          "height": 4,
+          "origin": [
+            2,
+            3
+          ],
+          "rasterWidth": 20,
+          "rasterHeight": 16,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-006.webp",
+          "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+          "width": 8,
+          "height": 9,
+          "origin": [
+            2,
+            5
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-007.webp",
+          "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+          "width": 18,
+          "height": 9,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-008.webp",
+          "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+          "width": 12,
+          "height": 13,
+          "origin": [
+            4,
+            7
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-009.webp",
+          "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+          "width": 14,
+          "height": 15,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 56,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-010.webp",
+          "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-011.webp",
+          "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+          "width": 8,
+          "height": 3,
+          "origin": [
+            2,
+            2
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-012.webp",
+          "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-013.webp",
+          "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-014.webp",
+          "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-015.webp",
+          "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-016.webp",
+          "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/shot-sleep/cell-017.webp",
+          "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "SHOT",
+      "itemIndex": 2,
+      "name": "shot-stun",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-000.webp",
+          "sha256": "22a998f7bb85794f842732b8e4731a9b2f044eaf12ee3b486889346d2bb246b0",
+          "width": 13,
+          "height": 14,
+          "origin": [
+            6,
+            8
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 56,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-001.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-002.webp",
+          "sha256": "d3cf5c90aabdd5bfa6bc6f582c7c87895a4ba13e23274778d740632faf8e86e9",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            8,
+            10
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-003.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-004.webp",
+          "sha256": "8914369fde1a7de032213b6cd434ba222f0d0e48dc95ce094069a5d94dbe5ad7",
+          "width": 9,
+          "height": 10,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 40,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-005.webp",
+          "sha256": "4e606c922428b860ce25eead062ad77c92ef8b307edf42c8a71c98cf4bc862e4",
+          "width": 5,
+          "height": 4,
+          "origin": [
+            2,
+            3
+          ],
+          "rasterWidth": 20,
+          "rasterHeight": 16,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-006.webp",
+          "sha256": "51cf03c1062e0bddb0e62fd9b263cb062e712b13c4a1dc6b78d5e152c7a8a897",
+          "width": 8,
+          "height": 9,
+          "origin": [
+            2,
+            5
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-007.webp",
+          "sha256": "10e4522b700a90ca0f57d0e914a284d1e3329bce8139600d3d4631e1ad005ea1",
+          "width": 18,
+          "height": 9,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 36,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-008.webp",
+          "sha256": "80d54b4cdce64ae26c564b491a3e2f76324ea610dad21f883d5f803f23863b64",
+          "width": 12,
+          "height": 13,
+          "origin": [
+            4,
+            7
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-009.webp",
+          "sha256": "5bc55b81c3bc0a0e908335883a43365c5bcc19a5c33b5848738a6fe19491ac5b",
+          "width": 14,
+          "height": 15,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 56,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-010.webp",
+          "sha256": "26c8a70f2a94b572b23ad1d01da52b37754b8204c164cf0299f1d85e8b57a959",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            4,
+            6
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-011.webp",
+          "sha256": "f892a1cea4164c006833013181f0f9673bb643c2d649297be7a70099c0efb023",
+          "width": 8,
+          "height": 3,
+          "origin": [
+            2,
+            2
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-012.webp",
+          "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-013.webp",
+          "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-014.webp",
+          "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-015.webp",
+          "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-016.webp",
+          "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/shot-stun/cell-017.webp",
+          "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MEAT",
+      "itemIndex": 0,
+      "name": "meat-normal",
+      "cells": [
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/meat-normal/cell-004.webp",
+          "sha256": "0ec585595e2beb64887d4c7406adab90d7f68f43f2c1e163da661f408df205d0",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/meat-normal/cell-005.webp",
+          "sha256": "5e96cd4ba7c35ab342506f7fb4e6cc196d3a24e8e03b8ae15ea42f710c491f60",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MEAT",
+      "itemIndex": 1,
+      "name": "meat-large",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-000.webp",
+          "sha256": "a3778093c057572e06e2fbd072d51a3581bc3da106ae9974c9e9ad0ef4101d3e",
+          "width": 32,
+          "height": 29,
+          "origin": [
+            15,
+            28
+          ],
+          "rasterWidth": 128,
+          "rasterHeight": 116,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-001.webp",
+          "sha256": "538bbbb96438bd0e650263686ce3e0f97699d5018255292545bc56d413193859",
+          "width": 32,
+          "height": 31,
+          "origin": [
+            15,
+            30
+          ],
+          "rasterWidth": 128,
+          "rasterHeight": 124,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-002.webp",
+          "sha256": "f90ebf8fba901326fb81f2128b5e02f9673c602ff5a9fcf8361f666fa222b9f9",
+          "width": 30,
+          "height": 30,
+          "origin": [
+            14,
+            29
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-003.webp",
+          "sha256": "00a7f96a83ab6d73f214c57ae25f05a8c4bdb4bcebe9bc80193456f139a03626",
+          "width": 30,
+          "height": 30,
+          "origin": [
+            14,
+            29
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-004.webp",
+          "sha256": "3e3e693ba3b1efd9c17cbe92783ebc32efef02557f30dd48ea356896ce499079",
+          "width": 32,
+          "height": 31,
+          "origin": [
+            15,
+            30
+          ],
+          "rasterWidth": 128,
+          "rasterHeight": 124,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/meat-large/cell-005.webp",
+          "sha256": "00a7f96a83ab6d73f214c57ae25f05a8c4bdb4bcebe9bc80193456f139a03626",
+          "width": 30,
+          "height": 30,
+          "origin": [
+            14,
+            29
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MEAT",
+      "itemIndex": 2,
+      "name": "meat-poison",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-000.webp",
+          "sha256": "84b0ea193a36f22a17019abc6d4dc46cf70e9219685613f1fa44d640476ce935",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-001.webp",
+          "sha256": "7e5e8bf4bee2070ff7bfe9b4bfa7f5742948904592fbba112c91665e2410de85",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-002.webp",
+          "sha256": "8d6027fa53ab1769f48cad930418010f4c00a5953e624e0b865e5039a202de49",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-003.webp",
+          "sha256": "3e45d6f1c446d32fa1d4bbdbefc2eea69a2aa9e543d30849623bbc79b0a27203",
+          "width": 21,
+          "height": 19,
+          "origin": [
+            10,
+            15
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 76,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-004.webp",
+          "sha256": "9e09b626612dce0e0073548c84abc8462642d9abe6093a0c91b8f82227fc068e",
+          "width": 21,
+          "height": 20,
+          "origin": [
+            10,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 80,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/meat-poison/cell-005.webp",
+          "sha256": "3e45d6f1c446d32fa1d4bbdbefc2eea69a2aa9e543d30849623bbc79b0a27203",
+          "width": 21,
+          "height": 19,
+          "origin": [
+            10,
+            15
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 76,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MEAT",
+      "itemIndex": 3,
+      "name": "meat-paralysis",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-000.webp",
+          "sha256": "bfb6cc01d1d90bfcb3e6a13413f77b02f1b644ae4c3cc25ee9370c535787bf5c",
+          "width": 21,
+          "height": 19,
+          "origin": [
+            10,
+            15
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 76,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-001.webp",
+          "sha256": "2f9b4c73133567e4155f79a05e05096e607623d044225a60260275d5d881a8a7",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            10,
+            17
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-002.webp",
+          "sha256": "0c47c73091a77a301c70adad4bdb9dfe72158412785642f6c48eac3a463cc761",
+          "width": 19,
+          "height": 21,
+          "origin": [
+            9,
+            17
+          ],
+          "rasterWidth": 76,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-003.webp",
+          "sha256": "3ff50bbae7c831e12de6b3fff627e7b34384d35212677f50a4936cf52716a778",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            10,
+            17
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-004.webp",
+          "sha256": "d3de98b5d4ec3a4d612a517193d74c2b0fe0b643cfe24451a5179f6fd3a513e1",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            10,
+            17
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/meat-paralysis/cell-005.webp",
+          "sha256": "3ff50bbae7c831e12de6b3fff627e7b34384d35212677f50a4936cf52716a778",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            10,
+            17
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "DECOY",
+      "itemIndex": 0,
+      "name": "decoy",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/decoy/cell-000.webp",
+          "sha256": "c21e68a8f3c8322245b6e2d565fdc298307c844d00fc13503c8e2fd595c9687b",
+          "width": 17,
+          "height": 21,
+          "origin": [
+            6,
+            19
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/decoy/cell-001.webp",
+          "sha256": "2c7bf3869badbac25334c380618023754afeedac8cad634f1d5b89914ac490af",
+          "width": 17,
+          "height": 21,
+          "origin": [
+            6,
+            19
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/decoy/cell-002.webp",
+          "sha256": "a1d2a044dd19814fd002fdec6813e8d7125668bbd3bee1197d222c12e8c6901e",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            8,
+            19
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/decoy/cell-003.webp",
+          "sha256": "78682196062fe17a08bee86dbdfa580e151f13c60aaf597d1c93fd4ee091c65d",
+          "width": 21,
+          "height": 18,
+          "origin": [
+            8,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/decoy/cell-004.webp",
+          "sha256": "e38e895b3f5a4e428ad956d96ad774961c4de51ac3192c92216ee363eef6c1bc",
+          "width": 21,
+          "height": 18,
+          "origin": [
+            8,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "DECOY",
+      "itemIndex": 1,
+      "name": "decoy-evolved",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-000.webp",
+          "sha256": "c9849f58ed8712b0d89c07a60923bd85cd22c3f57b5350cbc3399b3101c74058",
+          "width": 17,
+          "height": 21,
+          "origin": [
+            6,
+            19
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-001.webp",
+          "sha256": "127848f3793e82a85aee573af5c22d392d004f867637bbadd0e17e0e4be03225",
+          "width": 17,
+          "height": 21,
+          "origin": [
+            6,
+            19
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-002.webp",
+          "sha256": "9a2511492371530563c187eb49da54fa9af34231d7d1e9ff8ec53fa8a7078d27",
+          "width": 17,
+          "height": 18,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 68,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-003.webp",
+          "sha256": "b6451138a0ab3a0f2e1f90bf79401feafb6f2613b7a2f2d5c2e37ed8a0c96b94",
+          "width": 21,
+          "height": 16,
+          "origin": [
+            8,
+            14
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 64,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/decoy-evolved/cell-004.webp",
+          "sha256": "a04dbb350101a22f1cb29efeb7b6660dc79b6141da1b099fa699436b4ef5780e",
+          "width": 21,
+          "height": 16,
+          "origin": [
+            8,
+            14
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 64,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "LIGHT",
+      "itemIndex": 0,
+      "name": "lamp-yellow",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-000.webp",
+          "sha256": "032da6399b012984b685a5ecae398372b703c8feaf2fa10a06f3a0778f413065",
+          "width": 26,
+          "height": 29,
+          "origin": [
+            12,
+            22
+          ],
+          "rasterWidth": 104,
+          "rasterHeight": 116,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/lamp-yellow/cell-001.webp",
+          "sha256": "f97bf4be26cfa41fd8aa6db83e34018824b882b1a173aa3ad40c766d9ac56fcb",
+          "width": 26,
+          "height": 34,
+          "origin": [
+            12,
+            27
+          ],
+          "rasterWidth": 104,
+          "rasterHeight": 136,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "LIGHT",
+      "itemIndex": 1,
+      "name": "lamp-blue",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/lamp-blue/cell-000.webp",
+          "sha256": "7006c285fe997042298d22b8dc56cb6b813c90d9aa85ee1bf37d9f67230ccfba",
+          "width": 26,
+          "height": 29,
+          "origin": [
+            12,
+            22
+          ],
+          "rasterWidth": 104,
+          "rasterHeight": 116,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/lamp-blue/cell-001.webp",
+          "sha256": "56879e0f8cd5aaf49728041134ffb95af8bf905a3c3cb6ea49ef188de3f3775f",
+          "width": 26,
+          "height": 34,
+          "origin": [
+            12,
+            27
+          ],
+          "rasterWidth": 104,
+          "rasterHeight": 136,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "BOMB",
+      "itemIndex": 0,
+      "name": "bomb-normal",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-000.webp",
+          "sha256": "145a784b0eefef97378fc75fc4ce364ef9db763fa502b87e4f7e011e000d8eff",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-001.webp",
+          "sha256": "a2bd8a6cd14f6c343aceb89de48b9675682bd3415fabe3117ffe2b0dbccc5f74",
+          "width": 18,
+          "height": 23,
+          "origin": [
+            8,
+            20
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 92,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-002.webp",
+          "sha256": "176b46540f2ec59037ad44784793545d763c8e3dab85ccf6491394bc51594a16",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-003.webp",
+          "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-004.webp",
+          "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-005.webp",
+          "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-006.webp",
+          "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-007.webp",
+          "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-008.webp",
+          "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/bomb-normal/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "BOMB",
+      "itemIndex": 1,
+      "name": "bomb-sleep",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-000.webp",
+          "sha256": "b137f9b1b91d62e4bf628cb5dbad2bfb7c61066f8aa3fe7e0dacc2d0a3092480",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-001.webp",
+          "sha256": "b7d75c0c2fa149e5a1a5a1e8e5362e9a0be83cc92c4e124f688b7d68a599c0cb",
+          "width": 18,
+          "height": 23,
+          "origin": [
+            8,
+            20
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 92,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-002.webp",
+          "sha256": "13053d7b0bf8e137927f433c6525ee9acf24b58458043ca7b05df2cb0762e050",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-003.webp",
+          "sha256": "8dd3eca1a40c68b1871c68ad1721af48a5509d5e4362c32e5a2ee0cbcb843c29",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-004.webp",
+          "sha256": "67768b7dca8c49f1427dff39182f6f7458cc63d98b83c381c7e781e8b6f2b3d3",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-005.webp",
+          "sha256": "af4d2c89f529fc4588b1540f201fed8fcf394be60f5ef9ce665808489d42827b",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-006.webp",
+          "sha256": "fbc31f09b344dac4f08bbaf50d4231addac12a83e49f9100fcae9e75f064fa00",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-007.webp",
+          "sha256": "1809e0bb1d3b66072b7a5e46093518ac964e7e091e435c42a38277d0ee8cf06b",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-008.webp",
+          "sha256": "85f14f7fa91a5bdefd8376a157961846ba89355ee9ff7c16a8c59af400cd2d62",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/bomb-sleep/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "BOMB",
+      "itemIndex": 2,
+      "name": "bomb-paralysis",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-000.webp",
+          "sha256": "227566389afe32b709df0924a7318f68faa00146c5cf5a5ecf9b9ca0c2f04708",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-001.webp",
+          "sha256": "81880c6613e293d2e68259a070278ce2c3a0bfcb28c4d003b8675d0ccdf6b9eb",
+          "width": 18,
+          "height": 23,
+          "origin": [
+            8,
+            20
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 92,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-002.webp",
+          "sha256": "2ad3fd93244e1ac04174dae9755d0334060385166c544eaa0010f68d79bb9adf",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-003.webp",
+          "sha256": "1c15960ee0c6662d2a9fd47d126f59891ca86d06e2f1ba473e62a11888841730",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-004.webp",
+          "sha256": "0f52adcbf404f509e8a467b1bc534229387482a09439cefc3b5538cb8b2cda45",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-005.webp",
+          "sha256": "56b3715dc88c6cf0a0f095762eb924449eea23cb5b81f9cb2daae033192d5598",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-006.webp",
+          "sha256": "a599c9791e95e02d9f92a208f695b7d198a0c1f3ac5ce30b9618c2b101ae3b7a",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-007.webp",
+          "sha256": "7eb572126dc2359ed94afcc1650c59031b6a8664d5ba68fd6a91d4986eabd6f3",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-008.webp",
+          "sha256": "7e7453533b94f9f795d08b6eb19f422180393739fccb18ff13839d397bbedac2",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/bomb-paralysis/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "BOMB",
+      "itemIndex": 3,
+      "name": "bomb-flash",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-000.webp",
+          "sha256": "212a566b1deb8f531c55ef72907d026401ed00390d054c5a2e9f7ebddb1f2aa6",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-001.webp",
+          "sha256": "943dd42fb7e1c89285ff587324b33f42fe91b352c650226f5089a46baaca2ece",
+          "width": 18,
+          "height": 23,
+          "origin": [
+            8,
+            20
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 92,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-002.webp",
+          "sha256": "e2c1d211224139b4a758bc096346f8d5af9d27777c71df922594d6d757a795a1",
+          "width": 18,
+          "height": 24,
+          "origin": [
+            8,
+            21
+          ],
+          "rasterWidth": 72,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-003.webp",
+          "sha256": "2991a2dbd52efb76f4871943c749cf3008b1d8a6df12dd9afc9094f8f644c863",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-004.webp",
+          "sha256": "4593a2235d01202900201def2eec43e44ee31ac679701ceea09c484cb5aa5cc3",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-005.webp",
+          "sha256": "3c240ac3a9396d6346d6c9f60cfee48aaa1c71a5924f0b923e1281c9f74f9568",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-006.webp",
+          "sha256": "048ae42879425e4155dd66ac2e3f8b17085ab15ebe375d3e06a23160e3ec1b5d",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-007.webp",
+          "sha256": "95fc5ee9d1421d9872fa2831a82a490a05575a6ebcbb3c704bdc96f97e6526f0",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-008.webp",
+          "sha256": "6b488f3e144a5eb503bed7fab0def585aa0f4d53d47a348441e58c18a2521b60",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/bomb-flash/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MINE",
+      "itemIndex": 0,
+      "name": "mine-normal",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-000.webp",
+          "sha256": "4d0924448c0826a731d1d71531a1be873ba283fd767ccaa97d39d95a6c6c4003",
+          "width": 22,
+          "height": 18,
+          "origin": [
+            10,
+            11
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-001.webp",
+          "sha256": "1069f322149bf37072d32bf3c94967de443c37536436eaefc02e156425b7ad56",
+          "width": 22,
+          "height": 18,
+          "origin": [
+            10,
+            11
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-002.webp",
+          "sha256": "2530b8799b8790e6fa2085069da6caf30655ab26dafa83e659392381645eee11",
+          "width": 22,
+          "height": 18,
+          "origin": [
+            10,
+            11
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-003.webp",
+          "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-004.webp",
+          "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-005.webp",
+          "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-006.webp",
+          "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-007.webp",
+          "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-008.webp",
+          "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/mine-normal/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "MINE",
+      "itemIndex": 1,
+      "name": "mine-giant",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-000.webp",
+          "sha256": "52ceb0cdf7ba3189229f5c4bc30265b9c9e52ad1ef0fd703677bf7054d705226",
+          "width": 30,
+          "height": 17,
+          "origin": [
+            14,
+            6
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 68,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-001.webp",
+          "sha256": "c86be7c03aaf3164b64d09cfe949fb9e55ba4c2fcc8f83c215f688a7d6e24c20",
+          "width": 30,
+          "height": 17,
+          "origin": [
+            14,
+            6
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 68,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-002.webp",
+          "sha256": "7a9bdb2a69f0abaa1cfa27cd1fca510b522c2e2fc0777e8e40a7ee397560ef2e",
+          "width": 30,
+          "height": 17,
+          "origin": [
+            14,
+            6
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 68,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-003.webp",
+          "sha256": "f09827ef32bafbdd28cf7055d829398ff25296220a482fdb26c360587b401de1",
+          "width": 12,
+          "height": 11,
+          "origin": [
+            5,
+            3
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 44,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-004.webp",
+          "sha256": "2a03b2a6609c7a5ca0cc1810c75f1b06d8129990d3e98992cc2afa938482e8a2",
+          "width": 16,
+          "height": 13,
+          "origin": [
+            7,
+            5
+          ],
+          "rasterWidth": 64,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-005.webp",
+          "sha256": "93b9ce87bfede9d2dccaa63d4e3bc533b968f085af4390b8d0242ea54645a4da",
+          "width": 24,
+          "height": 18,
+          "origin": [
+            11,
+            8
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 72,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-006.webp",
+          "sha256": "6dc7021c27e85f4a938eeb8ab161c9ecdad9b7277c83fc69c2f91e16aa6ba557",
+          "width": 24,
+          "height": 15,
+          "origin": [
+            11,
+            10
+          ],
+          "rasterWidth": 96,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-007.webp",
+          "sha256": "1db55053489cb72ba9aca413a17c99e86c01ca904affd7d1938edc446067bbb0",
+          "width": 12,
+          "height": 6,
+          "origin": [
+            5,
+            8
+          ],
+          "rasterWidth": 48,
+          "rasterHeight": 24,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-008.webp",
+          "sha256": "fa2906c254b502ac08a56174f04b79f50c0f71c2408f73e680d98c1bf2314020",
+          "width": 10,
+          "height": 5,
+          "origin": [
+            4,
+            10
+          ],
+          "rasterWidth": 40,
+          "rasterHeight": 20,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-009.webp",
+          "sha256": "4eba3a7901b97188b7c007f92e7ec8cedd8e7f786388d4a887c00c88193adc57",
+          "width": 38,
+          "height": 38,
+          "origin": [
+            20,
+            18
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 152,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-010.webp",
+          "sha256": "6267c4045ce7f3cfcfb3cf3c2962299d0926afbf72b8eb109ba2a2c9fc910a58",
+          "width": 52,
+          "height": 52,
+          "origin": [
+            27,
+            25
+          ],
+          "rasterWidth": 208,
+          "rasterHeight": 208,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-011.webp",
+          "sha256": "55994c278caa36d5810b51fe4e3b2cf3181ed84ade372f5d69117c32f113e9e2",
+          "width": 60,
+          "height": 60,
+          "origin": [
+            31,
+            29
+          ],
+          "rasterWidth": 240,
+          "rasterHeight": 240,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-012.webp",
+          "sha256": "c5319fed7c24219a74a4c10a2bf72fbc94b1e8ad6c4cc2dd75b2e1c5085f9e8c",
+          "width": 50,
+          "height": 46,
+          "origin": [
+            26,
+            22
+          ],
+          "rasterWidth": 200,
+          "rasterHeight": 184,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-013.webp",
+          "sha256": "2e4fd50f5401e3b216d3fad97e21511f9ef267584260ace35662f244e9866c10",
+          "width": 30,
+          "height": 24,
+          "origin": [
+            16,
+            11
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 96,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-014.webp",
+          "sha256": "3caf5cca233a079ba3d390f00272fd9b244775c7594a51cb26c98b3cb0657659",
+          "width": 22,
+          "height": 12,
+          "origin": [
+            12,
+            5
+          ],
+          "rasterWidth": 88,
+          "rasterHeight": 48,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-015.webp",
+          "sha256": "32b900d73a281e3e96e12760ef412262f6ecf1f91fa9dc357c51ba3294d631d4",
+          "width": 15,
+          "height": 15,
+          "origin": [
+            3,
+            13
+          ],
+          "rasterWidth": 60,
+          "rasterHeight": 60,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-016.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-017.webp",
+          "sha256": "a2bca0ea99219d91229022a5c5aca3f58a92dc7a0fa19e3263a28897196e273a",
+          "width": 21,
+          "height": 21,
+          "origin": [
+            6,
+            16
+          ],
+          "rasterWidth": 84,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-018.webp",
+          "sha256": "cde30657eb3cc97b90833e5d199a2ca62951617e8aafef069efedc355d00b41a",
+          "width": 13,
+          "height": 13,
+          "origin": [
+            2,
+            12
+          ],
+          "rasterWidth": 52,
+          "rasterHeight": 52,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-019.webp",
+          "sha256": "bf137b0e414a151e22681a2dbfe136d358f6b7c5c48faaf9502c1d8939d0e0da",
+          "width": 9,
+          "height": 3,
+          "origin": [
+            0,
+            7
+          ],
+          "rasterWidth": 36,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/mine-giant/cell-020.webp",
+          "sha256": "2ce68336cdbf6adcad14da49026af52a3423434ee2c2f7746f230798c096f7bb",
+          "width": 3,
+          "height": 3,
+          "origin": [
+            -3,
+            7
+          ],
+          "rasterWidth": 12,
+          "rasterHeight": 12,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "CAPTURE_TRAP",
+      "itemIndex": 0,
+      "name": "trap",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-000.webp",
+          "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44",
+          "width": 30,
+          "height": 30,
+          "origin": [
+            14,
+            22
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-001.webp",
+          "sha256": "3460143382a095c2d41c856b558d1dc54d67cec6166985c759b05ff6c5cfdd44",
+          "width": 30,
+          "height": 30,
+          "origin": [
+            14,
+            22
+          ],
+          "rasterWidth": 120,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-002.webp",
+          "sha256": "3f1bfbc8dd54941b3a4f12768c3ed2f04b20f819bddb43c08327325b319497d6",
+          "width": 34,
+          "height": 21,
+          "origin": [
+            16,
+            13
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 84,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-003.webp",
+          "sha256": "d63eff4ec4cd3ed5c74490d3f0986c9f745745340eaa66c6202cdc6846345c2a",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-004.webp",
+          "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-005.webp",
+          "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-006.webp",
+          "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-007.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-008.webp",
+          "sha256": "71ea5cdf041af01ca2372f63bb467f5dece69372b55b1d3fbb9c7b0169a49a1b",
+          "width": 36,
+          "height": 31,
+          "origin": [
+            17,
+            25
+          ],
+          "rasterWidth": 144,
+          "rasterHeight": 124,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-009.webp",
+          "sha256": "8765cafbc36a5b01bc4e715b669afd06ffb637585a399c57f2243fb48761ce74",
+          "width": 38,
+          "height": 30,
+          "origin": [
+            18,
+            24
+          ],
+          "rasterWidth": 152,
+          "rasterHeight": 120,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-010.webp",
+          "sha256": "f78919bf6bd1e85830f233b9c24d64b53440a97f7c070d84174c327129d3c59c",
+          "width": 40,
+          "height": 31,
+          "origin": [
+            19,
+            25
+          ],
+          "rasterWidth": 160,
+          "rasterHeight": 124,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-011.webp",
+          "sha256": "47637613ae1229f2939e340d1f16b24b9d070d8d96578c87f0dacad10607239a",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/trap/cell-012.webp",
+          "sha256": "47056778e0ade94462888e67be1e7413f70c29fd8cb08dedd68af5cd7a14c4c2",
+          "width": 34,
+          "height": 37,
+          "origin": [
+            16,
+            29
+          ],
+          "rasterWidth": 136,
+          "rasterHeight": 148,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    },
+    {
+      "kind": "CAPTURE_TRAP",
+      "itemIndex": 1,
+      "name": "prison",
+      "cells": [
+        {
+          "cell": 0,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-000.webp",
+          "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 1,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-001.webp",
+          "sha256": "112bf2bcc1d4e4dc51dad2b686b4729278c8172ee2906c14b4fd32b53332ac91",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 2,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-002.webp",
+          "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 3,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-003.webp",
+          "sha256": "3268a4034411a39e5f4a8674b3ff6ffcea40652dda2af2f8eb09bd3abd3c823e",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 4,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-004.webp",
+          "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 5,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-005.webp",
+          "sha256": "2c90a29e186b48e19a5026bfc182b9301995e63b64489f900f4d8706bf85bbab",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 6,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-006.webp",
+          "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 7,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-007.webp",
+          "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 8,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-008.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 9,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-009.webp",
+          "sha256": "b92946523463831590534757935cd964966e629ff43ee68636ce7877edce932d",
+          "width": 53,
+          "height": 19,
+          "origin": [
+            25,
+            10
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 76,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 10,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-010.webp",
+          "sha256": "185d1837309a410dac16978af955e23a2bf225e64cfe51c182d09f6ba130e37d",
+          "width": 53,
+          "height": 36,
+          "origin": [
+            25,
+            27
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 144,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 11,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-011.webp",
+          "sha256": "ff352a515eca4d36e0ce520ce856155f0f02d9d8126800a33c40c8896b8098f4",
+          "width": 53,
+          "height": 49,
+          "origin": [
+            25,
+            40
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 196,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 12,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-012.webp",
+          "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+          "width": 53,
+          "height": 64,
+          "origin": [
+            25,
+            55
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 256,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 13,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-013.webp",
+          "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+          "width": 53,
+          "height": 64,
+          "origin": [
+            25,
+            55
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 256,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 14,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-014.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 15,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-015.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 16,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-016.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 17,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-017.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 18,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-018.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 19,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-019.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 20,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-020.webp",
+          "sha256": "951a33d25eae1cb20334b95d8951411cca26b50331bab7ed70e7906ffe502f89",
+          "width": 51,
+          "height": 33,
+          "origin": [
+            24,
+            14
+          ],
+          "rasterWidth": 204,
+          "rasterHeight": 132,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 21,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-021.webp",
+          "sha256": "43b9f3e44e33a3145b18e56263eec3fc28ce77cbaacab2efdc2c6093bfd13335",
+          "width": 53,
+          "height": 64,
+          "origin": [
+            25,
+            55
+          ],
+          "rasterWidth": 212,
+          "rasterHeight": 256,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        },
+        {
+          "cell": 22,
+          "src": "assets/production/items/hunt-placed-r1/prison/cell-022.webp",
+          "sha256": "5dda51a00fd99d05a72ab33cdff4a7d135486224be35390d795b0fabcb1fd5ab",
+          "width": 8,
+          "height": 8,
+          "origin": [
+            0,
+            0
+          ],
+          "rasterWidth": 32,
+          "rasterHeight": 32,
+          "displayScale": 0.5,
+          "art": "ORIGINAL_HUNT_PLACED"
+        }
+      ]
+    }
+  ]
+}

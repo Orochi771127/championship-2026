@@ -1963,7 +1963,7 @@ async function mountBattleSelect() {
     sponsorContracts:{read:()=>app.getSponsorContracts?.()??null,arm:(id,stake)=>app.armSponsorContract?.(id,stake),
       icon:faction=>taxonomyGlyph(`faction.${faction}`,18)},
     gachaBeacons:{
-      read:()=>(app.getGachaTacticalSlots?.('BOUNTY')??[]).map(slot=>({...slot,art:shopGoodsPresentation(slot.shopRecordIndex)?.src??null,
+      read:()=>(app.getGachaTacticalSlots?.('BOUNTY')??[]).map(slot=>({...slot,art:slot.art??shopGoodsPresentation(slot.shopRecordIndex)?.src??null,
         effectText:gachaChipEffectLines(slot).map(line=>uiText(line.text,line.params)).join('・')})),
       arm:id=>app.gachaUseItem(id),
       disarm:id=>app.gachaDisarmItem(id)

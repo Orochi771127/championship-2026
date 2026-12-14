@@ -7,7 +7,7 @@ const OUTPUT=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT_ROOT||'output/playw
 fs.mkdirSync(OUTPUT,{recursive:true});
 (async()=>{
  const {HUNT_EQUIPMENT_ITEMS}=await import('../src/championship/hunt/loadout/huntEquipmentCatalog.js');
- const {huntToolIconPresentation}=await import('../src/championship/presentation/shopGoodsUiArt.js');
+ const {huntToolIcon}=await import('../src/championship/presentation/shopGoodsUiArt.js');
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHAMPIONSHIP_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  const results={variants:[],states:[],fallbacks:[]};
  try{
@@ -18,7 +18,7 @@ fs.mkdirSync(OUTPUT,{recursive:true});
    await page.evaluate(id=>window.huntReview.setItem(id),item.itemId);
    const image=page.locator(`[data-tool='${item.equipmentClass}'] .cm-hunt-tools__icon`);
    await image.evaluate(img=>img.decode());
-   const art=huntToolIconPresentation({id:item.equipmentClass,itemId:item.itemId,shopRecordIndex:item.shopRecordIndex},BASE);
+   const art=huntToolIcon({id:item.equipmentClass,itemId:item.itemId,shopRecordIndex:item.shopRecordIndex},BASE);
    assert.equal(await image.getAttribute('src'),art.src,item.itemId);
    results.variants.push({itemId:item.itemId,shopRecordIndex:item.shopRecordIndex,src:art.src});
   }
@@ -34,7 +34,7 @@ fs.mkdirSync(OUTPUT,{recursive:true});
      naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,sampling:style.imageRendering,fit:style.objectFit};
    }));
    for(const m of metrics){assert.equal(m.width,34);assert.equal(m.height,34);assert.equal(m.sampling,'auto');assert.equal(m.fit,'contain');}
-   assert.deepEqual(metrics.map(m=>m.naturalWidth),[64,160,128,160]);
+   assert.deepEqual(metrics.map(m=>m.naturalWidth),[64,160,160,160]);
    if(theme==='modern')assert.equal(await page.locator('.cm-hunt-tools .cm-vs2-action[data-tool]').evaluateAll(buttons=>buttons.every(button=>
     button.querySelector('.cm-hunt-tools__icon').getBoundingClientRect().bottom<=button.querySelector('.cm-hunt-tools__label').getBoundingClientRect().top+1)),true,'wrapped counter overlaps its item image');
    await page.locator('.cm-hunt-tools [data-tool="ROPE"]').click();
@@ -51,7 +51,7 @@ fs.mkdirSync(OUTPUT,{recursive:true});
   }
   for(const theme of ['modern','classic']){
    const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});const page=await context.newPage();
-   await page.route('**/items/hunt49/ui--itemiconL_main--000.png',route=>route.fulfill({status:404,body:'missing'}));
+   await page.route('**/items/hunt-tools-r1/tool-04_160.webp',route=>route.fulfill({status:404,body:'missing'}));
    await page.goto(`${BASE}/tests/fixtures/championship-hunt-tool-art-review.html?normal=1&theme=${theme}`);
    await page.waitForFunction(()=>document.querySelector('.cm-hunt-tools [data-tool="ROPE"]')?.dataset.hasToolArt==='false');
    assert.equal(await page.locator('.cm-hunt-tools [data-tool="ROPE"] .cm-hunt-tools__icon').isVisible(),false);

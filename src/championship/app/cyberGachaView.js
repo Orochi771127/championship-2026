@@ -15,7 +15,7 @@ import { uiText } from "../text/uiText.js";
 import { arenaText } from "../text/dataArenaText.js";
 import { tamerEmblem } from "../presentation/tamerEmblemArt.js";
 import { prefersReducedMotion } from "../presentation/presentationPreferences.js";
-import { shopGoodsPresentation } from "../presentation/shopGoodsUiArt.js";
+import { shopItemIcon } from "../presentation/shopGoodsUiArt.js";
 import { GACHA_TICKET_ART, gachaCurrencyImage, gachaIcon, gachaKindIconName, gachaTicketImage } from "./cyberGachaIcons.js";
 import { GACHA_CAPSULE_RADIUS, crankTurn, settleCapsules, simulateTumble } from "./cyberGachaPhysics.js";
 import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines, gachaChipTiming, gachaMetalEffectLines } from "../gacha/cyberGacha.js";
@@ -227,11 +227,11 @@ function ensureStylesheet(doc) {
   doc.head.append(stylesheet);
 }
 
-/** Art of one chip, metal or goods row (chips keep their original plugin shop art). */
+/** Art of one chip, metal or goods row (a row without its own `art` falls back to its shop row). */
 export function gachaItemArt(item) {
   if (item?.art) return { src: item.art, contain: true };
   if (Number.isSafeInteger(item?.shopRecordIndex)) {
-    const goods = shopGoodsPresentation(item.shopRecordIndex);
+    const goods = shopItemIcon(item.shopRecordIndex);
     if (goods?.src) return { src: goods.src, contain: true };
   }
   return null;

@@ -1,5 +1,5 @@
 import { uiText } from "../text/uiText.js";
-import { shopGoodsPresentation, huntToolIconPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentation/ceremony/ceremonyRunner.js';
 import { mountLoadingWalker } from './ui/loadingWalker.js';
@@ -24,7 +24,7 @@ function element(tag, className, text) {
 }
 
 function appendEquipmentIcon(button, itemId) {
-  const art = shopGoodsPresentation(getHuntCatalogItem(itemId)?.shopRecordIndex);
+  const art = shopItemIcon(getHuntCatalogItem(itemId)?.shopRecordIndex);
   if (!art?.src) return;
   const image = element('img', 'cm-vs2-loadout__icon');
   image.src = art.src; image.alt = ''; image.loading = 'lazy';
@@ -49,7 +49,7 @@ function renderHuntTool(button, tool, { label = uiText(tool.label), count = '', 
   labelPart(copy, 'name', label);
   labelPart(copy, 'count', count);
   labelPart(copy, 'cool', cooling);
-  const art = huntToolIconPresentation(tool);
+  const art = huntToolIcon(tool);
   let image = button.querySelector('.cm-hunt-tools__icon');
   if (!art?.src) {
     image?.remove();
@@ -587,7 +587,7 @@ export function createHuntLoadoutView({ root, source }) {
         button.type = "button";
         button.dataset.gachaChip = slot.id;
         button.dataset.rarity = slot.rarity;
-        const art = shopGoodsPresentation(slot.shopRecordIndex);
+        const art = slot.art ? { src: slot.art } : shopGoodsPresentation(slot.shopRecordIndex);
         if (art?.src) {
           const image = element("img", "cm-vs2-loadout__icon");
           image.src = art.src; image.alt = ""; image.loading = "lazy";
@@ -776,7 +776,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     gachaKey = key;
     gachaIcons.replaceChildren();
     for (const chip of gacha?.boosts ?? []) {
-      const art = shopGoodsPresentation(chip.shopRecordIndex);
+      const art = chip.art ? { src: chip.art } : shopGoodsPresentation(chip.shopRecordIndex);
       if (!art?.src) continue;
       const image = element("img", "cm-vs2-hud__gacha-icon");
       image.src = art.src; image.alt = uiText(chip.name); image.title = uiText(chip.name);

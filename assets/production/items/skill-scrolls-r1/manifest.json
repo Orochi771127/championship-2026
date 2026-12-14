@@ -9,30 +9,46 @@
     {
       "path": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp",
       "use": "scroll:blank:SR (拓印卷)",
-      "size": [160, 160],
-      "sha256": "3b6d03d7e4448d60ac0861fdfedc1a04c451d7a8382386aaa0a03e8a5e3bef1c",
-      "masterSha256": "0096cdc50e63abd13cf1d5e075c92a8038ba255366d3a547822b3dba589b3739"
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "79392e0b8cbbcf261d01bf5e1399ff3c09273941a85fb68b6ef81ab701c09f8b",
+      "masterSha256": "fb8b267926f3aea4e41717d132e74bd126e9e94c260be4825dcfa4f4d702e561",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     },
     {
       "path": "assets/production/items/skill-scrolls-r1/imprint_scroll_imprinted_160.webp",
       "use": "scroll:SR:<skill> (拓印卷，已拓印)",
-      "size": [160, 160],
-      "sha256": "8941a1e254cabab9a09bc8d22962da22feb72ac247312b94c164ec22a09bd4a8",
-      "masterSha256": "3ff82c0bf7a319618255215e29dedd794a73103330a89ab72dd0a8586a255b43"
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "aee39cd7709632f76f6eab595d3b9f1be2d91b2b0aa12cd57fb958030f937342",
+      "masterSha256": "f66c10a8f505b51bb38a66061288ec24e58ee2fde452b9d4edf4f1e6ae8aa582",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     },
     {
       "path": "assets/production/items/skill-scrolls-r1/holo_imprint_scroll_blank_160.webp",
       "use": "scroll:blank:SSR (全息拓印卷)",
-      "size": [160, 160],
-      "sha256": "5cb62a97657563d44ad03aeb9d6da6b5c32c85a3f2d280f276fa8b60ff8bcdbf",
-      "masterSha256": "f4ed3c88c4c5e53e4497dfa34a0c398d5be6fd593a2168b32e89b0ba9fdd41c0"
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "c9ee9555834c07915fe66e899cfc6d44a71b25c6296df2fe4dfd68517f0ea9b1",
+      "masterSha256": "1696c7ad7e7acc2208e51be775b2517a7f1968c32cb6d0190b5ff7176b512d28",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     },
     {
       "path": "assets/production/items/skill-scrolls-r1/holo_imprint_scroll_imprinted_160.webp",
       "use": "scroll:SSR:<skill> (全息拓印卷，已拓印)",
-      "size": [160, 160],
-      "sha256": "dcf25e57eab187c8b55392198e3f9dc02f024ca0706facef884cc28724c75659",
-      "masterSha256": "9e4208782a9a08ef3ba095f9a9bbc14d6abcc6e6afb61e366bcd4ec6174c2f22"
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "dddbad880958400c4af1ac7952eb5a964a5ab077a8bbb9450d56cca85a408032",
+      "masterSha256": "510a6ae49349551d08f7733b7c1d4efafc03d3ead1b3e40a8256bc0ee016a5aa",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     }
   ],
   "masters": "1254x1254 RGBA PNG masters kept outside the repository (local art workpack skill-imprint-scroll-art-20261117); runtime files are alpha-trimmed, padded to 92% and resized to 160x160 WebP q88.",
