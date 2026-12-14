@@ -623,7 +623,7 @@
     {
       "assetId": "art:items:icon-style:r1",
       "manifestPath": "assets/production/items/icon-style-r1/manifest.json",
-      "manifestSha256": "4e5bb1e050d0fd7d16015bd85cddc8e588ff1b60936b4dd72401c9e6cacac715",
+      "manifestSha256": "1cf3db41177e7a5bda1f3138f9f87000222b07bc81b0e625b5553c91b8b96394",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -631,8 +631,8 @@
       "assistantReviewed": true,
       "runtimeEligible": true,
       "shippingReady": false,
-      "scope": "397 item, currency, chip, plug-in, prize, scroll and world-map pick-up icons and hunt map placed-tool frames redrawn in the supplement style, ITEM_ICON_STYLE_20261214; presentation only, no gameplay or commercial-rights claim",
-      "count": 397
+      "scope": "599 item, currency, chip, plug-in, prize, scroll and world-map pick-up icons and hunt map placed-tool frames redrawn in the supplement style, ITEM_ICON_STYLE_20261214; presentation only, no gameplay or commercial-rights claim",
+      "count": 599
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",
