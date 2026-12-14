@@ -88,7 +88,7 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
    const context=await browser.newContext({viewport:engine==='webkit'?{width:390,height:844}:{width:320,height:712},deviceScaleFactor:engine==='webkit'?3:1,isMobile:true,hasTouch:true,locale:'zh-TW',timezoneId:middayTimeZone()});
    const page=await context.newPage();page.setDefaultTimeout(120000);
    const evidence={mode,engine,target:TARGET,targetEntity:config.entityId,targetPaths:[...targetPaths],errors:[],console:[],network:[],httpFailures:[],requestFailures:[],writes:[]};
-   let release,blocked=0,allow=false,baselinePresenterRequests=0;const injectedRequests=new WeakSet();
+   let release,blocked=0,allow=false,baselinePresenterRequests=0,baselineCareRequests=0;const injectedRequests=new WeakSet();
    const barrier=new Promise(r=>release=r);
    page.on('pageerror',e=>evidence.errors.push(e.message));
    page.on('console',m=>{if(['error','warning'].includes(m.type()))evidence.console.push({type:m.type(),text:m.text(),location:m.location()})});
@@ -130,6 +130,12 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
     const original=await fs.readFile('.tmp/evolution-baseline-presenter.js','utf8');
     const body=exactReplace(original,"from './raisingZoomInput.js'","from './evolution-baseline-zoom.js'");
     baselinePresenterRequests++;await route.fulfill({status:200,contentType:'text/javascript',body});
+   });
+   // The historical presenter also loads the platter and cake vectors of its day; they have left the
+   // repository, so they come from the same historical commit (see the workflow), never from current art.
+   if(baseline)await page.route(/\/assets\/production\/raising-care-r1\/(?:feast|cake)-[0-3]\.svg(?:\?.*)?$/,async route=>{
+    const name=new URL(route.request().url()).pathname.split('/').pop();
+    baselineCareRequests++;await route.fulfill({status:200,contentType:'image/svg+xml',body:await fs.readFile(`.tmp/evolution-baseline-care/${name}`)});
    });
    if(baseline)await page.route('**/src/championship/presentation/intRh2/evolution-baseline-zoom.js',async route=>{
     const body=await fs.readFile('.tmp/evolution-baseline-zoom.js','utf8');
@@ -190,7 +196,7 @@ const writeSummary=(status,failure)=>fs.writeFile(summaryPath,JSON.stringify({st
     assert.ok(loadedPages.some(p=>p.entityId===config.entityId),'Target initial atlas is actually resident');
     // Reviewed-art pages (side 'reviewed') carry no imageUrl and are never target pages.
     assert.ok(!loadedPages.some(p=>p.imageUrl&&targetPaths.has(new URL(p.imageUrl).pathname)),'Target39 page absent from real loaded atlas diagnostics');
-    if(baseline){assert.ok(baselinePresenterRequests>0,'Baseline presenter response actually installed');assert.ok(evidence.baselineZoomSHA256,'Historical zoom dependency actually loaded');}
+    if(baseline){assert.ok(baselinePresenterRequests>0,'Baseline presenter response actually installed');assert.ok(evidence.baselineZoomSHA256,'Historical zoom dependency actually loaded');assert.ok(baselineCareRequests>=8,'Historical platter and cake pictures actually served');}
     assert.deepEqual(evidence.errors,[],'No startup page error');
     evidence.preparation={console:evidence.console,httpFailures:evidence.httpFailures,requestFailures:evidence.requestFailures};
     evidence.console=[];evidence.httpFailures=[];evidence.requestFailures=[];

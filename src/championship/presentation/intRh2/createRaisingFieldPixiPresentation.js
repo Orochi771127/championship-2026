@@ -7,6 +7,8 @@ import { stepFacingTurn } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
+import ranchFood from '../../../data/championship/ranch-food-cells.v1.json' with {type:'json'};
+import {careGroundEllipse,drawCareGroundShadow} from './raisingCareGround.js';
 // INT-RH2 Raising field -- a scene on the single Championship Pixi stage.
 //
 // VS1 created its own Application here. VS2 needs a second playable field, and
@@ -352,21 +354,17 @@ export async function mountRaisingFieldPixiPresentation({
   let evolutionCamera=null;
   // Licensed original cells (common/i000_item) carry their own size and sprite
   // origin, so each one is placed by its own geometry rather than a shared
-  // square. The celebration platter and cake have no original counterpart and
-  // stay authored vectors on the previous 32px square.
+  // square. The celebration platter and cake (items/ranch-food-r1) are drawn
+  // in the same style and carry the same fields, spoiled poses included.
   const FOOD_KINDS=['meat','protein','feast','cake'];
   async function loadCareArt() {
     const art=new Map();
     const local=isOriginalRuntimeLocation();
     if(!local)return art;
-    await Promise.all((local?publicCare.cells:[]).map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
+    await Promise.all([...publicCare.cells,...ranchFood.cells].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
       texture:await careImageTextures.load(new URL('../../../../'+cell.src,import.meta.url).href),
       width:cell.nativeWidth,height:cell.nativeHeight,
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
-    const authored=new URL('../../../../assets/production/raising-care-r1/',import.meta.url);
-    await Promise.all(['feast','cake'].flatMap(kind=>[0,1,2,3].map(async quarter=>art.set(`${kind}-${quarter}`,{
-      texture:await PIXI.Assets.load(new URL(`${kind}-${quarter}.svg`,authored).href),
-      width:32,height:32,anchorX:0.5,anchorY:0.85}))));
     return art;
   }
   const toolPreview = careArt.size?new PIXI.Sprite(careArt.get('broom-0').texture):null;
@@ -1342,7 +1340,7 @@ export async function mountRaisingFieldPixiPresentation({
         evolutionWords.forEach((word,index)=>{const i=EVOLUTION_TEXT_ROWS[index].row;word.x=((i*113+activeFrame.totalFrames*(i%2?1:-1))%(app.screen.width+220)+app.screen.width+220)%(app.screen.width+220)-150;word.y=evolutionWritingY(i,app.screen.height);});
       }
     }
-    for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=!covered;
+    for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
     const trainingLabels=[];
     readPartnerLife(covered);
     drawAwakeningCrests(covered);stepAwakeningCeremonies();
@@ -1481,17 +1479,21 @@ export async function mountRaisingFieldPixiPresentation({
 
   function drawWaste(){
     const waste=source.getWasteFrame?.()??[],live=new Set(waste.map(w=>w.slot));
-    for(const [slot,g] of wasteGraphics)if(!live.has(slot)){g.destroy();wasteGraphics.delete(slot);}
+    for(const [slot,g] of wasteGraphics)if(!live.has(slot)){g.careShadow.destroy();g.destroy();wasteGraphics.delete(slot);}
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
     if(!careArt.size||!(scale>0))return;
-    const art=careArt.get(`waste-${carePose()}`);
+    const key=`waste-${carePose()}`,art=careArt.get(key),ellipse=careGroundEllipse(key);
     for(const item of waste){let g=wasteGraphics.get(item.slot);
       if(!g){g=new PIXI.Sprite();g.eventMode='none';g.label='Waste';
-        actorLayer.addChild(g);wasteGraphics.set(item.slot,g);}
+        // Its contact shadow is a sibling drawn just under it (raisingCareGround.js): the sprite itself stays the 3D scene's root.
+        g.careShadow=new PIXI.Graphics();g.careShadow.eventMode='none';g.careShadow.label='Waste contact shadow';
+        actorLayer.addChild(g.careShadow,g);wasteGraphics.set(item.slot,g);}
       placeCare(g,art);// Owner 2026-10-10: 60% visual candidate; native cleanup hit area stays unchanged.
       g.width=art.width*scale*0.6;g.height=art.height*scale*0.6;
+      if(g.groundKey!==key){g.groundKey=key;g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.careShadow,ellipse);}
       const point=raisingNativeToScreen(item.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);}}
+      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);
+        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;}}
   }
 
   // Evolution uses the same streamed atlas contract as residents. Readiness
@@ -1770,17 +1772,20 @@ export async function mountRaisingFieldPixiPresentation({
       let g=foodGraphics.get(food.slot);
       if(!g){
         g=new PIXI.Container();g.eventMode='none';g.label=['Bone-in meat','Protein capsule','Celebration platter','Birthday cake'][food.kind??(food.protein?1:0)];
-        g.addChild(new PIXI.Graphics().ellipse(0,2,10,3).fill({color:0x405039,alpha:0.22}));
+        g.addChild(new PIXI.Graphics());// contact shadow, drawn for the picture shown (raisingCareGround.js)
         const sprite=new PIXI.Sprite();sprite.anchor.set(0.5,0.85);g.addChild(sprite);
         actorLayer.addChild(g);foodGraphics.set(food.slot,g);
       }
-      const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0,original=kind<2;
-      // Celebration platter and cake have no original spoiled identity, so they
-      // keep the existing desaturation rather than borrowing the food's.
-      const art=careArt.get(spoiled&&original?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
+      const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0;
+      // Every food has its own spoiled picture: two poses that differ only by the flies.
+      const art=careArt.get(spoiled?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
       const sprite=g.children[1];placeCare(sprite,art);
       sprite.width=art.width;sprite.height=art.height;sprite.y=-food.heightQ12/4096;
-      sprite.tint=spoiled&&!original?0x8ca273:0xffffff;
+      // The shadow stays on the floor while the food drops in and keeps still under the two spoiled poses;
+      // a plated food's contact is its plate, which does not shrink as the food is eaten.
+      const groundKey=kind>=2?`${FOOD_KINDS[kind]}-0`:spoiled?`${FOOD_KINDS[kind]}-rot-0`:`${FOOD_KINDS[kind]}-${food.quarter}`;
+      if(g.groundKey!==groundKey){g.groundKey=groundKey;const ellipse=careGroundEllipse(groundKey);
+        g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.children[0],ellipse);}
       const point=raisingNativeToScreen(food.positionQ12,fieldArt?.field,view,cameraX);
       if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);}
     }

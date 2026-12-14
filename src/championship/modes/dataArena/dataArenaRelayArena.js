@@ -108,9 +108,10 @@ export function relayFieldLayout(fieldId, cells, ice, playerSpawn, rivalSpawn, {
  * cooldowns and dashes keep their single owner.
  */
 // `superCore: false` (the 3v3 trial, which follows the reference: no field objective) keeps the super core dormant.
-export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, superCore: superCoreOn = true }) {
+export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, superCore: superCoreOn = true, rules = null }) {
   const theme = RELAY_FIELD_THEMES[map.battleFieldId] ?? null;
-  const R = RELAY_ARENA_RULES;
+  // A Journey stage may pace its field events its own way (STAGE_MECHANICS_20261215).
+  const R = rules ? Object.freeze({ ...RELAY_ARENA_RULES, ...rules }) : RELAY_ARENA_RULES;
   const zones = (map.arenaZones ?? []).map(([c, r], id) => ({ id, x: (c + 0.5) * map.cell, y: (r + 0.5) * map.cell, radius: R.zoneRadius }));
   const coreX = ((SUPER_CORE_TARGET[0] ?? Math.floor(map.cols / 2)) + 0.5) * map.cell;
   const coreY = ((SUPER_CORE_TARGET[1] ?? Math.floor(map.rows / 2)) + 0.5) * map.cell;
