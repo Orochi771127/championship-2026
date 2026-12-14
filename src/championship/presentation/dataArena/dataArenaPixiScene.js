@@ -2538,10 +2538,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               const foe = bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053'));
-              const shot = hopBody?.waterFlight && state.projectiles.findLast(p => p.actionId === event.actionId && p.moveId === event.moveId);
-              const flight = shot && waterFlight(shot, foeBody);
+              const shot = (hopBody?.waterFlight || hopBody?.solarFlight) && state.projectiles.findLast(p => p.actionId === event.actionId && p.moveId === event.moveId);
+              // The solar sweep crosses the body on arrival. A shot passing wide keeps its original aim.
+              const flight = shot && (hopBody?.solarFlight
+                ? foeBody && approachingTorso(shot, foeBody)?.flight
+                : waterFlight(shot, foeBody));
+              const aim = flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe;
               elementFx.release({ x: at.x, y: at.y, angle: event.angle ?? 0, moveId: event.moveId, speciesId: casterSpecies(event), melee: event.moveType === 'LUNGE',
-                foe: flight ? () => { const at = foe(); return at && { ...at, flight }; } : foe,
+                foe: hopBody?.solarFlight ? () => releasedActions.get(event.actionId)?.solarContact ?? aim() : aim,
                 zones: event.moveId === 'pb-060' ? state.zones.filter(z => z.actionId === event.actionId) : undefined,
                 zone: (hopBody?.zoneFlight || ['pb-050','pb-071','pb-216'].includes(event.moveId))
                   ? state.zones.find(z => z.actionId === event.actionId && z.moveId === event.moveId) : null,
@@ -2657,6 +2661,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const sparkTarget = followsAirborneHit ? state.rivals?.find(r => r.id === event.contact?.targetId) ?? rival : rival;
               const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
               const struck = struckAt(sparkTarget, event.x, event.y);
+              if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(sparkTarget, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(state.player, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, rival?.id, hitAng, event.contact);
@@ -2664,6 +2669,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
               const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : (hitBy.angle ?? 0);
               const struck = struckAt(state.player, event.x, event.y);
+              if (hitBy.moveId === 'pb-266') hitBy.solarContact = struck;
               elementFx.hit({ x: struck.x, y: struck.y, groundY: struck.groundY, ...hitBy, angle: hitAng, heavy: event.amount >= 22, follow: bodyCenter(state.player, hitBy.moveId === 'pb-037' || hitBy.moveId === 'pb-305' || pbMoveBody(hitBy.moveId)?.contactAtWaist, event.contact?.gold), caster: bodyCenter(foe, pbMoveBody(hitBy.moveId)?.contactAtWaist),
                 gold: event.contact?.gold, hitIndex: visualHitIndex(event.contact, hitBy), final: event.contact?.final ?? null });
               if (actorHit) stageTargetReaction(actorHit.moveId, state.player.id, hitAng, event.contact);

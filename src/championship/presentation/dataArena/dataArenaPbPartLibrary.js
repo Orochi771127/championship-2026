@@ -268,6 +268,7 @@ const movePacks = {
   "pb-263": "venom-mire",
   "pb-264": "venom-mire",
   "pb-265": "estuary",
+  "pb-266": "grove",
   "pb-267": "normal-ink",
   "pb-268": "arc-contact",
   "pb-269": "terrain",
