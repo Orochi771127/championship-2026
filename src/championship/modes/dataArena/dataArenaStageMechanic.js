@@ -56,6 +56,8 @@ export function createStageMechanic(spec, host) {
     .filter((spot) => host.walkable(spot.x, spot.y));
   function lay(spot, phase) {
     const patch = host.spawnPatch({ kind: row.patch, x: spot.x, y: spot.y, radius: row.radius, ttl: STAGE_MECHANIC_HOLD_SECONDS, team: "field" });
+    // A spot growing back under a move's leftover patch of the same kind merges into it: the ground is the field's again.
+    if (patch) patch.team = "field";
     spot.patchId = patch?.id ?? null;
     spot.regrowAt = null;
     if (patch) announce(phase, { x: spot.x, y: spot.y, radius: row.radius, patch: row.patch });

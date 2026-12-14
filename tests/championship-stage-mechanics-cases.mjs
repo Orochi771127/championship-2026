@@ -12,7 +12,7 @@ import { RELAY_ARENA_RULES } from '../src/championship/modes/dataArena/dataArena
 import { SURFACE_KINDS } from '../src/championship/modes/dataArena/dataArenaCombos.js';
 import { TACTICAL_CAPS, WEATHER_RULES } from '../src/championship/modes/dataArena/dataArenaTacticalArts.js';
 import { JOURNEY_COPY } from '../src/championship/text/journeyText.js';
-import { drawStagePatches, drawStageThorns, isStagePatch, STAGE_PATCH_ART } from '../src/championship/presentation/dataArena/dataArenaStagePatchArt.js';
+import { drawStagePatches, drawStageThorns, isStagePatch, stageGroundKey, STAGE_PATCH_ART } from '../src/championship/presentation/dataArena/dataArenaStagePatchArt.js';
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const LIVE_ZONES = [1];
@@ -27,7 +27,7 @@ function stageSim(zone, stage, { mechanic = campaignMechanic(zone, stage), portr
     for (let i = 0; i < Math.ceil(seconds * 60); i++) {
       const state = sim.getState();
       if (state.mode === 'ENDED') break;
-      if (state.mode === 'LEVEL_UP') sim.choose(state.offer?.options?.[0]?.id ?? state.offer?.[0]?.id);
+      if (state.mode === 'LEVEL_UP') sim.choose(state.offer?.[0]);
       sim.step({});
       for (const event of sim.drainEvents()) events.push({ ...event, at: sim.getState().time });
     }
@@ -106,6 +106,11 @@ test('the runner: patches grow back, a stage weather returns, thorn rows regrow,
   assert.ok(mudHost.patches().every((patch) => patch.kind === 'MUD_PATCH' && patch.team === 'field' && patch.ttl === STAGE_MECHANIC_HOLD_SECONDS));
   assert.deepEqual(mudHost.emitted.map((event) => event.phase), ['START', 'LAY', 'LAY', 'LAY']);
   mudHost.patches()[1].kind = 'FIRE_PATCH'; // something reacted with it
+  // A spot that grows back into a move's leftover patch of the same kind takes that patch for the field.
+  const merged = host(), spawnPlain = merged.spawnPatch;
+  merged.spawnPatch = (spec) => { const patch = spawnPlain(spec); patch.team = 'player'; return patch; };
+  createStageMechanic(CAMPAIGN_MECHANICS['1-5'], merged).start();
+  assert.ok(merged.patches().every((patch) => patch.team === 'field'));
   mud.step(10);
   assert.equal(mudHost.patches().length, 3, 'a lost patch waits before it grows back');
   mud.step(10 + CAMPAIGN_MECHANICS['1-2'].regrow - 0.1);
@@ -218,8 +223,10 @@ test('the rule reaches the player: stage card, team screen, the opening call and
   assert.match(journey, /mechanic\.append\(glyph\(st\.mechanic\)/);
   for (const id of new Set(rows.map(([, row]) => row.id))) assert.match(journey, new RegExp(`\\n  ${id}: \\[`), `${id} has its own mark on the stage card`);
   assert.match(scene, /case "STAGE_MECHANIC": \{/);
-  assert.match(scene, /mechanic\?\.kind === 'PATCHES'\) drawStagePatches\(stagePatchMarks, state\.puddles/);
-  assert.match(scene, /mechanic\?\.kind === 'ENTRY_HAZARD'\) \{[\s\S]{0,360}drawStageThorns\(stagePatchMarks/);
+  assert.match(scene, /drawStageThorns\(gfx, \{ player: gate\(grid\.map\.playerSpawn\)/);
+  assert.match(scene, /drawStagePatches\(gfx, state\.puddles, clock, layer\)/);
+  // The still part is rebuilt only when it changes; only the moving marks are rebuilt each frame.
+  assert.match(scene, /if \(groundKey !== stageGroundDrawn\) \{ stageGroundDrawn = groundKey; stagePatchMarks\.clear\(\); paint\(stagePatchMarks, 'ground'\); \}\s+stagePatchLife\.clear\(\);\s+paint\(stagePatchLife, 'life'\);/);
   assert.match(source('src/championship/app/dataArena.css'), /\.da-mechanic \{/);
   assert.match(source('src/championship/app/ui/journey.css'), /\.cm-journey__mechanic \{/);
 });
@@ -245,6 +252,18 @@ test('the ground a stage lays is drawn to be seen: full-size, opaque, moving, an
     const widest = Math.max(...a.calls.filter(([name]) => name === 'ellipse').map(([, x, , rx]) => Math.abs(x - 500) + rx));
     assert.ok(widest >= 80 * 0.9 && widest <= 80 * 1.25, `${kind} is drawn the size of the area that acts (${widest})`);
     assert.notDeepEqual(a.calls, b.calls, `${kind} moves`);
+    // Only the moving marks change with time; the still part is the bulk of the drawing and is keyed, not redrawn.
+    const g1 = pen(), g2 = pen(), l1 = pen(), l2 = pen();
+    drawStagePatches(g1, [patch(kind)], 1.0, 'ground'); drawStagePatches(g2, [patch(kind)], 1.6, 'ground');
+    drawStagePatches(l1, [patch(kind)], 1.0, 'life'); drawStagePatches(l2, [patch(kind)], 1.6, 'life');
+    assert.deepEqual(g1.calls, g2.calls, `${kind} ground is still`);
+    assert.notDeepEqual(l1.calls, l2.calls, `${kind} life moves`);
+    assert.ok(l1.calls.length * 2 < g1.calls.length, `${kind}: the per-frame part is the small part (${l1.calls.length} vs ${g1.calls.length})`);
+    assert.equal(g1.calls.length + l1.calls.length, a.calls.length);
+    assert.equal(stageGroundKey([patch(kind)]), stageGroundKey([patch(kind, { ttl: 8000 })]), 'a standing patch does not ask for a redraw');
+    assert.notEqual(stageGroundKey([patch(kind)]), stageGroundKey([patch(kind, { ttl: 9998.9 })]), 'a patch pushing up does');
+    assert.notEqual(stageGroundKey([patch(kind)]), stageGroundKey([patch(kind, { radius: 96 })]));
+    assert.equal(stageGroundKey([patch(kind, { team: 'player' })]), '');
     const still = pen(), again = pen();
     drawStagePatches(still, [patch(kind)], 0); drawStagePatches(again, [patch(kind)], 0);
     assert.deepEqual(still.calls, again.calls, `${kind} keeps its shape from frame to frame`);
@@ -259,4 +278,9 @@ test('the ground a stage lays is drawn to be seen: full-size, opaque, moving, an
   const thornYs = both.calls.filter(([name]) => name === 'poly').map(([, points]) => points[5]);
   assert.ok(thornYs.some((y) => y < 1500 && y > 1350) && thornYs.some((y) => y > 200 && y < 350), 'each hedge stands between its gate and the centre');
   assert.ok(Math.max(...both.calls.filter(([name]) => name === 'poly').map(([, points]) => points[5] - points[1])) >= 36, 'thorns are tall enough to read on a phone');
+  assert.notEqual(stageGroundKey(null, { player: 1, rival: 1 }), stageGroundKey(null, { player: 0, rival: 1 }));
+  assert.equal(stageGroundKey(null, { player: 1, rival: 1 }), stageGroundKey(null, { player: 2, rival: 1 }));
+  const still1 = pen(), still2 = pen();
+  drawStageThorns(still1, gates, { player: 1, rival: 1 }, centre, 0.2, 'ground'); drawStageThorns(still2, gates, { player: 1, rival: 1 }, centre, 1.9, 'ground');
+  assert.deepEqual(still1.calls, still2.calls, 'the hedge is still');
 });

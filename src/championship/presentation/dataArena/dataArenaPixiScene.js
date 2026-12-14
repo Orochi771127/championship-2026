@@ -29,7 +29,7 @@ import { createDataArenaRelayEffects } from './dataArenaRelayEffects.js';
 import { createArenaMoveAtlas } from './dataArenaMoveAtlas.js';
 import { createDataArenaElementFx } from './dataArenaElementFx.js';
 import { createDataArenaPixelFxV2 } from './dataArenaPixelFxV2.js';
-import { drawStagePatches, drawStageThorns } from './dataArenaStagePatchArt.js';
+import { drawStagePatches, drawStageThorns, stageGroundKey } from './dataArenaStagePatchArt.js';
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
@@ -284,9 +284,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   prepareFieldedKits();
   const purePixelFx = Boolean(elementFx?.isPixelFxV2);
   // STAGE_MECHANICS_20261215: the mud or vines a Journey stage lays as its rule, under every other ground mark.
+  // The still part is redrawn only when it changes (stageGroundKey); the few moving marks are redrawn each frame.
   const stagePatchMarks = new PIXI.Graphics();
   stagePatchMarks.label = 'stage rule ground';
   zoneSigils.addChild(stagePatchMarks);
+  const stagePatchLife = new PIXI.Graphics();
+  stagePatchLife.label = 'stage rule ground motion';
+  zoneSigils.addChild(stagePatchLife);
+  let stageGroundDrawn = '';
   const toxicSpikeMarks = new PIXI.Graphics();
   toxicSpikeMarks.label = 'planted toxic spikes';
   zoneSigils.addChild(toxicSpikeMarks);
@@ -4533,12 +4538,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
   function drawMarks() {
-    stagePatchMarks.clear();
-    if (state.relay?.mechanic?.kind === 'PATCHES') drawStagePatches(stagePatchMarks, state.puddles, reducedMotion ? 0 : elapsed);
-    if (state.relay?.mechanic?.kind === 'ENTRY_HAZARD') {
+    const stageKind = state.relay?.mechanic?.kind;
+    if (stageKind === 'PATCHES' || stageKind === 'ENTRY_HAZARD') {
+      const thorns = stageKind === 'ENTRY_HAZARD', clock = reducedMotion ? 0 : elapsed;
       const cell = grid.map.cell, gate = (spawn) => spawn ? { x: (spawn[0] + 0.5) * cell, y: (spawn[1] + 0.5) * cell } : null;
-      drawStageThorns(stagePatchMarks, { player: gate(grid.map.playerSpawn), rival: gate(grid.map.rivalSpawn ?? grid.map.bossSpawn) }, state.hazards,
-        { x: worldWidth / 2, y: worldHeight / 2 }, reducedMotion ? 0 : elapsed);
+      const paint = (gfx, layer) => thorns
+        ? drawStageThorns(gfx, { player: gate(grid.map.playerSpawn), rival: gate(grid.map.rivalSpawn ?? grid.map.bossSpawn) }, state.hazards, { x: worldWidth / 2, y: worldHeight / 2 }, clock, layer)
+        : drawStagePatches(gfx, state.puddles, clock, layer);
+      const groundKey = thorns ? stageGroundKey(null, state.hazards) : stageGroundKey(state.puddles);
+      if (groundKey !== stageGroundDrawn) { stageGroundDrawn = groundKey; stagePatchMarks.clear(); paint(stagePatchMarks, 'ground'); }
+      stagePatchLife.clear();
+      paint(stagePatchLife, 'life');
     }
     toxicSpikeMarks.clear();
     conditionMarks.clear();
