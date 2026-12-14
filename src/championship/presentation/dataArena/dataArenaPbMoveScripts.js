@@ -431,7 +431,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // ---- Grass Batch G3 (pb-242, pb-261, pb-266, pb-270, pb-274, pb-288, pb-307, pb-321) ----
   'pb-242': { key: 'seedBomb', pose: { windup: 'charge', release: 'cast' }, windup: { lean: 0.18 }, strike: { hold: 0.78, beat: { every: 0.15, amount: 0.10 } }, hideShotShadow: true },
   'pb-261': { key: 'sleepPowder', pose: { windup: 'cast', release: 'cast' }, windup: { lean: -0.06 }, strike: { lean: 0.08, hold: 0.72 }, hideShotShadow: true },
-  'pb-266': { key: 'solarBeam', attachToSprite: true, pose: { windup: 'charge', release: 'special' }, windup: { crouch: 0.10 }, strike: { lean: 0.22, hold: 0.68 }, hideShotShadow: true },
+  'pb-266': { key: 'solarBeam', solarFlight: true, attachToSprite: true, pose: { windup: 'charge', release: 'special', holdKey: 0.70 }, windup: { crouch: 0.10 }, strike: { lean: 0.22, hold: 0.68 }, hideShotShadow: true },
   'pb-270': { key: 'spikyShield', pose: { windup: 'charge', release: 'charge', holdKey: 0.90 }, windup: { crouch: 0.12, lean: -0.08 }, strike: { crouch: 0.10, lean: -0.06, hold: 0.88 } },
   'pb-274': { key: 'spore', pose: { windup: 'cast', release: 'cast' }, windup: { lean: -0.10 }, strike: { lean: -0.12, hold: 0.72 }, hideShotShadow: true },
   'pb-288': { key: 'synthesis', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.14 }, strike: { hop: 64, hold: 0.68 } },
@@ -10809,9 +10809,8 @@ export function createPbMoveScripts(api) {
     },
 
     // ------------------------------------------------------------------ Solar Beam (pb-266, Grass G3)
-    // Ref grass_SolarBeam_3.jpg: overhead translucent white sunbeam charge pillar + white g.under ground ring (0.00-0.34s)
-    // -> golden-white flower flash -> sweeping thick pure-white/yellow-green/jagged-lime solar beam sweeping counter-clockwise
-    // from +32 deg below foe UP through foe to -26 deg above, carving a curved arc of 9 dark star scorch marks on g.under!
+    // Draw the charge at the actor's waist. The bright ray crosses the torso before
+    // sweeping upward. Its eight trailing burns and the real contact stay on the floor.
     solarBeam: {
       projectile() {},
       cast({ follow, windup = 0.34, angle = 0 }) {
@@ -10822,69 +10821,92 @@ export function createPbMoveScripts(api) {
           if (!at) return;
           const footY = (at.footY ?? at.y + 22) + 2;
           const muzzle = { x: (at.waistX ?? at.x) + side * 8, y: (at.waistY ?? at.y) - 6 };
-          (g.under ?? g.top).ellipse(at.x, footY, 40 + 6*t, 17 + 3*t)
-            .stroke({color:0xdde9ab,width:2,alpha:0.82});
-          // Hold the full core through the final third of the existing windup.
-          sunlight(brush(g.top, muzzle, 0, 1.75), Math.min(1, h.age / (chargeTime * 0.65)), h.age);
+          const charge = Math.min(1, h.age / chargeTime);
+          const fade = Math.min(1, (1 - t) * 12);
+          const ground = g.under ?? g.top;
+          ground.ellipse(at.x, footY, 40 + 6*t, 17 + 3*t)
+            .stroke({color:0xdde9ab,width:2,alpha:0.82 * fade});
+          // A pair of seed leaves opens under the gathering sunlight.
+          for (const sign of [-1, 1]) {
+            g.part?.('grove', 'leaf-crown', charge, at.x + sign * (16 + 16 * charge), footY,
+              {layer: 'under', flip: sign, scale: 0.62 + 0.46 * charge, alpha: fade * Math.min(1, charge * 5)});
+          }
+          sunlight(brush(g.top, muzzle, 0, 1.75), Math.min(1, charge / 0.65), h.age);
+          for (let i = 0; i < 3; i++) {
+            const phi = side * (i * TAU / 3 + charge * 3.2);
+            const r = 48 - 32 * charge;
+            g.part?.('grove', 'sap', 0, muzzle.x + Math.cos(phi) * r, muzzle.y + Math.sin(phi) * r,
+              {rotation: phi + Math.PI, scale: 0.55 + charge * 0.35, alpha: Math.min(1, charge * 5) * fade});
+          }
         });
       },
       release({ follow, foe, angle = 0 }) {
-        const sgn = Math.cos(angle) >= 0 ? 1 : -1;
-        const marks = [];
+        const side = Math.cos(angle) >= 0 ? 1 : -1;
+        const burns = [];
         live(2.8, (h, t, dt, g) => {
-          const baseL = g.under ?? g.top;
-          const at = follow?.(), fo = foe?.();
-          if (at && !h.o) {
-            const dist = fo ? Math.max(220, Math.hypot(fo.x - at.x, fo.y - at.y) + 40) : 275;
-            h.o = { x: at.x + sgn * 8, y: at.y - 16, fy: (at.footY ?? (at.y + 22)) + 2, L: dist };
+          const age = h.age;
+          const at = age < 0.68 && follow?.();
+          if (!h.ray) {
+            if (!at) return;
+            const target = foe?.();
+            const x = (at.waistX ?? at.x) + side * 8, y = (at.waistY ?? at.y) - 6;
+            const distance = target ? Math.hypot(target.x - x, target.y - y) : 235;
+            const aim = target?.flight ? Math.atan2(target.y - y, target.x - x) : angle;
+            h.ray = { x, y, aim, distance, arrival: Math.min(0.46, target?.flight ?? 0.15),
+              lift: target?.flight ? (target.footY ?? target.y + 30) - target.y : (at.footY ?? y + 30) - y };
           }
-          if (!h.o) return;
-          const o = h.o, a = h.age;
-          if (a < 0.68) {
-            const sweepU = Math.min(1, a / 0.56);
-            const ang = angle + sgn * (0.52 - 0.98 * sweepU);
-            const thin = a < 0.56 ? 1 : Math.max(0, 1 - (a - 0.56) / 0.12);
-            const c = Math.cos(ang), s2 = Math.sin(ang);
-            const ex = o.x + c * o.L, ey = o.y + s2 * o.L;
-            if (at) {
-              const muzzle = { x: (at.waistX ?? at.x) + sgn * 8, y: (at.waistY ?? at.y) - 6 };
-              const dx = o.x - muzzle.x, dy = o.y - muzzle.y;
-              const length = Math.hypot(dx, dy);
-              if (length > 2) {
-                const socket = brush(g.top, muzzle, Math.atan2(dy, dx));
-                socket.poly([0,-3*thin,length,-8*thin,length,8*thin,0,3*thin],0xc6ed64);
-                socket.poly([0,-2*thin,length,-4*thin,length,4*thin,0,2*thin],0xfff5b8);
-              }
+          const o = h.ray;
+          if (age < 0.68) {
+            // The scene replaces the forecast with this action's immutable impact.
+            // Lock it once, even when the hit displaced the target or ended its life.
+            const contact = !o.locked && foe?.();
+            if (contact?.groundY != null) {
+              o.aim = Math.atan2(contact.y - o.y, contact.x - o.x);
+              o.distance = Math.hypot(contact.x - o.x, contact.y - o.y);
+              o.lift = contact.groundY - contact.y;
+              o.arrival = age;
+              o.locked = true;
             }
-            solarRay(brush(g.top, o, ang), o.L, a, 2.45 * thin);
-            if (Math.floor(a / 0.06) !== h.b && thin > 0.6) {
-              h.b = Math.floor(a / 0.06);
-              marks.push([ex, ey + (o.fy - o.y) * 0.45, marks.length, a]);
+            const front = Math.min(1, age / Math.max(1 / 60, o.arrival));
+            const sweep = Math.min(1, Math.max(0, (age - o.arrival - 0.055) / Math.max(0.08, 0.56 - o.arrival - 0.055)));
+            const turn = side * (0.52 * (1 - front) ** 2 - 0.46 * sweep);
+            const thin = Math.min(1, (0.68 - age) / 0.12);
+            const reach = o.distance * (0.25 + 0.75 * front) + 40 * sweep;
+            const ex = o.x + Math.cos(o.aim + turn) * reach, ey = o.y + Math.sin(o.aim + turn) * reach;
+            // Let the source follow the animation without dragging the distal end with it.
+            const x = at ? (at.waistX ?? at.x) + side * 8 : o.x;
+            const y = at ? (at.waistY ?? at.y) - 6 : o.y;
+            const ang = Math.atan2(ey - y, ex - x);
+            solarRay(brush(g.top, { x, y }, ang), Math.hypot(ex - x, ey - y), age, 2.45 * thin);
+            g.part?.('grove', 'sap', 0, ex, ey, { rotation: ang, scale: 1.35 * thin, alpha: thin });
+            // Sample by swept distance so a slow frame cannot skip a mark.
+            while (burns.length < Math.floor(sweep * 8)) {
+              const u = (burns.length + 1) / 8;
+              const dir = o.aim - side * 0.46 * u;
+              burns.push([o.x + Math.cos(dir) * (o.distance + 40 * u),
+                o.y + Math.sin(dir) * (o.distance + 40 * u) + o.lift, age]);
             }
           }
-          for (const [mx, my, idx, born] of marks) {
-            scorch(brush(baseL, { x: mx, y: my }, 0, 1.25), (a-born)/(2.8-born), idx+1);
-            const smokeAge = a - born;
-            if (smokeAge < 0.22) {
-              px.puff(baseL, mx, my - smokeAge * 26, 9 + smokeAge * 18, 0xc8d2bc, 0.45 * (1 - smokeAge / 0.22));
-            }
-          }
+          const ground = g.under ?? g.top;
+          burns.forEach(([x, y, born], i) => {
+            scorch(brush(ground, {x, y}, 0, 1.25), (age - born) / (2.8 - born), i + 1);
+            const smoke = age - born;
+            if (smoke < 0.22) px.puff(ground, x, y - smoke * 26, 9 + smoke * 18, 0xc8d2bc, 0.45 * (1 - smoke / 0.22));
+          });
         });
       },
-      hit({ x, y, caster, angle = 0 }) {
-        const source = caster?.();
+      hit({ x, y, groundY = y + 30 }) {
         live(0.28, (h, t, dt, g) => {
-          // Keep the ground sweep continuous and connect its hot core to the actual contact.
-          if (source && h.age < 0.075) {
-            const sx = (source.waistX ?? source.x) + 8 * Math.sign(Math.cos(angle));
-            const sy = (source.waistY ?? source.y) - 6;
-            const dx = x - sx, dy = y - 6 - sy;
-            const length = Math.hypot(dx, dy);
-            const ray = brush(g.top, {x: sx, y: sy}, Math.atan2(dy, dx));
-            const width = 2.5 * (1 - h.age / 0.075);
-            ray.poly([0, 0, length * 0.64, -width, length, 0, length * 0.64, width], 0xffefa7);
+          pixelImpact(brush(g.top, { x, y }, 0, 2.4), t, "sun");
+          for (const side of [-1, 1]) {
+            g.part?.('grove', 'sap', 0, x + side * 38 * t, y - 48 * t * (1 - t),
+              {flip: side, rotation: side * (t - 0.55), scale: 1.08 - 0.45 * t, alpha: 1 - t * t});
           }
-          pixelImpact(brush(g.top, { x, y: y - 6 }, 0, 2.4), t, "sun");
+        });
+        live(2.55, (h, t, dt, g) => {
+          scorch(brush(g.under ?? g.top, { x, y: groundY }, 0, 1.85), t, 9);
+          if (h.age < 0.32) g.part?.('grove', 'leaf-crown', h.age / 0.32, x, groundY,
+            {layer: 'under', scale: 1.55, alpha: 1 - (h.age / 0.32) ** 2});
         });
       }
     },

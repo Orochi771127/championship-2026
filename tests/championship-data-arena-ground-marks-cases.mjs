@@ -389,3 +389,64 @@ test('electric shots and impact crowns still draw when the atlas is cold', () =>
     assert.ok(draws.some(([l]) => l === 'top'), key);
   }
 });
+
+test('Solar Beam reaches a moving torso on the actual hit frame in either direction', () => {
+  for (const side of [1, -1]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    const follow = () => ({ x: 500, y: 320, waistX: 502, waistY: 326, footY: 352 });
+    let target = { x: 500 + side * 215, y: 360, footY: 395, flight: 0.16 };
+    const angle = side === 1 ? 0 : Math.PI;
+    scripts.solarBeam.release({ follow, foe: () => target, angle });
+    const tip = () => draws.filter(d => d[1] === 'sap').at(-1);
+    run(0.06, undefined, 1/60);
+    assert.ok(Math.abs(tip()[2] - 500) < 200, 'beam has a visible flight');
+    target = { x: 500 + side * 220, y: 346, groundY: 381 };
+    run(0.001);
+    assert.ok(Math.abs(tip()[2] - target.x) < 0.01);
+    assert.ok(Math.abs(tip()[3] - target.y) < 0.01);
+    target = null;
+    run(0.28);
+    assert.ok(tip()[3] < 346, 'ray continues upward after contact');
+    draws.length = 0;
+    run(0.10);
+    assert.ok(tip(), 'ray is still visible late in the sweep');
+    run(0.18);
+    draws.length = 0;
+    run(0.20);
+    assert.ok(draws.every(d => d[0] === 'under'), 'only the floor burns outlast the held pose');
+    assert.ok(pbMoveBody('pb-266').pose.holdKey >= 0.68);
+  }
+});
+
+test('Solar Beam plants one fixed mark below the real hit and releases every part', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.solarBeam.hit({ x: 411, y: 320, groundY: 385, follow: () => ({ x: 490, y: 285 }) });
+  run(0.13);
+  const leaves = draws.filter(d => d[1] === 'leaf-crown');
+  assert.ok(leaves.length > 0);
+  for (const d of leaves) assert.deepEqual(d, ['under', 'leaf-crown', 411, 385]);
+  const flash = draws.find(d => d[0] === 'top' && d[1] === 'poly')[2];
+  assert.equal(flash[1], 320);
+  assert.equal(flash[4], 411);
+  run(2.6);
+  draws.length = 0;
+  run(0.20);
+  assert.deepEqual(draws, []);
+});
+
+test('Solar Beam keeps the original charge, ray, and hit when the grove pack is unavailable', () => {
+  const draws = [], { scripts, run } = harness(draws);
+  const follow = () => ({ x: 100, y: 300, footY: 325 });
+  scripts.solarBeam.cast({ follow, windup: 0.9 });
+  run(0.99);
+  assert.ok(draws.some(d => d[0] === 'top' && d[1] === 'poly'));
+  draws.length = 0;
+  scripts.solarBeam.release({ follow, angle: 0 });
+  run(0.35);
+  assert.ok(draws.some(d => d[0] === 'top' && d[1] === 'poly' && Math.max(...d[2]) > 330));
+  run(2.6);
+  draws.length = 0;
+  scripts.solarBeam.hit({ x: 360, y: 300, groundY: 340 });
+  run(0.13);
+  for (const layer of ['top', 'under']) assert.ok(draws.some(d => d[0] === layer && d[1] === 'poly'));
+});
