@@ -970,7 +970,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       name.textContent = fodder.displayName;
       const facts = element("span", "cm-partner-fusion__facts", "", false);
       facts.textContent = fodder.refusal ? uiText(fodder.refusal)
-        : [fodder.grade ?? "—", `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].join(" · ");
+        : [fodder.grade, `Lv.${fodder.level}`, fodder.line < 1 ? "×0.6" : "×1.0"].filter(Boolean).join(" · "); // no grade: no lone "—"
       row.append(box, name, facts);
       if (box.checked) for (const warning of fodder.warnings ?? []) {
         const note = element("span", "cm-partner-fusion__warning", "", false);

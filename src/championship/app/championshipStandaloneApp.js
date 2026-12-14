@@ -72,7 +72,7 @@ import {actorInConnectedRanchRegion} from '../raising/ranchExplorationWalk.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOODS,PARTNER_MOOD_TIERS,STROLL_REWARDS,PARTNER_MOOD_MOMENT_MS,partnerMoodScore,partnerMoodForTier,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindChance,rollStrollFind,strollIntervalFrames,strollDayKey,appendStrollEntry,canStrollFind,canGreet,canTapAffection,recordTap,strollLogName,strollPairKey,renameStrollLogPartners,
   pendingStrollEntries,claimStrollEntries,greetingGapFrames} from '../raising/ranchPartnerLife.js';
-import {localizeSpeciesCodes,speciesNameForId} from '../text/zhHant.js';
+import {localizeSpeciesCodes,raisingDisplayName,speciesNameForId} from '../text/zhHant.js';
 import {holdNativeRaisingActorForGreeting} from '../raising/nativeRaisingActor.js';
 import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement.js';
 import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
@@ -6100,7 +6100,9 @@ export function createChampionshipStandaloneApp({
       if(!session||!syncProfileOf(baseId))return null;
       const fodders=listRaisingInstances(instanceSources()).filter(entry=>entry.instanceId!==baseId).map(entry=>{
         const line=fusionLineOf(baseId,fusionSpeciesOf(entry.instanceId)),refusal=fusionHomeFodderRefusal(entry.instanceId)??(line>0?null:'FUSION_LINE_MISMATCH');
-        return Object.freeze({instanceId:entry.instanceId,speciesId:entry.speciesId,displayName:entry.displayName??speciesDisplayName(entry.speciesId),
+        // FUSION_NAMES_20261214: the same name as the partner's card (nickname, else species name in the display
+        // language), never the internal "SPECIES 044" code (Owner phone report 2026-12-14).
+        return Object.freeze({instanceId:entry.instanceId,speciesId:entry.speciesId,displayName:localizeSpeciesCodes(raisingDisplayName(entry)),
           line,refusal,grade:partnerGradeOf(syncLevels,entry.instanceId)?.grade??null,level:syncOf(syncLevels,entry.instanceId).level,
           warnings:refusal?Object.freeze([]):fusionFodderWarnings(entry.instanceId)});
       }).filter(entry=>entry.line>0);
