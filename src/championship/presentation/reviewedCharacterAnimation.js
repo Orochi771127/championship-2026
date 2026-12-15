@@ -206,8 +206,9 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
   // Source-event clips keep the attachment available during windup: the scene
   // consumes CAST_RELEASE before its next actor update. This is a position, not
   // a second damage/FX event. Existing clips retain their single-key behavior.
+  // A declared key of zero has no lead-in. Start its full first frame at CAST_RELEASE.
   const sourceBoundary=clip=>clip?.release?.alignSourceEvent===true&&Number.isSafeInteger(clip.release.frameIndex)
-    &&clip.release.frameIndex>0&&clip.release.frameIndex<clip.frames.length;
+    &&clip.release.frameIndex>=0&&clip.release.frameIndex<clip.frames.length;
   // Calibrated source poses may have different pivots. Their per-event socket
   // is measured from that pivot, including authored event translation. Keep
   // this opt-in: legacy clips continue to use the single clip-relative point.
