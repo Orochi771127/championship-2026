@@ -1366,7 +1366,10 @@ export async function mountRaisingFieldPixiPresentation({
       if (!covered && native?.state === 8 && !entry.stroking) fieldSound('stroke');
       entry.stroking = native?.state === 8;
       drawNativeFeedback(entry,native,covered,'feedback');
-      drawNativeFeedback(entry,native,covered,'statusFeedback');
+      // On failure the condition persists. Its bubble can cover the entire
+      // result glyph, so yield that space until the native reaction ends.
+      const failedTreatment=native?.treatment?.success===false;
+      drawNativeFeedback(entry,native,covered||failedTreatment,'statusFeedback');
       // OVL18 02110FB0: native stars in the recovery cages, same effect bank as the icons.
       drawNativeFeedback(entry,native,covered,'recoveryStars');
       drawTreatment(entry,native?.treatment,covered);

@@ -59556,7 +59556,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "0b485cc10be7f46e482340707910c55e7ba416748546de7ba271b95d623c05e5"
+        "sha256": "a27590157cd22fc0cfc03dfd0df27e5c2e8589c2a48be6c6773344589728f3db"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -59924,7 +59924,7 @@
       },
       {
         "path": "src/championship/presentation/vfx/captureStorageVfx.js",
-        "sha256": "19c1d25f5019b5cf30c649def632af23484f6292fa02f6e534118f85b6be8026"
+        "sha256": "92246417a552884a2da20246ef9cb700ee4d93e2f12d8fd9ff5e51c60e26a0ed"
       },
       {
         "path": "src/championship/presentation/vfx/drawnVfxSprites.js",
@@ -60068,7 +60068,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "bf5bb320b6fa4dbb2bfc4d0d027ede5ea9295e8163de246bedadc21b354a2cb0"
+        "sha256": "416a1ed7b439bfc9f97938913c71fb03d6e2595fa8ee41e530908acb944cdbb7"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
