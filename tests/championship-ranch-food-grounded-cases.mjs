@@ -30,7 +30,7 @@ test('the platter and the cake each have four eaten states and two spoiled poses
   assert.match(food.provenance,/No ROM frame, research-library file/);
   // The scene reads a small published copy with the Owner's cells' fields; the manifest stays an authoring record.
   const publicFields=({role,pose,src,sha256,nativeWidth,nativeHeight,nativeAnchorX,nativeAnchorY})=>({src,sha256,role,pose,nativeWidth,nativeHeight,nativeAnchorX,nativeAnchorY});
-  assert.deepEqual(cells,{schemaVersion:1,cells:food.cells.map(publicFields)});
+  assert.deepEqual(cells,{schemaVersion:1,cells:food.cells.map(publicFields),scenery:food.scenery.map(publicFields)});
   assert.deepEqual(Object.keys(cells.cells[0]),Object.keys(care.cells[0]),'same fields, same order as raising-care.v1.json');
   assert.match(scene,/import ranchFood from '\.\.\/\.\.\/\.\.\/data\/championship\/ranch-food-cells\.v1\.json'/);
   assert.equal(allow.files.some(row=>row.path===FOOD),false,'the manifest with its provenance text is not published');
@@ -38,12 +38,19 @@ test('the platter and the cake each have four eaten states and two spoiled poses
 
 test('every picture is a published lossless file with one floor point',()=>{
   const listed=new Map(allow.files.map(row=>[row.path,row.sha256]));
-  for(const cell of food.cells){
+  for(const cell of [...food.cells,...food.scenery]){
     const bytes=read(cell.src),hash=createHash('sha256').update(bytes).digest('hex');
     assert.equal(hash,cell.sha256,cell.src);assert.equal(listed.get(cell.src),hash,`${cell.src} is published with this hash`);
     assert.deepEqual(losslessWebpSize(bytes),[cell.nativeWidth*food.rasterScale,cell.nativeHeight*food.rasterScale],cell.src);
     // One floor point for all twelve: a dish must not slide when it is eaten or goes bad.
-    assert.deepEqual([cell.nativeWidth,cell.nativeHeight,cell.nativeAnchorX,cell.nativeAnchorY],[32,32,16,27],cell.src);
+    assert.deepEqual([cell.nativeWidth,cell.nativeHeight,cell.nativeAnchorX,cell.nativeAnchorY],cell.role==='waste'?[24,32,12,27]:[32,32,16,27],cell.src);
+  }
+  assert.deepEqual(food.scenery.map(cell=>[cell.role,cell.pose]),[['waste',0],['waste',1]]);
+  const waste=ground.rows.filter(row=>row[0].startsWith('waste-'));
+  assert.deepEqual(waste[0].slice(1),waste[1].slice(1),'no walking when the fly moves');
+  for(const old of care.cells.filter(c=>c.role==='waste')){
+    assert.ok(!food.scenery.some(c=>c.src===old.src));
+    assert.equal(createHash('sha256').update(read(old.src)).digest('hex'),old.sha256,'original UI still intact');
   }
 });
 
@@ -58,7 +65,7 @@ test('the rejected flat vector platter and cake are no longer drawn or published
 });
 
 test('every food and dropping picture has a measured floor contact inside its own picture',()=>{
-  const pictures=[...care.cells.filter(cell=>cell.role!=='broom'),...food.cells],rows=new Map(ground.rows.map(([key,...row])=>[key,row]));
+  const pictures=[...care.cells.filter(cell=>!['broom','waste'].includes(cell.role)),...food.scenery,...food.cells],rows=new Map(ground.rows.map(([key,...row])=>[key,row]));
   assert.deepEqual([...rows.keys()].sort(),pictures.map(cell=>`${cell.role}-${cell.pose}`).sort());
   assert.deepEqual(Object.keys(ground),['schemaVersion','rows']);
   for(const cell of pictures){
