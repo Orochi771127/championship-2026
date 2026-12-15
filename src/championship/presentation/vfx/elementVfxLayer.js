@@ -407,7 +407,7 @@ export function createElementVfxLayer({PIXI, ground, front, art = null, quality 
     if (d.ember) { d.ember.scale.set(d.unit * pop * d.flip, d.unit * pop); d.ember.alpha = fade * emberWeight(d.age); d.ember.visible = d.ember.alpha > 0.01; }
   }
   /** The signature backdrop over the field rectangle (world space). */
-  function storm({kind, palette, paletteKey = 'neutral', rect, center = null, bounds = null, intensity = 1}) {
+  function storm({kind, palette, paletteKey = 'neutral', rect, center = null, intensity = 1, bounds = null}) {
     if (!rect || !stormTexture(kind, paletteKey, palette, 1)) return;
     for (const old of storms.splice(0)) old.sprites.forEach(s => s.destroy());
     const cx = center?.x ?? rect.x + rect.width / 2, cy = center?.y ?? rect.y + rect.height / 2;
