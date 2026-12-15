@@ -58225,7 +58225,7 @@
       },
       {
         "path": "src/championship/app/ui/juicyShowcase.css",
-        "sha256": "e803d679468d29269554f69b196c6f51635b158516d826208b27f41963cdc963"
+        "sha256": "580b5dd49a9f0db6d79cc2d624177508091774cc9655145ff7b06b7900dc2259"
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
@@ -59553,7 +59553,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
-        "sha256": "0e90b365727473d7b093abad51833137ad0cb127e8edea1b3e2f960dd2357e00"
+        "sha256": "8ca752efbbdeba0b86eafb29be698c42bbb045978ef8549d74fd42d052f274e3"
       },
       {
         "path": "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",

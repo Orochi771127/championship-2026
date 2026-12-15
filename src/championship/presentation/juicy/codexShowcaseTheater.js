@@ -170,10 +170,25 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
       // UL03 holds the same pose throughout Main 33. Only its Dex cheer borrows its victory animation.
       loading = loadShowcaseMotionShared(speciesId, { fetchImpl, victoryCheer: speciesId === "species-230" }).then(motion => {
         if (abort.signal.aborted || disposed) return;
-        // The feet stand on the pad's centre (--foot-y in the stylesheet: 40 px + 6 %).
         const box = spriteHost.getBoundingClientRect?.() ?? { width: 0, height: 0 };
-        const room = box.width > 0 && box.height > 0 ? { width: box.width * 0.92, height: box.height * 0.94 - 40 - 10 } : { width: 140, height: 140 };
-        sprite = createSpriteMotion({ doc, motion, scale: showcaseFitScale(motion, room), reducedMotion: reduced() });
+        const ink = speciesId === "species-014", shark = speciesId === "species-235";
+        // B108 and MA67 have low silhouettes. Raise the whole pad clear of the view switch.
+        // UL03's foot origin sits above its toes, which would otherwise tuck under the button.
+        const lift = ink || shark ? Math.min(20, Math.max(0, (box.height - 132) * 0.32))
+          : speciesId === "species-230" ? 10 : 0;
+        if (lift) panel.style.setProperty("--dex-pad-lift", lift + "px");
+        if (ink) panel.dataset.backlight = "ink";
+        const room = box.width > 0 && box.height > 0
+          ? { width: box.width * 0.92, height: box.height * 0.94 - 50 - lift }
+          : { width: 140, height: 140 };
+        let scale = showcaseFitScale(motion, room);
+        if (ink || shark || speciesId === "species-230") {
+          // Fit the widest reach on both facings, including the shark's long attack.
+          const b = motion.bounds;
+          scale = Math.min(ink || shark ? 9 / motion.density : scale, room.width / (2 * Math.max(-b.left, b.right, 1)),
+            Math.max(1, room.height) / Math.max(-b.top, 1));
+        }
+        sprite = createSpriteMotion({ doc, motion, scale, reducedMotion: reduced() });
         spriteHost.append(sprite.element);
         sprite.setFacing(1);
         status.hidden = true;

@@ -573,7 +573,8 @@ test("the motion player shows one packed cell at a time and stands it on its foo
   assert.equal(showcaseReleaseFrame([{ ox: -5, ticks: 6 }, { ox: -20, ticks: 9 }, { ox: -8, ticks: 4 }]).atMs, 100);
   const css = fs.readFileSync("src/championship/app/ui/juicyShowcase.css", "utf8");
   assert.match(css, /\.cm-sprite--footed \{ position: absolute; left: calc\(var\(--foot-x, 50%\) - var\(--cm-sprite-ax, 0px\)\); bottom: calc\(var\(--foot-y, 0px\) - var\(--cm-sprite-below, 0px\)\); \}/);
-  assert.match(css, /\.cm-showcase-motion__sprite \{[^}]*--foot-y: calc\(40px \+ 6%\)/, "the Dex viewer's feet sit on its pad's centre");
+  assert.match(css, /\.cm-showcase-motion__pad \{[^}]*bottom: calc\(40px \+ var\(--dex-pad-lift, 0px\)\)/, "the pad shares the viewer's offset");
+  assert.match(css, /\.cm-showcase-motion__sprite \{[^}]*--foot-y: calc\(40px \+ 6% \+ var\(--dex-pad-lift, 0px\)\)/, "the Dex viewer's feet sit on its pad's centre");
   assert.match(css, /\.cm-showcase__body \{[^}]*--foot-y: 1%/, "the preview caster's feet sit on its pad's centre");
 });
 
