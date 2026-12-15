@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {newArtPortrait, newArtPortraitLike} from '../src/championship/presentation/newArtPortrait.js';
-import {databaseHeroPortrait} from '../src/championship/presentation/databaseHeroPortraits.js';
+import {databaseHeroPortrait, databaseHeroFace} from '../src/championship/presentation/databaseHeroPortraits.js';
+import {RELAY_ROSTER} from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import {dataArenaArtRecord} from '../src/championship/presentation/dataArena/dataArenaRoster.js';
 const source = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
@@ -58,6 +59,21 @@ test('the Dex keeps the illustration; HUD art and the Data Arena select no longe
   // close-up of the illustration, framed on the measured head box; the seats keep the animated body.
   const arena = source('src/championship/app/dataArenaScreen.js');
   assert.match(arena, /function headCloseUp\(id\) \{[\s\S]*?databaseHeroFace\(hero\)/);
-  assert.match(arena, /art\.append\(portrait\(id, "da-seat__img", \{ still: false \}\)\)/);
+  assert.match(arena, /createActionPortrait\(\{ species: art\.speciesId, still, snug,/);
+  assert.match(arena, /art\.append\(portrait\(id, "da-seat__img", \{ still: false, snug: true \}\)\)/);
   assert.match(source('src/championship/app/styles.css'), /img\[src\*="\/production\/database-"\]\[src\] \{ image-rendering: auto; \}/);
+});
+
+test('lazy Relay face crops have dimensions before the image is decoded', () => {
+  const arena = source('src/championship/app/dataArenaScreen.js');
+  assert.match(arena, /"da-head__img"\), \{[^}]*width: hero\.width, height: hero\.height,[^}]*loading: "lazy"/);
+  for (const {speciesIndex} of RELAY_ROSTER) {
+    const hero = databaseHeroPortrait(speciesIndex);
+    if (!hero || !databaseHeroFace(hero)) continue;
+    const [cx, cy, size] = databaseHeroFace(hero);
+    const k = 0.8 / size;
+    const left = 0.5 - cx * k, top = 0.54 - cy * k;
+    assert.ok(left < 1 && left + hero.width * k > 0, 'horizontal crop ' + speciesIndex);
+    assert.ok(top < 1 && top + hero.height * k > 0, 'vertical crop ' + speciesIndex);
+  }
 });

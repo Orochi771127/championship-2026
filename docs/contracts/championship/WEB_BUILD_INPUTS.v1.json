@@ -57845,11 +57845,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "a4b23f66e74d29b61ca8fec3577b5965687dc0f2762c73b1337e01ae798e365e"
+        "sha256": "79504b546a3b788c428813bab4e4e6e9563a6a9f7f8e4c74b2b74aa48e91c2c7"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "51223dfe64563f3a0a4cf7fa66c0b3ad702b7b09feef8067126added14bd9b28"
+        "sha256": "728f535451a451beabb5e70b11772af80a9b5249e838e3b30c7913c0714afaa5"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
