@@ -1,7 +1,7 @@
 {
   "id": "art:ui:move-icons-pb:r1",
   "rightsStatus": "ORIGINAL_GENERATED",
-  "provenance": "Generated 2026-11-30 by Codex (codex.exe 0.167 exec, gpt-6.1-sol, built-in image tool) from the written briefs in briefs/ (one per batch of 16 moves, the move names, elements and descriptions from dataArenaPb324Catalog) for the original game Cyber Partner: Tournament. The only references given to the model were twelve of this project's own shipped move icons (assets/production/ui/move-icons-r1). No ROM frames, reference-library files, third-party characters or other games' art. The two original salvo additions use frames from their shipped, original pixel VFX sheets. Redrawn 2026-12-13/14 (ITEM_ICON_STYLE_20261214, Owner: some icons did not show what the move's name says): pb-001 through pb-324 were drawn again by Codex (codex.exe exec, gpt-6.1-sol, reasoning high, built-in image tool) from the moves' current names, elements and kinds (briefs/r2-*.md). The only references were twelve of this project's own shipped move icons and six icons from the same job's pilot. pb-325 and pb-326 are unchanged.",
+  "provenance": "Generated 2026-11-30 by Codex (codex.exe 0.167 exec, gpt-6.1-sol, built-in image tool) from the written briefs in briefs/ (one per batch of 16 moves, the move names, elements and descriptions from dataArenaPb324Catalog) for the original game Cyber Partner: Tournament. The only references given to the model were twelve of this project's own shipped move icons (assets/production/ui/move-icons-r1). No ROM frames, reference-library files, third-party characters or other games' art. The two original salvo additions use frames from their shipped, original pixel VFX sheets. Redrawn 2026-12-13/14 (ITEM_ICON_STYLE_20261214, Owner: some icons did not show what the move's name says): pb-001 through pb-324 were drawn again by Codex (codex.exe exec, gpt-6.1-sol, reasoning high, built-in image tool) from the moves' current names, elements and kinds (briefs/r2-*.md). The only references were twelve of this project's own shipped move icons and six icons from the same job's pilot. On 2026-12-15 pb-325 and pb-326 were redrawn with the built-in image tool for a shared orbit motif. Ice is from a written brief. Fire references that new ice master. Both are exported at 64 px in lossless WebP.",
   "scope": "3v3 skill icons for pb-001 through pb-326",
   "files": [
     {
@@ -4224,9 +4224,10 @@
         64,
         64
       ],
-      "sha256": "bd7ddba1c1fe15243089e9de746da4666a944a357c898942f766568e92ae409c",
-      "masterSha256": "a92e308ff9b317ab2207b49b97b10ad79f77d8120723d226b7d114600ad2e2e8",
-      "sourceAtlas": "assets/production/data-arena/pb-pixel-parts/ice-salvo.png"
+      "sha256": "a680d60f26bfdca9842356699a76729011244e22ed9eb329d79c3293b5bac93f",
+      "masterSha256": "0fb1668c339069b26cd5d8e59217a0bb0e875162e878fe7e15d23772c7ddc4b8",
+      "brief": "briefs/salvos-20261215.md",
+      "redrawn": "SALVO_ICONS_20261215"
     },
     {
       "path": "assets/production/ui/move-icons-pb-r1/move_pb326_64.webp",
@@ -4236,9 +4237,10 @@
         64,
         64
       ],
-      "sha256": "4f1989b5d4a2aed387b173a5b468e0403d682026dd23c3c04917ecfa33bb8fbd",
-      "masterSha256": "b22ed312cf9830fc61cff24da16018f52087855ddd24a2d5d4b9b0e0e64a1ee6",
-      "sourceAtlas": "assets/production/data-arena/pb-pixel-parts/fire-salvo.png"
+      "sha256": "e6c249b352c58783dda9185378479f2caa656b054edd70d4b331f273e2e688fc",
+      "masterSha256": "466b7d68c61ed8a2cd9691006715583f7b427a5fcf4ae521401abfa414d6f5f9",
+      "brief": "briefs/salvos-20261215.md",
+      "redrawn": "SALVO_ICONS_20261215"
     }
   ]
 }
