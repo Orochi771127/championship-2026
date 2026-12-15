@@ -876,7 +876,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm05_01.webp",
-      "sha256": "b1dca1ddb60a9bd47eb51fc67480c77e5bed7e2966c4638295f41e6f818b2898"
+      "sha256": "0e78e74adaa4157be693809f13ff5ad93108d7f69c65d8d2222dfe794411ff51"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm06_01.webp",
@@ -988,7 +988,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm34_01.webp",
-      "sha256": "0d5924b669224f3807dd262f432ce393194558f5677e7acac047091342fc85b9"
+      "sha256": "7ad0f8f59e1fc9b33e859cb72dc0bd8347c4532168ddb474278029acae402808"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm35_01.webp",
@@ -1032,7 +1032,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm05_01.webp",
-      "sha256": "71e44b3c153d32c18f6514750a228bba1936df63afbf6d43b7c6a48e7eeb1af5"
+      "sha256": "fb66ab3ded5ea23855553c88c806d5dabf81b5943a3bf911cc0452492c9535e4"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm06_01.webp",
@@ -1144,7 +1144,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm34_01.webp",
-      "sha256": "c41d10a172871213ca7929fa39b2e2bef5854a80f0918c1c73940d39d057bb16"
+      "sha256": "845d3855fdc8608805891f43fb7a208c1796a0623eb16ac485a515bce6350eb9"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm35_01.webp",
@@ -136684,7 +136684,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "6acd692d87283329b0e650b34901cf111e8aac5aa4841828fd46fa8e8472425d"
+      "sha256": "42677abadc2c73098a1da90c38acf962ab4150662cfc470f20e37c2d256bef9e"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136856,7 +136856,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui-three.v1.json",
-      "sha256": "45476eaa8ecfd600131fb28d51cacbfa844e0c1489574f7705dc40fef958743e",
+      "sha256": "9e0472ede69ec57ff162772a611da642a76db1e229712b4e2c5b0049dd116d33",
       "jsonFields": [
         "assetId",
         "fieldId",
@@ -136874,7 +136874,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "8de1a22b588328eb18a092676b080ab7fdcf682f32d209d8294ca9680f01f77f",
+      "sha256": "638bfb214acee5513dd0ee9dff8c07566b4f3eb6da6cd90f4d52328b107f4ca1",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -158300,7 +158300,7 @@
     },
     {
       "path": "src/championship/presentation/cageGroundMap.js",
-      "sha256": "b5f90054b2c1c6a132b0fba51d4fce14f8ab98319398224f7e339b72f3f3b63b"
+      "sha256": "bf097ac57b019939c15d71bbeeacaf34d8bd58fd893e51bb791b0c32a3f7914c"
     },
     {
       "path": "src/championship/presentation/cageHd2dEnhancer.js",
@@ -167926,7 +167926,7 @@
     {
       "id": "art:public:map:cage-ui:v1",
       "src": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "8de1a22b588328eb18a092676b080ab7fdcf682f32d209d8294ca9680f01f77f"
+      "sha256": "638bfb214acee5513dd0ee9dff8c07566b4f3eb6da6cd90f4d52328b107f4ca1"
     },
     {
       "id": "art:public:map:hunt-accepted:v1",

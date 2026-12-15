@@ -74,13 +74,13 @@
         "src": "assets/production/cage/ui-three-20261102/frames/field_cm05_01.webp",
         "width": 960,
         "height": 800,
-        "sha256": "b1dca1ddb60a9bd47eb51fc67480c77e5bed7e2966c4638295f41e6f818b2898"
+        "sha256": "0e78e74adaa4157be693809f13ff5ad93108d7f69c65d8d2222dfe794411ff51"
       },
       "thumbnail": {
         "src": "assets/production/cage/ui-three-20261102/thumbnails/field_cm05_01.webp",
         "width": 256,
         "height": 192,
-        "sha256": "71e44b3c153d32c18f6514750a228bba1936df63afbf6d43b7c6a48e7eeb1af5"
+        "sha256": "fb66ab3ded5ea23855553c88c806d5dabf81b5943a3bf911cc0452492c9535e4"
       }
     },
     {
@@ -522,13 +522,13 @@
         "src": "assets/production/cage/ui-three-20261102/frames/field_cm34_01.webp",
         "width": 384,
         "height": 448,
-        "sha256": "0d5924b669224f3807dd262f432ce393194558f5677e7acac047091342fc85b9"
+        "sha256": "7ad0f8f59e1fc9b33e859cb72dc0bd8347c4532168ddb474278029acae402808"
       },
       "thumbnail": {
         "src": "assets/production/cage/ui-three-20261102/thumbnails/field_cm34_01.webp",
         "width": 256,
         "height": 192,
-        "sha256": "c41d10a172871213ca7929fa39b2e2bef5854a80f0918c1c73940d39d057bb16"
+        "sha256": "845d3855fdc8608805891f43fb7a208c1796a0623eb16ac485a515bce6350eb9"
       }
     },
     {
