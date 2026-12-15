@@ -156940,7 +156940,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "3ce73148cdff6368948e94b08a0deaa59f5a97d6f2575b39469e77e74a6d91e2"
+      "sha256": "fe200f9718a5f63c7d7787455139fc4e7038530a163b448890f8db8652cb2726"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158508,7 +158508,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "8d7ada7b8654c65bfab8eda3717955633ca6444503c6452d5172f9ee8a09018e"
+      "sha256": "5213789e64cd6d928fce8cd98f49708d91ba3d266881c45835cfaeadbc30c780"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",

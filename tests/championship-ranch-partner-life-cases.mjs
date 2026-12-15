@@ -274,3 +274,12 @@ test('a free indicator returns to its own anchor without accumulating offsets',(
   assert.deepEqual(placeRanchIndicator(box,[box],area,blocked),blocked);
   assert.deepEqual(placeRanchIndicator(box,[],area,blocked),{...box,dx:0,dy:0});
 });
+
+test('a side card clears only its own column and does not push unrelated indicators down',()=>{
+  const card={x:1018,y:72,width:340,height:284},area={left:2,right:1364,top:62,bottom:702};
+  const local={x:661,y:170,width:48,height:48};
+  assert.deepEqual(placeRanchIndicator(local,[card],area),{...local,dx:0,dy:0});
+  const near=placeRanchIndicator({...local,x:1004},[card],area);
+  assert.ok(near.x+near.width<=card.x);
+  assert.equal(near.y,local.y);
+});

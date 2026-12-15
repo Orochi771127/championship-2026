@@ -1766,11 +1766,18 @@ export async function mountRaisingFieldPixiPresentation({
         indicatorArea.height!==height||now-indicatorArea.at>=250){
       const rect=canvasCssRect(),band=getClearBand();
       const sy=height/(rect?.height||height);
-      const top=Math.max(2,((selected&&band?Math.max(60,band.top):60)-(rect?.top??0))*sy+2);
+      // On wide screens the companion card sits beside the field. Only
+      // exclude its own rectangle, not the entire row across the board.
+      const card=selected&&rect?.width?band?.companion:null;
+      const sx=width/(rect?.width||width);
+      const side=card&&card.width<rect.width*.75
+        ? {x:(card.left-rect.left)*sx,y:(card.top-rect.top)*sy,width:card.width*sx,height:card.height*sy}:null;
+      const header=selected&&band&&!side?Math.max(60,band.top):60;
+      const top=Math.max(2,(header-(rect?.top??0))*sy+2);
       const bottom=band&&rect&&band.bottom>rect.top+72/sy?Math.min(height-2,(band.bottom-rect.top)*sy-2):height-2;
-      indicatorArea={width,height,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
+      indicatorArea={width,height,side,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
     }
-    const occupied=[],queue=[];
+    const occupied=indicatorArea.side?[indicatorArea.side]:[],queue=[];
     for(const [key,e] of actors){
       const visible=e.visibleGeometry;
       if(!e.root.visible||!visible)continue;
@@ -1913,14 +1920,17 @@ export async function mountRaisingFieldPixiPresentation({
       sprite.y=-food.heightQ12/4096;
       const air=Math.min(1,Math.max(0,-sprite.y/16));
       sprite.rotation=!reducedMotion&&kind===1?-.26*air:0;
+      // A 32-unit plate can hide a small eater approaching the rear seats
+      // at ±16. Keep its footprint constant across bites and spoilage.
+      const servingScale=kind===2||kind===3?scale*.75:scale;
       const groundKey=foodContact(kind,food.quarter);
       if(g.groundKey!==groundKey){g.groundKey=groundKey;const ellipse=careGroundEllipse(groundKey);
         g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.children[0],ellipse);}
       const point=raisingNativeToScreen(food.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);
+      if(point){g.position.set(point.x,point.y);g.scale.set(servingScale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);
         if(!reducedMotion){
-          if(spoiled)drawPantryFly(careFx,g,kind,food.quarter,food.slot,careElapsed,scale);
-          else if(g.biteAt!=null)drawBite(careFx,g,kind,food.quarter,careElapsed-g.biteAt,scale);
+          if(spoiled)drawPantryFly(careFx,g,kind,food.quarter,food.slot,careElapsed,servingScale);
+          else if(g.biteAt!=null)drawBite(careFx,g,kind,food.quarter,careElapsed-g.biteAt,servingScale);
         }
       }
     }
