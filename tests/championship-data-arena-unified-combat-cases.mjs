@@ -2111,3 +2111,47 @@ test("a cast cut short takes its drawn windup, telegraph and sparks with it (Own
   assert.equal((scene.match(/\btag ?: ?castTag\b/g) ?? []).length, (scene.match(/elementFx\.cast\(\{/g) ?? []).length, "every windup the scene starts carries its cast");
   assert.match(scene, /sceneDimTag != null && sceneDimTag === castTagOf\(event\)/, "a cut cast ends only its own dim, not another fighter's");
 });
+
+test("RELAY AI can select a ready lunge ultimate within its actual travel distance", async () => {
+  const { relayMove } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
+  for (const id of ["pb-101", "pb-121", "pb-200", "pb-255", "pb-308"]) {
+    const move = calibrateV2Move(id, relayMove(id, true), { ultimate: true });
+    assert.equal(move.type, "LUNGE");
+    const pick = (dist, ultimateReady, relayMode = true) => pickUnifiedMove({
+      body: {}, foe: {}, dist, relayMode, kitMoveIds: [], ultimateId: id, ultimateReady,
+      canCast: () => false, moveFor: (key, ultimate) => key === id && ultimate ? move : null,
+      random: () => 0
+    });
+    assert.equal(pick(move.distance + 1, true), null, id + " out of reach");
+    assert.equal(pick(80, false), null, id + " not ready");
+    assert.equal(pick(80, true, false), null, id + " outside RELAY");
+    assert.deepEqual(pick(move.distance, true), { id, ultimate: true }, id);
+  }
+});
+
+test("the third rival on Journey 1-1 can launch and release PB-308 in normal auto play", async () => {
+  const { campaignRivals, campaignMechanic, CAMPAIGN_ZONES } = await import("../src/championship/contracts/productCampaign.js");
+  const sim = createDataArenaSimulation({
+    seed: 3, mode: "RELAY", relayRules: "pb", moveSystem: "v2", controlMode: "AUTO", aiDifficulty: "normal",
+    partnerId: "ember-lizard", relayReserveId: "relay-species-079", relayThirdId: "relay-species-087",
+    portrait: true, relayPlayerSide: "right", relayFilms: true, relayManualBurst: true,
+    relayArenaId: CAMPAIGN_ZONES[0].field, relayRivals: campaignRivals(1, 1),
+    relayMechanic: campaignMechanic(1, 1), relayBuffPicks: true
+  });
+  let launch;
+  for (let tick = 0; tick < 6000 && sim.getState().mode !== "ENDED"; tick++) {
+    const offer = sim.getState().offer;
+    if (offer) sim.choose(offer[0]);
+    sim.step({});
+    for (const event of sim.drainEvents()) {
+      if (event.team !== "rival" || event.moveId !== "pb-308") continue;
+      if (event.type === "ULT_CAST") launch = event;
+      if (event.type === "CAST_RELEASE") {
+        assert.ok(launch && launch.actionId === event.actionId && launch.casterId === event.casterId);
+        assert.ok(event.t > launch.t);
+        return;
+      }
+    }
+  }
+  assert.fail("No rival PB-308 release in Journey 1-1");
+});
