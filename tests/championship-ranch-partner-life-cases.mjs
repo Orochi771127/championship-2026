@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {placeRanchIndicator} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
   canStrollFind,canGreet,canTapAffection,recordTap,strollLogName} from '../src/championship/raising/ranchPartnerLife.js';
@@ -247,4 +248,38 @@ test('a tap reads the mood and adds one affection per cooldown; harnesses withou
     assert.equal(off.app.getPartnerLifeFrame(),null);
     assert.equal(off.app.grantStrollDiscoveryReward({partnerId:off.partner,reward:'feed'}).reason,'UNAVAILABLE');
   }finally{await off.app.dispose();}
+});
+
+test('ranch reactions leave room for status, other residents and the open companion card',()=>{
+  const area={left:2,right:373,top:229,bottom:750};
+  const occupied=[{x:145,y:288,width:41,height:44},{x:90,y:262,width:45,height:61}];
+  for(const box of [
+    {x:140,y:220,width:68,height:63}, // pop with affection label
+    {x:142,y:228,width:48,height:48}, // concurrent condition
+    {x:99,y:210,width:48,height:48},  // neighbour
+    {x:366,y:400,width:32,height:40}, // sleep near the right edge
+  ]){
+    const before={...box},p=placeRanchIndicator(box,occupied,area);
+    assert.deepEqual(box,before);
+    assert.ok(p.x>=area.left&&p.y>=area.top&&p.x+p.width<=area.right&&p.y+p.height<=area.bottom);
+    for(const b of occupied)assert.ok(p.x>=b.x+b.width||b.x>=p.x+p.width||p.y>=b.y+b.height||b.y>=p.y+p.height);
+    occupied.push(p);
+  }
+});
+
+test('a free indicator returns to its own anchor without accumulating offsets',()=>{
+  const box={x:80,y:85,width:48,height:48},area={left:2,right:373,top:60,bottom:750};
+  const blocked=placeRanchIndicator(box,[box],area);
+  assert.ok(blocked.dx||blocked.dy);
+  assert.deepEqual(placeRanchIndicator(box,[box],area,blocked),blocked);
+  assert.deepEqual(placeRanchIndicator(box,[],area,blocked),{...box,dx:0,dy:0});
+});
+
+test('a side card clears only its own column and does not push unrelated indicators down',()=>{
+  const card={x:1018,y:72,width:340,height:284},area={left:2,right:1364,top:62,bottom:702};
+  const local={x:661,y:170,width:48,height:48};
+  assert.deepEqual(placeRanchIndicator(local,[card],area),{...local,dx:0,dy:0});
+  const near=placeRanchIndicator({...local,x:1004},[card],area);
+  assert.ok(near.x+near.width<=card.x);
+  assert.equal(near.y,local.y);
 });
