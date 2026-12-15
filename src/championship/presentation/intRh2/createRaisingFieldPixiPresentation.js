@@ -1,4 +1,4 @@
-import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount } from './ranchPixelIndicators.js';
+import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount, placeRanchIndicator } from './ranchPixelIndicators.js';
 import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
@@ -1416,6 +1416,7 @@ export async function mountRaisingFieldPixiPresentation({
       drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
+    if(!covered)layoutPartnerIndicators();
     onTrainingFrame(trainingLabels);
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
@@ -1483,6 +1484,7 @@ export async function mountRaisingFieldPixiPresentation({
     if(!entry[key]){entry[key]=new PIXI.Sprite();entry[key].eventMode='none';entry.root.addChild(entry[key]);}
     const sprite=entry[key];
     sprite.visible=true;sprite.texture=cell.texture;
+    sprite.overhead=feedback.sequenceId===6;
     sprite.anchor.set(cell.origin[0]/cell.width,cell.origin[1]/cell.height);
     const p=raisingNativeToScreen(feedback.positionQ12,fieldArt?.field,view,cameraX);
     const body=raisingNativeToScreen(native.positionQ12,fieldArt?.field,view,cameraX);
@@ -1748,6 +1750,71 @@ export async function mountRaisingFieldPixiPresentation({
   function raisingTurn(entry,flip,locked=false){
     return stepFacingTurn(entry.turn??={},flip?-1:1,performance.now(),{instant:locked||reducedMotion||prefersReducedMotion()});
   }
+
+  // Resolve overhead space only after all bodies and feedback have this
+  // tick's geometry. The card opens on selection, before the next HUD poll.
+  let indicatorArea=null;
+  function layoutPartnerIndicators(){
+    let any=false;
+    for(const e of actors.values()){
+      if(e.emote||e.sleepZ?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
+    }
+    if(!any)return;
+    const {width,height}=app.screen;
+    const selected=latestFrame?.selection?.creatureId,now=performance.now();
+    if(!indicatorArea||indicatorArea.selected!==selected||indicatorArea.width!==width||
+        indicatorArea.height!==height||now-indicatorArea.at>=250){
+      const rect=canvasCssRect(),band=getClearBand();
+      const sy=height/(rect?.height||height);
+      const top=Math.max(2,((selected&&band?Math.max(60,band.top):60)-(rect?.top??0))*sy+2);
+      const bottom=band&&rect&&band.bottom>rect.top+72/sy?Math.min(height-2,(band.bottom-rect.top)*sy-2):height-2;
+      indicatorArea={width,height,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
+    }
+    const occupied=[],queue=[];
+    for(const [key,e] of actors){
+      const visible=e.visibleGeometry;
+      if(!e.root.visible||!visible)continue;
+      const a=e.root.toGlobal({x:visible.x,y:visible.y-(e.visualLift??0)-(e.hopLift??0)});
+      const b=e.root.toGlobal({x:visible.x+visible.width,y:visible.y+visible.height-(e.visualLift??0)});
+      if(b.x<0||a.x>width||b.y<0||a.y>height)continue;
+      occupied.push({x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y});
+      // Keep the crest's tap target and contact effects in place.
+      const effect=e.feedbackSprite;
+      for(const mark of [crests.get(key),e.recoveryStarsSprite,effect?.overhead?null:effect]){
+        if(mark?.visible)occupied.push(mark.getBounds());
+      }
+      for(const [priority,node] of [e.emote,e.sleepZ,effect?.overhead?effect:null,e.statusFeedbackSprite].entries()){
+        if(!node?.visible||node.destroyed)continue;
+        const bounds=node.getBounds();
+        // Reserve the pop's full envelope including the +1 badge. Otherwise
+        // neighbours would slide on each step of the spring animation.
+        const scale=node===e.emote?1.1/node.scale.x:1;
+        const origin=node.getGlobalPosition();
+        const originalY=origin.y+(bounds.y-origin.y)*scale;
+        // The common status texture has a transparent border. Keep it
+        // out of the collision box so two adjacent icons can fit.
+        const inset=node===e.statusFeedbackSprite?Math.floor(bounds.width/12):0;
+        const box={x:origin.x+(bounds.x-origin.x)*scale+inset,y:originalY+inset,
+          width:bounds.width*scale-2*inset,height:bounds.height*scale-2*inset};
+        const fromY=box.y;
+        // Native status offsets use the base species. A learned appearance
+        // may be much taller or shorter, so follow its visible head instead.
+        if(node===e.statusFeedbackSprite)box.y=Math.min(a.y-box.height,Math.max(box.y,a.y-box.height-8));
+        queue.push({node,box,origin,priority,fromY});
+      }
+    }
+    queue.sort((a,b)=>a.priority-b.priority);
+    for(const {node,box,origin,fromY} of queue){
+      const placed=placeRanchIndicator(box,occupied,indicatorArea,node.lastPlacement);
+      occupied.push(placed);
+      node.lastPlacement=placed;
+      if(placed.x!==box.x||placed.y!==fromY){
+        const local=node.parent.toLocal({x:origin.x+placed.x-box.x,y:origin.y+placed.y-fromY});
+        node.position.set(local.x,local.y);
+      }
+    }
+  }
+
   function drawPartnerEmote(entry,covered,rideLift){
     const now=performance.now();
     // Squash-and-stretch hop on the native sprite (the 3D billboard follows it).

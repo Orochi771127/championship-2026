@@ -124,3 +124,42 @@ export function drawRanchCount(g, label) {
   g.rect(0, -14, width, 14).fill(0x2a1e3f).rect(1, -13, width - 2, 12).fill(0xffffff);
   [...label].forEach((ch, i) => drawRanchPixels(g, digits[ch] ?? [], 2, 2 + i * 8, -12));
 }
+
+// Screen pixels only. Try the authored position first, then the near edges of
+// obstacles. Keep a crowded bubble close enough to identify its owner.
+export function placeRanchIndicator(box, occupied, area, previous) {
+  const {width:w,height:h}=box;
+  const x0=Math.max(area.left,Math.min(area.right-w,box.x));
+  const y0=Math.max(area.top,Math.min(area.bottom-h,box.y));
+  const maxShift=96,collision=100000;
+  let best,score=Infinity;
+  function consider(x,y) {
+    x=Math.max(area.left,Math.min(area.right-w,x));
+    y=Math.max(area.top,Math.min(area.bottom-h,y));
+    const dx=x-x0,dy=y-y0;
+    if(Math.abs(dx)>maxShift||Math.abs(dy)>maxShift)return;
+    let cost=dx*dx+dy*dy*(dy<0?1.4:1);
+    // Prefer the same side when two neighbouring partners breathe or turn.
+    if(previous&&cost>0)cost+=.18*((dx-previous.dx)**2+(dy-previous.dy)**2);
+    if(cost>=score)return;
+    for(const b of occupied) {
+      const overlapX=Math.min(x+w,b.x+b.width)-Math.max(x,b.x);
+      const overlapY=Math.min(y+h,b.y+b.height)-Math.max(y,b.y);
+      if(overlapX>0&&overlapY>0)cost+=collision+overlapX*overlapY*25;
+    }
+    if(cost<score){score=cost;best={x,y,width:w,height:h,dx,dy};}
+  }
+  consider(x0,y0);
+  if(score>=collision) {
+    // A gap may be bounded by two different neighbours. Combine nearby
+    // horizontal and vertical edges, including the edges of the clear band.
+    const xs=[x0],ys=[y0];
+    for(const b of occupied) {
+      if(b.x>x0+w+maxShift||b.x+b.width<x0-maxShift||b.y>y0+h+maxShift||b.y+b.height<y0-maxShift)continue;
+      xs.push(b.x-w-2,b.x+b.width+2);
+      ys.push(b.y-h-2,b.y+b.height+2);
+    }
+    for(const x of xs)for(const y of ys)consider(x,y);
+  }
+  return best;
+}

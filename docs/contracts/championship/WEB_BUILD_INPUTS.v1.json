@@ -59556,11 +59556,11 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "a27590157cd22fc0cfc03dfd0df27e5c2e8589c2a48be6c6773344589728f3db"
+        "sha256": "8d7ada7b8654c65bfab8eda3717955633ca6444503c6452d5172f9ee8a09018e"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
-        "sha256": "ea0be8f0251e3258a0ecb208a41ab3052dd1856f73cf005e884cf9c8ab0a5b27"
+        "sha256": "1e57c93f6c16516e6325ab3feb5616d98647ec6169ee0353d292ab1a9248c965"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
