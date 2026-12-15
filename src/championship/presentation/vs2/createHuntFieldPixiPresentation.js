@@ -752,9 +752,34 @@ export async function mountHuntFieldPixiPresentation({
     };
   }
 
+  // Measure once per capture. DOM boxes use CSS pixels, the path uses
+  // Pixi screen coordinates, and the field may occupy only part of the page.
+  let captureTarget = null;
+  function measureCaptureTarget() {
+    const { width, height } = app.screen;
+    const canvas = app.canvas;
+    const field = canvas?.closest?.(".cm-vs2-field");
+    const bounds = field && canvas.getBoundingClientRect();
+    const overlays = [];
+    if (bounds?.width && bounds.height) {
+      for (const element of field.querySelectorAll(".cm-hunt-tools, .cm-vs2-field__hint")) {
+        const box = element.getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        overlays.push({
+          left: (box.left - bounds.left) * width / bounds.width,
+          right: (box.right - bounds.left) * width / bounds.width,
+          top: (box.top - bounds.top) * height / bounds.height,
+          bottom: (box.bottom - bounds.top) * height / bounds.height
+        });
+      }
+    }
+    return captureStorageTarget(width, height, overlays);
+  }
+
   function syncCaptureStorageVfx(view) {
     const effect = view.tools?.captureEffects?.[0] ?? null;
     if (!effect) {
+      captureTarget = null;
       if (captureLayer.visible) captureTrail.clear();
       captureLayer.visible = false;
       captureVfxDiagnostics = Object.freeze({ visible: false, stage: "HIDDEN", wildId: null });
@@ -767,7 +792,7 @@ export async function mountHuntFieldPixiPresentation({
       x: (view.viewportOffset?.x ?? 0) + (effect.worldX - (view.viewRect ?? view.camera).left) * scale,
       y: (view.viewportOffset?.y ?? 0) + (effect.worldY - (effect.worldZ ?? 0) - (view.viewRect ?? view.camera).top) * scale
     };
-    const target = captureStorageTarget(app.screen.width, app.screen.height);
+    const target = captureTarget ??= measureCaptureTarget();
     const frame = captureStorageVfxFrame(effect, start, target);
     captureLayer.visible = frame.visible;
     captureNode.visible = frame.visible;
@@ -925,7 +950,7 @@ export async function mountHuntFieldPixiPresentation({
   app.stage.on("pointercancel", onPointerCancel);
   app.ticker.add(advance);
 
-  const unobserveResize = stage.onResize(() => { cancelPointer(); render(); });
+  const unobserveResize = stage.onResize(() => { captureTarget = null; cancelPointer(); render(); });
   const unobserveContextLost = stage.onContextLost(() => {
     cancelPointer();
     onFallback("The 2D field context was lost. Screen controls remain available; reload to restore the field.");
