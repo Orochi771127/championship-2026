@@ -829,7 +829,14 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // The atlas owns the impact phase, including its ground accent.
           if (!hasAtlasContact) dust({x: target.x, groundY: target.groundY, count: rich ? 4 : 2, spread: target.width * 0.3, push: fx.knockDir, life: 520, scale: 0.9});
         }
-        if (hasAtlasContact) continue;
+        if (hasAtlasContact) {
+          const element = ctx.autoMoveAtlas.impact?.(event, hit, target);
+          if (element) {
+            pixelHits?.spawn({element, x: hit.x, y: hit.y, groundY: hit.groundY,
+              size: target.width, unit: ctx.nativeScale, heavy: true, flip: fx.knockDir < 0});
+          }
+          continue;
+        }
         const signature = signatureOf(event.moveId);
         // Clean Single-Layer PixelFX + 00GameDevs: when the move's own baked piece plays, never stack legacy cells, kit bursts, or a second pixelHit explosion on top of it!
         const hasOwnContact = Boolean(choreo?.contact && setPieces && piecesBaked());

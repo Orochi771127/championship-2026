@@ -46,6 +46,11 @@ export function createBattleEffectSprites({PIXI, parent, art, retireRom = false}
     actors.delete(id); released++;
   }
   return {
+    // A native lead-in can be visible one frame before a replacement lands.
+    // During hit-stop retire just those cells, leaving every other pose frozen.
+    retireOwned(ownsActor) {
+      for (const id of actors.keys()) if (ownsActor(id)) remove(id);
+    },
     update(effects, rect, nativeScale, brightnessQ12 = 4096, looks = null) {
       if (disposed) return;
       const live = new Set();
