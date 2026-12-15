@@ -411,6 +411,50 @@
 .cm-gacha__card-bonus-icon { width: 18px; height: 18px; object-fit: contain; }
 .cm-gacha__cards[data-count="1"] .cm-gacha__card-bonus { font-size: calc(14px * var(--text-scale, 1)); }
 .cm-gacha__cards[data-count="1"] .cm-gacha__card-bonus-icon { width: 28px; height: 28px; }
+/* Give the reward, its tier and the extra supply separate space on ten-pulls.
+   Keep both five-column portrait rows and the one-row landscape layout. */
+.cm-gacha__cards[data-count="10"] .cm-gacha__card:not([hidden]) {
+  aspect-ratio: auto;
+  align-self: stretch;
+  padding-top: 5px;
+}
+.cm-gacha__cards[data-count="10"] :is(.cm-gacha__card-rarity, .cm-gacha__card-guarantee):not([hidden]) {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  max-width: calc(100% - 6px);
+  overflow-wrap: anywhere;
+}
+.cm-gacha__cards[data-count="10"] .cm-gacha__card-rarity { order: -1; }
+.cm-gacha__cards[data-count="10"] .cm-gacha__card-guarantee { order: 1; margin-bottom: 4px; }
+.cm-gacha__cards[data-count="10"] .cm-gacha__card-info:not([hidden]) { order: 2; }
+.cm-gacha__cards[data-count="10"] .cm-gacha__card-art:not([hidden]) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0 5px;
+}
+.cm-gacha__cards[data-count="10"] .cm-gacha-icon--card {
+  position: relative;
+  inset: auto;
+  width: calc(100% - 8px);
+  aspect-ratio: 1;
+}
+.cm-gacha__cards[data-count="10"] .cm-gacha__card-bonus:not([hidden]) {
+  position: relative;
+  inset: auto;
+  max-width: calc(100% - 6px);
+}
+.cm-gacha__cards .cm-gacha-icon--card {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.cm-gacha__cards .cm-gacha-icon--card .cm-gacha-icon__img {
+  min-width: 0;
+  min-height: 0;
+}
 .cm-gacha__reveal-note { width: min(100%, 460px); }
 .cm-gacha-icon[data-family="BITS"] .cm-gacha-icon__img, .cm-gacha-icon[data-family="TICKETS"] .cm-gacha-icon__img { padding: 14%; }
 
