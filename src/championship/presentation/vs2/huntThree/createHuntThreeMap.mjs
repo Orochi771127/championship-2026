@@ -263,8 +263,11 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         geometry.setIndex([0,1,2,0,2,3]);
         geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));
         geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-        const material=new THREE.MeshBasicMaterial({transparent:true,depthTest:true,depthWrite:false,
-          side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+        // Tools validly placed under a tree or beside a ledge must stay readable.
+        // Draw after opaque scenery but before the transparent partner pass.
+        // Leave scene depth intact for the partner and its own occluders.
+        const material=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,
+          side:THREE.DoubleSide});
         mesh=new THREE.Mesh(geometry,material);
         mesh.renderOrder=-3;
         floorProps.push(mesh);
