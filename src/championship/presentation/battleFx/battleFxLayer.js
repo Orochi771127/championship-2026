@@ -744,6 +744,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           const stormFree = elapsed - lastStormAt >= BATTLE_FX_COMFORT.stormGapMs;
           if (stormFree) lastStormAt = elapsed;
           if (stormFree) element?.storm({kind: vfx?.storm ?? 'burst', palette, paletteKey: vfx?.paletteKey ?? look.palette, rect: ctx.artRect, bounds: ctx.canvasRect ?? null,
+            intensity: ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId) ? 0.18 : 1,
             center: foe ? {x: (info.x + foe.x) / 2, y: (info.groundY + foe.groundY) / 2 - info.height * 0.4} : {x: info.x, y: info.groundY}});
           if (vfx?.weather) cue({type: 'WEATHER', system: vfx.weather, slot: event.slot, x: info.x, y: info.groundY, element: vfx.element});
           spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.3, tint: palette.core, life: 560, delay: 140});
@@ -791,6 +792,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (hitLog.length > 48) hitLog.shift();
         for (const end of endings) if (Math.abs(end.x - found.x) < 1 && Math.abs(end.y - found.y) < 1) end.used = true;
         const hasAtlasContact = ctx.autoMoveAtlas?.ownsContact(event.contactId) === true;
+        const beamFinisher = ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId);
         const fx = fxFor(event.slot);
         fx.flash = 1; fx.squash = tier === 'heavy' ? 1 : tier === 'medium' ? 0.7 : 0.4;
         fx.knock = tier === 'heavy' ? 1 : 0.6; fx.knockDir = attacker ? Math.sign(target.x - attacker.x) || -target.facing : -target.facing;
@@ -816,7 +818,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // White first, then the move's element on the rim; the knock follows the hit.
           fx.flashTint = palette.main; fx.knock = 1; fx.knockPx = choreo?.knockPx ?? BATTLE_FX_JUICY.knockPx[tier];
           // Contact: a saturated halo under a white-hot core (additive), readable on dark and pale floors.
-          if (!hasAtlasContact) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
+          if (!hasAtlasContact && !beamFinisher) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
           const holdMs = choreo?.hitStopMs ?? BATTLE_FX_JUICY.hitStopByTier[critical || look?.tier === 'ultimate' ? (tier === 'light' ? 'medium' : 'ultimate') : tier] ?? 0;
           if (holdMs > 0 && !reducedMotion) {
             hitStop = {ms: holdMs, slots: new Set([event.slot, event.attackerSlot].filter(s => s !== null && s !== undefined))};
@@ -829,17 +831,19 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // The atlas owns the impact phase, including its ground accent.
           if (!hasAtlasContact) dust({x: target.x, groundY: target.groundY, count: rich ? 4 : 2, spread: target.width * 0.3, push: fx.knockDir, life: 520, scale: 0.9});
         }
-        if (hasAtlasContact) {
+        if (hasAtlasContact || beamFinisher) {
           const element = ctx.autoMoveAtlas.impact?.(event, hit, target);
           if (element) {
             pixelHits?.spawn({element, x: hit.x, y: hit.y, groundY: hit.groundY,
               size: target.width, unit: ctx.nativeScale, heavy: true, flip: fx.knockDir < 0});
           }
-          continue;
+          // The three beam finishers keep the original star frame, impact
+          // camera, hit-stop and combat feedback below.
+          if (hasAtlasContact) continue;
         }
         const signature = signatureOf(event.moveId);
         // Clean Single-Layer PixelFX + 00GameDevs: when the move's own baked piece plays, never stack legacy cells, kit bursts, or a second pixelHit explosion on top of it!
-        const hasOwnContact = Boolean(choreo?.contact && setPieces && piecesBaked());
+        const hasOwnContact = beamFinisher || Boolean(choreo?.contact && setPieces && piecesBaked());
         // Original cells drawn by this layer only when no clean baked contact piece owns the impact.
         if (vfx && !hasOwnContact) {
           const cellAt = {x: hit.x, y: hit.y, scale: ctx.nativeScale, flip: (fx.knockDir || 1) < 0, hue: vfx.cellHue};
@@ -863,8 +867,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         // An ultimate opens its contact with an impact frame: the blow's star in white, held by the hit-stop.
         if ((choreo?.impactFrame || critical) && setPieces) setPieces.play('impact-frame', {x: hit.x, y: hit.y,
           angle: attacker ? Math.atan2(target.groundY - attacker.groundY, target.x - attacker.x) : 0,
-          palette: {core: 0xffffff, main: 0xffffff, edge: 0xffffff, flat: true}, size: target.width, unit: ctx.nativeScale, groundY: hit.groundY, scale: (choreo?.contact?.scale ?? 1) * 0.7});
-        if (choreo?.contact && setPieces) {
+          palette: {core: 0xffffff, main: 0xffffff, edge: 0xffffff, flat: true}, size: target.width, unit: ctx.nativeScale, groundY: hit.groundY,
+          scale: beamFinisher ? 0.45 : (choreo?.contact?.scale ?? 1) * 0.7});
+        if (!beamFinisher && choreo?.contact && setPieces) {
           const contactPiece = resolve00GameDevsPiece({ piece: choreo.contact.piece, paletteKey: signature?.paletteKey ?? look?.palette ?? 'fire', tier: look?.tier ?? tier }) || choreo.contact.piece;
           setPieces.play(contactPiece, {x: hit.x, y: hit.y,
             angle: attacker ? Math.atan2(target.groundY - attacker.groundY, target.x - attacker.x) : 0, palette, size: target.width,

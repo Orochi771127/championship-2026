@@ -37,6 +37,9 @@ function handPart(key) {
 }
 // Each of these has a beam-only sheet and a native ray made of 0x9601/0x9604.
 const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [284, 'FIRE']]);
+// These beam sheets own only travel. Keep the authored impact frame, shake
+// and native lead-in. Replace just the oversized contact piece on a hit.
+const beamFinishers = new Map([[94,'WIND'], [167,'WIND'], [274,'FIRE']]);
 
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
@@ -46,6 +49,8 @@ function prepareParts(prepare, key) {
     const hand = handPart(key);
     if (hand) prepare(hand.pack);
     if (hand?.pack === 'martial' || (!hand && moveVfxSignature(key)?.paletteKey === 'fire')) prepare('forge');
+  } else if (beamFinishers.has(key)) {
+    prepare(beamFinishers.get(key) === 'WIND' ? 'wind' : 'forge');
   } else if (singleBeamHits.has(key)) {
     prepare('forge');
     if (key === 227) prepare('nocturne');
@@ -62,7 +67,10 @@ function charge(parts, view, bodies) {
   const side = Math.sign(body.facing) || 1;
   const x = body.x + side * body.width * (0.46 + 0.12*t*t);
   const y = body.top + body.height * 0.52;
-  if (singleBeamHits.has(key) && parts.ready('forge')) {
+  if (beamFinishers.get(key) === 'WIND' && parts.ready('wind')) {
+    parts.draw('wind','rear-ribbons-start',t,x,body.groundY,
+      {scale:body.height/115,flip:side,alpha:t,layer:'under'});
+  } else if ((singleBeamHits.has(key) || key === 274) && parts.ready('forge')) {
     parts.draw('forge', key === 227 ? 'wisp' : 'cinder-orb', t*0.55, x, y,
       {scale:body.width/70*(0.35 + 0.6*t*t), alpha:t});
   } else if (fistContacts.has(key) && parts.ready('motion-ink')) {
@@ -70,6 +78,34 @@ function charge(parts, view, bodies) {
     parts.draw('motion-ink','hit-spark',1-t*0.84,x,y,
       {scale:body.width/60*(1-0.45*t), tint:palette.main, flip:side, alpha:t});
   }
+}
+
+// PB Hurricane uses independently pivoted wind strips. Only the narrow
+// ribbon passes in front of the fighter. Keep the core and dust behind it.
+function drawFunnel(parts, accent, t) {
+  const {x, groundY, height, width, signature, side, lift} = accent;
+  const phase = t < 0.22 ? 'start' : t < 0.72 ? 'loop' : 'end';
+  const u = phase === 'start' ? t/0.22 : phase === 'loop' ? (t-0.22)/0.50 : (t-0.72)/0.28;
+  const spiral = signature.path === 'spiral';
+  const sway = spiral ? Math.sin(Math.PI*2*t)*width*0.16 : 0;
+  const scale = Math.max(height,width)*signature.scale/66;
+  const alpha = 1-t*t*t;
+  const draw = (clip,layer,opacity) => parts.draw('wind',clip+'-'+phase,u,x+sway,groundY,
+    {scale,scaleY:scale+lift/96,flip:side,alpha:alpha*opacity,layer});
+  parts.draw('wind','ground-dust-'+phase,u,x,groundY,{scale,alpha:alpha*0.85,layer:'under'});
+  draw('rear-ribbons','under',1);
+  draw('vortex-core','under',0.72);
+  return draw('front-ribbons','top',0.95);
+}
+
+function drawSolarBurst(parts, accent, t) {
+  const {x,y,groundY,width,side} = accent;
+  const scale = width/40;
+  parts.draw('forge','coal-scar',t,x,groundY,{scale:scale*1.4,alpha:1-t*t,layer:'under'});
+  if (t < 0.52) parts.draw('forge','sun-crown',t/0.52,x,y,
+    {scale:scale*(0.52+t),alpha:1-t/0.52,layer:'under'});
+  return parts.draw('forge','sacred-plume',t,x,y-width*0.40*t*t-accent.lift*0.45,
+    {scale,flip:side,alpha:1-t*t});
 }
 
 function drawHand(parts, stroke, body, sig, t) {
@@ -124,7 +160,7 @@ function drawJab(parts, stroke, bodies, reducedMotion) {
 // to the live probe, even when it travels past the target after a hit.
 function beamStart(body, end, key) {
   const x = body.x, y = body.top + body.height*0.5;
-  if (!singleBeamHits.has(key)) return {x,y};
+  if (!singleBeamHits.has(key) && !beamFinishers.has(key)) return {x,y};
   const dx = end.x-x, dy = end.y-y;
   const ratio = Math.min(0.42, body.width*0.48 / Math.max(1,Math.hypot(dx,dy)));
   return {x:x+dx*ratio, y:y+dy*ratio};
@@ -190,6 +226,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     const {element, x, y, width, age, duration, tint} = accent;
     const t = reducedMotion ? 0.16 : age/duration;
     const alpha = 1-t*t;
+    if (accent.signature) return element === 'WIND' ? drawFunnel(parts,accent,t) : drawSolarBurst(parts,accent,t);
     if (accent.hand?.pack === 'martial' && parts.ready('forge'))
       return parts.draw('forge','stone-impact',t,x,y-width*0.26*t,{scale:width/55,alpha});
     if (accent.hand?.pack === 'glacier')
@@ -204,12 +241,20 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     return parts.draw('motion-ink','hit-spark',t,x,y,{tint,scale:width/50,alpha});
   }
   function impact(event, hit, target) {
-    const key = event.moveId, element = singleBeamHits.get(key);
+    const key = event.moveId, finisher = beamFinishers.get(key), element = finisher ?? singleBeamHits.get(key);
     if (!element && !fistContacts.has(key)) return;
-    if (element && (!parts.ready('forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
+    if (element && (!parts.ready(element==='WIND' ? 'wind' : 'forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
     if (!element && !parts.ready('motion-ink')) return;
     const accent = {element, x:hit.x, y:element ? target.top+target.height*0.50 : hit.y, width:target.width, age:0,
       duration:reducedMotion ? 140 : element ? 400 : 245, tint:BATTLE_FX_PALETTES[moveVfxSignature(key).paletteKey].main};
+    if (finisher) {
+      accent.signature = moveVfxSignature(key);
+      accent.side = hit.x > target.x ? -1 : 1;
+      accent.height = target.height;
+      accent.groundY = target.groundY;
+      accent.lift = 0;
+      accent.duration = reducedMotion ? 140 : element === 'WIND' ? 600 : 465;
+    }
     const stroke = strokes.get(event.attackerSlot);
     if (stroke?.c.id === event.contactId && stroke?.hand) {
       accent.hand = stroke.hand;
@@ -285,6 +330,13 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     if (!reducedMotion) charge(parts,view,bodies);
     for (const [slot,accent] of impacts) {
       accent.age += partDt;
+      // Leave the ground mark at the hit and raise the column along the
+      // existing launch. There is no second knock-up or simulation clock.
+      if (partDt && accent.signature && !reducedMotion) {
+        const body = bodies?.get(slot);
+        if (body && !body.down) accent.lift = Math.min(accent.width*1.65,
+          Math.max(0,accent.groundY-body.groundY));
+      }
       if (accent.age >= accent.duration) impacts.delete(slot);
       else drawImpact(accent);
     }
@@ -347,11 +399,19 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (!shot.draw) continue;
       if (family === 'beam') {
         const body=bodies?.get(o.slot);
-        const contact = singleBeamHits.has(o.moveId) && events.find(e=>e.type==='MOVE_CONTACT'
+        const holdBeam = singleBeamHits.has(o.moveId) || beamFinishers.has(o.moveId);
+        const contact = holdBeam && events.find(e=>e.type==='MOVE_CONTACT'
           && e.contact.actionId===o.actionId && e.contact.slot===o.slot && e.contact.moveId===o.moveId
           && e.contact.actorId===a.id)?.contact;
         const target = contact && bodies?.get(contact.targetSlot);
-        if (!held || !shot.end || !singleBeamHits.has(o.moveId) || target) shot.end = target
+        // Pin the tip to this hit for a stopped projectile. Sweeping rays
+        // still turn past the defender with their native probe.
+        if (target && body && beamFinishers.has(o.moveId)) shot.contactTip = {
+          x:target.x - Math.sign(target.x-body.x)*target.width*0.35,
+          y:target.top + target.height*0.5
+        };
+        if (shot.contactTip) shot.end = shot.contactTip;
+        else if (!held || !shot.end || !holdBeam || target) shot.end = target
           ? {x:target.x, y:target.top+target.height*0.50} : project(a.point,rect,scale);
         const end = shot.end;
         const start = body && beamStart(body,end,o.moveId);
@@ -365,7 +425,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
             }
           }
         }
-        shot.age += singleBeamHits.has(o.moveId) ? partDt : dt;
+        shot.age += holdBeam ? partDt : dt;
         continue;
       }
       owned.add(a.id);
@@ -444,7 +504,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
-    impact,
+    impact, hasBeamFinisher:key=>beamFinishers.has(key),
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
