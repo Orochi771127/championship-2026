@@ -1887,7 +1887,6 @@ export async function mountRaisingFieldPixiPresentation({
     drag=null;cameraDrag=null;
     pointerPreview=null;cleanFeedback=null;
     backdrop.cursor='grab';
-    careFx.clear();
     if(toolPreview)toolPreview.visible=false;
     if(cancelled&&!cancelled.entry.root.destroyed)cancelled.entry.root.cursor='grab';
     // Clear transient owners before an intent publishes synchronously. This
