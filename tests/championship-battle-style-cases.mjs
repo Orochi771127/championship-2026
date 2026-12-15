@@ -25,10 +25,12 @@ test('styles over every species x personality pair: all five styles cover every 
     let species; try { species = nativeHuntSpeciesByIndex(s); } catch { continue; }
     for (const pair of species.aiPairs ?? []) {
       const style = battleStyleOf({speciesId: s, specialSkills: pair.filter(isSpecialSkillId)});
+      // The two alternate forms now have attacks, just like the bases that supply their tables.
+      if (s === 229 || s === 230) assert.equal(style, 'SKILL');
       if (style) tally[style]++;
     }
   }
-  assert.equal(Object.values(tally).reduce((a,b) => a+b), 639);
+  assert.equal(Object.values(tally).reduce((a,b) => a+b), 639 + 2 * 3);
   assert.equal(tally.SUPPORT, 179);
   assert.ok(Object.values(tally).every(n => n > 0));
 });
