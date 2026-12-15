@@ -1044,9 +1044,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-slot.is-blocked, .da-tbtn.is-blocked { filter: saturate(.55) brightness(.9); }
 .da-tbtn.is-choose, .da-relay-switch.is-choose { box-shadow: 0 0 0 3px rgba(250, 204, 21, .95), 0 0 18px rgba(250, 204, 21, .55); filter: none; }
 
-.da-skill__preview { margin-left: auto; padding: 2px 7px; border-radius: 999px; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 800; cursor: pointer;
-  background: rgba(14, 165, 233, .22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .55); }
-.da-skill__preview:hover { background: rgba(14, 165, 233, .42); color: #fff; }
+.da-panel--select[data-mode="RELAY"] .da-skill__head > .da-move-icon { width: 32px; height: 32px; flex: none; }
+.da-skill__preview { margin-left: auto; min-height: var(--target, 44px); padding: 2px 10px; border-radius: var(--r-tag); font-size: calc(12px * var(--text-scale-hud, 1)); font-weight: 900; cursor: pointer;
+  background: var(--ax-cyan); color: var(--ax-ink); border: 2px solid var(--ax-ink); box-shadow: var(--ax-hl), 0 2px 0 var(--ax-cyan-sh); }
+.da-skill__preview:hover { background: var(--ax-white); }
+.da-skill__preview:active { transform: translateY(2px); box-shadow: none; }
 .da-vfx-preview { margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(10, 16, 30, .94);
   border: 1px solid rgba(56, 189, 248, .45); display: flex; flex-direction: column; gap: 6px; }
 .da-vfx-preview__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1778,7 +1780,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__label { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 1px 10px; white-space: nowrap;
   border: 2px solid var(--ink); border-radius: 999px; background: var(--band); font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 900; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__art { width: 76px; height: 64px; margin-top: -2px; border: 0; background: none; overflow: visible; pointer-events: none; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__img { width: 76px; height: 76px; margin-top: -14px; transform: scale(1.15); transform-origin: 50% 100%; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__img { width: 100%; height: 100%; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13.5px * var(--text-scale-hud, 1)); font-weight: 900; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__plus { margin-top: 18px; font-size: calc(34px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; opacity: .5; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile.is-empty { border-style: dashed; background: var(--paper-2); }
@@ -1850,7 +1852,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile .da-partner__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 900; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile .da-partner__seat { top: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 /* Fighting-game style head close-up from the encyclopedia illustration, its edges fading out like mist. */
-.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head { padding-top: 0; overflow: hidden; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head { padding-top: 20px; overflow: hidden; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__frame { width: calc(100% + 6px); max-width: none; height: auto; margin: 0 -3px; }
 .da-head { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; pointer-events: none;
   -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 46%, rgba(0, 0, 0, .55) 60%, transparent 74%);
@@ -1860,7 +1862,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* The pixel portrait shows while the illustration loads, then steps aside. */
 .da-head__pixel { position: absolute; left: 50%; bottom: 8%; width: 70%; height: 70%; transform: translateX(-50%); }
 .da-head.is-loaded .da-head__pixel { visibility: hidden; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__seat { top: 4px; z-index: 1; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__seat { top: -19px; line-height: 1.3; border: 0; box-shadow: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head .da-partner__name { margin-top: -6px; position: relative; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile[aria-checked="true"] { background: color-mix(in srgb, var(--ax-yellow, #ffd23f) 30%, var(--paper)); }
 
@@ -2066,7 +2068,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select .da-chip-btn { min-height: 40px; }
 /* A move name over two lines splits evenly (龍焰極／光束), never one character alone on the second line. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name { text-wrap: balance; }
-/* On narrow cards the corner tag (+10% / 85%) ran into the seat tag: on squad cards it moves to the bottom corner,
-   on a chosen list card it steps below the seat tag. */
+/* Keep the head crop clear. The seat uses the strip above the face.
+   When both tags are present, the bonus follows the partner marks. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile > .da-boost { top: auto; bottom: -9px; right: -4px; z-index: 1; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile:not([data-seat=""])[data-seat] > .da-boost { top: 25px; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head > .da-boost { top: 2px; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head[aria-checked="true"] > .da-boost { position: static; }
