@@ -752,7 +752,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const events = [...tracker.consume(view), ...motionEvents, ...moveQaEvents(view, dtMs)];
       camera = director.update({dtMs, viewport:{width:rect.width, height:rect.height}, art:artRect,
         subjects:[...slotInfos.values()].map(s => battleFxReferenceSubject(s, nativeScale)), points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
-      autoMoveAtlas.update(view, artRect, nativeScale, dtMs, events, slotInfos);
+      autoMoveAtlas.update(view, artRect, nativeScale, dtMs, events, slotInfos, fxLayer.hitStopActive());
       fxContext = {autoMoveAtlas, artRect, canvasRect, nativeScale, localTeam, opening:view.opening, viewport:{width:rect.width, height:rect.height}, insets,
         slotInfo:slot => slotInfos.get(slot) ?? null,
         opponentsOf:slot => view.combatants.filter(c => c.present && !c.down && c.team !== view.combatants[slot]?.team).map(c => c.slot),
@@ -764,6 +764,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     // During a juicy hit-stop the move's own effect cells hold their frame too.
     if (!fxLayer?.hitStopActive?.()) effectSprites?.update((view.nativeLifecycle?.effectActors ?? []).filter(a => !autoMoveAtlas?.ownsActor(a.id)), artRect,
       nativeScale, view.specialPrelude?.brightnessQ12 ?? 4096, effectLooks(view));
+    else effectSprites?.retireOwned(autoMoveAtlas.ownsActor);
     const focus=view.specialPrelude;
     const actor=focus ? view.combatants[focus.slot] : null;
     // The original prelude zoom composes over the camera in screen space.

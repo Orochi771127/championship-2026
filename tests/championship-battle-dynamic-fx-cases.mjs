@@ -457,3 +457,109 @@ test('a real battle records which revive skill a downed partner spent: beta gets
   assert.ok(revives.some(e => e.moveId === 29 && Math.abs(e.hp - Math.floor(e.max * 0.3)) <= 1), JSON.stringify(revives));
   assert.ok(revives.some(e => e.moveId === 28 && Math.abs(e.hp - Math.floor(e.max * 0.05)) <= 1), JSON.stringify(revives));
 });
+
+test('normal battle only replaces matching, visible fists and rays, with fallbacks for missing parts', async t => {
+  const {createAutoMoveAtlas} = await import('../src/championship/presentation/battleFx/autoMoveAtlas.js');
+  const {createBattleEffectSprites} = await import('../src/championship/presentation/battleEffectSprites.js');
+  const saved = {document:globalThis.document, fetch:globalThis.fetch, createImageBitmap:globalThis.createImageBitmap, Image:globalThis.Image};
+  t.after(() => {
+    for (const [key,value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  globalThis.document = {baseURI:'https://battle.test/'};
+  globalThis.createImageBitmap = async () => ({close(){}});
+  globalThis.fetch = async url => {
+    const path = new URL(url).pathname.slice(1);
+    const json = path.endsWith('.json');
+    return {ok:true, headers:{get:()=>json?'application/json':'image/png'}, blob:async()=>null,
+      json:async()=>JSON.parse(fs.readFileSync(path,'utf8'))};
+  };
+  const live = new Set();
+  const layer = {addChild:s=>live.add(s), removeChild:s=>live.delete(s)};
+  class Texture {
+    static from() { return new Texture(); }
+    source = {};
+    destroy(){}
+  }
+  class Sprite {
+    position = {set:(x,y)=>Object.assign(this,{x,y})};
+    pivot = {set(){}};
+    anchor = {set(){}};
+    scale = {set:(x,y)=>Object.assign(this,{sx:x,sy:y})};
+    destroy(){ live.delete(this); }
+  }
+  const PIXI = {Texture, Rectangle:class {}, ImageSource:Texture, Sprite};
+  const atlas = createAutoMoveAtlas({PIXI, front:layer, ground:layer});
+  const bodies = new Map([[0,{x:120,top:20,width:60,height:80}], [3,{x:20,top:20,width:60,height:80}]]);
+  const point = [20*4096,60*4096,0];
+  const actor = (id,moveId,selector,extra={}) => ({id,point,origin:{actionId:7,slot:0,moveId,selector,...extra}});
+  const contact = (id,moveId,actorId=null) => ({type:'MOVE_CONTACT',contact:{actionId:7,id,moveId,actorId,slot:0,
+    targetSlot:3,casterPoint:[120*4096,60*4096,0],targetPoint:point,sourcePoint:point}});
+  const frame = (actors,events=[]) => atlas.update({nativeLifecycle:{effectActors:actors}}, {x:0,y:0}, 1, 50, events, bodies);
+  const punches = [actor(1,71,0x5101),actor(2,71,0x5101,{slot:1}),actor(3,71,0x5101,{actionId:8}),actor(4,71,0x5102)];
+  const rays = [actor(5,227,0x9602,{contactProbe:true}),actor(6,227,0x9601),actor(7,227,0x9604),actor(8,227,0x9604,{slot:1})];
+  frame([...punches,...rays],[contact(1,71),contact(2,227,5)]);
+  assert.deepEqual(atlas.diagnostics().flightIds, []);
+  assert.deepEqual(atlas.diagnostics().contactIds, []);
+  frame([], [71,227,580].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+  await new Promise(resolve=>setImmediate(resolve));
+  frame(punches,[contact(3,71)]);
+  assert.deepEqual(atlas.diagnostics().flightIds,[1]);
+  assert.ok(atlas.ownsContact(3));
+  const fist = [...live].find(s=>s.label==='auto-move/71/contact');
+  assert.ok(fist.sx<0 && Math.abs(fist.sx)*86 <= 108);
+  frame(rays,[contact(4,227,5)]);
+  assert.deepEqual(atlas.diagnostics().flightIds,[5,6,7]);
+  assert.equal(atlas.impact({moveId:227}, {}, {}),'MOON');
+  frame([actor(9,580,0x5101)]);
+  assert.equal(atlas.ownsActor(9),false);
+  frame([actor(9,580,0x5101)],[contact(5,580)]);
+  assert.ok(atlas.ownsContact(5));
+  assert.equal(atlas.ownsActor(9),false,'the uppercut keeps its independent lead-in');
+  atlas.dispose();
+  assert.equal(live.size,0);
+
+  const sprites = createBattleEffectSprites({PIXI,parent:layer,art:{getCell:()=>({frame:[0,0,20,20],origin:[0,0],pixelsPerNativePixel:1})}});
+  sprites.update(punches,{x:0,y:0},1);
+  sprites.retireOwned(id=>id===1);
+  assert.deepEqual(sprites.getDiagnostics().sprites.map(s=>s.id),[2,3,4]);
+  sprites.dispose();
+  assert.equal(live.size,0);
+
+  // Exercise the real packed clip manifests in the decoder-ready path.
+  globalThis.Image = class { async decode(){} };
+  const moves = [171,254,256,324,551,580];
+  for (const reducedMotion of [false,true]) {
+    const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
+    const advance = (events=[],held=false) =>
+      player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
+    advance([...moves,61,94].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    await new Promise(resolve=>setImmediate(resolve));
+    const stats = () => player.diagnostics().pb;
+    assert.equal(stats().pending,0);
+    for (const moveId of moves) {
+      const c = contact(moveId,moveId);
+      advance([c]);
+      assert.equal(stats().strokes,1);
+      assert.ok(player.ownsContact(moveId));
+      const sprite = [...live].find(s=>s.visible);
+      assert.ok(sprite.sx<0 && sprite.x<120 && sprite.x>20);
+      player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},{x:30,y:60},bodies.get(3));
+      for(let i=0;i<8;i++) advance([],true);
+      assert.equal(stats().impacts,1);
+      for(let i=0;i<9;i++) advance();
+      assert.equal(stats().strokes+stats().impacts,0);
+      assert.ok([...live].every(s=>!s.visible));
+    }
+    assert.deepEqual(stats().misses,[]);
+    const draws = stats().draws;
+    for (const moveId of [61,94]) {
+      advance([contact(moveId,moveId)]);
+      assert.equal(stats().draws,draws,'unrelated beams retain their original choreography');
+    }
+    player.dispose();
+    assert.equal(live.size,0);
+  }
+});
