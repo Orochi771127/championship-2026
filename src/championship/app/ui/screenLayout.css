@@ -3172,6 +3172,9 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 .int-rh2-stroll-log__list li[data-relation="rival"] .int-rh2-stroll-log__name[data-role="b"] { background: #ffb38a; color: #3a1500; }
 .int-rh2-stroll-log__item { display: inline-block; padding: 0 6px; border-radius: 6px; background: rgba(255,209,102,.38); color: #5a3a00; font-weight: 900; }
 .int-rh2-discovery-paths__note { color: #4a4a60; font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; }
+/* 待領 / 已領: a small tag after each stroll line instead of a sentence (2026-12-15). */
+.int-rh2-stroll-log__state { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; background: rgba(20,20,31,.08); color: #4a4a60; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 18px; vertical-align: 1px; }
+.int-rh2-stroll-log__list li[data-claimed="false"] .int-rh2-stroll-log__state { background: #ffd166; color: #3a2600; box-shadow: 0 1px 0 #14141f; }
 
 .cm-name-slot__same:not([hidden]) {
   margin: 4px 0 0; padding: 6px 10px; border: 2px solid #14141f; border-radius: 10px;

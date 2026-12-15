@@ -459,7 +459,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     // The time left is rewritten in place every second (renderCageBadges), never by rebuilding the card.
     panel.append(node('strong','int-rh2-care-tag__name',uiText(tag.kind==='FEED'?'智慧自動餵食機':'奈米掃地機器人')),
       node('span','int-rh2-care-tag__left',uiText('剩餘 {time}',{time:runClock(tag.seconds)})));
-    if(tag.noMeat)panel.append(node('span','int-rh2-care-tag__hint',uiText('缺肉待補：到商店買肉，或領探索手帳的獎勵')));
+    if(tag.noMeat)panel.append(node('span','int-rh2-care-tag__hint',uiText('缺肉待補：到商店買肉')));
     const battery=node('button','int-rh2-care-tag__battery');battery.type='button';
     battery.append(node('span','int-rh2-care-tag__cell'),node('span','',uiText('續航 +1 小時（背包 ×{n}）',{n:tag.owned})));
     battery.disabled=tag.owned<1||!tag.extendable||typeof presentation.intents.deployCore!=='function';

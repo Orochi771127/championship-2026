@@ -1,5 +1,20 @@
 # Championship Owner Direction
 
+<!-- record-id: JOURNAL_TIMED_FINDS_RETIRED_20261215 -->
+## 2026-12-15 — The discovery journal holds only what partners find strolling and meeting
+
+The Owner sent a phone screenshot of 探索手帳 at 12/12 with 0 connected paths and asked: 「這個功能要飼養籠舍地圖有打通，夥伴們見到面打招呼才會取得不是嗎？為什麼會一直隨時都有拿到這個取得的東西？」 Claude's read-only check found two sources in one journal: the stroll finds and greetings, gated on a connected region since the Owner's 2026-11-03 rule (`championshipStandaloneApp.js`, `actorInConnectedRanchRegion`), and a timed discovery from the 2026-10-21 ranch batch (one find every 2 real hours for the whole ranch, up to 12, offline too, from any partner in any placed cage, no passage needed, partner names assigned in turn). No Owner record approved the timed source. Offered "remove it" (recommended) or "keep it but only for connected partners", the Owner answered 「拿掉A，開工，併進470一起上線」.
+
+`OWNER_DECISION`:
+
+- **The timed discovery is gone.** Nothing adds to `nativeHome.discoveries` any more (`settleRanchDiscoveries` and the app's settle tick are removed). Items in the journal come only from strolls and greetings in a connected region (unchanged rules: 8 finds and 4 greetings per in-game day, 15–30 min of strolling per find).
+- **Old saves lose nothing:** finds a save already holds stay in the journal and 收下發現 pays them once, as before (a full wallet or bag keeps them waiting).
+- **The journal key** shows the number waiting (no "/12"); it hides when nothing waits.
+- **The list** (same PR #470): one row per item, totalled over everything one 收下發現 pays; 待領 N 份 · 步道 N 條; with no passage one line 到設施配置連接籠舍，拍檔才會散步相遇; stroll rows end in 待領 / 已領.
+- **Copy that promised the timed find is rewritten** in five languages: the journal blurb and empty line, and the no-meat hint, now 缺肉待補：到商店買肉 (a new player's single cage has no passage, so the journal never brings meat).
+
+Code: `src/championship/app/championshipStandaloneApp.js`, `src/championship/raising/ranchDiscoveries.js`, `src/championship/app/ranchDiscoveryJournal.js`, `src/championship/app/raisingHomeP1RView.js`, `src/championship/text/uiText*.js`. Tests: `tests/championship-ranch-discoveries-cases.mjs` (no timed find over 1, 2 and 7 days; legacy finds paid once, kept through a failed save and a full wallet), `tests/championship-resident-notice-cases.mjs`, `tests/championship-hex-builder-cases.mjs`, `tests/championship-ranch-six-fixes-cases.mjs`.
+
 <!-- record-id: INCOME_BONUSES_ADD_20261213 -->
 ## 2026-12-13 — Income bonuses already add; no cap is added
 

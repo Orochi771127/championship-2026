@@ -37,7 +37,7 @@ test('journal is absent until there is a pending discovery; hides after claim, p
  const element=()=>({dataset:{},children:[],append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this[k]=v;},addEventListener(){},remove(){}});
  const root={ownerDocument:{createElement:element},append(node){this.button=node;}};const journal=mountRanchDiscoveryJournal(root,{});const button=root.button;
  for(const exploration of [null,{pending:[]}]){journal.update({exploration});assert.equal(button.hidden,true);}
- journal.update({exploration:{pending:[{kind:'food'}]}});assert.equal(button.hidden,false);assert.equal(button.children[0]['data-glyph'],'journal');assert.equal(button.children[1].textContent,'1/12');assert.match(button['aria-label'],/1\/12/);
+ journal.update({exploration:{pending:[{kind:'food'}]}});assert.equal(button.hidden,false);assert.equal(button.children[0]['data-glyph'],'journal');assert.equal(button.children[1].textContent,'1');assert.match(button['aria-label'],/ · 1$/);assert.doesNotMatch(button['aria-label'],/\/12/,'no timed cap on the key');
  journal.update({exploration:{pending:[{}]},tutorial:{finished:false}});assert.equal(button.hidden,true);
  journal.update({exploration:{pending:[]}});assert.equal(button.hidden,true);journal.dispose();
 });
