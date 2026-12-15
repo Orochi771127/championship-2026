@@ -1,10 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {shopGoodsPresentation,huntToolIconPresentation} from '../src/championship/presentation/shopGoodsUiArt.js';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {shopGoodsPresentation,shopItemIcon,huntToolIconPresentation} from '../src/championship/presentation/shopGoodsUiArt.js';
 import {HUNT_EQUIPMENT_ITEMS} from '../src/championship/hunt/loadout/huntEquipmentCatalog.js';
 import {createBattlePresentationSource} from '../src/championship/app/battlePresentationSource.js';
 import {originalToolbarArt} from '../src/championship/presentation/completedOriginalUi20261007.js';
 import publicCare from '../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
+
+test('bag and shop preserve all four pre-446 care drawings, independently of prize art',()=>{
+  const expected=[
+    ['care19/meat-0.png','57f4f8cb02bf67d696d573c3bc886e9c3a857e0b2031482119da92186650e418'],
+    ['care19/protein-rest.png','b573a786ded64c0d2d2e97dfde8f47efa58ae2da664f613fa1b430ceab18d63f'],
+    ['shop2/woundMedicine-rest.png','5e4afac03259ab5f70c36facec6b3cb1654aded52ba94de793c71e86997d9fab'],
+    ['shop2/medicine-rest.png','6da84423031d1c26a8de930a48cef739df9b64f609a2e976f1929ca79027fad7']
+  ];
+  for(const [id,[file,sha]] of expected.entries()){
+    const src='assets/production/original-ui-intake-20261007/items/'+file;
+    assert.equal(createHash('sha256').update(readFileSync(new URL('../'+src,import.meta.url))).digest('hex'),sha);
+    for(const url of ['http://127.0.0.1:8761/championship.html','https://orochi771127.github.io/championship-2026/']){
+      const icon=shopItemIcon(id,url);
+      assert.equal(icon.src,src);
+      assert.deepEqual(icon,shopGoodsPresentation(id,url));
+    }
+  }
+  assert.match(shopItemIcon(4)?.src,/hunt-tools-r1\/tool-04_160\.webp$/);
+  assert.match(shopItemIcon(53)?.src,/hunt-cartridges-r1\/cartridge-53\.png$/);
+});
 
 test('Shop feed shares the full-quantity raising meat pixels while tools and hunt bait keep their identities',()=>{
   const field=publicCare.cells.find(cell=>cell.role==='meat'&&cell.pose===0);
