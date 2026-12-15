@@ -45,15 +45,9 @@ export function shopGoodsPresentation(shopRecordIndex, baseUrl) {
     identityEvidence:'VERIFIED_BINARY', imageEvidence:'OWNER_APPROVED_LICENSED_PIXEL_RUNTIME'});
 }
 
-// ITEM_ICON_STYLE_20261214: one icon style for every item. Where a screen shows an item as an icon (shop card,
-// backpack, loadout, hunt dock, reward), the daily goods, the hunt tools and the plug-ins wear the redrawn icons,
-// on every origin.
-// shopGoodsPresentation keeps answering with the delivered 2026-10-07 art, which the ranch toolbar and the
-// field still use.
-const DAILY_GOODS_ICON = Object.freeze(['training_meat', 'protein_booster', 'wound_medicine', 'medicine_capsule']
-  .map(name => `assets/production/items/digital-metals-r1/${name}_160.webp`));
+// Owner 2026-12-15: keep the four original care drawings in the shop and bag.
+// Only hunt tools and plug-ins use the replacement icon sets here.
 function redrawnItemIcon(shopRecordIndex) {
-  if (shopRecordIndex >= 0 && shopRecordIndex <= 3) return DAILY_GOODS_ICON[shopRecordIndex];
   if (shopRecordIndex >= 4 && shopRecordIndex <= 52) return `assets/production/items/hunt-tools-r1/tool-${String(shopRecordIndex).padStart(2, '0')}_160.webp`;
   if (shopRecordIndex >= 53 && shopRecordIndex <= 82) return `assets/production/items/hunt-cartridges-r1/cartridge-${shopRecordIndex}.png`;
   return null;

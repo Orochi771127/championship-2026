@@ -40,7 +40,7 @@ import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, 
 import { relayOwnMoveInfo, relayBasicRecord, relayOwnUltimateStandIn } from '../modes/dataArena/dataArenaRelayKits.js';
 import { battleMoveName } from '../text/battleMoveNames.js';
 import { dataArenaMoveElement } from '../presentation/dataArena/dataArenaElementFx.js';
-import { drawOriginalMovePreview, loadOriginalMovePreview } from '../presentation/dataArena/dataArenaOriginalMovePreview.js';
+import { drawOriginalMovePreview, loadOriginalMovePreview, loadSalvoPreview } from '../presentation/dataArena/dataArenaOriginalMovePreview.js';
 import { speciesTaxonomyForId, elementMatchup, elementMultiplierPercent, factionResonance } from '../contracts/speciesTaxonomy.js';
 import { burstBasesFor, burstFormsFor, isBurstForm } from '../contracts/productBurstEvolution.js';
 import { speciesName } from '../text/zhHant.js';
@@ -2432,9 +2432,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const isMelee = moveKind === "LUNGE" || moveKind === "FLURRY" || moveKind === "BACKSTAB";
         const isSelf = moveKind === "BUFF" || moveKind === "HEAL" || moveKind === "COUNTER" || moveKind === "BARRIER" || moveKind === "HAZARD";
         let frames = null;
-        // A partner's own original move previews with its own cells, as it plays in the match (2026-11-26).
+        const radial = v2Spec?.v2Archetype === "RADIAL_SALVO";
+        let drawSalvo = null;
+        if (radial) loadSalvoPreview(moveId).then(draw => {
+          if (box.isConnected && draw) { drawSalvo = draw; acc = 0; }
+        }).catch(() => {
+          if (box.isConnected) meta.textContent = displayEffect + " · " + t("relay.previewUnavailable");
+        });
         let originalPreview = null;
-        if (!tacArt && typeof loadOriginalMovePreview === "function") loadOriginalMovePreview(moveId, { doc: document, href }).then((p) => { originalPreview = p; }).catch(() => {});
+        if (!radial && !tacArt && typeof loadOriginalMovePreview === "function") loadOriginalMovePreview(moveId, { doc: document, href }).then((p) => { originalPreview = p; }).catch(() => {});
         loadMoveVfxPieceSprites().then(() => {
           const painted = paintBakedPieceFrames(pieceName, pal, { doc: document });
           frames = painted?.frames ?? null;
@@ -2456,7 +2462,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const now = performance.now();
           const dt = Math.min(0.08, (now - last) / 1000) * (previewSlow ? 0.5 : 1);
           last = now; acc += dt;
-          const loopSec = 2.0;
+          const loopSec = radial ? 3.7 : 2.0;
           const phase = (acc % loopSec) / loopSec;
           const W = canvas.width, H = canvas.height;
           ctx.clearRect(0, 0, W, H);
@@ -2491,7 +2497,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             ctx.fillText(bubbleText, 33, H / 2 - 23);
           }
           // Compute fighter & dummy positions (melee auto-sprints into contact!)
-          let fx = 96, fy = H / 2 + 12, fAlpha = 1;
+          let fx = radial ? 156 : 96, fy = H / 2 + 12, fAlpha = 1;
           let tx = 248, ty = H / 2 + 12;
           let hitShake = 0, popLabel = "";
           if (moveKind === "BACKSTAB") {
@@ -2559,7 +2565,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             ctx.fillStyle = coreCol;
             ctx.beginPath(); ctx.arc(px - rad * 0.24, py - rad * 0.26, rad * 0.46, 0, Math.PI * 2); ctx.fill();
           };
-          if (originalPreview && drawOriginalMovePreview(ctx, originalPreview, { phase, from: { x: fx + 14, y: fy - 10 }, to: { x: dtx, y: ty - 8 }, melee: isMelee })) {
+          if (radial) {
+            drawSalvo?.(ctx, phase * loopSec - (move.windup ?? 0.44), fx, fy + 10);
+          } else if (originalPreview && drawOriginalMovePreview(ctx, originalPreview, { phase, from: { x: fx + 14, y: fy - 10 }, to: { x: dtx, y: ty - 8 }, melee: isMelee })) {
             // The move's own original cells drew this instant (lion head, missile, lobbed bomb).
           } else if (moveKind === "BUFF" || moveKind === "HEAL") {
             const k = Math.min(1, phase / 0.78);

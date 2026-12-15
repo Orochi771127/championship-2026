@@ -95,3 +95,33 @@ test("the screen loads the match's move art with the field, and the scene adopts
   const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
   assert.match(scene, /for \(const id of sim\.relayMoveIds\?\.\(\) \?\? \[\]\) elementFx\.prepareMoveParts\(id\);/, "bench partners and burst forms are prepared at mount");
 });
+
+test("both radial lobby previews use the battle sheets and leave six impacts per wave", async () => {
+  const saved = { Image: globalThis.Image, document: globalThis.document, fetch: globalThis.fetch };
+  globalThis.document = { baseURI: "http://arena.test/" };
+  globalThis.Image = class { decode() { return Promise.resolve(); } };
+  globalThis.fetch = async url => ({ ok: true, json: async () => JSON.parse(fs.readFileSync("." + url.pathname, "utf8")) });
+  try {
+    const { loadSalvoPreview } = await import("../src/championship/presentation/dataArena/dataArenaOriginalMovePreview.js");
+    const { DATA_ARENA_TEXT } = await import("../src/championship/text/dataArenaText.js");
+    for (const table of Object.values(DATA_ARENA_TEXT)) assert.ok(table["v2.arch.RADIAL_SALVO"]);
+    for (const [id, pack, mark] of [["pb-325", "ice-salvo", "frost-crack"], ["pb-326", "fire-salvo", "scorch"]]) {
+      const data = JSON.parse(fs.readFileSync("assets/production/data-arena/pb-pixel-parts/" + pack + ".json", "utf8"));
+      const draw = await loadSalvoPreview(id);
+      let depth = 0, impacts = 0;
+      const ctx = { save() { depth++; }, restore() { depth--; }, drawImage(image, ...rect) {
+        assert.ok(image.src.endsWith(pack + ".webp"));
+        assert.ok(rect.every(Number.isFinite));
+        if (data.clips[mark].some(i => data.frames[i].slice(0, 4).every((v, j) => v === rect[j]))) impacts++;
+      } };
+      for (const [t, count] of [[-0.1, 0], [0.61, 6], [0.88, 12], [1.13, 18], [1.4, 24], [3.2, 0]]) {
+        impacts = 0;
+        draw(ctx, t, 156, 102);
+        assert.equal(impacts, count, id + " at " + t);
+        assert.equal(depth, 0);
+      }
+    }
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+});

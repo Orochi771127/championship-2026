@@ -12,6 +12,9 @@ import {loadOriginalSharedVfxDescriptor, sharedVfxAtlasSources} from '../origina
 import {battleFxFamilyForm} from '../battleFx/battleFxRecipes.js';
 import {dataArenaOriginalMoveLook, originalCellBoxReference} from './dataArenaOriginalMoveFx.js';
 
+import {loadPbPreviewSheet} from './dataArenaPbPartLibrary.js';
+import {createPbTemplateEngine, PB_DECLARATIVE_MOVES} from './dataArenaPbMoveTemplates.js';
+
 const TICK = 1 / 60;
 let atlasLoad = null;
 
@@ -117,4 +120,42 @@ export function drawOriginalMovePreview(ctx, preview, {phase, from, to, loopSeco
   }
   if (preview.hit && phase >= hitAt && phase < hitAt + 0.38) drawRun(ctx, preview.hit, 'hit', (phase - hitAt) * loopSeconds, to.x, to.y, angle, false);
   return true;
+}
+
+
+// Project the arena's four staggered six-shot waves onto the shallow lobby field.
+// The match template owns the arcs, directional cells, impact animation and decay.
+export async function loadSalvoPreview(moveId) {
+  const spec = PB_DECLARATIVE_MOVES[moveId];
+  if (!spec) return null;
+  let cue;
+  const script = createPbTemplateEngine({addHero: effect => { cue = effect; }}).buildScript(spec);
+  if (!script?.salvo) return null;
+  const {data, image} = await loadPbPreviewSheet(moveId);
+  const salvo = [];
+  for (let wave = 0; wave < 4; wave++) {
+    for (let spoke = 0; spoke < 6; spoke++) {
+      const bearing = spoke * Math.PI / 3 + [0, 0.26, -0.20, 0.12][wave];
+      const span = 270 * [1, 0.79, 1.05, 0.89][wave];
+      salvo.push({x: Math.cos(bearing) * span, y: Math.sin(bearing) * span * 0.46, bearing,
+        launch: wave * 0.23 + spoke * 0.009, flight: 0.46 + wave * 0.026 + (spoke % 3) * 0.031});
+    }
+  }
+  script.salvo({x: 0, y: 0, salvo});
+  return function drawSalvo(ctx, seconds, cx, cy) {
+    if (seconds < 0 || seconds >= cue.life) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    const unit = 0.34;
+    const graphics = {part(pack, clip, phase, x, y, {scale = 1}) {
+      const ids = data.clips[clip];
+      const frame = ids[Math.min(ids.length - 1, Math.floor(Math.max(0, phase) * ids.length))];
+      const [sx, sy, w, h, ax, ay] = data.frames[frame];
+      const size = 0.46 * scale;
+      ctx.drawImage(image, sx, sy, w, h, Math.round(cx + x * unit - ax * size),
+        Math.round(cy + y * unit - ay * size), Math.round(w * size), Math.round(h * size));
+    }};
+    try { cue.draw(cue, seconds / cue.life, 0, graphics); }
+    finally { ctx.restore(); }
+  };
 }

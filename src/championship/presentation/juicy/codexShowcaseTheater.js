@@ -167,7 +167,8 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
     }
     function ensureSprite() {
       if (sprite || loading) return;
-      loading = loadShowcaseMotionShared(speciesId, { fetchImpl }).then(motion => {
+      // UL03 holds the same pose throughout Main 33. Only its Dex cheer borrows its victory animation.
+      loading = loadShowcaseMotionShared(speciesId, { fetchImpl, victoryCheer: speciesId === "species-230" }).then(motion => {
         if (abort.signal.aborted || disposed) return;
         // The feet stand on the pad's centre (--foot-y in the stylesheet: 40 px + 6 %).
         const box = spriteHost.getBoundingClientRect?.() ?? { width: 0, height: 0 };
