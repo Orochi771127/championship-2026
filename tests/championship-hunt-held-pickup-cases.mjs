@@ -55,7 +55,12 @@ test('trap pictures sort with the partners so the one held inside can be seen',(
   assert.equal(huntPlacedDepth({...strong,triggered:false}),-30);
   const plain={kind:'CAPTURE_TRAP',itemIndex:0,x:100,y:200,triggered:false,visualTicks:0};
   assert.equal(huntPlacedDepth(plain),-41,'ground marks lie under the partners');
-  huntTrapLayers({...plain,triggered:true}).forEach(layer=>assert.equal(huntPlacedDepth(layer),null,'pillars and arcs stay on the overlay'));
+  for(const visualTicks of [0,20,30,31,95]){
+    const layers=huntTrapLayers({...plain,triggered:true,visualTicks});
+    assert.deepEqual(layers.map(huntPlacedDepth),[-41,-40],'posts and arc leave the captive visible');
+    assert.equal(layers[1].visualBinding.sequence,visualTicks<31?2:4);
+  }
+  for(const itemIndex of [0,1,2,3])assert.equal(huntPlacedDepth({kind:'MEAT',itemIndex}),0);
   assert.equal(huntPlacedDepth({kind:'MEAT'}),0);
   for(const kind of ['BOMB','MINE','DECOY','LIGHT','SHOT_IMPACT','TOOL_BURST'])assert.equal(huntPlacedDepth({kind}),null,kind);
 });

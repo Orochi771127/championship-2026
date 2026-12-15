@@ -152,3 +152,33 @@ test('fly motion is deterministic, local and crumbs end without allocating a tic
   drawBite(g,root,3,2,80,2);
   assert.equal(pixels.length,3);
 });
+
+test('the broom follows the exact removed waste slot even when adjacent slots overlap',async()=>{
+  const {removedWaste}=await import('../src/championship/presentation/intRh2/ranchCareMotion.js');
+  const a={slot:0,positionQ12:[12*4096,13*4096,0]};
+  const b={slot:3,positionQ12:[13*4096,13.5*4096,0]};
+  const c={slot:15,positionQ12:[80*4096,30*4096,0]};
+  const before=Object.freeze([a,b,c]);
+  assert.deepEqual(removedWaste(before,[c,a]),{x:13,y:13.5});
+  assert.deepEqual(removedWaste(before,[c,b]),{x:12,y:13});
+  assert.equal(removedWaste(before,[c,a,b]),null,'no waste removed');
+  assert.equal(removedWaste(before,[c]),null,'ambiguous removal');
+  assert.equal(removedWaste(before,[a,{...b,slot:8}]),null,'unrelated change');
+});
+
+test('a sweep has one brief handoff and the landing returns to the original dimensions',async()=>{
+  const {sweepIntoPan,dropScale}=await import('../src/championship/presentation/intRh2/ranchCareMotion.js');
+  assert.equal(sweepIntoPan(-1),null);
+  assert.equal(sweepIntoPan(0).size,1);
+  let size=1,x=0;
+  for(let i=0;i<68;i++){
+    const step=sweepIntoPan(i/100);
+    assert.ok(step.size>0&&step.size<=size&&step.x<=x&&step.y<=0);
+    size=step.size;x=step.x;
+  }
+  assert.ok(size<.01&&x<-7.9);
+  for(const t of [.68,1,2])assert.equal(sweepIntoPan(t),null);
+  assert.ok(dropScale(0).y<.5);
+  assert.ok(dropScale(135).y>1);
+  for(const age of [260,900])assert.deepEqual(dropScale(age),{x:1,y:1});
+});

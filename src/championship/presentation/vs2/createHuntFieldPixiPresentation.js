@@ -690,7 +690,8 @@ export async function mountHuntFieldPixiPresentation({
           sprite.zIndex=Math.round(o.y)+(depth??0);
           nativeCount++;sprite.texture=frame.texture;sprite.anchor.set(frame.origin[0]/frame.width,frame.origin[1]/frame.height);
           sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;
-          if(o.itemIndex>0&&(o.kind==='MEAT'||(o.kind==='CAPTURE_TRAP'&&depth<0)))floorSprites.push(sprite);
+          // A Pixi-only overlay covers Three actors, even for the starter tiers.
+          if(depth!==null && depth<=0)floorSprites.push(sprite);
           if(o.kind==='MEAT'&&cueTime!==null)drawBaitCue(o,cueTime);
           continue;
         }
