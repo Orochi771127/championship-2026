@@ -147,8 +147,21 @@ function emojiHits([selectors, source]) {
       const deal = await page.evaluate(() => {
         const cards = [...document.querySelectorAll(".cm-gacha__reveal .cm-gacha__cards > .cm-gacha__card")];
         const stage = getComputedStyle(document.querySelector(".cm-gacha__reveal"));
-        return { count: cards.length, rarities: cards.map((c) => c.dataset.rarity), image: stage.backgroundImage, title: document.querySelector(".cm-gacha__reveal-title").textContent };
+        const collisions = [];
+        for (const [index, card] of cards.entries()) {
+          const box = (selector) => card.querySelector(selector)?.getBoundingClientRect();
+          const icon = box(".cm-gacha-icon--card");
+          const tier = box(".cm-gacha__card-rarity");
+          const extra = box(".cm-gacha__card-bonus") ?? box(".cm-gacha__card-guarantee");
+          const info = box(".cm-gacha__card-info");
+          if (!icon?.height || !tier || !info || tier.bottom > icon.top + 0.5 ||
+              icon.bottom > (extra ?? info).top + 0.5 || (extra && extra.bottom > info.top + 0.5)) {
+            collisions.push(index);
+          }
+        }
+        return { count: cards.length, collisions, rarities: cards.map((c) => c.dataset.rarity), image: stage.backgroundImage, title: document.querySelector(".cm-gacha__reveal-title").textContent };
       });
+      assert.deepEqual(deal.collisions, [], "ten-pull rewards, bonus or guarantee and labels have separate space");
       assert.equal(deal.count, 10, "a ten-pull deals exactly ten cards");
       assert.match(deal.image, /radial-gradient/, "the stage is the opaque deep-space gradient");
       assert.deepEqual(await page.evaluate(emojiHits, [".cm-gacha__reveal", EMOJI]), [], "the reveal shows no system emoji");
