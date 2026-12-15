@@ -67,7 +67,7 @@ import {ranchPositionAfterLayout} from '../raising/ranchLayoutPositions.js';
 import {assertPlayableProductSaveData,PRODUCT_RAISING_LIFECYCLE_RULES,productPartnerG} from '../contracts/productSpeciesData.js';
 import {selectNativeRaisingEvolutionChoice} from '../raising/nativeRaisingActor.js';
 import {getProductExtension,requirePlayableProductExtension} from '../contracts/productSpeciesExtensions.js';
-import {settleRanchDiscoveries,removeCollectedDiscoveries,RANCH_DISCOVERY_REWARDS} from '../raising/ranchDiscoveries.js';
+import {removeCollectedDiscoveries,RANCH_DISCOVERY_REWARDS} from '../raising/ranchDiscoveries.js';
 import {actorInConnectedRanchRegion} from '../raising/ranchExplorationWalk.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOODS,PARTNER_MOOD_TIERS,STROLL_REWARDS,PARTNER_MOOD_MOMENT_MS,partnerMoodScore,partnerMoodForTier,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindChance,rollStrollFind,strollIntervalFrames,strollDayKey,appendStrollEntry,canStrollFind,canGreet,canTapAffection,recordTap,strollLogName,strollPairKey,renameStrollLogPartners,
@@ -316,7 +316,6 @@ export function createChampionshipStandaloneApp({
   const raisingActors = new Map();
   let raisingHand=null;
   let raisingGround=null;
-  let discoveryCheckAt=0;
   let raisingFoods=[];
   let raisingWaste=[];
   let automationPatrolFrames=0;
@@ -890,21 +889,12 @@ export function createChampionshipStandaloneApp({
       evolutionBranches:raising.nativeHome?.evolutionBranches??[],
       ...(raising.nativeHome?.productEvolutionBranches?{productEvolutionBranches:raising.nativeHome.productEvolutionBranches}:{}),
       ...(raising.nativeHome?.pendingOvernightMinutes!==undefined?{pendingOvernightMinutes:raising.nativeHome.pendingOvernightMinutes}:{})})});
-    settleDiscoveries();
   }
 
-  function settleDiscoveries() {
-    if(tutorialBaseline||!raisingGround?.navigation||!raising?.nativeHome)return;
-    const time=new Date(now()).getTime();if(!Number.isSafeInteger(time)||time<0)return;
-    const participants=[...raisingActors].filter(([,a])=>a.speciesIndex>=8&&a.cageInstanceId&&raisingGround.placement(a.cageInstanceId))
-      .map(([id,a])=>({id,cageId:a.cageInstanceId}));
-    const previous=raising.nativeHome.discoveries;
-    const discoveries=settleRanchDiscoveries(previous,time,participants);
-    discoveryCheckAt=time;
-    if(JSON.stringify(previous)===JSON.stringify(discoveries))return;
-    raising=Object.freeze({...raising,nativeHome:normalizeNativeRaisingHome({...raising.nativeHome,discoveries})});
-    savePort.markDirty();
-  }
+  // Owner 2026-12-15: the timed discovery (one find every 2 hours for the whole ranch, with or
+  // without passages) is retired. The journal holds only what partners find when they stroll and
+  // meet in a connected region (below). Finds an older save still holds in nativeHome.discoveries
+  // stay there and 收下發現 pays them; nothing adds to them.
 
   // Partner life (OWNER_APPROVED_ADAPTATION 2026-10-28). A stroll now and then
   // turns up an item, partners who meet in one connected area greet each other
@@ -3588,15 +3578,14 @@ export function createChampionshipStandaloneApp({
         // A captured partner without a nickname has displayName null: name it as every other screen does.
         pending:state?.pending.map(p=>{const entry=instances.get(p.partnerId);
           return {...p,name:entry?localizeSpeciesCodes(raisingDisplayName(entry)):null};})??[],
-        collected:state?.collected??0,active:!!state?.participants.length,
-        resting:state?.pending.length===12,
+        collected:state?.collected??0,
         walkers:[...raisingActors].filter(([,a])=>a.explorationRoute?.length).map(([id,a])=>({id,target:a.explorationTarget}))
       });
     },
 
     refreshRanchDiscoveries() {
       if(!session||screens.current()!==CHAMPIONSHIP_SCREENS.RAISING_HOME||this.hasRaisingPresentation())return false;
-      settleDiscoveries();publishRaising();return true;
+      return true;
     },
 
     collectRanchDiscoveries() {
@@ -4052,7 +4041,6 @@ export function createChampionshipStandaloneApp({
 
     advanceNaturalClock({ frames } = {}) {
       if (!Number.isSafeInteger(frames) || frames < 0 || frames > 120) throw new TypeError("INVALID_NATIVE_CLOCK_FRAME_COUNT");
-      if(new Date(now()).getTime()-discoveryCheckAt>=5000)settleDiscoveries();
       const runState = this.getClockRunState();
       if (!runState.running || frames === 0) return Object.freeze({ accepted: false, code: runState.reason ?? "NO_ELAPSED_FRAMES" });
       if (realtime) {

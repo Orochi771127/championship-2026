@@ -9,7 +9,7 @@ import {STROLL_REWARDS,pendingStrollEntries} from '../raising/ranchPartnerLife.j
 import { getCageDefinition } from '../cage/productCageCatalog.js';
 import {cageName,localizeSpeciesCodes} from '../text/zhHant.js';
 import {formatWorldClockTime} from '../time/championshipWorldClock.js';
-const copy=()=>Object.fromEntries(["title", "about", "empty", "none", "full", "collect", "close", "food", "herb", "bits", "rare", "blocked", "saved", "failed"].map(key=>[key,uiText(`RANCH_JOURNAL_${key.toUpperCase()}`)]));
+const copy=()=>Object.fromEntries(["title", "about", "empty", "full", "collect", "close", "blocked", "saved", "failed"].map(key=>[key,uiText(`RANCH_JOURNAL_${key.toUpperCase()}`)]));
 const BITS_ICON=new URL('../../../assets/production/public-media-clean-20261017/currency-hud-r1/bits-48.png',import.meta.url).href;
 // Opens the journal from the System menu as well as from its badge.
 export const RANCH_JOURNAL_OPEN_EVENT='cm-open-ranch-journal';
@@ -154,8 +154,11 @@ export function mountRanchDiscoveryJournal(root,source){
     const waiting=pendingStrollEntries(source.getPartnerLife?.()?.log).length;
     // Called on every ranch frame (~17 times a second): write and re-measure only on a change
     // (each rewrite replaced the label's text node; each place() forced a layout).
-    const hidden=!(last?.pending?.length||waiting)||!!frame?.tutorial&&!frame.tutorial.finished;
-    const text=`${last?.pending.length??0}/12${waiting?` · +${waiting}`:''}`;
+    // Owner 2026-12-15: no timed 12-find cap any more; the key counts what waits (strolls, plus
+    // any finds an older save still holds).
+    const total=(last?.pending?.length??0)+waiting;
+    const hidden=!total||!!frame?.tutorial&&!frame.tutorial.finished;
+    const text=formatNumber(total);
     const label=`${uiText('RANCH_JOURNAL_TITLE')} · ${text}`;
     const changed=button.hidden!==hidden||button.dataset.waiting!==String(waiting)||count.textContent!==text;
     if(button.hidden!==hidden)button.hidden=hidden;
@@ -180,7 +183,7 @@ export function mountRanchDiscoveryJournal(root,source){
       if(!data.connections.length){const note=doc.createElement('span');note.className='int-rh2-discovery-paths__note';
         note.textContent=uiText('到設施配置連接籠舍，拍檔才會散步相遇');p.append(doc.createElement('br'),note);}
       body.append(p);
-      if(!count){const empty=doc.createElement('p');empty.textContent=data.active?c.empty:c.none;body.append(empty);}
+      if(!count&&data.connections.length){const empty=doc.createElement('p');empty.textContent=c.empty;body.append(empty);}
       for(const reward of ranchWaitingTotals(data.pending,waiting))body.append(rewardRow(doc,reward,uiText(reward.name)));
       if(count){const hint=doc.createElement('p');hint.className='int-rh2-discovery-claim';
         hint.textContent=uiText('（點擊下方收下發現領取）');body.append(hint);}
