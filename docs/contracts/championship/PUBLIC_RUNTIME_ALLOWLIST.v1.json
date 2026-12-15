@@ -156363,7 +156363,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "f892118bbc5c380937654aa04bc4423b76871a959c2ddfe05280c299a243d3ba"
+      "sha256": "6d07bf8adea82f179a6b3fea031a98ef0489c8863df3f861e64b5b6257bd8531"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -156776,7 +156776,7 @@
     },
     {
       "path": "src/championship/app/ChampionshipPersistentSavePort.js",
-      "sha256": "f3b469c11e1d8ea38f01b21f30c16ccf85afa41e3feca66231109147e8ce53cf"
+      "sha256": "68d6930dfbdda94ca1788e35e6363b74f34e9e413f706ded26fac4e80b832919"
     },
     {
       "path": "src/championship/app/championshipRaisingProduction.js",
@@ -156792,7 +156792,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "3366143c136bc8ff5aeb6bb2cfac9853263d720916b4bbbf5b1d427fe4c363df"
+      "sha256": "78f0db61af508e2fef25b398301c30434afa92e60dec85a4480aca1a5560300f"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -156848,7 +156848,7 @@
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
-      "sha256": "ac2af017f5f83adbda239a8b4a4390b39fbc8936cb30686859a9541f83e941a4"
+      "sha256": "bb3d549b5a5d1ea3024157b5b8d7a49ddb189532eff25c751875df5aacf0db89"
     },
     {
       "path": "src/championship/app/elementChartModal.js",
@@ -156940,7 +156940,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "3ce73148cdff6368948e94b08a0deaa59f5a97d6f2575b39469e77e74a6d91e2"
+      "sha256": "2ac95c681d984ecb70c7f54297c3903af9154d6dc948f19c391f9311331619a2"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157060,7 +157060,7 @@
     },
     {
       "path": "src/championship/app/ranchExpansionPreview.js",
-      "sha256": "72534942d89a527b9618fbff02e4ea5c90ee6373930691e38ec77c10d2ca188c"
+      "sha256": "7e7ff4b2de24a9150b08c8828c714382808479cac595837f07e5dd048976c028"
     },
     {
       "path": "src/championship/app/ranchRowPurchasePrompt.js",
@@ -157084,7 +157084,7 @@
     },
     {
       "path": "src/championship/app/runtimeRecoveryDiagnostics.js",
-      "sha256": "a0b9f208429db6f578405746f328b2660b97022dea80b378467ab41ae7a09b53"
+      "sha256": "a4a5255db638b8613838ee0763eff6a4a4995ac52ca38ca672ce578b9a277929"
     },
     {
       "path": "src/championship/app/saveConflictArbiter.js",
@@ -157112,7 +157112,7 @@
     },
     {
       "path": "src/championship/app/settings/settingsPanel.js",
-      "sha256": "26e4cdc32724e64c7f65659433b7e1e5a4df4a74e68c8b586ad7453ab079d6a8"
+      "sha256": "97960a72a258fb561c200580384f838f49eb0f98dc001bb894866d631bc04f05"
     },
     {
       "path": "src/championship/app/socialLinkDock.js",
@@ -157132,7 +157132,7 @@
     },
     {
       "path": "src/championship/app/styles.css",
-      "sha256": "241ad5e42a06f9c7097b31a0c41e9f94fc6ff0c5f2dc25ed7f215b925f79daae"
+      "sha256": "05acd5a378a57f330c86d9edcbf17407b1ce9c5a9923b7aa6eac4690753d9a5d"
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
@@ -157176,7 +157176,7 @@
     },
     {
       "path": "src/championship/app/ui/firstHint.js",
-      "sha256": "ac7a443a2cae4726d2f561c4a5fdd21111f057d2aa5428b0dd4701ef79217227"
+      "sha256": "8411b080f6de42d478d99fba37a654545efebf5c1a2c60e8f243a573890d01cc"
     },
     {
       "path": "src/championship/app/ui/firstStepLocks.js",
@@ -158188,7 +158188,7 @@
     },
     {
       "path": "src/championship/online/onlineServiceConfig.js",
-      "sha256": "34e36ade895a2a0777abf80d870e32a8e213890f0d7fd20a52f24bb366efb0a0"
+      "sha256": "e5ffa5f4396258ed2083ec4a5b03c660318179bb7bcb790ba44647011c51aecb"
     },
     {
       "path": "src/championship/online/pvpRoomSession.js",
@@ -158332,7 +158332,7 @@
     },
     {
       "path": "src/championship/presentation/characterAssetDelivery.js",
-      "sha256": "5c61c0a15876d97d0268627d19b42048e20316a0e74d28420b3dceba18001be4"
+      "sha256": "3fc92f223c08cbe322f6921665b3cd650b0dfdd7daea21b1c184fa4b4d0cd363"
     },
     {
       "path": "src/championship/presentation/characterAtlasQueue.js",
@@ -159596,23 +159596,23 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "d5b7a9c8fc45b3a09828b486b352d4ee154f1b643e5aa9ffa77abc9b28beb948"
+      "sha256": "f614f6e0bc28e67443a2108a9a7493cbfd92d536125d6025a4a3e097ec37da15"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "2b584ad179974b74b3e842999956fc5c0975d90b453b3f5bf92e515fe60f723b"
+      "sha256": "47c17e3b401611ec37717202f2e921dd8c65ee0e37e10ff12b68e82c1763add5"
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "40aad95b3724b0f431ede4857cea5f7d48b5f868ef1fd18be3a5dc15bfc0f989"
+      "sha256": "5d4382ffeb2c706e490f03763a74afeaae4251d9c3d89e08ec27e3b78486a70e"
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "1f80ff0f11fe5e5560f54c8327358d4641ce8d7889e1a628842966178f6de617"
+      "sha256": "8316371c989afbc7797adc999fefd3b19e7314256505fc41709cde8cd6e090f2"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "fdf33afc5556909ff702f5bd572cea955f2c3087ad01629f90eff6adfbc6fec7"
+      "sha256": "96606dae53f43f49531fe4c953feefd1c21acd56d17bdfb6f55f3251f0e02e8b"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -161148,8 +161148,9 @@
     },
     {
       "path": "src/data/championship/online-service.v1.json",
-      "sha256": "91141fe13ea5590471a9ee270065c76eb9e3694b7173145a3a7a584f2c4eb025",
+      "sha256": "1d4dc16a23f97e4f10fbc7ccc81c23c09e5d18e81430dcfd1199a7d1e8d91b5e",
       "jsonFields": [
+        "accountFeaturesEnabled",
         "googleSignIn",
         "note",
         "oauthProviders",
@@ -167900,6 +167901,46 @@
         "nativeAnchorX",
         "nativeAnchorY"
       ]
+    },
+    {
+      "path": "privacy.html",
+      "sha256": "bac3dc9ec55e676eb088dd7a70a83a571bbffb64c23489eb83313dd60e73f4b9"
+    },
+    {
+      "path": "src/data/championship/analytics-service.v1.json",
+      "sha256": "0f6eb6b92da7ca97c4b8a03bba7b6464e026549ac81578c11a035e84c3cf8d82",
+      "jsonFields": [
+        "ga4MeasurementId",
+        "heartbeatSeconds",
+        "note",
+        "schemaVersion",
+        "sessionTimeoutSeconds",
+        "supabaseTelemetryEnabled"
+      ]
+    },
+    {
+      "path": "src/championship/app/playerAnalyticsBridge.js",
+      "sha256": "c5861a858a929a79d0a897db0d91e9a9665732c78245059a005c66f8887b4c92"
+    },
+    {
+      "path": "src/championship/app/playerAnalyticsConsentUi.js",
+      "sha256": "f50ba9c7ddbd3e10fe8310d8401a5a8df91028479521dd473384ece1754aa35c"
+    },
+    {
+      "path": "src/championship/app/playtestFeedbackDialog.js",
+      "sha256": "a69045c2df2b4ffbe4600088911e3a5de3c4cc2e18fae3844e2e4c9e32b96b1a"
+    },
+    {
+      "path": "src/championship/online/playerAnalyticsConsent.js",
+      "sha256": "56d9f27a963ed06913370aac8e1c19d1d811418eb7c766ff824f5885e4dccad7"
+    },
+    {
+      "path": "src/championship/online/playerAnalyticsCore.js",
+      "sha256": "72f7da5f7a8151ed27cb8022f941f06769ce8dc1cbd68b4bec659c3a036d5ea3"
+    },
+    {
+      "path": "src/championship/online/playerAnalyticsTransport.js",
+      "sha256": "099c2260f2de7d190e67e25455706b5099ec46a1c6e8f41e80d230af22045e07"
     }
   ],
   "assets": [

@@ -27,16 +27,17 @@ function fixture(t){
  const read=file=>fs.readFileSync(path.join(root,file));
  const image=prefix+'fixture/main.png',runtime=prefix+'fixture/runtime.render.json';
  write(image,png);write(runtime,{schemaVersion:1,image:'main.png'});
- const entry='src/championship/app/main.js',helper='src/championship/presentation/characterAssetDelivery.js';
+ const entry='src/championship/app/main.js',helper='src/championship/presentation/characterAssetDelivery.js',siteConfig='src/data/championship/public-playtest-runtime.v1.json';
  write(helper,fs.readFileSync(path.join(repo,helper)));
+ write(siteConfig,fs.readFileSync(path.join(repo,siteConfig)));
  write(entry,`import {characterAssetUrl} from '../presentation/characterAssetDelivery.js'; export const spriteUrl=characterAssetUrl(${JSON.stringify(runtime)},'https://orochi771127.github.io/championship-2026/');`);
  write('championship.html','<script type="importmap">{"imports":{}}</script>\n    <!-- modulepreload: fixture -->\n    <!-- /modulepreload -->\n<script type="module" src="./src/championship/app/main.js?v=settings-2"></script>');
  write(ART_INDEX_PATH,{entries:[]});write(RIGHTS_PATH,{entries:[]});
  write(PLAYTEST_PATH,{id:'EXTERNAL_CHARACTER_TEST',status:'OWNER_AUTHORIZED_PUBLIC_PLAYTEST',origin:'https://orochi771127.github.io',basePath:'/championship-2026/',rightsDocumentVerified:false,commercialReleaseAccepted:false});
- const selected=['championship.html',entry,helper,image,runtime,PUBLIC_RUNTIME_INDEX_PATH];
+ const selected=['championship.html',entry,helper,siteConfig,image,runtime,PUBLIC_RUNTIME_INDEX_PATH];
  for(const row of openingFilmPublicationFiles()){write(row.path,fs.readFileSync(path.join(repo,row.path)));selected.push(row.path);}
  const allowlist={schemaVersion:1,files:selected.map(file=>({path:file,sha256:file===PUBLIC_RUNTIME_INDEX_PATH?'0'.repeat(64):sha(read(file)),
-  ...(file===runtime?{jsonFields:['schemaVersion','image']}:{})})),assets:[{id:'character:test:image',src:image,sha256:sha(png),width:1,height:1}]};
+  ...(file===runtime?{jsonFields:['schemaVersion','image']}:file===siteConfig?{jsonFields:['schemaVersion','id','status','origin','basePath','acceptedOriginalRuntime','selectionId']}:{})})),assets:[{id:'character:test:image',src:image,sha256:sha(png),width:1,height:1}]};
  write(PUBLIC_RUNTIME_INDEX_PATH,publicRuntimeIndex(allowlist));allowlist.files.find(row=>row.path===PUBLIC_RUNTIME_INDEX_PATH).sha256=sha(read(PUBLIC_RUNTIME_INDEX_PATH));
  write(PUBLIC_RUNTIME_ALLOWLIST_PATH,allowlist);
  const input={schemaVersion:2,authoring:{indexPath:ART_INDEX_PATH,policyPath:PLAYTEST_PATH},files:selected,moduleEntries:[entry,helper],importMap:{},

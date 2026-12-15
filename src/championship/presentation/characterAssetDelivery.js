@@ -1,10 +1,12 @@
 // Build-time transport only. Source/dev imports have no external delivery;
 // the explicit external-character build injects its verified immutable release.
 // Character IDs, logical paths, manifests and animation bytes stay unchanged.
+import publicPlaytest from '../../data/championship/public-playtest-runtime.v1.json' with { type: 'json' };
 const compiledDelivery = typeof __CM_CHARACTER_DELIVERY__ === 'undefined' ? null : __CM_CHARACTER_DELIVERY__;
 export const CHARACTER_ASSET_PREFIX = 'assets/production/characters/';
-const GAME_ORIGIN = 'https://orochi771127.github.io';
-const GAME_BASE_PATH = '/championship-2026/';
+const GAME_ORIGIN = publicPlaytest.origin;
+const GAME_BASE_PATH = publicPlaytest.basePath;
+const ASSET_ORIGIN = publicPlaytest.assetOrigin ?? publicPlaytest.origin;
 const safePath = value => typeof value === 'string' && /^[A-Za-z0-9_.\/-]+$/.test(value)
   && value.split('/').every(part => part && part !== '.' && part !== '..');
 
@@ -15,7 +17,7 @@ export function validateCharacterAssetDelivery(value) {
     throw Error('CHARACTER_ASSET_DELIVERY_SCHEMA');
   let base;
   try { base = new URL(value.assetBaseUrl); } catch { throw Error('CHARACTER_ASSET_DELIVERY_URL'); }
-  if (base.origin !== GAME_ORIGIN || base.username || base.password || base.search || base.hash
+  if (base.origin !== ASSET_ORIGIN || base.username || base.password || base.search || base.hash
     || !/^\/cyber-partner-runtime-assets\/v\/[a-f0-9]{40}\/$/.test(base.pathname)
     || base.href !== value.assetBaseUrl) throw Error('CHARACTER_ASSET_DELIVERY_URL');
   if (value.localPaths !== undefined && (!Array.isArray(value.localPaths)

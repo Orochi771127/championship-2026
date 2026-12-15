@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "supabaseUrl": "",
-  "supabaseAnonKey": "",
+  "supabaseUrl": "https://immgqhbceaibqiwkzynq.supabase.co",
+  "supabaseAnonKey": "sb_publishable_lQR_H_NfUJwewWlRLZ0sKQ_ZdZUh6_H",
+  "accountFeaturesEnabled": false,
   "googleSignIn": false,
   "oauthProviders": [],
   "roomCodeLength": 4,
-  "note": "Owner: paste the Supabase Project URL on line 3 and the publishable (sb_publishable_) or legacy anon key on line 4. Leave both empty for offline/local-simulation play. Never paste sb_secret_ or service_role keys. List the OAuth providers you switched on in Supabase Auth on line 6, e.g. [\"google\", \"facebook\", \"discord\"]. See docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
+  "note": "Owner: supabaseUrl and supabaseAnonKey point to the public Supabase project (publishable/anon key only; never paste sb_secret_ or service_role). accountFeaturesEnabled defaults to false so Alpha enables only anonymous telemetry and playtest feedback while account, friends, cloud save, PvP rooms and bind rewards stay offline in local simulation. See docs/PLAYTEST_OPS_SETUP_ZH_TW.md and docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
 }

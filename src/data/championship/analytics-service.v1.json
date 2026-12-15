@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "ga4MeasurementId": "G-DCQSKV46SE",
+  "supabaseTelemetryEnabled": true,
+  "heartbeatSeconds": 60,
+  "sessionTimeoutSeconds": 1800,
+  "note": "Owner: ga4MeasurementId is a public GA4 web stream ID (G-XXXXXXXXXX), never an api_secret. supabaseTelemetryEnabled sends anonymous playtest events to the configured Supabase project in online-service.v1.json (no-op when online-service.v1.json is empty). Empty ga4MeasurementId and false supabaseTelemetryEnabled disables all telemetry immediately."
+}

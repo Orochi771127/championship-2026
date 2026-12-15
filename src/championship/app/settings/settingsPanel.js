@@ -27,6 +27,7 @@ import { AI_CHAN_APPEARANCES, createAiChanPortrait, resolveGuideAppearance } fro
 import { aiChanStoryText } from "../../text/aiChanStoryText.js";
 import { QUALITY_TIERS } from "../../presentation/presentationPreferences.js";
 import { readTitleViewportDiagnostics } from '../portraitFrame.js';
+import { readSaveBackupText } from '../downloadSaveBackup.js';
 
 const CATEGORY_TITLES = Object.freeze({
   appearance: "外觀與顯示", quality: "畫面品質", sound: "聲音",
@@ -105,7 +106,10 @@ export function createSettingsPanel({
   quality = null,
   getSaveStatus = () => null,
   exportBackup = null,
+  importBackup = null,
   exportDiagnostics = null,
+  renderAnalytics = null,
+  openFeedback = null,
   // Owner 2026-10-28: the account & cloud sync panel renders into the 帳號 block.
   renderAccount = null,
   confirm,
@@ -416,6 +420,28 @@ export function createSettingsPanel({
         });
         saveBlock.append(note('BACKUP_HINT'), backup, result);
       }
+      if (typeof importBackup === 'function') {
+        const importBtn = node('button', 'cm-settings__action', 'BACKUP_IMPORT');
+        importBtn.type = 'button'; importBtn.dataset.action = 'import-backup';
+        const fileInput = doc.createElement('input');
+        fileInput.type = 'file'; fileInput.accept = '.json,application/json';
+        fileInput.hidden = true; fileInput.dataset.action = 'import-backup-input';
+        fileInput.setAttribute('aria-hidden', 'true'); fileInput.tabIndex = -1;
+        const importResult = node('p', 'cm-settings__text'); importResult.setAttribute('role', 'status'); importResult.hidden = true;
+        importBtn.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+        fileInput.addEventListener('change', async () => {
+          const picked = fileInput.files?.[0] ?? null;
+          fileInput.value = '';
+          if (!picked) return;
+          const read = await readSaveBackupText(picked);
+          if (!read.ok) { setText(importResult, read.key); importResult.hidden = false; return; }
+          let outcome;
+          try { outcome = await importBackup(read.text); } catch { outcome = null; }
+          if (outcome?.cancelled) return;
+          setText(importResult, outcome?.key ?? 'BACKUP_IMPORT_FAILED'); importResult.hidden = false;
+        });
+        saveBlock.append(note('BACKUP_IMPORT_HINT'), importBtn, fileInput, importResult);
+      }
       if(typeof exportDiagnostics==='function') {
         const diagnostics=block('DIAGNOSTIC_TITLE');
         const download=node('button','cm-settings__action','DIAGNOSTIC_DOWNLOAD');
@@ -436,9 +462,17 @@ export function createSettingsPanel({
         });
         viewport.append(summary,values);diagnostics.append(viewport);
       }
+      if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
+      if (typeof openFeedback === "function") {
+        const fbBlock = block("PLAYTEST_FEEDBACK_TITLE");
+        const fbBtn = node("button", "cm-settings__action", "PLAYTEST_FEEDBACK_OPEN");
+        fbBtn.type = "button"; fbBtn.dataset.action = "playtest-feedback";
+        fbBtn.addEventListener("click", () => { void openFeedback({ stageContext: "settings" }); });
+        fbBlock.append(note("PLAYTEST_FEEDBACK_HINT"), fbBtn);
+      }
       const account = block("帳號");
       if (typeof renderAccount === "function") renderAccount(account);
-      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，這台裝置的資料不會上傳。"));
+      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
       account.append(node("p", "cm-settings__text", "標示為「帳號偏好」的設定將來可隨帳號同步；目前與「此裝置」設定一樣只保存在本機。"));
       const prefs = block("偏好設定");
       const status = store.status();

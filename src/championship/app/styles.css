@@ -1836,6 +1836,23 @@ dialog.cm-dialog[data-variant="expansion"] .cm-dialog__panel { max-height: calc(
 .cm-expansion-sheet__status { padding: var(--sp-3); border: 1px solid color-mix(in srgb, var(--c-warning) 40%, transparent); border-radius: var(--r-control); background: var(--c-warning-soft); }
 .cm-expansion-sheet__status strong:where(:not([hidden])) { display: block; color: var(--c-warning); font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); }
 .cm-expansion-sheet__status p { margin: var(--sp-1) 0 0; color: var(--c-text-2); font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-expansion-sheet__interest { margin-top: var(--sp-2); width: 100%; justify-self: stretch; }
+.cm-expansion-sheet__interest-note { color: var(--c-text-1); font-weight: var(--fw-strong); }
+
+/* Phase 01 Playtest: analytics policy link & anonymous feedback dialog. */
+.cm-dialog__policy { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-dialog__policy-link,
+.cm-settings__link { color: var(--c-accent); text-decoration: underline; font-weight: var(--fw-strong); }
+.cm-feedback-form:where(:not([hidden])) { display: grid; gap: var(--sp-2); }
+.cm-feedback-form__privacy { margin: 0; padding: var(--sp-2); border-radius: var(--r-control); background: var(--c-warning-soft); color: var(--c-text-1); font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-feedback-form__label:where(:not([hidden])) { display: grid; gap: var(--sp-1); margin: 0; color: var(--c-text-1); font-size: var(--fs-label); font-weight: var(--fw-strong); line-height: var(--lh-label); }
+.cm-feedback-form__stars:where(:not([hidden])) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); }
+.cm-feedback-form__star { min-height: var(--target); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-2); font-weight: var(--fw-heavy); cursor: pointer; }
+.cm-feedback-form__star[data-active="true"] { border-color: var(--c-accent-line); background: var(--c-accent); color: var(--c-text-on-accent); }
+.cm-feedback-form__cats:where(:not([hidden])) { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.cm-feedback-form__cat { min-height: var(--target); padding: 0 var(--sp-3); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-1); font-size: var(--fs-label); font-weight: var(--fw-strong); cursor: pointer; }
+.cm-feedback-form__cat[aria-pressed="true"] { border-color: var(--c-accent-line); background: var(--c-accent); color: var(--c-text-on-accent); }
+.cm-feedback-form__note { width: 100%; min-height: 76px; padding: var(--sp-2); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-1); color: var(--c-text-1); font: inherit; font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); resize: vertical; }
 
 /* The title-match chip is small to look at; its hit area is not (44 px tall). */
 .cm-status-bar__matches { position: relative; }

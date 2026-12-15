@@ -23,7 +23,7 @@ import { ONLINE_BIND_REWARD_BITS } from "../src/championship/app/onlineBindRewar
 const catalog = JSON.parse(fs.readFileSync("src/data/championship/catalogs/creature-species.r1.json", "utf8"));
 const presentation = JSON.parse(fs.readFileSync("docs/contracts/championship/raising-home-presentation.v1.json", "utf8"));
 const PROJECT = "https://abcdefghijklmnopqrst.supabase.co";
-const CONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x" }, runtime: null });
+const CONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
 const UNCONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: "", supabaseAnonKey: "" }, runtime: null });
 const noWin = { addEventListener() {}, removeEventListener() {} };
 function memoryStorage({ failWrites = () => false } = {}) {

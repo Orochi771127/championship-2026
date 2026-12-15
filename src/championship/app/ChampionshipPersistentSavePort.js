@@ -208,6 +208,72 @@ export function createChampionshipOnlineSessionPort({ storage } = {}) {
   });
 }
 
+// Player analytics consent (Owner 2026-12-10 & Phase 01 2026-12-15): device-level
+// opt-in record, separate from the game save so New Game never wipes consent.
+export const CHAMPIONSHIP_ANALYTICS_CONSENT_KEY = "championshipModernSave:analytics:v1";
+export const CHAMPIONSHIP_ANALYTICS_CONSENT_MAX_BYTES = 4096;
+export function createChampionshipAnalyticsConsentPort({ storage } = {}) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    throw new TypeError("Championship analytics consent port requires a Storage-like object");
+  }
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_ANALYTICS_CONSENT_KEY);
+  const guarded = guardChampionshipStorage(storage);
+  return Object.freeze({
+    storageKey: key,
+    read() {
+      try { return Object.freeze({ text: guarded.getItem(key), error: null }); }
+      catch (error) { return Object.freeze({ text: null, error: `STORAGE_UNAVAILABLE: ${error.message}` }); }
+    },
+    write(text) {
+      if (typeof text !== "string" || new TextEncoder().encode(text).length > CHAMPIONSHIP_ANALYTICS_CONSENT_MAX_BYTES) {
+        return Object.freeze({ ok: false, error: "ANALYTICS_CONSENT_BYTE_LIMIT" });
+      }
+      try { guarded.setItem(key, text); return Object.freeze({ ok: true, error: null }); }
+      catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    },
+    remove() {
+      try {
+        if (typeof storage.removeItem === "function") guarded.removeItem(key);
+        else guarded.setItem(key, "");
+        return Object.freeze({ ok: true, error: null });
+      } catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    }
+  });
+}
+
+// Phase 01 anonymous telemetry outbox: bounded retry queue for offline/transient
+// failures, kept outside the canonical game save and cleared on consent revoke.
+export const CHAMPIONSHIP_ANALYTICS_OUTBOX_KEY = "championshipModernSave:analyticsOutbox:v1";
+export const CHAMPIONSHIP_ANALYTICS_OUTBOX_MAX_BYTES = 16384;
+export function createChampionshipAnalyticsOutboxPort({ storage } = {}) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    throw new TypeError("Championship analytics outbox port requires a Storage-like object");
+  }
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_ANALYTICS_OUTBOX_KEY);
+  const guarded = guardChampionshipStorage(storage);
+  return Object.freeze({
+    storageKey: key,
+    read() {
+      try { return Object.freeze({ text: guarded.getItem(key), error: null }); }
+      catch (error) { return Object.freeze({ text: null, error: `STORAGE_UNAVAILABLE: ${error.message}` }); }
+    },
+    write(text) {
+      if (typeof text !== "string" || new TextEncoder().encode(text).length > CHAMPIONSHIP_ANALYTICS_OUTBOX_MAX_BYTES) {
+        return Object.freeze({ ok: false, error: "ANALYTICS_OUTBOX_BYTE_LIMIT" });
+      }
+      try { guarded.setItem(key, text); return Object.freeze({ ok: true, error: null }); }
+      catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    },
+    remove() {
+      try {
+        if (typeof storage.removeItem === "function") guarded.removeItem(key);
+        else guarded.setItem(key, "");
+        return Object.freeze({ ok: true, error: null });
+      } catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    }
+  });
+}
+
 export const CHAMPIONSHIP_SESSION_CHECKPOINT_KEY = CHAMPIONSHIP_SESSION_CHECKPOINT_STORAGE_KEY;
 export const CHAMPIONSHIP_SESSION_CHECKPOINT_TTL_MS = 1_800_000;
 export function createChampionshipSessionCheckpointPort({ storage, sessionStorage = null } = {}) {
@@ -574,6 +640,12 @@ export function createChampionshipPersistentSavePort({
       try { save = deserializeChampionshipModernSave(text); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_TEXT_INVALID: ${error.message}` }); }
       try {
         assertCurrent();
+        if (!lastGoodText) {
+          const existing = guarded.getItem(key);
+          if (typeof existing === "string" && existing.length > 0) {
+            try { deserializeChampionshipModernSave(existing); lastGoodText = existing; } catch { /* corrupt existing save is not kept as backup */ }
+          }
+        }
         rotateBackup(text);
         guarded.setItem(key, text);
         baseline = text; lastGoodText = text; pendingText = null; lastRequest = null;

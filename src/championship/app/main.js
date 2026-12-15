@@ -83,6 +83,7 @@ import { createMedalCollectionView } from "./medalCollectionScreen.js";
 import { badgeUnlockText } from "./badgeUnlockText.js";
 import { createTamerInfoView } from "./tamerInfoScreen.js";
 import { createOpeningPresentation } from './openingPresentation.js';
+import { OPENING_EGG_ELEMENTS } from './openingEggChoices.js';
 import { createOpeningFilm } from './openingFilm.js';
 import { lookupSpeciesIdentity } from "./phase1ProductCreatures.js";
 import { TOOLBAR_MODES, createChampionshipToolbar } from "./championshipToolbar.js";
@@ -114,7 +115,7 @@ import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
-import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial} from './interactiveTutorialPreview.js';
+import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
 import { assetPrefetcher, createAssetPrefetcher, withPrefetchedTextures } from './assetPrefetch.js';
 import { createLoadWatchdog, createLoadAttempt, LOAD_MAX_MS } from './loadWatchdog.js';
 import {
@@ -163,12 +164,33 @@ import {
   createChampionshipFriendsSwitchPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
-  createChampionshipOnlineSessionPort
+  createChampionshipOnlineSessionPort,
+  createChampionshipAnalyticsConsentPort,
+  createChampionshipAnalyticsOutboxPort
 } from './ChampionshipPersistentSavePort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
 import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
+// Phase 01 Playtest Telemetry & Feedback (Owner 2026-12-10 / 2026-12-15):
+// opt-in anonymous analytics (GA4 + first-party Supabase dual-sink) & zero-PII feedback.
+import {
+  ANALYTICS_AUTOMATION_GLOBALS,
+  analyticsInternalMarkRequested,
+  analyticsTouchQuery,
+  classifyAnalyticsTraffic,
+  parseAnalyticsFirstTouch,
+  resolveAnalyticsServiceConfig
+} from '../online/playerAnalyticsCore.js';
+import { createAnalyticsConsentStore } from '../online/playerAnalyticsConsent.js';
+import {
+  createCompositeAnalyticsTransport,
+  createGa4Transport,
+  createSupabaseTelemetryTransport
+} from '../online/playerAnalyticsTransport.js';
+import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
+import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
+import { openPlaytestFeedbackDialog } from './playtestFeedbackDialog.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow } from './onlineAccountPanel.js';
 import { createFriendsDrawer } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
@@ -806,10 +828,37 @@ function listenPartnerFinds() {
   });
 }
 
+// ---- Phase 01 Anonymous Playtest Analytics (Owner 2026-12-10 / 2026-12-15) --
+// Off on dev/automation hosts unless ?analyticsDebug=1 (local memory only).
+// On the approved public site, nothing is sent until the player opts in.
+const analyticsConfig = resolveAnalyticsServiceConfig();
+const analyticsConsent = createAnalyticsConsentStore({
+  port: (() => { try { return createChampionshipAnalyticsConsentPort({ storage: window.localStorage }); } catch { return null; } })()
+});
+const analyticsTraffic = classifyAnalyticsTraffic({
+  approvedPublic: isApprovedOriginalPublicLocation(location),
+  webdriver: globalThis.navigator?.webdriver === true,
+  injectedGlobal: ANALYTICS_AUTOMATION_GLOBALS.some(name => globalThis[name] !== undefined),
+  search: location.search,
+  internalDevice: analyticsConsent.read().internalDevice,
+  friendsActive: FRIENDS_PLAYTEST_POLICY.enabled === true
+});
+const analyticsDebugRequested = new URLSearchParams(location.search).get('analyticsDebug') === '1';
+const analyticsDebug = analyticsTraffic === 'dev' && analyticsDebugRequested;
+const analyticsDebugView = analyticsTraffic === 'internal' && analyticsDebugRequested;
+const analyticsFirstTouch = parseAnalyticsFirstTouch(location.search);
+const analyticsDebugSink = analyticsDebug ? createAnalyticsDebugSink() : null;
+const analyticsDebugFeedbacks = [];
+let analyticsBridge = null, analyticsTransport = null, analyticsRestoredBackup = false;
+if (analyticsConfig.configured && analyticsTraffic === 'internal' && analyticsInternalMarkRequested(location.search)) {
+  analyticsConsent.markInternalDevice();
+}
+
 // Bounded local technical evidence survives a new document. It never reads the
 // save, captures player text, uploads data or controls recovery/navigation.
 const recoveryDiagnostics=createRuntimeRecoveryDiagnostics({
   storage:()=>window.localStorage,
+  onRecord:row=>analyticsBridge?.observeDiagnostic(row),
   getScreen:()=>root.hidden?'TITLE':app?.getScreen()??'TITLE',
   getRenderer:canvas=>canvas===pixiStage?.app.canvas?'PIXI':'OTHER',
   build:document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0]
@@ -926,12 +975,20 @@ const storageDurability = createStorageDurability({ onChange: () => settingsPane
 function openSettings(from = null, category = null) {
   settingsPanel ??= createSettingsPanel({
     renderAccount: container => { accountPanel().mount(container); },
+    renderAnalytics: analyticsBridge ? container => renderAnalyticsSettings(container, {
+      consent: analyticsConsent,
+      hasSave: () => app?.inspectSave?.()?.present === true,
+      firstTouch: analyticsFirstTouch,
+      onGranted: () => analyticsBridge?.noteConsentGranted('settings')
+    }) : null,
+    openFeedback: openPlaytestFeedback,
     store: settings.store,
     environment: settings.environment,
     audio: settings.audio,
     quality: settings.quality,
     getSaveStatus: saveStatusLine,
     exportBackup: () => downloadSaveBackup(() => app?.persistenceFacade().exportRecovery()),
+    importBackup: importLocalBackupText,
     exportDiagnostics: () => downloadRuntimeDiagnostics(() => recoveryDiagnostics.exportText()),
     confirm: showChoiceDialog
   });
@@ -1416,7 +1473,9 @@ async function mountRaisingHome() {
       const openExpansionSheet = () => {
         if (closed || expansionSheetOpen) return;
         expansionSheetOpen = true;
-        void openRanchExpansionPreview().finally(() => { expansionSheetOpen = false; });
+        void openRanchExpansionPreview({
+          onPurchaseInterest: info => analyticsBridge?.notePurchaseInterest(info)
+        }).finally(() => { expansionSheetOpen = false; });
       };
       expansionCta.addEventListener('click', openExpansionSheet);
       host.append(expansionCta);
@@ -2489,6 +2548,9 @@ async function mountBattleField() {
   if(tutorial)battleRuntime=tutorial.runtime;
   let activeRuntime = battleRuntime;
   let activeAttemptId = battleAttemptId;
+  const nativeBattleStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const nativeBattleMode = typeof resolveNativeBattleMode === 'function' ? resolveNativeBattleMode(activeRuntime) : 'championship';
+  if (!tutorial && typeof analyticsBridge !== 'undefined') analyticsBridge?.noteBattleStart({ battleMode: nativeBattleMode });
   let currentSource = activeRuntime.startMatch();
   const sourceListeners = new Set();
   let unsubSource = currentSource.subscribe?.(() => { for (const fn of [...sourceListeners]) fn(); }) ?? null;
@@ -2757,6 +2819,19 @@ async function mountBattleField() {
         // leaving the field silent; 離開對戰 still leaves the battle.
         try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId }); }
         catch (error) { console.error('BATTLE_SETTLE_FAULT', error); }
+        if (settledMatch?.ok && typeof analyticsBridge !== 'undefined') {
+          const localTeam = runtime.localTeamIndex?.() ?? 0;
+          const winnerCode = observed.outcome?.code ?? null;
+          const won = (localTeam === 0 && winnerCode === BATTLE_OUTCOME_TEAM_ZERO_AHEAD)
+            || (localTeam === 1 && winnerCode === BATTLE_OUTCOME_TEAM_ONE_AHEAD);
+          const lost = (localTeam === 0 && winnerCode === BATTLE_OUTCOME_TEAM_ONE_AHEAD)
+            || (localTeam === 1 && winnerCode === BATTLE_OUTCOME_TEAM_ZERO_AHEAD);
+          analyticsBridge?.noteBattleComplete({
+            battleMode: nativeBattleMode,
+            outcome: won ? 'win' : lost ? 'loss' : 'draw',
+            activeSeconds: Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - nativeBattleStartedAt) / 1000)
+          });
+        }
         if (settledMatch && !settledMatch.ok) console.warn('BATTLE_SETTLE_REFUSED', settledMatch.reason ?? null);
         // A wave stays on its field: the drops fall where the foes stood (the run itself is already saved).
         if (waveField && settledMatch?.ok && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) { waveSettled = true; waveField.settled(observed); }
@@ -3182,7 +3257,12 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
     else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
-    else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({ root, source: expeditionSource });
+    else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({
+      root, source: expeditionSource,
+      openExpansionPreview: () => openRanchExpansionPreview({
+        onPurchaseInterest: info => analyticsBridge?.notePurchaseInterest(info)
+      })
+    });
     else if (target === CHAMPIONSHIP_SCREENS.PARTNER_LIST) view = createPartnerListView({
       root,
       entries: projectRoster(),
@@ -4334,6 +4414,87 @@ async function restoreSaveFromCloud(payload) {
   setTimeout(() => location.reload(), 700);
   return adopted;
 }
+/** Phase 01 (2026-12-15): validate, confirm, and adopt a local JSON save backup file. */
+async function importLocalBackupText(text) {
+  const checked = app?.validateExternalSaveText?.(text) ?? Object.freeze({ ok: false, reason: 'IMPORT_UNAVAILABLE' });
+  if (!checked.ok) {
+    analyticsBridge?.noteSaveResult({ ok: false, reason: 'import', errorCode: 'IMPORT_INVALID' });
+    return Object.freeze({ ok: false, key: 'BACKUP_IMPORT_INVALID' });
+  }
+  const choice = await showChoiceDialog({
+    title: uiText('BACKUP_IMPORT_CONFIRM_TITLE'),
+    message: uiText('BACKUP_IMPORT_CONFIRM_BODY'),
+    actions: [
+      { id: 'cancel', label: uiText('CANCEL'), tone: 'secondary' },
+      { id: 'apply', label: uiText('BACKUP_IMPORT_CONFIRM_OK'), tone: 'danger' }
+    ],
+    cancelId: 'cancel'
+  });
+  if (choice !== 'apply') return Object.freeze({ ok: false, cancelled: true });
+  const needsTitleLock = !app.getSession?.();
+  if (needsTitleLock) {
+    const locked = await app.savePort?.acquireSession?.();
+    if (locked === false) {
+      analyticsBridge?.noteSaveResult({ ok: false, reason: 'import', errorCode: 'LOCKED' });
+      return Object.freeze({ ok: false, key: 'BACKUP_IMPORT_FAILED' });
+    }
+  }
+  let adopted;
+  try {
+    adopted = app.adoptExternalSaveText?.(text) ?? Object.freeze({ ok: false, reason: 'RESTORE_UNAVAILABLE' });
+  } finally {
+    if (needsTitleLock) { try { await app.savePort?.releaseSession?.(); } catch {} }
+  }
+  if (!adopted.ok) {
+    analyticsBridge?.noteSaveResult({ ok: false, reason: 'import', errorCode: 'SAVE_FAILED' });
+    return Object.freeze({ ok: false, key: 'BACKUP_IMPORT_FAILED' });
+  }
+  sessionCheckpoint?.clear();
+  cloudRestorePending = true;
+  recoveryDiagnostics.record('BACKUP_IMPORT', { revision: adopted.revision });
+  analyticsBridge?.noteSaveResult({ ok: true, reason: 'import', bytes: new TextEncoder().encode(text).length });
+  setTimeout(() => location.reload(), 700);
+  return Object.freeze({ ok: true, key: 'BACKUP_IMPORT_SUCCESS' });
+}
+/** Phase 01 (2026-12-15): open the zero-PII anonymous playtest feedback dialog. */
+async function openPlaytestFeedback({ stageContext = 'settings' } = {}) {
+  return openPlaytestFeedbackDialog({
+    stageContext,
+    onSubmit: async (payload) => {
+      analyticsBridge?.noteFeedbackSubmitted({
+        rating: payload.rating,
+        category: payload.category,
+        stageContext: payload.stage_context,
+        hasNote: payload.has_note,
+        eventId: payload.event_id
+      });
+      const ctx = analyticsBridge?.sessionContext?.() ?? null;
+      const record = {
+        event_id: payload.event_id,
+        anon_player_id: ctx?.anonPlayerId ?? null,
+        session_id: ctx?.sessionId ?? null,
+        app_version: ctx?.appVersion ?? 'source',
+        taipei_day: ctx?.taipeiDay ?? null,
+        traffic_class: ctx?.trafficClass ?? 'public_player',
+        locale: settings.store.get().locale,
+        rating: payload.rating,
+        category: payload.category,
+        stage_context: payload.stage_context,
+        note: payload.note
+      };
+      if (analyticsDebugSink) {
+        analyticsDebugFeedbacks.push(Object.freeze(record));
+        return { ok: true, localOnly: true };
+      }
+      if (analyticsTransport && analyticsConsent.analyticsGranted()) {
+        const res = await analyticsTransport.submitFeedback(record);
+        if (res.reason === 'NO_FEEDBACK_BACKEND') return { ok: true, localOnly: true };
+        return res;
+      }
+      return { ok: true, localOnly: true };
+    }
+  });
+}
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
 /** This device's own tamer code (futureSystemsPort): shown before any online action, and the code a cloud profile adopts. */
 const localTamerCode = () => { try { return futureSystems().social.getTamerCard({ trainerName: app.getOpeningState()?.trainerName ?? '' }).code; } catch { return null; } };
@@ -4676,6 +4837,9 @@ async function startNewGame(names={}) {
   newGameButton.disabled = true;
   continueButton.disabled = true;
   try {
+    const hadSave = app.inspectSave().present === true;
+    const eggSpeciesIndex = Number.isInteger(names?.eggSpeciesIndex) ? names.eggSpeciesIndex : 0;
+    const eggElement = OPENING_EGG_ELEMENTS[eggSpeciesIndex]?.key ?? null;
     await app.newGame(names);
     // PL-011: a checkpoint left by the replaced game must not resume into the new one.
     sessionCheckpoint?.clear();
@@ -4683,6 +4847,8 @@ async function startNewGame(names={}) {
     // page is next hidden there would be no save at all. Write the new game
     // once now, through the same port, so Continue always has something.
     try { app.save(); } catch (error) { console.warn(`CHAMPIONSHIP_NEW_GAME_SAVE: ${error.message}`); }
+    analyticsBridge?.noteEggSelected({ eggElement, eggSpeciesIndex });
+    analyticsBridge?.noteNewGame({ overwroteSave: hadSave, eggElement });
     // The guest pass the licence terminal promised: issued with the first save.
     try { futureSystems().auth.getSessionIdentity(); } catch (error) { console.warn(`CHAMPIONSHIP_GUEST_IDENTITY: ${error.message}`); }
     if(shouldOfferInteractiveTutorial(location))app.offerInteractiveTutorial();
@@ -4711,6 +4877,8 @@ async function continueGame({ beforeFirstMount = null } = {}) {
       return;
     }
     await openGameplay({ beforeFirstMount });
+    analyticsBridge?.noteContinue({ restoredBackup: analyticsRestoredBackup });
+    analyticsRestoredBackup = false;
     // Owner 2026-11-04: a refused ranch layout no longer locks the save; say once what was tidied.
     const repair = app.takeRanchLoadRepair?.();
     if (repair) {
@@ -4736,6 +4904,7 @@ function refreshContinue() {
   if (!inspected.present && !inspected.newer && inspected.backup?.present) {
     restored = app.restoreSaveBackup?.() ?? null;
     if (restored?.ok) {
+      analyticsRestoredBackup = true;
       sessionCheckpoint?.clear();
       console.info('CHAMPIONSHIP_SAVE_BACKUP_RESTORED', { revision: restored.revision, error: inspected.error });
       inspected = app.inspectSave();
@@ -4816,6 +4985,7 @@ async function enterWorldMap() {
     root.hidden = false; root.inert = false;
     clockDriver?.setActive(true);
     if (app) recordSessionScreenMounted(app.getScreen());
+    analyticsBridge?.refresh();
     syncMusic();
   };
   try {
@@ -4858,6 +5028,7 @@ async function enterWorldMap() {
       onExit: restore
     });
     root.hidden = true;
+    analyticsBridge?.refresh();
     offerModeCards('WORLD_MAP');
   } catch (error) {
     console.warn("WORLD_MAP_OPEN_FAILED", error);
@@ -4872,6 +5043,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
   dataArenaSession = "OPENING";
   clockDriver?.setActive(false);
   root.inert = true;
+  const arenaStartedAt = performance.now();
+  const arenaBattleMode = campaign ? 'journey' : 'data_arena';
   const restoreBattle = () => {
     dataArenaSession = null;
     root.hidden = false;
@@ -4880,6 +5053,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     clockDriver?.setActive(true);
     dataArenaButton.disabled = false;
     if (app) recordSessionScreenMounted(app.getScreen());
+    analyticsBridge?.refresh();
     autosave?.request('data-arena');
     syncMusic();
     dataArenaButton.focus({ preventScroll: true });
@@ -4922,9 +5096,31 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       aiDifficultyParam: arenaParams.get("arenaAi"),
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
-      onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },
+      onSyncResult: (match) => {
+        const granted = app.grantArenaSync?.(match) ?? null;
+        autosave?.request('data-arena-sync');
+        if (!campaign) {
+          const outcome = match?.won === true || match?.winner === 0 ? 'win' : match?.draw ? 'draw' : 'loss';
+          analyticsBridge?.noteBattleComplete({
+            battleMode: 'data_arena',
+            outcome,
+            activeSeconds: Math.round((performance.now() - arenaStartedAt) / 1000)
+          });
+        }
+        return granted;
+      },
       syncPanelFor: (record) => syncGainPanelFor(record),
-      campaign, onCampaignResult,
+      campaign,
+      onCampaignResult: typeof onCampaignResult === 'function' ? (result) => {
+        const out = onCampaignResult(result);
+        const won = result?.won === true || (Number(out?.stars) > 0) || (Number(result?.stars) > 0);
+        analyticsBridge?.noteBattleComplete({
+          battleMode: 'journey',
+          outcome: won ? 'win' : 'loss',
+          activeSeconds: Math.round((performance.now() - arenaStartedAt) / 1000)
+        });
+        return out;
+      } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
       sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
@@ -4935,6 +5131,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     });
     dataArenaSession = session;
     root.hidden = true;
+    analyticsBridge?.noteBattleStart({ battleMode: arenaBattleMode });
+    analyticsBridge?.refresh();
     if (typeof setActionPortraitsSuspended === "function") setActionPortraitsSuspended(root, true);
     sessionCheckpoint?.write({ screen: "DATA_ARENA", substate: null }, { force: true });
   } catch (error) {
@@ -4957,6 +5155,119 @@ function ensureSessionHistoryGuard() {
   } catch {}
 }
 
+function analyticsView() {
+  if (!titleScreen || !titleScreen.hidden) return 'TITLE';
+  if (dataArenaSession && dataArenaSession !== 'OPENING') return 'V_DATA_ARENA';
+  if (worldMapSession && worldMapSession !== 'OPENING') return 'V_WORLD_MAP';
+  if (vnRun || storyRun || storyMap?.isOpen) return 'V_STORY';
+  if (journeyView && journeyView !== 'OPENING') return 'V_JOURNEY';
+  if (document.querySelector('dialog.cm-settings[open]')) return 'V_SETTINGS';
+  return app?.getScreen?.() ?? 'TITLE';
+}
+/** The referring site's origin, or '' for none or this site: never its path or query. */
+function analyticsReferrer() {
+  try { const from = new URL(document.referrer); return from.origin === location.origin ? '' : `${from.origin}/`; } catch { return ''; }
+}
+function resolveNativeBattleMode(runtime) {
+  if (app?.getActiveWaveRun?.()) return 'wave';
+  if (app?.getLastTowerResult?.() || app?.getActiveTowerFloor?.()) return 'tower';
+  const kind = String(runtime?.getChosenMatch?.()?.kind ?? runtime?.getSettlementResult?.()?.battleType ?? '').toLowerCase();
+  if (kind.includes('champ')) return 'championship';
+  if (kind.includes('title')) return 'title';
+  if (kind.includes('practice')) return 'practice';
+  if (kind.includes('password')) return 'password';
+  if (kind.includes('link')) return 'link';
+  if (kind.includes('free')) return 'free';
+  return 'championship';
+}
+function startPlayerAnalytics() {
+  const measured = ['internal', 'friends_playtest', 'public_player'].includes(analyticsTraffic);
+  if (analyticsBridge || !app || !(analyticsDebug || (analyticsConfig.configured && measured))) return;
+  const transports = [];
+  if (!analyticsDebug) {
+    if (analyticsConfig.ga4Configured) {
+      try {
+        transports.push(createGa4Transport({
+          measurementId: analyticsConfig.ga4MeasurementId,
+          pageLocation: `${location.origin}${location.pathname}${analyticsTouchQuery(analyticsFirstTouch)}`,
+          pageReferrer: analyticsReferrer(),
+          debug: analyticsDebugView,
+          cookiePath: location.pathname.replace(/[^/]*$/, '') || '/'
+        }));
+      } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_GA4_UNAVAILABLE', error?.message); }
+    }
+    if (analyticsConfig.supabaseTelemetryEnabled && onlineConfig.telemetryConfigured) {
+      try {
+        let outboxPort = null;
+        try { outboxPort = createChampionshipAnalyticsOutboxPort({ storage: window.localStorage }); } catch { outboxPort = null; }
+        transports.push(createSupabaseTelemetryTransport({
+          supabaseUrl: onlineConfig.telemetryUrl,
+          supabaseAnonKey: onlineConfig.telemetryAnonKey,
+          outboxPort
+        }));
+      } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_SUPABASE_UNAVAILABLE', error?.message); }
+    }
+    if (transports.length > 0) analyticsTransport = createCompositeAnalyticsTransport(transports);
+  }
+  if (!analyticsDebug && !analyticsTransport) return;
+  const buildId = document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0] ?? 'source';
+  try {
+    analyticsBridge = createPlayerAnalyticsBridge({
+      app,
+      consent: analyticsConsent,
+      currentView: analyticsView,
+      lessonOf: tutorialGuideLesson,
+      traffic: analyticsTraffic,
+      configured: analyticsConfig.configured,
+      debug: analyticsDebug,
+      build: buildId,
+      locale: () => settings.store.get().locale,
+      displayMode: () => isInstalledWebApp(window) ? 'standalone' : 'browser',
+      viewportWidth: () => window.innerWidth,
+      origin: location.origin,
+      pathname: location.pathname,
+      firstTouch: analyticsFirstTouch,
+      heartbeatMs: analyticsConfig.heartbeatSeconds * 1000,
+      sessionTimeoutMs: analyticsConfig.sessionTimeoutSeconds * 1000,
+      sink: analyticsDebugSink?.sink ?? (event => analyticsTransport?.send(event)),
+      onFlush: options => { void analyticsTransport?.flush(options); }
+    });
+  } catch (error) { console.warn('CHAMPIONSHIP_ANALYTICS_UNAVAILABLE', error?.message); analyticsBridge = null; }
+  if (analyticsTransport) {
+    let lastId = analyticsConsent.read().analyticsId;
+    analyticsConsent.subscribe(record => {
+      if (analyticsConsent.analyticsGranted()) analyticsTransport.resume();
+      else analyticsTransport.revoke();
+      if (lastId && record.analyticsId && record.analyticsId !== lastId) analyticsTransport.resetClient();
+      lastId = record.analyticsId;
+    });
+    if (analyticsConsent.decided() && !analyticsConsent.analyticsGranted()) analyticsTransport.revoke();
+  }
+  if (analyticsDebugSink) {
+    window.__CHAMPIONSHIP_ANALYTICS_DEBUG__ = Object.freeze({
+      events: analyticsDebugSink.events,
+      feedbacks: () => Object.freeze([...analyticsDebugFeedbacks]),
+      inspect: () => analyticsBridge?.inspect() ?? null,
+      consent: () => analyticsConsent.read(),
+      exportJson: () => JSON.stringify({ events: analyticsDebugSink.events(), feedbacks: analyticsDebugFeedbacks }, null, 2)
+    });
+  }
+}
+function analyticsNeedsConsent() { return Boolean(analyticsBridge) && !analyticsConsent.decided(); }
+function applyAnalyticsDecision(granted, surface) {
+  if (granted) {
+    analyticsConsent.grantAnalytics({ hasExistingSave: app?.inspectSave?.()?.present === true, firstTouch: analyticsFirstTouch });
+    analyticsBridge?.noteConsentGranted(surface);
+  } else {
+    analyticsConsent.denyAnalytics();
+  }
+}
+async function askAnalyticsConsent() {
+  let granted = null;
+  try { granted = await promptAnalyticsConsent({ ask: showChoiceDialog }); } catch { granted = null; }
+  if (granted !== null) applyAnalyticsDecision(granted, 'entry_prompt');
+}
+
 function recordSessionScreenMounted(target) {
   const activeScreen = dataArenaSession && dataArenaSession !== "OPENING" ? "DATA_ARENA" : target;
   const gateId = activeScreen === CHAMPIONSHIP_SCREENS.HUNT_LOADOUT || activeScreen === CHAMPIONSHIP_SCREENS.HUNT_FIELD
@@ -4977,6 +5288,7 @@ function recordSessionScreenMounted(target) {
     substate
   });
   ensureSessionHistoryGuard();
+  analyticsBridge?.refresh();
 }
 
 function handleSessionPopState() {
@@ -5053,7 +5365,12 @@ function boot() {
     return;
   }
 
-  loginButton.addEventListener('click',()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});});
+  loginButton.addEventListener('click',()=>{
+    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});};
+    if(!analyticsNeedsConsent()){enter();return;}
+    loginButton.disabled=true;
+    void askAnalyticsConsent().finally(()=>{loginButton.disabled=false;enter();});
+  });
   newGameButton.addEventListener("click", async () => {
     stopRanchTitlePreload();
     // The opening ends by replacing whatever is stored, so a player who
@@ -5106,6 +5423,9 @@ function boot() {
     openingFilm.start();
     syncTitleArt();
   }
+  startPlayerAnalytics();
+  analyticsBridge?.noteOpen({ entry: shouldAutoResume ? 'auto_resume' : 'title' });
+  analyticsBridge?.refresh();
   window.dispatchEvent(new Event("championship:ready"));
   if (!shouldAutoResume) {
     scheduleRanchTitlePreload();

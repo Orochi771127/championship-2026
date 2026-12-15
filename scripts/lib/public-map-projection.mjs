@@ -1,5 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 import {validateRuntimeMapArtBundle,PUBLIC_MAP_KIND,PUBLIC_MAP_FIELDS} from '../../src/championship/presentation/runtimeMapArtBundle.js';
+import {isConfiguredPublicSitePolicy} from './public-site-policy.mjs';
 export {PUBLIC_MAP_FIELDS};
 export const MAP_RECIPE='docs/contracts/championship/PUBLIC_MAP_RENDER_SOURCES.v1.json';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -28,7 +29,7 @@ export function selectedMapProjections({root,input}){
  const recipe=JSON.parse(fs.readFileSync(path.join(root,MAP_RECIPE),'utf8'));
  const policy=JSON.parse(fs.readFileSync(path.join(root,'src/data/championship/public-playtest.r1.json'),'utf8'));
  if(recipe.schemaVersion!==1||recipe.policyId!==policy.id||policy.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
-  ||policy.origin!=='https://orochi771127.github.io'||policy.basePath!=='/championship-2026/'
+  ||!isConfiguredPublicSitePolicy(root,policy)
   ||policy.acceptedOriginalRuntime?.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
   ||policy.acceptedOriginalRuntime.selectionId!=='ACCEPTED_ORIGINAL_RUNTIME_20261010')throw Error('PUBLIC_MAP_SOURCE_POLICY');
  const approved=new Map(input.publicPlaytest.files.map(row=>[row.path,row.sha256]));

@@ -45,9 +45,14 @@ export function refuseOnlineUrlReason(url) {
 }
 
 /**
- * Resolves the effective configuration. `configured` is true only when both
- * the URL and a browser-safe key are present; otherwise `reason` says why and
- * the service stays in local simulation.
+ * Resolves the effective configuration.
+ *
+ * Telemetry (`telemetryConfigured` / `telemetryUrl` / `telemetryAnonKey`) is
+ * decoupled from account/social/cloud-save/PvP features (`configured` / `url` /
+ * `anonKey`). Account features require `accountFeaturesEnabled: true` (default
+ * false) in addition to a valid Supabase URL and browser-safe key, so filling
+ * the public project credentials for anonymous playtest telemetry & feedback
+ * never activates account, friends, cloud-save, bind-reward or PvP requests.
  */
 export function resolveOnlineServiceConfig({ file = fileConfig, runtime = globalThis[ONLINE_RUNTIME_CONFIG_KEY] ?? null } = {}) {
   const source = runtime && typeof runtime === "object" ? { ...file, ...runtime, supabaseUrl: runtime.url ?? runtime.supabaseUrl ?? file?.supabaseUrl, supabaseAnonKey: runtime.anonKey ?? runtime.supabaseAnonKey ?? file?.supabaseAnonKey } : { ...file };
@@ -55,16 +60,26 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
   const anonKey = typeof source.supabaseAnonKey === "string" ? source.supabaseAnonKey.trim() : "";
   const urlReason = refuseOnlineUrlReason(url);
   const keyReason = refuseOnlineKeyReason(anonKey);
+  const credentialsValid = urlReason === null && keyReason === null;
+  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
+  const accountConfigured = credentialsValid && accountFeaturesEnabled;
   const roomCodeLength = Number.isInteger(source.roomCodeLength) ? Math.min(6, Math.max(4, source.roomCodeLength)) : 4;
   // Owner 2026-10-29: the OAuth providers switched on in Supabase Auth (googleSignIn is the older Google-only flag).
-  const oauthProviders = [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
-    .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider));
+  const oauthProviders = accountFeaturesEnabled
+    ? [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
+      .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider))
+    : [];
   return Object.freeze({
     schemaVersion: ONLINE_CONFIG_SCHEMA_VERSION,
-    configured: urlReason === null && keyReason === null,
-    reason: urlReason ?? keyReason ?? null,
-    url: urlReason === null ? url : "",
-    anonKey: urlReason === null && keyReason === null ? anonKey : "",
+    accountFeaturesEnabled,
+    configured: accountConfigured,
+    reason: urlReason ?? keyReason ?? (accountFeaturesEnabled ? null : "ACCOUNT_FEATURES_DISABLED"),
+    url: accountConfigured ? url : "",
+    anonKey: accountConfigured ? anonKey : "",
+    telemetryConfigured: credentialsValid,
+    telemetryReason: urlReason ?? keyReason ?? null,
+    telemetryUrl: credentialsValid ? url : "",
+    telemetryAnonKey: credentialsValid ? anonKey : "",
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,

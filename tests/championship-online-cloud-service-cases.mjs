@@ -31,17 +31,82 @@ function fakeTimers() { let now = 0; const q = []; return { setTimer(fn, ms) { c
 test("the config stays offline until a Supabase URL and a browser-safe key are both present; secret keys are refused", () => {
   const file = { schemaVersion: 1, supabaseUrl: "", supabaseAnonKey: "" };
   assert.equal(resolveOnlineServiceConfig({ file, runtime: null }).configured, false);
-  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc" }, runtime: null }).configured, true);
-  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: jwt("anon") }, runtime: null }).configured, true);
-  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: "sb_secret_abc" }, runtime: null }).reason, "SECRET_KEY_FORBIDDEN");
-  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: jwt("service_role") }, runtime: null }).reason, "SERVICE_ROLE_FORBIDDEN");
-  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: "https://evil.example.com", supabaseAnonKey: "sb_publishable_abc" }, runtime: null }).reason, "URL_NOT_SUPABASE");
-  const runtime = resolveOnlineServiceConfig({ file, runtime: { url: PROJECT + "/", anonKey: "sb_publishable_x", roomCodeLength: 9 } });
+  assert.equal(resolveOnlineServiceConfig({ file, runtime: null }).telemetryConfigured, false);
+  // Filling URL + publishable key without accountFeaturesEnabled:true activates telemetry ONLY, keeping account/social offline.
+  const telemetryOnly = resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc" }, runtime: null });
+  assert.equal(telemetryOnly.accountFeaturesEnabled, false);
+  assert.equal(telemetryOnly.configured, false);
+  assert.equal(telemetryOnly.reason, "ACCOUNT_FEATURES_DISABLED");
+  assert.equal(telemetryOnly.url, "");
+  assert.equal(telemetryOnly.anonKey, "");
+  assert.equal(telemetryOnly.telemetryConfigured, true);
+  assert.equal(telemetryOnly.telemetryUrl, PROJECT);
+  assert.equal(telemetryOnly.telemetryAnonKey, "sb_publishable_abc");
+  // Explicit accountFeaturesEnabled:true enables account/social/cloud-save/PvP mode.
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc", accountFeaturesEnabled: true }, runtime: null }).configured, true);
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: jwt("anon"), accountFeaturesEnabled: true }, runtime: null }).configured, true);
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: "sb_secret_abc", accountFeaturesEnabled: true }, runtime: null }).reason, "SECRET_KEY_FORBIDDEN");
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: PROJECT, supabaseAnonKey: jwt("service_role"), accountFeaturesEnabled: true }, runtime: null }).reason, "SERVICE_ROLE_FORBIDDEN");
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, supabaseUrl: "https://evil.example.com", supabaseAnonKey: "sb_publishable_abc", accountFeaturesEnabled: true }, runtime: null }).reason, "URL_NOT_SUPABASE");
+  const runtime = resolveOnlineServiceConfig({ file, runtime: { url: PROJECT + "/", anonKey: "sb_publishable_x", accountFeaturesEnabled: true, roomCodeLength: 9 } });
   assert.equal(runtime.configured, true); assert.equal(runtime.url, PROJECT); assert.equal(runtime.roomCodeLength, 6); assert.equal(runtime.source, "runtime");
   assert.equal(refuseOnlineKeyReason(""), "KEY_EMPTY"); assert.equal(refuseOnlineUrlReason("http://x"), "URL_NOT_SUPABASE");
-  // The shipped file is empty: offline first.
+  // Shipped Alpha config: public telemetry URL & publishable key may be filled, while accountFeaturesEnabled MUST stay false.
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
-  assert.equal(shipped.supabaseUrl, ""); assert.equal(shipped.supabaseAnonKey, "");
+  assert.equal(shipped.accountFeaturesEnabled, false);
+  assert.doesNotMatch(String(shipped.supabaseAnonKey ?? ""), /^sb_secret_/i);
+  const resolvedShipped = resolveOnlineServiceConfig({ file: shipped, runtime: null });
+  assert.equal(resolvedShipped.configured, false);
+  assert.equal(resolvedShipped.accountFeaturesEnabled, false);
+  assert.equal(resolvedShipped.url, "");
+  assert.equal(resolvedShipped.anonKey, "");
+  assert.equal(resolvedShipped.telemetryConfigured, Boolean(shipped.supabaseUrl && shipped.supabaseAnonKey));
+});
+
+test("when accountFeaturesEnabled is false, filled Supabase credentials trigger ZERO account, friends, cloud-save, bind-reward or PvP requests", async () => {
+  const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
+  const configs = [
+    resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc" }, runtime: null }),
+    resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc", accountFeaturesEnabled: false, googleSignIn: true, oauthProviders: ["google", "discord"] }, runtime: null }),
+    resolveOnlineServiceConfig({ file: shipped, runtime: null })
+  ];
+  for (const config of configs) {
+    assert.equal(config.configured, false);
+    assert.equal(config.accountFeaturesEnabled, false);
+    assert.deepEqual(config.oauthProviders, []);
+    let networkCalls = 0;
+    const service = createChampionshipCloudService({
+      config,
+      win: noWin,
+      nav: { onLine: true },
+      sessionStorage: createChampionshipOnlineSessionPort({ storage: memoryStorage() }),
+      loadLibrary: async () => { networkCalls += 1; throw new Error("FORBIDDEN_CLOUD_LIBRARY_LOAD"); },
+      createSupabase: () => { networkCalls += 1; throw new Error("FORBIDDEN_SUPABASE_CLIENT_CREATE"); }
+    });
+    const summary = await service.getIdentitySummary();
+    assert.equal(summary.mode, "LOCAL_SIMULATION");
+    assert.equal(summary.configured, false);
+    assert.equal(summary.simulated, true);
+    await service.bindEmail("player@example.com");
+    await service.bindProvider("google");
+    await service.claimBindReward({ saveRef: "a".repeat(64) });
+    assert.equal((await service.recoverBindReward({ saveRef: "a".repeat(64) })).reason, "CLOUD_NOT_CONFIGURED");
+    await service.backupNow(JSON.stringify({ schemaVersion: 5, progression: { revision: 1 } }));
+    await service.peekCloudSave();
+    await service.restoreFromCloud();
+    await service.createTransferCode();
+    await service.findTamer("TM-0000-0000");
+    await service.listFriends();
+    await service.addFriend("TM-0000-0000");
+    await service.ladderOpponents(1);
+    await service.setDefenseTeam({ passwordCode: "CM26-TEST", members: [] });
+    const roomAdapter = await service.roomAdapter();
+    assert.equal(roomAdapter.mode, "LOCAL_SIMULATION");
+    await roomAdapter.createRoom("INVITE", 4);
+    await roomAdapter.joinRoom("1234");
+    assert.equal(networkCalls, 0, "accountFeaturesEnabled=false must never load Supabase or issue cloud account/friends/save/room requests");
+    service.dispose();
+  }
 });
 
 // ---- envelope ----------------------------------------------------------------
@@ -145,7 +210,7 @@ test("the facade stays in local simulation offline or unconfigured, and reaches 
   const unconfigured = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: { supabaseUrl: "", supabaseAnonKey: "" }, runtime: null }), win: noWin, nav: { onLine: true }, loadLibrary: async () => { throw new Error("must not load"); } });
   const summary = await unconfigured.getIdentitySummary();
   assert.equal(summary.mode, "LOCAL_SIMULATION"); assert.equal(summary.simulated, true); assert.match(summary.tamerCode, /^TM-/); assert.equal(summary.configured, false);
-  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x" }, runtime: null });
+  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
   const offline = createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: false }, loadLibrary: async () => { throw new Error("must not load"); } });
   assert.equal((await offline.getIdentitySummary()).mode, "LOCAL_SIMULATION");
   const storage = memoryStorage();
@@ -202,7 +267,7 @@ test("online copy is complete in five locales and the System menu lists friends 
 
 test("a first backup on a device that has never synced stops at the conflict chooser instead of overwriting", async () => {
   const sim = createLocalSimulationAdapter({ random: () => 0.5 });
-  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x" }, runtime: null });
+  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
   const older = JSON.stringify({ schemaVersion: 5, progression: { revision: 2 } }), newer = JSON.stringify({ schemaVersion: 5, progression: { revision: 90 } });
   const make = () => createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: true }, createLocal: () => sim, loadLibrary: async () => { throw new Error("offline"); } });
   const phone = make(); assert.equal((await phone.backupNow(newer)).ok, true);
@@ -217,7 +282,7 @@ test("a first backup on a device that has never synced stops at the conflict cho
 test("a simulated identity is replaced by a cloud identity when connectivity returns", async () => {
   const log = [], handlers = {};
   const win = { addEventListener(type, fn) { handlers[type] = fn; }, removeEventListener() {} }, nav = { onLine: false };
-  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x" }, runtime: null });
+  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
   const service = createChampionshipCloudService({ config: configured, win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: memoryStorage() }), loadLibrary: async () => fakeLibrary(log) });
   const offline = await service.getIdentitySummary();
   assert.equal(offline.simulated, true); assert.equal(offline.mode, "LOCAL_SIMULATION");

@@ -50,11 +50,12 @@ test('delivery refuses mutable destinations and character path normalization tri
 test('only the explicitly configured browser bundle receives the delivery constant',async t=>{
  const base=path.join(repo,'.tmp');fs.mkdirSync(base,{recursive:true});const root=fs.mkdtempSync(path.join(base,'asset-delivery-bundle-'));
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
- const helper='src/championship/presentation/characterAssetDelivery.js',entry='src/championship/app/main.js';
- for(const file of [helper,entry])fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+ const helper='src/championship/presentation/characterAssetDelivery.js',entry='src/championship/app/main.js',siteConfig='src/data/championship/public-playtest-runtime.v1.json';
+ for(const file of [helper,entry,siteConfig])fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
  fs.copyFileSync(path.join(repo,helper),path.join(root,helper));
+ fs.copyFileSync(path.join(repo,siteConfig),path.join(root,siteConfig));
  fs.writeFileSync(path.join(root,entry),`import {characterAssetUrl} from '../presentation/characterAssetDelivery.js'; export const url=characterAssetUrl(${JSON.stringify(file)},${JSON.stringify(game)});`);
- const input={files:[entry,helper],importMap:{},browserBundle:{version:1,entry,outputDirectory:'src/championship/app/_bundled',toolVersion:esbuild.version}};
+ const input={files:[entry,helper,siteConfig],importMap:{},browserBundle:{version:1,entry,outputDirectory:'src/championship/app/_bundled',toolVersion:esbuild.version}};
  for(const [config,expected]of [[null,new URL(file,game).href],[delivery,assetBaseUrl+file]]){
   const bundle=compileBrowserBundle(root,{...input,characterAssetDelivery:config});
   const output=bundle.files.find(row=>row.path===bundle.metadata.entry);

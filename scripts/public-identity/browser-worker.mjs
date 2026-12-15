@@ -60,8 +60,9 @@ const result=await esbuild.build({absWorkingDir:root,entryPoints:[recipe.entry],
       let contents=bytes.toString('utf8');const loader=file.endsWith('.json')?'json':'js';
       if(loader==='json')contents=projectRomHeader(contents); // PL-002: no ROM header strings ship
       if(file==='src/championship/presentation/characterAssetDelivery.js' && delivery?.overlayAssetBaseUrl){
-        if(createHash('sha256').update(bytes).digest('hex')!=='5c61c0a15876d97d0268627d19b42048e20316a0e74d28420b3dceba18001be4')throw Error('NEUTRAL_ROUTING_SOURCE_MISMATCH');
-        contents=fs.readFileSync(new URL('./characterAssetDelivery.mjs',import.meta.url),'utf8');
+        if(createHash('sha256').update(bytes).digest('hex')!=='3fc92f223c08cbe322f6921665b3cd650b0dfdd7daea21b1c184fa4b4d0cd363')throw Error('NEUTRAL_ROUTING_SOURCE_MISMATCH');
+        contents=fs.readFileSync(new URL('./characterAssetDelivery.mjs',import.meta.url),'utf8')
+          .replace('../../src/data/championship/public-playtest-runtime.v1.json','../../data/championship/public-playtest-runtime.v1.json');
       }
       if(loader==='js')for(const match of [
         ...contents.matchAll(/new\s+URL\s*\(\s*(['"])([^'"\r\n]+\.(?:m?js|json))(?:[?#][^'"\r\n]*)?\1/g),
