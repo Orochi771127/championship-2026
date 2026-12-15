@@ -2393,13 +2393,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     summary.append(note, best, goal);
     let openChips = null; // `${partnerId}:${slot}` of the skill slot showing its choices
     let fillSeat = 0;     // relay list taps fill the first seat, then the second
-    let previewMoveId = null;
     let previewSlow = false;
     let previewStop = null;
     const stopMovePreview = () => { if (previewStop) { previewStop(); previewStop = null; } };
     signal.addEventListener("abort", stopMovePreview, { once: true });
 
-    function buildMovePreviewBox(moveId, partnerIdForMove) {
+    function buildMovePreviewBox(moveId, partnerIdForMove, closePreview) {
       stopMovePreview();
       const box = el("div", "da-vfx-preview");
       const headRow = el("div", "da-vfx-preview__head");
@@ -2411,7 +2410,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const replayBtn = button("da-chip-btn da-vfx-preview__replay", t("relay.previewReplay"), () => { acc = 0; }, signal);
       const slowBtn = button("da-chip-btn da-vfx-preview__slow", t("relay.previewSlow"), () => { previewSlow = !previewSlow; slowBtn.classList.toggle("is-active", previewSlow); }, signal);
       slowBtn.classList.toggle("is-active", previewSlow);
-      const closeBtn = button("da-chip-btn da-vfx-preview__close", t("relay.previewClose"), () => { previewMoveId = null; stopMovePreview(); refresh(); }, signal);
+      const closeBtn = button("da-chip-btn da-vfx-preview__close", t("relay.previewClose"), closePreview, signal);
       headRow.append(title, replayBtn, slowBtn, closeBtn);
       const canvas = document.createElement("canvas");
       canvas.className = "da-vfx-preview__canvas";
@@ -2919,8 +2918,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const footLine = el("div", "da-skill__foot");
           const pv = button("da-skill__preview", t("relay.preview"), (ev) => {
             ev.stopPropagation();
-            previewMoveId = previewMoveId === moveId ? null : moveId;
-            refresh();
+            togglePreview(pv, moveId);
           }, signal);
           footLine.append(cost(move), pv);
           choice.append(headLine, el("span", "da-skill__effect", moveEffect(moveId)), footLine,
@@ -2928,8 +2926,26 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           choices.appendChild(choice);
         }
         wrap.appendChild(choices);
-        if (previewMoveId && RELAY_LOADOUTS[id]?.includes(previewMoveId)) {
-          wrap.appendChild(buildMovePreviewBox(previewMoveId, id));
+        // Keep both scroll containers and the original skill button mounted.
+        // Rebuilding the dock here loses the player's place in long lists.
+        let preview = null;
+        function closePreview() {
+          if (!preview) return;
+          const {box, trigger, scrollTop} = preview;
+          preview = null;
+          stopMovePreview();
+          box.remove();
+          body.scrollTop = scrollTop;
+          trigger.focus({preventScroll: true});
+        }
+        function togglePreview(trigger, moveId) {
+          if (preview?.trigger === trigger) return closePreview();
+          if (preview) { stopMovePreview(); preview.box.remove(); }
+          const box = buildMovePreviewBox(moveId, id, closePreview);
+          preview = {box, trigger, scrollTop: body.scrollTop};
+          wrap.appendChild(box);
+          box.querySelector(".da-vfx-preview__replay").focus({preventScroll: true});
+          centerMovePreview(body, box);
         }
       }
       return wrap;
@@ -3626,4 +3642,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   showSelect();
   return Object.freeze({ close, get state() { return root.dataset.state; } });
+}
+
+// The picker reserves scroll padding for navigation. On a short phone that
+// would shift the canvas under the header. Centre within the visible body.
+export function centerMovePreview(body, box) {
+  const target = box.offsetHeight <= body.clientHeight ? box : box.querySelector("canvas");
+  const {top, height} = target.getBoundingClientRect();
+  body.scrollTop += top - body.getBoundingClientRect().top - body.clientTop + (height - body.clientHeight) / 2;
 }
