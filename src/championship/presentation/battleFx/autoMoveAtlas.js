@@ -18,7 +18,23 @@ function project(point, rect, scale) {
 
 // Verified against the fist clips in normal-pixel-recipes.csv. Only these
 // contacts share a frame with the old 0x5101 punch in a live normal battle.
-const fistContacts = new Set([71, 72, 255, 279, 283, 433, 457, 470, 533, 550, 573]);
+const overlappingFists = new Set([71, 72, 255, 279, 283, 433, 457, 470, 533, 550, 573]);
+// These additional punches use a separate lead-in. In particular, 580
+// completes its 0x5101 before impact. It must keep the full lead-in.
+const fistContacts = new Set([...overlappingFists,171,254,256,324,551,580]);
+// The pack's authored fist width and pivot locate the hand along the
+// caster-to-contact axis. The normal move signature still owns the element.
+const handParts = {
+  dark:  {pack:'wraith', clip:'knuckle', width:53, pivot:26},
+  fire:  {pack:'forge', clip:'blaze-fist', width:49, pivot:28},
+  ice:   {pack:'glacier', clip:'rime-fist', width:62, pivot:31},
+  metal: {pack:'alloy-mill', clip:'gauntlet', width:54, pivot:28},
+  earth: {pack:'martial', clip:'drive', width:78, pivot:46}
+};
+function handPart(key) {
+  if (!fistContacts.has(key) || overlappingFists.has(key)) return null;
+  return handParts[moveVfxSignature(key).paletteKey];
+}
 // Each of these has a beam-only sheet and a native ray made of 0x9601/0x9604.
 const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [284, 'FIRE']]);
 
@@ -27,7 +43,9 @@ const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [28
 function prepareParts(prepare, key) {
   if (fistContacts.has(key)) {
     prepare('motion-ink');
-    if (moveVfxSignature(key)?.paletteKey === 'fire') prepare('forge');
+    const hand = handPart(key);
+    if (hand) prepare(hand.pack);
+    if (hand?.pack === 'martial' || (!hand && moveVfxSignature(key)?.paletteKey === 'fire')) prepare('forge');
   } else if (singleBeamHits.has(key)) {
     prepare('forge');
     if (key === 227) prepare('nocturne');
@@ -54,6 +72,27 @@ function charge(parts, view, bodies) {
   }
 }
 
+function drawHand(parts, stroke, body, sig, t) {
+  // Several point-blank attacks (particularly the flame palm) have the
+  // target directly above the caster. Use both axes, not just left/right.
+  const {hand, side, point} = stroke;
+  const rising = sig.swing === 'up';
+  const y = body.top + body.height * (rising ? 0.73 : 0.54);
+  const dx = point.x-body.x, dy = point.y-y;
+  const angle = Math.atan2(dy,dx*side);
+  const reach = Math.hypot(dx,dy);
+  const start = Math.min(reach*0.4,body.width*0.35);
+  const length = Math.min(body.width*1.55,Math.max(body.width*0.36,reach-start));
+  const extension = start + length*(hand.pivot/hand.width)*(1-t*t);
+  const lift = rising ? body.height * 0.18 * Math.sin(Math.PI*t) : 0;
+  const size = Math.min(body.width,body.height) * sig.scale;
+  const thickness = rising ? Math.min(size/105+0.28,length/hand.width) : size/76;
+  return parts.draw(hand.pack,hand.clip,t,body.x+Math.cos(angle)*side*extension,
+    y+Math.sin(angle)*extension-lift, {flip:side,rotation:side*(angle-(rising?0.42*t:0)),
+      scaleX:length/hand.width*(1-0.48*t*t),scaleY:thickness*(1-0.30*t),
+      tint:rising ? 0xc7bda9 : 0xffffff,alpha:1-t*t});
+}
+
 function drawJab(parts, stroke, bodies, reducedMotion) {
   const {c, age, alternate, fire} = stroke;
   const body = bodies?.get(c.slot), target = bodies?.get(c.targetSlot);
@@ -61,6 +100,7 @@ function drawJab(parts, stroke, bodies, reducedMotion) {
   const sig = moveVfxSignature(c.moveId);
   const palette = BATTLE_FX_PALETTES[sig.paletteKey];
   const t = reducedMotion ? 0.12 : age / stroke.duration;
+  if (stroke.hand) return drawHand(parts,stroke,body,sig,t);
   const side = stroke.side;
   const handX = body.x + body.width * 0.36 * side;
   const handY = body.top + body.height * (alternate ? 0.42 : sig.swing === 'down' ? 0.60 : 0.53);
@@ -150,6 +190,12 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     const {element, x, y, width, age, duration, tint} = accent;
     const t = reducedMotion ? 0.16 : age/duration;
     const alpha = 1-t*t;
+    if (accent.hand?.pack === 'martial' && parts.ready('forge'))
+      return parts.draw('forge','stone-impact',t,x,y-width*0.26*t,{scale:width/55,alpha});
+    if (accent.hand?.pack === 'glacier')
+      return parts.draw('glacier','ice-impact',t,x,y,{scale:width/48,alpha});
+    if (accent.hand?.pack === 'alloy-mill')
+      return parts.draw('alloy-mill','shock-chip',t,x,y,{scale:width/54,flip:accent.side,alpha});
     if (element === 'MOON') {
       parts.draw('nocturne','impact',t,x,y,{scale:width/36,alpha});
       return parts.draw('forge','wisp',t,x,y-width*t*t*0.4,{scale:width/44,alpha});
@@ -164,6 +210,17 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     if (!element && !parts.ready('motion-ink')) return;
     const accent = {element, x:hit.x, y:element ? target.top+target.height*0.50 : hit.y, width:target.width, age:0,
       duration:reducedMotion ? 140 : element ? 400 : 245, tint:BATTLE_FX_PALETTES[moveVfxSignature(key).paletteKey].main};
+    const stroke = strokes.get(event.attackerSlot);
+    if (stroke?.c.id === event.contactId && stroke?.hand) {
+      accent.hand = stroke.hand;
+      accent.side = stroke.side;
+      // In vertical, point-blank exchanges keep the spark on the near side
+      // of the target rather than hiding the head behind the contact flash.
+      if (stroke.vertical && accent.hand.pack === 'forge') {
+        accent.width *= 0.60;
+        accent.y = target.top + target.height*(stroke.vertical > 0 ? 0.63 : 0.37);
+      }
+    }
     if (!drawImpact(accent)) return element;
     impacts.set(event.slot,accent);
   }
@@ -241,8 +298,12 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       const alternate = prior && prior.c.actionId === c.actionId && !prior.alternate;
       const fire = moveVfxSignature(c.moveId).paletteKey === 'fire' && parts.ready('forge');
       const side = Math.sign(c.targetPoint[0]-c.casterPoint[0]) || 1;
+      const hand = handPart(c.moveId), target = bodies.get(c.targetSlot);
+      const point = {x:target.x-side*target.width*0.12,y:target.top+target.height*0.48};
+      const vertical = Math.abs(target.x-body.x)<target.width*0.35 ? Math.sign(body.top+body.height*0.5-point.y) : 0;
       // A flurry has multiple contacts, but only one extended arm per caster.
-      strokes.set(c.slot,{c, side, alternate, fire, age:0, duration:reducedMotion ? 155 : 315});
+      strokes.set(c.slot,{c, side, alternate, fire, point, vertical, hand:hand && parts.ready(hand.pack) ? hand : null,
+        age:0, duration:reducedMotion ? 155 : hand && moveVfxSignature(c.moveId).tier==='basic' ? 220 : 315});
       contactIds.add(c.id);
     }
     for (const [slot,stroke] of strokes) {
@@ -371,8 +432,8 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (last && last.slot===o?.slot && last.actionId===o.actionId && last.moveId===o.moveId && last.selector===o.selector)
         owned.add(actor.id);
       if (o && showing(o)) {
-        const duplicate = fistContacts.has(o.moveId) ? o.selector === 0x5101
-          : o.selector === 0x9601 || o.selector === 0x9604;
+        const duplicate = overlappingFists.has(o.moveId) ? o.selector === 0x5101
+          : singleBeamHits.has(o.moveId) && (o.selector === 0x9601 || o.selector === 0x9604);
         if (duplicate) {
           owned.add(actor.id);
           if (o.selector === 0x5101) replaced.set(actor.id,o);

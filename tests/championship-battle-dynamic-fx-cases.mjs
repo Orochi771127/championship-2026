@@ -461,7 +461,7 @@ test('a real battle records which revive skill a downed partner spent: beta gets
 test('normal battle only replaces matching, visible fists and rays, with fallbacks for missing parts', async t => {
   const {createAutoMoveAtlas} = await import('../src/championship/presentation/battleFx/autoMoveAtlas.js');
   const {createBattleEffectSprites} = await import('../src/championship/presentation/battleEffectSprites.js');
-  const saved = {document:globalThis.document, fetch:globalThis.fetch, createImageBitmap:globalThis.createImageBitmap};
+  const saved = {document:globalThis.document, fetch:globalThis.fetch, createImageBitmap:globalThis.createImageBitmap, Image:globalThis.Image};
   t.after(() => {
     for (const [key,value] of Object.entries(saved)) {
       if (value === undefined) delete globalThis[key];
@@ -478,9 +478,14 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
   };
   const live = new Set();
   const layer = {addChild:s=>live.add(s), removeChild:s=>live.delete(s)};
-  class Texture { destroy(){} }
+  class Texture {
+    static from() { return new Texture(); }
+    source = {};
+    destroy(){}
+  }
   class Sprite {
-    position = {set(){}};
+    position = {set:(x,y)=>Object.assign(this,{x,y})};
+    pivot = {set(){}};
     anchor = {set(){}};
     scale = {set:(x,y)=>Object.assign(this,{sx:x,sy:y})};
     destroy(){ live.delete(this); }
@@ -510,6 +515,9 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
   assert.equal(atlas.impact({moveId:227}, {}, {}),'MOON');
   frame([actor(9,580,0x5101)]);
   assert.equal(atlas.ownsActor(9),false);
+  frame([actor(9,580,0x5101)],[contact(5,580)]);
+  assert.ok(atlas.ownsContact(5));
+  assert.equal(atlas.ownsActor(9),false,'the uppercut keeps its independent lead-in');
   atlas.dispose();
   assert.equal(live.size,0);
 
@@ -519,4 +527,39 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
   assert.deepEqual(sprites.getDiagnostics().sprites.map(s=>s.id),[2,3,4]);
   sprites.dispose();
   assert.equal(live.size,0);
+
+  // Exercise the real packed clip manifests in the decoder-ready path.
+  globalThis.Image = class { async decode(){} };
+  const moves = [171,254,256,324,551,580];
+  for (const reducedMotion of [false,true]) {
+    const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
+    const advance = (events=[],held=false) =>
+      player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
+    advance([...moves,61,94].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    await new Promise(resolve=>setImmediate(resolve));
+    const stats = () => player.diagnostics().pb;
+    assert.equal(stats().pending,0);
+    for (const moveId of moves) {
+      const c = contact(moveId,moveId);
+      advance([c]);
+      assert.equal(stats().strokes,1);
+      assert.ok(player.ownsContact(moveId));
+      const sprite = [...live].find(s=>s.visible);
+      assert.ok(sprite.sx<0 && sprite.x<120 && sprite.x>20);
+      player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},{x:30,y:60},bodies.get(3));
+      for(let i=0;i<8;i++) advance([],true);
+      assert.equal(stats().impacts,1);
+      for(let i=0;i<9;i++) advance();
+      assert.equal(stats().strokes+stats().impacts,0);
+      assert.ok([...live].every(s=>!s.visible));
+    }
+    assert.deepEqual(stats().misses,[]);
+    const draws = stats().draws;
+    for (const moveId of [61,94]) {
+      advance([contact(moveId,moveId)]);
+      assert.equal(stats().draws,draws,'unrelated beams retain their original choreography');
+    }
+    player.dispose();
+    assert.equal(live.size,0);
+  }
 });
