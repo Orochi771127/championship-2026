@@ -1,6 +1,8 @@
 // Auto's native effect pool owns motion and contact. Keys are battle records in Auto mode.
 import {createMoveAtlas} from '../moveAtlas.js';
-
+import {createPbPartLibrary} from '../dataArena/dataArenaPbPartLibrary.js';
+import {moveVfxSignature} from '../vfx/moveVfxSignatures.js';
+import {BATTLE_FX_PALETTES} from './battleFxPalettes.js';
 import {autoMoveBindings} from './autoMoveBindings.js';
 
 const records = new Map([...autoMoveBindings.keys()].map(key => [key, key]));
@@ -12,6 +14,80 @@ const bodyAnchors = new Map([
 
 function project(point, rect, scale) {
   return {x:rect.x+point[0]/4096*scale, y:rect.y+(point[1]-point[2])/4096*scale};
+}
+
+// Verified against the fist clips in normal-pixel-recipes.csv. Only these
+// contacts share a frame with the old 0x5101 punch in a live normal battle.
+const fistContacts = new Set([71, 72, 255, 279, 283, 433, 457, 470, 533, 550, 573]);
+// Each of these has a beam-only sheet and a native ray made of 0x9601/0x9604.
+const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [284, 'FIRE']]);
+
+// Use the same packed, nearest-sampled parts as the PB player. The native
+// prelude, contact receipts and individual bodies supply the timing and pose.
+function prepareParts(prepare, key) {
+  if (fistContacts.has(key)) {
+    prepare('motion-ink');
+    if (moveVfxSignature(key)?.paletteKey === 'fire') prepare('forge');
+  } else if (singleBeamHits.has(key)) {
+    prepare('forge');
+    if (key === 227) prepare('nocturne');
+  }
+}
+
+function charge(parts, view, bodies) {
+  const cue = view.specialPrelude;
+  if (!cue || cue.endFrame - cue.frame > 16) return;
+  const key = view.nativeLifecycle?.active?.find(a => a.ownerSlot === cue.slot && a.phase === 'PRELUDE')?.moveId;
+  const body = bodies?.get(cue.slot);
+  if (!body || body.down || !(body.width > 0)) return;
+  const t = 1 - (cue.endFrame - cue.frame) / 16;
+  const side = Math.sign(body.facing) || 1;
+  const x = body.x + side * body.width * (0.46 + 0.12*t*t);
+  const y = body.top + body.height * 0.52;
+  if (singleBeamHits.has(key) && parts.ready('forge')) {
+    parts.draw('forge', key === 227 ? 'wisp' : 'cinder-orb', t*0.55, x, y,
+      {scale:body.width/70*(0.35 + 0.6*t*t), alpha:t});
+  } else if (fistContacts.has(key) && parts.ready('motion-ink')) {
+    const palette = BATTLE_FX_PALETTES[moveVfxSignature(key).paletteKey];
+    parts.draw('motion-ink','hit-spark',1-t*0.84,x,y,
+      {scale:body.width/60*(1-0.45*t), tint:palette.main, flip:side, alpha:t});
+  }
+}
+
+function drawJab(parts, stroke, bodies, reducedMotion) {
+  const {c, age, alternate, fire} = stroke;
+  const body = bodies?.get(c.slot), target = bodies?.get(c.targetSlot);
+  if (!body || body.down || !target) return false;
+  const sig = moveVfxSignature(c.moveId);
+  const palette = BATTLE_FX_PALETTES[sig.paletteKey];
+  const t = reducedMotion ? 0.12 : age / stroke.duration;
+  const side = stroke.side;
+  const handX = body.x + body.width * 0.36 * side;
+  const handY = body.top + body.height * (alternate ? 0.42 : sig.swing === 'down' ? 0.60 : 0.53);
+  // Strike the near side on the contact frame. Pull back into the arm as
+  // the opponent recoils instead of stretching the fist after the opponent.
+  const reach = Math.min(body.width * 1.68, Math.max(body.width * 0.42,
+    (target.x-handX)*side - target.width*0.25));
+  const dx = reach * (1 - t*t*0.85);
+  const dy = Math.max(-body.height*0.45, Math.min(body.height*0.45,
+    target.top + target.height * 0.48 - handY)) * (1 - t*t);
+  const angle = Math.atan2(dy,dx);
+  const height = body.width / 52 * sig.scale;
+  const length = Math.hypot(dx,dy) / (fire ? 49 : 60);
+  const pivot = fire ? 0.6 : 0.64;
+  return parts.draw(fire ? 'forge' : 'motion-ink', fire ? 'blaze-fist' : alternate ? 'jab-right' : 'jab-left',
+    t, handX + side*dx*pivot, handY + dy*pivot, {flip:side, rotation:angle*side, scaleX:length,
+      scaleY:height*(1-0.4*t), tint:fire ? 0xffffff : palette.main, alpha:1-t*t});
+}
+
+// Offsetting only the emitter keeps the far end of a sweeping beam locked
+// to the live probe, even when it travels past the target after a hit.
+function beamStart(body, end, key) {
+  const x = body.x, y = body.top + body.height*0.5;
+  if (!singleBeamHits.has(key)) return {x,y};
+  const dx = end.x-x, dy = end.y-y;
+  const ratio = Math.min(0.42, body.width*0.48 / Math.max(1,Math.hypot(dx,dy)));
+  return {x:x+dx*ratio, y:y+dy*ratio};
 }
 
 function placeContact(atlas, binding, c, rect, scale, bodies, age=0) {
@@ -31,6 +107,13 @@ function placeContact(atlas, binding, c, rect, scale, bodies, age=0) {
     at.y = body.top + body.height * (1-offset[1]);
   } else if (binding.anchor === 'target_ground') {
     at.y = rect.y + c.targetPoint[1]/4096*scale;
+  }
+  // Fit the painted fist in front of the striking arm. The old centred
+  // placement could span eight body widths and completely hide the caster.
+  if (fistContacts.has(c.moveId) && body?.width > 0) {
+    const width = atlas.frameWidth(c.moveId, phase);
+    scale = Math.min(scale, body.width * 1.8 / width);
+    at.x += facing * width * scale * 0.30;
   }
   return atlas.place(c, c.moveId, phase, at.x, at.y, 0, scale, age, false, !offset,
     binding.family === 'melee' ? facing : 1);
@@ -55,6 +138,47 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     assetRoot:'assets/production/vfx/auto-moves/', labelPrefix:'auto-move'});
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
+  const parts = createPbPartLibrary(PIXI, ground, front);
+  const strokes = new Map(), impacts = new Map(), loading = new Set();
+  function prepare(pack) {
+    const task = parts.preparePack(pack);
+    if (!task || loading.has(task)) return;
+    loading.add(task);
+    task.then(() => loading.delete(task), () => loading.delete(task));
+  }
+  function drawImpact(accent) {
+    const {element, x, y, width, age, duration, tint} = accent;
+    const t = reducedMotion ? 0.16 : age/duration;
+    const alpha = 1-t*t;
+    if (element === 'MOON') {
+      parts.draw('nocturne','impact',t,x,y,{scale:width/36,alpha});
+      return parts.draw('forge','wisp',t,x,y-width*t*t*0.4,{scale:width/44,alpha});
+    }
+    if (element === 'FIRE') return parts.draw('forge','flare-burst',t,x,y,{scale:width/40,alpha});
+    return parts.draw('motion-ink','hit-spark',t,x,y,{tint,scale:width/50,alpha});
+  }
+  function impact(event, hit, target) {
+    const key = event.moveId, element = singleBeamHits.get(key);
+    if (!element && !fistContacts.has(key)) return;
+    if (element && (!parts.ready('forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
+    if (!element && !parts.ready('motion-ink')) return;
+    const accent = {element, x:hit.x, y:element ? target.top+target.height*0.50 : hit.y, width:target.width, age:0,
+      duration:reducedMotion ? 140 : element ? 400 : 245, tint:BATTLE_FX_PALETTES[moveVfxSignature(key).paletteKey].main};
+    if (!drawImpact(accent)) return element;
+    impacts.set(event.slot,accent);
+  }
+  // Only suppress sibling artwork for a matching cast drawn this frame.
+  const drawn = new Map();
+  // Long flurries can leave the *same* old actor alive for several more
+  // ticks after the arm returns. Never revive that sprite at the end.
+  const replaced = new Map();
+  function mark(origin) {
+    if (origin.actionId != null && origin.slot != null) drawn.set(origin.slot+'/'+origin.actionId, origin);
+  }
+  function showing(origin) {
+    const match = drawn.get(origin.slot+'/'+origin.actionId);
+    return match && match.slot === origin.slot && match.moveId === origin.moveId;
+  }
   const cues = new Set(), claimedContacts = new Set(), claimedSupport = new Set();
   function remember(set, key) {
     set.add(key);
@@ -65,7 +189,8 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   // beta load with the battle, and a revive whose sheet is still decoding waits up to 30 frames for it.
   const waitingRevives = new Map();
   let revivesRequested = false;
-  function update(view, rect, scale, dt, events, bodies) {
+  function update(view, rect, scale, dt, events, bodies, held=false) {
+    const partDt = held ? 0 : dt;
     ownedTaunts.clear(); owned.clear(); contactIds.clear(); ownedSupport.clear(); heals.clear(); atlas.beginFrame();
     if (!revivesRequested) { revivesRequested = true; atlas.request(28); atlas.request(29); }
     for (const [event, frames] of waitingRevives) if (frames >= 30) waitingRevives.delete(event); else waitingRevives.set(event, frames + 1);
@@ -98,15 +223,49 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       atlas.place(id,key,phase,body.x,body.top+body.height*0.5,0,scale,age,false);
       recipient.age += dt;
     }
+    drawn.clear();
+    parts.beginFrame();
+    if (!reducedMotion) charge(parts,view,bodies);
+    for (const [slot,accent] of impacts) {
+      accent.age += partDt;
+      if (accent.age >= accent.duration) impacts.delete(slot);
+      else drawImpact(accent);
+    }
+    for (const event of events) {
+      if (event.type !== 'MOVE_CONTACT') continue;
+      const c = event.contact;
+      if (!fistContacts.has(c.moveId) || !atlas.ready(c.moveId,'contact') || !parts.ready('motion-ink')) continue;
+      const body = bodies?.get(c.slot);
+      if (!(body?.width > 0) || body.down || !bodies.get(c.targetSlot)) continue;
+      const prior = strokes.get(c.slot);
+      const alternate = prior && prior.c.actionId === c.actionId && !prior.alternate;
+      const fire = moveVfxSignature(c.moveId).paletteKey === 'fire' && parts.ready('forge');
+      const side = Math.sign(c.targetPoint[0]-c.casterPoint[0]) || 1;
+      // A flurry has multiple contacts, but only one extended arm per caster.
+      strokes.set(c.slot,{c, side, alternate, fire, age:0, duration:reducedMotion ? 155 : 315});
+      contactIds.add(c.id);
+    }
+    for (const [slot,stroke] of strokes) {
+      if (stroke.age >= stroke.duration || !drawJab(parts,stroke,bodies,reducedMotion)) {
+        strokes.delete(slot);
+        continue;
+      }
+      mark(stroke.c);
+      stroke.age += partDt;
+    }
     for (const [id,attached] of attachedContacts) {
       const {binding,c,phase}=attached;
       if (attached.age>=atlas.duration(c.moveId,phase) || !placeContact(atlas,binding,c,rect,scale,bodies,attached.age)) {
         attachedContacts.delete(id);continue;
       }
+      if (fistContacts.has(c.moveId)) mark(c);
       attached.age+=dt;
     }
     const live = new Set();
-    for (const event of events) if (event.type === 'LAUNCH') atlas.request(event.moveId);
+    for (const event of events) if (event.type === 'LAUNCH') {
+      atlas.request(event.moveId);
+      prepareParts(prepare,event.moveId);
+    }
     // The actor remains in its native allocation and collision lifecycle.
     for (const a of view.nativeLifecycle?.effectActors ?? []) {
       const o = a.origin;
@@ -127,9 +286,25 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (!shot.draw) continue;
       if (family === 'beam') {
         const body=bodies?.get(o.slot);
-        if (body && placeBeam(atlas,shot,o.moveId,{x:body.x,y:body.top+body.height*0.5},
-          project(a.point,rect,scale),scale,shot.age,false)) owned.add(a.id);
-        shot.age += dt;
+        const contact = singleBeamHits.has(o.moveId) && events.find(e=>e.type==='MOVE_CONTACT'
+          && e.contact.actionId===o.actionId && e.contact.slot===o.slot && e.contact.moveId===o.moveId
+          && e.contact.actorId===a.id)?.contact;
+        const target = contact && bodies?.get(contact.targetSlot);
+        if (!held || !shot.end || !singleBeamHits.has(o.moveId) || target) shot.end = target
+          ? {x:target.x, y:target.top+target.height*0.50} : project(a.point,rect,scale);
+        const end = shot.end;
+        const start = body && beamStart(body,end,o.moveId);
+        if (start && placeBeam(atlas,shot,o.moveId,start,end,scale,shot.age,false)) {
+          owned.add(a.id);
+          if (singleBeamHits.has(o.moveId)) {
+            mark(o);
+            if (!reducedMotion && parts.ready('forge')) {
+              parts.draw('forge',o.moveId === 227 ? 'wisp' : 'cinder-orb',Math.min(0.94,shot.age/430),
+                start.x,start.y,{scale:body.width/80,rotation:Math.atan2(end.y-start.y,end.x-start.x) + Math.PI/2});
+            }
+          }
+        }
+        shot.age += singleBeamHits.has(o.moveId) ? partDt : dt;
         continue;
       }
       owned.add(a.id);
@@ -141,21 +316,30 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     for (const event of events) {
       if (event.type !== 'MOVE_CONTACT') continue;
       const c = event.contact;
+      if (contactIds.has(c.id)) continue;
       const binding = autoMoveBindings.get(c.moveId);
       if (binding && ['melee','target_single','contact'].includes(binding.family)) {
         if (placeContact(atlas, binding, c, rect, scale, bodies)) {
           contactIds.add(c.id);
+          if (fistContacts.has(c.moveId)) mark(c);
           if(bodyAnchors.has(binding.anchor))attachedContacts.set(c.id,{binding,c,phase:binding.family==='target_single'?'target_single':'contact',age:dt});
         }
       } else if (binding?.family === 'beam' || binding?.family === 'travel') {
         const shot = flights.get(c.actorId);
         const same = shot?.actionId === c.actionId && shot.slot === c.slot && shot.key === c.moveId;
+        if (same && !shot.draw && singleBeamHits.has(c.moveId)) continue;
         if (binding.family === 'beam' && !(same && owned.has(c.actorId))) {
           // A non-projectile contact can supply a true endpoint even when there is no live beam actor.
           const start=project(c.casterPoint,rect,scale), end=project(c.targetPoint,rect,scale);
           const body=bodies?.get(c.slot);
           if(body) start.y -= body.height*0.5;
-          placeBeam(atlas,c,c.moveId,start,end,scale,0,true);
+          if (placeBeam(atlas,c,c.moveId,start,end,scale,0,true) && singleBeamHits.has(c.moveId)) mark(c);
+        }
+        // This sheet has a beam only. Its target gets a pixel hit instead of
+        // the generic explosion, but only while this cast has a visible beam.
+        if (singleBeamHits.has(c.moveId) && showing(c)) {
+          contactIds.add(c.id);
+          continue;
         }
         if (c.moveId !== 76) {
           if (same && !shot.draw) continue;
@@ -179,16 +363,36 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       shot.age += dt;
     }
     for (const id of contactIds) remember(claimedContacts,id);
-    for (const actor of view.nativeLifecycle?.effectActors ?? []) {
+    const actors = view.nativeLifecycle?.effectActors ?? [];
+    for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
+    for (const actor of actors) {
       const o=actor.origin;
+      const last = replaced.get(actor.id);
+      if (last && last.slot===o?.slot && last.actionId===o.actionId && last.moveId===o.moveId && last.selector===o.selector)
+        owned.add(actor.id);
+      if (o && showing(o)) {
+        const duplicate = fistContacts.has(o.moveId) ? o.selector === 0x5101
+          : o.selector === 0x9601 || o.selector === 0x9604;
+        if (duplicate) {
+          owned.add(actor.id);
+          if (o.selector === 0x5101) replaced.set(actor.id,o);
+        }
+      }
       if (o && (claimedContacts.has(o.contactId) || (o.supportTarget !== undefined && claimedSupport.has(o.actionId+'/'+o.supportTarget)))) owned.add(actor.id);
     }
     atlas.endFrame(dt);
   }
   return {update, supports:key=>records.has(key), ownsActor:id=>owned.has(id), ownsContact:id=>contactIds.has(id),
+    impact,
     ownsTaunt:id=>ownedTaunts.has(id),
     ownsNativeImpact:id=>claimedContacts.has(id),
     ownsSupport:r=>ownedSupport.has(r), ownsHeal:(slot,amount)=>heals.has(slot+"/"+amount),
-    diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds]}),
-    dispose(){waitingRevives.clear();attachedContacts.clear();ownedTaunts.clear();claimedContacts.clear();claimedSupport.clear();cues.clear();recipients.clear();ownedSupport.clear();heals.clear();flights.clear();owned.clear();contactIds.clear();atlas.dispose();}};
+    diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
+      pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
+    dispose(){
+      parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear();
+      waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
+      claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
+      flights.clear(); owned.clear(); contactIds.clear(); atlas.dispose();
+    }};
 }
