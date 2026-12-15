@@ -84,6 +84,8 @@ export function observeBattleFirstRender({renderer,record,isActive=()=>true}={})
 
 export function createRuntimeRecoveryDiagnostics({storage=()=>globalThis.localStorage,win=globalThis.window,
   doc=globalThis.document,now=()=>globalThis.performance.now(),getScreen=()=> 'TITLE',getRenderer=()=> 'OTHER',build='source',
+  // Owner 2026-12-10: the analytics bridge sees each sanitized row; it cannot change or block the record.
+  observe=null,
   documentId=()=>{let n;try{n=globalThis.crypto.getRandomValues(new Uint32Array(1))[0];}catch{n=Math.floor(Math.random()*4294967296);}return n.toString(16).padStart(8,'0');}}={}) {
   const document=documentId(),start=now(),cleanups=[];
   let port=null,events=[],persistent=false;
@@ -101,6 +103,7 @@ export function createRuntimeRecoveryDiagnostics({storage=()=>globalThis.localSt
     // Native frame errors may repeat every tick. One identical event is enough.
     const signature=r=>JSON.stringify({...r,elapsedMs:0});
     if(events.at(-1)&&signature(events.at(-1))===signature(row))return;
+    try{observe?.(Object.freeze({...row}));}catch{}
     // A failed write leaves newer evidence only in memory; rereading the stale
     // stored ring must not discard it on the next event.
     try{if(port&&persistent){const stored=read(port.read());if(stored.length)events=stored;}}catch{persistent=false;}

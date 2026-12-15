@@ -1,0 +1,373 @@
+{
+  "schema": "cyber-partner.analytics-event-dictionary.v1",
+  "status": "PLANNING_DRAFT",
+  "statusNote": "Planning only. No event below is implemented. Line numbers are from origin/main 4fed1909c (2026-12-10) and must be re-read before implementation.",
+  "plan": "docs/planning/PLAYER_ANALYTICS_PLAN_2026-12-10_ZH_TW.md",
+  "conventions": {
+    "eventName": "snake_case, <=40 chars, GA4 recommended names reused where the meaning matches, never a GA4 reserved name",
+    "paramName": "snake_case, <=40 chars, never prefixed google_, ga_ or firebase_",
+    "paramValue": "enum, integer, boolean, or a game content id matching ^[A-Za-z0-9_.:-]{1,64}$; never free text",
+    "durations": "integer seconds of visible (foreground) time measured with performance.now deltas at transitions and visibilitychange; no timers",
+    "eventCapPerPageLoad": 300,
+    "firstFlags": "is_first is true only the first time this analytics id sends the event; tracked in the analytics consent record, never inferred from history the player had before consenting",
+    "gameplayChange": "existingSeam=false means a one-line observer call must be added at the hook; it must not change game state, timing, RNG or save"
+  },
+  "reservedNamesAvoided": ["session_start", "first_visit", "user_engagement", "error", "app_exception", "app_background", "app_update", "screen_view", "first_open"],
+  "commonParams": [
+    { "name": "app_build", "type": "string", "maxLength": 24, "source": "main bundle file name main-[hash].js, read the same way as main.js:778 (diagnostics build field); 'source' when unbundled" },
+    { "name": "traffic_class", "type": "enum", "values": ["public_player", "friends_playtest", "internal"], "source": "classifier, plan §6" },
+    { "name": "traffic_type", "type": "enum", "values": ["internal"], "source": "set only when traffic_class=internal so the GA4 internal-traffic data filter drops it" },
+    { "name": "ui_locale", "type": "enum", "values": ["zh-Hant", "en", "ja", "th", "vi"], "source": "preference locale (settings/preferenceSchema.js)" },
+    { "name": "display_mode", "type": "enum", "values": ["browser", "standalone"], "source": "isInstalledWebApp (app/webAppInstall.js:11-22)" },
+    { "name": "screen_id", "type": "enum", "values": ["TITLE", "RAISING_HOME", "SHOP", "DATABASE", "MEDALS", "CAGE_EDIT", "PARTNER_LIST", "SCHEDULE", "HELP", "TAMER_INFO", "GATE_SELECT", "HUNT_LOADOUT", "HUNT_FIELD", "HUNT_RESULT", "BATTLE_SELECT", "CHAMPIONSHIP", "BATTLE_FIELD", "BATTLE_RESULT", "V_DATA_ARENA", "V_JOURNEY", "V_WORLD_MAP", "V_STORY", "V_GACHA", "V_SETTINGS"], "source": "CHAMPIONSHIP_SCREENS (app/championshipScreenStack.js:16-55); V_* are virtual screens for overlays that have no stack id" }
+  ],
+  "userProperties": [
+    { "name": "traffic_class", "maxValueLength": 36 },
+    { "name": "player_origin", "values": ["new_after_consent", "existing_save"], "meaning": "whether a save already existed on this device when analytics was first granted; existing_save players are excluded from acquisition cohorts" },
+    { "name": "first_play_week", "format": "YYYY-Www (Asia/Taipei)", "meaning": "ISO week of the first consented game_open; cohort key" },
+    { "name": "first_utm_source", "maxValueLength": 36 },
+    { "name": "first_utm_medium", "maxValueLength": 36 },
+    { "name": "first_utm_campaign", "maxValueLength": 36 },
+    { "name": "analytics_schema", "values": ["v1"] }
+  ],
+  "userId": {
+    "name": "user_id",
+    "value": "analyticsId: 128-bit random hex from crypto.getRandomValues, created only when analytics is granted, stored only in the analytics consent record, deleted on withdrawal, resettable in Settings",
+    "neverUse": ["guestId (futureSystemsPort.js:28-50)", "tamer code TM-XXXX-XXXX (futureSystemsPort.js:77-83, derived from the player-typed trainer name)", "saveId (championshipStandaloneSave.js:129-138)"]
+  },
+  "forbiddenData": [
+    "trainer name (progression.nativeOpening.trainerName) and any partner display name (creature.displayName, free text up to 64 chars)",
+    "any chat or free text (the game has no chat today; this rule covers future features)",
+    "email, OAuth identity, Supabase session tokens, tamer code, guest id, save id",
+    "save content, raw error messages, stacks, asset URLs, URL query strings other than allowlisted utm_* values",
+    "precise location, contacts, advertising ids, full user agent strings sent by the game itself",
+    "test diamond or Bits balances as user properties (event-level amounts only, for spend/earn events)"
+  ],
+  "events": [
+    {
+      "name": "game_open", "phase": "P1", "category": "lifecycle",
+      "trigger": "Boot finished: championship:ready fires (main.js:4906), after consent has been granted on an earlier visit or in this page load",
+      "hook": { "file": "src/championship/app/main.js", "line": 4906, "symbol": "boot() → window championship:ready", "existingSeam": true },
+      "params": [
+        { "name": "has_save", "type": "boolean" },
+        { "name": "days_since_first_play", "type": "integer", "note": "from the consent record's firstPlayDay; omitted if unknown" },
+        { "name": "entry", "type": "enum", "values": ["title", "auto_resume"] }
+      ],
+      "pixel": { "event": "PageView", "consent": "marketing", "phase": "P5" },
+      "metricUse": ["d1_retention", "d7_retention", "d30_retention", "qualified_players"]
+    },
+    {
+      "name": "game_new_start", "phase": "P1", "category": "lifecycle",
+      "trigger": "New Game committed and first save succeeded (startNewGame after app.newGame + app.save)",
+      "hook": { "file": "src/championship/app/main.js", "line": 4476, "symbol": "startNewGame", "existingSeam": false },
+      "params": [
+        { "name": "egg_element", "type": "enum", "values": ["star", "fire", "water", "forest", "thunder", "moon", "crystal", "holy"], "source": "app/openingEggChoices.js speciesIndex 0-7" },
+        { "name": "overwrote_save", "type": "boolean" }
+      ],
+      "pixel": { "event": "GameStart", "custom": true, "consent": "marketing", "phase": "P5" },
+      "metricUse": ["new_players", "cac"]
+    },
+    {
+      "name": "game_continue", "phase": "P1", "category": "lifecycle",
+      "trigger": "Continue restored a save (app.continueGame resolved)",
+      "hook": { "file": "src/championship/app/main.js", "line": 4502, "symbol": "continueGame", "existingSeam": false },
+      "params": [ { "name": "restored_backup", "type": "boolean" } ]
+    },
+    {
+      "name": "page_view", "phase": "P1", "category": "navigation", "ga4Recommended": true,
+      "trigger": "A different screen mounted (deduplicated) or an overlay opened; gtag is configured with send_page_view=false and the first page_view carries the sanitized landing URL",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 4104, "symbol": "subscribeScreen(listener) — fires ~99 times incl. per-frame hunt/battle updates, so the bridge must compare with the previous id", "existingSeam": true,
+        "overlays": [
+          { "screen": "V_DATA_ARENA", "file": "src/championship/app/main.js", "line": 4666, "symbol": "enterDataArena" },
+          { "screen": "V_JOURNEY", "file": "src/championship/app/main.js", "line": 2049, "symbol": "openJourney / closeJourney 2167" },
+          { "screen": "V_WORLD_MAP", "file": "src/championship/app/main.js", "line": 4607, "symbol": "enterWorldMap" },
+          { "screen": "V_STORY", "file": "src/championship/app/main.js", "line": 3747, "symbol": "playStoryChapter / playVnChapter 3852" },
+          { "screen": "V_SETTINGS", "file": "src/championship/app/main.js", "line": 889, "symbol": "openSettings" },
+          { "screen": "V_GACHA", "file": "src/championship/app/vs4Screens.js", "line": 491, "symbol": "createCyberGachaPanel (PLUGINS tab inside SHOP)" }
+        ] },
+      "params": [
+        { "name": "page_title", "type": "string", "note": "screen id, not localized text" },
+        { "name": "page_location", "type": "string", "note": "origin + path + '#/' + screen id; first hit adds allowlisted utm_* only" }
+      ]
+    },
+    {
+      "name": "mode_enter", "phase": "P1", "category": "navigation",
+      "trigger": "Derived by the bridge when the screen (or overlay) moves into a different mode group",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 4104, "symbol": "subscribeScreen + overlay open functions", "existingSeam": true },
+      "params": [ { "name": "game_mode", "type": "enum", "values": ["ranch", "hunt", "battle", "data_arena", "journey", "world_map", "story", "shop", "gacha", "dex", "medals", "tamer", "settings"] } ],
+      "modeMap": { "ranch": ["RAISING_HOME", "CAGE_EDIT", "PARTNER_LIST"], "hunt": ["GATE_SELECT", "HUNT_LOADOUT", "HUNT_FIELD", "HUNT_RESULT"], "battle": ["BATTLE_SELECT", "CHAMPIONSHIP", "BATTLE_FIELD", "BATTLE_RESULT", "SCHEDULE"], "data_arena": ["V_DATA_ARENA"], "journey": ["V_JOURNEY"], "world_map": ["V_WORLD_MAP"], "story": ["V_STORY"], "shop": ["SHOP"], "gacha": ["V_GACHA"], "dex": ["DATABASE"], "medals": ["MEDALS"], "tamer": ["TAMER_INFO", "HELP"], "settings": ["V_SETTINGS"] }
+    },
+    {
+      "name": "mode_exit", "phase": "P1", "category": "navigation",
+      "trigger": "The mode group changes, the tab is hidden for good (pagehide) or the player returns to TITLE",
+      "hook": { "file": "src/championship/app/main.js", "line": 4922, "symbol": "pagehide/visibility handlers (autosave block 4922-4934) + subscribeScreen", "existingSeam": true },
+      "params": [
+        { "name": "game_mode", "type": "enum", "ref": "mode_enter.game_mode" },
+        { "name": "active_seconds", "type": "integer", "note": "visible time only" },
+        { "name": "exit_reason", "type": "enum", "values": ["navigate", "page_hidden", "title_return"] }
+      ],
+      "metricUse": ["mode_time_per_player"]
+    },
+    {
+      "name": "app_hidden", "phase": "P1", "category": "lifecycle",
+      "trigger": "document.visibilityState becomes hidden or pagehide; sent with transport beacon; at most one per 30 s of visible time",
+      "hook": { "file": "src/championship/app/main.js", "line": 4922, "symbol": "existing pagehide / visibilitychange listeners", "existingSeam": true },
+      "params": [
+        { "name": "session_active_seconds", "type": "integer" },
+        { "name": "game_mode", "type": "enum", "ref": "mode_enter.game_mode" }
+      ],
+      "metricUse": ["exit_screen_share"]
+    },
+    {
+      "name": "tutorial_offer", "phase": "P1", "category": "tutorial",
+      "trigger": "Checkpoint stage 'invitation' saved",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3664, "symbol": "offerInteractiveTutorial → commitTutorialOpening (2688)", "existingSeam": false, "alternative": "observe getInteractiveTutorial().checkpoint.stage via subscribeRaising (3422) without touching gameplay code" },
+      "params": []
+    },
+    {
+      "name": "tutorial_begin", "phase": "P1", "category": "tutorial", "ga4Recommended": true,
+      "trigger": "Player accepts the invitation (stage → raising-intro)",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3679, "symbol": "chooseInteractiveTutorial(accepted=true)", "existingSeam": false, "alternative": "stage diff via subscribeRaising" },
+      "params": [],
+      "metricUse": ["tutorial_begin_rate"]
+    },
+    {
+      "name": "tutorial_progress", "phase": "P1", "category": "tutorial",
+      "trigger": "Checkpoint enters a new lesson of TUTORIAL_GUIDE_LESSONS (10 lessons), not every one of the ~90 steps",
+      "hook": { "file": "src/championship/app/interactiveTutorialPreview.js", "line": 37, "symbol": "TUTORIAL_GUIDE_LESSONS + lesson index helper (44-45)", "existingSeam": true },
+      "params": [
+        { "name": "lesson_index", "type": "integer", "range": [1, 10] },
+        { "name": "lesson_stage", "type": "string", "note": "first stage id of the lesson, e.g. raising-feed, gate-, battle-" }
+      ]
+    },
+    {
+      "name": "tutorial_skip", "phase": "P1", "category": "tutorial",
+      "trigger": "Invitation declined (跳過教學) or tutorial exited mid-way (結束教學); both save stage 'declined'",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3701, "symbol": "chooseInteractiveTutorial(false) 3679 / exitInteractiveTutorial 3701", "existingSeam": false, "alternative": "stage diff via subscribeRaising" },
+      "params": [
+        { "name": "skip_point", "type": "enum", "values": ["invitation", "mid_tutorial"] },
+        { "name": "lesson_index", "type": "integer", "range": [0, 10] }
+      ],
+      "metricUse": ["tutorial_skip_rate"]
+    },
+    {
+      "name": "tutorial_complete", "phase": "P1", "category": "tutorial", "ga4Recommended": true,
+      "trigger": "Checkpoint stage 'completed' saved (acknowledgeInteractiveTutorial completed path)",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3718, "symbol": "acknowledgeInteractiveTutorial (completed branch ~3728)", "existingSeam": false, "alternative": "stage diff via subscribeRaising" },
+      "params": [
+        { "name": "tutorial_active_seconds", "type": "integer" },
+        { "name": "tutorial_battle", "type": "enum", "values": ["win", "loss", "draw", "unknown"], "source": "battle-result-win/loss/draw stage seen" }
+      ],
+      "pixel": { "event": "CompleteRegistration", "consent": "marketing", "phase": "P5", "ownerDecision": "D9" },
+      "metricUse": ["tutorial_complete_rate", "qualified_players"]
+    },
+    {
+      "name": "load_error", "phase": "P1", "category": "stability",
+      "trigger": "A load fails, stalls or times out; forwarded from the existing local diagnostics recorder plus catch sites that do not record there yet",
+      "hook": { "file": "src/championship/app/runtimeRecoveryDiagnostics.js", "line": 91, "symbol": "record(type,data) — LOAD_FAILED, ASSET_FAILED, CONTEXT_LOST, CONTINUE_FAILED; instance main.js:774", "existingSeam": true,
+        "extraCatchSites": [
+          { "code": "HUNT_LOAD_STALLED / HUNT_LOAD_TOO_LONG", "file": "src/championship/app/vs2Screens.js", "line": 1061, "symbol": "onExpire(reason)" },
+          { "code": "DATA_ARENA_OPEN_FAILED", "file": "src/championship/app/main.js", "line": 4738 },
+          { "code": "DATA_ARENA_START_FAILED", "file": "src/championship/app/dataArenaScreen.js", "line": 2105 },
+          { "code": "WORLD_MAP_OPEN_FAILED", "file": "src/championship/app/main.js", "line": 4661 },
+          { "code": "CHAMPIONSHIP_SCREEN_LOAD", "file": "src/championship/app/main.js", "line": 3163 },
+          { "code": "BATTLE_PREPARATION_STALE", "file": "src/championship/app/championshipStandaloneApp.js", "line": 1429 },
+          { "code": "BOOT_ERROR", "file": "championship.html", "line": 665, "symbol": "championship:boot-error" }
+        ] },
+      "params": [
+        { "name": "load_area", "type": "enum", "values": ["boot", "title", "ranch", "hunt", "battle", "data_arena", "world_map", "screen", "module", "asset", "continue", "gpu"] },
+        { "name": "error_code", "type": "enum", "values": ["HUNT_LOAD_STALLED", "HUNT_LOAD_TOO_LONG", "HUNT_ENTRY_FAILED", "FIELD_LOAD_TIMEOUT", "FIELD_LOAD_STALLED", "FIELD_LOAD_ERROR", "LOAD_STALLED", "LOAD_TIMEOUT", "MODULE_LOAD_ERROR", "SCREEN_LOAD_ERROR", "CHAMPIONSHIP_SCREEN_LOAD", "BATTLE_CORE_ART_UNAVAILABLE", "BATTLE_CORE_VFX_UNAVAILABLE", "BATTLE_LOAD_FAILED", "BATTLE_PREPARATION_STALE", "DATA_ARENA_OPEN_FAILED", "DATA_ARENA_START_FAILED", "WORLD_MAP_OPEN_FAILED", "WORLD_MAP_GLOBE_UNAVAILABLE", "WEBGL_CONTEXT_LOST", "ASSET_FAILED", "CONTINUE_FAILED", "SAVE_FAILED", "BOOT_ERROR", "STYLESHEET_LOAD_TIMEOUT", "OTHER"] },
+        { "name": "retry_count", "type": "integer" }
+      ],
+      "volumeCap": 10,
+      "metricUse": ["load_error_rate"]
+    },
+    {
+      "name": "screen_load_complete", "phase": "P1", "category": "stability",
+      "trigger": "A heavy screen reports ready (ranch, hunt field, battle field, data arena, world map)",
+      "hook": { "file": "src/championship/app/main.js", "line": 1584, "symbol": "huntLoad(stage 'ready') + matching ranch/battle LOAD records", "existingSeam": true },
+      "params": [
+        { "name": "load_area", "type": "enum", "ref": "load_error.load_area" },
+        { "name": "load_ms_bucket", "type": "enum", "values": ["lt1s", "1to3s", "3to8s", "8to30s", "gt30s"] }
+      ],
+      "metricUse": ["load_error_rate"]
+    },
+    {
+      "name": "app_error", "phase": "P1", "category": "stability",
+      "trigger": "Uncaught error or unhandled rejection recorded by the diagnostics listener (runtimeRecoveryDiagnostics.js:117-118); only the sanitized code/name, never the message or stack",
+      "hook": { "file": "src/championship/app/runtimeRecoveryDiagnostics.js", "line": 117, "symbol": "window error / unhandledrejection listeners", "existingSeam": true },
+      "params": [
+        { "name": "error_kind", "type": "enum", "values": ["error", "rejection"] },
+        { "name": "error_code", "type": "string", "pattern": "^[A-Z0-9_]{1,48}$", "note": "UPPER_SNAKE code if the error carries one, else the constructor name" }
+      ],
+      "volumeCap": 5
+    },
+    {
+      "name": "analytics_consent", "phase": "P1", "category": "privacy",
+      "trigger": "Player grants analytics (only granted choices can be sent; denials are never transmitted)",
+      "hook": { "file": "(new) consent dialog / settings data page, settings/settingsPanel.js:394-460", "existingSeam": false },
+      "params": [
+        { "name": "marketing_granted", "type": "boolean" },
+        { "name": "consent_surface", "type": "enum", "values": ["first_prompt", "settings"] }
+      ]
+    },
+    {
+      "name": "partner_hatch", "phase": "P3", "category": "raising",
+      "trigger": "An egg hatches: stepNativeRaisingActor returns hatched:true and the app consumes it",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 1255, "symbol": "advanceNativeRaising (1185) → if(result.hatched)", "existingSeam": false, "note": "no hatch emitter exists; needs the read-only subscribeMilestones observer (plan §5.3)" },
+      "params": [
+        { "name": "species_code", "type": "string", "note": "content id only, never displayName" },
+        { "name": "is_tutorial", "type": "boolean" },
+        { "name": "is_first", "type": "boolean" }
+      ],
+      "metricUse": ["first_hatch_rate"]
+    },
+    {
+      "name": "partner_evolve", "phase": "P3", "category": "raising",
+      "trigger": "raisingLifecycleMessage kind EVOLVED or REBORN appears (deduplicated by kind:instanceId:target like raisingHomeP1RView.js:934-970)",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3165, "symbol": "getRaisingLifecycleFrame().message read after subscribeRaising (3422) notifications", "existingSeam": true },
+      "params": [
+        { "name": "evolution_kind", "type": "enum", "values": ["normal", "open", "reborn"] },
+        { "name": "to_species_code", "type": "string" },
+        { "name": "to_stage", "type": "string", "note": "display stage code group EG/B1/B2/GR/MA/AW/UL" },
+        { "name": "is_first", "type": "boolean" }
+      ],
+      "metricUse": ["first_evolution_rate"]
+    },
+    {
+      "name": "partner_awaken", "phase": "P3", "category": "raising",
+      "trigger": "Burst/awakening action succeeds (awaken, transcend)",
+      "hook": { "file": "src/championship/app/main.js", "line": 3070, "symbol": "onAwakening dispatcher 3070-3078 (app.awakenPartner 5162 / transcendPartner 5141)", "existingSeam": true },
+      "params": [
+        { "name": "awaken_action", "type": "enum", "values": ["awaken", "transcend"] },
+        { "name": "is_first", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "raising_day_end", "phase": "P3", "category": "raising",
+      "trigger": "Player confirms End Day",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 3194, "symbol": "confirmRaisingDayEnd(accepted=true)", "existingSeam": false },
+      "params": [ { "name": "game_day", "type": "integer", "source": "app.getCalendar().dayNumber" } ]
+    },
+    {
+      "name": "hunt_start", "phase": "P3", "category": "hunt",
+      "trigger": "beginHunt succeeded: admission passed and the entry fee was charged",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 7008, "symbol": "beginHunt (6888) after applyBitsTransaction", "existingSeam": false },
+      "params": [
+        { "name": "gate_id", "type": "string" },
+        { "name": "fee_bits", "type": "integer" },
+        { "name": "is_tutorial", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "capture_success", "phase": "P3", "category": "hunt",
+      "trigger": "A wild reaches ON_CARD (the UI announce path that already deduplicates with seenCaptures)",
+      "hook": { "file": "src/championship/app/vs2Screens.js", "line": 1207, "symbol": "seenCaptures → announceCapture (877); actor side nativeWildActor.js:258", "existingSeam": true },
+      "params": [
+        { "name": "species_code", "type": "string" },
+        { "name": "gate_id", "type": "string" },
+        { "name": "is_first", "type": "boolean" }
+      ],
+      "metricUse": ["first_capture_rate"]
+    },
+    {
+      "name": "hunt_end", "phase": "P3", "category": "hunt",
+      "trigger": "exitHunt ran (manual exit or time-out); time-out is flagged inside checkHuntDeadline because exitHunt takes no reason",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 7045, "symbol": "exitHunt; time-out at checkHuntDeadline 7036", "existingSeam": false },
+      "params": [
+        { "name": "gate_id", "type": "string" },
+        { "name": "hunt_outcome", "type": "enum", "values": ["catch", "empty"] },
+        { "name": "end_reason", "type": "enum", "values": ["player_exit", "time_up"] },
+        { "name": "catches", "type": "integer" },
+        { "name": "rope_breaks", "type": "integer", "source": "ROPE_BROKEN notices counted by the bridge (nativeHuntFieldControls.js:162/168)" },
+        { "name": "active_seconds", "type": "integer" }
+      ]
+    },
+    {
+      "name": "hunt_settle", "phase": "P3", "category": "hunt",
+      "trigger": "confirmHuntResult finished (catches committed home or refused)",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 7129, "symbol": "confirmHuntResult", "existingSeam": false },
+      "params": [ { "name": "commit_result", "type": "enum", "values": ["ok", "HOME_ROSTER_FULL", "RANCH_CAPACITY_FULL", "SAVE_FAILED"] } ]
+    },
+    {
+      "name": "battle_start", "phase": "P3", "category": "battle",
+      "trigger": "A battle actually starts in any family (native, arena, wave)",
+      "hook": { "file": "src/championship/app/main.js", "line": 1821, "symbol": "enterPreparedBattle (native); dataArenaScreen startMatchBody (2126); app.startWaveRun (5514)", "existingSeam": false },
+      "params": [
+        { "name": "battle_mode", "type": "enum", "values": ["free", "practice", "password", "link", "title_match", "championship", "tower", "spar", "dungeon", "wave_story", "wave_challenge", "tutorial", "arena_tournament", "arena_harbor", "arena_relay", "arena_survival", "journey_zone"] },
+        { "name": "match_kind", "type": "enum", "values": ["single", "triple", "relay3"] },
+        { "name": "entry_fee_bits", "type": "integer" }
+      ]
+    },
+    {
+      "name": "battle_end", "phase": "P3", "category": "battle",
+      "trigger": "Native: finishMatch with the runtime settlement (main.js:2594); abandon: exitBattle with an active attempt (app 6776 → abandonBattleAttempt); arena: showResult (dataArenaScreen.js:3326) or close() during a match (3442); wave: finishWaveRun (app 5583)",
+      "hook": { "file": "src/championship/app/main.js", "line": 2594, "symbol": "app.finishMatch({...runtime.getSettlementResult()})", "existingSeam": false },
+      "params": [
+        { "name": "battle_mode", "type": "enum", "ref": "battle_start.battle_mode" },
+        { "name": "battle_outcome", "type": "enum", "values": ["win", "lose", "level", "abandon"], "note": "native LEVEL verdict is not a draw (battle/battleOutcome.js:96); arena DRAW/TIMEOUT map to level" },
+        { "name": "end_reason", "type": "enum", "values": ["time_up", "team_down", "player_quit", "load_failed"] },
+        { "name": "active_seconds", "type": "integer", "source": "contractStats.seconds (battleRuntime.js:778) or arena result.timeSeconds" },
+        { "name": "partner_downs", "type": "integer" },
+        { "name": "is_first", "type": "boolean" }
+      ],
+      "metricUse": ["battle_loss_rate", "battle_abandon_rate", "first_battle_rate"]
+    },
+    {
+      "name": "world_trip_start", "phase": "P3", "category": "world_map",
+      "trigger": "World map trip begins",
+      "hook": { "file": "src/championship/worldMap/worldMapSession.js", "line": 376, "symbol": "begin(entry)", "existingSeam": false },
+      "params": []
+    },
+    {
+      "name": "world_trip_end", "phase": "P3", "category": "world_map",
+      "trigger": "Trip settles once per tripId",
+      "hook": { "file": "src/championship/app/main.js", "line": 4651, "symbol": "onTripEnd → app.settleWorldSurvivalTrip (5597)", "existingSeam": true },
+      "params": [
+        { "name": "trip_result", "type": "enum", "values": ["extracted", "defeated", "abandoned"] },
+        { "name": "active_seconds", "type": "integer" },
+        { "name": "kills", "type": "integer" },
+        { "name": "boss_kills", "type": "integer" },
+        { "name": "trip_level", "type": "integer" }
+      ]
+    },
+    {
+      "name": "story_progress", "phase": "P3", "category": "story",
+      "trigger": "Story or VN chapter starts, completes or is skipped (already recorded as diagnostics STORY, which the recorder currently drops)",
+      "hook": { "file": "src/championship/app/main.js", "line": 3762, "symbol": "playStoryChapter records 3762/3793; playVnChapter 3883/3892", "existingSeam": true },
+      "params": [
+        { "name": "chapter_id", "type": "string" },
+        { "name": "story_action", "type": "enum", "values": ["start", "complete", "skip"] },
+        { "name": "story_format", "type": "enum", "values": ["theater", "vn"] }
+      ]
+    },
+    {
+      "name": "spend_virtual_currency", "phase": "P3", "category": "economy", "ga4Recommended": true,
+      "trigger": "A purchase or fee succeeds in a virtual currency (no real money exists in the game)",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 4436, "symbol": "buyShopItem 4436, gachaPull 5970, beginHunt fee 7005, battle entry fee (battleEconomyTransaction.js:134)", "existingSeam": false },
+      "params": [
+        { "name": "virtual_currency_name", "type": "enum", "values": ["bits", "test_diamonds", "gacha_tickets", "sync_crystals"] },
+        { "name": "value", "type": "integer" },
+        { "name": "item_name", "type": "string", "note": "shop item / machine id, e.g. gacha_premium_x10" }
+      ]
+    },
+    {
+      "name": "earn_virtual_currency", "phase": "P3", "category": "economy", "ga4Recommended": true,
+      "trigger": "Battle payout, hunt/world settlement or reward claim credits a currency",
+      "hook": { "file": "src/championship/app/championshipStandaloneApp.js", "line": 6715, "symbol": "finishMatch receipt rewardBits; settleWorldSurvival_ paid.bits; claimDiamondRewards 4918", "existingSeam": false },
+      "params": [
+        { "name": "virtual_currency_name", "type": "enum", "ref": "spend_virtual_currency.virtual_currency_name" },
+        { "name": "value", "type": "integer" },
+        { "name": "earn_source", "type": "enum", "values": ["battle", "hunt", "world_map", "arena", "reward_claim", "journey"] }
+      ]
+    },
+    {
+      "name": "qualified_player", "phase": "P3", "category": "acquisition",
+      "trigger": "Sent once per analytics id on the first game_open where the qualified-player rule holds (default rule: tutorial completed and a return on a later calendar day within 7 days of first play; Owner decision D5)",
+      "hook": { "file": "(new) analytics core, evaluated at game_open from the consent record", "existingSeam": false },
+      "params": [ { "name": "days_since_first_play", "type": "integer" } ],
+      "pixel": { "event": "QualifiedPlayer", "custom": true, "consent": "marketing", "phase": "P5" },
+      "metricUse": ["qualified_players", "qualified_cac"]
+    }
+  ]
+}
