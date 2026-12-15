@@ -11,7 +11,7 @@ import { CYBER_MORPH_GLYPHS, CYBER_MORPH_LANES, CYBER_MORPH_LOOKS, CYBER_MORPH_S
 import { SKILL_CUT_IN_TIMING, createSkillCutInLayer, skillCutInFaceFrame } from "../src/championship/presentation/juicy/skillCutIn.js";
 import { createCodexShowcase, showcaseMoveLook } from "../src/championship/presentation/juicy/codexShowcaseTheater.js";
 import { juicyMoveTitle, juicyPaletteCss, juicyPortrait, juicyPresentationEnabled, juicySignatureMove } from "../src/championship/presentation/juicy/juicyArt.js";
-import { SHOWCASE_ACTIONS, createSpriteMotion, loadShowcaseMotion, showcaseFitScale, showcaseMotionAvailable, showcaseReleaseFrame } from "../src/championship/presentation/juicy/spriteMotionPlayer.js";
+import { SHOWCASE_ACTIONS, createSpriteMotion, loadShowcaseMotion, loadShowcaseMotionShared, showcaseFitScale, showcaseMotionAvailable, showcaseReleaseFrame } from "../src/championship/presentation/juicy/spriteMotionPlayer.js";
 import { BATTLE_FX_JUICY, createBattleFxLayer } from "../src/championship/presentation/battleFx/battleFxLayer.js";
 import { BATTLE_FX_PALETTES as RECIPE_PALETTES, battleFxMoveTier as recipeTier } from "../src/championship/presentation/battleFx/battleFxRecipes.js";
 import { BATTLE_FX_PALETTES, battleFxMoveTier } from "../src/championship/presentation/battleFx/battleFxPalettes.js";
@@ -532,6 +532,18 @@ const localFetch = async url => {
   const text = fs.readFileSync(file, "utf8");
   return { ok: true, status: 200, text: async () => text, json: async () => JSON.parse(text) };
 };
+
+test("UL03 Dex cheer uses its own two victory poses without changing the cached action set", async () => {
+  const opts = { baseUrl: "http://127.0.0.1:8811/championship.html", fetchImpl: localFetch };
+  const original = await loadShowcaseMotionShared("species-230", opts);
+  const dex = await loadShowcaseMotionShared("species-230", { ...opts, victoryCheer: true });
+  const poses = motion => motion.sequences.get(33).map(f => [f.url, f.x, f.y]);
+  assert.equal(new Set(poses(original).map(String)).size, 1);
+  assert.equal(new Set(poses(dex).map(String)).size, 2);
+  assert.deepEqual(dex.sequences.get(33).map(f => f.ticks), [10, 37]);
+  for (const seq of [0, 2, 7]) assert.deepEqual(dex.sequences.get(seq), original.sequences.get(seq));
+  assert.equal(await loadShowcaseMotionShared("species-230", opts), original);
+});
 
 test("the motion player shows one packed cell at a time and stands it on its foot origin", async () => {
   const motion = await loadShowcaseMotion("species-021", { baseUrl: "http://127.0.0.1:8811/championship.html", fetchImpl: localFetch });
