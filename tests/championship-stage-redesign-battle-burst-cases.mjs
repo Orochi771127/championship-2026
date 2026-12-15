@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createBattleBurst,BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_FRAMES,BATTLE_BURST_WEAK_FRAMES} from '../src/championship/battle/battleBurst.js';
+import {listMoveRecordsForSpecies, listMoveRecordsForCombatant} from '../src/championship/battle/battleCatalogs.js';
 import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
 import {createChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
@@ -125,4 +126,18 @@ test('覺醒體/究極體 title matches admit a 成熟期 that can burst into a 
     const fit = burstFormFitting(profile, c, [tier2]);
     assert.equal(fit === tier2, nativeBattleQualification({...profile, fields: {...profile.fields, '000': tier2}}, c));
   }
+});
+
+test('alternate burst forms inherit their base attacks without changing the fighter or its learned slots', () => {
+  for (const [form, base, attacks] of [[229, 211, [551, 552, 553]], [230, 222, [590, 591, 592]]]) {
+    const moves = listMoveRecordsForSpecies(form);
+    assert.deepEqual(moves.map(m => m.recordIndex), attacks);
+    assert.deepEqual(moves, listMoveRecordsForSpecies(base));
+    const fighter = {speciesId: form, source12C: 17, source130: 20};
+    assert.deepEqual(listMoveRecordsForCombatant(fighter).map(m => m.recordIndex), [...attacks, 17, 20]);
+    assert.equal(fighter.speciesId, form);
+    assert.equal(listMoveRecordsForSpecies(form).length, 3);
+  }
+  assert.deepEqual(listMoveRecordsForSpecies(228), []);
+  assert.deepEqual(listMoveRecordsForSpecies(999), []);
 });
