@@ -347,6 +347,8 @@ export function pickUnifiedMove({
     const ult = moveFor(ultimateId, true);
     if (ult) {
       const ok = (ult.type === "NOVA" && dist < ult.radius * 0.85)
+        // RELAY lunges travel their configured distance, which can differ from the targeting range.
+        || (relayMode && ult.type === "LUNGE" && dist <= ult.distance)
         || (ult.type === "LANCE" && dist < ult.range * 0.8)
         || ((ult.type === "BOLT" || ult.type === "WAVE" || ult.type === "SPREAD" || ult.type === "ZONE") && dist < (ult.range ?? 460) * 0.85);
       if (ok) return { id: ultimateId, ultimate: true };
