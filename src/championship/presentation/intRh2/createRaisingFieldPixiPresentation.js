@@ -1355,6 +1355,9 @@ export async function mountRaisingFieldPixiPresentation({
     careFx.visible=!covered;
     for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
     const trainingLabels=[];
+    const autoCare=fieldArt?.threeScene ? source.getAutoCareFrame?.() ?? null : null;
+    // A riding partner is drawn above its normal ground-level sprite.
+    const passengerLift=scale=>Math.max(18,10*scale);
     readPartnerLife(covered);
     drawAwakeningCrests(covered);stepAwakeningCeremonies();
     for (const [creatureId, entry] of actors) {
@@ -1406,7 +1409,8 @@ export async function mountRaisingFieldPixiPresentation({
         entry.sprite.update(ticker);
       }
       drawEvolution(entry,native);
-      drawPartnerEmote(entry,covered);
+      const riding=entry.emote && autoCare?.cleaners?.some(bot=>bot.rider===creatureId);
+      drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
     onTrainingFrame(trainingLabels);
@@ -1418,7 +1422,16 @@ export async function mountRaisingFieldPixiPresentation({
       for(const tag of source.getCageAutomation?.()??[]){
         if(!tag.positionQ12)continue;
         const point=raisingNativeToScreen(tag.positionQ12,fieldArt.field,view,cameraX);
-        if(point)cageBadges.push({...tag,x:point.x,y:point.y-groundLift(tag.positionQ12)-tag.lift*nativeScale});
+        if(!point)continue;
+        const floorY=point.y-groundLift(tag.positionQ12);
+        let y=floorY-tag.lift*nativeScale;
+        if(tag.kind==='CLEAN' && autoCare?.cleaners?.some(bot=>bot.key===tag.id && bot.rider)){
+          // The usual countdown sits directly on the passenger. Clear both
+          // the rider and its emote, or tuck the label below near the top HUD.
+          const above=y-Math.max(58,30*nativeScale)-passengerLift(nativeScale);
+          y=above>=80 ? above : floorY+Math.max(36,17*nativeScale);
+        }
+        cageBadges.push({...tag,x:point.x,y});
       }
       for(const event of source.getAutomationEvents?.()??[]){
         const point=event.positionQ12?raisingNativeToScreen(event.positionQ12,fieldArt.field,view,cameraX):null;
@@ -1432,7 +1445,7 @@ export async function mountRaisingFieldPixiPresentation({
       const rendered=fieldArt.threeScene.render({
         bounds:raisingFieldViewport(fieldArt.field,view,12,cameraX),
         actors,food:foodGraphics,waste:wasteGraphics,covered,deltaMS:ticker.deltaMS,
-        autoCare:source.getAutoCareFrame?.()??null
+        autoCare
       });
       productionArtLayer.visible=!rendered;
       backgroundLayer.visible=!rendered;
@@ -1732,7 +1745,7 @@ export async function mountRaisingFieldPixiPresentation({
   function raisingTurn(entry,flip,locked=false){
     return stepFacingTurn(entry.turn??={},flip?-1:1,performance.now(),{instant:locked||reducedMotion||prefersReducedMotion()});
   }
-  function drawPartnerEmote(entry,covered){
+  function drawPartnerEmote(entry,covered,rideLift){
     const now=performance.now();
     // Squash-and-stretch hop on the native sprite (the 3D billboard follows it).
     if(entry.hopStart&&entry.sprite&&entry.baseSpriteScale){
@@ -1749,7 +1762,7 @@ export async function mountRaisingFieldPixiPresentation({
     if(covered||!entry.root.visible||age>entry.emoteMs||bubble.destroyed){bubble.destroy({children:true});entry.emote=null;return;}
     const visible=entry.visibleGeometry;
     const head=entry.root.toGlobal({x:visible?visible.x+visible.width/2:0,y:visible?visible.y:-90});
-    const local=emoteLayer.toLocal(head);bubble.position.set(local.x,local.y-4);
+    const local=emoteLayer.toLocal(head);bubble.position.set(local.x,local.y-4-rideLift);
     // Spring pop with a small overshoot, then a fade over the last 300 ms.
     const k=Math.min(1,age/260),back=1.70158;
     bubble.scale.set(Math.max(.01,1+(back+1)*(k-1)**3+back*(k-1)**2));

@@ -175,3 +175,44 @@ test('each decoy starts the final animation at zero without changing its lifespa
     assert.equal(f.spent(),1);
   }
 });
+
+test('six placed-item animations finish all transition cells alongside their existing effects',async()=>{
+  const {huntFeedbackBinding,huntFeedbackCell}=await import('../src/championship/presentation/huntFeedbackArt.js');
+  const {default:art}=await import('../assets/production/public-runtime/hunt-feedback.render.v1.json',{with:{type:'json'}});
+  for(const bank of art.banks.filter(b=>['BOMB','MINE'].includes(b.kind))){
+    const {kind,itemIndex}=bank,f=fixture(kind,itemIndex),actor={actorActive:true,events:[]};
+    f.host.actors.push(actor);
+    assert.equal(f.tools.use(f.selected(),p()),true);
+    const cells=[],ages=[],seen=new Set();
+    let firstEffect=null,flashed=false;
+    for(let tick=0;tick<=400;tick++){
+      if(tick===48&&kind==='MINE')assert.equal(f.host.triggerMine(p()),true);
+      const objects=f.tools.getObjects();
+      for(const o of objects){
+        if(o.kind==='FLASH')flashed=true;
+        if((o.kind==='TOOL_BURST'||o.kind==='FLASH')&&firstEffect===null)firstEffect=tick;
+        const binding=huntFeedbackBinding(o);
+        if(!binding)continue;
+        const seq=bank.sequences.find(s=>s.id===binding.sequence);
+        const elapsed=binding.remaining===undefined?binding.elapsed:seq.frames.reduce((n,v)=>n+v.ticks,0)-binding.remaining;
+        const cell=huntFeedbackCell(seq,elapsed);
+        seen.add(cell);
+        if(binding.sequence===1){
+          cells.push(cell);
+          ages.push(binding.elapsed);
+        }
+      }
+      f.tools.tick(null,'HAND');
+    }
+    const transition=bank.sequences.find(s=>s.id===1);
+    assert.deepEqual(cells,transition.frames.flatMap(v=>Array(v.ticks).fill(v.cell)));
+    assert.deepEqual(ages,Array.from(cells.keys()));
+    const flash=kind==='BOMB'&&itemIndex===3;
+    assert.equal(flashed,flash);
+    assert.deepEqual([...seen].sort((a,b)=>a-b),bank.cells.map(c=>c.cell).filter(id=>!flash||id<13));
+    assert.equal(firstEffect,kind==='MINE'?49:flash?251:248);
+    assert.equal(actor.events.filter(e=>e.code===(flash?0x37:0x35)).length,1);
+    assert.equal(f.spent(),1);
+    assert.deepEqual(f.tools.getObjects(),[]);
+  }
+});

@@ -10,7 +10,7 @@ export const HUNT_FEEDBACK_ART_MANIFEST='assets/production/internal-faithful-bas
 export function huntFeedbackBinding(object){
   if(object.kind==='SHOT_IMPACT')return {kind:'SHOT',item:object.status,sequence:0,remaining:object.remaining};
   if(object.kind==='TOOL_BURST')return {kind:object.sourceKind,item:object.itemIndex,sequence:object.sequence,remaining:object.remaining};
-  if(['BOMB','MINE'].includes(object.kind))return {kind:object.kind,item:object.itemIndex,sequence:object.state===4?1:0,elapsed:object.visualTicks??0};
+  if(['BOMB','MINE'].includes(object.kind))return {kind:object.kind,item:object.itemIndex,sequence:object.state>=4?1:0,elapsed:object.visualTicks??0};
   if(object.kind==='MEAT')return {kind:'MEAT',item:object.itemIndex,sequence:3-object.tier,elapsed:0}; // 02113540..598 quarter thresholds
   if(object.kind==='DECOY')return {kind:'DECOY',item:object.itemIndex,sequence:object.sequence,elapsed:object.visualTicks}; // 02127DD8, 02128198, 021280F0
   if(object.kind==='LIGHT')return {kind:'LIGHT',item:object.itemIndex,sequence:0,elapsed:object.visualTicks}; // 0212432C
