@@ -744,7 +744,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           const stormFree = elapsed - lastStormAt >= BATTLE_FX_COMFORT.stormGapMs;
           if (stormFree) lastStormAt = elapsed;
           if (stormFree) element?.storm({kind: vfx?.storm ?? 'burst', palette, paletteKey: vfx?.paletteKey ?? look.palette, rect: ctx.artRect, bounds: ctx.canvasRect ?? null,
-            intensity: ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId) ? 0.18 : 1,
+            // 144's short lead-in overlaps this wash with its own contact
+            // star. Only damp the wash, leaving that star and ray intact.
+            intensity: event.moveId === 144 || ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId) ? 0.18 : 1,
             center: foe ? {x: (info.x + foe.x) / 2, y: (info.groundY + foe.groundY) / 2 - info.height * 0.4} : {x: info.x, y: info.groundY}});
           if (vfx?.weather) cue({type: 'WEATHER', system: vfx.weather, slot: event.slot, x: info.x, y: info.groundY, element: vfx.element});
           spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.3, tint: palette.core, life: 560, delay: 140});
@@ -837,7 +839,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
             pixelHits?.spawn({element, x: hit.x, y: hit.y, groundY: hit.groundY,
               size: target.width, unit: ctx.nativeScale, heavy: true, flip: fx.knockDir < 0});
           }
-          // The three beam finishers keep the original star frame, impact
+          // Beam finishers keep the original star frame, impact
           // camera, hit-stop and combat feedback below.
           if (hasAtlasContact) continue;
         }

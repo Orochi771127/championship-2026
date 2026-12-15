@@ -513,9 +513,12 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
   frame(rays,[contact(4,227,5)]);
   assert.deepEqual(atlas.diagnostics().flightIds,[5,6,7]);
   assert.equal(atlas.impact({moveId:227}, {}, {}),'MOON');
-  for (const moveId of [94,167,274]) {
+  const finishers = new Map([[94,'WIND'],[167,'WIND'],[274,'FIRE'],[128,'ICE'],[170,'SUN'],
+    [176,'FIRE'],[201,'WATER'],[203,'WATER'],[208,'EARTH']]);
+  const controls = [61,103,144,148,192,206,229,232,268,295,297];
+  for (const [moveId,element] of finishers) {
     assert.equal(atlas.hasBeamFinisher(moveId),true);
-    assert.equal(atlas.impact({moveId},{},{}),moveId===274?'FIRE':'WIND','an unloaded finisher uses a local elemental burst');
+    assert.equal(atlas.impact({moveId},{},{}),element,'an unloaded finisher uses a local elemental burst');
   }
   frame([actor(9,580,0x5101)]);
   assert.equal(atlas.ownsActor(9),false);
@@ -539,7 +542,8 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
     const advance = (events=[],held=false) =>
       player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
-    advance([...moves,61,103,94,167,274].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    const launch = keys => advance(keys.map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    launch(moves);
     await new Promise(resolve=>setImmediate(resolve));
     const stats = () => player.diagnostics().pb;
     assert.equal(stats().pending,0);
@@ -559,10 +563,14 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     }
     const target = {...bodies.get(3),groundY:100};
     const hit = {x:34,y:60,groundY:100};
+    launch([...finishers.keys()]);
+    await new Promise(resolve=>setImmediate(resolve));
     for (let i=0;i<100;i++) {
-      const moveId = [94,167,274][i%3];
+      const moveId = [...finishers.keys()][i%finishers.size];
       const before = stats().draws;
-      advance([contact(moveId,moveId)]);
+      const probe = actor(30,moveId,1,{contactProbe:true});
+      player.update({nativeLifecycle:{effectActors:[probe]}},{x:0,y:0},1,50,[contact(moveId,moveId,30)],bodies);
+      assert.ok(player.ownsActor(30));
       assert.equal(stats().draws,before,'a contact probe alone cannot create a hit');
       assert.equal(player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},hit,target),undefined);
       assert.ok(stats().draws>before);
@@ -578,8 +586,21 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
       assert.ok(live.size<=6,'repeated finishers reuse the same sprite pool');
     }
     assert.deepEqual(stats().misses,[]);
+    for (const moveId of [170,176,208]) {
+      const pair = [actor(31,moveId,1,{contactProbe:true}),actor(32,moveId,2,{contactProbe:true})];
+      const sweep = events=>player.update({nativeLifecycle:{effectActors:pair}},{x:0,y:0},1,50,events,bodies);
+      sweep([contact(50,moveId,32)]);
+      assert.equal(player.diagnostics().actors.length,2);
+      const start = player.diagnostics().actors[1].y;
+      pair[1].point = [20*4096,140*4096,0];
+      sweep([]);
+      assert.notEqual(player.diagnostics().actors[1].y,start,'the second ray can still sweep after its contact');
+      advance();
+    }
+    launch(controls);
+    await new Promise(resolve=>setImmediate(resolve));
     const draws = stats().draws;
-    for (const moveId of [61,103]) {
+    for (const moveId of controls) {
       assert.equal(player.hasBeamFinisher(moveId),false);
       advance([contact(moveId,moveId)]);
       assert.equal(stats().draws,draws,'unrelated beams retain their original choreography');
