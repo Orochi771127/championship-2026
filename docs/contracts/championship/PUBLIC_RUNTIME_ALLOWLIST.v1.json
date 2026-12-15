@@ -158248,7 +158248,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveAtlas.js",
-      "sha256": "88ca3578b049c3737522e5f0c0ac108851933b485f3292d3047d7f3d9362438e"
+      "sha256": "99a013ffe3fe23e789a5e084e855c547f10435621d68ceab6d8bfa2760364b05"
     },
     {
       "path": "src/championship/presentation/battleFx/autoMoveBindings.js",
@@ -158264,7 +158264,7 @@
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-      "sha256": "64e4b9c0bee0f05ba7e4883e6dfeb7923fbe46f2712625319e20dc983fd1d0b4"
+      "sha256": "8fe0a75c464ebc9a4c4053afd6a345a6b4ead4e465aa97c50737dd78cc84b88c"
     },
     {
       "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -158884,7 +158884,7 @@
     },
     {
       "path": "src/championship/presentation/vfx/elementVfxLayer.js",
-      "sha256": "bf945389b998df3472b306d2fa87aae9013e68971eb8443b83b9f1dbd2c97b21"
+      "sha256": "6366b1edd4f2fdc2c0f8914eeb1230c028be223cee9b8fdd67c40cb503d70fb9"
     },
     {
       "path": "src/championship/presentation/vfx/groundCrater.js",
