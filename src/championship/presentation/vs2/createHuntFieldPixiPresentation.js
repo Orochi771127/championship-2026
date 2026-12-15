@@ -191,7 +191,7 @@ export async function mountHuntFieldPixiPresentation({
   const toolGraphic = new PIXI.Graphics();
   const tutorialGuide=new PIXI.Graphics();
   const nativeTools = new PIXI.Container({label:'native tool feedback'});
-  const toolSprites=[];
+  const toolSprites=[],floorSprites=[];
   const flashGraphic = new PIXI.Graphics();
   // Screen-space, original-created capture feedback. The native hand controller
   // publishes the phase/counter; this layer only presents that existing clock.
@@ -646,12 +646,36 @@ export async function mountHuntFieldPixiPresentation({
   const observeTools = createHuntSoundObserver(kind => {
     app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
   });
+  // A short wisp, bubble or glint identifies the three baits even at phone
+  // scale. Share the existing stroke layer and paint clock, with no simulation
+  // state or particle allocation. Keep the last bite quiet under a feeding actor.
+  function drawBaitCue(o,now) {
+    if(o.itemIndex<1||o.itemIndex>3||o.tier<1)return;
+    const tick=Math.floor((now+o.x*13+o.y*7)/96)%16;
+    if(tick>=7)return;
+    const large=o.itemIndex===1;
+    const x=Math.round(o.x)-(large?4:2),y=Math.round(o.y)-(large?33:23);
+    const g=toolGraphic,fade=1-tick/8;
+    if(large){
+      const dx=tick<3?1:-1;
+      g.rect(x+dx,y-tick,2,4).rect(x+5-dx,y+2-tick,1,3).fill({color:0xffedcd,alpha:.83*fade});
+    }else if(o.itemIndex===2){
+      g.rect(x-1,y-tick,3,3).fill({color:0x532d76,alpha:fade});
+      g.rect(x,y-tick,2,2).fill({color:0xf1adff,alpha:fade});
+      if(tick>2)g.rect(x+4,y+5-tick,2,2).fill({color:0xc693ed,alpha:fade});
+    }else{
+      const d=tick<2?2:3;
+      g.rect(x-d,y,2*d+1,1).rect(x,y-d,1,2*d+1).fill({color:0xfffcaf,alpha:fade});
+    }
+  }
   function syncEnclosure(view) {
     observeTools(view.tools);
     let nativeCount=0;
+    floorSprites.length=0;
     for(const sprite of toolSprites)sprite.visible=false;
     strokeGraphic.clear();
     toolGraphic.clear();flashGraphic.clear();
+    const cueTime=reducedFx()?null:performance.now();
     if(view.tools){
       for(const o of (view.tools.objects??[]).flatMap(huntTrapLayers)){
         if(o.visible===false||o.kind==='WIRE')continue; // wires: huntWireVfx below
@@ -665,7 +689,10 @@ export async function mountHuntFieldPixiPresentation({
           if(sprite.parent!==layer)layer.addChild(sprite);
           sprite.zIndex=Math.round(o.y)+(depth??0);
           nativeCount++;sprite.texture=frame.texture;sprite.anchor.set(frame.origin[0]/frame.width,frame.origin[1]/frame.height);
-          sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;continue;
+          sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;
+          if(o.itemIndex>0&&(o.kind==='MEAT'||(o.kind==='CAPTURE_TRAP'&&depth<0)))floorSprites.push(sprite);
+          if(o.kind==='MEAT'&&cueTime!==null)drawBaitCue(o,cueTime);
+          continue;
         }
         const g=toolGraphic,x=o.x,y=o.y;
         if(o.kind==='MEAT'){
@@ -840,7 +867,7 @@ export async function mountHuntFieldPixiPresentation({
     world.position.set((view.viewportOffset?.x ?? 0) - (view.viewRect ?? view.camera).left * view.transform.scale, (view.viewportOffset?.y ?? 0) - (view.viewRect ?? view.camera).top * view.transform.scale);
     fieldArt?.occluders?.syncView(view.visibleMapRect ?? view.viewRect ?? {left:(view.viewRect ?? view.camera).left,top:(view.viewRect ?? view.camera).top,right:(view.viewRect ?? view.camera).left+app.screen.width/view.transform.scale,bottom:(view.viewRect ?? view.camera).top+app.screen.height/view.transform.scale});
     if (threePilot) {
-      const active = threePilot.sync({view, wildNodes,
+      const active = threePilot.sync({view, wildNodes, floorSprites,
         backgroundNodes:[backdrop, productionArtLayer, terrainLayer, objectLayer], dust:{puffs:dustPuffs, graphic:dustGraphic}});
       if (active && !threeActive) fieldArt?.occluders?.detach();
       if (!active && threeActive) fieldArt?.occluders?.attach(actorLayer);

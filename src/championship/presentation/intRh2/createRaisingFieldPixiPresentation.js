@@ -361,7 +361,8 @@ export async function mountRaisingFieldPixiPresentation({
     const art=new Map();
     const local=isOriginalRuntimeLocation();
     if(!local)return art;
-    await Promise.all([...publicCare.cells,...ranchFood.cells].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
+    await Promise.all([...publicCare.cells.filter(c=>c.role!=='waste'),...ranchFood.cells,...ranchFood.scenery].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
+      // The field has its own two poses. Preserve the original UI drawings.
       texture:await careImageTextures.load(new URL('../../../../'+cell.src,import.meta.url).href),
       width:cell.nativeWidth,height:cell.nativeHeight,
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
@@ -1489,11 +1490,17 @@ export async function mountRaisingFieldPixiPresentation({
         g.careShadow=new PIXI.Graphics();g.careShadow.eventMode='none';g.careShadow.label='Waste contact shadow';
         actorLayer.addChild(g.careShadow,g);wasteGraphics.set(item.slot,g);}
       placeCare(g,art);// Owner 2026-10-10: 60% visual candidate; native cleanup hit area stays unchanged.
-      g.width=art.width*scale*0.6;g.height=art.height*scale*0.6;
+      const sweep=!reducedMotion&&item.sweep;
+      const pull=sweep?sweep.progress**2:0;
+      const size=1-.89*pull;
+      g.width=art.width*scale*0.6*size;g.height=art.height*scale*0.6*size;
       if(g.groundKey!==key){g.groundKey=key;g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.careShadow,ellipse);}
-      const point=raisingNativeToScreen(item.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);
-        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;}}
+      const q=item.positionQ12;
+      const at=sweep?[q[0]+(sweep.x*4096-q[0])*pull,q[1]+(sweep.y*4096-q[1])*pull,0]:q;
+      const point=raisingNativeToScreen(at,fieldArt?.field,view,cameraX);
+      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(at[1]/4096);alignThreeGround(g,point,at);
+        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;
+        if(sweep)g.careShadow.scale.set(scale*.6*size);}}
   }
 
   // Evolution uses the same streamed atlas contract as residents. Readiness
@@ -1780,7 +1787,16 @@ export async function mountRaisingFieldPixiPresentation({
       // Every food has its own spoiled picture: two poses that differ only by the flies.
       const art=careArt.get(spoiled?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
       const sprite=g.children[1];placeCare(sprite,art);
-      sprite.width=art.width;sprite.height=art.height;sprite.y=-food.heightQ12/4096;
+      // A soft landing and a smaller recoil on a real change of portion.
+      // Restoring a settled tray must not replay either motion.
+      const landed=g.lastLift>0 && food.heightQ12===0;
+      const bite=g.lastPortion!==undefined && food.quarter>g.lastPortion;
+      if(landed||bite){g.pressAt=careElapsed;g.pressAmount=landed ? .115 : .062;}
+      g.lastLift=food.heightQ12;g.lastPortion=food.quarter;
+      const t=(careElapsed-(g.pressAt??-1000))/260;
+      const press=!reducedMotion&&!spoiled&&t<1?Math.sin(t*Math.PI*2)*(1-t)*g.pressAmount:0;
+      sprite.width=art.width*(1+press*.52);sprite.height=art.height*(1-press);
+      sprite.y=-food.heightQ12/4096;
       // The shadow stays on the floor while the food drops in and keeps still under the two spoiled poses;
       // a plated food's contact is its plate, which does not shrink as the food is eaten.
       const groundKey=kind>=2?`${FOOD_KINDS[kind]}-0`:spoiled?`${FOOD_KINDS[kind]}-rot-0`:`${FOOD_KINDS[kind]}-${food.quarter}`;

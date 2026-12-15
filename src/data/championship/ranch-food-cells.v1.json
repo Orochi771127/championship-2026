@@ -3,7 +3,7 @@
   "cells": [
     {
       "src": "assets/production/items/ranch-food-r1/feast-0.webp",
-      "sha256": "f62cf6a0743036e8b7e4baddf19b47e2643a9922001a3be65751345470b7a013",
+      "sha256": "38cbf349009a1a8eaa7011fc61097c8a06b275f9f3c3a0f087e0827696f0c255",
       "role": "feast",
       "pose": 0,
       "nativeWidth": 32,
@@ -13,7 +13,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/feast-1.webp",
-      "sha256": "d24ee38d2f8201321c3e85c61f0993692bb2bb7a3ebbf2d23fb56d7e2a16ee96",
+      "sha256": "338d3b7c6afa679d6bcd94a9513dfdb0d96cbf2817f0db64a22c28d092380990",
       "role": "feast",
       "pose": 1,
       "nativeWidth": 32,
@@ -23,7 +23,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/feast-2.webp",
-      "sha256": "4c2607354450ae269da5f9d6414cd943f27b40ad11f0b58a4e00c58af01ab286",
+      "sha256": "1f8746e976899fa329d38f15da034f8bb4900346af15947ac7c255564b699daf",
       "role": "feast",
       "pose": 2,
       "nativeWidth": 32,
@@ -33,7 +33,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/feast-3.webp",
-      "sha256": "4d83a71f836a72fafd625ef287b3467250e42a9b8ded891b9c69f2618fa98967",
+      "sha256": "00a879166c52e4ef281ae5e0ef3e8eb39fac9ec4d9c5a9de50a41830f5623d8a",
       "role": "feast",
       "pose": 3,
       "nativeWidth": 32,
@@ -43,7 +43,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/feast-rot-0.webp",
-      "sha256": "5c1067f6b24f90d1192fe2aebf65d85f5e81b17f78f84787640e05ff530d3ac5",
+      "sha256": "35f8dc8222cf5c5e7457d9c9d6e497c27f051d491a89052c1fbba9b46f75a450",
       "role": "feast-rot",
       "pose": 0,
       "nativeWidth": 32,
@@ -53,7 +53,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/feast-rot-1.webp",
-      "sha256": "a98e1d51737ffcdede5411fb0480c5e72e99d42879ca67df7d1dcac5c2eca713",
+      "sha256": "8b6afe06130f3389bc08e471697dbed14eb8b8d801be4b2079d1e3895f8867b4",
       "role": "feast-rot",
       "pose": 1,
       "nativeWidth": 32,
@@ -63,7 +63,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-0.webp",
-      "sha256": "ece17a260522883caa48baa0abe4f243a22449dc9a1eab3e28831fa7aecded1a",
+      "sha256": "d48b48179510bdd8b7292337e881728f8d5884eb606b41a52693920322242191",
       "role": "cake",
       "pose": 0,
       "nativeWidth": 32,
@@ -73,7 +73,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-1.webp",
-      "sha256": "5e0ec75656b3b92ecdb6e197419f3cecd90f7833099c0d8dfb05b8a99cad8890",
+      "sha256": "b3ecd1bc30b12ad3fee08157c0ecb5b4e4d91ebc578be7ca6173a66c42f4ddca",
       "role": "cake",
       "pose": 1,
       "nativeWidth": 32,
@@ -83,7 +83,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-2.webp",
-      "sha256": "42c065981a229a0fd9fffc8270dfad2c97c9c4da1545b53e1a44d066055c7149",
+      "sha256": "5bfb3e56abb34d6ba2d7127f9168363e6506f93d40149d71b04a7be8b5bf8665",
       "role": "cake",
       "pose": 2,
       "nativeWidth": 32,
@@ -93,7 +93,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-3.webp",
-      "sha256": "61c098ada6bee272a2b3bad95cd5fa6a8d1ced5699903ed8ec5f53ebe3d6589f",
+      "sha256": "443491048ec362de01070c80b7e17208ef8a38c2095c15952630083c41b2e0b3",
       "role": "cake",
       "pose": 3,
       "nativeWidth": 32,
@@ -103,7 +103,7 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-rot-0.webp",
-      "sha256": "2fd17fd5addbe8c1e291886cb7793d8199b8857b9d5ae529c7e3039a05745b78",
+      "sha256": "309a70092941c820aa5691ad85c2d18fc74ff10a81c3237a4aaf45eed8045006",
       "role": "cake-rot",
       "pose": 0,
       "nativeWidth": 32,
@@ -113,12 +113,34 @@
     },
     {
       "src": "assets/production/items/ranch-food-r1/cake-rot-1.webp",
-      "sha256": "240f77e9d7c78db1d49f951fe8bd732c8e4adcf1ac2a9655779bd44035b539ee",
+      "sha256": "f7c74075a28ff8b45484da0be21a0a137a0a7212d09176afcb31d21988d86890",
       "role": "cake-rot",
       "pose": 1,
       "nativeWidth": 32,
       "nativeHeight": 32,
       "nativeAnchorX": 16,
+      "nativeAnchorY": 27
+    }
+  ],
+  "scenery": [
+    {
+      "src": "assets/production/items/ranch-food-r1/dropping-0.webp",
+      "sha256": "4e4b3b43ac6b115e226d3500584aaf2b804a2fe96257d996ff8c3cbf9562e03b",
+      "role": "waste",
+      "pose": 0,
+      "nativeWidth": 24,
+      "nativeHeight": 32,
+      "nativeAnchorX": 12,
+      "nativeAnchorY": 27
+    },
+    {
+      "src": "assets/production/items/ranch-food-r1/dropping-1.webp",
+      "sha256": "7e19b3bdb64f8cb455c36ce555b39534718ce08914c0ecc477aa539d83b23f3d",
+      "role": "waste",
+      "pose": 1,
+      "nativeWidth": 24,
+      "nativeHeight": 32,
+      "nativeAnchorX": 12,
       "nativeAnchorY": 27
     }
   ]

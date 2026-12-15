@@ -3281,7 +3281,21 @@ export function createChampionshipStandaloneApp({
         freshness:f.freshness,quarter:foodVisualQuarter(f)})));
     },
 
-    getRaisingWasteFrame(){return Object.freeze(raisingWaste.filter(w=>w.present).map(w=>Object.freeze({slot:w.slot,speciesIndex:w.speciesIndex,cageDefinitionIndex:w.cageDefinitionIndex,present:true,positionQ12:Object.freeze([...w.positionQ12])})));},
+    getRaisingWasteFrame(){
+      return Object.freeze(raisingWaste.filter(w=>w.present).map(w=>{
+        // The visual follows only the machine already clearing this exact record.
+        // No extra key, clock, inventory change or early removal.
+        const key=autoCare.wasteKeys.get(w);
+        let sweep=null;
+        if(key)for(const bot of autoCare.cleaners.values()){
+          if(bot.mode!=='SWEEP'||bot.target?.key!==key)continue;
+          sweep=Object.freeze({x:bot.x,y:bot.y,progress:Math.min(1,bot.sweep/AUTO_CARE_RULES.sweepSeconds)});
+          break;
+        }
+        return Object.freeze({slot:w.slot,speciesIndex:w.speciesIndex,cageDefinitionIndex:w.cageDefinitionIndex,
+          present:true,positionQ12:Object.freeze([...w.positionQ12]),...(sweep?{sweep}:{})});
+      }));
+    },
     getRaisingLifecycleFrame(){
       const evolving=[...raisingActors].find(([,actor])=>actor.evolution);
       return Object.freeze({confirmation:raisingDayConfirmation,day:raisingDayTransition?Object.freeze({...raisingDayTransition,

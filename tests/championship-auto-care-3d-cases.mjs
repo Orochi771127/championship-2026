@@ -280,14 +280,24 @@ test('app: the robot patrols and sweeps the droppings in its cluster (+50 bits e
   try {
     assert.equal(app.gachaDeployCore('auto:clean-core', cageId).ok, true);
     const bitsBefore = app.getShopFrame().bits;
-    const path = [];
+    const path = [], progress = [];
     for (let i = 0; i < 60 * 60; i++) {
       app.advanceNaturalClock({ frames: 1 });
       const bot = app.getAutoCareFrame().cleaners[0];
       if (i % 30 === 0 && bot) path.push([bot.x, bot.y]);
+      const pulled = app.getRaisingWasteFrame().filter(item => item.sweep);
+      assert.ok(pulled.length <= 1,'one cleaner may pull only its own target');
+      if (pulled.length) {
+        const { sweep } = pulled[0];
+        assert.equal(bot.mode,'SWEEP');
+        assert.deepEqual([sweep.x,sweep.y],[bot.x,bot.y]);
+        assert.ok(sweep.progress >= 0 && sweep.progress <= 1);
+        progress.push(sweep.progress);
+      }
     }
     const moved = path.some(([x, y]) => Math.hypot(x - path[0][0], y - path[0][1]) > 24);
     assert.ok(moved, 'the robot moves about');
+    assert.ok(new Set(progress).size > 3, 'the suction reaches multiple distinct frames before removal');
     const events = app.getAutomationEvents();
     const cleans = events.filter((e) => e.kind === 'CLEAN');
     assert.ok(events.some((e) => e.kind === 'LOCK'), 'it locked on to a dropping');
