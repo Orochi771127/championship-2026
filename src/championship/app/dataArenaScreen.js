@@ -2296,12 +2296,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const partnerArt = (id) => cast.partners.find((p) => p.partnerId === id)?.art ?? null;
   const usableIds = (mode) => entriesFor(mode).filter(dataArenaEntryUsable).map((row) => row.id);
   const stageOf = (id) => relayPartner(id)?.generationIndex ?? 3;
-  function portrait(id, className = "da-partner__art", { still = true } = {}) {
+  function portrait(id, className = "da-partner__art", { still = true, snug = false } = {}) {
     const art = partnerArt(id);
     if (!art) return el("span", `${className} da-partner__art--fallback`);
     // The partner itself on its first idle cell (Owner 2026-11-12: the Database illustration stays in the Database).
     // A chosen 3v3 seat plays its idle loop (Owner 2026-12-01 「選了以後才是角色的動作動畫圖，要有待機用待機的動作」).
-    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still, className: `${className} da-partner__body`,
+    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still, snug, className: `${className} da-partner__body`,
       reducedMotion }).element;
     const img = el("img", className);
     img.alt = ""; img.decoding = "async"; img.loading = "lazy";
@@ -2786,7 +2786,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const label = el("span", "da-seat__label", t(`seat.badge.${seat}`));
       if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
       const art = el("span", "da-seat__art");
-      art.append(portrait(id, "da-seat__img", { still: false }));
+      art.append(portrait(id, "da-seat__img", { still: false, snug: true }));
       const row = entryOf(gameMode, id);
       const boost = el("span", "da-boost"); boost.dataset.entry = row?.entry ?? "";
       tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18), boost);
@@ -2946,7 +2946,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const [cx, cy, size] = face;
       const k = 0.8 / size; // the head box fills 80 % of the tile
       const head = el("span", "da-head");
-      const img = Object.assign(el("img", "da-head__img"), { alt: "", src: hero.src, loading: "lazy", decoding: "async", draggable: false });
+      // Reserve the full image before lazy loading. A face crop may place its top
+      // outside the tile, where a zero-height image never intersects the viewport.
+      const img = Object.assign(el("img", "da-head__img"), {
+        alt: "", width: hero.width, height: hero.height, loading: "lazy", decoding: "async", draggable: false, src: hero.src
+      });
       img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
       img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
       img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
