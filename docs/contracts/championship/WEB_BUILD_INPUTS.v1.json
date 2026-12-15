@@ -57669,7 +57669,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "822b84d70097f712f91465a51d6e11b507e23d481fabaa27e5de86f31dad21b2"
+        "sha256": "f892118bbc5c380937654aa04bc4423b76871a959c2ddfe05280c299a243d3ba"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -57801,7 +57801,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "c2e49dc0ab91b92dbdf54b532cab41071832dd1b8c83904a8e05c8704aef6722"
+        "sha256": "4659623bea0b5e5afa7dc68900b612849966aa9a2caf7a04c7d5fb8205071664"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58065,7 +58065,7 @@
       },
       {
         "path": "src/championship/app/ranchDiscoveryJournal.js",
-        "sha256": "7cd3cef4750654deb8e579c7fc5349c2956a339503b3ed610b4deb79e19bcdba"
+        "sha256": "98b440e6619a901d7b4e24c11c5650ac4cc2492390b0f34e52122cfb2d6b7a34"
       },
       {
         "path": "src/championship/app/ranchExpansionPreview.js",
@@ -58269,7 +58269,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "5be888c79f56f2acefbac7c15df99b34a14adc559c05aee3873b98d784ad51d0"
+        "sha256": "105b34fe44ff3d065db7d5ad501ecb0514e07864a6b19197ff47ba2b0014e8de"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -60605,11 +60605,11 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "d9e868ea5edf2c4b18350067be84fa6585c310d48afa38b63e1dd80076397f1e"
+        "sha256": "55b3d937a84e17068a03e2700b709b217f71f863e7c474c15443b345d3e0ef1d"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "4a4dbf8a7b63bc8c7576ab8be326ebfbedbcf033b5c62b354887c2ae9d59cba5"
+        "sha256": "5e40cf749420a9c243226c26b07423c8ecef183dd2573558b1dff29a4fd7dacc"
       },
       {
         "path": "src/championship/text/uiText.js",
@@ -60617,11 +60617,11 @@
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "ce1ae99b67e21e661609c0f9400bd90a8e39b75753d7e7feeb17c8c731cfbc4b"
+        "sha256": "9c6bcf84a798a6e9bf6fa196e2ae4810e22f0f2de3e98a23e988e502fd2c03a6"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "04dc0144863988321c14f0bdf7bb669cb4c8f7071299223fbcdb911492296528"
+        "sha256": "2d9b634585f5fcea09a1d2eea8b4988116d137c77989c0cf0a8aab597078eed5"
       },
       {
         "path": "src/championship/text/waveRunText.js",

@@ -159,6 +159,25 @@ test('the partner card, the bag and the facility editor each reach the gachapon 
   assert.match(editor,/source\.intents\.gachaDeployCore/);
 });
 
+test('a journal find by a captured partner with no nickname carries its catalog name, not null', async () => {
+  // Owner 2026-12-15 screenshot: an unnamed partner's finds read 拍檔 · 位元幣.
+  const seed=read('qa/championship-full-qa-save.json');
+  const unnamed=seed.raising.collection[1];unnamed.displayName=null;
+  const finders=[seed.raising.collection[0],unnamed].map(c=>({id:c.instanceId,cageId:seed.raising.assignments[c.instanceId]}));
+  seed.raising.nativeHome={...seed.raising.nativeHome,discoveries:{version:1,lastAt:Date.now(),carryMs:0,sequence:2,collected:0,participants:finders,
+    pending:[{id:1,kind:'food',partnerId:finders[0].id,cageId:finders[0].cageId},{id:2,kind:'bits',partnerId:finders[1].id,cageId:finders[1].cageId}]}};
+  const h=harness({seed});const app=h.make();
+  try{
+    await app.continueGame();
+    const entry=app.getRaisingInstances().find(i=>i.instanceId===unnamed.instanceId);
+    assert.equal(entry.displayName,null,'the fixture partner really has no nickname');
+    const names=app.getRanchExplorationFrame().pending.map(p=>p.name);
+    assert.equal(names.length,2);
+    assert.equal(names[0],seed.raising.collection[0].displayName);
+    assert.ok(typeof names[1]==='string'&&names[1].length>0&&!/SPECIES|拍檔/.test(names[1]),names[1]);
+  }finally{await app.dispose();}
+});
+
 test('收下發現 pays waiting finds: two feed ×2 finds add 4 to the feed tool and say so', async () => {
   const seed=read('qa/championship-full-qa-save.json');seed.shop.quantities[0]=70;
   const h=harness({seed,partnerLife:true});const app=h.make();
@@ -180,7 +199,7 @@ test('收下發現 pays waiting finds: two feed ×2 finds add 4 to the feed tool
     stop();off();
     // The journal says when a find waits and when it was collected.
     const journal=source('src/championship/app/ranchDiscoveryJournal.js');
-    assert.match(journal,/（點擊下方收下發現領取）/);assert.match(journal,/（已領取入袋）/);
+    assert.match(journal,/（點擊下方收下發現領取）/);assert.match(journal,/uiText\('待領'\)/);assert.match(journal,/uiText\('已領'\)/);
     assert.doesNotMatch(journal,/同一區域內的拍檔仍會相遇/);
   }finally{await app.dispose();}
 });

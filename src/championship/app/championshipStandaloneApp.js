@@ -3585,7 +3585,9 @@ export function createChampionshipStandaloneApp({
       const instances=new Map(cachedRaisingInstances().map(p=>[p.instanceId,p]));
       return Object.freeze({
         connections:nav.connections,boundaries:nav.boundaries.map(({id,reason})=>({id,reason})),
-        pending:state?.pending.map(p=>({...p,name:instances.get(p.partnerId)?.displayName??null}))??[],
+        // A captured partner without a nickname has displayName null: name it as every other screen does.
+        pending:state?.pending.map(p=>{const entry=instances.get(p.partnerId);
+          return {...p,name:entry?localizeSpeciesCodes(raisingDisplayName(entry)):null};})??[],
         collected:state?.collected??0,active:!!state?.participants.length,
         resting:state?.pending.length===12,
         walkers:[...raisingActors].filter(([,a])=>a.explorationRoute?.length).map(([id,a])=>({id,target:a.explorationTarget}))
