@@ -397,11 +397,14 @@
 .cm-dex-hero[data-view="motion"] > .cm-dex-hero__placeholder { visibility: hidden; }
 .cm-showcase-motion { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
   background: radial-gradient(ellipse 70% 18% at 50% 88%, rgba(95, 243, 255, 0.55), transparent 72%), linear-gradient(180deg, #0c1a3e 0%, #1a2c63 100%); }
+.cm-showcase-motion[data-backlight="ink"] {
+  background: radial-gradient(ellipse 70% 55% at 50% 54%, #4c7eaa, transparent 85%), linear-gradient(180deg, #0c1a3e, #1a2c63);
+}
 .cm-showcase-motion[hidden] { display: none; }
-.cm-showcase-motion__pad { position: absolute; left: 50%; bottom: 40px; width: 70%; height: 12%; transform: translateX(-50%); border-radius: 50%;
+.cm-showcase-motion__pad { position: absolute; left: 50%; bottom: calc(40px + var(--dex-pad-lift, 0px)); width: 70%; height: 12%; transform: translateX(-50%); border-radius: 50%;
   box-shadow: 0 0 0 2px rgba(95, 243, 255, 0.8), 0 0 18px rgba(95, 243, 255, 0.6); }
-/* The sprite's feet stand on the pad's centre: 40 px + half its 12 % height. */
-.cm-showcase-motion__sprite { position: absolute; inset: 0; overflow: hidden; --foot-y: calc(40px + 6%); }
+/* The sprite's feet stand on the pad's centre: 40 px + half its 12 % height and any shared lift. */
+.cm-showcase-motion__sprite { position: absolute; inset: 0; overflow: hidden; --foot-y: calc(40px + 6% + var(--dex-pad-lift, 0px)); }
 .cm-showcase-motion__status { position: absolute; inset: auto 8px 46% 8px; margin: 0; color: #e9fbff; font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; text-align: center; }
 .cm-showcase-motion__status[hidden] { display: none; }
 .cm-showcase-motion__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 2px solid var(--ax-ink, #14152a); border-radius: 14px;
