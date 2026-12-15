@@ -39,7 +39,16 @@ function handPart(key) {
 const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [284, 'FIRE']]);
 // These beam sheets own only travel. Keep the authored impact frame, shake
 // and native lead-in. Replace just the oversized contact piece on a hit.
-const stoppedBeams = new Set([94,128,167,201,203,274]);
+const stoppedBeams = new Set([94,128,167,201,203,274,338,350,389,438]);
+// These 29 normal records have both a beam and a contact clip baked
+// from the PB parts. Learned arena records keep their own art and pivots.
+const pairedBeam = key => key >= 338 && key < 623 && autoMoveBindings.get(key)?.family === 'beam';
+// The extra ray here is a sequence of sibling sprites, not a second
+// moving contact probe. Two-probe sweeps (e.g. 423) retain both rays.
+const duplicateRays = new Map([
+  [519,0x0c00],[537,0x0c00],[558,0x0c00],[569,0x0c00],[572,0x0c00],[609,0x0c00],
+  [549,0x9700],[561,0x9700],[463,0x9600],[591,0x7f00]
+]);
 // Only the stopped probes above can pin an endpoint. A contact
 // effect must never stop a moving ray or erase a second sweep.
 const beamFinishers = new Map([
@@ -213,10 +222,38 @@ function drawJab(parts, stroke, bodies, reducedMotion) {
 // to the live probe, even when it travels past the target after a hit.
 function beamStart(body, end, key) {
   const x = body.x, y = body.top + body.height*0.5;
-  if (!singleBeamHits.has(key) && !beamFinishers.has(key)) return {x,y};
+  if (!singleBeamHits.has(key) && !beamFinishers.has(key) && !pairedBeam(key)) return {x,y};
   const dx = end.x-x, dy = end.y-y;
   const ratio = Math.min(0.42, body.width*0.48 / Math.max(1,Math.hypot(dx,dy)));
   return {x:x+dx*ratio, y:y+dy*ratio};
+}
+
+// The probe can be more than one body away by the time its contact is
+// published. Start on the struck side and leave the flare there on recoil.
+function nearSide(caster, target) {
+  const y = target.top + target.height*0.5;
+  const dx = target.x-caster.x, dy = y-caster.top-caster.height*0.5;
+  const distance = Math.max(1,Math.hypot(dx,dy));
+  return {x:target.x-dx/distance*target.width*0.32,y:y-dy/distance*target.height*0.28};
+}
+
+function beamContact(atlas, c, bodies, unit, reduced) {
+  const caster = bodies?.get(c.slot), target = bodies?.get(c.targetSlot);
+  const key = c.moveId, phase = 'contact';
+  if (!caster || !target?.width || !atlas.ready(key,phase)) return null;
+  const at = nearSide(caster,target);
+  const w = atlas.frameWidth(key,phase), h = atlas.frameHeight(key,phase);
+  const pivot = atlas.pivot(key,phase);
+  const size = Math.min(unit, target.width*1.12/h, target.width*2.8/w);
+  const side = Math.sign(target.x-caster.x) || 1;
+  const duration = atlas.duration(key,phase);
+  const x = at.x - (w*0.5 - pivot.x)*size*side;
+  const y = at.y - (h*0.5 - pivot.y)*size;
+  return {age:0, duration:reduced ? 155 : Math.min(duration,440), draw(t) {
+    const progress = reduced ? 0.24 : t;
+    const scale = size*(0.83+0.17*Math.sin(progress*Math.PI));
+    return atlas.place(c,key,phase,x,y,0,scale,progress*duration,false,false,side,1-progress**3);
+  }};
 }
 
 function placeContact(atlas, binding, c, rect, scale, bodies, age=0) {
@@ -268,7 +305,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
   const parts = createPbPartLibrary(PIXI, ground, front);
-  const strokes = new Map(), impacts = new Map(), loading = new Set();
+  const strokes = new Map(), impacts = new Map(), loading = new Set(), beamContacts = new Map();
   function prepare(pack) {
     const task = parts.preparePack(pack);
     if (!task || loading.has(task)) return;
@@ -381,6 +418,10 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       recipient.age += dt;
     }
     drawn.clear();
+    for (const [id,flare] of beamContacts) {
+      flare.age += partDt;
+      if (flare.age >= flare.duration || !flare.draw(flare.age/flare.duration)) beamContacts.delete(id);
+    }
     parts.beginFrame();
     if (!reducedMotion) charge(parts,view,bodies);
     for (const [slot,accent] of impacts) {
@@ -454,14 +495,17 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (!shot.draw) continue;
       if (family === 'beam') {
         const body=bodies?.get(o.slot);
-        const holdBeam = singleBeamHits.has(o.moveId) || stoppedBeams.has(o.moveId);
+        const paired = pairedBeam(o.moveId);
+        const holdBeam = singleBeamHits.has(o.moveId) || stoppedBeams.has(o.moveId) || paired;
         const contact = holdBeam && events.find(e=>e.type==='MOVE_CONTACT'
           && e.contact.actionId===o.actionId && e.contact.slot===o.slot && e.contact.moveId===o.moveId
           && e.contact.actorId===a.id)?.contact;
         const target = contact && bodies?.get(contact.targetSlot);
         // Pin the tip to this hit for a stopped projectile. Sweeping rays
         // still turn past the defender with their native probe.
-        if (target && body && stoppedBeams.has(o.moveId)) {
+        if (target && body && paired && stoppedBeams.has(o.moveId)) {
+          shot.contactTip = nearSide(body,target);
+        } else if (target && body && stoppedBeams.has(o.moveId)) {
           const middle = target.top + target.height*0.5;
           const dx = target.x-body.x, dy = middle-body.top-body.height*0.5;
           // The ice breath can land almost vertically over the recipient.
@@ -474,12 +518,15 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
           };
         }
         if (shot.contactTip) shot.end = shot.contactTip;
+        else if (target && body && paired) shot.end = nearSide(body,target);
         else if (!held || !shot.end || !holdBeam || target) shot.end = target
           ? {x:target.x, y:target.top+target.height*0.50} : project(a.point,rect,scale);
         const end = shot.end;
         const start = body && beamStart(body,end,o.moveId);
-        if (start && placeBeam(atlas,shot,o.moveId,start,end,scale,shot.age,false)) {
+        const beamScale = paired && body ? Math.min(scale,body.height*0.82/atlas.frameHeight(o.moveId,'beam')) : scale;
+        if (start && placeBeam(atlas,shot,o.moveId,start,end,beamScale,shot.age,false)) {
           owned.add(a.id);
+          if (duplicateRays.has(o.moveId)) mark(o);
           if (singleBeamHits.has(o.moveId)) {
             mark(o);
             if (!reducedMotion && parts.ready('forge')) {
@@ -511,7 +558,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       } else if (binding?.family === 'beam' || binding?.family === 'travel') {
         const shot = flights.get(c.actorId);
         const same = shot?.actionId === c.actionId && shot.slot === c.slot && shot.key === c.moveId;
-        if (same && !shot.draw && singleBeamHits.has(c.moveId)) continue;
+        if (same && !shot.draw && (singleBeamHits.has(c.moveId) || pairedBeam(c.moveId))) continue;
         if (binding.family === 'beam' && !(same && owned.has(c.actorId))) {
           // A non-projectile contact can supply a true endpoint even when there is no live beam actor.
           const start=project(c.casterPoint,rect,scale), end=project(c.targetPoint,rect,scale);
@@ -527,6 +574,14 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
         }
         if (c.moveId !== 76) {
           if (same && !shot.draw) continue;
+          if (pairedBeam(c.moveId)) {
+            const flare = beamContact(atlas,c,bodies,scale,reducedMotion);
+            if (flare && flare.draw(0)) {
+              beamContacts.set(c.id,flare);
+              contactIds.add(c.id);
+              continue;
+            }
+          }
           const point=project(c.actorId ? c.sourcePoint : c.targetPoint,rect,scale);
           if (atlas.place(c.id,c.moveId,'contact',point.x,point.y,0,scale,0,false,true)) contactIds.add(c.id);
           continue;
@@ -555,7 +610,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (last && last.slot===o?.slot && last.actionId===o.actionId && last.moveId===o.moveId && last.selector===o.selector)
         owned.add(actor.id);
       if (o && showing(o)) {
-        const duplicate = overlappingFists.has(o.moveId) ? o.selector === 0x5101
+        const bank = duplicateRays.get(o.moveId);
+        const duplicate = bank ? !o.contactProbe && (o.selector === bank+1 || o.selector === bank+4)
+          : overlappingFists.has(o.moveId) ? o.selector === 0x5101
           : singleBeamHits.has(o.moveId) && (o.selector === 0x9601 || o.selector === 0x9604);
         if (duplicate) {
           owned.add(actor.id);
@@ -577,6 +634,6 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
-      flights.clear(); owned.clear(); contactIds.clear(); atlas.dispose();
+      flights.clear(); owned.clear(); contactIds.clear(); beamContacts.clear(); atlas.dispose();
     }};
 }
