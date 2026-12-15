@@ -43,7 +43,7 @@ const sha256=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('S
  * mirror:true (selection generalMirrorFrames) faces opposite to its set: draw the crop
  * flipped horizontally into its place, which is already mirrored about the pivot.
  */
-export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?.href,fetchImpl=(...a)=>globalThis.fetch(...a),signal,sequences,detail=false}){
+export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?.href,fetchImpl=(...a)=>globalThis.fetch(...a),signal,sequences,detail=false,victoryCheer=false}){
   const entry=href?reviewedSelectionSource(reviewedCharacterSelection(speciesId,href),detail):null;
   if(!entry)return null;
   const ref=await reviewedDocumentRef(entry,href,fetchImpl),url=new URL(characterAssetUrl(ref.path,href));
@@ -55,7 +55,12 @@ export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?
   if(Array.isArray(document.frames))document={...document,frames:Object.fromEntries(document.frames.map(({id,...f})=>[id,f]))};
   const out=new Map(),mirrorFrames=new Set(entry.generalMirrorFrames??[]);let density=null;
   for(const id of sequences){
-    const clip=reviewedNumericClip(document,'main',id)?.clip;if(!clip?.frames?.length)continue;
+    let clip=reviewedNumericClip(document,'main',id)?.clip;
+    if(!clip?.frames?.length)continue;
+    if(victoryCheer && !detail && id===33 && clip.frames.every(step=>step.assetId===clip.frames[0].assetId)){
+      const victory=reviewedNumericClip(document,'sub',9);
+      if(victory && !victory.alias && victory.clip.frames?.length)clip=victory.clip;
+    }
     out.set(id,clip.frames.map(step=>{
       const f=document.frames[step.assetId],t=f.trim??[0,0,...f.sourceSize],o=step.offset??[0,0],mirror=mirrorFrames.has(step.assetId);
       density??=f.density;
