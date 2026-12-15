@@ -37,12 +37,13 @@ export function huntTrapLayers(object){
 // The strong trap is a solid pad with a cage over it; on the overlay the pad covered the partner it
 // held, so nothing could be seen inside the cage. Its pad now lies under whoever stands on it and its
 // cage, rim and glints stand in front of the held partner, behind anyone walking past in front.
-// The plain trap's ground marks lie under the partners too. Its pillars and arcs stay on the overlay.
+// The starter trap has a solid centre post. Keep both it and its arc
+// behind the captive, with the arc above the posts in the Pixi fallback.
 export function huntPlacedDepth(object){
   if(object.kind==='MEAT')return 0;
   if(object.kind!=='CAPTURE_TRAP')return null;
   if(object.itemIndex===1)return object.visualBinding?36:-30;
-  return object.triggered?null:-41;
+  return object.visualBinding?-40:-41;
 }
 
 export function validateHuntFeedbackArt(manifest){return structuredClone(validatePublicRenderDescriptor(manifest,'hunt-feedback'));}

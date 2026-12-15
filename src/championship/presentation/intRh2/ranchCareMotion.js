@@ -56,6 +56,33 @@ export function drawBite(g, root, kind, quarter, age, scale) {
   }
 }
 
+// Read the successful intent's result rather than approximating its hit box.
+// A miss, a food removal, or an ambiguous change must not create a waste image.
+export function removedWaste(before, after) {
+  if (before.length !== after.length + 1) return null;
+  const slots = new Set(after.map(item => item.slot));
+  const gone = before.filter(item => !slots.has(item.slot));
+  if (gone.length !== 1) return null;
+  const [x,y] = gone[0].positionQ12;
+  return {x:x/4096, y:y/4096};
+}
+
+// Keep the feet on the original anchor during the brief landing.
+export function dropScale(age) {
+  const t = Math.max(0,Math.min(1,age/260));
+  const rise = 1-(1-Math.min(1,t*3))**2;
+  const press = Math.sin(3*Math.PI*t)*(1-t)*rise;
+  return {x:.72+.28*rise+.24*press, y:.35+.65*rise-.30*press};
+}
+
+// The broom winds up on the right, then sweeps left to the dustpan.
+export function sweepIntoPan(progress) {
+  if (progress < 0 || progress >= .68) return null;
+  const t = Math.max(0,(progress-.26)/.42);
+  const u = t*t*(3-2*t);
+  return {x:-8*u, y:-2.5*Math.sin(u*Math.PI), size:1-u*u};
+}
+
 export function drawSweepDust(g, x, y, scale, t) {
   if (t <= .14 || t >= .86) return;
   const u = (t - .14) / .72;

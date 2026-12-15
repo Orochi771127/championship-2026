@@ -9,7 +9,7 @@ import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
 import ranchFood from '../../../data/championship/ranch-food-cells.v1.json' with {type:'json'};
 import {careGroundEllipse,drawCareGroundShadow} from './raisingCareGround.js';
-import {foodPicture,foodContact,drawPantryFly,drawBite,drawSweepDust,drawCareSuccess} from './ranchCareMotion.js';
+import {foodPicture,foodContact,drawPantryFly,drawBite,drawSweepDust,drawCareSuccess,removedWaste,sweepIntoPan,dropScale} from './ranchCareMotion.js';
 // INT-RH2 Raising field -- a scene on the single Championship Pixi stage.
 //
 // VS1 created its own Application here. VS2 needs a second playable field, and
@@ -226,6 +226,7 @@ export async function mountRaisingFieldPixiPresentation({
   }
   const foodGraphics = new Map();
   const wasteGraphics = new Map();
+  let wasteSampled = false;
   const evolutionGlow=new PIXI.Graphics();evolutionGlow.eventMode='none';fxLayer.addChild(evolutionGlow);
   const emoteLayer=new PIXI.Container({label:'partner emotes'});emoteLayer.eventMode='none';fxLayer.addChild(emoteLayer);
   // Awakening raising (OWNER_APPROVED_ADAPTATION 2026-11-02): a partner close to learning a form wears a hex crest
@@ -365,9 +366,16 @@ export async function mountRaisingFieldPixiPresentation({
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
     return art;
   }
-  const toolPreview = careArt.size?new PIXI.Sprite(careArt.get('broom-0').texture):null;
-  if(toolPreview){toolPreview.eventMode='none';toolPreview.visible=false;
-    toolPreview.label='Clean broom and dustpan';fxLayer.addChild(toolPreview);}
+  const toolPreview = careArt.size ? new PIXI.Container() : null;
+  // One reusable visual handoff. The removed record is never kept in the scene.
+  const swept = toolPreview && new PIXI.Sprite();
+  const broom = toolPreview && new PIXI.Sprite();
+  if(toolPreview){
+    toolPreview.eventMode='none';toolPreview.visible=false;
+    toolPreview.label='Clean broom and dustpan';
+    toolPreview.addChild(swept,broom);
+    fxLayer.addChild(toolPreview);
+  }
   // All accents share the scene lifespan and clamp of the existing ticker.
   const careFx=new PIXI.Graphics();
   careFx.eventMode='none';careFx.label='Care accents';
@@ -597,10 +605,12 @@ export async function mountRaisingFieldPixiPresentation({
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
+          const before=!reducedMotion && toolPreview ? source.getWasteFrame?.() : null;
           const cleaned=source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint});
           if (cleaned) fieldSound('sweep');
           // Tool feedback is transient presentation; removal stays app-owned.
-          cleanFeedback={point,elapsed:0,cleaned};
+          const gone=cleaned && before?.length ? removedWaste(before,source.getWasteFrame()) : null;
+          cleanFeedback={point:gone ?? point,elapsed:0,cleaned,wastePose:gone ? carePose() : null};
         } else {
           const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
           if (placed?.ok) fieldSound('feed');
@@ -1486,8 +1496,11 @@ export async function mountRaisingFieldPixiPresentation({
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
     if(!careArt.size||!(scale>0))return;
     const key=`waste-${carePose()}`,art=careArt.get(key),ellipse=careGroundEllipse(key);
+    const canLand=wasteSampled && !reducedMotion;
+    wasteSampled=true;
     for(const item of waste){let g=wasteGraphics.get(item.slot);
       if(!g){g=new PIXI.Sprite();g.eventMode='none';g.label='Waste';
+        if(canLand && !item.sweep)g.arrivedAt=careElapsed;
         // Its contact shadow is a sibling drawn just under it (raisingCareGround.js): the sprite itself stays the 3D scene's root.
         g.careShadow=new PIXI.Graphics();g.careShadow.eventMode='none';g.careShadow.label='Waste contact shadow';
         actorLayer.addChild(g.careShadow,g);wasteGraphics.set(item.slot,g);}
@@ -1496,6 +1509,14 @@ export async function mountRaisingFieldPixiPresentation({
       const pull=sweep?sweep.progress**2:0;
       const size=1-.89*pull;
       g.width=art.width*scale*0.6*size;g.height=art.height*scale*0.6*size;
+      if(g.arrivedAt!=null){
+        const age=careElapsed-g.arrivedAt;
+        if(sweep || reducedMotion || age>=260)g.arrivedAt=null;
+        else {
+          const stretch=dropScale(age);
+          g.width*=stretch.x;g.height*=stretch.y;
+        }
+      }
       if(g.groundKey!==key){g.groundKey=key;g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.careShadow,ellipse);}
       const q=item.positionQ12;
       const at=sweep?[q[0]+(sweep.x*4096-q[0])*pull,q[1]+(sweep.y*4096-q[1])*pull,0]:q;
@@ -1832,12 +1853,22 @@ export async function mountRaisingFieldPixiPresentation({
     toolPreview.visible=tool==='clean'&&Boolean(inside&&(cleanFeedback||!pointerPreview?.touch||pointerPreview?.held));
     if(!toolPreview.visible)return;
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
-    const art=careArt.get(`broom-${carePose()}`);placeCare(toolPreview,art);
-    toolPreview.width=art.width*scale;toolPreview.height=art.height*scale;
+    toolPreview.position.set(point.x,point.y);
+    const art=careArt.get(`broom-${carePose()}`);placeCare(broom,art);
+    broom.width=art.width*scale;broom.height=art.height*scale;
     const progress=!reducedMotion&&cleanFeedback?cleanFeedback.elapsed/610:0;
     const reach=Math.sin(progress*Math.PI*2)*(1-progress);
-    toolPreview.rotation=-.29*reach;
-    toolPreview.position.set(point.x+reach*scale*6,point.y-Math.abs(reach)*scale*2);
+    broom.rotation=-.29*reach;
+    broom.position.set(reach*scale*6,-Math.abs(reach)*scale*2);
+    const transfer=!reducedMotion && cleanFeedback?.wastePose!=null ? sweepIntoPan(progress) : null;
+    swept.visible=!!transfer;
+    if(transfer){
+      const drop=careArt.get(`waste-${cleanFeedback.wastePose}`);
+      placeCare(swept,drop);
+      swept.position.set(transfer.x*scale,transfer.y*scale);
+      swept.width=drop.width*scale*.6*transfer.size;
+      swept.height=drop.height*scale*.6*transfer.size;
+    }
     if(cleanFeedback?.cleaned && progress>0)drawSweepDust(careFx,point.x,point.y,scale,progress);
   }
 
