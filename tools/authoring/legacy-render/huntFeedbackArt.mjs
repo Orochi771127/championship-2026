@@ -80,6 +80,55 @@ export function originalHuntMeatCells(manifest,nativeBank){
   });
 }
 
+// Placed-tool pictures drawn for this game (ITEM_ICON_STYLE_20261214) take the place of the old reference
+// cells in what the game is given to draw. The old bank still supplies kinds and item indexes. A bank that
+// lists no sequences also keeps the old bank's cell numbers and timelines, so it must cover exactly the cells
+// that bank plays; a bank animated again (HUNT_PLACED_ANIMATION_V2_20261214) numbers its own cells and plays
+// its own timelines, see originalHuntPlacedSequences. The ordinary meat's four eaten states stay the
+// care-meat cells above. Raster density 4, so the sprite is drawn at HUNT_NATIVE_SCALE/4.
+export const ORIGINAL_HUNT_PLACED_ART_ID='art:items:hunt-placed:r1';
+export const ORIGINAL_HUNT_PLACED_MANIFEST='assets/production/items/hunt-placed-r1/manifest.json';
+export function originalHuntPlacedCells(manifest,nativeBank,keptCells=[]){
+  const density=manifest?.rasterScale,root=ORIGINAL_HUNT_PLACED_MANIFEST.replace('manifest.json','');
+  if(manifest?.schemaVersion!==1||manifest.assetId!==ORIGINAL_HUNT_PLACED_ART_ID||density!==4||!Array.isArray(manifest.banks))throw new Error('HUNT_ORIGINAL_PLACED_MANIFEST_INVALID');
+  const banks=manifest.banks.filter(b=>b.kind===nativeBank?.kind&&b.itemIndex===nativeBank.itemIndex),bank=banks[0];
+  if(banks.length!==1||!/^[a-z0-9-]+$/.test(bank.name)||!Array.isArray(bank.cells))throw new Error('HUNT_ORIGINAL_PLACED_BANK_INVALID');
+  const listed=bank.cells.map(c=>c.cell);
+  if(bank.sequences){
+    if(!listed.length||listed.some((cell,i)=>!Number.isInteger(cell)||cell<0||i>0&&cell<=listed[i-1]||keptCells.includes(cell)))throw new Error('HUNT_ORIGINAL_PLACED_CELLS_INVALID');
+  }else{
+    const wanted=nativeBank.cells.map(c=>c.cell).filter(cell=>!keptCells.includes(cell)).sort((a,b)=>a-b);
+    if(JSON.stringify(listed)!==JSON.stringify(wanted))throw new Error('HUNT_ORIGINAL_PLACED_CELLS_INCOMPLETE');
+  }
+  return bank.cells.map(c=>{
+    if(c.src!==`${root}${bank.name}/cell-${String(c.cell).padStart(3,'0')}.webp`||!/^[a-f0-9]{64}$/.test(c.sha256)
+      ||![c.width,c.height].every(n=>Number.isInteger(n)&&n>0)||!Array.isArray(c.origin)||c.origin.length!==2||!c.origin.every(Number.isInteger)
+      ||c.rasterWidth!==c.width*density||c.rasterHeight!==c.height*density)throw new Error('HUNT_ORIGINAL_PLACED_CELL_INVALID');
+    return {cell:c.cell,src:c.src,width:c.width,height:c.height,origin:[...c.origin],sha256:c.sha256,
+      rasterWidth:c.rasterWidth,rasterHeight:c.rasterHeight,displayScale:HUNT_NATIVE_SCALE/density,art:'ORIGINAL_HUNT_PLACED'};
+  });
+}
+
+// The timelines of a bank animated again for this game, or null for a bank that keeps the old bank's. The game
+// asks for a sequence by the old bank's id and counts a finishing effect's time back from its length, so each
+// sequence must keep its id, playback mode, loop start and total length; how many frames it has and how long
+// each one stays are the bank's own. Every cell it draws must be listed, and every listed cell must be drawn.
+export function originalHuntPlacedSequences(manifest,nativeBank){
+  const bank=manifest?.banks?.find(b=>b.kind===nativeBank?.kind&&b.itemIndex===nativeBank.itemIndex);
+  if(!bank?.sequences)return null;
+  const cells=new Set(bank.cells.map(c=>c.cell)),drawn=new Set(),length=s=>s.frames.reduce((sum,f)=>sum+f.ticks,0);
+  if(!Array.isArray(bank.sequences)||bank.sequences.length!==nativeBank.sequences.length)throw new Error('HUNT_ORIGINAL_PLACED_TIMELINE_INVALID');
+  const sequences=nativeBank.sequences.map(native=>{
+    const own=bank.sequences.filter(s=>s.id===native.id),s=own[0];
+    if(own.length!==1||s.playbackMode!==native.playbackMode||s.loopStartFrame!==native.loopStartFrame||!Array.isArray(s.frames)||!s.frames.length
+      ||s.frames.some(f=>!cells.has(f.cell)||!Number.isInteger(f.ticks)||f.ticks<=0)||length(s)!==length(native))throw new Error('HUNT_ORIGINAL_PLACED_TIMELINE_INVALID');
+    s.frames.forEach(f=>drawn.add(f.cell));
+    return {id:s.id,playbackMode:s.playbackMode,loopStartFrame:s.loopStartFrame,frames:s.frames.map(f=>({cell:f.cell,ticks:f.ticks}))};
+  });
+  if(drawn.size!==cells.size)throw new Error('HUNT_ORIGINAL_PLACED_CELL_UNUSED');
+  return sequences;
+}
+
 export async function loadRegisteredHuntFeedbackArt({PIXI,baseUrl,fetchImpl=globalThis.fetch,kinds=null}){
   if(!isLocalBattleEffectPreview(baseUrl))return null;
   const indexResponse=await fetchImpl(new URL('assets/production/ART_PRODUCTION_INDEX.json',baseUrl));

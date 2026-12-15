@@ -123,6 +123,19 @@ export function battleFxHitPoint({target, impacts = [], endings = [], attacker =
   return {x: target.x + side * target.width * 0.28, y: target.top + target.height * 0.45, groundY: target.groundY, source: 'BODY_SIDE'};
 }
 
+/**
+ * A hit point kept on the struck body (Owner 2026-12-12 「每一招的位置都正確…不會有錯位」). The original's contact
+ * points sit on the ground under the target, where its own spark cells are anchored and draw upward, and an area
+ * move reports one point for every target it reaches. The overlay's flash, burst and number are centred on the
+ * point, so in normal battle 86% of hits drew at the feet and 15% off the body (2026-12-13 measure). A point inside
+ * the body's middle band stays; any other moves to the body's middle on the side it came from.
+ */
+export function battleFxOnBody(hit, target) {
+  const half = target.width * 0.4, low = target.top + target.height * 0.2, high = target.top + target.height * 0.7;
+  if (Math.abs(hit.x - target.x) <= half && hit.y >= low && hit.y <= high) return hit;
+  return {...hit, x: Math.min(target.x + half, Math.max(target.x - half, hit.x)), y: target.top + target.height * 0.45, groundY: target.groundY};
+}
+
 function makeCanvas(width, height) {
   const doc = globalThis.document;
   if (typeof doc?.createElement !== 'function') return null;
@@ -346,6 +359,8 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   let hyper = null; // {slot, age} while the special prelude shows its ring
   const quartet = {windups: 0, hitStops: 0, numbers: 0, criticals: 0, capsules: 0, implodes: 0, pillars: 0};
   const anchors = {NATIVE_IMPACT: 0, PROJECTILE_END: 0, BODY_SIDE: 0};
+  // The last hits and the body each landed on, for review captures (read-only; never drives drawing).
+  const hitLog = [], dotLog = {ticks: 0};
   let lastCtx = null;
 
   // ---------------------------------------------------------------- primitives
@@ -675,22 +690,27 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const choreo = moveVfxChoreography(event.moveId);
         const signature = signatureOf(event.moveId);
         const hasOwnRelease = Boolean(info && choreo?.release && setPieces && piecesBaked());
+        // The release flash rides the caster's muzzle: a move that steps or rushes while it casts no longer leaves its
+        // flash behind (Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」).
+        // It keeps the side it was cast on: a caster that turns mid-cast does not swing it across its body.
+        const muzzleSide = info ? muzzleOf(info).x - info.x : 0;
+        const atMuzzle = () => { const now = slot(event.slot); return now ? {x: now.x + muzzleSide, y: muzzleOf(now).y} : null; };
         // Clean PixelFX + 00GameDevs: skip legacy fallback cell when a clean baked release plays.
         if (!hasOwnRelease && info && vfx?.fallback && !vfx.melee) {
           const launchCell = vfx.cells.find(c => c.role === 'launch' || c.role === 'prepare');
-          if (launchCell) element?.cell({...launchCell, ...muzzleOf(info), scale: ctx.nativeScale, flip: info.facing < 0, hue: vfx.cellHue});
+          if (launchCell) element?.cell({...launchCell, ...muzzleOf(info), scale: ctx.nativeScale, flip: info.facing < 0, hue: vfx.cellHue, follow: atMuzzle});
         }
         if (info && choreo?.release && setPieces) {
           const releasePalette = vfx?.palette ?? BATTLE_FX_PALETTES[look?.palette] ?? BATTLE_FX_PALETTES.neutral;
           const releasePiece = resolve00GameDevsPiece({ piece: choreo.release.piece, paletteKey: signature?.paletteKey ?? look?.palette ?? 'fire', tier: look?.tier ?? 'standard' }) || choreo.release.piece;
           setPieces.play(releasePiece, {...muzzleOf(info), angle: info.facing < 0 ? Math.PI : 0, palette: releasePalette,
-            size: info.width, unit: ctx.nativeScale, groundY: info.groundY, scale: choreo.release.scale ?? 1, sprite: choreo.release.sprite});
+            size: info.width, unit: ctx.nativeScale, groundY: info.groundY, scale: choreo.release.scale ?? 1, sprite: choreo.release.sprite, follow: atMuzzle});
         }
         if (!info || !look || look.tier === 'basic' || look.tier === 'support') continue;
         const palette = vfx?.palette ?? BATTLE_FX_PALETTES[look.palette] ?? BATTLE_FX_PALETTES.neutral;
         // Charge at the release point only when no bespoke baked release piece already owns the muzzle.
         if (!reducedMotion && !hasOwnRelease) element?.charge({...muzzleOf(info), palette, ms: juicy ? BATTLE_FX_JUICY.windupMs + 60 : 200,
-          size: info.width * (look.tier === 'ultimate' ? 0.55 : 0.4), follow: () => { const now = slot(event.slot); return now ? muzzleOf(now) : null; }});
+          size: info.width * (look.tier === 'ultimate' ? 0.55 : 0.4), follow: atMuzzle});
         // The move's own sigil opens on the ground under the caster.
         if (kit && signature) {
           // Sized to the fighter: the battle camera pushes in close, so a sigil wider than a body fills the screen.
@@ -746,6 +766,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         // launching in turn re-aimed it several times a second. The standing framing shows it.
         continue;
       }
+      // A burn, poison or curse tick (battleFxEvents DOT): the bar drains and the status loop shows why. No flash,
+      // knock, number, hit sound or combo step (Owner 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」).
+      if (event.type === 'DOT') { dotLog.ticks++; continue; }
       if (event.type === 'HIT') {
         const target = slot(event.slot);
         if (!target) continue;
@@ -759,10 +782,14 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         const critical = event.critical === true;
         const tier = battleFxHitTier({ratio: event.ratio, ultimate: look?.tier === 'ultimate', critical});
         const point = event.contact?.actorId != null ? event.contact.sourcePoint : null;
-        const hit = point ? {...battleFxProject(point, ctx.artRect, ctx.nativeScale), source:'NATIVE_IMPACT'}
+        const found = point ? {...battleFxProject(point, ctx.artRect, ctx.nativeScale), source:'NATIVE_IMPACT'}
           : battleFxHitPoint({target, impacts: freshImpacts, endings: endings.filter(e => !e.used), attacker});
+        const hit = battleFxOnBody(found, target);
         anchors[hit.source]++;
-        for (const end of endings) if (Math.abs(end.x - hit.x) < 1 && Math.abs(end.y - hit.y) < 1) end.used = true;
+        hitLog.push({at: Math.round(elapsed), slot: event.slot, moveId: event.moveId ?? null, source: hit.source, x: Math.round(hit.x), y: Math.round(hit.y),
+          groundY: Math.round(hit.groundY), body: {x: Math.round(target.x), top: Math.round(target.top), height: Math.round(target.height), width: Math.round(target.width), groundY: Math.round(target.groundY)}});
+        if (hitLog.length > 48) hitLog.shift();
+        for (const end of endings) if (Math.abs(end.x - found.x) < 1 && Math.abs(end.y - found.y) < 1) end.used = true;
         const hasAtlasContact = ctx.autoMoveAtlas?.ownsContact(event.contactId) === true;
         const fx = fxFor(event.slot);
         fx.flash = 1; fx.squash = tier === 'heavy' ? 1 : tier === 'medium' ? 0.7 : 0.4;
@@ -1336,7 +1363,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
     getDiagnostics: () => Object.freeze({particles: particles.length, peakParticles: peak, created, cap, flashes: flashes.length,
       rings: rings.length, words: words.length, ghosts: ghosts.length, tracked: tracked.size, eventsHandled,
       stasis: {level: Math.round(stasis.level * 100) / 100, kind: stasis.kind, slots: [...stasis.slots]},
-      hitAnchors: {...anchors}, callout: callout ? {tier: callout.tier, age: callout.age} : null, banner: banner ? banner.node.text : null, dim: Boolean(dim),
+      hitAnchors: {...anchors}, hits: hitLog.slice(), dotTicks: dotLog.ticks, callout: callout ? {tier: callout.tier, age: callout.age} : null, banner: banner ? banner.node.text : null, dim: Boolean(dim),
       dimStrength: dim?.strength ?? null, juicy, hyperWrap: hyper ? {slot: hyper.slot, age: Math.round(hyper.age)} : null, quartet: {...quartet, numbersLive: numbers.length, capsulesLive: capsules.length, hitStop: Boolean(hitStop)},
       element: element?.getDiagnostics() ?? null, cuesPending: cues.length,
       moveVfx: kit ? {...kitStats, kit: kit.getDiagnostics()} : null, pixelHits: pixelHits?.getDiagnostics() ?? null, motes: motes?.getDiagnostics() ?? null, setPieces: setPieces?.getDiagnostics() ?? null, hitFeel: hitFeel?.getDiagnostics() ?? null}),

@@ -235,3 +235,20 @@ test('shop effect follows 100/115/130 reading sizes in portrait, short landscape
     assert.ok(['anywhere', 'break-word'].includes(child['overflow-wrap']), 'a long segment has an emergency break');
   }
 });
+
+test('a shop card is a flex column, so turning a phone sideways and back keeps its height (Owner 2026-12-12)', () => {
+  // A one-column grid let WebKit keep the picture row's height from an earlier, wider layout.
+  const card = ':root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__row';
+  const rules = layoutRules.filter(rule => rule.selector.split(',').some(part => part.trim() === card));
+  const style = Object.assign({}, ...rules.map(rule => rule.values));
+  assert.equal(style.display, 'flex');
+  assert.equal(style['flex-direction'], 'column');
+  assert.equal(style['grid-template-rows'], undefined, 'no picture row whose height a browser can cache');
+  // Any later rule for the card itself (not its parts) keeps it a column.
+  const cardItself = /\.cm-vs2-shop__row(?:\[[^\]]*\]|:[\w-]+(?:\([^)]*\))?)*$/;
+  for (const rule of layoutRules) for (const part of rule.selector.split(',').map(s => s.trim())) {
+    if (part.includes('data-shop-layout="ARCADE_GRID_R1"') && cardItself.test(part) && rule.values.display) {
+      assert.equal(rule.values.display, 'flex', `${part} keeps the card a column`);
+    }
+  }
+});

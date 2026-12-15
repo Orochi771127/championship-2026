@@ -1,5 +1,6 @@
 import { helpText } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
+import { MODE_CARD_SETS } from "./ui/modeCardSets.js";
 // The in-game help -- the original's help_main_scene.
 //
 // THIS IS THE CARTRIDGE'S OWN TEXT
@@ -29,8 +30,13 @@ import { uiText } from "../text/uiText.js";
 // The original is a two-screen DS layout (help_main_scene plus help_sub_scene);
 // this is the single-screen remake, so the main scene's content is what it draws.
 //
-// NOTHING IS ADDED. There is no search box and no bookmarking: the original has
-// neither.
+// NOTHING IS ADDED to the cartridge's list. There is no search box and no
+// bookmarking: the original has neither.
+//
+// MODE_CARDS_20261212 (plan 「新手引導重整規劃」, batch 3): 「說明頁補上這些玩法的條目，並加
+// 「再看一次」。」 The seven modes the remake added have no cartridge help, so they
+// sit in their own PRODUCT_AUTHORED block above the list, each a key that plays
+// the mode's three picture cards again. The host decides whether the block is there.
 
 import helpCatalog from "../../data/championship/catalogs/help-text.r1.json" with { type: "json" };
 
@@ -53,9 +59,10 @@ function element(tag, className, text) {
  * @param {object} options
  * @param {HTMLElement} options.root
  * @param {number} [options.entryIndex] entry to open on, defaults to the first topic
+ * @param {(id: string) => void} [options.onReplayModeCards] plays a mode's picture cards again; without it the block is left out
  * @param {() => void} [options.onExit]
  */
-export function createHelpView({ root, entryIndex = null, onExit } = {}) {
+export function createHelpView({ root, entryIndex = null, onReplayModeCards = null, onExit } = {}) {
   if (!root) throw new TypeError("The help screen requires a root element");
 
   root.replaceChildren();
@@ -161,6 +168,25 @@ export function createHelpView({ root, entryIndex = null, onExit } = {}) {
   back.addEventListener("click", () => { onExit?.(); });
   footer.append(back);
 
+  if (typeof onReplayModeCards === "function") {
+    const modes = element("section", "cm-help-modes");
+    modes.dataset.authority = "PRODUCT_AUTHORED";
+    modes.setAttribute("aria-label", uiText("MODE_CARDS_HELP_HEADING"));
+    const keys = element("div", "cm-help-modes__list");
+    for (const set of Object.values(MODE_CARD_SETS)) {
+      const key = element("button", "cm-help-mode");
+      key.type = "button";
+      key.dataset.modeCards = set.id;
+      const label = element("span", "cm-help-mode__text");
+      label.append(element("b", "", set.title), element("span", "cm-help-mode__again", "MODE_CARDS_REPLAY"));
+      key.append(label);
+      key.addEventListener("click", () => onReplayModeCards(set.id));
+      keys.append(key);
+    }
+    // The heading wears the list's own heading look in every theme; it is not one of the cartridge's sixteen.
+    modes.append(element("p", "cm-help-heading cm-help-modes__heading", "MODE_CARDS_HELP_HEADING"), keys);
+    shell.append(modes);
+  }
   shell.append(list, note, footer);
   root.append(shell, sheet);
   renderDetail();

@@ -18,7 +18,7 @@
 // gacha-tumble · gacha-drop (detail.ticks) · gacha-rattle · gacha-crack (detail.rarity) ·
 // gacha-card (detail.rarity) · gacha-smelt · gacha-slot · gacha-use
 
-import { playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
+import { playGameSfxSample, primeGameSfxGroup, primeGameSfxSample, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
 
 const INK = "#14141f";
 
@@ -133,7 +133,7 @@ export class ArcadeSound {
       const scale = fallbackName === "gachaDrop" ? (Number(arg?.gain) || 1) : 1;
       const rate = fallbackName === "toggle" && arg === false ? 0.92 : 1;
       const handle = playGameSfxSample("ui", name, o, {
-        gain: 0.78 * scale,
+        gain: 0.64 * scale,
         delay,
         playbackRate: rate,
         pitchVariance: UI_PITCH_VARIED.has(name) ? 0.035 : 0
@@ -516,8 +516,22 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     card.style.removeProperty("--rx");
     card.style.removeProperty("--ry");
   }
+  // Field outcomes are audio only. Their Pixi scene owns every visual.
+  const fieldSounds = new Map([
+    ["egg-tap", "tap"], ["hatch", "sparkle"], ["stroke", "unsnap"],
+    ["feed", "gachaDrop"], ["sweep", "whoosh"], ["treatment", "gachaUse"],
+    ["bait", "gachaDrop"], ["arm", "snap"], ["trap", "gachaCrack"],
+    ["lasso", "snap"], ["pull", "unsnap"], ["blocked", "denied"]
+  ]);
   function onFx(event) {
     const { kind, text } = event.detail ?? {};
+    if (fieldSounds.has(kind)) { sound.play(fieldSounds.get(kind)); return; }
+    if (kind === "hunt-prime" || kind === "detonate") {
+      const output = sound.out?.();
+      if (output && kind === "hunt-prime") void primeGameSfxSample("arena", "heavy_slam", output);
+      if (kind === "detonate" && !(output && playGameSfxSample("arena", "heavy_slam", output, { gain: 0.82, playbackRate: 0.88 }))) sound.play("damage");
+      return;
+    }
     const at = centerOf(event.target);
     switch (kind) {
       case "purchase":
@@ -568,6 +582,11 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         sound.play("gachaUse");
         juice.burst(at.x, at.y, { count: 12, colors: ["#2fd8ff", "#ffd23f", "#ffffff"], speed: [140, 300], shape: "star", gravity: 160 });
         if (text) juice.floatText(at.x, at.y - 24, text, { kind: "heal" });
+        break;
+      // GOAL_CHAIN_20261211: one line of good news or guidance, with no refusal in it.
+      case "notice":
+        sound.play("sparkle");
+        if (text) juice.toast(text, "good");
         break;
       case "levelup":
         sound.play("levelup");

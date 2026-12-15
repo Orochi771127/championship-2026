@@ -355,7 +355,11 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         const shop = app.getShopFrame();
         return { ...shop, supplements:(app.getSuppliesFrame?.()?.items??[]).filter(item=>item.shop!==false), listings: shop.listings.map(row => ({
           ...row, displayName: getHuntCatalogItem(row.productItemId)?.displayName ?? row.displayName
-        })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}) };
+        })), ...(typeof app.getCyberGachaFrame === "function" ? { gacha: app.getCyberGachaFrame() } : {}),
+          // GOAL_CHAIN_20261211: the gachapon tab stays in the Shop under a padlock until its goal is claimed.
+          gachaLock: app.getFirstStepLock?.("GACHA") ?? null,
+          // The cage shelf goes with the cage layout: a cage bought before it opens could not be placed.
+          cagesLock: app.getFirstStepLock?.("CAGE_LAYOUT") ?? null };
       })() : null,
       database: screen === CHAMPIONSHIP_SCREENS.DATABASE ? app.getDatabaseFrame() : null,
       cageEdit: screen === CHAMPIONSHIP_SCREENS.CAGE_EDIT ? app.getCageEditFrame() : null,
@@ -636,7 +640,11 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     cycleHuntRope() { const accepted=tutorial()?false:app.getHuntRuntime()?.cycleRope?.()??false; publish(); return accepted; },
     buyEmergencyHuntRopes() { const receipt=tutorial()?null:app.buyEmergencyHuntRopes?.()??null; publish(); return receipt; },
     selectHuntTool(kind,checkpoint=tutorial()?.checkpoint) { const accepted=tutorial()?app.interactiveHuntInput('select',[kind],checkpoint):app.getHuntRuntime()?.selectTool(kind)??false; publish(); return accepted; },
-    toolPointerDown(x,y) { tutorialGesture=tutorial()?.checkpoint??null;const accepted=tutorial()?app.interactiveHuntInput('down',[x,y],tutorialGesture):app.getHuntRuntime()?.toolPointerDown(x,y)??false; publish(); return accepted; },
+    toolPointerDown(x,y) { tutorialGesture=tutorial()?.checkpoint??null;const accepted=tutorial()?app.interactiveHuntInput('down',[x,y],tutorialGesture):app.getHuntRuntime()?.toolPointerDown(x,y)??false;
+      // TUTORIAL_TOUCH_20261211: a press that also picked the lesson's tool moved the lesson on; the rest of
+      // this gesture belongs to the step it moved to.
+      if(accepted&&tutorialGesture)tutorialGesture=tutorial()?.checkpoint??tutorialGesture;
+      publish(); return accepted; },
     toolPointerMove(x,y) { return tutorial()?app.interactiveHuntInput('move',[x,y],tutorialGesture):app.getHuntRuntime()?.toolPointerMove(x,y)??false; },
     toolPointerUp(x,y) { return tutorial()?app.interactiveHuntInput('up',[x,y],tutorialGesture):app.getHuntRuntime()?.toolPointerUp(x,y)??false; },
     beginEnclosureStroke(worldX, worldY) {

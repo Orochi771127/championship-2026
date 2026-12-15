@@ -24,7 +24,6 @@ const ROWS = {
   'board': ['天賦星盤', 'Talent web', '天賦星盤', 'กระดานพรสวรรค์', 'Bàn thiên phú'],
   'zoom.in': ['放大', 'Zoom in', '拡大', 'ขยาย', 'Phóng to'],
   'zoom.out': ['縮小', 'Zoom out', '縮小', 'ย่อ', 'Thu nhỏ'],
-  'overdrive': ['超載 {level}', 'Overdrive {level}', '超過 {level}', 'โอเวอร์ไดรฟ์ {level}', 'Siêu tải {level}'],
   'either': ['二選一', '1 of 2', '二択', '1 จาก 2', '1 trong 2'],
   'tier.gate': ['本線已投入 {spent} / {gate}', 'Spent in this line {spent} / {gate}', 'このライン投入 {spent} / {gate}', 'ใช้ในสายนี้ {spent} / {gate}', 'Đã dùng ở nhánh này {spent} / {gate}'],
   'rank': ['{rank} / {max}', '{rank} / {max}', '{rank} / {max}', '{rank} / {max}', '{rank} / {max}'],
@@ -141,7 +140,7 @@ const ROWS = {
   'ks.hunter.keenEye': ['狩獵時 UR・S・A 腳下發光', 'UR/S/A glow underfoot in a hunt', '狩りで UR・S・A の足元が光る', 'UR・S・A เรืองแสงใต้เท้าตอนล่า', 'UR・S・A phát sáng dưới chân khi săn'],
   'ks.hunter.chainHunt': ['20 秒內再抓同種：不耗繩・+5 秒', 'Same kind within 20 s: no rope wear, +5 s', '20 秒内に同種：ロープ消耗なし・+5 秒', 'ชนิดเดิมใน 20 วิ: เชือกไม่สึก +5 วิ', 'Cùng loài trong 20 giây: dây không mòn, +5 giây'],
   'ks.breeder.extract': ['融合可萃取：素材變補品', 'Fusion can extract: fodder become tonics', '融合で抽出：素材がサプリに', 'หลอมแบบสกัด: วัตถุดิบกลายเป็นของบำรุง', 'Dung hợp chiết xuất: nguyên liệu thành thuốc bổ'],
-  'ks.trader.peddler': ['3 個補品換 1 個高級', '3 tonics → 1 premium', 'サプリ 3 個 → 高級 1 個', 'ของบำรุง 3 → พรีเมียม 1', '3 thuốc bổ → 1 cao cấp']
+  'ks.trader.peddler': ['工坊補給包 +2 個', 'Workshop supply pack +2', '工房の補給パック +2 個', 'แพ็กของบำรุงโรงคริสตัล +2', 'Gói tiếp tế xưởng +2']
 };
 
 export const TAMER_TALENT_COPY = deepFreeze(Object.fromEntries(LOCALES.map((locale, i) =>

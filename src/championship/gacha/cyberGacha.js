@@ -35,37 +35,39 @@ export const GACHA_MACHINES = deepFreeze({
 
 // kind GROWTH is used on a partner, HUNT arms the next hunt, BOUNTY arms the next win.
 // `locked` chips are never offered to the synthesizer's one-tap fill.
+// ITEM_ICON_STYLE_20261214 (Owner 2026-12-13/14): every chip has its own icon in the supplement style (64-grid pixel art).
+const CHIP_ART = "assets/production/items/gacha-chips-r1/";
 export const GACHA_CHIPS = deepFreeze([
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09): the growth numbers, the race/faction points (raceExp /
   // factionExp go to the partner's own evolution counters), fatigue, growth age and care mistakes follow the
   // Owner's sheet. The capacity chip keeps raising +0x10: that word is a tournament entry minimum, so more is better.
-  { id: "chip:hp", shopRecordIndex: 56, kind: "GROWTH", rarity: "R", name: "生命超頻晶片", origin: "生命值分析器", effect: { hp: 120, fatigue: true } },
-  { id: "chip:attack", shopRecordIndex: 55, kind: "GROWTH", rarity: "R", name: "攻擊超頻晶片", origin: "陣營分析器", effect: { attack: 18, raceExp: 15 } },
-  { id: "chip:defense", shopRecordIndex: 54, kind: "GROWTH", rarity: "R", name: "防禦超頻晶片", origin: "種族分析器", effect: { defense: 18, factionExp: 15 } },
-  { id: "chip:speed", shopRecordIndex: 53, kind: "GROWTH", rarity: "R", name: "速度超頻晶片", origin: "世代分析器", effect: { speed: 18, wisdom: 12, age: 0.15 } },
-  { id: "chip:personality", shopRecordIndex: 57, kind: "GROWTH", rarity: "SR", name: "性格重塑晶片", origin: "性格分析器", effect: { personality: 1 }, locked: true },
-  { id: "chip:memory", shopRecordIndex: 58, kind: "GROWTH", rarity: "SR", name: "記憶體擴充晶片", origin: "容量分析器", effect: { capacity: 2 } },
-  { id: "chip:core-alpha", shopRecordIndex: 59, kind: "GROWTH", rarity: "SR", name: "全能超頻核心 α", origin: "綜合分析器 α", effect: { all: 12, hp: 80, bond: 10 } },
-  { id: "chip:core-beta", shopRecordIndex: 60, kind: "GROWTH", rarity: "SSR", name: "全能超頻核心 β", origin: "綜合分析器 β", effect: { all: 25, hp: 180, bond: 25, careMistakes: -1 } },
-  { id: "chip:core-omega", shopRecordIndex: 61, kind: "GROWTH", rarity: "UR", name: "全能超頻核心 Ω", origin: "綜合分析器 Ω", effect: { all: 50, hp: 350, bond: 100, careMistakes: "CLEAR", everyExp: 20 }, locked: true, omega: true },
+  { id: "chip:hp", shopRecordIndex: 56, kind: "GROWTH", rarity: "R", name: "生命超頻晶片", origin: "生命值分析器", art: `${CHIP_ART}hp_128.webp`, effect: { hp: 120, fatigue: true } },
+  { id: "chip:attack", shopRecordIndex: 55, kind: "GROWTH", rarity: "R", name: "攻擊超頻晶片", origin: "陣營分析器", art: `${CHIP_ART}attack_128.webp`, effect: { attack: 18, raceExp: 15 } },
+  { id: "chip:defense", shopRecordIndex: 54, kind: "GROWTH", rarity: "R", name: "防禦超頻晶片", origin: "種族分析器", art: `${CHIP_ART}defense_128.webp`, effect: { defense: 18, factionExp: 15 } },
+  { id: "chip:speed", shopRecordIndex: 53, kind: "GROWTH", rarity: "R", name: "速度超頻晶片", origin: "世代分析器", art: `${CHIP_ART}speed_128.webp`, effect: { speed: 18, wisdom: 12, age: 0.15 } },
+  { id: "chip:personality", shopRecordIndex: 57, kind: "GROWTH", rarity: "SR", name: "性格重塑晶片", origin: "性格分析器", art: `${CHIP_ART}personality_128.webp`, effect: { personality: 1 }, locked: true },
+  { id: "chip:memory", shopRecordIndex: 58, kind: "GROWTH", rarity: "SR", name: "記憶體擴充晶片", origin: "容量分析器", art: `${CHIP_ART}memory_128.webp`, effect: { capacity: 2 } },
+  { id: "chip:core-alpha", shopRecordIndex: 59, kind: "GROWTH", rarity: "SR", name: "全能超頻核心 α", origin: "綜合分析器 α", art: `${CHIP_ART}core-alpha_128.webp`, effect: { all: 12, hp: 80, bond: 10 } },
+  { id: "chip:core-beta", shopRecordIndex: 60, kind: "GROWTH", rarity: "SSR", name: "全能超頻核心 β", origin: "綜合分析器 β", art: `${CHIP_ART}core-beta_128.webp`, effect: { all: 25, hp: 180, bond: 25, careMistakes: -1 } },
+  { id: "chip:core-omega", shopRecordIndex: 61, kind: "GROWTH", rarity: "UR", name: "全能超頻核心 Ω", origin: "綜合分析器 Ω", art: `${CHIP_ART}core-omega_128.webp`, effect: { all: 50, hp: 350, bond: 100, careMistakes: "CLEAR", everyExp: 20 }, locked: true, omega: true },
   // The sure wire downs the first partner it ropes this hunt, and that partner keeps +15% on its four stats.
-  { id: "chip:stun-mag", shopRecordIndex: 62, kind: "HUNT", rarity: "R", name: "高壓麻痺彈匣", origin: "射擊檢查器", effect: { stunRate: 2 } },
-  { id: "chip:sure-wire", shopRecordIndex: 63, kind: "HUNT", rarity: "SR", name: "量子必中鋼索晶片", origin: "鋼索檢查器", effect: { sureCapture: true, captureStatPercent: 15 } },
-  { id: "chip:rare-bait", shopRecordIndex: 64, kind: "HUNT", rarity: "R", name: "高純度異色誘餌", origin: "誘引道具檢查器", effect: { rareLure: true } },
-  { id: "chip:gravity", shopRecordIndex: 65, kind: "HUNT", rarity: "R", name: "重力緩速力場匣", origin: "傷害陷阱檢查器", effect: { slow: 0.5 } },
+  { id: "chip:stun-mag", shopRecordIndex: 62, kind: "HUNT", rarity: "R", name: "高壓麻痺彈匣", origin: "射擊檢查器", art: `${CHIP_ART}stun-mag_128.webp`, effect: { stunRate: 2 } },
+  { id: "chip:sure-wire", shopRecordIndex: 63, kind: "HUNT", rarity: "SR", name: "量子必中鋼索晶片", origin: "鋼索檢查器", art: `${CHIP_ART}sure-wire_128.webp`, effect: { sureCapture: true, captureStatPercent: 15 } },
+  { id: "chip:rare-bait", shopRecordIndex: 64, kind: "HUNT", rarity: "R", name: "高純度異色誘餌", origin: "誘引道具檢查器", art: `${CHIP_ART}rare-bait_128.webp`, effect: { rareLure: true } },
+  { id: "chip:gravity", shopRecordIndex: 65, kind: "HUNT", rarity: "R", name: "重力緩速力場匣", origin: "傷害陷阱檢查器", art: `${CHIP_ART}gravity_128.webp`, effect: { slow: 0.5 } },
   // `extraSeconds` is hunt-clock minutes (the field keeps its name): 288 minutes are 120 real seconds of the
   // 200-second real-time hunt (16 clock units a frame, 400 a minute).
   // HUNT_INSTINCT_RARITY_20261110 (Owner): veteran elites and ancestral partners are rare; these two radars call
-  // them. They reuse two radar plugins' rows and art (龍族雷達 74, 星靈族雷達 78) that no chip used, so nothing new
-  // is drawn. SR / SSR, so only the premium machine pays them.
-  { id: "chip:elite-radar", shopRecordIndex: 74, kind: "HUNT", rarity: "SR", name: "歷戰菁英雷達", origin: "龍族雷達", effect: { eliteCall: true } },
-  { id: "chip:ancestor-radar", shopRecordIndex: 78, kind: "HUNT", rarity: "SSR", name: "祖靈血脈雷達", origin: "星靈族雷達", effect: { ancestorCall: true } },
-  { id: "chip:chrono", shopRecordIndex: 66, kind: "HUNT", rarity: "SSR", name: "次元時鐘擴充匣", origin: "全道具檢查器", effect: { extraSeconds: 288 } },
+  // them. They reuse two radar plugins' rows (龍族雷達 74, 星靈族雷達 78) that no chip used; like every chip they
+  // have their own icon (ITEM_ICON_STYLE_20261214). SR / SSR, so only the premium machine pays them.
+  { id: "chip:elite-radar", shopRecordIndex: 74, kind: "HUNT", rarity: "SR", name: "歷戰菁英雷達", origin: "龍族雷達", art: `${CHIP_ART}elite-radar_128.webp`, effect: { eliteCall: true } },
+  { id: "chip:ancestor-radar", shopRecordIndex: 78, kind: "HUNT", rarity: "SSR", name: "祖靈血脈雷達", origin: "星靈族雷達", art: `${CHIP_ART}ancestor-radar_128.webp`, effect: { ancestorCall: true } },
+  { id: "chip:chrono", shopRecordIndex: 66, kind: "HUNT", rarity: "SSR", name: "次元時鐘擴充匣", origin: "全道具檢查器", art: `${CHIP_ART}chrono_128.webp`, effect: { extraSeconds: 288 } },
   // battles: extra won battles on every partner who fought; exp: race and faction points on each of them.
-  { id: "chip:bounty-alpha", shopRecordIndex: 67, kind: "BOUNTY", rarity: "R", name: "強敵賞金信標 α", origin: "世代雷達 α", effect: { bitsRate: 1.5, extraTickets: 1, exp: 8 } },
-  { id: "chip:bounty-beta", shopRecordIndex: 68, kind: "BOUNTY", rarity: "SR", name: "強敵賞金信標 β", origin: "世代雷達 β", effect: { bitsRate: 2, extraTickets: 2, battles: 2 } },
-  { id: "chip:bounty-gamma", shopRecordIndex: 69, kind: "BOUNTY", rarity: "SSR", name: "強敵賞金信標 γ", origin: "世代雷達 γ", effect: { bitsRate: 3, extraTickets: 3, battles: 3 } },
-  { id: "chip:bounty-omega", shopRecordIndex: 70, kind: "BOUNTY", rarity: "UR", name: "強敵賞金信標 Ω", origin: "世代雷達 Ω", effect: { bitsRate: 5, extraTickets: 5, battles: 5, shards: 1 }, locked: true, omega: true }
+  { id: "chip:bounty-alpha", shopRecordIndex: 67, kind: "BOUNTY", rarity: "R", name: "強敵賞金信標 α", origin: "世代雷達 α", art: `${CHIP_ART}bounty-alpha_128.webp`, effect: { bitsRate: 1.5, extraTickets: 1, exp: 8 } },
+  { id: "chip:bounty-beta", shopRecordIndex: 68, kind: "BOUNTY", rarity: "SR", name: "強敵賞金信標 β", origin: "世代雷達 β", art: `${CHIP_ART}bounty-beta_128.webp`, effect: { bitsRate: 2, extraTickets: 2, battles: 2 } },
+  { id: "chip:bounty-gamma", shopRecordIndex: 69, kind: "BOUNTY", rarity: "SSR", name: "強敵賞金信標 γ", origin: "世代雷達 γ", art: `${CHIP_ART}bounty-gamma_128.webp`, effect: { bitsRate: 3, extraTickets: 3, battles: 3 } },
+  { id: "chip:bounty-omega", shopRecordIndex: 70, kind: "BOUNTY", rarity: "UR", name: "強敵賞金信標 Ω", origin: "世代雷達 Ω", art: `${CHIP_ART}bounty-omega_128.webp`, effect: { bitsRate: 5, extraTickets: 5, battles: 5, shards: 1 }, locked: true, omega: true }
 ]);
 export const GACHA_PERSONALITY_COUNT = 9;
 // The reshape chip offers the eight traced personalities; 8 (？？？) has no battle table.
@@ -84,21 +86,27 @@ export const GACHA_BLOODLINES = deepFreeze({
 // Names and rarities follow the Antigravity item specification that shipped
 // with the art (艾瑪/貝塔/時之 families); supernova is the Codex-made completion.
 const METAL_ART = "assets/production/items/digital-metals-r1/";
+/** Evolution counter points a metal gives when it is used on a partner: a shard to the one counter most lacking, a whole metal to every counter. */
+export const METAL_SHARD_GAP_EXP = 25;
+export const METAL_WHOLE_EVERY_EXP = 30;
 export const GACHA_METALS = deepFreeze([
-  // GACHA_FULL_EFFECTS_20261109: the two basic shards add 25 points to the counter the partner's next
-  // evolution lacks most (gapExp) on top of every stat +10.
-  { id: "metal:emma-shard", family: "emma", rarity: "R", name: "艾瑪金屬碎片", art: `${METAL_ART}emma_shard_160.webp`, boost: 10, gapExp: 25 },
-  { id: "metal:beta-shard", family: "beta", rarity: "R", name: "貝塔礦石碎片", art: `${METAL_ART}beta_shard_160.webp`, boost: 10, gapExp: 25 },
-  { id: "metal:chrono-ore-shard", family: "chronoOre", rarity: "SR", name: "時之礦石碎片", art: `${METAL_ART}chrono_ore_shard_160.webp`, boost: 10 },
-  { id: "metal:chrono-metal-shard", family: "chronoMetal", rarity: "SR", name: "時之金屬碎片", art: `${METAL_ART}chrono_metal_shard_160.webp`, boost: 10 },
-  { id: "metal:chrono-alloy-shard", family: "chronoAlloy", rarity: "SR", name: "時之合金碎片", art: `${METAL_ART}chrono_alloy_shard_160.webp`, boost: 10 },
-  { id: "metal:supernova-shard", family: "supernova", rarity: "SSR", name: "超新星金屬碎片", art: `${METAL_ART}supernova_shard_160.webp`, boost: 18 },
-  { id: "metal:emma", family: "emma", rarity: "SSR", name: "艾瑪金屬", art: `${METAL_ART}emma_metal_160.webp`, boost: 18 },
-  { id: "metal:beta", family: "beta", rarity: "SSR", name: "貝塔礦石", art: `${METAL_ART}beta_ore_160.webp`, boost: 18 },
-  { id: "metal:chrono-ore", family: "chronoOre", rarity: "UR", name: "時之礦石", art: `${METAL_ART}chrono_ore_160.webp`, boost: 30 },
-  { id: "metal:chrono-metal", family: "chronoMetal", rarity: "UR", name: "時之金屬", art: `${METAL_ART}chrono_metal_160.webp`, boost: 30 },
-  { id: "metal:chrono-alloy", family: "chronoAlloy", rarity: "UR", name: "時之合金", art: `${METAL_ART}chrono_alloy_160.webp`, boost: 30 },
-  { id: "metal:supernova", family: "supernova", rarity: "UR", name: "超新星金屬", art: `${METAL_ART}supernova_metal_160.webp`, boost: 40 }
+  // METALS_EVOLUTION_ONLY_20261213 (Owner 2026-12-13): a metal no longer raises a stat. Used on a partner, a shard adds
+  // METAL_SHARD_GAP_EXP to the counter its next evolution lacks most (as the two basic shards always did, GACHA_FULL_EFFECTS_20261109)
+  // and a whole metal adds METAL_WHOLE_EVERY_EXP to all eleven counters (an evolution asks 10 to 30 of one). Forcing an
+  // evolution, feeding an awakening and the SSR+ bloodline are as they were, and a whole metal still raises the bond by the points it
+  // always did (`bond`: the awakening's own road, 超越 asks for it). Growth chips are the one item that raises a stat for good.
+  { id: "metal:emma-shard", family: "emma", rarity: "R", name: "艾瑪金屬碎片", art: `${METAL_ART}emma_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:beta-shard", family: "beta", rarity: "R", name: "貝塔礦石碎片", art: `${METAL_ART}beta_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-ore-shard", family: "chronoOre", rarity: "SR", name: "時之礦石碎片", art: `${METAL_ART}chrono_ore_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-metal-shard", family: "chronoMetal", rarity: "SR", name: "時之金屬碎片", art: `${METAL_ART}chrono_metal_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:chrono-alloy-shard", family: "chronoAlloy", rarity: "SR", name: "時之合金碎片", art: `${METAL_ART}chrono_alloy_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:supernova-shard", family: "supernova", rarity: "SSR", name: "超新星金屬碎片", art: `${METAL_ART}supernova_shard_160.webp`, gapExp: METAL_SHARD_GAP_EXP },
+  { id: "metal:emma", family: "emma", rarity: "SSR", name: "艾瑪金屬", art: `${METAL_ART}emma_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 9 },
+  { id: "metal:beta", family: "beta", rarity: "SSR", name: "貝塔礦石", art: `${METAL_ART}beta_ore_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 9 },
+  { id: "metal:chrono-ore", family: "chronoOre", rarity: "UR", name: "時之礦石", art: `${METAL_ART}chrono_ore_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:chrono-metal", family: "chronoMetal", rarity: "UR", name: "時之金屬", art: `${METAL_ART}chrono_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:chrono-alloy", family: "chronoAlloy", rarity: "UR", name: "時之合金", art: `${METAL_ART}chrono_alloy_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 15 },
+  { id: "metal:supernova", family: "supernova", rarity: "UR", name: "超新星金屬", art: `${METAL_ART}supernova_metal_160.webp`, everyExp: METAL_WHOLE_EVERY_EXP, bond: 20 }
 ]);
 
 // Everyday prizes: existing stackable shop rows, delivered into the Shop's own
@@ -687,16 +695,19 @@ export function applyGachaBoost(profile, effect) {
   return p;
 }
 
-/** Metal used as an enhancement: every stat by its boost; SSR+ also inscribes the bloodline. */
-export const metalBoostEffect = (metal) => ({ all: metal.boost, hp: metal.boost * 10, bond: Math.round(metal.boost / 2) });
+/**
+ * A metal used on a partner: evolution counter points (a shard's gap points are passed beside it as `gapExp`) and,
+ * for a whole metal, its bond. Never a stat. SSR+ also inscribes the bloodline.
+ */
+export const metalUseEffect = (metal) => ({ ...(metal.everyExp ? { everyExp: metal.everyExp } : {}), ...(metal.bond ? { bond: metal.bond } : {}) });
 
-/** What a metal does when used as an enhancement, one line each (the basic shards also name their gap points). */
+/** What a metal does when it is used on a partner, one line each. */
 export function gachaMetalEffectLines(metal) {
-  const e = metalBoostEffect(metal), lines = [];
+  const lines = [];
   const line = (text, params) => lines.push(Object.freeze(params ? { text, params: Object.freeze(params) } : { text }));
-  line("攻擊・防禦・智力・速度 +{n}", { n: e.all });
-  line("最大 HP +{n}", { n: e.hp });
   if (metal.gapExp) line("下一次進化最缺的種族或陣營經驗 +{n}", { n: metal.gapExp });
+  if (metal.everyExp) line("八種族與三陣營的進化經驗各 +{n}", { n: metal.everyExp });
+  if (metal.bond) line("親密度 +{n}", { n: metal.bond });
   if (inscribesBloodline(metal)) line("銘刻{title}血統", { title: GACHA_BLOODLINES[metal.family]?.title ?? "" });
   return Object.freeze(lines);
 }

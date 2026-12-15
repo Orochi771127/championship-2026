@@ -4,7 +4,7 @@
 // NOT original behaviour. Past Lv.50 (and past the 超載認證 drain) Sync crystals keep a use:
 //
 //   結晶工坊  weekly exchanges that reset each ISO week (Monday, the player's local date):
-//               轉蛋券 15,000 x3 | 高級補給 8,000 x5 | 拓印卷 20,000 x1 | 高資質誘餌 20,000 x2
+//               轉蛋券 15,000 x3 | 補給包 (三個同款補品) 8,000 x5 | 拓印卷 20,000 x1 | 高資質誘餌 20,000 x2 | 超新星合金 60,000 x1
 //   超頻協議  5,000 crystals switch on a hard, well-paid modifier for ONE run of the Sync Tower, a main-line zone
 //             stage or the world map. The crystals are spent when the run starts, win or lose.
 //
@@ -14,6 +14,16 @@
 //   - the protocol pays only on the front line: an overclocked replay of floor 1 or stage 1-1 was a sure +5,000.
 //     Tower: the five highest floors the player may fight. Zones: the furthest zone reached. World map: getting out
 //     counts as a win only at danger 4 or more (about six minutes in).
+//
+// ALLOY_WORKSHOP_20261213 (Owner 2026-12-13): the 超新星合金 (one whole star for one partner, STAR_MAX still five) could be
+//   used and was listed in the backpack, but nothing granted it. The workshop is its one source: one a week, and the
+//   dearest offer by three times (a 拓印卷 is 20,000). At one full patrol pod a day a Lv.50 tamer with about a
+//   hundred points of Journey progress earns 47,000 crystals, so it is more than a day's pod; a partner taken from
+//   one star to five by alloy alone is four weeks and 240,000. Fusing the same species still fills the meter for free.
+//
+// SUPPLEMENTS_ONE_KIND_20261213 (Owner 2026-12-13): the 高級 supplements are gone, so the supply offer is a pack of
+//   three of one kind (WORKSHOP_SUPPLY_PACK) at the same price and weekly count; the trader keystone 行商, which
+//   traded three for one 高級, makes the pack five (the caller passes `packBonus`).
 //
 // Neither touches the gachapon odds, diamonds or a native individual: a ticket is the same ticket the gacha
 // already gives, a scroll the same blank scroll, and a supplement acts only on a battle copy.
@@ -32,13 +42,16 @@ export const WORKSHOP_LEVEL = 50;
 export const OVERCLOCK_RULES = deepFreeze({ crystals: 5000, enemyPercent: 40, rewardPercent: 200, stakeBack: 10000, daily: 3,
   towerTop: 5, worldDanger: 4 });
 export const OVERCLOCK_MODES = Object.freeze(["TOWER", "ZONE", "WORLD"]);
-/** One shared weekly count per offer; `choices` are what one purchase may be. */
+/** Supplements in one 補給包. */
+export const WORKSHOP_SUPPLY_PACK = 3;
+/** One shared weekly count per offer; `choices` are what one purchase may be, `pack` how many of it (one when absent). */
 export const WORKSHOP_OFFERS = deepFreeze([
   { id: "ticket", crystals: 15000, weekly: 3, choices: ["ticket:gacha"] },
-  { id: "supply", crystals: 8000, weekly: 5,
-    choices: ["supply:power-hi", "supply:guard-hi", "supply:gale-hi", "supply:sync-hi", "supply:growth-hi", "supply:snack-hi"] },
+  { id: "supply", crystals: 8000, weekly: 5, pack: WORKSHOP_SUPPLY_PACK,
+    choices: ["supply:power", "supply:guard", "supply:gale", "supply:sync", "supply:growth", "supply:snack"] },
   { id: "scroll", crystals: 20000, weekly: 1, choices: ["scroll:blank:SR"] },
-  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] }
+  { id: "lure", crystals: 20000, weekly: 2, choices: ["supply:grade-lure"] },
+  { id: "alloy", crystals: 60000, weekly: 1, choices: ["alloy:supernova"] }
 ]);
 const offerById = new Map(WORKSHOP_OFFERS.map((offer) => [offer.id, offer]));
 export function getWorkshopOffer(id) { return offerById.get(id) ?? null; }
@@ -102,8 +115,12 @@ export function workshopRefusal({ level = 1, crystals = 0, workshop = null, day 
   return null;
 }
 
+/** How many of its choice one purchase of `offer` gives: one, or its pack with the talent's `packBonus` on top. */
+export const workshopPack = (offer, packBonus = 0) => (offer?.pack ? offer.pack + (Number.isSafeInteger(packBonus) && packBonus > 0 ? packBonus : 0) : 1);
+
 /**
- * Buy one `choice` of `offerId`: the next workshop record, the crystals spent and what to grant (one item).
+ * Buy one `choice` of `offerId`: the next workshop record, the crystals spent and what to grant (`context.packBonus`
+ * enlarges a pack).
  * The caller pays the grant and writes both in one save.
  */
 export function buyWorkshopOffer(context, offerId, choice) {
@@ -113,18 +130,18 @@ export function buyWorkshopOffer(context, offerId, choice) {
   const current = normalizeWorkshop(context.workshop) ?? {};
   const bought = current.week === week ? { ...current.bought } : {};
   bought[offerId] = (bought[offerId] ?? 0) + 1;
-  return { ok: true, workshop: { ...current, week, bought }, spent: offer.crystals, grant: { id: choice, quantity: 1 } };
+  return { ok: true, workshop: { ...current, week, bought }, spent: offer.crystals, grant: { id: choice, quantity: workshopPack(offer, context.packBonus) } };
 }
 
 /** Each offer with what is left this week, for the screen. */
-export function workshopFrame({ level = 1, crystals = 0, workshop = null, day = null } = {}) {
+export function workshopFrame({ level = 1, crystals = 0, workshop = null, day = null, packBonus = 0 } = {}) {
   const week = isoWeekOf(day);
   return Object.freeze({
     open: level >= WORKSHOP_LEVEL, week, daysLeft: workshopDaysLeft(day),
     offers: Object.freeze(WORKSHOP_OFFERS.map((offer) => {
       const bought = week ? workshopBought(workshop, offer.id, week) : 0;
       return Object.freeze({ id: offer.id, crystals: offer.crystals, weekly: offer.weekly, left: offer.weekly - bought,
-        choices: offer.choices, affordable: crystals >= offer.crystals });
+        choices: offer.choices, pack: workshopPack(offer, packBonus), affordable: crystals >= offer.crystals });
     }))
   });
 }

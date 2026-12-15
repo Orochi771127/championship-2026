@@ -72,7 +72,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   function makeBody(kind, team, x, y, fields) {
     return {
       id: nextId++, kind, team, speciesId: null, x, y, vx: 0, vy: 0, facing: 1, radius: 5, hp: 1, maxHp: 1,
-      hitUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false,
+      hitUntil: 0, flashUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false,
       speed: 80, guard: 1, element: null, scale: 1, kbx: 0, kby: 0, cast: null, dash: null, thinkAt: 0, lastHurtBy: 0,
       imode: 'HOLD', ix: x, iy: y, ispeed: 0, istop: 2, targetId: 0,
       burnUntil: 0, slowUntil: 0, slowMove: 1, rootUntil: 0, poisonUntil: 0, markUntil: 0, coverUntil: 0, cover: 0,
@@ -237,6 +237,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     if (target === tamer && dealt >= target.hp && tamer.guts > 0) { tamer.guts--; dealt = target.hp - 1; emit({ type: 'GUTS', x: tamer.x, y: tamer.y }); if (dealt <= 0) return 0; }
     target.hp = Math.max(0, target.hp - dealt);
     target.hitUntil = state.time + 0.22;
+    // The body's hurt flash (the scene reads flashUntil). A burn or poison tick (`dot`) drains HP without it, so a burning
+    // body no longer blinks every half second. Owner 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」. hitUntil keeps its rule role.
+    if (!opts.dot) target.flashUntil = state.time + 0.22;
     if (source) target.lastHurtBy = source.id;
     if (opts.bullet) target.invulnUntil = state.time + 0.25;
     if (opts.knock) knock(target, opts.fromX ?? source?.x ?? target.x, opts.fromY ?? source?.y ?? target.y, opts.knock);
@@ -305,7 +308,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const mark = { id: nextId++, shape: 'CIRCLE', x: 0, y: 0, radius: 0, inner: 0, angle: 0, spread: 0, length: 0, halfWidth: 0,
       startedAt: state.time, hitsAt: state.time, resolved: false, team: 'W', sourceId: 0, damage: 0, weight: 1, element: null, status: null, moveId: null, friendly: false, ...fields };
     state.telegraphs.push(mark);
-    emit({ type: 'TELEGRAPH', id: mark.id, shape: mark.shape, x: mark.x, y: mark.y, weight: mark.weight, friendly: mark.friendly, sourceId: mark.sourceId });
+    emit({ type: 'TELEGRAPH', id: mark.id, shape: mark.shape, x: mark.x, y: mark.y, weight: mark.weight, friendly: mark.friendly, sourceId: mark.sourceId,
+      moveId: mark.moveId, radius: mark.radius, delay: Math.max(0, mark.hitsAt - state.time) });
     return mark;
   }
   function cancelMarks(sourceId) {
@@ -380,7 +384,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       tx: target.x, ty: target.y, angle, targetId: target.id ?? 0, released: false };
     body.attackUntil = body.cast.endAt; body.attackAngle = angle; body.castId++;
     if (Math.abs(Math.cos(angle)) > 0.2) body.facing = Math.sign(Math.cos(angle));
-    emit({ type: 'CAST', sourceId: body.id, kind: body.kind, moveId: move.id, moveType: move.type, slot: move.slot, x: body.x, y: body.y, tx: target.x, ty: target.y, angle, windup: move.windup, heavy: move.heavy });
+    emit({ type: 'CAST', sourceId: body.id, targetId: target.id ?? 0, kind: body.kind, moveId: move.id, moveType: move.type, slot: move.slot, x: body.x, y: body.y, tx: target.x, ty: target.y, angle, windup: move.windup, heavy: move.heavy });
     return true;
   }
   function releaseMove(body) {
@@ -389,15 +393,15 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     // Aim follows a living target until the release; a point stays where it was thrown.
     if (alive(target)) { cast.tx = target.x; cast.ty = target.y; cast.angle = Math.atan2(target.y - body.y, target.x - body.x); }
     const angle = cast.angle, base = { moveId: move.id, heavy: move.heavy, element };
-    emit({ type: 'MOVE_RELEASE', sourceId: body.id, kind: body.kind, moveId: move.id, moveType: move.type, shape: move.shape, slot: move.slot,
-      x: body.x, y: body.y, tx: cast.tx, ty: cast.ty, angle, radius: move.radius, length: move.length, heavy: move.heavy });
+    emit({ type: 'MOVE_RELEASE', sourceId: body.id, targetId: cast.targetId, kind: body.kind, moveId: move.id, moveType: move.type, shape: move.shape, slot: move.slot,
+      x: body.x, y: body.y, tx: cast.tx, ty: cast.ty, angle, radius: move.radius, length: move.length, heavy: move.heavy, beam: Boolean(move.beam) });
     const strike = (foe, share = 1, knockSpeed = 90) => { hurt(foe, damage * share, body, { ...base, knock: knockSpeed, fromX: body.x, fromY: body.y }); addStatus(foe, move.status, body); };
     if (move.shape === 'SHOT') {
       if (!alive(target)) return;
       const far = gap(body, target), travel = clamp(far / Math.max(60, move.speed), 0.06, 0.6);
       for (let i = 0; i < Math.max(1, move.count); i++) pendingHits.push({ at: state.time + travel + i * 0.08, sourceId: body.id, targetId: target.id, damage, element, moveId: move.id,
         heavy: move.heavy, status: move.status, angle, knock: 70, fromX: body.x, fromY: body.y });
-      emit({ type: 'SHOT', sourceId: body.id, targetId: target.id, moveId: move.id, x: body.x, y: body.y, tx: target.x, ty: target.y, travel, count: move.count });
+      emit({ type: 'SHOT', sourceId: body.id, targetId: target.id, moveId: move.id, x: body.x, y: body.y, tx: target.x, ty: target.y, travel, count: move.count, beam: Boolean(move.beam) });
     } else if (move.shape === 'CONE') {
       const mark = { shape: 'CONE', x: body.x, y: body.y, angle, spread: move.spread, radius: move.radius }, share = Math.max(1, Math.round(move.count * 0.67));
       for (const foe of foes) if (insideWorldMark(mark, foe)) strike(foe, share, 60);
@@ -806,8 +810,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
 
   function stepStatuses(body, dt) {
     if (!alive(body)) return;
-    if (state.time < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, rules.status.burn.perSecond * 0.5 * body.guard, bodyById(body.burnBy), { crit: false, bullet: false }); } }
-    if (alive(body) && state.time < body.poisonUntil) { body.poisonTick = (body.poisonTick ?? 0) + dt; if (body.poisonTick >= 0.5) { body.poisonTick = 0; hurt(body, Math.min(40, body.maxHp * rules.status.poison.share * 0.5) * body.guard, bodyById(body.burnBy), { crit: false }); } }
+    if (state.time < body.burnUntil) { body.burnTick = (body.burnTick ?? 0) + dt; if (body.burnTick >= 0.5) { body.burnTick = 0; hurt(body, rules.status.burn.perSecond * 0.5 * body.guard, bodyById(body.burnBy), { crit: false, bullet: false, dot: true }); } }
+    if (alive(body) && state.time < body.poisonUntil) { body.poisonTick = (body.poisonTick ?? 0) + dt; if (body.poisonTick >= 0.5) { body.poisonTick = 0; hurt(body, Math.min(40, body.maxHp * rules.status.poison.share * 0.5) * body.guard, bodyById(body.burnBy), { crit: false, dot: true }); } }
     if (body.kbx || body.kby) {
       const next = terrain.slide(body.x, body.y, body.kbx * dt, body.kby * dt, body.radius);
       body.x = next.x; body.y = next.y;

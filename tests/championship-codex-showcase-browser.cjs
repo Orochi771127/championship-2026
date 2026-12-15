@@ -1,6 +1,6 @@
 // Dex holo showcase (Owner direction 2026-10-28), controlled browser gate.
-// Phone portrait 390x844. Ten rounds of motion viewer, special preview and
-// evolution preview, then: no new WebGL context, one reused sandbox, no
+// Phone portrait 390x844. Ten rounds of motion viewer and evolution preview
+// (the Dex move preview was removed 2026-12-10), then: no new WebGL context, one reused sandbox, no
 // showcase animation or overlay left behind, no storage write, no pageerror.
 // Run against an isolated QA origin (CHAMPIONSHIP_QA_ORIGIN), never the
 // Owner's own save origin.
@@ -52,7 +52,7 @@ function countContexts() {
     await page.locator(".cm-showcase-toggle").waitFor();
     const special = page.locator("[data-showcase=special]");
     const evolution = page.locator("[data-showcase=evolution]").first();
-    assert.equal(await special.count(), 1, "能力與招式 has the special preview");
+    assert.equal(await special.count(), 0, "the Dex has no move preview (DEX_NO_MOVE_PREVIEW_20261210)");
     assert.ok(await page.locator("[data-showcase=evolution]").count() >= 1, "each evolution route has a preview");
     await page.screenshot({ path: path.join(output, "detail.png") });
 
@@ -84,22 +84,6 @@ function countContexts() {
     assert.doesNotMatch(cell.label, /\p{Extended_Pictographic}|[.,]/u, "the motion toggle has no emoji or stray punctuation");
     await page.screenshot({ path: path.join(output, "motion.png") });
 
-    // Special: wind-up, cut-in strip, contact and the number, then replay.
-    await special.click();
-    await page.locator(".cm-showcase .cm-cutin").waitFor({ timeout: 5000 });
-    // The strip lives 650 ms: read its framing before anything slower.
-    const framing = await page.evaluate(() => document.querySelector(".cm-showcase .cm-cutin__face")?.dataset.framing ?? null);
-    await page.screenshot({ path: path.join(output, "special-cutin.png") });
-    assert.equal(framing, "face", "the cut-in frames the measured head");
-    await page.locator(".cm-showcase__damage").waitFor({ timeout: 5000 });
-    const launch = await page.evaluate(() => { const fx = document.querySelector(".cm-showcase__fx").dataset;
-      return { spawnY: Number(fx.spawnY), footY: Number(fx.footY), bodyH: Number(fx.bodyH), sprites: document.querySelectorAll(".cm-showcase__arena .cm-sprite").length }; });
-    assert.ok(launch.sprites <= 1, "one caster on the stage");
-    assert.ok(launch.spawnY < launch.footY - launch.bodyH * 0.5, `the move leaves the upper body (${JSON.stringify(launch)})`);
-    await page.locator(".cm-showcase__replay:not([hidden])").waitFor({ timeout: 5000 });
-    await page.locator(".cm-showcase__close").click();
-    assert.equal(await page.locator(".cm-showcase").isHidden(), true);
-
     // Evolution: the shared runner in preview mode; tap settles, tap leaves.
     await evolution.click();
     await page.locator(".cm-showcase .cm-morph").waitFor({ timeout: 5000 });
@@ -123,9 +107,6 @@ function countContexts() {
       await page.locator(".cm-showcase-toggle__option[data-view=motion]").click();
       await page.locator(".cm-showcase-motion__turn").click();
       await page.locator(".cm-showcase-motion__action[data-action=attack]").click();
-      await special.click();
-      await page.waitForTimeout(500 + (round % 3) * 300);
-      await page.locator(".cm-showcase__close").click();
       await evolution.click();
       await page.waitForTimeout(400 + (round % 4) * 250);
       await page.locator(".cm-showcase__close").click();

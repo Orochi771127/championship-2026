@@ -20,6 +20,7 @@ import { createPbPixelBrush } from "./dataArenaPbPixelBrush.js";
 import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
+import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
 
@@ -414,6 +415,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     casts: 0, releases: 0, hits: 0, ults: 0, projectiles: 0, props: 0, clashes: 0, heroes: 0
   };
 
+  // The cast an effect belongs to (`casterId:actionId`), set while a cast draws and while its pieces draw, so a
+  // cast cut short can take everything it put on screen with it (see cancel()).
+  let fxTag = null;
   function spawnP(p) {
     if (reducedMotion && particles.length >= 44) return;
     if (particles.length >= MAX_PARTICLES) particles.shift();
@@ -435,7 +439,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       alphaMul: p.alphaMul ?? 1,
       stops: p.stops ?? paletteStops(p.pal ?? "fire"),
       age: 0,
-      life: Math.max(0.06, p.life ?? 0.35)
+      life: Math.max(0.06, p.life ?? 0.35),
+      fxTag: p.fxTag ?? fxTag
     });
   }
 
@@ -447,7 +452,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       age: 0,
       detonated: false,
       seed: rand() * 100,
-      ...h
+      ...h,
+      fxTag: h.fxTag ?? fxTag
     });
     stats.heroes++;
   }
@@ -460,13 +466,13 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
   function addSpire({ x, y, radius = 22, pal = "earth", life = 0.58, delay = 0 }) {
     if (spires.length >= MAX_SPIRES) spires.shift();
-    spires.push({ pixel: pixelMove, x, y, radius, pal: rockPalFor(pal), rot: rand() * TAU, seed: rand() * 100, age: -delay, life });
+    spires.push({ pixel: pixelMove, x, y, radius, pal: rockPalFor(pal), rot: rand() * TAU, seed: rand() * 100, age: -delay, life, fxTag });
   }
 
   function addLightning(x0, y0, x1, y1, palKey = "thunder", width = 3.6, life = 0.24) {
     if (lightningBolts.length >= MAX_LIGHTNING) lightningBolts.shift();
     const hex = paletteHex(palKey);
-    lightningBolts.push({ pixel: pixelMove, x0, y0, x1, y1, main: hex.main, core: hex.core, width, age: 0, life, seed: rand() * 100 });
+    lightningBolts.push({ pixel: pixelMove, x0, y0, x1, y1, main: hex.main, core: hex.core, width, age: 0, life, seed: rand() * 100, fxTag });
   }
 
   // PB Ranked 10-elemental volumetric hit-burst preset (ZERO empty wireframe rings!)
@@ -476,6 +482,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px });
   const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
+  const firebirdEffect = createFirebirdEffect(inkLive);
+  const firebirdReady = (id, species) => usesFirebird(id,species) && parts.ready(id);
   const psionicEffects = createPsionicEffects(inkLive);
   // Short psychic casts can release before an image fetched on CAST finishes decoding.
   void parts.prepare('pb-216');
@@ -488,7 +496,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const fairyEffects = createFairyEffects(inkLive);
   const normalEffects = createNormalEffects(inkLive);
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
-  const scriptFor = (moveId) => {
+  const scriptFor = (moveId, speciesId) => {
+    if (usesFirebird(moveId,speciesId)) return firebirdEffect;
     if (psionicEffects[moveId] && parts.ready(moveId)) return psionicEffects[moveId];
     if (moveId !== 'pb-248' && readyGhostEffect(moveId)) return ghostEffects[moveId];
     if (darkEffects[moveId] && parts.ready(moveId)) return darkEffects[moveId];
@@ -1357,6 +1366,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const api = {
     isPixelFxV2: true,
     prepareMoveParts: parts.prepare,
+    firebirdReady,
     spikeEntry(x, y, layers) {
       pbScripts.spikes.entry(x, y, layers);
     },
@@ -1417,8 +1427,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    cast({ x, y, moveId, windup = 0.2, follow = null, angle = 0, foe = null }) {
-      const script = scriptFor(moveId);
+    cast({ x, y, moveId, speciesId=null, windup = 0.2, follow = null, angle = 0, foe = null, tag = null }) {
+      const prevTag = fxTag; fxTag = tag;
+      try {
+      const script = scriptFor(moveId,speciesId);
       // A staged move shows only its own windup: no generic charge when its script has none.
       if (script) { script.cast?.({ x, y, follow, angle, windup, foe }); stats.casts++; return; }
       const spec = resolveMoveSpecV2(moveId);
@@ -1436,14 +1448,26 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         spawnP({ shape: "streak", x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.72, vx: -Math.cos(a) * 165, vy: -Math.sin(a) * 125, size: 4, size1: 1, pal: pk, add: true, life: 0.20 });
       }
       stats.casts++;
+      } finally { fxTag = prevTag; }
     },
 
-    telegraph({ x, y, shape = "circle", radius = 95, range = 360, angle = 0, moveId = null, paletteKey = null, duration = 0.45 }) {
+    /** A cast that never released (Owner 2026-12-12 「施放到一半結果衝刺然後結果招式還在放」): its windup, its telegraph and every piece they
+     *  threw leave with it instead of playing on where the body stood. Returns how many pieces went. */
+    cancel(tag) {
+      if (tag == null) return 0;
+      let n = 0;
+      for (const list of [heroEffects, particles, telegraphs, spires, lightningBolts, shields]) {
+        for (let i = list.length - 1; i >= 0; i--) if (list[i].fxTag === tag) { list.splice(i, 1); n++; }
+      }
+      return n;
+    },
+
+    telegraph({ x, y, shape = "circle", radius = 95, range = 360, angle = 0, moveId = null, paletteKey = null, duration = 0.45, tag = null }) {
       if (reducedMotion) return false;
       const spec = moveId ? resolveMoveSpecV2(moveId) : null;
       const pk = normalizePalKey(paletteKey ?? spec?.paletteKey ?? "fire");
       const hex = paletteHex(pk);
-      telegraphs.push({ pixel: pixelMove, x, y, shape, radius, range, angle, color: hex.main, core: hex.core, age: 0, life: Math.max(0.22, Math.min(0.85, duration)) });
+      telegraphs.push({ pixel: pixelMove, x, y, shape, radius, range, angle, color: hex.main, core: hex.core, age: 0, life: Math.max(0.22, Math.min(0.85, duration)), fxTag: tag ?? fxTag });
       if (telegraphs.length > 8) telegraphs.shift();
       return true;
     },
@@ -1491,7 +1515,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     release({ x, y, angle = 0, moveId, speciesId=null, melee = false, follow = null, foe = null, beamHeld = false, zone = null, zones }) {
       const accent=signatureStyle(speciesId,moveId);
       if(accent) characterAccent(inkLive,accent,follow,x,y,angle);
-      const script = scriptFor(moveId);
+      const script = scriptFor(moveId,speciesId);
       // 3v3 trial: a held beam draws its own conduit (beamStream); the move's script release would add a shot that
       // travels along it, so a held beam gets the muzzle flash only.
       if (beamHeld) {
@@ -1598,8 +1622,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       return true;
     },
 
-    hit({ x, y, groundY = y, moveId, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
-      const script = scriptFor(moveId);
+    hit({ x, y, groundY = y, moveId, speciesId=null, heavy = false, angle = 0, hitIndex = null, final = null, caster = null, follow = null }) {
+      const script = scriptFor(moveId,speciesId);
       if (script?.requiresForge && !reducedMotion) {
         const spec = resolveMoveSpecV2(moveId), pb = spec.pb324;
         const strong = heavy || pb?.hitFeel?.impact || pb?.hitFeel?.hitstop >= 12;
@@ -2191,7 +2215,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         const h = heroEffects[i];
         h.age += stepDt;
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
-        inMoveStyle(h.pixel, () => drawHeroEffect(h, stepDt, h.pixel ? pixelLayers : layers));
+        // Pieces a windup throws while it plays belong to the same cast.
+        const prevTag = fxTag; fxTag = h.fxTag ?? null;
+        try { inMoveStyle(h.pixel, () => drawHeroEffect(h, stepDt, h.pixel ? pixelLayers : layers)); } finally { fxTag = prevTag; }
       }
       // QA cost probe: drawing instructions issued by the hero layers this frame (read through getDiagnostics).
       stats.topInstr = (topGfx?.context?.instructions?.length ?? 0) + (topAddGfx?.context?.instructions?.length ?? 0);
@@ -2290,9 +2316,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
     holding: () => holdMs > 0,
 
+    /** For the all-moves check: whether this move plays an animation of its own now, and which art packs it needs. */
+    moveArt: (moveId, speciesId = null) => Object.freeze({ own: Boolean(scriptFor(moveId, speciesId)), ready: parts.packsOf(moveId).every(pack => parts.ready(pack)), packs: parts.packsOf(moveId) }),
     getDiagnostics: () => Object.freeze({
       ...stats,
       libraryDraws: parts.drawCount(),
+      libraryMisses: parts.misses(),
       particles: particles.length,
       heroes: heroEffects.length,
       decals: decals.length,

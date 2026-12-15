@@ -112,6 +112,99 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
 .int-rh2-hint::before { content: "☝ "; }
 .int-rh2-root[data-selection="selected"] .int-rh2-hint { display: none; }
 
+/* ---- New player's goal line (FIRST_STEPS_20261211): one goal under the status bar ----
+   Ai-chan's face, the goal, its count and a Go key; her hand-over line hangs under it once.
+   It shares the glance pill's surface so the two read as one family. */
+.int-rh2-goal {
+  position: absolute;
+  top: calc(var(--cm-status-bar-height, var(--hud-height)) + var(--cm-match-notice-offset, 0px) + 8px);
+  left: max(12px, var(--safe-left, 0px));
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: min(calc(100% - 24px), 420px);
+  pointer-events: none;
+}
+.int-rh2-goal[hidden],
+.int-rh2-root[data-selection="selected"] .int-rh2-goal { display: none; }
+.int-rh2-goal__go {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 6px 4px 5px;
+  border: 2px solid var(--c-accent-line);
+  border-radius: 999px;
+  background: var(--c-surface-hud);
+  box-shadow: var(--shadow-float);
+  color: var(--c-text-1);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-strong);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.int-rh2-goal__face {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--c-accent-line);
+  border-radius: 50%;
+}
+.int-rh2-goal__tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--c-text-1);
+  color: var(--c-surface-hud);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+}
+.int-rh2-goal__text { min-width: 0; line-height: 1.25; }
+.int-rh2-goal__count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.int-rh2-goal__count[hidden] { display: none; }
+/* GOAL_CHAIN_20261211: a met goal shows what it pays, and its key breathes until it is taken. */
+.int-rh2-goal__reward { flex: 0 0 auto; color: var(--c-accent-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.int-rh2-goal__reward[hidden] { display: none; }
+.int-rh2-goal[data-state="met"] .int-rh2-goal__go { border-color: var(--c-accent); animation: int-rh2-goal-ready 1100ms var(--ease-loop) infinite alternate; }
+@keyframes int-rh2-goal-ready {
+  from { box-shadow: var(--shadow-float), 0 0 0 0 color-mix(in srgb, var(--c-accent) 60%, transparent); }
+  to { box-shadow: var(--shadow-float), 0 0 0 6px color-mix(in srgb, var(--c-accent) 0%, transparent); }
+}
+:root[data-motion="reduced"] .int-rh2-goal[data-state="met"] .int-rh2-goal__go { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .int-rh2-goal[data-state="met"] .int-rh2-goal__go { animation: none; } }
+.int-rh2-goal__cta {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  color: var(--c-text-on-accent);
+  font-size: var(--fs-label);
+}
+.int-rh2-goal__say {
+  margin: 0 0 0 18px;
+  padding: 7px 12px;
+  border: 2px solid var(--c-accent-line);
+  border-radius: 4px 14px 14px 14px;
+  background: var(--c-surface-hud);
+  box-shadow: var(--shadow-float);
+  color: var(--c-text-1);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-strong);
+  line-height: 1.3;
+  animation: int-rh2-goal-in 260ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.int-rh2-goal__say[hidden] { display: none; }
+.int-rh2-goal[data-beat="met"] .int-rh2-goal__go { animation: int-rh2-goal-met 520ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes int-rh2-goal-in { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes int-rh2-goal-met { 0% { transform: scale(1.12, 0.9); } 60% { transform: scale(0.97, 1.04); } 100% { transform: none; } }
+:root[data-motion="reduced"] :is(.int-rh2-goal__say, .int-rh2-goal[data-beat="met"] .int-rh2-goal__go) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.int-rh2-goal__say, .int-rh2-goal[data-beat="met"] .int-rh2-goal__go) { animation: none; } }
+
 /* ---- Ranch return glance pill: one dismissible action above the toolbar --- */
 .int-rh2-glance {
   position: absolute;
@@ -178,6 +271,66 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
   line-height: 1;
   cursor: pointer;
 }
+
+/* ---- Partner pointer (RANCH_PARTNER_POINTER_20261212): no partner in view -> a key on the edge it walked past.
+   The script sets left/top (the key's middle) and data-side; a tap eases the camera to that partner. ---- */
+.int-rh2-find {
+  --find-dx: 0px;
+  --find-dy: 0px;
+  appearance: none;
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid var(--c-accent-line);
+  border-radius: 999px;
+  background: var(--c-surface-hud);
+  box-shadow: var(--shadow-float);
+  color: var(--c-accent);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  animation: int-rh2-find-nudge 900ms var(--ease-loop) infinite alternate;
+}
+/* A chapter playing on the ranch clears the HUD (storyTheater.css); this key lives in the field frame, which that
+ * rule keeps as the stage, so it steps away here. */
+.int-rh2-find[hidden],
+.int-rh2-root[data-selection="selected"] .int-rh2-find,
+body[data-story-stage] .int-rh2-find { display: none; }
+.int-rh2-find[data-side="left"] { --find-dx: -4px; }
+.int-rh2-find[data-side="right"] { --find-dx: 4px; }
+.int-rh2-find[data-side="up"] { --find-dy: -4px; }
+.int-rh2-find[data-side="down"] { --find-dy: 4px; }
+@keyframes int-rh2-find-nudge { to { translate: var(--find-dx) var(--find-dy); } }
+.int-rh2-find:active { scale: 0.94; }
+.int-rh2-find__face {
+  display: block;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--c-surface-3);
+  pointer-events: none;
+}
+.int-rh2-find__face > * { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.int-rh2-find[data-face="none"] .int-rh2-find__face { display: none; }
+/* The chevron sits outside the ring, on the side the partner is: arcade yellow, read on any ranch. */
+.int-rh2-find__arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  color: var(--ax-yellow, #ffd23f);
+  pointer-events: none;
+}
+.int-rh2-find[data-side="left"] .int-rh2-find__arrow { right: calc(100% + 3px); top: calc(50% - 9px); border-right-color: currentColor; border-left-width: 0; }
+.int-rh2-find[data-side="right"] .int-rh2-find__arrow { left: calc(100% + 3px); top: calc(50% - 9px); border-left-color: currentColor; border-right-width: 0; }
+.int-rh2-find[data-side="up"] .int-rh2-find__arrow { bottom: calc(100% + 3px); left: calc(50% - 9px); border-bottom-color: currentColor; border-top-width: 0; }
+.int-rh2-find[data-side="down"] .int-rh2-find__arrow { top: calc(100% + 3px); left: calc(50% - 9px); border-top-color: currentColor; border-bottom-width: 0; }
+:root[data-motion="reduced"] .int-rh2-find { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .int-rh2-find { animation: none; } }
 .int-rh2-companion__goal {
   display: inline-flex;
   align-items: center;

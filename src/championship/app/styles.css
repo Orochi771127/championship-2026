@@ -1089,6 +1089,97 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-emblem { display: inline-block; flex: 0 0 auto; object-fit: contain; vertical-align: middle; user-select: none; -webkit-user-drag: none; }
 :is(.cm-talents__unlock, .cm-rank-unlocks__note, .cm-gacha__partner-level) > .cm-emblem { margin-right: 4px; vertical-align: -3px; }
 .cm-emblem--flying { position: fixed; z-index: var(--z-toast, 900); pointer-events: none; margin: 0; }
+/* ---- Goal chain (GOAL_CHAIN_20261211; app/ui/firstStepLocks.js, app/ui/firstStepUnlock.js) ----
+   A mode a new player's goal still holds stays in its place, dimmed, under one padlock sticker. */
+:where([data-first-step-lock]) { position: relative; }
+[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.5; }
+[data-first-step-lock] > .cm-goal-lock { position: absolute; top: -5px; right: -3px; z-index: 2; width: 22px; height: 22px; opacity: 1; pointer-events: none; }
+/* A dock key is all icon: the padlock sits on its middle, and the gachapon's ticket count waits with it. */
+.cm-toolbar__quick-entry[data-first-step-lock] > :not(.cm-goal-lock) { opacity: 0.38; }
+.cm-toolbar__quick-entry[data-first-step-lock] > .cm-goal-lock { top: 50%; left: 50%; right: auto; width: 30px; height: 30px; transform: translate(-50%, -54%); }
+:is(.cm-toolbar__quick-entry, .cm-toolbar__entry, .cm-vs2-shop__tab)[data-first-step-lock] > .cm-gacha-dock-badge { display: none; }
+/* A menu row and a mode key keep their line readable: it now says which goal opens them. */
+.cm-toolbar__entry[data-first-step-lock] > .cm-goal-lock { top: 50%; right: 10px; width: 26px; height: 26px; transform: translateY(-50%); }
+.cm-toolbar__entry[data-first-step-lock] > .cm-toolbar__entry-hint { opacity: 1; }
+/* The menu's big tiles (icon over name): the padlock takes the corner, clear of the name. */
+.cm-toolbar__group[data-prominent="true"] .cm-toolbar__entry[data-first-step-lock] > .cm-goal-lock { top: 6px; right: 6px; transform: none; }
+/* The unlock card: what opened, then its icon flies to the key that reaches it. It never takes a press. */
+.cm-goal-unlock { position: fixed; inset: 0; z-index: 97; display: grid; justify-items: center; align-content: start;
+  padding-top: calc(var(--cm-status-bar-height, 56px) + 84px); pointer-events: none; }
+.cm-goal-unlock__card:where(:not([hidden])) { display: grid; justify-items: center; gap: 6px; max-width: min(calc(calc(100 * var(--cm-vw, 1vw)) - 32px), 360px); box-sizing: border-box; padding: 12px 22px 14px;
+  border: 3px solid #14141f; border-radius: 20px; background: #fff8e7; color: #14141f; text-align: center;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 6px 0 #14141f; animation: cm-goal-unlock-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.cm-goal-unlock[data-state="leaving"] .cm-goal-unlock__card { animation: cm-goal-unlock-out 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.cm-goal-unlock__title { padding: 2px 12px; border-radius: 999px; background: #14141f; color: #ffd23f; font-size: var(--fs-label, 12px); font-weight: 900; letter-spacing: 0.08em; }
+.cm-goal-unlock__icons { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40px; }
+:is(.cm-goal-unlock__icon, .cm-goal-unlock__token) { display: inline-flex; flex: none; width: 40px; height: 40px; background: center / contain no-repeat; }
+:is(.cm-goal-unlock__icon, .cm-goal-unlock__token) > svg { width: 100%; height: 100%; }
+.cm-goal-unlock__token { position: fixed; margin: 0; will-change: transform; }
+.cm-goal-unlock__names { font-size: var(--fs-title-2, 18px); font-weight: 900; line-height: 1.25; }
+@keyframes cm-goal-unlock-in { from { opacity: 0; transform: translateY(-10px) scale(0.86); } }
+@keyframes cm-goal-unlock-out { to { opacity: 0; transform: translateY(-8px) scale(0.96); } }
+:root[data-motion="reduced"] .cm-goal-unlock__card { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-goal-unlock__card { animation: none; } }
+/* MODE_CARDS_20261212: a mode's first visit, as three picture cards over the mode that just opened. */
+.cm-mode-cards:where(:not([hidden])) { position: fixed; inset: 0; z-index: 96; display: grid; place-items: center; box-sizing: border-box; padding: 12px;
+  background: rgba(12, 12, 26, 0.76); touch-action: manipulation; overscroll-behavior: contain; }
+.cm-mode-cards__card:where(:not([hidden])) { display: grid; gap: 10px; box-sizing: border-box; padding: 12px 14px 14px;
+  width: max(248px, min(calc(calc(100 * var(--cm-vw, 1vw)) - 24px), 520px, calc((calc(100 * var(--cm-vh, 1vh)) - 236px) * 4 / 3)));
+  border: 3px solid var(--ax-ink, #14141f); border-radius: 22px; background: var(--ax-paper, #fff8e7); color: var(--ax-ink, #14141f);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 6px 0 var(--ax-ink, #14141f); animation: cm-mode-cards-in 260ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+.cm-mode-cards__head:where(:not([hidden])) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cm-mode-cards__title { padding: 4px 14px; border-radius: 999px; background: var(--ax-ink, #14141f); color: var(--ax-yellow, #ffd23f); font-size: var(--fs-body-sm, 13px); font-weight: 900; letter-spacing: 0.08em; }
+.cm-mode-cards__skip { min-width: 68px; min-height: 44px; padding: 0 14px; font: inherit; font-size: var(--fs-body-sm, 13px); font-weight: 800; }
+.cm-mode-cards__stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid var(--ax-ink, #14141f); border-radius: 16px; background: var(--ax-ink-2, #2a2a3d); cursor: pointer; touch-action: pan-y; }
+.cm-mode-cards__shot { position: absolute; inset: 0; margin: 0; animation: cm-mode-cards-turn 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+.cm-mode-cards__shot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.cm-mode-cards__shot[data-missing="true"] > * { visibility: hidden; }
+.cm-mode-cards__mark { position: absolute; box-sizing: border-box; border: 3px solid var(--ax-yellow, #ffd23f); border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ax-ink, #14141f), inset 0 0 0 2px var(--ax-ink, #14141f); animation: cm-mode-cards-mark 900ms var(--ease-loop) infinite alternate; }
+.cm-mode-cards__text:where(:not([hidden])) { display: grid; place-items: center; min-height: 2.6em; margin: 0; text-align: center; font-size: var(--fs-title-2, 18px); font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.cm-mode-cards__foot:where(:not([hidden])) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cm-mode-cards__dots:where(:not([hidden])) { display: inline-flex; gap: 8px; padding-left: 4px; }
+.cm-mode-cards__dots > i { box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--ax-ink, #14141f); border-radius: 50%; background: var(--ax-white, #fffdf6); }
+.cm-mode-cards__dots > i[data-on="true"] { background: var(--ax-ink, #14141f); }
+.cm-mode-cards .cm-mode-cards__next.cm-arcade-key { --key-face: var(--ax-yellow, #ffd23f); --key-shade: var(--ax-yellow-sh, #a98400); --key-ink: var(--ax-ink, #14141f); }
+.cm-mode-cards__next { min-width: 132px; min-height: 48px; padding: 0 22px; font: inherit; font-size: var(--fs-body, 15px); font-weight: 900; }
+@keyframes cm-mode-cards-in { from { opacity: 0; transform: translateY(14px) scale(0.94); } }
+@keyframes cm-mode-cards-turn { from { opacity: 0; transform: translateX(18px); } }
+@keyframes cm-mode-cards-mark { from { opacity: 1; } to { opacity: 0.4; } }
+:root[data-motion="reduced"] :is(.cm-mode-cards__card, .cm-mode-cards__shot, .cm-mode-cards__mark) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-mode-cards__card, .cm-mode-cards__shot, .cm-mode-cards__mark) { animation: none; } }
+/* A short, wide screen: the picture beside its line and keys. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-mode-cards__card:where(:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr); grid-template-rows: auto 1fr auto; column-gap: 14px;
+    width: min(calc(calc(100 * var(--cm-vw, 1vw)) - 24px), 640px, calc((calc(100 * var(--cm-vh, 1vh)) - 56px) * 4 / 3 * 1.8)); }
+  .cm-mode-cards__stage { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+  .cm-mode-cards__head, .cm-mode-cards__text, .cm-mode-cards__foot { grid-column: 2; }
+}
+/* FIRST_HINTS_20261212: a first-time hint is a yellow frame on the key and a one-line bubble that points at it.
+   Both float over the page and block nothing but the bubble's own press (ui/firstHint.js). */
+.cm-first-hint:where(:not([hidden])) { position: fixed; z-index: 90; display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px;
+  max-width: min(calc(calc(100 * var(--cm-vw, 1vw)) - 16px), 340px); margin: 0; padding: 8px 16px; border: 3px solid var(--ax-ink, #14141f); border-radius: 16px;
+  background: var(--ax-yellow, #ffd23f); color: var(--ax-ink, #14141f); box-shadow: 0 4px 0 var(--ax-ink, #14141f);
+  font: inherit; font-size: var(--fs-body, 15px); font-weight: 900; line-height: 1.3; text-align: left; cursor: pointer;
+  animation: cm-first-hint-in 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+.cm-first-hint__text { text-wrap: balance; }
+.cm-first-hint__tip { position: absolute; left: var(--tip-x, 50%); bottom: -11px; box-sizing: border-box; width: 14px; height: 14px; margin-left: -7px;
+  border: solid var(--ax-ink, #14141f); border-width: 0 3px 3px 0; background: var(--ax-yellow, #ffd23f); transform: rotate(45deg); }
+.cm-first-hint[data-side="below"] .cm-first-hint__tip { top: -11px; bottom: auto; border-width: 3px 0 0 3px; }
+/* Lifted over something it must not cover (the growth row, the Go key): no tip, the frame alone marks the key. */
+.cm-first-hint[data-side="over"] .cm-first-hint__tip { visibility: hidden; }
+.cm-first-hint__ring:where(:not([hidden])) { position: fixed; z-index: 89; display: block; box-sizing: border-box; border: 3px solid var(--ax-yellow, #ffd23f); border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ax-ink, #14141f), inset 0 0 0 2px var(--ax-ink, #14141f); animation: cm-mode-cards-mark 900ms var(--ease-loop) infinite alternate; }
+/* While a hint is up, the lines that sit where the bubble lands step aside: the ranch's tool caption, its passing
+   "tap a partner" line, and the hunt field's own line (which takes over once the lit tool is picked). */
+:root[data-first-hint] :is(.cm-toolbar__tool-hint, .int-rh2-hint, .cm-vs2-field__hint) { visibility: hidden; }
+/* The ranch's own growth row, the first time it has something to say (FIRST_HINTS GROWTH). */
+.int-rh2-glance[data-first="true"]::after { content: ""; position: absolute; inset: -7px; border: 3px solid var(--ax-yellow, #ffd23f); border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ax-ink, #14141f); animation: cm-mode-cards-mark 900ms var(--ease-loop) infinite alternate; }
+@keyframes cm-first-hint-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+:root[data-motion="reduced"] :is(.cm-first-hint, .cm-first-hint__ring) { animation: none; }
+:root[data-motion="reduced"] .int-rh2-glance[data-first="true"]::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-first-hint, .cm-first-hint__ring) { animation: none; } :root:not([data-motion]) .int-rh2-glance[data-first="true"]::after { animation: none; } }
 .cm-tamer-badge { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--badge-size, 52px); height: var(--badge-size, 52px); }
 .cm-tamer-badge > .cm-emblem { width: 100%; height: 100%; }
 .cm-tamer-badge__level { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; color: #0e101a; font-weight: 900; font-size: calc(var(--badge-size, 52px) * 0.3); line-height: 1;
@@ -1133,8 +1224,6 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   background: linear-gradient(180deg, #2a1f4a, #171226); color: #fff; }
 .cm-talents[hidden] { display: none; }
 .cm-talents__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 10px; }
-.cm-talents__od { padding: 2px 8px; border: 2px solid #0e101a; border-radius: 999px; background: linear-gradient(90deg, #ffe98a, #ff9de2, #8be9ff); color: #0e101a;
-  font-size: var(--fs-label, 12px); font-weight: 900; font-variant-numeric: tabular-nums; }
 .cm-talents__bar { position: relative; display: block; height: 16px; box-sizing: border-box; border: 2px solid #0e101a; border-radius: 999px; overflow: hidden;
   background: linear-gradient(90deg, #56e3c2 calc(var(--fill, 0) * 100%), rgba(14, 16, 26, 0.65) 0); }
 .cm-talents__points { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 4px; border: 2px solid #0e101a; border-radius: 999px; background: rgba(14, 16, 26, 0.7);
@@ -1382,6 +1471,18 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 }
 .cm-help-topic::after { content: ""; flex: 0 0 auto; width: 8px; height: 14px; margin-left: auto; background: var(--c-text-3); -webkit-mask: var(--icon-chevron-right) center / contain no-repeat; mask: var(--icon-chevron-right) center / contain no-repeat; }
 .cm-help-topic[aria-pressed="true"] { border-color: var(--c-accent-line); background: var(--c-accent-soft); }
+/* MODE_CARDS_20261212: the seven modes' picture cards, replayed from Help. Product-authored, above the cartridge's
+   list: cream keys in every theme, the colour of the cards they open. */
+.cm-help-modes { margin: 0 0 var(--sp-4); }
+.cm-help-modes__heading { margin-top: 0; }
+.cm-help-modes__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
+.cm-help-mode { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 6px var(--sp-4);
+  border: 0; border-radius: 16px; background: linear-gradient(180deg, #fff8e2 0%, #ffe9b0 100%); color: #2a1d05; font-weight: var(--fw-strong); text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.7), 0 6px 14px rgba(20, 74, 104, 0.14); }
+.cm-help-mode::after { content: ""; flex: 0 0 auto; width: 8px; height: 14px; background: currentColor; opacity: 0.55; -webkit-mask: var(--icon-chevron-right) center / contain no-repeat; mask: var(--icon-chevron-right) center / contain no-repeat; }
+.cm-help-mode__text { display: grid; gap: 1px; min-width: 0; }
+.cm-help-mode__again { font-size: var(--fs-label); opacity: 0.68; }
+.cm-help-mode:focus-visible { outline: 3px solid #14141f; outline-offset: 2px; }
 .cm-help-empty, .cm-help-note { margin: 0; color: var(--c-text-3); font-size: var(--fs-body-sm); }
 .cm-help-detail__title { margin: 0; font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-heavy); }
 .cm-help-detail__body { margin: 0; color: var(--c-text-1); line-height: 1.7; white-space: pre-line; }

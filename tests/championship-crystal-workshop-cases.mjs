@@ -10,7 +10,7 @@ const offer = id => WORKSHOP_OFFERS.find(entry => entry.id === id);
 
 test('the weekly offers carry the Owner numbers, the blank scroll on its own (ENDGAME_BALANCE_20261208)', () => {
   assert.deepEqual(WORKSHOP_OFFERS.map(entry => [entry.id, entry.crystals, entry.weekly]),
-    [['ticket', 15000, 3], ['supply', 8000, 5], ['scroll', 20000, 1], ['lure', 20000, 2]]);
+    [['ticket', 15000, 3], ['supply', 8000, 5], ['scroll', 20000, 1], ['lure', 20000, 2], ['alloy', 60000, 1]]);
   assert.ok(!offer('supply').choices.includes('scroll:blank:SR'), 'the 拓印卷 left the supply count');
   assert.deepEqual([...offer('scroll').choices], ['scroll:blank:SR']);
   assert.equal(WORKSHOP_LEVEL, 50);
@@ -31,17 +31,17 @@ test('ISO weeks reset on Monday, and the year of a week is the year of its Thurs
 test('a purchase counts this week only and the count is shared by every choice of one offer', () => {
   const ctx = {level: 50, crystals: 100000, workshop: null, day: '2026-12-08'};
   let workshop = null;
-  for (const choice of ['supply:power-hi', 'supply:growth-hi', 'supply:sync-hi', 'supply:snack-hi', 'supply:gale-hi']) {
+  for (const choice of ['supply:power', 'supply:growth', 'supply:sync', 'supply:snack', 'supply:gale']) {
     const bought = buyWorkshopOffer({...ctx, workshop}, 'supply', choice);
     assert.equal(bought.ok, true, choice);
     assert.equal(bought.spent, 8000);
-    assert.deepEqual(bought.grant, {id: choice, quantity: 1});
+    assert.deepEqual(bought.grant, {id: choice, quantity: 3}, 'a 補給包 is three of the kind');
     workshop = bought.workshop;
   }
   assert.equal(workshopBought(workshop, 'supply', '2026-W50'), 5);
-  assert.equal(workshopRefusal({...ctx, workshop}, 'supply', 'supply:guard-hi'), 'WORKSHOP_SOLD_OUT');
+  assert.equal(workshopRefusal({...ctx, workshop}, 'supply', 'supply:guard'), 'WORKSHOP_SOLD_OUT');
   // Next Monday the count starts again.
-  assert.equal(workshopRefusal({...ctx, workshop, day: '2026-12-14'}, 'supply', 'supply:guard-hi'), null);
+  assert.equal(workshopRefusal({...ctx, workshop, day: '2026-12-14'}, 'supply', 'supply:guard'), null);
   assert.equal(workshopFrame({...ctx, workshop, day: '2026-12-14'}).offers.find(entry => entry.id === 'supply').left, 5);
   // The scroll is its own offer: one a week, never through the supply count.
   assert.equal(workshopRefusal(ctx, 'supply', 'scroll:blank:SR'), 'WORKSHOP_UNKNOWN');
@@ -54,7 +54,7 @@ test('the workshop refuses below Lv.50, without the crystals, and for anything n
   const ctx = {level: 50, crystals: 15000, workshop: null, day: '2026-12-08'};
   assert.equal(workshopRefusal({...ctx, level: 49}, 'ticket', 'ticket:gacha'), 'WORKSHOP_LOCKED');
   assert.equal(workshopRefusal({...ctx, crystals: 14999}, 'ticket', 'ticket:gacha'), 'CRYSTALS_SHORT');
-  assert.equal(workshopRefusal(ctx, 'ticket', 'supply:power-hi'), 'WORKSHOP_UNKNOWN');
+  assert.equal(workshopRefusal(ctx, 'ticket', 'supply:power'), 'WORKSHOP_UNKNOWN');
   assert.equal(workshopRefusal(ctx, 'diamonds', 'ticket:gacha'), 'WORKSHOP_UNKNOWN');
   assert.equal(workshopRefusal({...ctx, day: null}, 'ticket', 'ticket:gacha'), 'WORKSHOP_UNKNOWN');
   assert.equal(workshopRefusal(ctx, 'ticket', 'ticket:gacha'), null);

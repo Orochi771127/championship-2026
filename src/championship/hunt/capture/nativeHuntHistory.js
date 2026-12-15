@@ -110,12 +110,20 @@ export function applyNativeHuntReturn({ history, modifiers, biomeIndex, catalog,
   }
   // 0211977C: every returned card, including carried/recaptured cards, performs
   // one actual channel1 draw. Zero divisor still consumes that draw.
-  nextRecords.forEach((r, i) => {
-    const s = species[i], value = rng.next(1), range = s.field22 - s.field20;
-    r.fields["008"] = s.field1c >>> 1;
-    r.fields["00c"] = 0;
-    r.fields["178"] = s.field20 + (range === 0 ? 0 : value % range);
-  });
+  nextRecords.forEach((r, i) => settleNativeHuntReturnRecord(r, species[i], rng));
   return { history: nextHistory, modifiers: nextModifiers, records: nextRecords };
+}
+
+/**
+ * What one returned card becomes at Home (0211977C): half satiety, a cleared +0x00c and a life drawn from the
+ * species' range on channel 1. Writes `record` in place. The guided first hunt (tutorialGraduation.js) brings its
+ * catch home through this same step.
+ */
+export function settleNativeHuntReturnRecord(record, species, rng) {
+  const value = rng.next(1), range = species.field22 - species.field20;
+  record.fields["008"] = species.field1c >>> 1;
+  record.fields["00c"] = 0;
+  record.fields["178"] = species.field20 + (range === 0 ? 0 : value % range);
+  return record;
 }
 

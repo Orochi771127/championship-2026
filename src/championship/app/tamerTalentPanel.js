@@ -18,6 +18,7 @@
 // not wired yet is drawn hatched and never takes a point.
 
 import { talentText, talentEffectText, talentKeystoneText } from "../text/tamerTalentText.js";
+import { tamerShownLevel } from "../contracts/productTamerTalents.js";
 import { tamerRankName } from "../text/zhHant.js";
 import { tamerEmblem, tamerLevelBadge } from "../presentation/tamerEmblemArt.js";
 import { talentIcon } from "../presentation/talentIconArt.js";
@@ -248,8 +249,10 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
 
     // ---- glance: who the tamer is and what there is to spend ----
     const head = el(doc, "header", "cm-talents__head");
-    const badge = tamerLevelBadge({ level: now.level, size: 48, doc });
-    badge.setAttribute("aria-label", talentText("level", { level: now.level }));
+    // NUMBERS_RESTRAINT_20261213: one tamer level; past Lv.50 the overdrive levels count on (Lv.51..70).
+    const shownLevel = tamerShownLevel(now.level, now.overdrive?.level ?? 0);
+    const badge = tamerLevelBadge({ level: shownLevel, size: 48, doc });
+    badge.setAttribute("aria-label", talentText("level", { level: shownLevel }));
     const gauge = el(doc, "span", "cm-talents__bar");
     gauge.style.setProperty("--fill", String(now.next > 0 ? Math.max(0, Math.min(1, now.exp / now.next)) : 1));
     gauge.setAttribute("aria-label", now.next > 0 ? talentText("exp", { exp: number(now.exp), next: number(now.next) }) : talentText("exp.max"));
@@ -258,12 +261,6 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
     points.setAttribute("aria-label", talentText("points", { free: now.free, points: now.points }));
     points.append(el(doc, "i", "cm-talents__orb"), el(doc, "b", "", String(now.free)));
     head.append(badge, gauge, points);
-    // The overdrive certificate past Lv.50 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): one chip, its level.
-    if ((now.overdrive?.level ?? 0) > 0) {
-      const od = el(doc, "span", "cm-talents__od", `OD${now.overdrive.level}`);
-      od.setAttribute("aria-label", talentText("overdrive", { level: now.overdrive.level }));
-      head.append(od);
-    }
     // R1b: the next tamer level that opens a shop and gate rank.
     if (now.unlock?.nextLevel) {
       const unlock = el(doc, "span", "cm-talents__unlock");
@@ -353,9 +350,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
       try { portrait = createActionPortrait({ doc, species, className: "cm-talents__partner", lazy: false }); } catch { portrait = null; }
     }
     if (portrait?.element) rootSpot.append(portrait.element);
-    const plate = el(doc, "b", "cm-talents__root-level", `Lv.${now.level}`);
-    if ((now.overdrive?.level ?? 0) > 0) plate.append(el(doc, "small", "", ` OD${now.overdrive.level}`));
-    rootSpot.append(plate);
+    rootSpot.append(el(doc, "b", "cm-talents__root-level", `Lv.${shownLevel}`));
     web.append(rootSpot);
     for (const line of lines) {
       const hub = at(el(doc, "span", "cm-talents__hub"), layout.hubs[line.line]);

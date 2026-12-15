@@ -31,8 +31,24 @@ export const REALTIME_AGE_UNITS_PER_SECOND = Object.freeze([61 / 180, 0.8, 5760 
 export const REALTIME_STARTER_EGG_SECONDS = 30;
 export const REALTIME_EGG_SECONDS = 180;
 export const REALTIME_STARTER_EGG_UNITS_PER_SECOND = 61 / REALTIME_STARTER_EGG_SECONDS;
-// Food left out spoils at the 成長期 pace.
+// RANCH_HUNGER_PACE (Owner 2026-12-11 「飢餓速度要改成餓快一倍」): from 成熟期 on, hunger runs twice as fast as the
+// stage's age rate. At 0.05 units a second a meal now holds 40 min (was 80) and then a satiety point goes every
+// 20 min (was 40); meat and the protein capsule share that one satiety, so both are eaten twice as often. Only
+// hunger: rest, care, sleep and the hungry-too-long faint (184) keep the age rate.
+export const REALTIME_HUNGER_SCALE = Object.freeze([1, 1, 1, 1, 2, 2, 2]);
+export function realtimeHungerScale(generation) { return REALTIME_HUNGER_SCALE[generation] ?? REALTIME_HUNGER_SCALE[4]; }
+// Food left out spoils at the 成長期 pace (1440 freshness: four hours).
 export const REALTIME_FOOD_UNITS_PER_SECOND = 0.1;
+// FOOD_SPOILS_REALTIME_20261211 (Owner 2026-12-11 「A」): food keeps spoiling on real time while the ranch is not
+// running. A gap longer than this between two ranch frames is time the frames did not count; it is caught up at the
+// same pace, at most REALTIME_OFFLINE_CAP_SECONDS at a time.
+export const REALTIME_FOOD_CATCHUP_GAP_MS = 2000;
+
+/** Freshness units food loses over `ms` of real time the ranch did not run (capped like offline growth). */
+export function realtimeFoodAwayAmount(ms) {
+  if (!Number.isFinite(ms) || ms <= REALTIME_FOOD_CATCHUP_GAP_MS) return 0;
+  return Math.min(REALTIME_OFFLINE_CAP_SECONDS, ms / 1000) * REALTIME_FOOD_UNITS_PER_SECOND;
+}
 
 const DAY_MS = 86_400_000;
 export function localMinuteOfDay(ms) { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); }

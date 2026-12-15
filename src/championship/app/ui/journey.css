@@ -84,6 +84,15 @@
 .cm-journey__detail { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--ax-paper-2); }
 .cm-journey__rewards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cm-journey__rewards[data-claimed="true"] { opacity: 0.55; }
+/* STAGE_MECHANICS_20261215: the stage's one special rule -- mark, name, one line. */
+.cm-journey__mechanic { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ax-yellow) 30%, var(--ax-white)); box-shadow: inset 0 0 0 2px var(--ax-ink); color: var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; line-height: 1.3; }
+.cm-journey__mechanic > .cm-journey__glyph { flex: none; width: 22px; height: 22px; color: var(--ax-green, #4caf50); }
+.cm-journey__mechanic > b { flex: none; font-weight: 900; }
+.cm-journey__mechanic > span { min-width: 0; }
+.cm-journey__mechanic[data-mechanic="SUN"] > .cm-journey__glyph { color: var(--ax-yellow); }
+.cm-journey__mechanic[data-mechanic="MUD"] > .cm-journey__glyph { color: #a9825a; }
+.cm-journey__mechanic[data-mechanic="BLOOM_RUSH"] > .cm-journey__glyph { color: var(--ax-pink); }
+.cm-journey__mechanic[data-mechanic="DUEL"] > .cm-journey__glyph { color: var(--ax-red, #e5484d); }
 .cm-journey__rewards-title { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-3); }
 .cm-journey__reward { padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ax-cyan) 32%, var(--ax-white)); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
 .cm-journey__reward--gem { background: color-mix(in srgb, var(--ax-pink) 34%, var(--ax-white)); }
@@ -102,6 +111,11 @@
 /* Key faces name .cm-arcade-key too: the theme's default face (:root[data-theme] :where(*)) weighs a class plus one. */
 .cm-journey__go.cm-arcade-key { justify-self: stretch; min-height: 52px; border-radius: 999px; font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh); --key-ink: var(--ax-ink); }
 .cm-journey__go:disabled { opacity: 0.55; }
+/* FIRST_STEPS_20261211: the key the ranch's goal line sent the player here to press. */
+.cm-journey__go[data-coach="true"] { animation: cm-journey-coach 1.1s var(--ease-loop) infinite; }
+@keyframes cm-journey-coach { 0%, 100% { outline: 3px solid color-mix(in srgb, var(--ax-yellow) 0%, transparent); outline-offset: 2px; } 50% { outline: 3px solid var(--ax-yellow); outline-offset: 7px; } }
+:root[data-motion="reduced"] .cm-journey__go[data-coach="true"] { animation: none; outline: 3px solid var(--ax-yellow); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-journey__go[data-coach="true"] { animation: none; outline: 3px solid var(--ax-yellow); outline-offset: 4px; } }
 
 /* Feed */
 .cm-journey__feed { display: grid; gap: 6px; }
@@ -412,12 +426,7 @@
   .cm-journey__feed-row[data-feed-target="overdrive"] { grid-template-columns: auto minmax(0, 1fr); }
   .cm-journey__feed-row[data-feed-target="overdrive"] .cm-journey__pour-side { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: stretch; }
 }
-.cm-journey__od-badges { display: grid; justify-items: center; gap: 4px; }
-.cm-journey__od-medal { display: grid; place-items: center; align-content: center; width: 46px; height: 46px; border-radius: 50%; line-height: 1; color: var(--ax-ink);
-  background: conic-gradient(from 200deg, var(--ax-yellow), var(--ax-pink), var(--ax-cyan), var(--ax-yellow)); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); }
-.cm-journey__od-medal > small { font-size: calc(9px * var(--text-scale, 1)); font-weight: 900; }
-.cm-journey__od-medal > b { font-size: calc(17px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums; }
-.cm-journey__od-medal[data-pop="true"] { animation: cm-star-stamp 560ms var(--ease-spring, cubic-bezier(0.2, 1.4, 0.4, 1)) backwards; }
+/* NUMBERS_RESTRAINT_20261213: no OD medal; the levels past Lv.50 read on the one tamer badge (Lv.51..70). */
 .cm-journey__od-gauge .cm-journey__pour-fill { background: linear-gradient(90deg, var(--ax-yellow), var(--ax-pink) 55%, var(--ax-cyan)); }
 .cm-journey__od-gain { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 1px 9px; border-radius: 999px; background: var(--ax-ink-2); color: var(--ax-yellow);
   font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; }
@@ -465,7 +474,9 @@
 .cm-journey__offer-art { grid-area: art; display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--ax-ink); border-radius: 12px; background: var(--ax-paper-2) var(--ax-dots, none); overflow: hidden; }
 .cm-journey__offer-art > img { width: 48px; height: 48px; object-fit: contain; image-rendering: auto; }
 .cm-journey__offer-name { grid-area: name; min-width: 0; font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; overflow-wrap: anywhere; }
-.cm-journey__offer-left { grid-area: left; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+.cm-journey__offer-left { grid-area: left; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+/* ALLOY_WORKSHOP_20261213: what the offer does, beside its weekly count (under it where the card is narrow). */
+.cm-journey__offer-note { padding: 0 5px; border: 2px solid var(--ax-ink); border-radius: 6px; background: var(--ax-yellow, #ffd84a); color: var(--ax-ink); font-weight: 900; white-space: nowrap; }
 .cm-journey__offer-buy.cm-arcade-key { grid-area: buy; min-width: 44px; min-height: 44px; padding: 4px 12px; font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; font-variant-numeric: tabular-nums;
   --key-face: var(--ax-yellow); --key-shade: var(--ax-yellow-sh, var(--ax-orange)); --key-ink: var(--ax-ink); }
 .cm-journey__offer-choices { grid-area: pick; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
@@ -511,5 +522,5 @@
   .cm-journey__sheet .cm-talents > .cm-talents__board { grid-column: 2; grid-row: 1 / -1; height: auto; min-height: 200px; }
   .cm-journey__sheet .cm-talents__tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-:root[data-motion="reduced"] :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__od-medal, .cm-journey__sheet) { animation: none; }
-@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__od-medal, .cm-journey__sheet) { animation: none; } }
+:root[data-motion="reduced"] :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__sheet) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.cm-journey__chapter, .cm-journey__pin, .cm-journey__od-plus, .cm-journey__sheet) { animation: none; } }

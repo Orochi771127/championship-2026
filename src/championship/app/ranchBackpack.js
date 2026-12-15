@@ -15,7 +15,7 @@ import { uiText } from '../text/uiText.js';
 import { arenaText } from '../text/dataArenaText.js';
 import { formatNumber } from '../text/locale.js';
 import { shopItemName, cageName, personalityName } from '../text/zhHant.js';
-import { shopGoodsPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopItemIcon } from '../presentation/shopGoodsUiArt.js';
 import { GACHA_PERSONALITY_CHOICES, gachaChipEffectLines } from '../gacha/cyberGacha.js';
 import { automationEffectLines, coreRunSeconds, formatRunClock } from '../gacha/ranchAutomation.js';
 import { gachaIcon } from './cyberGachaIcons.js';
@@ -102,9 +102,7 @@ function key(doc, className, label, { primary = false, icon = null } = {}) {
 function itemArt(doc, item) {
   let src = null;
   try {
-    if (item.kind === 'SUPPLY' && item.shopRecordIndex >= 53 && item.shopRecordIndex <= 82) {
-      src = `assets/production/items/hunt-cartridges-r1/cartridge-${item.shopRecordIndex}.png`;
-    } else src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopGoodsPresentation(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
+    src = item.kind==='STAR_ALLOY' ? 'assets/production/items/star-alloy/supernova-alloy.png' : item.kind==='TONIC'?supplementArt(item.id):item.kind === 'SUPPLY' ? shopItemIcon(item.shopRecordIndex)?.src ?? null : gachaItemArt(item)?.src ?? null;
   } catch { src = null; }
   const frame = el(doc, 'span', 'cm-backpack__art');
   if (item.rarity) frame.dataset.rarity = item.rarity;
@@ -267,8 +265,6 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
       line.dataset.supply = item.id;
       // `value` is the supplement's own number with the talent 藥膳 in it, so the line says what it really gives.
       const name = el(doc, 'span', 'cm-backpack__name', uiText(item.id));
-      // Batch B: a 高級 kind (the crystal workshop's, or three basic ones traded with 行商) wears its badge.
-      if (item.premium) name.prepend(el(doc, 'span', 'cm-backpack__rarity', uiText('SUPPLY_PREMIUM')));
       line.append(name,
         el(doc, 'span', 'cm-backpack__effect', uiText(`${item.id}:effect`, { value: formatNumber(item.value ?? 0) })),
         el(doc, 'span', 'cm-backpack__count', `×${formatNumber(item.owned)}`));
@@ -288,15 +284,6 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         state.tonic = state.tonic === item.id ? null : item.id; state.receipt = null; paint();
       });
       line.append(use);
-      // 行商 (the trader keystone): three of a basic kind become its 高級 kind.
-      if (item.peddle) {
-        const cost = supplies?.peddleCost ?? 3;
-        const trade = el(doc, 'button', 'cm-backpack__use', uiText('SUPPLY_PEDDLE', { n: formatNumber(cost) }));
-        trade.type = 'button'; trade.dataset.peddleSupply = item.id;
-        trade.disabled = item.owned < cost;
-        trade.addEventListener('click', () => say(intents.peddleSupply?.(item.id), `${uiText(item.peddle)} +1`));
-        line.append(trade);
-      }
       // A pre-battle supplement says who carries it, with a key to take it back.
       // 長效: one that lasts more than a battle says how many are left; once it has been through one it stays on.
       for (const { instanceId, battlesLeft = 1, whole = true } of item.carried ?? (item.carriedBy ?? []).map((id) => ({ instanceId: id }))) {
@@ -488,7 +475,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         : intents.useItem?.(item.id, state.partner, { mode })));
       actions.append(button);
     };
-    if (item.kind === 'METAL') { go('ENHANCE', '強化銘刻', true, 'spark'); go('CATALYST', '催化進化', false, 'evolve'); }
+    if (item.kind === 'METAL') { go('ENHANCE', '進化銘刻', true, 'spark'); go('CATALYST', '催化進化', false, 'evolve'); }
     else go('USE', '使用晶片', true, 'spark');
     panel.append(actions);
     return panel;

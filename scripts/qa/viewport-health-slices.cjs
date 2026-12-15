@@ -605,7 +605,7 @@ async function slice3(run, { repo }) {
     });
   };
   await fromDetail('dex-element-chart', '.cm-element-chart-button', 'dialog.cm-element-chart[open]', '.cm-element-chart__close', '屬性相剋表', { coversStatus: true });
-  await fromDetail('dex-special', '.cm-showcase-cta--special', '.cm-showcase:not([hidden]) .cm-showcase__frame', '.cm-showcase:not([hidden]) .cm-showcase__close', '必殺技模擬展演', { cutIn: 'dex-cutin' });
+  // DEX_NO_MOVE_PREVIEW_20261210: the Dex has no move preview button any more.
   await fromDetail('dex-evolution', '.cm-showcase-cta--evolution', '.cm-showcase:not([hidden]) .cm-showcase__frame', '.cm-showcase:not([hidden]) .cm-showcase__close', '進化模擬展演');
   await run.step('dex-conditions', async () => {
     if (!(await reveal(run, '.cm-dex-conditions__toggle'))) return;

@@ -48,12 +48,15 @@
   scroll-snap-type: none;
 }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__row {
-  display: grid;
-  /* One column no wider than the card: a long unbroken word (the series pill in Vietnamese) widened
-     the implicit auto column past the card on a 375 px phone (ui audit, 2026-11-15). */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: start;
+  /* A column of picture, name and keys. It was a one-column grid, and WebKit sized the picture's
+     row from the picture's height at an earlier width: after a phone was turned sideways and back,
+     every card kept a tall empty gap under its picture (Owner iPhone screenshot, 2026-12-12).
+     Flex children are stretched to the card's width, so a long unbroken word (the series pill in
+     Vietnamese) still cannot widen the card past its column (ui audit, 2026-11-15). */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: 8px;
   width: auto;
   height: auto;
@@ -63,6 +66,7 @@
   text-align: left;
   scroll-snap-align: none;
 }
+:root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__row > * { flex-shrink: 0; min-width: 0; }
 :root body .cm-vs2-root[data-screen][data-shop-layout="ARCADE_GRID_R1"] .cm-vs2-shop__card-art:where(:not([hidden])) {
   display: grid;
   place-items: center;
@@ -1631,6 +1635,9 @@
   overflow: visible;
 }
 :root body .cm-vs2-root[data-screen][data-gate-layout="HOLO_NAV_R1"][data-gate-presentation$="FALLBACK"] .cm-vs2-gate3d[hidden] + .cm-vs2-gate-fallback { grid-row: 1 / -1; }
+/* The card grids give the visor a row of its own, so with the globe gone the cards start under it, not behind it
+   (the guided hunt's one gate card had its picture covered on a phone). */
+:root body .cm-vs2-root[data-screen][data-gate-layout="HOLO_NAV_R1"]:is([data-gate-presentation="ACCESSIBILITY_FALLBACK"], [data-gate-presentation="LOW_CAPABILITY_FALLBACK"]) .cm-vs2-gate3d[hidden] + .cm-vs2-gate-fallback { grid-row: 3 / -1; }
 
 /* Short landscape phones: globe left with its visor, cartridges on the right. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -3178,6 +3185,11 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools .cm-vs2-action[data-tool="ROPE"]:not([data-overheat="0"]):not([data-overheat=""]) { filter: saturate(0.4) sepia(0.6) hue-rotate(-30deg); }
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice="PERFECT_COMBO"], .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice="GOOD_COMBO"] { color: #ffd23f; font-weight: 900; }
 .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint:is([data-notice="ROPE_TOO_HEAVY"], [data-notice="ROPE_OVERHEATED"], [data-notice="RAGE_GUARD"], [data-notice="ROPE_FRAGILE"]) { color: #ff8a5c; font-weight: 800; }
+/* HUNT_ROPE_FEEDBACK_20261211: a refused loop says why and nudges the hint once (the next press clears it). */
+.cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { font-weight: 900; animation: cm-hunt-rope-miss 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
+@keyframes cm-hunt-rope-miss { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+:root[data-motion="reduced"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-vs2-field__hint[data-notice^="ROPE_STROKE_"] { animation: none; } }
 
 /* ======================================================================== *
  * Hunt tactical dock (Owner 2026-10-28, huntTacticalDock.js): a floating
@@ -3387,6 +3399,8 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   box-shadow: 0 0 0 1.5px rgba(20, 20, 31, 0.6), 0 0 16px rgba(255, 168, 48, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(176, 82, 8, 0.35);
 }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"] .cm-hunt-tools__icon { width: 30px; height: 30px; }
+/* ITEM_ICON_STYLE_20261214: a redrawn tool icon fills its square, so in the lit slot it keeps the row's 26px and stays clear of the count tag; the hand keeps 30px. */
+:root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"]:not([data-tool="HAND"]) .cm-hunt-tools__icon { width: 26px; height: 26px; }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"] .cm-hunt-dock__tag { display: none; }
 :root[data-theme="arcade"] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-tools[data-dock="tactical"] > .cm-vs2-action[data-slot="primary"][aria-pressed="true"] {
   transform: translateY(-2px);
@@ -4172,6 +4186,29 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-partner-root .cm-partner-stat[data-group="growth"],
 :root[data-theme="arcade"] body .cm-partner-root .cm-partner-stat[data-row="arena-move"] { grid-column: 1 / -1; }
 .cm-partner-root .cm-partner-stat[data-group="growth"] { order: 2; }
+
+/* PARTNER_SHEET_RESTRAINT_20261213: the memory-card weight, the record, an empty skill slot and the resistance bar
+   sit at the end of the roster sheet behind one key (foldPartnerDetail). Closed, they are not drawn. */
+:root body .cm-partner-root .cm-partner-detail:not([data-more="open"]) > [data-fold="more"] { display: none; }
+:root[data-theme] body .cm-partner-root .cm-partner-detail[data-more] > [data-fold="more"] { order: 7; }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-detail[data-more] > .cm-partner-stat:is([data-row="HP"], [data-row="TP"]) { grid-column: span 6; }
+.cm-partner-root .cm-partner-more {
+  grid-column: 1 / -1; order: 6; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 6px 14px; border: 1px solid var(--c-line-2); border-radius: var(--r-control);
+  background: var(--c-surface-2); color: var(--c-text-1); font: inherit; font-size: var(--fs-label); font-weight: 800; cursor: pointer;
+}
+.cm-partner-root .cm-partner-more::after {
+  content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  transform: rotate(45deg); transition: transform 160ms var(--ease-out, ease-out);
+}
+.cm-partner-root .cm-partner-more[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-more {
+  border: 2px solid var(--ax-ink); border-radius: 12px; background: #fff; color: var(--ax-ink);
+  font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; box-shadow: 0 3px 0 var(--ax-ink);
+}
+:root[data-theme="arcade"] body .cm-partner-root .cm-partner-more:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ax-ink); }
+:root[data-motion="reduced"] .cm-partner-root .cm-partner-more::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-partner-root .cm-partner-more::after { transition: none; } }
 .cm-partner-root .cm-partner-stat--raise .cm-raise { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr); gap: 12px; }
 .cm-raise__overview, .cm-raise__overview .cm-raise__read { display: grid; justify-items: center; align-content: center; gap: 4px; }
 .cm-raise__overview .cm-raise__hex { width: min(100%, 112px); height: auto; }
@@ -4184,6 +4221,10 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-growth-stat[data-axis="HP"], .cm-growth-stat[data-axis="SPD"] { --bar: #31836a; }
 .cm-growth-stat[data-axis="ATK"] { --bar: #bc5b31; }
 .cm-growth-stat[data-axis="WIS"] { --bar: #8658a0; }
+/* TRAINING_BATTLE_STEP_20261213: the four battle stats show the line their step starts at; past it the stat reads
+   its battle step in place of the percentage. */
+.cm-growth-stat[data-step-at] .cm-growth-stat__meter { background: linear-gradient(to right,transparent calc(var(--step-at) - 1px),#2a2536 calc(var(--step-at) - 1px),#2a2536 calc(var(--step-at) + 1px),transparent calc(var(--step-at) + 1px)), linear-gradient(to right,var(--bar,#3468a0) var(--progress),#e2e6eb var(--progress)); }
+.cm-growth-stat[data-battle-step="1"] small { font-size: .62em; padding: 1px 4px; border-radius: 3px; color: #fff; background: var(--bar,#3468a0); font-weight: 800; white-space: nowrap; }
 .cm-species-moves { display: grid; gap: 4px; }
 .cm-species-move { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .cm-species-move small { margin-inline-start: auto; font-variant-numeric: tabular-nums; }

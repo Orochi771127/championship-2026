@@ -17,6 +17,7 @@ import { buildEvolve } from '../presentation/ceremony/ceremonyScenes.js';
 import { taxonomyGlyph, TAXONOMY_COLORS } from '../presentation/taxonomyBadgeArt.js';
 import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 import { partnerCardIcon } from './ui/partnerCardIcon.js';
+import { createFirstStepsLine } from './ui/firstStepsLine.js';
 import { starEmblem, starLevelGauge } from '../presentation/starEmblemArt.js';
 import { tamerEmblem } from '../presentation/tamerEmblemArt.js';
 import { taxonomyText } from '../text/taxonomyText.js';
@@ -103,8 +104,8 @@ function cageName(frame, cageId) {
  * @param {() => void} [options.openRoster] opens the Digimon roster
  */
 export async function createRaisingHomeP1RView({ root, source, mountField, hudArt=null, getRosterEntry=null,
-  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, openPatrol=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
-  evolutionCinematic=null, actionPortraits=null } = {}) {
+  renderCreatureDetail=null, openRoster=null, getGlanceAction=null, markGlanceFirst=null, openPatrol=null, getFirstStep=null, openFirstStep=null, claimFirstStep=null, takeGoalWelcome=null, firstRunHint=false, nextHintDuration=consumeRaisingHintDuration, storySeen=null,
+  evolutionCinematic=null, actionPortraits=null, mountPartnerPointer=null } = {}) {
   if (!root) throw new TypeError("INT-RH2 P1R view requires a root element");
   const presentation = assertPresentationSource(source);
   if (typeof mountField !== "function") {
@@ -346,6 +347,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const glanceActionKey = (action) => action ? `${action.kind}:${action.partnerId ?? ""}:${action.amount ?? action.count ?? action.need ?? ""}` : null;
   glanceGo.addEventListener("click", () => {
     if (!activeGlance) return;
+    glance.dataset.first = "false";
     if (activeGlance.kind === "PATROL_READY") openPatrol?.();
     else openRoster?.(activeGlance.partnerId ?? null);
   });
@@ -354,7 +356,22 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     writeHidden(glance, true);
   });
 
+  // FIRST_STEPS_20261211: the new player's goal line, under the status bar (ui/firstStepsLine.js).
+  const goalLine = typeof getFirstStep === "function"
+    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal),
+        onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
+  // RANCH_PARTNER_POINTER_20261212: while no partner is in view, a key on the edge it walked past brings it back.
+  // (`mountPartnerPointer` is ui/ranchPartnerPointer.js, handed in by the page like the goal line's ports.)
+  const partnerPointer = typeof mountPartnerPointer !== "function" ? null : mountPartnerPointer({ doc: root.ownerDocument ?? document, portraits: actionPortraits,
+    onGo: (creatureId) => { field.focusResident?.(creatureId, { reducedMotion: reducedMotion(), center: true }); } });
+  if (partnerPointer) fieldFrame.append(partnerPointer.element);
+  // The band of the field that is under neither the status bar nor the tool dock.
+  const POINTER_TOP = 60, POINTER_DOCK = 90;
+  const pointerView = () => ({ width: fieldHost.clientWidth, height: fieldHost.clientHeight, top: POINTER_TOP,
+    bottom: fieldHost.clientHeight - POINTER_DOCK, offsetX: fieldHost.offsetLeft, offsetY: fieldHost.offsetTop });
+  const pointerRect = (creatureId) => field.actorScreenRect?.(creatureId) ?? null;
   shell.append(fieldFrame, hint, glance, companion, notice);
+  if (goalLine) shell.append(goalLine.element);
   root.append(shell, detail);
   const discoveryJournal=mountRanchDiscoveryJournal(root,presentation);
   // Story theater entry (Owner 2026-10-28): the rift-watch badge under the journal.
@@ -751,11 +768,11 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     run.dispose();
     presentation.intents.setEvolutionPlayback?.(1);
   }
-  function paintGlance(frame) {
-    if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
-    const lifecycle = frame.lifecycle;
-    const blocked = Boolean(
-      selectedResident(frame) || !hint.hidden
+  // The ranch is showing something that owns the player's eye: neither the glance pill nor the goal line talks over it.
+  const ranchBusy = (frame) => {
+    const lifecycle = frame?.lifecycle;
+    return disposed || !frame || Boolean(
+      selectedResident(frame)
       || fieldHost.getAttribute("aria-busy") === "true"
       || field.isPlayable === false
       || (frame.tutorial && !frame.tutorial.finished)
@@ -763,6 +780,25 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       || lifecycle?.day || lifecycle?.evolution || lifecycle?.confirmation
       || lifecycle?.mailbox?.activeId
     );
+  };
+  const paintPointer = (frame, busy = ranchBusy(frame)) => {
+    // A chapter playing on the ranch owns it too (storyTheater.css clears the rest of the HUD by itself).
+    const chapter = Boolean(root.ownerDocument?.body?.hasAttribute?.("data-story-stage"));
+    partnerPointer?.paint({ blocked: busy || chapter, residents: frame?.residents ?? [], rectOf: pointerRect, view: pointerView,
+      now: root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now() });
+  };
+  // The ranch publishes a frame when its state changes (about once a second at rest), but the player's own swipe
+  // moves the view between frames. The key keeps a slow beat of its own, so it leaves as soon as a partner is seen.
+  const pointerWindow = partnerPointer ? root.ownerDocument?.defaultView ?? null : null;
+  const pointerBeat = typeof pointerWindow?.setInterval === "function" ? pointerWindow.setInterval(() => {
+    if (!disposed && !root.ownerDocument.hidden) paintPointer(presentation.getFrame());
+  }, 250) : null;
+  function paintGlance(frame) {
+    const busy = ranchBusy(frame);
+    goalLine?.paint(busy);
+    paintPointer(frame, busy);
+    if (disposed || !frame || typeof getGlanceAction !== "function") { writeHidden(glance, true); return; }
+    const blocked = busy || !hint.hidden;
     if (blocked) { writeHidden(glance, true); return; }
     // RANCH_CROWD_20261206: the hint reads every partner (fusion fodder, levels); twice a second is enough for a
     // hint, and the ranch publishes every frame.
@@ -779,6 +815,9 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     if (key !== lastGlanceKey) {
       lastGlanceKey = key;
       writeData(glance, "kind", action.kind);
+      // FIRST_HINTS_20261212 GROWTH (「沿用現有提示列」): the first time a partner can grow (an evolution waiting on
+      // its level, a fusion), this row is the hint. It wears the yellow frame until it is pressed or put away.
+      writeData(glance, "first", action.kind !== "PATROL_READY" && markGlanceFirst?.(action.kind) === true ? "true" : "false");
       const copy = action.kind === "EVOLVE_LEVEL"
         ? uiText("RANCH_GLANCE_EVOLVE_LEVEL", { name: action.name, need: action.need })
         : action.kind === "STAR_FUSION"
@@ -1051,6 +1090,9 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       actionPortraits?.clear?.(portraitSlot);
       discoveryJournal.dispose();
       storyBadge.dispose();
+      goalLine?.dispose();
+      if (pointerBeat !== null) pointerWindow.clearInterval(pointerBeat);
+      partnerPointer?.dispose();
       hintTimer.dispose();
       fieldHost.removeEventListener?.('pointerdown', dismissHintOnTouch);
       hintSizeObserver?.disconnect();

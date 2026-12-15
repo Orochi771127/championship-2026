@@ -5,6 +5,7 @@ import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativ
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {nativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 import {selectNativeHatchSpecies} from '../src/championship/raising/nativeIndividualEvolution.js';
+import {PRODUCT_HATCH_POOL} from '../src/championship/contracts/productGrowthRules.js';
 import {OPENING_EGG_CHOICES,openingEggChoices} from '../src/championship/app/openingEggChoices.js';
 import {COMPLETED_ORIGINAL_CHARACTERS} from '../src/championship/presentation/completedOriginalCharacterCatalog.js';
 import {openingEggText} from '../src/championship/text/openingEggText.js';import {LOCALES,setLocale} from '../src/championship/text/locale.js';
@@ -25,12 +26,19 @@ test('selected eggs retain native construction and hatch rule; only original egg
  for(let i=0;i<8;i++){const rng={next:()=>11},actual=createNativeRaisingStarter(rng,i),base=nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(i),rng}));const expected=structuredClone(base);expected.fields['1c0']=128;expected.fields['1c4']=120;if(i===0)expected.fields['140']=14;assert.deepEqual(actual,expected);assert.equal(selectNativeHatchSpecies(actual,rng,0),selectNativeHatchSpecies(expected,rng,0));}
 });
 test('invalid selected egg is rejected before clearing an existing save',async t=>{const {app,storage}=fixture(t);await app.newGame();app.save();const old=storage.getItem(KEY);for(const eggSpeciesIndex of [-1,8,1.5,'1',null]){await assert.rejects(app.newGame({eggSpeciesIndex}));assert.equal(storage.getItem(KEY),old);}});
-for(let egg=0;egg<8;egg++)test(`egg${egg}: invitation before hatch; decline, demo resume and controlled completed cleanup preserve selected egg`,async t=>{
+// TUTORIAL_OWN_EGG_20261211 (Owner 12-11): the guided ranch shows the chosen egg and hatches the partner the player keeps.
+// A refusal still leaves the new game untouched, and the save stays the new game until the session ends.
+for(let egg=0;egg<8;egg++)test(`egg${egg}: invitation before hatch; a refusal keeps the new game, the guided ranch hatches the chosen egg, and a finished session keeps that partner`,async t=>{
  let {app,storage}=fixture(t);await app.newGame({trainerName:'Test',eggName:'Egg',eggSpeciesIndex:egg});app.save();assert.equal(app.getCreature().nativeProfile.fields['000'],egg);assert.equal(app.offerInteractiveTutorial().ok,true);
  const invitation=saved(storage),baseline=progress(invitation);assert.equal(app.getCreature().creatureId,'resident:species-000');assert.ok(invitation.raising.assignments[app.getCreature().creatureId]);assert.equal(app.getRaisingInstances().length,1);assert.equal((await app.chooseInteractiveTutorial(false)).ok,true);assert.deepEqual(progress(saved(storage)),baseline);await app.dispose();
  app=fixture(t,storage).app;await app.continueGame();assert.equal(app.getCreature().nativeProfile.fields['000'],egg);assert.equal(app.offerInteractiveTutorial().ok,false);await app.dispose();
- storage.setItem(KEY,JSON.stringify(invitation));app=fixture(t,storage).app;await app.continueGame();await app.chooseInteractiveTutorial(true);assert.equal(app.getCreature().nativeProfile.fields['000'],0);assert.deepEqual(progress(saved(storage)),baseline);await app.dispose();
- app=fixture(t,storage).app;await app.continueGame();assert.equal(cp(app).stage,'raising-intro');assert.equal(app.getCreature().nativeProfile.fields['000'],0);
- for(let i=0;i<3;i++)await app.acknowledgeInteractiveTutorial(cp(app));for(let i=0;i<10&&cp(app).stage==='raising-hatch';i++)app.advanceRaisingPresentation({frames:60});assert.equal(app.getCreature().nativeProfile.fields['000'],17);assert.deepEqual(progress(saved(storage)),baseline);
- await app.dispose();const final=saved(storage);final.progression.nativeOpening.checkpoint={version:1,stage:'raising-after-battle',message:0};storage.setItem(KEY,JSON.stringify(final));app=fixture(t,storage).app;await app.continueGame();await app.acknowledgeInteractiveTutorial(cp(app));await app.acknowledgeInteractiveTutorial(cp(app));assert.equal(cp(app).stage,'completed');assert.equal(app.getCreature().nativeProfile.fields['000'],egg);assert.equal(app.getCreature().nativeProfile.name,'Egg');assert.deepEqual(progress(saved(storage)),baseline);
+ storage.setItem(KEY,JSON.stringify(invitation));app=fixture(t,storage).app;await app.continueGame();await app.chooseInteractiveTutorial(true);assert.equal(app.getCreature().nativeProfile.fields['000'],egg);assert.deepEqual(progress(saved(storage)),baseline);await app.dispose();
+ app=fixture(t,storage).app;await app.continueGame();assert.equal(cp(app).stage,'raising-intro');assert.equal(app.getCreature().nativeProfile.fields['000'],egg);
+ for(let i=0;i<3;i++)await app.acknowledgeInteractiveTutorial(cp(app));for(let i=0;i<10&&cp(app).stage==='raising-hatch';i++)app.advanceRaisingPresentation({frames:60});
+ const hatched=app.getCreature().nativeProfile.fields['000'];assert.ok(hatched>=PRODUCT_HATCH_POOL.first&&hatched<PRODUCT_HATCH_POOL.first+PRODUCT_HATCH_POOL.count,`hatched ${hatched}`);assert.equal(app.getCreature().nativeProfile.name,'Egg');assert.deepEqual(progress(saved(storage)),baseline);
+ await app.dispose();const final=saved(storage);final.progression.nativeOpening.checkpoint={version:1,stage:'raising-after-battle',message:0};storage.setItem(KEY,JSON.stringify(final));app=fixture(t,storage).app;await app.continueGame();await app.acknowledgeInteractiveTutorial(cp(app));await app.acknowledgeInteractiveTutorial(cp(app));assert.equal(cp(app).stage,'completed');
+ // Finished: the partner shown on the guided ranch is the one in the save, under the egg's name, with the guided hunt's catch beside it.
+ assert.equal(app.getCreature().nativeProfile.fields['000'],hatched);assert.equal(app.getCreature().nativeProfile.name,'Egg');
+ assert.deepEqual(app.getRaisingInstances().map(i=>i.speciesId).sort(),[`species-${String(hatched).padStart(3,'0')}`,'species-044'].sort());
+ await app.dispose();app=fixture(t,storage).app;await app.continueGame();assert.equal(app.getCreature().nativeProfile.fields['000'],hatched);assert.equal(app.getRaisingInstances().length,2);assert.equal(app.offerInteractiveTutorial().ok,false);
 });

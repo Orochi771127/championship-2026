@@ -62,9 +62,9 @@
     <!-- 2026-09-29 redesign: design tokens first, then one sheet per game area.
          The earlier reskin layers were folded into these and removed. -->
     <link rel="stylesheet" href="./src/championship/app/ui/tokens.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/styles.css?v=prelaunch-b2-20261208">
+    <link rel="stylesheet" href="./src/championship/app/styles.css?v=numbers-restraint-20261213">
     <link rel="stylesheet" href="./src/championship/app/interactiveTutorial.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/intRh2Styles.css?v=prelaunch-b2-20261208">
+    <link rel="stylesheet" href="./src/championship/app/intRh2Styles.css?v=onboarding-b1-20261211">
     <link rel="stylesheet" href="./src/championship/app/vs2Styles.css?v=prelaunch-b2-20261208">
     <link rel="stylesheet" href="./src/championship/app/medalCollection.css?v=prelaunch-b2-20261208">
     <link rel="stylesheet" href="./src/championship/app/vs5Styles.css?v=prelaunch-b2-20261208">
@@ -78,7 +78,7 @@
     <link rel="stylesheet" href="./src/championship/app/mobileTouch.css?v=touch-20261011-r2">
     <!-- Arcade theme (2026-10-26, default): the arcade rebuild's UI on this game. Scoped to
          :root[data-theme="arcade"]; loads last so it wins over the base sheets. -->
-    <link rel="stylesheet" href="./src/championship/app/ui/screenLayout.css?v=ux-polish-20261208">
+    <link rel="stylesheet" href="./src/championship/app/ui/screenLayout.css?v=icon-style-20261214">
     <link rel="stylesheet" href="./src/championship/app/ui/arcadeMotion.css?v=prelaunch-b2-20261208">
     <!-- Story theater (2026-10-28): rift chapters over the ranch, portrait dialogue box. -->
     <link rel="stylesheet" href="./src/championship/app/ui/storyTheater.css?v=prelaunch-b2-20261208">
@@ -87,7 +87,7 @@
     <link rel="stylesheet" href="./src/championship/app/ui/online.css?v=ux-polish-20261208">
     <!-- Social (2026-10-29): community dock, passport keys, first-bind gift, save chooser, brag card. -->
     <link rel="stylesheet" href="./src/championship/app/ui/social.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/cyberGacha.css?v=ux-polish-20261208">
+    <link rel="stylesheet" href="./src/championship/app/cyberGacha.css?v=icon-style-20261214">
     <link rel="stylesheet" href="./src/championship/app/ui/taxonomy.css?v=prelaunch-b2-20261208">
     <link rel="stylesheet" href="./src/championship/app/ui/arcade.css?v=prelaunch-b1-20261208">
     <link rel="stylesheet" href="./src/championship/app/ui/layoutSets.css?v=prelaunch-b2-20261208">
@@ -192,6 +192,12 @@
     <link rel="modulepreload" href="./src/championship/presentation/juicy/juicyArt.js">
     <link rel="modulepreload" href="./src/championship/presentation/juicy/actionPortrait.js">
     <link rel="modulepreload" href="./src/championship/app/ui/arcadeFx.js">
+    <link rel="modulepreload" href="./src/championship/app/ui/firstStepLocks.js">
+    <link rel="modulepreload" href="./src/championship/app/ui/firstStepUnlock.js">
+    <link rel="modulepreload" href="./src/championship/app/ui/modeCards.js">
+    <link rel="modulepreload" href="./src/championship/app/ui/firstHint.js">
+    <link rel="modulepreload" href="./src/championship/app/ui/ranchPartnerPointer.js">
+    <link rel="modulepreload" href="./src/championship/contracts/productFirstSteps.js">
     <link rel="modulepreload" href="./src/championship/app/ui/huntGateCurtain.js">
     <link rel="modulepreload" href="./src/championship/app/titleParade.js">
     <link rel="modulepreload" href="./src/championship/presentation/ceremony/ceremonyScenes.js">
@@ -284,6 +290,7 @@
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingMovement.js">
     <link rel="modulepreload" href="./src/championship/hunt/huntPresentationBinding.js">
     <link rel="modulepreload" href="./src/championship/app/interactiveTutorialHuntSteps.js">
+    <link rel="modulepreload" href="./src/championship/app/tutorialGraduation.js">
     <link rel="modulepreload" href="./src/championship/app/interactiveTutorialBattleSteps.js">
     <link rel="modulepreload" href="./src/championship/r2/createChampionshipR2Session.js">
     <link rel="modulepreload" href="./src/championship/kernel/ChampionshipSavePortR2.js">
@@ -393,6 +400,7 @@
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-title-events.r1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-opponent-teams.r1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-presets.r1.json" as="json">
+    <link rel="modulepreload" href="./src/championship/app/ui/modeCardSets.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/help-text.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/app/medalCollection.js">
     <link rel="modulepreload" href="./src/championship/presentation/medals/selectedMedalPresentation.js">
@@ -432,9 +440,7 @@
     <link rel="modulepreload" href="./src/championship/data/monsterVisualAnchors218.js">
     <link rel="modulepreload" href="./src/championship/presentation/juicy/spriteMotionPlayer.js">
     <link rel="modulepreload" href="./src/championship/presentation/gameSfxSampleBank.js">
-    <link rel="modulepreload" href="./src/championship/presentation/publicCharacterRoster.js">
     <link rel="modulepreload" href="./src/championship/presentation/reviewedSelection.js">
-    <link rel="modulepreload" href="./src/championship/presentation/stageBodySize.js">
     <link rel="modulepreload" href="./src/championship/app/championshipStorageGuard.js">
     <link rel="modulepreload" href="./src/championship/online/localSimulationMode.js">
     <link rel="modulepreload" href="./src/championship/online/supabaseLoader.js">
@@ -505,6 +511,7 @@
     <link rel="modulepreload" href="./src/data/championship/catalogs/ranch-three-ground.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/cage/ranchConnections.js">
     <link rel="modulepreload" href="./src/championship/field/groundFootpointSeparation.js">
+    <link rel="modulepreload" href="./src/championship/presentation/stageBodySize.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/ranch-conveyor.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/hunt/loadout/huntLoadoutContract.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/hunt-tools.r1.json" as="json">
@@ -531,6 +538,7 @@
     <link rel="modulepreload" href="./src/championship/modes/dataArena/dataArenaPb324Catalog.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-arenas.r1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-eligibility.r1.json" as="json">
+    <link rel="modulepreload" href="./src/championship/app/ui/modeCardMarks.js">
     <link rel="modulepreload" href="./src/championship/battle/battleParty.js">
     <link rel="modulepreload" href="./src/data/championship/battlePartyConditions.json" as="json">
     <link rel="modulepreload" href="./src/championship/text/medalDetailText.js">
@@ -541,14 +549,9 @@
     <link rel="modulepreload" href="./src/data/championship/database-hero-portraits.public.v1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/database-hero-silhouettes.v1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/database-hero-faces.v1.json" as="json">
-    <link rel="modulepreload" href="./src/championship/presentation/vs2/huntContactShadow.js">
-    <link rel="modulepreload" href="./src/championship/presentation/characterRosterCore.js">
-    <link rel="modulepreload" href="./src/championship/presentation/publicCharacterRenderContract.js">
-    <link rel="modulepreload" href="./src/championship/presentation/reviewedCharacterLoader.js">
     <link rel="modulepreload" href="./src/data/championship/reviewed-animation-selection.v1.json" as="json">
     <link rel="modulepreload" href="./src/championship/presentation/reviewedCharacterAnimation.js">
     <link rel="modulepreload" href="./src/championship/presentation/animationHandoff.js">
-    <link rel="modulepreload" href="./src/data/championship/stage-body-size.v1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/product-species-originals.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/presentation/publicAlternateFormBindings.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/raising-feedback.r1.json" as="json">
@@ -561,6 +564,7 @@
     <link rel="modulepreload" href="./src/championship/contracts/evidenceIngest.js">
     <link rel="modulepreload" href="./src/championship/contracts/evidenceTaxonomy.js">
     <link rel="modulepreload" href="./src/championship/hunt/capture/nativeWildSpatial.js">
+    <link rel="modulepreload" href="./src/data/championship/stage-body-size.v1.json" as="json">
     <link rel="modulepreload" href="./assets/production/public-runtime/cage-ui.map.v1.json" as="json">
     <link rel="modulepreload" href="./assets/production/public-runtime/cage-ui-three.v1.json" as="json">
     <link rel="modulepreload" href="./src/championship/text/moveNameElements.js">

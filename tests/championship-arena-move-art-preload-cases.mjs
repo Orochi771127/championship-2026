@@ -1,0 +1,97 @@
+// Owner 2026-12-14 「征途的主線，招式動畫有時候都不顯示」: a move's art pack used to start downloading when its fighter first
+// cast (or when a bench partner came in), so on a phone connection the first casts drew only the small procedural
+// flash. The match now names every move it can cast, the screen loads those packs with the field, and the scene's
+// library has them on its first frame.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
+import { relayKit, relayTeamIds, RELAY_TRIAL_KIT_SIZE } from "../src/championship/modes/dataArena/dataArenaRelay.js";
+import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
+import { burstFormsFor } from "../src/championship/contracts/productBurstEvolution.js";
+
+const TEAM = { partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard" };
+const kitIds = (kit) => [...kit.moves, kit.ultimate].filter(Boolean);
+
+test("a relay match names every move it can cast: the bench, the burst forms and the rivals too", () => {
+  const speciesIndex = (entry) => Number(String(entry.speciesId).split("-").at(-1));
+  // A bench partner that learned a burst form brings that form's kit mid-match.
+  const formOf = (entry) => burstFormsFor(speciesIndex(entry)).find((f) => f.tier === 1 && relayPartner(`relay-species-${String(f.form).padStart(3, "0")}`));
+  const bench = RELAY_ROSTER.find((entry) => formOf(entry) && !Object.values(TEAM).includes(entry.id));
+  assert.ok(bench, "the roster has a partner with a playable burst form");
+  const team = { ...TEAM, relayReserveId: bench.id };
+  const plan = { form: formOf(bench).form, tier: 1 };
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", ...team, seed: 5, relayRules: "pb", relayRivalDraft: false, relayBurstPlans: { [bench.id]: plan } });
+  const ids = new Set(sim.relayMoveIds());
+  for (const id of relayTeamIds(team.partnerId, team.relayReserveId, team.relayThirdId)) {
+    for (const move of kitIds(relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE))) assert.ok(ids.has(move), `${id} can cast ${move}`);
+  }
+  for (const rival of sim.getState().relay.rivals) for (const move of kitIds(rival.kit)) assert.ok(ids.has(move), `rival move ${move}`);
+  const formKit = kitIds(relayKit(`relay-species-${String(plan.form).padStart(3, "0")}`, undefined, RELAY_TRIAL_KIT_SIZE));
+  for (const move of formKit) assert.ok(ids.has(move), `the burst form of ${bench.id} can cast ${move}`);
+  // Reading the list does not move the match.
+  const before = JSON.stringify(sim.getSnapshot());
+  sim.relayMoveIds();
+  assert.equal(JSON.stringify(sim.getSnapshot()), before);
+  assert.deepEqual(createDataArenaSimulation({ mode: "HARBOR", partnerId: "corona-cub", seed: 5 }).relayMoveIds(), [], "only a relay match has one");
+});
+
+test("packs loaded ahead of the match are ready in the scene's library on the same frame", async () => {
+  const saved = { Image: globalThis.Image, document: globalThis.document, fetch: globalThis.fetch };
+  const requests = [];
+  let failNext = 0;
+  globalThis.document = { baseURI: "http://arena.test/" };
+  globalThis.Image = class { decode() { requests.push(this.src); return Promise.resolve(); } };
+  globalThis.fetch = async (url) => {
+    requests.push(String(url));
+    if (failNext > 0) { failNext--; return { ok: false }; }
+    return { ok: true, json: async () => ({ clips: {}, frames: [] }) };
+  };
+  try {
+    const { createPbPartLibrary, preloadPbMoveParts, missingPbMoveParts } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
+    const PIXI = { Texture: { from: (image) => ({ image, source: {}, destroy() {} }) }, Rectangle: class {}, Sprite: class {} };
+    // pb-021 draws from one pack, pb-015 from two.
+    assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]).sort(), ["alloy-mill", "forge", "motion-ink"]);
+    failNext = 1; // the host answers one burst request with an error: the pack is asked for once more
+    const loaded = await preloadPbMoveParts(["pb-021", "pb-015", "relayRam"]);
+    assert.deepEqual([...loaded].sort(), ["alloy-mill", "forge", "motion-ink"]);
+    assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]), []);
+    assert.equal(requests.filter((url) => url.endsWith(".webp")).length, 3, "one image per pack, the web copy");
+    assert.equal(requests.filter((url) => url.endsWith(".png")).length, 0, "the PNG master is only the fallback");
+
+    const library = createPbPartLibrary(PIXI, null, null);
+    assert.equal(library.ready("pb-021"), false);
+    library.prepare("pb-021"); library.prepare("pb-015");
+    assert.equal(library.ready("pb-021"), true, "no frame passes between the prepare and the art");
+    assert.equal(library.ready("pb-015"), true);
+    const seen = requests.length;
+    createPbPartLibrary(PIXI, null, null).prepare("pb-021");
+    assert.equal(requests.length, seen, "the next match's library asks the network for nothing");
+    library.dispose();
+
+    // The next match keeps only its own packs decoded.
+    await preloadPbMoveParts(["pb-002"]);
+    assert.deepEqual(missingPbMoveParts(["pb-002"]), []);
+    assert.deepEqual(missingPbMoveParts(["pb-021"]), ["forge"]);
+    // A pack that was not loaded ahead still arrives on its own, as before.
+    const late = createPbPartLibrary(PIXI, null, null);
+    assert.equal(late.ready("pb-021"), false);
+    await late.prepare("pb-021");
+    assert.equal(late.ready("pb-021"), true);
+    late.dispose();
+  } finally {
+    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete globalThis[key]; else globalThis[key] = value; }
+  }
+});
+
+test("the screen loads the match's move art with the field, and the scene adopts it before its first frame", () => {
+  const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  const body = screen.slice(screen.indexOf("async function startMatchBody(owner)"), screen.indexOf("// ------------------------------------------------------------------ overlays"));
+  assert.match(body, /preloadPbMoveParts\(sim\.relayMoveIds\?\.\(\) \?\? \[\]\)/, "the load starts from the match's own move list");
+  assert.ok(body.indexOf("preloadPbMoveParts(") > body.lastIndexOf("sim = makeSim("), "after the last simulation is made (a staked match makes a second)");
+  assert.ok(body.indexOf("Promise.race([moveArt") < body.indexOf("mountScene();"), "the wait ends before the scene mounts");
+  assert.match(body, /MOVE_ART_WAIT_MS/, "a dead link cannot hold the fight");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /for \(const id of sim\.relayMoveIds\?\.\(\) \?\? \[\]\) elementFx\.prepareMoveParts\(id\);/, "bench partners and burst forms are prepared at mount");
+});

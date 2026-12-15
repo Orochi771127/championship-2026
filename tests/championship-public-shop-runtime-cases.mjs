@@ -18,6 +18,14 @@ function fixture(t){
   const write=(file,data)=>{fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});fs.writeFileSync(path.join(dir,file),data);};
   return {dir,write};
 }
+test('the game package excludes the retired toolbar selection pictures',()=>{
+  const allowlist=read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json');
+  const plans=[input.files,input.publicPlaytest.files.map(row=>row.path),allowlist.files.map(row=>row.path),allowlist.assets.map(row=>row.src)];
+  for(const files of plans){
+    assert.deepEqual(files.filter(file=>file.startsWith('assets/production/toolbar/licensed-runtime-v1/') && file.endsWith('-selected.png')),[]);
+  }
+});
+
 test('four licensed fallback icons keep the same rest poses without the source toolbar manifest or authority import',()=>{
   const expected=['feed','protein','woundMedicine','medicine'].map(name=>`assets/production/toolbar/licensed-runtime-v1/${name}-rest.png`);
   assert.deepEqual([0,1,2,3].map(id=>shopGoodsPresentation(id)?.src),expected);

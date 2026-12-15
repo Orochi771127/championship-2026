@@ -7,6 +7,8 @@ import { stepFacingTurn } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
+import ranchFood from '../../../data/championship/ranch-food-cells.v1.json' with {type:'json'};
+import {careGroundEllipse,drawCareGroundShadow} from './raisingCareGround.js';
 // INT-RH2 Raising field -- a scene on the single Championship Pixi stage.
 //
 // VS1 created its own Application here. VS2 needs a second playable field, and
@@ -112,6 +114,7 @@ export async function mountRaisingFieldPixiPresentation({
   source,
   responsiveLayout = false,
   getLayoutSample = () => null,
+  getClearBand = () => null,
   onFallback = () => {},
   fieldArt = null,
   characterBundle = null,
@@ -351,21 +354,17 @@ export async function mountRaisingFieldPixiPresentation({
   let evolutionCamera=null;
   // Licensed original cells (common/i000_item) carry their own size and sprite
   // origin, so each one is placed by its own geometry rather than a shared
-  // square. The celebration platter and cake have no original counterpart and
-  // stay authored vectors on the previous 32px square.
+  // square. The celebration platter and cake (items/ranch-food-r1) are drawn
+  // in the same style and carry the same fields, spoiled poses included.
   const FOOD_KINDS=['meat','protein','feast','cake'];
   async function loadCareArt() {
     const art=new Map();
     const local=isOriginalRuntimeLocation();
     if(!local)return art;
-    await Promise.all((local?publicCare.cells:[]).map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
+    await Promise.all([...publicCare.cells,...ranchFood.cells].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
       texture:await careImageTextures.load(new URL('../../../../'+cell.src,import.meta.url).href),
       width:cell.nativeWidth,height:cell.nativeHeight,
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
-    const authored=new URL('../../../../assets/production/raising-care-r1/',import.meta.url);
-    await Promise.all(['feast','cake'].flatMap(kind=>[0,1,2,3].map(async quarter=>art.set(`${kind}-${quarter}`,{
-      texture:await PIXI.Assets.load(new URL(`${kind}-${quarter}.svg`,authored).href),
-      width:32,height:32,anchorX:0.5,anchorY:0.85}))));
     return art;
   }
   const toolPreview = careArt.size?new PIXI.Sprite(careArt.get('broom-0').texture):null;
@@ -588,6 +587,8 @@ export async function mountRaisingFieldPixiPresentation({
     };
   }
 
+  const fieldSound = kind => app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
@@ -596,10 +597,13 @@ export async function mountRaisingFieldPixiPresentation({
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
-          source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint});
+          if (source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint})) fieldSound('sweep');
           // Tool feedback is transient presentation; removal stays app-owned.
           cleanFeedback={point,elapsed:0};
-        } else source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});}
+        } else {
+          const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
+          if (placed?.ok) fieldSound('feed');
+        }}
       }
       // Owner 2026-09-16: the readout now floats over the habitat, so tapping
       // bare ground with a tool that places nothing puts it away again.
@@ -627,12 +631,15 @@ export async function mountRaisingFieldPixiPresentation({
     const point = event.global ?? completed.lastPoint;
     const nativeFrame=source.getActorFrame?.(completed.creatureId)?.nativeFrame;
     if(!completed.moved&&event.type!=='pointercancel'&&event.type!=='pointerupoutside'
-      &&['medicine','woundMedicine'].includes(completed.tool))source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
+      &&['medicine','woundMedicine'].includes(completed.tool)) {
+      const treatment = source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
+      if (treatment?.applied) fieldSound('treatment');
+    }
     // OVL18 0210C4FC: release before ten native frames selects request 7E.
     // A cancelled pointer never becomes a tool action.
     if (!completed.moved && event.type !== "pointercancel" && event.type !== "pointerupoutside" && completed.tool === "hand"
-        && Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10)
-      source.intents.touchEgg?.(completed.creatureId,completed.tutorialCheckpoint);
+        && Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10
+        && source.intents.touchEgg?.(completed.creatureId,completed.tutorialCheckpoint)) fieldSound('egg-tap');
     if (completed.moved && point && event.type!=="pointercancel" && event.type!=="pointerupoutside") {
       if(isNativeRanchLayout(latestFrame?.ranch?.layoutVersion)) {
         const nativePoint=screenToNativeGround(point);
@@ -951,6 +958,8 @@ export async function mountRaisingFieldPixiPresentation({
       const resident = shownResident(frameResident);
       const previous = actors.get(resident.creatureId);
       if (previous && previous.speciesId !== resident.speciesId) {
+        const species = id => Number(/species-(\d+)$/.exec(id)?.[1]);
+        if (species(previous.speciesId) < 8 && species(resident.speciesId) >= 8) fieldSound('hatch');
         previous.loadToken++;
         if (drag?.creatureId === resident.creatureId) drag=null;
         actorLayer.removeChild(previous.root);previous.root.destroy({children:true});
@@ -1162,6 +1171,76 @@ export async function mountRaisingFieldPixiPresentation({
     cameraFocus = { from: cameraX, distance: 0, fromY: cameraY, distanceY, elapsed: 0, duration: 260 };
   }
 
+  // TUTORIAL_TOUCH_20261211 (Owner 「修 1–3 項」): the carry lesson's drop target. A pulsing pad with a
+  // bouncing marker where it can be seen; an arrow on the screen edge where it cannot. The clear part of
+  // the screen is the band the DOM reports its chrome leaves free (getClearBand), in viewport pixels.
+  let tutorialSafe=null,tutorialSafeAt=-Infinity,tutorialPulse=0;
+  function tutorialSafeArea(){
+    const now=globalThis.performance?.now?.()??Date.now();
+    if(tutorialSafe&&now-tutorialSafeAt<250)return tutorialSafe;
+    tutorialSafeAt=now;
+    const w=app.screen.width,h=app.screen.height,band=getClearBand(),rect=app.canvas.getBoundingClientRect?.();
+    let top=16,bottom=h-16;
+    if(band&&rect&&rect.height>0&&Number.isFinite(band.top)&&Number.isFinite(band.bottom)){
+      const sy=h/rect.height;
+      top=Math.max(top,(band.top-rect.top)*sy+16);bottom=Math.min(bottom,(band.bottom-rect.top)*sy-16);
+    }
+    if(bottom-top<96){top=16;bottom=h-16;}
+    return tutorialSafe={left:32,right:w-32,top,bottom};
+  }
+  function tutorialPadOffset(p,safe,inset=0){
+    const left=safe.left-inset,right=safe.right+inset;
+    return {x:p.x<left?p.x-left:p.x>right?p.x-right:0,
+      y:p.y-22<safe.top?p.y-22-safe.top:p.y>safe.bottom?p.y-safe.bottom:0};
+  }
+  function tutorialCarryGlide(deltaMS){
+    const tutorial=source.getFrame().tutorial,target=tutorial?.targets?.[0];
+    if(!target||tutorial.finished||tutorial.action!=="carry"||!drag?.tutorialCheckpoint||drag.glideDone)return null;
+    const p=raisingNativeToScreen([target[0]*4096,target[1]*4096,0],fieldArt.field,view,cameraX);
+    if(!p)return null;
+    const off=tutorialPadOffset(p,tutorialSafeArea()),distance=Math.hypot(off.x,off.y);
+    if(distance<1)return null;
+    const step=reducedMotion||prefersReducedMotion()?distance:Math.min(distance,Math.max(260,distance*5)*Math.min(50,Math.max(0,deltaMS))/1000);
+    return {x:off.x/distance*step,y:off.y/distance*step};
+  }
+  // Moves the camera under a stationary carry, as the edge scroll does, and keeps the partner under the
+  // finger. The world's edge can stop it short; the edge arrow still points the way.
+  function glideCarryCamera(delta){
+    const fit=raisingFieldViewport(fieldArt.field,view,12,cameraX);
+    const next=cameraX+delta.x/fit.scale,maxX=Math.max(0,fieldArt.field.worldWidthPx-(app.screen.width-24)/fit.scale);
+    const nextX=fieldArt.field.wrapWidthPx?wrapRaisingCamera(next,fieldArt.field.wrapWidthPx):clamp(next,0,maxX);
+    const nextY=clamp(cameraY-delta.y,fit.scrollMinY??0,fit.scrollMaxY??0);
+    if(Math.abs(nextX-cameraX)<0.01&&Math.abs(nextY-cameraY)<0.01){drag.glideDone=true;return;}
+    cameraX=nextX;cameraY=nextY;
+    layoutFieldArt();
+    const point=screenToNativeGround(drag.lastPoint);
+    if(point){
+      const pointer={...point,cameraX:cameraX/fieldArt.field.nativePixelWorldScale,inside:true,checkpoint:drag.tutorialCheckpoint};
+      if(drag.nativeHand)source.intents.updateHand?.(drag.creatureId,pointer);
+      source.intents.updateCarry?.(drag.creatureId,pointer);
+    }
+  }
+  function drawTutorialDropPad(p,deltaMS){
+    const still=reducedMotion||prefersReducedMotion(),held=Boolean(drag?.carried);
+    tutorialPulse=(tutorialPulse+Math.min(100,Math.max(0,deltaMS))/1000)%1;
+    const safe=tutorialSafeArea(),off=tutorialPadOffset(p,safe,24),g=tutorialTargets;
+    const teal=0x65dbc4,gold=0xffd23f,ink=0x14141f;
+    if(off.x||off.y){
+      // Off screen: an arrow on the clear area's edge, pointing at the pad.
+      const x=Math.min(safe.right-14,Math.max(safe.left+14,p.x)),y=Math.min(safe.bottom-14,Math.max(safe.top+14,p.y));
+      const a=Math.atan2(p.y-y,p.x-x),nudge=still?0:4*Math.sin(tutorialPulse*Math.PI*2),c=Math.cos(a),s=Math.sin(a);
+      const tip=[x+c*(14+nudge),y+s*(14+nudge)],l=[x+c*(nudge-8)-s*12,y+s*(nudge-8)+c*12],r=[x+c*(nudge-8)+s*12,y+s*(nudge-8)-c*12];
+      g.poly([...tip,...l,...r]).fill({color:gold}).stroke({color:ink,width:3,alignment:1});
+      return;
+    }
+    const rx=held?30:26,ry=rx*0.5;
+    g.ellipse(p.x,p.y,rx,ry).fill({color:teal,alpha:held?0.38:0.24}).stroke({color:teal,width:3,alpha:0.95});
+    if(!still){const k=tutorialPulse;g.ellipse(p.x,p.y,rx+16*k,ry+8*k).stroke({color:teal,width:2,alpha:0.7*(1-k)});}
+    // A bouncing marker over the pad: put it here.
+    const bob=still?0:-5*Math.abs(Math.sin(tutorialPulse*Math.PI*2)),top=p.y-ry-40+bob;
+    g.poly([p.x-14,top,p.x+14,top,p.x,top+20]).fill({color:gold}).stroke({color:ink,width:3,alignment:1});
+  }
+
   function updateAnimations(ticker) {
     samplePortraitReference();
     const tutorial=source.getFrame().tutorial;
@@ -1175,7 +1254,11 @@ export async function mountRaisingFieldPixiPresentation({
         // Preserve native predicates while framing their targets in the much
         // narrower phone viewport. Carry keeps the resident visible; the
         // existing edge-scroll gesture reaches destinations outside the view.
-        const center=tutorial.action==="carry"?(native?.positionQ12?.[0]/4096)+30:xs.length?(Math.min(...xs)+Math.max(...xs))/2:128;
+        // This runs once per step, often before the phone layout settles (a later resize keeps the centre),
+        // so carry centres on the partner leaning toward the pad; the carry glide brings the pad in.
+        const residentX=native?.positionQ12?.[0]/4096,padX=tutorial.targets?.[0]?.[0];
+        const lean=Number.isFinite(padX)&&Number.isFinite(residentX)&&padX<residentX?-30:30;
+        const center=tutorial.action==="carry"?residentX+lean:xs.length?(Math.min(...xs)+Math.max(...xs))/2:128;
         const viewNative=Math.max(0,center-(app.screen.width-24)/pixelScale/2);
         tutorialCameraOffset=viewNative-tutorial.cameraX;
         cameraX=viewNative*fieldArt.field.nativePixelWorldScale;cameraFocus=null;
@@ -1193,7 +1276,9 @@ export async function mountRaisingFieldPixiPresentation({
     if(tutorial&&!tutorial.finished&&!tutorial.dialogue&&!tutorial.pendingSave){
       for(const target of tutorial.targets??[]){
         const p=raisingNativeToScreen([target[0]*4096,target[1]*4096,0],fieldArt?.field,view,cameraX);
-        if(p)tutorialTargets.circle(p.x,p.y,14).stroke({color:0x65dbc4,width:3});
+        if(!p)continue;
+        if(tutorial.action==="carry")drawTutorialDropPad(p,ticker.deltaMS);
+        else tutorialTargets.circle(p.x,p.y,14).stroke({color:0x65dbc4,width:3});
       }
     }
     stepCameraFocus(ticker.deltaMS);
@@ -1201,6 +1286,12 @@ export async function mountRaisingFieldPixiPresentation({
     appearanceFrames.retain(appearanceResidents.map(r=>r.creatureId));
     stepStoryPuppets(ticker.deltaMS);
     if(drag?.nativeHand)drag.carried=source.getActorFrame?.(drag.creatureId)?.state===6;
+    // TUTORIAL_TOUCH_20261211: in the carry lesson, picking the partner up glides the camera until the
+    // drop pad is in the clear band of the screen; the partner stays under the finger meanwhile.
+    if(drag?.carried&&drag.lastPoint&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'){
+      const glide=tutorialCarryGlide(ticker.deltaMS);
+      if(glide)glideCarryCamera(glide);
+    }
     if(drag?.carried&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'){
       const fit=raisingFieldViewport(fieldArt.field,view,12,cameraX);
       const delta=raisingCarryEdgeScroll(drag.lastPoint,view,ticker.deltaMS);
@@ -1249,13 +1340,15 @@ export async function mountRaisingFieldPixiPresentation({
         evolutionWords.forEach((word,index)=>{const i=EVOLUTION_TEXT_ROWS[index].row;word.x=((i*113+activeFrame.totalFrames*(i%2?1:-1))%(app.screen.width+220)+app.screen.width+220)%(app.screen.width+220)-150;word.y=evolutionWritingY(i,app.screen.height);});
       }
     }
-    for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=!covered;
+    for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
     const trainingLabels=[];
     readPartnerLife(covered);
     drawAwakeningCrests(covered);stepAwakeningCeremonies();
     for (const [creatureId, entry] of actors) {
       entry.root.visible=!covered||creatureId===lifecycle?.instanceId;
       const native=actorFrameFor(creatureId);
+      if (!covered && native?.state === 8 && !entry.stroking) fieldSound('stroke');
+      entry.stroking = native?.state === 8;
       drawNativeFeedback(entry,native,covered,'feedback');
       drawNativeFeedback(entry,native,covered,'statusFeedback');
       // OVL18 02110FB0: native stars in the recovery cages, same effect bank as the icons.
@@ -1336,6 +1429,9 @@ export async function mountRaisingFieldPixiPresentation({
       // check can size a gesture in the original's native units at any zoom.
       const fit=fieldArt?.field?raisingFieldViewport(fieldArt.field,view,12,cameraX):null;
       const nativeScreenPixels=fit&&fieldArt.field.nativePixelWorldScale>0?fit.scale*fieldArt.field.nativePixelWorldScale:null;
+      // TUTORIAL_TOUCH_20261211: the lesson's drop pads on this canvas, so a touch check can aim at them.
+      const lesson=source.getFrame().tutorial;
+      const tutorialPads=lesson&&!lesson.finished&&lesson.action==="carry"&&fieldArt?.field?(lesson.targets??[]).map(t=>raisingNativeToScreen([t[0]*4096,t[1]*4096,0],fieldArt.field,view,cameraX)).filter(Boolean).map(p=>({x:p.x,y:p.y})):null;
       onActorFrame([...actors].map(([creatureId,entry])=>{
         const area=entry.root.hitArea,point=entry.root.toGlobal(new PIXI.Point(area.x+area.width/2,area.y+area.height/2));
         const native=source.getActorFrame?.(creatureId);
@@ -1346,6 +1442,7 @@ export async function mountRaisingFieldPixiPresentation({
           bodyTop,footY:entry.root.y,nativeY:native?.positionQ12?native.positionQ12[1]/4096:null,
           boardTop:fit?.y??null,scrollY:fit?.scrollY??0,scrollMinY:fit?.scrollMinY??0,scrollMaxY:fit?.scrollMaxY??0,
           nativePositionQ12:native?.positionQ12,
+          tutorialPads,
           groundScreen:native?.positionQ12?raisingNativeToScreen([native.positionQ12[0],native.positionQ12[1],0],fieldArt?.field,view,cameraX):null};
       }));
     }
@@ -1382,17 +1479,21 @@ export async function mountRaisingFieldPixiPresentation({
 
   function drawWaste(){
     const waste=source.getWasteFrame?.()??[],live=new Set(waste.map(w=>w.slot));
-    for(const [slot,g] of wasteGraphics)if(!live.has(slot)){g.destroy();wasteGraphics.delete(slot);}
+    for(const [slot,g] of wasteGraphics)if(!live.has(slot)){g.careShadow.destroy();g.destroy();wasteGraphics.delete(slot);}
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
     if(!careArt.size||!(scale>0))return;
-    const art=careArt.get(`waste-${carePose()}`);
+    const key=`waste-${carePose()}`,art=careArt.get(key),ellipse=careGroundEllipse(key);
     for(const item of waste){let g=wasteGraphics.get(item.slot);
       if(!g){g=new PIXI.Sprite();g.eventMode='none';g.label='Waste';
-        actorLayer.addChild(g);wasteGraphics.set(item.slot,g);}
+        // Its contact shadow is a sibling drawn just under it (raisingCareGround.js): the sprite itself stays the 3D scene's root.
+        g.careShadow=new PIXI.Graphics();g.careShadow.eventMode='none';g.careShadow.label='Waste contact shadow';
+        actorLayer.addChild(g.careShadow,g);wasteGraphics.set(item.slot,g);}
       placeCare(g,art);// Owner 2026-10-10: 60% visual candidate; native cleanup hit area stays unchanged.
       g.width=art.width*scale*0.6;g.height=art.height*scale*0.6;
+      if(g.groundKey!==key){g.groundKey=key;g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.careShadow,ellipse);}
       const point=raisingNativeToScreen(item.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);}}
+      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);
+        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;}}
   }
 
   // Evolution uses the same streamed atlas contract as residents. Readiness
@@ -1671,17 +1772,20 @@ export async function mountRaisingFieldPixiPresentation({
       let g=foodGraphics.get(food.slot);
       if(!g){
         g=new PIXI.Container();g.eventMode='none';g.label=['Bone-in meat','Protein capsule','Celebration platter','Birthday cake'][food.kind??(food.protein?1:0)];
-        g.addChild(new PIXI.Graphics().ellipse(0,2,10,3).fill({color:0x405039,alpha:0.22}));
+        g.addChild(new PIXI.Graphics());// contact shadow, drawn for the picture shown (raisingCareGround.js)
         const sprite=new PIXI.Sprite();sprite.anchor.set(0.5,0.85);g.addChild(sprite);
         actorLayer.addChild(g);foodGraphics.set(food.slot,g);
       }
-      const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0,original=kind<2;
-      // Celebration platter and cake have no original spoiled identity, so they
-      // keep the existing desaturation rather than borrowing the food's.
-      const art=careArt.get(spoiled&&original?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
+      const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0;
+      // Every food has its own spoiled picture: two poses that differ only by the flies.
+      const art=careArt.get(spoiled?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
       const sprite=g.children[1];placeCare(sprite,art);
       sprite.width=art.width;sprite.height=art.height;sprite.y=-food.heightQ12/4096;
-      sprite.tint=spoiled&&!original?0x8ca273:0xffffff;
+      // The shadow stays on the floor while the food drops in and keeps still under the two spoiled poses;
+      // a plated food's contact is its plate, which does not shrink as the food is eaten.
+      const groundKey=kind>=2?`${FOOD_KINDS[kind]}-0`:spoiled?`${FOOD_KINDS[kind]}-rot-0`:`${FOOD_KINDS[kind]}-${food.quarter}`;
+      if(g.groundKey!==groundKey){g.groundKey=groundKey;const ellipse=careGroundEllipse(groundKey);
+        g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.children[0],ellipse);}
       const point=raisingNativeToScreen(food.positionQ12,fieldArt?.field,view,cameraX);
       if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);}
     }
@@ -1868,7 +1972,9 @@ export async function mountRaisingFieldPixiPresentation({
       return { x: rect.left + point.x * rect.width / Math.max(1, app.screen.width), y: rect.top + point.y * rect.height / Math.max(1, app.screen.height) };
     },
 
-    focusResident(creatureId, { reducedMotion = false } = {}) {
+    // `center` (RANCH_PARTNER_POINTER_20261212): also bring it to the middle of the height. The default only
+    // lifts a body the top or bottom edge cuts, which leaves a partner behind the dock where it was.
+    focusResident(creatureId, { reducedMotion = false, center = false } = {}) {
       const field = fieldArt?.field;
       const native = source.getActorFrame?.(creatureId);
       if (!field || field.presentationMode !== 'NATIVE_RANCH' || !native?.positionQ12 || drag || cameraDrag) return false;
@@ -1884,7 +1990,9 @@ export async function mountRaisingFieldPixiPresentation({
         const maxX = Math.max(0, field.worldWidthPx - (app.screen.width - 24) / fit.scale);
         distance = clamp(target, 0, maxX) - cameraX;
       }
-      const distanceY = verticalRevealDistance(creatureId);
+      const distanceY = center
+        ? clamp(centerRaisingNativeY(field, view, native.positionQ12[1] / 4096, cameraX), scrollMinY(), scrollMaxY()) - cameraY
+        : verticalRevealDistance(creatureId);
       if (Math.abs(distance) < 0.5 && Math.abs(distanceY) < 0.5) return true;
       if (reducedMotion) { cameraX = field.wrapWidthPx ? wrapRaisingCamera(cameraX + distance, field.wrapWidthPx) : cameraX + distance; cameraY += distanceY; layoutFieldArt(); return true; }
       cameraFocus = { from: cameraX, distance, fromY: cameraY, distanceY, elapsed: 0, duration: 380 };

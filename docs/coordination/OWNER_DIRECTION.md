@@ -1,5 +1,229 @@
 # Championship Owner Direction
 
+<!-- record-id: INCOME_BONUSES_ADD_20261213 -->
+## 2026-12-13 — Income bonuses already add; no cap is added
+
+Fourth of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`). The audit had said income multipliers stack six deep and proposed "base × (1 + small bonuses, at most +50%) × one event multiplier". Reading the code before building it showed the premise was wrong: the audit had counted sources, not multiplications. Claude reported this and recommended leaving income as it is; Owner: 「照你建議」.
+
+`OWNER_DECISION`: nothing is changed and no +50% cap is added.
+
+What the code does today (checked 2026-12-13):
+
+- **Bits of a won owned-party match:** purse × (1 + 賞金 talent 15% + the Bits skill card 20%) plus an armed beacon's extra (×1.5 to ×5 of the purse; the keystone 賞金獵人 makes that extra half as large again). Every share is taken from the purse, never from another share.
+- **Crystals:** base × (1 + 結晶 talent 30% + 塔 or 巡邏 talent 30%).
+- **Sync EXP:** base × (1 + 同步訓練 talent 15% + the Sync skill card 25% + 同步飲 50% + a wave run's streak share).
+- **Event multipliers never meet on one payout:** a beacon pays Bits on a match; 超頻協議 pays a tower floor's or zone's crystals again, or a world-map extraction's Bits again; a sponsor contract pays back its own stake (×2 to ×3) and never touches the purse.
+
+A cap of +50% would only have trimmed crystals (+60%) and Sync EXP with a 同步飲 (+90%), taking from players who filled the talents.
+
+Standing rule for later work: a new income bonus adds its share to the same sum; it does not multiply another bonus, and a second event multiplier is not put on a payout that already has one.
+
+<!-- record-id: SUPPLEMENTS_ONE_KIND_20261213 -->
+## 2026-12-13 — A supplement has one kind and one job
+
+Third of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`), second half; the metals are `METALS_EVOLUTION_ONLY_20261213`. Claude proposed: 「補品只做『下一場／兩小時』的臨時效果，移除高級款（工坊改賣三包一組的基本款，天賦『行商』換一個效果）」; Owner: 「好就讓你照順序來」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **The six 高級 supplements are gone** (親密零食+, 成長粉+, 力量錠+, 鐵壁錠+, 疾風錠+, 同步飲+: the same effect x1.5, a curve step +2). Nine supplements remain, one kind each, each good for one battle or two hours.
+- **結晶工坊:** the supply offer is a 補給包, three of one kind, at the same 8,000 crystals and 5 a week. The card says 「×3」.
+- **行商** (the trader keystone, which traded three for one 高級): a 補給包 holds two more, five in all. The three-for-one key in the bag is gone.
+- **萃取** (the breeder keystone): an S partner becomes two curve supplements and a UR one two 同步飲, where each gave one 高級 kind. C, B and A are unchanged.
+- **疾風錠 now does something.** It stood on native word `090`, which no ported battle routine reads (measured in `TRAINING_BATTLE_STEP_20261213`), so it never changed a battle. It stands on `08c`, the action cooldown, the same word a trained 速度 reaches. 萃取 reads the same three words (084, 088, 08c) to pick an S partner's supplement.
+- **Older saves:** a kept 高級 supplement becomes two of its kind (99 at most); one a partner carries stays on as its kind; a running 成長粉+ runs on as the 成長粉 until its own end.
+- The pack of three, the +2 and the two-for-one conversion are Claude's numbers: three basic ones were the old trade price of one 高級.
+
+Not changed: the Bits prices, the nine effects, the carry slots, the 高資質誘餌, the Sync breakthroughs (TEMPO and CROWN still list `090` beside `08c`; the `08c` step is the one that works, the `090` one is inert and left as it is), password, link and online battles.
+
+<!-- record-id: METALS_EVOLUTION_ONLY_20261213 -->
+## 2026-12-13 — A metal pushes an evolution or an awakening, never a stat
+
+Third of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`), first half; the supplements follow in their own record. The audit found three item families raising the same four stats: growth chips, metals and supplements. Claude proposed one job each; Owner: 「好就讓你照順序來」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **A metal raises no stat.** Used on a partner (the key now reads 「進化銘刻」, it read 「強化銘刻」) it no longer adds 攻擊/防禦/智力/速度 +10..40, 最大 HP +100..400 and 最大 TP. What it does there:
+  - a shard (all six, not only the two basic ones): +25 to the evolution counter the partner's next evolution lacks most;
+  - a whole metal: +30 to all eleven counters (an evolution asks 10 to 30 of one counter), and the bond points it always gave (艾瑪/貝塔 9, 時之 15, 超新星 20) because the awakening's own road asks for the bond (超越);
+  - SSR and above still inscribe the bloodline.
+- **Unchanged:** 催化進化 (a shard waives two unmet conditions, a whole metal any number, never the level), feeding an awakening (the whole metal still raises the bond there, and no longer the stats), the fusing of shards, every drop rate.
+- **A shard is not spent for nothing.** On a partner with no evolution left (a 成熟期 or later) a shard is refused and kept (「這隻拍檔沒有進化路線，用不到這塊金屬。」).
+- **Growth chips are the one item that raises a stat for good.** Their numbers are unchanged.
+- The numbers 25 and 30 are Claude's call: 25 is what the two basic shards already gave; 30 is the largest counter any evolution asks for.
+
+Code: `gacha/cyberGacha.js` (`GACHA_METALS`, `METAL_SHARD_GAP_EXP`, `METAL_WHOLE_EVERY_EXP`, `metalUseEffect`, `gachaMetalEffectLines`), `app/championshipStandaloneApp.js` (`gachaUseItem`, `feedAwakening`), `app/cyberGachaView.js` (`gachaMetalNote`, the receipt line), `app/ranchBackpack.js`, `text/uiText*.js`. Tests: `tests/championship-metals-evolution-only-cases.mjs`.
+
+<!-- record-id: ALLOY_WORKSHOP_20261213 -->
+## 2026-12-13 — The supernova alloy gets a source: the crystal workshop, one a week
+
+Second of the four items the Owner approved in order on 2026-12-13 (see `TRAINING_BATTLE_STEP_20261213`). The 超新星合金 could be used from the backpack (one whole star for one partner, five stars still the most, fusion progress kept) but nothing granted it. Owner, asked what it does: 「我記得超新星合金是讓夥伴加一星等！對嗎？」 (yes), then approved Claude's proposal: sold in the 結晶工坊, one a week, priced high.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **結晶工坊 offer `alloy`: 60,000 crystals, one a week** (resets with the other offers on Monday). The price is Claude's call inside 「定價高」: three times the dearest offer so far (拓印卷 20,000) and more than a full day of the patrol pod for a Lv.50 tamer with about a hundred points of Journey progress (47,000 for a twelve-hour pod). A partner taken from one star to five by alloy alone is four weeks and 240,000 crystals; fusing the same species still fills the star meter for nothing.
+- The card shows the alloy's own picture and a short note beside the weekly count: 「拍檔 +1 星」 (five languages). The alloy is used where it always was, in the backpack.
+- No other source: not the gachapon, not a mode reward. The star rule (「最高是五星」, played for, never in the gachapon) is unchanged.
+
+Code: `contracts/productCrystalWorkshop.js` (`WORKSHOP_OFFERS`), `app/championshipStandaloneApp.js` (`buyWorkshopOffer`), `app/journeyScreen.js` (`WORKSHOP_ART`, `WORKSHOP_NOTE`), `app/ui/journey.css`, `text/journeyText.js`. Tests: `tests/championship-alloy-workshop-cases.mjs`.
+
+<!-- record-id: TRAINING_BATTLE_STEP_20261213 -->
+## 2026-12-13 — Training reaches the auto battle: one curve step for a stat trained past 35 of 50 points
+
+Claude reported the measured finding of `NUMBERS_RESTRAINT_20261213` (training reached the 3v3 only) and proposed one curve step in the auto battle for a trained stat, after a simulation. Owner: 「的確那時候有把一些素質往下調，然後透過訓練增加數值以後會反映在自動對戰包括3v3的data arena，好就讓你照順序來」. This is the first of four items the Owner approved in that order (the others: a source for the supernova alloy; one job for each consumable family; two layers of income multipliers).
+
+`OWNER_APPROVED_ADAPTATION`, not original behaviour (the original's training reaches a battle only through an evolution):
+
+- **The rule.** A battle stat (攻擊, 防禦, 智力, 速度) with 35 of its 50 training points stands one curve step higher in the battle copy of every local auto battle (Sync Tower, Journey stages, story, dungeon, free and practice battles, sparring, title matches and championships). The 100-point budget pays for at most two stats. HP and TP already reach the battle as they are. Password, link and online battles do not read it. The saved partner is unchanged: the step is added to the battle copy before the Sync, mood and supplement steps, and the result restore takes it back with them.
+- **Why 35 and not "trained to the bound"** (Claude's call, differs from the wording first proposed): a caught partner starts 14 points up its stats at the median and 36 at the most (400 catches), so two stats at their bound seldom fit the budget and one training past the budget would take a step away. At 35 two stats always fit (70 + at most 24) and three never do (105).
+- **What each step does** (measured, `scripts/qa/training-battle-step-measure.mjs`, mirror matches of three a side, 20 seeds, the trained side's wins out of 20; untrained 8 / 14 / 10 for a 成長期 / 完全體 / 究極體): 攻擊 20 / 19 / 11; 防禦 15 / 13 / 10; the action cooldown word, one step 9 / 14 / 12 and two steps 13 / 16 (third not run), which is inside the run-to-run spread except for the 成長期. The effect of 攻擊 and 防禦 is large early, where one curve step is +27 % of the curve, and small late (+7 %).
+- **智力 and 速度 share one word.** The ported battle reads +0x8C (the action cooldown, 90 - 2 x step frames) and never reads +0x90: four steps added to +0x90 gave the same battles tick for tick. So 智力 stands on its own word, +0x8C, and 速度, whose own word does nothing, stands there too: both make the partner act sooner. What the original does with +0x90 is `UNKNOWN_REQUIRES_TRACE`.
+- **On screen.** The partner sheet's stat list draws a line at 70 % on the four battle stats; a stat past it reads 「戰鬥 +1 階」 (five languages) in place of its percentage.
+- **Enemies are not retuned.** A step is the same size as a 攻擊強化劑 or the Sync Lv.10 breakthrough, and the measured late-game effect is one win in twenty.
+
+Found on the way, NOT changed here: 疾風強化劑 (`supply:gale`, 「下一場速度 +1 階」) and the 速度 step of the Sync Lv.50 breakthrough add to +0x90, which the battle does not read, so they do nothing today. The supplement is corrected with the consumable item (third of the four).
+
+Code: `contracts/productPartnerStats.js` (`trainedBattleStats`, `trainingBattleSteps`, `trainingBattleProfile`, `TRAINING_BATTLE_STEP_POINTS`), `app/championshipStandaloneApp.js` (`boostBattleProfile`, `getArenaPartnerProfile().battleSteps`), `app/partnerListScreen.js`, `app/ui/screenLayout.css`, `text/uiText*.js` (`PARTNER_BATTLE_STEP`). Tests: `tests/championship-training-battle-step-cases.mjs`.
+
+<!-- record-id: NUMBERS_RESTRAINT_20261213 -->
+## 2026-12-13 — Fewer numbers on screen: one tamer level, a shorter partner sheet
+
+Owner asked whether systems and numbers were over-full and should be merged (「看看有沒有需要把系統數值做太滿的給整合」). Claude audited player resources, partner numbers and tamer progression, proposed to start with the two display-only items and to measure one finding. Owner: 「好，繼續」.
+
+`OWNER_APPROVED_ADAPTATION`, display only (no rule, cost, gate or save field changes):
+
+- **One tamer level.** The 超載認證 (overdrive 0..20) past Lv.50 was a second number beside the level ("Lv.50 OD 7"). It now reads on as the tamer level: Lv.51..70, on the one badge, in the Journey 馴獸師 station, the talent sheet and the pour line (`Lv.57 → Lv.58`). The third talent build's lock reads `Lv.55` instead of `超載 5`. The save still keeps `level` (1..50) and `overdriveLevel` (0..20) apart; costs (20,000 + 8,000 per level), the talent point per level and the build gates are unchanged.
+- **A shorter partner sheet.** In the roster (拍檔名單) the sheet opens on what a player reads before a fight: who it is, grade, stage, personality, element, HP/TP, the raising hexagon, battle style and skills, moves, the awakening path. The memory-card weight (容量), the record (戰鬥次數, 勝率, 退化次數), an empty skill slot, a species name that only repeats the nickname and the resistance bar move to the end behind one key, 「詳細資料」 / 「收起」 (five languages). Nothing is removed. Measured on a 375 x 812 phone with a 成熟期 partner: the sheet went from 1,877 px to 1,591 px and from 40 numbers to 36. The ranch's shared sheet is unchanged.
+
+Measured and reported to the Owner, NOT changed here (each needs an Owner decision because it changes balance or the economy):
+
+- **Training does not reach auto-battle damage.** The same partner with ATK/DEF/WIS/SPD at its lowest and at its highest bound has the same battle curve steps (the 0x84.. words) and deals the same damage core (45 at power 100) in tower, free and title battles. The trained values only enter the 3v3 (melee/ranged x1.00 -> x1.25, guard x1.20, speed x1.15) and evolution conditions.
+- Supernova alloy (超新星合金) can be used and is listed in the backpack, but nothing grants it.
+- Three consumable families raise the same four stats (growth chips, metals, supplements); income multipliers stack six deep for Bits, five for crystals and four for Sync EXP; the training budget (100 points, 50 per stat) is shown nowhere.
+
+Code: `contracts/productTamerTalents.js` (`tamerShownLevel`, `TAMER_SHOWN_LEVEL_MAX`), `app/journeyScreen.js`, `app/tamerTalentPanel.js`, `app/partnerListScreen.js` (`foldPartnerDetail`, `data-fold="more"`), `app/ui/screenLayout.css`, `app/ui/journey.css`, `app/styles.css`, `text/journeyText.js`, `text/tamerTalentText.js`, `text/uiText*.js`. Tests: `tests/championship-numbers-restraint-cases.mjs`.
+
+<!-- record-id: RANCH_PARTNER_POINTER_20261212 -->
+## 2026-12-12 — A partner out of view: a key on the edge brings it back
+
+Owner, asked which of two fixes was better for a ranch that looks empty on a phone (the camera following the only partner, or an arrow on the edge of the screen), took Claude's recommendation of the arrow: 「好」.
+
+`OWNER_APPROVED_ADAPTATION`:
+
+- **The problem:** a new player has one partner. On a phone most of the ranch lies past the edge of the screen, and the partner walks there, so the ranch looked empty after the tutorial. (The currency HUD gate on CI met the same thing on 2026-12-11.)
+- **The key:** while no partner is in view, a round key sits on the edge the nearest one walked past. It wears that partner's own action picture and a yellow chevron pointing its way. A touch eases the camera to that partner, across and up or down. As soon as any partner is in view the key is gone.
+- **Not a following camera:** the camera is never moved for the player. A following camera fights the player's own swipe, has no answer for a second partner, and moves the ground under a feed or a clean.
+- **Manners:** it waits 0.7 s, so a partner that steps over the edge and back does not flash it. It is not shown during the guided first session, while a partner's card is open, or during a ceremony, a day change or a letter. It keeps to the middle of the height, clear of the status bar, the goal line, the glance pill, the dock and the 出發 key. A partner the camera cannot bring in (the ranch ends there) is not offered twice.
+- **Entering the ranch** already opens on the first partner (unchanged).
+- **Self-review, same day (three fixes):** a chapter playing on the ranch clears the key like the rest of the HUD (the key lives in the field frame, which the story stage keeps). The key keeps a 0.25 s beat of its own, because the ranch publishes a frame only about once a second at rest while the player's swipe moves the view in between, so the key used to outstay a partner the player had swiped back into view by up to 1.3 s. And the key holds its place on the edge while the partner strolls (it moves once the partner has gone 40 px along that edge): a key is a thing to tap, not a gauge.
+- No new drawn art: the picture is the partner's own action animation (Owner 2026-11-12), the key uses the ranch's existing pill style. The label 「找拍檔」 is said in five languages.
+
+Code: `src/championship/app/ui/ranchPartnerPointer.js`, `raisingHomeP1RView.js` (mounted in the field frame, painted with the glance pill's "something owns the ranch" rule), `createRaisingFieldPixiPresentation.js` (`focusResident(…, { center: true })`), `intRh2Styles.css` (`.int-rh2-find`). Tests: `tests/championship-ranch-partner-pointer-cases.mjs`; real touch: `npm run test:browser:ranch-pointer` (375x812, 844x390 and 1440x900).
+
+<!-- record-id: FIRST_HINTS_20261212 -->
+## 2026-12-12 — First-time hints: the key lights up and one line says what to do
+
+Owner, on the plan 「新手引導重整規劃」 (batch 4: 「7 個觸發點見上一節，每個觸發時亮起對應工具，並給一行提示。」 「完成標準：每個觸發點各有一個單元測試；手機實測至少跑過便便、生病、夜間三種。」): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 4 of 4:
+
+- **What a hint is:** the first time something a new player has not met happens, the key it needs wears a yellow frame and a one-line bubble points at it. Nothing is blocked. The hint leaves when the lit key is pressed, when the bubble is pressed, when the player leaves that screen, or after 30 seconds (12 for the one that lights no key). One hint at a time; it waits while picture cards or a goal reward are up, and while its key cannot be pressed (a sheet over it, a hunt still opening).
+- **The triggers and their lines** (Traditional Chinese, each at most 24 characters; English, Japanese, Thai and Vietnamese are said beside them), in the order they are offered when several are owed:
+
+  | Plan trigger | Hint | When | Lit key | Line |
+  |---|---|---|---|---|
+  | 第一次生病或受傷 | ILLNESS | a hatched partner is sick | 藥品 | 生病了！選藥品，點牠治療 |
+  | 第一次生病或受傷 | INJURY | a hatched partner is hurt | 傷藥 | 受傷了！選傷藥，點牠治療 |
+  | 第一次出現便便 | WASTE | droppings on the ground | 清潔 | 有便便！選清潔，點它掃掉 |
+  | 食物放超過 3 小時 | FOOD_OLD | food with one of its four hours left (real clock) | 清潔 | 食物放 4 小時會壞，壞了要掃掉 |
+  | 第一個晚上 22:00 | NIGHT | 22:00–7:00 with a hatched partner (real clock) | none | 22:00–7:00 睡覺，吵醒親密 -5 |
+  | 第一次拿到天賦點 | TALENT_POINT | a point to spend, once talents are open | 管理, then 馴獸師 | 有天賦點！到馴獸師點亮天賦 |
+  | 第一次可以進化、融合或覺醒 | GROWTH | the ranch's own growth row shows | the row itself | (the row's own words) |
+  | 第一次帶陷阱食物去狩獵 | HUNT_BAIT | a 肉餌 carried into a hunt | 誘餌 key of the hunt dock | 選肉餌，點地面放下引牠來 |
+  | 第一次帶麻醉彈去狩獵 | HUNT_SLEEP_SHOT | a 睡眠射擊 carried into a hunt | 射擊 key of the hunt dock | 選睡眠射擊，點牠，射中會想睡 |
+
+  Every number is the game's own: food spoils after four real hours, the night nap runs 22:00–7:00, and waking a sleeping partner costs 5 affection (and one care mistake). Illness and injury are separate hints because they need different tools; the two hunt tools likewise.
+- **Growth reuses what exists** (「沿用現有提示列」): the ranch row that already says an evolution is waiting or a fusion is ready wears the yellow frame the first time it shows, until it is pressed. Awakening keeps its existing toast. Patrol results on the same row are not growth and are not framed.
+- **Said once, kept in the save:** `progression.firstSteps.hints` lists the hints already shown. It is part of the new player's goal slice, so hints belong to games that have that slice: a save from before 2026-12-11 is told none, and neither is the guided first session (it teaches its own steps). A hint is recorded only when it is really on the page.
+- **Out of the way of the game's own lines:** while a hint is up, the ranch's tool caption, its passing 「點選…」 line and the hunt field's line step aside (the hunt's line takes over once the lit tool is picked); the bubble never lies on the ranch's 出發 key or its growth row; and while a partner's card is open (it sits where the bubble lands) the hint waits out of sight.
+- This completes the four batches of the plan.
+
+Code: `src/championship/contracts/productFirstSteps.js` (`FIRST_HINTS`, `firstHintDue`, `markFirstHintShown`), `src/championship/app/championshipStandaloneApp.js` (`getFirstHint`, `markFirstHintShown`), `main.js` (`offerFirstHint`), `ui/firstHint.js`, `raisingHomeP1RView.js` (the growth row), `styles.css`; lines in `src/championship/text/uiText*.js`. Tests: `tests/championship-first-hints-cases.mjs` (one per trigger), `tests/championship-first-hints-browser.cjs` (`npm run test:browser:first-hints`: droppings, illness, a talent point, a bait on a hunt and the night, by touch, at 375×812 and 1440×900).
+
+<!-- record-id: MODE_CARDS_20261212 -->
+## 2026-12-12 — First visit to a mode: three picture cards
+
+Owner, on the plan 「新手引導重整規劃」 (batch 3: 「7 個玩法第一次進入時，給 3 張可跳過的圖卡，每張配一句不超過 12 字的說明。7 個玩法是：征途、大地圖、轉蛋、故事、天賦與技能卡、頭銜賽、設施配置。」 「圖卡用遊戲內的實際畫面加標示，不另外畫新圖。」 「沿用數據競技場簡報的做法：看過一次就記住，不再出現。」 「說明頁補上這些玩法的條目，並加「再看一次」。」): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 3 of 4:
+
+- **Three cards over the mode that just opened**, one at a time: a picture of that mode's own screen, a yellow frame round the control the line is about, and one line. The Next key, a press on the picture, a swipe and the arrow keys turn the card; 「跳過」, Escape and the last card's 「開始」 end it. While the cards are up nothing under them hears a press or a key.
+- **The lines** (Traditional Chinese, each at most 12 characters; English, Japanese, Thai and Vietnamese are said beside them):
+
+  | Mode | 1 | 2 | 3 |
+  |---|---|---|---|
+  | 征途 | 點關卡，按挑戰 | 三星：90 秒內無人倒下 | 巡航每小時送結晶 |
+  | 轉蛋 | 點單抽，機器自己轉 | 抽到的去晶片背包用 | 5 個晶片熔 1 塊金屬 |
+  | 設施配置 | 點設施，再點空格放 | 擺在可連通設施旁 | 擴充土地 +10 格 |
+  | 故事 | 點星點，選章節 | 可自動播放或跳過 | 首通獎勵在轉蛋禮盒 |
+  | 頭銜賽 | 依行事曆時段開賽 | 賽程表看每天的場次 | 贏了拿頭銜與徽章 |
+  | 天賦與技能卡 | 升級得點數，點亮天賦 | 4 條路線各有專長 | 同線投 3 點得技能卡 |
+  | 大地圖 | 你走位，拍檔自動打 | 卡片、閃避靠你按 | 到撤離點站 3 秒帶走 |
+
+  Each states a rule the game already has (three stars = cleared, inside 90 s, nobody down; five chips smelt one metal; land grows by ten cells; the first tamer card of a line at three points; three seconds stood still at an extraction point).
+- **The pictures are the game's own screens, not new art:** 21 captures (640 × 480 WebP, 666 KB in all) taken by `scripts/qa/capture-mode-cards.cjs` on an ephemeral loopback server with the repository's QA save, recorded as `art:ui:mode-cards:r1` with rights status `PRODUCT_SCREEN_CAPTURE_NO_NEW_RIGHTS`. The frames are not in the pictures; the same run writes them as percent boxes. The screens in the pictures are Traditional Chinese in every language; only the line under them is translated.
+- **Seen once, kept in the save:** `progression.firstSteps.cards` lists the modes whose set has been shown. It is part of the new player's goal slice, so the cards belong to games that have that slice: a save from before 2026-12-11 owes none, and neither does the guided first session. The set is marked seen when it opens, so a reload half-way does not bring it back.
+- **Where a set opens:** the Journey screen, the world map, the Shop's gachapon tab, the cage layout screen, the story star map, the title-match list of the battle prism, and the talent web (from the Tamer page and from the Journey feed).
+- **Help:** a product-authored block 「玩法圖卡」 above the cartridge's list, one key per mode with 「再看一次」. A replay works in every game, marks nothing, and ends on 「關閉」.
+- **Wording aligned with the game:** the goal chain's lines of batches 1–2 said 「夥伴」; they now say 「拍檔」, the word the game uses everywhere else (「抓到拍檔」, 「拍檔訓練」, 「拍檔到齊，先打第一場！」).
+- Batch 4 of the plan (the just-in-time hints) is approved but not built by this record (built by `FIRST_HINTS_20261212`).
+
+Code: `src/championship/contracts/productFirstSteps.js` (`MODE_CARD_IDS`, `modeCardsDue`, `markModeCardsShown`), `src/championship/app/championshipStandaloneApp.js`, `main.js` (`offerModeCards`), `ui/modeCards.js`, `ui/modeCardSets.js`, `ui/modeCardMarks.js`, `helpScreen.js`, `vs4Screens.js`, `journeyScreen.js`, `styles.css`; pictures `assets/production/ui/mode-cards-r1/`; tests `tests/championship-mode-cards-cases.mjs`, `tests/championship-zh-hant-views-cases.mjs`, and the touch gate `tests/championship-mode-cards-browser.cjs` (375 × 812 and 1440 × 900: every card whole on the page, photographed, turned and ended every way, and absent on a second visit).
+
+<!-- record-id: GOAL_CHAIN_20261211 -->
+## 2026-12-11 — New-player goal chain: claim a reward, open a mode
+
+Owner, on the plan 「新手引導重整規劃」 (decision 2: modes open step by step through the new-player goals; older saves open everything): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 2 of 4:
+
+- **One goal at a time on the ranch, and a met goal waits to be claimed.** The line shows the goal, its count and a key that goes there; when the goal is met the key reads 「領取」 with the reward beside it. The claim pays Bits and opens the modes that goal held, in one save (`progression.firstSteps.index` is the number of goals claimed, so what is open can never drift from what was paid).
+- **The chain as built** (the plan's table was a suggested order to be adjusted after batch 1):
+
+  | # | Goal | Bits | Opens |
+  |---|---|---|---|
+  | 1 | 征途 1-1 過關 | 300 | — |
+  | 2 | 抓到 2 隻夥伴 | 500 | 商店 |
+  | 3 | 征途 1-3 過關 | 500 | 轉蛋 |
+  | 4 | 訓練 3 次 | 800 | 設施配置、擴地（商店的籠子設施分頁一起開） |
+  | 5 | 征途第 1 戰區全過 | 1,000 | 故事章節 |
+  | 6 | 讀完故事 1 章 | 1,000 | 數據競技場 |
+  | 7 | 馴獸師 Lv.5 | 1,500 | 天賦、技能卡、第 1 張以外的狩獵地圖 |
+  | 8 | 征途第 2 戰區全過 | 1,500 | 大地圖 |
+  | 9 | 報名頭銜賽 1 次 | 2,000 | 冠軍賽、賽程 |
+
+  Total 9,100 Bits. Differences from the plan's table, decided while building: the Journey 1-1 goal of batch 1 stays first, so there are nine; 「報名頭銜賽」 moved to the end because a new tamer's title matches open only in real-clock daytime slots and a goal that waits for the clock must not stand in front of another mode; training counts every session a partner starts (entering another cage, every 300 s in one, once after a battle or a hunt), so the goal's key explains it instead of leading somewhere.
+- **Always open:** the ranch, partner list, backpack, Dex, settings, help, letters, the first hunt field, every Journey tab, and title, free, practice, link and password battles.
+- **A held mode stays where it is, under a padlock** (the existing `lock-level` emblem; no new art, no emoji): toolbar keys and menu rows, the Shop's gachapon and cage tabs, the arena pillar and the world-map face of the battle prism, the Journey's star-map chapters and talent key, the Tamer Info talent tab. A press answers with one line, 「完成「…」後開放」, and opens nothing.
+- **Unlock ceremony:** after the claim's reward a cream card says 「新玩法開放」 with the mode's own menu icon and name; the icon then flies to the key that reaches it, which answers with the existing snap and sparkle. Reduced motion shows the card only.
+- **Who has no chain:** a save without `progression.firstSteps` (every game started before 2026-12-11) shows no line and holds nothing; the friends playtest (`?friends=1`) keeps every mode open; nothing is counted, claimed or held during the guided first session. The locks do apply to a new game that skips the tutorial.
+- Batches 3–4 of the plan (picture cards on first entry to seven modes, the just-in-time hints) are approved but not built by this record.
+
+Code: `src/championship/contracts/productFirstSteps.js`, `src/championship/app/championshipStandaloneApp.js` (claim, counts, locks), `main.js`, `ui/firstStepsLine.js`, `ui/firstStepLocks.js`, `ui/firstStepUnlock.js`, `championshipToolbar.js`, `vs2Screens.js`, `vs4Screens.js`, `vs5Screens.js`, `journeyScreen.js`, `presentation/vs5/createBattleSelectThreePresentation.js`; tests `tests/championship-first-steps-cases.mjs`, `tests/championship-goal-chain-cases.mjs` (the whole chain), `tests/championship-goal-chain-browser.cjs` (touch: a held key, one claim, the unlock card, 375×812 and 1440×900). Browser gates written for the open ranch retire the chain after declining the tutorial through a loopback-only seam (`tests/championship-browser-opening.cjs`).
+
+<!-- record-id: FIRST_STEPS_20261211 -->
+## 2026-12-11 — First ten minutes: the player's own egg, kept results, a goal line
+
+Owner, on the plan 「新手引導重整規劃」 and its three decisions (own egg and no rollback; modes unlock through eight new-player goals; the first battle is Journey 1-1): 「照你的建議」.
+
+`OWNER_APPROVED_ADAPTATION`, batch 1 of 4:
+
+- **The guided first session uses the player's own egg and keeps what was done.** The species-0 demo egg and its species-17 partner are gone: the hatch is the real draw from the new game's own RNG, under the name the player gave. Leaving the session, finished or early, writes in the hatch, the meal, the training and the guided hunt's catch (species 44) for the steps the player reached. It is settled once from the new game itself, so a reload or a retried save gives the same partners and nothing is paid twice (`src/championship/app/tutorialGraduation.js`).
+- **Order:** hatch → feed once → carry to the training cage once → hunt (rope, pull, collect by hand) → back on the ranch; the guide speaks 18 lines on this path (64 before). The clean, treat, rest, wound-medicine, trap-food and stun-shot lessons leave the first session and return as just-in-time hints in batch 4. A save that was already part-way through the old session keeps its stages.
+- **A goal line on the ranch for a new game** (`progression.firstSteps`, `docs/contracts/championship/FIRST_STEPS_20261211.json`): first 「征途 1-1 過關」, whose key opens the Journey at zone 1 and whose result key returns to the ranch, then 「抓到夥伴 0/2」. A save without the field has every goal behind it and shows no line. With fewer than three partners the Journey lends practice partners, as the arena already did.
+- Batches 2–4 of the same plan (the eight goals and the modes they unlock, three picture cards on first entry to seven modes, the just-in-time hints) are approved but not built by this record.
+
+Code: `src/championship/app/tutorialGraduation.js`, `championshipStandaloneApp.js`, `championshipStandaloneSave.js`, `main.js`, `ui/firstStepsLine.js`, `src/championship/contracts/productFirstSteps.js`; tests `tests/championship-tutorial-graduation-cases.mjs`, `tests/championship-first-steps-cases.mjs`, `tests/championship-first-session-browser.cjs` (touch, new game to the goal line).
+
 <!-- record-id: BATTLE_PERSONALITY_20261201 -->
 ## 2026-12-01 — Personality in the ordinary auto battle
 

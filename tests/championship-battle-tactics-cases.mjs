@@ -76,7 +76,7 @@ test('legacy manual plans are ignored after loading into Free Battle and Practic
   }finally{await (reopened??app).dispose();}
 });
 
-test('a pre-update extra move remains usable until unequipped; neither retired nor PB324 moves can be newly equipped',async()=>{
+test('a pre-update extra move is dropped on load (retired 2026-12-10); no arena or PB324 move can be equipped',async()=>{
   const {app,data,make}=await qaSaveApp();
   const [a,b]=(await app.getBattlePartyCandidates(null)).filter(row=>row.admission.ok).map(row=>row.instanceId);
   app.save();
@@ -86,11 +86,10 @@ test('a pre-update extra move remains usable until unequipped; neither retired n
   const current=make();
   try {
     await current.continueGame();
-    assert.equal(current.getArenaMoveLearning(a).learned,'whiteout');
+    assert.equal(current.getArenaMoveLearning(a).learned,null,'the old learned move is archived, not loaded');
     assert.equal(current.learnArenaMove(b,'whiteout').ok,false);
     assert.equal(current.learnArenaMove(a,'pb-001').ok,false);
-    assert.equal(current.getArenaMoveLearning(a).learned,'whiteout');
-    assert.equal(current.learnArenaMove(a,null).ok,true);
+    assert.equal(current.getArenaMoveLearning(a).learned,null);
     current.save();
     const saved=JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression.syncLevels;
     assert.equal(saved.partners[a].arenaMove,undefined);

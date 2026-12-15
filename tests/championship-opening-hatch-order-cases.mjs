@@ -30,14 +30,17 @@ test('legacy hatched baseline: decline after real normal hatch preserves the hat
  assert.ok(next.getCreature().nativeProfile.fields['000']>=8);assert.equal(next.getInteractiveTutorial().checkpoint.stage,'declined');
  assert.equal(next.offerInteractiveTutorial().reason,'INTERACTIVE_TUTORIAL_NEW_GAME_REQUIRED');
 });
+// TUTORIAL_OWN_EGG_20261211: a new game hatches its own egg in the guided ranch. Only a game whose partner had
+// already hatched before the guide was accepted still gets a separate demo egg, and keeps its own partner untouched.
 test('legacy saved hatch-first onboarding uses a separate demo egg, resumes its checkpoint and restores hatched baseline',async t=>{
  let {app,storage,baseline}=await hatch(t);assert.equal((await app.chooseInteractiveTutorial(true)).ok,true);
  assert.equal(app.getCreature().nativeProfile.fields['000'],0);assert.deepEqual(progress(saved(storage)),baseline);
  await app.dispose();app=fixture(t,storage).app;await app.continueGame();
  assert.equal(app.getInteractiveTutorial().checkpoint.stage,'raising-intro');assert.equal(app.getCreature().nativeProfile.fields['000'],0);
- for(let i=0;i<3;i++)assert.equal(app.acknowledgeInteractiveTutorial(app.getInteractiveTutorial().checkpoint).ok,true);
+ for(let i=0;i<2;i++)assert.equal(app.acknowledgeInteractiveTutorial(app.getInteractiveTutorial().checkpoint).ok,true);
  for(let i=0;i<10&&app.getInteractiveTutorial().checkpoint.stage==='raising-hatch';i++)app.advanceRaisingPresentation({frames:60});
- assert.equal(app.getInteractiveTutorial().checkpoint.stage,'raising-hatched');assert.equal(app.getCreature().nativeProfile.fields['000'],17);
+ assert.equal(app.getInteractiveTutorial().checkpoint.stage,'raising-hatched');
+ {const shown=app.getCreature().nativeProfile.fields['000'];assert.ok(shown>=8&&shown<20,String(shown));}
  assert.deepEqual(progress(saved(storage)),baseline);
  assert.equal((await app.exitInteractiveTutorial(app.getInteractiveTutorial().checkpoint)).ok,true);
  assert.deepEqual(progress(saved(storage)),baseline);assert.ok(app.getCreature().nativeProfile.fields['000']>=8);

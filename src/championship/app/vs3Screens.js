@@ -90,12 +90,15 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
   // card, so it was never inserted and the card stayed empty (the "blank"
   // result). It now always lands beside the portrait, and a partner without a
   // motion set falls back to its registered portrait instead of nothing.
+  // OLD_ART_LEAKS_20261211: the registered portrait is the retired October HUD cell. It used to show
+  // while the chibi body loaded (a flash of old art on every result) and stayed when the load failed.
+  // Now it is only prepared hidden, and shown only for a species that has no chibi set at all.
   let catchBody = null, paintedKey = null;
-  function showStillPortrait(speciesId) {
+  function showStillPortrait(speciesId, visible = true) {
     const image = hudArt?.getPortrait?.(speciesId) ?? null;
     if (!image?.src) { portrait.hidden = true; return; }
     if (portrait.getAttribute("src") !== image.src) portrait.src = image.src;
-    portrait.hidden = false;
+    portrait.hidden = !visible;
   }
   function paintPortrait(speciesId) {
     const key = String(speciesId ?? "").match(/species-\d+$/)?.[0] ?? (speciesId ? String(speciesId) : null);
@@ -103,7 +106,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     paintedKey = key;
     catchBody?.dispose();
     catchBody = null;
-    showStillPortrait(speciesId);
+    showStillPortrait(speciesId, false);
     if (!speciesId) return;
     const body = createActionPortrait({ species: speciesId, width: 120, height: 104, className: "cm-vs2-catch__body", lazy: false });
     catchBody = body;
@@ -111,7 +114,7 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
     if (body.element.dataset.state === "none") { catchBody = null; showStillPortrait(speciesId); return; }
     portrait.after(body.element);
     void body.ready.then((shown) => { if(shown && catchBody===body) portrait.hidden=true;
-      if (!shown && catchBody === body) { body.dispose(); catchBody = null; showStillPortrait(speciesId); } });
+      if (!shown && catchBody === body) { body.dispose(); catchBody = null; portrait.hidden = true; } });
   }
   const nameField = element("label", "cm-vs2-result__name");
   nameField.append(element("span", "cm-vs2-result__name-label", "GIVEN NAME"));
@@ -249,7 +252,10 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
       // The partner itself, held on its first idle cell (Owner 2026-11-12).
       if (row.speciesId) {
         const still=createActionPortrait({species:row.speciesId,width:40,height:40,still:true,lazy:false});
-        const image=hudArt?.getPortrait?.(row.speciesId);
+        // OLD_ART_LEAKS_20261211: the October HUD cell stands in only for a species without a chibi set;
+        // otherwise nothing old shows while the cell loads, and a failed load leaves the ◈ mark.
+        const noMotion=still.element.dataset.state==="none";
+        const image=noMotion?hudArt?.getPortrait?.(row.speciesId):null;
         const fallback=image?.src?element("img",""):element("span","cm-vs2-result__missing-portrait","◈");
         if(image?.src){
           fallback.alt="";
@@ -258,13 +264,10 @@ export function createHuntResultView({ root, source, hudArt = null, onAfterConfi
           }, {once: true});
           fallback.src=image.src;
         }
+        fallback.hidden=!noMotion;
         thumbnail.append(fallback,still.element);
         void still.ready.then(shown=>{
-          if(shown) {
-            fallback.hidden=true;
-            const missing = thumbnail.querySelector(".cm-vs2-result__missing-portrait");
-            if (missing) missing.hidden=true;
-          }
+          if(!shown) fallback.hidden=false;
         });
         rowPortraits.push(still);
       }

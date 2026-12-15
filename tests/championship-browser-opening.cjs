@@ -63,14 +63,31 @@ async function login(page) {
  * Returns false, changing nothing, when no invitation was shown: a host that
  * does not offer the tutorial, or a field that failed to load.
  */
-async function declineTutorial(page, { timeout = 60000 } = {}) {
+async function declineTutorial(page, { timeout = 60000, goals = "retire" } = {}) {
+  if (!["retire", "keep"].includes(goals)) throw new TypeError(`unknown goals option: ${goals}`);
   await page.waitForFunction(() => document.getElementById("cm-root")?.dataset.activeScreen === "RAISING_HOME"
     && ["ready", "error"].includes(document.querySelector(".int-rh2-field-host")?.dataset.loadState), null, { timeout });
   const decline = page.locator('dialog.cm-dialog [data-action="decline"]');
-  if (!(await decline.count())) return false;
+  if (!(await decline.count())) { if (goals === "retire") await retireGoalChain(page, { timeout: 0 }); return false; }
   await decline.click();
   // The guidance strip hides once the declined tutorial has been saved.
   await page.locator(".cm-tutorial-guidance").waitFor({ state: "hidden", timeout });
+  if (goals === "retire") await retireGoalChain(page);
+  return true;
+}
+
+/**
+ * A New Game now starts with the new player's goal chain (2026-12-11): the Shop, the gachapon, the cage
+ * layout, the story, the arena and more stay under a padlock until their goal is claimed. The gates that use
+ * this file were written for the open ranch, so after declining the tutorial they treat the fresh game as an
+ * older one, through the loopback-only seam main.js binds (`__championshipGoalsQa.retire()`; a public host
+ * never has it, and then nothing is changed). A gate that tests the chain itself passes `goals: "keep"`.
+ * With `timeout: 0` it asks once and does not wait.
+ */
+async function retireGoalChain(page, { timeout = 15000 } = {}) {
+  const ask = () => { const qa = globalThis.__championshipGoalsQa; return !qa || qa.retire() === true; };
+  if (timeout <= 0) return page.evaluate(ask);
+  await page.waitForFunction(ask, null, { timeout });
   return true;
 }
 
@@ -125,7 +142,7 @@ async function playStory(page, { story = "skip", guideAppearance = "cat", timeou
  * for a gate that tests the tutorial itself.
  */
 async function playOpening(page, { trainerName = "測試", eggName = "小蛋", eggSpeciesIndex = 0, onEggChoice = null, tutorial = "decline",
-  story = "skip", guideAppearance = "cat" } = {}) {
+  story = "skip", guideAppearance = "cat", goals = "retire" } = {}) {
   if (!["decline", "keep"].includes(tutorial)) throw new TypeError(`unknown tutorial option: ${tutorial}`);
   await page.click("#cm-new-game");
   // With a save already stored, New Game first asks before the opening can
@@ -149,7 +166,7 @@ async function playOpening(page, { trainerName = "測試", eggName = "小蛋", e
   }
   await page.fill("#cm-opening-name", eggName);
   await page.click(".cm-opening__name button[type=submit]");
-  const tutorialDeclined = tutorial === "decline" ? await declineTutorial(page) : false;
+  const tutorialDeclined = tutorial === "decline" ? await declineTutorial(page, { goals }) : false;
   return { trainerName, eggName, tutorialDeclined, story: storyRun };
 }
 
@@ -462,7 +479,7 @@ async function leaveHuntField(page, { attempts = 30 } = {}) {
 }
 
 module.exports = {
-  login, playStory, playOpening, declineTutorial, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
+  login, playStory, playOpening, declineTutorial, retireGoalChain, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
   liveWilds, selectHuntTool, captureOneWild, leaveHuntField,
   RAISING_HOME, GATE_CONFIRM, WILD_POSITIONS
 };

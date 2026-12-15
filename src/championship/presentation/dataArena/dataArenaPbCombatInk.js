@@ -152,9 +152,9 @@ export function createNormalEffects(live) {
           const count=split?2:ring?5:3;
           for(let i=0;i<count;i++) {
             const a=tau*i/count+(ring?2.4*t:-Math.PI/2);
-            const reach=split?9+31*t:ring?25+10*beat:28-17*t;
+            const reach=split?9+31*t:ring?32+18*beat:28-17*t;
             put(g,accent,(t+i*.16)%1,x+Math.cos(a)*reach,bodyY+Math.sin(a)*reach*.56-(lift?24*t:0),
-              size*(split?.67:.40),a+.35*t,fade,'top',tint);
+              size*(split?.67:ring?.62:.40),a+.35*t,fade,'top',tint);
           }
           put(g,icon,t,x,bodyY-(lift?23*t:7*beat),size*(.79+.38*beat),0,fade,'top',tint);
         });
@@ -231,16 +231,16 @@ export function createNormalEffects(live) {
             g.part('normal-ink','band',(phase+.35)%1,x,y,{scale:scale*1.02,crossScale:1.15,
               rotation:angle,alpha:1,layer:'top',tint:0xffffff});
           } else {
-            g.part('normal-ink','band',phase,x,y,{scale:scale*1.04,crossScale:2.35,
-              rotation:angle,alpha:.95,layer:'top',tint:0xffa7bf});
+            g.part('normal-ink','band',phase,x,y,{scale:scale*1.04,crossScale:2.65,
+              rotation:angle,alpha:1,layer:'top',tint:0xffbdcc});
             // Ivory pulses stay inside the conduit and run from muzzle to gear.
             const runner=(slot.age*5)%1;
             const uPulse=(i+runner)/n;
             g.part('normal-ink','band',(phase+.48)%1,start.x+dx*uPulse,start.y+dy*uPulse,
-              {scale:scale*.60,crossScale:.88,rotation:angle,alpha:1,layer:'top',tint:0xffefd3});
+              {scale:scale*.86,crossScale:1.28,rotation:angle,alpha:1,layer:'top',tint:0xfff4df});
           }
         }
-        put(g,head,(slot.age*5)%1,end.x,end.y,1,angle,1,'top',tint);
+        put(g,head,(slot.age*5)%1,end.x,end.y,head==='gear'?1.28:1,angle,1,'top',tint);
       });
       return true;
     };
@@ -265,6 +265,11 @@ export function createNormalEffects(live) {
     'pb-024':melee('shell','sonic-impact',1.15,gold,'heavy'),
     'pb-026':{
       ...missile('sonic-head','pulse','sonic-pressure-wave',1.25,lilac),
+      hit(args) {
+        contact(args,'sonic-pressure-wave',1.54,lilac);
+        // One expanding pressure front, centred on the original impact.
+        live(.29,(slot,t,dt,g)=>put(g,'pulse',t,args.x,args.y,1.3+1.9*t,args.angle,1-t*t,'top',lilac));
+      },
       projectile(args) {
         attach(args.life,args,(g,t,x,y,a,age)=>{
           const dx=Math.cos(a),dy=Math.sin(a),phase=age*4%1;
@@ -503,7 +508,14 @@ export function createNormalEffects(live) {
       }
     },
     'pb-222':melee('rotor','arc',1.02,mint,'spin'),
-    'pb-224':missile('rotor','gust','arc',1.22,mint),
+    'pb-224':{
+      ...missile('rotor','gust','arc',1.22,mint),
+      hit(args) {
+        contact(args,'arc',1.35,mint);
+        // Clear the blade between successive cuts.
+        live(.22,(slot,t,dt,g)=>put(g,'rotor',t,args.x,args.y,1.7-.55*t,(args.angle??0)+t*Math.PI,1-t*t,'top',mint));
+      }
+    },
     'pb-225':aura('pulse','bubble',1.06,mint,'in'),
     'pb-227':{
       ...aura('bubble','star',1.05,blue,'rise'),
@@ -643,7 +655,7 @@ export function createNormalEffects(live) {
         });
       }
     },
-    'pb-284':aura('sound','pulse',1.12,blue,'orbit'),
+    'pb-284':aura('sound','pulse',1.34,blue,'orbit'),
     'pb-286':missile('star','speed-wake','star',.84,gold,false),
     'pb-287':{
       cast:charge('arc',1.10,white),
@@ -1554,7 +1566,7 @@ export function createSteelEffects(live) {
           for (const spread of [-.16,0,.16]) {
             const angle = a + spread, ux = Math.cos(angle), uy = Math.sin(angle);
             const tipX = start.x + ux*length, tipY = start.y + uy*length;
-            plate(g,'alloy-lance',t,tipX,tipY,1.15,angle,1);
+            plate(g,'alloy-lance',t,tipX,tipY,spread===0?1.34:1.05,angle,spread===0?1:.82);
             for(let i=0;i<4;i++) {
               const d=53+i*19;
               if(d>=length)break;
@@ -1677,11 +1689,11 @@ export function createDarkEffects(live) {
       },
       vortex({x,y,radius,durationSec}) {
         live(durationSec,(h,t,dt,g)=>{
-          const r=radius*(.63-.34*t);
+          const r=radius*(.76-.42*t);
           for(let i=0;i<5;i++){
             const a=i*tau/5+h.age*3.8,dy=Math.sin(a)*r*.48;
             part(g,'eclipse',(t*2+i*.17)%1,x+Math.cos(a)*r,y+dy-9-Math.sin(t*Math.PI)*9,
-              .73,0,dy<0?.76:1,dy<0?'under':'top');
+              .97,0,dy<0?.95:1,dy<0?'under':'top');
           }
         });return true;
       },
@@ -1998,13 +2010,14 @@ export function createPsionicEffects(live) {
     };
   }
   function barrier(clip,count,radius,standing) {
+    const screen=clip==='screen';
     return self((g,p,t,angle,alpha)=>{
       const open=Math.min(1,t*4),turn=t*.56;
       for (let i=0;i<count;i++) {
         const a=i*tau/count+turn, near=Math.sin(a);
         const x=p.x+Math.cos(a)*radius*open, y=p.foot-17+near*10-open*(standing?13:3);
-        part(g,clip,(t+i/count)%1,x,y,(standing ? 0.64 : 0.45)*open,standing?Math.cos(a)*.08:a+.82,
-          alpha*(near<0 ? 0.62 : 0.96),near<0?'under':'top');
+        part(g,clip,(t+i/count)%1,x,y,(screen ? 0.89 : standing ? 0.64 : 0.45)*open,standing?Math.cos(a)*.08:a+.82,
+          alpha*(near<0 ? (screen ? 0.86 : 0.62) : 0.96),near<0?'under':'top',screen ? 0xc196ff : 0xffffff);
       }
     },.81);
   }
@@ -2026,10 +2039,10 @@ export function createPsionicEffects(live) {
     'pb-034':self((g,p,t,a,alpha)=>{
       const turn=t*tau*.67;
       for(const side of [-1,1]){
-        const rx=Math.cos(turn)*22*side,ry=Math.sin(turn)*8*side;
-        part(g,side<0?'seal':'spindle',t,p.x+rx,p.y+ry-7,side<0 ? 0.52 : 0.48,side>0?-1.2:0,alpha,ry<0?'under':'top');
+        const rx=Math.cos(turn)*33*side,ry=Math.sin(turn)*13*side;
+        part(g,side<0?'seal':'spindle',t,p.x+rx,p.y+ry-7,side<0 ? 0.76 : 0.69,side>0?-1.2:0,alpha,ry<0?'under':'top',0xd5b2ff);
       }
-      if(t>.32)ornament('prayer',p.x,p.y-27,g,t,alpha,.45);
+      if(t>.32)ornament('prayer',p.x,p.y-32,g,t,alpha,.62);
     },.85),
     'pb-039':self((g,p,t,a,alpha)=>{
       for(let i=0;i<3;i++){
@@ -2050,7 +2063,7 @@ export function createPsionicEffects(live) {
         part(g,'prayer',t,x+Math.cos(ang)*5,y-5,.21,0,alpha*.89);
       }
     },.81),
-    'pb-164':barrier('screen',4,37,true),
+    'pb-164':barrier('screen',4,46,true),
     'pb-226':self((g,p,t,a,alpha)=>{
       const c=Math.cos(a),s=Math.sin(a);
       const close=clamp((t-.46)/.45),offset=27*(1-close);

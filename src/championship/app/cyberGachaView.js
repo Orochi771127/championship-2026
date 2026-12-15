@@ -15,7 +15,7 @@ import { uiText } from "../text/uiText.js";
 import { arenaText } from "../text/dataArenaText.js";
 import { tamerEmblem } from "../presentation/tamerEmblemArt.js";
 import { prefersReducedMotion } from "../presentation/presentationPreferences.js";
-import { shopGoodsPresentation } from "../presentation/shopGoodsUiArt.js";
+import { shopItemIcon } from "../presentation/shopGoodsUiArt.js";
 import { GACHA_TICKET_ART, gachaCurrencyImage, gachaIcon, gachaKindIconName, gachaTicketImage } from "./cyberGachaIcons.js";
 import { GACHA_CAPSULE_RADIUS, crankTurn, settleCapsules, simulateTumble } from "./cyberGachaPhysics.js";
 import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines, gachaChipTiming, gachaMetalEffectLines } from "../gacha/cyberGacha.js";
@@ -52,6 +52,7 @@ const REFUSALS = Object.freeze({
   PARTNER_NOT_IN_RANCH: "催化進化需要拍檔待在牧場裡。",
   EVOLUTION_RUNNING: "牧場裡正有拍檔在進化，請稍候。",
   NO_EVOLUTION_ROUTE: "這隻拍檔目前沒有可以催化的進化路線。",
+  METAL_NO_USE: "這隻拍檔沒有進化路線，用不到這塊金屬。",
   METAL_TOO_WEAK: "這塊金屬的等級不足以催化這個世代的進化。",
   EVOLUTION_LEVEL_TOO_LOW: "同步等級不足，金屬不能代替等級。",
   TOO_MANY_UNMET: "碎片最多免除 2 項未達成的條件；這條路線差太多了，換一條或改用完整金屬。",
@@ -175,14 +176,16 @@ const bestRarity = (prizes) => prizes.reduce((top, prize) => (RARITY_ORDER[prize
 const ENHANCE_STATS = Object.freeze([["maxHp", "最大 HP"], ["attack", "攻擊"], ["defense", "防禦"], ["wisdom", "智力"], ["speed", "速度"], ["maxTp", "最大 TP"]]);
 const FOUR_STATS = Object.freeze(["attack", "defense", "wisdom", "speed"]);
 /**
- * The bag's note for one metal row of the gacha frame: what 「強化銘刻」 and 「催化進化」 do. On a 成熟期 a
+ * The bag's note for one metal row of the gacha frame: what 「進化銘刻」 and 「催化進化」 do. On a 成熟期 a
  * metal feeds the awakening (Owner 2026-11-02 awakening raising); `item.awaken` carries its numbers.
  */
 export function gachaMetalNote(item) {
   const awaken = item.awaken ?? { fill: false, tier1: 0, tier2: 0, cap: 60 };
-  const enhance = RARITY_ORDER[item.rarity] >= 2
-    ? uiText("強化：全能力 +{n}，並銘刻金屬血統「{perk}」與腳底流光。", { n: item.boost, perk: uiText(`BLOODLINE_PERK_${item.family}`) })
-    : uiText("強化：全能力 +{n}。", { n: item.boost });
+  // METALS_EVOLUTION_ONLY_20261213: a metal gives evolution points, never a stat.
+  const perk = uiText(`BLOODLINE_PERK_${item.family}`);
+  const enhance = item.everyExp ? uiText("注入：十一項進化經驗各 +{n}，並銘刻金屬血統「{perk}」與腳底流光。", { n: item.everyExp, perk })
+    : RARITY_ORDER[item.rarity] >= 2 ? uiText("注入：下一次進化最缺的經驗 +{n}，並銘刻金屬血統「{perk}」與腳底流光。", { n: item.gapExp, perk })
+      : uiText("注入：下一次進化最缺的經驗 +{n}。", { n: item.gapExp });
   // GACHA_FULL_EFFECTS_20261109: a shard waives at most two unmet conditions of the route picked, a whole metal any.
   const stage = item.rarity === "R" ? "幼年期" : "成長期以前";
   const early = uiText(item.id?.endsWith("-shard") ? "催化：{stage}選一條差 1～2 項條件的路線，當場突破進化。" : "催化：{stage}無視不足條件，強制進化。",
@@ -224,11 +227,11 @@ function ensureStylesheet(doc) {
   doc.head.append(stylesheet);
 }
 
-/** Art of one chip, metal or goods row (chips keep their original plugin shop art). */
+/** Art of one chip, metal or goods row (a row without its own `art` falls back to its shop row). */
 export function gachaItemArt(item) {
   if (item?.art) return { src: item.art, contain: true };
   if (Number.isSafeInteger(item?.shopRecordIndex)) {
-    const goods = shopGoodsPresentation(item.shopRecordIndex);
+    const goods = shopItemIcon(item.shopRecordIndex);
     if (goods?.src) return { src: goods.src, contain: true };
   }
   return null;
@@ -899,8 +902,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     if (result.kind === "CATALYST") return uiText("突破進化：{name}（免除 {n} 項條件）", { name: speciesName(result.target) ?? "", n: result.waived ?? 0 });
     if (result.kind === "AWAKEN_ENERGY") return awakeningEnergySummary(result);
     const stats = enhanceSummary(result);
-    const points = Object.values(result.counters ?? {}).reduce((sum, n) => sum + n, 0);
-    const parts = [stats, ...(points ? [uiText("進化經驗 +{n}", { n: points })] : []),
+    // Every counter by the same points (a whole metal, the Ω core) reads "each +n", not the sum of eleven.
+    const gains = Object.values(result.counters ?? {}), points = gains.reduce((sum, n) => sum + n, 0);
+    const each = gains.length > 1 && gains.every((n) => n === gains[0]);
+    const parts = [stats, ...(points ? [each ? uiText("進化經驗各 +{n}", { n: gains[0] }) : uiText("進化經驗 +{n}", { n: points })] : []),
       ...(result.evolutionReady ? [uiText("已達進化條件，拍檔即將進化")] : [])].filter(Boolean);
     return parts.join("・");
   }
@@ -1183,7 +1188,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
       });
       actions.append(action);
     };
-    if (metal) { use("ENHANCE", "強化銘刻", "spark"); use("CATALYST", "催化進化", "evolve"); }
+    if (metal) { use("ENHANCE", "進化銘刻", "spark"); use("CATALYST", "催化進化", "evolve"); }
     else if (!item.armed) use("USE", item.kind === "GROWTH" ? "使用" : "裝填");
     if (!needsPartner && item.armed) {
       const out = key("cm-gacha__action", uiText("取回"));

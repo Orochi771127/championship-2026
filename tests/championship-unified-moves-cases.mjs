@@ -117,32 +117,24 @@ test('the 49 Data Arena moves are auto-battle records that animate with a donor 
   }
 });
 
-test('a learned arena move joins a partner\'s moves only when it carries one; a native combatant is unchanged (U1-3)', async () => {
+test('a retired arena move never joins a fighter moves, whatever it carries (RETIRED_ARENA_MOVES_20261210)', async () => {
   const {listMoveRecordsForCombatant} = await import('../src/championship/battle/battleCatalogs.js');
-  const {buildMoveBuckets} = await import('../src/championship/battle/battleMoveBuckets.js');
-  const {combatantFieldsFor} = await import('../src/championship/app/battleRosterSource.js');
   const native = listMoveRecordsForCombatant({speciesId: 87, source12C: 0, source130: 0}).map(r => r.recordIndex);
-  const learned = listMoveRecordsForCombatant({speciesId: 87, source12C: 0, source130: 0, arenaMoveRecord: 632}).map(r => r.recordIndex);
-  assert.deepEqual(learned, [...native, 632]);
-  assert.deepEqual(listMoveRecordsForCombatant({speciesId: 87, source12C: 0, source130: 0, arenaMoveRecord: 9999}).map(r => r.recordIndex), native);
-  assert.ok(Object.values(buildMoveBuckets(listMoveRecordsForCombatant({speciesId: 87, source12C: 0, source130: 0, arenaMoveRecord: 632})).buckets).flat().some(e => e.actionId === 632));
-  const creature = {currentHp: 10, maxHp: 10, metricBase: 1, metricLimit: 1, source12C: 0, source130: 0, speciesId: 87};
-  assert.equal('arenaMoveRecord' in combatantFieldsFor(creature, 0), false);
-  assert.equal(combatantFieldsFor({...creature, arenaMoveRecord: 632}, 0).arenaMoveRecord, 632);
+  assert.deepEqual(listMoveRecordsForCombatant({speciesId: 87, source12C: 0, source130: 0, arenaMoveRecord: 632}).map(r => r.recordIndex), native);
+  assert.ok(native.every(id => id < 623), 'no archived arena record is in a native move list');
 });
 
-test('a partner learns one arena move in its sync record; a bad id is refused and null forgets it (U1-3)', async () => {
+test('an old save learned arena move is dropped on load and nothing can be learned; null still clears (RETIRED_ARENA_MOVES_20261210)', async () => {
   const {createSyncLevelState, recordLearnedArenaMove, learnedArenaMoveOf, normalizeSyncLevels} = await import('../src/championship/contracts/productSyncLevel.js');
-  let state = recordLearnedArenaMove(createSyncLevelState(), 'p1', 'whiteout');
-  assert.equal(learnedArenaMoveOf(state, 'p1'), 'whiteout');
-  assert.equal(learnedArenaMoveOf(recordLearnedArenaMove(state, 'p1', 'nonsense'), 'p1'), 'whiteout');
-  assert.equal(learnedArenaMoveOf(normalizeSyncLevels({...state, partners: {p1: {level: 1, exp: 0, rebirths: 0, arenaMove: 'nonsense'}}}), 'p1'), null);
-  state = recordLearnedArenaMove(state, 'p1', null);
-  assert.equal(learnedArenaMoveOf(state, 'p1'), null);
-  assert.equal('arenaMove' in normalizeSyncLevels(state).partners.p1, false);
+  const old = normalizeSyncLevels({version: 1, crystals: 5, partners: {p1: {level: 2, exp: 0, rebirths: 0, arenaMove: 'whiteout'}}});
+  assert.equal(learnedArenaMoveOf(old, 'p1'), null);
+  assert.equal('arenaMove' in old.partners.p1, false);
+  assert.equal(old.partners.p1.level, 2);
+  assert.equal(learnedArenaMoveOf(recordLearnedArenaMove(createSyncLevelState(), 'p1', 'whiteout'), 'p1'), null);
+  assert.equal('arenaMove' in recordLearnedArenaMove(old, 'p1', null).partners.p1, false);
 });
 
-test('a whole battle runs with learned arena moves, and the AI casts one (U1-3)', async () => {
+test('a whole battle runs even when fighters carry retired arena moves, and none is ever cast (RETIRED_ARENA_MOVES_20261210)', async () => {
   const {createBattleRuntime} = await import('../src/championship/app/battleRuntime.js');
   const {createNativeHuntIndividual} = await import('../src/championship/hunt/capture/nativeHuntIndividual.js');
   const {nativeHuntSpeciesByIndex} = await import('../src/championship/hunt/capture/nativeHuntSources.js');
@@ -169,7 +161,7 @@ test('a whole battle runs with learned arena moves, and the AI casts one (U1-3)'
     runtime.dispose();
   }
   assert.ok(ended, 'a battle reaches its end');
-  assert.ok(cast > 0, 'a learned arena move is cast');
+  assert.equal(cast, 0, 'no archived arena move is cast');
 });
 
 test('the arena move records are current with their generator', async () => {

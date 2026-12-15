@@ -16,7 +16,7 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'輸入拍檔暱稱',randomPartner:'隨機好名',giftEgg:'錦標賽贈禮蛋',
   guideName:'愛醬',guideNext:'下一步',guideSkip:'跳過教學',guideAction:'請操作高亮的位置',
   tamerCode:'馴獸師名片碼',guestPass:'遊客通行證',
-  lessons:['孵化','餵食','清潔','治療','移動訓練','休養','傷藥','出發準備','狩獵','對戰'],
+  lessons:['孵化','餵食','訓練','狩獵'],
   elements:{star:'星辰',fire:'火焰',water:'水流',forest:'森木',thunder:'雷電',moon:'月暗',crystal:'晶石',holy:'聖光'},
   tamerNames:['星野','雷翔','凜音','蒼司','千尋','銀狼','晴空','風岳','夜叉丸','焰真'],
   partnerNames:['小焰','阿星','波波','嘟嘟','咕嚕','雷雷','團子','米露','布丁','可可']
@@ -31,7 +31,7 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'Partner nickname',randomPartner:'Suggest',giftEgg:'Tournament gift egg',
   guideName:'Ai-chan',guideNext:'Next',guideSkip:'Skip tutorial',guideAction:'Use the highlighted control',
   tamerCode:'Tamer ID',guestPass:'Guest pass',
-  lessons:['Hatch','Feed','Clean','Medicine','Moving','Rest','Wounds','Set out','Hunt','Battle'],
+  lessons:['Hatch','Feed','Train','Hunt'],
   elements:{star:'Star',fire:'Flame',water:'Tide',forest:'Grove',thunder:'Thunder',moon:'Moon',crystal:'Crystal',holy:'Holy'},
   tamerNames:['Kai','Rex','Nova','Aero','Juno','Zed','Mika','Ryu','Luna','Ash'],
   partnerNames:['Pip','Ember','Bubbo','Mochi','Zap','Puff','Nugi','Bean','Taro','Coco']
@@ -46,7 +46,7 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'パートナーのニックネーム',randomPartner:'おまかせ',giftEgg:'大会からの贈り物のタマゴ',
   guideName:'アイちゃん',guideNext:'次へ',guideSkip:'スキップ',guideAction:'光っている場所を操作しよう',
   tamerCode:'テイマーID',guestPass:'ゲストパス',
-  lessons:['孵化','ごはん','おそうじ','治療','移動','休養','傷薬','出発準備','狩り','対戦'],
+  lessons:['孵化','ごはん','訓練','狩り'],
   elements:{star:'星',fire:'炎',water:'水',forest:'森',thunder:'雷',moon:'月',crystal:'晶',holy:'聖'},
   tamerNames:['ハヤト','ソラ','リン','カイト','ミオ','レン','ヒカリ','ツバサ','アオイ','ユウ'],
   partnerNames:['ポポ','ほむら','ルル','モチ','ピカ','チビ','ココ','プリン','マロ','ノノ']
@@ -61,7 +61,7 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'ชื่อเล่นคู่หู',randomPartner:'สุ่มชื่อ',giftEgg:'ไข่ของขวัญจากการแข่งขัน',
   guideName:'ไอจัง',guideNext:'ต่อไป',guideSkip:'ข้ามบทสอน',guideAction:'แตะตำแหน่งที่ไฮไลต์',
   tamerCode:'รหัสผู้ฝึก',guestPass:'บัตรผ่านผู้เยี่ยมชม',
-  lessons:['ฟักไข่','ให้อาหาร','ทำความสะอาด','รักษา','เคลื่อนย้าย','พักฟื้น','ยาแผล','เตรียมออกเดินทาง','ล่า','ต่อสู้'],
+  lessons:['ฟักไข่','ให้อาหาร','ฝึก','ล่า'],
   elements:{star:'ดวงดาว',fire:'เปลวไฟ',water:'สายน้ำ',forest:'พงไพร',thunder:'สายฟ้า',moon:'จันทรา',crystal:'ผลึก',holy:'แสงศักดิ์สิทธิ์'},
   tamerNames:['ไค','ฟ้า','ดาว','ลม','ภูมิ','เมฆ','ต้น','ปาย','นนท์','ไอซ์'],
   partnerNames:['ปุย','ถั่ว','โมจิ','ส้ม','ฟองฟู','ปิ๊ก','ข้าว','ลูกไฟ','ป๊อป','บอล']
@@ -76,7 +76,7 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'Biệt danh bạn đồng hành',randomPartner:'Gợi ý',giftEgg:'Trứng quà tặng của giải',
   guideName:'Ai-chan',guideNext:'Tiếp',guideSkip:'Bỏ qua hướng dẫn',guideAction:'Chạm vào vị trí được làm sáng',
   tamerCode:'Mã huấn luyện viên',guestPass:'Thẻ khách',
-  lessons:['Ấp trứng','Cho ăn','Dọn dẹp','Chữa bệnh','Di chuyển','Nghỉ ngơi','Băng vết thương','Chuẩn bị','Săn bắt','Chiến đấu'],
+  lessons:['Ấp trứng','Cho ăn','Luyện tập','Săn bắt'],
   elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh quang'},
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']

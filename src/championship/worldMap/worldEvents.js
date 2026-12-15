@@ -176,7 +176,7 @@ export function createWorldEvents(ctx, rules = WORLD_EVENT_RULES) {
     SHRINE(event) {
       const cost = Math.round(tamer.maxHp * rules.shrine.cost);
       if (tamer.hp <= cost) { emit({ type: 'EVENT_REFUSED', id: event.id, kind: event.kind, reason: 'LIFE' }); return false; }
-      tamer.hp -= cost; tamer.hitUntil = state.time + 0.3;
+      tamer.hp -= cost; tamer.hitUntil = tamer.flashUntil = state.time + 0.3;
       emit({ type: 'SHRINE_PAID', id: event.id, hp: cost, x: tamer.x, y: tamer.y });
       ctx.systems.boons.earn('SHRINE');
       finish(event, 'BOON');

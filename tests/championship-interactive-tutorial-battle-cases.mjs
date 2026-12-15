@@ -15,6 +15,17 @@ async function fixture(t,stage='raising-battle-ready',message=0){
  await app.dispose();storage.setItem(KEY,JSON.stringify(save));app=make();await app.continueGame();t.after(()=>app.dispose());
  return {app,storage,baseline:normal(storage.getItem(KEY)),reload:async()=>{await app.dispose();app=make();await app.continueGame();return app;}};
 }
+// TUTORIAL_GRADUATION_20261211: the battle lesson is no longer on the guided path, but a game saved inside it plays
+// on, and finishing or leaving it keeps what a player this far in has done: the hatched and trained own partner
+// and the hunt's first catch. Everything else is the untouched new game.
+function graduated(bytes,baseline){
+ const saved=normal(bytes),extra=saved.raising.collection.filter(e=>!baseline.raising.collection.some(b=>b.instanceId===e.instanceId));
+ assert.equal(extra.length,1);assert.equal(extra[0].nativeProfile.fields['000'],44);
+ const own=saved.creature.nativeProfile.fields;assert.ok(own['000']>=8&&own['000']<20);assert.equal(own['040'],2);
+ const rest={...saved,creature:baseline.creature,raising:baseline.raising,instanceIdentity:baseline.instanceIdentity,gameplayRng:baseline.gameplayRng,
+  progression:{...saved.progression,registeredSpecies:baseline.progression.registeredSpecies}};
+ assert.deepEqual(rest,baseline);
+}
 async function one(a){
  const c=cp(a),t=a.getInteractiveTutorial();
  if(t.dialogue)return a.acknowledgeInteractiveTutorial(c);
@@ -42,7 +53,7 @@ test('existing Battle core61 / entry4 / mode1 / demo roster finishes truthfully 
  assert.equal((await a.enterMatch({recordIndex:61,mode:1,battleType:0})).reason,'INTERACTIVE_TUTORIAL_ISOLATED');
  const actual=fight(a);console.log('actual tutorial battle',actual);assert.deepEqual(a.getInteractiveTutorialBattle().outcome,actual.result);
  assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);await complete(a);
- assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);assert.equal(a.getScreen(),'RAISING_HOME');assert.equal(a.getInteractiveTutorialBattle(),null);
+ graduated(f.storage.getItem(KEY),f.baseline);assert.equal(a.getScreen(),'RAISING_HOME');assert.equal(a.getInteractiveTutorialBattle(),null);
  assert.equal((await f.reload()).getInteractiveTutorial().finished,true);assert.equal(INTERACTIVE_TUTORIAL_NORMAL_ONBOARDING_ELIGIBLE,true);
 });
 
@@ -77,7 +88,7 @@ test('unfinished Battle reload repeats the same entry seed; real verdict/HP are 
  assert.deepEqual(a.getInteractiveTutorialBattle().runtime.startMatch().getFrame(),initial);
  const actual=fight(a),saved=f.storage.getItem(KEY);a=await f.reload();
  assert.deepEqual(a.getInteractiveTutorialBattle().outcome,actual.result);assert.equal(f.storage.getItem(KEY),saved);await complete(a);
- assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);
+ graduated(f.storage.getItem(KEY),f.baseline);
 });
 
 test('saved win/loss/level result resumes true display and explicit safe end, without native-outcome claims',async t=>{
@@ -85,7 +96,7 @@ test('saved win/loss/level result resumes true display and explicit safe end, wi
   for(const message of [0,1]){const f=await fixture(t,stage,message),a=f.app;
    assert.deepEqual(a.getInteractiveTutorialBattle().outcome,{ended:true,reason:message?'TIME_UP':'TEAM_DOWN',verdict,winningTeam:team});
    assert.throws(()=>a.getInteractiveTutorialBattle().runtime.outcome(),/NO_MATCH_STARTED/);
-   await complete(a);assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);
+   await complete(a);graduated(f.storage.getItem(KEY),f.baseline);
   }
  }
 });
@@ -98,7 +109,7 @@ test('completion and Battle exit failures keep baseline and allow save retry or 
   const result=stage==='raising-after-battle'?await one(a):await a.exitInteractiveTutorial(cp(a));
   assert.equal(result.ok,false);assert.equal(f.storage.getItem(KEY),before);assert.equal(a.getInteractiveTutorial().pendingSave,true);
   f.storage.fail=false;a.persistenceFacade().retry();assert.equal(cp(a).stage,stage==='raising-after-battle'?'completed':'declined');
-  assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);
+  graduated(f.storage.getItem(KEY),f.baseline);
  }
 });
 
@@ -109,7 +120,9 @@ test('each menu/dialogue safe checkpoint survives a failed next save and reload 
    f.storage.fail=true;await one(a);assert.equal(a.getInteractiveTutorial().pendingSave,true,stage+':'+message);
    assert.equal(f.storage.getItem(KEY),bytes);f.storage.fail=false;a=await f.reload();assert.deepEqual(cp(a),before);
    await one(a);assert.equal(a.getInteractiveTutorial().pendingSave,false);assert.notDeepEqual(cp(a),before);
-   assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);await a.dispose();
+   if(a.getInteractiveTutorial().finished)graduated(f.storage.getItem(KEY),f.baseline);
+   else assert.deepEqual(normal(f.storage.getItem(KEY)),f.baseline);
+   await a.dispose();
   }
  }
 });

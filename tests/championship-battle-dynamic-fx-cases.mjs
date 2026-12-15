@@ -12,10 +12,11 @@ import test from 'node:test';
 import {
   BATTLE_FX_FORMS, BATTLE_FX_PALETTES, battleFxMoveBanks, battleFxMoveTier, describeBattleFxMove
 } from '../src/championship/presentation/battleFx/battleFxRecipes.js';
-import {createBattleFxEventTracker} from '../src/championship/presentation/battleFx/battleFxEvents.js';
+import {BATTLE_FX_DOT_PERCENT, battleFxDotTick, createBattleFxEventTracker} from '../src/championship/presentation/battleFx/battleFxEvents.js';
+import {tickNegativeStatus} from '../src/championship/battle/battleStatus.js';
 import {battleFxFrameShot, battleFxUnionBox, createBattleFxCamera} from '../src/championship/presentation/battleFx/battleFxCamera.js';
 import {
-  battleFxHitPoint, battleFxHitTier, battleFxProject, battleFxRandom, createBattleFxLayer, mixColor
+  battleFxHitPoint, battleFxHitTier, battleFxOnBody, battleFxProject, battleFxRandom, createBattleFxLayer, mixColor
 } from '../src/championship/presentation/battleFx/battleFxLayer.js';
 import {battleFxApprovedMoveName, createBattleFxLookups} from '../src/championship/app/battleFxLookups.js';
 import {BATTLE_MOVE_NAMES, battleMoveName} from '../src/championship/text/battleMoveNames.js';
@@ -121,11 +122,11 @@ test('every new battle word has a translation in each shipped language', () => {
   }
 });
 
-function fakeView({frame, hps, down = [], active = [], history = [], ended = false, flash = false}) {
+function fakeView({frame, hps, down = [], active = [], history = [], ended = false, flash = false, status = {}, contacts = []}) {
   return {animationFrame: frame, clock: {frames: frame},
     combatants: hps.map((hp, slot) => hp === null ? {slot, present: false} : {slot, team: slot < 3 ? 0 : 1, present: true,
-      down: down.includes(slot), hp: {current: hp, maximum: 1000, ratio: hp / 1000}}),
-    nativeLifecycle: {active, reactions: {history}, flash: {active: flash}},
+      down: down.includes(slot), hp: {current: hp, maximum: 1000, ratio: hp / 1000}, status: {code: status[slot] ?? 0, remaining: status[slot] ? 300 : 0}}),
+    nativeLifecycle: {active, reactions: {history}, flash: {active: flash}, contacts: {confirmed: contacts}},
     outcome: {ended, verdict: ended ? 'TEAM_ZERO_AHEAD' : 'RUNNING', winningTeam: ended ? 0 : null}};
 }
 
@@ -149,6 +150,57 @@ test('the tracker turns successive views into launch, hit, status, knockout and 
   events = tracker.consume(fakeView({frame: 6, hps: [1000, null, null, 0, null, null], down: [3], ended: true}));
   assert.deepEqual(types(events), ['HIT', 'KO', 'END']);
   assert.equal(events.find(e => e.type === 'KO').teamDown, true);
+});
+
+test('a burn, poison or curse tick drains HP without reading as a hit (Owner 2026-12-12 「只要閃一下」)', () => {
+  const tracker = createBattleFxEventTracker();
+  const types = events => events.map(e => e.type);
+  const hps = hp3 => [1000, null, null, hp3, null, null];
+  tracker.consume(fakeView({frame: 1, hps: hps(1000), status: {3: 14}}));
+  // Burn: 5 % of max HP per tick, one or two ticks between views.
+  let events = tracker.consume(fakeView({frame: 2, hps: hps(950), status: {3: 14}}));
+  assert.deepEqual(types(events), ['DOT']);
+  assert.deepEqual([events[0].slot, events[0].damage, events[0].code], [3, 50, 14]);
+  assert.deepEqual(types(tracker.consume(fakeView({frame: 3, hps: hps(850), status: {3: 14}}))), ['DOT']);
+  // A real blow on the burning body still reads as a hit: its contact or its hit state says so.
+  events = tracker.consume(fakeView({frame: 4, hps: hps(700), status: {3: 14},
+    history: [{frame: 4, slot: 3, type: 'HIT_STATE_WRITTEN', hp: 700, attackerSlot: 0, moveId: 61}]}));
+  assert.deepEqual(types(events), ['HIT']);
+  assert.equal(events[0].moveId, 61);
+  // A drop that is not whole ticks is not a tick.
+  assert.deepEqual(types(tracker.consume(fakeView({frame: 5, hps: hps(613), status: {3: 14}}))), ['HIT']);
+  // The tick that empties the bar clears the status in the same view: still a tick, then the knockout.
+  const last = createBattleFxEventTracker();
+  last.consume(fakeView({frame: 1, hps: hps(40), status: {3: 14}}));
+  assert.deepEqual(types(last.consume(fakeView({frame: 2, hps: hps(0), down: [3]}))), ['DOT', 'KO']);
+  // A drop to 0 bigger than one tick is a blow, even on a burning fighter.
+  const finish = createBattleFxEventTracker();
+  finish.consume(fakeView({frame: 1, hps: hps(130), status: {3: 14}}));
+  assert.deepEqual(types(finish.consume(fakeView({frame: 2, hps: hps(0), down: [3]}))), ['HIT', 'KO']);
+  // Poison and curse tick 3 %; a fighter with no damage-over-time status never reads a tick.
+  const poisoned = createBattleFxEventTracker();
+  poisoned.consume(fakeView({frame: 1, hps: hps(1000), status: {3: 7}}));
+  assert.deepEqual(types(poisoned.consume(fakeView({frame: 2, hps: hps(970), status: {3: 7}}))), ['DOT']);
+  const asleep = createBattleFxEventTracker();
+  asleep.consume(fakeView({frame: 1, hps: hps(1000), status: {3: 9}}));
+  assert.deepEqual(types(asleep.consume(fakeView({frame: 2, hps: hps(950), status: {3: 9}}))), ['HIT']);
+});
+
+test('the tick table matches the battle runtime (battleStatus.tickNegativeStatus)', () => {
+  for (const code of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+    const maxHp = 873;
+    let remaining = code === 14 ? 900 : 600, hp = maxHp, losses = new Set();
+    for (let i = 0; i < 400 && remaining > 0; i++) {
+      const next = tickNegativeStatus({runtimeCode: code, remainingDuration: remaining, currentHp: hp, maxHp});
+      if (next.currentHp < hp && next.currentHp > 0) losses.add(hp - next.currentHp);
+      hp = next.currentHp; remaining = next.remainingDuration;
+      if (next.runtimeCode === 0) break;
+    }
+    const share = BATTLE_FX_DOT_PERCENT[code];
+    if (!share) { assert.equal(losses.size, 0, `code ${code} deals no damage over time`); continue; }
+    assert.deepEqual([...losses], [Math.trunc(maxHp * share / 100)], `code ${code} ticks ${share} %`);
+    assert.equal(battleFxDotTick({code, maxHp, hpBefore: maxHp, hpAfter: maxHp - Math.trunc(maxHp * share / 100)}), true);
+  }
 });
 
 test('the camera fills the field with the arena and looks past an edge only as far as the fighters need', () => {
@@ -202,6 +254,21 @@ test('field marks anchor to the native ground and the real contact point (Owner 
   const side = battleFxHitPoint({target, attacker: {x: 120}});
   assert.equal(side.source, 'BODY_SIDE');
   assert.ok(side.x < target.x && side.groundY === 190);
+  assert.deepEqual(battleFxOnBody(side, target), side, 'the body-side point is already on the body');
+});
+
+test('a hit draws on the struck body, never at its feet or off it (Owner 2026-12-12 「不會有錯位」)', () => {
+  const target = {x: 200, groundY: 190, top: 130, height: 60, width: 40, facing: -1};
+  // The original's contact point lies on the ground under the target: the flash moves up to the body's middle.
+  assert.deepEqual(battleFxOnBody({x: 205, y: 190, groundY: 190, source: 'NATIVE_IMPACT'}, target),
+    {x: 205, y: 157, groundY: 190, source: 'NATIVE_IMPACT'});
+  // An area move's one point for every target: far below another target's feet, and wide of it.
+  assert.deepEqual(battleFxOnBody({x: 260, y: 300, groundY: 300, source: 'NATIVE_IMPACT'}, target),
+    {x: 216, y: 157, groundY: 190, source: 'NATIVE_IMPACT'});
+  // Over the head comes down too; a point already on the body stays where it struck.
+  assert.equal(battleFxOnBody({x: 195, y: 90, groundY: 190, source: 'NATIVE_IMPACT'}, target).y, 157);
+  const struck = {x: 190, y: 150, groundY: 190, source: 'PROJECTILE_END'};
+  assert.equal(battleFxOnBody(struck, target), struck);
 });
 
 test('the camera opens wide, pushes in for a launch, pulls out after, and follows a live shot', () => {
@@ -351,4 +418,42 @@ test('two casters retain independent hit details after a late projectile, with o
   assert.deepEqual(hits.map(e=>e.sound),[false,{ratio:45/hits[0].maxHp,critical:true}]);
   assert.deepEqual(events.filter(e=>e.type==='MOVE_CONTACT').map(e=>e.contact),[first,second]);
   assert.equal(tracker.consume(view).filter(e=>e.type==='HIT'||e.type==='MOVE_CONTACT').length,0);
+});
+
+test('getting back up with Revive alpha/beta plays that skill once as a release on the revived body (REVIVE_RELEASE_20261210)', () => {
+  const tracker=createBattleFxEventTracker(),view=fakeView({frame:20,hps:[300,null,null,800]});
+  view.nativeLifecycle.reactions={...(view.nativeLifecycle.reactions??{}),history:[
+    {frame:19,slot:0,type:'NOTIFICATION_CHANGED',from:19,to:20,hp:0},
+    {frame:20,slot:0,type:'RECOVERED',moveId:29,hp:300},
+    {frame:20,slot:3,type:'RECOVERED',moveId:null,hp:40}]};
+  const revives=tracker.consume(view).filter(e=>e.type==='NEUTRAL_RELEASE');
+  assert.deepEqual(revives.map(e=>[e.moveId,e.slot,e.recovered]),[[29,0,true]],'a skill-less get-up plays nothing of its own');
+  assert.equal(tracker.consume(view).filter(e=>e.type==='NEUTRAL_RELEASE').length,0,'once per get-up');
+});
+
+test('a real battle records which revive skill a downed partner spent: beta gets up at 30 %, alpha at 5 % (REVIVE_RELEASE_20261210)', async () => {
+  const {createBattleRuntime} = await import('../src/championship/app/battleRuntime.js');
+  const {createNativeHuntIndividual} = await import('../src/championship/hunt/capture/nativeHuntIndividual.js');
+  const {nativeHuntSpeciesByIndex} = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  const {nativeIndividualProfile} = await import('../src/championship/raising/nativeIndividualProfile.js');
+  const individual = (id, species, seed, skill) => {
+    const profile = structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species: nativeHuntSpeciesByIndex(species), rng: {next: () => seed}})));
+    profile.fields['054'] = 999; profile.fields['05c'] = 999; profile.fields['12c'] = skill;
+    return {instanceId: id, nativeProfile: profile};
+  };
+  const runtime = createBattleRuntime({mode: 5, battleType: 0, seed: 3, aiPolicy: 'IMPROVED_V1',
+    playerIndividuals: [159, 148, 61].map((s, i) => individual('A' + i, s, 3 + i, i === 0 ? 29 : 28)),
+    opponentIndividuals: [124, 149, 186].map((s, i) => individual('B' + i, s, 21 + i, 29))});
+  runtime.choosePracticeBattle({arenaIndex: 2});
+  const source = runtime.startMatch(), found = new Map();
+  try {
+    for (let t = 0; t < 12000 && !source.getView().outcome.ended; t++) {
+      source.tick();
+      const view = source.getView();
+      for (const e of view.nativeLifecycle?.reactions?.history ?? []) if (e.type === 'RECOVERED') found.set(`${e.frame}:${e.slot}`, {...e, max: view.combatants[e.slot].hp.maximum});
+    }
+  } finally { runtime.dispose(); }
+  const revives = [...found.values()];
+  assert.ok(revives.some(e => e.moveId === 29 && Math.abs(e.hp - Math.floor(e.max * 0.3)) <= 1), JSON.stringify(revives));
+  assert.ok(revives.some(e => e.moveId === 28 && Math.abs(e.hp - Math.floor(e.max * 0.05)) <= 1), JSON.stringify(revives));
 });

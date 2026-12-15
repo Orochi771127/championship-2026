@@ -131,12 +131,14 @@ test('bag: gachapon chips, metals and cores all appear in the four tabs, each wi
     panel.element.querySelector('.cm-backpack__tab[data-tab="metals"]').click();
     const metal=tabs.metals[0];
     if(metal){
-      const before=app.getCyberGachaFrame().metals.find(m=>m.id===metal.id).owned;
+      const row=app.getCyberGachaFrame().metals.find(m=>m.id===metal.id),before=row.owned;
+      // METALS_EVOLUTION_ONLY_20261213: a metal raises no stat, so an R or SR shard is kept when the partner has no evolution to feed.
+      const usable=['SSR','UR'].includes(row.rarity)||(app.getCyberGachaFrame().partners[0].routes?.length??0)>0;
       panel.element.querySelector(`.cm-bag-slot__key[data-bag-item="${metal.id}"]`).click();
       panel.element.querySelector(`.cm-backpack__use[data-use="${metal.id}"]`).click();
       panel.element.querySelector('.cm-backpack__partner').click();
       panel.element.querySelector('.cm-backpack__key[data-use-mode="ENHANCE"]').click();
-      assert.equal(app.getCyberGachaFrame().metals.find(m=>m.id===metal.id).owned,before-1);
+      assert.equal(app.getCyberGachaFrame().metals.find(m=>m.id===metal.id).owned,before-(usable?1:0));
     }
   }finally{await app.dispose();}
 });

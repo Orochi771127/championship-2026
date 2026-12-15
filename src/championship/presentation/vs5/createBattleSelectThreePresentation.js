@@ -29,6 +29,7 @@ import { disposeThreeRenderer } from "../threeRendererRelease.js";
 import { BATTLE_FACE_LABELS, battleFaceLabel, battleFaceTagline, battlePrismLabel } from "../../text/zhHant.js";
 import { uiText } from "../../text/uiText.js";
 import { cappedPixelRatio, currentQuality, prefersReducedMotion } from "../presentationPreferences.js";
+import { tamerEmblem } from "../tamerEmblemArt.js";
 import { BATTLE_CUBE_ART_ID, resolveBattleCubeArt } from "./battleCubeArt.js";
 import { bindBattlePrismSpin, prismFrontIndex, prismSettleTurn, prismShape, prismTurnFor } from "./battlePrismSpin.js";
 
@@ -168,8 +169,10 @@ function fitFont(c, text, weight, size, family, maxWidth, minimum) {
 }
 
 /** Paint one face panel: frame, emblem, mode name and its one-line description. */
-export function paintPrismFace(c, face, { fontFamily, open }) {
+export function paintPrismFace(c, face, { fontFamily, open, held = null }) {
   const { width: w, height: h } = FACE_PX;
+  // GOAL_CHAIN_20261211: a face a goal still holds is drawn like a closed one and reads the goal.
+  if (held) open = false;
   const accent = open ? face.accent : "#77708f";
   c.clearRect(0, 0, w, h);
   // Body: deep arcade violet, lighter at the top like a lit screen.
@@ -221,7 +224,7 @@ export function paintPrismFace(c, face, { fontFamily, open }) {
   c.strokeText(name, w / 2, 460, w - 96);
   c.fillStyle = "#ffffff";
   c.fillText(name, w / 2, 460, w - 96);
-  const tagline = open ? battleFaceTagline(face.id) : uiText("此模式尚未開放");
+  const tagline = held ?? (open ? battleFaceTagline(face.id) : uiText("此模式尚未開放"));
   fitFont(c, tagline, 600, 30, fontFamily, w - 110, 16);
   c.fillStyle = open ? "#d9d2ff" : "#a59fbd";
   c.fillText(tagline, w / 2, 528, w - 110);
@@ -249,7 +252,7 @@ function makePedestalTexture() {
  * @param {Set<string>|null} [binding.available] face ids that lead somewhere
  * @param {{add: Function, remove: Function, deltaMS: number}|null} [binding.ticker] the app's one ticker
  */
-export function mountBattleSelectThreePresentation({ host, onSelect, available = null, ticker = null, faces = BATTLE_CUBE_FACES } = {}) {
+export function mountBattleSelectThreePresentation({ host, onSelect, available = null, ticker = null, faces = BATTLE_CUBE_FACES, heldBy = null, onHeld = null } = {}) {
   if (!host || typeof onSelect !== "function" || !Array.isArray(faces) || faces.length < 3) {
     throw new Error("CHAMPIONSHIP_BATTLE_CUBE_INVALID_BINDING");
   }
@@ -276,6 +279,18 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   // A pillar face is open when any of its modes is; its open modes are what its list shows.
   const openOptions = faces.map(face => (face.options ?? []).filter(isOpen));
   const open = faces.map((face, index) => face.options ? openOptions[index].length > 0 : isOpen(face.id));
+  // GOAL_CHAIN_20261211: `heldBy(id)` is the one line a mode a new player's goal still holds reads (or null);
+  // it stays where it is, and a press is answered by `onHeld(id)`. Read live: a goal can be claimed in between.
+  const held = (id) => (typeof heldBy === "function" ? heldBy(id) ?? null : null);
+  // A pillar reads as held only when every mode it would show is: the mode whose goal it then names.
+  const heldMode = (index) => {
+    const face = faces[index];
+    if (!face.options) return held(face.id) ? face.id : null;
+    const options = openOptions[index];
+    return options.length > 0 && options.every((option) => held(option)) ? options[0] : null;
+  };
+  const faceHeld = (index) => { const id = heldMode(index); return id === null ? null : held(id); };
+  const refuseHeld = (id) => { if (typeof onHeld === "function") onHeld(id); else fx("denied"); };
 
   // The stage: canvas, two turn keys at its sides and the caption under it.
   const stage = document.createElement("div");
@@ -380,7 +395,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     const art = document.createElement("canvas");
     art.width = FACE_PX.width; art.height = FACE_PX.height;
     const context = art.getContext("2d");
-    if (context) paintPrismFace(context, face, { fontFamily, open: open[index] });
+    if (context) paintPrismFace(context, face, { fontFamily, open: open[index], held: faceHeld(index) });
     const texture = keep(new THREE.CanvasTexture(art));
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -452,7 +467,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
       optionButton.dataset.hub = face.id;
       optionButton.textContent = battleFaceLabel(option);
       optionButton.disabled = !isOpen(option);
-      optionButton.addEventListener("click", () => { if (!optionButton.disabled) chooseOption(option); });
+      optionButton.addEventListener("click", () => { if (optionButton.disabled) return; if (held(option)) refuseHeld(option); else chooseOption(option); });
       overlay.append(optionButton);
     }
   });
@@ -475,7 +490,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   /** Show one pillar's open modes as keys; one open mode enters at once. */
   function showHub(index) {
     const face = faces[index], options = openOptions[index];
-    if (options.length === 1) { chooseOption(options[0]); return; }
+    if (options.length === 1) { if (held(options[0])) refuseHeld(options[0]); else chooseOption(options[0]); return; }
     openHub = face.id;
     host.dataset.hubOpen = face.id;
     hub.setAttribute("aria-label", battleFaceLabel(face.id));
@@ -487,9 +502,15 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
       const name = document.createElement("strong");
       name.textContent = battleFaceLabel(option);
       const line = document.createElement("span");
-      line.textContent = battleFaceTagline(option);
+      const lockLine = held(option);
+      line.textContent = lockLine ?? battleFaceTagline(option);
       key.append(name, line);
-      key.addEventListener("click", () => chooseOption(option));
+      if (lockLine) {
+        key.dataset.firstStepLock = option;
+        const padlock = tamerEmblem("lock-level", { size: 22, doc: document });
+        if (padlock) { padlock.classList.add("cm-goal-lock"); key.append(padlock); }
+      }
+      key.addEventListener("click", () => { if (held(option)) refuseHeld(option); else chooseOption(option); });
       return key;
     }));
     hub.hidden = false;
@@ -504,6 +525,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   function pressFace(index) {
     if (disposed) return;
     if (!open[index]) { fx("denied"); return; }
+    if (faceHeld(index)) { turnTo(index); refuseHeld(heldMode(index)); return; }
     turnTo(index);
     if (faces[index].options) { fx("toggle"); showHub(index); return; }
     selected = faces[index].id;
@@ -515,7 +537,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
   function paint() {
     panels.forEach((panel, index) => {
       const lit = index === front ? 0.78 : index === hovered ? 0.6 : 0.36;
-      panel.material.emissiveIntensity = open[index] ? lit : 0.22;
+      panel.material.emissiveIntensity = open[index] && !faceHeld(index) ? lit : 0.22;
       panel.frame.material.opacity = faces[index].id === selected ? 1 : 0;
     });
     const face = faces[front];
@@ -524,9 +546,9 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     pool.material.color.copy(colour).lerp(new THREE.Color(0x7a5cff), 0.45);
     host.style.setProperty("--prism-accent", face.accent);
     captionName.textContent = battleFaceLabel(face.id);
-    captionTagline.textContent = open[front] ? battleFaceTagline(face.id) : uiText("此模式尚未開放");
+    captionTagline.textContent = faceHeld(front) ?? (open[front] ? battleFaceTagline(face.id) : uiText("此模式尚未開放"));
     captionHint.textContent = face.id === selected ? battlePrismLabel("current") : battlePrismLabel("enter");
-    captionHint.hidden = !open[front];
+    captionHint.hidden = !open[front] || faceHeld(front) !== null;
     caption.dataset.faceId = face.id;
     dotNodes.forEach((dot, index) => { dot.dataset.active = String(index === front); });
     for (const [faceId, button] of buttons) button.setAttribute("aria-pressed", String(faceId === selected));
@@ -642,7 +664,7 @@ export function mountBattleSelectThreePresentation({ host, onSelect, available =
     if (disposed) return;
     panels.forEach((panel, index) => {
       if (!panel.context) return;
-      paintPrismFace(panel.context, panel.face, { fontFamily, open: open[index] });
+      paintPrismFace(panel.context, panel.face, { fontFamily, open: open[index], held: faceHeld(index) });
       panel.texture.needsUpdate = true;
     });
     draw();

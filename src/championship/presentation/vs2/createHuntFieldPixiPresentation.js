@@ -21,7 +21,7 @@ import { createHuntActorMotion, stepHuntActorMotion, stepHuntDust, HUNT_ACTOR_MO
 import { stepFacingTurn } from "../grounding/facingTurn.js";
 import { flashScale } from '../presentationPreferences.js';
 import { applyNativeCharacterCellGeometry } from '../nativeHuntCharacterAction.js';
-import {huntTrapLayers} from '../huntFeedbackArt.js';
+import {huntTrapLayers,huntPlacedDepth} from '../huntFeedbackArt.js';
 import { captureStorageTarget, captureStorageVfxFrame } from '../vfx/captureStorageVfx.js';
 import { createHuntRopeVfx } from './huntRopeVfx.js';
 import { createHuntWireVfx } from './huntWireVfx.js';
@@ -111,6 +111,36 @@ function assertDependencies(stage, source) {
     || typeof source.intents?.abortEnclosureStroke !== "function") {
     throw new TypeError("The Hunt field requires the VS2 presentation source");
   }
+}
+
+// Compare rendered tool states, never input attempts. A burst may contain
+// dozens of particles, and the DOM can request multiple paints of one tick.
+export function createHuntSoundObserver(play) {
+  let previous = null;
+  return tools => {
+    if (!tools) { previous = null; return; }
+    if (previous && tools.frame != null && tools.frame === previous.frame) return;
+    const now = { frame: tools.frame, bait: 0, armed: 0, burst: false, trap: false,
+      rope: tools.rope?.wildId, loop: tools.closure?.serial, notice: tools.notice };
+    for (const object of tools.objects ?? []) {
+      switch (object.kind) {
+        case 'MEAT': now.bait++; break;
+        case 'BOMB': case 'MINE': now.armed++; break;
+        case 'CAPTURE_TRAP': now.armed++; now.trap ||= object.triggered; break;
+        case 'TOOL_BURST': case 'FLASH': now.burst = true; break;
+      }
+    }
+    const last = previous;
+    previous = now;
+    if (!last) { play('hunt-prime'); return; }
+    if (now.burst && !last.burst) play('detonate');
+    else if (now.trap && !last.trap) play('trap');
+    else if (now.armed > last.armed) play('arm');
+    if (now.bait > last.bait) play('bait');
+    if (now.rope && now.rope !== last.rope) play('pull');
+    else if (now.loop != null && now.loop !== last.loop && tools.closure.caught > 0) play('lasso');
+    if (now.notice === 'BLOCKED_TERRAIN' && last.notice !== now.notice) play('blocked');
+  };
 }
 
 /**
@@ -613,7 +643,11 @@ export async function mountHuntFieldPixiPresentation({
 
   const reducedFx=()=>globalThis.document?.documentElement?.dataset.motion==='reduced';
 
+  const observeTools = createHuntSoundObserver(kind => {
+    app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
+  });
   function syncEnclosure(view) {
+    observeTools(view.tools);
     let nativeCount=0;
     for(const sprite of toolSprites)sprite.visible=false;
     strokeGraphic.clear();
@@ -625,11 +659,11 @@ export async function mountHuntFieldPixiPresentation({
         if(frame){
           const sprite=toolSprites[nativeCount]??new PIXI.Sprite(frame.texture);
           if(!toolSprites[nativeCount]){toolSprites.push(sprite);nativeTools.addChild(sprite);}
-          // Meat is a ground object: the same foot-Y sort as the creatures.
+          // Meat and the traps' ground parts sort with the creatures (huntPlacedDepth).
           // Rope, cursor and other feedback retain the overlay layer.
-          const layer=o.kind==='MEAT'?actorLayer:nativeTools;
+          const depth=huntPlacedDepth(o),layer=depth===null?nativeTools:actorLayer;
           if(sprite.parent!==layer)layer.addChild(sprite);
-          sprite.zIndex=Math.round(o.y);
+          sprite.zIndex=Math.round(o.y)+(depth??0);
           nativeCount++;sprite.texture=frame.texture;sprite.anchor.set(frame.origin[0]/frame.width,frame.origin[1]/frame.height);
           sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;continue;
         }

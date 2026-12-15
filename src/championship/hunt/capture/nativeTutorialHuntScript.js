@@ -45,6 +45,14 @@ export function createNativeTutorialHuntScript(controls,records,setCamera){
     if(elapsed<=16){const angle=elapsed/16*Math.PI*2;point(400+35*Math.cos(angle),395+35*Math.sin(angle));}
     if(elapsed===17)up();
    }else if(step.demo==='pull'&&a.currentHp>0){point(400+Math.min(80,elapsed*2),395+Math.min(40,elapsed));}
+   // ONBOARDING_FIRST_TEN_20261211: the shown hand is one scripted tap, and this step only ends once the card has the
+   // partner. A tap that did not take left the lesson waiting for good (seen once in a full phone run; the cause was
+   // not found), so until the hand has it the demonstration is set up and shown again every half second: the partner
+   // is put down as a rebuilt session does, and the hand taps where the partner is now.
+   else if(step.demo==='hand'&&!a.cardState&&elapsed%30===0){
+    down(step.target??0);controls.cancel();pointer=null;controls.selectTool('HAND');
+    point((a.positionQ12[0]>>12),(a.positionQ12[1]>>12)-5,true);up();
+   }
    else if(step.demo==='escape'&&elapsed<=90){position(1,640,600-2*elapsed);nativeWildRequest(a,19);if(elapsed===90)a.hidden=true;}
    else if(step.demo==='return'&&elapsed>180&&elapsed<=235){a.hidden=false;position(1,640,420+2*(elapsed-180));nativeWildRequest(a,2);}
    else if(step.demo==='food'&&elapsed>70&&elapsed<=100){position(1,640,530+2*(elapsed-70));nativeWildRequest(a,3);}

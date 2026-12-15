@@ -1,5 +1,5 @@
 import { uiText } from "../text/uiText.js";
-import { shopGoodsPresentation, huntToolIconPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentation/ceremony/ceremonyRunner.js';
 import { mountLoadingWalker } from './ui/loadingWalker.js';
@@ -24,7 +24,7 @@ function element(tag, className, text) {
 }
 
 function appendEquipmentIcon(button, itemId) {
-  const art = shopGoodsPresentation(getHuntCatalogItem(itemId)?.shopRecordIndex);
+  const art = shopItemIcon(getHuntCatalogItem(itemId)?.shopRecordIndex);
   if (!art?.src) return;
   const image = element('img', 'cm-vs2-loadout__icon');
   image.src = art.src; image.alt = ''; image.loading = 'lazy';
@@ -49,7 +49,7 @@ function renderHuntTool(button, tool, { label = uiText(tool.label), count = '', 
   labelPart(copy, 'name', label);
   labelPart(copy, 'count', count);
   labelPart(copy, 'cool', cooling);
-  const art = huntToolIconPresentation(tool);
+  const art = huntToolIcon(tool);
   let image = button.querySelector('.cm-hunt-tools__icon');
   if (!art?.src) {
     image?.remove();
@@ -118,7 +118,12 @@ function actionButton(label, { primary = false } = {}) {
   return button;
 }
 
+// The same line every held mode reads (ui/firstStepLocks.js); built here because this screen imports display copy only.
+const goalLockLine = (lock) => uiText("FIRST_STEPS_LOCKED", { goal: uiText(`FIRST_STEPS_NEED_${lock.id}`) });
+
 function gateAdmissionMessage(admission) {
+  // GOAL_CHAIN_20261211: the rank would let this field open; a new player's goal still holds it.
+  if (admission?.reason === "GATE_LOCKED" && admission.firstStepLock) return goalLockLine(admission.firstStepLock);
   if (admission?.reason === "GATE_LOCKED") return admission.unlockKind === 1
     ? uiText("階級 {rank}／Lv.{level}", { rank: admission.unlockParameter, level: admission.unlockLevel }) // short: it sits beside the padlock sticker
     : "取得對應比賽勝利後開放。";
@@ -324,7 +329,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
     })();
   });
 
-  let shownGateId = null;
+  let shownGateId = null, gatePainted = false;
   const reducedMotion = () => globalThis.document?.documentElement?.dataset.motion === "reduced"
     || Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   // Bring a card to the middle of the carousel (or, where the cards stack, of the
@@ -447,8 +452,15 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         if (button && previous !== null) { button.dataset.pop = "false"; void button.offsetWidth; button.dataset.pop = "true"; }
         if (previous !== null) { preview.dataset.pop = "false"; void preview.offsetWidth; preview.dataset.pop = "true"; }
         worldPresentation?.focus?.(chosen, { animate: previous !== null && !reducedMotion() });
+        // GOAL_CHAIN_20261211: the heading keeps one line and may cut the reason short on a phone, so a field
+        // a new player's goal still holds says it whole, once, when it is picked (not when the screen opens on it).
+        if (gatePainted && block.admission?.firstStepLock) {
+          const Event = preview.ownerDocument?.defaultView?.CustomEvent ?? globalThis.CustomEvent;
+          try { preview.dispatchEvent(new Event('cm-fx', { bubbles: true, detail: { kind: 'denied', text: goalLockLine(block.admission.firstStepLock) } })); } catch { /* optional */ }
+        }
       }
     }
+    gatePainted = true;
     if (!block.selection.gateId) {
       previewName.textContent = uiText("請選擇目的地");
       previewId.textContent = uiText("");
@@ -575,7 +587,7 @@ export function createHuntLoadoutView({ root, source }) {
         button.type = "button";
         button.dataset.gachaChip = slot.id;
         button.dataset.rarity = slot.rarity;
-        const art = shopGoodsPresentation(slot.shopRecordIndex);
+        const art = slot.art ? { src: slot.art } : shopGoodsPresentation(slot.shopRecordIndex);
         if (art?.src) {
           const image = element("img", "cm-vs2-loadout__icon");
           image.src = art.src; image.alt = ""; image.loading = "lazy";
@@ -764,7 +776,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     gachaKey = key;
     gachaIcons.replaceChildren();
     for (const chip of gacha?.boosts ?? []) {
-      const art = shopGoodsPresentation(chip.shopRecordIndex);
+      const art = chip.art ? { src: chip.art } : shopGoodsPresentation(chip.shopRecordIndex);
       if (!art?.src) continue;
       const image = element("img", "cm-vs2-hud__gacha-icon");
       image.src = art.src; image.alt = uiText(chip.name); image.title = uiText(chip.name);
@@ -1165,6 +1177,9 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     GOOD_COMBO:"連攜捕獲！",DATA_IMPRINT:"數據拓印成功！",ROPE_SWITCHED:"已切換繩索",SURE_CAPTURE:"量子必中鋼索：一擊捕獲！",
     // 連獵 (the hunter keystone, JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B).
     CHAIN_HUNT:"連獵！時間 +5 秒",
+    // Why a rope loop failed (HUNT_ROPE_FEEDBACK_20261211); the original shape rule is unchanged.
+    ROPE_STROKE_SLOW:"太慢了！一筆快速畫一圈",ROPE_STROKE_SMALL:"圈太小了！畫大一點",ROPE_STROKE_OPEN:"要繞完一整圈",
+    ROPE_STROKE_SHAPE:"圈歪了！畫圓一點",ROPE_STROKE_MISS:"沒圈到！把目標圈在中間",
     // Counted ropes (HUNT_TOOL_TIERS_20261103).
     ROPE_REPLACED:"啪嚓！繩索拉斷了 · 已換上新繩索（剩 {n} 根）",ROPE_EXHAUSTED:"繩索耗盡 · 點繩索鍵緊急補充 5 根（{bits} 位元幣）"};
   const INSTRUCTIONS={ROPE:"快速畫圈綑綁：{item} · 按住目標拉動繩索",SHOT:"按住目標射擊：{item}",WIRE:"拖曳拉出鋼索：{item} · 放手完成",

@@ -14,8 +14,9 @@
         160,
         160
       ],
-      "sha256": "648f3e2ed58ae4eea11a01ca8d5fb8f300328b53013355971bfe27ebc87ccfd0",
-      "masterSha256": "c964ae166f12dd5ed5175bead05e0f5195f709ad1c31bed6c7b45b80d5066a8c"
+      "sha256": "b0362a67171e86833cb632a3cfc38824a53d206c17e24df0f4d9cdf72cc960eb",
+      "masterSha256": "3ea94703d48a2c8598aeef459a23a95ea37e933200489afed71c90a94e67e0f9",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     },
     {
       "path": "assets/production/items/gacha-prizes-r1/ticket_pack_160.webp",
@@ -24,8 +25,9 @@
         160,
         160
       ],
-      "sha256": "4c1e85e5dacaa7964c7314b291e0f0e79981b761731d58c420172a7906600cbc",
-      "masterSha256": "a6eefa80c7f09895a37277fa43e12fb5e44e702654771f5ad9cbeb7c00480437"
+      "sha256": "8620a48e4c1eca5ac46de0f16f2062155bbad24a963029549c6602e50dcd3cef",
+      "masterSha256": "334b1a74593afd61626333279245b5dfdd355354886a90d92f8b23e9ce5026cc",
+      "redrawn": "ITEM_ICON_STYLE_20261214, art:items:icon-style:r1"
     }
   ],
   "masters": "1254x1254 RGBA PNG masters kept outside the repository (local art workpack gacha-full-effects-art-20261109); runtime files are alpha-trimmed, padded to 92% and resized to 160x160 WebP q88.",

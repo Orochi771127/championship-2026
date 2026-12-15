@@ -256,7 +256,7 @@ export function createSponsorContractStrip(source, busy = () => false) {
   return strip;
 }
 
-export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenChampionship, onOpenDataArena, onOpenJourney=null, onOpenWorldMap=null, onGoHunt=null, mountCube, menuCopy, getPartySelection, getModeMatches, getPracticeSelection, getPasswordSelection, getLinkSelection, arenaChoices=[], tutorial=null, onlineLobby=null, prefill=null, gachaBeacons=null, describeMember=null, speciesBody=null, sponsorContracts=null }) {
+export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenChampionship, onOpenDataArena, onOpenJourney=null, onOpenWorldMap=null, getModeLock=null, markModeLock=null, onGoHunt=null, mountCube, menuCopy, getPartySelection, getModeMatches, getPracticeSelection, getPasswordSelection, getLinkSelection, arenaChoices=[], tutorial=null, onlineLobby=null, prefill=null, gachaBeacons=null, describeMember=null, speciesBody=null, sponsorContracts=null }) {
   if (!Array.isArray(matches)) throw new TypeError("The Battle menu requires a resolved match list");
   if (typeof onEnter !== "function") throw new TypeError("The Battle menu requires an onEnter intent");
 
@@ -352,7 +352,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     pillars.append(
       mkPillar('auto', pCopy.autoTitle, pCopy.autoSub, () => {
         if (!entering) {
-          if (typeof onOpenChampionship === 'function') onOpenChampionship();
+          // GOAL_CHAIN_20261211: while a goal holds the tournaments this pillar shows the title matches.
+          if (typeof onOpenChampionship === 'function' && !getModeLock?.('CHAMPIONSHIP')) onOpenChampionship();
           else void selectMode('TITLE_MATCH');
         }
       }, true)
@@ -362,6 +363,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         if (!entering) void onOpenDataArena(arena);
       });
       arena.id = 'cm-data-arena';
+      // The arena's own door wears the padlock; a Journey stage borrows this key and enters past it.
+      markModeLock?.(arena, 'ARENA');
       pillars.append(arena);
     }
     // CORE_LOOP_ENTRIES_20261130: the dungeon pillar is drawn only while its copy is passed in.

@@ -12,7 +12,7 @@ import {BATTLE_FX_JUICY, battleHyperWrapStreaks} from '../src/championship/prese
 import {battleSeparationOffsets} from '../src/championship/presentation/vs5/createBattleFieldPixiPresentation.js';
 import {BATTLE_FEED_HIT_INTERVAL_MS, createBattleFxLookups} from '../src/championship/app/battleFxLookups.js';
 import {ELEMENT_GROUND_CELLS} from '../src/championship/presentation/vfx/elementVfxLayer.js';
-import {battleWeatherCover} from '../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js';
+import {battleWeatherCover, weatherCueDuration} from '../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js';
 
 // A phone held upright: 390 x 750 field, opponent cards over the top 176 px,
 // player cards and the record over the bottom 150 px. The arena is 3:2.
@@ -184,4 +184,9 @@ test('a signature move weather plane covers the whole view, so none of its edges
   }
   const overlay = fs.readFileSync(new URL('../src/championship/presentation/vs5/createBattleVfxThreeOverlay.js', import.meta.url), 'utf8');
   assert.match(overlay, /const cover = battleWeatherCover\(field, entry\.box\)/, 'the live overlay places weather with it');
+});
+
+test('spark and dust keep a visible tail after the signature cut-in', () => {
+  for (const id of ['common-spark', 'common-sandstome']) assert.equal(weatherCueDuration(id), 2100);
+  for (const id of ['common-rain', 'common-snowstome']) assert.equal(weatherCueDuration(id), 1500);
 });

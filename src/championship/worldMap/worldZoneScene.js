@@ -133,7 +133,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       const cast = { actionId: unit.castId, t: time, angle: unit.attackAngle, moveType: unit.kind === 'BOSS' ? 'RANGED' : 'MELEE' };
       actor.reviewedArena.observe({ type: 'CAST', ...cast }); actor.reviewedArena.observe({ type: 'CAST_RELEASE', ...cast });
     }
-    const sample = actor.reviewedArena.sample({ time, hp: unit.hp, vx: unit.vx, vy: unit.vy, facing: unit.facing, hit: time < unit.hitUntil,
+    const sample = actor.reviewedArena.sample({ time, hp: unit.hp, vx: unit.vx, vy: unit.vy, facing: unit.facing, hit: time < (unit.flashUntil ?? unit.hitUntil),
       attack: false, castId: unit.castId, angle: time < unit.attackUntil ? unit.attackAngle : null, moveRate: reviewedMoveRate(unit.vx, unit.vy, 130) });
     if (!sample?.geometry) return;
     const scale = view.height / (sample.geometry.referenceHeight ?? 64) / (sample.geometry.scale ?? 4);
@@ -479,7 +479,10 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         if (spentUntil.get(unit.id) > state.time) { const pant = 0.86 + 0.04 * Math.sin(state.time * 7); quad = quad.map(([x, y]) => [x * 1.07, y * pant]); }
         const glow = unit.kind === 'ELITE' ? 0xff2a10 : unit.kind === 'BOSS' ? 0x9a5cff : null;
         layer.add({ texture: sprite.texture, quad, worldX: unit.x, worldY: unit.y, groundHeight: heightAt(unit.x, unit.y),
-          color: state.time < unit.hitUntil ? 0xffb0a0 : 0xffffff,
+          // A hit flashes once; a burn or poison keeps a steady tint instead of blinking on every tick (Owner 2026-12-12),
+          // the same tints as the 3v3 status looks (battleStatusAilmentFx burning / poisoned).
+          color: state.time < (unit.flashUntil ?? unit.hitUntil) ? 0xffb0a0 : state.time < (unit.burnUntil ?? 0) ? 0xffc8a0
+            : state.time < (unit.poisonUntil ?? 0) ? 0xb4f09a : 0xffffff,
           shadow: { radiusX: width * 0.42, radiusY: width * 0.42 * 0.46, color: glow ?? 0x02070a, alpha: glow ? 0.85 : 0.42 } });
       }
       // Props a battle system wants among the bodies (batch 2-3's map events), sorted by the same depth.

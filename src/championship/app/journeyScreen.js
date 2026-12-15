@@ -13,6 +13,7 @@ import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
 import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
+import { tamerShownLevel, TAMER_SHOWN_LEVEL_MAX } from "../contracts/productTamerTalents.js";
 import { journeyZoneStoryNodes, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneFocusChapter, journeyChapterNeeds,
   journeyZoneMapSrc } from "../data/journeyZoneRoutes.js";
 import { createTamerTalentPanel } from "./tamerTalentPanel.js";
@@ -26,6 +27,7 @@ import { talentIcon } from "../presentation/talentIconArt.js";
 import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
 import { buildCapture } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
+import { markFirstStepLock, refuseFirstStepLock } from "./ui/firstStepLocks.js";
 import { supplementArt } from "../presentation/shopGoodsUiArt.js";
 import { findEvolutionGateCrossings } from "./battleResultDiagnosis.js";
 import { tamerRankName } from "../text/zhHant.js";
@@ -60,7 +62,14 @@ const GLYPHS = Object.freeze({
   book: ["M12 6.6C9.9 5 7 4.4 3 4.6v13.9c4-.2 6.9.4 9 2z", "M12 6.6c2.1-1.6 5-2.2 9-2v13.9c-4-.2-6.9.4-9 2z"],
   pin: ["M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 13.5 7.5 13.5s7.5-8.1 7.5-13.5A7.5 7.5 0 0 0 12 1.5z", "M12 6.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z"],
   chest: ["M3 10.5h18v8.3c0 .7-.6 1.2-1.2 1.2H4.2c-.7 0-1.2-.5-1.2-1.2z", "M4 10.5V8.3A4.3 4.3 0 0 1 8.3 4h7.4A4.3 4.3 0 0 1 20 8.3v2.2z", "M10.6 11.5h2.8v4h-2.8z"],
-  crown: ["M2.5 8.5l5 4.2L12 4.5l4.5 8.2 5-4.2-2.2 10.5H4.7z"]
+  crown: ["M2.5 8.5l5 4.2L12 4.5l4.5 8.2 5-4.2-2.2 10.5H4.7z"],
+  // STAGE_MECHANICS_20261215: one mark per stage rule (flower, mud, sun, thorns, vine leaf, hourglass).
+  BLOOM_RUSH: ["M12 2.5a3 3 0 0 1 3 3a3 3 0 0 1 5 3.2a3 3 0 0 1-2 5.3a3 3 0 0 1-4.6 3.6a3 3 0 0 1-2.8 0A3 3 0 0 1 6 14a3 3 0 0 1-2-5.3a3 3 0 0 1 5-3.2a3 3 0 0 1 3-3z", "M12 8.6a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z"],
+  MUD: ["M3 15.5c0-2.6 4-4.5 9-4.5s9 1.9 9 4.5S17 20 12 20s-9-1.9-9-4.5z", "M8 5.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z", "M15.5 3.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z"],
+  SUN: ["M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z", "M11 1.5h2v3h-2zM11 19.5h2v3h-2zM1.5 11h3v2h-3zM19.5 11h3v2h-3z"],
+  THORNS: ["M2.5 20l3.5-11 3.5 11z", "M8.5 20L12 4l3.5 16z", "M14.5 20l3.5-9 3.5 9z"],
+  VINES: ["M4 20C4 10 10 4 20 4c0 10-6 16-16 16z", "M4 20L14 10"],
+  DUEL: ["M6 3h12v3l-5 6 5 6v3H6v-3l5-6-5-6z"]
 });
 function glyph(name, className) {
   const svg = svgElement("svg");
@@ -73,8 +82,11 @@ function glyph(name, className) {
 // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the workshop shows the game's own item art for each offer.
 const WORKSHOP_ART = Object.freeze({
   "ticket:gacha": "assets/production/ui/cyber-gacha-r1/gacha_ticket.webp",
-  "scroll:blank:SR": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp"
+  "scroll:blank:SR": "assets/production/items/skill-scrolls-r1/imprint_scroll_blank_160.webp",
+  "alloy:supernova": "assets/production/items/star-alloy/supernova-alloy.png"
 });
+// ALLOY_WORKSHOP_20261213: an offer whose name does not say what it does carries a short note beside its weekly count.
+const WORKSHOP_NOTE = Object.freeze({ "alloy:supernova": "workshop.note.alloy:supernova" });
 const workshopArt = (choice) => WORKSHOP_ART[choice] ?? (choice.startsWith("supply:") ? supplementArt(choice) : null);
 /** One workshop choice's short name: a supplement's own name, the scroll's or the offer's. */
 const workshopChoiceName = (choice) => choice.startsWith("supply:") ? uiText(choice) : t(`workshop.item.${choice}`);
@@ -114,6 +126,8 @@ export function createJourneyScreen(host) {
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-label", t("title"));
   let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
+  // FIRST_STEPS_20261211: arriving from the ranch's goal line (`prefill.coach`), the key to press is marked.
+  let coach = host.prefill?.coach ?? null, coachShown = false;
   let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
@@ -388,12 +402,15 @@ export function createJourneyScreen(host) {
       art.append(image);
       const name = el("b", "cm-journey__offer-name", workshopChoiceName(choice));
       const left = el("span", "cm-journey__offer-left", t("workshop.left", { left: offer.left, weekly: offer.weekly }));
+      if (WORKSHOP_NOTE[choice]) left.append(el("b", "cm-journey__offer-note", t(WORKSHOP_NOTE[choice])));
+      // SUPPLEMENTS_ONE_KIND_20261213: a 補給包 says how many it holds (three, five with 行商).
+      if (offer.pack > 1) left.append(el("b", "cm-journey__offer-note", `×${offer.pack}`));
       const buy = button("cm-journey__offer-buy cm-arcade-key", t("workshop.buy", { crystals: offer.crystals.toLocaleString() }), () => {
         if (busy) return;
         const result = host.workshop.buy(offer.id, choice);
         if (!result?.ok) { requestArcadeFx(buy, "denied"); say(reasonText(result?.reason)); return; }
         lastWorkshopBuy = { offerId: offer.id };
-        say(t("workshop.got", { name: workshopChoiceName(choice) }));
+        say(t("workshop.got", { name: offer.pack > 1 ? `${workshopChoiceName(choice)} ×${offer.pack}` : workshopChoiceName(choice) }));
         paint();
       });
       buy.dataset.journeyAction = "workshop-buy";
@@ -512,36 +529,35 @@ export function createJourneyScreen(host) {
     row.append(badge, text, side);
     return { row, fill, ratio, purse, gauge, badge };
   }
-  /** Lv.50: the 超載認證. The same station, a prism gauge, and an OD medal beside the Lv.50 badge. */
+  /**
+   * Lv.50 and on: the same station with a prism gauge. NUMBERS_RESTRAINT_20261213: the overdrive levels read as
+   * tamer levels (Lv.51..70) on the one badge; there is no second number beside it.
+   */
   function overdriveStation(frame, tamer) {
     const od = tamer.overdrive, top = od.level >= od.max, need = top ? 0 : od.next - od.exp, pour = Math.min(need, frame.crystals);
     const ratio = top ? 1 : od.exp / Math.max(1, od.next);
     const row = el("div", "cm-journey__feed-row cm-journey__pour cm-journey__overdrive");
     row.dataset.feedTarget = "overdrive";
     row.dataset.top = String(top);
-    const badges = el("span", "cm-journey__od-badges");
-    const medal = el("span", "cm-journey__od-medal");
-    medal.setAttribute("aria-label", t("od.level", { n: od.level }));
-    medal.append(el("small", "", "OD"), el("b", "", String(od.level)));
-    badges.append(tamerLevelBadge({ level: tamer.level, size: 48 }), medal);
+    const badge = tamerLevelBadge({ level: tamerShownLevel(tamer.level, od.level), size: 56 });
     const gauge = el("span", "cm-journey__pour-gauge cm-journey__od-gauge");
     gauge.dataset.top = String(top);
     const fill = el("i", "cm-journey__pour-fill");
     fill.style.transform = `scaleX(${ratio})`;
-    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? t("od.max") : `${od.exp.toLocaleString()} / ${od.next.toLocaleString()}`));
+    gauge.append(fill, el("b", "cm-journey__pour-exp", top ? `Lv.${TAMER_SHOWN_LEVEL_MAX}` : `${od.exp.toLocaleString()} / ${od.next.toLocaleString()}`));
     const text = el("span", "cm-journey__feed-text");
-    const gain = el("span", "cm-journey__od-gain", top ? t("od.done") : t("od.point"));
+    const gain = el("span", "cm-journey__od-gain", top ? t("feed.max") : t("od.point"));
     if (top) gain.prepend(glyph("crown", "cm-journey__od-crown"));
-    text.append(el("strong", "", t("od.title")), gauge, gain);
+    text.append(el("strong", "", t("feed.tamer")), gauge, gain);
     const purse = el("span", "cm-journey__pour-purse");
     const gem = tamerEmblem("exp-crystal", { size: 22 });
     if (gem) purse.append(gem);
     purse.append(el("b", "", frame.crystals.toLocaleString()));
-    const label = top ? t("od.done") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
+    const label = top ? t("feed.max") : pour <= 0 ? t("feed.none") : pour >= need ? `${t("feed.next")}・${need.toLocaleString()}` : `${t("feed.some")}・${pour.toLocaleString()}`;
     const key = button("cm-journey__key cm-arcade-key", label, () => {
       const result = host.feedTamer?.(pour);
       if (result?.ok) {
-        say(t("od.pourDone", { before: result.gain.before.level, after: result.gain.after.level, spent: result.spent.toLocaleString() }));
+        say(t("feed.done", { before: tamerShownLevel(tamer.level, result.gain.before.level), after: tamerShownLevel(tamer.level, result.gain.after.level), spent: result.spent.toLocaleString() }));
         lastPour = { ratio, unlockRank: null, overdrive: true, leveled: result.gain.levels > 0, levels: result.gain.levels };
       }
       paint();
@@ -551,8 +567,8 @@ export function createJourneyScreen(host) {
     key.dataset.feedAmount = String(pour);
     const side = el("span", "cm-journey__pour-side");
     side.append(purse, key);
-    row.append(badges, text, side);
-    return { row, fill, ratio, purse, gauge, badge: medal };
+    row.append(badge, text, side);
+    return { row, fill, ratio, purse, gauge, badge };
   }
   /** The talent web at a glance: four line emblems with their points, spent / total, a red dot for points left. */
   function talentCard(tamer) {
@@ -574,6 +590,7 @@ export function createJourneyScreen(host) {
     // The red dot sits beside the key, not in it: the arcade key clips what spills over its edge.
     const openWrap = el("span", "cm-journey__talent-open");
     openWrap.append(open);
+    markFirstStepLock(openWrap, host.featureLock?.("TALENTS") ?? null);
     if (tamer.free > 0) {
       const dot = el("b", "cm-journey__dot", String(tamer.free));
       dot.setAttribute("aria-label", t("talents.free", { free: tamer.free }));
@@ -620,6 +637,8 @@ export function createJourneyScreen(host) {
   let talentSheet = null;
   function openTalentSheet() {
     if (talentSheet || !host.tamer) return;
+    const held = host.featureLock?.("TALENTS") ?? null;
+    if (held) { refuseFirstStepLock(null, held); return; }
     const sheet = el("div", "cm-journey__sheet");
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-label", t("talents.title"));
@@ -650,6 +669,7 @@ export function createJourneyScreen(host) {
     doc?.addEventListener?.("keydown", onKey);
     talentSheet = { sheet, panel, release: () => doc?.removeEventListener?.("keydown", onKey) };
     shut.focus?.({ preventScroll: true });
+    host.onTalentsOpen?.();
   }
   function closeTalentSheet({ returnFocus = true } = {}) {
     if (!talentSheet) return;
@@ -724,6 +744,8 @@ export function createJourneyScreen(host) {
     if (story) {
       const chart = button("cm-journey__chart cm-arcade-key", t("map.starMap"), () => host.openStory({ map: true, zone: zone.zone, chapterId: journeyZoneFocusChapter(zone.zone, story) }));
       chart.dataset.journeyAction = "star-map";
+      // GOAL_CHAIN_20261211: the story stays on the map under a padlock until its goal is claimed.
+      markFirstStepLock(chart, host.featureLock?.("STORY") ?? null);
       head.append(chart);
     }
     panel.append(head);
@@ -784,6 +806,7 @@ export function createJourneyScreen(host) {
       key.dataset.kind = chapter.kind;
       key.dataset.state = chapter.state;
       key.dataset.journeyAction = "chapter";
+      markFirstStepLock(key, host.featureLock?.("STORY") ?? null);
       if (chapter.unread) key.dataset.unread = "true";
       key.setAttribute("aria-label", `${chapter.kind === "side" ? t("map.side") : t("map.chapter", { n: chapter.number })}・${t(`chapter.${chapter.state}`)}`);
       key.append(glyph("book"), el("b", "cm-journey__chapter-no", chapter.kind === "side" ? t("map.side") : String(chapter.number)));
@@ -813,7 +836,14 @@ export function createJourneyScreen(host) {
     rewards.append(el("span", "cm-journey__rewards-title", t("tower.rewards")), el("span", "cm-journey__reward", t("tower.crystals", { value: st.rewards.crystals.toLocaleString() })));
     if (st.rewards.tickets) rewards.append(el("span", "cm-journey__reward", t("tower.tickets", { value: st.rewards.tickets })));
     if (st.stars > 0) rewards.dataset.claimed = "true";
-    detail.append(title, rewards);
+    // STAGE_MECHANICS_20261215: the stage's one special rule, read before the fight -- mark, name, one line.
+    if (st.mechanic) {
+      const mechanic = el("p", "cm-journey__mechanic");
+      mechanic.dataset.mechanic = st.mechanic;
+      mechanic.append(glyph(st.mechanic), el("b", "", t(`mechanic.${st.mechanic}.name`)), el("span", "", t(`mechanic.${st.mechanic}.rule`)));
+      mechanic.setAttribute("aria-label", `${t("mechanic.label")}: ${t(`mechanic.${st.mechanic}.name`)}`);
+      detail.append(title, mechanic, rewards);
+    } else detail.append(title, rewards);
     const actions = el("div", "cm-journey__pod-actions");
     const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
       const overclock = overclockArmed.ZONE;
@@ -838,6 +868,12 @@ export function createJourneyScreen(host) {
     field.append(map, detail);
     panel.append(field);
     body.replaceChildren(panel);
+    if (coach === "challenge" && st.open && st.stars === 0) {
+      // On a phone the key sits under the map: bring it up once, and keep it marked until the stage is won.
+      go.dataset.coach = "true";
+      // (Looked up again when it runs: a repaint in between replaces the key.)
+      if (!coachShown) { coachShown = true; setTimeout(() => { if (!disposed) root.querySelector('[data-coach="true"]')?.scrollIntoView?.({ block: "center" }); }, 350); }
+    }
   }
 
   // Practice series: one partner, three rivals, the battle plan chosen (or kept) between bouts.

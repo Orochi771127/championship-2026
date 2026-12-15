@@ -36,11 +36,12 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
+import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
 import { NATIVE_RANCH_LAYOUT, RANCH_EXPANSION_DECK_SLOTS } from '../cage/ranchExpansion.js';
 import { openRanchExpansionPreview } from './ranchExpansionPreview.js';
-import { shopGoodsPresentation } from '../presentation/shopGoodsUiArt.js';
+import { shopGoodsPresentation, shopItemIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { showChoiceDialog } from './uiDialog.js';
 import { prefersReducedMotion } from '../presentation/presentationPreferences.js';
@@ -131,7 +132,8 @@ function bindBrowseBack(root, back) {
   return () => root.removeEventListener('keydown', onKey);
 }
 
-export function createShopView({ root, source }) {
+export function createShopView({ root, source, onGachaOpen = null }) {
+  let gachaShown = false;
   const frame = source.getFrame();
   const block = frame.shop;
   if (!block) throw new Error("CHAMPIONSHIP_SHOP_NOT_ACTIVE");
@@ -235,6 +237,8 @@ export function createShopView({ root, source }) {
   // OWNER_APPROVED_ADAPTATION 2026-10-29: with the app's gacha frame, the
   // third tab (still data-category PLUGINS) is the Cyber Gachapon centre.
   const gachaEnabled = Boolean(block.gacha);
+  // GOAL_CHAIN_20261211: a tab a new player's goal still holds stays on the row under a padlock.
+  const heldTab = (category, shop) => (category === "PLUGINS" && gachaEnabled ? shop?.gachaLock : category === "CAGES" ? shop?.cagesLock : null) ?? null;
   let gachaPanel = null;
   if (gachaEnabled) tabs.dataset.gacha = "true";
   for (const category of categories) {
@@ -245,6 +249,8 @@ export function createShopView({ root, source }) {
     tab.dataset.category = category;
     tab.setAttribute("role", "tab");
     tab.addEventListener("click", () => {
+      const held = heldTab(category, source.getFrame()?.shop);
+      if (held) { refuseFirstStepLock(tab, held); return; }
       activeCategory = category;
       revealSelectedCard = true;
       paint(source.getFrame());
@@ -311,7 +317,7 @@ export function createShopView({ root, source }) {
       const img=element("img","cm-vs2-shop__art-img");img.src=supplementArt(row.supplement.id);img.alt="";
       host.replaceChildren(img);host.dataset.hasArt="true";return;
     }
-    const goods = shopGoodsPresentation(row.shopRecordIndex);
+    const goods = shopItemIcon(row.shopRecordIndex);
     const imageSrc = shopCageUiImage(row.shopRecordIndex);
     host.replaceChildren();
     host.dataset.hasArt = String(Boolean(imageSrc || goods?.src));
@@ -474,6 +480,7 @@ export function createShopView({ root, source }) {
     paintedReceipt = receipt ?? null;
 
     for (const [category, tab] of tabButtons) {
+      markFirstStepLock(tab, heldTab(category, shop), { size: 20 });
       tab.dataset.active = category === activeCategory ? "true" : "false";
       tab.setAttribute("aria-selected", category === activeCategory ? "true" : "false");
     }
@@ -486,7 +493,11 @@ export function createShopView({ root, source }) {
       paintGachaTicketBadge(badge, tickets);
       shelf.hidden = Boolean(gachaActive);
       status.hidden = Boolean(gachaActive);
+      // MODE_CARDS_20261212: the host hears the machine open, once per opening.
+      const gachaOpened = Boolean(gachaActive) && !gachaShown;
+      gachaShown = Boolean(gachaActive);
       root.dataset.gacha = gachaActive ? "open" : "closed";
+      if (gachaOpened) queueMicrotask(() => onGachaOpen?.());
       if (gachaActive) {
         gachaPanel ??= createCyberGachaPanel({ host: body, intents: source.intents });
         gachaPanel.root.hidden = false;
@@ -1039,12 +1050,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         detail.append(holder);
         image.src = shadowHero.src;
       }
-      // An unregistered partner previews as an encrypted signal: the move's
-      // energy and colour, never its body, name or move name.
-      const signature = showcaseOn() && selected.kind !== 'ILLUSTRATION' ? juicySignatureMove(databaseVerifiedData(selected.speciesIndex)?.moves) : null;
-      const locked = signature ? showcase.specialButton({speciesIndex: selected.speciesIndex, speciesId: selected.speciesId,
-        name: '????', move: signature, encrypted: true}) : null;
-      if (locked) { const section = element('section', 'cm-dex-locked-showcase'); section.append(locked); detail.append(section); }
+      // DEX_NO_MOVE_PREVIEW_20261210: the Dex offers no move preview (see the registered detail below).
       return;
     }
     const hero = databaseHeroPortrait(selected.speciesIndex);
@@ -1104,11 +1110,9 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       const dataTitle = element('h3', 'cm-dex-profile__heading');
       dataTitle.textContent = dataHeading;
       dataSection.append(dataTitle);
-      const signature = showcaseOn() && !illustration ? juicySignatureMove(verifiedData.moves) : null;
-      // A viewable but unregistered partner previews as an encrypted signal.
-      const specialPreview = signature ? showcase.specialButton({speciesIndex: selected.speciesIndex, speciesId: selected.speciesId,
-        name: speciesName(selected.speciesIndex, selected.displayName), move: signature, encrypted: selected.state !== 'REGISTERED', silhouette: true}) : null;
-      if (specialPreview) dataSection.append(specialPreview);
+      // DEX_NO_MOVE_PREVIEW_20261210 (Owner 2026-12-10 「也可以把圖鑑裡的技能預覽給移除」): the Dex's move
+      // preview drew moves with its own DOM effects, which never matched the battle's pixel version.
+      // Moves are seen in battle only; the partner's motion and evolution previews stay.
 
       const traitsGrid = element('div', 'cm-dex-traits-grid');
       // Faction, race and element as emblems (Owner 2026-10-29); each tag still reads "label: value".

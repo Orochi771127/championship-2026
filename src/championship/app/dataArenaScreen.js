@@ -23,9 +23,10 @@ import { createDataArenaRecordStore, DATA_ARENA_TOUCH_LAYOUTS, pbRankForPoints }
 import { createChampionshipDataArenaPort } from "./ChampionshipPersistentSavePort.js";
 import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena/dataArenaRoster.js";
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
+import { preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
-import { createDataArenaAudio } from "../presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../presentation/dataArena/dataArenaAudio.js";
 import { selectDataArenaMusic } from "../presentation/originalMusicCatalog.js";
 import { createPixiAssetScope, loadPixiCharacterRuntimeBundle } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { arenaText as t } from "../text/dataArenaText.js";
@@ -53,6 +54,7 @@ import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.j
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
 import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
+import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
@@ -783,6 +785,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.hitTelemetry = el("div", "da-hud__hit");
     hudRefs.hitTelemetry.hidden = true;
     center.append(hudRefs.timer, hudRefs.suddenDeath, hudRefs.phase, hudRefs.objective);
+    // STAGE_MECHANICS_20261215: the stage's rule stays named on the HUD for the whole fight.
+    if (campaign?.mechanic && campaign.mechanicLabel) {
+      hudRefs.mechanic = el("div", "da-hud__weather da-hud__mechanic", campaign.mechanicLabel.name);
+      hudRefs.mechanic.dataset.mechanic = campaign.mechanic.id;
+      hudRefs.mechanic.title = campaign.mechanicLabel.rule;
+      center.append(hudRefs.mechanic);
+    }
     const right = el("div", "da-hud__right");
     hudRefs.score = el("div", "da-hud__score");
     hudRefs.level = el("div", "da-hud__level");
@@ -998,7 +1007,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       if (hudRefs.weather) {
         const w = snap.weather;
-        const wStr = w?.kind ? `${t(`weather.${w.kind}`)} ${Math.ceil(w.remaining)}s` : '';
+        // A stage's own weather is held for the whole fight (STAGE_MECHANICS_20261215): no countdown to show.
+        const wStr = w?.kind ? (w.remaining > 900 ? t(`weather.${w.kind}`) : `${t(`weather.${w.kind}`)} ${Math.ceil(w.remaining)}s`) : '';
         put('weatherPill', hudRefs.weather, (node, val) => {
           node.hidden = !val;
           node.dataset.weather = w?.kind ?? '';
@@ -1443,6 +1453,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (qaRecentEvents.length > 128) qaRecentEvents.splice(0, qaRecentEvents.length - 128);
     }
     scene?.handleEvents(events);
+    // Each zone emits its damage events immediately before its own ZONE_BURST.
+    let meteorImpact = null;
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
@@ -1506,7 +1518,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const isCage = event.moveId === 'iceCage' || event.moveId === 'vineSnare';
             audio?.playMove({ archetype: isCage ? 'TELEKINESIS_SLAM' : 'VORTEX_PULL', element: spec.element, phase: isCage ? 'cage' : 'release' });
           } else {
-            audio?.playMove({ archetype: 'METEOR_RAIN', element: spec.element, phase: 'drop' });
+            audio?.playMove({ archetype: 'METEOR_RAIN', element: spec.element, phase: 'drop',
+              moveId: event.moveId === 'pb-060' ? event.moveId : null });
           }
           break;
         }
@@ -1515,6 +1528,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_SPAWN': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
+        // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
+        case 'STAGE_MECHANIC':
+          if (event.phase === 'START' && campaign?.mechanicLabel) {
+            tactical(`${campaign.mechanicLabel.name}｜${campaign.mechanicLabel.rule}`, { tone: 'warn', key: 'stage-mechanic', ms: 4200 });
+            if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
+            else if (event.kind === 'ENTRY_HAZARD') audio?.playMove({ archetype: 'GROUND_SPIKES', element: 'nature', step: 1 });
+            else if (event.kind === 'ZONE_PACE') audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' });
+            else if (event.kind === 'DAMAGE_RAMP') audio?.play('warn');
+          } else if (event.phase === 'REGROW') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.patch === 'MUD_PATCH' ? 'earth' : 'nature', step: 2 });
+          break;
         case 'RELAY_CHOOSE': audio?.play('warn'); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
         case 'TRAINER_CALLOUT': if (relayTrial && event.ultimate) break; tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
         case 'RELAY_PERFECT_SWITCH': audio?.play('perfect'); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
@@ -1559,7 +1582,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
-          if (gameMode === "RELAY") audio?.playImpact({ amount: event.amount ?? 16, guarded: Boolean(event.guarded) });
+          if (gameMode === "RELAY") {
+            meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 16, guarded: Boolean(event.guarded) }) ?? meteorImpact;
+          }
           else audio?.play("hurt");
           flashVignette();
           break;
@@ -1647,7 +1672,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CAST_RELEASE":
           if (gameMode === "RELAY" && event.moveId) {
             const spec = moveAudioSpec(event.moveId, event.team);
-            audio?.playMove({ ...spec, phase: "release", ultimate: Boolean(event.ultimate), pan: panOf(event.x) });
+            // ZONE_PLACED already plays the falling cue before the first meteor lands.
+            if (event.moveId !== 'pb-060') audio?.playMove({ ...spec, phase: "release", ultimate: Boolean(event.ultimate), pan: panOf(event.x) });
           } else if (event.team === "player") {
             audio?.play(event.moveType === "LUNGE" ? "dash" : "burst", { pan: panOf(event.x) });
           }
@@ -1672,6 +1698,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "NOVA":
         case "ZONE_BURST":
           if (gameMode === "RELAY" && event.moveId) {
+            if (meteorHasImpact(event, meteorImpact)) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             audio?.playMove({ archetype: event.type === "ZONE_BURST" ? "METEOR_RAIN" : spec.archetype, element: spec.element, moveId: spec.moveId, phase: "burst", pan: panOf(event.x) });
           } else audio?.play("burst", { pan: panOf(event.x) });
@@ -1683,7 +1710,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           audioComboAt = nowT;
           const mId = event.contact?.moveId ?? null;
           const spec = mId ? moveAudioSpec(mId, "player") : null;
-          audio?.playImpact({ amount: event.amount ?? 14, guarded: Boolean(event.guarded), combo: audioComboCount, element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) });
+          meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 14, guarded: Boolean(event.guarded),
+            combo: audioComboCount, element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
           break;
         }
         case "SKILL_HIT": {
@@ -2123,6 +2151,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
 
+  const MOVE_ART_WAIT_MS = 12000;
   async function startMatchBody(owner) {
     root.dataset.state = "LOADING";
     const panel = el("div", "da-panel da-panel--loading");
@@ -2162,7 +2191,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayBurstPlans, relayManualBurst: true, relayFieldControls: !campaign && gameMode === "RELAY",
       // Journey zones fight the same 3v3: swaps and bursts are held and filmed there too (Owner 2026-12-08).
       relayFilms: typeof relayTrial !== "undefined" && relayTrial,
-      relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign),
+      relayPlayerSide: (typeof relaySidePin !== "undefined" && relaySidePin) || (((matchSeed >>> 5) & 1) ? "left" : "right"), relayRivals: campaign?.rivals ?? null, relayBuffPicks: Boolean(campaign), relayMechanic: campaign?.mechanic ?? null,
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
@@ -2194,6 +2223,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
       }
     }
+    // The match's move art loads alongside the field (Owner 2026-12-14 「招式動畫有時候都不顯示」): every move the three
+    // partners, their burst forms and the rivals can cast has its pack before the first cast, not seconds after it.
+    const moveArt = gameMode === "RELAY" && typeof preloadPbMoveParts === "function" ? preloadPbMoveParts(sim.relayMoveIds?.() ?? []) : null;
     // Harbor art is loaded on entry only; a failed pack keeps the playable
     // geometry and existing presentation available. No character texture changes.
     const scopedMatchPIXI = typeof createPixiAssetScope === "function" ? createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }) : stage.PIXI;
@@ -2209,6 +2241,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         PIXI: createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }), href, fetchImpl: owner.fetch
       }), "DATA_ARENA_ORIGINAL_VFX_FALLBACK");
       owner.signal.throwIfAborted(); effectArt = next; owner.transfer(next);
+    }
+    if (moveArt) {
+      // A dead link must not hold the fight: after MOVE_ART_WAIT_MS it starts, and a late pack joins mid-match as before.
+      let capTimer = null;
+      try { await owner.wait(Promise.race([moveArt, new Promise((resolve) => { capTimer = setTimeout(resolve, MOVE_ART_WAIT_MS); })])); }
+      finally { clearTimeout(capTimer); }
     }
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);
@@ -2310,6 +2348,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rankBadge = el("span", "da-rank-pill", `${t("rank.pill", { badge: rankInfo.badge, tier: t(`rank.${rankInfo.id}`), rp: rankInfo.rp })}${rankRec.streak >= 2 ? ` · ${t("rank.streak", { streak: rankRec.streak })}` : ""}`);
     rankBadge.dataset.rankTier = rankInfo.id;
     head.append(eyebrow, el("h2", "da-title", campaign ? campaign.title : t("mode.title")), rankBadge);
+    // STAGE_MECHANICS_20261215: the stage's one special rule is on the team screen before the fight is.
+    if (campaign?.mechanicLabel) {
+      const mechanicLine = el("p", "da-mechanic");
+      mechanicLine.dataset.mechanic = campaign.mechanic.id;
+      mechanicLine.append(el("b", "", campaign.mechanicLabel.name), el("span", "", campaign.mechanicLabel.rule));
+      head.append(mechanicLine);
+    }
     // Plan A (2026-11-23): Manual Battle is ONE single PB-Rank 3v3 real-time mode; hide legacy mode cartridges unless explicitly requested via ?mode=.
     const modes = el("div", "da-modes");
     if (campaign || !urlMode) modes.hidden = true;
@@ -2394,14 +2439,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const painted = paintBakedPieceFrames(pieceName, pal, { doc: document });
           frames = painted?.frames ?? null;
         }).catch(() => {});
-        // Load real partner portrait sprite thumbnail if available
+        // The partner's own chibi idle cell (OLD_ART_LEAKS_20261211: this used to draw the retired October HUD cell).
         let actorImg = null;
         const pArt = partnerArt(partnerIdForMove);
-        if (pArt?.portraitUrl) {
+        if (pArt?.speciesId) loadReviewedDomFrames(pArt.speciesId, { href, sequences: [0] }).then((dom) => {
+          const step = dom?.sequences.get(0)?.[0];
+          if (!step || !box.isConnected) return;
           const img = new Image();
-          img.onload = () => { actorImg = img; };
-          img.src = pArt.portraitUrl;
-        }
+          img.onload = () => { actorImg = { img, step, facesRight: dom.facesRight === true }; };
+          img.src = step.url;
+        }).catch(() => {});
         let last = performance.now();
         const hexStr = (c) => `#${(c >>> 0).toString(16).padStart(6, "0")}`;
         const draw = () => {
@@ -2487,7 +2534,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
           ctx.beginPath(); ctx.ellipse(fx, fy + 14, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
           if (actorImg) {
-            ctx.drawImage(actorImg, fx - 20, fy - 28, 40, 40);
+            // Fit the crop in the old 40 px box, feet on the same line, facing the target.
+            const [sx, sy, sw, sh] = actorImg.step.rect, k = Math.min(40 / sw, 40 / sh), dw = sw * k, dh = sh * k;
+            const flip = ((fx <= dtx) !== actorImg.facesRight) !== actorImg.step.mirror;
+            ctx.translate(fx, fy + 12);
+            if (flip) ctx.scale(-1, 1);
+            ctx.drawImage(actorImg.img, sx, sy, sw, sh, -dw / 2, -dh, dw, dh);
           } else {
             ctx.fillStyle = hexStr(pal.main);
             ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
@@ -3431,7 +3483,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === "RELAY" && lastReplay?.totalSteps > 0) {
       actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { syncPanel?.dispose(); startReplay(lastReplay); }, signal));
     }
-    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", t("result.exit"), () => close(), signal));
+    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
     // A short beat so the crowd reaction and the last hit read before the panel.
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);
@@ -3489,7 +3541,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             st.player.vx = st.player.vy = st.player.kbx = st.player.kby = 0; rival.vx = rival.vy = rival.kbx = rival.kby = 0;
             rival.hp = rival.maxHp = 99999; st.player.cast = null; st.player.recovery = 0;
             // A clean stage: no shot, zone, beam or warning left over from the live match.
-            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0; }
+            for (const body of [st.player, rival]) { body.lunge = null; body.beam = null; body.cast = null; body.recovery = 0; body.hitstun = 0; body.guardTimer = 0;
+              // no burn, poison or other condition carried over from the move filmed before
+              body.burn = 0; body.poison = 0; body.poisonStacks = 0; body.paralyze = 0; body.sleep = 0; body.root = 0; body.slow = 0; body.slowTimer = 0; body.wet = 0; }
             st.projectiles.length = 0; st.zones.length = 0; st.telegraphs.length = 0; if (st.beams) st.beams.length = 0;
             if (moveId) st.player.kit = ultimate ? { ...st.player.kit, ultimate: moveId } : { ...st.player.kit, moves: [moveId, ...st.player.kit.moves.slice(1)] };
             st.player.energy = 100; st.player.cooldowns = {}; st.player.dashCharges = Math.max(1, st.player.dashCharges ?? 1); st.player.dashRecharge = 0; st.player.guardCooldown = 0;

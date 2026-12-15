@@ -20,6 +20,28 @@ function coversDelta(contacts, before, after) {
   return hp === after;
 }
 
+/**
+ * Damage-over-time statuses and the share of max HP each tick takes (battle/battleStatus.js tickNegativeStatus:
+ * poison 7 and curse 13 take 3 % every 180 ticks, burn 14 takes 5 % every 10 ticks). The presentation may not
+ * import the battle runtime, so the table is copied here and a test keeps the two in step.
+ */
+export const BATTLE_FX_DOT_PERCENT = Object.freeze({7: 3, 13: 3, 14: 5});
+
+/**
+ * An HP drop that is a status tick, not a blow: no contact and no hit state wrote it, the fighter carried a
+ * damage-over-time status, and the drop is whole ticks of it (or the last part-tick that emptied the bar). Owner
+ * 2026-12-12 「燃燒狀態的只要閃一下不要一直閃」: a burn ticks six times a second, and each tick read as a full hit.
+ */
+export function battleFxDotTick({code, maxHp, hpBefore, hpAfter}) {
+  const share = BATTLE_FX_DOT_PERCENT[code ?? 0];
+  if (!share || !(hpAfter < hpBefore)) return false;
+  const tick = Math.trunc((maxHp * share) / 100);
+  if (tick <= 0) return false;
+  const drop = hpBefore - hpAfter;
+  // The tick that empties the bar takes what is left, never more than one tick: a bigger drop to 0 is a blow.
+  return (drop % tick === 0 && drop / tick <= 6) || (hpAfter === 0 && drop < tick);
+}
+
 export function createBattleFxEventTracker() {
   let previous = null;
   let started = false, ended = false;
@@ -74,6 +96,9 @@ export function createBattleFxEventTracker() {
           if (entry.type === 'STATUS_APPLIED') events.push(Object.freeze({type: 'STATUS', frame, slot: entry.slot, code: entry.code, ...(entry.tauntId ? {tauntId:entry.tauntId} : {})}));
           else if (entry.type === 'SUPPORT_APPLIED') events.push(Object.freeze({type: 'SUPPORT', frame, slot: entry.slot, statusCode: entry.statusCode, ...(entry.receipt ? {receipt:entry.receipt} : {})}));
           else if (entry.type === 'LANDED') events.push(Object.freeze({type: 'LANDED', frame, slot: entry.slot}));
+          // REVIVE_RELEASE_20261210: getting back up with Revive alpha/beta plays that skill's own release.
+          else if (entry.type === 'RECOVERED' && Number.isInteger(entry.moveId)) events.push(Object.freeze({type: 'NEUTRAL_RELEASE',
+            actionId: `recovered:${entry.frame}:${entry.slot}`, moveId: entry.moveId, slot: entry.slot, frame, hp: entry.hp, recovered: true}));
           else if (entry.type === 'HIT_STATE_WRITTEN') {
             const prevMeta = hitMetaBySlot.get(entry.slot);
             hitMetaBySlot.set(entry.slot, {
@@ -131,6 +156,10 @@ export function createBattleFxEventTracker() {
                   // The upstream audio and combo count consume one cue per observed target HP delta.
                   sound: i === contacts.length-1 ? {ratio, critical:anyCritical} : false}));
               });
+            } else if (!contacts.length && !meta && battleFxDotTick({code: before.status, maxHp, hpBefore, hpAfter})) {
+              // A burn, poison or curse tick: the HP bar drains, the status loop shows why; no flash, knock or hit sound.
+              events.push(Object.freeze({type: 'DOT', frame, slot, damage: hpBefore-hpAfter, hpBefore, hpAfter, maxHp,
+                ratio, code: before.status}));
             } else {
               const single = !contacts.length && meta?.single === true && meta.hp === hpAfter;
               events.push(Object.freeze({type:'HIT', frame, slot, damage:hpBefore-hpAfter, hpBefore, hpAfter, maxHp, ratio,
@@ -151,7 +180,7 @@ export function createBattleFxEventTracker() {
         ended = true;
         events.push(Object.freeze({type: 'END', frame, verdict: view.outcome.verdict, winningTeam: view.outcome.winningTeam ?? null}));
       }
-      previous = combatants.map(c => c ? {present: c.present, down: c.down, hp: {current: c.hp?.current ?? 0}} : null);
+      previous = combatants.map(c => c ? {present: c.present, down: c.down, hp: {current: c.hp?.current ?? 0}, status: c.status?.code ?? 0} : null);
       return events;
     }
   });

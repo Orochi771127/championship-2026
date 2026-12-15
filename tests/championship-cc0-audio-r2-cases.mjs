@@ -9,10 +9,13 @@ import {
   createGameSfxSampleBank,
   setGameSfxBuffer
 } from "../src/championship/presentation/gameSfxSampleBank.js";
+import { createHuntSoundObserver } from "../src/championship/presentation/vs2/createHuntFieldPixiPresentation.js";
+import { outputPeakCurve } from "../src/championship/presentation/audioBus.js";
 import { ArcadeSound } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createCombatMoveAudioEngine } from "../src/championship/presentation/combatMoveAudioEngine.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -88,7 +91,7 @@ function makeMockAudioContext() {
         buffer: null,
         playbackRate: makeParam(),
         onended: null,
-        connect(n) { return n; },
+        connect(n) { this.destination = n; return n; },
         disconnect() { this.disconnected = true; },
         start(when = 0) { this.startedAt = when; },
         stop(when = 0) { this.stoppedAt = when; events.stoppedAt.push(when); this.onended?.(); }
@@ -299,4 +302,171 @@ test("layerArenaSample skips panner creation when uncached and disconnects Stere
   uncachedEngine.playCue("dash", { pan: 0.35 });
   assert.equal(uncached.events.panners.length, coldPanners, "uncached sample path allocates zero StereoPannerNodes");
   uncachedEngine.dispose();
+});
+
+test("hunt cues follow rendered transitions, not button presses, redraws or particle counts", () => {
+  const played = [];
+  const observe = createHuntSoundObserver(cue => played.push(cue));
+  const frame = (frame, objects, extra = {}) => observe({ frame, objects, ...extra });
+  const meat = { kind: "MEAT" }, bomb = { kind: "BOMB" }, burst = { kind: "TOOL_BURST" };
+  frame(1, []);
+  frame(2, [], { notice: "BLOCKED_TERRAIN" });
+  frame(3, [], { notice: "BLOCKED_TERRAIN" });
+  frame(4, [meat]);
+  frame(5, [meat, bomb]);
+  frame(5, [meat, bomb]);
+  frame(6, [meat, burst, burst]);
+  frame(7, [burst, burst, burst]);
+  frame(8, []);
+  frame(9, [{ kind: "MINE" }]);
+  frame(10, [burst]);
+  frame(11, [{ kind: "CAPTURE_TRAP", triggered: true }]);
+  frame(12, [{ kind: "CAPTURE_TRAP", triggered: true }]);
+  frame(13, [], { closure: { serial: 1, caught: 0 } });
+  frame(14, [], { closure: { serial: 2, caught: 1 } });
+  frame(15, [], { rope: { wildId: "a" } });
+  frame(16, [], { rope: { wildId: "a" } });
+  assert.deepEqual(played, ["hunt-prime", "blocked", "bait", "arm", "detonate", "arm", "detonate", "trap", "lasso", "pull"]);
+});
+
+test("final peak protection keeps quiet audio linear and bounds both polarities", () => {
+  const curve = outputPeakCurve();
+  assert.equal(curve[2048], 0);
+  for (let i = 0; i < curve.length; i++) {
+    const input = (i - 2048) / 2048;
+    if (Math.abs(input) < 0.65) assert.equal(curve[i], input);
+    assert.ok(Math.abs(curve[i]) < 0.83);
+    assert.ok(curve[i] === -curve[4096 - i]);
+    if (i) assert.ok(curve[i] >= curve[i - 1]);
+  }
+});
+
+test("martial release and impact keep the transient while trimming the metal sample only in Data Arena", () => {
+  const sampleGain = (moveId, phase, shared = false) => {
+    const mock = makeMockAudioContext();
+    const sample = { numberOfChannels: 1, duration: 0.36 };
+    setGameSfxBuffer(mock.context, "arena", "METAL", sample);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    engine[phase]({ moveId, element: "metal", archetype: "HOMING_ORB", amount: 32 });
+    const source = mock.events.bufferSources.find(s => s.buffer === sample);
+    assert.ok(source);
+    assert.ok(mock.events.osc > 0);
+    const gain = source.destination.gain.value;
+    engine.dispose();
+    return gain;
+  };
+  for (const phase of ["playMove", "playImpact"]) {
+    const reference = sampleGain("pb-013", phase, true);
+    assert.ok(reference > 0);
+    assert.equal(sampleGain("pb-239", phase), reference);
+    assert.equal(sampleGain("pb-021", phase), reference);
+    assert.ok(Math.abs(sampleGain("pb-013", phase) / reference - 0.24) < 1e-6);
+  }
+});
+
+test("Data Arena volleys keep every impact and trim only the designated PB layers", () => {
+  function gains(moveId, shared = false, impact = false, element = "metal") {
+    const mock = makeMockAudioContext();
+    const metal = { numberOfChannels: 1, duration: 0.62 };
+    const charge = { numberOfChannels: 1, duration: 0.72 };
+    setGameSfxBuffer(mock.context, "arena", "METAL", metal);
+    setGameSfxBuffer(mock.context, "arena", "beam_charge", charge);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    try {
+      engine[impact ? 'playImpact' : 'playMove']({ moveId, element, archetype: 'STREAM_BEAM', amount: 16 });
+      const gain = buffer => mock.events.bufferSources.find(s => s.buffer === buffer)?.destination.gain.value;
+      assert.ok(mock.events.osc > 0);
+      return { metal: gain(metal), charge: gain(charge) };
+    } finally { engine.dispose(); }
+  }
+  const charge = (id, shared) => gains(id, shared, false, 'wood').charge;
+  assert.ok(Math.abs(charge('pb-223', false) / charge('pb-223', true) - 0.16) < 1e-6);
+  assert.equal(charge('pb-266', false), charge('pb-266', true));
+  for (const id of ['032','037','087','102','116','196','057','119','229','276','293','239','024']) {
+    const moveId = 'pb-' + id;
+    for (const impact of [false, true]) {
+      const base = gains(moveId, true, impact), arena = gains(moveId, false, impact);
+      assert.ok(arena.metal > 0);
+      const ratio = arena.metal / base.metal;
+      if (['024', '239'].includes(id)) assert.equal(ratio, 1);
+      else if (['276', '293'].includes(id)) assert.ok(ratio > 0.3 && ratio < 0.5);
+      else assert.ok(ratio > 0.05 && ratio < 0.25);
+      if (impact) assert.equal(arena.charge, undefined);
+      else if (id === '102' || id === '119') assert.ok(arena.charge > 0 && arena.charge <= base.charge * 0.51);
+      else assert.equal(arena.charge, base.charge);
+    }
+  }
+});
+
+test("PB fire contacts separate the finisher from the combo count and keep a ground cue on misses", () => {
+  const contact = { moveId: "pb-060", actionId: 4, instanceId: 17, final: false };
+  const burst = { ...contact, type: "ZONE_BURST" };
+  const calls = [];
+  const audio = { playImpact(options) { calls.push(options); return true; } };
+  const impact = playRelayImpact(audio, { contact }, { amount: 4, combo: 12 });
+  assert.equal(calls.at(-1).tier, null);
+  assert.equal(meteorHasImpact(burst, impact), true);
+  for (const variant of [{ instanceId: 18 }, { actionId: 7 }, { moveId: "pb-084" }]) {
+    assert.equal(meteorHasImpact({ ...burst, ...variant }, impact), false);
+  }
+  assert.equal(meteorHasImpact(burst, null), false);
+  assert.equal(playRelayImpact({ playImpact: () => false }, { contact }, {}), null);
+  assert.equal(playRelayImpact(audio, { contact }, { guarded: true }), null);
+  for (const moveId of ["pb-060", "pb-193"]) {
+    playRelayImpact(audio, { contact: { ...contact, moveId, final: true } }, { amount: 5, combo: 1 });
+    assert.equal(calls.at(-1).tier, "heavy");
+    assert.equal(calls.at(-1).moveId, moveId);
+  }
+  const options = { amount: 16, guarded: false };
+  playRelayImpact(audio, { contact: { moveId: "pb-021", final: true } }, options);
+  assert.equal(calls.at(-1), options);
+});
+
+test("Only the two Data Arena fire chains fade their samples early, on the audio clock", () => {
+  for (const [moveId, final, duration, shared] of [
+    ["pb-060", false, 0.15], ["pb-193", false, 0.23],
+    ["pb-060", true, 0.46], ["pb-193", true, 0.46],
+    ["pb-021", true, null], ["pb-060", true, null, true], ["pb-193", false, null, true]
+  ]) {
+    const mock = makeMockAudioContext(), fire = { numberOfChannels: 1, duration: 0.62 };
+    setGameSfxBuffer(mock.context, "arena", "FIRE", fire);
+    const engine = shared ? createCombatMoveAudioEngine({ getOutput: () => mock.output })
+      : createDataArenaAudio({ bus: { output: () => mock.output } });
+    try {
+      assert.ok(engine.playImpact({ moveId, element: "fire", amount: 12, final, pan: 0.25 }));
+      const source = mock.events.bufferSources.find(s => s.buffer === fire);
+      assert.ok(source);
+      if (duration === null) {
+        assert.equal(source.stoppedAt, undefined);
+        continue;
+      }
+      assert.ok(Math.abs(source.stoppedAt - source.startedAt - duration) < 1e-6);
+      assert.ok(mock.events.ramps.some(r => r.v === 0 && r.t === source.stoppedAt));
+      assert.ok(source.disconnected && source.destination.disconnected);
+    } finally { engine.dispose(); }
+  }
+});
+
+test("Arena chains shorten early hits and preserve the confirmed final sample", () => {
+  for (const [moveId, element, early, finish] of [
+    ["pb-049", "MOON", 0.105, 0.34],
+    ["pb-209", "MOON", 0.090, 0.39],
+    ["pb-010", "WATER", 0.085, 0.31],
+    ["pb-312", "WATER", 0.115, 0.37],
+    ["pb-223", "WOOD", 0.068, 0.26]
+  ]) {
+    for (const final of [false, true]) {
+      const mock = makeMockAudioContext(), sample = { numberOfChannels: 1, duration: 0.62 };
+      setGameSfxBuffer(mock.context, "arena", element, sample);
+      const engine = createDataArenaAudio({ bus: { output: () => mock.output } });
+      try {
+        playRelayImpact(engine, { contact: { moveId, final } }, { amount: 4, combo: final ? 1 : 9 });
+        const source = mock.events.bufferSources.find(s => s.buffer === sample);
+        assert.ok(source, moveId);
+        assert.ok(Math.abs(source.stoppedAt - source.startedAt - (final ? finish : early)) < 1e-6);
+      } finally { engine.dispose(); }
+    }
+  }
 });

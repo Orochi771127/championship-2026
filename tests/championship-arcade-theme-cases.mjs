@@ -229,6 +229,32 @@ test("the title parade walks real partners with their in-game walk, only where t
   assert.equal(fetched, 0, "and fetches nothing");
 });
 
+test("the title parade and loading walker only walk partners drawn with the chibi set (OLD_ART_LEAKS_20261211)", async () => {
+  const { paradeDrawableConfigs, pickParadeSpecies } = await import("../src/championship/app/titleParade.js");
+  const { pickLoadingWalkerSpecies } = await import("../src/championship/app/ui/loadingWalker.js");
+  const { publicCharacterConfigs } = await import("../src/championship/presentation/publicCharacterCatalog.js");
+  const { reviewedCharacterSelection } = await import("../src/championship/presentation/reviewedSelection.js");
+  const href = "https://orochi771127.github.io/championship-2026/championship.html";
+  const all = publicCharacterConfigs();
+  const drawable = paradeDrawableConfigs(all, href);
+  assert.ok(drawable.length >= 199, `the chibi pool stays wide (${drawable.length})`);
+  assert.ok(drawable.every((entry) => reviewedCharacterSelection(entry.speciesId, href)), "every walker has a reviewed set");
+  // MA34's old lava form (m330_geograymon) and the 26 babies have no chibi set: they never walk again.
+  for (const entityId of ["m330_geograymon", "m331_seadramon", "m007_botamon", "m102_koromon"]) {
+    assert.ok(all.some((entry) => entry.entityId === entityId), entityId);
+    assert.equal(drawable.some((entry) => entry.entityId === entityId), false, entityId);
+  }
+  for (let i = 0; i < 40; i++) {
+    const r = (i + 0.5) / 40;
+    assert.ok(reviewedCharacterSelection(pickParadeSpecies(drawable, 1, () => r)[0], href));
+    assert.ok(reviewedCharacterSelection(pickLoadingWalkerSpecies(all, [], () => r, href), href));
+  }
+  const old = all.find((entry) => entry.entityId === "m330_geograymon");
+  const chibi = drawable[3], chibiPath = reviewedCharacterSelection(chibi.speciesId, href).path;
+  assert.equal(pickLoadingWalkerSpecies(all, [new URL(old.runtimePath, href).href], () => 0, href) === old.speciesId, false, "a fetched original page never picks its old art");
+  assert.equal(pickLoadingWalkerSpecies(all, [new URL(chibiPath, href).href], () => 0, href), chibi.speciesId, "a fetched chibi set is preferred");
+});
+
 test("the title parade starts with an enterable title and stops when it closes", async () => {
   const { installTitleParade } = await import("../src/championship/app/titleParade.js");
   const made = [];

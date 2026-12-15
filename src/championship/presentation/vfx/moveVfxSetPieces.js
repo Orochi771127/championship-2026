@@ -656,7 +656,7 @@ export function createMoveVfxSetPieces({PIXI, layer, reducedMotion = false, doc 
      * `palette` {core, main, edge}. `at: 'contact'` starts on the connecting
      * frame. Returns false when the piece is unknown or not loaded yet.
      */
-    play(piece, {x, y, groundY = null, angle = 0, palette, size = 80, unit = null, scale = 1, fast = false, sprite: drawing = null, at = null}) {
+    play(piece, {x, y, groundY = null, angle = 0, palette, size = 80, unit = null, scale = 1, fast = false, sprite: drawing = null, at = null, follow = null}) {
       // a three.js / 00GameDevs piece plays as one layer; until loaded, the shared pixelfx piece it replaces plays
       const layers = LAYERS[piece]
         ?? (is00Gd(piece) && MOVE_VFX_00GAMEDEVS_FALLBACK[piece] ? [{look: piece}]
@@ -715,7 +715,9 @@ export function createMoveVfxSetPieces({PIXI, layer, reducedMotion = false, doc 
       }
       if (piece === 'impact-frame' && typeof layer.addChildAt === 'function') for (const p of parts) layer.addChildAt(p.sprite, 0);
       else if (typeof layer.addChild === 'function') for (const p of parts) { layer.addChild(p.sprite); if (p.glow) layer.addChild(p.glow); }
-      live.push({piece, parts});
+      // `follow` (optional) returns the anchor's point this frame: the piece moves with it (a release flash on a caster
+      // that steps while it casts), or holds where it was once the anchor is gone.
+      live.push({piece, parts, follow: typeof follow === 'function' ? follow : null, ax: x, ay: y});
       stats.played++; stats.peak = Math.max(stats.peak, live.length);
       this.update(0);
       return true;
@@ -725,6 +727,12 @@ export function createMoveVfxSetPieces({PIXI, layer, reducedMotion = false, doc 
       for (let i = live.length - 1; i >= 0; i--) {
         const p = live[i];
         let alive = false;
+        const at = p.follow?.();
+        if (at && Number.isFinite(at.x) && Number.isFinite(at.y) && (at.x !== p.ax || at.y !== p.ay)) {
+          const dx = at.x - p.ax, dy = at.y - p.ay;
+          p.ax = at.x; p.ay = at.y;
+          for (const part of p.parts) for (const s of [part.sprite, part.glow]) if (s) s.position.set(s.position.x + dx, s.position.y + dy);
+        }
         for (const part of p.parts) {
           part.ms += step;
           const n = part.art.textures.length;

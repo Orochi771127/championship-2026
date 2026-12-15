@@ -347,3 +347,87 @@ test('REALTIME_V1 catch-up cap: the ranch catches up at most four frames a drawn
     assert.equal(app.naturalClockFrameLimit(), 4);
   } finally { await app.dispose(); }
 });
+
+test('FOOD_SPOILS_REALTIME_20261211: the time the ranch did not run is food time, capped like offline growth', async () => {
+  const {realtimeFoodAwayAmount, REALTIME_FOOD_CATCHUP_GAP_MS, REALTIME_FOOD_UNITS_PER_SECOND} = await import('../src/championship/time/realtimeClock.js');
+  const {spoilNativeRaisingFoods, createNativeRaisingFood} = await import('../src/championship/raising/nativeRaisingFood.js');
+  assert.equal(realtimeFoodAwayAmount(REALTIME_FOOD_CATCHUP_GAP_MS), 0, 'frame gaps are counted by the frames themselves');
+  assert.equal(realtimeFoodAwayAmount(-HOUR), 0);
+  assert.equal(realtimeFoodAwayAmount(NaN), 0);
+  assert.equal(realtimeFoodAwayAmount(HOUR), 3600 * REALTIME_FOOD_UNITS_PER_SECOND);
+  assert.equal(realtimeFoodAwayAmount(48 * HOUR), REALTIME_OFFLINE_CAP_SECONDS * REALTIME_FOOD_UNITS_PER_SECOND, 'at most twelve hours');
+  assert.equal(1440 / REALTIME_FOOD_UNITS_PER_SECOND / 3600, 4, 'food left out spoils in four hours');
+  const food = (freshness, present = true) => ({...createNativeRaisingFood({slot: 0, cageDefinitionIndex: 35, positionQ12: [0, 0, 0], freshness, restored: true}), present});
+  const foods = [food(1440), food(100), food(0), food(50, false)];
+  const spoiled = spoilNativeRaisingFoods(foods, 360);
+  assert.deepEqual(foods.map(f => f.freshness), [1080, 0, 0, 50], 'only food still out and fresh loses freshness');
+  assert.deepEqual(spoiled, [foods[1]], 'the food that spoiled now');
+  assert.deepEqual(spoilNativeRaisingFoods(foods, 0), []);
+  assert.deepEqual(spoilNativeRaisingFoods(foods, 1.5), [], 'whole units only');
+});
+
+test('FOOD_SPOILS_REALTIME_20261211 (Owner 2026-12-11 「A」): food left out spoils on real time while the ranch is not running', async () => {
+  const clock = {ms: at(13)};
+  const {data, make} = harness(clock);
+  const app = make('REALTIME_V1');
+  const step = (ms = 1000 / 60) => { clock.ms += ms; app.advanceNaturalClock({frames: 1}); };
+  const freshness = (who = app) => who.getRaisingFoodFrame()[0].freshness;
+  try {
+    await app.newGame();
+    step();
+    assert.equal(app.placeRaisingFood({x: 180, y: 100}).ok, true);
+    step();
+    const start = freshness();
+    for (let i = 0; i < 600; i++) step();
+    assert.ok(start - freshness() <= 1, `ten seconds on the ranch: at most one unit, nothing counted twice (${start} -> ${freshness()})`);
+    // The page in the background for an hour (no frames at all), then the ranch again.
+    const beforeAway = freshness();
+    step(HOUR);
+    assert.ok(Math.abs(beforeAway - 360 - freshness()) <= 1, `an hour away is an hour of food time (${beforeAway} -> ${freshness()})`);
+    // Three more hours on another screen: the food has spoiled when the ranch comes back, and it is still there to clean.
+    app.openShop();
+    clock.ms += 3 * HOUR;
+    app.advanceNaturalClock({frames: 1});
+    assert.ok(freshness() > 0, 'nothing moves while the shop is open');
+    app.leaveScreen();
+    step();
+    assert.equal(freshness(), 0, 'spoiled after four hours in all');
+    assert.equal(app.getRaisingFoodFrame().length, 1, 'spoiled food stays out until it is cleaned');
+    assert.equal(app.save().phase, 'SAVED');
+    assert.equal(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.nativeHome.foods[0].freshness, 0);
+  } finally { await app.dispose(); }
+});
+
+test('FOOD_SPOILS_REALTIME_20261211: food on the ranch keeps spoiling while the game is closed', async () => {
+  const clock = {ms: at(13)};
+  const {data, make} = harness(clock);
+  const first = make('REALTIME_V1');
+  await first.newGame();
+  clock.ms += 16; first.advanceNaturalClock({frames: 1});
+  assert.equal(first.placeRaisingFood({x: 180, y: 100}).ok, true);
+  clock.ms += 16; first.advanceNaturalClock({frames: 1});
+  const start = first.getRaisingFoodFrame()[0].freshness;
+  assert.equal(first.save().phase, 'SAVED');
+  await first.dispose();
+  // Closed for two hours.
+  clock.ms += 2 * HOUR;
+  const second = make('REALTIME_V1');
+  assert.ok(await second.continueGame());
+  try {
+    clock.ms += 16; second.advanceNaturalClock({frames: 1});
+    const now = second.getRaisingFoodFrame()[0].freshness;
+    assert.ok(Math.abs(start - 720 - now) <= 1, `two hours closed: half its freshness (${start} -> ${now})`);
+    assert.equal(second.save().phase, 'SAVED');
+  } finally { await second.dispose(); }
+  // Closed for two days: only twelve hours count, more than enough to spoil it.
+  clock.ms += 48 * HOUR;
+  const third = make('REALTIME_V1');
+  assert.ok(await third.continueGame());
+  try {
+    assert.equal(third.getRaisingFoodFrame()[0].freshness, 0, 'caught up at load, before any ranch frame');
+    assert.equal(third.save().phase, 'SAVED');
+    assert.equal(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.nativeHome.foods[0].freshness, 0, 'a save right after loading keeps it');
+    clock.ms += 16; third.advanceNaturalClock({frames: 1});
+    assert.equal(third.getRaisingFoodFrame()[0].freshness, 0);
+  } finally { await third.dispose(); }
+});

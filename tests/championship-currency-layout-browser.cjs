@@ -168,18 +168,32 @@ const intersects=(a,b)=>a&&b&&Math.min(a.right,b.right)-Math.max(a.x,b.x)>1&&Mat
    }
    // A scheduled title-match letter blocks the field until the player acknowledges it.
    // Read the moving resident's current position again after dismissing any letter.
+   // The partner hatched in the tutorial walks its whole ranch, and at 430 wide most of that ranch lies past the
+   // right edge (CI 2026-12-11: it stayed out there for the whole wait, on main too). Found off the screen, the
+   // ranch is swiped to it as a player would (「左右滑動查看牧場」) and then it is tapped: the tap itself stays real.
    const card=page.locator('.int-rh2-companion[data-open="true"]');
    const mailAck=page.locator('.int-rh2-letter__ack:visible');
    const host=page.locator('.int-rh2-field-host');
-   const selectDeadline=Date.now()+15000;
+   const selectDeadline=Date.now()+30000;evidence.residentSwipes=0;
    while(!await card.isVisible()&&Date.now()<selectDeadline){
     if(await mailAck.isVisible()){await mailAck.click();continue;}
-    const point=await host.evaluate(h=>{
-     const p=JSON.parse(h.dataset.residentScreenPositions||'[]').find(p=>p.x>0&&p.x<h.clientWidth&&p.bodyTop>60&&p.footY<h.clientHeight-90);
-     if(!p)return null;
-     const box=h.getBoundingClientRect();return {x:box.left+p.x,y:box.top+(p.bodyTop+p.footY)/2};
+    const seen=await host.evaluate(h=>{
+     const all=JSON.parse(h.dataset.residentScreenPositions||'[]'),box=h.getBoundingClientRect();
+     const p=all.find(p=>p.x>0&&p.x<h.clientWidth&&p.bodyTop>60&&p.footY<h.clientHeight-90);
+     if(p)return {tap:{x:box.left+p.x,y:box.top+(p.bodyTop+p.footY)/2}};
+     const far=all[0];
+     return far?{far:{x:far.x,y:(far.bodyTop+far.footY)/2},left:box.left,top:box.top,width:h.clientWidth,height:h.clientHeight}:null;
     });
-    if(point)await page.mouse.click(point.x,point.y);
+    if(seen?.tap)await page.mouse.click(seen.tap.x,seen.tap.y);
+    else if(seen?.far){
+     // One finger-wide drag over open ground brings the partner toward the middle of the screen.
+     const reach=(want,span)=>Math.max(-span*0.55,Math.min(span*0.55,want));
+     const dx=reach(seen.width/2-seen.far.x,seen.width),dy=reach(seen.height/2-seen.far.y,seen.height);
+     const from={x:seen.left+seen.width/2-dx/2,y:seen.top+seen.height/2-dy/2};
+     await page.mouse.move(from.x,from.y);await page.mouse.down();
+     for(let step=1;step<=12;step++){await page.mouse.move(from.x+dx*step/12,from.y+dy*step/12);await page.waitForTimeout(20);}
+     await page.mouse.up();evidence.residentSwipes++;await page.waitForTimeout(350);
+    }
     await page.waitForTimeout(150);
    }
    assert.ok(await card.isVisible(),'A visible resident must open its partner card after pending letters are acknowledged');

@@ -3,7 +3,7 @@ import {showChoiceDialog} from './uiDialog.js';
 import {uiText} from '../text/uiText.js';
 import {formatNumber} from '../text/locale.js';
 import {shopItemName} from '../text/zhHant.js';
-import {shopGoodsPresentation} from '../presentation/shopGoodsUiArt.js';
+import {shopItemIcon} from '../presentation/shopGoodsUiArt.js';
 import {RANCH_DISCOVERY_REWARDS} from '../raising/ranchDiscoveries.js';
 import {STROLL_REWARDS,pendingStrollEntries} from '../raising/ranchPartnerLife.js';
 import { getCageDefinition } from '../cage/productCageCatalog.js';
@@ -19,7 +19,7 @@ export function ranchDiscoveryReward(kind){
   const reward=RANCH_DISCOVERY_REWARDS[kind];
   if(!reward)return null;
   if(reward.bits)return {kind,bits:reward.bits,quantity:reward.bits,name:'金幣',src:BITS_ICON};
-  let src=null;try{src=shopGoodsPresentation(reward.record)?.src??null;}catch{src=null;}
+  let src=null;try{src=shopItemIcon(reward.record)?.src??null;}catch{src=null;}
   return {kind,record:reward.record,quantity:reward.quantity,name:shopItemName(reward.record)??`${reward.record}`,src};
 }
 /** Totals per reward, in first-seen order, for a list of finds. */
@@ -174,7 +174,7 @@ export function mountRanchDiscoveryJournal(root,source){
         const still=new Set(pendingStrollEntries(source.getPartnerLife?.()?.log).map(e=>e.id));
         for(const entry of waiting.filter(e=>!still.has(e.id))){
           const spec=STROLL_REWARDS[entry.reward];if(!spec)continue;
-          let src=null;if(spec.record!==undefined)try{src=shopGoodsPresentation(spec.record)?.src??null;}catch{src=null;}
+          let src=null;if(spec.record!==undefined)try{src=shopItemIcon(spec.record)?.src??null;}catch{src=null;}
           const reward=spec.bits?{kind:'bits',bits:spec.bits,quantity:spec.bits*entry.quantity,name:'金幣',src:BITS_ICON}
             :{kind:entry.reward,record:spec.record,quantity:entry.quantity,name:shopItemName(spec.record)??spec.label,src};
           const same=got.find(g=>spec.bits?g.bits:g.record===spec.record);

@@ -193,6 +193,28 @@ test("set pieces are baked energy effects recoloured to the move, played once on
   assert.equal(layer.children.length, 0);
 });
 
+test("a release piece rides a caster that steps while it casts (Owner 2026-12-12 「施放到一半結果衝刺…招式還在放」)", async () => {
+  const palette = { core: 0xfff4c2, main: 0xff8a1c, edge: 0xd8360f };
+  assert.ok(await loadMoveVfxPieceSprites());
+  const PIXI = fakePixi(), layer = new PIXI.Container();
+  const pieces = createMoveVfxSetPieces({ PIXI, layer, doc, sprites: MOVE_VFX_PIECE_SPRITES });
+  let caster = { x: 100, y: 50 };
+  assert.equal(pieces.play("muzzle", { x: 100, y: 50, palette, size: 60, follow: () => caster }), true);
+  assert.equal(pieces.play("muzzle", { x: 300, y: 50, palette, size: 60 }), true);
+  const shown = layer.children.filter(s => s.visible);
+  const rider = shown.find(s => Math.abs(s.position.x - 100) < 60), still = shown.find(s => Math.abs(s.position.x - 300) < 60);
+  assert.ok(rider && still);
+  const start = [rider.position.x, rider.position.y], fixed = [still.position.x, still.position.y];
+  caster = { x: 130, y: 44 };
+  pieces.update(16);
+  assert.deepEqual([rider.position.x - start[0], rider.position.y - start[1]], [30, -6], "it moves as far as the caster moved");
+  assert.deepEqual([still.position.x, still.position.y], fixed, "a piece without an anchor stays put");
+  caster = null;
+  pieces.update(16);
+  assert.deepEqual([rider.position.x - start[0], rider.position.y - start[1]], [30, -6], "a gone caster leaves it where it was");
+  pieces.dispose();
+});
+
 test("every signature move has its own choreography, and every drawing it names exists", async () => {
   const { moveVfxSignature } = await import("../src/championship/presentation/vfx/moveVfxSignatures.js");
   const { MOVE_VFX_PIECE_DRAWINGS } = await import("../src/championship/presentation/vfx/moveVfxSetPieces.js");
@@ -353,4 +375,27 @@ test("refinement pass 11: the field's hazard events and charged-water arcs play 
   const ambient = fs.readFileSync("src/championship/presentation/battleFieldAmbient.js", "utf8");
   assert.match(ambient, /if \(eventPiece\(e\.type, x, y\)\) continue;/, "a baked event replaces the drawn burst and its rings");
   assert.match(ambient, /pieces\.play\("ring-pop"/, "charged water pops instead of drawn zigzags");
+});
+
+test("3v3 loads every fielded kit's pixel atlases at the start and again whenever a new kit enters (audit 2026-12-10)", async () => {
+  const fs = await import("node:fs");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /function prepareFieldedKits\(\)/, "one preload pass over player, rivals and team");
+  assert.match(scene, /preparedKits\.get\(body\) !== kit/, "a body is prepared again when its kit object changes");
+  assert.match(scene, /preparedForms\.get\(body\) === form/, "a burst form that gains Flame Charge preloads it once per form");
+  const render = scene.slice(scene.indexOf("function render(dtMs"));
+  assert.match(render.slice(0, 1200), /prepareFieldedKits\(\);/, "the render loop catches later rivals, swaps and burst forms");
+});
+
+test("3v3 blows land on the struck body's drawn torso, not a fixed 30 px over its feet (Owner 2026-12-12)", async () => {
+  const fs = await import("node:fs");
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  // A fixed height struck tall partners at the shins and small ones over the head.
+  assert.match(scene, /visualY: \(\) => container\.position\.y \+ sprite\.y - \(torsoLift \?\? 30 \* displayScale\)/, "the body centre is its drawn torso");
+  assert.match(scene, /trim\.y \+ trim\.height \* 0\.58/, "the torso sits where waistPoint puts it");
+  assert.match(scene, /const struckAt = \(target, x, y\) =>/, "one struck point for hits and hit feel");
+  assert.equal((scene.match(/elementFx\.hit\(\{ x: struck\.x, y: struck\.y, groundY: struck\.groundY/g) ?? []).length, 2, "hits on rivals and on the player");
+  assert.equal((scene.match(/heavyHit\(event\.amount, struck[PR]\.x, struck[PR]\.y/g) ?? []).length, 2, "sparks and impact frames on the same point");
+  assert.doesNotMatch(scene, /elementFx\.hit\(\{ x: event\.x, y: event\.y - 30, groundY: event\.y, \.\.\.hitBy/, "no move hit left at the fixed height");
+  assert.match(scene, /const height = view\.drawnHeight\?\.\(\) \?\? grain;/, "status loops wrap the body as drawn");
 });
