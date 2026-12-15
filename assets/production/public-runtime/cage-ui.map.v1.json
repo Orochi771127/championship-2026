@@ -93,7 +93,7 @@
       "frames": [
         {
           "src": "assets/production/cage/ui-three-20261102/frames/field_cm05_01.webp",
-          "sha256": "b1dca1ddb60a9bd47eb51fc67480c77e5bed7e2966c4638295f41e6f818b2898",
+          "sha256": "0e78e74adaa4157be693809f13ff5ad93108d7f69c65d8d2222dfe794411ff51",
           "durationMs": null
         }
       ]
@@ -597,7 +597,7 @@
       "frames": [
         {
           "src": "assets/production/cage/ui-three-20261102/frames/field_cm34_01.webp",
-          "sha256": "0d5924b669224f3807dd262f432ce393194558f5677e7acac047091342fc85b9",
+          "sha256": "7ad0f8f59e1fc9b33e859cb72dc0bd8347c4532168ddb474278029acae402808",
           "durationMs": null
         }
       ]
