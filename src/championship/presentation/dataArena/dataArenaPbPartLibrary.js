@@ -363,6 +363,12 @@ function loadPackSource(pack) {
   }
   return packLoads.get(pack);
 }
+// A lobby preview borrows one decoded sheet without evicting a match's other packs.
+export function loadPbPreviewSheet(moveId) {
+  const [pack] = packNamesOf(moveId);
+  return pack ? loadPackSource(pack) : Promise.resolve(null);
+}
+
 /** Load the art packs of these moves ahead of the match. Packs no listed move uses are let go, so only one match's
  *  packs stay decoded. Resolves when every pack has loaded or failed (a failed one loads again on its first cast). */
 export function preloadPbMoveParts(moveIds = []) {
