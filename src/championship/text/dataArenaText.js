@@ -503,7 +503,7 @@ const ZH = {
   "entry.badge": "⚡ LIVE ACTION",
   "mode.title": "數據競技場",
   "mode.subtitle": "潮汐資料港挑戰賽",
-  "mode.tagline": "情緒與記憶凝成的資料港。帶著拍檔與潮汐夥伴，撐過四分鐘，擊敗終局守衛。",
+  "mode.tagline": "情緒與記憶凝成的資料港。帶著拍檔與潮汐搭檔，撐過四分鐘，擊敗終局守衛。",
   "select.heading": "選擇出戰拍檔",
   "select.mate": "隊友：{name}（水系，可搭乘）",
   "select.best": "最佳分數 {score}　勝場 {wins}／{runs}",
