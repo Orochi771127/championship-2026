@@ -39,7 +39,20 @@ function handPart(key) {
 const singleBeamHits = new Map([[215, 'FIRE'], [227, 'MOON'], [280, 'FIRE'], [284, 'FIRE']]);
 // These beam sheets own only travel. Keep the authored impact frame, shake
 // and native lead-in. Replace just the oversized contact piece on a hit.
-const beamFinishers = new Map([[94,'WIND'], [167,'WIND'], [274,'FIRE']]);
+const stoppedBeams = new Set([94,128,167,201,203,274]);
+// Only the stopped probes above can pin an endpoint. A contact
+// effect must never stop a moving ray or erase a second sweep.
+const beamFinishers = new Map([
+  [94,  {element:'WIND', packs:['wind'], draw:drawFunnel}],
+  [167, {element:'WIND', packs:['wind'], draw:drawFunnel}],
+  [274, {element:'FIRE', packs:['forge'], draw:drawSolarBurst}],
+  [128, {element:'ICE', packs:['glacier'], draw:drawSnowCrystals}],
+  [170, {element:'SUN', packs:['flight','firebird'], draw:drawDawnPlumes}],
+  [176, {element:'FIRE', packs:['forge'], draw:drawRoar}],
+  [201, {element:'WATER', packs:['tidal'], draw:drawResonance}],
+  [203, {element:'WATER', packs:['tidal'], draw:drawInkPool}],
+  [208, {element:'EARTH', packs:['granite','psion'], draw:drawStoneSeal}]
+]);
 
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
@@ -50,7 +63,7 @@ function prepareParts(prepare, key) {
     if (hand) prepare(hand.pack);
     if (hand?.pack === 'martial' || (!hand && moveVfxSignature(key)?.paletteKey === 'fire')) prepare('forge');
   } else if (beamFinishers.has(key)) {
-    prepare(beamFinishers.get(key) === 'WIND' ? 'wind' : 'forge');
+    for (const pack of beamFinishers.get(key).packs) prepare(pack);
   } else if (singleBeamHits.has(key)) {
     prepare('forge');
     if (key === 227) prepare('nocturne');
@@ -67,7 +80,7 @@ function charge(parts, view, bodies) {
   const side = Math.sign(body.facing) || 1;
   const x = body.x + side * body.width * (0.46 + 0.12*t*t);
   const y = body.top + body.height * 0.52;
-  if (beamFinishers.get(key) === 'WIND' && parts.ready('wind')) {
+  if (beamFinishers.get(key)?.element === 'WIND' && parts.ready('wind')) {
     parts.draw('wind','rear-ribbons-start',t,x,body.groundY,
       {scale:body.height/115,flip:side,alpha:t,layer:'under'});
   } else if ((singleBeamHits.has(key) || key === 274) && parts.ready('forge')) {
@@ -106,6 +119,46 @@ function drawSolarBurst(parts, accent, t) {
     {scale:scale*(0.52+t),alpha:1-t/0.52,layer:'under'});
   return parts.draw('forge','sacred-plume',t,x,y-width*0.40*t*t-accent.lift*0.45,
     {scale,flip:side,alpha:1-t*t});
+}
+
+function drawSnowCrystals(parts, {x,y,groundY,width,side}, t) {
+  const spread = width*(1-(1-t)**3);
+  parts.draw('glacier','frost-crack',t,x,groundY,{scale:width/32,layer:'under',alpha:1-t*t});
+  for (const lane of [-1,1]) parts.draw('glacier','snow-star',t,
+    x+side*spread*0.55,y+lane*spread*0.48,{scale:width/65,rotation:lane*t*1.3,alpha:1-t*t});
+  return parts.draw('glacier','ice-shards',t,x,y,{scale:width/31,flip:side,alpha:1-t});
+}
+
+function drawDawnPlumes(parts, {x,y,width,lift}, t) {
+  const rise = width*0.38*t*t+lift*0.38;
+  parts.draw('flight','plume-burst',t,x,y,
+    {scale:width/63*(0.76+0.45*t),tint:0xffda78,layer:'under',alpha:(1-t)**2});
+  return parts.draw('firebird','hit-feathers',t,x,y-rise,{scale:width/28,alpha:1-t*t});
+}
+
+function drawRoar(parts, {x,y,groundY,width,side}, t) {
+  parts.draw('forge','shock-rim',t,x,groundY,
+    {scale:width/40*(0.65+1.1*(1-(1-t)**3)),layer:'under',alpha:1-t*t});
+  return parts.draw('forge','ember',t,x,y-width*0.36*t*t,{scale:width/40,flip:side,alpha:1-t*t});
+}
+
+function drawResonance(parts, {x,y,groundY,width,side}, t) {
+  parts.draw('tidal','foam-ring',t,x,groundY,{scale:width/52,layer:'under',alpha:1-t*t});
+  const pulse = 1-(1-t)**2;
+  return parts.draw('tidal','pulse-hoop',t,x+width*side*pulse*0.45,y,
+    {scale:width/45*(0.62+0.78*pulse),flip:side,alpha:1-t*t});
+}
+
+function drawInkPool(parts, {x,y,groundY,width,side}, t) {
+  parts.draw('tidal','undertow',t,x,groundY,
+    {scale:width/72,flip:side,tint:0x7969e9,layer:'under',alpha:1-t*t});
+  return parts.draw('tidal','water-star',t,x,y-width*0.46*(1-(1-t)**2),
+    {scale:width/55,rotation:t*side*1.4,tint:0x9975ff,alpha:1-t*t});
+}
+
+function drawStoneSeal(parts, {x,y,groundY,width}, t) {
+  parts.draw('granite','ripple',t,x,groundY,{scale:width/78,layer:'under',alpha:1-t*t});
+  return parts.draw('psion','seal',t,x,y,{scale:width/42,alpha:1-t*t});
 }
 
 function drawHand(parts, stroke, body, sig, t) {
@@ -226,7 +279,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     const {element, x, y, width, age, duration, tint} = accent;
     const t = reducedMotion ? 0.16 : age/duration;
     const alpha = 1-t*t;
-    if (accent.signature) return element === 'WIND' ? drawFunnel(parts,accent,t) : drawSolarBurst(parts,accent,t);
+    if (accent.finisher) return accent.finisher.draw(parts,accent,t);
     if (accent.hand?.pack === 'martial' && parts.ready('forge'))
       return parts.draw('forge','stone-impact',t,x,y-width*0.26*t,{scale:width/55,alpha});
     if (accent.hand?.pack === 'glacier')
@@ -241,13 +294,15 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     return parts.draw('motion-ink','hit-spark',t,x,y,{tint,scale:width/50,alpha});
   }
   function impact(event, hit, target) {
-    const key = event.moveId, finisher = beamFinishers.get(key), element = finisher ?? singleBeamHits.get(key);
+    const key = event.moveId, finisher = beamFinishers.get(key), element = finisher?.element ?? singleBeamHits.get(key);
     if (!element && !fistContacts.has(key)) return;
-    if (element && (!parts.ready(element==='WIND' ? 'wind' : 'forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
+    if (finisher && !finisher.packs.every(parts.ready)) return element;
+    if (!finisher && element && (!parts.ready('forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
     if (!element && !parts.ready('motion-ink')) return;
     const accent = {element, x:hit.x, y:element ? target.top+target.height*0.50 : hit.y, width:target.width, age:0,
       duration:reducedMotion ? 140 : element ? 400 : 245, tint:BATTLE_FX_PALETTES[moveVfxSignature(key).paletteKey].main};
     if (finisher) {
+      accent.finisher = finisher;
       accent.signature = moveVfxSignature(key);
       accent.side = hit.x > target.x ? -1 : 1;
       accent.height = target.height;
@@ -399,17 +454,25 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (!shot.draw) continue;
       if (family === 'beam') {
         const body=bodies?.get(o.slot);
-        const holdBeam = singleBeamHits.has(o.moveId) || beamFinishers.has(o.moveId);
+        const holdBeam = singleBeamHits.has(o.moveId) || stoppedBeams.has(o.moveId);
         const contact = holdBeam && events.find(e=>e.type==='MOVE_CONTACT'
           && e.contact.actionId===o.actionId && e.contact.slot===o.slot && e.contact.moveId===o.moveId
           && e.contact.actorId===a.id)?.contact;
         const target = contact && bodies?.get(contact.targetSlot);
         // Pin the tip to this hit for a stopped projectile. Sweeping rays
         // still turn past the defender with their native probe.
-        if (target && body && beamFinishers.has(o.moveId)) shot.contactTip = {
-          x:target.x - Math.sign(target.x-body.x)*target.width*0.35,
-          y:target.top + target.height*0.5
-        };
+        if (target && body && stoppedBeams.has(o.moveId)) {
+          const middle = target.top + target.height*0.5;
+          const dx = target.x-body.x, dy = middle-body.top-body.height*0.5;
+          // The ice breath can land almost vertically over the recipient.
+          // Meet the near side along both axes for these close-range casts.
+          const vertical = [128,201,203].includes(o.moveId);
+          const length = Math.max(1,Math.hypot(dx,dy));
+          shot.contactTip = {
+            x:target.x - (vertical ? dx/length : Math.sign(dx))*target.width*0.35,
+            y:middle - (vertical ? dy/length*target.height*0.28 : 0)
+          };
+        }
         if (shot.contactTip) shot.end = shot.contactTip;
         else if (!held || !shot.end || !holdBeam || target) shot.end = target
           ? {x:target.x, y:target.top+target.height*0.50} : project(a.point,rect,scale);
