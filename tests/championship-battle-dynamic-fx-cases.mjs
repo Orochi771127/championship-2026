@@ -513,6 +513,10 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
   frame(rays,[contact(4,227,5)]);
   assert.deepEqual(atlas.diagnostics().flightIds,[5,6,7]);
   assert.equal(atlas.impact({moveId:227}, {}, {}),'MOON');
+  for (const moveId of [94,167,274]) {
+    assert.equal(atlas.hasBeamFinisher(moveId),true);
+    assert.equal(atlas.impact({moveId},{},{}),moveId===274?'FIRE':'WIND','an unloaded finisher uses a local elemental burst');
+  }
   frame([actor(9,580,0x5101)]);
   assert.equal(atlas.ownsActor(9),false);
   frame([actor(9,580,0x5101)],[contact(5,580)]);
@@ -535,7 +539,7 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
     const advance = (events=[],held=false) =>
       player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
-    advance([...moves,61,94].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    advance([...moves,61,103,94,167,274].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
     await new Promise(resolve=>setImmediate(resolve));
     const stats = () => player.diagnostics().pb;
     assert.equal(stats().pending,0);
@@ -553,9 +557,30 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
       assert.equal(stats().strokes+stats().impacts,0);
       assert.ok([...live].every(s=>!s.visible));
     }
+    const target = {...bodies.get(3),groundY:100};
+    const hit = {x:34,y:60,groundY:100};
+    for (let i=0;i<100;i++) {
+      const moveId = [94,167,274][i%3];
+      const before = stats().draws;
+      advance([contact(moveId,moveId)]);
+      assert.equal(stats().draws,before,'a contact probe alone cannot create a hit');
+      assert.equal(player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},hit,target),undefined);
+      assert.ok(stats().draws>before);
+      const pose = () => [...live].filter(s=>s.visible).map(s=>[s.x,s.y,s.sx,s.sy,s.alpha]);
+      const first = pose();
+      for(let j=0;j<3;j++) advance([],true);
+      assert.deepEqual(pose(),first,'the finisher holds its contact pose through the same hit-stop');
+      for(let j=0;j<3;j++) advance();
+      assert.equal(stats().impacts,reducedMotion?0:1);
+      for(let j=0;j<10;j++) advance();
+      assert.equal(stats().impacts,0);
+      assert.equal(pose().length,0);
+      assert.ok(live.size<=6,'repeated finishers reuse the same sprite pool');
+    }
     assert.deepEqual(stats().misses,[]);
     const draws = stats().draws;
-    for (const moveId of [61,94]) {
+    for (const moveId of [61,103]) {
+      assert.equal(player.hasBeamFinisher(moveId),false);
       advance([contact(moveId,moveId)]);
       assert.equal(stats().draws,draws,'unrelated beams retain their original choreography');
     }
