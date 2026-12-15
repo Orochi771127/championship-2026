@@ -148,3 +148,30 @@ test('each bomb resolves its fuse and all secondary feedback; mines require cont
     for(let i=0;i<100;i++)f.tools.tick(null,'HAND');assert.equal(a.events.filter(e=>e.code===0x35).length,1);assert.deepEqual(f.tools.getObjects(),[]);
   }
 });
+
+test('each decoy starts the final animation at zero without changing its lifespan or spending twice',()=>{
+  for(const index of [0,1]){
+    const f=fixture('DECOY',index,2);
+    assert.equal(f.tools.use(f.selected(),p()),true);
+    assert.equal(f.tools.use(f.selected(),p(210)),true);
+    f.host.environment.readTerrain=()=>1;
+    const frame=()=>f.tools.getObjects().find(o=>o.kind==='DECOY');
+    const tick=()=>f.tools.tick(null,'HAND');
+    tick();
+    for(let i=0;i<30;i++){
+      assert.equal(frame().sequence,1);
+      assert.equal(frame().visualTicks,i);
+      tick();
+    }
+    for(let i=0;i<110;i++){
+      const o=frame();
+      assert.equal(o.sequence,2);
+      assert.equal(o.visualTicks,i);
+      if(i<10)assert.equal(o.visible,true);
+      if(i===10)assert.equal(o.visible,false);
+      tick();
+    }
+    assert.equal(frame(),undefined);
+    assert.equal(f.spent(),1);
+  }
+});
