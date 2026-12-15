@@ -125,7 +125,10 @@ export function createHuntSoundObserver(play) {
     for (const object of tools.objects ?? []) {
       switch (object.kind) {
         case 'MEAT': now.bait++; break;
-        case 'BOMB': case 'MINE': now.armed++; break;
+        case 'BOMB': case 'MINE':
+          // A finishing picture may still be visible under the effect.
+          if ((object.state ?? 0) <= 4) now.armed++;
+          break;
         case 'CAPTURE_TRAP': now.armed++; now.trap ||= object.triggered; break;
         case 'TOOL_BURST': case 'FLASH': now.burst = true; break;
       }
@@ -712,6 +715,7 @@ export async function mountHuntFieldPixiPresentation({
           g.ellipse(x,y,20,11).fill({color:0x79dcdb,alpha:.2}).stroke({color:0x6fc5d9,width:3});
           if(o.triggered)g.roundRect(x-18,y-27,36,34,6).stroke({color:0xffe58e,width:3});
         }else if(o.kind==='BOMB'||o.kind==='MINE'){
+          if(o.state>4)continue; // No transition cells in the fallback drawing.
           g.ellipse(x,y,12,7).fill(o.kind==='MINE'?0x789aa3:0x708298).stroke({color:0xe9ddb0,width:2});
           g.circle(x,y-5,3).fill(o.state===4?0xff8568:0xfadd71);
         }else if(o.kind==='SHOT_IMPACT'||o.kind==='TOOL_BURST'){
