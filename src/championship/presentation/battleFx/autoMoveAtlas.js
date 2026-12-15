@@ -66,6 +66,10 @@ const beamFinishers = new Map([
 // Use the same packed, nearest-sampled parts as the PB player. The native
 // prelude, contact receipts and individual bodies supply the timing and pose.
 function prepareParts(prepare, key) {
+  const path = pathArt.get(key);
+  if (path) prepare(path.pack);
+  const lead = leadArt.get(key);
+  if (lead) prepare(lead.pack);
   if (fistContacts.has(key)) {
     prepare('motion-ink');
     const hand = handPart(key);
@@ -76,6 +80,10 @@ function prepareParts(prepare, key) {
   } else if (singleBeamHits.has(key)) {
     prepare('forge');
     if (key === 227) prepare('nocturne');
+  } else if (rosterStrike(key) || key === 337) {
+    prepare('motion-ink');
+    if (waterTails.has(key) || key === 47) prepare('estuary');
+    if (windBeaks.has(key)) prepare('flight');
   }
 }
 
@@ -237,22 +245,196 @@ function nearSide(caster, target) {
   return {x:target.x-dx/distance*target.width*0.32,y:y-dy/distance*target.height*0.28};
 }
 
-function beamContact(atlas, c, bodies, unit, reduced) {
+function contactFlash(atlas, c, bodies, unit, reduced, rect) {
   const caster = bodies?.get(c.slot), target = bodies?.get(c.targetSlot);
   const key = c.moveId, phase = 'contact';
   if (!caster || !target?.width || !atlas.ready(key,phase)) return null;
-  const at = nearSide(caster,target);
+  // A volley can strike from above or behind. Resolve its actual incoming
+  // side from the contact point, without redirecting the projectile.
+  const source = rect && c.actorId != null && c.sourcePoint && project(c.sourcePoint,rect,unit);
+  const at = nearSide(source ? {x:source.x,top:source.y,height:0} : caster,target);
   const w = atlas.frameWidth(key,phase), h = atlas.frameHeight(key,phase);
   const pivot = atlas.pivot(key,phase);
-  const size = Math.min(unit, target.width*1.12/h, target.width*2.8/w);
-  const side = Math.sign(target.x-caster.x) || 1;
+  const beam = pairedBeam(key);
+  const size = beam ? Math.min(unit, target.width*1.12/h, target.width*2.8/w)
+    : Math.min(unit, target.height*1.24/h, target.width*1.9/w);
+  const side = Math.sign(target.x-(source || caster).x) || 1;
   const duration = atlas.duration(key,phase);
-  const x = at.x - (w*0.5 - pivot.x)*size*side;
-  const y = at.y - (h*0.5 - pivot.y)*size;
+  const x = beam ? at.x - (w*0.5 - pivot.x)*size*side : at.x;
+  const y = beam ? at.y - (h*0.5 - pivot.y)*size : at.y;
   return {age:0, duration:reduced ? 155 : Math.min(duration,440), draw(t) {
     const progress = reduced ? 0.24 : t;
     const scale = size*(0.83+0.17*Math.sin(progress*Math.PI));
     return atlas.place(c,key,phase,x,y,0,scale,progress*duration,false,false,side,1-progress**3);
+  }};
+}
+
+// Only normal roster sheets. Support effects and learned Arena records
+// outside this range use a different set of authored scales and pivots.
+const rosterSheet = key => key >= 31 && key <= 622;
+const rosterStrike = key => rosterSheet(key) && autoMoveBindings.get(key)?.family === 'melee' && !fistContacts.has(key);
+// These actors still supply the original flight path and collision probes.
+// Give each one an appropriately sized PB part, including the travelling
+// heads of multi-point attacks, only while both art sources are available.
+const fireMuzzle = {selector:0x6d01, pack:'forge', clip:'cinder-orb', width:72, phase:'travel'};
+const pathArt = new Map([
+  [183,fireMuzzle],[185,fireMuzzle],[453,fireMuzzle],
+  [303,{selector:0x8902, pack:'glacier', clip:'snow-star', width:32, phase:'target_single'}],
+  [408,{selector:0x8101, pack:'glacier', clip:'drift', width:70, phase:'target_single'}],
+  [305,{selector:0x7f02, pack:'nocturne', clip:'wave-segment', width:90, phase:'target_single'}],
+  [534,{selector:0x5f01, pack:'forge', clip:'wisp', width:58, phase:'target_single'}],
+  [335,{selector:0x5c01, pack:'nocturne', clip:'hook', width:76, phase:'contact'}],
+  [465,{selector:0x8b01, pack:'nocturne', clip:'impact', width:55, phase:'contact'}],
+  [579,{selector:0x9401, pack:'granite', clip:'grit-wake', width:87, phase:'contact'}]
+]);
+
+function drawPathActor(parts, actor, path, actors, body, rect, unit, progress) {
+  const o = actor.origin;
+  const at = project(actor.point,rect,unit);
+  const flip = (actor.flip & 1) ? -1 : 1;
+  if (o.moveId === 408 && (o.selector === path.selector || o.selector === 0x8102)) {
+    return parts.draw(path.pack,path.clip,progress,at.x,at.y,
+      {scale:body.width/path.width,flip,alpha:o.selector === path.selector ? 0.74 : 0.5});
+  }
+  if (o.moveId === 305) {
+    if (o.selector === 0x7f04 || o.selector === 0x7f01) {
+      return parts.draw(path.pack,o.selector === 0x7f04 ? 'eclipse' : 'shiver',
+        progress,at.x,at.y,{scale:body.width/92});
+    }
+    if (o.selector !== path.selector || o.actionId == null) return false;
+    const eye = actors.find(({origin:s}) => s?.selector === 0x7f01 && s.actionId === o.actionId &&
+      s.slot === o.slot && s.moveId === o.moveId);
+    if (!eye?.point) return false;
+    const start = project(eye.point,rect,unit);
+    const dx = at.x-start.x, dy = at.y-start.y;
+    return parts.draw(path.pack,path.clip,progress,start.x+dx/2,start.y+dy/2,
+      {scaleX:Math.hypot(dx,dy)/66,scaleY:body.width/path.width,rotation:Math.atan2(dy,dx)});
+  }
+  return o.selector === path.selector && parts.draw(path.pack,path.clip,progress,at.x,at.y,
+    {scale:body.width/path.width,flip});
+}
+// The generic blue disc can accompany a slash, tackle, claw or kick.
+// Keep its lead-in and retire only a sibling of a visible PB action.
+const impactDiscs = new Set([0x125,0x126,0x12a,0x12b,0x12d,0x4f01,0x5001,0x5101,0x5201]);
+// Only the 46 observed pre-contact discs. Their lifetime and position
+// are native, including any invisible wait at scale zero before wind-up.
+const leadArt = new Map([
+  [[36,38,499], 'grove','leaf-crown',31],
+  [[102,134,287,337,359], 'forge','ember',44],
+  [[80,234,323], 'estuary','break-foam',40],
+  [[152,197,326,426,447,504,584,614], 'psion','star',37],
+  [[70,119,175,400,401,575], 'flight','airfoil',29],
+  [[263,481], 'glacier','snow-star',23],
+  [[454,455,513,547], 'alloy-mill','shock-chip',16],
+  [[313,317,344,368,564], 'arc-contact','charge-flecks',53],
+  [[44,136,149,292,307,388,445,587], 'nocturne','shiver',32],
+  [[451,458], 'granite','shale-spray',62]
+].flatMap(([keys,pack,clip,width]) => keys.map(key => [key,{pack,clip,width}])));
+
+function drawLead(parts, actor, recipe, body, rect, unit, t) {
+  if (!body?.width || !actor.point || !actor.alpha || !actor.scaleX || !actor.scaleY) return false;
+  const at = project(actor.point,rect,unit);
+  const pulse = Math.min(1,Math.max(Math.abs(actor.scaleX),Math.abs(actor.scaleY))/4096);
+  return parts.draw(recipe.pack,recipe.clip,t,at.x,at.y,
+    {scale:body.width*0.64*pulse/recipe.width,alpha:0.92*actor.alpha/31,flip:(actor.flip & 1) ? -1 : 1});
+}
+
+// These tail swipes share the water kit. Earth, light and shadow
+// tentacles retain their own baked contact animation.
+const waterTails = new Set([67,82,217,218,409,535,560]);
+const windBeaks = new Set([207,253,304,360,362,372]);
+
+function strikeClip(atlas, parts, c, binding, bodies, unit, reduced) {
+  const offset = bodyAnchors.get(binding.anchor);
+  if (!offset) return contactFlash(atlas,c,bodies,unit,reduced);
+  const key = c.moveId, phase = 'contact', caster = bodies?.get(c.slot), target = bodies?.get(c.targetSlot);
+  if (!caster?.width || caster.down || !target?.width || !atlas.ready(key,phase)) return null;
+  const signature = moveVfxSignature(key);
+  const side = Math.sign(target.x-caster.x) || caster.facing || 1;
+  const w = atlas.frameWidth(key,phase), h = atlas.frameHeight(key,phase);
+  const foot = binding.anchor === 'caster_front_foot';
+  const heavy = signature.tier === 'ultimate';
+  const size = Math.min(unit, caster.width*(heavy ? 2.1 : 1.75)/w,
+    caster.height*(heavy ? 1.7 : 1.25)/h);
+  const duration = atlas.duration(key,phase);
+  const tail = waterTails.has(key) && parts.ready('estuary');
+  const beak = windBeaks.has(key) && parts.ready('flight');
+  // Lock the swing direction at contact. Follow the actual joint on the
+  // return instead of following a launched target through the arena.
+  const socketY = caster.top+caster.height*(1-offset[1]);
+  const dy = target.top+target.height*0.5-socketY;
+  const slope = Math.atan2(dy,Math.max(1,Math.abs(target.x-caster.x)));
+  const tilt = foot ? 0 : Math.max(-0.95,Math.min(0.95,slope));
+  const reach = Math.min(w*size*0.34, Math.hypot(target.x-caster.x,dy)*0.4);
+  const arc = signature.swing === 'up' ? -1 : signature.swing === 'down' ? 1 : 0;
+  return {age:0, duration:reduced ? 155 : Math.min(heavy ? 485 : 365,duration), draw(t,current) {
+    const body = current?.get(c.slot);
+    if (!body || body.down) return false;
+    const progress = reduced ? 0.25 : t;
+    const extension = reach*(0.55+0.45*Math.sin(progress*Math.PI));
+    const x = body.x + side*(body.width*offset[0]+Math.cos(tilt)*extension);
+    const y = body.top + body.height*(1-offset[1])+Math.sin(tilt)*extension;
+    const angle = side*(tilt+arc*(progress-0.3)*0.42);
+    if (beak) {
+      // The PB beak pivot is at its base, so the moving tip extends
+      // forward from the bill instead of covering the character's face.
+      const startX = body.x+side*body.width*0.38;
+      const startY = body.top+body.height*0.43;
+      const length = Math.min(body.width*(heavy ? 1.5 : 1.18),
+        Math.max(body.width*0.56,Math.hypot(target.x-startX,target.top+target.height*0.5-startY)));
+      if (parts.draw('flight','beak-drill',progress,startX,startY,
+        {rotation:side*tilt,flip:side,scaleX:length/72,scaleY:body.height/85,alpha:1-progress**2})) return true;
+    }
+    if (key === 47 && parts.ready('estuary') && parts.draw('estuary','bow-spray',progress,
+      x+side*extension,y,{rotation:angle,flip:side,scale:body.width/58,alpha:1-progress**2})) return true;
+    if (tail) {
+      const rotation = angle + side*(progress-0.35)*1.1;
+      const alpha = 1-progress**3;
+      const sweep = parts.draw('estuary','water-cut',progress,x,y,
+        {rotation,flip:side,scale:body.width*(heavy ? 2.05 : 1.68)/110,alpha});
+      if (sweep) {
+        parts.draw('estuary','tail-scale',progress,x-side*Math.cos(rotation)*extension,
+          y-side*Math.sin(rotation)*extension,{rotation,flip:side,scale:body.width/70,alpha});
+        return true;
+      }
+    }
+    return atlas.place(c,key,phase,x,y,angle,size,duration*progress,false,false,side,1-progress**3);
+  }};
+}
+// Large overlapping stones, feather fans and the three vertical spray
+// heads get individual lanes. Keep a stable profile for the entire volley.
+const denseVolley = new Set([161,238,240,361,431,469,488,568,585]);
+function projectileSize(atlas, key, body, unit) {
+  if (key === 76) return unit*0.5;
+  if (!rosterSheet(key) || !body?.height || !body.width) return unit;
+  const fan = denseVolley.has(key);
+  return Math.min(unit, body.width*(fan ? 0.94 : 1.55)/atlas.frameWidth(key,'travel'),
+    body.height*(fan ? 0.77 : 1.05)/atlas.frameHeight(key,'travel'));
+}
+
+function targetSpell(atlas, c, binding, bodies, rect, unit, reduced) {
+  const key = c.moveId, phase = 'target_single', target = bodies?.get(c.targetSlot);
+  if (!target?.width || !target.height || !atlas.ready(key,phase)) return null;
+  const w = atlas.frameWidth(key,phase), h = atlas.frameHeight(key,phase);
+  const grounded = binding.anchor === 'target_ground';
+  const descent = grounded && h > w*1.3;
+  const size = Math.min(unit, target.width*(grounded ? 2.2 : 1.9)/w,
+    target.height*(descent ? 2.75 : 1.65)/h);
+  // Columns and falling stones should finish at the feet. An attached
+  // curse follows knockback, a mark on the map stays at its cast position.
+  const ground = grounded && {
+    x:rect.x + c.targetPoint[0]/4096*unit,
+    y:rect.y + c.targetPoint[1]/4096*unit - size*h*(descent ? 0.32 : 0.19)
+  };
+  const duration = atlas.duration(key,phase);
+  return {age:0, duration:reduced ? 180 : duration, draw(t,current) {
+    const body = current?.get(c.targetSlot);
+    if (!ground && !body) return false;
+    const x = ground ? ground.x : body.x;
+    const y = ground ? ground.y : body.top+body.height*0.53;
+    const progress = reduced ? 0.38 : t;
+    return atlas.place(c,key,phase,x,y,0,size,duration*progress,false,false,1,
+      (grounded ? 0.92 : 0.78)*(1-progress**4));
   }};
 }
 
@@ -305,7 +487,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   const flights = new Map(), owned = new Set(), contactIds = new Set();
   const attachedContacts = new Map(), ownedTaunts = new Set();
   const parts = createPbPartLibrary(PIXI, ground, front);
-  const strokes = new Map(), impacts = new Map(), loading = new Set(), beamContacts = new Map();
+  const strokes = new Map(), impacts = new Map(), loading = new Set(), contactClips = new Map();
   function prepare(pack) {
     const task = parts.preparePack(pack);
     if (!task || loading.has(task)) return;
@@ -332,7 +514,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   }
   function impact(event, hit, target) {
     const key = event.moveId, finisher = beamFinishers.get(key), element = finisher?.element ?? singleBeamHits.get(key);
-    if (!element && !fistContacts.has(key)) return;
+    if (!element && !fistContacts.has(key) && !rosterStrike(key) && key !== 337) return;
     if (finisher && !finisher.packs.every(parts.ready)) return element;
     if (!finisher && element && (!parts.ready('forge') || (element === 'MOON' && !parts.ready('nocturne')))) return element;
     if (!element && !parts.ready('motion-ink')) return;
@@ -366,6 +548,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
   // Long flurries can leave the *same* old actor alive for several more
   // ticks after the arm returns. Never revive that sprite at the end.
   const replaced = new Map();
+  const ramLead = new Map();
   function mark(origin) {
     if (origin.actionId != null && origin.slot != null) drawn.set(origin.slot+'/'+origin.actionId, origin);
   }
@@ -418,11 +601,12 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       recipient.age += dt;
     }
     drawn.clear();
-    for (const [id,flare] of beamContacts) {
-      flare.age += partDt;
-      if (flare.age >= flare.duration || !flare.draw(flare.age/flare.duration)) beamContacts.delete(id);
-    }
     parts.beginFrame();
+    for (const [id,clip] of contactClips) {
+      clip.age += partDt;
+      if (clip.age >= clip.duration || !clip.draw(clip.age/clip.duration,bodies)) contactClips.delete(id);
+      else if (clip.strike) mark(clip.strike);
+    }
     if (!reducedMotion) charge(parts,view,bodies);
     for (const [slot,accent] of impacts) {
       accent.age += partDt;
@@ -486,6 +670,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (!shot) {
         shot = {key:o.moveId, family, draw:atlas.ready(o.moveId,family), actionId:o.actionId, slot:o.slot, age:0, ended:null};
         flights.set(a.id,shot);
+        if (shot.draw && family === 'travel') {
+          shot.size = projectileSize(atlas,shot.key,bodies?.get(o.slot),scale);
+        }
         if (shot.key === 122 && shot.draw && !cues.has(o.actionId)) {
           const body=bodies?.get(o.slot);
           if (body && atlas.place(o,122,'cue',body.x+body.width*0.30*body.facing,body.top+body.height*0.5,
@@ -549,6 +736,27 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       const c = event.contact;
       if (contactIds.has(c.id)) continue;
       const binding = autoMoveBindings.get(c.moveId);
+      const strike = rosterStrike(c.moveId);
+      if (strike || (rosterSheet(c.moveId) && (binding?.family === 'target_single' || binding?.family === 'contact'))) {
+        const spell = binding.family === 'target_single';
+        const id = (spell || strike) && c.actionId != null ? [c.slot,c.actionId,c.moveId,c.targetSlot].join('/') : c.id;
+        if ((spell || strike) && contactClips.has(id)) {
+          contactIds.add(c.id);
+          continue;
+        }
+        const clip = strike ? strikeClip(atlas,parts,c,binding,bodies,scale,reducedMotion)
+          : spell ? targetSpell(atlas,c,binding,bodies,rect,scale,reducedMotion)
+          : contactFlash(atlas,c,bodies,scale,reducedMotion);
+        if (clip && clip.draw(0,bodies)) {
+          if ((strike || c.moveId === 337) && parts.ready('motion-ink')) {
+            clip.strike = c;
+            mark(c);
+          }
+          contactClips.set(id,clip);
+          contactIds.add(c.id);
+          continue;
+        }
+      }
       if (binding && ['melee','target_single','contact'].includes(binding.family)) {
         if (placeContact(atlas, binding, c, rect, scale, bodies)) {
           contactIds.add(c.id);
@@ -574,10 +782,11 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
         }
         if (c.moveId !== 76) {
           if (same && !shot.draw) continue;
-          if (pairedBeam(c.moveId)) {
-            const flare = beamContact(atlas,c,bodies,scale,reducedMotion);
+          const travel = binding.family === 'travel' && rosterSheet(c.moveId);
+          if (pairedBeam(c.moveId) || travel) {
+            const flare = contactFlash(atlas,c,bodies,scale,reducedMotion,travel && rect);
             if (flare && flare.draw(0)) {
-              beamContacts.set(c.id,flare);
+              contactClips.set(c.id,flare);
               contactIds.add(c.id);
               continue;
             }
@@ -597,26 +806,46 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       const [x,y,z] = shot.point;
       const size = shot.ended ? shrinkSteps[Math.min(2,Math.floor(shot.ended.age*3/167))] : 1;
       atlas.place(shot,shot.key,'travel',rect.x+x/4096*scale,rect.y+(y-z)/4096*scale,
-        shot.angle,scale*(shot.key===76 ? 0.5 : 1)*size,shot.age,false);
+        shot.angle,shot.size*size,shot.age,false);
       if (shot.ended) shot.ended.age += dt;
-      shot.age += dt;
+      shot.age += rosterSheet(shot.key) && shot.key !== 76 ? partDt : dt;
     }
     for (const id of contactIds) remember(claimedContacts,id);
     const actors = view.nativeLifecycle?.effectActors ?? [];
+    // #38 retires its wind-up one tick before the body hit. The frozen
+    // renderer still has that sprite until retireOwned runs. Never take a
+    // recycled ID or a different caster's wind-up.
+    for (const [id,prior] of ramLead) {
+      if (showing(prior) && !actors.some(a=>a.id === id)) owned.add(id);
+    }
+    ramLead.clear();
     for (const id of replaced.keys()) if (!actors.some(a=>a.id===id)) replaced.delete(id);
     for (const actor of actors) {
       const o=actor.origin;
+      if (o?.moveId === 38 && o.selector === 0x5101 && !o.contactProbe) ramLead.set(actor.id,o);
+      const lead = leadArt.get(o?.moveId);
+      if (lead && !o.contactProbe && impactDiscs.has(o.selector) && !showing(o) && !replaced.has(actor.id)
+        && parts.ready(lead.pack) && atlas.ready(o.moveId,o.moveId === 337 ? 'target_single' : 'contact')) {
+        const t = reducedMotion ? 0.3 : ((view.animationFrame ?? 0) % 18)/18;
+        if (drawLead(parts,actor,lead,bodies?.get(o.slot),rect,scale,t)) owned.add(actor.id);
+      }
+      const path = pathArt.get(o?.moveId);
+      if (path && actor.point && bodies?.get(o.slot)?.width && parts.ready(path.pack) && atlas.ready(o.moveId,path.phase)) {
+        const progress = reducedMotion ? 0.3 : ((view.animationFrame ?? 0) % 24)/24;
+        if (drawPathActor(parts,actor,path,actors,bodies.get(o.slot),rect,scale,progress)) owned.add(actor.id);
+      }
       const last = replaced.get(actor.id);
       if (last && last.slot===o?.slot && last.actionId===o.actionId && last.moveId===o.moveId && last.selector===o.selector)
         owned.add(actor.id);
       if (o && showing(o)) {
         const bank = duplicateRays.get(o.moveId);
         const duplicate = bank ? !o.contactProbe && (o.selector === bank+1 || o.selector === bank+4)
+          : rosterStrike(o.moveId) || o.moveId === 337 ? !o.contactProbe && impactDiscs.has(o.selector)
           : overlappingFists.has(o.moveId) ? o.selector === 0x5101
           : singleBeamHits.has(o.moveId) && (o.selector === 0x9601 || o.selector === 0x9604);
         if (duplicate) {
           owned.add(actor.id);
-          if (o.selector === 0x5101) replaced.set(actor.id,o);
+          if (o.selector === 0x5101 || rosterStrike(o.moveId)) replaced.set(actor.id,o);
         }
       }
       if (o && (claimedContacts.has(o.contactId) || (o.supportTarget !== undefined && claimedSupport.has(o.actionId+'/'+o.supportTarget)))) owned.add(actor.id);
@@ -631,9 +860,9 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     diagnostics:()=>({...atlas.diagnostics(),flightIds:[...owned],contactIds:[...contactIds],
       pb:{draws:parts.drawCount(),misses:parts.misses(),pending:loading.size,strokes:strokes.size,impacts:impacts.size}}),
     dispose(){
-      parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear();
+      parts.dispose(); loading.clear(); strokes.clear(); impacts.clear(); drawn.clear(); replaced.clear(); ramLead.clear();
       waitingRevives.clear(); attachedContacts.clear(); ownedTaunts.clear(); claimedContacts.clear();
       claimedSupport.clear(); cues.clear(); recipients.clear(); ownedSupport.clear(); heals.clear();
-      flights.clear(); owned.clear(); contactIds.clear(); beamContacts.clear(); atlas.dispose();
+      flights.clear(); owned.clear(); contactIds.clear(); contactClips.clear(); atlas.dispose();
     }};
 }
