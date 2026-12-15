@@ -89,3 +89,11 @@ test('both capture traps hold the partner they are laid on and the hand puts it 
     }finally{app.exitHunt?.();}
   }
 });
+
+test('accepted bait and the cage floor stay visible through scenery but below wild partners',()=>{
+  const source=fs.readFileSync(new URL('../src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs',import.meta.url),'utf8');
+  const layer=source.slice(source.indexOf('function syncFloorProps('),source.indexOf('function hideActor('));
+  assert.match(layer,/transparent:true,depthTest:false,depthWrite:false/,'a canopy must not erase a placed object');
+  assert.match(layer,/mesh\.renderOrder=-3/,'the held partner and its shadow render after the floor');
+  assert.match(layer,/hide\(sprite\)/,'hide the duplicate overlay while Three is active');
+});
