@@ -14,6 +14,7 @@ from PIL import Image, ImageFilter
 parser = argparse.ArgumentParser()
 parser.add_argument('source', type=Path)
 parser.add_argument('--apply', action='store_true')
+parser.add_argument('--pantry', action='store_true',help='Update only ranch food from the pantry sheet')
 args = parser.parse_args()
 source = args.source
 root = Path(__file__).resolve().parents[2]
@@ -40,6 +41,8 @@ banks={b['name']:b['cells'] for b in placed['banks']}
 receipts=[]
 # pixels per Blender sample, and the Y coordinate of the picture pivot on the film.
 def projection(name):
+    if name=='meat':return .66,155
+    if name=='protein':return .59,172
     if name=='button':return 2,40
     if name=='meat-large':return .808,175
     if name.startswith('meat-'):return .525,159
@@ -99,6 +102,96 @@ def publish(frame,row,artist):
     artist['masterSha256']=digest(rgba)
     receipts.append((path,digest(rgba),row['sha256'],len(b),frame.getbbox()))
 
+credits='Original Blender 5.2 geometry, Cycles lighting and orthographic pixel bake by scripts/blender/field_props.py and scripts/blender/pack_field_props.py. The master hash is over the baked RGBA plane in raster order. No ROM frame, research-library file or external artwork was used.'
+
+def write_table():
+    write(floor/'manifest.json',table)
+    fields='src sha256 role pose nativeWidth nativeHeight nativeAnchorX nativeAnchorY'.split()
+    write(root/'src/data/championship/ranch-food-cells.v1.json',
+          dict(schemaVersion=1,cells=[{k:v[k] for k in fields} for v in table['cells']],
+               scenery=[{k:v[k] for k in fields} for v in table['scenery']]))
+    for row in index['entries']:
+        if row.get('manifestPath')!='assets/production/items/ranch-food-r1/manifest.json':
+            continue
+        row['manifestSha256']=digest((floor/'manifest.json').read_bytes())
+        row['count']=len(table['cells'])+len(table['scenery'])
+        row['scope']=table['scope']
+
+
+def pack_pantry():
+    # Bake only the field dishes. Keep the original inventory and the hunt banks.
+    recipe=read(source/'pantry.json')
+    sheet=Image.open(source/'pantry.png').convert('RGBA')
+    spores=read(source/'spores.json')
+    still={}
+    s=recipe['tile']
+    # Do not change the previously approved fresh platter/cake or the waste.
+    originals={(v['role'],v['pose']):v for v in table['cells']}
+    cells=[]
+    bases={}
+    for name,i,x,y in recipe['cells']:
+        assert name in ('meat','protein','feast','cake') and 0<=i<12
+        spoiled=i>=4
+        portion=(i-4)//2 if spoiled else i
+        role=name+'-rot' if spoiled else name
+        pose=i-4 if spoiled else i
+        if not spoiled and name in ('feast','cake'):
+            row=originals[name,i]
+            assert digest((root/row['src']).read_bytes())==row['sha256']
+            image=Image.open(root/row['src']).convert('RGBA')
+        else:
+            row=dict(role=role,pose=pose,src=f'assets/production/items/ranch-food-r1/{role}-{pose}.webp',
+                     nativeWidth=32,nativeHeight=32,nativeAnchorX=16,nativeAnchorY=27)
+            tile=sheet.crop((s*x,s*y,s*x+s,s*y+s))
+            if spoiled and pose%2:
+                # Keep the body, bone and porcelain pixel-stable. Only sample
+                # the animated mesh regions of the paired render.
+                base=still[name,portion].copy()
+                for key,left,top,right,bottom in spores:
+                    if key!=f'{name}-{i:02d}':
+                        continue
+                    bounds=(int(left)-3,int(top)-3,int(right)+4,int(bottom)+4)
+                    base.paste(tile.crop(bounds),bounds)
+                tile=base
+            elif spoiled:
+                still[name,portion]=tile
+            image=emit(tile,name,i,(128,128),(64,108),1)
+            publish(image,row,row)
+        cells.append(row)
+        if not spoiled:
+            # Measure the contact in the lowest 35% of the silhouette.
+            left,top,right,bottom=image.getbbox()
+            base=image.crop((0,round(bottom-(bottom-top)*.35),128,bottom)).getbbox()
+            bases[name,portion]=[(base[0]+base[2]-128)/8,(bottom-108)/4,(base[2]-base[0])/8]
+    assert len(cells)==48 and len(bases)==16
+    assert len({row['sha256'] for row in cells})==48, 'duplicate pantry art'
+    table['cells']=cells
+    table['note']='Four remaining portions per food. Fresh pose = portion. Spoiled pose = 2 * portion + phase. The fly moves independently.'
+    table['scope']='Field food portions, spoilage and dropping poses only. Retain original daily care UI.'
+    table['provenance']=credits
+    # Same ground contact before and after spoiling. Neither the spores nor
+    # the fly can displace the cast shadow. A plate has a fixed contact.
+    path=root/'src/data/championship/raising-care-ground.v1.json'
+    rows=[r for r in read(path)['rows'] if r[0].startswith('waste-')]
+    for v in cells:
+        name=v['role'].split('-')[0]
+        portion=v['pose']//2 if v['role'].endswith('-rot') else v['pose']
+        contact=bases[name,portion] if name in ('meat','protein') else [0.,1.,13.5]
+        rows.append([f"{v['role']}-{v['pose']}",*contact])
+    if args.apply:
+        path.write_text('{\n  "schemaVersion": 1,\n  "rows": [\n    '+
+                        ',\n    '.join(json.dumps(row) for row in rows)+'\n  ]\n}\n',encoding='utf8',newline='\n')
+    write_table()
+    write(items.parent/'ART_PRODUCTION_INDEX.json',index)
+    write(source/'receipt.json',receipts)
+    print(len(cells),'portions including',len(receipts),'baked cells',sum(r[3] for r in receipts),'new bytes')
+
+
+if args.pantry:
+    pack_pantry()
+    raise SystemExit
+
+has_pantry=any(v['role']=='protein' for v in table['cells'])
 table['scenery']=[]
 tiles={}
 for family in ('roast','table','device','signals'):
@@ -114,6 +207,7 @@ for family in ('roast','table','device','signals'):
             row.update(role='waste',nativeWidth=24,nativeHeight=32,nativeAnchorX=12,nativeAnchorY=27)
             artist=row
         elif name in ('cake','feast'):
+            if has_pantry:continue
             row=next(v for v in table['cells'] if v['role']==name+('-rot' if i>=4 else '') and v['pose']==i%4)
             artist=row
             wh,anchor=(128,128),(64,108)
@@ -155,23 +249,14 @@ for name,record in icons.items():
 print(len(receipts),'lossless cells',sum(entry[3] for entry in receipts),'bytes')
 write(source/'receipt.json',receipts)
 
-credits='Original Blender 5.2 geometry, Cycles lighting and orthographic pixel bake by scripts/blender/field_props.py and scripts/blender/pack_field_props.py. The master hash is over the baked RGBA plane in raster order. No ROM frame, research-library file or external artwork was used.'
 table['provenance']=credits
-table['scope']='Celebration foods and the two field-only dropping poses. No toolbar, shop, inventory or simulation changes.'
+if not has_pantry:table['scope']='Celebration foods and the two field-only dropping poses. No toolbar, shop, inventory or simulation changes.'
 note=' Field props revision 20261215 covers MEAT 1–3 cells 0–3, DECOY 1, both LIGHT banks, BOMB 0–3 and MINE 1 cells 0–12, CAPTURE_TRAP 1, hunt icons 35–37, 39–45, 47 and 49. '+credits
 icon['provenance']=icon['provenance'].split(' Field props revision 20261215')[0]+note
-write(floor/'manifest.json',table)
+write_table()
 write(lures/'manifest.json',placed)
 write(items/'icon-style-r1/manifest.json',icon)
-fields='src sha256 role pose nativeWidth nativeHeight nativeAnchorX nativeAnchorY'.split()
-write(root/'src/data/championship/ranch-food-cells.v1.json',
-      dict(schemaVersion=1,cells=[{k:v[k]for k in fields}for v in table['cells']],
-           scenery=[{k:v[k]for k in fields}for v in table['scenery']]))
 for row in index['entries']:
-    if row.get('manifestPath') not in ['assets/production/items/icon-style-r1/manifest.json','assets/production/items/ranch-food-r1/manifest.json']:
-        continue
-    row['manifestSha256']=digest((root/row['manifestPath']).read_bytes())
-    if 'ranch-food' in row['manifestPath']:
-        row['count']=len(table['cells'])+len(table['scenery'])
-        row['scope']='Blender celebration foods and field-only dropping poses. Retain approved daily care icons and toolbar. Presentation only.'
+    if row.get('manifestPath')=='assets/production/items/icon-style-r1/manifest.json':
+        row['manifestSha256']=digest((root/row['manifestPath']).read_bytes())
 write(items.parent/'ART_PRODUCTION_INDEX.json',index)
