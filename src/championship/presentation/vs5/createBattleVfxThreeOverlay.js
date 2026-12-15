@@ -56,6 +56,13 @@ export function weatherCueDuration(system) {
   return system === 'common-spark' || system === 'common-sandstome' ? 2100 : 1500;
 }
 
+// The light-up plane sits in front of the entire lineup. Preserve the rune
+// and the source animation, but let the field show through its bright centre.
+export function lightUpOpacity(age, duration, intensity) {
+  const t = Math.max(0, Math.min(1, age / 140, (duration - age) / 400));
+  return 0.26 * Math.max(0, Math.min(1, intensity)) * t * t * (3 - 2 * t);
+}
+
 export async function mountBattleVfxThreeOverlay({
   host,
   stage,
@@ -171,9 +178,11 @@ export async function mountBattleVfxThreeOverlay({
       // Weather spans the whole field: its small source textures read as haze
       // with linear filtering instead of magnified blocks.
       if (systemId === 'common-spark') entry.sparkMaterials = new Set();
+      if (systemId === 'common-lightup') entry.lightMaterials = new Map();
       if (weather) fx.object3d.traverse(node => {
         for (const material of [node.material].flat().filter(Boolean)) {
           entry.sparkMaterials?.add(material);
+          entry.lightMaterials?.set(material, material.opacity);
           if (!material.map) continue;
           material.map.magFilter = THREE.LinearFilter; material.map.minFilter = THREE.LinearFilter; material.map.needsUpdate = true;
         }
@@ -293,6 +302,16 @@ export async function mountBattleVfxThreeOverlay({
             material.depthWrite = false;
             material.blending = THREE.AdditiveBlending;
             material.opacity *= opacity;
+          }
+        } else if (entry.lightMaterials) {
+          // Start each sample with the unattenuated track, even on held frames
+          // where the animation does not write a new opacity.
+          for (const [material, opacity] of entry.lightMaterials) material.opacity = opacity;
+          entry.fx.update(effectiveDeltaMS);
+          const strength = lightUpOpacity(entry.age, entry.until, flashScale());
+          for (const material of entry.lightMaterials.keys()) {
+            entry.lightMaterials.set(material, material.opacity);
+            material.opacity *= strength;
           }
         } else entry.fx.update(effectiveDeltaMS);
         if (entry.weather) {
