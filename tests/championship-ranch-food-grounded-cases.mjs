@@ -23,9 +23,12 @@ function losslessWebpSize(bytes){
   return [(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1];
 }
 
-test('the platter and the cake each have four eaten states and two spoiled poses',()=>{
+test('all four foods have four fresh portions and two spoiled poses per portion',()=>{
+  assert.equal(new Set(food.cells.map(v=>v.sha256)).size,48);
   const names=food.cells.map(cell=>`${cell.role}-${cell.pose}`);
-  assert.deepEqual(names,['feast','cake'].flatMap(kind=>[...[0,1,2,3].map(pose=>`${kind}-${pose}`),`${kind}-rot-0`,`${kind}-rot-1`]));
+  assert.deepEqual(names,['meat','protein','feast','cake'].flatMap(kind=>[
+    ...[0,1,2,3].map(pose=>`${kind}-${pose}`),
+    ...Array.from({length:8},(_,pose)=>`${kind}-rot-${pose}`)]));
   assert.equal(food.rightsStatus,'ORIGINAL_GENERATED');
   assert.match(food.provenance,/No ROM frame, research-library file/);
   // The scene reads a small published copy with the Owner's cells' fields; the manifest stays an authoring record.
@@ -42,13 +45,14 @@ test('every picture is a published lossless file with one floor point',()=>{
     const bytes=read(cell.src),hash=createHash('sha256').update(bytes).digest('hex');
     assert.equal(hash,cell.sha256,cell.src);assert.equal(listed.get(cell.src),hash,`${cell.src} is published with this hash`);
     assert.deepEqual(losslessWebpSize(bytes),[cell.nativeWidth*food.rasterScale,cell.nativeHeight*food.rasterScale],cell.src);
-    // One floor point for all twelve: a dish must not slide when it is eaten or goes bad.
+    // One floor point for all portions: a dish must not slide when it is eaten or goes bad.
     assert.deepEqual([cell.nativeWidth,cell.nativeHeight,cell.nativeAnchorX,cell.nativeAnchorY],cell.role==='waste'?[24,32,12,27]:[32,32,16,27],cell.src);
   }
   assert.deepEqual(food.scenery.map(cell=>[cell.role,cell.pose]),[['waste',0],['waste',1]]);
   const waste=ground.rows.filter(row=>row[0].startsWith('waste-'));
   assert.deepEqual(waste[0].slice(1),waste[1].slice(1),'no walking when the fly moves');
-  for(const old of care.cells.filter(c=>c.role==='waste')){
+  for(const old of care.cells){
+    assert.ok(!food.cells.some(c=>c.src===old.src));
     assert.ok(!food.scenery.some(c=>c.src===old.src));
     assert.equal(createHash('sha256').update(read(old.src)).digest('hex'),old.sha256,'original UI still intact');
   }
@@ -65,7 +69,7 @@ test('the rejected flat vector platter and cake are no longer drawn or published
 });
 
 test('every food and dropping picture has a measured floor contact inside its own picture',()=>{
-  const pictures=[...care.cells.filter(cell=>!['broom','waste'].includes(cell.role)),...food.scenery,...food.cells],rows=new Map(ground.rows.map(([key,...row])=>[key,row]));
+  const pictures=[...food.scenery,...food.cells],rows=new Map(ground.rows.map(([key,...row])=>[key,row]));
   assert.deepEqual([...rows.keys()].sort(),pictures.map(cell=>`${cell.role}-${cell.pose}`).sort());
   assert.deepEqual(Object.keys(ground),['schemaVersion','rows']);
   for(const cell of pictures){
@@ -103,4 +107,48 @@ test('food and droppings use the same 3D ground and sun shadows as the partners'
   assert.match(three,/syncCareGround\(key,\{shadow:root\.children\?\.\[0\],root,groundShadowEllipses:root\.groundShadowEllipses\}/);
   assert.match(three,/syncCareGround\(key,\{shadow:sprite\.careShadow,root:sprite,groundShadowEllipses:sprite\.groundShadowEllipses\}/);
   assert.match(three,/function syncCareGround\(key,entry,bounds,pixelScale,castEnabled\)\{[\s\S]*?syncDecalHeight\(entry,bounds,pixelScale\)[\s\S]*?groundShadows\.sync\(key,entry,[\s\S]*?castShadows\.sync\(key,\{enabled:castEnabled,spriteItem:item,entry,/);
+});
+
+test('freshness changes the picture but preserves every remaining amount and floor contact', async()=>{
+  const {foodPicture,foodContact}=await import('../src/championship/presentation/intRh2/ranchCareMotion.js');
+  const {foodVisualQuarter,spoilNativeRaisingFoods}=await import('../src/championship/raising/nativeRaisingFood.js');
+  const contact=new Map(ground.rows.map(([key,...v])=>[key,v]));
+  const sprites=new Set(cells.cells.map(c=>c.role+'-'+c.pose));
+  const names=['meat','protein','feast','cake'];
+  for(const [kind,name] of names.entries()){
+    const total=kind===2?32:16;
+    for(let remaining=1;remaining<=total;remaining++){
+      const item={kind,remaining,freshness:1,present:true};
+      const q=foodVisualQuarter(item);
+      assert.equal(q,Math.floor((total-remaining)*4/total));
+      const fresh=foodPicture(kind,q,false,1),key=foodContact(kind,q);
+      assert.equal(fresh,name+'-'+q);
+      assert.ok(sprites.has(fresh));
+      assert.deepEqual(spoilNativeRaisingFoods([item],1),[item]);
+      assert.equal(item.remaining,remaining);
+      for(const phase of [0,1]){
+        const gone=foodPicture(kind,foodVisualQuarter(item),item.freshness===0,phase);
+        assert.equal(gone,name+'-rot-'+(2*q+phase));
+        assert.ok(sprites.has(gone));
+        assert.deepEqual(contact.get(gone),contact.get(key));
+      }
+    }
+  }
+});
+
+test('fly motion is deterministic, local and crumbs end without allocating a ticker',async()=>{
+  const {drawPantryFly,drawBite}=await import('../src/championship/presentation/intRh2/ranchCareMotion.js');
+  const root={x:100,y:100};
+  const pixels=[];
+  const g={rect(...args){pixels.push(args);return this;},fill(){return this;}};
+  for(const ms of [0,850,2420])drawPantryFly(g,root,1,3,0,ms,2);
+  const n=pixels.length/3;
+  assert.ok(n>0);
+  assert.deepEqual(pixels.slice(0,n),pixels.slice(2*n));
+  assert.notDeepEqual(pixels.slice(0,n),pixels.slice(n,2*n));
+  pixels.length=0;
+  drawBite(g,root,3,2,310,2);
+  assert.equal(pixels.length,0);
+  drawBite(g,root,3,2,80,2);
+  assert.equal(pixels.length,3);
 });

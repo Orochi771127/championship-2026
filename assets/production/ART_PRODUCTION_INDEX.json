@@ -637,7 +637,7 @@
     {
       "assetId": "art:items:ranch-food:r1",
       "manifestPath": "assets/production/items/ranch-food-r1/manifest.json",
-      "manifestSha256": "3139712babe9784b71ea897244806cfa61e084d3459d22efe8c0fbcb83ce8223",
+      "manifestSha256": "5c4bb80d6ad3a944a2ac679391e8660d32434e66f6267c40141b8299864f305f",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -645,8 +645,8 @@
       "assistantReviewed": true,
       "runtimeEligible": true,
       "shippingReady": false,
-      "scope": "Blender celebration foods and field-only dropping poses. Retain approved daily care icons and toolbar. Presentation only.",
-      "count": 14
+      "scope": "Field food portions, spoilage and dropping poses only. Retain original daily care UI.",
+      "count": 50
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",

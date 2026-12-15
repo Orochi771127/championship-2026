@@ -9,6 +9,7 @@ import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
 import ranchFood from '../../../data/championship/ranch-food-cells.v1.json' with {type:'json'};
 import {careGroundEllipse,drawCareGroundShadow} from './raisingCareGround.js';
+import {foodPicture,foodContact,drawPantryFly,drawBite,drawSweepDust,drawCareSuccess} from './ranchCareMotion.js';
 // INT-RH2 Raising field -- a scene on the single Championship Pixi stage.
 //
 // VS1 created its own Application here. VS2 needs a second playable field, and
@@ -352,17 +353,13 @@ export async function mountRaisingFieldPixiPresentation({
   // original glyph band. Private reference decorations are not a public input.
   const silhouette=new PIXI.ColorMatrixFilter();silhouette.matrix=[0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0];
   let evolutionCamera=null;
-  // Licensed original cells (common/i000_item) carry their own size and sprite
-  // origin, so each one is placed by its own geometry rather than a shared
-  // square. The celebration platter and cake (items/ranch-food-r1) are drawn
-  // in the same style and carry the same fields, spoiled poses included.
-  const FOOD_KINDS=['meat','protein','feast','cake'];
+  // Only the held broom uses the shared UI sheet. Food and droppings have
+  // separate field-only cells, all anchored at the native floor point.
   async function loadCareArt() {
     const art=new Map();
     const local=isOriginalRuntimeLocation();
     if(!local)return art;
-    await Promise.all([...publicCare.cells.filter(c=>c.role!=='waste'),...ranchFood.cells,...ranchFood.scenery].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
-      // The field has its own two poses. Preserve the original UI drawings.
+    await Promise.all([...publicCare.cells.filter(c=>c.role==='broom'),...ranchFood.cells,...ranchFood.scenery].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
       texture:await careImageTextures.load(new URL('../../../../'+cell.src,import.meta.url).href),
       width:cell.nativeWidth,height:cell.nativeHeight,
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
@@ -371,9 +368,11 @@ export async function mountRaisingFieldPixiPresentation({
   const toolPreview = careArt.size?new PIXI.Sprite(careArt.get('broom-0').texture):null;
   if(toolPreview){toolPreview.eventMode='none';toolPreview.visible=false;
     toolPreview.label='Clean broom and dustpan';fxLayer.addChild(toolPreview);}
-  // i000_item plays spoiled food, waste and the sweep as two poses of 18
-  // native ticks each (sequences 4, 9, 10 and 11), and gives meat and the
-  // capsule one spoiled identity apiece rather than one per remaining amount.
+  // All accents share the scene lifespan and clamp of the existing ticker.
+  const careFx=new PIXI.Graphics();
+  careFx.eventMode='none';careFx.label='Care accents';
+  fxLayer.addChild(careFx);
+  // Retain the original two-phase clock for the sweep, waste and spoilage.
   const NATIVE_POSE_MS=18*560190/33513982*1000;
   const placeCare=(sprite,art)=>{sprite.texture=art.texture;sprite.anchor.set(art.anchorX,art.anchorY);};
   let pointerPreview=null,cleanFeedback=null,careElapsed=0;
@@ -598,9 +597,10 @@ export async function mountRaisingFieldPixiPresentation({
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
-          if (source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint})) fieldSound('sweep');
+          const cleaned=source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint});
+          if (cleaned) fieldSound('sweep');
           // Tool feedback is transient presentation; removal stays app-owned.
-          cleanFeedback={point,elapsed:0};
+          cleanFeedback={point,elapsed:0,cleaned};
         } else {
           const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
           if (placed?.ok) fieldSound('feed');
@@ -1323,6 +1323,7 @@ export async function mountRaisingFieldPixiPresentation({
     }
     fieldArt?.update(ticker.deltaMS);
     careElapsed+=Math.min(100,Math.max(0,ticker.deltaMS));
+    careFx.clear();
     drawFood();
     drawWaste();
     drawCareTool(ticker.deltaMS);
@@ -1341,6 +1342,7 @@ export async function mountRaisingFieldPixiPresentation({
         evolutionWords.forEach((word,index)=>{const i=EVOLUTION_TEXT_ROWS[index].row;word.x=((i*113+activeFrame.totalFrames*(i%2?1:-1))%(app.screen.width+220)+app.screen.width+220)%(app.screen.width+220)-150;word.y=evolutionWritingY(i,app.screen.height);});
       }
     }
+    careFx.visible=!covered;
     for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
     const trainingLabels=[];
     readPartnerLife(covered);
@@ -1601,13 +1603,19 @@ export async function mountRaisingFieldPixiPresentation({
     const g = entry.treatmentGlyph;
     g.visible = Boolean(treatment) && !covered;
     if (!g.visible) return;
-    if (entry.treatmentSuccess !== treatment.success) {
+    // A successful treatment first shows which item was used and then
+    // the existing confirmation. A failed attempt retains its own glyph.
+    if(treatment.success&&!reducedMotion&&treatment.elapsed<33){
+      entry.treatmentSuccess=null;
+      g.clear();
+      drawCareSuccess(g,treatment.kind===0,treatment.elapsed/33);
+    } else if (entry.treatmentSuccess !== treatment.success) {
       entry.treatmentSuccess = treatment.success;
       g.clear();
       drawRanchPixels(g, EMOTE_ICONS[treatment.success ? 'treated' : 'failed'], 2, -9, -9);
     }
     g.y = -(entry.nativeSizing?.height ?? 28) - 8;
-    g.alpha = 1 - (treatment.frame % 4) * 0.1;
+    g.alpha = reducedMotion ? 1 : 1 - (treatment.frame % 4) * 0.1;
   }
 
   // Owner 2026-10-27: a partner heading to look at a newly opened passage
@@ -1784,26 +1792,33 @@ export async function mountRaisingFieldPixiPresentation({
         actorLayer.addChild(g);foodGraphics.set(food.slot,g);
       }
       const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0;
-      // Every food has its own spoiled picture: two poses that differ only by the flies.
-      const art=careArt.get(spoiled?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
+      const art=careArt.get(foodPicture(kind,food.quarter,spoiled,carePose()));
       const sprite=g.children[1];placeCare(sprite,art);
-      // A soft landing and a smaller recoil on a real change of portion.
-      // Restoring a settled tray must not replay either motion.
+      // Trigger only on an observed landing or bite. Loading an old portion,
+      // changing freshness and reusing an empty slot are not bites.
       const landed=g.lastLift>0 && food.heightQ12===0;
-      const bite=g.lastPortion!==undefined && food.quarter>g.lastPortion;
+      const bite=!spoiled && !food.heightQ12 && !g.lastLift &&
+        kind===g.lastKind && food.remaining<g.lastRemaining;
       if(landed||bite){g.pressAt=careElapsed;g.pressAmount=landed ? .115 : .062;}
-      g.lastLift=food.heightQ12;g.lastPortion=food.quarter;
+      if(bite)g.biteAt=careElapsed;
+      if(spoiled || food.heightQ12 || kind!==g.lastKind || food.remaining>g.lastRemaining)g.biteAt=null;
+      g.lastLift=food.heightQ12;g.lastKind=kind;g.lastRemaining=food.remaining;
       const t=(careElapsed-(g.pressAt??-1000))/260;
       const press=!reducedMotion&&!spoiled&&t<1?Math.sin(t*Math.PI*2)*(1-t)*g.pressAmount:0;
       sprite.width=art.width*(1+press*.52);sprite.height=art.height*(1-press);
       sprite.y=-food.heightQ12/4096;
-      // The shadow stays on the floor while the food drops in and keeps still under the two spoiled poses;
-      // a plated food's contact is its plate, which does not shrink as the food is eaten.
-      const groundKey=kind>=2?`${FOOD_KINDS[kind]}-0`:spoiled?`${FOOD_KINDS[kind]}-rot-0`:`${FOOD_KINDS[kind]}-${food.quarter}`;
+      const air=Math.min(1,Math.max(0,-sprite.y/16));
+      sprite.rotation=!reducedMotion&&kind===1?-.26*air:0;
+      const groundKey=foodContact(kind,food.quarter);
       if(g.groundKey!==groundKey){g.groundKey=groundKey;const ellipse=careGroundEllipse(groundKey);
         g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.children[0],ellipse);}
       const point=raisingNativeToScreen(food.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);}
+      if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);
+        if(!reducedMotion){
+          if(spoiled)drawPantryFly(careFx,g,kind,food.quarter,food.slot,careElapsed,scale);
+          else if(g.biteAt!=null)drawBite(careFx,g,kind,food.quarter,careElapsed-g.biteAt,scale);
+        }
+      }
     }
   }
 
@@ -1819,7 +1834,11 @@ export async function mountRaisingFieldPixiPresentation({
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
     const art=careArt.get(`broom-${carePose()}`);placeCare(toolPreview,art);
     toolPreview.width=art.width*scale;toolPreview.height=art.height*scale;
-    toolPreview.position.set(point.x,point.y);
+    const progress=!reducedMotion&&cleanFeedback?cleanFeedback.elapsed/610:0;
+    const reach=Math.sin(progress*Math.PI*2)*(1-progress);
+    toolPreview.rotation=-.29*reach;
+    toolPreview.position.set(point.x+reach*scale*6,point.y-Math.abs(reach)*scale*2);
+    if(cleanFeedback?.cleaned && progress>0)drawSweepDust(careFx,point.x,point.y,scale,progress);
   }
 
   app.stage.on("globalpointermove", moveDrag);
@@ -1868,6 +1887,7 @@ export async function mountRaisingFieldPixiPresentation({
     drag=null;cameraDrag=null;
     pointerPreview=null;cleanFeedback=null;
     backdrop.cursor='grab';
+    careFx.clear();
     if(toolPreview)toolPreview.visible=false;
     if(cancelled&&!cancelled.entry.root.destroyed)cancelled.entry.root.cursor='grab';
     // Clear transient owners before an intent publishes synchronously. This
@@ -2026,7 +2046,7 @@ export async function mountRaisingFieldPixiPresentation({
         residentAssets:[...actors].map(([creatureId,e])=>({creatureId,speciesId:e.speciesId,entityId:e.entityId,state:e.evolutionAssetState==='error'?'error':e.assetState==='error'?'error':e.evolutionAssetState==='loading'?'loading':e.assetState,hasVisibleSprite:Boolean(e.sprite),loadKind:['loading','error'].includes(e.evolutionAssetState)?'evolution':e.pendingAnimation!=null&&e.sprite?'animation':'appearance',error:e.evolutionAssetError??e.assetError??null,visible:e.visibleGeometry??null})),
         foodCount:foodGraphics.size,
         wasteCount:wasteGraphics.size,
-        careArt:'LICENSED_PIXEL_FAITHFUL_WITH_AUTHORED_CELEBRATION',
+        careArt:'RANCH_FIELD_PORTIONS',
         // Spoiled food, waste and the sweep share one clock so a QA run can
         // read the pose instead of comparing pixels. 0 while reduced motion.
         carePose:carePose(),

@@ -143,11 +143,12 @@ gold='F89521'
 amber='FFCA47'
 ice='+7AFFF8'
 
-def ham(code, bite, pose=I):
+def ham(code, bite, pose=I, phase=0):
     meat,crust,band,shine=[
         ('D74A16','852314','FB8026','FFCB65'),
         ('55A523','285326','A0D32F','EEFF81'),
-        ('F5A009','B54908','FFCD27','FFF8A1')][code]
+        ('F5A009','B54908','FFCD27','FFF8A1'),
+        ('805237','472625','B57543','B8AD6D')][code]
     # Bone-in rolled roast. Local X is its long axis.
     p=pose@rotate(rad(32),'Z')@rotate(rad(-13),'Y')
     tube([(-1.23,0,0),(1.23,0,0)],.107,'F7D8A4',p)
@@ -158,7 +159,7 @@ def ham(code, bite, pose=I):
     mid=(far-.9)/2
     length=far+.9
     q=p@translate(mid)@rotate(rad(90),'Y')
-    r=(.74 if not code else .69)*(1-bite*.048)
+    r=(.74 if code in (0,3) else .69)*(1-bite*.048)
     def radius(u):
         return r*(.932+.074*cos((u-.46)*pi*1.75)+.016*sin(u*14))
     profile=[(-length/2,0),(-length/2,.41*r),(-length/2+.04,.65*r)]
@@ -182,6 +183,14 @@ def ham(code, bite, pose=I):
         for j in range(3):
             a=2.7+j*1.24
             orb((far-.02,.45*r*sin(a),.47*r*cos(a)),(.095,.15,.13),band,p,'Torn edge')
+    if code==3:
+        for j,x in enumerate([-.62,-.25,.16,.55]):
+            if x+.14>far:continue
+            for k,t in enumerate((.64,1.31)):
+                if family=='pantry' and pose.to_scale().x<.8 and (j+k)%2==1:continue
+                a=t+.15*sin(4*j)
+                mount=p@translate(x,-r*sin(a),r*cos(a))@rotate(a,'X')
+                bloom(mount,.241 if (j+k)%2==0 else .146,phase if j+k==0 else 0)
     if code==1:
         for j,x in enumerate([-.53,min(.31,far-.16)]):
             z=-.29-.08*j
@@ -227,9 +236,80 @@ def pastry(code, pose, serving, off):
             disk(.84,.054,.36,'4BBCC8' if x<0 else 'FF5F91',q)
             orb((0,0,1.31),(.058,.058,.102),'+FF9A1C',q)
 
-def model_table(name,i):
-    off=i>=4
-    serving=0 if off else i
+active_spores = []
+
+def bloom(pose, radius, phase):
+    # A few colonies on the remaining edible surface. Never on the cut-away part.
+    plate = pose @ scale(radius,radius,radius)
+    orb((0,0,.01),(1,.74,.24),'405934',plate,'Mould')
+    orb((-.18,.12,.14),(.66,.57,.22),'84A84D',plate,'Moss')
+    orb((.42,-.31,.24),(.35,.32,.26),'D5E592',plate,'Spore')
+    moving=orb((-.4,.25,.25+.32*phase),(.27+.25*phase,.30+.12*phase,.22+.55*phase),'D2DC9D',plate,'Spore')
+    if phase:
+        # Export the precise moving area in camera pixels. The companion
+        # image can then share the first pose's static sample noise.
+        verts=[tilt.to_3x3().transposed() @ v.co for v in moving.data.vertices]
+        xs=[tile/2+v.x*pixels for v in verts]
+        ys=[tile/2+(.84-v.y)*pixels for v in verts]
+        active_spores.append([parent.name,min(xs),min(ys),max(xs),max(ys)])
+
+
+def tablet(bite, off, phase):
+    # Score groove and progressively deeper scallops in a compressed round tablet.
+    pose = rotate(rad(34),'Z') @ rotate(rad(17),'X') @ translate(0,0,.23)
+    stone = 'AAA784' if off else 'FFF1DB'
+    edge = '716F58' if off else 'D5A787'
+    groove = '565643' if off else 'AE795A'
+    # Cross-sections along the score. The bite removes actual volume from the right.
+    n=48
+    verts=[]
+    def limits(y):
+        r=math.sqrt(max(0,1-y*y))
+        cut=(1.1,.61,.09,-.41)[bite]
+        right=min(r,cut+.065*cos(14*y)+.035*sin(7*y)+.15*y*y) if bite else r
+        return -r,max(-r,right)
+    def rim(t):
+        y=math.sin(t)
+        l,r=limits(y)
+        return (r if math.cos(t)>=0 else l,y)
+    for z,s in [(0,.91),(.045,.996),(.29,1),(.377,.94),(.4,.885)]:
+        for j in range(n):
+            x,y=rim(TAU*j/n)
+            verts.append(((x+.52*bite/3)*s-.52*bite/3,y*s,z))
+    faces=[]
+    for k in range(4):
+        for j in range(n):
+            a,b=k*n+j,k*n+(j+1)%n
+            faces.append((a,b,b+n,a+n))
+    faces.extend((list(range(n))[::-1],list(range(4*n,5*n))))
+    ob=shape('Chewable tablet',verts,faces,stone,pose)
+    ob.data.materials.append(mat(edge))
+    for poly in ob.data.polygons[:2*n]:poly.material_index=1
+    l,r=limits(0)
+    if r-l>.4:
+        tube([(l+.098,0,.40),(r-.097,0,.40)],.03,groove,pose,'Score')
+        tube([(l+.12,-.045,.403),(r-.12,-.045,.403)],.019,'DED8A4' if off else 'FFFFF2',pose,'Lip')
+    if off:
+        for j,(x,y,radius) in enumerate([(-.688,.206,.184),(-.52,-.32,.14),(.02,.41,.17),(.49,-.23,.23),(.61,.31,.11)]):
+            if j==0 or x+radius<limits(y)[1]:
+                bloom(pose@translate(x,y,.405),radius,phase if j==0 else 0)
+
+
+def pantry(name, index):
+    off=index>=4
+    portion=(index-4)//2 if off else index
+    phase=index%2 if off else 0
+    if name=='protein':
+        tablet(portion,off,phase)
+    elif name=='meat':
+        ham(3 if off else 0,portion,translate(0,0,.8),phase)
+    else:
+        model_table(name,portion,spoiled=off,phase=phase)
+
+
+def model_table(name,i,spoiled=None,phase=0):
+    off=i>=4 if spoiled is None else spoiled
+    serving=0 if i>=4 else i
     if name=='waste':
         # Broad, low, tapered coil, dark tip. The fly is a separate moving shape.
         pts=[];rr=[]
@@ -247,6 +327,15 @@ def model_table(name,i):
         ring(.205,.95,.02,'3A6B89')
         if name=='cake':
             pastry(name,I,serving,off)
+            if off and spoiled is not None:
+                # Only locations within this serving's angular span.
+                for j in range(4):
+                    a=-.88+.43+j*1.45
+                    if a+.24<-.88+TAU*(1-serving*.218):
+                        bloom(translate(.35*cos(a),.35*sin(a),.85),.142,phase if j==0 else 0)
+                for t in ((.35,.61) if serving else ()):
+                    a=-.88
+                    bloom(translate(t*cos(a),t*sin(a),.615)@rotate(a,'Z')@rotate(rad(90),'X'),.112,phase)
         else:
             for j in range(12):
                 a=j*TAU/12
@@ -257,15 +346,15 @@ def model_table(name,i):
             for j in range(3):
                 if j<serving:continue
                 q=translate(.16*(j-1),.21*(j-1),.49+.085*(j-serving))@rotate(rad(8-32*j),'Z')@scale(.51,.41,.45)
-                ham(1 if off else 0,0,q)
-            if serving==3:ham(0,3,translate(-.1,0,.39)@scale(.55,.52,.47))
+                ham((3 if spoiled is not None else 1) if off else 0,0,q,phase)
+            if serving==3:ham(3 if off else 0,3,translate(-.1,0,.39)@scale(.55,.52,.47),phase)
         if serving:
             for j in range(serving+2):
                 orb((.66*cos(j*1.34),-.58+.25*sin(j*1.11),.221),(.061,.041,.038),'CA6C33')
-        if off:
+        if off and spoiled is None:
             for j in range(3):
                 orb((-.38+.28*j,-.65,.62+.053*j),(.148,.072,.106),'445D43')
-    if off or name=='waste':
+    if (off and spoiled is None) or name=='waste':
         fly=translate(.59-.29*(i%2),.05,1.26+.15*(i%2))
         orb((0,0,0),.075,ink,fly)
         for s in (-1,1):orb((s*.083,0,.072),(.072,.05,.078),'A9D4F6',fly)
@@ -415,7 +504,7 @@ def model_signal(name,i):
 def lighting(s, width, height):
     s.render.engine='CYCLES'
     s.cycles.device='GPU' if gpu else 'CPU'
-    s.cycles.samples=12
+    s.cycles.samples=36 if family=='pantry' else 12
     s.cycles.max_bounces=2
     s.cycles.seed=37
     s.cycles.use_denoising=False
@@ -463,6 +552,7 @@ def bake(plans):
             parent.location=tilt.to_3x3() @ Vector(((idx%cols-cols/2+.5)*spacing,(rows/2-idx//cols-.5)*spacing-.84,0))
             if family=='roast':model_food(name,i)
             elif family=='table':model_table(name,i)
+            elif family=='pantry':pantry(name,i)
             elif family=='device':model_device(name,i)
             elif family=='signals':model_signal(name,i)
             cells.append([name,i,idx%cols,idx//cols])
@@ -489,6 +579,8 @@ def bake(plans):
         take.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(dest/(family+'.blend')),compress=True)
     (dest/(family+'.json')).write_text(json.dumps(dict(tile=tile,pixels=pixels,cells=cells)),encoding='utf8')
+    if family=='pantry':
+        (dest/'spores.json').write_text(json.dumps(active_spores),encoding='utf8')
     print('SHEET',family,len(cells),'OptiX',gpu,flush=True)
     bpy.ops.render.render(write_still=True)
 
@@ -499,6 +591,8 @@ pixels=tile/spacing
 if family=='roast':
     bake({n:range(4)for n in ('meat-large','meat-poison','meat-paralysis')})
 
+elif family=='pantry':
+    bake({n:range(12) for n in ('meat','protein','feast','cake')})
 elif family=='table':
     bake({'cake':range(6),'feast':range(6),'waste':range(2)})
 elif family=='device':

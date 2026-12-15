@@ -61,7 +61,8 @@ const RANCH_FOOD_JSON = Object.freeze({
   'src/data/championship/ranch-food-cells.v1.json': ['schemaVersion', 'cells', 'scenery', 'src', 'sha256', 'role', 'pose', 'nativeWidth', 'nativeHeight', 'nativeAnchorX', 'nativeAnchorY'],
   'src/data/championship/raising-care-ground.v1.json': ['schemaVersion', 'rows']
 });
-const RANCH_FOOD_FILES = Object.freeze([...Object.keys(RANCH_FOOD_JSON), 'src/championship/presentation/intRh2/raisingCareGround.js']);
+const RANCH_FOOD_FILES = Object.freeze([...Object.keys(RANCH_FOOD_JSON), 'src/championship/presentation/intRh2/raisingCareGround.js',
+  'src/championship/presentation/intRh2/ranchCareMotion.js']);
 const REJECTED_VECTOR_FOOD = /^assets\/production\/raising-care-r1\/(?:feast|cake)-\d\.svg$/;
 
 const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
