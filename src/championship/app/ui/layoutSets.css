@@ -947,6 +947,24 @@ dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list:where(:not([hidden])) { di
 .cm-bag-slot { min-width:0; list-style:none; }
 .cm-bag-slot__key { position:relative; display:grid; width:100%; min-height:64px; justify-items:center; align-content:start; padding:3px 2px 12px; border-radius:8px; font:inherit; }
 .cm-bag-slot__key .cm-backpack__art { width:32px;height:32px; }
+.cm-backpack__art { position:relative; }
+/* Use the same category colours as the gacha. Shape is a second cue at bag scale. */
+.cm-backpack__art .cm-bag-skill, .cm-backpack__art .cm-bag-edition {
+  --g-ink:#171629;
+  position:absolute; box-sizing:border-box; pointer-events:none;
+  inset:auto -6px 0 auto; width:16px; height:16px;
+  display:grid; place-items:center; border:1.5px solid var(--g-ink); border-radius:50%;
+}
+.cm-bag-skill::after { content:""; width:9px; height:9px; background:var(--g-ink); clip-path:polygon(35% 0,65% 0,65% 60%,35% 60%,35% 75%,65% 75%,65% 100%,35% 100%); }
+.cm-bag-skill[data-category="HEAL"]::after { clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%); }
+.cm-bag-skill[data-category="CLEANSE"]::after { clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%); }
+.cm-bag-skill[data-category="BUFF"]::after { clip-path:polygon(50% 0,100% 53%,68% 53%,68% 100%,32% 100%,32% 53%,0 53%); }
+.cm-bag-skill[data-category="RESIST"]::after { clip-path:polygon(50% 0,95% 15%,85% 70%,50% 100%,15% 70%,5% 15%); }
+.cm-bag-skill[data-category="REVIVE"]::after { clip-path:polygon(0 18%,22% 0,50% 21%,78% 0,100% 18%,100% 46%,50% 100%,0 46%); }
+.cm-backpack__art .cm-bag-edition { background:#fff2bd; width:18px; height:18px; }
+.cm-bag-slot__key .cm-backpack__art[data-module-art] img { image-rendering:auto; filter:drop-shadow(0 1px 0 #191933); }
+.cm-bag-slot__key .cm-backpack__art[data-module-art="CORE"] { background:#b8d2ec; }
+.cm-bag-slot__key .cm-backpack__art[data-module-art="CORE"][data-rarity="SSR"] { background:#ffd979; }
 .cm-bag-slot__name { max-width:100%; font-size:.72em; white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .cm-bag-slot__count { position:absolute;bottom:0;right:3px;font-size:.72em; }
 .cm-bag-details { padding:0;list-style:none; }
