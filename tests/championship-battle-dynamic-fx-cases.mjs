@@ -543,6 +543,27 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     const advance = (events=[],held=false) =>
       player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
     const launch = keys => advance(keys.map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    const beamActors = [actor(81,609,0x0c02,{contactProbe:true}),actor(82,609,0x0c01),
+      actor(83,609,0x0c04),actor(84,609,0x0c04,{slot:1}),actor(85,609,0x0c01,{actionId:8}),
+      actor(86,609,0x0c03),actor(87,609,0x0c04,{contactProbe:true})];
+    const shoot = events => player.update({nativeLifecycle:{effectActors:beamActors}},
+      {x:0,y:0},4,50,events,bodies);
+    shoot([contact(610,609,81)]);
+    assert.deepEqual(player.diagnostics().flightIds,[],'use the native sequence if the sheet is missing');
+    assert.equal(player.ownsContact(610),false);
+    launch([609]);
+    await new Promise(resolve=>setImmediate(resolve));
+    shoot([contact(611,609,81)]);
+    assert.deepEqual(player.diagnostics().flightIds,[81,87,82,83],'replace only this casts sibling rays and retain both probes');
+    assert.ok(player.ownsContact(611));
+    const flare = [...live].find(s=>s.label==='auto-move/609/contact');
+    assert.ok(flare.x>20 && flare.x<60 && flare.sx<0,'impact meets the near side, facing left');
+    const pose = () => [flare.x,flare.y,flare.sx,flare.alpha,flare.texture];
+    const firstPose = pose();
+    for(let i=0;i<5;i++) advance([],true);
+    assert.deepEqual(pose(),firstPose);
+    for(let i=0;i<10;i++) advance();
+    assert.equal(live.size,0);
     launch(moves);
     await new Promise(resolve=>setImmediate(resolve));
     const stats = () => player.diagnostics().pb;
