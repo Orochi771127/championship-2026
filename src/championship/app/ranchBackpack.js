@@ -22,7 +22,7 @@ import { gachaIcon } from './cyberGachaIcons.js';
 import { huntFamilyBadge, huntFamilyName } from './huntToolFamilyCards.js';
 import { awakeningEnergySummary, enhanceSummary, gachaItemArt, gachaMetalNote, gachaRefusalText, partnerLabel, partnerSpeciesLine,
   skillScrollName, skillScrollNote, scrollSkillName, partnerScrollSkills } from './cyberGachaView.js';
-import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold } from '../gacha/skillScrolls.js';
+import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold, skillScrollCategory } from '../gacha/skillScrolls.js';
 
 export const BACKPACK_SECTIONS = Object.freeze([
   Object.freeze({ category: 'TRAINING_GOODS', title: '養成用品' }),
@@ -111,6 +111,17 @@ function itemArt(doc, item) {
     img.addEventListener('error', () => { img.remove(); frame.dataset.placeholder='true'; }, {once:true});
     img.src = src; img.alt = ''; img.decoding = 'async';
     frame.append(img);
+    if (item.kind === 'SCROLL' && item.skill) {
+      const badge = el(doc, 'span', 'cm-gacha-icon__skill cm-bag-skill');
+      badge.dataset.category = skillScrollCategory(item.skill) ?? 'OTHER';
+      badge.setAttribute('aria-hidden', 'true');
+      frame.append(badge);
+    }
+    if (item.kind === 'AUTOMATION') {
+      frame.dataset.moduleArt = item.automationKind;
+      const emblem = item.id === 'auto:royal-ranch' ? 'crown' : item.id === 'auto:stellar-zoo' ? 'galaxy' : null;
+      if (emblem) frame.append(gachaIcon(emblem, 'cm-bag-edition', doc));
+    }
   } else frame.dataset.placeholder = 'true';
   return frame;
 }

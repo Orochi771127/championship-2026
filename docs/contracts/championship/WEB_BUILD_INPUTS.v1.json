@@ -58061,7 +58061,7 @@
       },
       {
         "path": "src/championship/app/ranchBackpack.js",
-        "sha256": "f3af2e0c5db899274b4c1ee68e4cf1fd97f6d1bc8aa996d3883b1357b66b3c6a"
+        "sha256": "cff9c76b268853d76a641a615a0431b9c0432c9ea67aa048adef798911197855"
       },
       {
         "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -58229,7 +58229,7 @@
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
-        "sha256": "eb2c302ace798071f6eede21d460a0160839e0a64f7d2db2dacd25e6cc484886"
+        "sha256": "e34d2d00fa1b829eca22bbc6b4849866ebddde24b0c46f6faf0d526910d3a9b5"
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
