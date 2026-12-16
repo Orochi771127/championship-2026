@@ -58187,7 +58187,7 @@
       },
       {
         "path": "src/championship/app/raisingHomeP1RView.js",
-        "sha256": "c45c8fe0ca02b0a657dcbfb2836a53bb3ed395712962d4a497daccc8b4a5aafe"
+        "sha256": "59e84ffe7105b309416510435615414683101ed66bfba8aa2d9ab3f3ba2ba88c"
       },
       {
         "path": "src/championship/app/raisingPresentationSource.js",
@@ -59615,7 +59615,7 @@
       },
       {
         "path": "src/championship/presentation/grounding/facingTurn.js",
-        "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
+        "sha256": "51944133411fdc4e0c35d4ea0a247f174d7dd33ab094608a57c08c23e8bfcbbe"
       },
       {
         "path": "src/championship/presentation/grounding/sunShade.js",
@@ -59651,11 +59651,11 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "11e742729216fc503c2a52ec9c78e20e8425aea74bebfc3eb6084235107e4d04"
+        "sha256": "5f27fa03e1fe78e674d5acff1f92e3ad9a0f4cc8f3eea35d45ce3a34fbfe85f1"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
-        "sha256": "1e57c93f6c16516e6325ab3feb5616d98647ec6169ee0353d292ab1a9248c965"
+        "sha256": "fe909b410e8ac9a701f13556b3df059a12082e66508ac143f5cd18898a660d7b"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -59927,7 +59927,7 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "b4bfaa84739304f01cdc134ff6219c7df94dd656218653e7767f3bbeac99d48f"
+        "sha256": "5c427914932d65972b7955d0556f3c5629a366b90f802563ed18487d5d980398"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",

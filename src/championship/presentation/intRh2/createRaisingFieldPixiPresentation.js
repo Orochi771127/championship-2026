@@ -3,7 +3,7 @@ import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
 import { getRaisingFootprintShadow } from './raisingFootprintShadow.js';
-import { stepFacingTurn } from '../grounding/facingTurn.js';
+import { stepFacingTurn, ranchTravelFlip } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
@@ -996,7 +996,7 @@ export async function mountRaisingFieldPixiPresentation({
         applyNativeCharacterCellGeometry(entry.sprite,entry.nativeFramePresenter.apply(actorFrame));
       }
       // A facing-locked clip (front-facing handoff art) is never mirrored by facing.
-      const flipX=Boolean(entry.nativeFramePresenter&&actorFrame?.flipBits&1)&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
+      const flipX=Boolean(entry.nativeFramePresenter&&ranchTravelFlip(entry.travel??={},actorFrame))&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
       const geometry = actorGeometry(entry,undefined,flipX);
       const scale = geometry ? nativeScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
       const facing = resident.facing === "left" ? -1 : 1;
@@ -1389,7 +1389,7 @@ export async function mountRaisingFieldPixiPresentation({
       if(!covered&&native?.training?.phase===0&&native.positionQ12){
         const point=raisingNativeToScreen(native.positionQ12,fieldArt?.field,view,cameraX),scale=getRaisingNativePixelScale(fieldArt?.field,view);
         if(point)native.training.lanes.forEach((lane,index)=>{if(lane.stage>=2&&lane.command&&lane.command.outcome!=='BLOCKED')
-          trainingLabels.push({id:`${creatureId}:${index}`,command:lane.command,x:point.x,y:point.y-(22+lane.rise/4096)*scale,alpha:Math.max(0,lane.alpha/31),scale});});
+          trainingLabels.push({creatureId,id:`${creatureId}:${index}`,command:lane.command,x:point.x,y:point.y-(22+lane.rise/4096)*scale,alpha:Math.max(0,lane.alpha/31),scale});});
       }
       if(native?.positionQ12&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'&&(drag?.creatureId!==creatureId||drag?.carried||drag?.nativeHand)) {
         const point=raisingNativeToScreen(native.positionQ12,fieldArt.field,view,cameraX);
@@ -1406,7 +1406,7 @@ export async function mountRaisingFieldPixiPresentation({
           {const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
             if(entry.nativeScale!==null)applyNativeCharacterCellGeometry(entry.sprite,visualFrame);
             entry.visualLift=(frame.positionQ12?.[2]??0)/4096;
-            const flip=Boolean(frame.flipBits&1)&&!visualFrame?.facingLocked;
+            const flip=ranchTravelFlip(entry.travel??={},frame)&&!visualFrame?.facingLocked;
             const geometry=entry.nativeScale!==null?actorGeometry(entry,visualFrame?.geometry,flip):null;
             if(geometry){entry.sprite.scale.set(geometry.spriteScale);entry.baseSpriteScale=geometry.spriteScale;entry.sprite.x=geometry.offset.x;decorateActor(entry,geometry);}
             if(entry.nativeScale!==null)entry.root.scale.x=Math.abs(entry.root.scale.x);
@@ -1428,8 +1428,8 @@ export async function mountRaisingFieldPixiPresentation({
       drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
-    if(!covered)layoutPartnerIndicators();
-    onTrainingFrame(trainingLabels);
+    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0);
+    onTrainingFrame(trainingLabels,space);
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
       const nativeScale=getRaisingNativePixelScale(fieldArt.field,view),lift=fieldArt.field.view?.screenLift??16*Math.cos(52*Math.PI/180);
@@ -1766,8 +1766,8 @@ export async function mountRaisingFieldPixiPresentation({
   // Resolve overhead space only after all bodies and feedback have this
   // tick's geometry. The card opens on selection, before the next HUD poll.
   let indicatorArea=null;
-  function layoutPartnerIndicators(){
-    let any=false;
+  function layoutPartnerIndicators(training){
+    let any=training;
     for(const e of actors.values()){
       if(e.emote||e.sleepZ?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
     }
@@ -1790,13 +1790,16 @@ export async function mountRaisingFieldPixiPresentation({
       indicatorArea={width,height,side,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
     }
     const occupied=indicatorArea.side?[indicatorArea.side]:[],queue=[];
+    const bodies=training?new Map():null;
     for(const [key,e] of actors){
       const visible=e.visibleGeometry;
       if(!e.root.visible||!visible)continue;
       const a=e.root.toGlobal({x:visible.x,y:visible.y-(e.visualLift??0)-(e.hopLift??0)});
       const b=e.root.toGlobal({x:visible.x+visible.width,y:visible.y+visible.height-(e.visualLift??0)});
       if(b.x<0||a.x>width||b.y<0||a.y>height)continue;
-      occupied.push({x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y});
+      const body={x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y};
+      bodies?.set(key,body);
+      occupied.push(body);
       // Keep the crest's tap target and contact effects in place.
       const effect=e.feedbackSprite;
       for(const mark of [crests.get(key),e.recoveryStarsSprite,effect?.overhead?null:effect]){
@@ -1832,6 +1835,7 @@ export async function mountRaisingFieldPixiPresentation({
         node.position.set(local.x,local.y);
       }
     }
+    if(training)return {area:indicatorArea,bodies,occupied};
   }
 
   function drawPartnerEmote(entry,covered,rideLift){

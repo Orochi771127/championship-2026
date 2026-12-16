@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {placeRanchIndicator} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
+import {placeRanchIndicator,placeTrainingLabel} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
   canStrollFind,canGreet,canTapAffection,recordTap,strollLogName} from '../src/championship/raising/ranchPartnerLife.js';
@@ -282,4 +282,37 @@ test('a side card clears only its own column and does not push unrelated indicat
   const near=placeRanchIndicator({...local,x:1004},[card],area);
   assert.ok(near.x+near.width<=card.x);
   assert.equal(near.y,local.y);
+});
+
+test('Training values fit at the gym edge and clear the bodies and overhead marks',()=>{
+  const area={left:2,top:62,right:373,bottom:735};
+  const bodies=[
+    {x:171,y:361,width:38,height:45},{x:117,y:316,width:44,height:54},
+    {x:149,y:300,width:43,height:45},{x:337,y:350,width:28,height:30}
+  ];
+  const mark={x:160,y:268,width:26,height:28};
+  const occupied=[...bodies,mark], space={area,occupied};
+  const clear=(a,b)=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;
+  for(const [i,body] of bodies.entries()){
+    const label={y:[341,315,279,315][i]};
+    const text={width:i===3?80:69,height:22};
+    const box=placeTrainingLabel(label,body,text,space);
+    assert.ok(box.x>=area.left&&box.x+box.width<=area.right);
+    assert.ok(box.y>=area.top&&box.y+box.height<=area.bottom);
+    assert.ok(occupied.every(b=>clear(box,b)));
+    assert.deepEqual(placeTrainingLabel(label,body,text,space,box),box);
+    occupied.push(box);
+  }
+});
+
+test('An unobstructed training value follows its own rise and leaves room for the outline',()=>{
+  const body={x:172,y:310,width:32,height:40};
+  const area={left:2,top:62,right:373,bottom:735};
+  const space={area,occupied:[body]};
+  const place=y=>placeTrainingLabel({y},body,{width:102,height:25},space);
+  const start=place(328),later=place(275);
+  assert.equal(start.x+start.width/2,188);
+  assert.equal(start.y+start.height,308);
+  assert.equal(later.y+later.height,275);
+  assert.ok(later.width>102&&later.height>25);
 });

@@ -163,3 +163,12 @@ export function placeRanchIndicator(box, occupied, area, previous) {
   }
   return best;
 }
+
+// DOM labels anchor at bottom centre. Include the outline and reserve the
+// higher of the native rise and the displayed appearance's head.
+export function placeTrainingLabel(label, body, size, space, previous) {
+  const width=size.width+8,height=size.height+6;
+  const x=body.x+(body.width-width)/2;
+  const y=Math.min(label.y,body.y-2)-height;
+  return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous);
+}
