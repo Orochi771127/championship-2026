@@ -12,6 +12,7 @@
 // carry the full move table; they load only when an evolution actually starts
 // and fill the plate and badge in place, so Raising Home never pays for them.
 import { generationName, speciesName } from "../../text/zhHant.js";
+import { showHant } from "../../text/zhHans.js";
 import { juicyText } from "../../text/juicyShowcaseText.js";
 import { openingEggChoices } from "../../app/openingEggChoices.js";
 import { juicyPortrait, juicyPresentationEnabled, juicySignatureMove } from "./juicyArt.js";
@@ -30,7 +31,7 @@ export function createRaisingEvolutionCinematic({ doc = globalThis.document, loa
       // The moment takes the whole screen (HUD included), as the original did.
       const run = playCyberMorphEvolution({ host: doc.body ?? host, doc, mode: "live", fullscreen: true, revert, onSpeed, onDone,
         from: { name: fromName || speciesName(fromSpecies), portrait: juicyPortrait(fromSpecies), speciesIndex: fromSpecies },
-        to: { name: revert ? (egg?.formalName ?? speciesName(toSpecies)) : speciesName(toSpecies), stageLabel: "",
+        to: { name: revert ? (showHant(egg?.formalName) ?? speciesName(toSpecies)) : speciesName(toSpecies), stageLabel: "",
           portrait: revert ? (egg ? { src: egg.src } : null) : juicyPortrait(toSpecies) } });
       if (!revert) {
         void Promise.resolve().then(loadDetails).then(([display, stories]) => {

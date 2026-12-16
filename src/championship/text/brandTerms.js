@@ -1,9 +1,10 @@
 // Centralized brand and naming terms registry.
-// Owner approved these five short game titles on 2026-10-10.
+// Owner approved these five short game titles on 2026-10-10; zh-Hans (2026-12-16) is the zh-Hant title in Simplified.
 // Other collective/species/egg terms below remain pending; this title decision
 // does not change internal identifiers, asset paths, save keys or player names.
 
-export const APPROVED_GAME_TITLES = Object.freeze({
+import {withHans} from './zhHans.js';
+export const APPROVED_GAME_TITLES = withHans({
   "zh-Hant": "網線拍檔：錦標賽",
   "en": "Cyber Partner: Tournament",
   "ja": "サイバーパートナー：トーナメント",
@@ -35,35 +36,35 @@ export const PENDING_TERMS_REGISTRY = Object.freeze({
   },
   CREATURE_SPECIES_TERM: {
     status: "PENDING_CONFIRMATION",
-    candidates: {
+    candidates: withHans({
       "zh-Hant": ["拍檔", "怪獸", "生物"],
       "en": ["Partner", "Monster", "Creature"],
       "ja": ["パートナー", "モンスター", "クリーチャー"],
       "th": ["พาร์ตเนอร์", "มอนสเตอร์", "สิ่งมีชีวิต"],
       "vi": ["Bạn đồng hành", "Quái thú", "Sinh vật"]
-    },
+    }),
     note: "'拍檔' and '怪獸' are candidate terms only, not final decisions."
   },
   EGG_TERM: {
     status: "PENDING_CONFIRMATION",
-    candidates: {
+    candidates: withHans({
       "zh-Hant": ["培育蛋", "神秘蛋", "蛋"],
       "en": ["Creature Egg", "Mystery Egg", "Egg"],
       "ja": ["育成タマゴ", "タマゴ"],
       "th": ["ไข่ฟัก", "ไข่"],
       "vi": ["Trứng ấp", "Trứng"]
-    },
+    }),
     note: "Replaces legacy '數碼蛋 / Digi-Egg / デジタマ'."
   },
   WORLD_NETWORK_TERM: {
     status: "PENDING_CONFIRMATION",
-    candidates: {
+    candidates: withHans({
       "zh-Hant": ["世界傳送網路", "生態傳送網路"],
       "en": ["World Destination Network"],
       "ja": ["ワールド転送ネットワーク"],
       "th": ["เครือข่ายเทเลพอร์ตโลก"],
       "vi": ["Mạng Lưới Dịch Chuyển Thế Giới"]
-    },
+    }),
     note: "Replaces legacy '數碼世界傳送網路'."
   }
 });
@@ -72,7 +73,7 @@ export const PENDING_TERMS_REGISTRY = Object.freeze({
 export function getOpeningBrandTerms(locale = 'zh-Hant') {
   const creature = PENDING_TERMS_REGISTRY.CREATURE_SPECIES_TERM.candidates[locale]?.[0]
     ?? PENDING_TERMS_REGISTRY.CREATURE_SPECIES_TERM.candidates['zh-Hant'][0];
-  const tournament = ({'zh-Hant':`${creature}錦標賽`,en:`${creature} Tournament`,ja:`${creature}トーナメント`,
+  const tournament = ({'zh-Hant':`${creature}錦標賽`,'zh-Hans':`${creature}锦标赛`,en:`${creature} Tournament`,ja:`${creature}トーナメント`,
     th:`ทัวร์นาเมนต์${creature}`,vi:`Giải đấu ${creature}`})[locale] ?? `${creature}錦標賽`;
   const egg = PENDING_TERMS_REGISTRY.EGG_TERM.candidates[locale]?.[0]
     ?? PENDING_TERMS_REGISTRY.EGG_TERM.candidates['zh-Hant'][0];

@@ -1,6 +1,7 @@
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 // Display-only adaptation, shared by Pixi and the existing DOM field overlay.
-const COPY = Object.freeze({
+const COPY = withHans({
   'zh-Hant':{READY:'準備！',FIGHT:'開戰！'},
   en:{READY:'READY!',FIGHT:'FIGHT!'},
   ja:{READY:'準備！',FIGHT:'開始！'},

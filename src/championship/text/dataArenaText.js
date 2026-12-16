@@ -3,7 +3,8 @@
 // Vietnamese currently fall back to English for this mode only (recorded as a
 // known gap in the batch report) -- no machine translation was invented.
 
-import { getLocale } from "./locale.js";
+import { getLocale, isChinese } from "./locale.js";
+import { withHans } from "./zhHans.js";
 
 const ZH = {
   // Squad dock, entry rights and combat telemetry (Owner 2026-11-02).
@@ -1337,12 +1338,13 @@ const EN = {
   "touch.ride": "Ride"
 };
 
-export const DATA_ARENA_TEXT = Object.freeze({ "zh-Hant": Object.freeze(ZH), en: Object.freeze(EN) });
+export const DATA_ARENA_TEXT = withHans({ "zh-Hant": Object.freeze(ZH), en: Object.freeze(EN) });
 
 export function arenaText(key, params = null) {
   const locale = getLocale();
-  const table = locale === "zh-Hant" ? ZH : EN;
-  let text = table[key] ?? ZH[key] ?? key;
+  const chinese = DATA_ARENA_TEXT[isChinese(locale) ? locale : "zh-Hant"];
+  const table = isChinese(locale) ? chinese : EN;
+  let text = table[key] ?? chinese[key] ?? key;
   if (params) for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, String(value));
   return text;
 }

@@ -17,6 +17,7 @@ import {openingStoryText} from '../text/openingStoryText.js';
 import {onboardingText,fillOnboardingText} from '../text/onboardingText.js';
 import {getActiveGameTitle} from '../text/brandTerms.js';
 import {getLocale} from '../text/locale.js';
+import {hantLang,showHant} from '../text/zhHans.js';
 
 const NAME_MAX=5;
 const pick=(list,current)=>{const options=list.filter(name=>name!==current);return options[Math.floor(Math.random()*options.length)]??list[0];};
@@ -105,7 +106,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       const caption=raw('p','cm-pod__caption');
       if(egg){
         n.dataset.element=egg.element.key;n.style.setProperty('--egg-aura',egg.element.color);pod.append(eggImage(egg,'cm-pod__egg'));
-        const formal=raw('strong','',allowEggChoice?egg.formalName:copy.giftEgg);formal.lang=allowEggChoice?'zh-Hant':getLocale();
+        const formal=raw('strong','',allowEggChoice?showHant(egg.formalName):copy.giftEgg);formal.lang=allowEggChoice?hantLang():getLocale();
         caption.append(formal);
         if(allowEggChoice)caption.append(raw('span','cm-pod__element',`${egg.element.icon} ${copy.elements[egg.element.key]}`));
       }else pod.append(raw('span','cm-opening__egg'));
@@ -153,11 +154,11 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     title.id='cm-egg-choice-title';n.setAttribute('aria-labelledby',title.id);
     const grid=el('div','cm-opening__egg-grid');
     for(const egg of openingEggChoices()){
-      const label=el('label','cm-opening__egg-option'),input=el('input',''),caption=raw('span','cm-egg-card__name',egg.formalName);
+      const label=el('label','cm-opening__egg-option'),input=el('input',''),caption=raw('span','cm-egg-card__name',showHant(egg.formalName));
       label.dataset.element=egg.element.key;label.style.setProperty('--egg-aura',egg.element.color);
-      caption.lang='zh-Hant';
+      caption.lang=hantLang();
       input.type='radio';input.name='starterEgg';input.value=String(egg.speciesIndex);input.checked=egg.speciesIndex===eggSpeciesIndex;
-      input.setAttribute('aria-label',`${egg.formalName} · ${words.elements[egg.element.key]}`);
+      input.setAttribute('aria-label',`${showHant(egg.formalName)} · ${words.elements[egg.element.key]}`);
       input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;});
       const pod=raw('span','cm-egg-card__pod');pod.append(eggImage(egg,'cm-egg-card__egg'));
       const tag=raw('span','cm-egg-card__element');tag.append(raw('span','cm-egg-card__icon',egg.element.icon),raw('span','',words.elements[egg.element.key]));

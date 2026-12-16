@@ -4,8 +4,9 @@
 // guideName (Owner 2026-11-02): the guide is Ai-chan, one character in every
 // locale: 愛醬 / Ai-chan / アイちゃん / ไอจัง (never 愛將 or 澄音).
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
-const COPY={
+const COPY=withHans({
  'zh-Hant':{
   skipPrologue:'跳過序章',tapToContinue:'點擊繼續',prologue:'序章',narrator:'旁白',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'馴獸師執照申請',licenseNumber:'執照編號',licensePending:'登錄後核發',
@@ -81,7 +82,7 @@ const COPY={
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']
  }
-};
+});
 
 export function onboardingText(locale=getLocale()){return COPY[locale]??COPY['zh-Hant'];}
 export function fillOnboardingText(template,params={}){return template.replace(/\{(\w+)\}/g,(match,key)=>Object.hasOwn(params,key)?String(params[key]):match);}

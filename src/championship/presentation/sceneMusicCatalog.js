@@ -1,6 +1,7 @@
 // Display names and scene choices are PRODUCT_AUTHORED UI metadata, not artist tags.
 // Keep stable IDs independent of names and languages. Audio remains in the existing catalog.
 import { ORIGINAL_MUSIC_CUES } from './originalMusicCatalog.js';
+import { showHant } from '../text/zhHans.js';
 
 const entries = [
   ['podium_geometry', '幾何舞台', 'Podium Geometry', ['raising', 'system']],
@@ -48,7 +49,7 @@ export function musicChoicesForScene(scene) {
 export function musicTrackTitle(id, locale = 'zh-Hant') {
   const track = SCENE_MUSIC_TRACKS.find(entry => entry.id === id);
   if (!track) return '';
-  return track.titles[/^zh(?:-|$)/i.test(locale) ? 'zh' : 'en'];
+  return /^zh(?:-|$)/i.test(locale) ? showHant(track.titles.zh, locale) : track.titles.en;
 }
 
 /** Resolve only the authorized scene's preference. Invalid/stale IDs preserve its original cue. */

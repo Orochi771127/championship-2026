@@ -8,24 +8,25 @@ import battleMovesCatalog from '../../data/championship/catalogs/battle-moves.r1
 import {BATTLE_MOVE_NAMES} from '../text/battleMoveNames.js';
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {getLocale} from '../text/locale.js';
+import {localeEntry,showHant,withHans} from '../text/zhHans.js';
 import {speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {taxonomyText} from '../text/taxonomyText.js';
 
 export const DATABASE_ORIGINAL_PROFILES = deepFreeze(catalog);
 const bySpecies = new Map(catalog.entries.map(entry=>[entry.speciesIndex,entry]));
-const headings = Object.freeze({'zh-Hant':'角色故事',en:'Profile',ja:'プロフィール',th:'เรื่องราว',vi:'Câu chuyện'});
+const headings = withHans({'zh-Hant':'角色故事',en:'Profile',ja:'プロフィール',th:'เรื่องราว',vi:'Câu chuyện'});
 
 // Presentation-only; never reads or changes registration, saves or instances.
 // Missing content stays absent. No cross-language or unrelated-species fallback.
 export function databaseStory(speciesIndex, locale = getLocale()) {
   if (!Number.isSafeInteger(speciesIndex) || !Object.hasOwn(headings,locale)) return null;
-  return bySpecies.get(speciesIndex)?.textByLocale[locale] ?? getProductExtension(speciesIndex)?.profileByLocale?.[locale] ?? getDatabaseIllustrationStory(speciesIndex, locale) ?? null;
+  return localeEntry(bySpecies.get(speciesIndex)?.textByLocale, locale) ?? localeEntry(getProductExtension(speciesIndex)?.profileByLocale, locale) ?? getDatabaseIllustrationStory(speciesIndex, locale) ?? null;
 }
 export function databaseStoryHeading(locale = getLocale()) {
   return Object.hasOwn(headings,locale) ? headings[locale] : null;
 }
 
-const verifiedHeadings = Object.freeze({
+const verifiedHeadings = withHans({
   'zh-Hant': '能力與招式',
   en: 'Traits & Moves',
   ja: '能力と技',
@@ -33,7 +34,7 @@ const verifiedHeadings = Object.freeze({
   vi: 'Năng lực & Kỹ năng'
 });
 
-const FIELD_LABELS = Object.freeze({
+const FIELD_LABELS = withHans({
   'zh-Hant': Object.freeze({ attribute: '陣營', element: '屬性', family: '種族', baseStats: '基礎能力', hp: '生命值', tp: '技力', moves: '習得招式', power: '威力', cost: '消耗', height: '身高', weight: '體重' }),
   en: Object.freeze({ attribute: 'Faction', element: 'Element', family: 'Race', baseStats: 'Base Stats', hp: 'HP', tp: 'TP', moves: 'Learned Moves', power: 'Power', cost: 'Cost', height: 'Height', weight: 'Weight' }),
   ja: Object.freeze({ attribute: '陣営', element: '属性', family: '種族', baseStats: '基本能力', hp: 'HP', tp: 'TP', moves: '習得技', power: '威力', cost: '消費', height: '身長', weight: '体重' }),
@@ -41,7 +42,7 @@ const FIELD_LABELS = Object.freeze({
   vi: Object.freeze({ attribute: 'Phe', element: 'Thuộc tính', family: 'Chủng tộc', baseStats: 'Chỉ số cơ bản', hp: 'HP', tp: 'TP', moves: 'Kỹ năng đã học', power: 'Uy lực', cost: 'Tiêu hao', height: 'Chiều cao', weight: 'Cân nặng' })
 });
 
-const FAMILIES_BY_LOCALE = Object.freeze({
+const FAMILIES_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['無','獸族','機巧族','森羅族','羽翼族','龍族','海淵族','星靈族','幽冥族']),
   en: Object.freeze(['None','Beast','Mechanoid','Sylvan','Avian','Dragon','Aquatic','Astral','Nether']),
   ja: Object.freeze(['無','獣族','機巧族','森羅族','羽翼族','竜族','海淵族','星霊族','幽冥族']),
@@ -49,7 +50,7 @@ const FAMILIES_BY_LOCALE = Object.freeze({
   vi: Object.freeze(['Không','Thú tộc','Cơ Xảo tộc','Sâm La tộc','Vũ Dực tộc','Long tộc','Hải Uyên tộc','Tinh Linh tộc','U Minh tộc'])
 });
 
-const ATTRIBUTES_BY_LOCALE = Object.freeze({
+const ATTRIBUTES_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['無', '心輝', '裂隙', '黑鐵', '未定']),
   en: Object.freeze(['None', 'Lumen', 'Rift', 'Black Iron', 'Unaligned']),
   ja: Object.freeze(['無', '心輝', '裂隙', '黒鉄', '未定']),
@@ -57,7 +58,7 @@ const ATTRIBUTES_BY_LOCALE = Object.freeze({
   vi: Object.freeze(['Không', 'Tâm Huy', 'Khe Nứt', 'Hắc Thiết', 'Chưa định'])
 });
 
-const MOVE_KINDS_BY_LOCALE = Object.freeze({
+const MOVE_KINDS_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['近戰', '射擊']),
   en: Object.freeze(['Melee', 'Ranged']),
   ja: Object.freeze(['近接', '射撃']),
@@ -65,7 +66,8 @@ const MOVE_KINDS_BY_LOCALE = Object.freeze({
   vi: Object.freeze(['Cận chiến', 'Bắn xa'])
 });
 
-const LOCALE_COLUMN = Object.freeze({ 'zh-Hant': 0, en: 1, ja: 2, th: 3, vi: 4 });
+// zh-Hans reads the zh-Hant column and shows it in Simplified.
+const LOCALE_COLUMN = Object.freeze({ 'zh-Hant': 0, 'zh-Hans': 0, en: 1, ja: 2, th: 3, vi: 4 });
 
 // Named component copy for the canonical locale-coverage contract. Only these
 // exact values belong to this dictionary; stray literals still need coverage.
@@ -116,7 +118,7 @@ export function databaseVerifiedData(speciesIndex, locale = getLocale()) {
     const kindIdx = (m.kind === 0 || m.kind === 1) ? m.kind : 0;
     return Object.freeze({
       recordIndex: m.recordIndex,
-      name: BATTLE_MOVE_NAMES[m.recordIndex]?.[col] ?? m.names?.[locale] ?? '????',
+      name: showHant(BATTLE_MOVE_NAMES[m.recordIndex]?.[col], locale) ?? localeEntry(m.names, locale) ?? '????',
       power: m.power,
       actionCost: m.actionCost,
       kind: m.kind,

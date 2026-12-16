@@ -1,8 +1,9 @@
 // Five-locale copy for reversible per-individual ranch battle tendency (P1, 2026-11-21).
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const PARTNER_TENDENCY_COPY = deepFreeze({
+export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
   'zh-Hant': {
     title: '戰鬥傾向練習',
     current: '目前：{label}',
@@ -88,7 +89,7 @@ export const PARTNER_TENDENCY_COPY = deepFreeze({
     sparCta: 'Đưa cá thể này đi đấu tập',
     'arena.pickIndividual': 'Cùng loài · Chọn cá thể ra trận'
   }
-});
+}));
 
 export function partnerTendencyText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(PARTNER_TENDENCY_COPY, locale) ? locale : 'zh-Hant';

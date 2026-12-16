@@ -19,6 +19,7 @@ import { raisingMessageSender, raisingMessageText } from "../src/championship/te
 import { tutorialLine, tutorialPrompt } from "../src/championship/text/tutorialMessages.zhHant.js";
 import { buildLocaleCoverage, inspectScopedLocaleCopy } from "../scripts/check-locale-coverage.mjs";
 import { DATABASE_STORY_COPY, DATABASE_ORIGINAL_PROFILES } from "../src/championship/database/databaseStories.js";
+import { localeEntry, showHant } from "../src/championship/text/zhHans.js";
 
 test('Owner display stage five is Awakened in all five locales; legacy UI keys remain compatible',t=>{
   t.after(()=>setLocale('zh-Hant'));
@@ -95,7 +96,7 @@ function inVietnamese(t) {
 
 test("zh-Hant is the default and an unknown locale is refused", () => {
   assert.equal(DEFAULT_LOCALE, "zh-Hant");
-  assert.deepEqual(LOCALES, ["zh-Hant", "en", "ja", "th", "vi"]);
+  assert.deepEqual(LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   assert.equal(getLocale(), "zh-Hant");
   assert.equal(setLocale("fr"), false);
   assert.equal(getLocale(), "zh-Hant");
@@ -304,7 +305,7 @@ test('Dex named dictionaries validate every locale and keep stray literals outsi
   assert.equal(checked.covers({file,text:'這是尚未翻譯的新顯示文字'}),false);
   assert.equal(checked.covers({file:'src/championship/app/not-a-dictionary.js',text:DATABASE_STORY_COPY['zh-Hant'].storyHeading}),false);
   const profileFile='src/data/championship/database-original-profiles.r1.json';
-  const profileCopy=Object.fromEntries(LOCALES.map(locale=>[locale,Object.fromEntries(DATABASE_ORIGINAL_PROFILES.entries.map(entry=>[entry.speciesId,entry.textByLocale[locale]]))]));
+  const profileCopy=Object.fromEntries(LOCALES.map(locale=>[locale,Object.fromEntries(DATABASE_ORIGINAL_PROFILES.entries.map(entry=>[entry.speciesId,localeEntry(entry.textByLocale,locale)]))]));
   assert.equal(inspectScopedLocaleCopy(profileFile,profileCopy).keys.length,216);
   for(const locale of LOCALES){
     const missing=JSON.parse(JSON.stringify(profileCopy));delete missing[locale]['species-008'];
@@ -329,9 +330,9 @@ test('canonical character names omit age descriptor without changing species ide
     setLocale(locale);
     for (const {speciesIndex, old, new: name} of AGE_NAME_RENAMES) {
       assert.equal(SPECIES_NAMES_ZH[speciesIndex], name);
-      assert.equal(speciesName(speciesIndex), name);
-      assert.equal(ageRenameSpeciesNameForId(`species-${speciesIndex}`), name);
-      assert.equal(ageRenameSpeciesNameForId(`championship:creature:species-${speciesIndex}`), name);
+      assert.equal(speciesName(speciesIndex), showHant(name));
+      assert.equal(ageRenameSpeciesNameForId(`species-${speciesIndex}`), showHant(name));
+      assert.equal(ageRenameSpeciesNameForId(`championship:creature:species-${speciesIndex}`), showHant(name));
       assert.equal(raisingDisplayName({speciesId:`species-${speciesIndex}`, displayName:old}), old, 'player nickname is never migrated');
     }
   }
@@ -351,9 +352,9 @@ test('title-event references use renamed proper names in every locale without re
   for (const locale of LOCALES) {
     setLocale(locale);
     const descriptions = Array.from({length:80}, (_,i) => titleEventText(i, 'description')).filter(Boolean).join('\n');
-    assert.ok(descriptions.includes('堆雪龍'));
-    assert.ok(descriptions.includes('花紋狗'));
-    for (const {old} of AGE_NAME_RENAMES) assert.equal(descriptions.includes(old), false);
+    assert.ok(descriptions.includes(showHant('堆雪龍')));
+    assert.ok(descriptions.includes(showHant('花紋狗')));
+    for (const {old} of AGE_NAME_RENAMES) assert.equal(descriptions.includes(showHant(old)), false);
   }
   setLocale('zh-Hant');
   assert.equal(generationName(1), '幼年期Ⅰ');

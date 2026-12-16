@@ -3,6 +3,7 @@
 // printed from its own numbers (talentEffectText), so the copy cannot drift from the rules.
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
 const LOCALES = ['zh-Hant', 'en', 'ja', 'th', 'vi'];
 // key -> [zh-Hant, en, ja, th, vi]
@@ -143,8 +144,8 @@ const ROWS = {
   'ks.trader.peddler': ['工坊補給包 +2 個', 'Workshop supply pack +2', '工房の補給パック +2 個', 'แพ็กของบำรุงโรงคริสตัล +2', 'Gói tiếp tế xưởng +2']
 };
 
-export const TAMER_TALENT_COPY = deepFreeze(Object.fromEntries(LOCALES.map((locale, i) =>
-  [locale, Object.fromEntries(Object.entries(ROWS).map(([key, row]) => [key, row[i]]))])));
+export const TAMER_TALENT_COPY = withHans(deepFreeze(Object.fromEntries(LOCALES.map((locale, i) =>
+  [locale, Object.fromEntries(Object.entries(ROWS).map(([key, row]) => [key, row[i]]))]))));
 
 export function talentText(key, params = null, locale = getLocale()) {
   const table = TAMER_TALENT_COPY[locale] ?? TAMER_TALENT_COPY['zh-Hant'];

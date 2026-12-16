@@ -277,7 +277,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         // catch the moment it lands there (ceremony layer, 2026-10-15).
         onCard: (runtime.getOnCardEntries?.() ?? []).map((entry) => ({
           wildId: entry.wildId, speciesId: entry.speciesId,
-          name: entry.displayName ?? speciesNameForId(entry.speciesId),
+          name: raisingDisplayName(entry),
           combo: entry.combo ?? null
         })),
         note: "Deliberately minimal. hunt_sub_scene carries map_marker0..23 and remain_icon0..3 as structural evidence only; their semantics are unknown, so none are rendered."
@@ -320,7 +320,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
       wildId: result.wildId,
       speciesId: result.speciesId,
       speciesLabel: result.speciesLabel,
-      displayName: selected ? selected.displayName ?? speciesNameForId(selected.speciesId) : result.displayName,
+      displayName: selected ? raisingDisplayName(selected) : result.displayName,
       instanceId: result.instanceId,
       tetherBand: result.tetherBand,
       successAuthority: result.successAuthority,

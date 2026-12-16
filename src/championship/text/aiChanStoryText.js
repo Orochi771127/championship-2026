@@ -7,10 +7,11 @@
 //   and the four-yearly tournament) while trimming verbose literary prose into
 //   crisp subtitle-length beats across all five locales.
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
 const SECTION_IDS = Object.freeze(['world', 'birth', 'rift', 'phone', 'encounter', 'arena', 'gate', 'invitation']);
 
-const COPY = {
+const COPY = withHans({
  'zh-Hant': {
   name: '愛醬', player: '你', forms: {cat: '小貓', catgirl: '貓娘'},
   sections: {
@@ -221,7 +222,7 @@ const COPY = {
   guideAppearance: 'Ngoại hình Ai-chan', guideAppearanceHint: 'Mèo con hay cô gái mèo đều là cùng một Ai-chan, đổi tự do bất cứ lúc nào.',
   portraitLabel: 'Ai-chan ({form})'
  }
-};
+});
 
 export const AI_CHAN_TEXT_LOCALES = Object.freeze(Object.keys(COPY));
 export const OPENING_STORY_SECTION_IDS = SECTION_IDS;

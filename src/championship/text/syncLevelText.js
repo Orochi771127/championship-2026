@@ -3,8 +3,9 @@
 // line says what the level really does in each engine (see productSyncLevel.js).
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const SYNC_LEVEL_COPY = deepFreeze({
+export const SYNC_LEVEL_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'panel.kicker': '心核同步', 'panel.title': '同步經驗', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
@@ -55,7 +56,7 @@ export const SYNC_LEVEL_COPY = deepFreeze({
     'CROWN': 'Cả bốn đường +1 bậc・vương miện vàng・EXP dư thành tinh thể',
     'STRIKE.title': 'Lv.10 Đột phá tấn công', 'GUARD.title': 'Lv.20 Đột phá phòng thủ', 'TEMPO.title': 'Lv.30 Đột phá nhịp độ', 'SIGNATURE.title': 'Lv.40 Đột phá tuyệt kỹ', 'CROWN.title': 'Lv.50 Đỉnh cao'
   }
-});
+}));
 
 export function syncText(key, values = {}, locale = getLocale()) {
   const table = Object.hasOwn(SYNC_LEVEL_COPY, locale) ? SYNC_LEVEL_COPY[locale] : SYNC_LEVEL_COPY['zh-Hant'];

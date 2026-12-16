@@ -1,7 +1,7 @@
 // Story Rift chapters (OWNER_APPROVED_ADAPTATION 2026-10-28): the original
 // "noise rift" story for the hybrid story theater. Script drafted with
 // Fable 5.1 against the beat schema below and reviewed by hand. Pure data:
-// no imports, no ROM evidence, never a save field. Original names only.
+// the only import derives the Simplified copy; no ROM evidence, never a save field. Original names only.
 //
 // Beat schema (HybridStoryDirector reads exactly these):
 //   camera    {target:'partner'|'rift'|'center', zoom, ms}
@@ -15,8 +15,10 @@
 //   wait      {ms, label?}   jump {next}   end
 // Text keys resolve in STORY_RIFT_COPY[locale]; {tamer} and {partner} are filled at play time.
 
+import { withHans } from "../text/zhHans.js";
+
 export const STORY_RIFT_SCHEMA_VERSION = 1;
-export const STORY_RIFT_LOCALES = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+export const STORY_RIFT_LOCALES = Object.freeze(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
 export const STORY_RIFT_BEAT_TYPES = Object.freeze(["camera", "spotlight", "rift", "echoes", "actor", "emote", "line", "choice", "wait", "jump", "end"]);
 export const STORY_RIFT_EMOTES = Object.freeze(["!", "?", "...", "💢", "🎵", "⚡"]);
 export const STORY_RIFT_PORTRAIT_MOTIONS = Object.freeze(["idle-breathe", "talk-bounce", "shock-shake", "nod", "silhouette", "noise-glitch"]);
@@ -91,7 +93,7 @@ export const STORY_RIFT_CHAPTERS = freezeDeep({
 });
 
 /** Scoped five-locale dictionary; scripts/check-locale-coverage.mjs registers it. */
-export const STORY_RIFT_COPY = freezeDeep({
+export const STORY_RIFT_COPY = withHans(freezeDeep({
   "zh-Hant": {
     "SPEAKER_NAVI": "大會導覽 NAVI",
     "SPEAKER_PARTNER": "{partner}",
@@ -272,7 +274,7 @@ export const STORY_RIFT_COPY = freezeDeep({
     "C1_PARTNER_READY": "Đi thôi, {tamer}! Đi tìm giọng nói đó!",
     "C1_NARR_CLOSE": "Ngày hôm ấy, khe nứt đầu tiên khép lại trước mắt bạn. Và bạn biết, nó nhất định sẽ mở ra lần nữa."
   }
-});
+}));
 
 export function storyRiftChapter(chapterId) {
   return Object.hasOwn(STORY_RIFT_CHAPTERS, chapterId) ? STORY_RIFT_CHAPTERS[chapterId] : null;
