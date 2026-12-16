@@ -165,7 +165,7 @@ test("Japanese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   inJapanese(t);
   assert.equal(uiText("SAVE"), "セーブ");
   assert.equal(uiText("1,250 Bits"), "1,250 Bits");
-  assert.equal(gateName(0), "ダイナ草原");
+  assert.equal(gateName(0), "ダイナ大草原");
   assert.equal(cageName(18), "温泉");
   assert.equal(generationName(6), "覚醒体・二段");
   assert.equal(tamerRankName(9), "マスター");
