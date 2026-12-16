@@ -1,8 +1,9 @@
 // Display-only PRODUCT_AUTHORED copy. Never translate identifiers or saved input.
 import { formatNumber, getLocale, pluralCategory } from "./locale.js";
 import { growthStageUiAlias } from "./growthStageTerms.js";
+import { isFixedNameZh, translatedNameFromZh } from "./speciesNames.js";
 import { HANS_LOCALE, keepAsTyped, toHans, withoutKeepMarks } from "./zhHans.js";
-import { PATTERNS_EN, TEXT_EN, UI_COPY_EN, UNTRANSLATED_PROPER_NOUNS } from "./uiText.en.js";
+import { PATTERNS_EN, TEXT_EN, UI_COPY_EN } from "./uiText.en.js";
 import { PATTERNS_JA, TEXT_JA, UI_COPY_JA } from "./uiText.ja.js";
 import { PATTERNS_TH, TEXT_TH, UI_COPY_TH } from "./uiText.th.js";
 import { PATTERNS_VI, TEXT_VI, UI_COPY_VI } from "./uiText.vi.js";
@@ -776,7 +777,7 @@ function simplifiedText(value, params) {
 
 /** A string from the game's own copy. TEXT_EN holds every line the source shows (check-locale-coverage). */
 function isAuthored(value, params) {
-  if (Object.hasOwn(TEXT_EN, value) || UNTRANSLATED_PROPER_NOUNS.has(value) || (params && value.includes("{"))) return true;
+  if (Object.hasOwn(TEXT_EN, value) || isFixedNameZh(value) || (params && value.includes("{"))) return true;
   if (HAN.test(value) && value !== toHans(value)) missing.add(value);
   return false;
 }
@@ -796,7 +797,7 @@ function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  return fillTemplate(value, params);
+  return translatedNameFromZh(value, getLocale()) ?? fillTemplate(value, params);
 }
 
 const HAN = /[㐀-鿿豈-﫿]/;
@@ -816,7 +817,9 @@ function englishText(value, params) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  if (HAN.test(value) && !UNTRANSLATED_PROPER_NOUNS.has(value)) missing.add(value);
+  const name = translatedNameFromZh(value, "en");
+  if (name) return name;
+  if (HAN.test(value)) missing.add(value);
   return fillTemplate(value, params);
 }
 

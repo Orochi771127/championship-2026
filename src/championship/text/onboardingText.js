@@ -63,7 +63,7 @@ const COPY=withHans({
   guideName:'ไอจัง',guideNext:'ต่อไป',guideSkip:'ข้ามบทสอน',guideAction:'แตะตำแหน่งที่ไฮไลต์',
   tamerCode:'รหัสผู้ฝึก',guestPass:'บัตรผ่านผู้เยี่ยมชม',
   lessons:['ฟักไข่','ให้อาหาร','ฝึก','ล่า'],
-  elements:{star:'ดวงดาว',fire:'เปลวไฟ',water:'สายน้ำ',forest:'พงไพร',thunder:'สายฟ้า',moon:'จันทรา',crystal:'ผลึก',holy:'แสงศักดิ์สิทธิ์'},
+  elements:{star:'ดวงดาว',fire:'เปลวไฟ',water:'สายน้ำ',forest:'พงไพร',thunder:'สายฟ้า',moon:'จันทรา',crystal:'ผลึก',holy:'แสง'},
   tamerNames:['ไค','ฟ้า','ดาว','ลม','ภูมิ','เมฆ','ต้น','ปาย','นนท์','ไอซ์'],
   partnerNames:['ปุย','ถั่ว','โมจิ','ส้ม','ฟองฟู','ปิ๊ก','ข้าว','ลูกไฟ','ป๊อป','บอล']
  },
@@ -78,7 +78,7 @@ const COPY=withHans({
   guideName:'Ai-chan',guideNext:'Tiếp',guideSkip:'Bỏ qua hướng dẫn',guideAction:'Chạm vào vị trí được làm sáng',
   tamerCode:'Mã huấn luyện viên',guestPass:'Thẻ khách',
   lessons:['Ấp trứng','Cho ăn','Luyện tập','Săn bắt'],
-  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh quang'},
+  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh'},
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']
  }

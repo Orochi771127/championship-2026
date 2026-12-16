@@ -65,7 +65,6 @@ import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dat
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
 import { getLocale } from "../text/locale.js";
-import { showHant } from "../text/zhHans.js";
 import { moveVfxChoreography } from "../presentation/vfx/moveVfxChoreography.js";
 import { moveVfxSignature } from "../presentation/vfx/moveVfxSignatures.js";
 import { loadMoveVfxPieceSprites, paintBakedPieceFrames } from "../presentation/vfx/moveVfxSetPieces.js";
@@ -126,7 +125,7 @@ const moveEl10 = (id) => {
   const element = relayOwnMoveInfo(id) && typeof dataArenaMoveElement === 'function' ? dataArenaMoveElement(id) : null;
   return PB324_ELEMENT_META[element] ? element : null;
 };
-const el10Tag = (id) => { const el10 = moveEl10(id); return el10 ? [el("span", "da-skill__el10", showHant(PB324_ELEMENT_META[el10].zh))] : []; };
+const el10Tag = (id) => { const el10 = moveEl10(id); return el10 ? [el("span", "da-skill__el10", taxonomyText(`element.${el10}`))] : []; };
 const moveName = (id) => moveText(id).split(/\s*[｜|]\s*/)[0];
 // UNIFIED_MOVES_20261118: the move's icon (shared with the auto battle and the Dex), none for a basic attack.
 const arenaMoveIcon = (id) => { const icon = id && typeof moveIcon === 'function' && !/^relay/.test(String(id)) ? moveIcon(id, 'cm-move-icon da-move-icon') : null; return icon ? [icon] : []; };

@@ -916,7 +916,7 @@ export function createChampionshipStandaloneApp({
   // The player's nickname, else the catalog name; never the internal species code.
   function partnerName(id){
     const entry=resolveRaisingInstance(instanceSources(),id);
-    return strollLogName(localizeSpeciesCodes(entry?.displayName??'')||(entry?speciesNameForId(entry.speciesId):null));
+    return strollLogName(entry?localizeSpeciesCodes(raisingDisplayName(entry)):null);
   }
   function partnerReading(id,actor=nativeRaisingActor(id)){
     const profile=raisingNativeProfile(id);if(!actor||!profile||actor.speciesIndex<8)return null;
@@ -5236,7 +5236,7 @@ export function createChampionshipStandaloneApp({
     getRanchGlanceAction(){
       if(!session||tutorialBaseline)return null;
       const homes=cachedRaisingInstances();
-      const partnerLabel=(home)=>localizeSpeciesCodes(home.displayName??'')||speciesNameForId(home.speciesId);
+      const partnerLabel=(home)=>localizeSpeciesCodes(raisingDisplayName(home));
       // Priority 1: partner with evolution conditions met but gated by Sync Level
       for(const home of homes){
         const actor=raisingActors.get(home.instanceId);

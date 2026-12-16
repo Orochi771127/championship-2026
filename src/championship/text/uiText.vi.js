@@ -2,8 +2,6 @@ import { AWAKENED_FORM_NAMES, AWAKENED_RADAR_NAMES } from "./growthStageTerms.js
 // Vietnamese display copy. PRODUCT_AUTHORED, 2026-10-09.
 
 import { uiText } from "./uiText.js";
-import { SPECIES_NAMES_ZH } from "./catalogs.zhHant.js";
-import { STARTER_NAMES_ZH } from "./zhHant.js";
 
 export const UI_COPY_VI = Object.freeze({
   "超新星合金": "Hợp kim siêu tân tinh",
@@ -1249,7 +1247,7 @@ export const TEXT_VI = Object.freeze({
   "請替培育蛋取名字": "Hãy đặt tên cho quả trứng",
   "從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。": "Từ giờ trở đi, bạn cũng là một người đồng hành thuần hóa.\nLàm việc với bạn bè của bạn để giành chức vô địch!\nMón quà sẽ được giao sớm.",
   "這顆培育蛋送給你。\n請替牠取個名字。": "Trứng nuôi cấy này được trao cho bạn.\nXin vui lòng đặt cho nó một cái tên.",
-  "拍檔物種名稱與初始夥伴的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。": "Tên loài đối tác và tên tự động của đối tác ban đầu sẽ sử dụng tên tiếng Trung phồn thể đã được phê duyệt trước khi tên tiếng Anh chính thức được phê duyệt; tên bạn chọn sẽ không được dịch.",
+  "拍檔名稱會跟著顯示語言改變；你自己取的名字不會被翻譯。": "Tên bạn đồng hành đổi theo ngôn ngữ hiển thị. Tên bạn tự đặt sẽ không bị dịch.",
   "輕觸夥伴查看": "Nhấn vào đối tác để xem",
   "拖曳地面移動視野 · 輕觸夥伴選取": "Kéo mặt đất để di chuyển trường nhìn · Nhấn để chọn đối tác",
   "野生夥伴": "bạn đồng hành hoang dã",
@@ -2593,16 +2591,7 @@ export const TEXT_VI = Object.freeze({
   "牧場容量不足：放生一隻、提升馴獸師階級或擴充土地後再帶回家。": "Sức chứa nông trại đã đầy: thả một bạn đồng hành, nâng hạng huấn luyện viên hoặc mở rộng đất rồi hãy đưa về.",
   "大賽報名容量 +{n} G（部分大賽的報名條件，不改變重量）": "Dung lượng đăng ký giải +{n} G (điều kiện của một số giải; trọng lượng không đổi)",
   "放置": "Đặt",
+  "耐磨 {n}": "Độ bền {n}",
   "時鐘 +{n} 秒（{owned}）": "Đồng hồ +{n} giây ({owned})"
 });
-
-export const UNTRANSLATED_PROPER_NOUNS_VI = Object.freeze(new Set([
-  // Owner-confirmed original egg names; localized note states they retain zh-Hant.
-  "星絮蛋", "焰脈蛋", "潮環蛋", "森芽蛋", "雷紋蛋", "月霧蛋", "晶棘蛋", "聖耀蛋",
-  ...Object.values(SPECIES_NAMES_ZH),
-  ...Object.values(STARTER_NAMES_ZH),
-  "浩司", "惠子"
-]));
-
-
 

@@ -9,7 +9,7 @@ import {LOCALES, formatList, getLocale, isChinese, setLocale} from '../src/champ
 import {HANS_CHAR_PAIRS, HANS_PHRASES} from '../src/championship/text/zhHans.terms.js';
 import {canvasFonts, keepAsTyped, localeEntry, showHant, toHans, toHansDeep, withHans} from '../src/championship/text/zhHans.js';
 import {TAMER_FIELD_LABELS, UI_COPY, uiText} from '../src/championship/text/uiText.js';
-import {TEXT_EN, UNTRANSLATED_PROPER_NOUNS} from '../src/championship/text/uiText.en.js';
+import {TEXT_EN} from '../src/championship/text/uiText.en.js';
 import {HELP_ZH, SHOP_DESCRIPTIONS_ZH, SHOP_NAMES_ZH, SPECIES_NAMES_ZH, TITLE_EVENTS_ZH} from '../src/championship/text/catalogs.zhHant.js';
 import {raisingDisplayName, shopItemName, speciesName, starterName} from '../src/championship/text/zhHant.js';
 import {APPROVED_GAME_TITLES, getActiveGameTitle, getOpeningBrandTerms, getTitleHeadingHtml} from '../src/championship/text/brandTerms.js';
@@ -51,7 +51,7 @@ const gb2312 = (() => {
 
 const authored = [...new Set([
   // TEXT_EN is keyed by the Chinese each screen writes; its coverage check finds a missing key.
-  ...Object.values(UI_COPY), ...Object.keys(TEXT_EN), ...UNTRANSLATED_PROPER_NOUNS,
+  ...Object.values(UI_COPY), ...Object.keys(TEXT_EN),
   ...strings(SPECIES_NAMES_ZH), ...strings(SHOP_NAMES_ZH), ...strings(SHOP_DESCRIPTIONS_ZH), ...strings(HELP_ZH), ...strings(TITLE_EVENTS_ZH),
   ...TUTORIAL_TEXT_IDS.map(id => tutorialLine(id)), ...Array.from({length: 220}, (_, id) => raisingMessageText(id, '拍檔')),
   ...[DATA_ARENA_TEXT, STORY_VN_COPY, STORY_RIFT_COPY, SOCIAL_COPY, ONLINE_COPY, TAXONOMY_COPY, MEDAL_PRESENTATION_COPY, DATABASE_STORY_COPY].flatMap(table => strings(table['zh-Hant'])),
@@ -119,7 +119,7 @@ test('zh-Hans reads as Chinese everywhere and leaves the other languages alone',
   assert.deepEqual(toHansDeep(null), null);
   for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) {
     setLocale(locale);
-    assert.notEqual(uiText('SAVE'), '保存', locale); assert.equal(speciesName(30), SPECIES_NAMES_ZH[30], locale);
+    assert.notEqual(uiText('SAVE'), '保存', locale); assert.equal(speciesName(30) === SPECIES_NAMES_ZH[30], locale === 'zh-Hant', locale);
   }
   setLocale('zh-Hant');
   inHans(() => {
