@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {LOCALES, formatList, getLocale, isChinese, setLocale} from '../src/championship/text/locale.js';
 import {HANS_CHAR_PAIRS, HANS_PHRASES} from '../src/championship/text/zhHans.terms.js';
-import {keepAsTyped, localeEntry, showHant, toHans, toHansDeep, withHans} from '../src/championship/text/zhHans.js';
+import {canvasFonts, keepAsTyped, localeEntry, showHant, toHans, toHansDeep, withHans} from '../src/championship/text/zhHans.js';
 import {TAMER_FIELD_LABELS, UI_COPY, uiText} from '../src/championship/text/uiText.js';
 import {TEXT_EN, UNTRANSLATED_PROPER_NOUNS} from '../src/championship/text/uiText.en.js';
 import {HELP_ZH, SHOP_DESCRIPTIONS_ZH, SHOP_NAMES_ZH, SPECIES_NAMES_ZH, TITLE_EVENTS_ZH} from '../src/championship/text/catalogs.zhHant.js';
@@ -170,4 +170,15 @@ test('the tamer page labels answer in every language (a frozen proxy target thre
   try { for (const locale of LOCALES) { setLocale(locale); shown.add(TAMER_FIELD_LABELS.title); assert.equal(TAMER_FIELD_LABELS.nothing, undefined); } }
   finally { setLocale('zh-Hant'); }
   assert.equal(shown.size, LOCALES.length);
+});
+
+test('only a Simplified reader gets, and downloads, the Simplified rounded font', () => {
+  const css = readFileSync(new URL('../src/championship/app/ui/tokens.css', import.meta.url), 'utf8');
+  const lists = [...css.matchAll(/([^{}]+)\{[^{}]*--font-ui:([^;]+);/g)].map(([, selector, fonts]) => [selector.split('*/').at(-1).trim(), fonts]);
+  assert.ok(lists.length > 4);
+  for (const [selector, fonts] of lists) assert.equal(fonts.includes('Rounded SC'), selector === ':root:lang(zh-Hans)', selector);
+  const battle = '"Cyber Partner Rounded",sans-serif';
+  assert.equal(canvasFonts(battle, 'zh-Hant'), battle);
+  assert.ok(canvasFonts(battle, 'zh-Hans').startsWith('"Cyber Partner Rounded SC",'));
+  assert.ok(!canvasFonts('"Noto Sans TC",sans-serif', 'zh-Hans').includes('Rounded'));
 });
