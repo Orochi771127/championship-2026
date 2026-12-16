@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {DATABASE_DISPLAY_CATALOG,getDatabaseDisplayEntry,databaseDisplayRows} from '../src/championship/database/databaseDisplayCatalog.js';
 import {DATABASE_ORIGINAL_PROFILES,databaseStory,databaseVerifiedData} from '../src/championship/database/databaseStories.js';
 import {projectDatabase} from '../src/championship/database/databaseRuntime.js';
-import {speciesName} from '../src/championship/text/zhHant.js';
+import {fixedNameText,speciesName} from '../src/championship/text/zhHant.js';
 import {setLocale} from '../src/championship/text/locale.js';
 import {BATTLE_MOVE_NAMES} from '../src/championship/text/battleMoveNames.js';
 import {acceptedDatabasePortraitConfig} from '../src/championship/presentation/acceptedDatabasePortraits.js';
@@ -33,7 +33,7 @@ test('MA50 and MA62 resolve to the approved stable identities, with unique sorte
   try {for(const locale of locales){setLocale(locale);
     for(const [id,speciesId,code,name] of expected){
       const active=getDatabaseDisplayEntry(id),archived=native.entries.find(e=>e.speciesIndex===id);
-      assert.equal(active.speciesId,speciesId);assert.equal(active.displayCode,code);assert.equal(speciesName(id),name);
+      assert.equal(active.speciesId,speciesId);assert.equal(active.displayCode,code);assert.equal(speciesName(id),fixedNameText(name));
       for(const key of ['entryKey','speciesIndex','speciesId','numberingStageIndex','legacyBookOrdinal'])assert.equal(active[key],archived[key]);
       assert.equal(DATABASE_ORIGINAL_PROFILES.entries.find(e=>e.speciesIndex===id).displayCode,code);
       assert.equal(databaseDisplayRows(book,4).find(e=>e.displayCode===code).speciesId,speciesId);
@@ -85,7 +85,7 @@ test('normal Database component selects corrected codes, navigates both routes a
     const f=makeView({locale,selectedSpeciesIndex:source,registeredSpecies:pathIds,evolutionBranches:savedOffsets,collection:[]});
     try {
       const buttons=f.root.querySelectorAll('.cm-dex-routes__target');
-      const button=Array.from(buttons).find(b=>b.getAttribute('aria-label')?.startsWith(code+' · '+name+' · '));
+      const button=Array.from(buttons).find(b=>b.getAttribute('aria-label')?.startsWith(code+' · '+(setLocale(locale),fixedNameText(name))+' · '));
       assert.ok(button);button.click();assert.equal(f.frame().database.selected.speciesIndex,target);
       assert.equal(f.root.querySelector('.cm-dex-profile__text').textContent,databaseStory(target,locale));
       assert.match(f.root.querySelector('.cm-dex-routes__source').textContent,new RegExp(code));

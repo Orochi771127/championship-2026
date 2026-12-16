@@ -55,7 +55,7 @@ export const SEQUENTIAL_EN = Object.freeze([
   "Rumor has it some tamers have bumped right back into partners they once released into the wild.",
   "Keep a close eye on your partners — even without words, their expressions say it all.",
   "Tap a partner right after a stat pops in training — sometimes you'll catch a hint of its next evolution!",
-  "廢泥怪 is a real partner, not a mess — please stop trying to sweep it away with the clean tool!",
+  "Hey, {s120} is a real partner too! Don't sweep it up with the droppings by mistake!",
   "Sharing a cage with a bossy partner can stress out more sensitive cage-mates.",
   "Reborn partners hang onto fragments of past memories, making familiar evolution paths easier to reach again.",
   "Letting droppings pile up leaves partners nowhere to go — and sends their stress through the roof!",
@@ -88,16 +88,16 @@ export const SEASONS_EN = Object.freeze([
 ]);
 
 export const RANDOM_EN = Object.freeze([
-  "What gorgeous sunshine today — think 小太陽 had something to do with it?",
-  "Eat a balanced meal, or you'll end up wobbling around like 軟泥怪!",
-  "Raised a 菜蟲仔 out in the jungle, and boom — it evolved straight into 電鍬蟲!",
+  "What gorgeous sunshine today! Is some {s32} throwing a party on the ranch again?",
+  "Eat your three meals a day, or you'll end up as wobbly as a {s108}!",
+  "I let a {s44} train in the jungle for a few days, and it turned into a magnificent {s80}!",
   "If juggling a full ranch ever gets overwhelming, releasing a partner back to the wild is always okay.",
-  "Heard a 搖滾猿 soaked up tons of Rift energy and came out gleaming silver!",
-  "My 深淵魔 kept battling and stacking dark power — swear its whole attitude changed!",
-  "花束妹 is adorable and smells like a spring garden — just having it around melts stress away!",
-  "雪紋狼, 黑煞狼, 刀疤狼 — seriously, try saying those three wolf names ten times fast!",
-  "First time you see a 海島鯨 up close, your jaw just hits the floor. That thing is massive!",
-  "Get a 白海豹 plenty of arena experience and it might just evolve into 破冰吼!"
+  "I heard a {s139} soaked up so much Rift energy that its fur now shines like silver armor!",
+  "After a string of tough battles and some serious dark training, even {s148}'s temper got cooler.",
+  "{s59} is adorable and smells faintly of flowers. Just watching it stroll around the ranch lifts my mood!",
+  "{s82}, {s83}, {s128}... The names of these wolf brothers are way too easy to mix up!",
+  "I finally saw an {s161} in person, and it blocked out the whole coastline!",
+  "Take {s47} into battle often and it will soon evolve into the mighty {s73}!"
 ]);
 
 export const EXTRA_EN = Object.freeze({
@@ -124,7 +124,7 @@ export const EXTRA_EN = Object.freeze({
 });
 
 export const SENDERS_EN = Object.freeze([
-  "Central Arena", "Tournament Chairman", "Tournament Chairman", "Veteran Tamer", "Shop Manager", "浩司", "惠子",
+  "Central Arena", "Tournament Chairman", "Tournament Chairman", "Veteran Tamer", "Shop Manager", "Koji", "Keiko",
   "Researcher Tamer", "Battle King", "Rich Big Sis", "Partner Collector", "Mom", "Notice"
 ]);
 

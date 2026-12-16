@@ -2,8 +2,6 @@ import { AWAKENED_FORM_NAMES, AWAKENED_RADAR_NAMES } from "./growthStageTerms.js
 // Japanese display copy. PRODUCT_AUTHORED, 2026-10-09.
 
 import { uiText } from "./uiText.js";
-import { SPECIES_NAMES_ZH } from "./catalogs.zhHant.js";
-import { STARTER_NAMES_ZH } from "./zhHant.js";
 
 export const UI_COPY_JA = Object.freeze({
   "超新星合金": "超新星合金",
@@ -1249,7 +1247,7 @@ export const TEXT_JA = Object.freeze({
   "請替培育蛋取名字": "卵に名前を付けてください",
   "從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。": "今日からあなたも相棒テイマーです。\n友達と協力してチャンピオンシップを勝ち取りましょう！\nプレゼントはすぐに届けられるはずです。",
   "這顆培育蛋送給你。\n請替牠取個名字。": "この培養卵はあなたに与えられます。\n名前を付けてください。",
-  "拍檔物種名稱與初始夥伴的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。": "パートナーの種名と最初のパートナーの自動名には、正式な英語名が承認される前に、承認された繁体字中国語名が使用されます。選択した名前は翻訳されません。",
+  "拍檔名稱會跟著顯示語言改變；你自己取的名字不會被翻譯。": "パートナーの名前は表示言語に合わせて変わります。自分で付けた名前は翻訳されません。",
   "輕觸夥伴查看": "表示するパートナーをタップします",
   "拖曳地面移動視野 · 輕觸夥伴選取": "地面をドラッグして視野を移動・タップしてパートナーを選択",
   "野生夥伴": "野生の仲間",
@@ -2593,16 +2591,7 @@ export const TEXT_JA = Object.freeze({
   "牧場容量不足：放生一隻、提升馴獸師階級或擴充土地後再帶回家。": "牧場の容量が足りません：1体を逃がすか、テイマーランクを上げるか、土地を広げてから連れて帰りましょう。",
   "大賽報名容量 +{n} G（部分大賽的報名條件，不改變重量）": "大会エントリー容量 +{n} G（一部の大会の参加条件。重さは変わりません）",
   "放置": "配置する",
+  "耐磨 {n}": "耐久度 {n}",
   "時鐘 +{n} 秒（{owned}）": "時計 +{n} 秒（{owned}）"
 });
-
-export const UNTRANSLATED_PROPER_NOUNS_JA = Object.freeze(new Set([
-  // Owner-confirmed original egg names; localized note states they retain zh-Hant.
-  "星絮蛋", "焰脈蛋", "潮環蛋", "森芽蛋", "雷紋蛋", "月霧蛋", "晶棘蛋", "聖耀蛋",
-  ...Object.values(SPECIES_NAMES_ZH),
-  ...Object.values(STARTER_NAMES_ZH),
-  "浩司", "惠子"
-]));
-
-
 

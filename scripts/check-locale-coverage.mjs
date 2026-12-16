@@ -7,9 +7,8 @@
 // found by a command instead of by a player. Catalog text (help, shop, title
 // events, raising mail, tutorial) is checked record by record against its own
 // English file. zh-Hans has no tables: it is derived from zh-Hant (text/zhHans.js)
-// and checked by tests/championship-simplified-chinese-cases.mjs. Proper nouns
-// without an approved English name are listed separately: they are shown in
-// their approved zh-Hant form on purpose.
+// and checked by tests/championship-simplified-chinese-cases.mjs. Partner and
+// first-egg names are counted separately: text/speciesNames.js translates them.
 //
 //   node scripts/check-locale-coverage.mjs            prints a summary, exits 1 on gaps
 //   node scripts/check-locale-coverage.mjs --json F   also writes the report to F
@@ -46,10 +45,9 @@ export function scanLiterals(dir = SOURCE) {
 }
 
 /** String literals with Han characters, with their line, skipping comments. */
-function literalsOf(file) {
-  const src = fs.readFileSync(file, "utf8");
+function literalsOf(file, src = fs.readFileSync(file, "utf8"), firstLine = 1) {
   const out = [];
-  let i = 0, line = 1;
+  let i = 0, line = firstLine;
   while (i < src.length) {
     const c = src[i];
     if (c === "\n") { line += 1; i += 1; continue; }
@@ -64,7 +62,10 @@ function literalsOf(file) {
         if (quote === "`" && src[i] === "$" && src[i + 1] === "{") {
           interpolated = true;
           let depth = 1; i += 2;
+          const from = i, fromLine = line;
           while (i < src.length && depth > 0) { if (src[i] === "{") depth += 1; else if (src[i] === "}") depth -= 1; if (src[i] === "\n") line += 1; i += 1; }
+          // Text inside the expression, such as `${uiText("…")}`, is display text too.
+          out.push(...literalsOf(file, src.slice(from, i - 1), fromLine));
           raw += "${}";
           continue;
         }
@@ -172,6 +173,8 @@ export async function buildLocaleCoverage() {
   const interpolatedZh = literals.filter((entry) => entry.interpolated);
   const plain = literals.filter((entry) => !entry.interpolated);
   const distinct = new Set(plain.map((entry) => entry.text));
+  const { isFixedNameZh } = await import("../src/championship/text/speciesNames.js");
+  const fixedNames = new Set([...distinct].filter(isFixedNameZh));
 
   const localesConfig = {
     "zh-Hant": {
@@ -203,7 +206,7 @@ export async function buildLocaleCoverage() {
     "en": {
       uiCopy: uiEn.UI_COPY_EN,
       text: uiEn.TEXT_EN,
-      properNouns: uiEn.UNTRANSLATED_PROPER_NOUNS,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsEn.SHOP_NAMES_EN,
         shopDescriptions: catalogsEn.SHOP_DESCRIPTIONS_EN,
@@ -229,7 +232,7 @@ export async function buildLocaleCoverage() {
     "ja": {
       uiCopy: uiJa.UI_COPY_JA,
       text: uiJa.TEXT_JA,
-      properNouns: uiJa.UNTRANSLATED_PROPER_NOUNS_JA,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsJa.SHOP_NAMES_JA,
         shopDescriptions: catalogsJa.SHOP_DESCRIPTIONS_JA,
@@ -255,7 +258,7 @@ export async function buildLocaleCoverage() {
     "th": {
       uiCopy: uiTh.UI_COPY_TH,
       text: uiTh.TEXT_TH,
-      properNouns: uiTh.UNTRANSLATED_PROPER_NOUNS_TH,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsTh.SHOP_NAMES_TH,
         shopDescriptions: catalogsTh.SHOP_DESCRIPTIONS_TH,
@@ -281,7 +284,7 @@ export async function buildLocaleCoverage() {
     "vi": {
       uiCopy: uiVi.UI_COPY_VI,
       text: uiVi.TEXT_VI,
-      properNouns: uiVi.UNTRANSLATED_PROPER_NOUNS_VI,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsVi.SHOP_NAMES_VI,
         shopDescriptions: catalogsVi.SHOP_DESCRIPTIONS_VI,

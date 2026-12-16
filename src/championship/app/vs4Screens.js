@@ -13,7 +13,7 @@ import {databaseHeroPortrait, databaseHeroSilhouette} from '../presentation/data
 import {databaseBodyStats, formatBodyHeight, formatDataWeight} from '../database/databaseBodyStats.js';
 import {databaseStory, databaseStoryHeading, databaseVerifiedData, databaseVerifiedHeading} from '../database/databaseStories.js';
 import {originalDatabaseIcon} from "../presentation/completedOriginalUi20261007.js";
-import { speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
+import { fixedNameText, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
 import { recommendedCages } from "../raising/productTrainingPolicy.js";
 import {databaseDisplayRows, getDatabaseDisplayEntry} from '../database/databaseDisplayCatalog.js';
 import {databaseIllustrationText,databaseIllustrationLinks} from '../database/databaseIllustrations.js';
@@ -36,7 +36,6 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
-import { showHant } from '../text/zhHans.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
@@ -958,7 +957,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         item.type = "button";
         item.dataset.state = row.state;
         item.dataset.displayCode = row.displayCode;
-        const visibleName = row.kind === 'EGG' ? showHant(eggs.get(row.speciesIndex).formalName) : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
+        const visibleName = row.kind === 'EGG' ? fixedNameText(eggs.get(row.speciesIndex).formalName) : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
         item.setAttribute("aria-label", `${row.displayCode} · ${row.numberingStageIndex !== null ? generationName(row.numberingStageIndex) : databaseIllustrationText('label')} · ${visibleName}`);
         const name = element("div", "cm-vs2-shop__name");
         name.append(element("strong", "", (row.kind !== 'EGG' && !row.viewable && row.state !== 'REGISTERED') ? '????' : visibleName));
@@ -1009,7 +1008,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
     portraitAbort = new AbortController();
     detail.replaceChildren();
     const egg = selected.kind === 'EGG' ? eggs.get(selected.speciesIndex) : null;
-    const title = element("h2", "cm-vs2-database__detail-title", egg ? showHant(egg.formalName) : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
+    const title = element("h2", "cm-vs2-database__detail-title", egg ? fixedNameText(egg.formalName) : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
     title.tabIndex = -1;
     const meta = element(
       "p",
@@ -1024,7 +1023,6 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       image.src = egg.src;
       image.alt = '';
       detail.append(image, element('p','cm-vs2-shop__status','DEX_EGG_INDEX'));
-      if (openingEggText().nameNote) detail.append(element('p','cm-vs2-shop__meta',openingEggText().nameNote));
       return;
     }
     if (selected.kind==='ILLUSTRATION') meta.textContent=databaseIllustrationText('status');

@@ -1524,7 +1524,7 @@
     },
     {
       "path": "src/data/championship/product-species-extensions.r1.json",
-      "sha256": "436188fb811edb24c3fb8c4a1078392e48a4c8ffa2da74c636b30d867bbba068",
+      "sha256": "386d2b4db77e56f2e1d84e9255498a635b53b4c1108277c68f574c1035007174",
       "kind": "NATIVE_GAMEPLAY",
       "jsonFields": [
         "absentSpeciesIndex",

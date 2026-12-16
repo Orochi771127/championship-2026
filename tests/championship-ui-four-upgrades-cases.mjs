@@ -86,8 +86,8 @@ test("a journal line never shows an internal code, even from a log that was neve
 test("the stroll name generator prefers the nickname, then the catalog name, never the code", () => {
   const app = fs.readFileSync(new URL("../src/championship/app/championshipStandaloneApp.js", import.meta.url), "utf8");
   const partnerName = app.slice(app.indexOf("function partnerName(id)"), app.indexOf("function partnerReading("));
-  assert.match(partnerName, /localizeSpeciesCodes\(entry\?\.displayName/);
-  assert.match(partnerName, /speciesNameForId\(entry\.speciesId\)/);
+  // raisingDisplayName: the nickname, else the species name in the display language.
+  assert.match(partnerName, /localizeSpeciesCodes\(raisingDisplayName\(entry\)\)/);
   assert.doesNotMatch(partnerName, /speciesDisplayName/);
   assert.match(app, /raising = repairStrollLogNames\(candidate\.production\);/);
 });
