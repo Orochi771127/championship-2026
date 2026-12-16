@@ -5,7 +5,7 @@
 ## 原則
 
 - **來源字串就是鍵。** 介面以繁中原文為鍵查英文（gettext 式）；同一個繁中字在不同位置意思不同時用語境鍵 `語境|原文`，例如 `state|關閉` → Off、`menu|資料` → Reference、`chip|頭銜賽` → Titles。
-- **專有名詞保留核可的繁中名稱。** 數碼寶貝種名、起始角色的自動名、人名「浩司」「惠子」，以及引號中的隊伍名與人名，目前沒有核可的英文形式，英文介面照樣顯示繁中名稱（`UNTRANSLATED_PROPER_NOUNS`），不算缺譯。
+- **拍檔、初始蛋與起始角色的自動名有英日泰越譯名（2026-12-17）。** 譯名由 `speciesNames.js` 提供，是本作自訂的名字；玩家自己取的名字不翻譯。
 - **世代名稱採字面直譯，待 Owner 決定。** Digi-Egg／Baby I／Baby II／Child／Adult／Perfect／Ultimate 是日文原名的直譯；系列另有 In-Training／Rookie／Champion／Ultimate／Mega 等慣例，選哪一套是 Owner 的決定，本輪不代為選擇。
 - **地名依片假名轉寫。** 傳送門與地圖名稱由原作片假名轉寫為英文（例如 Dyna Grassland、Dolbi Plant、Critical Ruins），不另創新名。
 - **數字與日期依語系格式化。** 英文用 en-GB 日期與千分位，繁中用 zh-Hant-TW；英文複數用 `{one, other}`。

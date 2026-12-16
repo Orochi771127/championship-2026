@@ -1,5 +1,6 @@
 import { getLocale } from './locale.js';
 import { showHant } from './zhHans.js';
+import { withSpeciesNames } from './zhHant.js';
 import { DEFAULT_NAME_EN, EXTRA_EN, RANDOM_EN, SEASONS_EN, SENDERS_EN, SEQUENTIAL_EN } from './raisingMessages.en.js';
 import { DEFAULT_NAME as DEFAULT_NAME_JA, EXTRA as EXTRA_JA, RANDOM as RANDOM_JA, SEASONS as SEASONS_JA, SENDERS as SENDERS_JA, SEQUENTIAL as SEQUENTIAL_JA } from './raisingMessages.ja.js';
 import { DEFAULT_NAME as DEFAULT_NAME_TH, EXTRA as EXTRA_TH, RANDOM as RANDOM_TH, SEASONS as SEASONS_TH, SENDERS as SENDERS_TH, SEQUENTIAL as SEQUENTIAL_TH } from './raisingMessages.th.js';
@@ -102,7 +103,7 @@ export function raisingMessageText(id, name) {
     : id >= 186 && id <= 195 ? (table ? table.random[id - 186] : random[id - 186])
     : (table ? table.extra[id] : extra[id]);
   const defaultPartner = table?.defaultName ?? showHant('拍檔');
-  return showHant(value ?? (id >= 13 && id <= 75 ? sequential[id - 13] : id >= 76 && id <= 91 ? seasons[id - 76] : id >= 186 && id <= 195 ? random[id - 186] : extra[id]))?.replace('{name}', name ?? defaultPartner) || null;
+  return withSpeciesNames(showHant(value ?? (id >= 13 && id <= 75 ? sequential[id - 13] : id >= 76 && id <= 91 ? seasons[id - 76] : id >= 186 && id <= 195 ? random[id - 186] : extra[id])))?.replace('{name}', name ?? defaultPartner) || null;
 }
 export const RAISING_MESSAGE_SENDERS = Object.freeze(['中央競技場', '大會會長', '大會會長', '資深馴獸師', '商店店長', '浩司', '惠子', '熱衷研究的馴獸師', '對戰王', '富有的大姊姊', '拍檔收藏家', '媽媽', '通知']);
 export function raisingMessageSender(index) {

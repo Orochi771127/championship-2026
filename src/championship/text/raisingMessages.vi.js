@@ -54,7 +54,7 @@ export const SEQUENTIAL = Object.freeze([
   "Nghe nói có người đã gặp lại bạn đồng hành từng thả đi ngay tại chính nơi đã thả.",
   "Hãy quan sát kỹ hành động của bạn đồng hành, dù không có lời nói bạn vẫn có thể nhận ra tâm trạng của bạn ấy.",
   "Chạm vào bạn đồng hành ngay sau khi tăng chỉ số đôi khi có thể nhận ra hướng tiến hóa tiếp theo.",
-  "Những sinh vật có vẻ ngoài kỳ lạ cũng là sinh mệnh sống, không được dọn đi như rác thải đâu nhé.",
+  "Này, {s120} cũng là bạn đồng hành đàng hoàng đấy, đừng lỡ tay quét nó đi như phân nhé!",
   "Ở cạnh một bạn đồng hành bướng bỉnh có thể khiến cá thể bên cạnh tích tụ căng thẳng.",
   "Khi biến thành trứng, một phần ký ức sẽ được lưu lại, do đó dễ dàng tiến hóa theo con đường cũ hơn.",
   "Chuồng có quá nhiều chất thải có thể khiến bạn đồng hành không thể bài tiết và tích tụ căng thẳng.",
@@ -87,16 +87,16 @@ export const SEASONS = Object.freeze([
 ]);
 
 export const RANDOM = Object.freeze([
-  "Hôm nay thời tiết đẹp thật đấy, ánh nắng chan hòa khắp nơi!",
-  "Hãy nhớ ăn uống đầy đủ nhé, giữ gìn sức khỏe thật tốt.",
-  "Nuôi trong rừng rậm một thời gian, không ngờ lại biến thành một chú bọ cánh cứng to lớn!",
-  "Khi chăm sóc quá mệt mỏi, bạn cũng có thể cân nhắc để bạn đồng hành trở về với tự nhiên.",
-  "Tiếp xúc với nhiều năng lượng Khe Nứt xong, không ngờ bạn ấy lại chuyển sang hình thái màu bạc!",
-  "Sau khi tham gia chiến đấu và tăng thuộc tính hắc ám, tính cách dường như đã thay đổi rồi.",
-  "Dáng vẻ đáng yêu và thơm ngát như bông hoa, nhìn thôi cũng thấy dễ chịu.",
-  "Nhiều bạn đồng hành có tên gọi na ná nhau, thật dễ bị nhầm lẫn quá đi!",
-  "Kích thước khổng lồ của bạn ấy thực sự làm người ta phải trầm trồ kinh ngạc.",
-  "Chiến đấu thật nhiều sẽ mở ra cơ hội tiến hóa thành những hình thái dũng mãnh hơn."
+  "Hôm nay nắng đẹp thật! Hay là có bé {s32} nào lại mở tiệc trong trang trại rồi?",
+  "Nhớ ăn đủ ba bữa nhé, kẻo lại mềm oặt như {s108} đấy!",
+  "Mấy hôm trước cho {s44} vào rừng nhiệt đới luyện tập, loáng cái đã thành {s80} oai phong!",
+  "Nếu chăm không xuể, thả bạn ấy về với tự nhiên cũng là một lựa chọn. Đừng cố quá nhé.",
+  "Nghe nói {s139} hút đầy năng lượng Khe Nứt xong, lông toàn thân sáng loáng như giáp bạc!",
+  "Cho {s148} đánh mấy trận căng và tăng sức mạnh bóng tối xong, tính khí cũng ngầu hẳn ra.",
+  "{s59} vừa dễ thương vừa thoang thoảng hương hoa, chỉ nhìn nó dạo trong trang trại là thấy vui rồi!",
+  "{s82}, {s83}, {s128}... Tên mấy anh em nhà sói này dễ gọi nhầm quá đi mất!",
+  "Lần trước tận mắt thấy {s161}, nó to đến mức che khuất cả đường bờ biển!",
+  "Cho {s47} ra trận thường xuyên, chẳng mấy chốc nó sẽ tiến hóa thành {s73} oai phong!"
 ]);
 
 export const EXTRA = Object.freeze({

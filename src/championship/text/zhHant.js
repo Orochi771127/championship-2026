@@ -1,5 +1,3 @@
-import {getProductExtension} from '../contracts/productSpeciesExtensions.js';
-import {getDatabaseIllustration} from '../database/databaseIllustrations.js';
 import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTerms.js";
 // Traditional Chinese display copy.
 //
@@ -29,6 +27,7 @@ import { deepFreeze } from "../contracts/championshipContracts.js";
 import { SPECIES_NAMES_ZH, SPECIAL_SPECIES_NAMES_ZH, HELP_ZH, TITLE_EVENTS_ZH, SHOP_NAMES_ZH, SHOP_DESCRIPTIONS_ZH } from "./catalogs.zhHant.js";
 import { getLocale, isEnglish } from "./locale.js";
 import { showHant, withHans } from "./zhHans.js";
+import { STARTER_NAMES_BY_LOCALE, speciesNameZh, translatedNameFromZh, translatedSpeciesName } from "./speciesNames.js";
 import {
   BATTLE_FACE_LABELS_EN, BATTLE_FACE_TAGLINES_EN, BATTLE_MENU_LABELS_EN, BATTLE_PRISM_LABELS_EN, CAGE_EFFECT_LABELS_EN, CAGE_NAMES_EN, DIGI_EGG_EN,
   FAMILY_LABELS_EN, GATE_NAMES_EN, GENERATIONS_EN, PERSONALITIES_EN, RESIST_LABELS_EN, ROSTER_FAMILIES_EN,
@@ -317,20 +316,15 @@ export function gateName(recordIndex, japanese) {
 
 /**
  * Only catalog identity is localized here; never pass a player's nickname.
- * Species names have no approved translation, so they keep approved characters
- * (in Simplified for a zh-Hans reader); eggs and unknown fallback are ordinary
- * localized words.
+ * The zh-Hant name (in Simplified for a zh-Hans reader), or this build's own
+ * name from speciesNames.js in English, Japanese, Thai and Vietnamese.
  */
 export function speciesName(recordIndex, fallback = undefined) {
-  const extension=getProductExtension(recordIndex);if(extension)return extension.displayNameByLocale?.[getLocale()]??showHant(extension.displayNameZh);
-  // Original characters (231+) keep their approved Dex name in every locale, like the native species.
-  const original=getDatabaseIllustration(recordIndex);if(original)return showHant(original.displayName);
   const loc = getLocale();
   const egg = EGG_BY_LOCALE[loc] ?? "培育蛋";
   const unknown = fallback === undefined ? (UNKNOWN_BY_LOCALE[loc] ?? "未確認生物") : fallback;
   if (Number.isInteger(recordIndex) && recordIndex >= 0 && recordIndex < 8) return egg;
-  const approved = SPECIAL_SPECIES_NAMES_ZH?.[recordIndex] ?? SPECIES_NAMES_ZH[recordIndex];
-  return approved ? showHant(approved) : unknown;
+  return translatedSpeciesName(recordIndex, loc) ?? showHant(speciesNameZh(recordIndex)) ?? unknown;
 }
 
 export function speciesNameForId(speciesId, fallback = undefined) {
@@ -392,14 +386,18 @@ export const STARTER_NAMES_ZH = deepFreeze({
 });
 
 export function starterName(name) {
-  return Object.hasOwn(STARTER_NAMES_ZH, name) ? showHant(STARTER_NAMES_ZH[name]) : name;
+  if (!Object.hasOwn(STARTER_NAMES_ZH, name)) return name;
+  return STARTER_NAMES_BY_LOCALE[getLocale()]?.[name] ?? showHant(STARTER_NAMES_ZH[name]);
 }
+
+/** A fixed zh-Hant name of the game (a partner's or a first egg's) in the display language. */
+export const fixedNameText = (nameZh) => translatedNameFromZh(nameZh, getLocale()) ?? showHant(nameZh);
 
 let speciesNamesZh = null;
 /** A partner that still carries a species' own name follows the language; a name the player typed never does. */
 const ownSpeciesName = (name) => {
   speciesNamesZh ??= new Set([...Object.values(SPECIES_NAMES_ZH), ...Object.values(SPECIAL_SPECIES_NAMES_ZH)]);
-  return speciesNamesZh.has(name) ? showHant(name) : name;
+  return speciesNamesZh.has(name) ? fixedNameText(name) : name;
 };
 
 export function raisingDisplayName(instance) {
@@ -413,12 +411,13 @@ export function helpText(entryIndex, field, fallback) {
   return table[entryIndex]?.[field] ?? HELP_ZH[entryIndex]?.[field] ?? fallback;
 }
 
+/** {s50} in a text = that partner's own display name, so the copy always matches the Dex. */
+export const withSpeciesNames = (text) => typeof text === "string" ? text.replace(/\{s(\d+)\}/g, (_, index) => speciesName(Number(index))) : text;
+
 export function titleEventText(recordIndex, field, fallback) {
   const loc = getLocale();
   const table = TITLE_EVENTS_BY_LOCALE[loc] ?? TITLE_EVENTS_ZH;
-  const text = table[recordIndex]?.[field] ?? TITLE_EVENTS_ZH[recordIndex]?.[field] ?? fallback;
-  // {s50} = the partner's own display name, so the copy always matches the Dex.
-  return typeof text === "string" ? text.replace(/\{s(\d+)\}/g, (_, index) => speciesName(Number(index))) : text;
+  return withSpeciesNames(table[recordIndex]?.[field] ?? TITLE_EVENTS_ZH[recordIndex]?.[field] ?? fallback);
 }
 
 /** Localized string for a cage effect. */

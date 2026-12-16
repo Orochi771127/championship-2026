@@ -295,11 +295,11 @@ test('REALTIME_V1: a partner at HP 57 and TP 0 in the mini infirmary heals fully
   } finally { await app.dispose(); }
 });
 
-test('cage shop descriptions name the cage effect in every locale (no stray 防御力 copy)', () => {
-  const defense = {ja: /防御力/, th: /พลังป้องกัน/, vi: /phòng thủ/};
+test('cage shop descriptions name the cage effect in every locale (no stray Defense copy)', () => {
+  const defense = {ja: /防御↑/, th: /ป้องกัน↑/, vi: /Phòng thủ ↑/};
   const tables = {ja: SHOP_DESCRIPTIONS_JA, th: SHOP_DESCRIPTIONS_TH, vi: SHOP_DESCRIPTIONS_VI};
-  const beast = {zh: /獸族點數上升/, en: /Raises Beast points/, ja: /獣族ポイント/, th: /แต้มเผ่าสัตว์ป่า/, vi: /điểm Thú tộc/}; // WEEKLY_SEASON_FACTIONS_20261110
-  const recover = {zh: /回復生命值/, en: /Recovers HP/, ja: /HPが回復/, th: /ฟื้นฟู HP/, vi: /Hồi HP/};
+  const beast = {zh: /獸族點數上升/, en: /Raises Beast points/, ja: /獣族ポイント/, th: /แต้มเผ่าสัตว์ป่า/, vi: /Điểm Thú tộc/}; // WEEKLY_SEASON_FACTIONS_20261110
+  const recover = {zh: /回復生命值/, en: /Recovers HP/, ja: /HP・TP・ストレス.*回復/, th: /ฟื้น HP/, vi: /hồi HP/i};
   for (const cage of cageDefinitions.records.filter(c => c.playerFacing && Number.isInteger(c.shopRecordIndex))) {
     const isDefense = cage.effect.kind === 'STAT_UP' && cage.effect.target === 'DEFENSE';
     for (const [locale, table] of Object.entries(tables))
