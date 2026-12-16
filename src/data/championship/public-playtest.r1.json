@@ -3,8 +3,15 @@
   "status": "OWNER_AUTHORIZED_PUBLIC_PLAYTEST",
   "authorizationRecordedOn": "2026-09-10",
   "ownerInstruction": "Commit and push completed work to main, open the repository, and make the current game playable on the web.",
-  "origin": "https://orochi771127.github.io",
-  "basePath": "/championship-2026/",
+  "origin": "https://cyberpartnergame.com",
+  "basePath": "/",
+  "assetOrigin": "https://orochi771127.github.io",
+  "legacyOrigins": [
+    {
+      "origin": "https://orochi771127.github.io",
+      "basePath": "/championship-2026/"
+    }
+  ],
   "sourceRepository": "https://github.com/Orochi771127/championship-2026",
   "scope": "Selected rendered runtime assets and existing game code in the hash-reviewed build input list; no ROM, native source payloads, emulator saves or private documents.",
   "rightsDocumentVerified": false,

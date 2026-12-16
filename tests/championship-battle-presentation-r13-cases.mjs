@@ -9,6 +9,7 @@ import {createBattleImpactEffects} from '../src/championship/battle/battleImpact
 import {createBattleSoundEvents} from '../src/championship/battle/battleSoundEvents.js';
 import {BATTLE_CHARACTER_PROFILES,BATTLE_SPECIES_ENTITIES} from '../src/data/championship/battleCharacterProfiles.js';
 import {BATTLE_AUDIO_MANIFEST,validateBattleAudio,mountBattleAudioPresentation} from '../src/championship/presentation/battleAudioPresentation.js';
+import {PUBLIC_PLAYTEST_HTML, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const oracle=json('docs/research/BATTLE_PRESENTATION_R13_CPU_2026-09-08.json');
 const manifest=json(BATTLE_AUDIO_MANIFEST),index=json('assets/production/ART_PRODUCTION_INDEX.json');
@@ -128,8 +129,8 @@ test('audio preloads before play, deduplicates publications and tears down every
   let requests=0;const fetchImpl=async url=>{requests++;const p=new URL(url).pathname.slice(1);return {ok:true,json:async()=>json(p),arrayBuffer:async()=>fs.readFileSync(p)};};
   assert.equal(await mountBattleAudioPresentation({source,baseUrl:'https://example.com/',fetchImpl,AudioContextClass:Context}),null);assert.equal(requests,0);
   const pagesRequests=[];
-  const pagesFetch=async url=>{pagesRequests.push(String(url));assert.ok(new URL(url).pathname.startsWith('/championship-2026/assets/'));return fetchImpl(String(url).replace('/championship-2026/','/'));};
-  const audio=await mountBattleAudioPresentation({source,baseUrl:'https://orochi771127.github.io/championship-2026/championship.html',fetchImpl:pagesFetch,AudioContextClass:Context,eventTarget:target});
+  const pagesFetch=async url=>{pagesRequests.push(String(url));assert.ok(new URL(url).pathname.startsWith(`${PUBLIC_PLAYTEST_BASE_PATH}assets/`));return fetchImpl(new URL(new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length),'https://x/').href);};
+  const audio=await mountBattleAudioPresentation({source,baseUrl:PUBLIC_PLAYTEST_HTML,fetchImpl:pagesFetch,AudioContextClass:Context,eventTarget:target});
   assert.equal(audio.getDiagnostics().loaded,54);
   assert.equal(pagesRequests.length,56);
   const events=[{id:1,soundId:0xff01,volume:127,kind:'STREAM'},{id:2,soundId:0xff01,volume:127,kind:'STREAM'},

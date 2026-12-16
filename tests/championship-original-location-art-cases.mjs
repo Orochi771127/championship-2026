@@ -5,9 +5,10 @@ import {originalCageLocationArt} from '../src/championship/presentation/original
 import {cageUiImage,cageUiThumbnail} from '../src/championship/presentation/cageUiArt.js';
 import {uiText} from '../src/championship/text/uiText.js';
 import {setLocale} from '../src/championship/text/locale.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 test('every existing cage keeps its identity and uses its accepted picture for the location marker',()=>{
- const base='https://orochi771127.github.io/championship-2026/';
+ const base=PUBLIC_PLAYTEST_BASE;
  for(const definition of listCageDefinitions()){
   const actual=originalCageLocationArt(definition.cageDefinitionIndex,base);
   // Owner 2026-11-02: the shop picture is the 3D render of the cage.

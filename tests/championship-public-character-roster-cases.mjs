@@ -6,8 +6,9 @@ import catalog from '../src/data/championship/public-character-catalog.v1.json' 
 import {loadPublicCharacterRoster,validatePublicCharacterRender} from '../src/championship/presentation/publicCharacterRoster.js';
 import {loadPublicCharacterHudArt} from '../src/championship/presentation/publicCharacterHudArt.js';
 import {createPixiAssetScope} from '../src/championship/presentation/pixiCharacterRuntimeBundle.js';
-const base='https://orochi771127.github.io/championship-2026/';
-const file=url=>new URL(url).pathname.slice('/championship-2026/'.length),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+import {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
+const base=PUBLIC_PLAYTEST_BASE;
+const file=url=>new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 function fixture({tamper=null}={}){
  const calls=[],cache=new Map(),sources=[],imageSizes=new Map();let active=0,peak=0;
  const remember=(url,data)=>{if(data.meta?.image&&data.meta?.size)imageSizes.set(new URL(data.meta.image,url).href,data.meta.size);};

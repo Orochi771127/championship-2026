@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {PUBLIC_PLAYTEST_HOST} from './lib/publicPlaytestUrl.mjs';
 import {readFileSync} from 'node:fs';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
@@ -360,7 +361,7 @@ test('the friends mode is off on the public site and a remembered hidden switch 
   const {createChampionshipFriendsSwitchPort, CHAMPIONSHIP_FRIENDS_SWITCH_KEY: FRIENDS_PLAYTEST_SWITCH_KEY} = await import('../src/championship/app/ChampionshipPersistentSavePort.js');
   const raw = () => { const data = new Map(); return {data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k)}; };
   const store = (backing = raw()) => ({...createChampionshipFriendsSwitchPort({storage: backing}), data: backing.data});
-  const pub = 'orochi771127.github.io';
+  const pub = PUBLIC_PLAYTEST_HOST;
   assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).enabled, false, 'public default: off');
   assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).shopOpen, false);
   assert.equal(resolveFriendsPlaytestPolicy({hostname: '127.0.0.1', remembered: store()}).enabled, true, 'loopback default: on');

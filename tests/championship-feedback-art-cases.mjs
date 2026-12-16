@@ -8,6 +8,7 @@ import {createNativeCharacterAnimationTimeline} from '../src/championship/presen
 import {createPixiAssetScope} from '../src/championship/presentation/pixiCharacterRuntimeBundle.js';
 import {huntFeedbackCell,huntFeedbackBinding,huntTrapLayers,HUNT_FEEDBACK_ART_ID,HUNT_FEEDBACK_ART_MANIFEST} from '../src/championship/presentation/huntFeedbackArt.js';
 import {loadRegisteredCharacterHudArt,validateCharacterHudArt,CHARACTER_HUD_ART_ID,CHARACTER_HUD_ART_MANIFEST} from '../src/championship/presentation/characterHudArt.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 test('Hunt feedback clock matches the verified native timeline for every catalog tool duration',()=>{
   const catalog=JSON.parse(readFileSync(new URL('../src/data/championship/catalogs/hunt-tools.r1.json',import.meta.url)));
@@ -261,7 +262,7 @@ test('public Hunt loader retains carried banks, original meat poses and exact fr
  const calls=[],descriptor=JSON.parse(readFileSync('assets/production/public-runtime/hunt-feedback.render.v1.json','utf8'));
  const cells=new Map(descriptor.banks.flatMap(bank=>bank.cells.map(cell=>[cell.src,cell])));
  const loaded=[],unloaded=[];
- const art=await loadPublicHuntFeedback({baseUrl:'https://orochi771127.github.io/championship-2026/',fetchImpl:publicRuntimeFetchFixture({calls}),kinds:['MEAT','SHOT'],PIXI:{Assets:{load:async src=>{loaded.push(src);const c=cells.get(src);return {width:c.rasterWidth??c.width,height:c.rasterHeight??c.height,source:{}};},unload:async src=>unloaded.push(src)}}});
+ const art=await loadPublicHuntFeedback({baseUrl:PUBLIC_PLAYTEST_BASE,fetchImpl:publicRuntimeFetchFixture({calls}),kinds:['MEAT','SHOT'],PIXI:{Assets:{load:async src=>{loaded.push(src);const c=cells.get(src);return {width:c.rasterWidth??c.width,height:c.rasterHeight??c.height,source:{}};},unload:async src=>unloaded.push(src)}}});
  assert.deepEqual(loaded,descriptor.banks.filter(b=>['MEAT','SHOT'].includes(b.kind)).flatMap(b=>b.cells.map(c=>c.src)));
  for(const tier of [0,1,2,3])assert.equal(art.getFrame({kind:'MEAT',itemIndex:0,tier}).src,`assets/production/original-ui-intake-20261007/items/care19/meat-${3-tier}.png`);
  assert.equal(art.getFrame({kind:'TOOL_BURST',sourceKind:'MINE',itemIndex:3,sequence:0,remaining:20}),null);

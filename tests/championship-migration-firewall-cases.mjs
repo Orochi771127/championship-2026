@@ -45,12 +45,19 @@ const HISTORICAL_NAMESPACE = /NexusLink|NEXUS_|nexus:/i;
 test("runtime has no unapproved external repository, CDN, or research import", () => {
   const offenders = runtimeText().filter(({ file, text }) => {
     if(relative(file)==='src/data/championship/public-playtest-runtime.v1.json'){
-      // Single runtime source of truth for the game's public origin and basePath.
+      // Single runtime source of truth for the game's public origin, basePath, assetOrigin and transition legacyOrigins.
       const policy=JSON.parse(text);
       assert.match(policy.origin,/^https:\/\/[a-z0-9.-]+$/i);
       assert.match(policy.basePath,/^\/(?:[A-Za-z0-9._-]+\/)*$/);
       if(policy.assetOrigin!==undefined)assert.match(policy.assetOrigin,/^https:\/\/[a-z0-9.-]+$/i);
-      const {origin,assetOrigin,...rest}=policy;
+      if(policy.legacyOrigins!==undefined){
+        assert.ok(Array.isArray(policy.legacyOrigins));
+        for(const row of policy.legacyOrigins){
+          assert.match(row.origin,/^https:\/\/[a-z0-9.-]+$/i);
+          assert.match(row.basePath,/^\/(?:[A-Za-z0-9._-]+\/)*$/);
+        }
+      }
+      const {origin,assetOrigin,legacyOrigins,...rest}=policy;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     if(relative(file)==='src/championship/presentation/publicMetadata.js'){
@@ -96,8 +103,10 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       const runtimePolicy = JSON.parse(fs.readFileSync(path.join(root, 'src/data/championship/public-playtest-runtime.v1.json'), 'utf8'));
       assert.equal(policy.origin, runtimePolicy.origin);
       assert.equal(policy.basePath, runtimePolicy.basePath);
+      assert.equal(policy.assetOrigin ?? policy.origin, runtimePolicy.assetOrigin ?? runtimePolicy.origin);
+      assert.deepEqual(policy.legacyOrigins ?? [], runtimePolicy.legacyOrigins ?? []);
       assert.equal(policy.sourceRepository, 'https://github.com/Orochi771127/championship-2026');
-      const {origin, sourceRepository, ...rest} = policy;
+      const {origin, assetOrigin, legacyOrigins, sourceRepository, ...rest} = policy;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     return EXTERNAL_DEPENDENCY.test(text);

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {mountBattleAudioPresentation,BATTLE_AUDIO_MANIFEST,BATTLE_AUDIO_LOAD_CONCURRENCY} from '../src/championship/presentation/battleAudioPresentation.js';
 import {observeBattleFirstRender} from '../src/championship/app/runtimeRecoveryDiagnostics.js';
+import {PUBLIC_PLAYTEST_HTML, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 
 const metadataPath='assets/production/public-runtime/battle-audio.render.v1.json';
 const metadataText=readFileSync(metadataPath,'utf8'),manifest=JSON.parse(metadataText);
@@ -24,12 +25,12 @@ function audioFixture({fetchSound,decode,metadata,shared=false}={}){
   const calls=[],controller=new AbortController();
   const output=shared?{context:new Context(),destination:{}}:null;
   const fetchImpl=async(url,{signal}={})=>{
-    const path=new URL(url).pathname.replace('/championship-2026/','');calls.push({path,signal});
+    const path=new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length);calls.push({path,signal});
     if(path===metadataPath)return metadata?metadata():{ok:true,text:async()=>metadataText};
     const sound=manifest.sounds.find(s=>s.src===path);assert.ok(sound,path);
     return fetchSound?fetchSound(sound,signal):{ok:true,arrayBuffer:async()=>sound};
   };
-  const options={source,baseUrl:'https://orochi771127.github.io/championship-2026/championship.html',fetchImpl,
+  const options={source,baseUrl:PUBLIC_PLAYTEST_HTML,fetchImpl,
     AudioContextClass:Context,eventTarget:{addEventListener(name){listeners.add(name);},removeEventListener(name){listeners.delete(name);}},output,signal:controller.signal};
   return {view,source,observers,listeners,contexts,calls,controller,options,start:()=>mountBattleAudioPresentation(options)};
 }
@@ -106,7 +107,7 @@ function mountFixture({audioLoad,fieldLoad,vfxLoad,sceneLoad}={}){
   for(const name of ['field','roster','effects','vfx','scene','audio'])resources[name]={released:0,dispose(){this.released++;},getDiagnostics:()=>({failures:[]})};
   const source={getFrame:()=>({combatants:[{present:true,speciesId:'test'}]})};let audioSignal;
   // BATTLE_DYNAMIC_FX (main.js module switch, Owner 2026-10-12) is off here; activeRuntime supplies the local team.
-  const context=vm.createContext({AbortController,BATTLE_DYNAMIC_FX:false,RESPONSIVE_BATTLE_CANDIDATE:false,activeRuntime:{localTeamIndex:()=>0,markOpeningReady(){order.push('opening-ready');}},location:{href:'https://orochi771127.github.io/championship-2026/championship.html'},root:{dataset:{}},source,view:{render(){}},console:{warn(...args){warnings.push(args);}},
+  const context=vm.createContext({AbortController,BATTLE_DYNAMIC_FX:false,RESPONSIVE_BATTLE_CANDIDATE:false,activeRuntime:{localTeamIndex:()=>0,markOpeningReady(){order.push('opening-ready');}},location:{href:PUBLIC_PLAYTEST_HTML},root:{dataset:{}},source,view:{render(){}},console:{warn(...args){warnings.push(args);}},
     settings:{audio:{output:()=>({})}},observeBattleFirstRender,recoveryDiagnostics:{record:(type,row)=>diagnostics.push({type,...row})},ensurePixiStage:async(_host,signal)=>{signal.throwIfAborted();return {app:{renderer:{}}};},
     loadOptionalBattleFieldArt:()=>fieldLoad?fieldLoad():resources.field,
     loadOptionalCharacterReview:async()=>resources.roster,loadRegisteredBattleEffectArt:async()=>resources.effects,

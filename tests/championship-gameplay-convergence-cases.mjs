@@ -26,6 +26,7 @@ const CHAMPIONSHIP_SCREENS = Object.freeze({ BATTLE_FIELD: "BATTLE_FIELD" });
 import { createNativeHuntIndividual } from "../src/championship/hunt/capture/nativeHuntIndividual.js";
 import { nativeHuntSpeciesByIndex } from "../src/championship/hunt/capture/nativeHuntSources.js";
 import { nativeIndividualProfile } from "../src/championship/raising/nativeIndividualProfile.js";
+import { PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 
 const readJson = (p) => JSON.parse(readFileSync(new URL("../" + p, import.meta.url), "utf8"));
 
@@ -762,7 +763,7 @@ test("split local manifest + external webp character assets resolve to the exact
   const ext = readJson("docs/contracts/championship/EXTERNAL_CHARACTER_ASSETS.v1.json");
   const localSet = new Set(ext.localPaths ?? []);
   const hostedSet = new Set(parseCharacterAssetManifest(readFileSync(new URL("../" + ext.manifestPath, import.meta.url))).files.map((r) => r.path));
-  const pageUrl = "https://orochi771127.github.io/championship-2026/championship.html";
+  const pageUrl = PUBLIC_PLAYTEST_HTML;
   const resolve = createCharacterAssetResolver({
     schemaVersion: 1,
     assetPrefix: "assets/production/characters/",
@@ -789,7 +790,7 @@ test("split local manifest + external webp character assets resolve to the exact
       const resolved = resolveRel(img, sel.path);
       if (localSet.has(sel.path) && hostedSet.has(relImg)) checkedSplitCases += 1;
       if (localSet.has(relImg)) {
-        assert.ok(resolved.startsWith("https://orochi771127.github.io/championship-2026/"), `local image ${relImg} -> ${resolved}`);
+        assert.ok(resolved.startsWith(PUBLIC_PLAYTEST_BASE), `local image ${relImg} -> ${resolved}`);
       } else {
         assert.ok(hostedSet.has(relImg), `image ${relImg} must exist in localPaths or external manifest`);
         assert.ok(resolved.startsWith(ext.assetBaseUrl), `external image ${relImg} -> ${resolved}`);

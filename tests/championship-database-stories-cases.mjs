@@ -33,6 +33,7 @@ import previousHeroRows from './fixtures/authoring-heroes-a0944833.json' with {t
 const historicalEntries=(file,entries)=>previousHeroRows[file]?previousHeroRows[file].map(old=>entries.find(row=>row.speciesIndex===old.speciesIndex)):entries;
 import previousLionProfiles from './fixtures/database-lion-profiles-before-20261017.json' with {type:'json'};
 import unarmedStoryBefore from './fixtures/dex-unarmed-stories-before-20261018.json' with {type:'json'};
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const historicalLionProfile=entry=>unarmedStoryBefore.entries.find(old=>old.speciesIndex===entry.speciesIndex)??previousLionProfiles.find(old=>old.speciesIndex===entry.speciesIndex)??entry;
 
 test('077 and078 keep approved unarmed identities and avoid unverified wing counts in five locales',()=>{
@@ -804,7 +805,7 @@ test('approved20 exact small thumbnails are publicly selected and mounted withou
 
 test('approved44 browser evidence aggregation fails closed on omitted thumbnail or normal hero coverage',()=>{
  const {APPROVED44,assertApproved44Coverage,silhouetteFixture}=approved20Browser;
- const base='https://orochi771127.github.io/championship-2026/';
+ const base=PUBLIC_PLAYTEST_BASE;
  const evidence={approved44ThumbnailCaptures:[1440,390,360].flatMap(width=>APPROVED44.map(e=>({speciesIndex:e.speciesIndex,displayCode:e.displayCode,src:new URL(e.thumbnail.src,base).href,complete:true,hidden:false,natural:[e.thumbnail.width,e.thumbnail.height],objectFit:'contain',loading:'lazy',imageRect:{x:6,y:6,right:118,bottom:118,width:112,height:112},rowRect:{x:0,y:0,right:124,bottom:174},viewport:{width,height:844,dpr:1},screenshot:width===360?null:'thumb.png'}))),captures:[1440,390].flatMap(width=>APPROVED44.map(e=>({speciesIndex:e.speciesIndex,displayCode:e.displayCode,rowState:'UNDISCOVERED',src:new URL(e.src,base).href,art:'ready',complete:true,hidden:false,natural:[e.width,e.height],objectFit:'contain',padding:[24,24,24,24],documentOverflow:false,...silhouetteFixture(e.speciesIndex,272,272),viewport:{width,height:844},sizeTarget:'NORMAL_UNMODIFIED',heroScreenshot:'hero.png'})))};
  assertApproved44Coverage(evidence);
  for(const mutate of [x=>x.approved44ThumbnailCaptures.pop(),x=>x.captures.pop(),x=>x.approved44ThumbnailCaptures[0].src='wrong',x=>x.approved44ThumbnailCaptures[0].complete=false,x=>x.approved44ThumbnailCaptures[0].imageRect.width=0,x=>x.captures[0].natural=[1,1],x=>x.captures[0].sizeTarget='OVERRIDDEN']){const bad=structuredClone(evidence);mutate(bad);assert.throws(()=>assertApproved44Coverage(bad));}

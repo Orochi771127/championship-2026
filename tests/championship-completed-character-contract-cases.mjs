@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {COMPLETED_ORIGINAL_CHARACTERS} from '../src/championship/presentation/completedOriginalCharacterCatalog.js';
 import {applyCompletedOriginalHudArt,validateCompletedOriginalRuntime} from '../src/championship/presentation/completedOriginalCharacters.js';
 import {ACTIVE_ALTERNATE_FORM_ASSETS} from '../src/championship/presentation/alternateFormAssetContracts.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const packaged=read('tests/fixtures/packaged-character-integrity-20261010.json');
 const root=packaged.root;
@@ -62,7 +63,7 @@ test("public image aliases preserve exact source bytes within each character dir
  for(const a of packaged.sameDirectoryImageAliases){assert.equal(a.original.slice(0,a.original.lastIndexOf("/")),a.canonical.slice(0,a.canonical.lastIndexOf("/")));for(const f of [a.original,a.canonical])assert.equal(createHash("sha256").update(fs.readFileSync(root+f)).digest("hex"),a.sha256);}
 });
 
-const publicBase='https://orochi771127.github.io/championship-2026/';
+const publicBase=PUBLIC_PLAYTEST_BASE;
 function hudMaps(){
  const hud=read('assets/production/internal-faithful-baseline/character-hud-v1/manifest.json');
  return {portraits:new Map(hud.portraits.map(p=>[p.speciesId,p])),battle:new Map(hud.battle.map(b=>[b.speciesId,{sequences:b.sequences,cells:new Map(b.cells.map(c=>[c.cell,c]))}]))};

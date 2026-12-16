@@ -96,6 +96,10 @@ async function reviewedParadeWalker(speciesId, reviewed, { signal, loadImage }) 
 function loadImageElement(doc) {
   return (src, signal) => new Promise((resolve, reject) => {
     const image = doc.createElement("img");
+    try {
+      const base = doc?.baseURI ?? globalThis.location?.href;
+      if (base && new URL(src, base).origin !== new URL(base).origin) image.crossOrigin = "anonymous";
+    } catch { /* ignore */ }
     image.decoding = "async";
     const abort = () => { image.src = ""; reject(new DOMException("aborted", "AbortError")); };
     signal?.addEventListener("abort", abort, { once: true });

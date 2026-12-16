@@ -475,8 +475,8 @@ test("the cast reuses shipped creatures only where the selection is approved", (
   assert.equal(local.partners.length, 3);
   assert.ok(local.partners.every((p) => p.art?.runtimeUrl.includes("/assets/production/characters/accepted-20261010/")));
   assert.ok(local.mate.art && local.boss.art);
-  const pages = dataArenaCast("https://orochi771127.github.io/championship-2026/championship.html");
-  assert.ok(pages.boss.art.runtimeUrl.startsWith("https://orochi771127.github.io/championship-2026/assets/production/"));
+  const pages = dataArenaCast(PUBLIC_PLAYTEST_HTML);
+  assert.ok(pages.boss.art.runtimeUrl.startsWith(`${PUBLIC_PLAYTEST_BASE}assets/production/`));
   const elsewhere = dataArenaCast("https://example.com/mirror/championship.html");
   assert.equal(elsewhere.mate.art, null, "unapproved hosts draw the procedural fallback");
 });
@@ -513,6 +513,7 @@ test("camera keeps the player in frame, stays inside the harbor, and honours red
 // ---------------------------------------------------------------------------
 // Round 2: four-move kits, rivals and the short tournament.
 import { DATA_ARENA_ENERGY, DATA_ARENA_KITS, DATA_ARENA_MOVES, DATA_ARENA_RIVALS, DATA_ARENA_TOURNAMENT } from "../src/championship/modes/dataArena/dataArenaConfig.js";
+import { PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 
 /** A tournament with the intro skipped: round 1 is live, the rival waits idle unless a test wakes it. */
 function liveDuel(options = {}) {

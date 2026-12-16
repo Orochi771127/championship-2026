@@ -156916,7 +156916,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "793aaf6be94d24b8058ec6cd7b2d9e807289de9f8dacbb503d684df1c810bd1c"
+      "sha256": "138c8f22f3907640901f38b89aac1100b9e774f8773ca83492add8856bd64ebf"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -157220,7 +157220,7 @@
     },
     {
       "path": "src/championship/app/titleParade.js",
-      "sha256": "bae7d82f9282a93ded13aa9aa59927afa2d82b875c82680f15a81c5dc2ac9756"
+      "sha256": "ca4f4c013a68624bcd99bb9f56095248aa0fc339d520522a1bc7e3f8b0870cb8"
     },
     {
       "path": "src/championship/app/transientHint.js",
@@ -157300,7 +157300,7 @@
     },
     {
       "path": "src/championship/app/ui/loadingWalker.js",
-      "sha256": "36d0a5a9bcf85ad97f9409f6d8e5c0d8cafa59cb19fcde91d75567f9a3ab298a"
+      "sha256": "4a666d250fdfa8bb556a0c0164de0d5e33d721c629523968960ee35cc07ab490"
     },
     {
       "path": "src/championship/app/ui/menuEntryGlyphs.js",
@@ -158308,7 +158308,7 @@
     },
     {
       "path": "src/championship/presentation/battleEffectArt.js",
-      "sha256": "06388e7460ad4c314bf153e3b1b8d67783a8908e4217e32d7c9faacd87e63ab0"
+      "sha256": "5e113d3d6778f8be502029c6fb11ce54ded56b57a44d7a141790b8d09ff765c9"
     },
     {
       "path": "src/championship/presentation/battleEffectSprites.js",
@@ -158408,7 +158408,7 @@
     },
     {
       "path": "src/championship/presentation/characterAssetDelivery.js",
-      "sha256": "3fc92f223c08cbe322f6921665b3cd650b0dfdd7daea21b1c184fa4b4d0cd363"
+      "sha256": "7829a26ae22875c8f6865c56bb1b89f12e0c999edd3d20b33dc50b87beab4472"
     },
     {
       "path": "src/championship/presentation/characterAtlasQueue.js",
@@ -158716,7 +158716,7 @@
     },
     {
       "path": "src/championship/presentation/originalRuntimeLocation.js",
-      "sha256": "aff6b40556a98409cc92224651d618ac36c0b83e6acaf19cbefd7aeeb2d12a54"
+      "sha256": "4c191a16164df4558a868e9b09891c38f4c5b64c7d2e0a39fd043b4fedbb17fa"
     },
     {
       "path": "src/championship/presentation/originalSharedVfxReview.js",
@@ -161555,11 +161555,13 @@
     },
     {
       "path": "src/data/championship/public-playtest-runtime.v1.json",
-      "sha256": "0de272b6cec1862c5c10e3deca84773b7f5d3b88c66f43f3def7c97b78c8aefe",
+      "sha256": "51e7e07f00cbd0f2f98e29fb11cba111548b3628b7b2a9464e29e0e069b137ae",
       "jsonFields": [
         "acceptedOriginalRuntime",
+        "assetOrigin",
         "basePath",
         "id",
+        "legacyOrigins",
         "origin",
         "schemaVersion",
         "selectionId",
@@ -161728,7 +161730,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "a3b1b4517e68b14de0feeffa8270c05fe009a179b357a0a8612bef5636ba225b"
+      "sha256": "a899e039296081d3ecd221e8587f6e8e3c0dc22bf5f6f52e2d6f4045e19f7191"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",

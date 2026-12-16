@@ -19,6 +19,7 @@ import { createLocalSimulationAdapter, cleanTransferCode } from "../src/champion
 import { createSupabaseAdapter, oauthReturnUrl } from "../src/championship/online/supabaseMode.js";
 import { createChampionshipCloudService } from "../src/championship/online/championshipCloudService.js";
 import { resolveOnlineServiceConfig } from "../src/championship/online/onlineServiceConfig.js";
+import { PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_DISPLAY } from "./lib/publicPlaytestUrl.mjs";
 import { createPvpRoomSession } from "../src/championship/online/pvpRoomSession.js";
 import { summarizeSaveText } from "../src/championship/online/cloudSaveEnvelope.js";
 import { bindProviderFlow, createOnlineAccountPanel } from "../src/championship/app/onlineAccountPanel.js";
@@ -120,7 +121,7 @@ function fakeCanvas({ taint = false, dataUrl = "data:image/png;base64,iVBORw0KGg
     toBlob(callback) { callback(new Blob([Buffer.from(dataUrl.split(",")[1], "base64")], { type: "image/png" })); } };
 }
 const CARD = { tamerName: "阿光", rankName: "大師", licenseName: "究極體", winPercent: 80, battles: 500, dexPercent: 100, bits: 9999999, tamerCode: "tm-er2b-wact",
-  roomCode: "2913", playUrl: "orochi771127.github.io/championship-2026", partner: { name: "戰鬥暴龍獸", attributeIndex: 1, portraitSrc: "assets/production/x.webp" } };
+  roomCode: "2913", playUrl: PUBLIC_PLAYTEST_DISPLAY, partner: { name: "戰鬥暴龍獸", attributeIndex: 1, portraitSrc: "assets/production/x.webp" } };
 
 test("brag card data is bounded: unknown figures stay blank, codes are checked, the title is the approved one", () => {
   const data = normalizeBragCardData({ ...CARD, winPercent: 140, battles: -3, bits: 12345678901, tamerCode: "nope", roomCode: "12", partner: { attributeIndex: 9 } }, "zh-Hant");
@@ -137,7 +138,7 @@ test("both layouts draw the title, tamer, record, friend code, room code and gam
     const layout = drawTamerBragCard(ctx, normalizeBragCardData(CARD, "zh-Hant"), { orientation, portrait: { image: { id: "portrait" }, width: 864, height: 790 } });
     assert.deepEqual([layout.width, layout.height], [BRAG_CARD_SIZES[orientation].width, BRAG_CARD_SIZES[orientation].height]);
     const all = ctx.texts.join("\n");
-    for (const expected of ["網線拍檔：錦標賽", "阿光", "TM-ER2B-WACT", "2913", "80%", "500", "100%", "9,999,999", "orochi771127.github.io/championship-2026", "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
+    for (const expected of ["網線拍檔：錦標賽", "阿光", "TM-ER2B-WACT", "2913", "80%", "500", "100%", "9,999,999", PUBLIC_PLAYTEST_DISPLAY, "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
     assert.ok(ctx.calls.some(call => Array.isArray(call) && call[0] === "drawImage" && call[1] === "portrait"), `${orientation}: the partner art is drawn`);
     assert.equal(ctx.calls.filter(c => c === "save").length, ctx.calls.filter(c => c === "restore").length, `${orientation}: balanced save/restore`);
   }
@@ -170,7 +171,7 @@ test("the preview shows the PNG as a long-press-savable image and shares the fil
   const card = { dataUrl: "data:image/png;base64,iVBORw0KGgo=", blob, width: 2400, height: 1350 };
   const data = normalizeBragCardData(CARD, "zh-Hant");
   const invite = bragInviteText({ code: data.tamerCode, room: data.roomCode, locale: "zh-Hant" });
-  assert.match(invite, /TM-ER2B-WACT/); assert.match(invite, /2913/); assert.match(invite, /orochi771127\.github\.io\/championship-2026\//);
+  assert.match(invite, /TM-ER2B-WACT/); assert.match(invite, /2913/); assert.ok(invite.includes(PUBLIC_PLAYTEST_BASE)); assert.ok(!invite.includes("orochi771127.github.io"));
   const nav = { canShare: ({ files }) => files?.length === 1, share: async payload => { shared.push(payload); } };
   const view = buildBragPreviewContent({ doc, card, data, inviteText: invite, fileName: bragCardFileName({ tamerCode: data.tamerCode, now: new Date("2026-10-29T00:00:00Z") }), nav, clipboard: { writeText: async text => { copied.push(text); } },
     urlApi: { createObjectURL: () => "blob:card", revokeObjectURL() {} } });
@@ -188,7 +189,9 @@ test("the preview shows the PNG as a long-press-savable image and shares the fil
   assert.equal(plain.element.querySelector(".cm-brag-preview__status").dataset.tone, "error");
   await plain.keys.copy.click();
   assert.equal(plain.element.querySelector(".cm-brag-preview__invite").hidden, false, "without a clipboard the invite is shown for a manual copy");
-  assert.equal(publicPlayUrl().display, "orochi771127.github.io/championship-2026");
+  assert.equal(publicPlayUrl().display, PUBLIC_PLAYTEST_DISPLAY);
+  assert.equal(publicPlayUrl().href, PUBLIC_PLAYTEST_BASE);
+  assert.equal(publicPlayUrl().display, "cyberpartnergame.com");
 });
 
 // ------------------------------------------------------------------ save chooser

@@ -16,7 +16,8 @@ import {createTitleImageLifecycle} from '../src/championship/presentation/titleI
 import {championshipModeRegistry,CHAMPIONSHIP_MODE_IDS} from '../src/championship/modes/championshipModeRegistry.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const publicUrl='https://orochi771127.github.io/championship-2026/championship.html';
+import {PUBLIC_PLAYTEST_HTML,PUBLIC_PLAYTEST_BASE_PATH} from './lib/publicPlaytestUrl.mjs';
+const publicUrl=PUBLIC_PLAYTEST_HTML;
 const recipe={version:1,entry:'src/championship/app/main.js',outputDirectory:'src/championship/app/_bundled',toolVersion:'0.28.2'};
 const sha=text=>createHash('sha256').update(text).digest('hex');
 
@@ -109,7 +110,7 @@ test('only the medals entry gains approved public-origin access; local experimen
 });
 
 test('HUD independent metadata requests start together and still validate the registered source',async()=>{
-  const pending=new Map();const fetchImpl=url=>new Promise(resolve=>pending.set(new URL(url).pathname.replace(/^\/championship-2026\//,''),resolve));
+  const pending=new Map();const fetchImpl=url=>new Promise(resolve=>pending.set(new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length),resolve));
   const load=loadRegisteredCharacterHudArt({baseUrl:publicUrl,fetchImpl,speciesIds:[]});
   await Promise.resolve();await Promise.resolve();
   assert.equal(pending.size,2,'baseline metadata starts before the production index resolves');

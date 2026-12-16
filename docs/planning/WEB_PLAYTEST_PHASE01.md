@@ -379,12 +379,12 @@
 
 ---
 
-## 十二、P0-1～P0-7 發布前驗收報告與實測證據（2026-12-15，同步 `origin/main @ 7b38ae663` 與正式 Supabase 交接完成）
+## 十二、P0-1～P0-7 發布前驗收報告與實測證據（2026-12-16，已併入 `origin/main @ 0b31bdbc5`、完成正式 Supabase 交接與 `cyberpartnergame.com` 切換演練）
 
-> **工作樹**：`D:/Championship2026-worktrees/web-playtest-phase01-20261215`｜分支：`feat/web-playtest-phase01-20261215`（已乾淨 rebase 至最新 `origin/main @ 7b38ae663`，0 衝突）
-> **已取代 PR**：本分支已完整納入 **#410**（分析盤點與附件文件）、**#415**（analytics-p1 核心／同意／橋接）與 **#418**（analytics-p2 GA4 傳送、隱私頁與防禦測試），該三筆 PR 可於本 PR 開立後安全關閉。
+> **工作樹**：`D:/Championship2026-worktrees/web-playtest-phase01-20261215`｜分支：`feat/web-playtest-phase01-20261215`（已併入最新 `origin/main @ 0b31bdbc5`）｜**PR #487**
+> **已取代 PR**：本分支已完整納入 **#410**、**#415** 與 **#418**，該三筆 PR 可安全關閉。
 > **與 CODEX 美術盤點零衝突確認**：`git diff --name-only origin/main -- assets/production` 輸出為空（**0 檔修改**）。
-> **發布狀態**：將 commit、push 並建立 PR 供檢視，**未合併 `main`、未觸發部署**；待 Owner 完成實機手機 10 分鐘測試並再次核准後方可合併上線。
+> **發布狀態**：PR #487 **未合併 `main`、未設定 GitHub Pages Custom domain、未觸發部署**；待 Owner 完成實機手機 10 分鐘測試並再次核准後方可依交接順序合併與切換網域。
 
 ### 12.1 P0 交付物與 Supabase 交接完成清單
 
@@ -397,26 +397,25 @@
 | **P0-5** | **已完成並驗收** | Owner 專用唯讀控制台 `ops-console.html`、`tools/ops-console/opsMetrics.js`、`tools/ops-console/opsConsoleApp.js`（**明確排除於公開試玩封包之外**，經實測 `dist/github-playtest` 與 `dist/github-playtest-neutral` 均無此頁；啟動時自動帶入公開 URL／Publishable Key，Owner 僅需輸入管理員 Email 與密碼）。無資料時所有欄位嚴格顯示 **「尚無數據」**，絕無假數字。 |
 | **P0-6** | **已完成並驗收** | `src/championship/app/downloadSaveBackup.js`（`readSaveBackupText`，64 KiB 預算守門）、`championshipStandaloneApp.js`（唯讀 `validateExternalSaveText`）、`ChampionshipPersistentSavePort.js`（標題頁匯入亦完整旋轉舊存檔至 `backup:v1`）、`settingsPanel.js` 與 `main.js`（支援標題頁與遊戲內匯入 `.json`，強制經格式驗證、二次危險確認、Web Locks 鎖保護與重載，並觸發 `save_success`/`save_error`）。 |
 | **P0-7** | **已完成並驗收** | `src/championship/app/ui/firstHint.js` 將追焦間隔 `FOLLOW_MS` 由 250ms 收緊為 100ms 並補上 `animationend`/`transitionend` 監聽（於 `end()` 釋放），徹底修復 `TALENT_POINT` 高亮框 1.22px 偏移回歸。 |
-| **網址集中** | **已完成並驗收** | `src/championship/presentation/characterAssetDelivery.js`、`scripts/public-identity/characterAssetDelivery.mjs` 與 `scripts/lib/public-site-policy.mjs`（供 `web-build-plan.mjs`、`public-map-projection.mjs`、`public-render-projection.mjs` 共用）全部改為讀取 `src/data/championship/public-playtest-runtime.v1.json`，`src/**/*.js` 已零寫死 `orochi771127.github.io`；自訂網域切換 SOP 已補入 `docs/PLAYTEST_OPS_SETUP_ZH_TW.md`。 |
+| **新網域切換與雙網址過渡 (`cyberpartnergame.com`)** | **已完成並通過跨站演練** | `src/data/championship/public-playtest.r1.json` 切換為 `origin: "https://cyberpartnergame.com"`、`basePath: "/"`、`assetOrigin: "https://orochi771127.github.io"` 與 `legacyOrigins: [{ origin: "https://orochi771127.github.io", basePath: "/championship-2026/" }]`；修正 `scripts/project-public-ui-runtime.mjs` 完整保留 `assetOrigin` 與 `legacyOrigins` 並補單元測試；`characterAssetDelivery.js`、`originalRuntimeLocation.js`、`battleEffectArt.js` 過渡期同時認得新舊兩網址，分享卡與邀請文字僅顯示 `https://cyberpartnergame.com/`；於 `titleParade.js`、`loadingWalker.js`、`dataArenaScreen.js`、`worldMapSession.js` 補齊跨站 `crossOrigin = "anonymous"`；盤點 75 支舊網址測試檔並統一改讀 `tests/lib/publicPlaytestUrl.{mjs,cjs}`（保留反例、圖庫網址與歷史紀錄）。新增並通過跨站演練 `tests/championship-custom-domain-drill-browser.cjs`（含舊網址匯出 → 新網址匯入存檔實測）。 |
 
-### 12.2 最終實測驗證矩陣（Rebase 至 `7b38ae663` 並完成 Supabase 交接後全量重跑）
+### 12.2 最終實測驗證矩陣（併入 `0b31bdbc5` 並完成 `cyberpartnergame.com` 改造後全量重跑）
 
 | 驗收指令／項目 | 結束碼 | 耗時 | 實際輸出摘要 |
 |---|---:|---:|---|
-| `node scripts/check-locale-coverage.mjs` | `0` | <2s | 五語（`zh-Hant`/`en`/`ja`/`th`/`vi`）全數 `missing: 0`、`uiCopyMissing: 0`、`catalogGaps: 0` |
-| `npm run validate:preload` | `0` | 1.7s | **PASS**：`module preload check ok: 490 startup modules` |
-| `npm run test:ci`（帶 exFAT `safe.directory`） | `0` | 508.1s | **PASS**：**`4,819 / 4,819` 通過、`0` 失敗、`0` 跳過**（含帳號隔離零請求測試、002 權限測試、PR #418 防禦測試與防火牆確定性修復） |
-| `npm test`（帶 exFAT `safe.directory`） | `1` | 173.2s | `5,029 / 5,082` 通過、`51` 失敗、`2` 跳過；51 項失敗**全數為預期之 `localReference` 本機未追蹤美術審閱套件**，portable 測試 0 失敗 |
-| `node tests/championship-playtest-phase01-browser.cjs` | `0` | 16.5s | **PASS**：`PLAYTEST_PHASE01_BROWSER_PASS`（375×812 手機直屏實測隱私頁、控制台空狀態、同意框、匿名回饋、備份還原與事件匯入控制台，13 事件／1 回饋，0 console/page errors） |
-| `node tests/championship-tutorial-touch-browser.cjs` | `0` | 22.3s | **PASS**：`TUTORIAL_TOUCH_PASS`（3/3 觸控關卡通過） |
-| `node tests/championship-goal-chain-browser.cjs` | `0` | 22.7s | **PASS**：`GOAL_CHAIN_PASS`（375×812 獎勵與商店解鎖動畫通過） |
-| `node tests/championship-first-hints-browser.cjs` | `0` | 82.8s | **PASS**：`FIRST_HINTS_PASS`（5/5 提示通過，含 P0-7 `TALENT_POINT` 回歸修復） |
-| `node tests/championship-first-session-browser.cjs` | `0` | 182.2s | **PASS**：`FIRST_SESSION_PASS`（`totalSeconds: 180.4`，375×812 新局全程通過） |
-| `node tests/championship-mode-cards-browser.cjs` | `0` | 151.0s | **PASS**：`MODE_CARDS_PASS`（7/7 模式圖解卡＋說明重播通過） |
-| `npm run build:playtest -- --external-characters` | `0` | 221.9s | **PASS**：`6,988` 檔（含 `privacy.html`、不含 `ops-console.html`）、`buildId = 952e16a5…` |
-| `npm run validate:playtest -- --external-characters` | `0` | 58.5s | **PASS**：`6,988` 檔、`771,317,379 B`（`735.59 MiB < 1,000 MB`）、`deployable: true` |
-| `node scripts/assert-public-payload.mjs dist/github-playtest` | `0` | 54.9s | **PASS**：`PUBLIC_PAYLOAD_VALIDATED`（`authorityIndexIncluded: false`） |
-| `node scripts/public-identity/build-neutral-pages.mjs` | `0` | 501.0s | **PASS**：`NEUTRAL_CANDIDATE_PASSED`（`6,988` 檔、`buildId = 2c44e2af…`、含 `privacy.html`、不含 `ops-console.html`、0 商標字串外洩） |
+| `node scripts/check-locale-coverage.mjs` | `0` | 16.7s | 五語（`zh-Hant`/`en`/`ja`/`th`/`vi`）全數 `missing: 0`、`uiCopyMissing: 0`、`catalogGaps: 0` |
+| `npm run validate:preload` | `0` | 10.7s | **PASS**：`module preload check ok: 492 startup modules` |
+| `npm run test:ci`（帶 exFAT `safe.directory`） | `0` | 458.2s | **PASS**：**`4,854 / 4,854` 通過、`0` 失敗、`0` 跳過**（涵蓋 631 支 portable 模組、雙網址過渡、`projectPublicPlaytestRuntime` `assetOrigin` 測試、帳號零請求隔離與 002 權限測試） |
+| `node tests/championship-custom-domain-drill-browser.cjs` | `0` | 292.0s | **PASS**：**`CUSTOM_DOMAIN_DRILL_PASS`**（11/11 檢查全過；實測建置包掛載於 `https://cyberpartnergame.com/`＋跨站角色圖庫 `https://orochi771127.github.io/cyber-partner-runtime-assets/v/63776034…/`，跨站命中 **185 筆**、過渡舊網址命中 **17 筆**；走完標題、8 顆選蛋、牧場、圖鑑 21/117、一般戰鬥、RELAY 12 actor bundles 0 fault、世界地圖、狩獵、分享卡橫直向預覽與 `3,438,669 B` PNG 實載下載、舊網址匯出 → 新網址匯入存檔完整還原；**0 CORS / 0 tainted canvas / 0 `SecurityError` / 0 console error / 0 404**） |
+| `node tests/championship-playtest-phase01-browser.cjs` | `0` | 21.0s | **PASS**：`PLAYTEST_PHASE01_BROWSER_PASS`（375×812 手機直屏實測隱私頁、控制台空狀態、同意框、匿名回饋、備份還原與事件匯入控制台） |
+| `node tests/championship-tutorial-touch-browser.cjs` | `0` | 23.5s | **PASS**：`TUTORIAL_TOUCH_PASS`（3/3 觸控關卡通過） |
+| `node tests/championship-goal-chain-browser.cjs` | `0` | 20.9s | **PASS**：`GOAL_CHAIN_PASS`（375×812 獎勵與商店解鎖動畫通過） |
+| `node tests/championship-first-hints-browser.cjs` | `0` | 84.1s | **PASS**：`FIRST_HINTS_PASS`（5/5 提示通過，含 P0-7 `TALENT_POINT` 回歸修復） |
+| `node tests/championship-first-session-browser.cjs` | `0` | 208.5s | **PASS**：`FIRST_SESSION_PASS`（375×812 新局全程通過） |
+| `npm run build:playtest -- --external-characters` | `0` | ~20m | **PASS**：`7,049` 檔（含 `privacy.html`、不含 `ops-console.html`）、`buildId = 7cfee756…` |
+| `npm run validate:playtest -- --external-characters` | `0` | ~25m | **PASS**：`7,049` 檔、`771,927,786 B`（`736.17 MiB < 1,000 MB`）、`deployable: true` |
+| `node scripts/assert-public-payload.mjs dist/github-playtest` | `0` | 183.4s | **PASS**：`PUBLIC_PAYLOAD_VALIDATED`（`authorityIndexIncluded: false`） |
+| `node scripts/public-identity/build-neutral-pages.mjs` | `0` | ~4m | **PASS**：`NEUTRAL_CANDIDATE_PASSED`（`7,049` 檔、`buildId = 5af94414…`、含 `privacy.html`、不含 `ops-console.html`、0 商標字串外洩） |
 | 東京正式 Supabase 實寫與去重實測（嚴格標記 `traffic_class: "internal"`） | `200` / `401` | <3s | `ingest_playtest_events` 首送 `200 {"ok":true,"skipped":0,"inserted":1}`（`event_id: aade8900-3dcb-435e-ad5c-11d5af6fc0ec`）、同 ID 重送 `200 {"ok":true,"skipped":1,"inserted":0}`（去重生效）；`submit_playtest_feedback` 送出 `200`（`event_id: c0dc7b99-0d37-4885-9262-71be1ab7808a`）；匿名 `GET playtest_events`、`POST prune_old_playtest_events`、`POST get_playtest_ops_dashboard` 全數 `401` 拒絕 |
 
 ### 12.3 尚未驗證（待 Owner / 真機完成，絕不宣稱已驗）
@@ -432,7 +431,10 @@
 
 ## 十三、iPhone / Android 10 分鐘實機驗收清單（合併上線前必做）
 
-> 執行方式：於本機啟動 `npm run serve`（或暫用預覽網址）以同區網 IP 連線，或於確認分支測試環境開啟；**iPhone（Safari）與 Android（Chrome）各跑 1 輪，每台 ≤ 10 分鐘**。任一「阻斷項」未過不得合併上線。
+> **重要技術提醒**：因 `originalRuntimeLocation.js` 嚴格只允許 `localhost`／`127.0.0.1`、`https://cyberpartnergame.com/` 與 `https://orochi771127.github.io/championship-2026/` 載入原創／已審核美術，**請勿直接用區網 IP（如 `http://192.168.x.x:8732`）或第三方臨時隧道網址測試**，否則保護閘門會擋住美術載入。
+> - **Android 實機（合併前即測）**：電腦在工作樹執行 `npm run serve`（`127.0.0.1:8732`），USB 接上 Android 後用 `adb reverse tcp:8732 tcp:8732`（或 Chrome `chrome://inspect/#devices` → Port forwarding `8732 -> localhost:8732`），手機 Chrome 直接開 `http://localhost:8732/championship.html?analyticsDebug=1&friends=0`。
+> - **iPhone 實機**：(A) 合併前可用 SSH 本機埠轉發（Termius／iSH 將電腦 `8732` 轉至 iPhone `127.0.0.1:8732`）讓 Safari 開 `http://localhost:8732/championship.html?analyticsDebug=1&friends=0`；或 (B) Android 過關後先合併 PR #487 部署至舊網址（**先不設 Custom domain**），用 iPhone Safari 開 `https://orochi771127.github.io/championship-2026/?analytics=internal` 實測（同時驗證真實 HTTPS 與正式 Supabase `internal` 入庫），iPhone 也過關後再設定 GitHub Pages Custom domain 為 `cyberpartnergame.com`。
+> - **每台 ≤ 10 分鐘**；任一阻斷項未過不得開放對外招募。
 
 | 時間 | 測試階段 | 操作步驟 | 通過標準（iPhone Safari & Android Chrome） |
 |---:|---|---|---|

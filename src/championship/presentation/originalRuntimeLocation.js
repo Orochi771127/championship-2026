@@ -14,11 +14,20 @@ export function isOriginalLoopbackLocation(value=globalThis.location){
  const url=locationUrl(value),protocol=url?.protocol??value?.protocol,hostname=url?.hostname??value?.hostname;
  return (protocol===undefined||['http:','https:'].includes(protocol))&&['localhost','127.0.0.1','[::1]','::1'].includes(hostname);
 }
+function approvedPublicLocations(){
+ const list=[{origin:policy.origin,basePath:policy.basePath}];
+ if(Array.isArray(policy.legacyOrigins)){
+  for(const row of policy.legacyOrigins){
+   if(row?.origin&&typeof row.basePath==='string')list.push(row);
+  }
+ }
+ return list;
+}
 export function isApprovedOriginalPublicLocation(value=globalThis.location){
  const url=locationUrl(value),selection=policy.acceptedOriginalRuntime;
  return Boolean(url&&!url.username&&!url.password&&policy.status==='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
   &&selection?.status==='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'&&selection.selectionId===ACCEPTED_ORIGINAL_SELECTION_ID
-  &&url.origin===policy.origin&&url.pathname.startsWith(policy.basePath));
+  &&approvedPublicLocations().some(loc=>url.origin===loc.origin&&url.pathname.startsWith(loc.basePath)));
 }
 export function isDesktopOfflineLocation(value=globalThis.location){
  const url=locationUrl(value),protocol=url?.protocol??value?.protocol,hostname=url?.hostname??value?.hostname;

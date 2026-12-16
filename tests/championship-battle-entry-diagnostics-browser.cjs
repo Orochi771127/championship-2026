@@ -5,7 +5,8 @@ const {chromium}=require('playwright');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/github-playtest');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'pages-build.json')));
 const output=require('./browser-qa-output.cjs')('battle-entry-diagnostics');fs.mkdirSync(output,{recursive:true});
-const key='championshipModernSave:v1',base='https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const key='championshipModernSave:v1',base=PUBLIC_PLAYTEST_BASE;
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wav':'audio/wav','.mp3':'audio/mpeg'};
 (async()=>{
  const {createChampionshipStandaloneApp}=await import('../src/championship/app/championshipStandaloneApp.js');

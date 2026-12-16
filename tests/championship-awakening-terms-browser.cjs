@@ -1,7 +1,8 @@
 // Public formal artifact, fresh profiles, existing fixture and normal DOM UI.
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const base='https://orochi771127.github.io/championship-2026/',root=path.resolve('dist/github-playtest');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const base=PUBLIC_PLAYTEST_BASE,root=path.resolve('dist/github-playtest');
 const out=path.resolve('.tmp/awakening-terms-20261013/browser');fs.mkdirSync(out,{recursive:true});
 const saveKey='championshipModernSave:v1';let seed;
 const names={'zh-Hant':'覺醒體',en:'Awakened',ja:'覚醒体',th:'ร่างตื่นพลัง',vi:'Thức tỉnh'};

@@ -3,9 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {login}=require('./championship-browser-opening.cjs');
+const {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_ORIGIN, PUBLIC_PLAYTEST_BASE_PATH } = require('./lib/publicPlaytestUrl.cjs');
 // Public-shaped URL chooses the approved production art. Entirely intercepted;
 // fresh Chromium storage never reads/writes the user's public/Owner profile.
-const origin='https://orochi771127.github.io',base=origin+'/championship-2026/',key='championshipModernSave:v1';
+const origin=PUBLIC_PLAYTEST_ORIGIN,base=PUBLIC_PLAYTEST_BASE,key='championshipModernSave:v1';
 const baseline=process.argv.includes('--before');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'.');
 const beforeRef=process.env.CHAMPIONSHIP_QA_BEFORE_REF;
@@ -36,8 +37,8 @@ async function sample(page){return page.evaluate(()=>{
    await page.addInitScript(({seed,key,theme})=>{localStorage.setItem(key,seed);localStorage.setItem('championshipModernSave:preferences:v1',JSON.stringify({theme,locale:'zh-Hant',reducedMotion:'on',muted:true}));},{seed,key,theme});
    await ctx.route('**/*',async route=>{
     const u=new URL(route.request().url());assert.equal(u.origin,origin,'no external or Owner origin');
-    assert.ok(u.pathname.startsWith('/championship-2026/'));
-    const rel=decodeURIComponent(u.pathname).slice('/championship-2026/'.length)||'championship.html',file=path.resolve(root,rel);
+    assert.ok(u.pathname.startsWith(PUBLIC_PLAYTEST_BASE_PATH));
+    const rel=decodeURIComponent(u.pathname).slice(PUBLIC_PLAYTEST_BASE_PATH.length)||'championship.html',file=path.resolve(root,rel);
     if(beforeRef&&beforeSources.has(rel)){await route.fulfill({body:require('node:child_process').execFileSync('git',['show',`${beforeRef}:${rel}`]),contentType:mime[path.extname(file)]});return;}
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){report.missing.push(rel);await route.fulfill({status:404,body:'Missing isolated QA input'});return;}
     await route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});

@@ -5,12 +5,13 @@ import {loadRegisteredBattleEffectArt} from '../src/championship/presentation/ba
 import {loadRegisteredRaisingFeedbackArt} from '../src/championship/presentation/raisingFeedbackArt.js';
 import {loadRegisteredHuntFeedbackArt} from '../src/championship/presentation/huntFeedbackArt.js';
 import {loadOriginalSharedVfxReview} from '../src/championship/presentation/originalSharedVfxReview.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const root=process.cwd(),read=file=>JSON.parse(fs.readFileSync(file,'utf8')),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
 const index=read('assets/production/ART_PRODUCTION_INDEX.json');
 const projection=projectPublicRenderSources({root,input,index});
 const byRole=new Map(projection.descriptors.map(value=>[value.role,value]));
-const baseUrl='https://orochi771127.github.io/championship-2026/';
+const baseUrl=PUBLIC_PLAYTEST_BASE;
 function transport(calls){return async url=>{
  const request=String(url);calls.push(request);assert.equal(request.includes('ART_PRODUCTION_INDEX'),false);
  const selected=projection.descriptors.find(row=>new URL(row.path,baseUrl).href===request);assert.ok(selected,request);

@@ -6,9 +6,10 @@ const {chromium}=require('playwright');
 const {playStory}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
 const {resolveAsset,serveBuild}=require('./alternate-form-browser-support.cjs');
 const {clickOptionalComicControl}=require('./championship-dex-portrait-browser.cjs');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(process.env.DEX_SIX_ROOT||'dist/github-playtest');
 const output=path.resolve(process.env.DEX_SIX_OUTPUT||'output/playwright/dex-approved-six');fs.mkdirSync(output,{recursive:true});
-const base='https://orochi771127.github.io/championship-2026/';
+const base=PUBLIC_PLAYTEST_BASE;
 const publicMode=process.env.DEX_SIX_PUBLIC==='1';
 const manifest=JSON.parse(fs.readFileSync('docs/art/production/characters/approved-six-illustrations-20261018/manifest.json','utf8'));
 manifest.entries.push(...JSON.parse(fs.readFileSync('docs/art/production/characters/approved-dex-closeout-20261019/manifest.json','utf8')).entries);

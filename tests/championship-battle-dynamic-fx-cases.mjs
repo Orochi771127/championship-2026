@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import {PUBLIC_PLAYTEST_HTML} from './lib/publicPlaytestUrl.mjs';
 
 import {
   BATTLE_FX_FORMS, BATTLE_FX_PALETTES, battleFxMoveBanks, battleFxMoveTier, describeBattleFxMove
@@ -354,7 +355,7 @@ test('the approved public playtest URL plays the selected remade shared effects 
   assert.deepEqual([manifest.image.src, manifest.webp.src, ...Object.values(manifest.localizedText.sets).map(set => set.image.src)].sort(),
     selection.files.filter(file => !file.endsWith('.json')).sort());
   assert.ok(!inputs.files.includes('assets/production/vfx/original-shared-review-210-seamfix-r1/effects.png'), 'the superseded 210 atlas is no longer published');
-  const publicUrl = 'https://orochi771127.github.io/championship-2026/championship.html';
+  const publicUrl = PUBLIC_PLAYTEST_HTML;
   assert.equal(originalSharedVfxPublicSelected(publicUrl), true);
   assert.equal(originalSharedVfxReviewRequested(publicUrl + '?vfxOriginal=shared-v1'), true);
   assert.equal(originalSharedVfxReviewRequested(publicUrl), false, 'the app opts in; ?vfxOriginal=off stays off');

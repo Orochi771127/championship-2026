@@ -1,8 +1,9 @@
 // Normal UI flow on a fully intercepted public-shaped origin and fresh storage.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'.'),out=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT||'.tmp/title-multilingual-source');
-const base='https://orochi771127.github.io/championship-2026/',key='championshipModernSave:v1';
+const base=PUBLIC_PLAYTEST_BASE,key='championshipModernSave:v1';
 const locales=['zh-Hant','en','ja','th','vi'],titles={'zh-Hant':'網線拍檔：錦標賽',en:'Cyber Partner: Tournament',ja:'サイバーパートナー：トーナメント',th:'ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์',vi:'Cyber Partner: Giải đấu'};
 const logo=l=>l==='zh-Hant'?'assets/production/title-morning-r1/logo-zh-Hant.webp':`assets/production/title-multilingual-r1/logo-${l}.png`;
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp4':'video/mp4','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2','.wav':'audio/wav'};
@@ -32,7 +33,7 @@ async function matrix(page,phase,initial){
   const seed=fs.readFileSync('qa/championship-full-qa-save.json','utf8');
   await page.addInitScript(({seed,key,initial})=>{localStorage.setItem(key,seed);localStorage.setItem('championshipModernSave:preferences:v1',JSON.stringify({locale:initial,reducedMotion:'on',muted:true}));},{seed,key,initial});
   page.on('pageerror',e=>report.errors.push(e.message));
-  await ctx.route('**/*',async route=>{const u=new URL(route.request().url());assert.ok(u.href.startsWith(base));const rel=u.pathname.slice('/championship-2026/'.length),file=path.resolve(root,rel);requests.push(rel);
+  await ctx.route('**/*',async route=>{const u=new URL(route.request().url());assert.ok(u.href.startsWith(base));const rel=u.pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length),file=path.resolve(root,rel);requests.push(rel);
    if(rel===hold)await new Promise(resolve=>gates.push(resolve));
    if(rel===fail)return route.fulfill({status:404,body:'controlled missing active logo'}).catch(()=>{});
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){report.missing.push(rel);return route.fulfill({status:404,body:'missing QA input'});}

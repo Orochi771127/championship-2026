@@ -42,6 +42,7 @@ import {
   createPlayerAnalyticsBridge
 } from "../src/championship/app/playerAnalyticsBridge.js";
 import { openPlaytestFeedbackDialog, resetPlaytestFeedbackCooldown } from "../src/championship/app/playtestFeedbackDialog.js";
+import {PUBLIC_PLAYTEST_ORIGIN, PUBLIC_PLAYTEST_HOST, PUBLIC_PLAYTEST_HTML, PUBLIC_PLAYTEST_BASE_PATH } from "./lib/publicPlaytestUrl.mjs";
 
 function memoryStorage() {
   const data = new Map();
@@ -101,7 +102,7 @@ function fakeWin() {
   let nextTimerId = 1;
   return {
     innerWidth: 390,
-    location: { hostname: "orochi771127.github.io" },
+    location: { hostname: PUBLIC_PLAYTEST_HOST },
     addEventListener(type, fn) {
       if (!listeners.has(type)) listeners.set(type, new Set());
       listeners.get(type).add(fn);
@@ -226,8 +227,8 @@ test("analytics bridge reliably emits all 18 Phase 01 events, heartbeat, and 30-
     traffic: "public_player",
     configured: true,
     build: "main-PHASE01.js",
-    origin: "https://orochi771127.github.io",
-    pathname: "/championship-2026/championship.html",
+    origin: PUBLIC_PLAYTEST_ORIGIN,
+    pathname: `${PUBLIC_PLAYTEST_BASE_PATH}championship.html`,
     heartbeatMs: 60_000,
     sessionTimeoutMs: 1_800_000,
     sink: debugSink.sink,
@@ -359,7 +360,7 @@ test("GA4 transport lazy-loads only on first event and composite transport coord
   win.requestIdleCallback = fn => fn();
   const ga = createGa4Transport({
     measurementId: "G-DCQSKV46SE",
-    pageLocation: "https://orochi771127.github.io/championship-2026/championship.html",
+    pageLocation: PUBLIC_PLAYTEST_HTML,
     doc,
     win
   });
@@ -451,7 +452,7 @@ test("malformed, oversized, or stale-policy consent records are refused and GA c
   win.requestIdleCallback = fn => fn();
   const ga = createGa4Transport({
     measurementId: "G-DCQSKV46SE",
-    pageLocation: "https://orochi771127.github.io/championship-2026/championship.html",
+    pageLocation: PUBLIC_PLAYTEST_HTML,
     doc,
     win
   });
@@ -461,5 +462,5 @@ test("malformed, oversized, or stale-policy consent records are refused and GA c
   assert.ok(cookieWrites.some(w => w.startsWith("_ga=")));
   assert.ok(cookieWrites.some(w => w.startsWith("_ga_DCQSKV46SE=")));
   assert.equal(cookieWrites.some(w => w.startsWith("theme=")), false, "unrelated cookies untouched");
-  assert.equal(deleteGoogleAnalyticsCookies({ doc, hostname: "orochi771127.github.io" }), 2);
+  assert.equal(deleteGoogleAnalyticsCookies({ doc, hostname: PUBLIC_PLAYTEST_HOST }), 2);
 });

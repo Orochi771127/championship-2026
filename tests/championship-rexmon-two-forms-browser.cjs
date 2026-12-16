@@ -6,9 +6,10 @@ const {chromium}=require('playwright');
 const {playStory}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
 const {resolveAsset,serveBuild}=require('./alternate-form-browser-support.cjs');
 const {clickOptionalComicControl}=require('./championship-dex-portrait-browser.cjs');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(process.env.REXMON_ROOT||'dist/github-playtest');
 const output=path.resolve(process.env.REXMON_OUTPUT||'output/playwright/rexmon-two-forms');fs.mkdirSync(output,{recursive:true});
-const base='https://orochi771127.github.io/championship-2026/';
+const base=PUBLIC_PLAYTEST_BASE;
 const manifest=JSON.parse(fs.readFileSync('docs/art/production/characters/rexmon-two-forms-v8-20261029/manifest.json','utf8'));
 const LIVE_DISPLAY_NAME={243:'雷克霸',244:'雷克霸・認真模式'};
 const sha=b=>createHash('sha256').update(b).digest('hex');

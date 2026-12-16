@@ -9,7 +9,8 @@ const {validatedPair,assertBurstBattleLoaders}=require('./alternate-form-compile
 const {webRenditions}=require('./helpers/dex-web-renditions.cjs');
 const qaRoot=path.resolve(process.env.CHAMPIONSHIP_ALTERNATE_QA_ARTIFACT||'.tmp/alternate-form-compiled-qa');
 const output=require('./browser-qa-output.cjs')('alternate-forms');fs.mkdirSync(output,{recursive:true});
-const publicBase='https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const publicBase=PUBLIC_PLAYTEST_BASE;
 const saveKey='championshipModernSave:v1',qaKey='championshipAlternateFormsQA:r1:'+saveKey;
 const evidence={status:'RUNNING',commit:process.env.GITHUB_SHA||null,assertions:[],console:[],pageErrors:[],networkErrors:[],diagnostics:[],gpu:null};
 

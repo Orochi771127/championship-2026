@@ -2,7 +2,8 @@
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),crypto=require('crypto');
 const {chromium}=require('playwright');
 const {playOpening}=require('./championship-browser-opening.cjs');
-const base='https://orochi771127.github.io/championship-2026/',key='championshipModernSave:v1';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const base=PUBLIC_PLAYTEST_BASE,key='championshipModernSave:v1';
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/github-playtest');
 const output=path.resolve('.tmp/desktop-landscape-20261013/browser');fs.mkdirSync(output,{recursive:true});
 const seed=fs.readFileSync('qa/championship-full-qa-save.json','utf8');

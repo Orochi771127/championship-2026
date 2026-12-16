@@ -4,9 +4,13 @@
 import publicPlaytest from '../../src/data/championship/public-playtest-runtime.v1.json' with { type: 'json' };
 const compiledDelivery = typeof __CM_CHARACTER_DELIVERY__ === 'undefined' ? null : __CM_CHARACTER_DELIVERY__;
 export const CHARACTER_ASSET_PREFIX = 'assets/production/characters/';
-const GAME_ORIGIN = publicPlaytest.origin;
-const GAME_BASE_PATH = publicPlaytest.basePath;
 const ASSET_ORIGIN = publicPlaytest.assetOrigin ?? publicPlaytest.origin;
+const GAME_LOCATIONS = Object.freeze([
+  Object.freeze({ origin: publicPlaytest.origin, basePath: publicPlaytest.basePath }),
+  ...(Array.isArray(publicPlaytest.legacyOrigins)
+    ? publicPlaytest.legacyOrigins.filter(row => row?.origin && typeof row.basePath === 'string').map(row => Object.freeze({ origin: row.origin, basePath: row.basePath }))
+    : [])
+]);
 const safePath = value => typeof value === 'string' && /^[A-Za-z0-9_.\/-]+$/.test(value)
   && value.split('/').every(part => part && part !== '.' && part !== '..');
 
@@ -49,8 +53,8 @@ export function createCharacterAssetResolver(value) {
     if (!delivery || !pageUrl) return src;
     let page;
     try { page = new URL(pageUrl?.href ?? pageUrl); } catch { return src; }
-    if (page.origin !== GAME_ORIGIN || !page.pathname.startsWith(GAME_BASE_PATH)
-      || page.username || page.password) return src;
+    const matched = GAME_LOCATIONS.find(loc => page.origin === loc.origin && page.pathname.startsWith(loc.basePath));
+    if (!matched || page.username || page.password) return src;
     const raw = src instanceof URL ? src.href : src;
     if (typeof raw !== 'string') throw Error('CHARACTER_ASSET_SOURCE_URL');
     // Reject normalization tricks before URL parsing hides dot segments.
@@ -58,9 +62,9 @@ export function createCharacterAssetResolver(value) {
       && (/[\\\0]/.test(raw) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(raw) || /%/i.test(raw)))
       throw Error('CHARACTER_ASSET_SOURCE_PATH');
     const url = new URL(raw, page);
-    const logicalPrefix = GAME_BASE_PATH + CHARACTER_ASSET_PREFIX;
-    if (url.origin !== GAME_ORIGIN || !url.pathname.startsWith(logicalPrefix)) return src;
-    const relative = url.pathname.slice(GAME_BASE_PATH.length);
+    const logicalPrefix = matched.basePath + CHARACTER_ASSET_PREFIX;
+    if (url.origin !== matched.origin || !url.pathname.startsWith(logicalPrefix)) return src;
+    const relative = url.pathname.slice(matched.basePath.length);
     if (!safePath(relative) || url.search || url.hash || url.username || url.password)
       throw Error('CHARACTER_ASSET_SOURCE_PATH');
     // A release may add exact hash-selected files on the game site while keeping
