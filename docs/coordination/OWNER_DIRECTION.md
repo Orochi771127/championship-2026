@@ -1,5 +1,24 @@
 # Championship Owner Direction
 
+<!-- record-id: BATTLE_PACE_INFIRMARY_TP_20261216 -->
+## 2026-12-16 — Normal-battle moves play out; infirmary cages restore TP; the vigor drink costs 500
+
+The Owner played 幼年期 in the normal battle and asked how TP comes back: 「一般對戰模式放技能的時候好像有點太趕…閃一下就沒了，技能都沒有完整放完的感覺就很趕時間那種」. Claude filmed and measured two battles and proposed three changes; the Owner answered 「照這三項改一般對戰,每個保健室育成籠 改成也會回TP」 and 「然後保健室回復量 HP也再提高一些,元氣飲售價改成500位元幣」.
+
+`OWNER_DECISION`:
+
+- **Hit art plays its whole clip** (presentation only). A basic bite's art is 500–556 ms; it was squeezed into 365 ms (heavy 485, beam impacts 440) and faded from its first frame. It now plays its authored length and only the last quarter fades. Filmed 幼年期 battle: art on screen 395 ms → 576 ms (median), none under 450 ms.
+- **A launched basic attack finishes** — `OWNER_APPROVED_ADAPTATION`, policy `COMMITTED_V1` (`src/championship/battle/battleCastAdaptation.js`), NOT original behaviour. A light or blocked hit the caster survives still costs its HP, but no longer releases the caster's launched basic attack; in the launch state the caster does not flinch either. A knockout, a launching or shaking hit and a hit whose status lands end the attack the original way. Menu battles use it for both teams; `?battleCast=original` keeps the original rule; the guided tutorial battle, parity fixtures and replays stay on the original rule (the runtime default).
+- **Special strips take turns** in the normal battle: each plays its 650 ms, at most two wait, one that waited over 1.3 s is dropped. Data Arena and the Dex theater keep replacing.
+- **The two infirmary cages (小保健室 15, 保健室 28) heal 1.6 times as fast and restore TP** at the same share per step: full HP and TP in about 6 min and about 4 min (were 10 and 7, HP only). The hot spring keeps its 4 min of HP and, by the Owner's follow-up 「溫泉也改成會回TP」 the same day, restores TP in those 4 min too. The native command table and the overnight settlement are unchanged. No save change.
+- **元氣飲 costs 500 Bits** (was 150). 拾荒 still finds it (the scavenge pool is named, not picked by price). The world-map trader's own price (55 of that mode's coins) is unchanged.
+
+Measured, 56 seeded headless battles per rule (幼年期 II to 覺醒體, both teams on the improved AI): basic attacks cut by a hit 35–41 % → 6–9 % (all knockouts or launching hits); no stuck launch, no timeout; wins 7/7 at every stage. Because more attacks land, the median battle is shorter: 幼年期 II 25.2 → 18.9 s, 成長期 40.4 → 37.5 s, 成熟期 45.7 → 39.4 s, 覺醒體 39.4 → 29.5 s. Damage, costs and cooldowns are unchanged; lengthening battles again would be a separate decision.
+
+Asked whether the hot spring should also restore TP, the Owner answered 「溫泉也改成會回TP」 (built in the same PR). The hospital is a faction cage and heals nothing on real time, so it is unchanged.
+
+Code: `src/championship/presentation/battleFx/autoMoveAtlas.js`, `src/championship/battle/battleCastAdaptation.js`, `battleHitState.js`, `battleHitRuntime.js`, `src/championship/app/battleRuntime.js`, `main.js`, `src/championship/presentation/juicy/skillCutIn.js`, `src/championship/time/realtimeClock.js`, `championshipStandaloneApp.js`, `src/championship/contracts/productSupplements.js`, cage and tip copy in five languages. Tests: `tests/championship-battle-cast-adaptation-cases.mjs` (new), `championship-battle-dynamic-fx-cases.mjs`, `championship-juicy-showcase-cases.mjs`, `championship-realtime-clock-cases.mjs`, `championship-supplements-cases.mjs`.
+
 <!-- record-id: JOURNAL_TIMED_FINDS_RETIRED_20261215 -->
 ## 2026-12-15 — The discovery journal holds only what partners find strolling and meeting
 

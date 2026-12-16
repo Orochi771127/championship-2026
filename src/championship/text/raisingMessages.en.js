@@ -8,7 +8,7 @@ export const SEQUENTIAL_EN = Object.freeze([
   "Food goes bad if it sits out too long, and eating spoiled meat will make your partner sick.",
   "Check the event schedule ahead of time so you don't miss a big title match!",
   "Crowding too many partners into a tiny cage spikes stress and invites injuries.",
-  "Low on HP after a tough fight? Drop your partner in the Infirmary to patch up.",
+  "Low on HP or TP after a tough fight? Drop your partner in the Infirmary to patch up.",
   "Always keep spare Bits in your pocket for meat — nobody trains well on an empty stomach!",
   "Free Battles pay solid Bits, just don't bite off a rival squad way out of your league.",
   "Even Baby-stage partners can train specific stats — what you focus on now shapes their future evolution!",

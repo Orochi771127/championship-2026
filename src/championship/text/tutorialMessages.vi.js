@@ -25,7 +25,7 @@ export const TUTORIAL_LINES_VI = Object.freeze({
   "1515": "Vào sân là tập ngay, chỉ số sẽ tăng!",
   "1516": "Huấn luyện sẽ tiêu hao độ no và làm giảm HP.",
   "1517": "Hãy chuyển sang chuồng trạm xá để hồi phục HP nhé.",
-  "1518": "Chuồng trạm xá sẽ giúp HP hồi phục từ từ.",
+  "1518": "Chuồng trạm xá sẽ giúp HP và TP hồi phục từ từ.",
   "1519": "Hãy để bạn đồng hành nghỉ ngơi thật tốt.",
   "1520": "Cả huấn luyện và chiến đấu đều có thể gây chấn thương.",
   "1521": "Nếu bị thương, hãy dùng thuốc mỡ để chữa trị.",

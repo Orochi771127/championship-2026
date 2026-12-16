@@ -116,7 +116,7 @@ test('補給帶: a partner carries two different supplements; a third swaps the 
 test('熟客: the first unit bought each day costs less; the day is marked only when the discount is used', () => {
   const deal = {day: '2026-11-18', discountPercent: 45};
   assert.deepEqual([supplyDiscount(null, 'supply:power', deal), supplyDiscount(null, 'supply:vigor', {day: '2026-11-18', discountPercent: 15}),
-    supplyDiscount(null, 'supply:power', {day: 'today', discountPercent: 45}), supplyDiscount(null, 'supply:power', {day: '2026-11-18'})], [270, 22, 0, 0]);
+    supplyDiscount(null, 'supply:power', {day: 'today', discountPercent: 45}), supplyDiscount(null, 'supply:power', {day: '2026-11-18'})], [270, 75, 0, 0]); // 元氣飲 500 Bits since 2026-12-16
   const first = supplyPurchase(null, 'supply:power', 2, 5000, deal);
   assert.deepEqual([first.ok, first.cost, first.discount, first.state.discountDay], [true, 930, 270, '2026-11-18'], 'one unit of the two is cheaper');
   const second = supplyPurchase(first.state, 'supply:power', 1, 5000, deal);

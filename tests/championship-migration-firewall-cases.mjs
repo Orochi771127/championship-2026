@@ -169,6 +169,9 @@ test("only the authorized source families are present", () => {
       // per-hit damage scale and a held wrap on the existing session; it owns no screen or RNG.
       "battleBurst.js",
       "battleCandidateBuckets.js",
+      // Committed basic attacks (OWNER_APPROVED_ADAPTATION 2026-12-16): one pure predicate behind an explicit
+      // policy (ORIGINAL by default), like battleAiAdaptation.js. It owns no screen, session or RNG.
+      "battleCastAdaptation.js",
       "battleCatalogs.js",
       "battleContactTargeting.js",
       "battleCreatureBuild.js",
