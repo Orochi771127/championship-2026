@@ -530,8 +530,10 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       measured.set(target,size);
     }
   }):null;
-  for(const el of [fieldHost,glance,hint,root.ownerDocument.querySelector('.cm-status-bar__matches')]){
-    if(el)noticeObserver?.observe(el,{box:'border-box'});
+  if(noticeObserver){
+    for(const el of [fieldHost,glance,hint,root.ownerDocument.querySelector('.cm-status-bar__matches')]){
+      if(el)noticeObserver.observe(el,{box:'border-box'});
+    }
   }
   function renderCageBadges(badges,events=[],space=null){
     // Read layout once before writing any machine badge positions.
