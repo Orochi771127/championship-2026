@@ -498,8 +498,12 @@ export function createJourneyScreen(host) {
     fill.style.transform = `scaleX(${ratio})`;
     gauge.append(fill, el("b", "cm-journey__pour-exp", top ? syncText("level.max") : `${tamer.exp.toLocaleString()} / ${tamer.next.toLocaleString()}`));
     const text = el("span", "cm-journey__feed-text");
-    text.append(el("strong", "", t("feed.tamer")), gauge);
-    // The next level that opens a shop and gate rank, drawn as a padlock, the level and the rank's name.
+    // TAMER_RANK_UNIFIED_20261216: the tamer's one rank sits beside the name, the same word the tamer card shows.
+    const title = el("strong", "", t("feed.tamer"));
+    const rankNow = tamerRankName(tamer.unlock?.rank ?? null);
+    if (rankNow) title.append(el("span", "cm-journey__pour-rank", rankNow));
+    text.append(title, gauge);
+    // The next level that lifts the rank, drawn as a padlock, the level and the next rank's name.
     if (tamer.unlock?.nextLevel) {
       const lock = el("span", "cm-journey__pour-unlock");
       const icon = tamerEmblem("lock-level", { size: 18 });

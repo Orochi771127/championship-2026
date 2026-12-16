@@ -82,8 +82,8 @@ export function shopUnlockText(unlock, { short = false } = {}) {
   if (!unlock) return null;
   if (unlock.kind === "TAMER_RANK_THRESHOLD") {
     const rank = tamerRankName(unlock.parameter) ?? String(unlock.parameter);
-    const level = tamerLevelForRank(unlock.parameter); // R1b: the tamer's level opens it too
-    return short ? uiText("{rank}／Lv.{level} 開放", { rank, level }) : uiText("尚未開放：階級「{rank}」或馴獸師 Lv.{level}。", { rank, level });
+    const level = tamerLevelForRank(unlock.parameter); // TAMER_RANK_UNIFIED_20261216: one rank; the level is how most tamers reach it
+    return short ? uiText("{rank}（Lv.{level}）開放", { rank, level }) : uiText("尚未開放：升到「{rank}」（馴獸師 Lv.{level}）。", { rank, level });
   }
   if (unlock.kind === "BATTLE_BADGE_ID_0_BASED") {
     const title = titleEventText(unlock.parameter, "name", uiText("徽章 {number}", { number: unlock.parameter + 1 }));

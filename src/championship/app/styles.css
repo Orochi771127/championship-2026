@@ -1518,6 +1518,7 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-rank-unlocks__row[data-state="next"] { box-shadow: inset 0 0 0 2px #ffd23f; background: #fff8dc; }
 .cm-rank-unlocks__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px; }
 .cm-rank-unlocks__name { font-weight: 900; }
+.cm-rank-unlocks__level { padding: 0 8px; border-radius: 999px; background: var(--c-line-2, #14141f); color: #fff; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
 .cm-rank-unlocks__tag { padding: 0 8px; border-radius: 999px; background: #3ddc84; color: #04130a; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
 .cm-rank-unlocks__tag--next { background: #ffd23f; color: #2a1600; }
 .cm-rank-unlocks__diamonds { margin-left: auto; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: #1f5fd6; }
