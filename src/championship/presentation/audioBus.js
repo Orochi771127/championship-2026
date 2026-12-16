@@ -120,7 +120,7 @@ export function createAudioBus({
   }
   function duckMusic({ seconds = 1 } = {}) {
     // A separate envelope never edits or restores the player's volume values.
-    if (!musicDuck || levels.muted || categoryLevel('music') === 0 || masterLevel() === 0) return null;
+    if (!musicDuck || levels.muted || categoryLevel('sfx') === 0 || categoryLevel('music') === 0 || masterLevel() === 0) return null;
     const id = ++duckSerial;
     ducks.set(id, context.currentTime + Math.max(.1, Math.min(3, Number(seconds) || 1)));
     scheduleDucking();

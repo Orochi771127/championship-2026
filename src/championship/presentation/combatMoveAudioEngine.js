@@ -16,6 +16,13 @@ import { getGameSfxBuffer, playGameSfxSample, primeGameSfxGroup, primeGameSfxSam
 
 const MAX_VOICES = 18;
 
+// Material is independent of element. A fire rush lands on the body, while a
+// fire beam hisses across it. The authored chain envelopes still take precedence.
+const BODY_BLOWS = new Set(["MULTI_DASH", "FLURRY_COMBO", "SHADOW_BACKSTAB", "UTURN_STRIKE"]);
+const GROUND_BLOWS = new Set(["LEAP_SLAM", "GUARD_BREAK_SLAM", "GRAB_SLAM", "TELEKINESIS_SLAM",
+  "GROUND_SPIKES", "BURROW_AMBUSH", "METEOR_RAIN", "SHOCKWAVE_RING"]);
+const PROJECTILES = new Set(["HOMING_ORB", "VOLLEY_BARRAGE", "RADIAL_SALVO"]);
+
 const MIN_GAP = Object.freeze({
   hit: 0.05, light: 0.05, medium: 0.055, heavy: 0.065, crit: 0.085,
   kill: 0.08, ko: 0.16, hurt: 0.08, dash: 0.075, perfect: 0.16,
@@ -24,7 +31,7 @@ const MIN_GAP = Object.freeze({
   dropPick: 0.04, block: 0.08, burst: 0.16, slam: 0.2, ui: 0.045,
   capture: 0.3, shatter: 0.12, combo: 0.12, igniteBoom: 0.14,
   freezeSnap: 0.12, shockArc: 0.12, sleep: 0.2, poison: 0.18,
-  paralyze: 0.14, refused: 0.14, ultimate: 0.2, support: 0.12,
+  paralyze: 0.14, slow: 0.85, burn: 0.35, refused: 0.3, ultimate: 0.2, support: 0.12,
   skillCard: 0.1, heal: 0.14, windup: 0.12
 });
 
@@ -394,12 +401,12 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Canonical 10-Element Acoustic Signature Layer (金木水火土日月雷冰風). */
-  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null, final = false) {
+  function elementAccent(graph, t, canonEl, scale = 1, rate = 1, pan = 0, moveId = null, final = false, tail = null) {
     const envelope = sampleEnvelope?.(moveId, final);
     const trim = canonEl === "METAL" ? metalAccentGain?.(moveId) ?? 1 : envelope?.gain ?? 1;
     const rawScale = Math.max(0.25, Math.min(1.5, scale)) * trim;
     const sampleEnd = canonEl !== "NEUTRAL"
-      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan, fadeBy: envelope?.seconds })
+      ? layerArenaSample(graph, canonEl, { at: t, gain: 0.56 * rawScale, rate, pan, fadeBy: envelope?.seconds ?? tail })
       : null;
     // When the real CC0 elemental foley layer is active, tame synthetic oscillators to a subtle accent.
     const s = sampleEnd !== null ? rawScale * 0.34 : rawScale;
@@ -504,7 +511,17 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
           tone(graph, { type: "triangle", f0: 150 * rate, f1: 280 * rate, at: t, a: 0.01, h: dur * 0.2, r: dur * 0.6, peak: 0.08 * duck, pan })
         );
       }
-      const chargeEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.42 * duck, rate, pan });
+      // The old beam motor covered the release of every short projectile.
+      // Air tightens before a shot. Ground moves build from a lower rumble.
+      if (archetype !== "STREAM_BEAM") {
+        const ground = GROUND_BLOWS.has(archetype);
+        const air = PROJECTILES.has(archetype);
+        return noise(graph, { bank: ground ? "brown" : "pink", at: t,
+          a: dur * .62, h: .008, r: dur * .37, peak: (ground ? .24 : air ? .17 : .12) * duck,
+          type: "bandpass", f0: ground ? 130 : 420, f1: (ground ? 470 : air ? 2550 : 1240) * rate,
+          q: ground ? .85 : 1.45, pan });
+      }
+      const chargeEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.32 * duck, rate, pan, fadeBy: dur + .025 });
       const synthScale = chargeEnd !== null ? 0.36 : 1;
       return Math.max(
         chargeEnd ?? t,
@@ -617,13 +634,13 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
         }
         case "STREAM_BEAM": {
           const chargeGain = beamReleaseGain?.(moveId) ?? 1;
-          const beamEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.56 * s * chargeGain, rate: rate * 1.08, pan });
+          const beamEnd = layerArenaSample(graph, "beam_charge", { at: t, gain: 0.32 * s * chargeGain, rate: rate * 1.08, pan, fadeBy: .16 });
           const m = beamEnd !== null ? 0.4 : 1;
           end = Math.max(
             beamEnd ?? t,
             fmTone(graph, { carrierType: "sawtooth", f0: 360 * rate, f1: 195 * rate, modRatio: 2.0, modIndex: 380, endModIndex: 80, at: t, a: 0.005, h: 0.12, r: 0.26, peak: 0.14 * s * m, filter: { type: "bandpass", f0: 1600, f1: 580, q: 1.6 }, pan }),
             tone(graph, { type: "triangle", f0: 1020 * rate, f1: 460 * rate, at: t, a: 0.004, h: 0.08, r: 0.22, peak: 0.1 * s * m, pan }),
-            elementAccent(graph, t, canon, 1.0 * s, rate, pan, moveId)
+            elementAccent(graph, t, canon, 0.84 * s, rate, pan, moveId, false, .40)
           );
           break;
         }
@@ -668,7 +685,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
             end = Math.max(
               fmTone(graph, { f0: 780 * rate, f1: 310 * rate, modRatio: 2.71, modIndex: 440, endModIndex: 28, at: t, a: 0.0015, h: 0.012, r: 0.12, peak: 0.13 * s, pan }),
               noise(graph, { bank: "white", at: t, a: 0.002, h: 0.012, r: 0.09, peak: 0.15 * s, type: "bandpass", f0: 2900 * rate, f1: 820, q: 1.5, pan }),
-              elementAccent(graph, t + 0.005, canon, 0.72 * s, rate, pan, moveId)
+              elementAccent(graph, t + 0.005, canon, 0.72 * s, rate, pan, moveId, false, .125)
             );
           }
           break;
@@ -702,7 +719,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
         default: // HOMING_ORB & general projectiles
           end = Math.max(
             fmTone(graph, { f0: 540 * rate, f1: 270 * rate, modRatio: 1.8, modIndex: 210, endModIndex: 20, at: t, a: 0.004, h: 0.02, r: 0.14, peak: 0.12 * s, pan }),
-            elementAccent(graph, t, canon, 0.9 * s, rate, pan, moveId)
+            elementAccent(graph, t, canon, 0.72 * s, rate, pan, moveId, false, .19)
           );
           break;
       }
@@ -720,7 +737,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
 
   /** Phase 3: Arcade fighting-game 3-layer impact punch (light / medium / heavy / crit / super / resist / guard / parry / break / clash). */
   function playImpact({
-    amount = 16, tier = null, effectiveness = "neutral", guarded = false, parry = false,
+    amount = 16, tier = null, archetype = null, effectiveness = "neutral", guarded = false, parry = false,
     guardBreak = false, clash = false, critical = false, combo = 1, element = null, moveId = null, pan = 0, final = false
   } = {}) {
     const canon = canonicalAudioElement(element, moveId);
@@ -769,25 +786,38 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
         );
       }
       const isHeavy = kind === "heavy" || kind === "crit" || effectiveness === "super";
+      const body = BODY_BLOWS.has(archetype);
+      const ground = GROUND_BLOWS.has(archetype);
+      const beam = archetype === "STREAM_BEAM";
+      const shot = PROJECTILES.has(archetype);
+      // Use the same voice budget. Shape the thump, contact noise and tail
+      // together so fast contacts leave room for their actual finisher.
+      const fireball = archetype === "HOMING_ORB" && canon === "FIRE";
+      const weight = ground ? 1.08 : body ? 1.13 : beam ? .64 : fireball ? 1.05 : shot ? .87 : 1;
+      const tail = fireball ? (isHeavy ? .49 : .40) : beam ? (isHeavy ? .26 : .125)
+        : body ? (isHeavy ? .22 : .115) : shot ? (isHeavy ? .32 : .19)
+        : ground ? (isHeavy ? .45 : .24) : null;
       let end = subPunch(graph, {
         at: t,
-        f0: (isHeavy ? 182 : kind === "medium" ? 158 : 195) * (isHeavy ? 1 : lift),
-        f1: isHeavy ? 30 : kind === "medium" ? 44 : 74,
-        duration: isHeavy ? 0.2 : kind === "medium" ? 0.12 : 0.075,
-        peak: (isHeavy ? 0.32 : kind === "medium" ? 0.24 : 0.16) * duck,
+        f0: ground ? 127 * rate : body ? 208 * rate : (isHeavy ? 182 : kind === "medium" ? 158 : 195) * (isHeavy ? 1 : lift),
+        f1: ground ? 34 : body ? 62 : isHeavy ? 30 : kind === "medium" ? 44 : 74,
+        duration: ground ? (isHeavy ? .24 : .115) : beam ? .064 : isHeavy ? .2 : kind === "medium" ? .12 : .075,
+        peak: (isHeavy ? 0.32 : kind === "medium" ? 0.24 : 0.16) * duck * weight,
         click: (isHeavy ? 0.24 : kind === "medium" ? 0.17 : 0.11) * duck,
         pan
       });
       // Crunch mid-body noise layer
       end = Math.max(end, noise(graph, {
-        bank: isHeavy ? "crackle" : "white",
-        at: t + 0.004, a: 0.0015, h: isHeavy ? 0.025 : 0.012, r: isHeavy ? 0.14 : 0.07,
-        peak: (isHeavy ? 0.2 : kind === "medium" ? 0.14 : 0.09) * duck,
-        type: "bandpass", f0: (isHeavy ? 2100 : 2500) * lift, f1: 720, q: 1.1, pan
+        bank: ground ? "brown" : body ? "pink" : fireball || isHeavy ? "crackle" : "white",
+        at: t + 0.004, a: 0.0015, h: fireball ? .048 : isHeavy ? 0.025 : 0.012,
+        r: fireball ? .24 : beam ? .052 : isHeavy ? .14 : .07,
+        peak: (isHeavy ? 0.2 : kind === "medium" ? 0.14 : 0.09) * duck * weight,
+        type: "bandpass", f0: (ground ? 870 : body ? 1540 : beam ? 3200 : isHeavy ? 2100 : 2500) * lift,
+        f1: ground ? 185 : body ? 435 : beam ? 1600 : 720, q: 1.1, pan
       }));
       // Element timbre color on impact
       if (canon !== "NEUTRAL") {
-        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan, moveId, final));
+        end = Math.max(end, elementAccent(graph, t + 0.008, canon, (isHeavy ? 0.72 : 0.48) * duck, rate, pan, moveId, final, tail));
       }
       // Super-effective or Critical 2-stage delayed chime burst!
       if (critical || effectiveness === "super") {
@@ -874,7 +904,10 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
       fmTone(g, { carrierType: "square", f0: 880, f1: 320, modRatio: 1.73, modIndex: 360, endModIndex: 40, at: t, a: 0.0015, h: 0.02, r: 0.09, peak: 0.11 * d, filter: { type: "bandpass", f0: 2100, q: 2.5 }, pan: p }),
       fmTone(g, { carrierType: "square", f0: 960, f1: 360, modRatio: 1.73, modIndex: 320, endModIndex: 40, at: t + 0.055, a: 0.0015, h: 0.02, r: 0.09, peak: 0.095 * d, filter: { type: "bandpass", f0: 2300, q: 2.5 }, pan: p })
     ),
-    burn: (g, t, d, p) => elementAccent(g, t, "FIRE", 0.9 * d, 1.1, p),
+    // A status onset can share the frame with a fireball. Let embers mark
+    // the new condition without starting another full element recording.
+    burn: (g, t, d, p) => noise(g, { bank: "crackle", at: t + .035, a: .008, h: .055, r: .18,
+      peak: .13 * d, type: "bandpass", f0: 2800, f1: 980, q: .85, pan: p }),
     slow: (g, t, d, p) => tone(g, { type: "triangle", f0: 360, f1: 150, at: t, a: 0.01, h: 0.04, r: 0.18, peak: 0.1 * d, pan: p }),
     refused: (g, t, d, p) => Math.max(tone(g, { type: "triangle", f0: 230, f1: 170, at: t, a: 0.003, h: 0.025, r: 0.08, peak: 0.1 * d, pan: p }), tone(g, { type: "triangle", f0: 170, f1: 128, at: t + 0.055, a: 0.003, h: 0.025, r: 0.09, peak: 0.09 * d, pan: p }))
   };

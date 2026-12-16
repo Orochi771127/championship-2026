@@ -614,6 +614,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     ending = true; busy = true;
     void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
   }
+  let impactReadyAt = 0;
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
     const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
@@ -621,12 +622,22 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     battle.step(dt, inputVector());
     const events = battle.takeEvents();
     for (const event of events) {
-      if (event.type === 'DANGER_UP') { pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
+      if (event.type === 'HIT' && (event.heavy || event.crit || event.bullet) && state.time >= impactReadyAt) {
+        const hurt = event.kind === 'TAMER' || event.kind === 'PARTNER';
+        if (hurt || event.sourceKind === 'PARTNER') {
+          cueKey(hud, hurt ? 'world-hurt' : 'world-strike');
+          impactReadyAt = state.time + .14;
+        }
+      }
+      if (event.type === 'DANGER_UP') { cueKey(hud, 'world-danger'); pick('.wm-warn').textContent = T('危險 {n}', { n: event.level }); pick('.wm-warn').hidden = false; warnUntil = state.time + 1.6; hud.classList.add('wm-hud--alarm'); }
       else if (event.type === 'RUN_END') {
         settleTrip(event.result, event.summary);
         // What the player takes home, or what the fall cost, on the hunt's closed gate.
         endTrip(event.result, event.summary);
-      } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') void preloadBodies();
+      } else if (event.type === 'BURST_START' || event.type === 'BURST_END' || event.type === 'BURST_READY') {
+        if (event.type === 'BURST_START') cueKey(hud, 'world-burst');
+        void preloadBodies();
+      }
       else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
       else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
     }

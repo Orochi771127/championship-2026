@@ -65,16 +65,25 @@ export async function mountBattleAudioPresentation({source,baseUrl=globalThis.lo
     await Promise.all(Array.from({length:BATTLE_AUDIO_LOAD_CONCURRENCY},async()=>{
       while(next<manifest.sounds.length){
         loadSignal.throwIfAborted();const sound=manifest.sounds[next++];
-        const response=await wait(fetchImpl(new URL(sound.src,baseUrl),{signal:loadSignal}));
-        if(!response.ok)throw Error(`BATTLE_AUDIO_SAMPLE_HTTP_${response.status}`);
-        const bytes=await wait(response.arrayBuffer());loadSignal.throwIfAborted();
-        const buffer=await wait(context.decodeAudioData(bytes));
-        loadSignal.throwIfAborted();
-        if(buffer.numberOfChannels!==sound.channels || Math.abs(buffer.duration-sound.sampleFrames/sound.sampleRate)>.001)throw Error('BATTLE_AUDIO_DECODE_SIZE');
-        buffers.set(sound.soundId,buffer);
+        // The shared game bus has a procedural fallback. A broken sample must
+        // not discard all other slots. Standalone bank validation stays strict.
+        try {
+          const response=await wait(fetchImpl(new URL(sound.src,baseUrl),{signal:loadSignal}));
+          if(!response.ok)throw Error(`BATTLE_AUDIO_SAMPLE_HTTP_${response.status}`);
+          const bytes=await wait(response.arrayBuffer());loadSignal.throwIfAborted();
+          const buffer=await wait(context.decodeAudioData(bytes));
+          loadSignal.throwIfAborted();
+          if(buffer.numberOfChannels!==sound.channels || Math.abs(buffer.duration-sound.sampleFrames/sound.sampleRate)>.001)throw Error('BATTLE_AUDIO_DECODE_SIZE');
+          buffers.set(sound.soundId,buffer);
+        } catch (error) {
+          loadSignal.throwIfAborted();
+          if (ownsContext) throw error;
+          missing.add(sound.soundId);
+        }
       }
     }));
     loadSignal.throwIfAborted();
+    if (!buffers.size) throw Error("BATTLE_AUDIO_NO_SAMPLES");
     // Late audio joins the current publication; never replay loading-time hits.
     lastEvent=Math.max(0,...(source.getView().nativeLifecycle?.sound?.events??[]).map(event=>event.id));
     eventTarget?.addEventListener('pointerdown',resume,{passive:true});eventTarget?.addEventListener('keydown',resume);
