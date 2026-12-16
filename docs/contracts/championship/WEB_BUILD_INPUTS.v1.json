@@ -60621,7 +60621,7 @@
       },
       {
         "path": "src/championship/text/catalogs.ja.js",
-        "sha256": "26fcfe56869244cca8c70967e52498995486f3623838b62573ed54014801c4e8"
+        "sha256": "6c852f5545c5fded0b126de7be9d24d4a46761e4dc9e954729d71ca76c7a93c9"
       },
       {
         "path": "src/championship/text/catalogs.th.js",
@@ -60657,7 +60657,7 @@
       },
       {
         "path": "src/championship/text/gameText.ja.js",
-        "sha256": "6423cf1b32794f648b7c20eaac0a274529d01da5866e8098ce7d49ee940d34dc"
+        "sha256": "f9654a12937fd2aed7077fafe4ec18751139d8b2c392cc8571719f2e464eae06"
       },
       {
         "path": "src/championship/text/gameText.th.js",
@@ -60805,7 +60805,7 @@
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "e7e77371619932ed0822dbfc073e5e41b7bbc6c4f371edd3985587a9154537b1"
+        "sha256": "4f15b054e948a0c83c3a49570dd3b3549f9e23a2515be2239f8b7ff6305d6fa3"
       },
       {
         "path": "src/championship/text/uiText.js",
@@ -60837,7 +60837,7 @@
       },
       {
         "path": "src/championship/text/zhHant.js",
-        "sha256": "e18f221f21b695ae52849c7d666c54c18fc771574f4786537015a315879b5fdb"
+        "sha256": "775b1dd057730ef412371613e279515b6402d85bfc2206eeba234532ec626152"
       },
       {
         "path": "src/championship/time/championshipWorldClock.js",

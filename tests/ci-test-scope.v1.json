@@ -371,6 +371,7 @@
     "tests/championship-native-individual-profile-cases.mjs",
     "tests/championship-star-battle-look-cases.mjs",
     "tests/championship-native-ranch-startup-cases.mjs",
+    "tests/championship-native-text-projection-cases.mjs",
     "tests/championship-new-art-portrait-cases.mjs",
     "tests/championship-new-mode-map-release-cases.mjs",
     "tests/championship-alloy-workshop-cases.mjs",
