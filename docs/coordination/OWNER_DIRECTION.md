@@ -1,5 +1,21 @@
 # Championship Owner Direction
 
+<!-- record-id: ARENA_RECORD_IN_SAVE_20261217 -->
+## 2026-12-17 — The 3v3 record and the evolution goals follow the account
+
+Owner: 「幫我把整個連線都做好喔，你都有自我審查過了嗎？包含 3v3 data arena 跟大地圖模式？」, after 「綁定之後不管從哪個裝置登錄他都會切到同一個遊戲進度」 (2026-12-16).
+
+What was checked, mode by mode:
+
+| Mode | Where its progress was | Result |
+|---|---|---|
+| World map | in the save (`progression.worldSurvival`) | already followed the account; a trip in progress is never saved, on any device |
+| 3v3 Data Arena | its own device key (`championshipModernSave:dataArena:v1`) | rank points, wins, chosen moves and team stayed behind on the old device: moved into the save |
+| Evolution goal of a partner | its own device key, outside the storage guard | moved into the save |
+| Screen shake, quality, touch layout, language, volume | device keys | stay on the device on purpose |
+
+`OWNER_APPROVED_ADAPTATION`: `progression.arenaRecord` and `progression.evolutionPins`, both optional. A rank an older build kept on a device moves into that device's save with the next change; a new game, or an account's save taken over, starts without it. Contract: `docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json`. Code: `contracts/productArenaRecord.js`, `app/arenaRecordPort.js`. Tests: `championship-arena-record-save-cases.mjs`, `championship-cloud-modes-browser.cjs` (two devices, one account, inside 3v3 and inside a world map trip).
+
 <!-- record-id: TAMER_RANK_UNIFIED_20261216 -->
 ## 2026-12-16 — One tamer rank for the whole game
 

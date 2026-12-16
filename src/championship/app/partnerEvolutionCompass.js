@@ -149,41 +149,6 @@ export function buildPartnerEvolutionCompass({
   });
 }
 
-export const EVOLUTION_PIN_STORAGE_KEY = "championship:evolutionPins:v1";
-
-function readPinStore(storage) {
-  try {
-    const raw = storage?.getItem?.(EVOLUTION_PIN_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-export function getPinnedEvolutionBranch(storage, instanceId, speciesIndex) {
-  if (!instanceId || !Number.isInteger(speciesIndex)) return null;
-  const entry = readPinStore(storage)[instanceId];
-  if (!entry || entry.speciesIndex !== speciesIndex || !Number.isInteger(entry.branchIndex)) return null;
-  return entry.branchIndex;
-}
-
-export function togglePinnedEvolutionBranch(storage, instanceId, speciesIndex, branchIndex) {
-  if (!storage || !instanceId || !Number.isInteger(speciesIndex) || !Number.isInteger(branchIndex)) return null;
-  const store = readPinStore(storage);
-  const current = store[instanceId];
-  let next = null;
-  if (current && current.speciesIndex === speciesIndex && current.branchIndex === branchIndex) {
-    delete store[instanceId];
-  } else {
-    store[instanceId] = { speciesIndex, branchIndex };
-    next = branchIndex;
-  }
-  try { storage.setItem?.(EVOLUTION_PIN_STORAGE_KEY, JSON.stringify(store)); } catch {}
-  return next;
-}
-
 // Six core stats: HP(058), TP(05c), ATK(060), DEF(064), WIS(068), SPD(06c) with bounds at 0xa8 + i*8.
 const CORE_STAT_KEYS = Object.freeze(["058", "05c", "060", "064", "068", "06c"]);
 
