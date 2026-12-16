@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import species from '../src/data/championship/catalogs/creature-species.r1.json' with {type: 'json'};
 import lifecycle from '../src/data/championship/catalogs/raising-lifecycle.r1.json' with {type: 'json'};
 import {REALTIME_AGE_UNITS_PER_SECOND,REALTIME_OFFLINE_CAP_SECONDS,realtimeAgeRate,isNightNap,localMinuteOfDay,offlineGrowthSeconds,
-  realtimeClockAdvance,realtimeDayPeriod,realtimeRecoveryEffect,takeAgeUnits} from '../src/championship/time/realtimeClock.js';
+  realtimeClockAdvance,realtimeDayPeriod,realtimeRecoveryEffect,realtimeRecoveryTp,takeAgeUnits} from '../src/championship/time/realtimeClock.js';
 import {nativeCageConditionEffects} from '../src/championship/raising/nativeRaisingOvernight.js';
 import {SHOP_DESCRIPTIONS_ZH} from '../src/championship/text/catalogs.zhHant.js';
 import {SHOP_DESCRIPTIONS_EN} from '../src/championship/text/catalogs.en.js';
@@ -230,21 +230,30 @@ test('night disturbance with the hand: one press counts once, its release is no 
 });
 
 // OWNER_APPROVED_ADAPTATION 2026-11-03: recovery cages heal on real time, not on the partner's age clock.
-test('recovery cages on real time: full HP in about 10 / 7 / 4 minutes at any maximum HP', () => {
-  const fullSeconds = (definition, maxHp) => {
-    const hp = nativeCageConditionEffects(definition).find(e => e.kind === 1);
-    return Math.ceil(maxHp / realtimeRecoveryEffect(hp, maxHp).delta) * hp.interval;
-  };
+// Owner 2026-12-16: the two infirmary cages heal 1.6 times as fast and restore TP at the same share.
+test('recovery cages on real time: full HP in about 6 / 4 / 4 minutes at any maximum HP, infirmary TP in the same time', () => {
+  const hpOf = definition => nativeCageConditionEffects(definition).find(e => e.kind === 1);
+  const fullSeconds = (definition, maxHp) => Math.ceil(maxHp / realtimeRecoveryEffect(hpOf(definition), maxHp, definition).delta) * hpOf(definition).interval;
+  const tpSeconds = (definition, maxTp) => Math.ceil(maxTp / realtimeRecoveryTp(hpOf(definition), maxTp, definition)) * hpOf(definition).interval;
   for (const maxHp of [300, 1090, 1600, 4800]) {
-    assert.ok(fullSeconds(15, maxHp) <= 600 && fullSeconds(15, maxHp) > 480, `mini infirmary ${maxHp}: ${fullSeconds(15, maxHp)} s`);
-    assert.ok(fullSeconds(28, maxHp) <= 400, `infirmary ${maxHp}`);
+    assert.ok(fullSeconds(15, maxHp) <= 376 && fullSeconds(15, maxHp) >= 300, `mini infirmary ${maxHp}: ${fullSeconds(15, maxHp)} s`);
+    assert.ok(fullSeconds(28, maxHp) <= 250 && fullSeconds(28, maxHp) >= 200, `infirmary ${maxHp}: ${fullSeconds(28, maxHp)} s`);
     assert.ok(fullSeconds(18, maxHp) <= 240, `hot spring ${maxHp}`);
+    assert.ok(fullSeconds(18, maxHp) <= fullSeconds(28, maxHp), 'the hot spring stays the fastest');
   }
+  assert.equal(realtimeRecoveryEffect(hpOf(18), 1600, 18).delta, realtimeRecoveryEffect(hpOf(18), 1600).delta, 'hot spring step unchanged');
+  for (const maxTp of [40, 255, 999]) {
+    assert.ok(tpSeconds(15, maxTp) <= 376, `mini infirmary TP ${maxTp}: ${tpSeconds(15, maxTp)} s`);
+    assert.ok(tpSeconds(28, maxTp) <= 250, `infirmary TP ${maxTp}: ${tpSeconds(28, maxTp)} s`);
+  }
+  assert.equal(realtimeRecoveryTp(hpOf(18), 255, 18), 0, 'the hot spring restores no TP');
+  assert.equal(realtimeRecoveryTp(hpOf(15), 0, 15), 0, 'no TP bar, nothing to restore');
   const stress = nativeCageConditionEffects(15).find(e => e.kind === 2);
-  assert.deepEqual(realtimeRecoveryEffect(stress, 1600), stress, 'stress keeps its native step');
+  assert.deepEqual(realtimeRecoveryEffect(stress, 1600, 15), stress, 'stress keeps its native step');
+  assert.equal(realtimeRecoveryTp(stress, 255, 15), 0, 'only the HP step carries TP');
 });
 
-test('REALTIME_V1: a partner at HP 57 in the mini infirmary heals fully and calms down within ten minutes', async () => {
+test('REALTIME_V1: a partner at HP 57 and TP 0 in the mini infirmary heals fully, refills TP and calms down within ten minutes', async () => {
   const clock = {ms: at(17, 40)};
   const {data, cages, make} = harness(clock);
   const first = make('REALTIME_V1');
@@ -253,7 +262,7 @@ test('REALTIME_V1: a partner at HP 57 in the mini infirmary heals fully and calm
   const saved = JSON.parse(createFullQaSaveText(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), {cageIds: cages.map(e => e.cageId)}));
   await first.dispose();
   const patient = saved.raising.collection[1];
-  patient.nativeProfile.fields['050'] = 57; patient.nativeProfile.fields['01c'] = 60;
+  patient.nativeProfile.fields['050'] = 57; patient.nativeProfile.fields['01c'] = 60; patient.nativeProfile.fields['054'] = 0;
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
   const app = make('REALTIME_V1');
   await app.continueGame();
@@ -264,14 +273,21 @@ test('REALTIME_V1: a partner at HP 57 in the mini infirmary heals fully and calm
       placed = app.moveRaisingResidentToGround(id, {x, y}) && app.getRaisingActorFrame(id)?.cageDefinitionIndex === 15;
     assert.ok(placed, 'the QA save has a mini infirmary');
     const fields = () => { app.save(); return JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.collection.find(e => e.instanceId === id).nativeProfile.fields; };
-    const maxHp = fields()['058'];
+    const maxHp = fields()['058'], maxTp = fields()['05c'];
+    assert.ok(maxTp > 0 && fields()['054'] === 0, `the patient starts with an empty TP bar of ${maxTp}`);
     const minutes = n => { for (let s = 0; s < n * 60; s++) { clock.ms += 1000; app.advanceNaturalClock({frames: 60}); } };
-    minutes(5);
+    minutes(3);
     const half = fields();
-    assert.ok(half['050'] > maxHp / 2 && half['050'] < maxHp, `half way after five minutes: ${half['050']}/${maxHp}`);
-    minutes(5);
+    assert.ok(half['050'] > maxHp * 0.4 && half['050'] < maxHp, `about half way after three minutes: ${half['050']}/${maxHp}`);
+    assert.ok(half['054'] > maxTp * 0.4 && half['054'] <= maxTp, `TP about half way after three minutes: ${half['054']}/${maxTp}`);
+    minutes(4);
+    const full = fields();
+    assert.equal(full['050'], maxHp, 'full HP after seven minutes (Owner 2026-12-16: 1.6 times as fast)');
+    assert.equal(full['054'], maxTp, 'full TP after seven minutes');
+    minutes(3);
     const done = fields();
-    assert.equal(done['050'], maxHp, 'full after ten minutes');
+    assert.equal(done['050'], maxHp, 'still full after ten minutes');
+    assert.equal(done['054'], maxTp, 'TP never passes its maximum');
     assert.equal(done['01c'], 0, 'stress gone');
     assert.equal(done['13c'], 0, 'no longer collapsed');
   } finally { await app.dispose(); }

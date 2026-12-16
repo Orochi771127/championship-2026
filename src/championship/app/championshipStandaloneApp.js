@@ -145,7 +145,7 @@ import {createNativeRaisingActor,initializeNativeRaisingActor,interruptNativeRai
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../raising/nativeRaisingLifecycle.js';
 import {CLOCK_POLICIES,CLOCK_POLICY_NATIVE,CLOCK_POLICY_REALTIME,REALTIME_FOOD_UNITS_PER_SECOND,REALTIME_WAKE_SECONDS,REALTIME_DISTURBANCE,isNightNap,offlineGrowthSeconds,
   realtimeAgeRate,realtimeClockAdvance,realtimeDayPeriod,realtimeHungerScale,takeAgeUnits,REALTIME_RECOVERY_CAGES,REALTIME_RECOVERY_TICKS_PER_SECOND,
-  realtimeRecoveryEffect,realtimeFoodAwayAmount} from '../time/realtimeClock.js';
+  realtimeRecoveryEffect,realtimeRecoveryTp,realtimeFoodAwayAmount} from '../time/realtimeClock.js';
 import {monthlyCalendarFor,monthlyCalendarMatches} from '../time/monthlyCalendar.js';
 import {selectWeeklyEligibleMatches,projectWeeklyRaisingCalendar} from '../time/weeklyTitleSchedule.js';
 import {applyNativeRaisingCondition} from '../raising/nativeRaisingCare.js';
@@ -2172,10 +2172,16 @@ export function createChampionshipStandaloneApp({
     let next=profile;
     for(let i=0;i<ticks;i++){
       actor.recoveryTicks=((actor.recoveryTicks??0)+1)%240;
-      for(const e of effects)if(actor.recoveryTicks%e.interval===0)
-        next=applyNativeRaisingCondition(next,{...realtimeRecoveryEffect(e,next.fields['058']),satietyMaximum});
+      for(const e of effects)if(actor.recoveryTicks%e.interval===0){
+        next=applyNativeRaisingCondition(next,{...realtimeRecoveryEffect(e,next.fields['058'],actor.cageDefinitionIndex),satietyMaximum});
+        // Owner 2026-12-16: the infirmary cages restore TP with each HP step, never above the maximum.
+        const tp=realtimeRecoveryTp(e,next.fields['05c'],actor.cageDefinitionIndex);
+        if(tp>0&&(next.fields['054']>>>0)<(next.fields['05c']>>>0)){
+          next=structuredClone(next);next.fields['054']=Math.min(next.fields['05c']>>>0,(next.fields['054']>>>0)+tp);
+        }
+      }
     }
-    if(['050','01c','020'].every(k=>next.fields[k]===profile.fields[k]))return false;
+    if(['050','054','01c','020'].every(k=>next.fields[k]===profile.fields[k]))return false;
     writeRaisingNativeProfile(id,next);return true;
   }
   const royalTrainingBonus=actor=>cageAutomationOf(actor)?.royal
