@@ -61,16 +61,21 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     });
   }
   async function currentUser() {
-    const { data } = await client.auth.getSession();
+    const { data, error } = await client.auth.getSession();
+    // A refresh that failed on the way is not "signed out": signing in again here would replace the player's account.
+    if (!data?.session && error && (error.name === "AuthRetryableFetchError" || error.status === 0 || error.status >= 500))
+      throw Object.assign(new Error(error.message), { reason: "NETWORK" });
     return data?.session?.user ?? null;
   }
 
   return Object.freeze({
     mode: SUPABASE_MODE,
     client,
-    async ensureIdentity({ preferredCode = null, tamerName = "", rankTitle = "", acePartner = null } = {}) {
+    /** `allowGuest: false` (this device holds a linked account): an ended session asks for a sign-in, never becomes a new guest. */
+    async ensureIdentity({ preferredCode = null, tamerName = "", rankTitle = "", acePartner = null, allowGuest = true } = {}) {
       let user = await currentUser();
       if (!user) {
+        if (!allowGuest) throw Object.assign(new Error("SIGNED_OUT"), { reason: "SIGNED_OUT" });
         const { data, error } = await client.auth.signInAnonymously();
         if (error) throw Object.assign(new Error(error.message), { reason: "ANONYMOUS_SIGNIN_FAILED" });
         user = data.user;
@@ -121,7 +126,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       identity = userToIdentity(data?.user ?? await currentUser(), profile?.ok === false ? null : profile);
       return Object.freeze({ ok: true, identity });
     },
-    async signOut() { const { error } = await client.auth.signOut(); identity = null; return error ? failure(error) : Object.freeze({ ok: true }); },
+    /** This device only: the player's other devices stay signed in. */
+    async signOut() { const { error } = await client.auth.signOut({ scope: "local" }); identity = null; return error ? failure(error) : Object.freeze({ ok: true }); },
 
     async uploadSave(envelope, expectedRevision = null, { force = false } = {}) {
       return rpc("upload_cloud_save", { p_payload: envelope.payload, p_content_sha256: envelope.contentSha256, p_game_revision: envelope.gameRevision,

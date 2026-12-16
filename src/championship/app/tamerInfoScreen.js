@@ -1,4 +1,5 @@
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
+import { formatTamerCode } from '../contracts/tamerCode.js';
 import {generationName,tamerRankName,gateName,shopItemName} from '../text/zhHant.js';
 import {PRODUCT_RAISING_LIFECYCLE_RULES} from '../contracts/productSpeciesData.js';
 import {PRODUCT_FINAL_NATURAL_GENERATION} from '../contracts/productGrowthRules.js';
@@ -237,7 +238,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     card.dataset.tamerCode = tamerCard.code;
     const label = document.createElement("span"), value = document.createElement("strong");
     label.className = "cm-tamer-code__label"; label.textContent = words.tamerCode;
-    value.className = "cm-tamer-code__value"; value.textContent = tamerCard.code;
+    value.className = "cm-tamer-code__value"; value.textContent = formatTamerCode(tamerCard.code);
     card.append(label, value);
     if (tamerCard.mode === "GUEST") { const guest = document.createElement("span"); guest.className = "cm-tamer-code__guest"; guest.textContent = words.guestPass; card.append(guest); }
     shell.append(card);

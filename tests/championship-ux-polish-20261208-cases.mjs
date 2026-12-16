@@ -36,7 +36,7 @@ function fakeDocument() {
 const walk = node => [node, ...(node.children ?? []).flatMap(walk)];
 const textOf = node => node.children?.length ? node.children.map(textOf).join('') : (node.textContent ?? '');
 const service = {
-  getIdentitySummary: async () => ({ isAnonymous: true, tamerCode: 'TM-AB12-CD34', simulated: true, online: false, mode: 'LOCAL' }),
+  getIdentitySummary: async () => ({ isAnonymous: true, tamerCode: '482916035', simulated: true, online: false, mode: 'LOCAL' }),
   listFriends: async () => [], setActiveRoom() {}, roomAdapter: async () => ({}), ladderOpponents: async () => []
 };
 // The real-device case: two partners never given a name, one named, as getBattlePartyCandidates hands them over.
@@ -69,8 +69,8 @@ for (const [name, mount] of [['mountRoomLobby', mountRoomLobby], ['mountQuickMat
     const bar = nodes.find(n => n.className === 'cm-online__statusbar');
     assert.ok(bar, 'one status line');
     assert.deepEqual(bar.children.map(n => n.className), ['cm-online__identity', 'cm-online__mode']);
-    assert.match(bar.children[0].textContent, /TM-AB12-CD34/);
-    assert.equal(bar.children[0].dataset.tamerCode, 'TM-AB12-CD34');
+    assert.match(bar.children[0].textContent, /482 916 035/);
+    assert.equal(bar.children[0].dataset.tamerCode, '482916035');
     assert.ok(bar.children[1].textContent.length <= 4, `short mode word: ${bar.children[1].textContent}`);
     // The picker comes before the create / quick-match keys: the first things a player acts on.
     const order = lobby.element.children.map(n => n.className);

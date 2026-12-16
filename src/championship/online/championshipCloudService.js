@@ -1,25 +1,38 @@
 // Championship cloud service (OWNER_APPROVED_ADAPTATION 2026-10-28): the one
 // facade the account panel, the friends drawer and the PvP lobby talk to.
 //
-// Offline first. Without a configured cloud, or without a network, every
-// call is answered by the local simulation adapter so the panels work right
-// now; with a Supabase project configured the same calls go to the cloud. The
-// game never depends on the answer: the local save stays the authority, cloud
-// copies are explicit backups/restores, and "已同步" is only shown after the
-// server echoed the hash (cloudSaveEnvelope.confirmsSync).
+// Offline first: the game never depends on an answer and the local save stays
+// the authority. Without a configured cloud every call is answered by the local
+// simulation. With a cloud configured the simulation never answers (Owner
+// 2026-12-16): a lost network or a library that did not load is an error with
+// reason NETWORK, so no panel can say "backed up" when nothing left the device.
+// "已同步" is only shown after the server echoed the hash (confirmsSync).
+//
+// Two small entries live beside the auth session in the online session port:
+// the account this device uses, and the cloud revision its save descends from.
+// The revision counts only for the same account, the same save (flags.saveId)
+// and a save that did not go backwards; anything else is the player's choice.
 
 import { resolveOnlineServiceConfig } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
-import { buildCloudSaveEnvelope, confirmsSync } from "./cloudSaveEnvelope.js";
+import { buildCloudSaveEnvelope, confirmsSync, sha256Hex } from "./cloudSaveEnvelope.js";
 import { loadSupabaseLibrary } from "./supabaseLoader.js";
 import { createSupabaseAdapter, SUPABASE_MODE } from "./supabaseMode.js";
 import { onlineText } from "../text/onlineText.js";
 
-// The online session map entry that holds a first-bind claim this device has not paid yet.
+// Entries of the online session map: the account this device uses, the cloud revision its save descends from,
+// and a first-bind claim this device has not paid yet.
+export const CLOUD_ACCOUNT_ENTRY = "championship-cloud-account";
+export const CLOUD_BASELINE_ENTRY = "championship-cloud-baseline";
 export const BIND_REWARD_PENDING_ENTRY = "championship-bind-reward-pending";
 const BIND_REWARD_FINAL_REFUSALS = new Set(["BIND_REWARD_ALREADY_CLAIMED", "ACCOUNT_NOT_LINKED", "SAVE_REF_REQUIRED"]);
 
 export const CLOUD_SYNC_STATES = Object.freeze(["LOCAL_ONLY", "SYNCING", "SYNCED", "OFFLINE", "FAILED", "CHOICE"]);
+
+/** The save's own fixed id (flags.saveId), or null. */
+export function saveIdOfText(text) {
+  try { const id = JSON.parse(text)?.flags?.saveId; return typeof id === "string" && id ? id : null; } catch { return null; }
+}
 
 export function createChampionshipCloudService({
   config = resolveOnlineServiceConfig(), sessionStorage = null, win = globalThis, nav = globalThis.navigator,
@@ -27,8 +40,14 @@ export function createChampionshipCloudService({
   hooks = {}
 } = {}) {
   const listeners = new Set();
+  function readEntry(name) {
+    try { const value = JSON.parse(sessionStorage?.getItem?.(name) ?? "null"); return value?.version === 1 ? Object.freeze(value) : null; } catch { return null; }
+  }
+  function writeEntry(name, value) {
+    try { if (value) sessionStorage?.setItem?.(name, JSON.stringify({ version: 1, ...value })); else sessionStorage?.removeItem?.(name); } catch { /* blocked storage: this page only */ }
+  }
   let state = Object.freeze({ mode: LOCAL_SIMULATION_MODE, configured: config.configured, configReason: config.reason, online: nav?.onLine !== false,
-    identity: null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null, libraryError: null, activeRoom: null });
+    identity: null, account: config.configured ? readEntry(CLOUD_ACCOUNT_ENTRY) : null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null, libraryError: null, activeRoom: null });
   const local = createLocal({ ownDefenseCode: hooks.ownDefenseCode, simulateGuestReply: hooks.simulateGuestReply,
     rivalNames: [onlineText("simRivalA"), onlineText("simRivalB"), onlineText("simRivalC")], rivalRanks: [onlineText("simRankCoach"), onlineText("simRankRookie"), onlineText("simRankRookie")] });
   let supabase = null, supabaseLoading = null;
@@ -37,8 +56,10 @@ export function createChampionshipCloudService({
   const onOffline = () => emit({ online: false, syncState: state.lastSync ? "OFFLINE" : "LOCAL_ONLY" });
   win?.addEventListener?.("online", onOnline); win?.addEventListener?.("offline", onOffline);
 
+  const unreachable = () => Object.assign(new Error("NETWORK"), { reason: "NETWORK" });
   async function adapter() {
-    if (!config.configured || !state.online) return local;
+    if (!config.configured) return local;
+    if (!state.online) throw unreachable();
     if (supabase) return supabase;
     if (!supabaseLoading) {
       supabaseLoading = (async () => {
@@ -46,7 +67,7 @@ export function createChampionshipCloudService({
         supabase = createSupabase({ library, url: config.url, anonKey: config.anonKey, sessionStorage, win });
         emit({ mode: SUPABASE_MODE, libraryError: null });
         return supabase;
-      })().catch(error => { supabaseLoading = null; emit({ libraryError: error?.message ?? String(error) }); return local; });
+      })().catch(error => { supabaseLoading = null; emit({ libraryError: error?.message ?? String(error) }); throw unreachable(); });
     }
     return supabaseLoading;
   }
@@ -64,22 +85,79 @@ export function createChampionshipCloudService({
   function clearBindRewardPending() {
     try { sessionStorage?.removeItem?.(BIND_REWARD_PENDING_ENTRY); } catch { /* nothing stored */ }
   }
-  const identityArgs = () => ({ preferredCode: hooks.preferredCode?.() ?? null, tamerName: hooks.tamerName?.() ?? "", rankTitle: hooks.rankTitle?.() ?? "", acePartner: hooks.acePartner?.() ?? null });
+  /** Adopts an answered identity; a cloud one is remembered for this device, with the cloud revision its save descends from. */
+  function adoptIdentity(identity, extra = {}) {
+    if (!identity || identity.simulated === true || !config.configured) { emit({ identity, ...extra }); return; }
+    const before = state.account, same = before?.userId === identity.userId;
+    const account = Object.freeze({ version: 1, userId: identity.userId, tamerCode: identity.tamerCode ?? (same ? before.tamerCode : null), linked: identity.isAnonymous === false });
+    if (!same || before.tamerCode !== account.tamerCode || before.linked !== account.linked) writeEntry(CLOUD_ACCOUNT_ENTRY, account);
+    const baseline = readEntry(CLOUD_BASELINE_ENTRY), lastSync = baseline?.userId === account.userId && baseline.serverRevision > 0
+      ? Object.freeze({ serverRevision: baseline.serverRevision, contentSha256: baseline.contentSha256, at: baseline.at, simulated: false }) : null;
+    emit({ identity, account, ...(same && state.lastSync ? {} : { lastSync }), ...extra });
+  }
+  /** The server holds this exact save: the only place the sync baseline moves. */
+  function adoptSync(result, { saveId = null, gameRevision = null } = {}) {
+    const lastSync = Object.freeze({ serverRevision: result.serverRevision, contentSha256: result.contentSha256, at: result.updatedAt ?? new Date().toISOString(), simulated: state.mode !== SUPABASE_MODE });
+    if (state.mode === SUPABASE_MODE) writeEntry(CLOUD_BASELINE_ENTRY, { userId: state.identity?.userId ?? null, serverRevision: lastSync.serverRevision,
+      contentSha256: lastSync.contentSha256, at: lastSync.at, saveId, gameRevision });
+    emit({ syncState: "SYNCED", conflict: null, lastSync });
+  }
+  /** What this device last knew about the cloud copy of THIS save, or null when that says nothing about it. */
+  function baselineFor(envelope, saveId) {
+    if (state.mode !== SUPABASE_MODE) return state.lastSync ? { serverRevision: state.lastSync.serverRevision } : null;
+    const baseline = readEntry(CLOUD_BASELINE_ENTRY);
+    if (!baseline || !saveId || baseline.userId !== (state.identity?.userId ?? null) || baseline.saveId !== saveId) return null;
+    if (Number.isInteger(baseline.gameRevision) && envelope.gameRevision < baseline.gameRevision) return null;
+    return baseline;
+  }
+  /** The stored baseline when the linked account's cloud copy is an earlier state of this very save, else null. */
+  function matchedBaseline(saveText) {
+    const baseline = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
+    return baseline?.serverRevision > 0 && baseline.userId === state.account.userId && saveId && baseline.saveId === saveId ? baseline : null;
+  }
+  const identityArgs = () => ({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, tamerName: hooks.tamerName?.() ?? "", rankTitle: hooks.rankTitle?.() ?? "", acePartner: hooks.acePartner?.() ?? null });
   async function ensureIdentity() {
     const a = await adapter();
     const identity = await a.ensureIdentity(identityArgs());
-    emit({ identity, mode: a.mode });
+    adoptIdentity(identity, { mode: a.mode });
     return identity;
   }
 
-  /** The identity for the adapter in use. A simulated identity never stands in for a cloud one (and the other way round):
-   * when connectivity or configuration switches the adapter, sign in again and drop the old sync baseline. */
+  function forgetAccount() {
+    writeEntry(CLOUD_ACCOUNT_ENTRY, null); writeEntry(CLOUD_BASELINE_ENTRY, null);
+    emit({ identity: null, account: null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null });
+  }
   async function identityFor() {
+    await adapter();
+    return state.identity ?? ensureIdentity();
+  }
+
+  // One upload at a time: two with the same baseline would make the second look like another device.
+  let uploads = Promise.resolve();
+  const queued = task => { const run = uploads.then(task, task); uploads = run.catch(() => {}); return run; };
+  async function uploadSave(saveText, { force = false } = {}) {
     const a = await adapter();
-    const wantSimulated = a.mode !== SUPABASE_MODE;
-    if (state.identity && (state.identity.simulated === true) === wantSimulated) return state.identity;
-    if (state.identity) emit({ identity: null, lastSync: null, conflict: null, syncState: "LOCAL_ONLY" });
-    return ensureIdentity();
+    await identityFor();
+    emit({ syncState: "SYNCING" });
+    let envelope;
+    try { envelope = await buildCloudSaveEnvelope(saveText); } catch (error) { emit({ syncState: "FAILED" }); return Object.freeze({ ok: false, reason: error?.message ?? "ENVELOPE_FAILED" }); }
+    const saveId = saveIdOfText(saveText), baseline = baselineFor(envelope, saveId), about = { saveId, gameRevision: envelope.gameRevision };
+    // Noted before sending: a page closed mid-upload must recognise its own copy next time, not call it another device's.
+    // An upload the server can only refuse (a known cloud copy this save does not descend from) changes no note.
+    const sent = baseline?.sentSha256 ?? null, userId = state.identity?.userId ?? null;
+    if (a.mode === SUPABASE_MODE && (baseline || force || readEntry(CLOUD_BASELINE_ENTRY)?.userId !== userId)) writeEntry(CLOUD_BASELINE_ENTRY, { userId, serverRevision: 0, contentSha256: null, at: null, ...about,
+      ...(baseline ?? {}), sentSha256: envelope.contentSha256 });
+    let result = await a.uploadSave(envelope, force ? null : baseline?.serverRevision || null, { force });
+    if (result?.ok === false && result.reason === "CONFLICT" && sent && result.contentSha256 === sent && sent !== envelope.contentSha256)
+      result = await a.uploadSave(envelope, result.serverRevision, { force: false });
+    if (result?.ok === false && result.reason === "CONFLICT") {
+      // Identical content on both sides is not a conflict: adopt the cloud revision as the baseline.
+      if (result.contentSha256 === envelope.contentSha256) { adoptSync(result, about); return Object.freeze({ ok: true, serverRevision: result.serverRevision, contentSha256: result.contentSha256, updatedAt: result.updatedAt }); }
+      emit({ syncState: "CHOICE", conflict: result }); return result;
+    }
+    if (!confirmsSync(result, envelope)) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: result?.reason ?? "SYNC_UNCONFIRMED", message: result?.message ?? null }); }
+    adoptSync(result, about);
+    return result;
   }
 
   return Object.freeze({
@@ -94,12 +172,12 @@ export function createChampionshipCloudService({
           email: identity?.email ?? null, providers: identity?.providers ?? [], simulated: identity?.simulated === true, syncState: state.syncState, lastSync: state.lastSync,
           bindRewardClaimed: identity?.bindRewardClaimed === true });
       } catch (error) {
-        return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: null, isAnonymous: true, email: null, providers: [], simulated: state.mode !== SUPABASE_MODE, syncState: state.syncState, lastSync: state.lastSync, error: error?.reason ?? error?.message ?? String(error) });
+        return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: state.account?.tamerCode ?? null, isAnonymous: state.account?.linked !== true, email: null, providers: [], simulated: !config.configured, syncState: state.syncState, lastSync: state.lastSync, error: error?.reason ?? error?.message ?? String(error) });
       }
     },
     ensureGuest: ensureIdentity,
     async bindEmail(email) { const a = await adapter(); return a.bindEmail(email); },
-    async verifyEmailOtp(email, token) { const a = await adapter(); const out = await a.verifyEmailOtp(email, token); if (out?.ok && out.identity) emit({ identity: out.identity }); return out; },
+    async verifyEmailOtp(email, token) { const a = await adapter(); const out = await a.verifyEmailOtp(email, token); if (out?.ok && out.identity) adoptIdentity(out.identity); return out; },
     async bindGoogle() { return this.bindProvider("google"); },
     /**
      * Owner 2026-10-29: link the guest pass to Google / Facebook / Discord. The
@@ -109,13 +187,13 @@ export function createChampionshipCloudService({
     async bindProvider(provider) {
       const a = await adapter(); await identityFor();
       const out = await a.bindProvider(provider);
-      if (out?.ok && out.identity) emit({ identity: out.identity });
+      if (out?.ok && out.identity) adoptIdentity(out.identity);
       return out;
     },
     async signInWithProvider(provider) {
       const a = await adapter();
       const out = await a.signInWithProvider(provider);
-      if (out?.ok && out.identity) emit({ identity: out.identity, lastSync: null, conflict: null, syncState: "LOCAL_ONLY" });
+      if (out?.ok && out.identity) adoptIdentity(out.identity, { conflict: null, syncState: "LOCAL_ONLY" });
       return out;
     },
     /** First-bind gift. `saveRef` is the hashed save id the ledger keeps (claim_bind_reward). */
@@ -153,37 +231,35 @@ export function createChampionshipCloudService({
     /** Signs in again after an OAuth return or a provider change, so the identity reflects the linked account. */
     async refreshIdentity() { emit({ identity: null }); return ensureIdentity(); },
     async signInWithEmailOtp(email) { const a = await adapter(); return a.signInWithEmailOtp(email); },
-    async verifyLoginOtp(email, token) { const a = await adapter(); const out = await a.verifyLoginOtp(email, token); if (out?.ok && out.identity) emit({ identity: out.identity }); return out; },
-    async signOut() { const a = await adapter(); const out = await a.signOut(); emit({ identity: null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null }); return out; },
+    async verifyLoginOtp(email, token) { const a = await adapter(); const out = await a.verifyLoginOtp(email, token); if (out?.ok && out.identity) adoptIdentity(out.identity, { conflict: null, syncState: "LOCAL_ONLY" }); return out; },
+    async signOut() { const a = await adapter(); const out = await a.signOut(); if (out?.ok !== false) forgetAccount(); return out; },
 
     /** Uploads the serialized save; a revision mismatch becomes a CHOICE, never an overwrite. */
-    async backupNow(saveText, { force = false } = {}) {
-      const a = await adapter();
-      await identityFor();
-      emit({ syncState: "SYNCING" });
-      let envelope;
-      try { envelope = await buildCloudSaveEnvelope(saveText); } catch (error) { emit({ syncState: "FAILED" }); return Object.freeze({ ok: false, reason: error?.message ?? "ENVELOPE_FAILED" }); }
-      const result = await a.uploadSave(envelope, force ? null : state.lastSync?.serverRevision ?? null, { force });
-      if (result?.ok === false && result.reason === "CONFLICT") {
-        // Identical content on both sides is not a conflict: adopt the cloud revision as the baseline.
-        if (result.contentSha256 === envelope.contentSha256) {
-          emit({ syncState: "SYNCED", conflict: null, lastSync: Object.freeze({ serverRevision: result.serverRevision, contentSha256: result.contentSha256, at: result.updatedAt ?? new Date().toISOString(), simulated: state.mode !== SUPABASE_MODE }) });
-          return Object.freeze({ ok: true, serverRevision: result.serverRevision, contentSha256: result.contentSha256, updatedAt: result.updatedAt });
-        }
-        emit({ syncState: "CHOICE", conflict: result }); return result;
-      }
-      if (!confirmsSync(result, envelope)) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: result?.reason ?? "SYNC_UNCONFIRMED", message: result?.message ?? null }); }
-      emit({ syncState: "SYNCED", conflict: null, lastSync: Object.freeze({ serverRevision: result.serverRevision, contentSha256: result.contentSha256, at: result.updatedAt ?? new Date().toISOString(), simulated: result.simulated === true }) });
-      return result;
+    backupNow(saveText, { force = false } = {}) { return queued(() => uploadSave(saveText, { force })); },
+    /**
+     * The automatic backup of a linked account (Owner 2026-12-16). It only ever moves forward the cloud copy this
+     * save already descends from: a guest, a save the player has not matched with the cloud yet (a new game, an
+     * older file) or an open choice is left alone, and nobody is signed in for it.
+     */
+    async backupInBackground(saveText) {
+      if (!config.configured || state.account?.linked !== true) return Object.freeze({ ok: false, reason: "NOT_LINKED" });
+      if (!state.online) return Object.freeze({ ok: false, reason: "NETWORK" });
+      if (state.syncState === "CHOICE") return Object.freeze({ ok: false, reason: "CHOICE_OPEN" });
+      const baseline = matchedBaseline(saveText);
+      if (!baseline) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
+      if (await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
+      try { return await this.backupNow(saveText); }
+      catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
     },
-    /** Returns the cloud envelope (payload text); the caller validates and writes it through the save port. */
-    async restoreFromCloud() {
-      const a = await adapter();
-      await identityFor();
-      const result = await a.downloadSave();
-      if (!result?.ok) return Object.freeze({ ok: false, reason: result?.reason ?? "NO_CLOUD_SAVE" });
-      emit({ syncState: "SYNCED", conflict: null, lastSync: Object.freeze({ serverRevision: result.serverRevision, contentSha256: result.contentSha256, at: result.updatedAt ?? new Date().toISOString(), simulated: result.simulated === true }) });
-      return result;
+    /** When the cloud last took a copy of this save ({ at, serverRevision }), or null when it never did. */
+    lastBackupOf(saveText) { const found = matchedBaseline(saveText); return found ? Object.freeze({ at: found.at, serverRevision: found.serverRevision }) : null; },
+    /** True when another device moved the cloud copy of this save since this device last saw it. Never signs anyone in. */
+    async cloudMovedOn(saveText) {
+      const baseline = matchedBaseline(saveText);
+      if (!baseline || !state.online) return false;
+      const a = await adapter(); await identityFor();
+      const cloud = await a.downloadSave();
+      return cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
     },
     /**
      * The cloud copy for the side-by-side chooser, without adopting it: the sync
@@ -195,10 +271,10 @@ export function createChampionshipCloudService({
       const result = await a.downloadSave();
       return result?.ok ? result : Object.freeze({ ok: false, reason: result?.reason ?? "NO_CLOUD_SAVE" });
     },
-    /** The player kept the cloud copy: it is now the baseline future backups must match. */
+    /** The player kept the cloud copy (or both are the same): it is now the baseline future backups must match. */
     adoptCloudBaseline(result) {
       if (!Number.isInteger(result?.serverRevision)) return;
-      emit({ syncState: "SYNCED", conflict: null, lastSync: Object.freeze({ serverRevision: result.serverRevision, contentSha256: result.contentSha256, at: result.updatedAt ?? new Date().toISOString(), simulated: result.simulated === true }) });
+      adoptSync(result, { saveId: saveIdOfText(result.payload), gameRevision: Number.isInteger(result.gameRevision) ? result.gameRevision : null });
     },
     /** The open room the lobby is waiting in (the brag card prints its code), or null. */
     setActiveRoom(room) {
@@ -217,7 +293,7 @@ export function createChampionshipCloudService({
     async getFriendDefenseTeam(userId) { const a = await adapter(); return a.getFriendDefenseTeam(userId); },
     async ladderOpponents(limit = 3) { const a = await adapter(); await identityFor(); return a.pickLadderOpponents(limit); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },
-    async deleteMyData() { const a = await adapter(); const out = await a.deleteMyData(); emit({ identity: null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null }); return out; },
+    async deleteMyData() { const a = await adapter(); const out = await a.deleteMyData(); if (out?.ok !== false) forgetAccount(); return out; },
 
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {
