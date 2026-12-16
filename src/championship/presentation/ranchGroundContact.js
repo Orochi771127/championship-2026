@@ -213,7 +213,20 @@ function hashId(id){
   return h>>>0;
 }
 
-// In the gym and power plant tall equipment spans walkable ground.
+export function stepSceneryReveal(item,deltaMS){
+  // A passing partner still goes behind leaves and rocks. Open a sightline
+  // only after the feet settle. The anchor is in native space, not camera space.
+  const foot=item.foot.native;
+  const s=item.sceneryReveal??={x:foot.x,y:foot.y,still:0,amount:0};
+  const ms=Math.max(0,Math.min(80,deltaMS));
+  if(Math.hypot(foot.x-s.x,foot.y-s.y)>2){
+    s.x=foot.x;s.y=foot.y;s.still=0;
+  }else s.still=Math.min(180,s.still+ms);
+  s.amount=Math.max(0,Math.min(1,s.amount+(s.still>=180?ms/130:-ms/95)));
+  return s.amount;
+}
+
+// Tall equipment and scenery can span walkable ground.
 // Cut away only raised foreground fragments across the projected body.
 // The same material and uniform storage serve all placements and wraps.
 export function createRanchEquipmentCutaway(THREE,view){
@@ -261,15 +274,15 @@ uniform float uEquipmentSlope;
   return {
     install,
     begin(){count.value=0;},
-    include(item,camera,width,height){
-      if(!item?.seen||!item.foot||count.value>=centres.length)return;
+    include(item,camera,width,height,reveal=1){
+      if(!item?.seen||!item.foot||reveal<=0||count.value>=centres.length)return;
       const b=item.screenQuad;
       if(!b||b.x>=width||b.y>=height||b.x+b.width<=0||b.y+b.height<=0)return;
       const i=count.value++,mesh=item.mesh;
       point.copy(mesh.position).applyMatrix4(camera.matrixWorldInverse);
       centres[i].set(point.x,point.y,point.z,item.foot.groundHeight);
       // Upright billboards are foreshortened by the locked orthographic view.
-      radii[i].set(1/Math.max(.1,mesh.scale.x*.63),1/Math.max(.1,mesh.scale.y*view.cos*.63));
+      radii[i].set(1/Math.max(.1,mesh.scale.x*.63*reveal),1/Math.max(.1,mesh.scale.y*view.cos*.63*reveal));
     }
   };
 }
