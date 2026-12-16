@@ -161291,6 +161291,7 @@
       "sha256": "495ff6c1cb4bb81b2e99566f7978e012c228210b658b10c4f4d476fed200b6b3",
       "jsonFields": [
         "accountFeaturesEnabled",
+        "arenaServerUrl",
         "bindRewardEnabled",
         "emailSignIn",
         "googleSignIn",
