@@ -416,7 +416,9 @@ export function helpText(entryIndex, field, fallback) {
 export function titleEventText(recordIndex, field, fallback) {
   const loc = getLocale();
   const table = TITLE_EVENTS_BY_LOCALE[loc] ?? TITLE_EVENTS_ZH;
-  return table[recordIndex]?.[field] ?? TITLE_EVENTS_ZH[recordIndex]?.[field] ?? fallback;
+  const text = table[recordIndex]?.[field] ?? TITLE_EVENTS_ZH[recordIndex]?.[field] ?? fallback;
+  // {s50} = the partner's own display name, so the copy always matches the Dex.
+  return typeof text === "string" ? text.replace(/\{s(\d+)\}/g, (_, index) => speciesName(Number(index))) : text;
 }
 
 /** Localized string for a cage effect. */
