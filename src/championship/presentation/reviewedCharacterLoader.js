@@ -221,7 +221,7 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         huntClock.last=ticks;huntClock.ticks+=Math.max(0,step)*(hunt?huntClipRate(id,travelSpeed):1);
         return huntClock.ticks;
       };
-      let releaseStart=null;
+      let heldStart=null,heldSequence=null;
       const nativeApply=frame=>{
         restoreBaselineAnchor();
         const native=actor.nativeFramePresenter?.apply(frame)??null;
@@ -230,7 +230,10 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         // presenter mirrors the sprite from flipBits) instead of showing the original.
         const release=!hunt&&frame?.actorAuthority==='NORMAL_RAISING'&&frame.state===7&&frame.sequenceId===5
           &&binding?.clip.action==='release_fall_land'&&Number.isFinite(frame.nativeFrame);
-        if(!release)releaseStart=null;
+        const asleep=!hunt&&frame?.actorAuthority==='NORMAL_RAISING'&&(frame.state===4||frame.state===25)
+          &&frame.sequenceId===13&&binding?.clip.action==='sleep'&&binding.clip.loop&&Number.isFinite(frame.nativeFrame);
+        if((!release&&!asleep)||heldSequence!==frame.sequenceId)heldStart=null;
+        heldSequence=frame?.sequenceId;
         if(!frame||!sequence||!binding){current=null;return native;}
         let ticks=sequence.frames.slice(0,frame.frameIndex).reduce((n,f)=>n+f.ticks,0)+(frame.elapsedQ12??0)/4096;
         // Ranch (Owner 2026-11-04): the same clock outside the hunt. A carried partner's native struggle (sequence 11)
@@ -243,12 +246,12 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         }else{
           huntClock.sequenceId=null;
           const nativeTicks=sequence.frames.reduce((n,f)=>n+f.ticks,0),reviewedTicks=clip.frames.reduce((n,f)=>n+f.durationMs,0)*60/1000;
-          // A gentle drop outlives the seven-tick source pose. Its local elapsed
-          // resets on completion while the actor keeps falling and bouncing.
-          // Sample the authored release once on the actor clock, through landing.
-          if(release){
-            if(releaseStart===null||frame.active)releaseStart=frame.nativeFrame-(frame.active?ticks:nativeTicks);
-            ticks=frame.nativeFrame-releaseStart;
+          // The source holds a single pose after 7 ticks for a gentle drop
+          // or 37 for sleep. Its local time resets, but the resident clock
+          // continues. The reviewed clip decides whether to loop or hold.
+          if(release||asleep){
+            if(heldStart===null||frame.active)heldStart=frame.nativeFrame-(frame.active?ticks:nativeTicks);
+            ticks=frame.nativeFrame-heldStart;
           }else if(!hunt&&sequence.playbackMode===1&&!options.reducedMotion&&nativeTicks>0&&reviewedTicks>nativeTicks)ticks*=reviewedTicks/nativeTicks;
         }
         const sampled=apply(sampleReviewedCharacterClip(document,side,frame.sequenceId,clip,ticks*1000/60,{holdFirst:options.reducedMotion,nativeActive:frame.active,

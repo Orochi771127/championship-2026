@@ -72,12 +72,12 @@ Object.assign(EMOTE_ICONS, {
     '.KKKK...............'
   ],
   sleepZ: [
-    'CIIIII.',
-    '.KKKIKK',
-    '...I.K.',
-    '..I.K..',
-    '.I.K...',
-    'IIIIII.',
+    'CWWWWW.',
+    '.KKKWKK',
+    '...W.K.',
+    '..W.K..',
+    '.W.K...',
+    'WWWWWC.',
     '.KKKKKK'
   ],
   passage: ['.KKKKK.', 'KWWWWWK','KWWRWWK','KWWRWWK','KWWRWWK','KWWWWWK','KWWRWWK','KWWWWWK','.KKWKK.','...K...'],

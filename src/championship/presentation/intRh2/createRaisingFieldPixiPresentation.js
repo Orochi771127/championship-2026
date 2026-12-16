@@ -713,7 +713,7 @@ export async function mountRaisingFieldPixiPresentation({
     });
   }
 
-  function createActor(resident) {
+  function createActor(resident, heldPose = null) {
     const root = new PIXI.Container({ label: resident.displayName });
     const shadow = new PIXI.Graphics().ellipse(0, 3, 42, 12).fill({ color: 0x02070a, alpha: 0.38 });
     // The pick is the interface's one living colour (mint, 2026-09-29), drawn as
@@ -722,7 +722,7 @@ export async function mountRaisingFieldPixiPresentation({
     // A canonical species must never appear to hatch into a fabricated animal
     // while its atlas loads (or fails). DOM status owns loading/error feedback.
     const canonicalSpecies=/^(championship:creature:)?species-\d{3}$/.test(resident.speciesId);
-    const fallback = canonicalSpecies ? new PIXI.Container({label:'resident art pending'}) : fallbackCreature(PIXI);
+    const fallback = heldPose?.sprite ?? (canonicalSpecies ? new PIXI.Container({label:'resident art pending'}) : fallbackCreature(PIXI));
     selection.visible = resident.selected;
     root.addChild(shadow, selection, fallback);
     actorLayer.addChild(root);
@@ -734,6 +734,7 @@ export async function mountRaisingFieldPixiPresentation({
       shadow,
       selection,
       fallback,
+      heldScale: heldPose?.scale,
       sprite: null,
       characterController: null,
       characterReactionActive: false,
@@ -827,6 +828,7 @@ export async function mountRaisingFieldPixiPresentation({
     } catch (error) {
       if(disposed||token!==entry.loadToken)return;
       assetFailures += 1;
+      if (entry.heldScale != null && entry.fallback) entry.fallback.visible=false;
       entry.assetState='error';entry.assetError=error.message;reportResidentAssets();
       onFallback(`CHAMPIONSHIP_RESIDENT_ART_FAILED ${resident.speciesId}: ${error.message} ${JSON.stringify(characterBundle?.getDiagnostics?.().failures??[])}`);
     }
@@ -971,9 +973,22 @@ export async function mountRaisingFieldPixiPresentation({
     for (const frameResident of frame.residents) {
       const resident = shownResident(frameResident);
       const previous = actors.get(resident.creatureId);
+      let heldPose = null;
       if (previous && previous.speciesId !== resident.speciesId) {
         const species = id => Number(/species-(\d+)$/.exec(id)?.[1]);
-        if (species(previous.speciesId) < 8 && species(resident.speciesId) >= 8) fieldSound('hatch');
+        const from = species(previous.speciesId), to = species(resident.speciesId);
+        if (from < 8 && to >= 8) fieldSound('hatch');
+        // Hatching and learned appearances can outpace a cold atlas. Retain
+        // only this partner's last verified sprite until its replacement loads.
+        // Evolution owns its own reveal and must never flash the previous form.
+        if (from >= 0 && to >= 8 && !previous.evolutionActive && previous.root.visible) {
+          const sprite = previous.nativeFramePresenter ? previous.sprite
+            : previous.heldScale != null ? previous.fallback : null;
+          if (sprite?.visible) {
+            heldPose = {sprite, scale:previous.root.scale.y};
+            previous.root.removeChild(sprite);
+          }
+        }
         previous.loadToken++;
         if (drag?.creatureId === resident.creatureId) drag=null;
         actorLayer.removeChild(previous.root);previous.root.destroy({children:true});
@@ -982,7 +997,7 @@ export async function mountRaisingFieldPixiPresentation({
         previous.emote?.destroy({children:true});previous.sleepZ?.destroy({children:true});
         actors.delete(resident.creatureId);
       }
-      const entry = actors.get(resident.creatureId) ?? createActor(resident);
+      const entry = actors.get(resident.creatureId) ?? createActor(resident, heldPose);
       entry.selection.visible = resident.selected;
       entry.root.zIndex = Math.round(resident.lane.y * 1000);
       if (drag?.creatureId !== resident.creatureId||drag?.carried) {
@@ -998,7 +1013,8 @@ export async function mountRaisingFieldPixiPresentation({
       // A facing-locked clip (front-facing handoff art) is never mirrored by facing.
       const flipX=Boolean(entry.nativeFramePresenter&&ranchTravelFlip(entry.travel??={},actorFrame))&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
       const geometry = actorGeometry(entry,undefined,flipX);
-      const scale = geometry ? nativeScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
+      const holdingPose = entry.fallback && entry.heldScale != null;
+      const scale = geometry ? nativeScale : holdingPose ? entry.heldScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
       const facing = resident.facing === "left" ? -1 : 1;
       if (geometry) {
         entry.sprite.scale.set(geometry.spriteScale*raisingTurn(entry,flipX),geometry.spriteScale);
@@ -1007,7 +1023,7 @@ export async function mountRaisingFieldPixiPresentation({
         decorateActor(entry,geometry);
       }
       entry.nativeScale = geometry ? nativeScale : null;
-      entry.root.scale.set(scale * (entry.nativeFramePresenter?1:facing), scale);
+      entry.root.scale.set(scale * (entry.nativeFramePresenter||holdingPose?1:facing), scale);
       entry.restScale=scale;
       if (resident.intent === "care-reaction") playReaction(entry, resident, frame.revision);
     }
@@ -1665,7 +1681,7 @@ export async function mountRaisingFieldPixiPresentation({
       g.clear();
       drawRanchPixels(g, EMOTE_ICONS[treatment.success ? 'treated' : 'failed'], 2, -9, -9);
     }
-    g.y = -(entry.nativeSizing?.height ?? 28) - 8;
+    g.position.set(0, -(entry.nativeSizing?.height ?? 28) - 8);
     g.alpha = reducedMotion ? 1 : 1 - (treatment.frame % 4) * 0.1;
   }
 
@@ -1769,7 +1785,7 @@ export async function mountRaisingFieldPixiPresentation({
   function layoutPartnerIndicators(training){
     let any=training;
     for(const e of actors.values()){
-      if(e.emote||e.sleepZ?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
+      if(e.emote||e.sleepZ?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
     }
     if(!any)return;
     const {width,height}=app.screen;
@@ -1805,7 +1821,7 @@ export async function mountRaisingFieldPixiPresentation({
       for(const mark of [crests.get(key),e.recoveryStarsSprite,effect?.overhead?null:effect]){
         if(mark?.visible)occupied.push(mark.getBounds());
       }
-      for(const [priority,node] of [e.emote,e.sleepZ,effect?.overhead?effect:null,e.statusFeedbackSprite].entries()){
+      for(const [priority,node] of [e.treatmentGlyph,e.emote,e.sleepZ,effect?.overhead?effect:null,e.statusFeedbackSprite].entries()){
         if(!node?.visible||node.destroyed)continue;
         const bounds=node.getBounds();
         // Reserve the pop's full envelope including the +1 badge. Otherwise
@@ -1821,7 +1837,9 @@ export async function mountRaisingFieldPixiPresentation({
         const fromY=box.y;
         // Native status offsets use the base species. A learned appearance
         // may be much taller or shorter, so follow its visible head instead.
-        if(node===e.statusFeedbackSprite)box.y=Math.min(a.y-box.height,Math.max(box.y,a.y-box.height-8));
+        // Reserve the current treatment before placing a remaining condition.
+        // Both signals can be present after only one of two ailments clears.
+        if(node===e.statusFeedbackSprite||node===e.treatmentGlyph)box.y=Math.min(a.y-box.height,Math.max(box.y,a.y-box.height-8));
         queue.push({node,box,origin,priority,fromY});
       }
     }

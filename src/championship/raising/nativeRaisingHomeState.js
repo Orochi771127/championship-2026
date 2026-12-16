@@ -1,7 +1,19 @@
 import {validRanchActorSlot} from './ranchActorSlots.js';
 import {isKnownSpeciesIndex} from '../contracts/productSpeciesData.js';
+import {PRODUCT_GROWTH_RULES,growthBranchHistoryIndex} from '../contracts/productGrowthRules.js';
 import {normalizeRanchDiscoveries} from './ranchDiscoveries.js';
 import {normalizeStrollLog} from './ranchPartnerLife.js';
+// Preserve all legacy history slots, including empty ones in existing saves.
+// Outside that range only accept playable routes the ranch can actually record.
+const LEGACY_HISTORY_SIZE=895;
+const extraHistory=new Set();
+PRODUCT_GROWTH_RULES.rules.forEach((rules,row)=>{
+  if(row*5<LEGACY_HISTORY_SIZE||!isKnownSpeciesIndex(row+8))return;
+  rules.forEach((rule,index)=>{
+    if(isKnownSpeciesIndex(rule.target))extraHistory.add(row*5+growthBranchHistoryIndex(row+8,index));
+  });
+});
+
 // Optional child of the existing v5 Raising save. Physical pool slots remain
 // stable after release. Food coordinates are Q12 relative to their Cage origin.
 // 0204FC8C inserts a new head immediately before the oldest linked member.
@@ -54,7 +66,9 @@ export function normalizeNativeRaisingHome(input) {
   // (or when Continue loads that save), before entering the morning actors.
   const pending=input.pendingOvernightMinutes;
   if(pending!==undefined&&(!Number.isInteger(pending)||pending<0||pending>1320))fail();
-  if(!Array.isArray(branches)||branches.length>895||branches.some(n=>!Number.isInteger(n)||n<0||n>=895)||new Set(branches).size!==branches.length)fail();
+  if(!Array.isArray(branches)||branches.length>LEGACY_HISTORY_SIZE+extraHistory.size||
+    branches.some(n=>!Number.isInteger(n)||n<0||(n>=LEGACY_HISTORY_SIZE&&!extraHistory.has(n)))||
+    new Set(branches).size!==branches.length)fail();
   return Object.freeze({version:1,...(input.discoveries!=null?{discoveries:normalizeRanchDiscoveries(input.discoveries)}:{}),...(input.strollLog!=null?{strollLog:normalizeStrollLog(input.strollLog)}:{}),...(input.cageAssignments?{cageAssignments:Object.freeze({...cageAssignments})}:{}),...(input.productEvolutionBranches!==undefined?{productEvolutionBranches:Object.freeze([...productBranches].sort())}:{}),poolSlots:Object.freeze(poolSlots),foods:Object.freeze(foods),
     ...(input.waste!==undefined?{waste:Object.freeze(waste)}:{}),...(input.evolutionBranches!==undefined?{evolutionBranches:Object.freeze([...branches].sort((a,b)=>a-b))}:{}),
     ...(pending!==undefined?{pendingOvernightMinutes:pending}:{})});
