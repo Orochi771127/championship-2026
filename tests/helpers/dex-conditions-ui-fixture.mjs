@@ -11,7 +11,7 @@ import {databaseIllustrationText,databaseIllustrationLinks} from '../../src/cham
 import {fixedNameText,speciesName,generationName,cageName} from '../../src/championship/text/zhHant.js';
 import {recommendedCages} from '../../src/championship/raising/productTrainingPolicy.js';
 import {setLabel,setText,uiText} from '../../src/championship/text/uiText.js';
-import {setLocale} from '../../src/championship/text/locale.js';
+import {formatList,setLocale} from '../../src/championship/text/locale.js';
 import {isDesktopBrowseLayout} from '../../src/championship/app/portraitFrame.js';
 import {taxonomyBadge} from '../../src/championship/presentation/taxonomyBadgeArt.js';
 import {elementChartButton} from '../../src/championship/app/elementChartModal.js';
@@ -46,7 +46,7 @@ export function makeView({locale='zh-Hant',fullView=false,selectedSpeciesIndex=8
     setTimeout:forbidden('TIMER'),setInterval:forbidden('TIMER'),requestAnimationFrame:forbidden('RAF'),
     addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
     removeEventListener(type,fn){listeners.get(type)?.delete(fn);},
-    databaseHeroPortrait,databaseHeroSilhouette,databaseBodyStats,formatBodyHeight,formatDataWeight,databaseStory,databaseStoryHeading,databaseVerifiedData,databaseVerifiedHeading,databaseDisplayRows,getDatabaseDisplayEntry,databaseIllustrationText,databaseIllustrationLinks,speciesName,generationName,cageName,recommendedCages,setLabel,setText,uiText,isDesktopBrowseLayout,
+    databaseHeroPortrait,databaseHeroSilhouette,formatList,databaseBodyStats,formatBodyHeight,formatDataWeight,databaseStory,databaseStoryHeading,databaseVerifiedData,databaseVerifiedHeading,databaseDisplayRows,getDatabaseDisplayEntry,databaseIllustrationText,databaseIllustrationLinks,speciesName,generationName,cageName,recommendedCages,setLabel,setText,uiText,isDesktopBrowseLayout,
     // Emblem helpers draw into this fixture's document.
     taxonomyBadge:inDocument(document,taxonomyBadge),elementChartButton:inDocument(document,elementChartButton),
     originalDatabaseIcon:()=>null,fixedNameText,

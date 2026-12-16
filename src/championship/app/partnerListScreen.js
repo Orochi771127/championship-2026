@@ -144,7 +144,7 @@ export function awakeningHints(form, { formName = speciesName, cageLabel = (defi
   const open = (form.rows ?? []).filter((row) => !row.met);
   const points = open.filter((row) => Array.isArray(row.cages) && row.cages.length)
     .sort((a, b) => a.current / a.value - b.current / b.value)[0];
-  if (points) hints.push({ key: "AWAKENING_HINT_CAGES", values: { cages: points.cages.slice(0, 2).map((cage) => cageLabel(cage.definition)).join("、") } });
+  if (points) hints.push({ key: "AWAKENING_HINT_CAGES", values: { cages: formatList(points.cages.slice(0, 2).map((cage) => cageLabel(cage.definition))) } });
   const battles = open.find((row) => row.id === "BATTLE_COUNT");
   if (battles) hints.push({ key: "AWAKENING_HINT_BATTLES", values: { count: battles.value - battles.current } });
   if (open.some((row) => row.id === "EVOLUTION_WIN_PERCENT")) hints.push({ key: "AWAKENING_HINT_WINS", values: {} });
@@ -945,8 +945,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   let fusionPicked = [], fusionExtracting = false;
   let starCeremony = null, starUpGained = 0;
   /** The supplements an extraction gives, counted: "活力飲 ×2、同步錠 ×1". */
-  const extractList = (ids) => [...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
-    .map(([id, n]) => `${uiText(id)} ×${n}`).join("、");
+  const extractList = (ids) => formatList([...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
+    .map(([id, n]) => `${uiText(id)} ×${n}`));
   const number = (value) => Number(value).toLocaleString("en-US");
   function closeFusion() { fusionPanel.hidden = true; fusionPicked = []; fusionExtracting = false; }
   function renderFusion() {
