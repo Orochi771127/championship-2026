@@ -24,14 +24,11 @@ import { factionResonance, speciesTaxonomyForId } from "../contracts/speciesTaxo
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
 import { tamerEmblem, tamerLevelBadge, flyEmblems } from "../presentation/tamerEmblemArt.js";
 import { talentIcon } from "../presentation/talentIconArt.js";
-import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
-import { buildCapture } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
 import { markFirstStepLock, refuseFirstStepLock } from "./ui/firstStepLocks.js";
 import { supplementArt } from "../presentation/shopGoodsUiArt.js";
 import { findEvolutionGateCrossings } from "./battleResultDiagnosis.js";
 import { tamerRankName } from "../text/zhHant.js";
-import { RANK_UNLOCKS } from "./rankUnlocks.js";
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -479,7 +476,7 @@ export function createJourneyScreen(host) {
           talents.card.append(el("b", "cm-journey__od-plus", `+${pourNow.levels}`));
         }
         const opened = tamer.unlock?.rank ?? null;
-        if (opened !== null && pourNow.unlockRank !== null && opened > pourNow.unlockRank) announceUnlock(opened);
+        if (opened !== null && pourNow.unlockRank !== null && opened > pourNow.unlockRank) announceUnlock();
       }
     } else panel.append(el("p", "cm-journey__hint", t("feed.hint")));
     body.replaceChildren(panel);
@@ -688,20 +685,8 @@ export function createJourneyScreen(host) {
 
   // After the station is painted: a short timer, not a frame callback (the app has one ticker and this is not it).
   const requestFrame = (run) => globalThis.setTimeout(run, 34);
-  /** A rank the tamer's level just opened at the shop and the gates: a toast over the page, never a blocker. */
-  let unlockToast = null;
-  function announceUnlock(rank) {
-    const opened = RANK_UNLOCKS[rank];
-    if (!opened) return;
-    unlockToast?.dispose();
-    const stage = el("div", "cm-fixed-stage");
-    root.append(stage);
-    const goods = opened.shop.cages.length + opened.shop.tools + opened.shop.plugins;
-    unlockToast = playCeremony({ host: stage, kind: "capture", cue: "capture", label: t("feed.opened", { rank: tamerRankName(rank) ?? "" }),
-      build: (ceremonyStage, env) => buildCapture(ceremonyStage, env, { kicker: t("feed.opened.kicker"), name: tamerRankName(rank) ?? "",
-        chip: t("feed.opened.chip", { gates: opened.gates.length, goods }) }),
-      onDone: () => { unlockToast = null; stage.remove(); } });
-  }
+  /** A rank the pour just opened: the host plays the one rank-up ceremony (RANK_UP_CEREMONY_20261216). */
+  function announceUnlock() { host.announceRank?.(); }
 
   function stars(n) { return "★".repeat(n) + "☆".repeat(3 - n); }
 

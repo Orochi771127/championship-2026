@@ -43,6 +43,8 @@ export const CEREMONY_TIMING = Object.freeze({
   evolve: Object.freeze({ tier: "moment", full: 2800, saver: 2000 }),
   // ROADMAP_R3_20261118: a star gained by fusion (the fusion is already saved when this plays).
   "star-up": Object.freeze({ tier: "moment", full: 2600, saver: 1700 }),
+  // RANK_UP_CEREMONY_20261216: the one tamer rank rose (the rank is already saved when this plays).
+  "rank-up": Object.freeze({ tier: "moment", full: 2600, saver: 1600 }),
   versus: Object.freeze({ tier: "toast", full: 1300, saver: 900 })
 });
 const REDUCED_MS = 160;

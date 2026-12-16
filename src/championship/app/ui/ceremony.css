@@ -394,6 +394,11 @@
   .cm-cer-medal, .cm-cer-evolve { margin-top: 0; gap: 8px; }
   .cm-cer-medal__stage, .cm-cer-evolve__stage { width: 150px; height: 140px; }
   .cm-cer-medal__art { width: 96px; height: 96px; }
+  .cm-cer-rank { grid-auto-flow: column; align-items: center; justify-content: center; gap: 16px; margin-top: 0; }
+  .cm-cer-rank__stage { width: 150px; height: 150px; }
+  .cm-cer-rank__burst { width: 150px; height: 150px; }
+  .cm-cer-rank__badge { margin-top: 10px; scale: 0.78; }
+  .cm-cer-rank .cm-cer-plate { min-width: 264px; }
   .cm-cer-title { font-size: var(--fs-title-1); line-height: var(--lh-title-1); }
   .cm-vs2-field__viewport:has(> .cm-ceremony[data-kind="gate-entry"]) .cm-vs2-field__loading { top: 80%; }
   .cm-cer-hint { display: none; }
@@ -412,6 +417,61 @@
 .cm-cer-starup .cm-cer-plate { animation-delay: 1180ms; }
 .cm-cer-starup .cm-cer-kicker { color: var(--c-gold-strong); }
 .cm-ceremony[data-motion="reduced"] .cm-stars__cell { animation: none; }
+
+/* ---- 7. Rank-up (moment, RANK_UP_CEREMONY_20261216) ----------------------- */
+/* 馴獸師升階: a gold star flares, the tamer's badge lands on it, the plate names the rank and the ladder lights
+   the rung just reached. Played over the battle result, the Journey, or the screen the player comes back to. */
+.cm-ceremony[data-kind="rank-up"] {
+  background: radial-gradient(60% 45% at 50% 40%, color-mix(in srgb, var(--c-gold) 36%, transparent) 0%, transparent 70%), var(--cer-veil);
+  animation: cm-cer-fade 240ms linear backwards;
+}
+.cm-cer-rank { position: relative; display: grid; justify-items: center; gap: 14px; width: 100%; margin-top: -8%; }
+.cm-cer-rank__stage { position: relative; display: grid; place-items: center; width: 200px; height: 200px; }
+.cm-cer-rank__stage .cm-cer-rays { --rays-size: 360px; --rays-color: var(--c-gold); }
+.cm-cer-rank__stage .cm-cer-ring { --ring-size: 150px; --ring-to: 2; animation-delay: 560ms; border-color: var(--c-gold); }
+.cm-cer-rank__stage .cm-ceremony__spark { --spark-distance: 124px; animation-delay: calc(580ms + var(--i) * 10ms); }
+.cm-cer-rank__burst {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3));
+  animation: cm-cer-rank-burst 620ms var(--ease-spring) backwards 80ms;
+}
+.cm-cer-rank__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-top: 14px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+  animation: cm-cer-rank-land 560ms var(--ease-out) backwards 420ms;
+}
+.cm-cer-rank__badge:empty {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff6d8, var(--c-gold) 55%, var(--c-coin-shade));
+}
+.cm-cer-rank .cm-cer-plate { animation: cm-cer-pop 420ms var(--ease-spring) backwards 820ms; }
+.cm-cer-rank .cm-cer-kicker { color: var(--c-gold-strong); }
+.cm-cer-rank__ladder { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+.cm-cer-rank__rung {
+  width: 16px;
+  height: 8px;
+  border: 2px solid var(--c-line-3);
+  border-radius: 2px;
+  background: transparent;
+}
+.cm-cer-rank__rung[data-on="true"] { border-color: var(--c-gold-strong); background: var(--c-gold); }
+.cm-cer-rank__rung[data-fresh="true"] {
+  background: linear-gradient(180deg, #fff6d8, var(--c-gold));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--c-gold) 70%, transparent);
+  animation: cm-cer-rank-rung 420ms var(--ease-spring) backwards calc(1180ms + var(--i, 0) * 140ms);
+}
+.cm-cer-rank .cm-cer-card-chip { animation-delay: 1320ms; }
+@keyframes cm-cer-rank-burst { 0% { opacity: 0; transform: scale(0.2) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.18) rotate(6deg); } }
+@keyframes cm-cer-rank-land { 0% { opacity: 0; transform: translateY(-64px) scale(1.5); } 58% { opacity: 1; transform: translateY(0) scale(1.14, 0.86); } 80% { transform: translateY(-5px) scale(0.97, 1.04); } }
+@keyframes cm-cer-rank-rung { from { opacity: 0.2; transform: scale(0.2, 2.4); } }
 
 /* Reduced motion also keeps the two sides of the versus card still on exit
    (that exit rule is more specific than the general stop above). */

@@ -95,6 +95,37 @@ test('app: crystals that raise the tamer to Lv.5 open the rank 1 shop rows and g
   } finally { await app.dispose(); }
 });
 
+test('RANK_UP_CEREMONY_20261216: a rank rise waits to be shown once, whatever raised it', async () => {
+  const app = await levelApp(tamer(4), {crystals: 50000});
+  try {
+    assert.equal(app.getPendingRankUp(), null, 'a load starts from the rank it finds');
+    app.feedTamerCrystals(tamerExpRequired(4));
+    assert.deepEqual(app.getPendingRankUp(), {before: 0, after: 1, level: 5}, 'Lv.5: rank 0 -> 1, not shown yet');
+    assert.deepEqual(app.getPendingRankUp(), {before: 0, after: 1, level: 5}, 'reading it does not spend it');
+    app.markRankShown();
+    assert.equal(app.getPendingRankUp(), null, 'shown once');
+    // A title win lifts the one rank past the level: two rungs in one rise.
+    app.setTamerRank(3);
+    assert.deepEqual(app.getPendingRankUp(), {before: 1, after: 3, level: 5});
+    app.markRankShown();
+    // A level that does not pass the rank already held is no rise.
+    for (let level = 5; level < 10; level++) app.feedTamerCrystals(tamerExpRequired(level));
+    assert.equal(app.getTamerTalentFrame().level, 10);
+    assert.equal(app.getPendingRankUp(), null, 'Lv.10 is rank 2, under the title rank 3');
+    // A rank that falls (a tool or a reset) is taken silently, and the next rise counts from there.
+    app.setTamerRank(0);
+    assert.equal(app.getTamerRank(), 2);
+    assert.equal(app.getPendingRankUp(), null);
+    app.setTamerRank(3);
+    assert.deepEqual(app.getPendingRankUp(), {before: 2, after: 3, level: 10});
+    const core = source('src/championship/app/championshipStandaloneApp.js');
+    assert.match(core, /if\(rankShown===null\)rankShown=tamerRank\(\);\s+tamerTalents=paid\.state;/, 'EXP paid before any screen read the rank still counts from the rank as it stood');
+    assert.match(core, /if\(tamerRank\(\)>rankShown\)for\(const listener of \[\.\.\.rankListeners\]\)/, 'EXP paid outside a screen change tells the observers');
+    let told = 0; const stop = app.subscribeRankUp(() => { told += 1; }); stop();
+    assert.equal(told, 0);
+  } finally { await app.dispose(); }
+});
+
 test('the lock copy names the one rank and its level in five languages, and stays short', () => {
   try {
     for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) {

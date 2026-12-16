@@ -54,6 +54,16 @@ export const CEREMONY_CUES = Object.freeze({
     [0.32, "triangle", N.E6, null, 1.1, 0.12],
     [0.34, "noise", 4800, 8800, 0.5, 0.06]
   ]),
+  // The tamer's rank rises: four steps up the ladder, then the top note rings over an open fifth.
+  rankup: Object.freeze([
+    [0, "triangle", N.C5, null, 0.14, 0.26],
+    [0.11, "triangle", N.E5, null, 0.14, 0.26],
+    [0.22, "triangle", N.G5, null, 0.14, 0.28],
+    [0.33, "triangle", N.C6, null, 1.0, 0.3],
+    [0.33, "sine", N.G5, null, 1.0, 0.14],
+    [0.33, "sawtooth", N.C5, null, 0.5, 0.08],
+    [0.36, "noise", 5200, 9200, 0.45, 0.06]
+  ]),
   // A new form: a swell that resolves on a bell.
   evolve: Object.freeze([
     [0, "sine", N.C5, N.C6, 0.6, 0.16],
@@ -144,7 +154,7 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
       onStop: () => { if (typeof restoreMusic === "function") { const fn = restoreMusic; restoreMusic = null; fn(); } }
     });
     if (handle) {
-      if (group === "ceremony" && ["medal", "evolve", "versus"].includes(name)) {
+      if (group === "ceremony" && ["medal", "evolve", "versus", "rankup"].includes(name)) {
         restoreMusic = output.duckMusic?.({ seconds: handle.durationMs / 1000 }) ?? null;
       }
       return handle;
@@ -199,7 +209,7 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
   let stopped = false;
   // Existing major presentation cues are the event boundary. Keep this small
   // and optional so sample fixtures and non-product callers retain their graph.
-  const restoreMusic = ['medal', 'evolve', 'versus'].includes(name)
+  const restoreMusic = ['medal', 'evolve', 'versus', 'rankup'].includes(name)
     ? output.duckMusic?.({ seconds: end - context.currentTime }) : null;
   const release = () => {
     if (typeof restoreMusic === 'function') restoreMusic();

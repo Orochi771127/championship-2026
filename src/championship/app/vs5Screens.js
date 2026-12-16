@@ -1766,8 +1766,9 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
   }
   if(credited&&receipt.won&&Number.isInteger(progression?.rankBefore)&&Number.isInteger(progression?.rankAfter)&&progression.rankAfter>progression.rankBefore){
     panels.push({id:'RANK',scene:'result_sub_rankup_scene',build(){
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker','馴獸師升階'),
-        element('h1','cm-vs5-title',uiText('階級 {before} → {after}',{before:progression.rankBefore,after:progression.rankAfter})));return frag;
+      // RANK_UP_CEREMONY_20261216: the one rank by name (紅階 → 白階); the ceremony plays over this page (presentRank).
+      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker',uiText('馴獸師升階'),false),
+        element('h1','cm-vs5-title',`${progression.rankBeforeName??progression.rankBefore} → ${progression.rankAfterName??progression.rankAfter}`,false));return frag;
     }});
   }
   if(credited&&receipt.won&&progression?.earnedTitles?.length){
@@ -1843,9 +1844,19 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
       onDone: () => { medalCeremony = null; } }) ?? null;
   }
 
+  // RANK_UP_CEREMONY_20261216: the first time the 升階 page is reached, the rank-up ceremony plays over it.
+  // The rank is already saved; main.js owns the ceremony and marks the rise as shown.
+  let rankPresented = false, rankCeremony = null;
+  function presentRank() {
+    if (rankPresented) return;
+    rankPresented = true;
+    rankCeremony = ceremonies?.rankUp?.({ host: root }) ?? null;
+  }
+
   function paint() {
     body.replaceChildren(panels[index].build());
     if (panels[index].id === 'TITLE') presentMedal();
+    if (panels[index].id === 'RANK') presentRank();
     section.dataset.panel = panels[index].id;
     section.dataset.originalScene = panels[index].scene;
     const last = index === panels.length - 1;
@@ -1920,6 +1931,6 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         outOfScope: Object.freeze(["result_sub_net_scene"])
       });
     },
-    dispose() { if(disposed)return;disposed=true;entrance?.dispose?.(); entrance = null;medalCeremony?.dispose();medalCeremony=null;hudArt=null;syncPanel?.dispose?.(); }
+    dispose() { if(disposed)return;disposed=true;entrance?.dispose?.(); entrance = null;medalCeremony?.dispose();medalCeremony=null;rankCeremony?.dispose();rankCeremony=null;hudArt=null;syncPanel?.dispose?.(); }
   });
 }
