@@ -65,7 +65,7 @@ const ROSTER_FAMILIES = Object.freeze(['無','獸族','機巧族','森羅族','�
 const TAMER_RANK_NAMES = Object.freeze(['綠階','藍階','紅階','白階','青銅','白銀','黃金','白金','冠軍','大師']);
 const SPECIAL_SKILLS = Object.freeze(['無','挑釁','治癒 α','治癒 β','治癒 γ','全體治癒 α','全體治癒 β','全體治癒 γ',
   '淨化','全體淨化','強化攻擊','全體強化攻擊','防護','全體防護','加速','全體加速','感知','全體感知',
-  '耐火','全體耐火','耐水','全體耐水','耐雷','全體耐雷','耐光','全體耐光','耐暗','全體耐暗','復活 α','復活 β','勇氣']);
+  '炎耐性','全體耐火','水耐性','全體耐水','雷耐性','全體耐雷','光耐性','全體耐光','闇耐性','全體耐暗','復活 α','復活 β','勇氣']);
 
 const GENERATIONS_BY_LOCALE = withHans({
   "zh-Hant": GENERATIONS, "en": GENERATIONS_EN, "ja": GENERATIONS_JA, "th": GENERATIONS_TH, "vi": GENERATIONS_VI
@@ -116,9 +116,9 @@ export const STAT_LABELS = deepFreeze({
 export const RESIST_LABELS = deepFreeze({
   ねつ: "耐熱",
   さむさ: "耐寒",
-  かみなり: "耐雷",
-  ひかり: "耐光",
-  やみ: "耐暗"
+  かみなり: "雷耐性",
+  ひかり: "光耐性",
+  やみ: "闇耐性"
 });
 
 /** The ten families (text bank entries 20..29). */
@@ -179,7 +179,7 @@ export const BATTLE_FACE_LABELS = deepFreeze({
   HUB_LINK: "連線",
   HUB_WORLD: "大地圖",
   WORLD_MAP: "大地圖",
-  JOURNEY: "征途",
+  JOURNEY: "遠征",
   CHAMPIONSHIP: "冠軍賽",
   TITLE_MATCH: "頭銜賽",
   FREE_BATTLE: "自由對戰",
@@ -356,13 +356,13 @@ export function shopItemName(recordIndex, fallback = null) {
 const SHOP_DESCRIPTION_OVERRIDES = Object.freeze({
   115: withHans({ 'zh-Hant': '熱鬧的草原生態棲地，空間稍微擁擠。建議容納 4 隻拍檔。（可加掛自動化模組）',
     en: 'A lively grassland habitat, a little cramped. Suggested for 4 partners. (Takes automation attachments.)',
-    ja: 'にぎやかな草原の生息地。少し手狭。推奨収容数 4。（自動化モジュールを取り付け可能）',
-    th: 'ที่อยู่ทุ่งหญ้าคึกคัก ค่อนข้างแคบ แนะนำ 4 ตัว (ติดโมดูลอัตโนมัติได้)',
+    ja: 'にぎやかな草原の施設。ちょっと手狭かも。おすすめは4匹まで。（自動化モジュール対応）',
+    th: 'ถิ่นทุ่งหญ้าสุดคึกคัก แต่แคบไปนิด แนะนำ 4 ตัว (ติดโมดูลอัตโนมัติเพิ่มได้)',
     vi: 'Môi trường đồng cỏ nhộn nhịp, hơi chật. Khuyến nghị 4 bạn đồng hành. (Gắn được mô-đun tự động.)' }),
   116: withHans({ 'zh-Hant': '空間寬廣舒適的大型草原棲地。建議容納 8 隻拍檔。（可加掛自動化模組）',
     en: 'A large, roomy and comfortable grassland habitat. Suggested for 8 partners. (Takes automation attachments.)',
-    ja: '広々として快適な大きな草原の生息地。推奨収容数 8。（自動化モジュールを取り付け可能）',
-    th: 'ที่อยู่ทุ่งหญ้าขนาดใหญ่ กว้างขวางสบาย แนะนำ 8 ตัว (ติดโมดูลอัตโนมัติได้)',
+    ja: '広々として快適な大草原の施設。おすすめは8匹まで。（自動化モジュール対応）',
+    th: 'ถิ่นทุ่งหญ้าขนาดใหญ่ กว้างขวางอยู่สบาย แนะนำ 8 ตัว (ติดโมดูลอัตโนมัติเพิ่มได้)',
     vi: 'Môi trường đồng cỏ lớn, rộng rãi thoải mái. Khuyến nghị 8 bạn đồng hành. (Gắn được mô-đun tự động.)' })
 });
 export function shopItemDescription(recordIndex, fallback = null) {

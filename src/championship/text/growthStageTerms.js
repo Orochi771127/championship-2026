@@ -12,8 +12,8 @@ export const AWAKENED_SECOND_TIER_NAMES = withHans({
 });
 export const AWAKENED_RADAR_NAMES = withHans({
   'zh-Hant':`${AWAKENED_FORM_NAMES['zh-Hant']}雷達`,
-  en:`${AWAKENED_FORM_NAMES.en} radar`, ja:`${AWAKENED_FORM_NAMES.ja}レーダー`,
-  th:`เรดาร์${AWAKENED_FORM_NAMES.th}`, vi:`radar ${AWAKENED_FORM_NAMES.vi.toLowerCase()}`
+  en:`${AWAKENED_FORM_NAMES.en} Radar`, ja:`${AWAKENED_FORM_NAMES.ja}レーダー`,
+  th:`เรดาร์${AWAKENED_FORM_NAMES.th}`, vi:`Radar ${AWAKENED_FORM_NAMES.vi}`
 });
 export const GROWTH_STAGE_TERM_REVIEW = Object.freeze({
   classification:'OWNER_APPROVED_ADAPTATION', ownerAuthorizedOn:'2026-10-13',

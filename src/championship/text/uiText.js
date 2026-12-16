@@ -240,7 +240,7 @@ export const UI_COPY = Object.freeze({
   "CHALLENGE_RULE_SAFE": "落敗保留已拾取戰利品・可隨時帶回",
   "CHALLENGE_THREAT_LINE": "第 1 波：敵 ×1・第 3 波起 3 敵・第 4 波起逐波強化",
   "CHALLENGE_TEAM_RESONANCE": "陣營共鳴：{label}",
-  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（3 同陣營或 3 不同陣營啟動）",
+  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（同陣營 2 隻，或三陣營各 1 隻）",
   "TAMER_UPGRADE_SHORT": "強化馴獸師",
   "DATA_ARENA_SIDE_TAG": "手動接力支線",
   "JOURNEY_NO_TEAM_HINT": "目前還沒有可出戰的拍檔（培育蛋孵化後即可出戰，或先去狩獵捉第一隻拍檔）。",

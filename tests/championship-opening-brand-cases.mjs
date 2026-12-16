@@ -37,7 +37,7 @@ test('neutral authored labels never replace terms inside player nicknames or fal
 for(const [locale,four,eligibility,heartCore,name]of [
  ['zh-Hant','每四年','取得參賽資格','心核','愛醬'],['zh-Hans','每四年','取得参赛资格','心核','爱酱'],['en','every four years','Earning a place','heart core','Ai-chan'],
  ['ja','四年に一度','出場資格','心核','アイちゃん'],['th','ทุกสี่ปี','ได้สิทธิ์เข้าร่วม','แกนหัวใจ','ไอจัง'],
- ['vi','bốn năm một lần','tư cách dự giải','lõi tâm','Ai-chan']])test(locale+' New Game story keeps the approved core and Ai-chan\'s name',()=>{
+ ['vi','bốn năm một lần','tư cách dự giải','lõi tim','Ai-chan']])test(locale+' New Game story keeps the approved core and Ai-chan\'s name',()=>{
  try{
   setLocale(locale);const chapter=openingPrologueChapter(),pages=chapter.beats.map(beat=>resolveOpeningStoryText(beat.text));
   assert.ok(pages.every(page=>typeof page==='string'&&page.trim().length>0));
