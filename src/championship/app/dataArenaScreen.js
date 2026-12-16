@@ -57,6 +57,10 @@ import { createActionPortrait, setActionPortrait, warmActionPortraits } from "..
 import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
+import { ARENA_NET_VERSION, arenaLoadout, readArenaLoadout } from "../modes/dataArena/dataArenaRemote.js";
+import { createArenaRoomLink } from "../online/arenaRoomLink.js";
+import { createArenaMatchSync } from "../online/arenaMatchSync.js";
+import { createArenaRoomPanel } from "./arenaRoomPanel.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
@@ -204,7 +208,9 @@ function ensureStylesheet() {
  */
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, recordPort = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
-  burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
+  burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null,
+  // Online 3v3 (ONLINE_ARENA_3V3_20261217): { server, tamerName } when a room server is set, else null.
+  online = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
@@ -727,7 +733,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   root.addEventListener("pointercancel", endTouch, { signal });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
+    if (onlineMatch) { if (document.hidden) { releaseInputs(); audio?.suspend(); } roomLink.away(document.hidden); }
+    else if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
     accumulator = 0;
   }, { signal });
 
@@ -1555,7 +1562,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
           // The AI player is just another player: its name only (its style stays inside its play).
-          const who = rs?.persona ? t(`relay.persona.given.${rs.persona.given}`) : null;
+          const who = onlineMatch ? onlineMatch.name : rs?.persona ? t(`relay.persona.given.${rs.persona.given}`) : null;
           banner(who ? t('relay.rivalIntro', { name: who }) : style ? t(`relay.style.${style}`) : t('relay.ready'), 'phase', 2200); rivalTemper(); break;
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
@@ -1731,7 +1738,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
         case "OFFER": showLevelUp(event.options); break;
-        case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else showResult(); break;
+        case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
         default: break;
       }
     }
@@ -1871,17 +1878,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const started = performance.now();
     if (hudRefs.powerNotice && !hudRefs.powerNotice.hidden && started >= Number(hudRefs.powerNotice.dataset.until)) hudRefs.powerNotice.hidden = true;
     const dtMs = Math.min(ticker.deltaMS, 250);
-    if (root.dataset.state === "PLAY" && !paused && !document.hidden) {
+    const netSync = onlineMatch?.sync ?? null;
+    if (netSync) netSync.tick();
+    const netWait = netSync?.waitingFor() ?? null;
+    paintOnlineWait(netWait);
+    if (netWait) accumulator = 0; // both fights stand still until the other player is heard again
+    else if (root.dataset.state === "PLAY" && !paused && !document.hidden) {
       const timeScale = scene.getTimeScale?.() ?? 1;
       const speedMult = spectatorMode ? spectatorSpeed : 1;
-      accumulator += dtMs * timeScale * speedMult;
+      // Two devices must run at one speed: the slow-motion beats are for the solo fight.
+      accumulator += netSync ? dtMs : dtMs * timeScale * speedMult;
       const maxSteps = Math.max(DATA_ARENA_MAX_STEPS_PER_FRAME, Math.ceil(DATA_ARENA_MAX_STEPS_PER_FRAME * speedMult));
       let steps = 0;
       while (accumulator >= STEP_MS && steps < maxSteps) {
         const filmBefore = sim.getState().relay?.performance;
         const inp = buildInput();
         replayRecorder?.record(inp);
+        netSync?.before();
         sim.step(inp);
+        netSync?.after();
         accumulator -= STEP_MS;
         steps++;
         if (filmBefore !== sim.getState().relay?.performance) { accumulator = 0; break; }
@@ -1967,7 +1982,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const teamKey = (d) => d?.rivals?.map((r) => r.speciesId).join(',') ?? '';
     const seen = (d) => draftMemory.recent.some((p) => p.persona?.given === d.persona?.given || teamKey(p) === teamKey(d));
     let nextDraft = null;
-    if (gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign) {
+    const netTeam = typeof onlineMatch !== 'undefined' ? onlineMatch?.team ?? null : null;
+    if (gameMode === 'RELAY' && typeof relayTrial !== 'undefined' && relayTrial && !campaign && !netTeam) {
       const base = (seed ?? Date.now()) >>> 0;
       for (let attempt = 0; attempt < 12; attempt++) {
         nextDraft = draftRivalTeam({ random: createArenaRandom(((base * 2654435761) + 97 + attempt * 7919) >>> 0),
@@ -1977,9 +1993,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (nextDraft) draftMemory.recent = [nextDraft, ...draftMemory.recent].slice(0, 4);
     }
     pendingRivalDraft = nextDraft;
-    const draftCast = pendingRivalDraft ? pendingRivalDraft.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId)).filter(Boolean) : null;
+    const draftCast = netTeam ? netTeam.ids.map((id) => cast.partners.find((p) => p.partnerId === id)).filter(Boolean) : pendingRivalDraft ? pendingRivalDraft.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId)).filter(Boolean) : null;
     const rivalCast = campaignCast ? campaignCast.filter(Boolean) : draftCast ?? cast.rivals.slice(0, 3);
-    const rivalForms = gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
+    const rivalForms = netTeam ? netTeam.bursts.flatMap(burst => [burst?.via, burst?.form]).filter(Number.isInteger).map(form => cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null) : gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
       return form === undefined ? null : cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null; }) : [];
     const candidates = (gameMode === 'RELAY' ? [...cast.partners.filter(p => relayTeam.includes(p.partnerId)), ...relayTeam.flatMap(relayBurstMembers), ...rivalCast, ...rivalForms] : gameMode === "TOURNAMENT" ? [partner, ...cast.rivals] : [partner, cast.mate, cast.boss]).filter((member) => member?.art);
     // A relay partner or burst form can also be a rival. Deduplicate before
@@ -2060,6 +2076,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function cancelMatchLoad() {
     const owner = matchLoad;
     if (!owner || signal.aborted) return;
+    if (typeof onlineMatch !== "undefined" && onlineMatch) { leaveRoom(); return; }
     // Retire the attempt before aborting it. A retry can start immediately;
     // the old catch/finally must not clear that retry's state or resources.
     matchLoad = null; startingMatch = false;
@@ -2112,14 +2129,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   async function startMatch({ spectator = false } = {}) {
     if (startingMatch || qualityReloading || signal.aborted) return;
+    const netMatch = typeof onlineMatch !== "undefined" ? onlineMatch : null;
     if (needsLandscape()) {
-      waitForLandscape(() => { void startMatch({ spectator }); }, showSelect);
+      waitForLandscape(() => { void startMatch({ spectator }); }, netMatch ? leaveRoom : showSelect);
       return;
     }
     startingMatch = true;
     // Owner 2026-12-01 (「場地的話也是每場隨機好了」): every 3v3 match, a retry too, draws a different field -- after the
     // guard, so a second tap while loading cannot change the field under the load already running.
-    if (gameMode === "RELAY" && !campaign && typeof relayTrial !== "undefined" && relayTrial && RELAY_MAP_IDS.length > 1) {
+    if (netMatch) relayArenaId = RELAY_MAP_IDS[netMatch.seed % RELAY_MAP_IDS.length];
+    else if (gameMode === "RELAY" && !campaign && typeof relayTrial !== "undefined" && relayTrial && RELAY_MAP_IDS.length > 1) {
       const others = RELAY_MAP_IDS.filter((id) => id !== relayArenaId);
       relayArenaId = others[Math.floor(Math.random() * others.length)];
     }
@@ -2140,6 +2159,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       console.error("DATA_ARENA_START_FAILED", error);
       owner.cancel(error);
       void releaseMatch();
+      if (netMatch) { leaveRoom(t("room.loadFailed")); return; }
       root.dataset.state = "ERROR";
       const panel = el("div", "da-panel");
       const notice = el("p", "da-note", t(error?.message === "LOAD_TIMEOUT" ? "loading.timeout" : "loading.error"));
@@ -2180,7 +2200,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const ok = await owner.wait(loadCast(partnerId, owner));
     owner.signal.throwIfAborted();
     matchId++;
-    const matchSeed = seed ?? ((Date.now() ^ (matchId * 2654435761)) >>> 0);
+    const netMatch = typeof onlineMatch !== "undefined" ? onlineMatch : null;
+    const matchSeed = netMatch ? (netMatch.seed + netMatch.seat) >>> 0 : seed ?? ((Date.now() ^ (matchId * 2654435761)) >>> 0);
     const relayBurstPlans = gameMode === "RELAY" ? Object.fromEntries(relayTeamIds(partnerId, relayReserveId, relayThirdId).map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan !== undefined)) : {};
     // A Journey zone stage carries no contract: it pays its own stars and prizes.
     // A sponsor contract armed in the battle menu takes its stake as a tournament or relay starts (AWAKENING_OVERDRIVE_20261109).
@@ -2202,7 +2223,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       relayRivalDraftResult: typeof pendingRivalDraft !== "undefined" ? pendingRivalDraft : null,
       relayRivalRaising: typeof rivalRaisingOf === "function" ? rivalRaisingOf() : null,
       relayPersonalities: typeof relayTrial !== "undefined" && relayTrial ? relayPersonalitiesOf() : {},
-      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}) });
+      relayAiSkill: typeof relayTrial !== "undefined" && relayTrial && typeof arenaAiSkill === "function" ? arenaAiSkill() : null}:{}),
+      // The other player's three stand as the rivals; both devices play the same rules, field and ends.
+      ...(netMatch ? { moveSystem: "v2", relayRules: "pb", portrait: false, relayPlayerSide: netMatch.seat ? "right" : "left", relayRivalDraftResult: null, relayRivalRaising: null,
+        relayRemote: { team: netMatch.team, host: netMatch.seat === 0 } } : {}) });
     const makeSim = (rivalBoostPercent) => {
       const cfg = makeConfig(rivalBoostPercent);
       if (typeof replayConfig !== "undefined") replayConfig = cfg;
@@ -2214,12 +2238,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (typeof replayPlayer !== "undefined") replayPlayer = null;
     if (typeof clearReplayUi === "function") clearReplayUi();
     if (typeof replayRecorder !== "undefined" && typeof createRelayReplayRecorder === "function") {
-      replayRecorder = gameMode === "RELAY" ? createRelayReplayRecorder(makeConfig(campaignBoost)) : null;
+      replayRecorder = gameMode === "RELAY" && !netMatch ? createRelayReplayRecorder(makeConfig(campaignBoost)) : null;
     }
     if (typeof lastReplay !== "undefined") lastReplay = null;
     staked = null;
     // A Journey zone stage or Spectator match carries no sponsor contract.
-    if (!campaign && !(typeof spectatorMode !== "undefined" && spectatorMode) && (gameMode === "RELAY" || gameMode === "TOURNAMENT") && sponsor?.begin) {
+    if (!campaign && !netMatch && !(typeof spectatorMode !== "undefined" && spectatorMode) && (gameMode === "RELAY" || gameMode === "TOURNAMENT") && sponsor?.begin) {
       // Arena rivals are a fixed bracket built tougher than any seat, so the sponsor keeps plain odds here; the stake
       // cap and the daily limit still hold (Owner 2026-11-10).
       staked = sponsor.begin({});
@@ -2267,6 +2291,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     buildHud();
     if (typeof mountSpectatorBar === "function") mountSpectatorBar();
     hideOverlay();
+    if (netMatch) netMatch.sync = createArenaMatchSync({ link: roomLink, sim });
     root.dataset.state = "PLAY";
     if (!tickerCallback) { tickerCallback = frame; stage.app.ticker.add(tickerCallback); }
     music?.setScene(selectDataArenaMusic(gameMode), `arena:${matchId}`);
@@ -2276,10 +2301,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     else handleEvents(sim.drainEvents()); // the first ROUND_INTRO was queued at construction
     // Loading can span a rotation. Hold only the initial countdown, before the ticker's first step.
     if (needsLandscape()) {
-      waitForLandscape(() => { hideOverlay(); root.dataset.state = "PLAY"; field.focus?.({ preventScroll: true }); },
-        () => { void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); });
+      waitForLandscape(() => { hideOverlay(); root.dataset.state = "PLAY"; if (netMatch) roomLink.loaded(); field.focus?.({ preventScroll: true }); },
+        netMatch ? leaveRoom : () => { void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); });
       return;
     }
+    if (netMatch) roomLink.loaded();
     field.focus?.({ preventScroll: true });
   }
 
@@ -3241,6 +3267,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       best.textContent = t(gameMode === "TOURNAMENT" ? "select.best.T" : "select.best", { score: entry.bestScore.toLocaleString(), wins: entry.wins, runs: entry.runs });
       goal.textContent = t(entry.runs === 0 ? `goal.first.${gameMode}` : entry.wins === 0 ? `goal.win.${gameMode}` : 'goal.best', {score:entry.bestScore.toLocaleString()});
       start.disabled = gameMode === "RELAY" ? team.length < 3 : !partnerId;
+      paintRoomKey?.();
       if (!drawer.hidden) renderDrawer();
     }
     const actions = el("div", "da-actions");
@@ -3250,6 +3277,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     };
     const start = button("da-btn da-btn--primary", t("select.start"), () => {
       commitSquadChoice();
+      if (roomLink) roomLink.leave(); // a match against the AI: the room is not kept waiting
       // Plan A (PbRank): jump straight into combat once the player has seen the 10-second controls guide.
       if (records.get().briefingSeen) void startMatch();
       else showBriefing();
@@ -3257,7 +3285,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     start.dataset.autofocus = "1";
     // Owner 2026-12-01 (「AI觀戰拿掉」): the lobby no longer offers the AI-vs-AI spectate match; the in-match Auto key
     // stays. The spectator engine is kept but unreachable from the lobby.
-    actions.append(start, button("da-btn", t("select.back"), () => close(), signal));
+    const roomKey = roomsOpen ? button("da-btn da-btn--room", "", () => { commitSquadChoice(); showRoom(); }, signal) : null;
+    if (roomKey) { roomKey.dataset.room = "enter"; paintRoomKey = () => { roomKey.hidden = gameMode !== "RELAY"; roomKey.disabled = start.disabled; roomKey.textContent = inRoom() ? t("room.backIn", { code: roomLink.state.code }) : t("room.key"); }; }
+    actions.append(start, ...(roomKey ? [roomKey] : []), button("da-btn", t("select.back"), () => close(), signal));
     // The head and the action bar stay put; only the body scrolls, with room
     // under its last card so the bar never covers it.
     const body = el("div", "da-panel__body");
@@ -3346,6 +3376,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   function togglePause(force = null) {
     if (qualityReloading) return;
+    if (typeof onlineMatch !== "undefined" && onlineMatch) { if (root.dataset.state === "PLAY") toggleOnlineMenu(); return; }
     const next = force ?? root.dataset.state !== "PAUSE";
     if (next && root.dataset.state === "PLAY") {
       paused = true; root.dataset.state = "PAUSE"; releaseInputs(); audio?.suspend(); showPause();
@@ -3524,6 +3555,112 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);
   }
 
+  // ------------------------------------------------------------------ online 3v3 by room number (ONLINE_ARENA_3V3_20261217)
+  const roomsOpen = Boolean(online?.server) && !campaign && relayTrial;
+  const myRoomName = String(online?.tamerName || t("room.you")).slice(0, 16);
+  let roomLink = null, onlineMatch = null, roomPanel = null, paintRoomKey = null, onlineWaitSince = 0;
+  const onlineNotice = el("p", "da-online-wait"); onlineNotice.hidden = true; onlineNotice.setAttribute("role", "status");
+  root.appendChild(onlineNotice);
+  const inRoom = () => ["ROOM", "LOST"].includes(roomLink?.state.phase);
+  /** Who sits opposite: a name to show and three partners that exist in this build, or why not. */
+  function readPeer(hello) {
+    const name = (typeof hello?.name === "string" ? hello.name.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 16) : "") || t("room.guest");
+    if (!hello) return { name, team: null, problem: null };
+    if (hello.v !== ARENA_NET_VERSION) return { name, team: null, problem: "VERSION" };
+    const team = readArenaLoadout(hello.team);
+    return { name, team, problem: team ? null : "TEAM" };
+  }
+  const myHello = () => {
+    const team = relayTeamIds(partnerId, relayReserveId, relayThirdId);
+    return { v: ARENA_NET_VERSION, name: myRoomName, team: arenaLoadout({ teamIds: team, relayLoadouts, partnerPower, relayProfiles: relayProfilesOf(), tacticalArt: tacticalArtPref,
+      relayBurstPlans: Object.fromEntries(team.map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan)) }) };
+  };
+  function hearRoom({ type, result: called, wasPlaying }) {
+    if (signal.aborted) return;
+    paintRoomKey?.();
+    if ((type === "go" || type === "back") && onlineMatch && document.hidden) roomLink.away(true);
+    if (type === "start") {
+      const { seat, seed: roomSeed, peer } = roomLink.state, { name, team } = readPeer(peer?.hello);
+      if (!team) { leaveRoom(); return; }
+      onlineMatch = { seat, seed: roomSeed, name, team, sync: null, result: null };
+      void startMatch();
+    } else if (type === "result" || (type === "closed" && wasPlaying)) {
+      if (!onlineMatch) return;
+      const result = called ?? { winner: "peer", reason: "LOST" };
+      if (onlineMatch.sync && root.dataset.state === "PLAY" && result.reason !== "LOAD") { onlineMatch.result = result; onlineMatch.sync.end(result); if (!overlay.hidden) hideOverlay(); }
+      else { dropOnlineMatch(); showRoom({ note: t(result.reason === "LEFT" || result.reason === "LOST" ? "room.gone" : "room.loadFailed") }); }
+    }
+  }
+  /** Puts down an online match that will not be played on, loading or not. */
+  function dropOnlineMatch() {
+    if (!onlineMatch) return;
+    const owner = matchLoad; matchLoad = null; startingMatch = false; resumeAfterRotate = null;
+    onlineMatch.sync?.dispose(); onlineMatch = null; onlineNotice.hidden = true; onlineWaitSince = 0;
+    owner?.cancel();
+    void releaseMatch({ keepCast: !owner, keepEffects: !owner, keepAudio: true });
+  }
+  function leaveRoom(note = null) {
+    dropOnlineMatch(); roomLink?.leave();
+    if (signal.aborted) return;
+    if (typeof note === "string") showRoom({ note }); else showSelect();
+  }
+  function showRoom({ note = null, ready = false } = {}) {
+    if (onlineMatch) dropOnlineMatch();
+    if (!roomLink) { roomLink = createArenaRoomLink({ server: online.server }); roomLink.subscribe(hearRoom); }
+    roomPanel?.dispose();
+    root.dataset.state = "ROOM";
+    roomLink.hello(myHello());
+    if (ready) roomLink.ready(true);
+    roomPanel = createArenaRoomPanel({ link: roomLink, t, el, button, signal, myName: myRoomName, myTeam: relayTeamIds(partnerId, relayReserveId, relayThirdId), readPeer, portrait, partnerName, note,
+      onTeam: () => { roomLink.hello(null); showSelect(); }, onLeave: () => leaveRoom() });
+    showOverlay(roomPanel.element);
+  }
+  function paintOnlineWait(wait) {
+    const now = performance.now();
+    if (!wait || root.dataset.state !== "PLAY") { onlineWaitSince = 0; if (!onlineNotice.hidden) onlineNotice.hidden = true; return; }
+    onlineWaitSince ||= now;
+    if (now - onlineWaitSince < 350) return; // a hiccup is not worth a word
+    const text = t(`online.wait.${wait}`, { n: Math.max(0, Math.ceil(20 - (now - onlineWaitSince) / 1000)) });
+    if (onlineNotice.textContent !== text) onlineNotice.textContent = text;
+    onlineNotice.hidden = false;
+  }
+  // The other player cannot be paused: the menu opens over the running match.
+  function toggleOnlineMenu() {
+    if (!overlay.hidden) { hideOverlay(); return; }
+    releaseInputs();
+    const panel = el("div", "da-panel da-panel--pause");
+    const resume = button("da-btn da-btn--primary", t("pause.resume"), hideOverlay, signal); resume.dataset.autofocus = "1";
+    const row = el("div", "da-actions da-actions--column");
+    row.append(resume, button("da-btn da-btn--quiet", t("online.giveUp"), () => { hideOverlay(); roomLink.claim({ reason: "GIVE_UP" }); }, signal));
+    panel.append(el("h2", "da-title", t("online.menu")), el("p", "da-note", t("online.menuNote")), row);
+    showOverlay(panel);
+  }
+  function showOnlineResult() {
+    const { name, team, result: called } = onlineMatch;
+    result = sim.getState().result;
+    root.dataset.state = "RESULT"; root.dataset.outcome = result.outcome;
+    releaseInputs(); audio?.suspend();
+    music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
+    const panel = el("div", `da-panel da-panel--result da-panel--online da-result--${result.outcome.toLowerCase()}`);
+    const left = sim.getSnapshot?.()?.relay ?? null, standing = list => (list ?? []).map(member => Number(member.hp) > 0);
+    const side = (title, ids, alive) => {
+      const node = el("div", "da-room__card"), faces = el("div", "da-room__faces");
+      ids.forEach((id, i) => { const face = el("span", "da-room__face"); face.title = partnerName(id); if (alive[i] === false) face.dataset.down = "1"; face.append(portrait(id, "da-partner__art", { still: true, snug: true })); faces.append(face); });
+      node.append(el("strong", "da-room__name", title), faces, el("span", "da-room__mark", `${alive.filter(Boolean).length}`)); return node;
+    };
+    const versus = el("div", "da-room__versus");
+    versus.append(side(myRoomName, relayTeamIds(partnerId, relayReserveId, relayThirdId), standing(left?.team)), el("span", "da-room__vs", "VS"), side(name, team.ids, standing(left?.rivals)));
+    const why = called?.winner === "me" ? `online.won.${called.reason}` : called?.winner === "peer" ? `online.lost.${called.reason}` : null;
+    panel.append(el("h2", "da-title", t(`result.${result.outcome}`)));
+    if (why && ["GIVE_UP", "LEFT", "LOST"].includes(called.reason)) panel.append(el("p", "da-result__line", t(why, { name })));
+    panel.append(versus, el("p", "da-result__line", t("result.time", { time: formatTime(result.timeSeconds) })), el("p", "da-note", t("online.friendly")));
+    const actions = el("div", "da-actions");
+    const again = button("da-btn da-btn--primary", t("online.again"), () => showRoom({ ready: inRoom() }), signal); again.dataset.autofocus = "1";
+    actions.append(again, button("da-btn", t("room.team"), () => { roomLink.hello(null); dropOnlineMatch(); showSelect(); }, signal), button("da-btn da-btn--quiet", t("room.leave"), () => leaveRoom(), signal));
+    panel.append(actions);
+    setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT" && onlineMatch) showOverlay(panel); }, 900);
+  }
+
   // ------------------------------------------------------------------ teardown
   let closed = false;
   async function close() {
@@ -3531,6 +3668,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     closed = true;
     const owner = matchLoad; matchLoad = null; startingMatch = false;
     owner?.cancel();
+    if (typeof roomLink !== "undefined" && roomLink) { onlineMatch = null; roomLink.leave(); }
     lifetime.abort();
     // Let the arena's textures and canvases go before the next screen loads
     // (iOS 2026-11-16: arena -> story stacked both peaks). Capped, so a stuck
@@ -3553,6 +3691,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       events:()=>JSON.parse(JSON.stringify(qaRecentEvents)),
       state: () => root.dataset.state,
       spectator: () => ({ active: spectatorMode, speed: spectatorSpeed, everUsed: spectatorEverUsed }),
+      online: () => roomLink ? { ...roomLink.state, waiting: onlineMatch?.sync?.waitingFor() ?? null, lag: onlineMatch?.sync?.lag ?? null } : null,
       diagnostics: () => {
         const sorted = [...frameCost].sort((a, b) => a - b);
         return { frameFault: frameFault ? String(frameFault.message ?? frameFault) : null, tickerListeners: stage?.app.ticker.count ?? null, scene: scene?.getDiagnostics() ?? null, stage: stage?.getDiagnostics() ?? null, bundles: [...bundles.keys()],

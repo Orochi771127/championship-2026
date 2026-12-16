@@ -1,0 +1,131 @@
+// Online 3v3 against another player (ONLINE_ARENA_3V3_20261217): what the two devices tell each other.
+//
+// Each device runs its own fight. Its own three are the `player` side; the other player's three stand where the AI
+// rivals stand and only do what the other device reports. The side that is hit decides what the hit did, so a dodge
+// that worked on your screen worked. Nothing here knows about sockets (online/arenaRoomLink.js) or the fight's rules.
+//
+// A frame is [simTime, event, event, ...]; an event is [kind, ...values]. Kinds, all said by a fighter about itself:
+//   s snapshot   c cast        x cast cut short   d dash     g guard     p parry     t tactical art     h a rush touched
+//   r recall     w next one in b burst begins     e burst ends
+//   O energy orb appears (seat 0 only)            o energy orb taken     f fate bond
+import { relayPartner } from './dataArenaRelayRoster.js';
+
+/** Changed whenever two builds could not fight each other; both sides must bring the same one. */
+export const ARENA_NET_VERSION = 1;
+export const ARENA_NET = Object.freeze({
+  snapshotSteps: 5, // 12 a second at 60 steps
+  urgentSteps: 2,   // a hit or a new state is told at once, but never more often than this
+  steerSeconds: 0.15, snapDistance: 180, easing: 14,
+  airGuessSeconds: 0.45,
+  touchSlack: 110, rushHold: 0.12 // a reported touch counts this far off; a rush that met nobody waits this long for it
+});
+
+const plain = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const MOVE_ID = /^[\w:.-]{1,48}$/;
+export const netNumber = (value, lo, hi, fallback = 0) => { const n = Number(value); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback; };
+export const netMoveId = value => typeof value === 'string' && MOVE_ID.test(value) ? value : null;
+const round = (value, per) => Math.round((Number(value) || 0) * per) / per;
+
+/** The player's own team as the other device needs it to show and feel it. Built from this match's options. */
+export function arenaLoadout({ teamIds, relayLoadouts = {}, partnerPower = {}, relayProfiles = {}, relayBurstPlans = {}, relayCompanionSpecies = [], tacticalArt = null }) {
+  const pick = (source, id) => source?.[id] ?? null;
+  return { ids: [...teamIds], companions: [...relayCompanionSpecies], art: tacticalArt,
+    moves: teamIds.map(id => pick(relayLoadouts, id)), power: teamIds.map(id => pick(partnerPower, id) ?? 1),
+    profiles: teamIds.map(id => pick(relayProfiles, id)), bursts: teamIds.map(id => pick(relayBurstPlans, id)) };
+}
+
+/** A well-formed team whatever the other device sent, or null when it is no team at all. */
+export function readArenaLoadout(raw) {
+  if (!plain(raw) || !Array.isArray(raw.ids) || raw.ids.length !== 3 || new Set(raw.ids).size !== 3) return null;
+  if (!raw.ids.every(id => typeof id === 'string' && id.length < 64 && relayPartner(id))) return null;
+  const listed = (list, index) => Array.isArray(list) ? list[index] : null;
+  const profileOf = value => {
+    if (!plain(value)) return null;
+    const own = {};
+    for (const key of ['life', 'melee', 'ranged', 'guard', 'energy', 'speed', 'stage']) if (Number.isFinite(Number(value[key]))) own[key] = netNumber(value[key], 0.1, 4, 1);
+    if (plain(value.resist)) own.resist = Object.fromEntries(Object.entries(value.resist).slice(0, 8).filter(([key]) => MOVE_ID.test(key)).map(([key, part]) => [key, netNumber(part, 0, 1)]));
+    if (typeof value.passiveSkillII === 'string' && MOVE_ID.test(value.passiveSkillII)) own.passiveSkillII = value.passiveSkillII;
+    return own;
+  };
+  const burstOf = value => {
+    if (!plain(value) || !Number.isInteger(value.form) || !relayPartner(`relay-species-${String(value.form).padStart(3, '0')}`)) return null;
+    return { form: value.form, tier: value.tier === 2 ? 2 : 1, via: Number.isInteger(value.via) ? value.via : null,
+      bloodline: typeof value.bloodline === 'string' && MOVE_ID.test(value.bloodline) ? value.bloodline : null, bond: netNumber(value.bond, 0, 100) };
+  };
+  return Object.freeze({ ids: Object.freeze([...raw.ids]), art: netMoveId(raw.art),
+    companions: Object.freeze((Array.isArray(raw.companions) ? raw.companions : []).filter(id => typeof id === 'string' && /^species-\d{3}$/.test(id)).slice(0, 3)),
+    moves: Object.freeze(raw.ids.map((_, i) => { const list = listed(raw.moves, i); return Array.isArray(list) ? Object.freeze(list.map(netMoveId).filter(Boolean).slice(0, 8)) : Object.freeze([]); })),
+    power: Object.freeze(raw.ids.map((_, i) => netNumber(listed(raw.power, i), 0.5, 3, 1))),
+    profiles: Object.freeze(raw.ids.map((_, i) => profileOf(listed(raw.profiles, i)))),
+    bursts: Object.freeze(raw.ids.map((_, i) => burstOf(listed(raw.bursts, i)))) });
+}
+
+// What the owner's device alone decides about a fighter. Put back after every step of the watching device, so a hit it
+// foresaw shows its spark and its number but takes nothing away until the owner says so.
+export const NET_TIMERS = Object.freeze(['hitstun', 'burn', 'poison', 'paralyze', 'sleep', 'root', 'slowTimer', 'wet', 'ccImmune']);
+export const NET_VALUES = Object.freeze(['slow', 'poisonStacks', 'atkStage', 'defStage', 'spdStage', 'specialAttackStage', 'specialDefenseStage']);
+const FLAG = Object.freeze({ casting: 1, frozen: 2, recall: 4 });
+
+export function writeSnapshot(body, { slot, hp, energy, burst }) {
+  const flags = (body.cast || body.burstShots ? FLAG.casting : 0) | (body.frozenByIce ? FLAG.frozen : 0) | (body.recall ? FLAG.recall : 0);
+  return ['s', slot, round(body.x, 10), round(body.y, 10), Math.round(body.vx || 0), Math.round(body.vy || 0), body.facing8 ?? 2, body.facing >= 0 ? 1 : -1, flags,
+    hp.map(value => value > 0 ? Math.max(0.1, round(value, 10)) : 0), energy.map(Math.round), body.maxHp,
+    NET_TIMERS.map(key => round(body[key], 100)), NET_VALUES.map(key => round(body[key], 100)),
+    body.air ? [round(body.air.t, 100), round(body.air.dur, 100)] : 0,
+    [round(body.barrier, 100), round(body.guardTimer, 100), round(body.invulnerable, 100), round(body.counterTimer, 100), round(body.tagShield, 100), Math.round(body.decoy?.hp ?? 0)],
+    burst ? [burst.phase, Math.round(burst.gauge)] : 0];
+}
+
+export function readSnapshot(event) {
+  if (!Array.isArray(event) || event.length < 17) return null;
+  const [, slot, x, y, vx, vy, facing8, facing, flags, hp, energy, maxHp, timers, values, air, covers, burst] = event;
+  if (![0, 1, 2].includes(slot) || !Number.isFinite(x) || !Number.isFinite(y) || ![hp, energy, timers, values, covers].every(Array.isArray) || hp.length !== 3) return null;
+  const out = { slot, x, y, vx: netNumber(vx, -1500, 1500), vy: netNumber(vy, -1500, 1500), facing8: netNumber(facing8, 0, 7, 2) | 0, facing: facing >= 0 ? 1 : -1,
+    casting: Boolean(flags & FLAG.casting), frozenByIce: Boolean(flags & FLAG.frozen), recall: Boolean(flags & FLAG.recall),
+    hp: hp.map(value => netNumber(value, 0, 1e5)), energy: [0, 1, 2].map(i => netNumber(energy[i], 0, 1000)), maxHp: netNumber(maxHp, 1, 1e5, 1),
+    air: Array.isArray(air) ? { t: netNumber(air[0], 0, 5), dur: netNumber(air[1], 0.05, 5, 1) } : null,
+    barrier: netNumber(covers[0], 0, 20), guardTimer: netNumber(covers[1], 0, 5), invulnerable: netNumber(covers[2], 0, 5), counterTimer: netNumber(covers[3], 0, 20),
+    tagShield: netNumber(covers[4], 0, 20), decoyHp: netNumber(covers[5], 0, 1e5),
+    burst: Array.isArray(burst) && typeof burst[0] === 'string' ? { phase: burst[0], gauge: netNumber(burst[1], 0, 100) } : null, held: {} };
+  NET_TIMERS.forEach((key, i) => { out.held[key] = netNumber(timers[i], 0, 60); });
+  NET_VALUES.forEach((key, i) => { out.held[key] = netNumber(values[i], -10, 10); });
+  return out;
+}
+
+/**
+ * When the other device's events are played here. Both clocks count fight time and stop for the same films, so one
+ * offset carries its time to ours: the largest lag seen lately plus a little. It goes up at once when something arrives
+ * late and comes down slowly, so moves keep their rhythm on an uneven line.
+ */
+export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5 } = {}) {
+  const waiting = [], lags = [];
+  let offset = null, at = 0;
+  return Object.freeze({
+    get offset() { return offset ?? 0; },
+    get waiting() { return waiting.length; },
+    /** A frame that arrived while our clock read `now`. `still`: our clock stands (a film), so its lag says nothing. */
+    receive(frame, now, { still = false } = {}) {
+      if (!Array.isArray(frame) || !Number.isFinite(frame[0])) return false;
+      const sent = frame[0], lag = now - sent;
+      if (!still) {
+        lags.push({ now, lag });
+        while (lags.length > 1 && now - lags[0].now > windowSeconds) lags.shift();
+      }
+      if (offset === null || lag + margin > offset) offset = lag + margin;
+      for (const event of frame.slice(1)) if (Array.isArray(event) && typeof event[0] === 'string') waiting.push({ sent, event });
+      return true;
+    },
+    /** The events whose time has come, oldest first. */
+    due(now) {
+      if (offset === null) return [];
+      if (now > at && lags.length) {
+        const target = Math.max(...lags.map(entry => entry.lag)) + margin, excess = offset - target;
+        if (excess > 0.005) offset -= Math.min(excess, Math.max(0.1, excess * 1.5) * (now - at));
+      }
+      at = now;
+      let count = 0;
+      while (count < waiting.length && waiting[count].sent + offset <= now + 1e-9) count++;
+      return waiting.splice(0, count).map(entry => entry.event);
+    }
+  });
+}
