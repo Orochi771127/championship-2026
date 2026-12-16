@@ -13,9 +13,10 @@
 // The revision counts only for the same account, the same save (flags.saveId)
 // and a save that did not go backwards; anything else is the player's choice.
 
-import { resolveOnlineServiceConfig } from "./onlineServiceConfig.js";
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
-import { buildCloudSaveEnvelope, confirmsSync, sha256Hex } from "./cloudSaveEnvelope.js";
+import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
+import { chooseAccountSave } from "./accountSaveFollow.js";
 import { loadSupabaseLibrary } from "./supabaseLoader.js";
 import { createSupabaseAdapter, SUPABASE_MODE } from "./supabaseMode.js";
 import { onlineText } from "../text/onlineText.js";
@@ -115,6 +116,11 @@ export function createChampionshipCloudService({
     const baseline = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
     return baseline?.serverRevision > 0 && baseline.userId === state.account.userId && saveId && baseline.saveId === saveId ? baseline : null;
   }
+  /** Another device went on with this account: play stored here after this moment is the old page idling, not progress. */
+  function noteSuperseded() {
+    const baseline = readEntry(CLOUD_BASELINE_ENTRY);
+    if (baseline && !baseline.supersededAt) writeEntry(CLOUD_BASELINE_ENTRY, { ...baseline, supersededAt: new Date().toISOString() });
+  }
   const identityArgs = () => ({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, tamerName: hooks.tamerName?.() ?? "", rankTitle: hooks.rankTitle?.() ?? "", acePartner: hooks.acePartner?.() ?? null });
   async function ensureIdentity() {
     const a = await adapter();
@@ -153,6 +159,7 @@ export function createChampionshipCloudService({
     if (result?.ok === false && result.reason === "CONFLICT") {
       // Identical content on both sides is not a conflict: adopt the cloud revision as the baseline.
       if (result.contentSha256 === envelope.contentSha256) { adoptSync(result, about); return Object.freeze({ ok: true, serverRevision: result.serverRevision, contentSha256: result.contentSha256, updatedAt: result.updatedAt }); }
+      noteSuperseded();
       emit({ syncState: "CHOICE", conflict: result }); return result;
     }
     if (!confirmsSync(result, envelope)) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: result?.reason ?? "SYNC_UNCONFIRMED", message: result?.message ?? null }); }
@@ -259,7 +266,22 @@ export function createChampionshipCloudService({
       if (!baseline || !state.online) return false;
       const a = await adapter(); await identityFor();
       const cloud = await a.downloadSave();
-      return cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      if (moved) noteSuperseded();
+      return moved;
+    },
+    /**
+     * Opening the game with a linked account (Owner 2026-12-16): which progress goes on (see accountSaveFollow).
+     * Answers { action, cloud }; nothing is written here. An unreachable cloud throws, it never looks like "no copy".
+     */
+    async compareWithCloud(saveText) {
+      const a = await adapter(); await identityFor();
+      const found = await a.downloadSave();
+      if (found && found.ok !== true && found.reason !== "NO_CLOUD_SAVE") throw Object.assign(new Error(found.message ?? found.reason ?? "NETWORK"), { reason: state.online ? found.reason ?? "NETWORK" : "NETWORK" });
+      const cloud = found?.ok === true ? found : null, note = readEntry(CLOUD_BASELINE_ENTRY), saveId = saveText ? saveIdOfText(saveText) : null;
+      const baseline = note && saveId && note.userId === (state.identity?.userId ?? null) && note.saveId === saveId ? note : null;
+      const local = saveText ? { sha256: await sha256Hex(saveText), updatedAt: summarizeSaveText(saveText).updatedAt ?? null } : null;
+      return Object.freeze({ action: chooseAccountSave({ local, baseline, cloud }), cloud });
     },
     /**
      * The cloud copy for the side-by-side chooser, without adopting it: the sync
@@ -298,7 +320,7 @@ export function createChampionshipCloudService({
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {
       return Object.freeze({
-        bindAccount: async ({ provider }) => ["google", "facebook", "discord"].includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
+        bindAccount: async ({ provider }) => ONLINE_OAUTH_PROVIDERS.includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
         mergeGuestSave: async ({ save }) => this.backupNow(typeof save === "string" ? save : JSON.stringify(save))
       });
     },

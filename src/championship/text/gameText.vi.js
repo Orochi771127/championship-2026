@@ -75,7 +75,7 @@ export const BATTLE_MENU_LABELS_VI = Object.freeze({
 export const BATTLE_FACE_TAGLINES_VI = Object.freeze({
   HUB_JOURNEY: "Tuyến chính · Tháp · Tamer",
   HUB_TOURNAMENT: "Trận danh hiệu · cúp",
-  HUB_LINK: "Phòng đồng bộ · Thách đội thủ",
+  HUB_LINK: "Nhập số phòng, đấu với bạn",
   HUB_WORLD: "Sinh tồn hoang dã · Rút lui",
   WORLD_MAP: "Sinh tồn hoang dã · Rút lui",
   JOURNEY: "Tuyến chính, Tháp, Tamer",

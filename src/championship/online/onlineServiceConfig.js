@@ -10,7 +10,8 @@
 import fileConfig from "../../data/championship/online-service.v1.json" with { type: "json" };
 
 export const ONLINE_CONFIG_SCHEMA_VERSION = 1;
-export const ONLINE_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "discord"]);
+// Owner 2026-12-17: LINE joins; Apple waits until the game earns its yearly fee. Each shows only once it is listed in the config's oauthProviders.
+export const ONLINE_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "line", "discord"]);
 export const ONLINE_RUNTIME_CONFIG_KEY = "__CHAMPIONSHIP_SUPABASE_CONFIG__";
 // The runtime firewall forbids remote-URL literals in src/; the host pattern is
 // assembled from parts so the rule stays intact and only one shape can pass.

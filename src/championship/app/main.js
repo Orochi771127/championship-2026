@@ -169,8 +169,8 @@ import {
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
 import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
-import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
-import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow } from './onlineAccountPanel.js';
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from '../online/onlineServiceConfig.js';
+import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
 import { createFriendsDrawer } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
 import { createAuthAndCloudSyncPort, createSocialFriendPort } from './futureSystemsPort.js';
@@ -178,7 +178,8 @@ import { createAuthAndCloudSyncPort, createSocialFriendPort } from './futureSyst
 import { createSocialLinkDock } from './socialLinkDock.js';
 import { showBindRewardPopup } from './bindRewardPopup.js';
 import { openBragCardPreview, publicPlayUrl } from './bragCardPreview.js';
-import { sha256Hex } from '../online/cloudSaveEnvelope.js';
+import { sha256Hex, summarizeSaveText } from '../online/cloudSaveEnvelope.js';
+import { chooseSaveSide as chooseSaveSideDialog } from './saveConflictArbiter.js';
 import { onlineText, onlineReasonText, ONLINE_PROVIDER_NAMES } from '../text/onlineText.js';
 import { socialText } from '../text/socialText.js';
 import { generationName, specialSkillName } from '../text/zhHant.js';
@@ -4330,7 +4331,7 @@ function onlineService() {
     simulateGuestReply: async inviteCode => { const ids = ownTeamIds(await app.getBattlePartyCandidates(null)); if (!ids.length) return null; const reply = await app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }); return reply?.ok ? reply.replyCode : null; }
   } });
   if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : localSaveText(),
-    onAttention: reason => showGameToast(onlineText(reason === 'SIGNED_OUT' ? 'reasonSIGNED_OUT' : 'cloudNewerElsewhere'), 6000) });
+    onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
 }
 /** Where this save is kept, for the save details; null while accounts are not open. */
@@ -4449,49 +4450,150 @@ async function recoverBindReward() {
 function readOnlineAuthReturn(locationLike = location) {
   const params = new URLSearchParams(locationLike.search);
   const hash = new URLSearchParams(String(locationLike.hash ?? '').replace(/^#/, ''));
-  const provider = ['google', 'facebook', 'discord'].includes(params.get('cm_link')) ? params.get('cm_link') : null;
+  const provider = ONLINE_OAUTH_PROVIDERS.includes(params.get('cm_link')) ? params.get('cm_link') : null;
   const errorCode = params.get('error_code') ?? hash.get('error_code');
   const error = params.get('error') ?? hash.get('error');
   if (errorCode || error) return Object.freeze({ kind: 'error', provider, errorCode: errorCode ?? error, description: params.get('error_description') ?? hash.get('error_description') ?? '' });
   if (params.has('code') || hash.has('access_token')) return Object.freeze({ kind: 'session', provider });
   return null;
 }
-// Read once at start-up; handled after Continue / New Game opens the session the gift is paid into.
-let pendingOnlineAuthReturn = onlineConfig.configured ? readOnlineAuthReturn() : null;
-function takeOnlineAuthReturn() { const returned = pendingOnlineAuthReturn; pendingOnlineAuthReturn = null; if (returned) void handleOnlineAuthReturn(returned); else void recoverBindReward().then(checkCloudMovedOn); }
-/** Opening the save of a linked account: if another device played on, the player picks a side before playing further. */
-async function checkCloudMovedOn() {
-  if (!onlineConfig.configured || onlineService().state.account?.linked !== true) return;
-  try { if (await onlineService().cloudMovedOn(localSaveText())) await accountPanel().reconcile(); }
-  catch (error) { if (error?.reason === 'SIGNED_OUT') showGameToast(onlineText('reasonSIGNED_OUT'), 6000); }
-}
+// Read once at start-up; handled before a save opens (finishAuthReturn).
+const pendingOnlineAuthReturn = onlineConfig.configured ? readOnlineAuthReturn() : null;
+let authReturnWork = null, bindRewardDue = null;
+/** Finishes a sign-in that just came back, once per page and before any save opens. */
+function finishAuthReturn() { authReturnWork ??= pendingOnlineAuthReturn ? handleOnlineAuthReturn(pendingOnlineAuthReturn) : Promise.resolve(); return authReturnWork; }
+/** After the save opened: the first-bind gift (its own switch), or one this device still owes. */
+function takeOnlineAuthReturn() { const provider = bindRewardDue; bindRewardDue = null; void (provider ? runBindReward(provider) : recoverBindReward()); }
 async function handleOnlineAuthReturn(returned) {
-  if (!returned || !onlineConfig.configured) return;
+  const name = ONLINE_PROVIDER_NAMES[returned.provider ?? 'google'] ?? returned.provider;
   try {
     const service = onlineService();
-    const identity = await service.refreshIdentity();
+    const identity = returned.kind === 'error' ? null : await service.refreshIdentity();
     const clean = new URL(location.href);
     for (const key of ['code', 'state', 'error', 'error_code', 'error_description', 'cm_link']) clean.searchParams.delete(key);
     history.replaceState(history.state, '', `${clean.pathname}${clean.search}`);
     if (returned.kind === 'error') {
-      const provider = returned.provider ?? 'google';
-      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`)) {
-        const name = ONLINE_PROVIDER_NAMES[provider] ?? provider;
-        const choice = await showChoiceDialog({ title: onlineText('providerTakenTitle', { provider: name }), message: onlineText('providerTakenBody', { provider: name }),
-          actions: [{ id: 'cancel', label: onlineText('cancel'), tone: 'secondary' }, { id: 'signin', label: onlineText('providerSignIn', { provider: name }), tone: 'primary' }], cancelId: 'cancel' });
-        if (choice === 'signin') await service.signInWithProvider(provider);
+      // A signed-in player added a login that belongs to someone's other account: say so, never switch accounts for them.
+      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`) && service.state.account?.linked === true) {
+        showGameToast(onlineText('providerFailed', { reason: onlineReasonText('IDENTITY_ALREADY_EXISTS') }), 6000); return;
       }
+      // This Google account already has a tamer: sign in to it. The player chose the account a moment ago; asking again says nothing new.
+      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`)) {
+        const out = await service.signInWithProvider(returned.provider ?? 'google');
+        if (out?.redirect) await new Promise(resolve => setTimeout(resolve, 10_000)); // the page is leaving
+        return;
+      }
+      showGameToast(onlineText('providerFailed', { reason: onlineReasonText(returned.errorCode === 'access_denied' ? 'CANCELLED' : 'NETWORK') }), 6000);
       return;
     }
-    // A linked account: pay the first-bind gift once, then compare this device with the account's cloud copy.
-    if (identity && identity.isAnonymous === false && !identity.bindRewardClaimed) await runBindReward(returned.provider ?? identity.providers?.[0] ?? 'google');
-    else if (identity && identity.isAnonymous === false) await recoverBindReward();
-    if (identity && identity.isAnonymous === false) {
-      await accountPanel().reconcile();
-      const provider = returned.provider ?? identity.providers?.[0] ?? 'google';
-      if (!cloudRestorePending) showGameToast(onlineText(service.state.syncState === 'SYNCED' ? 'boundAndBackedUp' : 'providerBound', { provider: ONLINE_PROVIDER_NAMES[provider] ?? provider }), 5000);
+    if (identity?.isAnonymous !== false) return;
+    if (!identity.bindRewardClaimed && onlineConfig.bindReward) bindRewardDue = returned.provider ?? identity.providers?.[0] ?? 'google';
+    showGameToast(onlineText('signedInAs', { provider: name }), 4000);
+  } catch (error) {
+    console.warn(`CHAMPIONSHIP_AUTH_RETURN: ${error?.message ?? error}`);
+    showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000);
+  }
+}
+
+// One account, one progress (Owner 2026-12-16): before a save opens, a linked device takes the account's newest
+// progress. `claim` (the player goes on here) also moves the cloud copy one step, so a device left open elsewhere
+// finds out at its next backup and stops. The cloud being away never keeps the player out.
+let accountSaveWork = Promise.resolve();
+function openAccountSave(options = {}) {
+  const run = accountSaveWork.then(() => followAccountSave(options));
+  accountSaveWork = run.catch(() => {});
+  return run;
+}
+async function followAccountSave({ claim = false } = {}) {
+  if (!onlineConfig.configured) return 'LOCAL';
+  const service = onlineService();
+  if (service.state.account?.linked !== true) return 'LOCAL';
+  let found = null;
+  try {
+    found = await Promise.race([service.compareWithCloud(localSaveText()),
+      new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('NETWORK'), { reason: 'NETWORK' })), 9000))]);
+  } catch (error) {
+    showGameToast(onlineText(error?.reason === 'SIGNED_OUT' ? 'reasonSIGNED_OUT' : 'accountUnreachable'), 6000);
+    return 'OFFLINE';
+  }
+  let { action } = found;
+  if (action === 'ASK' || action === 'OTHER_GAME') {
+    const remote = summarizeSaveText(found.cloud.payload ?? ''), local = summarizeSaveText(localSaveText() ?? '');
+    const choice = await chooseSaveSideDialog({ showChoiceDialog, doc: document, onBackup: downloadLocalBackup, local: local.valid ? local : null,
+      remote: remote.valid ? remote : found.cloud.summary ?? null, remoteMeta: { updatedAt: found.cloud.updatedAt, deviceLabel: found.cloud.deviceLabel }, remoteKind: 'cloud' });
+    if (choice === 'remote') action = 'CLOUD';
+    else if (choice === 'local') { const kept = await service.backupNow(localSaveText(), { force: true }); return kept?.ok ? 'UPLOAD' : 'OFFLINE'; }
+    // A signed-in device always plays the account's progress, so "not now" keeps this device's game and leaves the account.
+    else { if (action === 'OTHER_GAME') { try { await service.signOut(); } catch { /* still this device's game */ } } return 'LATER'; }
+  }
+  if (action === 'CLOUD') {
+    const adopted = await app.adoptExternalSaveAtTitle(found.cloud.payload);
+    if (!adopted.ok) {
+      console.warn(`CHAMPIONSHIP_ACCOUNT_SAVE: ${adopted.reason}`);
+      showGameToast(adopted.reason === 'OTHER_TAB' ? uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。') : onlineText('restoreFailed', { reason: onlineReasonText(adopted.reason) }), 6000);
+      return 'FAILED';
     }
-  } catch (error) { console.warn(`CHAMPIONSHIP_AUTH_RETURN: ${error?.message ?? error}`); }
+    service.adoptCloudBaseline(found.cloud);
+    // PL-011: the adopted save never resumes into the old session's screen.
+    sessionCheckpoint?.clear();
+    recoveryDiagnostics.record('CLOUD_RESTORE', { revision: adopted.revision });
+    showGameToast(onlineText('accountLoaded'), 4000);
+  } else if (action === 'SAME') service.adoptCloudBaseline(found.cloud);
+  if (action === 'UPLOAD' || (claim && action !== 'NONE')) void service.backupNow(localSaveText()).then(out => { if (out?.reason === 'CONFLICT') return showPlayedElsewhere(); }).catch(() => {});
+  return action;
+}
+let playedElsewhere = false;
+/** The account went on at another device: this page stops, and one key brings the newest progress here. */
+async function showPlayedElsewhere() {
+  if (playedElsewhere) return;
+  playedElsewhere = true;
+  for (;;) {
+    const choice = await showChoiceDialog({ title: onlineText('elsewhereTitle'), message: onlineText('elsewhereBody'),
+      actions: [{ id: 'here', label: onlineText('elsewhereHere'), tone: 'primary' }], cancelId: 'here' });
+    if (choice) break;
+    await new Promise(resolve => setTimeout(resolve, 1500)); // another dialog is open
+  }
+  // Nothing this old page still holds may be written over the newer progress.
+  cloudRestorePending = true;
+  location.reload();
+}
+let hiddenSince = null;
+/** Coming back to a page left open: has the account been played somewhere else meanwhile? */
+async function checkPlayedElsewhere() {
+  if (document.visibilityState === 'hidden') { hiddenSince ??= Date.now(); return; }
+  const away = hiddenSince === null ? 0 : Date.now() - hiddenSince; hiddenSince = null;
+  if (away < 10_000 || !onlineConfig.configured || cloudRestorePending || !app?.getSession?.() || !titleScreen?.hidden || onlineService().state.account?.linked !== true) return;
+  try { if (await onlineService().cloudMovedOn(localSaveText())) await showPlayedElsewhere(); }
+  catch { /* no connection: the next backup finds out */ }
+}
+/** The title's own sign-in key, so a new device reaches the account's progress without starting a game first. */
+let titleSignIn = null;
+function refreshTitleAccountKey() { titleSignIn?.setHidden(onlineService().state.account?.linked === true); }
+function mountTitleAccountKey() {
+  if (!onlineConfig.configured) return;
+  titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, onProvider: async provider => {
+    titleSignIn.setDisabled(true);
+    try { const out = await onlineService().signInWithProvider(provider); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
+    catch (error) { titleSignIn.setDisabled(false); showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
+  } });
+  if (!titleSignIn) return;
+  onLocaleChange(titleSignIn.paint);
+  // A page the browser kept from before the sign-in comes back usable.
+  window.addEventListener('pageshow', event => { if (event.persisted) titleSignIn.setDisabled(false); });
+  titleActions.append(titleSignIn.element); refreshTitleAccountKey();
+}
+/** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
+async function settleTitleSignIn() {
+  if (!pendingOnlineAuthReturn) return;
+  newGameButton.disabled = continueButton.disabled = true;
+  titleSignIn?.setDisabled(true);
+  showGameToast(onlineText('accountLoading'), 9000);
+  try { await finishAuthReturn(); await openAccountSave(); }
+  finally {
+    if (!titleScreen.hidden) { newGameButton.disabled = false; refreshContinue(); }
+    titleSignIn?.setDisabled(false);
+    refreshTitleAccountKey();
+  }
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
 function startProviderBind(provider) {
@@ -4625,6 +4727,8 @@ function ensureFriendsDrawer() {
 const withSyncLevel = list => (Array.isArray(list) ? list : []).map(c => ({ ...c, level: app.getSyncLevel?.(c.instanceId)?.level ?? null }));
 function onlineLobbies() {
   return Object.freeze({
+    // Owner 2026-12-16: with accounts open, playing a friend is a room number and nothing else.
+    roomOnly: onlineConfig.configured,
     room: (panel, { start }) => mountRoomLobby(panel, { service: onlineService(), codeLength: onlineConfig.roomCodeLength,
       start: async (prepared, meta = null) => {
         clearActivePvpBattle();
@@ -4633,7 +4737,7 @@ function onlineLobbies() {
         }
         return start(prepared);
       },
-      onFriendSpar: startFriendSpar,
+      onFriendSpar: onlineConfig.configured ? null : startFriendSpar,
       brag: { label: socialText('bragButton'), onOpen: button => openTamerBragCard({ trigger: button }) }, game: {
       candidates: async () => withSyncLevel(await app.getBattlePartyCandidates(null)),
       createInvite: (ids, options) => app.createLinkBattleInvite(ids, options),
@@ -4720,6 +4824,8 @@ async function startNewGame(names={}) {
     try { futureSystems().auth.getSessionIdentity(); } catch (error) { console.warn(`CHAMPIONSHIP_GUEST_IDENTITY: ${error.message}`); }
     if(shouldOfferInteractiveTutorial(location))app.offerInteractiveTutorial();
     await openGameplay();
+    // The player chose to start over: on a signed-in device the new game is the account's progress from here.
+    if (onlineConfig.configured && onlineService().state.account?.linked === true) void onlineService().backupNow(localSaveText(), { force: true }).catch(() => {});
     return true;
   } catch (error) {
     console.warn(error);
@@ -4736,6 +4842,7 @@ async function continueGame({ beforeFirstMount = null } = {}) {
   newGameButton.disabled = true;
   continueButton.disabled = true;
   try {
+    if (onlineConfig.configured) { await finishAuthReturn(); await openAccountSave({ claim: true }); }
     const resumed = await app.continueGame();
     if (!resumed) {
       recoveryDiagnostics.record('CONTINUE_FAILED');
@@ -5092,7 +5199,11 @@ function boot() {
     // The opening ends by replacing whatever is stored, so a player who
     // already has a game is asked first, while nothing has changed yet.
     const inspected = app.inspectSave();
-    if (inspected.present) {
+    if (!inspected.newer && !inspected.error && onlineConfig.configured && onlineService().state.account?.linked === true) {
+      const choice = await showChoiceDialog({ title: uiText("要開始新遊戲嗎？"), message: onlineText('newGameReplacesAccount'),
+        actions: [{ id: "cancel", label: uiText("取消"), tone: "secondary" }, { id: "new", label: uiText("開始新遊戲"), tone: "danger" }], cancelId: "cancel" });
+      if (choice !== "new") return;
+    } else if (inspected.present) {
       const name = starterName(inspected.save?.creature?.displayName ?? "");
       const choice = await showChoiceDialog({
         title: uiText("要開始新遊戲嗎？"),
@@ -5125,6 +5236,8 @@ function boot() {
   continueButton.addEventListener("click", () => { void continueGame(); });
   installHomeEntries();
   refreshContinue();
+  mountTitleAccountKey();
+  if (onlineConfig.configured) document.addEventListener("visibilitychange", () => { void checkPlayedElsewhere(); });
   loginButton.disabled=false;
   openingFilm=createOpeningFilm({title:titleScreen,controls:titleScreen.querySelector('.cm-title__controls'),
     login:loginButton,menu:titleActions,opening:document.getElementById('cm-opening'),
@@ -5173,6 +5286,7 @@ function boot() {
   // If the OS jetsam-reloaded the Web App or mobile browser tab while the player
   // was in an active session (without Save & Quit), automatically restore the saved
   // session and active screen (or safe fallback landing screen for mid-Hunt / mid-Battle / Data Arena).
+  if (!shouldAutoResume) void settleTitleSignIn();
   if (shouldAutoResume) {
     recoveryDiagnostics.record("AUTO_RESUME", { target: activeCheckpoint.screen });
     void (async () => {
