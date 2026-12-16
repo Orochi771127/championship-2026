@@ -58092,7 +58092,7 @@
       },
       {
         "path": "src/championship/app/raisingHomeP1RView.js",
-        "sha256": "c45c8fe0ca02b0a657dcbfb2836a53bb3ed395712962d4a497daccc8b4a5aafe"
+        "sha256": "59e84ffe7105b309416510435615414683101ed66bfba8aa2d9ab3f3ba2ba88c"
       },
       {
         "path": "src/championship/app/raisingPresentationSource.js",
@@ -59556,11 +59556,11 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "5213789e64cd6d928fce8cd98f49708d91ba3d266881c45835cfaeadbc30c780"
+        "sha256": "705351827ade2429c2cb0278519440cae283cbe9a917a3a1e1c1a9c1406e31fc"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
-        "sha256": "1e57c93f6c16516e6325ab3feb5616d98647ec6169ee0353d292ab1a9248c965"
+        "sha256": "fe909b410e8ac9a701f13556b3df059a12082e66508ac143f5cd18898a660d7b"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
