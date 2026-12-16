@@ -1050,6 +1050,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 .cm-vs5-sponsors { display: grid; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255, 211, 77, .35);
   background: linear-gradient(160deg, rgba(30, 27, 18, .82), rgba(15, 23, 42, .82)); }
 .cm-vs5-sponsors[hidden] { display: none; }
+[data-battle-mode="ROOM"] .cm-vs5-sponsors { display: none; }
 .cm-vs5-sponsors[data-armed="true"] { border-color: #ffd34d; box-shadow: 0 0 12px rgba(255, 211, 77, .35); }
 .cm-vs5-sponsors__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .cm-vs5-sponsors__label { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; letter-spacing: .06em; color: #ffd34d; }

@@ -476,6 +476,8 @@
 :root body #cm-title .cm-title__actions #cm-continue::after { content: "CONTINUE"; }
 :root body #cm-title .cm-title__actions #cm-continue { --key-face: #3ddc84; --key-shade: #188a49; animation-delay: 90ms; }
 :root body #cm-title .cm-title__actions #cm-new-game:not(:only-child) { --key-face: #fffdf6; --key-shade: #b9ad8f; }
+/* White, so that Google's yellow letter can be read. */
+:root body #cm-title .cm-title__actions #cm-title-account { --key-face: #ffffff; --key-shade: #8c94a6; }
 @media (hover: hover) and (pointer: fine) {
   :root body #cm-title :is(.cm-title__login, .cm-title__actions .cm-button):not(:disabled):hover {
     translate: none;

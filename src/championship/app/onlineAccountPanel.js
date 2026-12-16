@@ -137,9 +137,9 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     // Before any online action the card shows the device's own tamer code (futureSystemsPort), the code a cloud profile adopts.
     const code = identity?.tamerCode ?? state.account?.tamerCode ?? fallbackCode?.() ?? null;
     idValue.textContent = formatTamerCode(code) ?? onlineText("unknown"); root.dataset.tamerCode = code ?? "";
-    mode.textContent = !state.configured ? onlineText("modeLocal") : !state.online ? onlineText("modeOffline") : state.mode === "SUPABASE" ? onlineText("modeCloud") : onlineText("modeLoading");
+    mode.textContent = !state.configured ? onlineText("modeLocal") : !state.online ? onlineText("modeOffline") : state.mode === "SUPABASE" && identity ? onlineText("modeCloud") : onlineText("modeLoading");
     mode.dataset.mode = state.mode; root.dataset.mode = state.mode; root.dataset.configured = String(state.configured);
-    mode.hidden = !available || (state.configured && state.online && state.mode !== "SUPABASE" && !state.account);
+    mode.hidden = !available || (state.configured && state.online && !identity && !state.account);
     sync.hidden = !available; localNote.hidden = state.configured;
     sync.textContent = onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly"); sync.dataset.state = state.syncState;
     sync.title = state.lastSync ? onlineText("lastBackup", { at: formatDateTime(state.lastSync.at), rev: state.lastSync.serverRevision }) : onlineText("neverBackedUp");

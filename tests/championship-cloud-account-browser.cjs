@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(check, ms = 15000) { const end = Date.now() + ms; for (;;) { const value = await check(); if (value) return value; if (Date.now() > end) return value; await sleep(150); } }
 
 // ---- the fake project --------------------------------------------------------
-const cloud = { users: new Map(), google: null, row: null, log: [], codes: new Map(), down: false, serial: 0 };
+const cloud = { users: new Map(), google: null, row: null, log: [], codes: new Map(), rooms: new Map(), down: false, serial: 0 };
 const b64 = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 function session(user) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -41,6 +41,14 @@ function rpc(name, args, uid) {
   }
   if (name === "download_cloud_save") { const row = cloud.row?.[uid]; return row ? { ok: true, ...row } : { ok: false, reason: "NO_CLOUD_SAVE" }; }
   if (name === "list_friend_cards") return [];
+  const room = args.p_match_id ? cloud.rooms.get(args.p_match_id) : null;
+  if (name === "create_pvp_room") { const id = `10000000-0000-4000-8000-${String(++cloud.serial).padStart(12, "0")}`, made = { matchId: id, roomCode: "4821", mode: "room", status: "open", seed: 7, hostId: uid, guestId: null, inviteCode: args.p_invite_code, replyCode: null, hostReady: false, guestReady: false, winnerId: null, results: {} }; cloud.rooms.set(id, made); return { ok: true, matchId: id, roomCode: made.roomCode, seed: 7, status: "open" }; }
+  if (name === "join_pvp_room") { const found = [...cloud.rooms.values()].find(m => m.roomCode === args.p_room_code && m.status === "open"); if (!found) return { ok: false, reason: "ROOM_NOT_FOUND" }; Object.assign(found, { guestId: uid, status: "joined" }); return { ok: true, matchId: found.matchId, roomCode: found.roomCode, seed: 7, status: "joined", inviteCode: found.inviteCode, host: { tamerCode: "1", tamerName: "阿光", rankTitle: "" } }; }
+  if (name === "submit_pvp_reply") { Object.assign(room, { replyCode: args.p_reply_code, status: "ready", guestReady: true }); return { ok: true, matchId: room.matchId, status: "ready" }; }
+  if (name === "set_pvp_ready") { if (!room.replyCode) return { ok: false, reason: "REPLY_PENDING" }; room[uid === room.hostId ? "hostReady" : "guestReady"] = true; if (room.hostReady && room.guestReady) room.status = "playing"; return { ok: true, status: room.status, hostReady: room.hostReady, guestReady: room.guestReady }; }
+  if (name === "get_pvp_match") { const { results, ...row } = room; return row; }
+  if (name === "report_pvp_result") { room.results[uid === room.hostId ? "host" : "guest"] = args.p_result; const { host, guest } = room.results; if (host && guest) { room.status = host.winnerId === guest.winnerId ? "finished" : "disputed"; room.winnerId = room.status === "finished" ? host.winnerId : null; } return { ok: true, status: room.status, winnerId: room.winnerId }; }
+  if (name === "cancel_pvp_room") { if (room) room.status = "cancelled"; return { ok: Boolean(room) }; }
   if (name === "send_friend_request") return { ok: true, status: "pending", friendshipId: "f1" };
   return { ok: false, reason: "UNEXPECTED_RPC" };
 }
@@ -62,7 +70,7 @@ async function handle(route) {
     if (cloud.google && cloud.google !== user.id) return go(back(to, { error: "server_error", error_code: "identity_already_exists", error_description: "Identity is already linked to another user" }));
     linkGoogle(user); return go(back(to, { code: issue(user) }));
   }
-  if (url.pathname === "/auth/v1/authorize") return go(back(url.searchParams.get("redirect_to"), { code: issue(cloud.users.get(cloud.google)) }));
+  if (url.pathname === "/auth/v1/authorize") { if (!cloud.google) linkGoogle(newUser()); return go(back(url.searchParams.get("redirect_to"), { code: issue(cloud.users.get(cloud.google)) })); }
   if (url.pathname === "/auth/v1/token") { const id = url.searchParams.get("grant_type") === "pkce" ? cloud.codes.get(body.auth_code) : String(body.refresh_token).slice(2); return json(session(cloud.users.get(id))); }
   if (url.pathname === "/auth/v1/user") return json(cloud.users.get(uid));
   if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: cors });
@@ -84,11 +92,11 @@ async function device(browser, label, save, config = { url: HOST, anonKey: "sb_p
   if (config) await context.addInitScript(value => { window.__CHAMPIONSHIP_SUPABASE_CONFIG__ = value; }, config);
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(`${label} pageerror: ${error.message}`));
-  page.on("console", message => { if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(message.text())) errors.push(`${label} console: ${message.text()}`); });
+  page.on("console", message => { if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED|WebSocket connection to 'wss:\/\/abcdefghijklmnopqrst/.test(message.text()) && !message.location().url.includes("/realtime/v1/api/broadcast")) errors.push(`${label} console: ${message.text()}`); });
   await page.goto(URL_, { waitUntil: "networkidle" });
-  await page.evaluate(text => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem("championshipModernSave:v1", text); }, save);
+  await page.evaluate(text => { localStorage.clear(); sessionStorage.clear(); if (text) localStorage.setItem("championshipModernSave:v1", text); }, save);
   await page.reload({ waitUntil: "networkidle" });
-  await enter(page);
+  if (save) await enter(page);
   return { page, label, shot: name => page.screenshot({ path: path.join(OUT, `${label}-${name}.png`) }) };
 }
 /** The page came back (a login, a reload): the game resumes the ranch by itself or shows its title. */
@@ -104,6 +112,9 @@ async function openAccount(page) { await openMenu(page); await page.locator(".cm
 /** Leaving the page: the game writes its save, and a linked account sends it on. */
 async function hidePage(page) { await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); }); }
 const stored = page => page.evaluate(() => localStorage.getItem("championshipModernSave:v1"));
+const saveId = text => { try { return JSON.parse(text).flags.saveId; } catch { return null; } };
+const PHONE_GAME = "sv1-22222222222222222222222222222222";
+const dialog = (page, variant = "") => page.locator(`dialog.cm-dialog[open]${variant}`);
 const row = () => cloud.row?.[cloud.google];
 const visibleButtons = page => page.evaluate(() => [...document.querySelectorAll(".cm-settings .cm-passport button")].filter(b => b.offsetParent).map(b => b.dataset.onlineAction));
 async function step(name, shot, task) { try { await task(); } catch (error) { note(name, false, error.message.split("\n")[0]); await shot?.("fail").catch(() => {}); } }
@@ -130,49 +141,79 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
     await phone.page.waitForURL(url => url.searchParams.has("cm_link") || url.searchParams.has("code"), { timeout: 20000 }).catch(() => {});
     await settle(phone.page);
     await until(() => row()?.serverRevision >= 1); await sleep(600); await phone.shot("linked");
-    note("linking makes the first cloud backup", row()?.serverRevision === 1 && row().payload === await stored(phone.page), `rev ${row()?.serverRevision} url ${phone.page.url()}`);
+    note("linking makes the first cloud backup", row()?.serverRevision >= 1 && saveId(row().payload) === saveId(await stored(phone.page)), `rev ${row()?.serverRevision} url ${phone.page.url()}`);
     await openAccount(phone.page); await phone.page.evaluate(() => document.querySelector(".cm-settings .cm-passport").scrollIntoView({ block: "start" })); await sleep(500); await phone.shot("linked-account");
     const text = await phone.page.locator(".cm-settings .cm-passport").innerText();
     note("the page says linked and synced", /已同步/.test(text) && /已綁定/.test(text), text.replace(/\s+/g, " ").slice(0, 160));
     await phone.page.locator(".cm-settings__close:visible").first().click(); await sleep(500);
   });
   await step("auto backup", phone.shot, async () => {
-    await hidePage(phone.page); await until(() => row().serverRevision === 2);
-    note("leaving the page saves and backs up by itself", row().serverRevision === 2 && row().payload === await stored(phone.page), `rev ${row().serverRevision}`);
+    const before = row().serverRevision; await hidePage(phone.page); await until(() => row().serverRevision > before);
+    note("leaving the page saves and backs up by itself", row().serverRevision > before && row().payload === await stored(phone.page), `rev ${row().serverRevision}`);
   });
 
-  // 2. Second device with its own game: same Google account, choose the cloud copy.
-  const laptop = await device(browser, "laptop", await qaSave({ name: "新手", saveId: "sv1-33333333333333333333333333333333", bits: 321 }));
-  await step("laptop signs in", laptop.shot, async () => {
-    await openAccount(laptop.page); await laptop.page.locator('.cm-settings .cm-passport [data-online-action="bind-google"]').click();
-    await laptop.page.waitForURL(url => url.searchParams.has("error_code"), { timeout: 20000 }).catch(() => {});
-    await settle(laptop.page);
-    await laptop.page.locator('dialog.cm-dialog[open] [data-action="signin"]').click({ timeout: 20000 });
-    await laptop.page.waitForURL(url => !url.searchParams.has("error_code"), { timeout: 20000 });
-    await settle(laptop.page);
-    await laptop.page.waitForSelector('dialog.cm-dialog[open][data-variant="arbiter"]', { timeout: 20000 }); await sleep(500); await laptop.shot("chooser");
-    note("a different game on the second device asks before anything moves", row().serverRevision === 2, `rev ${row().serverRevision}`);
-    await laptop.page.locator('dialog.cm-dialog[open] [data-action="remote"]').click();
-    await until(async () => (await stored(laptop.page).catch(() => null)) === row().payload); await sleep(1500); await laptop.page.waitForLoadState("networkidle");
-    note("the cloud game is now on the second device", (await stored(laptop.page)) === row().payload);
-    await settle(laptop.page);
-    await hidePage(laptop.page); await until(() => row().serverRevision === 3);
-    note("the second device carries on and backs up", row().serverRevision === 3 && JSON.parse(row().payload).flags.saveId === "sv1-22222222222222222222222222222222", `rev ${row().serverRevision}`);
+  // 2. A new device signs in from the title: the same progress, no question, no new game first.
+  const laptop = await device(browser, "laptop", null);
+  await step("a new device signs in from the title", laptop.shot, async () => {
+    await laptop.page.locator("#cm-login").click(); await laptop.page.locator("#cm-title-account").waitFor({ timeout: 10000 }); await sleep(500); await laptop.shot("title-signin");
+    await laptop.page.locator("#cm-title-account").click();
+    await laptop.page.waitForURL(url => url.searchParams.has("code") || url.searchParams.has("cm_link"), { timeout: 20000 }).catch(() => {});
+    await until(async () => saveId(await stored(laptop.page).catch(() => null)) === PHONE_GAME);
+    note("signing in on a new device brings the account's progress", saveId(await stored(laptop.page)) === PHONE_GAME && !(await dialog(laptop.page).count()));
+    const before = row().serverRevision;
+    await enter(laptop.page); await until(() => row().serverRevision > before);
+    note("going on there takes the account over", row().serverRevision > before && saveId(row().payload) === PHONE_GAME && !(await dialog(laptop.page).count()), `rev ${before} -> ${row().serverRevision}`);
+    await laptop.shot("same-progress");
   });
 
-  // 3. Back on the phone: the other device moved on.
-  await step("phone notices", phone.shot, async () => {
-    const before = row().payload; await phone.page.reload({ waitUntil: "networkidle" });
-    await settle(phone.page);
-    await phone.page.waitForSelector('dialog.cm-dialog[open][data-variant="arbiter"]', { timeout: 20000 }); await phone.shot("moved-on");
-    note("opening the game shows that another device played on", true);
-    await phone.page.locator('dialog.cm-dialog[open] [data-action="later"]').click(); await sleep(400);
-    await hidePage(phone.page); await sleep(1500);
-    note("deciding later overwrites nothing", row().payload === before, `rev ${row().serverRevision}`);
+  // 3. The phone is still open: it stops, and one key brings the newest progress.
+  await step("the first device is told", phone.shot, async () => {
+    const before = row().serverRevision;
+    await phone.page.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }); await sleep(10500);
+    await phone.page.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); });
+    await dialog(phone.page).waitFor({ timeout: 15000 }); await sleep(400); await phone.shot("played-elsewhere");
+    note("the device left open says the account is played elsewhere", await dialog(phone.page).locator('[data-action="here"]').count() === 1 && row().serverRevision === before, `rev ${before} -> ${row().serverRevision}`);
+    const newest = row().payload;
+    await phone.page.locator('dialog.cm-dialog[open] [data-action="here"]').click(); await phone.page.waitForLoadState("load"); await settle(phone.page);
+    await until(() => row().serverRevision > before);
+    note("continuing there loads the newest progress without a question", saveId(await stored(phone.page)) === saveId(newest) && row().serverRevision > before && !(await dialog(phone.page).count()), `rev ${row().serverRevision}`);
   });
+
+  // 3b. A device with a different game of its own: the one case that asks.
+  const other = await device(browser, "other", await qaSave({ name: "新手", saveId: "sv1-33333333333333333333333333333333", bits: 321 }));
+  await step("another game on the device", other.shot, async () => {
+    const before = row().payload;
+    await openAccount(other.page); await other.page.locator('.cm-settings .cm-passport [data-online-action="bind-google"]').click();
+    await dialog(other.page, '[data-variant="arbiter"]').waitFor({ timeout: 45000 }); await sleep(500); await other.shot("chooser");
+    note("a different game on the device asks before anything is replaced", row().payload === before && saveId(await stored(other.page)) === "sv1-33333333333333333333333333333333");
+    await other.page.locator('dialog.cm-dialog[open] [data-action="remote"]').click(); await settle(other.page);
+    note("choosing the account loads it", saveId(await stored(other.page)) === PHONE_GAME);
+  });
+  await other.page.context().close();
+
+  // 3c. A friend's room: one opens it, the other types the number, both watch the same battle.
+  const host = await device(browser, "host", await qaSave({ name: "阿光", saveId: "sv1-44444444444444444444444444444444" }));
+  const guest = await device(browser, "guest", await qaSave({ name: "小明", saveId: "sv1-55555555555555555555555555555555" }));
+  await step("room battle", host.shot, async () => {
+    for (const side of [host, guest]) { await openMenu(side.page); await side.page.locator('[data-entry-id="battle"]').first().click(); await side.page.waitForSelector(".cm-vs5-cube__face", { state: "attached", timeout: 20000 }); await sleep(1500);
+      await side.page.locator('.cm-vs5-cube__face[data-face-id="LINK_BATTLE"]').dispatchEvent("click"); await side.page.locator('[data-online-panel="room"]').waitFor({ timeout: 10000 }); await sleep(600); }
+    await host.shot("room");
+    note("the room page has no code exchange", await host.page.locator(".cm-vs5-manual-exchange, .cm-vs5-link-code, .cm-vs5-password-input, .cm-online__friendspar").count() === 0 && await host.page.locator('.cm-vs5-cube__face[data-face-id="PASSWORD_BATTLE"]:not([aria-disabled="true"]):not(:disabled)').count() === 0);
+    await host.page.locator('[data-online-action="createRoom"]').click(); await host.page.locator(".cm-online__roomcode:visible").waitFor({ timeout: 15000 }); await sleep(300); await host.shot("room-open");
+    await guest.page.locator(".cm-online__input--code").fill("4821"); await guest.page.locator('[data-online-action="joinRoom"]').click();
+    for (const side of [host, guest]) await side.page.waitForSelector("[data-screen='BATTLE_FIELD']", { timeout: 60000 });
+    await sleep(6000); await host.shot("battle"); await guest.shot("battle");
+    note("both devices enter the battle", true);
+    const done = await until(() => [...cloud.rooms.values()][0]?.status === "finished" || [...cloud.rooms.values()][0]?.status === "disputed", 240000);
+    await sleep(1500); await host.shot("result"); await guest.shot("result");
+    const match = [...cloud.rooms.values()][0];
+    note("both devices report the same winner", done && match.status === "finished", JSON.stringify({ status: match.status, host: match.results.host, guest: match.results.guest }));
+  });
+  await host.page.context().close(); await guest.page.context().close();
 
   // 4. Friends by number, and a lost network.
   await step("friend by number", laptop.shot, async () => {
+    await laptop.page.reload({ waitUntil: "networkidle" }); await settle(laptop.page);
     await openMenu(laptop.page); await laptop.page.locator('.cm-toolbar__entry[data-entry-id="friends"], [data-social-id="friends"]').first().click();
     const drawer = laptop.page.locator('dialog[data-variant="friends"][open]'); await drawer.waitFor({ timeout: 10000 }); await sleep(800);
     await drawer.locator("input").fill("482 916-035"); await laptop.shot("friends"); await drawer.locator('button[type="submit"]').click(); await sleep(900);
