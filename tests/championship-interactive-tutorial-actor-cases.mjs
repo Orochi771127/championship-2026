@@ -145,12 +145,12 @@ test("single existing clock driver advances special hatch while normal calendar 
  driver.dispose();assert.equal(adds,1);assert.equal(removes,1);
 });
 
-test("review entry is loopback-only, and preview controls share all five existing locales",()=>{
+test("review entry is loopback-only, and preview controls share every locale",()=>{
  assert.equal(isInteractiveTutorialPreviewLocation({hostname:"127.0.0.1",search:"?tutorialPreview=raising"}),true);
  assert.equal(isInteractiveTutorialPreviewLocation({hostname:"example.com",search:"?tutorialPreview=raising"}),false);
  assert.equal(isInteractiveTutorialPreviewLocation({hostname:"localhost",search:""}),false);
  const names=new Set();
  for(const locale of LOCALES){setLocale(locale);const c=tutorialPreviewText();names.add(c.title);
   for(const key of ["invite","accept","decline","next","waiting","boundary","keep","exit","retry","failed"])assert.ok(c[key].length>0);}
- setLocale("zh-Hant");assert.equal(names.size,5);
+ setLocale("zh-Hant");assert.equal(names.size,LOCALES.length);
 });

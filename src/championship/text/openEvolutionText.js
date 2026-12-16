@@ -2,8 +2,9 @@
 // vivid aura sensing (hiding undiscovered species names) and honest post-evolution causal chronicles.
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const OPEN_EVOLUTION_COPY = deepFreeze({
+export const OPEN_EVOLUTION_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'aura.title': '進化氣息感應',
     'aura.summary': '{race} · {faction} · {care}',
@@ -94,7 +95,7 @@ export const OPEN_EVOLUTION_COPY = deepFreeze({
     'causal.firstDiscovery': '✨ Khám phá mới! ',
     'causal.line': '{first}{race} × {faction} × {care} (lỗi {mistakes})'
   }
-});
+}));
 
 export function openEvolutionText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(OPEN_EVOLUTION_COPY, locale) ? locale : 'zh-Hant';

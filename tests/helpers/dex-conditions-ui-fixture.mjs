@@ -15,6 +15,7 @@ import {setLocale} from '../../src/championship/text/locale.js';
 import {isDesktopBrowseLayout} from '../../src/championship/app/portraitFrame.js';
 import {taxonomyBadge} from '../../src/championship/presentation/taxonomyBadgeArt.js';
 import {elementChartButton} from '../../src/championship/app/elementChartModal.js';
+import {showHant} from '../../src/championship/text/zhHans.js';
 import {ControlledEvent,createControlledDocument} from './controlled-database-dom.mjs';
 const candidateScreen=new URL('../../src/championship/app/vs4Screens.js',import.meta.url);
 const inDocument=(doc,fn)=>(...args)=>{const previous=globalThis.document;globalThis.document=doc;try{return fn(...args);}finally{globalThis.document=previous;}};
@@ -49,7 +50,7 @@ export function makeView({locale='zh-Hant',fullView=false,selectedSpeciesIndex=8
     databaseHeroPortrait,databaseHeroSilhouette,databaseBodyStats,formatBodyHeight,formatDataWeight,databaseStory,databaseStoryHeading,databaseVerifiedData,databaseVerifiedHeading,databaseDisplayRows,getDatabaseDisplayEntry,databaseIllustrationText,databaseIllustrationLinks,speciesName,generationName,cageName,recommendedCages,setLabel,setText,uiText,isDesktopBrowseLayout,
     // Emblem helpers draw into this fixture's document.
     taxonomyBadge:inDocument(document,taxonomyBadge),elementChartButton:inDocument(document,elementChartButton),
-    originalDatabaseIcon:()=>null,
+    originalDatabaseIcon:()=>null,showHant,
     openingEggChoices:()=>Array.from({length:8},(_,speciesIndex)=>({speciesIndex,formalName:`Fixture egg ${speciesIndex}`,src:''})),
     openingEggText:()=>({nameNote:''}),
     loadAcceptedDatabasePortrait(speciesIndex,options){calls.art.push({speciesIndex,signal:options.signal});return Promise.resolve(null);},

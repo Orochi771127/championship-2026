@@ -2,6 +2,7 @@
 // 2026-11-16). Short labels, no sentences: they sit beside icons on cards and plates.
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
 const ZH = {
   label: '戰鬥風格',
@@ -25,7 +26,7 @@ const ZH = {
   foeStatus: '對手：{list}', statusCount: '{name} ×{n}'
 };
 
-export const BATTLE_STYLE_COPY = deepFreeze({
+export const BATTLE_STYLE_COPY = withHans(deepFreeze({
   'zh-Hant': ZH,
   en: {
     label: 'Battle style',
@@ -111,7 +112,7 @@ export const BATTLE_STYLE_COPY = deepFreeze({
     'status.status_burning': 'Bỏng',
     foeStatus: 'Đối thủ: {list}', statusCount: '{name} ×{n}'
   }
-});
+}));
 
 export function battleStyleText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(BATTLE_STYLE_COPY, locale) ? locale : 'zh-Hant';

@@ -2079,3 +2079,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile > .da-boost { top: auto; bottom: -9px; right: -4px; z-index: 1; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head > .da-boost { top: 2px; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head[aria-checked="true"] > .da-boost { position: static; }
+
+/* Simplified Chinese: the font lists above name Traditional faces; take the page's own (ui/tokens.css). */
+:root:lang(zh-Hans) :is(.da-root, .da-panel--select),
+:root:lang(zh-Hans) .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) { font-family: var(--font-ui); }

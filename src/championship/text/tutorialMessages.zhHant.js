@@ -5,6 +5,7 @@
 // a demonstration. See TUTORIAL_MESSAGE_COVERAGE_2026-09-13.json.
 // English (2026-09-29) lives beside it, keyed identically; the display
 import { getLocale } from './locale.js';
+import { showHant } from './zhHans.js';
 import { speciesName } from './zhHant.js';
 import { uiText } from './uiText.js';
 import { TUTORIAL_LINES_EN, TUTORIAL_PROMPTS_EN } from './tutorialMessages.en.js';
@@ -128,14 +129,14 @@ export function tutorialLine(textId) {
   const line = lines[textId];
   if (line === undefined) throw new Error(`TUTORIAL_TEXT_MISSING: ${textId}`);
   const loc = getLocale();
-  return formatTutorialCopy((TUTORIAL_LINES_MAP[loc]?.[textId]) ?? line);
+  return formatTutorialCopy((TUTORIAL_LINES_MAP[loc]?.[textId]) ?? showHant(line));
 }
 
 export function tutorialPrompt(advance) {
   const prompt = prompts[advance];
   if (prompt === undefined) throw new Error(`TUTORIAL_PROMPT_MISSING: ${advance}`);
   const loc = getLocale();
-  return formatTutorialCopy((TUTORIAL_PROMPTS_MAP[loc]?.[advance]) ?? prompt);
+  return formatTutorialCopy((TUTORIAL_PROMPTS_MAP[loc]?.[advance]) ?? showHant(prompt));
 }
 
 export const TUTORIAL_TEXT_IDS = Object.freeze(Object.keys(lines).map(Number));

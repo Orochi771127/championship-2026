@@ -3,8 +3,9 @@
 // the local-vs-cloud save chooser, the friends drawer and the PvP lobbies.
 // Display-only; registered as a scoped dictionary in scripts/check-locale-coverage.mjs.
 import { getLocale } from "./locale.js";
+import { withHans } from "./zhHans.js";
 
-export const ONLINE_COPY = Object.freeze({
+export const ONLINE_COPY = withHans({
   "zh-Hant": Object.freeze({
     simRivalA: "鏡像馴獸師 A", simRivalB: "鏡像馴獸師 B", simRivalC: "鏡像馴獸師 C", simRankCoach: "鏡像教官", simRankRookie: "新秀",
     accountTitle: "☁️ 帳號與雲端同步", accountHint: "綁定帳號後，存檔會自動備份到雲端。",

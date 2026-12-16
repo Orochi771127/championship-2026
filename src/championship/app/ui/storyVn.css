@@ -263,6 +263,7 @@
 .cm-vn-form__label { min-width: 5.5em; font-weight: 800; color: #6b5a33; }
 .cm-vn-form__value { font-weight: 900; font-size: calc(17px * var(--text-scale, 1)); }
 .cm-vn-form__value--pen { color: #1f4fae; font-family: "Kaiti TC", "BiauKai", "Klee One", cursive; min-height: 1.3em; }
+:root:lang(zh-Hans) .cm-vn-form__value--pen { font-family: "Kaiti SC", "KaiTi", "STKaiti", "Klee One", cursive; }
 .cm-vn-form__hint { margin: 10px 0 0; font-size: calc(13px * var(--text-scale, 1)); color: #6b5a33; }
 .cm-vn-form__hint[hidden] { display: none; }
 .cm-vn-form__stamp { position: absolute; right: 22px; bottom: 16px; padding: 6px 12px; border: 3px solid #c8333a; color: #c8333a; font-weight: 900; border-radius: 6px; rotate: -12deg; animation: cm-vn-stamp 360ms var(--vn-ease) both; }

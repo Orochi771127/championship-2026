@@ -2,6 +2,7 @@
 // says the rest (in-game copy short: numbers first, no sentences).
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
 const LOCALES = ['zh-Hant', 'en', 'ja', 'th', 'vi'];
 // [name, effect] per locale, in LOCALES order.
@@ -34,10 +35,10 @@ const UI = {
   'NOT_READY': ['還沒好', 'Not yet', 'まだ', 'ยังไม่พร้อม', 'Chưa được'],
   'ALREADY_PLAYED': ['已使用', 'Used', '使用済み', 'ใช้แล้ว', 'Đã dùng']
 };
-export const SKILL_CARD_COPY = deepFreeze(Object.fromEntries(LOCALES.map((locale, i) => [locale, {
+export const SKILL_CARD_COPY = withHans(deepFreeze(Object.fromEntries(LOCALES.map((locale, i) => [locale, {
   ...Object.fromEntries(Object.entries(ROWS).flatMap(([id, row]) => [[`${id}.name`, row[i][0]], [`${id}.effect`, row[i][1]]])),
   ...Object.fromEntries(Object.entries(UI).map(([key, row]) => [key, row[i]]))
-}])));
+}]))));
 
 export function skillCardText(key, params = null, locale = getLocale()) {
   const table = SKILL_CARD_COPY[locale] ?? SKILL_CARD_COPY['zh-Hant'];

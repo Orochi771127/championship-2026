@@ -1,6 +1,7 @@
 import {uiText} from './uiText.js';
 import {getLocale} from './locale.js';
 import {getOpeningBrandTerms} from './brandTerms.js';
+import {withHans} from './zhHans.js';
 
 // Only these authored story paragraphs and opening letters use the brand terms.
 // Source strings remain translation keys; saved names and technical IDs are untouched.
@@ -13,7 +14,7 @@ const SOURCE = [
   '這顆培育蛋送給你。\n請替牠取個名字。',
   '請替培育蛋取名字'
 ];
-const COPY = {
+const COPY = withHans({
   'zh-Hant': ({creature:c,tournament:t}) => [
     `每四年才燃起一次戰火的\n${t}。`, `親手握住入場資格的那一刻，\n才算是真正獨當一面的${c}馴獸師。`,
     `而今天，命運的入場券\n終於在你的螢幕前亮了起來。\n\n去奪下桂冠吧！\n${t}！`, '叮咚！信箱裡躺著一封新郵件。'],
@@ -29,7 +30,7 @@ const COPY = {
   vi: ({creature:c,tournament:t}) => [
     `Bốn năm một lần, ngọn lửa của\n${t} lại bùng cháy.`, `Nắm chắc tấm vé và giành quyền tham dự\nchính là minh chứng của một huấn luyện viên ${c} thực thụ.`,
     `Và hôm nay, tấm vé định mệnh\nđã bừng sáng ngay trước mắt bạn.\n\nHãy đoạt lấy ngôi vương!\n${t}!`, 'Tinh— một bức thư mới vừa rơi vào hộp thư đến.']
-};
+});
 export function openingStoryText(source) {
   const rawIndex = SOURCE.indexOf(source);
   if (rawIndex < 0) return uiText(source);
@@ -42,7 +43,7 @@ export function openingStoryText(source) {
 
 // Owner 2026-10-12: the actual TITLE gift letters and naming label, before
 // onStart creates a save. Exact authored keys only; never rewrite saved names.
-const LETTER_COPY={
+const LETTER_COPY=withHans({
   'zh-Hant':({creature:c,egg:e})=>[
     `從今天起，你也是正式的${c}馴獸師了！\n和拍檔並肩作戰，向冠軍賽最高寶座衝刺吧！\n協會準備的見面禮應該馬上送到。`,
     `這顆${e}就交給你保管囉！\n快幫裡頭的小傢伙取個響亮的名字吧。`,`幫${e}取個名字`],
@@ -58,4 +59,4 @@ const LETTER_COPY={
   vi:({creature:c,egg:e})=>[
     `Chào mừng gia nhập! Từ hôm nay bạn đã là huấn luyện viên ${c} chính thức!\nHãy kề vai cùng bạn đồng hành tiến thẳng tới ngôi vô địch!\nMón quà chào sân từ Hiệp hội sẽ tới tay bạn ngay thôi.`,
     `Quả ${e} này giao lại cho bạn chăm sóc nhé!\nHãy đặt cho nhóc con bên trong một cái tên thật vang dội nào.`,`Đặt tên cho ${e}`]
-};
+});

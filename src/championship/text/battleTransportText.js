@@ -1,8 +1,9 @@
 // PRODUCT_AUTHORED display copy only. Never translate protocol identifiers,
 // payload data, player names or approved species proper names.
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const BATTLE_TRANSPORT_COPY=Object.freeze({
+export const BATTLE_TRANSPORT_COPY=withHans({
   'zh-Hant':Object.freeze({
     SPECIES_NOT_READY:'這隻新拍檔尚未開放登場參戰，敬請期待。',
     CATALOG_MISMATCH:'雙方遊戲版本不同步，請更新至相同版本後再連線切磋。',

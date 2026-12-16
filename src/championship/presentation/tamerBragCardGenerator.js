@@ -15,6 +15,7 @@
 import { getActiveGameTitle } from "../text/brandTerms.js";
 import { socialText } from "../text/socialText.js";
 import { getLocale } from "../text/locale.js";
+import { canvasFonts } from "../text/zhHans.js";
 import { formatTamerCode, normalizeTamerCode } from "../contracts/tamerCode.js";
 import { loadShowcaseMotionShared, showcaseMotionAvailable } from "./juicy/spriteMotionPlayer.js";
 
@@ -84,13 +85,13 @@ function alpha(hex, a) {
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${a})`;
 }
 /** The largest size from `size` down to `min` at which `value` fits `maxWidth`. */
-function fit(ctx, value, maxWidth, size, min, weight = 900, family = SANS) {
+function fit(ctx, value, maxWidth, size, min, weight = 900, family = canvasFonts(SANS)) {
   let current = size;
   for (; current > min; current -= 1) { ctx.font = `${weight} ${current}px ${family}`; if (ctx.measureText(value).width <= maxWidth) break; }
   ctx.font = `${weight} ${current}px ${family}`;
   return current;
 }
-function label(ctx, value, x, y, { size = 18, weight = 800, color = "#ffffff", align = "left", maxWidth = Infinity, min = 10, family = SANS, glow = null } = {}) {
+function label(ctx, value, x, y, { size = 18, weight = 800, color = "#ffffff", align = "left", maxWidth = Infinity, min = 10, family = canvasFonts(SANS), glow = null } = {}) {
   ctx.save();
   fit(ctx, value, maxWidth, size, min, weight, family);
   ctx.textAlign = align; ctx.textBaseline = "alphabetic"; ctx.fillStyle = color;

@@ -4,8 +4,9 @@
 // already resolved; nothing here is a data id.
 
 import { getLocale } from "./locale.js";
+import { withHans } from "./zhHans.js";
 
-const TABLES = Object.freeze({
+const TABLES = withHans({
   "zh-Hant": Object.freeze({
     "view.portrait": "高清立繪",
     "view.motion": "實機動作",
