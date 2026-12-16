@@ -499,7 +499,40 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     panel.append(battery);
     return panel;
   }
+  // Read the visible HUD at the instant a notice starts. Narrow screens can
+  // wrap the title and the currency onto different rows. Pixi positions use
+  // unscaled field coordinates, DOM rectangles use viewport coordinates.
+  function careHudBounds(width){
+    const field=fieldHost.getBoundingClientRect();
+    if(!field.width||!field.height)return [];
+    const sx=width/field.width,sy=fieldHost.clientHeight/field.height;
+    const boxes=[];
+    for(const el of root.ownerDocument.querySelectorAll(
+      '.cm-status-bar__matches,.cm-status-bar__currencies,.cm-status-bar__season,.cm-status-bar__day,'+
+      '.cm-status-bar__time,.cm-status-bar__save-slot,.cm-toolbar,.cm-toolbar__quick-toggle,'+
+      '.int-rh2-companion,.int-rh2-glance,.cm-tutorial-guidance,.int-rh2-entry-hint')){
+      const b=el.getBoundingClientRect();
+      if(!b.width||!b.height||b.bottom<=field.top||b.top>=field.bottom)continue;
+      boxes.push({x:(b.left-field.left)*sx-3,y:(b.top-field.top)*sy-3,width:b.width*sx+6,height:b.height*sy+6});
+    }
+    return boxes;
+  }
   const activeNotices=new Set();
+  // A hint can open after the meal, and a text-scale change may resize
+  // both halves of a visible notice. Repack once on the next scene tick.
+  let noticesDirty=false,noticeLayout=null;
+  const measured=new WeakMap();
+  const noticeObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+    for(const {target,borderBoxSize} of entries){
+      const box=borderBoxSize?.[0];
+      const size=box?Math.round(box.inlineSize)+'x'+Math.round(box.blockSize):target.offsetWidth+'x'+target.offsetHeight;
+      if(measured.has(target)&&measured.get(target)!==size)noticesDirty=true;
+      measured.set(target,size);
+    }
+  }):null;
+  for(const el of [fieldHost,glance,hint,root.ownerDocument.querySelector('.cm-status-bar__matches')]){
+    if(el)noticeObserver?.observe(el,{box:'border-box'});
+  }
   function renderCageBadges(badges,events=[],space=null){
     // Read layout once before writing any machine badge positions.
     const fieldWidth=fieldHost.clientWidth||0;
@@ -534,7 +567,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     if(lastAutomationSerial===null){lastAutomationSerial=newest;return;}
     const time=performance.now();
     for(const group of activeNotices)if(time>=group.until){
-      for(const el of group.parts)el.remove();
+      for(const el of group.parts){noticeObserver?.unobserve(el);el.remove();}
       activeNotices.delete(group);
     }
     const pending=[];
@@ -555,21 +588,40 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       cageBadgeLayer.append(...parts);
       pending.push({event,parts});
     }
-    if(pending.length){
+    // ResizeObserver runs after the frame. Catch changes to the visible
+    // card or text scale in this tick without forcing another layout read.
+    if(activeNotices.size||pending.length){
+      const scale=root.ownerDocument.documentElement.style.getPropertyValue('--text-scale');
+      const layout=[fieldWidth,scale,glance.hidden,hint.hidden,lastGlanceKey].join('|');
+      if(layout!==noticeLayout){noticesDirty=true;noticeLayout=layout;}
+    }
+    if(pending.length||(noticesDirty&&activeNotices.size)){
       const area=space?.area??{left:2,right:fieldWidth-2,top:62,bottom:fieldHost.clientHeight-68};
-      const occupied=[...(space?.occupied??[])];
-      if(!space)for(const g of activeNotices)occupied.push(g.placed);
-      // Keep rising totals out of the moving group when a higher lane is open.
-      const ceiling=space?.occupied.reduce((y,box)=>Math.min(y,box.y),Infinity)??Infinity;
-      // Measure only newly created, localized text. Batch reads before writes.
-      for(const group of pending)group.sizes=group.parts.map(el=>({width:el.offsetWidth,height:el.offsetHeight}));
-      for(const {event,parts,sizes} of pending){
-        const {placed,centres,y}=placeCareNotice(event,sizes,area,occupied,ceiling);
-        occupied.push(placed);
-        parts.forEach((el,i)=>{el.style.left=`${centres[i]}px`;el.style.top=`${y}px`;});
-        activeNotices.add({parts,placed,until:time+2000});
+      const reserved=careHudBounds(fieldWidth);
+      const previous=new Set(Array.from(activeNotices,g=>g.placed));
+      const occupied=(space?.occupied??[]).filter(b=>!previous.has(b));
+      if(noticesDirty)pending.unshift(...activeNotices);
+      else reserved.push(...previous);
+      const ceiling=occupied.reduce((y,box)=>Math.min(y,box.y),Infinity);
+      // Batch measurements and allow for offsetWidth rounding down.
+      for(const group of pending)group.sizes=group.parts.map(el=>({width:el.offsetWidth+1,height:el.offsetHeight}));
+      for(const group of pending){
+        const {event,parts,sizes}=group;
+        const {placed,centres,y}=placeCareNotice(event,sizes,area,occupied,ceiling,reserved);
+        reserved.push(placed);
+        parts.forEach((el,i)=>{
+          el.style.left=`${centres[i]}px`;el.style.top=`${y}px`;
+          if(!group.until){
+            measured.set(el,(sizes[i].width-1)+'x'+sizes[i].height);
+            noticeObserver?.observe(el,{box:'border-box'});
+          }
+        });
+        group.placed=placed;
+        group.until??=time+2000;
+        activeNotices.add(group);
       }
     }
+    noticesDirty=false;
     lastAutomationSerial=Math.max(lastAutomationSerial,newest);
     return activeNotices.size?Array.from(activeNotices,group=>group.placed):null;
   }
@@ -1143,6 +1195,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       disposed = true;
       actionPortraits?.clear?.(portraitSlot);
       for(const group of activeNotices)for(const el of group.parts)el.remove();
+      noticeObserver?.disconnect();
       activeNotices.clear();
       discoveryJournal.dispose();
       storyBadge.dispose();
