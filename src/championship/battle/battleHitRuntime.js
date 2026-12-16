@@ -8,6 +8,7 @@ import {battleTeamOfSlot} from './battleOutcome.js';
 import {BATTLE_SPECIES_MOVEMENT} from '../../data/championship/battleCharacterProfiles.js';
 import {moveNormalBattleNotification,updateNormalBattleNotification} from './battleNormalFlow.js';
 import {applyBattleHeal,positiveEffectCodeForField5C,applyPositiveEffect} from './battleSupport.js';
+import {battleCastHoldsThroughHit} from './battleCastAdaptation.js';
 
 export function createBattleHitRuntime({session,actors,onSound=null,onImpactFeedback=null,onHitTiming=null}){
   const m=actors.memory;
@@ -48,6 +49,10 @@ export function createBattleHitRuntime({session,actors,onSound=null,onImpactFeed
         session.slots.forEach((x,i)=>{if(x&&x.currentHp>0&&battleTeamOfSlot(i)===team)x.field22=(x.field22+20)&65535;});
         record(slot,'FINAL_DOWN',{downed:session.downed[team]});
       },
+      // BATTLE_CAST_COMMITTED_V1 only; session.castPolicy is unset on the original rule.
+      holdsCast:({hitKind,damage,blocked})=>session.normalFlow?battleCastHoldsThroughHit({policy:session.castPolicy,
+        state:c.state,currentHp:c.currentHp,damage,blocked,hitKind,
+        ordinaryLaunches:(c.launchSlots??[]).filter(action=>action&&action.move.kind===0).length}):null,
       releaseOrdinaryActions(){
         if(session.normalFlow){session.normalFlow.interrupt(slot);record(slot,'ACTION_INTERRUPTED');return;}
         // The adapter holds one ordinary launch where the original has three
@@ -74,7 +79,8 @@ export function createBattleHitRuntime({session,actors,onSound=null,onImpactFeed
     apply(slot,input){
       const c=session.slots[slot],h=host(slot);
       const result=applyBattleHitResult({...input,c,h,rng:session.rng});writePoint(h);actors.syncCombatants();
-      record(slot,'HIT_STATE_WRITTEN',{...input.contactOwner,hp:c.currentHp,reaction:c.field84,notification:c.field17C,result:result.code,critical:input.critical===true,moveId:input.move?.recordIndex??null});
+      record(slot,'HIT_STATE_WRITTEN',{...input.contactOwner,hp:c.currentHp,reaction:c.field84,notification:c.field17C,result:result.code,critical:input.critical===true,moveId:input.move?.recordIndex??null,
+        ...(result.castHeld?{castHeld:true}:{})});
       return result;
     },
     support(slot,move,identity=null){
