@@ -50,6 +50,7 @@
     "tests/championship-battle-arena-lava-cases.mjs",
     "tests/championship-battle-arena-light-cases.mjs",
     "tests/championship-battle-calm-shot-cases.mjs",
+    "tests/championship-battle-cast-adaptation-cases.mjs",
     "tests/championship-battle-candidate-buckets-cases.mjs",
     "tests/championship-battle-canvas-cases.mjs",
     "tests/championship-battle-catalog-cases.mjs",

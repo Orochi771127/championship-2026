@@ -171,6 +171,7 @@ import {
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
+import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
 import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
 // Phase 01 Playtest Telemetry & Feedback (Owner 2026-12-10 / 2026-12-15):
 // opt-in anonymous analytics (GA4 + first-party Supabase dual-sink) & zero-PII feedback.
@@ -284,6 +285,11 @@ const mountBattleFieldPixiPresentation = async options => (await import('../pres
 // tutorial battle builds its own runtime and stays on the original rule.
 const BATTLE_AI_POLICY =
   new URLSearchParams(globalThis.location?.search ?? "").get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
+// Owner 2026-12-16: in menu battles a launched basic attack rides out a light hit instead of vanishing
+// (OWNER_APPROVED_ADAPTATION, COMMITTED_V1, both teams alike); ?battleCast=original keeps the original
+// rule. The tutorial stays original.
+const BATTLE_CAST_POLICY =
+  new URLSearchParams(globalThis.location?.search ?? "").get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
 // Owner 2026-10-29: menu battles apply element matchups and faction resonance (TAXONOMY_V1, both
 // teams alike); ?battleTaxonomy=original keeps the original damage rules. The tutorial stays original.
 const BATTLE_TAXONOMY_POLICY =
@@ -299,7 +305,7 @@ const loadBattleRuntime = async () => {
   const planOf = entry => entry?.burst ?? (entry?.instanceId ? app?.getBattleBurstPlan?.(entry.instanceId) ?? null : null);
   const team = list => { const plans = (list ?? []).map(planOf); while (plans.length < 3) plans.push(null); return plans; };
   // Cyber Gachapon: an owned partner's metal bloodline badge rides its battle plate.
-  return options => create({ aiPolicy: BATTLE_AI_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
+  return options => create({ aiPolicy: BATTLE_AI_POLICY, castPolicy: BATTLE_CAST_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
     getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
@@ -2711,7 +2717,8 @@ async function mountBattleField() {
             await Promise.all([release(vfxOverlay),release(scene)]);
             return;
           }
-          if (juicy) cutIn = createSkillCutInLayer({ host });
+          // BATTLE_PACE_20261216: specials that start together take turns instead of wiping each other's strip.
+          if (juicy) cutIn = createSkillCutInLayer({ host, queue: true });
           // WAVE_RUN_20261118: the drop layer asks the scene where a foe stood under this frame's camera.
           battleStandProjector = stand => (disposed ? null : scene?.projectStand?.(stand) ?? null);
           stopFirstRender=observeBattleFirstRender({renderer:stage.app.renderer,
@@ -3381,7 +3388,7 @@ async function mountCurrentScreen() {
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
-        tamerCard:(card=>onlineService().state.identity?.isAnonymous===false?{...card,mode:'LINKED'}:card)(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
+        tamerCard:(card=>{const account=onlineService().state.account;return account?{...card,code:account.tamerCode??card.code,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,mode:'LINKED'}:card;})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: renderTamerOnline,
         onExit() { app.leaveScreen(); }
       });
@@ -3532,7 +3539,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
     // Any successful write (autosave, page hide, Save & Quit, the day change,
     // the hunt's home commit) covers every change made before it.
     const stopSave = app.savePort?.subscribe?.((status) => {
-      if (status?.phase === "SAVED") autosave?.settled();
+      if (status?.phase === "SAVED") { autosave?.settled(); cloudBackup?.request(); }
       refreshStatusBar();
     });
     unsubscribeHud = () => { stopShop?.(); stopSave?.(); };
@@ -3772,14 +3779,14 @@ function safeSaveRoute() {
 function autosaveOnHide() {
   if (cloudRestorePending) return;
   const route = safeSaveRoute();
-  if (!route) return;
-  try { route(); }
+  try { route?.(); }
   catch (error) { console.warn(`CHAMPIONSHIP_AUTOSAVE_ON_HIDE: ${error.message}`); }
+  cloudBackup?.flush();
 }
 
 /**
- * What "saved" means in this build, from the save indicator. Local only: this
- * build has no account and no cloud copy, and says so. A failed write offers
+ * What "saved" means in this build, from the save indicator: where this save
+ * is kept, and when the cloud last took a copy of it. A failed write offers
  * the port's own retry, which rebuilds the current session rather than
  * replaying stale bytes.
  */
@@ -3788,7 +3795,7 @@ async function openSaveDetails() {
   if (!status) return;
   // The save time in the reader's own date and clock format.
   const when = status.savedAt ? formatDateTime(status.savedAt) : null;
-  const where = uiText("存檔只保存在這台裝置的這個瀏覽器。目前沒有帳號或雲端同步，換裝置或清除網站資料後無法取回。");
+  const where = cloudSaveLine() ?? uiText("存檔只保存在這台裝置的這個瀏覽器。目前沒有帳號或雲端同步，換裝置或清除網站資料後無法取回。");
   const how = uiText("購買、改名、確認設施配置、報名與對戰結算後會自動保存；離開頁面、換日與「保存並結束」也會保存。");
   if (status.phase === "SAVE_FAILED") {
     const reason = uiText(status.lastCode === "CHAMPIONSHIP_MODERN_SAVE_CONFLICT"
@@ -4388,7 +4395,7 @@ document.addEventListener(STORY_CHAPTER_OPEN_EVENT, event => { openStoryMap({ ch
 // storage key beyond the save appears; with Supabase configured the same calls
 // go to the cloud and the auth session lives in the online session port.
 const onlineConfig = resolveOnlineServiceConfig();
-let cloudService = null, cloudAccountPanel = null, friendsDrawer = null, cloudRestorePending = false, pendingSpar = null;
+let cloudService = null, cloudAccountPanel = null, friendsDrawer = null, cloudRestorePending = false, pendingSpar = null, cloudBackup = null;
 const ownTeamIds = candidates => (Array.isArray(candidates) ? candidates : []).filter(c => !c.admission || c.admission.ok).slice(0, 3).map(c => c.instanceId);
 function onlineService() {
   if (cloudService) return cloudService;
@@ -4402,8 +4409,20 @@ function onlineService() {
     ownDefenseCode: async () => { const ids = ownTeamIds(await app.getPasswordTeamCandidates()); if (!ids.length) return null; const made = await app.createTeamPassword(ids); return made?.ok ? made.password : null; },
     simulateGuestReply: async inviteCode => { const ids = ownTeamIds(await app.getBattlePartyCandidates(null)); if (!ids.length) return null; const reply = await app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }); return reply?.ok ? reply.replyCode : null; }
   } });
+  if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : localSaveText(),
+    onAttention: reason => showGameToast(onlineText(reason === 'SIGNED_OUT' ? 'reasonSIGNED_OUT' : 'cloudNewerElsewhere'), 6000) });
   return cloudService;
 }
+/** Where this save is kept, for the save details; null while accounts are not open. */
+function cloudSaveLine() {
+  if (!onlineConfig.configured) return null;
+  const service = onlineService();
+  if (service.state.account?.linked !== true) return onlineText('saveWhereGuest');
+  const last = service.lastBackupOf(localSaveText());
+  return last ? onlineText('saveWhereCloud', { at: formatDateTime(last.at) }) : onlineText('saveWhereUnsynced');
+}
+/** The save text for an account action, with the save's own id stored first: the cloud copy is matched by that id. */
+const accountSaveText = () => { try { app.ensureSaveReference?.(); } catch { /* the stored text stands */ } return localSaveText(); };
 /** A cloud or transfer-code save replaces the stored text through the save port, then the page reloads to adopt it. */
 async function restoreSaveFromCloud(payload) {
   const adopted = app.adoptExternalSaveText?.(payload) ?? Object.freeze({ ok: false, reason: 'RESTORE_UNAVAILABLE' });
@@ -4505,7 +4524,8 @@ const issuedTamerCode = () => { try { return typeof createChampionshipGuestIdent
 /** The 數碼通行證 panel's wiring (Owner 2026-10-29); one instance per host (settings, Tamer Info). */
 function createPassportPanel() {
   return createOnlineAccountPanel({ service: onlineService(), confirm: showChoiceDialog, oauthProviders: onlineConfig.oauthProviders,
-    standalone: isInstalledWebApp(), getSaveText: localSaveText, restoreSave: restoreSaveFromCloud, fallbackCode: localTamerCode,
+    emailSignIn: onlineConfig.emailSignIn, available: onlineConfig.configured || onlineConfig.rehearsal,
+    standalone: isInstalledWebApp(), getSaveText: accountSaveText, restoreSave: restoreSaveFromCloud, fallbackCode: localTamerCode,
     onProviderBound: provider => runBindReward(provider), downloadBackup: downloadLocalBackup });
 }
 function accountPanel() {
@@ -4529,6 +4549,8 @@ function downloadLocalBackup() {
 let bindRewardRunning = false;
 async function runBindReward(provider) {
   if (bindRewardRunning) return Object.freeze({ ok: false, reason: 'BUSY' });
+  // The gift opens with its own switch (bindRewardEnabled), separately from accounts.
+  if (onlineConfig.configured && !onlineConfig.bindReward) return Object.freeze({ ok: false, reason: 'BIND_REWARD_UNAVAILABLE' });
   bindRewardRunning = true;
   try {
     const name = ONLINE_PROVIDER_NAMES[provider] ?? provider;
@@ -4561,7 +4583,7 @@ async function runBindReward(provider) {
 // the marker is settled when the open save holds the gift, so each claim is paid at most once.
 let bindRewardRecoveryTried = false;
 async function recoverBindReward() {
-  if (bindRewardRecoveryTried || bindRewardRunning || !onlineConfig.configured) return null;
+  if (bindRewardRecoveryTried || bindRewardRunning || !onlineConfig.bindReward) return null;
   // One save slot per browser: an open save that already holds the gift settles whatever this device sent.
   if (app.getOnlineBindReward?.()) { bindRewardRecoveryTried = true; onlineService().settleBindReward(); return null; }
   const saveId = app.ensureSaveReference?.();
@@ -4597,7 +4619,13 @@ function readOnlineAuthReturn(locationLike = location) {
 }
 // Read once at start-up; handled after Continue / New Game opens the session the gift is paid into.
 let pendingOnlineAuthReturn = onlineConfig.configured ? readOnlineAuthReturn() : null;
-function takeOnlineAuthReturn() { const returned = pendingOnlineAuthReturn; pendingOnlineAuthReturn = null; if (returned) void handleOnlineAuthReturn(returned); else void recoverBindReward(); }
+function takeOnlineAuthReturn() { const returned = pendingOnlineAuthReturn; pendingOnlineAuthReturn = null; if (returned) void handleOnlineAuthReturn(returned); else void recoverBindReward().then(checkCloudMovedOn); }
+/** Opening the save of a linked account: if another device played on, the player picks a side before playing further. */
+async function checkCloudMovedOn() {
+  if (!onlineConfig.configured || onlineService().state.account?.linked !== true) return;
+  try { if (await onlineService().cloudMovedOn(localSaveText())) await accountPanel().reconcile(); }
+  catch (error) { if (error?.reason === 'SIGNED_OUT') showGameToast(onlineText('reasonSIGNED_OUT'), 6000); }
+}
 async function handleOnlineAuthReturn(returned) {
   if (!returned || !onlineConfig.configured) return;
   try {
@@ -4619,7 +4647,11 @@ async function handleOnlineAuthReturn(returned) {
     // A linked account: pay the first-bind gift once, then compare this device with the account's cloud copy.
     if (identity && identity.isAnonymous === false && !identity.bindRewardClaimed) await runBindReward(returned.provider ?? identity.providers?.[0] ?? 'google');
     else if (identity && identity.isAnonymous === false) await recoverBindReward();
-    if (identity && identity.isAnonymous === false) await accountPanel().reconcile();
+    if (identity && identity.isAnonymous === false) {
+      await accountPanel().reconcile();
+      const provider = returned.provider ?? identity.providers?.[0] ?? 'google';
+      if (!cloudRestorePending) showGameToast(onlineText(service.state.syncState === 'SYNCED' ? 'boundAndBackedUp' : 'providerBound', { provider: ONLINE_PROVIDER_NAMES[provider] ?? provider }), 5000);
+    }
   } catch (error) { console.warn(`CHAMPIONSHIP_AUTH_RETURN: ${error?.message ?? error}`); }
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
@@ -4716,7 +4748,7 @@ function systemMenuExtras(menuId, { close }) {
   if (menuId !== 'SYSTEM') return null;
   const block = document.createElement('section'); block.className = 'cm-toolbar__group cm-toolbar__community'; block.dataset.group = 'community';
   block.setAttribute('role', 'group'); block.setAttribute('aria-label', socialText('dockTitle'));
-  const strip = createPassportStrip({ service: onlineService(), oauthProviders: onlineConfig.oauthProviders, role: 'menuitem', fallbackCode: issuedTamerCode,
+  const strip = createPassportStrip({ service: onlineService(), oauthProviders: onlineConfig.oauthProviders, available: onlineConfig.configured || onlineConfig.rehearsal, role: 'menuitem', fallbackCode: issuedTamerCode,
     onProvider: provider => { close(); void startProviderBind(provider); },
     onMore: () => { close(); openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); } });
   const dock = createSocialLinkDock({ variant: 'menu', role: 'menuitem' });

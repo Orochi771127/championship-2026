@@ -81,7 +81,7 @@ test('tamer card codes are readable, stable per guest and tamer, and friends nee
   const code=tamerIdCode({guestId:'guest-0102030405060708',trainerName:'星野'});
   assert.ok(isTamerIdCode(code),code);assert.equal(code,tamerIdCode({guestId:'guest-0102030405060708',trainerName:'星野'}));
   assert.notEqual(code,tamerIdCode({guestId:'guest-0102030405060708',trainerName:'雷翔'}));
-  assert.equal(isTamerIdCode('TM-IIII-OOOO'),false);assert.equal(isTamerIdCode('tm-1234-5678'),false);
+  assert.equal(isTamerIdCode('TM-1234-5678'),false);assert.equal(isTamerIdCode('012345678'),false);assert.equal(isTamerIdCode('1234567890'),false);
   const auth=createAuthAndCloudSyncPort({identityStore:memoryStore()}),social=createSocialFriendPort({auth,now:()=> '2026-10-28T00:00:00Z'});
   const card=social.getTamerCard({trainerName:'星野'});assert.equal(card.mode,'GUEST');assert.ok(isTamerIdCode(card.code));
   assert.deepEqual(await social.listFriends(),[]);

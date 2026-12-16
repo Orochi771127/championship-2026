@@ -58,7 +58,29 @@ export function applyBattleHitResult({c,move,damage,blocked=damage<=0,nativeKind
   const hitKind=nativeKind===13?move.field14:nativeKind;
   if(damage>0)c.field22=(c.field22+(move.kind===0?1:move.kind===1?10:0))&0xffff;
   h.impactFeedback?.({move,blocked,critical}); // 02114D78..E0C, before action cleanup
-  h.releaseOrdinaryActions?.(); // 02114E10, only action-object kind 0
+  // BATTLE_CAST_COMMITTED_V1 (OWNER_APPROVED_ADAPTATION 2026-12-16, battleCastAdaptation.js): a launched
+  // basic attack rides out a light hit it survives. The host answers false on the original rule.
+  const rollStatus=()=>{
+    if(!statusInputs)throw new Error('BATTLE_HIT_STATUS_INPUTS_REQUIRED');
+    const actionStatusId=move.statusCode;
+    const resistanceIndex=statusResistanceIndex({...statusInputs,actionStatusId});
+    const threshold=statusProcThreshold({actionStatusId,attackerIndex:statusInputs.attackerIndex,resistanceIndex});
+    return rng.next(216)<threshold?actionStatusId:0;
+  };
+  let heldStatus=null;
+  const cast=h.holdsCast?.({hitKind,damage,blocked})??null;
+  if(cast==='HOLD'){
+    const held=c.currentHp;
+    heldStatus=!blocked&&move.statusCode?rollStatus():0;
+    if(heldStatus===0){
+      c.currentHp=(held-damage)|0;
+      h.hitTiming?.({damage,blocked,knockedOut:false});
+      c.currentHp=Math.min(c.currentHp,c.maxHp);
+      return {code:blocked?1:2,hpChanged:c.currentHp!==held,knockedOut:false,castHeld:true};
+    }
+    // A status that lands ends the launch the original way, with the roll already made.
+  }
+  if(cast!=='KEEP')h.releaseOrdinaryActions?.(); // 02114E10, only action-object kind 0
   if(hitKind===5){
     state(c,23);notifyBattleHitState(c,15,h);c.field84=11;c.field180=0;
     return {code:2,hpChanged:false,knockedOut:false};
@@ -87,11 +109,8 @@ export function applyBattleHitResult({c,move,damage,blocked=damage<=0,nativeKind
     const reaction=c.field84;state(c,23);notifyBattleHitState(c,15,h);c.field84=reaction;
   }
   if(c.currentHp>0&&!blocked&&move.statusCode){
-    if(!statusInputs)throw new Error('BATTLE_HIT_STATUS_INPUTS_REQUIRED');
-    const actionStatusId=move.statusCode;
-    const resistanceIndex=statusResistanceIndex({...statusInputs,actionStatusId});
-    const threshold=statusProcThreshold({actionStatusId,attackerIndex:statusInputs.attackerIndex,resistanceIndex});
-    if(rng.next(216)<threshold){
+    const actionStatusId=heldStatus??rollStatus();
+    if(actionStatusId){
       if([3,4,6,8].includes(actionStatusId))c.field84=12;
       applyBattleHitStatus(c,mapActionStatusToRuntimeCode(actionStatusId),h);
     }

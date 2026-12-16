@@ -24,7 +24,7 @@ import { enhanceCageObject } from './cageHd2dEnhancer.js';
 import { loadCageGroundMaps, installCageGroundMap, cageGroundWaterEdges } from './cageGroundMap.js';
 import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
-import { createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
+import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
 
@@ -110,6 +110,10 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const groundShadows=createRanchGroundShadows(scene);
   const castShadows=createRanchCastShadows(scene);
   // Partners touch the ground they stand on: beach water, grass, sand, snow (ranchGroundContact.js).
+  const hasTallEquipment=index=>index===4||index===21; // Gym and power plant.
+  const hasTallScenery=index=>index===5||index===6||index===8||index===11; // Tanks, basalt and palms.
+  let sceneryInScene=false;
+  const equipmentCutaway=createRanchEquipmentCutaway(THREE,view);
   const groundTouch=createRanchGroundContact({THREE,scene,right,facing:rotY,view});
   const groundGridsByField=new Map(),placedGroundGrids=[];
   // Shade under props (grounding/sunShade.js): built once, on the first frame with shadows on.
@@ -726,6 +730,11 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     if(currentQualityTier()!=='saver'&&!softwareRenderer)for(const {object,moduleId} of hd2dPlaced)enhanceCageObject(object,{
       definitionIndex:getCageDefinitionByModuleId(moduleId)?.cageDefinitionIndex??null,time:hd2dTime,
       authored:m=>lavaMaterials.has(m)||dynamicShaders.has(m)});
+    for(const {object,p} of instances){
+      const index=getCageDefinitionByModuleId(p.moduleId)?.cageDefinitionIndex;
+      if(hasTallScenery(index))sceneryInScene=true;
+      if(hasTallEquipment(index)||hasTallScenery(index))equipmentCutaway.install(object);
+    }
     hd2dPlaced.length=0;
     Object.assign(pixi.style,{position:'relative',zIndex:'1'});pixi.parentElement.insertBefore(canvas,pixi);
   } catch(error) { dispose();throw error; }
@@ -1085,7 +1094,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       }
     }
     for(const light of starLights.values())light.visible=false;
-    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();gradeAuras.reset();castShadows.reset();groundTouch.begin();
+    groundShadows.reset();selectionRing.reset();bloodlineRings.reset();gradeAuras.reset();castShadows.reset();groundTouch.begin();equipmentCutaway.begin();
     for(const item of sprites.values())item.seen=false;
     const castEnabled=currentQualityTier()!=='saver'&&!softwareRenderer;
     if(castEnabled&&!sunShadeTried)buildSunShade();
@@ -1102,6 +1111,13 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       const spriteItem=sprites.get(id);
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});
+      const fieldIndex=entry.root.threeGroundAdmission?.definitionIndex;
+      if(hasTallEquipment(fieldIndex))equipmentCutaway.include(spriteItem,camera,width,height);
+      // A passage has no single field admission. Raised fragments still
+      // belong to their original scenery mesh on either side of the seam.
+      else if(sceneryInScene&&(fieldIndex==null||hasTallScenery(fieldIndex))&&spriteItem?.seen&&spriteItem.foot){
+        equipmentCutaway.include(spriteItem,camera,width,height,stepSceneryReveal(spriteItem,effectiveDeltaMS));
+      }
       syncGroundContact(id,entry,spriteItem,pixelScale,effectiveDeltaMS);
     }
     groundTouch.end(new Set(actors.keys()));

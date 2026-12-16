@@ -980,7 +980,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   font-size: calc(12px * var(--text-scale, 1));
 }
 .cm-tamer-code__label { color: var(--ob-text-2); font-weight: 800; }
-.cm-tamer-code__value { color: var(--ob-gold); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.08em; }
+.cm-tamer-code__value { color: var(--ob-gold); font-family: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.08em; }
 .cm-tamer-code__guest { margin-left: auto; padding: 1px 8px; border: 1.5px solid rgba(61, 220, 132, 0.6); border-radius: 999px; color: #8ff0b9; font-weight: 900; }
 
 /* ---- Ai-chan (Owner 2026-11-02) -------------------------------------------------

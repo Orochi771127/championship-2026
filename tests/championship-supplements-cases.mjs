@@ -12,7 +12,7 @@ const profile = fields => ({fields: {'050': 120, '058': 300, '054': 10, '05c': 4
 
 test('the shelf: two that recover, two that run on the ranch, four carried into a battle', () => {
   assert.deepEqual(SUPPLEMENTS.map(s => [s.id, s.kind, s.bits]),
-    [['supply:vigor', 'RECOVERY', 150], ['supply:snack', 'RECOVERY', 400], ['supply:growth', 'RANCH', 800], ['supply:sleep', 'RANCH', 300],
+    [['supply:vigor', 'RECOVERY', 500], ['supply:snack', 'RECOVERY', 400], ['supply:growth', 'RANCH', 800], ['supply:sleep', 'RANCH', 300],
       ['supply:power', 'BATTLE', 600], ['supply:guard', 'BATTLE', 600], ['supply:gale', 'BATTLE', 600], ['supply:sync', 'BATTLE', 1000],
       // SUPPLEMENTS_ONE_KIND_20261213: the six 高級 kinds are gone; the 高資質誘餌 is never on the Bits shelf.
       ['supply:grade-lure', 'HUNT', 2000]]);
@@ -105,10 +105,10 @@ test('buying spends Bits and fills the bag in one save; a failed save changes ne
     storage.failing = false;
     assert.equal(app.getSuppliesFrame().bits, bits); assert.equal(app.getSuppliesFrame().items[0].owned, 0);
     const bought = app.buySupply('supply:vigor', 2);
-    assert.deepEqual([bought.ok, bought.cost, bought.owned], [true, 300, 2]);
-    assert.equal(app.getSuppliesFrame().bits, bits - 300);
+    assert.deepEqual([bought.ok, bought.cost, bought.owned], [true, 1000, 2]);
+    assert.equal(app.getSuppliesFrame().bits, bits - 1000);
     assert.equal(saved().progression.tamerSupplies.owned['supply:vigor'], 2);
-    assert.equal(saved().shop.bits ?? saved().shop.wallet?.bits ?? app.getSuppliesFrame().bits, bits - 300);
+    assert.equal(saved().shop.bits ?? saved().shop.wallet?.bits ?? app.getSuppliesFrame().bits, bits - 1000);
     assert.equal(app.buySupply('supply:nope').reason, 'SUPPLY_UNKNOWN');
   } finally { await app.dispose(); }
 });

@@ -5,6 +5,8 @@
   "accountFeaturesEnabled": false,
   "googleSignIn": false,
   "oauthProviders": [],
+  "emailSignIn": false,
+  "bindRewardEnabled": false,
   "roomCodeLength": 4,
-  "note": "Owner: supabaseUrl and supabaseAnonKey point to the public Supabase project (publishable/anon key only; never paste sb_secret_ or service_role). accountFeaturesEnabled defaults to false so Alpha enables only anonymous telemetry and playtest feedback while account, friends, cloud save, PvP rooms and bind rewards stay offline in local simulation. See docs/PLAYTEST_OPS_SETUP_ZH_TW.md and docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
+  "note": "supabaseUrl and supabaseAnonKey are public values (publishable key only; never sb_secret_ or service_role). accountFeaturesEnabled defaults to false so Alpha enables only anonymous telemetry and playtest feedback while accounts, cloud saves, friends, PvP rooms and bind rewards stay closed. oauthProviders lists the logins switched on in Supabase Auth. emailSignIn needs an own mail sender in Supabase. bindRewardEnabled pays the first-bind gift. See docs/PLAYTEST_OPS_SETUP_ZH_TW.md and docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
 }

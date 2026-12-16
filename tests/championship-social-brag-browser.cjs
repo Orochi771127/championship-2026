@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { chromium, devices } = require("playwright");
 const opening = require("./championship-browser-opening.cjs");
+const { PUBLIC_PLAYTEST_DISPLAY } = require("./lib/publicPlaytestUrl.cjs");
 const WT = path.resolve(__dirname, "..");
 const URL = process.env.CHAMPIONSHIP_QA_URL;
 if (!URL) throw new Error("Set CHAMPIONSHIP_QA_URL to an isolated QA server");
@@ -59,6 +60,8 @@ async function namedQaSave() {
   const context = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   // A Home Screen web app (iOS standalone): the passport puts the 6-character code and email routes first.
   await context.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, "standalone", { get: () => true, configurable: true }); } catch {} });
+  // Accounts rehearsed against the local simulation (page config; the shipped file can never do this).
+  await context.addInitScript(() => { window.__CHAMPIONSHIP_SUPABASE_CONFIG__ = { url: "", anonKey: "", rehearsal: true }; });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(`pageerror: ${error.message}`));
@@ -76,7 +79,7 @@ async function namedQaSave() {
   try {
     await openMenu(page, "SYSTEM");
     await page.waitForSelector(".cm-toolbar__community .cm-passport-strip .cm-online__code", { timeout: 10000 });
-    await page.waitForFunction(() => /^TM-/.test(document.querySelector(".cm-passport-strip .cm-online__code")?.textContent ?? ""), null, { timeout: 10000 });
+    await page.waitForFunction(() => /^\d{3} \d{3} \d{3}$/.test(document.querySelector(".cm-passport-strip .cm-online__code")?.textContent ?? ""), null, { timeout: 10000 });
     await page.locator(".cm-toolbar__community").scrollIntoViewIfNeeded();
     await sleep(500);
     const info = await page.evaluate(() => ({
@@ -155,7 +158,7 @@ async function namedQaSave() {
     await sleep(300);
     const copyState = await page.evaluate(() => ({ status: document.querySelector('dialog[data-variant="brag"] .cm-brag-preview__status')?.textContent, manual: !document.querySelector(".cm-brag-preview__invite")?.hidden,
       invite: document.querySelector(".cm-brag-preview__invite")?.value }));
-    note("copy invite text", /TM-/.test(copyState.invite ?? "") && /orochi771127\.github\.io\/championship-2026/.test(copyState.invite ?? ""), JSON.stringify(copyState));
+    note("copy invite text", /\d{3} \d{3} \d{3}/.test(copyState.invite ?? "") && (copyState.invite ?? "").includes(PUBLIC_PLAYTEST_DISPLAY), JSON.stringify(copyState));
     await dialogAction(page, "done");
   } catch (error) { note("brag card", false, error.message); await shot(page, "fail-03-brag.png"); }
 
@@ -201,15 +204,15 @@ async function namedQaSave() {
     await sleep(1500);
     // 通訊對戰: quick match / ladder mirror on the same passport identity.
     await page.evaluate(() => document.querySelector('.cm-vs5-cube__face[data-face-id="LINK_BATTLE"]').click());
-    await page.waitForSelector('[data-online-panel="quick"] .cm-online__identity[data-tamer-code^="TM-"]', { timeout: 20000 });
+    await page.waitForSelector('[data-online-panel="quick"] .cm-online__identity:not([data-tamer-code=""])[data-tamer-code]', { timeout: 20000 });
     await page.waitForSelector('[data-online-panel="quick"] .cm-online__member', { timeout: 20000 });
     await page.evaluate(() => document.querySelector('[data-online-panel="quick"]').scrollIntoView({ block: "start" }));
     await sleep(600);
     const quick = await page.evaluate(() => ({ identity: document.querySelector('[data-online-panel="quick"] .cm-online__identity')?.textContent, keys: [...document.querySelectorAll('[data-online-panel="quick"] [data-online-action]')].map(b => b.dataset.onlineAction) }));
-    note("link battle quick lobby shares the passport identity", /TM-/.test(quick.identity ?? "") && quick.keys.includes("quickMatch") && quick.keys.includes("ladder"), JSON.stringify(quick));
+    note("link battle quick lobby shares the passport identity", /\d{3} \d{3} \d{3}/.test(quick.identity ?? "") && quick.keys.includes("quickMatch") && quick.keys.includes("ladder"), JSON.stringify(quick));
     await shot(page, "04d-link-quick-lobby.png");
     await page.evaluate(() => document.querySelector('.cm-vs5-cube__face[data-face-id="PASSWORD_BATTLE"]').click());
-    await page.waitForSelector('[data-online-panel="room"] .cm-online__identity[data-tamer-code^="TM-"]', { timeout: 20000 });
+    await page.waitForSelector('[data-online-panel="room"] .cm-online__identity:not([data-tamer-code=""])[data-tamer-code]', { timeout: 20000 });
     await page.waitForSelector('[data-online-panel="room"] .cm-online__member', { timeout: 20000 });
     await page.evaluate(() => document.querySelector('[data-online-panel="room"]').scrollIntoView({ block: "start" }));
     await sleep(600);

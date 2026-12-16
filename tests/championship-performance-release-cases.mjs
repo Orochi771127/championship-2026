@@ -26,7 +26,7 @@ test('cadence regression probe detects the previous low-quality double scan', ()
 });
 
 function badgesHarness(initialWidth = 390) {
-  const start = ranch.indexOf('  function renderCageBadges(badges,events=[]){');
+  const start = ranch.indexOf('  function renderCageBadges(badges,events=[],space=null){');
   const end = ranch.indexOf('    const newest=events.reduce', start);
   assert.ok(start >= 0 && end > start, 'Locate production badge reconciliation, before event effects');
   const source = ranch.slice(start, end) + '\n  }';

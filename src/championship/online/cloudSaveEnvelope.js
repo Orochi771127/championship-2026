@@ -5,6 +5,7 @@
 // never writes storage.
 
 import { WORLD_CLOCK_CASCADE, DAYS_PER_YEAR } from "../time/championshipWorldClock.js";
+import { tamerUnifiedRank } from "../contracts/productTamerTalents.js";
 
 export const CLOUD_SAVE_MAX_BYTES = 262144;
 
@@ -39,7 +40,9 @@ export function summarizeSaveText(text) {
     trainerName: typeof save.progression?.nativeOpening?.trainerName === "string" ? save.progression.nativeOpening.trainerName : null,
     bits: Number.isInteger(save.shop?.bits) ? save.shop.bits : null,
     roster: instances,
-    rank: Number.isInteger(save.progression?.tamerRank) ? save.progression.tamerRank : null,
+    // TAMER_RANK_UNIFIED_20261216: the one rank the game shows (level or titles, whichever is higher), not the title counter alone.
+    rank: Number.isInteger(save.progression?.tamerRank) || Number.isInteger(save.progression?.tamerTalents?.level)
+      ? tamerUnifiedRank(save.progression.tamerRank, save.progression.tamerTalents?.level) : null,
     days: playedDays(save),
     titles: Array.isArray(save.progression?.battleBadges) ? save.progression.battleBadges.length : Array.isArray(save.progression?.badges) ? save.progression.badges.length : null,
     updatedAt: typeof save.updatedAt === "string" ? save.updatedAt : null

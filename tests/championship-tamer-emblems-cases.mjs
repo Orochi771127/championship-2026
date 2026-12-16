@@ -8,6 +8,7 @@ import {TAMER_EMBLEM_BASE, TAMER_EMBLEMS, tamerEmblemSrc, tamerEmblem, flyEmblem
 import {uiText} from '../src/championship/text/uiText.js';
 import {journeyText} from '../src/championship/text/journeyText.js';
 import {setLocale} from '../src/championship/text/locale.js';
+import {tamerRankName} from '../src/championship/text/zhHant.js';
 
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const sha = path => createHash('sha256').update(readFileSync(new URL(`../${path}`, import.meta.url))).digest('hex');
@@ -78,15 +79,16 @@ test('R1b: locks wear the padlock sticker in the shop, at the gates, in the tale
     /\.cm-vs2-gate-admission\[data-reason="GATE_LOCKED"\]::before \{[^}]*url\("\.\.\/\.\.\/\.\.\/assets\/production\/ui\/tamer-emblems-r1\/lock-level_96\.webp"\)/);
   const gate = source('src/championship/app/vs2Screens.js');
   assert.match(gate, /admissionStatus\.setAttribute\("data-reason", block\.admission\?\.reason \?\? ""\);/);
-  assert.match(gate, /uiText\("階級 \{rank\}／Lv\.\{level\}", \{ rank: admission\.unlockParameter, level: admission\.unlockLevel \}\)/);
+  assert.match(gate, /uiText\("\{rank\}（Lv\.\{level\}）", \{ rank: admission\.unlockRankName \?\? admission\.unlockParameter, level: admission\.unlockLevel \}\)/);
   assert.doesNotMatch(gate, /tamerEmblemArt|productTamerTalents/, 'the gate screen takes no new import');
   assert.match(source('src/championship/app/tamerTalentPanel.js'), /const lockArt = tamerEmblem\("lock-level", \{ size: 16, doc \}\);/);
   assert.match(source('src/championship/app/tamerInfoScreen.js'), /const levelNoteArt = tamerEmblem\("lock-level", \{ size: 16 \}\);/);
   try {
     for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) {
       setLocale(locale);
-      const line = uiText('階級 {rank}／Lv.{level}', {rank: 3, level: 15});
-      assert.match(line, /3.*Lv\.15/, locale);
+      // TAMER_RANK_UNIFIED_20261216: the lock names the one rank and the level that reaches it.
+      const line = uiText('{rank}（Lv.{level}）', {rank: tamerRankName(3), level: 15});
+      assert.ok(line.includes(tamerRankName(3)), locale); assert.match(line, /Lv\.15/, locale);
       assert.ok([...line].length <= 16, `${locale}: ${line}`);
       assert.match(journeyText('feed.opened.chip', {gates: 2, goods: 9}, locale), /2.*9/, locale);
     }

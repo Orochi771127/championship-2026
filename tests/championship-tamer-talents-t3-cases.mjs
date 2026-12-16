@@ -142,7 +142,8 @@ async function talentApp(talents, extra = save => save) {
 const PARTNER = 'championship:2026:instance:0001';
 
 test('app: the commander line for a battle follows its mode, capped in title matches and tournaments, absent for password and link', async () => {
-  const {app} = await talentApp(maxed(COMMANDER), save => { save.progression.tamerRank = 0; });
+  // TAMER_RANK_UNIFIED_20261216: the cap reads the one rank, so rank 0 means a tamer below Lv.5 with no title.
+  const {app} = await talentApp({...maxed(COMMANDER), level: 4}, save => { save.progression.tamerRank = 0; });
   try {
     // T5 added the keystone flags; no keystone is taken here.
     const none = {pureFaction: false, triColor: false};

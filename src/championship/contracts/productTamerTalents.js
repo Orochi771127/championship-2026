@@ -263,7 +263,7 @@ export function tamerDailyExp(state, day, kind) {
   return amount > 0 ? { state: { ...current, daily }, amount } : { state: current, amount: 0 };
 }
 
-/** Points a tamer has to spend: worked out from the level, the title rank, the Dex and the overdrive, never stored. */
+/** Points a tamer has to spend: worked out from the level, the tamer rank (+2 a rank), the Dex and the overdrive, never stored. */
 export function tamerTalentPoints({ level: lv = 1, rank = 0, registered = 0, overdrive = 0 } = {}) {
   const tamerLevel = level(lv);
   return (tamerLevel - 1) + 2 * Math.max(0, Math.min(9, count(rank))) + Math.floor(count(registered) / 25)
@@ -455,18 +455,24 @@ export function talentBuildLine(state, build) {
   return best;
 }
 
-// ---- The tamer's level also opens the shop and the gates (ROADMAP_R1B_20261118) ----
+// ---- One tamer rank (ROADMAP_R1B_20261118, made the only rank by TAMER_RANK_UNIFIED_20261216) ----
 //
-// A shop row or a hunt gate that asks for a tamer rank opens at that rank OR at the tamer level that stands for
-// it: every 5 levels count as one rank (Lv.5 = rank 1 ... Lv.45 = rank 9). Only the shop, the hunt tools and
-// the gates read this. The title matches, the ranch land, the generation licence, the Sync cap and the burst
-// tier keep reading the rank the titles gave.
+// Every 5 tamer levels are one rank (Lv.5 = rank 1 ... Lv.45 = rank 9). Owner 2026-12-16: the Journey showed
+// this rank while the tamer card showed the rank the titles gave, under the same ten names, and the two could
+// be two or three rungs apart. There is one rank now: the higher of the two, read by everything a rank opens or
+// caps (shop, hunt gates and tools, title entry tiers, growth licence, ranch capacity, Sync and commander caps,
+// talent points, card hand, rank diamonds). Winning titles can still lift it ahead of the level; it never falls.
 export const TAMER_LEVELS_PER_RANK = 5;
 export const TAMER_LEVEL_RANK_MAX = 9;
 /** The rank a tamer level stands for at the shop and the gates (0..9). */
 export function tamerLevelRank(level) {
   const lv = Number.isFinite(level) ? Math.floor(level) : 0;
   return Math.max(0, Math.min(TAMER_LEVEL_RANK_MAX, Math.floor(lv / TAMER_LEVELS_PER_RANK)));
+}
+/** THE tamer rank: the rank the level stands for or the one the title matches gave, whichever is higher. */
+export function tamerUnifiedRank(titleRank, level) {
+  const title = Number.isSafeInteger(titleRank) && titleRank > 0 ? titleRank : 0; // a legacy counter above 9 is read as it always was
+  return Math.max(title, tamerLevelRank(level));
 }
 /** The tamer level that stands for `rank` (rank 0 needs none). */
 export function tamerLevelForRank(rank) {

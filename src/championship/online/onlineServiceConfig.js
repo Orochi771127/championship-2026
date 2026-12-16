@@ -49,10 +49,14 @@ export function refuseOnlineUrlReason(url) {
  *
  * Telemetry (`telemetryConfigured` / `telemetryUrl` / `telemetryAnonKey`) is
  * decoupled from account/social/cloud-save/PvP features (`configured` / `url` /
- * `anonKey`). Account features require `accountFeaturesEnabled: true` (default
- * false) in addition to a valid Supabase URL and browser-safe key, so filling
- * the public project credentials for anonymous playtest telemetry & feedback
- * never activates account, friends, cloud-save, bind-reward or PvP requests.
+ * `anonKey`). `configured` is true only when the URL and a browser-safe key
+ * are present AND `accountFeaturesEnabled` is true (default false); otherwise
+ * `reason` says why and account/cloud/friends/PvP stay closed, so filling the
+ * project's public values for anonymous playtest telemetry & feedback never
+ * activates account, friends, cloud-save, bind-reward or PvP requests.
+ *
+ * `emailSignIn` needs an own mail sender in Supabase Auth (the built-in one
+ * only mails the project's team); `bindRewardEnabled` pays the first-bind gift.
  */
 export function resolveOnlineServiceConfig({ file = fileConfig, runtime = globalThis[ONLINE_RUNTIME_CONFIG_KEY] ?? null } = {}) {
   const source = runtime && typeof runtime === "object" ? { ...file, ...runtime, supabaseUrl: runtime.url ?? runtime.supabaseUrl ?? file?.supabaseUrl, supabaseAnonKey: runtime.anonKey ?? runtime.supabaseAnonKey ?? file?.supabaseAnonKey } : { ...file };
@@ -80,6 +84,10 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     telemetryReason: urlReason ?? keyReason ?? null,
     telemetryUrl: credentialsValid ? url : "",
     telemetryAnonKey: credentialsValid ? anonKey : "",
+    emailSignIn: accountConfigured && source.emailSignIn === true,
+    bindReward: accountConfigured && source.bindRewardEnabled === true,
+    // QA only (page config, never the shipped file): play the account screens against the local simulation.
+    rehearsal: !accountConfigured && runtime?.rehearsal === true,
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,

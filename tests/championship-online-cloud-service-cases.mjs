@@ -9,6 +9,7 @@ import { resolveOnlineServiceConfig, refuseOnlineKeyReason, refuseOnlineUrlReaso
 import { createLocalSimulationAdapter } from "../src/championship/online/localSimulationMode.js";
 import { createSupabaseAdapter } from "../src/championship/online/supabaseMode.js";
 import { createChampionshipCloudService } from "../src/championship/online/championshipCloudService.js";
+import { createCloudAutoBackup } from "../src/championship/online/cloudAutoBackup.js";
 import { createPvpRoomSession, PVP_COUNTDOWN_MS } from "../src/championship/online/pvpRoomSession.js";
 import { buildCloudSaveEnvelope, sha256Hex, summarizeSaveText, confirmsSync } from "../src/championship/online/cloudSaveEnvelope.js";
 import { createChampionshipOnlineSessionPort, createChampionshipPersistentSavePort, CHAMPIONSHIP_ONLINE_SESSION_KEY } from "../src/championship/app/ChampionshipPersistentSavePort.js";
@@ -51,13 +52,26 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   const runtime = resolveOnlineServiceConfig({ file, runtime: { url: PROJECT + "/", anonKey: "sb_publishable_x", accountFeaturesEnabled: true, roomCodeLength: 9 } });
   assert.equal(runtime.configured, true); assert.equal(runtime.url, PROJECT); assert.equal(runtime.roomCodeLength, 6); assert.equal(runtime.source, "runtime");
   assert.equal(refuseOnlineKeyReason(""), "KEY_EMPTY"); assert.equal(refuseOnlineUrlReason("http://x"), "URL_NOT_SUPABASE");
+  // The public values alone open nothing for accounts: accounts, email login and the first-bind gift each have their own switch.
+  const closed = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", oauthProviders: ["google"], emailSignIn: true, bindRewardEnabled: true }, runtime: null });
+  assert.deepEqual([closed.configured, closed.reason, closed.url, closed.anonKey, closed.emailSignIn, closed.bindReward, closed.oauthProviders.length, closed.telemetryConfigured], [false, "ACCOUNT_FEATURES_DISABLED", "", "", false, false, 0, true]);
+  const open = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", oauthProviders: ["google"], accountFeaturesEnabled: true }, runtime: null });
+  assert.deepEqual([open.configured, open.reason, open.emailSignIn, open.bindReward, [...open.oauthProviders]], [true, null, false, false, ["google"]]);
+  // The simulated account screens are a page-config rehearsal, never something the shipped file can switch on.
+  assert.equal(resolveOnlineServiceConfig({ file: { ...file, rehearsal: true }, runtime: null }).rehearsal, false);
+  assert.equal(resolveOnlineServiceConfig({ file, runtime: { rehearsal: true } }).rehearsal, true);
   // Shipped Alpha config: public telemetry URL & publishable key may be filled, while accountFeaturesEnabled MUST stay false.
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
   assert.equal(shipped.accountFeaturesEnabled, false);
+  assert.equal(shipped.emailSignIn, false);
+  assert.equal(shipped.bindRewardEnabled, false);
   assert.doesNotMatch(String(shipped.supabaseAnonKey ?? ""), /^sb_secret_/i);
   const resolvedShipped = resolveOnlineServiceConfig({ file: shipped, runtime: null });
   assert.equal(resolvedShipped.configured, false);
   assert.equal(resolvedShipped.accountFeaturesEnabled, false);
+  assert.equal(resolvedShipped.emailSignIn, false);
+  assert.equal(resolvedShipped.bindReward, false);
+  assert.equal(resolvedShipped.rehearsal, false);
   assert.equal(resolvedShipped.url, "");
   assert.equal(resolvedShipped.anonKey, "");
   assert.equal(resolvedShipped.telemetryConfigured, Boolean(shipped.supabaseUrl && shipped.supabaseAnonKey));
@@ -92,12 +106,13 @@ test("when accountFeaturesEnabled is false, filled Supabase credentials trigger 
     await service.claimBindReward({ saveRef: "a".repeat(64) });
     assert.equal((await service.recoverBindReward({ saveRef: "a".repeat(64) })).reason, "CLOUD_NOT_CONFIGURED");
     await service.backupNow(JSON.stringify({ schemaVersion: 5, progression: { revision: 1 } }));
+    await service.backupInBackground(JSON.stringify({ schemaVersion: 5, progression: { revision: 2 } }));
+    await service.cloudMovedOn(JSON.stringify({ schemaVersion: 5, progression: { revision: 2 } }));
     await service.peekCloudSave();
-    await service.restoreFromCloud();
     await service.createTransferCode();
-    await service.findTamer("TM-0000-0000");
+    await service.findTamer("482916035");
     await service.listFriends();
-    await service.addFriend("TM-0000-0000");
+    await service.addFriend("482916035");
     await service.ladderOpponents(1);
     await service.setDefenseTeam({ passwordCode: "CM26-TEST", members: [] });
     const roomAdapter = await service.roomAdapter();
@@ -126,13 +141,13 @@ test("the local simulation answers every panel in memory: identity, friends, def
   const timers = fakeTimers();
   const sim = createLocalSimulationAdapter({ random: () => 0.42, now: () => "2026-10-28T00:00:00.000Z", setTimer: timers.setTimer, clearTimer: timers.clearTimer,
     ownDefenseCode: async () => "CM26-PASSWORD-2.OWN", simulateGuestReply: async invite => invite === "INVITE" ? "REPLY" : null });
-  const identity = await sim.ensureIdentity({ preferredCode: "TM-AAAA-BBBB", tamerName: "T" });
-  assert.equal(identity.tamerCode, "TM-AAAA-BBBB"); assert.equal(identity.isAnonymous, true); assert.equal(identity.simulated, true);
+  const identity = await sim.ensureIdentity({ preferredCode: "482916035", tamerName: "T" });
+  assert.equal(identity.tamerCode, "482916035"); assert.equal(identity.isAnonymous, true); assert.equal(identity.simulated, true);
   const friends = await sim.listFriends(); assert.equal(friends[0].status, "pending"); assert.equal(friends[0].direction, "incoming");
   assert.equal((await sim.respondFriendRequest(friends[0].friendshipId, true)).status, "accepted");
   const rivals = await sim.listRivals(); const added = await sim.sendFriendRequest(rivals[1].tamerCode); assert.equal(added.ok, true);
   await timers.tick(2000); assert.equal((await sim.listFriends()).find(f => f.friendshipId === added.friendshipId).status, "accepted");
-  assert.equal((await sim.sendFriendRequest("TM-ZZZZ-ZZZZ")).reason, "TAMER_NOT_FOUND");
+  assert.equal((await sim.sendFriendRequest("100000001")).reason, "TAMER_NOT_FOUND");
   const defense = await sim.getFriendDefenseTeam(rivals[0].userId); assert.equal(defense.defenseTeam.passwordCode, "CM26-PASSWORD-2.OWN"); assert.equal(defense.defenseTeam.mirrored, true);
   assert.equal((await sim.pickLadderOpponents(2)).length, 2);
   const room = await sim.createRoom("INVITE", 4); assert.match(room.roomCode, /^[0-9]{4}$/);
@@ -155,9 +170,9 @@ test("the local simulation answers every panel in memory: identity, friends, def
 // ---- Supabase adapter against a fake client ----------------------------------
 function fakeLibrary(log) {
   let session = null;
-  const rpcAnswers = { ensure_tamer_profile: args => ({ userId: "u1", tamerCode: args.p_preferred_code ?? "TM-SERV-0001", tamerName: args.p_tamer_name, rankTitle: "", acePartner: {}, isAnonymous: true, hasDefenseTeam: false }),
+  const rpcAnswers = { ensure_tamer_profile: args => ({ userId: "u1", tamerCode: args.p_preferred_code ?? "555000111", tamerName: args.p_tamer_name, rankTitle: "", acePartner: {}, isAnonymous: true, hasDefenseTeam: false }),
     upload_cloud_save: args => args.p_expected_revision === 7 ? { ok: false, reason: "CONFLICT", serverRevision: 9 } : { ok: true, serverRevision: (args.p_expected_revision ?? 0) + 1, contentSha256: args.p_content_sha256, updatedAt: "2026-10-28T00:00:00.000Z" },
-    list_friend_cards: () => [{ friendshipId: "f1", status: "accepted", tamerCode: "TM-FRND-0001" }], create_pvp_room: args => ({ ok: true, matchId: "m1", roomCode: "1234", seed: 5, status: "open" }),
+    list_friend_cards: () => [{ friendshipId: "f1", status: "accepted", tamerCode: "666000222" }], create_pvp_room: args => ({ ok: true, matchId: "m1", roomCode: "1234", seed: 5, status: "open" }),
     join_pvp_room: () => ({ ok: true, matchId: "m1", roomCode: "1234", inviteCode: "INV", seed: 5 }), submit_pvp_reply: () => ({ ok: true, status: "ready" }), set_pvp_ready: () => ({ ok: true, status: "playing" }),
     get_pvp_match: () => ({ matchId: "m1", status: "playing", replyCode: "REP", hostReady: true, guestReady: true }), delete_my_online_data: () => ({ ok: true }) };
   return { createClient(url, key, options) {
@@ -172,20 +187,48 @@ function fakeLibrary(log) {
   } };
 }
 
+/** One account's cloud with the migration's If-Match rule, reachable from several devices; each device keeps its own storage across reloads. */
+function fakeCloud({ linked = true } = {}) {
+  let row = null, lose = false, signups = 0;
+  const now = "2026-12-16T00:00:00.000Z";
+  const rpc = {
+    ensure_tamer_profile: () => ({ userId: "u1", tamerCode: "555000111" }),
+    upload_cloud_save(args) {
+      if (row && !args.p_force && row.serverRevision !== args.p_expected_revision) return { ok: false, reason: "CONFLICT", serverRevision: row.serverRevision, contentSha256: row.contentSha256, updatedAt: now };
+      row = { serverRevision: (row?.serverRevision ?? 0) + 1, contentSha256: args.p_content_sha256, gameRevision: args.p_game_revision, payload: args.p_payload };
+      if (lose) { lose = false; return null; }
+      return { ok: true, serverRevision: row.serverRevision, contentSha256: row.contentSha256, updatedAt: now };
+    },
+    download_cloud_save: () => row ? { ok: true, ...row, updatedAt: now } : { ok: false, reason: "NO_CLOUD_SAVE" }
+  };
+  const user = () => ({ id: "u1", is_anonymous: !linked, identities: [{ provider: linked ? "google" : "anonymous" }] });
+  function open(kept, online) {
+    const nav = { onLine: online }, handlers = {}, win = { addEventListener(type, fn) { handlers[type] = fn; }, removeEventListener() {} };
+    const library = { createClient: () => ({ auth: { async getSession() { return { data: { session: kept.session } }; }, async signInAnonymously() { signups++; kept.session = { user: user() }; return { data: kept.session, error: null }; },
+      async signOut() { kept.session = null; return { error: null }; } }, async rpc(name, args) { const data = rpc[name](args ?? {}); return data ? { data, error: null } : { data: null, error: { message: "Failed to fetch" } }; } }) };
+    const service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null }),
+      win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: kept.storage }), loadLibrary: async () => library });
+    return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
+  }
+  return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, endSession(device) { device.kept.session = null; },
+    device: ({ online = true } = {}) => open({ storage: memoryStorage(), session: linked ? { user: user() } : null }, online) };
+}
+const saveText = (saveId, revision) => JSON.stringify({ schemaVersion: 5, flags: { saveId }, progression: { revision } });
+
 test("the Supabase adapter signs in anonymously once, keeps the uid through email binding, and maps RPC answers", async () => {
   const log = [], storage = memoryStorage();
   const port = createChampionshipOnlineSessionPort({ storage });
   const adapter = createSupabaseAdapter({ library: fakeLibrary(log), url: PROJECT, anonKey: "sb_publishable_x", sessionStorage: port, win: noWin, setIntervalFn: () => 0, clearIntervalFn() {} });
   assert.deepEqual(log[0], ["createClient", PROJECT, "sb_publishable_x", "championship-online", true, "pkce"]);
-  const identity = await adapter.ensureIdentity({ preferredCode: "TM-AAAA-BBBB", tamerName: "T" });
-  assert.equal(identity.userId, "u1"); assert.equal(identity.tamerCode, "TM-AAAA-BBBB"); assert.equal(identity.isAnonymous, true);
+  const identity = await adapter.ensureIdentity({ preferredCode: "482916035", tamerName: "T" });
+  assert.equal(identity.userId, "u1"); assert.equal(identity.tamerCode, "482916035"); assert.equal(identity.isAnonymous, true);
   await adapter.ensureIdentity({}); assert.equal(log.filter(e => e[0] === "anon").length, 1, "a second ensure reuses the session");
   assert.equal((await adapter.bindEmail("a@b.c")).step, "OTP_SENT");
   const bound = await adapter.verifyEmailOtp("a@b.c", "123456"); assert.equal(bound.identity.email, "a@b.c"); assert.equal(bound.identity.isAnonymous, false); assert.equal(bound.identity.userId, "u1");
   assert.ok(log.some(e => e[0] === "verifyOtp" && e[1] === "email_change"));
   assert.equal((await adapter.bindGoogle({ redirectTo: "x" })).redirect, true);
   assert.equal((await adapter.uploadSave({ payload: "p", contentSha256: "a".repeat(64), gameRevision: 1, summary: {}, deviceLabel: "d" }, 7)).reason, "CONFLICT");
-  assert.deepEqual((await adapter.listFriends()).map(f => f.tamerCode), ["TM-FRND-0001"]);
+  assert.deepEqual((await adapter.listFriends()).map(f => f.tamerCode), ["666000222"]);
   assert.equal(await adapter.findTamer("x"), null, "a missing RPC answers null, never a card");
   assert.equal((await adapter.createRoom("INV", 4)).roomCode, "1234");
 });
@@ -205,24 +248,28 @@ test("the online session port keeps the auth session under one product key and n
 });
 
 // ---- facade ------------------------------------------------------------------
-test("the facade stays in local simulation offline or unconfigured, and reaches the cloud only when configured and online", async () => {
+test("the facade simulates only without a cloud; a configured cloud that cannot be reached is an error, never a simulated success", async () => {
   const log = [];
   const unconfigured = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: { supabaseUrl: "", supabaseAnonKey: "" }, runtime: null }), win: noWin, nav: { onLine: true }, loadLibrary: async () => { throw new Error("must not load"); } });
   const summary = await unconfigured.getIdentitySummary();
-  assert.equal(summary.mode, "LOCAL_SIMULATION"); assert.equal(summary.simulated, true); assert.match(summary.tamerCode, /^TM-/); assert.equal(summary.configured, false);
+  assert.equal(summary.mode, "LOCAL_SIMULATION"); assert.equal(summary.simulated, true); assert.match(summary.tamerCode, /^[1-9][0-9]{8}$/); assert.equal(summary.configured, false);
   const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
   const offline = createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: false }, loadLibrary: async () => { throw new Error("must not load"); } });
-  assert.equal((await offline.getIdentitySummary()).mode, "LOCAL_SIMULATION");
+  const away = await offline.getIdentitySummary();
+  assert.equal(away.simulated, false); assert.equal(away.error, "NETWORK");
+  await assert.rejects(offline.backupNow("{}"), error => error.reason === "NETWORK");
+  await assert.rejects(offline.listFriends(), error => error.reason === "NETWORK");
   const storage = memoryStorage();
   const cloud = createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: true }, sessionStorage: createChampionshipOnlineSessionPort({ storage }), loadLibrary: async () => fakeLibrary(log),
-    hooks: { preferredCode: () => "TM-PREF-0001", tamerName: () => "T" } });
+    hooks: { preferredCode: () => "777000333", tamerName: () => "T" } });
   const id = await cloud.getIdentitySummary();
-  assert.equal(id.mode, "SUPABASE"); assert.equal(id.tamerCode, "TM-PREF-0001"); assert.equal(id.simulated, false);
+  assert.equal(id.mode, "SUPABASE"); assert.equal(id.tamerCode, "777000333"); assert.equal(id.simulated, false);
   const text = JSON.stringify({ schemaVersion: 5, progression: { revision: 3 } });
   const first = await cloud.backupNow(text); assert.equal(first.ok, true); assert.equal(cloud.state.syncState, "SYNCED"); assert.equal(cloud.state.lastSync.serverRevision, 1);
-  // A library failure falls back to the simulation instead of breaking the panel.
+  // A library that does not load answers like a lost network: no simulated backup, and the panel does not break.
   const broken = createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: true }, loadLibrary: async () => { throw new Error("SUPABASE_LOADER_FAILED"); } });
-  assert.equal((await broken.getIdentitySummary()).mode, "LOCAL_SIMULATION"); assert.equal(broken.state.libraryError, "SUPABASE_LOADER_FAILED");
+  assert.equal((await broken.getIdentitySummary()).error, "NETWORK"); assert.notEqual(broken.state.syncState, "SYNCED");
+  await assert.rejects(broken.backupNow("{}"), error => error.reason === "NETWORK"); assert.equal(broken.state.libraryError, "SUPABASE_LOADER_FAILED");
 });
 
 test("an offline app cycle with the service created touches only the save key", async () => {
@@ -266,30 +313,96 @@ test("online copy is complete in five locales and the System menu lists friends 
 });
 
 test("a first backup on a device that has never synced stops at the conflict chooser instead of overwriting", async () => {
-  const sim = createLocalSimulationAdapter({ random: () => 0.5 });
-  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
-  const older = JSON.stringify({ schemaVersion: 5, progression: { revision: 2 } }), newer = JSON.stringify({ schemaVersion: 5, progression: { revision: 90 } });
-  const make = () => createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: true }, createLocal: () => sim, loadLibrary: async () => { throw new Error("offline"); } });
-  const phone = make(); assert.equal((await phone.backupNow(newer)).ok, true);
-  const laptop = make(); // reload / other device: no lastSync baseline
-  const blocked = await laptop.backupNow(older);
-  assert.equal(blocked.reason, "CONFLICT"); assert.equal(laptop.state.syncState, "CHOICE");
-  assert.equal((await sim.downloadSave()).payload, newer, "the newer cloud save is still there");
-  const same = await make().backupNow(newer); assert.equal(same.ok, true, "identical content adopts the cloud revision");
-  assert.equal((await laptop.backupNow(older, { force: true })).ok, true); assert.equal((await sim.downloadSave()).payload, older);
+  const cloud = fakeCloud(), phone = cloud.device(), laptop = cloud.device();
+  assert.equal((await phone.service.backupNow(saveText("a", 90))).ok, true);
+  const blocked = await laptop.service.backupNow(saveText("a", 2));
+  assert.equal(blocked.reason, "CONFLICT"); assert.equal(laptop.service.state.syncState, "CHOICE");
+  assert.equal(cloud.row().payload, saveText("a", 90), "the newer cloud save is still there");
+  assert.equal((await cloud.device().service.backupNow(saveText("a", 90))).ok, true, "identical content adopts the cloud revision");
+  assert.equal((await laptop.service.backupNow(saveText("a", 2), { force: true })).ok, true); assert.equal(cloud.row().payload, saveText("a", 2));
 });
 
-test("a simulated identity is replaced by a cloud identity when connectivity returns", async () => {
-  const log = [], handlers = {};
-  const win = { addEventListener(type, fn) { handlers[type] = fn; }, removeEventListener() {} }, nav = { onLine: false };
-  const configured = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null });
-  const service = createChampionshipCloudService({ config: configured, win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: memoryStorage() }), loadLibrary: async () => fakeLibrary(log) });
-  const offline = await service.getIdentitySummary();
-  assert.equal(offline.simulated, true); assert.equal(offline.mode, "LOCAL_SIMULATION");
-  nav.onLine = true; handlers.online();
-  const online = await service.getIdentitySummary();
-  assert.equal(online.mode, "SUPABASE"); assert.equal(online.simulated, false); assert.ok(log.some(e => e[0] === "anon"), "the cloud session was established");
-  assert.equal((await service.backupNow(JSON.stringify({ schemaVersion: 5, progression: { revision: 1 } }))).ok, true);
+test("the guest pass is issued when connectivity returns, and nothing simulated stood in before", async () => {
+  const cloud = fakeCloud({ linked: false }), phone = cloud.device({ online: false });
+  assert.equal((await phone.service.getIdentitySummary()).error, "NETWORK"); assert.equal(phone.service.state.identity, null);
+  phone.goOnline();
+  const online = await phone.service.getIdentitySummary();
+  assert.equal(online.mode, "SUPABASE"); assert.equal(online.simulated, false); assert.equal(cloud.signups(), 1);
+  assert.equal((await phone.service.backupNow(saveText("a", 1))).ok, true);
+});
+
+// ---- the cloud copy across reloads, devices and new games (Owner 2026-12-16) --
+test("the sync baseline survives a reload, so the next backup goes forward without a question", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  assert.equal((await phone.service.backupNow(saveText("a", 5))).ok, true);
+  const later = phone.reload();
+  assert.equal((await later.service.backupNow(saveText("a", 6))).serverRevision, 2);
+  assert.equal(later.service.lastBackupOf(saveText("a", 6)).serverRevision, 2);
+});
+
+test("a new game, an older save or another account never replaces the cloud copy on its own", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 50));
+  for (const other of [saveText("b", 60), saveText("a", 49), JSON.stringify({ schemaVersion: 5, progression: { revision: 99 } })]) {
+    const page = phone.reload();
+    assert.equal((await page.service.backupInBackground(other)).ok, false);
+    assert.equal((await page.service.backupNow(other)).reason, "CONFLICT");
+    assert.equal(cloud.row().payload, saveText("a", 50));
+  }
+  // The refused attempts changed no note: the real save still goes forward.
+  assert.equal((await phone.reload().service.backupInBackground(saveText("a", 51))).ok, true); assert.equal(cloud.row().payload, saveText("a", 51));
+});
+
+test("a page closed mid-upload recognises its own copy next time instead of calling it another device's", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  cloud.loseNextAnswer();
+  assert.equal((await phone.service.backupNow(saveText("a", 2))).ok, false, "no echo, no success");
+  assert.notEqual(phone.service.state.syncState, "SYNCED");
+  const next = phone.reload();
+  assert.equal(await next.service.cloudMovedOn(saveText("a", 3)), false);
+  assert.equal((await next.service.backupInBackground(saveText("a", 3))).ok, true); assert.equal(cloud.row().payload, saveText("a", 3));
+});
+
+test("another device's progress is noticed when the save opens, and the background backup stops at the choice", async () => {
+  const cloud = fakeCloud(), phone = cloud.device(), laptop = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  laptop.service.adoptCloudBaseline(await laptop.service.peekCloudSave());
+  assert.equal((await laptop.service.backupNow(saveText("a", 2))).ok, true);
+  const opened = phone.reload();
+  assert.equal(await opened.service.cloudMovedOn(saveText("a", 1)), true);
+  assert.equal((await opened.service.backupInBackground(saveText("a", 4))).reason, "CONFLICT");
+  assert.equal((await opened.service.backupInBackground(saveText("a", 5))).reason, "CHOICE_OPEN");
+  assert.equal(cloud.row().payload, saveText("a", 2));
+});
+
+test("an ended session of a linked account asks for a sign-in and never becomes a new guest; a guest is never backed up in the background", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  const before = cloud.signups(); cloud.endSession(phone);
+  const page = phone.reload(), summary = await page.service.getIdentitySummary();
+  assert.equal(summary.error, "SIGNED_OUT"); assert.equal(summary.isAnonymous, false); assert.equal(summary.tamerCode, "555000111");
+  assert.equal((await page.service.backupInBackground(saveText("a", 2))).reason, "SIGNED_OUT"); assert.equal(cloud.signups(), before);
+  await page.service.signOut();
+  assert.equal(page.service.state.account, null);
+  const guests = fakeCloud({ linked: false }), guest = guests.device();
+  await guest.service.backupNow(saveText("a", 1));
+  assert.equal((await guest.service.backupInBackground(saveText("a", 2))).reason, "NOT_LINKED");
+});
+
+test("automatic backup spaces uploads out, sends what waits when the page is left, and reports a choice once", async () => {
+  const timers = fakeTimers(), calls = [], seen = []; let clock = 0, answer = { ok: true };
+  const service = { state: { account: { linked: true } }, async backupInBackground(text) { calls.push(text); return answer; } };
+  let text = "1";
+  const auto = createCloudAutoBackup({ service, getSaveText: () => text, onAttention: reason => seen.push(reason), settleMs: 10, gapMs: 100, now: () => clock, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const tick = async ms => { clock += ms; await timers.tick(ms); await new Promise(done => setImmediate(done)); };
+  auto.request(); auto.request(); await tick(10); assert.deepEqual(calls, ["1"]);
+  text = "2"; auto.request(); await tick(50); assert.equal(calls.length, 1, "inside the gap"); await tick(50); assert.deepEqual(calls, ["1", "2"]);
+  text = "3"; auto.request(); auto.flush(); await tick(0); assert.deepEqual(calls, ["1", "2", "3"]); auto.flush(); await tick(0); assert.equal(calls.length, 3, "nothing waits");
+  answer = { ok: false, reason: "NETWORK" }; auto.request(); auto.flush(); await tick(0); answer = { ok: true }; await tick(100); assert.equal(calls.length, 5, "a lost network is tried again");
+  answer = { ok: false, reason: "CONFLICT" }; auto.request(); await tick(100); auto.request(); await tick(100); assert.deepEqual(seen, ["CONFLICT"]);
+  assert.equal(auto.inspect().armed, false);
+  service.state = { account: { linked: false } }; auto.request(); assert.equal(auto.inspect().waiting, false, "a guest is never queued");
 });
 
 test("an imported save must pass Continue's complete validation before it replaces the stored save", async () => {

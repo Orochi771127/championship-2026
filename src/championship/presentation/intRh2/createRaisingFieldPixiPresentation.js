@@ -1,4 +1,4 @@
-import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount, placeRanchIndicator } from './ranchPixelIndicators.js';
+import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount, anchorPartnerSignal } from './ranchPixelIndicators.js';
 import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
@@ -1440,12 +1440,10 @@ export async function mountRaisingFieldPixiPresentation({
         entry.sprite.update(ticker);
       }
       drawEvolution(entry,native);
-      const riding=entry.emote && autoCare?.cleaners?.some(bot=>bot.rider===creatureId);
+      const riding=autoCare?.cleaners?.some(bot=>bot.rider===creatureId);
       drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
-    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0);
-    onTrainingFrame(trainingLabels,space);
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
       const nativeScale=getRaisingNativePixelScale(fieldArt.field,view),lift=fieldArt.field.view?.screenLift??16*Math.cos(52*Math.PI/180);
@@ -1470,9 +1468,11 @@ export async function mountRaisingFieldPixiPresentation({
         if(point)automationEvents.push({serial:event.serial,kind:event.kind,x:point.x,y:point.y-groundLift(event.positionQ12),
           bits:event.bits??0,affection:event.affection??0,meat:event.meat??0,machine:event.machine??null,instanceId:event.instanceId??null});
       }
-      reactToMachines(source.getAutomationEvents?.()??[]);
     }
-    onCageBadgeFrame(cageBadges,automationEvents);
+    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0,cageBadges);
+    onTrainingFrame(trainingLabels,space);
+    if(!covered&&fieldArt?.field)reactToMachines(source.getAutomationEvents?.()??[]);
+    careNotices=onCageBadgeFrame(cageBadges,automationEvents,space);
     if(fieldArt?.threeScene){
       const rendered=fieldArt.threeScene.render({
         bounds:raisingFieldViewport(fieldArt.field,view,12,cameraX),
@@ -1781,9 +1781,9 @@ export async function mountRaisingFieldPixiPresentation({
 
   // Resolve overhead space only after all bodies and feedback have this
   // tick's geometry. The card opens on selection, before the next HUD poll.
-  let indicatorArea=null;
-  function layoutPartnerIndicators(training){
-    let any=training;
+  let indicatorArea=null,careNotices=null;
+  function layoutPartnerIndicators(training,badges){
+    let any=training||badges.length>0;
     for(const e of actors.values()){
       if(e.emote||e.sleepZ?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
     }
@@ -1805,55 +1805,48 @@ export async function mountRaisingFieldPixiPresentation({
       const bottom=band&&rect&&band.bottom>rect.top+72/sy?Math.min(height-2,(band.bottom-rect.top)*sy-2):height-2;
       indicatorArea={width,height,side,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
     }
-    const occupied=indicatorArea.side?[indicatorArea.side]:[],queue=[];
+    const occupied=indicatorArea.side?[indicatorArea.side]:[];
+    // Training labels can avoid earlier notices. Actor signals ignore both.
+    if(careNotices?.length)occupied.push(...careNotices);
+    // The clock is anchored to a moving machine. Reserve its label and
+    // pointer at the largest text size without measuring DOM every frame.
+    for(const tag of badges)occupied.push({x:tag.x-40,y:tag.y-24,width:80,height:32});
     const bodies=training?new Map():null;
     for(const [key,e] of actors){
       const visible=e.visibleGeometry;
       if(!e.root.visible||!visible)continue;
       const a=e.root.toGlobal({x:visible.x,y:visible.y-(e.visualLift??0)-(e.hopLift??0)});
       const b=e.root.toGlobal({x:visible.x+visible.width,y:visible.y+visible.height-(e.visualLift??0)});
-      if(b.x<0||a.x>width||b.y<0||a.y>height)continue;
+      const onScreen=b.x>=0&&a.x<=width&&b.y>=0&&a.y<=height;
       const body={x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y};
-      bodies?.set(key,body);
-      occupied.push(body);
+      if(onScreen){bodies?.set(key,body);occupied.push(body);}
       // Keep the crest's tap target and contact effects in place.
       const effect=e.feedbackSprite;
       for(const mark of [crests.get(key),e.recoveryStarsSprite,effect?.overhead?null:effect]){
-        if(mark?.visible)occupied.push(mark.getBounds());
+        if(onScreen&&mark?.visible)occupied.push(mark.getBounds());
       }
-      for(const [priority,node] of [e.treatmentGlyph,e.emote,e.sleepZ,effect?.overhead?effect:null,e.statusFeedbackSprite].entries()){
+      // An owner keeps the same anchor even during crossings or a camera pan.
+      // Only multiple signals on this one partner stack, in a fixed order.
+      let bottom=a.y-4-(e.rideLift??0);
+      for(const node of [e.statusFeedbackSprite,e.emote,effect?.overhead?effect:null,e.treatmentGlyph]){
         if(!node?.visible||node.destroyed)continue;
-        const bounds=node.getBounds();
-        // Reserve the pop's full envelope including the +1 badge. Otherwise
-        // neighbours would slide on each step of the spring animation.
-        const scale=node===e.emote?1.1/node.scale.x:1;
-        const origin=node.getGlobalPosition();
-        const originalY=origin.y+(bounds.y-origin.y)*scale;
-        // The common status texture has a transparent border. Keep it
-        // out of the collision box so two adjacent icons can fit.
+        const bounds=node.getBounds(),origin=node.getGlobalPosition();
+        // Reserve the full spring envelope. A count extends to the right of
+        // the bubble, but the pointer at the local origin stays on centre.
+        const emote=node===e.emote,scale=emote?1.1/node.scale.x:1;
         const inset=node===e.statusFeedbackSprite?Math.floor(bounds.width/12):0;
-        const box={x:origin.x+(bounds.x-origin.x)*scale+inset,y:originalY+inset,
+        const box={x:origin.x+(bounds.x-origin.x)*scale+inset,y:origin.y+(bounds.y-origin.y)*scale+inset,
           width:bounds.width*scale-2*inset,height:bounds.height*scale-2*inset};
-        const fromY=box.y;
-        // Native status offsets use the base species. A learned appearance
-        // may be much taller or shorter, so follow its visible head instead.
-        // Reserve the current treatment before placing a remaining condition.
-        // Both signals can be present after only one of two ailments clears.
-        if(node===e.statusFeedbackSprite||node===e.treatmentGlyph)box.y=Math.min(a.y-box.height,Math.max(box.y,a.y-box.height-8));
-        queue.push({node,box,origin,priority,fromY});
-      }
-    }
-    queue.sort((a,b)=>a.priority-b.priority);
-    for(const {node,box,origin,fromY} of queue){
-      const placed=placeRanchIndicator(box,occupied,indicatorArea,node.lastPlacement);
-      occupied.push(placed);
-      node.lastPlacement=placed;
-      if(placed.x!==box.x||placed.y!==fromY){
-        const local=node.parent.toLocal({x:origin.x+placed.x-box.x,y:origin.y+placed.y-fromY});
+        const placed=anchorPartnerSignal(body,box,bottom,emote?origin:null);
+        bottom=placed.y-2;
+        if(onScreen)occupied.push(placed);
+        const local=node.parent.toLocal({x:origin.x+placed.x-box.x,y:origin.y+placed.y-box.y});
         node.position.set(local.x,local.y);
       }
+      // The little Zs already animate relative to the sleeper's face.
+      if(onScreen&&e.sleepZ?.visible)occupied.push(e.sleepZ.getBounds());
     }
-    if(training)return {area:indicatorArea,bodies,occupied};
+    return {area:indicatorArea,bodies,occupied};
   }
 
   function drawPartnerEmote(entry,covered,rideLift){
@@ -1868,6 +1861,7 @@ export async function mountRaisingFieldPixiPresentation({
         entry.hopLift=Math.sin(Math.min(1,t*1.25)*Math.PI)*10;
         entry.sprite.y-=entry.hopLift;}
     }
+    entry.rideLift=rideLift;
     const bubble=entry.emote;if(!bubble)return;
     const age=now-entry.emoteStart;
     if(covered||!entry.root.visible||age>entry.emoteMs||bubble.destroyed){bubble.destroy({children:true});entry.emote=null;return;}

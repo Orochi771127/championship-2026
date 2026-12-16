@@ -27,7 +27,8 @@ export const SUPPLY_AFFECTION_MAX = 100;
 const HOUR_MS = 3600000;
 
 export const SUPPLEMENTS = deepFreeze([
-  { id: "supply:vigor", kind: "RECOVERY", bits: 150, effect: { fillVitals: true } },
+  // Owner 2026-12-16: 元氣飲 150 -> 500 Bits (a full HP + TP refill was too cheap beside the infirmary cages).
+  { id: "supply:vigor", kind: "RECOVERY", bits: 500, effect: { fillVitals: true } },
   { id: "supply:snack", kind: "RECOVERY", bits: 400, effect: { affection: 5 } },
   { id: "supply:growth", kind: "RANCH", bits: 800, effect: { growthPercent: 15, hours: 2 } },
   { id: "supply:sleep", kind: "RANCH", bits: 300, effect: { nightCalm: true } },
@@ -191,8 +192,11 @@ export function settleArmedSupplies(state, instanceIds = []) {
   return { ...current, armed };
 }
 
-/** The basic supplements a hunt may turn up (the trader talent 拾荒): the three that cost 400 Bits or less. */
-export const SUPPLY_SCAVENGE_POOL = Object.freeze(SUPPLEMENTS.filter((entry) => entry.bits <= 400 && supplyOnShelf(entry.id)).map((entry) => entry.id));
+/**
+ * The basic supplements a hunt may turn up (the trader talent 拾荒). Named, not picked by price: 元氣飲 stays a
+ * find after its 2026-12-16 price rise to 500 Bits.
+ */
+export const SUPPLY_SCAVENGE_POOL = Object.freeze(["supply:vigor", "supply:snack", "supply:sleep"].filter((id) => SUPPLEMENTS.some((entry) => entry.id === id) && supplyOnShelf(id)));
 /**
  * One hunt's scavenge: `chanceRoll` under `percent` finds one basic supplement, `pickRoll` says which (both in
  * [0, 1)). Returns the new bag and the id, or null when nothing is found or the bag already holds 99 of it.

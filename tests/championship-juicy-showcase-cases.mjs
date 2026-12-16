@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { JUICY_SHOWCASE_TEXT, juicyText } from "../src/championship/text/juicyShowcaseText.js";
 import { CYBER_MORPH_GLYPHS, CYBER_MORPH_LANES, CYBER_MORPH_LOOKS, CYBER_MORPH_SWAPS, CYBER_MORPH_TIMING, CYBER_MORPH_WORDS, cyberMorphSilhouetteSpans,
   cyberMorphStrobe, playCyberMorphEvolution } from "../src/championship/presentation/juicy/cyberMorphEvolutionRunner.js";
-import { SKILL_CUT_IN_TIMING, createSkillCutInLayer, skillCutInFaceFrame } from "../src/championship/presentation/juicy/skillCutIn.js";
+import { SKILL_CUT_IN_QUEUE, SKILL_CUT_IN_TIMING, createSkillCutInLayer, skillCutInFaceFrame } from "../src/championship/presentation/juicy/skillCutIn.js";
 import { createCodexShowcase, showcaseMoveLook } from "../src/championship/presentation/juicy/codexShowcaseTheater.js";
 import { juicyMoveTitle, juicyPaletteCss, juicyPortrait, juicyPresentationEnabled, juicySignatureMove } from "../src/championship/presentation/juicy/juicyArt.js";
 import { SHOWCASE_ACTIONS, createSpriteMotion, loadShowcaseMotion, loadShowcaseMotionShared, showcaseFitScale, showcaseMotionAvailable, showcaseReleaseFrame } from "../src/championship/presentation/juicy/spriteMotionPlayer.js";
@@ -347,6 +347,44 @@ test("cut-in: a 650 ms strip that never takes input; ally from the left, enemy f
   assert.equal(layer.getDiagnostics().played, 2);
   layer.dispose();
   assert.equal(host.children.length, 0);
+});
+
+// BATTLE_PACE_20261216 (Owner 2026-12-16): the normal battle queues its strips.
+test("cut-in queue: each strip plays out, two may wait, the older waiting one gives way and a stale one is dropped", () => {
+  assert.deepEqual(SKILL_CUT_IN_QUEUE, { waiting: 2, staleMs: 1300 });
+  const doc = fakeDocument(), host = doc.createElement("div"), timers = fakeTimers();
+  let clock = 0;
+  const layer = createSkillCutInLayer({ host, doc, queue: true, now: () => clock, setTimer: timers.setTimer });
+  const shown = () => host.querySelector(".cm-cutin")?.querySelector(".cm-cutin__name").textContent ?? null;
+  const finish = ms => { clock += ms; timers.runAll(); };
+  assert.equal(layer.play({ moveName: "一" }), true);
+  assert.equal(layer.play({ team: "enemy", moveName: "二" }), true);
+  assert.equal(shown(), "【 一 】", "the strip on screen is not replaced");
+  assert.equal(host.querySelectorAll(".cm-cutin").length, 1);
+  assert.deepEqual([layer.getDiagnostics().played, layer.getDiagnostics().waiting], [1, 1]);
+  layer.play({ moveName: "三" });
+  layer.play({ moveName: "四" });
+  assert.deepEqual([layer.getDiagnostics().waiting, layer.getDiagnostics().dropped], [2, 1], "the older waiting strip gave way");
+  finish(SKILL_CUT_IN_TIMING.length);
+  assert.equal(shown(), "【 三 】");
+  assert.equal(host.querySelector(".cm-cutin").dataset.team, "ally");
+  finish(SKILL_CUT_IN_QUEUE.staleMs);
+  assert.equal(shown(), null, "a strip that waited past its move is not shown late");
+  assert.deepEqual([layer.getDiagnostics().played, layer.getDiagnostics().waiting, layer.getDiagnostics().dropped, layer.getDiagnostics().showing], [2, 0, 2, false]);
+  layer.play({ moveName: "五" });
+  layer.play({ moveName: "六" });
+  layer.dispose();
+  finish(SKILL_CUT_IN_TIMING.length);
+  assert.equal(host.children.length, 0, "dispose clears the strip and whatever was waiting");
+  assert.equal(layer.play({ moveName: "七" }), false);
+  // Without the option a newer special still replaces the strip (Data Arena, the Dex theater).
+  const plain = createSkillCutInLayer({ host: doc.createElement("div"), doc, setTimer: timers.setTimer });
+  plain.play({ moveName: "甲" }); plain.play({ moveName: "乙" });
+  assert.deepEqual([plain.getDiagnostics().played, plain.getDiagnostics().waiting], [2, 0]);
+  plain.dispose();
+  const main = fs.readFileSync("src/championship/app/main.js", "utf8"), arena = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  assert.match(main, /cutIn = createSkillCutInLayer\(\{ host, queue: true \}\)/, "the normal battle queues");
+  assert.doesNotMatch(arena, /createSkillCutInLayer\([^)]*queue/, "the arena keeps its own timing");
 });
 
 test("look-ups: titles, palettes, signature move and portraits come from the catalogs", () => {

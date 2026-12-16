@@ -563,7 +563,19 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
     const firstPose = pose();
     for(let i=0;i<5;i++) advance([],true);
     assert.deepEqual(pose(),firstPose);
-    for(let i=0;i<10;i++) advance();
+    // BATTLE_PACE_20261216: the impact plays its whole authored clip (it was cut at 440 ms and faded from
+    // its first frame); only the last quarter fades. Reduced motion keeps its short still.
+    const authored = JSON.parse(fs.readFileSync('assets/production/vfx/auto-moves/609.json','utf8'))
+      .phases.find(phase=>phase.key==='contact').frames.reduce((sum,cell)=>sum+cell.durationMs,0);
+    assert.ok(authored>440,`the authored impact is longer than the old cap: ${authored}`);
+    if (!reducedMotion) {
+      for(let i=0;i<5;i++) advance();
+      assert.equal(flare.alpha,1,'no fade in the first three quarters');
+      for(let i=5;i*50<authored-50;i++) advance();
+      assert.ok(live.has(flare),'still on screen just before its authored end');
+      assert.ok(flare.alpha<1 && flare.alpha>0,'the tail fades');
+    }
+    for(let i=0;i<4;i++) advance();
     assert.equal(live.size,0);
     const discActors = [actor(91,159,0x5101),actor(92,159,0x5101,{actionId:9}),
       actor(93,159,0x5101,{slot:1}),actor(94,159,0x5101,{contactProbe:true}),actor(95,159,0x5102)];

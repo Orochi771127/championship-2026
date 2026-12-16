@@ -1,4 +1,5 @@
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
+import { formatTamerCode } from '../contracts/tamerCode.js';
 import {generationName,tamerRankName,gateName,shopItemName} from '../text/zhHant.js';
 import {PRODUCT_RAISING_LIFECYCLE_RULES} from '../contracts/productSpeciesData.js';
 import {PRODUCT_FINAL_NATURAL_GENERATION} from '../contracts/productGrowthRules.js';
@@ -129,8 +130,8 @@ function rankUnlockPanel(current) {
     : uiText("已達最高階級"));
   summary.append(preview);
   panel.append(summary);
-  // R1b: the shop and the hunt gates also open by the tamer's level.
-  const levelNote = element("p", "cm-rank-unlocks__note", uiText("狩獵場、商店：馴獸師每 5 級也算 1 階"));
+  // TAMER_RANK_UNIFIED_20261216: one rank, and how it rises.
+  const levelNote = element("p", "cm-rank-unlocks__note", uiText("馴獸師每 5 級升 1 階，贏頭銜可提前升階"));
   const levelNoteArt = tamerEmblem("lock-level", { size: 16 });
   if (levelNoteArt) levelNote.prepend(levelNoteArt);
   panel.append(levelNote);
@@ -141,6 +142,7 @@ function rankUnlockPanel(current) {
     item.dataset.state = row.rank < current ? "reached" : row.rank === current ? "current" : row.rank === current + 1 ? "next" : "locked";
     const head = element("p", "cm-rank-unlocks__head");
     head.append(element("strong", "cm-rank-unlocks__name", tamerRankName(row.rank)));
+    if (row.level > 0) head.append(element("span", "cm-rank-unlocks__level", uiText("{level} 級", { level: row.level })));
     if (row.rank === current) head.append(element("span", "cm-rank-unlocks__tag", "目前"));
     else if (row.rank === current + 1) head.append(element("span", "cm-rank-unlocks__tag cm-rank-unlocks__tag--next", "下一階"));
     if (row.diamonds > 0) head.append(element("span", "cm-rank-unlocks__diamonds", uiText("首次升階 {n} 鑽", { n: row.diamonds.toLocaleString() })));
@@ -160,6 +162,8 @@ function unlockLines(row) {
   if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: row.shop.cages.map(index => shopItemName(index)).join("、") }));
   if (row.shop.tools || row.shop.plugins) lines.push(uiText("狩獵道具 {tools} 項・外掛 {plugins} 項", { tools: row.shop.tools, plugins: row.shop.plugins }));
   if (row.titles) lines.push(uiText("頭銜賽 {n} 場", { n: row.titles }));
+  if (row.badgeGoods) lines.push(uiText("徽章商品 {n} 項", { n: row.badgeGoods }));
+  if (row.cards) lines.push(uiText("技能卡手牌 {n} 張", { n: row.cards }));
   const ceiling = naturalCeiling(row.rank), before = row.rank > 0 ? naturalCeiling(row.rank - 1) : -1;
   if (ceiling !== before) lines.push(uiText("自然進化可達 {stage}", { stage: generationName(ceiling) }));
   return lines;
@@ -234,7 +238,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     card.dataset.tamerCode = tamerCard.code;
     const label = document.createElement("span"), value = document.createElement("strong");
     label.className = "cm-tamer-code__label"; label.textContent = words.tamerCode;
-    value.className = "cm-tamer-code__value"; value.textContent = tamerCard.code;
+    value.className = "cm-tamer-code__value"; value.textContent = formatTamerCode(tamerCard.code);
     card.append(label, value);
     if (tamerCard.mode === "GUEST") { const guest = document.createElement("span"); guest.className = "cm-tamer-code__guest"; guest.textContent = words.guestPass; card.append(guest); }
     shell.append(card);

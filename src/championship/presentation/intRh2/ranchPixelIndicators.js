@@ -126,8 +126,8 @@ export function drawRanchCount(g, label) {
 }
 
 // Screen pixels only. Try the authored position first, then the near edges of
-// obstacles. Keep a crowded bubble close enough to identify its owner.
-export function placeRanchIndicator(box, occupied, area, previous) {
+// obstacles. This search is for labels and notices, never actor bubbles.
+export function placeRanchIndicator(box, occupied, area, previous, extraRow = 0) {
   const {width:w,height:h}=box;
   const x0=Math.max(area.left,Math.min(area.right-w,box.x));
   const y0=Math.max(area.top,Math.min(area.bottom-h,box.y));
@@ -137,10 +137,13 @@ export function placeRanchIndicator(box, occupied, area, previous) {
     x=Math.max(area.left,Math.min(area.right-w,x));
     y=Math.max(area.top,Math.min(area.bottom-h,y));
     const dx=x-x0,dy=y-y0;
-    if(Math.abs(dx)>maxShift||Math.abs(dy)>maxShift)return;
+    if(Math.abs(dx)>maxShift||Math.abs(dy)>maxShift+extraRow)return;
     let cost=dx*dx+dy*dy*(dy<0?1.4:1);
     // Prefer the same side when two neighbouring partners breathe or turn.
     if(previous&&cost>0)cost+=.18*((dx-previous.dx)**2+(dy-previous.dy)**2);
+    // Callers may request an extra row around a crowded group. A clear
+    // position within the usual range always wins over that row.
+    if(Math.abs(dy)>maxShift)cost+=collision/2;
     if(cost>=score)return;
     for(const b of occupied) {
       const overlapX=Math.min(x+w,b.x+b.width)-Math.max(x,b.x);
@@ -155,7 +158,7 @@ export function placeRanchIndicator(box, occupied, area, previous) {
     // horizontal and vertical edges, including the edges of the clear band.
     const xs=[x0],ys=[y0];
     for(const b of occupied) {
-      if(b.x>x0+w+maxShift||b.x+b.width<x0-maxShift||b.y>y0+h+maxShift||b.y+b.height<y0-maxShift)continue;
+      if(b.x>x0+w+maxShift||b.x+b.width<x0-maxShift||b.y>y0+h+maxShift+extraRow||b.y+b.height<y0-maxShift-extraRow)continue;
       xs.push(b.x-w-2,b.x+b.width+2);
       ys.push(b.y-h-2,b.y+b.height+2);
     }
@@ -164,11 +167,65 @@ export function placeRanchIndicator(box, occupied, area, previous) {
   return best;
 }
 
+// Use the visible head, never the nearest unoccupied spot. This deliberately
+// has no viewport, neighbour or previous-frame offset as an input.
+export function anchorPartnerSignal(body,box,bottom,tip=null){
+  const x=body.x+body.width/2-(tip?tip.x-box.x:box.width/2);
+  const y=bottom-(tip?tip.y-box.y:box.height);
+  return {x,y,width:box.width,height:box.height};
+}
+
 // DOM labels anchor at bottom centre. Include the outline and reserve the
 // higher of the native rise and the displayed appearance's head.
 export function placeTrainingLabel(label, body, size, space, previous) {
   const width=size.width+8,height=size.height+6;
   const x=body.x+(body.width-width)/2;
   const y=Math.min(label.y,body.y-2)-height;
-  return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous);
+  return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous,height+2);
+}
+
+// Notices rise 36 px from the first to the last keyframe. Reserve that
+// whole sweep once per event. The two halves of a meal move as one row.
+export function placeCareNotice(event,parts,area,occupied,ceiling=Infinity,reserved=[]){
+  const gap=5,pad=4;
+  const width=parts.reduce((w,p)=>w+p.width,0)+gap*(parts.length-1);
+  const height=Math.max(...parts.map(p=>p.height));
+  const bottom=Math.min(event.y-156,ceiling-12);
+  const box={x:event.x-width/2,y:bottom-height-30,width,height:height+40};
+  const band={...area,left:area.left+pad,right:area.right-pad};
+  // The usual close-to-owner search is bounded. If those positions are
+  // crowded, prefer readable numbers over a fixed distance to the partner.
+  const intersection=(a,b)=>{
+    const w=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x);
+    const h=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
+    return w>0&&h>0?w*h:0;
+  };
+  let placed=placeRanchIndicator(box,occupied,band,null,52);
+  if(reserved.some(b=>intersection(placed,b))||occupied.some(b=>intersection(placed,b))){
+    const xs=new Set([box.x,band.left,band.right-width]);
+    const ys=new Set([box.y,band.top,band.bottom-box.height]);
+    for(const b of [...reserved,...occupied]){
+      xs.add(b.x-width-3);xs.add(b.x+b.width+3);
+      ys.add(b.y-box.height-3);ys.add(b.y+b.height+3);
+    }
+    let bestHud=Infinity,bestScene=Infinity,bestDistance=Infinity;
+    for(const x of xs)for(const y of ys){
+      if(x<band.left||y<band.top||x+width>band.right||y+box.height>band.bottom)continue;
+      const candidate={x,y,width,height:box.height};
+      const hud=reserved.reduce((n,b)=>n+intersection(candidate,b),0);
+      if(hud>bestHud)continue;
+      const scene=occupied.reduce((n,b)=>n+intersection(candidate,b),0);
+      const distance=(x-box.x)**2+(y-box.y)**2;
+      if(hud<bestHud||scene<bestScene||(scene===bestScene&&distance<bestDistance)){
+        placed=candidate;bestHud=hud;bestScene=scene;bestDistance=distance;
+      }
+    }
+  }
+  let x=placed.x;
+  const centres=parts.map(part=>{
+    const centre=x+part.width/2;
+    x+=part.width+gap;
+    return centre;
+  });
+  return {placed,centres,y:placed.y+height+30};
 }
