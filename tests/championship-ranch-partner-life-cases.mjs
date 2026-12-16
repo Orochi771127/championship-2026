@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {placeRanchIndicator,placeTrainingLabel,EMOTE_ICONS,drawRanchPixels} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
+import {placeCareNotice,placeRanchIndicator,placeTrainingLabel,EMOTE_ICONS,drawRanchPixels} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
   canStrollFind,canGreet,canTapAffection,recordTap,strollLogName} from '../src/championship/raising/ranchPartnerLife.js';
@@ -355,4 +355,25 @@ test('factory training can clear the last row when the usual band is full',()=>{
   assert.ok(next.y>=427&&next.dy<=126&&Math.abs(next.dx)<=96);
   const clear=placeTrainingLabel(label,body,size,{area,occupied:[body]},placed);
   assert.equal(clear.dy,0);
+});
+
+test('meat and affection share one visible row, clear the timer and reserve the entire rise',()=>{
+  for(const width of [320,375,390,844]){
+    const area={left:2,right:width-2,top:62,bottom:702};
+    for(const x of [-50,0,85,width/2,width-4,width+35]){
+      const parts=[{width:120,height:31},{width:52,height:28}];
+      const event={x,y:390};
+      const tag={x:Math.max(0,Math.min(width-62,x-30)),y:182,width:62,height:24};
+      const {placed,centres,y}=placeCareNotice(event,parts,area,[tag]);
+      assert.ok(centres[0]-60>=area.left&&centres[1]+26<=area.right);
+      assert.ok(centres[0]+60<centres[1]-26);
+      assert.ok(y+6<=placed.y+placed.height&&y-31-30>=placed.y);
+      assert.ok(placed.y>=area.top&&placed.y+placed.height<=area.bottom);
+      const clears=(a,b)=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;
+      assert.ok(clears(placed,tag));
+      const clean=placeCareNotice(event,[{width:89,height:27}],area,[tag,placed]);
+      assert.ok(clears(clean.placed,placed));
+      assert.ok(clears(clean.placed,tag));
+    }
+  }
 });

@@ -175,3 +175,22 @@ export function placeTrainingLabel(label, body, size, space, previous) {
   const y=Math.min(label.y,body.y-2)-height;
   return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous,height+2);
 }
+
+// Notices rise 36 px from the first to the last keyframe. Reserve that
+// whole sweep once per event. The two halves of a meal move as one row.
+export function placeCareNotice(event,parts,area,occupied,ceiling=Infinity){
+  const gap=5,pad=4;
+  const width=parts.reduce((w,p)=>w+p.width,0)+gap*(parts.length-1);
+  const height=Math.max(...parts.map(p=>p.height));
+  const bottom=Math.min(event.y-156,ceiling-12);
+  const box={x:event.x-width/2,y:bottom-height-30,width,height:height+40};
+  const band={...area,left:area.left+pad,right:area.right-pad};
+  const placed=placeRanchIndicator(box,occupied,band,null,52);
+  let x=placed.x;
+  const centres=parts.map(part=>{
+    const centre=x+part.width/2;
+    x+=part.width+gap;
+    return centre;
+  });
+  return {placed,centres,y:placed.y+height+30};
+}

@@ -1444,8 +1444,6 @@ export async function mountRaisingFieldPixiPresentation({
       drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
-    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0);
-    onTrainingFrame(trainingLabels,space);
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
       const nativeScale=getRaisingNativePixelScale(fieldArt.field,view),lift=fieldArt.field.view?.screenLift??16*Math.cos(52*Math.PI/180);
@@ -1470,9 +1468,11 @@ export async function mountRaisingFieldPixiPresentation({
         if(point)automationEvents.push({serial:event.serial,kind:event.kind,x:point.x,y:point.y-groundLift(event.positionQ12),
           bits:event.bits??0,affection:event.affection??0,meat:event.meat??0,machine:event.machine??null,instanceId:event.instanceId??null});
       }
-      reactToMachines(source.getAutomationEvents?.()??[]);
     }
-    onCageBadgeFrame(cageBadges,automationEvents);
+    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0,cageBadges);
+    onTrainingFrame(trainingLabels,space);
+    if(!covered&&fieldArt?.field)reactToMachines(source.getAutomationEvents?.()??[]);
+    careNotices=onCageBadgeFrame(cageBadges,automationEvents,space);
     if(fieldArt?.threeScene){
       const rendered=fieldArt.threeScene.render({
         bounds:raisingFieldViewport(fieldArt.field,view,12,cameraX),
@@ -1781,9 +1781,9 @@ export async function mountRaisingFieldPixiPresentation({
 
   // Resolve overhead space only after all bodies and feedback have this
   // tick's geometry. The card opens on selection, before the next HUD poll.
-  let indicatorArea=null;
-  function layoutPartnerIndicators(training){
-    let any=training;
+  let indicatorArea=null,careNotices=null;
+  function layoutPartnerIndicators(training,badges){
+    let any=training||badges.length>0;
     for(const e of actors.values()){
       if(e.emote||e.sleepZ?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
     }
@@ -1806,6 +1806,12 @@ export async function mountRaisingFieldPixiPresentation({
       indicatorArea={width,height,side,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
     }
     const occupied=indicatorArea.side?[indicatorArea.side]:[],queue=[];
+    // A machine reaction can start one tick after the event. Keep its
+    // heart or question mark clear of the already rising totals.
+    if(careNotices?.length)occupied.push(...careNotices);
+    // The clock is anchored to a moving machine. Reserve its label and
+    // pointer at the largest text size without measuring DOM every frame.
+    for(const tag of badges)occupied.push({x:tag.x-40,y:tag.y-24,width:80,height:32});
     const bodies=training?new Map():null;
     for(const [key,e] of actors){
       const visible=e.visibleGeometry;
@@ -1853,7 +1859,7 @@ export async function mountRaisingFieldPixiPresentation({
         node.position.set(local.x,local.y);
       }
     }
-    if(training)return {area:indicatorArea,bodies,occupied};
+    return {area:indicatorArea,bodies,occupied};
   }
 
   function drawPartnerEmote(entry,covered,rideLift){

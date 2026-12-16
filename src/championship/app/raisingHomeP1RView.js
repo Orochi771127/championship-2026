@@ -1,4 +1,4 @@
-import { placeTrainingLabel } from '../presentation/intRh2/ranchPixelIndicators.js';
+import { placeCareNotice, placeTrainingLabel } from '../presentation/intRh2/ranchPixelIndicators.js';
 import { createTransientHint, consumeRaisingHintDuration } from './transientHint.js';
 import {getLocale} from '../text/locale.js';
 import {mountRanchDiscoveryJournal} from './ranchDiscoveryJournal.js';
@@ -499,7 +499,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     panel.append(battery);
     return panel;
   }
-  function renderCageBadges(badges,events=[]){
+  const activeNotices=new Set();
+  function renderCageBadges(badges,events=[],space=null){
     // Read layout once before writing any machine badge positions.
     const fieldWidth=fieldHost.clientWidth||0;
     const live=new Set();
@@ -531,23 +532,46 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     for(const [id,item] of cageBadgeNodes)if(!live.has(id)){item.node.remove();cageBadgeNodes.delete(id);if(openTag===id)openTag=null;}
     const newest=events.reduce((max,event)=>Math.max(max,event.serial),0);
     if(lastAutomationSerial===null){lastAutomationSerial=newest;return;}
+    const time=performance.now();
+    for(const group of activeNotices)if(time>=group.until){
+      for(const el of group.parts)el.remove();
+      activeNotices.delete(group);
+    }
+    const pending=[];
     for(const event of events)if(event.serial>lastAutomationSerial){
       const text=event.kind==='CLEAN'?uiText('+{n} 位元幣',{n:event.bits})
         :event.kind==='FEED'?(event.meat?uiText('親密 +{n}',{n:event.affection}):uiText('自動給食・親密 +{n}',{n:event.affection}))
         :event.kind==='LOCK'?'!':event.kind==='EXPIRE'?uiText('電力耗盡'):null;
       if(text===null)continue;
       const pop=node('span','int-rh2-auto-pop',text);
-      pop.dataset.kind=event.kind;pop.style.left=`${Math.round(event.x)}px`;pop.style.top=`${Math.round(event.y)}px`;cageBadgeLayer.append(pop);
-      setTimeout(()=>pop.remove(),2000);
+      pop.dataset.kind=event.kind;
+      const parts=[pop];
       if(event.kind==='FEED'&&event.meat){
         const spent=node('span','int-rh2-auto-pop int-rh2-auto-pop--meat',`−${event.meat}`);spent.prepend(node('span','int-rh2-care-tag__icon'));
-        spent.dataset.kind='MEAT';spent.style.left=`${Math.round(event.x+22)}px`;spent.style.top=`${Math.round(event.y-14)}px`;cageBadgeLayer.append(spent);
-        setTimeout(()=>spent.remove(),2000);
+        spent.dataset.kind='MEAT';parts.push(spent);
         // The toolbar's 餵食 key counts down with the same −1 (main.js).
         fieldHost.dispatchEvent(new CustomEvent('cm-stock-spent',{bubbles:true,detail:{tool:'feed',spent:event.meat}}));
       }
+      cageBadgeLayer.append(...parts);
+      pending.push({event,parts});
+    }
+    if(pending.length){
+      const area=space?.area??{left:2,right:fieldWidth-2,top:62,bottom:fieldHost.clientHeight-68};
+      const occupied=[...(space?.occupied??[])];
+      if(!space)for(const g of activeNotices)occupied.push(g.placed);
+      // Keep rising totals out of the moving group when a higher lane is open.
+      const ceiling=space?.occupied.reduce((y,box)=>Math.min(y,box.y),Infinity)??Infinity;
+      // Measure only newly created, localized text. Batch reads before writes.
+      for(const group of pending)group.sizes=group.parts.map(el=>({width:el.offsetWidth,height:el.offsetHeight}));
+      for(const {event,parts,sizes} of pending){
+        const {placed,centres,y}=placeCareNotice(event,sizes,area,occupied,ceiling);
+        occupied.push(placed);
+        parts.forEach((el,i)=>{el.style.left=`${centres[i]}px`;el.style.top=`${y}px`;});
+        activeNotices.add({parts,placed,until:time+2000});
+      }
     }
     lastAutomationSerial=Math.max(lastAutomationSerial,newest);
+    return activeNotices.size?Array.from(activeNotices,group=>group.placed):null;
   }
   const field = await mountField({ host: fieldHost, recoveryHost: root, source: presentation,onTrainingFrame:renderTrainingLabels,onCageBadgeFrame:renderCageBadges });
   if (!field || typeof field.render !== "function" || typeof field.dispose !== "function") {
@@ -1118,6 +1142,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       if (disposed) return;
       disposed = true;
       actionPortraits?.clear?.(portraitSlot);
+      for(const group of activeNotices)for(const el of group.parts)el.remove();
+      activeNotices.clear();
       discoveryJournal.dispose();
       storyBadge.dispose();
       goalLine?.dispose();
