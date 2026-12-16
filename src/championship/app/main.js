@@ -262,6 +262,11 @@ const mountBattleFieldPixiPresentation = async options => (await import('../pres
 // tutorial battle builds its own runtime and stays on the original rule.
 const BATTLE_AI_POLICY =
   new URLSearchParams(globalThis.location?.search ?? "").get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
+// Owner 2026-12-16: in menu battles a launched basic attack rides out a light hit instead of vanishing
+// (OWNER_APPROVED_ADAPTATION, COMMITTED_V1, both teams alike); ?battleCast=original keeps the original
+// rule. The tutorial stays original.
+const BATTLE_CAST_POLICY =
+  new URLSearchParams(globalThis.location?.search ?? "").get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
 // Owner 2026-10-29: menu battles apply element matchups and faction resonance (TAXONOMY_V1, both
 // teams alike); ?battleTaxonomy=original keeps the original damage rules. The tutorial stays original.
 const BATTLE_TAXONOMY_POLICY =
@@ -277,7 +282,7 @@ const loadBattleRuntime = async () => {
   const planOf = entry => entry?.burst ?? (entry?.instanceId ? app?.getBattleBurstPlan?.(entry.instanceId) ?? null : null);
   const team = list => { const plans = (list ?? []).map(planOf); while (plans.length < 3) plans.push(null); return plans; };
   // Cyber Gachapon: an owned partner's metal bloodline badge rides its battle plate.
-  return options => create({ aiPolicy: BATTLE_AI_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
+  return options => create({ aiPolicy: BATTLE_AI_POLICY, castPolicy: BATTLE_CAST_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
     getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
@@ -2649,7 +2654,8 @@ async function mountBattleField() {
             await Promise.all([release(vfxOverlay),release(scene)]);
             return;
           }
-          if (juicy) cutIn = createSkillCutInLayer({ host });
+          // BATTLE_PACE_20261216: specials that start together take turns instead of wiping each other's strip.
+          if (juicy) cutIn = createSkillCutInLayer({ host, queue: true });
           // WAVE_RUN_20261118: the drop layer asks the scene where a foe stood under this frame's camera.
           battleStandProjector = stand => (disposed ? null : scene?.projectStand?.(stand) ?? null);
           stopFirstRender=observeBattleFirstRender({renderer:stage.app.renderer,

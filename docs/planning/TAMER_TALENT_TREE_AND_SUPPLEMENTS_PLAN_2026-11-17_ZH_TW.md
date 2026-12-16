@@ -257,7 +257,7 @@
 
 | 補品 | 效果 | 參考價 |
 |---|---|---:|
-| 元氣飲 | 目前 HP、TP 補滿 | 150 Bits |
+| 元氣飲 | 目前 HP、TP 補滿 | 500 Bits（Owner 2026-12-16：150 → 500） |
 | 親密零食 | 親密 +5（上限 100） | 400 Bits |
 
 **戰前補品**：只加在戰鬥副本上，打完就拿掉，原作個體欄位不變。做法和同步等級的 `boostSyncNativeProfile`／`restoreSyncNativeProfile` 相同。

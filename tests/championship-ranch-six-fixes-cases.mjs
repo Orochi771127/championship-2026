@@ -241,7 +241,7 @@ test('bag: the 補品 tab is a shelf — price, owned count, buy, and use on the
   // SUPPLEMENTS_20261118.
   const doc=fakeDocument(),calls=[];
   let frame={bits:1000,now:1_800_000_000_000,items:[
-    {id:'supply:vigor',kind:'RECOVERY',bits:150,owned:2,activeUntil:null},
+    {id:'supply:vigor',kind:'RECOVERY',bits:500,owned:2,activeUntil:null},
     {id:'supply:snack',kind:'RECOVERY',bits:400,owned:0,activeUntil:null},
     {id:'supply:growth',kind:'RANCH',bits:800,owned:1,activeUntil:1_800_000_000_000+90*60000},
     {id:'supply:sleep',kind:'RANCH',bits:2000,owned:0,activeUntil:null}]};

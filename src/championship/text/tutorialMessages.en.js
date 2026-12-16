@@ -26,7 +26,7 @@ export const TUTORIAL_LINES_EN = Object.freeze({
   1515: "It trains at once and its stats grow!",
   1516: "Hard workouts burn both hunger and HP, so keep an eye on its bars.",
   1517: "Looking worn out? Move it over to the Infirmary cage to patch it back up!",
-  1518: "The Infirmary cage gently restores HP while your partner rests.",
+  1518: "The Infirmary cage gently restores HP and TP while your partner rests.",
   1519: "Let it take a nice breather in there.",
   1520: "Tough training and heated battles can sometimes leave your partner injured.",
   1521: "When you spot a bandage icon, patch it up right away with salve!",

@@ -18,6 +18,11 @@ import { applyJuicyPalette, juicyMoveTitle, juicyNode } from "./juicyArt.js";
 import { createActionPortrait, ACTION_PORTRAIT_SEQUENCES } from "./actionPortrait.js";
 
 export const SKILL_CUT_IN_TIMING = Object.freeze({ length: 650, enter: 170, leave: 520, dimHold: 450, dimEnd: 560, capsule: 550, dimStrength: 0.35 });
+// BATTLE_PACE_20261216 (Owner: 「照這三項改一般對戰」): in the normal battle several specials can start within a
+// few hundred milliseconds, and each new strip wiped the one before it after a flash. With `queue` a strip
+// plays its whole 650 ms and the next one follows it. At most two wait (the older one gives way), and one that
+// has waited longer than `staleMs` is dropped, because its move is over by then.
+export const SKILL_CUT_IN_QUEUE = Object.freeze({ waiting: 2, staleMs: 1300 });
 
 // The head square fills this share of the face box: its clear middle (the
 // box's sides fade out over 22 % each) and nearly all of its height, with a
@@ -48,14 +53,16 @@ export function skillCutInFaceFrame(portrait) {
  * @param {HTMLElement} options.host  positioned element over the field
  * @param {boolean} [options.spotlight]  dim the field around the caster (Data Arena, Dex)
  */
-export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false } = {}) {
+export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globalThis.document, spotlight = false, queue = false,
+  now = () => globalThis.performance?.now?.() ?? Date.now(), setTimer = (fn, ms) => globalThis.setTimeout?.(fn, ms) } = {}) {
   if (!host) throw new TypeError("SKILL_CUT_IN_HOST");
   const layer = juicyNode(doc, "div", "cm-cutin-layer");
   layer.setAttribute("aria-hidden", "true");
   host.append(layer);
   let strip = null;
   const capsules = new Set();
-  let played = 0, capsulesShown = 0, disposed = false;
+  const waiting = [];
+  let played = 0, capsulesShown = 0, dropped = 0, disposed = false;
 
   function clear(entry) {
     entry.body?.dispose(); entry.body = null;
@@ -65,9 +72,24 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     entry.node.remove();
   }
 
-  /** The 650 ms special strip. A newer special replaces one still showing. */
-  function play({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null } = {}) {
+  /** The 650 ms special strip. A newer special replaces one still showing, or waits its turn when queueing. */
+  function play(input = {}) {
     if (disposed) return false;
+    if (queue && strip) {
+      if (waiting.length >= SKILL_CUT_IN_QUEUE.waiting) { waiting.shift(); dropped++; }
+      waiting.push({ input, at: now() });
+      return true;
+    }
+    return show(input);
+  }
+  function showNext() {
+    while (!disposed && !strip && waiting.length) {
+      const item = waiting.shift();
+      if (now() - item.at > SKILL_CUT_IN_QUEUE.staleMs) dropped++;
+      else show(item.input);
+    }
+  }
+  function show({ team = "ally", portrait = null, species = null, silhouette = false, moveName = "", moveIcon = null, casterName = "", palette = "neutral", focus = null } = {}) {
     if (strip) { clear(strip); strip = null; }
     const env = ceremonyEnvironment(doc);
     const node = juicyNode(doc, "div", "cm-cutin");
@@ -165,9 +187,9 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     strip = entry;
     played++;
     const finished = animations[animations.length - 1]?.finished;
-    const end = () => { if (strip === entry) { clear(entry); strip = null; } };
+    const end = () => { if (strip === entry) { clear(entry); strip = null; showNext(); } };
     if (finished) finished.then(end, () => {});
-    else globalThis.setTimeout?.(end, T.length);
+    else setTimer(end, T.length);
     return true;
   }
 
@@ -207,10 +229,11 @@ export function createSkillCutInLayer({ host, doc = host?.ownerDocument ?? globa
     element: layer,
     play,
     capsule,
-    getDiagnostics: () => Object.freeze({ played, capsules: capsulesShown, showing: Boolean(strip), live: capsules.size }),
+    getDiagnostics: () => Object.freeze({ played, capsules: capsulesShown, showing: Boolean(strip), live: capsules.size, waiting: waiting.length, dropped }),
     dispose() {
       if (disposed) return;
       disposed = true;
+      waiting.length = 0;
       if (strip) clear(strip);
       strip = null;
       for (const entry of capsules) clear(entry);

@@ -7,7 +7,7 @@ export const SEQUENTIAL = Object.freeze([
   "Thức ăn để lâu sẽ bị ôi thiu. Ăn phải thức ăn hỏng có thể làm bạn đồng hành ngã bệnh.",
   "Hãy kiểm tra lịch thi đấu và chuẩn bị kỹ càng trước khi trận đấu danh hiệu bắt đầu.",
   "Căng thẳng tích tụ sẽ khiến bạn đồng hành dễ bị thương. Đừng nhốt quá nhiều cá thể vào một chuồng chật hẹp.",
-  "Nếu HP bị giảm sau trận đấu, hãy để bạn đồng hành hồi phục từ từ trong chuồng trạm xá.",
+  "Nếu HP hoặc TP bị giảm sau trận đấu, hãy để bạn đồng hành hồi phục từ từ trong chuồng trạm xá.",
   "Hãy giữ lại một ít tiền Bits để mua thức ăn, đừng để bạn đồng hành bị đói nhé.",
   "Đấu tự do có thể kiếm tiền thưởng, nhưng khiêu chiến đối thủ quá mạnh sẽ rất nguy hiểm.",
   "Ở giai đoạn sơ sinh, tập trung rèn luyện các chỉ số nhất định sẽ định hình hướng tiến hóa sau này.",

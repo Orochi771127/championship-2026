@@ -16,6 +16,11 @@ function project(point, rect, scale) {
   return {x:rect.x+point[0]/4096*scale, y:rect.y+(point[1]-point[2])/4096*scale};
 }
 
+// BATTLE_PACE_20261216 (Owner: 「閃一下就沒了，技能都沒有完整放完」): a contact clip plays its whole
+// authored length (a basic bite is 500-556 ms; it used to be squeezed into 365 ms and faded from its
+// first frame). The sheets thin out by themselves, so only the last quarter fades.
+const tailFade = progress => progress < 0.75 ? 1 : 1 - ((progress-0.75)/0.25)**2;
+
 // Verified against the fist clips in normal-pixel-recipes.csv. Only these
 // contacts share a frame with the old 0x5101 punch in a live normal battle.
 const overlappingFists = new Set([71, 72, 255, 279, 283, 433, 457, 470, 533, 550, 573]);
@@ -262,10 +267,10 @@ function contactFlash(atlas, c, bodies, unit, reduced, rect) {
   const duration = atlas.duration(key,phase);
   const x = beam ? at.x - (w*0.5 - pivot.x)*size*side : at.x;
   const y = beam ? at.y - (h*0.5 - pivot.y)*size : at.y;
-  return {age:0, duration:reduced ? 155 : Math.min(duration,440), draw(t) {
+  return {age:0, duration:reduced ? 155 : duration, draw(t) {
     const progress = reduced ? 0.24 : t;
     const scale = size*(0.83+0.17*Math.sin(progress*Math.PI));
-    return atlas.place(c,key,phase,x,y,0,scale,progress*duration,false,false,side,1-progress**3);
+    return atlas.place(c,key,phase,x,y,0,scale,progress*duration,false,false,side,tailFade(progress));
   }};
 }
 
@@ -367,7 +372,7 @@ function strikeClip(atlas, parts, c, binding, bodies, unit, reduced) {
   const tilt = foot ? 0 : Math.max(-0.95,Math.min(0.95,slope));
   const reach = Math.min(w*size*0.34, Math.hypot(target.x-caster.x,dy)*0.4);
   const arc = signature.swing === 'up' ? -1 : signature.swing === 'down' ? 1 : 0;
-  return {age:0, duration:reduced ? 155 : Math.min(heavy ? 485 : 365,duration), draw(t,current) {
+  return {age:0, duration:reduced ? 155 : duration, draw(t,current) {
     const body = current?.get(c.slot);
     if (!body || body.down) return false;
     const progress = reduced ? 0.25 : t;
@@ -398,7 +403,7 @@ function strikeClip(atlas, parts, c, binding, bodies, unit, reduced) {
         return true;
       }
     }
-    return atlas.place(c,key,phase,x,y,angle,size,duration*progress,false,false,side,1-progress**3);
+    return atlas.place(c,key,phase,x,y,angle,size,duration*progress,false,false,side,tailFade(progress));
   }};
 }
 // Large overlapping stones, feather fans and the three vertical spray
