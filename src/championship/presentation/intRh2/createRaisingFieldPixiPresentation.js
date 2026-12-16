@@ -3,7 +3,7 @@ import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
 import { getRaisingFootprintShadow } from './raisingFootprintShadow.js';
-import { stepFacingTurn } from '../grounding/facingTurn.js';
+import { stepFacingTurn, ranchTravelFlip } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
@@ -996,7 +996,7 @@ export async function mountRaisingFieldPixiPresentation({
         applyNativeCharacterCellGeometry(entry.sprite,entry.nativeFramePresenter.apply(actorFrame));
       }
       // A facing-locked clip (front-facing handoff art) is never mirrored by facing.
-      const flipX=Boolean(entry.nativeFramePresenter&&actorFrame?.flipBits&1)&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
+      const flipX=Boolean(entry.nativeFramePresenter&&ranchTravelFlip(entry.travel??={},actorFrame))&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
       const geometry = actorGeometry(entry,undefined,flipX);
       const scale = geometry ? nativeScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
       const facing = resident.facing === "left" ? -1 : 1;
@@ -1406,7 +1406,7 @@ export async function mountRaisingFieldPixiPresentation({
           {const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
             if(entry.nativeScale!==null)applyNativeCharacterCellGeometry(entry.sprite,visualFrame);
             entry.visualLift=(frame.positionQ12?.[2]??0)/4096;
-            const flip=Boolean(frame.flipBits&1)&&!visualFrame?.facingLocked;
+            const flip=ranchTravelFlip(entry.travel??={},frame)&&!visualFrame?.facingLocked;
             const geometry=entry.nativeScale!==null?actorGeometry(entry,visualFrame?.geometry,flip):null;
             if(geometry){entry.sprite.scale.set(geometry.spriteScale);entry.baseSpriteScale=geometry.spriteScale;entry.sprite.x=geometry.offset.x;decorateActor(entry,geometry);}
             if(entry.nativeScale!==null)entry.root.scale.x=Math.abs(entry.root.scale.x);

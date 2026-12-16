@@ -59615,7 +59615,7 @@
       },
       {
         "path": "src/championship/presentation/grounding/facingTurn.js",
-        "sha256": "af1bd104f746dba50dc33a937e60b31bdd5ec7f4cd2f2a926d1d939154688a71"
+        "sha256": "51944133411fdc4e0c35d4ea0a247f174d7dd33ab094608a57c08c23e8bfcbbe"
       },
       {
         "path": "src/championship/presentation/grounding/sunShade.js",
@@ -59651,7 +59651,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "6eaaafb5d542fc978bb7b5042128c3b27cc28608424f87841e0b0f4b27bdce42"
+        "sha256": "5f27fa03e1fe78e674d5acff1f92e3ad9a0f4cc8f3eea35d45ce3a34fbfe85f1"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
