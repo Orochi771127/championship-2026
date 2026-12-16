@@ -1,7 +1,6 @@
 // Execute only inside an authorized repo browser-QA environment after applying overlay.
 // Uses the existing owned-party fixture and actual PIXI/runtime/presenters; no mock renderer.
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {createHash} from 'node:crypto';
-import { PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 const base=process.argv[2],prefix=process.argv[3],out=process.argv[4]??'qa034-clarity-trial';
 // Independently frozen trial expectations, not values inferred from rendered output.
 const EXPECTED_PREFIX='assets/production/characters/accepted-20261010/m201_agumon-clarity-trial-20261021-r01/';
@@ -27,7 +26,7 @@ try{
   // main-only play now uses the independently hash-validated public pages.
   const route=completedCharacterBundleLocation(config,{battleAtlas:false,sides:['main','sub']},base);
   const expectedRuntimeUrl=new URL(prefix+'runtime.review.json',base).href;
-  const publicGameUrl=PUBLIC_PLAYTEST_HTML;
+  const publicGameUrl='https://orochi771127.github.io/championship-2026/championship.html';
   const publicRoute=completedCharacterBundleLocation(config,{battleAtlas:true,sides:['main']},publicGameUrl);
   if(publicRoute.packed||!publicRoute.streamed||publicRoute.runtimeUrl!==new URL(publicConfig.runtimePath,publicGameUrl).href||publicRoute.streamed.runtimeSha256!==publicConfig.runtimeSha256)throw Error('PUBLIC_SUBPATH_ROUTE_REGRESSION');
   const fixtureRelativeRoute=completedCharacterBundleLocation(config,{battleAtlas:false,sides:['main','sub']},location.href);
