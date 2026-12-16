@@ -2074,6 +2074,11 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select .da-chip-btn { min-height: 40px; }
 /* A move name over two lines splits evenly (龍焰極／光束), never one character alone on the second line. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name { text-wrap: balance; }
+/* Other languages (2026-12-17): a name breaks between words, not inside one, and may take one more line. */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { word-break: normal; overflow-wrap: anywhere; hyphens: auto; -webkit-line-clamp: 3; line-clamp: 3; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.2; text-wrap: balance; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__head:is(:lang(en), :lang(th), :lang(vi)) { flex-wrap: nowrap; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__head:is(:lang(en), :lang(th), :lang(vi)) .da-seat-kit__name { font-size: calc(15px * var(--text-scale-hud, 1)); line-height: 1.15; min-width: 0; }
 /* Keep the head crop clear. The seat uses the strip above the face.
    When both tags are present, the bonus follows the partner marks. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile > .da-boost { top: auto; bottom: -9px; right: -4px; z-index: 1; }
