@@ -114,7 +114,7 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
   const free=mesh=>{scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();owned.delete(mesh.geometry);owned.delete(mesh.material);};
   const decal=(map,color,opacity)=>new THREE.MeshBasicMaterial({map,color,transparent:true,opacity,depthWrite:false,depthTest:true,
     side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
-  const layer=id=>{let e=layers.get(id);if(!e){e={ripples:[],prints:[],tuft:null,last:null,seen:false,phase:(hashId(id)%1000)/1000};layers.set(id,e);}return e;};
+  const layer=id=>{let e=layers.get(id);if(!e){e={ripples:[],prints:[],nextSide:-1,tuft:null,last:null,seen:false,phase:(hashId(id)%1000)/1000};layers.set(id,e);}return e;};
   const ripples=e=>{
     if(!e.ripples.length&&ringTexture)for(let i=0;i<2;i++)e.ripples.push(add(new THREE.Mesh(quad(),decal(ringTexture,0xe8f6ff,0)),2));
     return e.ripples;
@@ -165,12 +165,14 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
         const last=e.last;
         if(!last||Math.hypot(foot.x-last.x,(foot.y-last.y)/SIN)>=RANCH_GROUND_CONTACT.printStepPx){
           if(last&&printTexture){
-            const style=PRINT[kind],side=e.prints.length%2?1:-1;
+            // A fading or evicted print must not change this partner's next step.
+            const style=PRINT[kind],side=e.nextSide;
             const ang=Math.atan2((foot.y-last.y)/SIN,foot.x-last.x),ox=-Math.sin(ang)*2*side,oy=Math.cos(ang)*2*side;
             const m=add(new THREE.Mesh(quad(),decal(printTexture,style.color,style.opacity)),1),size=RANCH_GROUND_CONTACT.printSizePx;
             setQuad(m,flat(foot.x+ox,foot.y+oy*SIN,size,size*.7,groundHeight+0.007));
             m.userData.born=now;m.userData.opacity=style.opacity;
             e.prints.push(m);
+            e.nextSide=-side;
             while(e.prints.length>RANCH_GROUND_CONTACT.printMax)free(e.prints.shift());
           }
           e.last={x:foot.x,y:foot.y};
@@ -209,4 +211,65 @@ function hashId(id){
   let h=2166136261;
   for(const ch of String(id)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
   return h>>>0;
+}
+
+// In the gym and power plant tall equipment spans walkable ground.
+// Cut away only raised foreground fragments across the projected body.
+// The same material and uniform storage serve all placements and wraps.
+export function createRanchEquipmentCutaway(THREE,view){
+  const limit=16,centres=[],radii=[],count={value:0},point=new THREE.Vector3();
+  const hooked=new WeakSet();
+  function install(object){
+    object.traverse(node=>{
+      if(!node.isMesh)return;
+      for(const material of [].concat(node.material??[])){
+        if(hooked.has(material))continue;
+        hooked.add(material);
+        if(!centres.length)for(let i=0;i<limit;i++){
+          centres.push(new THREE.Vector4());radii.push(new THREE.Vector2());
+        }
+        const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+        material.onBeforeCompile=function(shader,renderer){
+          compile.call(this,shader,renderer);
+          Object.assign(shader.uniforms,{uEquipmentCount:count,uEquipmentCentre:{value:centres},
+            uEquipmentRadius:{value:radii},uEquipmentSlope:{value:view.sin/view.cos}});
+          shader.vertexShader='varying vec4 vEquipmentPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
+            '#include <project_vertex>\n vEquipmentPoint = vec4(mvPosition.xyz, (modelMatrix * vec4(transformed, 1.0)).y);');
+          shader.fragmentShader=`varying vec4 vEquipmentPoint;
+uniform int uEquipmentCount;
+uniform vec4 uEquipmentCentre[${limit}];
+uniform vec2 uEquipmentRadius[${limit}];
+uniform float uEquipmentSlope;
+`+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  for (int i = 0; i < ${limit}; ++i) {
+    if (i >= uEquipmentCount) break;
+    vec3 delta = vEquipmentPoint.xyz - uEquipmentCentre[i].xyz;
+    if (vEquipmentPoint.w <= uEquipmentCentre[i].w + 0.08 || delta.z <= delta.y * uEquipmentSlope) continue;
+    vec2 p = delta.xy * uEquipmentRadius[i];
+    float d = dot(p,p);
+    if (d >= 1.0) continue;
+    vec2 cell = mod(floor(gl_FragCoord.xy), 2.0);
+    float threshold = (2.0 * abs(cell.x-cell.y) + cell.y + 0.5) * 0.25;
+    if (d < 0.64 + 0.36 * threshold) discard;
+  }`);
+        };
+        material.customProgramCacheKey=()=>key+'|equipment-foreground-v1';
+        material.needsUpdate=true;
+      }
+    });
+  }
+  return {
+    install,
+    begin(){count.value=0;},
+    include(item,camera,width,height){
+      if(!item?.seen||!item.foot||count.value>=centres.length)return;
+      const b=item.screenQuad;
+      if(!b||b.x>=width||b.y>=height||b.x+b.width<=0||b.y+b.height<=0)return;
+      const i=count.value++,mesh=item.mesh;
+      point.copy(mesh.position).applyMatrix4(camera.matrixWorldInverse);
+      centres[i].set(point.x,point.y,point.z,item.foot.groundHeight);
+      // Upright billboards are foreshortened by the locked orthographic view.
+      radii[i].set(1/Math.max(.1,mesh.scale.x*.63),1/Math.max(.1,mesh.scale.y*view.cos*.63));
+    }
+  };
 }

@@ -127,7 +127,7 @@ export function drawRanchCount(g, label) {
 
 // Screen pixels only. Try the authored position first, then the near edges of
 // obstacles. Keep a crowded bubble close enough to identify its owner.
-export function placeRanchIndicator(box, occupied, area, previous) {
+export function placeRanchIndicator(box, occupied, area, previous, extraRow = 0) {
   const {width:w,height:h}=box;
   const x0=Math.max(area.left,Math.min(area.right-w,box.x));
   const y0=Math.max(area.top,Math.min(area.bottom-h,box.y));
@@ -137,10 +137,13 @@ export function placeRanchIndicator(box, occupied, area, previous) {
     x=Math.max(area.left,Math.min(area.right-w,x));
     y=Math.max(area.top,Math.min(area.bottom-h,y));
     const dx=x-x0,dy=y-y0;
-    if(Math.abs(dx)>maxShift||Math.abs(dy)>maxShift)return;
+    if(Math.abs(dx)>maxShift||Math.abs(dy)>maxShift+extraRow)return;
     let cost=dx*dx+dy*dy*(dy<0?1.4:1);
     // Prefer the same side when two neighbouring partners breathe or turn.
     if(previous&&cost>0)cost+=.18*((dx-previous.dx)**2+(dy-previous.dy)**2);
+    // Only training can use one extra row around a crowded group. A clear
+    // position within the usual range always wins over that row.
+    if(Math.abs(dy)>maxShift)cost+=collision/2;
     if(cost>=score)return;
     for(const b of occupied) {
       const overlapX=Math.min(x+w,b.x+b.width)-Math.max(x,b.x);
@@ -155,7 +158,7 @@ export function placeRanchIndicator(box, occupied, area, previous) {
     // horizontal and vertical edges, including the edges of the clear band.
     const xs=[x0],ys=[y0];
     for(const b of occupied) {
-      if(b.x>x0+w+maxShift||b.x+b.width<x0-maxShift||b.y>y0+h+maxShift||b.y+b.height<y0-maxShift)continue;
+      if(b.x>x0+w+maxShift||b.x+b.width<x0-maxShift||b.y>y0+h+maxShift+extraRow||b.y+b.height<y0-maxShift-extraRow)continue;
       xs.push(b.x-w-2,b.x+b.width+2);
       ys.push(b.y-h-2,b.y+b.height+2);
     }
@@ -170,5 +173,5 @@ export function placeTrainingLabel(label, body, size, space, previous) {
   const width=size.width+8,height=size.height+6;
   const x=body.x+(body.width-width)/2;
   const y=Math.min(label.y,body.y-2)-height;
-  return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous);
+  return placeRanchIndicator({x,y,width,height},space.occupied,space.area,previous,height+2);
 }

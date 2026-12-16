@@ -59661,7 +59661,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
-        "sha256": "775807e3a8c3c3094d9917a07b20f8e0cc96c3a4eab57cb1e4debc177e6bd506"
+        "sha256": "4224f216c4a29606d6cd9ad1e2c0819146573522a5de6b08a29d87848a96e331"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -59889,7 +59889,7 @@
       },
       {
         "path": "src/championship/presentation/ranchGroundContact.js",
-        "sha256": "de2e7147663bee00d4576c11dd0713a5a8d849f7398b4180a469919a976e27e8"
+        "sha256": "928bab16f343bc093989d28868e58621932add373dee956c3bab074db2080666"
       },
       {
         "path": "src/championship/presentation/ranchGroundShadows.js",
@@ -59921,7 +59921,7 @@
       },
       {
         "path": "src/championship/presentation/ranchThreeScene.js",
-        "sha256": "4c92a2f93e34949871986b6ae06f2c6696cdad8b09f3a4f16556c75e5db5b5c0"
+        "sha256": "a35e18e79ec9d11b302d57af7de2e9742b8631a6e8a02ce21e635c19c35da019"
       },
       {
         "path": "src/championship/presentation/ranchWaterfalls.js",
