@@ -110,8 +110,9 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
     await b.page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
     note("and goes on when it is back", await until(async () => (await a.snap()).time > held + 0.5, 8000) === true);
 
-    await b.page.keyboard.press("Escape"); await sleep(300); const before = (await b.snap()).time; await b.shot("09-menu"); await sleep(800);
-    note("the menu does not stop an online fight", (await b.snap()).time > before && await b.page.getByText("認輸", { exact: true }).isVisible());
+    await b.page.keyboard.press("Escape"); await sleep(300); const before = (await b.snap()).time; await b.shot("09-menu");
+    // A partner's entrance holds the clock for a moment, so wait for it to move.
+    note("the menu does not stop an online fight", await until(async () => (await b.snap()).time > before + 0.3, 5000) === true && await b.page.getByText("認輸", { exact: true }).isVisible());
     await b.page.getByText("認輸", { exact: true }).click();
     await until(async () => (await a.state()) === "RESULT" && (await b.state()) === "RESULT", 10000); await sleep(1600);
     await a.shot("10-result"); await b.shot("10-result");
@@ -126,6 +127,7 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
     await b.page.keyboard.press("Escape"); await b.page.getByText("認輸", { exact: true }).click();
     await until(async () => (await a.state()) === "RESULT" && (await b.state()) === "RESULT", 10000); await sleep(1400);
     await a.page.setViewportSize({ width: 390, height: 844 }); await sleep(400); await a.shot("11a-upright-result");
+    note("held upright: the faces stay inside their card", await a.page.evaluate(() => [...document.querySelectorAll(".da-panel--online .da-room__card")].every(card => [...card.querySelectorAll(".da-room__face")].every(face => face.getBoundingClientRect().right <= card.getBoundingClientRect().right + 0.5))));
     for (const side of both) await side.page.getByText("再戰一場", { exact: true }).click();
     const turn = await until(async () => (await a.state()) === "ROTATE" && (await b.state()) === "PLAY", 60000); await sleep(700); await a.shot("11b-rotate"); await b.shot("11b-waits");
     const waits = await b.page.locator(".da-online-wait").innerText();
