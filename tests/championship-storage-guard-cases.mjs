@@ -204,7 +204,7 @@ test("an offline social cycle (provider rehearsal, gift preview, save chooser, b
   const context = { save() {}, restore() {}, setTransform() {}, clearRect() {}, translate() {}, rotate() {}, scale() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, fill() {}, stroke() {}, fillRect() {},
     setLineDash() {}, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), measureText: value => ({ width: String(value).length * 10 }), fillText() {}, strokeText() {}, drawImage() {}, getImageData: () => ({}) };
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-  const card = await renderTamerBragCard({ tamerName: "阿光", tamerCode: "TM-AAAA-BBBB" }, { createCanvas: (w, h) => ({ width: w, height: h, getContext: () => context,
+  const card = await renderTamerBragCard({ tamerName: "阿光", tamerCode: "482916035" }, { createCanvas: (w, h) => ({ width: w, height: h, getContext: () => context,
     toDataURL: () => png, toBlob: done => done(new Blob([Buffer.from(png.split(",")[1], "base64")], { type: "image/png" })) }), loadImage: async () => null });
   assert.match((await exportTamerBragCard(card.canvas)).dataUrl, /^data:image\/png;base64,/);
   await app.dispose(); service.dispose();

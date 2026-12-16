@@ -53,7 +53,7 @@ test("2026-10-29: the room channel authorizes Broadcast and Presence for the two
 });
 
 test("the social guide names the exact lines, the providers' consoles and the redirect allow-list", () => {
-  for (const pattern of [/online-service\.v1\.json/, /第 3 行/, /第 4 行/, /第 6 行/, /socialLinksConfig\.js/, /第 17～20 行/, /001_championship_online\.sql/, /sb_secret_/,
+  for (const pattern of [/online-service\.v1\.json/, /第 3 行/, /第 4 行/, /第 7 行/, /socialLinksConfig\.js/, /第 17～20 行/, /001_championship_online\.sql/, /sb_secret_/,
     /Google Cloud Console/, /Meta for Developers/, /Discord Developer Portal/, /auth\/v1\/callback/, /championship-2026\/\*\*/, /Allow manual linking/, /Allow anonymous sign-ins/]) {
     assert.match(socialGuide, pattern, String(pattern));
   }
@@ -116,4 +116,20 @@ test("review findings: friendships cannot be rewritten, rooms are RPC-only, save
   assert.match(sql, /status in \('open', 'joined', 'ready', 'playing'\) and expires_at < now\(\)/);
   assert.match(sql, /now\(\) \+ interval '30 minutes'/);
   assert.match(sql, /public\.upload_cloud_save\(text, text, int, jsonb, text, int, boolean\)/);
+});
+
+test("2026-12-16: the numeric tamer code migration matches the client rule and keeps its functions closed to the public", async () => {
+  const numeric = fs.readFileSync("supabase/migrations/003_numeric_tamer_code.sql", "utf8");
+  const { isTamerCode, normalizeTamerCode, formatTamerCode, tamerCodeFromWords } = await import("../src/championship/contracts/tamerCode.js");
+  assert.match(numeric, /p_code ~ '\^\[1-9\]\[0-9\]\{8\}\$'/);
+  assert.match(numeric, /extensions\.gen_random_bytes\(7\)/); assert.doesNotMatch(numeric, /[^_]random\(\)/);
+  for (const fn of numeric.match(/create or replace function public\.\w+[\s\S]*?\$\$;/g)) assert.match(fn, /set search_path = ''/);
+  for (const name of ["championship_random_tamer_code()", "find_tamer_by_code(text)", "send_friend_request(text)"]) assert.ok(numeric.includes(`revoke all on function public.${name} from public, anon`), name);
+  assert.doesNotMatch(numeric, /drop table|delete from|truncate/i);
+  assert.ok(numeric.trimEnd().endsWith("commit;"));
+  // The client rule: nine digits, typed with or without gaps, the whole range reachable.
+  for (const typed of ["482916035", "482 916 035", "482-916-035", " ４８２９１６０３５ "]) assert.equal(normalizeTamerCode(typed), "482916035", typed);
+  for (const wrong of ["", null, "082916035", "48291603", "4829160355", "TM-WP25-Q75C", "48291603a"]) assert.equal(normalizeTamerCode(wrong), null, String(wrong));
+  assert.equal(formatTamerCode("482916035"), "482 916 035"); assert.equal(formatTamerCode(null), null);
+  for (const [high, low] of [[0, 0], [0xffffffff, 0xffffffff], [-1, -1], [123456789, 987654321]]) assert.ok(isTamerCode(tamerCodeFromWords(high, low)));
 });
