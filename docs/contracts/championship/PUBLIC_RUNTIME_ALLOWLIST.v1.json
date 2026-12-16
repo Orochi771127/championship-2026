@@ -156891,6 +156891,10 @@
       "sha256": "be48d857bf9679ad8d9878762851a9c5ef0c937bbb617220365c504d201136be"
     },
     {
+      "path": "src/championship/app/arenaRoomPanel.js",
+      "sha256": "41d5ec052ece6cad8d4d1a8c46c913c04ab63066bfb579460a0ce4562ea6aa92"
+    },
+    {
       "path": "src/championship/app/championshipStatusBar.js",
       "sha256": "91fdb36093a00bbb39be97325671aa66b649877966e8d9e89b5949556fe38dfd"
     },
@@ -156924,11 +156928,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "32e57288d1105ef40cc286bedd1461d6e35839349b4f8b2334647d0b0d346c2b"
+      "sha256": "d0bf2d7da13ccc9955148db0cfa714fc86644db2e2d2b9b7aa931c4bf0bad5a7"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "fb49c4a5139ba19d8b326385aea394f199eafe8593a2c35d9eedd8e06596814f"
+      "sha256": "a2af9b3e8ea41d0bf36ef124997a603330d0eaf085113fd572aa674e2b9cd664"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -157028,7 +157032,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "bb023fe367236b8b7a3ebbedfd2dd67c8026dde70a3f6d94a01de7950e6236e6"
+      "sha256": "85bb8bf432b25daddd7ee0b1c762ac924d167f012f005ee9b8d3b08efd66c1dd"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158255,12 +158259,16 @@
       "sha256": "11e220c17d2e8c8fd3d0774649bd9090fc00c1a1fac2d2d6e339b2fa26f64ba8"
     },
     {
+      "path": "src/championship/modes/dataArena/dataArenaRemote.js",
+      "sha256": "c79f3034e43b600137b356e0d5ccf92e0c4417d39efcd53ece67699d419fd017"
+    },
+    {
       "path": "src/championship/modes/dataArena/dataArenaSave.js",
       "sha256": "ad3434a5af6130e54ced07437577a195a2ea9a751464b219c9640c3032160aa7"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-      "sha256": "7bce8bc5cef40a12850670b8be3b8f6ecb858d67395c50bf0df7bb9ca6dbab1a"
+      "sha256": "7c99bb1edf9acd2508d5a890585363682b620a6d3824c8aedf13f7a0cdf53bf1"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -158304,7 +158312,15 @@
     },
     {
       "path": "src/championship/online/onlineServiceConfig.js",
-      "sha256": "6a2359e1d33e41129022f1e13de0c1c927fdf5adeda7e09660cc965377512e4b"
+      "sha256": "2910cfb11e79945d3cff7c33f26a6994d0056d3995983f45277063c824561266"
+    },
+    {
+      "path": "src/championship/online/arenaMatchSync.js",
+      "sha256": "efc3c6f09e94205bee0bd111a0156a8030e68e3cfbb69720d7a0a8c0b15a4564"
+    },
+    {
+      "path": "src/championship/online/arenaRoomLink.js",
+      "sha256": "74d5d5b3138e146771c625a357e5f1e6fb48f5c10f5e8ca4f28a8e23beea5bb8"
     },
     {
       "path": "src/championship/online/pvpRoomSession.js",
@@ -159556,7 +159572,7 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "1c6c002e18f1774f795ab853adff63a74372717d0de5b08ca8768c5279984e39"
+      "sha256": "17c1257276fc7a5cc5138b47ec429f4585ffa22409cee98457887b08a2fee8fc"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -161272,7 +161288,7 @@
     },
     {
       "path": "src/data/championship/online-service.v1.json",
-      "sha256": "637e60e79810c47c7bdc747dedfb623271c4bd2665994f89acb21e8aa97c92f7",
+      "sha256": "495ff6c1cb4bb81b2e99566f7978e012c228210b658b10c4f4d476fed200b6b3",
       "jsonFields": [
         "accountFeaturesEnabled",
         "bindRewardEnabled",

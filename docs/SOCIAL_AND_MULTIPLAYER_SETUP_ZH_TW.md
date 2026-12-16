@@ -158,6 +158,16 @@
 - **把 key 推上 GitHub 安全嗎？** publishable／anon key 本來就是給瀏覽器用的公開金鑰，安全靠 RLS。`sb_secret_` 永遠不能進 repo。
 - **匿名遊客會累積嗎？** 會。可在 Dashboard 的 Authentication → Users 清理；SQL 最後一段附了開 pg_cron 時自動清過期房間的排程。
 
+## 3v3 房號對戰的伺服器（ONLINE_ARENA_3V3_20261217）
+
+- 數據競技場的 3v3 可以開房間：兩邊輸入同一個 6 位數房號，就進同一場即時對戰。不用登入。友誼賽，不計排位與獎勵。
+- 伺服器程式在 `server/arena-room`（Cloudflare Worker，加上每個房間一個 Durable Object），網址 `https://live.cyberpartnergame.com`，走免費方案；一天約 300 場，超過只會連不上，不會收費。
+- 遊戲端的開關：`online-service.v1.json` 的 `arenaServerUrl`。留空時，畫面上沒有「房號對戰」這顆鍵。只接受 `cyberpartnergame.com` 底下的網址。
+- 改了伺服器規則（`roomCore.mjs`）要重新部署：在 `server/arena-room` 執行 `wrangler deploy`。允許的遊戲網址寫在 `wrangler.jsonc` 的 `ALLOWED_ORIGINS`。
+- 兩邊的遊戲版本要能互打：改到招式、數值或傳送格式而新舊不能同場時，把 `dataArenaRemote.js` 的 `ARENA_NET_VERSION` 加 1，畫面會請雙方重新整理。
+- 各裝置自己算自己的三隻，對手的三隻照對方回報行動；打中與否由被打的那一邊決定。斷線 20 秒內回來，同一場繼續；超過就算輸。
+- 檢查：`node --test tests/championship-online-arena-3v3-cases.mjs`（兩台裝置、含斷線與亂資料）與 `tests/championship-online-arena-browser.cjs`（兩個真的瀏覽器；設 `CHAMPIONSHIP_ARENA_SERVER` 會連真伺服器）。
+
 ## 這份設定會改動遊戲的什麼
 
 - 雲端連線後，玩家開啟線上功能時才會出現一個本機儲存鍵 `championshipModernSave:onlineSession:v1`（存 Supabase 登入工作階段）；離線遊玩完全不存在。

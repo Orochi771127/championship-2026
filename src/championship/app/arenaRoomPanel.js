@@ -22,7 +22,7 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
   // Inside: the number, the two players, ready.
   const inside = el("div", "da-room__inside");
   const number = el("strong", "da-room__code"); number.dataset.room = "code";
-  const copy = button("da-chip-btn", t("room.copy"), async () => { try { await clipboard.writeText(link.state.code ?? ""); copy.textContent = t("room.copied"); } catch { /* the number is on the screen */ } }, signal);
+  const copy = button("da-btn da-room__copy", t("room.copy"), async () => { try { await clipboard.writeText(link.state.code ?? ""); copy.textContent = t("room.copied"); } catch { /* the number is on the screen */ } }, signal);
   const codeRow = el("div", "da-room__coderow"); codeRow.append(el("span", "da-room__label", t("room.number")), number, copy);
   const card = who => {
     const node = el("div", "da-room__card"); node.dataset.who = who;
@@ -42,7 +42,7 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
 
   const actions = el("div", "da-actions");
   const team = button("da-btn", t("room.team"), onTeam, signal); team.dataset.room = "team";
-  const leave = button("da-btn da-btn--quiet", t("select.back"), onLeave, signal); leave.dataset.room = "leave";
+  const leave = button("da-btn da-btn--quiet", t("room.back"), onLeave, signal); leave.dataset.room = "leave";
   actions.append(ready, team, leave);
   panel.append(el("h2", "da-title", t("room.title")), el("p", "da-note", t("room.sub")), outside, inside, status, actions);
 
@@ -53,7 +53,7 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
     panel.dataset.phase = phase;
     outside.hidden = inRoom || busy; inside.hidden = !inRoom; ready.hidden = !inRoom; team.hidden = !inRoom;
     join.disabled = input.value.length !== 6;
-    leave.textContent = t(inRoom ? "room.leave" : "select.back");
+    leave.textContent = t(inRoom ? "room.leave" : "room.back");
     let text = "", tone = "info";
     if (busy) text = t("room.connecting");
     else if (phase === "LOST") { text = t("room.lost"); tone = "warn"; }

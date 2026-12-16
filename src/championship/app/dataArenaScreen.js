@@ -3642,14 +3642,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     releaseInputs(); audio?.suspend();
     music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
     const panel = el("div", `da-panel da-panel--result da-panel--online da-result--${result.outcome.toLowerCase()}`);
-    const left = sim.getSnapshot?.()?.relay ?? null, standing = list => (list ?? []).map(member => Number(member.hp) > 0);
+    const { relay, player: active } = sim.getState(), mine = relay.team.map((member, i) => (i === relay.active ? active.hp : member.hp) > 0), theirs = relay.rivals.map(member => member.hp > 0);
     const side = (title, ids, alive) => {
       const node = el("div", "da-room__card"), faces = el("div", "da-room__faces");
       ids.forEach((id, i) => { const face = el("span", "da-room__face"); face.title = partnerName(id); if (alive[i] === false) face.dataset.down = "1"; face.append(portrait(id, "da-partner__art", { still: true, snug: true })); faces.append(face); });
       node.append(el("strong", "da-room__name", title), faces, el("span", "da-room__mark", `${alive.filter(Boolean).length}`)); return node;
     };
     const versus = el("div", "da-room__versus");
-    versus.append(side(myRoomName, relayTeamIds(partnerId, relayReserveId, relayThirdId), standing(left?.team)), el("span", "da-room__vs", "VS"), side(name, team.ids, standing(left?.rivals)));
+    versus.append(side(myRoomName, relayTeamIds(partnerId, relayReserveId, relayThirdId), mine), el("span", "da-room__vs", "VS"), side(name, team.ids, theirs));
     const why = called?.winner === "me" ? `online.won.${called.reason}` : called?.winner === "peer" ? `online.lost.${called.reason}` : null;
     panel.append(el("h2", "da-title", t(`result.${result.outcome}`)));
     if (why && ["GIVE_UP", "LEFT", "LOST"].includes(called.reason)) panel.append(el("p", "da-result__line", t(why, { name })));

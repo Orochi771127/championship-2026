@@ -34,6 +34,8 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now() }) {
     /** The room called the match. `winner`: "me", "peer" or "draw". */
     end({ winner, reason }) {
       if (over) return;
+      // What was heard but not played yet still counts: the last blow shows on both screens.
+      if (!filming()) sim.remote.apply(line.due(Infinity));
       over = true;
       sim.remote.end(winner === "me" ? "player" : winner === "peer" ? "rival" : "draw", reason === "TIME" ? "TIME" : "KO");
     },

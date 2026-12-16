@@ -1,0 +1,14 @@
+// Room server of online 3v3 (ONLINE_ARENA_3V3_20261217). Deploy from this folder:
+//   CLOUDFLARE_ACCOUNT_ID=<the Owner's account> wrangler deploy
+// Workers Free is enough: SQLite-backed Durable Objects, about 300 matches a day; past that it answers errors, never a bill.
+{
+  "name": "cyber-partner-live",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "live.cyberpartnergame.com", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "ArenaRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ArenaRoom"] }],
+  "vars": { "ALLOWED_ORIGINS": "https://test.cyberpartnergame.com,https://cyberpartnergame.com,https://orochi771127.github.io,http://127.0.0.1:8761" }
+}
