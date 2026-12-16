@@ -66,11 +66,19 @@ test('Data Arena is an additional battle-menu entry and hands the actual trigger
 
 test('rank and title pages require actual newly committed winning progress',(t)=>{
   const root=useDocument(t),receipt={status:'SETTLED',won:true,credited:7000,walletAfter:7100};
-  const progression={rankBefore:0,rankAfter:1,earnedTitles:[{id:4,name:'測試頭銜'}]};
-  const view=createBattleResultView({root,outcome,receipt,progression});
+  const progression={rankBefore:0,rankAfter:1,rankBeforeName:'綠階',rankAfterName:'藍階',earnedTitles:[{id:4,name:'測試頭銜'}]};
+  // RANK_UP_CEREMONY_20261216: the 升階 page names the ranks and asks for the rank-up ceremony once, when first reached.
+  const rankCalls=[];
+  const view=createBattleResultView({root,outcome,receipt,progression,ceremonies:{rankUp:(options)=>{rankCalls.push(options.host);return null;}}});
   assert.deepEqual(view.inspect().panels,['RESULT','PRIZE','RANK','TITLE']);
-  const next=()=>descendants(root).find(n=>n.textContent==='下一頁').click();next();next();
-  assert.match(textOf(root),/階級 0 → 1/);next();assert.match(textOf(root),/測試頭銜/);
+  const next=()=>descendants(root).find(n=>n.textContent==='下一頁').click();next();
+  assert.equal(rankCalls.length,0,'not before its page');next();
+  assert.match(textOf(root),/馴獸師升階\s*綠階 → 藍階/);assert.deepEqual(rankCalls,[root]);next();assert.match(textOf(root),/測試頭銜/);
+  assert.equal(rankCalls.length,1,'once');
+  // Without names (an older caller) the page still shows the numbers rather than nothing.
+  const plain=createBattleResultView({root,outcome,receipt,progression:{rankBefore:0,rankAfter:1,earnedTitles:[]}});
+  descendants(root).find(n=>n.textContent==='下一頁').click();descendants(root).find(n=>n.textContent==='下一頁')?.click();
+  assert.match(textOf(root),/0 → 1/);plain.dispose?.();
   for(const absent of [null,{...receipt,status:'ABANDONED'},{...receipt,won:false}])
     assert.deepEqual(createBattleResultView({root,outcome,receipt:absent,progression}).inspect().panels,['RESULT','PRIZE']);
   assert.deepEqual(createBattleResultView({root,outcome,receipt,progression:{rankBefore:1,rankAfter:1,earnedTitles:[]}}).inspect().panels,['RESULT','PRIZE']);
