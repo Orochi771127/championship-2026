@@ -14,19 +14,19 @@ export const SHOP_NAMES_EN = Object.freeze([
   "Clone Rope α", "Clone Rope β", "Clone Rope γ",
   "Ultimate Rope α", "Ultimate Rope β", "Ultimate Rope γ",
   "Pistol α", "Pistol β", "Repeater α", "Repeater β",
-  "Sleep Rifle α", "Sleep Rifle β", "Stun Rifle α", "Stun Rifle β",
-  "Shotgun α", "Shotgun β", "Stun Shotgun α", "Stun Shotgun β",
+  "Sleep Rifle α", "Sleep Rifle β", "Paralysis Rifle α", "Paralysis Rifle β",
+  "Shotgun α", "Shotgun β", "Paralysis Shotgun α", "Paralysis Shotgun β",
   "Standard Wire α", "Standard Wire β", "Magnet Wire α", "Magnet Wire β", "Shock Wire α", "Shock Wire β",
-  "Meat Bait", "Large Meat Bait", "Poison Meat Bait", "Stun Meat Bait",
+  "Meat Bait", "Large Meat Bait", "Poison Meat Bait", "Paralysis Meat Bait",
   "Decoy", "Evolved Decoy", "Yellow Lure Light", "Blue Lure Light",
-  "Bomb", "Sleep Bomb", "Stun Bomb", "Flash Bomb",
+  "Bomb", "Sleep Bomb", "Paralysis Bomb", "Flash Bomb",
   "Mine", "Giant Mine", "Cyber Catcher", "Cyber Prison",
   "Memory Card 32G", "Memory Card 64G", "Memory Card 96G",
 
   // Plugins, records 53..82.
   "Generation Analyzer", "Family Analyzer", "Faction Analyzer", "HP Analyzer", "Personality Analyzer", "Capacity Analyzer",
   "Multi Analyzer α", "Multi Analyzer β", "Multi Analyzer Ω",
-  "Shot Checker", "Wire Checker", "Lure Checker", "Damage Trap Checker", "All-Item Checker",
+  "Ammo Checker", "Wire Checker", "Lure Checker", "Damage Trap Checker", "All-Item Checker",
   "Generation Radar α", "Generation Radar β", "Generation Radar γ", "Generation Radar Ω",
   "Black Iron Search", "Lumen Search", "Rift Search",
   "Dragon Radar", "Beast Radar", "Avian Radar", "Aquatic Radar", "Astral Radar", "Nether Radar", "Sylvan Radar", "Mechanoid Radar",
@@ -35,7 +35,7 @@ export const SHOP_NAMES_EN = Object.freeze([
   // Cages, records 83..117.
   "Vacant Lot", "Mini Sports Ground", "Sports Ground", "Arena", "Dojo", "Mini Gym", "Gym", "Temple",
   "Grassland", "Mini Volcano", "Volcano", "Mini Beach", "Beach", "Mini Mountain", "Mountain", "Forest", "Jungle", "Factory",
-  "Mini Garden", "Flower Garden", "Graveyard", "Desert", "Ice Field", "Power Plant", "Sanctuary", "Cave", "Laboratory", "Hospital", "Gas Room",
+  "Mini Garden", "Flower Garden", "Graveyard", "Desert", "Ice Field", "Power Plant", "Sanctuary", "Cave", "Laboratory", "Hospital", "Miasma Chamber",
   "Mini Infirmary", "Infirmary", "Hot Spring", "Zoo", "Ranch", "Ring"
 ]);
 
@@ -73,7 +73,7 @@ export const SHOP_DESCRIPTIONS_EN = Object.freeze([
   "Top-tier stun scattergun — point, blast, and bag! | Power 20×6 · Paralysis",
   "Field barrier wire that cuts off escape routes. | Length 24",
   "Extended barrier wire for boxing in huge zones. | Length 48",
-  "Magnetic snare wire that pulls nearby partners right in. | Length 24",
+  "Magnetized wire — any partner that touches it gets stuck! | Length 24",
   "Long-range magnet wire for wide-area herding. | Length 48",
   "Live-current wire that zaps anything brushing against it! | Length 24 · Power 10",
   "High-voltage shock wire packing double reach and bite. | Length 48 · Power 20",
@@ -83,7 +83,7 @@ export const SHOP_DESCRIPTIONS_EN = Object.freeze([
   "Juicy bait packed with a numbing shock charge. | Paralysis",
   "A waddling wind-up pumpkin toy wild partners can't resist chasing!",
   "Souped-up decoy bot that steals the spotlight from across the field!",
-  "Warm amber beacon that lures out rare critters. | Night only",
+  "Warm amber beacon that draws out certain partners hiding in the dark. | Night only",
   "Eerie cobalt beacon that calls mysterious night roamers. | Night only",
   "Timed blast pack for hefty area damage. | Power 40",
   "Pops into a cozy cloud of knockout mist. | Power 40 · Sleep",

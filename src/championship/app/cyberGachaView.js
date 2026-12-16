@@ -1096,7 +1096,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     frameLine.append(gachaIcon("crown", "cm-gacha__founder-icon"), element("span", "", uiText("創始冠軍炫耀名片金框")));
     contents.append(tickets, frameLine);
     const state = element("p", "cm-gacha__plate cm-gacha__note", uiText(founder.claimed ? "已領取，感謝支持！"
-      : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後可免費領取 1 次（未來保留金流接口）。"));
+      : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後，可免費領取 1 次。"));
     const take = key("cm-gacha__action cm-gacha__action--primary cm-gacha__founder-claim", uiText(founder.claimed ? "已領取" : "免費領取"), gachaIcon("gift", "cm-gacha-key__icon"));
     take.disabled = !founder.available;
     take.addEventListener("click", () => { returnFocus = take; again = null; void run({ call: () => intents.claimFounderPack() }); });

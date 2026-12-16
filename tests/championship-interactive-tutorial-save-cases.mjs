@@ -209,7 +209,7 @@ test("pure save preparation does not change storage/status, and invalid new-game
   assert.deepEqual(progress(candidate.save),progress(stored));
   assert.throws(()=>app.savePort.prepare({}),/./);
   assert.equal(app.savePort.getStatus(),status);assert.equal(storage.getItem(KEY),bytes);
-  await assert.rejects(app.newGame({trainerName:"超過五個字元的名字",eggName:"小蛋乙"}),/INVALID_NATIVE_OPENING/);
+  await assert.rejects(app.newGame({trainerName:"這是一個超過十二個字元的名字",eggName:"小蛋乙"}),/INVALID_NATIVE_OPENING/);
   assert.equal(storage.getItem(KEY),bytes);
 });
 

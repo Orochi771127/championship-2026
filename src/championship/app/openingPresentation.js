@@ -17,9 +17,9 @@ import {openingStoryText} from '../text/openingStoryText.js';
 import {onboardingText,fillOnboardingText} from '../text/onboardingText.js';
 import {getActiveGameTitle} from '../text/brandTerms.js';
 import {getLocale} from '../text/locale.js';
+import {openingNameMax} from './nativeOpeningState.js';
 import {fixedNameText} from '../text/zhHant.js';
 
-const NAME_MAX=5;
 const pick=(list,current)=>{const options=list.filter(name=>name!==current);return options[Math.floor(Math.random()*options.length)]??list[0];};
 
 // guide: the Ai-chan story hooks (appearance, choose, resume, progress, started),
@@ -71,7 +71,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     if(kind==='egg')slot.append(raw('span','cm-name-slot__pen','✏️'));
     const dice=raw('button','cm-name-slot__dice cm-arcade-key');dice.type='button';dice.dataset.randomName=kind;
     dice.append(raw('span','cm-name-slot__dice-icon','🎲'),raw('span','',kind==='trainer'?copy.randomName:copy.randomPartner));
-    const sync=()=>{count.textContent=fillOnboardingText(copy.nameCount,{n:input.value.length,max:NAME_MAX});slot.dataset.filled=String(input.value.length>0);};
+    const sync=()=>{count.textContent=fillOnboardingText(copy.nameCount,{n:input.value.length,max:openingNameMax(getLocale())});slot.dataset.filled=String(input.value.length>0);};
     dice.addEventListener('click',()=>{
       input.value=pick(kind==='trainer'?copy.tamerNames:copy.partnerNames,input.value);input.setCustomValidity('');sync();
       slot.classList.remove('is-jelly');void slot.offsetWidth;slot.classList.add('is-jelly');input.focus({preventScroll:true});
@@ -83,7 +83,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function name(kind,next){
     const copy=onboardingText(),n=el('form',`cm-opening__name ${kind==='trainer'?'cm-license':'cm-pod'}`);n.dataset.kind=kind;
     const label=el('label','cm-opening__name-label',kind==='trainer'?'請輸入馴獸師姓名':openingStoryText('請替培育蛋取名字'));
-    const input=el('input','');input.id='cm-opening-name';input.name=kind;input.maxLength=NAME_MAX;input.required=true;input.autocomplete='off';input.value=kind==='trainer'?trainerName:eggName;label.htmlFor=input.id;
+    const input=el('input','');input.id='cm-opening-name';input.name=kind;input.maxLength=openingNameMax(getLocale());input.required=true;input.autocomplete='off';input.value=kind==='trainer'?trainerName:eggName;label.htmlFor=input.id;
     input.placeholder=kind==='trainer'?copy.namePlaceholder:copy.partnerPlaceholder;input.enterKeyHint='done';
     const {slot,count}=nameSlot(kind,input);
     const b=el('button','cm-onboard-cta','決定');b.type='submit';
@@ -117,7 +117,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     // the trainer reads like a mix-up, so the same name asks once (Owner 2026-10-28).
     let sameNameAsked=null;const sameHint=raw('p','cm-name-slot__same',uiText('這是馴獸師的名字喔！想換一個拍檔名字嗎？再按一次「決定」就用這個名字。'));
     sameHint.hidden=true;sameHint.setAttribute('role','status');if(kind==='egg')count.after(sameHint);
-    n.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value||value.length>NAME_MAX||/[\p{Cc}\p{Cf}]/u.test(value)){input.setCustomValidity(uiText('請輸入一至五個字。'));input.reportValidity();return;}
+    n.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value||value.length>openingNameMax(getLocale())||/[\p{Cc}\p{Cf}]/u.test(value)){input.setCustomValidity(uiText('名稱需為 1 至 {max} 個字。',{max:openingNameMax(getLocale())}));input.reportValidity();return;}
       if(kind==='egg'&&value===trainerName&&sameNameAsked!==value){sameNameAsked=value;sameHint.hidden=false;input.focus({preventScroll:true});return;}
       input.setCustomValidity('');if(kind==='trainer')trainerName=value;else eggName=value;next();});
     input.addEventListener('input',()=>{input.setCustomValidity('');sameHint.hidden=true;});

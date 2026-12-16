@@ -1472,7 +1472,7 @@ const CAGE_VERDICT_COPY = Object.freeze({
   RESIDENTS_PRESENT: "這裡是夥伴的家。請先把夥伴移到其他設施，再收回這個設施。",
   NOT_PLACED: "這個設施不在牧場上。",
   // Ranch expansion prototype (2026-10-05): no price, no purchase.
-  EXPANSION_GRANTED: "已加入擴充區（原型，不收費）。",
+  EXPANSION_GRANTED: "已加入擴充區。",
   EXPANSION_ALREADY_GRANTED: "擴充區已經開放。",
   EXPANSION_REVOKED: "已移除擴充區，牧場回到原本的格數。",
   EXPANSION_NOT_EMPTY: "請先把擴充區的設施取回，再移除擴充區。",
@@ -1601,7 +1601,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
   const boardScroll = element('div', 'cm-cage-board-scroll');
   // The expansion prototype's annex: its own five-column board under the main
   // one, with the same cells and rules (ranchExpansion.js).
-  const annexLabel = element('p', 'cm-cage-annex-label', '擴充區 · 原型（未定價、不收費）');
+  const annexLabel = element('p', 'cm-cage-annex-label', '擴充區 · 測試期免費');
   // Its own class: the main board stays the one .cm-vs2-cage-board on screen.
   const annexBoard = element('div', 'cm-cage-annex-board');
   annexBoard.setAttribute('role', 'grid');
@@ -1767,7 +1767,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     } else {
       annexBoard.setAttribute('role', 'grid');
       setLabel(annexBoard, 'aria-label', '擴充區格位');
-      setText(annexLabel, '擴充區 · 原型（未定價、不收費）');
+      setText(annexLabel, '擴充區 · 測試期免費');
     }
     boardScroll.dataset.annex = annex || preview ? 'true' : 'false';
     boardHint.textContent = uiText(productGrid ? 'CAGE_PUBLIC_TEST_GRID_HINT' : annex ? '牧場平面配置 · 左右滑動查看格位，往下是擴充區' : '牧場平面配置 · 左右滑動查看所有格位');
@@ -1807,7 +1807,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     }
     if (!productGrid && ranchExpansionPrototypeVisible(mode) && cage.layoutVersion) {
       const annexUsed = cage.slots.some((slot) => slot.deck === 1 && slot.moduleId);
-      const toggle = element('button', 'cm-vs2-action', annex ? '移除擴充區（原型）' : '加入擴充區（原型，不收費）');
+      const toggle = element('button', 'cm-vs2-action', annex ? '移除擴充區' : '加入擴充區（免費）');
       toggle.type = 'button';
       toggle.dataset.expansionAction = annex ? 'revoke' : 'grant';
       toggle.disabled = (annex && annexUsed) || (!annex && cage.dirty);

@@ -156,7 +156,7 @@ test('the mark is styled on the sheet and worded in five languages',()=>{
   const css=source('src/championship/app/ui/screenLayout.css');
   assert.match(css,/\.cm-growth-stat\[data-battle-step="1"\] small \{[^}]*background: var\(--bar,#3468a0\);/);
   assert.match(css,/\.cm-growth-stat\[data-step-at\] \.cm-growth-stat__meter \{[^}]*var\(--step-at\)/);
-  const words={'zh-Hant':'戰鬥 +1 階',en:'Battle +1 step',ja:'バトル +1 段',th:'ต่อสู้ +1 ขั้น',vi:'Chiến đấu +1 bậc'};
+  const words={'zh-Hant':'戰鬥 +1 階',en:'Battle +1 step',ja:'バトル +1段階',th:'ต่อสู้ +1 ขั้น',vi:'Chiến đấu +1 bậc'};
   for(const [locale,text] of Object.entries(words)){setLocale(locale);assert.equal(uiText('PARTNER_BATTLE_STEP'),text,locale);}
   setLocale('zh-Hant');
 });
