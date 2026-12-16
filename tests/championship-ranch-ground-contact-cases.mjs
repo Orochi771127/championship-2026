@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
+import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,stepSceneryReveal,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
   from '../src/championship/presentation/ranchGroundContact.js';
 import {attachRanchActorLight,createRanchActorLightState} from '../src/championship/presentation/ranchActorLight.js';
 import {getRaisingFootprintShadow} from '../src/championship/presentation/intRh2/raisingFootprintShadow.js';
@@ -161,6 +161,7 @@ test('ranch equipment cutaway shares one material and clears after partners leav
     assert.match(material.customProgramCacheKey(),/equipment-foreground-v1/);
     const {uEquipmentCount,uEquipmentCentre,uEquipmentRadius}=shader.uniforms;
     cutaway.begin();
+    cutaway.include(item,camera,375,812,0);
     cutaway.include({...item,seen:false},camera,375,812);
     cutaway.include({...item,screenQuad:{...item.screenQuad,x:400}},camera,375,812);
     assert.equal(uEquipmentCount.value,0);
@@ -168,10 +169,31 @@ test('ranch equipment cutaway shares one material and clears after partners leav
     assert.equal(uEquipmentCount.value,1);
     assert.deepEqual(uEquipmentCentre.value[0].toArray(),[1,2,-7,.32]);
     assert.ok(uEquipmentRadius.value[0].toArray().every(n=>n>0&&Number.isFinite(n)));
+    cutaway.include(item,camera,375,812,.5);
+    assert.ok(Math.abs(uEquipmentRadius.value[1].y-2*uEquipmentRadius.value[0].y)<1e-6);
     for(let i=0;i<40;i++)cutaway.include(item,camera,375,812);
     assert.equal(uEquipmentCount.value,uEquipmentCentre.value.length);
     cutaway.begin();
     assert.equal(uEquipmentCount.value,0);
     assert.deepEqual(mesh.position.toArray(),[1,2,3]);
   }finally{mesh.geometry.dispose();material.dispose();}
+});
+
+test('ranch foliage only yields after a pause, stays open through camera motion and closes on leaving',()=>{
+  const foot={x:120,y:34},item={foot:{native:foot},screenQuad:{x:30,y:20}};
+  for(let i=0;i<18;i++){
+    foot.x+=1;
+    assert.equal(stepSceneryReveal(item,17),0);
+  }
+  assert.equal(stepSceneryReveal(item,1400),0);
+  for(let i=0;i<24;i++)stepSceneryReveal(item,16);
+  item.screenQuad.x+=55;
+  assert.equal(stepSceneryReveal(item,16),1);
+  const next={foot:{native:{...foot}}};
+  assert.equal(stepSceneryReveal(next,16),0);
+  foot.y+=4;
+  const fading=stepSceneryReveal(item,16);
+  assert.ok(fading>0&&fading<1);
+  for(let i=0;i<8;i++){foot.y+=2;stepSceneryReveal(item,16);}
+  assert.equal(stepSceneryReveal(item,16),0);
 });
