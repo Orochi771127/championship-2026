@@ -398,7 +398,7 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
 :root[data-layout-set="desktop"] .cm-gacha__pane--synth > .cm-gacha__actions { width: min(100%, 640px); justify-self: center; margin-inline: auto; }
 :root[data-layout-set="desktop"] dialog.cm-dialog:has(.cm-backpack) .cm-dialog__actions { grid-template-columns: minmax(0, 240px); justify-content: end; }
 :root[data-layout-set="desktop"] .cm-tamer-shell > .cm-brag-cta { width: min(100%, 360px); justify-self: start; }
-:root[data-layout-set="desktop"] .cm-tamer-shell .cm-passport__providers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root[data-layout-set="desktop"] .cm-tamer-shell .cm-passport__providers { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 /* (dataArena.css loads with the arena, after this sheet.) */
 :root[data-layout-set="desktop"] .da-root.da-root .da-panel--select .da-actions { justify-content: flex-end; }
 :root[data-layout-set="desktop"] .da-root.da-root .da-panel--select .da-actions > .da-btn { flex: 0 1 280px; max-width: 280px; }
@@ -445,6 +445,13 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .
 @media (max-height: 480px) {
   :root body[data-landscape-entry] #cm-title { --cm-entry-action-width: min(calc(86 * var(--cm-vw, 1vw)), 460px); }
   :root body[data-landscape-entry] #cm-title .cm-title__actions { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  /* With the sign-in keys there is a second row: lower keys, so both rows end above the screen's edge. */
+  :root body[data-landscape-entry] #cm-title:has(#cm-title-account:not([hidden])) { --cm-entry-action-width: min(calc(86 * var(--cm-vw, 1vw)), 460px); }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) { gap: 10px; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) :is(.cm-button, .cm-title__account) { min-height: 44px; height: 44px; padding-block: 2px; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) .cm-button::after { content: none; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) #cm-new-game:first-child { grid-column: 1 / -1; }
+  :root body[data-landscape-entry] #cm-title .cm-title__account .cm-passport__provider-glyph { width: 18px; height: 18px; font-size: 16px; }
 }
 @media (max-height: 420px) { :root body[data-landscape-entry] #cm-title .cm-title__walker canvas { height: 76px; } }
 

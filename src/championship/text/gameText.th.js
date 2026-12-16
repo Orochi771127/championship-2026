@@ -75,7 +75,7 @@ export const BATTLE_MENU_LABELS_TH = Object.freeze({
 export const BATTLE_FACE_TAGLINES_TH = Object.freeze({
   HUB_JOURNEY: "เส้นทางหลัก · หอคอย · เทมเมอร์",
   HUB_TOURNAMENT: "แมตช์ฉายา · ถ้วย",
-  HUB_LINK: "ห้องสู้ซิงก์ · ท้าทีมป้องกัน",
+  HUB_LINK: "ใส่เลขห้อง สู้กับเพื่อน",
   HUB_WORLD: "เอาตัวรอดในป่า · ถอนตัว",
   WORLD_MAP: "เอาตัวรอดในป่า · ถอนตัว",
   JOURNEY: "เส้นทางหลัก หอคอย เทมเมอร์",

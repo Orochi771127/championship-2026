@@ -85,6 +85,12 @@ body[data-landscape-entry] #cm-title .cm-title__install { position:fixed; }
 #cm-title .cm-title__actions { display:flex; flex-direction:column; align-self:end; gap:8px; width:92%; margin:0; }
 #cm-title .cm-title__actions .cm-button { min-height:44px; padding:6px 12px; }
 #cm-title .cm-title__actions .cm-button:not(.cm-button--primary) { background:#f6fbeb; border-color:#fff; box-shadow:0 4px 0 #6a9890,0 8px 20px #12343e20; }
+/* Google's own letter colours; the key's white face is in ui/screenLayout.css. */
+#cm-title .cm-title__google { font-family:"Product Sans","Google Sans",Arial,sans-serif; font-weight:700; letter-spacing:0; }
+#cm-title .cm-title__google > span { color:#4285f4; }
+#cm-title .cm-title__google > span:is(:nth-child(2),:nth-child(6)) { color:#ea4335; }
+#cm-title .cm-title__google > span:nth-child(3) { color:#fbbc05; }
+#cm-title .cm-title__google > span:nth-child(5) { color:#34a853; }
 #cm-title .cm-title__login:active, #cm-title .cm-title__actions .cm-button:active { transform:translateY(2px); box-shadow:0 2px 0 #876b2c; }
 #cm-title button:focus-visible { outline:3px solid #075e65; outline-offset:4px; }
 #cm-title .cm-title__login:disabled, #cm-title .cm-title__actions button:disabled { opacity:.55; }
