@@ -41,9 +41,9 @@
       "profileByLocale": {
         "zh-Hant": "星核潛能徹底爆發的站立重裝戰士，披著超新星合金打造的黃金戰甲，兩隻鐵拳一揮連空間都會微微扭曲。平日話少沉穩，可誰要敢動牠罩著的地盤，迎接對方的就是一場星爆級鐵拳雨。",
         "en": "An upright heavyweight warrior whose stellar core has fully awakened; clad in supernova gold plate, every punch warps space slightly on impact. Calm and few-worded until someone threatens its turf — then it rains starburst haymakers.",
-        "ja": "星核の力を全開にした直立ヘビー級戦士。超新星合金の黄金鎧をまとい、鉄拳を振るうだけで空間がわずかに歪む。普段は寡黙で落ち着いているが、縄張りを荒らす輩へは星爆級の拳の雨を降らせる。",
+        "ja": "星核の力を全開にして二本の足で立つ重戦士。超新星合金の黄金鎧をまとい、鉄拳を振るうだけで空間がわずかに歪む。普段は寡黙で落ち着いているが、縄張りを荒らす輩には超新星爆発のような拳の雨を降らせる。",
         "th": "นักรบยืนสองขารุ่นเฮฟวีเวตที่ปลุกแกนดาวเต็มพิกัด สวมเกราะทองคำจากโลหะซูเปอร์โนวา ต่อยทีอากาศถึงกับบิดเบี้ยว ปกติสุขุมพูดน้อย แต่ใครกล้าล่วงล้ำอาณาเขต เตรียมรับพายุหมัดระดับดาวระเบิดได้เลย",
-        "vi": "Chiến binh hạng nặng đứng thẳng đã thức tỉnh trọn tiềm năng lõi sao, khoác giáp vàng siêu tân tinh—mỗi cú đấm vung ra làm không gian hơi méo nhẹ. Bình thường trầm tĩnh ít nói, nhưng ai dám đụng vào địa bàn của nó sẽ đón cơn mưa quyền sao nổ."
+        "vi": "Chiến binh hạng nặng đứng thẳng đã thức tỉnh trọn tiềm năng lõi sao, khoác giáp vàng siêu tân tinh—mỗi cú đấm vung ra làm không gian hơi méo nhẹ. Bình thường trầm tĩnh ít nói, nhưng ai dám đụng vào địa bàn của nó sẽ lãnh trọn một trận mưa đấm nổ tung như sao."
       }
     },
     {
@@ -58,7 +58,7 @@
         "en": "A dreamy jellyfish drifting along deep star-net currents, cradling a breathing nebula inside its translucent bell. Gentle enough that tiny fish play around it — until some fool tugs a tentacle and learns what high-voltage ionized dust feels like.",
         "ja": "深層星網の海流をゆらゆら漂う幻想的なクラゲ。半透明の傘の中に息づく小さな星雲を閉じ込めている。小魚が周囲で遊べるほど穏やかだが、うっかり触手を引っ張ると高圧イオン粉で痺れるお仕置きが待つ。",
         "th": "แมงกะพรุนสุดละมุนที่ล่องลอยตามกระแสทะเลดาวส่วนลึก ตัวร่มใสเหมือนบรรจุเนบิวลาที่หายใจได้ไว้ข้างใน อ่อนโยนจนปลาเล็กว่ายเล่นรอบตัวได้ แต่ใครมือซนไปดึงหนวดเข้า ละอองไฟแรงสูงจะสั่งสอนให้เข็ด",
-        "vi": "Chú sứa mộng mơ trôi nhẹ theo hải lưu mạng sao sâu thẳm, trong tán dù trong suốt như gói gọn một dải tinh vân biết thở. Hiền đến mức cá nhỏ cũng dám lượn quanh chơi—trừ khi kẻ nào dại dột giật xúc tu thì bụi điện áp cao sẽ dạy cho một bài học."
+        "vi": "Chú sứa mộng mơ trôi nhẹ theo hải lưu mạng sao sâu thẳm, trong tán dù trong suốt như gói gọn một dải tinh vân biết thở. Hiền đến mức cá nhỏ cũng dám lượn quanh chơi—nhưng kẻ nào dại dột giật xúc tu là bụi ion cao áp dạy cho một bài học ngay."
       }
     },
     {
@@ -85,7 +85,7 @@
       "displayName": "天穹螳",
       "profileByLocale": {
         "zh-Hant": "披著翡翠色高密度合金甲殼的極速劍客，雙臂電磁鐮刀出招快到連高速攝影機都只拍得到一道青光。靜止時一動不動像尊雕像，對手往往直到訊號被切斷才意識到牠剛出過手。",
-        "en": "An emerald-armored speed duelist whose electromagnetic scythes move so fast high-speed cameras only catch a cyan flash. Stands motionless as jade sculpture — foes rarely realize it struck until their signal drops.",
+        "en": "An emerald-armored speed duelist whose electromagnetic scythes move so fast high-speed cameras only catch a cyan flash. It stands motionless as a jade statue — foes rarely realize it struck until their signal drops.",
         "ja": "翡翠色の高密度合金に包まれた高速剣士。両腕の電磁鎌はハイスピードカメラに青緑の閃光しか映さない。静止すれば彫像のように微動だにせず、敵は信号が途絶えて初めて斬られたと気づく。",
         "th": "ยอดนักดาบความเร็วแสงในเกราะโลหะมรกต เคียวแม่เหล็กไฟฟ้าสองแขนฟันไวจนกล้องความเร็วสูงจับได้แค่ประกายฟ้าเขียว ยืนนิ่งเหมือนรูปสลักหยก ศัตรูมักรู้ตัวว่าโดนฟันก็ต่อเมื่อสัญญาณขาดไปแล้ว",
         "vi": "Kiếm khách siêu tốc bọc giáp hợp kim ngọc lục bảo mật độ cao, đôi lưỡi hái điện từ vung nhanh đến mức máy quay tốc độ cao chỉ bắt nổi một vệt sáng xanh lơ. Đứng yên như tượng ngọc, địch chỉ biết mình đã trúng đòn khi tín hiệu đứt phựt."
@@ -101,7 +101,7 @@
       "profileByLocale": {
         "zh-Hant": "圓溜溜、彈性好到像超級橡皮球的星能小傢伙，特別愛黏著馴獸師討摸，開心時周身直冒細碎星粉。別看牠個頭嬌小，把體內星能一壓再猛彈出去，撞飛大三倍的對手輕輕鬆鬆。",
         "en": "Round and springy as a superball, this star-core cutie loves clinging to its tamer and sprinkling tiny starlight sparks when petted. Tiny as it looks, one compressed bounce sends foes triple its weight tumbling.",
-        "ja": "スーパーボールのように弾む星能のチビ丸パートナー。テイマーに甘えるのが大好きで、撫でると星屑の粒がぽろぽろ舞う。小柄と侮るなかれ――星能をぎゅっと圧縮して跳ね返れば、三倍の巨体も吹っ飛ぶ。",
+        "ja": "スーパーボールのように弾む、星の力を秘めたちびっ子パートナー。テイマーに甘えるのが大好きで、撫でると星屑の粒がぽろぽろ舞う。小柄と侮るなかれ――体内の星エネルギーをぎゅっと圧縮して跳ね返れば、三倍の巨体も吹っ飛ぶ。",
         "th": "เจ้าก้อนพลังดาวตัวกลมเด้งดึ๋งเหมือนลูกยางซูเปอร์บอล ชอบอ้อนให้เทมเมอร์ลูบหัวแล้วโปรยผงดาววิบวับ เห็นตัวกระจิ๋วหลิวแบบนี้ แค่บีบอัดพลังดาวแล้วดีดตัวพุ่งชน ก็กระแทกศัตรูตัวใหญ่กว่าสามเท่าปลิวได้สบาย",
         "vi": "Nhóc con năng lượng sao tròn xoe đàn hồi hệt bóng cao su siêu nảy, mê quấn lấy Tamer đòi xoa đầu rồi tung bụi sao li ti khi vui. Nhỏ con vậy thôi, nén năng lượng sao rồi bật nảy một phát là húc văng đối thủ nặng gấp ba nhẹ tênh."
       }
@@ -146,9 +146,9 @@
       "profileByLocale": {
         "zh-Hant": "套上高壓絕緣戰甲的四足雷狼，獠牙與利爪一亮就是滋滋作響的等離子電弧。在荒野網格裡天生就是領隊的料，靠著雷速突襲與精準包抄，讓整支隊伍攻守滴水不漏。",
         "en": "A four-legged thunder wolf armored in high-voltage insulation, plasma arcs crackling across its fangs and claws. A born frontier pack leader whose lightning lunges and tight flank plays lock down any battlefield.",
-        "ja": "高圧絶縁装甲をまとった四足の雷狼。牙と前爪にプラズマの電弧が激しく唸る。荒野グリッドの生まれながらのリーダー格で、電光石火の強襲と絶妙な連携でチーム全体の攻守を完璧に締め上げる。",
+        "ja": "高圧絶縁装甲をまとった四足の雷狼。牙と前爪にプラズマのアークがバチバチと唸る。荒野グリッドの生まれながらのリーダー格で、電光石火の強襲と絶妙な連携でチーム全体の攻守を隙なくまとめ上げる。",
         "th": "หมาป่าสายฟ้าสี่ขาในเกราะฉนวนแรงดันสูง เขี้ยวและกรงเล็บเปล่งประกายอาร์กพลาสมาเปรี๊ยะปร๊ะ เกิดมาเป็นจ่าฝูงแห่งกริดแดนเถื่อน จู่โจมไวดุจฟ้าผ่าและคุมจังหวะทีมได้แน่นไร้ที่ติ",
-        "vi": "Chiến lang sấm sét bốn chân bọc giáp cách điện cao áp, nanh vuốt bật tia hồ quang plasma xèo xèo. Trời sinh làm thủ lĩnh bầy đàn nơi mạng lưới hoang dã, kết hợp đột kích tốc độ chớp với bọc lót ăn ý khiến đội hình công thủ vẹn toàn."
+        "vi": "Sói sấm bốn chân bọc giáp cách điện cao áp, nanh vuốt bật tia hồ quang plasma xèo xèo. Trời sinh làm thủ lĩnh bầy đàn nơi mạng lưới hoang dã, đột kích nhanh như chớp rồi bọc sườn chuẩn xác, giúp cả đội công thủ kín kẽ không một kẽ hở."
       }
     },
     {
@@ -176,9 +176,9 @@
       "profileByLocale": {
         "zh-Hant": "站上雷霆之巔的絕世獸王，金色神雷風暴在身周永不停歇，背後張開雷光凝成的威嚴雙翼。一舉一動都能引動整片網格的電磁潮流，卻仍保有王者的沉穩仁厚，是守護數據世界秩序的傳奇雷神。",
         "en": "Sovereign beast-king at the apex of thunder, wrapped in an undying golden tempest with radiant storm-wings spread wide. Commands electromagnetic currents across the whole grid with calm majesty as a legendary guardian of data order.",
-        "ja": "雷霆の頂点に君臨する絶世の獣王。絶え間ない黄金の神雷をまとい、背中には雷光が結晶した荘厳な翼が広がる。グリッド全体の電磁流を操りながらも王者らしい仁厚さを失わない、データ世界の守護雷神。",
+        "ja": "雷霆の頂点に君臨する無双の獣王。絶え間ない黄金の神雷をまとい、背中には雷光が結晶した荘厳な翼が広がる。グリッド全体の電磁流を操りながらも王者らしい懐の深さを失わない、データ世界の守護雷神。",
         "th": "ราชันย์สัตว์ป่าผู้ยืนอยู่จุดสูงสุดแห่งสายฟ้า พายุสายฟ้าสีทองคำรามรอบกายไม่เคยดับพร้อมปีกแสงสายฟ้าอันสง่างาม ควบคุมกระแสแม่เหล็กไฟฟ้าได้ทั้งกริดแต่ยังคงความสุขุมเมตตา สมเป็นเทพหมาป่าสายฟ้าผู้พิทักษ์โลกข้อมูล",
-        "vi": "Vương thú tuyệt thế ngự trên đỉnh cao sấm sét, cơn bão thần lôi vàng kim cuộn xoáy không ngừng quanh thân cùng đôi cánh quang lôi uy nghiêm sau lưng. Điều khiển dòng điện từ toàn mạng lưới nhưng vẫn giữ phong thái khoan hòa, xứng danh thần sói bảo hộ trật tự thế giới dữ liệu."
+        "vi": "Vua thú có một không hai ngự trên đỉnh sấm sét, bão sét thần vàng rực cuộn xoáy không ngừng quanh thân cùng đôi cánh tia chớp uy nghiêm sau lưng. Điều khiển dòng điện từ toàn mạng lưới nhưng vẫn giữ phong thái khoan hòa, xứng danh thần sấm huyền thoại bảo hộ trật tự thế giới dữ liệu."
       }
     },
     {

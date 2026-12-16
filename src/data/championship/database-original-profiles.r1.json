@@ -129,7 +129,7 @@
       "textByLocale": {
         "zh-Hant": "圓溜溜得像剛捏好的大福，頭頂那塊小冰晶其實超級怕曬。夏天在牧場得替牠留塊陰涼石板，不然牠會抱著冰涼水盆死活不肯鬆爪。",
         "en": "Round and plump as a chilled rice cake, though the tiny ice crystal on its head hates direct sun. Save it a shady stone slab in summer, or it'll hug the cold water bowl and refuse to let go.",
-        "ja": "冷えた大福のように丸々しているが、頭の氷晶は直射日光が大の苦手。夏の牧場では日陰の石場を確保してあげないと、冷たい水飲み器を抱えて離さなくなる。",
+        "ja": "冷えた大福のように丸々しているが、頭の氷晶は直射日光が大の苦手。夏の牧場ではひんやりした日陰の石畳を空けておいてあげないと、冷たい水入れを抱えて離さなくなる。",
         "th": "ตัวกลมปุ๊กเหมือนขนมโมจิแช่เย็น แต่ผลึกน้ำแข็งบนหัวแพ้แดดสุด ๆ หน้าร้อนต้องกันแผ่นหินร่ม ๆ ไว้ให้ ไม่งั้นมันจะกอดชามน้ำเย็นแน่นไม่ยอมปล่อยอุ้งเท้า",
         "vi": "Tròn ủng như viên bánh mochi lạnh, mỗi tội tinh thể băng trên đầu siêu sợ nắng gắt. Mùa hè nhớ chừa cho nó tảng đá râm mát, không thì nó ôm chặt bát nước lạnh nhất quyết không chịu buông."
       }
@@ -178,7 +178,7 @@
         "zh-Hant": "摸起來永遠像剛曬過太陽的棉被，冬天根本是牧場搶手貨。只要旁邊有拍檔垂頭喪氣，牠就會屁顛屁顛滾過去貼著對方取暖，比熱茶還管用。",
         "en": "Always feels as toasty as a blanket pulled straight from the dryer — prime cuddle real estate every winter. Whenever a cage-mate mopes, it waddles right over and presses up warm like a portable sun.",
         "ja": "触るといつも干したての布団のようにポカポカで、冬の牧場では奪い合いになる人気者。落ち込んだ仲間を見つけると、ころころ転がって寄り添い湯たんぽ代わりになる。",
-        "th": "สัมผัสอุ่นสบายเหมือนผ้าห่มเพิ่งตากแดดจัด หน้าหนาวกลายเป็นไอเทมแย่งชิงประจำฟาร์ม พอเห็นคู่หูตัวไหนหงอย ๆ มันจะกลิ้งดุ๊กดิ๊กไปแนบข้างให้ความอบอุ่นยิ่งกว่าชาร้อน",
+        "th": "สัมผัสอุ่นสบายเหมือนผ้าห่มเพิ่งตากแดดจัด หน้าหนาวทีไรเนื้อหอมสุด ๆ ใครก็แย่งกันกอดทั้งฟาร์ม พอเห็นคู่หูตัวไหนหงอย ๆ มันจะกลิ้งดุ๊กดิ๊กไปแนบข้างให้ความอบอุ่นยิ่งกว่าชาร้อน",
         "vi": "Sờ vào lúc nào cũng ấm áp như chăn mới phơi nắng, mùa đông trở thành hàng hot bị cả trang trại tranh nhau ôm. Thấy bạn nào ủ rũ là nó lăn lạch bạch tới áp sát sưởi ấm, hiệu quả hơn cả trà nóng."
       }
     },
@@ -202,7 +202,7 @@
         "zh-Hant": "毛絨絨的腦袋上硬生生頂著一根大獨角，重心不穩走三步摔兩步。可牠摔倒從不哭，反倒翻身一滾又站起來找你討拍，摔久了居然練出一身抗撞骨頭。",
         "en": "Top-heavy with one big bouncy horn sticking out of its fluffy forehead, it tumbles every three steps. Never cries, though — just somersaults back up for head pats, slowly building an iron-tough skull.",
         "ja": "ふわふわの頭に立派な一本角が重すぎて、三歩歩いては二回転ぶ。それでも泣かずにくるっと起き上がって頭を撫でてもらううち、いつしか岩並みに頑丈な額を手に入れた。",
-        "th": "หัวฟู ๆ ดันมีเขาเดี่ยวอันเบ้อเริ่มจนหัวหนักเดินสามก้าวหกล้มสองที แต่มันไม่เคยร้องไห้ แค่ม้วนตัวลุกขึ้นมาขอให้ลูบหัว จนหกล้มบ่อยเข้ากระโหลกเลยแกร่งพอ ๆ กับหิน",
+        "th": "หัวฟู ๆ ดันมีเขาเดี่ยวอันเบ้อเริ่มจนหัวหนักเดินสามก้าวหกล้มสองที แต่มันไม่เคยร้องไห้ แค่ม้วนตัวลุกขึ้นมาขอให้ลูบหัว จนหกล้มบ่อยเข้ากะโหลกเลยแกร่งพอ ๆ กับหิน",
         "vi": "Cái đầu bông xù lại gánh chiếc sừng đơn to tướng nên mất thăng bằng, đi ba bước ngã hai lần. Nhưng nó chẳng bao giờ khóc, cứ lộn một vòng đứng dậy đòi xoa đầu, ngã riết mà trán cứng ngang đá tảng."
       }
     },
@@ -272,7 +272,7 @@
       "displayCode": "B211",
       "textByLocale": {
         "zh-Hant": "像一簇長了眼睛的小火苗，開心時火光金亮、委屈時縮成淡藍豆丁。停電的夜晚，牠總愛自告奮勇飄在門口當小夜燈，還順便替晚歸的人照鞋尖。",
-        "en": "A floating little flame with expressive eyes — bright gold when cheerful, pale blue when sulking. On stormy blackouts it volunteers as a doorway nightlight, lighting up late arrivals' footsteps.",
+        "en": "A floating little flame with expressive eyes — bright gold when cheerful, pale blue when sulking. During blackouts it volunteers as a doorway nightlight, lighting the way for anyone coming home late.",
         "ja": "目のついた小さな炎の塊。嬉しいときは黄金色、しょんぼりすると淡い青色に縮む。停電の夜には玄関先でちいさな常夜灯を名乗り出て、帰りが遅い足元を照らしてくれる。",
         "th": "เปลวไฟจิ๋วที่มีดวงตาสดใส อารมณ์ดีจะสว่างสีทอง พองอนก็หดเหลือสีฟ้าจาง คืนไหนไฟดับมันมักอาสาลอยเฝ้าหน้าประตูเป็นโคมไฟกลางคืนคอยส่องทางให้คนกลับดึก",
         "vi": "Ngọn lửa nhỏ mọc đôi mắt lanh lợi—vui thì rực vàng, tủi thân thì co thành đốm xanh nhạt. Đêm mất điện nó hay xung phong bay trước cửa làm đèn ngủ, soi từng mũi giày cho người về muộn."
@@ -296,7 +296,7 @@
       "displayCode": "B213",
       "textByLocale": {
         "zh-Hant": "夜深人靜才精神起來的露珠精靈，走過的地方只留下一絲微涼水氣。牧場裡有拍檔做惡夢翻來覆去時，牠會悄悄飄到枕邊放出安神微光。",
-        "en": "A night-owl dewdrop spirit that perks up after sundown, leaving cool mist in its wake. Whenever a partner tosses through bad dreams, it drifts quietly beside the pillow and hums a calming glow.",
+        "en": "A night-owl dewdrop spirit that perks up after sundown, leaving cool mist in its wake. Whenever a partner tosses through bad dreams, it drifts quietly to the pillow and gives off a soft, calming glow.",
         "ja": "夜更けになってから元気を出す夜露の精霊で、通ったあとにひんやりした霧を残す。悪夢にうなされるパートナーの枕元へそっと浮かび、穏やかな微光で眠りを守ってくれる。",
         "th": "ภูตน้ำค้างสายนอนดึกที่เพิ่งจะตาสว่างตอนกลางคืน เดินผ่านที่ไหนก็ทิ้งไอเย็นบาง ๆ ไว้ คืนไหนมีคู่หูนอนฝันร้ายกระสับกระส่าย มันจะลอยไปข้างหมอนปล่อยแสงกล่อมนอนเบา ๆ",
         "vi": "Tinh linh sương đêm chỉ tỉnh táo sau khi mặt trời lặn, đi qua đâu để lại làn hơi mát dịu. Hễ bạn nào trong trang trại gặp ác mộng trằn trọc, nó lại lặng lẽ trôi tới đầu giường tỏa ánh sáng ru ngủ."
@@ -467,7 +467,7 @@
         "en": "Quietly munches leaves and inches along twigs, yet senses subtle air currents like a living barometer. Laugh at its crawl all you want — every veteran bug tamer knows how lethal it gets after pupation.",
         "ja": "普段はおとなしく葉をかじってゆっくり這うが、気流のわずかな乱れを読む生きた気象台。のろまだと笑うのは素人だけ――熟練の虫使いほど、羽化後の恐ろしさを知っている。",
         "th": "วัน ๆ เคี้ยวใบไม้คลานต้วมเตี้ยมตามกิ่งไม้ แต่จับทิศทางลมแม่นราวกับสถานีอุตุนิยมวิทยา อย่าเพิ่งหัวเราะที่มันช้า—เทมเมอร์สายแมลงทุกคนรู้ดีว่าพอลอกคราบแล้วมันดุขนาดไหน",
-        "vi": "Bình thường chăm chỉ gặm lá bò chậm rãi trên cành, nhưng cảm nhận luồng gió nhạy hệt trạm khí tượng sống. Đừng cười nó chậm—Tamer hệ côn trùng lão luyện nào cũng rõ sau khi hóa kén nó đáng sợ tới mức nào."
+        "vi": "Bình thường chăm chỉ gặm lá bò chậm rãi trên cành, nhưng cảm nhận luồng gió nhạy hệt trạm khí tượng sống. Đừng cười nó chậm—Tamer hệ côn trùng lão luyện nào cũng rõ sau khi phá kén nó đáng sợ tới mức nào."
       }
     },
     {
@@ -524,7 +524,7 @@
       "displayCode": "GR18",
       "textByLocale": {
         "zh-Hant": "額頭頂著一撮烈日般的紅毛，正義感爆棚到有點中二。看到有人偷懶或耍賴就會衝上去說教，不過鼓勵人的時候倒是很乾脆，一記熱呼呼的碰拳直接塞到你手裡。",
-        "en": "Crowned with a blazing red mane and a slightly dramatic streak of justice. Quick to lecture slackers, yet equally quick with encouragement — usually delivered via a sizzling fist bump straight to your palm.",
+        "en": "Crowned with a blazing red mane and a slightly dramatic streak of justice. Quick to lecture slackers, yet just as quick with encouragement — usually delivered as a sizzling fist bump.",
         "ja": "太陽のような赤いタテガミをなびかせる正義感の塊。サボる仲間を見ればすぐ説教が始まるが、励ますときはまっすぐで、熱々のグータッチ一発で元気を分けてくれる。",
         "th": "หน้าผากประดับแผงขนไฟสีแดงเพลิง พกความรักความยุติธรรมมาเกินร้อย เจอใครอู้ซ้อมเป็นต้องพุ่งไปเทศน์ แต่เวลาให้กำลังใจก็ตรงไปตรงมา—ยื่นหมัดอุ่น ๆ มาชนทีเดียวจบ",
         "vi": "Trán đội bờm lửa đỏ rực cùng máu chính nghĩa có phần hơi kịch tính. Thấy ai lười biếng hay chơi xấu là lao tới thuyết giáo ngay, nhưng động viên người khác lại cực kỳ sảng khoái—tặng thẳng một cú cụng nắm đấm nóng hổi."
@@ -599,7 +599,7 @@
         "en": "A proud emerald hatchling from an ancient dragon line, fussy to a fault about keeping its fangs and claws razor-sharp. Drills against timber posts before dawn with one goal in mind: the Championship podium.",
         "ja": "古の竜脈を継ぐ誇り高き緑竜。牙と爪の手入れには神経質すぎるほどこだわり、夜明け前から丸太で爪を研ぎ続ける。目指す場所はただ一つ、大会の頂点だけ。",
         "th": "ลูกมังกรสีเขียวมรกตสายเลือดเก่าแก่ หวงศักดิ์ศรีและพิถีพิถันเรื่องลับเขี้ยวเล็บสุด ๆ ตื่นก่อนฟ้าสางมาฝนเล็บกับเสาไม้ทุกวัน เป้าหมายมีหนึ่งเดียวคือยอดโพเดียมแชมเปียนชิป",
-        "vi": "Rồng non xanh ngọc mang huyết mạch cổ xưa đầy kiêu hãnh, chăm chút răng nanh móng vuốt kỹ đến mức khó tính. Sáng nào chưa tờ mờ đã ra cột gỗ mài vuốt, mục tiêu từ đầu tới cuối chỉ có một: bục cao nhất giải vô địch."
+        "vi": "Rồng non xanh ngọc mang huyết mạch cổ xưa đầy kiêu hãnh, chăm chút răng nanh móng vuốt kỹ đến mức khó tính. Ngày nào trời chưa tờ mờ sáng đã ra cột gỗ mài vuốt, mục tiêu từ đầu tới cuối chỉ có một: bục cao nhất giải vô địch."
       }
     },
     {
@@ -669,7 +669,7 @@
       "textByLocale": {
         "zh-Hant": "粉嫩羽毛剛長齊的小雛鳥，飛行高度還不到柵欄頂，卻黏人黏得緊。你去商店買個肉乾的工夫，牠就能撲騰著短翅膀跌跌撞撞追出半條街。",
         "en": "Fluffy pink chick whose flight ceiling barely clears the ranch fence, yet sticks to its tamer like glue. Duck out to the shop for five minutes and it'll flap half a block down the road after you.",
-        "ja": "桃色の産毛が生えそろったばかりの雛鳥で、柵を飛び越えるのもやっとなくせに超がつく甘えん坊。ショップへお肉を買いに出るだけで、短い翼をバタバタさせて半丁ついてくる。",
+        "ja": "桃色の産毛が生えそろったばかりの雛鳥で、柵を飛び越えるのもやっとなくせに超がつく甘えん坊。ショップへお肉を買いに出るだけで、短い翼をバタバタさせて通りの途中までついてくる。",
         "th": "ลูกนกขนชมพูฟูที่ยังบินข้ามรั้วฟาร์มไม่พ้น แต่ติดเทมเมอร์แจยิ่งกว่ากาว แค่เดินออกไปซื้อเนื้อที่ร้านไม่กี่นาที มันก็กระพือปีกสั้น ๆ วิ่งตุปัดตุเป๋ตามมาครึ่งซอยแล้ว",
         "vi": "Chú chim non lông hồng phấn bay còn chưa qua nổi hàng rào trang trại nhưng bám chủ dính như keo. Bạn vừa tạt ra tiệm mua thịt khô năm phút là nó đã vỗ đôi cánh cụt chạy lạch bạch đuổi theo nửa con phố."
       }
@@ -706,7 +706,7 @@
         "zh-Hant": "脖子繫著一顆清脆小銀鈴，對場上不懷好意的動靜靈敏得嚇人。平時最愛窩在馴獸師腳邊撒嬌，可一旦有詭異雜訊靠近牧場，牠的鈴聲比警報器還早響起。",
         "en": "Wears a crisp silver bell around its neck and sniffs out bad intentions from a mile off. Loves curling by your boots at home, yet its bell rings faster than any alarm the second eerie Noise nears the ranch.",
         "ja": "首元の銀鈴が清らかに鳴り響き、悪意や異変の気配を誰より早く嗅ぎ取る。普段は足元で甘えてばかりだが、怪しいノイズが牧場へ近づくと警報機より早く鈴を鳴らして知らせる。",
-        "th": "ผูกกระดิ่งเงินเสียงใสไว้ที่คอ จมูกไวต่อเจตนาร้ายชนิดน่าทึ่ง ปกติชอบคลอเคลียแทบเท้า แต่ถ้ามีสัญญาณรบกวนแปลกปลอมเข้าใกล้ฟาร์ม เสียงกระดิ่งมันดังเตือนไวกว่าไซเรนอีก",
+        "th": "ผูกกระดิ่งเงินเสียงใสไว้ที่คอ จับเจตนาร้ายในสนามได้ไวจนน่าตกใจ ปกติชอบคลอเคลียแทบเท้า แต่ถ้ามีสัญญาณรบกวนแปลกปลอมเข้าใกล้ฟาร์ม เสียงกระดิ่งมันดังเตือนไวกว่าไซเรนอีก",
         "vi": "Cổ đeo chiếc chuông bạc trong veo, đánh hơi ý đồ xấu nhạy đến khó tin. Ở nhà chỉ thích quấn lấy chân chủ làm nũng, nhưng hễ có nhiễu sóng khả nghi áp sát trang trại là tiếng chuông nó reo còn sớm hơn còi báo động."
       }
     },
@@ -777,7 +777,7 @@
       "textByLocale": {
         "zh-Hant": "一身寒霜凝成的魔翼戰士，開口永遠不超過五個字。對冰原上的弱肉強食早就見怪不怪，可如果你肯在暴雪夜遞給牠一碗熱湯，這塊萬年堅冰也會悄悄替你擋風。",
         "en": "A frost-winged warrior who rarely spares more than five words at a stretch. Hardened by ruthless tundra survival — yet hand it a bowl of hot soup on a blizzard night, and that glacier quietly steps up to block the wind.",
-        "ja": "極寒の霜が翼を成した孤高の戦士で、口を開くときも五言を超えない。氷原の厳しさを知り尽くしているが、吹雪の夜に温かいスープを差し出せば、黙って風よけに立ってくれる。",
+        "ja": "極寒の霜が翼を成した孤高の戦士で、口を開いてもひと言ふた言だけ。氷原の厳しさを知り尽くしているが、吹雪の夜に温かいスープを差し出せば、黙って風よけに立ってくれる。",
         "th": "นักรบปีกน้ำค้างแข็งที่พูดแต่ละครั้งแทบไม่เกินห้าคำ ชินชากับกฎป่าอันโหดร้ายบนทุ่งน้ำแข็ง แต่ถ้าคืนพายุหิมะคุณยื่นซุปร้อนให้สักชาม น้ำแข็งพันปีก้อนนี้ก็จะยืนบังลมให้เงียบ ๆ",
         "vi": "Chiến binh cánh sương giá kiệm lời, mở miệng hiếm khi quá năm chữ. Quá quen với luật sinh tồn khắc nghiệt nơi băng nguyên—nhưng nếu đêm bão tuyết bạn đưa nó bát súp nóng, tảng băng nghìn năm ấy sẽ lặng lẽ đứng chắn gió cho bạn."
       }
@@ -836,7 +836,7 @@
       "displayCode": "MA06",
       "textByLocale": {
         "zh-Hant": "披著長斗篷、手握符文長杖的神秘術士，整天對著古老石碑抄抄寫寫。平時神出鬼沒不愛閒聊，關鍵時刻念出的增幅咒文卻能直接把戰局翻盤。",
-        "en": "A cloaked rune mystic clutching a carved focus, forever copying ancient glyphs off weathered monoliths. Seldom makes small talk, yet one clutch chant from its lips flips losing brackets upside down.",
+        "en": "A cloaked rune mystic with a carved staff, forever copying ancient glyphs off weathered monoliths. Seldom makes small talk, yet one well-timed chant from its lips can turn a losing fight around.",
         "ja": "長いマントにルーンの杖を抱え、古い石碑をひたすら書き写し続ける謎の術士。普段は世間話にも乗らないが、土壇場で唱える強化呪文は試合の流れを一撃でひっくり返す。",
         "th": "จอมเวทผ้าคลุมยาวถือไม้เท้ารูน วัน ๆ เอาแต่คัดลอกอักขระโบราณจากศิลาจารึก ไม่ค่อยชอบคุยเล่น แต่คาถาเสริมพลังที่มันร่ายในจังหวะชี้เป็นชี้ตายสามารถพลิกกระดานได้ในพริบตา",
         "vi": "Thuật sĩ choàng áo dài cầm gậy cổ ngữ, suốt ngày miệt mài chép lại văn tự cổ từ bia đá phong hóa. Ít khi chuyện trò xã giao, nhưng một câu chú tăng lực nó đọc lúc nguy cấp có thể lật ngược cả thế trận."
@@ -908,7 +908,7 @@
       "displayCode": "MA12",
       "textByLocale": {
         "zh-Hant": "厚重外殼底下藏著高壓電核，起飛時翅膀嗡鳴得像小型發電機。打起仗來比誰都冷靜，總是先把對手走位算透才一擊放電封喉，是高階賽場的常勝班底。",
-        "en": "Hides a high-voltage core beneath thick armored plates, its wings humming like a substation on takeoff. Ice-cold tactician that maps out every rival step before snapping shut with a surgical thunderbolt.",
+        "en": "Hides a high-voltage core beneath thick armored plates, its wings humming like a generator on takeoff. An ice-cold tactician that reads every rival step before ending it with one surgical thunderbolt — a regular winner on the top circuit.",
         "ja": "分厚い外骨格の奥に高圧電核を秘め、離陸時には小型発電機のような羽音が唸る。戦局を冷徹に読み切り、敵の歩幅を完全に計算し尽くしてから雷撃で仕留める常勝の頭脳派。",
         "th": "ซ่อนแกนไฟฟ้าแรงสูงไว้ใต้เกราะหนา เวลาบินขึ้นเสียงปีกหึ่งดังเหมือนเครื่องปั่นไฟขนาดย่อม นักวางแผนสุดเยือกเย็นที่คำนวณจังหวะศัตรูจนทะลุปรุโปร่งก่อนปิดฉากด้วยสายฟ้า",
         "vi": "Giấu lõi điện cao áp dưới lớp giáp dày, khi cất cánh tiếng cánh rung ù ù như trạm biến áp nhỏ. Chiến thuật gia lạnh như băng, tính sạch từng bước chạy của đối thủ trước khi chốt hạ bằng cú giật sét chuẩn xác."
@@ -945,7 +945,7 @@
       "textByLocale": {
         "zh-Hant": "披著雪青戰紋的疾走霜狼，在雪地裡奔跑幾乎沒有腳步聲。對外人冷得像冰，對馴獸師卻忠心到骨子裡，半夜露營時總是自覺趴在帳篷外頭放哨。",
         "en": "A frost-striped wolf that crosses snowfields without crunching a single flake. Aloof with outsiders yet fiercely devoted to its tamer, automatically taking perimeter watch outside camp every night.",
-        "ja": "雪青の縞模様を背負い、雪原を足音ゼロで疾走する霜の狼。よそ者には氷のように冷たいが、認めたテイマーへの忠誠は揺るぎなく、野営の夜は黙ってテントの外で見張りに就く。",
+        "ja": "氷のように青い縞模様を背負い、雪原を足音ゼロで疾走する霜の狼。よそ者には氷のように冷たいが、認めたテイマーへの忠誠は揺るぎなく、野営の夜は黙ってテントの外で見張りに就く。",
         "th": "หมาป่าลายหิมะสีฟ้าครามที่วิ่งบนลานหิมะแทบไร้เสียงฝีเท้า เย็นชากับคนนอกแต่ภักดีต่อเทมเมอร์สุดหัวใจ คืนตั้งแคมป์กลางป่าจะไปหมอบเฝ้ายามนอกเต็นท์ให้เองโดยไม่ต้องสั่ง",
         "vi": "Chú sói sương mang vằn xanh tuyết băng qua đồng băng mà chẳng phát nổi một tiếng bước chân. Lạnh lùng với người ngoài nhưng trung thành tuyệt đối với Tamer, đêm cắm trại luôn tự giác nằm canh gác ngoài lều."
       }
@@ -1019,7 +1019,7 @@
         "en": "Three hardened cranial horns double as a living battering ram — tick it off and even steel arena gates bend. Notoriously tough to tame, yet once you win its respect it defends its partner like a storm.",
         "ja": "頭頂の三本骨角は生きた破城槌。ひとたびキレれば鉄の柵すらへし曲げる。手なずける難度は図鑑トップクラスだが、実力を認めさせた途端、誰より過保護な相棒に豹変する。",
         "th": "เขาสามแฉกบนหัวคือเครื่องกระทุ้งกำแพงมีชีวิต พอโมโหขึ้นมาแม้แต่รั้วเหล็กก็ชนจนงอ เลี้ยงให้เชื่องยากติดอันดับต้น ๆ ของสมุดภาพ แต่พอชนะใจมันได้แล้ว มันหวงเจ้าของยิ่งกว่าใคร",
-        "vi": "Bộ sừng xương ba chạc trên đầu chính là máy công thành sống—nổi cáu lên đến rào sắt nó cũng húc cong. Độ khó thuần hóa đứng đầu thư viện, nhưng hễ đã chinh phục được lòng phục của nó thì nó bảo vệ chủ còn hơn bão tố."
+        "vi": "Bộ sừng xương ba chạc trên đầu chính là máy công thành sống—nổi cáu lên đến rào sắt nó cũng húc cong. Độ khó thuần hóa thuộc hàng đầu Bách khoa, nhưng hễ đã khiến nó tâm phục thì nó bênh người nhà điên cuồng hơn bất cứ ai."
       }
     },
     {
@@ -1067,7 +1067,7 @@
         "en": "Hates bright lights and noisy crowds, wedging itself deep inside dark reef crevices whenever possible. Yet its unseen tentacles pack crushing grip, quietly trussing up underwater ambushers before allies even blink.",
         "ja": "強い光と騒がしさが大嫌いで、普段は暗い岩礁の隙間にすっぽり隠れている。しかし見えない触腕の怪力は本物で、水中の奇襲者を味方が気づく前にまとめて縛り上げてしまう。",
         "th": "เกลียดแสงจ้ากับความวุ่นวายที่สุด วัน ๆ มุดซ่อนตัวในซอกหินใต้น้ำไม่ยุ่งกับใคร แต่พลังหนวดของมันน่ากลัวมาก เจอศัตรูซุ่มโจมตีใต้น้ำเมื่อไร มันมัดรวบทั้งกลุ่มก่อนเพื่อนจะทันรู้ตัว",
-        "vi": "Sợ nhất ánh sáng chói và chỗ ồn ào, bình thường chui tọt vào khe đá ngầm chẳng thèm để ý ai. Nhưng xúc tu khuất tầm nhìn lại khỏe khủng khiếp, hễ bị phục kích dưới nước là nó trói gọn cả ổ trước khi đồng đội kịp chớp mắt."
+        "vi": "Sợ nhất ánh sáng chói và chỗ ồn ào, bình thường chui tọt vào khe đá ngầm chẳng thèm để ý ai. Nhưng xúc tu của nó khỏe khủng khiếp, hễ bị phục kích dưới nước là nó lặng lẽ trói gọn cả đám đánh lén trước khi ai kịp hay biết."
       }
     },
     {
@@ -1139,7 +1139,7 @@
         "en": "A metallic sphere bursting with restless plasma that spits sparks at the slightest excitement. Ironically super friendly — keeps lunging in for hugs and accidentally giving cage-mates wild static hairdos.",
         "ja": "金属球の中にやんちゃなプラズマがぎっしり詰まり、少し喜ぶだけで火花をまき散らす。人懐っこくてすぐ体当たりハグを仕掛けるため、牧場の仲間をよくアフロ頭にしてしまう。",
         "th": "ลูกกลมโลหะอัดแน่นด้วยพลาสมาจอมซน ตื่นเต้นนิดเดียวประกายไฟก็แลบแปล๊บ ช่างขัดกับนิสัยรักเพื่อนสุด ๆ ชอบพุ่งเข้าไปกอดจนเพื่อนในฟาร์มหัวฟูไฟฟ้าสถิตกันเป็นแถว",
-        "vi": "Quả cầu kim loại chứa đầy plasma hiếu động, mới phấn khích chút đã bắn tia lửa tứ tung. Trớ trêu là tính tình lại siêu thân thiện—cứ nhào tới ôm làm đồng bọn trong trang trại đứa nào cũng dựng tóc tĩnh điện."
+        "vi": "Quả cầu kim loại chứa đầy plasma hiếu động, mới phấn khích chút đã bắn tia lửa tứ tung. Trớ trêu là tính nó lại siêu thân thiện—cứ nhào tới đòi ôm rồi giật cho bạn bè dựng đứng cả tóc, khiến cả trang trại vừa thương vừa sợ."
       }
     },
     {
@@ -1160,7 +1160,7 @@
       "displayCode": "MA33",
       "textByLocale": {
         "zh-Hant": "長得像半條奔騰江河的蒼海巨龍，深海暗流在牠眼裡跟自家走廊沒兩樣。性情威嚴沉穩，商船隊在遠洋碰上狂風巨浪時，最盼望海面升起牠那道長長背影。",
-        "en": "Winds through deep ocean currents like a living river of azure scales. Dignified and calm, merchant crews caught in raging squalls pray to spot its towering silhouette parting the waves ahead.",
+        "en": "Winds through deep ocean currents like a living river of azure scales. Dignified and calm, it's the long silhouette every merchant crew caught in a raging squall prays to see rising from the waves.",
         "ja": "大河がそのまま生き物になったような蒼海の水竜。深海の激流も自宅の廊下のように自在に泳ぐ。嵐に巻き込まれた商船団は、波間からこの長い背びれが現れるのを祈るという。",
         "th": "มังกรน้ำสีครามลำตัวยาวราวกับแม่น้ำเชี่ยวกราก ว่ายฝ่ากระแสน้ำลึกได้สบายเหมือนเดินในโถงบ้านตัวเอง กองเรือสินค้าที่เจอพายุกลางทะเลต่างภาวนาให้เห็นเงาหลังยาวของมันโผล่พ้นคลื่นนำทาง",
         "vi": "Thủy long xanh thẫm thân dài uốn lượn như cả con sông lớn, bơi giữa dòng chảy ngầm đại dương nhẹ nhàng như dạo hành lang nhà mình. Đoàn tàu buôn gặp bão tố ngoài khơi luôn cầu mong thấy sống lưng dài của nó rẽ sóng dẫn đường."
@@ -1187,7 +1187,7 @@
         "en": "A grinning swamp oddball with a cheeky little metal bird permanently perched on its head. Never winning any beauty pageants, yet poison-resistant, tough as nails, and a surprise favorite among savvy veterans.",
         "ja": "沼地でにへらと笑う変わり者で、頭の上には口達者な金属の小鳥が住み着いている。ビジュアル部門は最下位常連だが、毒耐性が高く打たれ強いため実戦派の玄人にファンが多い。",
         "th": "ตัวประหลาดยิ้มแฉ่งประจำบึงที่มีเจ้านกโลหะปากแจ๋วเกาะอยู่บนหัวตลอดเวลา หน้าตาติดอันดับบ๊วยของสมุดภาพ แต่ทนพิษ อึดจัด และสร้างเสียงหัวเราะเก่งจนผู้เล่นสายจริงจังแอบหลงรัก",
-        "vi": "Gã lập dị hay cười hì hì trong đầm lầy, trên đỉnh đầu lúc nào cũng có chú chim kim loại lắm mồm đậu ké. Nhan sắc đội sổ thư viện nhưng kháng độc tốt, cực lì đòn lại biết khuấy động không khí nên cao thủ thực chiến rất khoái."
+        "vi": "Gã lập dị hay cười hì hì trong đầm lầy, trên đỉnh đầu lúc nào cũng có chú chim kim loại lắm mồm đậu ké. Nhan sắc đội sổ Bách khoa nhưng kháng độc tốt, cực lì đòn lại biết khuấy động không khí nên cao thủ thực chiến rất khoái."
       }
     },
     {
@@ -1211,7 +1211,7 @@
         "en": "Slices silently across moonless skies on jet-black wings trailing dark embers. Prefers flying solo over joining squads, quietly intercepting stray Rift static drifting into local airspace after midnight.",
         "ja": "星のない夜空を漆黒の翼で高速巡回する孤高の怪鳥。翼の縁にたなびく黒い炎が闇に映える。群れを嫌う一匹狼だが、深夜に紛れ込む裂け目ノイズを黙々と叩き落としている。",
         "th": "โผบินด้วยปีกดำสนิทกลางราตรีไร้ดาว ปลายปีกลากเปลวไฟสีทมิฬตัดความมืดอย่างโดดเด่น ไม่ชอบสุงสิงเป็นฝูง แต่คอยสกัดสัญญาณรบกวนจากรอยแยกที่ลักลอบข้ามเขตตอนดึกเงียบ ๆ",
-        "vi": "Lướt êm ru qua bầu trời không sao trên đôi cánh đen tuyền kéo theo vệt lửa u tối. Thích bay đơn độc hơn lập nhóm, lặng lẽ chặn đứng bao đợt nhiễu khe nứt lẻn xâm nhập vùng trời lúc nửa đêm."
+        "vi": "Lướt êm ru qua bầu trời không sao trên đôi cánh đen tuyền kéo theo vệt lửa u tối. Thích bay đơn độc hơn lập nhóm, lặng lẽ chặn đứng bao đợt nhiễu khe nứt lẻn vào vùng trời lúc nửa đêm."
       }
     },
     {
@@ -1246,7 +1246,7 @@
         "zh-Hant": "左盾右矛、背生輕翼的女武神戰士，站姿永遠筆直得像標槍。論正面攻防幾乎挑不出破綻，只要被她鎖定為守護目標，哪怕對面是覺醒級巨獸也別想越雷池一步。",
         "en": "Shield on the left, radiant spear on the right, standing tall as a parade lance. Nearly airtight on both offense and defense — once she vows to hold a line, even Awakened titans struggle to break through.",
         "ja": "左に堅盾、右に聖槍を構える凛々しい戦乙女。立ち姿に一点の隙もなく、攻防のバランスは折り紙付き。彼女が守ると誓った防衛線は、覚醒級の猛攻でも容易に崩れない。",
-        "th": "มือซ้ายถือโล่ มือขวาถือหอกแสง ยืนตัวตรงสง่าดั่งหอกสวนสนาม ไร้ช่องโหว่ทั้งรุกและรับ ทันทีที่เธอปฏิญาณจะปกป้องใคร ต่อให้ระดับตื่นพลังบุกเข้ามาก็อย่าหวังจะฝ่าไปได้",
+        "th": "มือซ้ายถือโล่ มือขวาถือหอกแสง ยืนตัวตรงสง่าดั่งหอกสวนสนาม ไร้ช่องโหว่ทั้งรุกและรับ ทันทีที่เธอปฏิญาณจะปกป้องใคร ต่อให้สัตว์ยักษ์ระดับตื่นพลังบุกเข้ามาก็อย่าหวังจะฝ่าไปได้",
         "vi": "Tay trái khiên vững, tay phải thương ánh sáng, dáng đứng thẳng tắp như ngọn giáo duyệt binh. Công thủ gần như không một kẽ hở—một khi nàng thề giữ phòng tuyến thì ngay cả cự thú cấp Thức Tỉnh cũng khó lòng bước qua."
       }
     },
@@ -1293,7 +1293,7 @@
       "textByLocale": {
         "zh-Hant": "雙臂垂過膝蓋的狡猾墮使，打起架來專挑對手心神最鬆懈的死角陰招頻出。嘴上總嘲笑什麼羈絆友情全是蠢話，偏偏每次最認真分析熱血搭檔戰術的也是牠。",
         "en": "A sly shadow fiend with knee-length arms that thrives on catching overconfident foes off-guard. Mocks heartfelt bonds out loud — yet secretly spends hours studying how tightly knit squads pull off upsets.",
-        "ja": "膝まで届く長い腕で相手の死角ばかりを突く狡猾な堕使。絆だの友情だのを鼻で笑うくせに、熱血コンビの逆転戦術を誰より熱心に研究している妙な一面がある。",
+        "ja": "膝まで届く長い腕で相手の死角ばかりを突く狡猾な堕天使。絆だの友情だのを鼻で笑うくせに、熱血コンビの逆転戦術を誰より熱心に研究している妙な一面がある。",
         "th": "ปีศาจเจ้าเล่ห์แขนยาวเลยเข่า ถนัดลอบโจมตีจังหวะคู่ต่อสู้เผลอที่สุด ปากชอบเยาะเย้ยเรื่องมิตรภาพว่าไร้สาระ แต่กลับแอบนั่งวิเคราะห์แผนสู้ของคู่หูสายเลือดร้อนอย่างตั้งใจที่สุด",
         "vi": "Đọa sứ giảo hoạt có đôi tay dài quá gối, chuyên chọn đúng góc chết lúc địch lơ là để tung chiêu hiểm. Miệng luôn cười nhạo tình bạn gắn kết là ngu ngốc, vậy mà lại lén ngồi nghiên cứu chiến thuật của mấy cặp đôi nhiệt huyết kỹ nhất."
       }
@@ -1340,7 +1340,7 @@
       "displayCode": "MA48",
       "textByLocale": {
         "zh-Hant": "全身燃燒著熾紅羽焰的火禽，展翅俯衝時活像一顆墜地流星。在冰天雪地的賽場裡格外搶手，光站在場上，就能把對手的冰系攻勢直接蒸發掉一半。",
-        "en": "A blazing firebird whose diving silhouette blazes like a falling comet. Huge crowd favorite on icy arenas — just stepping onto the field melts half the opponent's frost strategy on contact.",
+        "en": "A fiery crimson bird that dives like a falling comet. In hot demand on icy arenas — just stepping onto the field melts half the opponent's frost strategy on contact.",
         "ja": "燃え盛る紅蓮の翼で空を裂き、急降下する姿はまさに隕石そのもの。氷雪アリーナでは引っ張りだこの存在で、リングに立つだけで相手の氷系戦術を半分溶かしてしまう。",
         "th": "นกเพลิงที่แผ่ปีกไฟแดงฉาน โฉบดิ่งทีไรเหมือนอุกกาบาตพุ่งชนโลก เนื้อหอมสุด ๆ ในสนามน้ำแข็ง แค่ยืนในสนามก็ละลายแผนสายน้ำแข็งของฝ่ายตรงข้ามหายไปแล้วครึ่งหนึ่ง",
         "vi": "Hỏa điểu phủ kín lông vũ rực cháy, mỗi cú bổ nhào sáng rực hệt sao băng lao xuống đất. Cực đắt hàng ở đấu trường băng tuyết—chỉ cần đứng trên sân là đã làm bốc hơi phân nửa chiến thuật hệ băng của đối thủ."
@@ -1353,7 +1353,7 @@
       "textByLocale": {
         "zh-Hant": "兜帽底下只露出一雙鬼火般的眼睛，手提幽藍燈籠愛在廢棄廊道嚇唬路人。其實只是閒得發慌想找人搭話，你要是沒被嚇跑還誇牠燈籠好看，牠反而會害羞。",
         "en": "Two ghostly eyes gleam beneath its hood as it swings a pale lantern down empty hallways to spook passersby. Really just bored and craving company — compliment its lantern instead of running and it gets flustered.",
-        "ja": "フードの奥で鬼火の瞳を光らせ、幽玄ランタンを揺らしながら廃墟で旅人を驚かすのが趣味。実は寂しがり屋で、逃げずに「いいランタンだね」と褒めると途端に照れ出す。",
+        "ja": "フードの奥で鬼火の瞳を光らせ、青白いランタンを揺らしながら廃墟で旅人を驚かすのが趣味。実は寂しがり屋で、逃げずに「いいランタンだね」と褒めると途端に照れ出す。",
         "th": "ใต้ผ้าคลุมมีเพียงดวงตาไฟพรายคู่หนึ่ง หิ้วตะเกียงแสงหลอนชอบแอบโผล่หลอกคนตามทางเดินร้าง ที่จริงแค่เหงาอยากหาเพื่อนคุย ถ้าไม่วิ่งหนีแถมชมว่าตะเกียงสวย มันจะเขินจนทำตัวไม่ถูก",
         "vi": "Dưới mũ trùm chỉ lóe lên hai mắt ma trơi, xách chiếc đèn lồng xanh mờ chuyên rình dọa người đi đường trong hành lang hoang. Thật ra chỉ buồn chán muốn có người bắt chuyện—bạn đừng chạy mà khen đèn đẹp xem, nó sẽ đỏ mặt ngay."
       }
@@ -1389,7 +1389,7 @@
       "textByLocale": {
         "zh-Hant": "把自己偽裝成苔蘚岩石的食蟲獵手，連老練採集者都常一腳踩進牠的伏擊圈。不過牠講究禮尚往來：進林子前順手替牠清掉枯葉，牠會大發慈悲讓你借道。",
         "en": "Disguises itself as mossy stone so convincingly even veteran foragers stumble into its ambush ring. Plays fair, though — clear a few dead leaves off its turf first and it politely lets you pass.",
-        "ja": "苔むした岩そっくりに化ける食虫ハンターで、熟練の採集家すらうっかり縄張りを踏んでしまう。ただし礼儀には律儀で、森に入る前へ枯れ葉を払ってやれば静かに道を開ける。",
+        "ja": "苔むした岩そっくりに化ける食虫ハンターで、熟練の採集家すらうっかり縄張りを踏んでしまう。ただし礼儀には律儀で、森に入る前に枯れ葉を払ってやれば静かに道を開けてくれる。",
         "th": "นักล่าพืชกินแมลงที่พรางตัวเป็นก้อนหินตะไคร่ได้เนียนจนนักสำรวจรุ่นเก๋ายังเผลอเหยียบกับดัก ทว่ามีน้ำใจนักกีฬา—แค่ช่วยปัดใบไม้แห้งให้ก่อนเข้าป่า มันจะยอมเปิดทางให้อย่างสงบ",
         "vi": "Thợ săn thực vật ăn thịt ngụy trang thành tảng đá rêu tài tình đến mức dân hái lượm lão luyện cũng hay đạp nhầm ổ phục kích. Được cái rất sòng phẳng—vào rừng tiện tay phủi giùm ít lá khô là nó vui vẻ nhường lối đi."
       }
@@ -1413,7 +1413,7 @@
       "textByLocale": {
         "zh-Hant": "渾身燒著滾燙純火的熱血份子，情緒完全藏不住，高興時火苗竄高兩公尺，挨罵就縮成一團小火球。千萬別把牠跟水系拍檔關在同一個狹窄房間裡。",
         "en": "Pure walking flame wearing every emotion on its sleeve — flares six feet tall when hyped, shrinks into a grumpy fireball when scolded. Strongly advise against bunking it with water partners in tight rooms!",
-        "ja": "純粋な炎そのものが体になった熱血漢で、機嫌が一目でわかる――喜ぶと炎が二メートル伸び、叱られるとちんまり丸くなる。水系パートナーと狭い部屋へ同居させるのは厳禁。",
+        "ja": "純粋な炎そのものが体になった熱血漢で、機嫌が一目でわかる――喜ぶと炎が二メートル伸び、叱られるとちんまり丸くなる。水系パートナーと同じ狭い部屋に入れるのは厳禁。",
         "th": "ตัวตนแห่งเปลวไฟบริสุทธิ์ที่เก็บอารมณ์ไม่เคยมิด—ดีใจทีไฟลุกสูงสองเมตร โดนดุก็หดเหลือลูกไฟจิ๋ว คำเตือนเด็ดขาดคืออย่าจับไปขังห้องแคบกับพาร์ตเนอร์สายน้ำเชียว!",
         "vi": "Hiện thân thuần lửa chẳng bao giờ giấu nổi cảm xúc—vui thì lửa bùng cao hai mét, bị mắng liền co thành quả cầu lửa bé xíu. Khuyến cáo tuyệt đối đừng nhốt chung phòng chật với bạn đồng hành hệ nước!"
       }
@@ -1425,7 +1425,7 @@
       "textByLocale": {
         "zh-Hant": "長年住在暴雪山頂的巨型長毛雪猿，厚實白毛就是天然羽絨被。力大無窮卻脾氣超好，常順手把在雪山凍僵的迷路旅人塞進懷裡一路扛回山腳。",
         "en": "A giant shaggy snow ape strolling effortlessly through whiteout blizzards, its thick coat warmer than any parka. Packed with brute strength yet endlessly gentle, carrying frostbitten travelers safely down mountain trails.",
-        "ja": "吹雪の山頂に棲む巨大な長毛雪猿で、分厚い白毛はどんな防寒着より暖かい。岩を砕く怪力を持ちながら性格はとびきり穏やかで、凍えた遭難者を懐へ抱えて麓まで運んでくれる。",
+        "ja": "吹雪の山頂に棲む巨大な長毛雪猿で、分厚い白毛はどんな防寒着より暖かい。岩を砕く怪力を持ちながら性格はとびきり穏やかで、凍えた遭難者を懐に抱えて麓まで運んでくれる。",
         "th": "วานรหิมะขนยาวตัวมหึมาที่เดินชิลกลางยอดเขาพายุหิมะ ขนหนาอุ่นยิ่งกว่าเสื้อโค้ตชั้นดี แรงเยอะล้นเหลือแต่ใจดีสุด ๆ ชอบอุ้มนักเดินทางที่หนาวแข็งซุกอกพากลับลงตีนเขาเสมอ",
         "vi": "Vượn tuyết lông dài khổng lồ thong dong dạo bước giữa đỉnh núi bão tuyết, bộ lông dày ấm hơn mọi áo khoác. Sức mạnh kinh người nhưng tính hiền khô, hay nhét lữ khách cóng lạnh vào lòng cõng thẳng xuống chân núi."
       }
@@ -1439,7 +1439,7 @@
         "en": "Sporting a diamond-hard horn and bold monochrome plating, impossible to miss across open plains. Easygoing while grazing — just don't stomp across its marked territory unless you want to meet a freight train.",
         "ja": "工業用ダイヤ並みに硬い巨角と白黒の装甲模様が荒野でひときわ目立つ。草をはんでいる間はおとなしいが、縄張りを荒らした相手へ放つ突進は貨物列車さながらの破壊力。",
         "th": "เขายักษ์แกร่งระดับเพชรอุตสาหกรรมกับลายเกราะขาวดำเด่นสะดุดตาแต่ไกล ตอนกินหญ้าก็ใจดีเชื่องช้า แต่ใครบังอาจเหยียบเขตหวงห้ามของมัน เตรียมรับแรงพุ่งชนระดับรถไฟได้เลย",
-        "vi": "Chiếc sừng khổng lồ cứng ngang kim cương công nghiệp cùng lớp giáp vằn trắng đen nổi bật khắp thảo nguyên. Lúc gặm cỏ thì hiền lành chậm rãi, nhưng ai cả gan giẫm bừa lên lãnh địa nó đánh dấu thì cứ chuẩn bị đón đầu tàu hỏa."
+        "vi": "Chiếc sừng khổng lồ cứng ngang kim cương công nghiệp cùng lớp giáp vằn trắng đen nổi bật khắp thảo nguyên. Lúc gặm cỏ thì hiền lành chậm rãi, nhưng ai cả gan giẫm bừa lên lãnh địa nó đánh dấu thì cứ chuẩn bị ăn cú húc như tàu hỏa tông."
       }
     },
     {
@@ -1484,7 +1484,7 @@
       "displayCode": "MA60",
       "textByLocale": {
         "zh-Hant": "在樹海冠層無聲躍動的金色猞猁，耳尖簇毛連三十公尺外的拉弓聲都能捕捉。講究乾淨俐落，戰鬥從不拖泥帶水，一記閃身突襲往往三秒內分出勝負。",
-        "en": "A golden lynx bounding silently across forest canopies, tufted ears catching a drawn bowstring thirty yards away. All about clean finishes — one blinking lunge usually settles fights inside three seconds.",
+        "en": "A golden lynx bounding silently across forest canopies, tufted ears catching a drawn bowstring thirty yards away. All about clean finishes — one blink-fast lunge usually settles fights inside three seconds.",
         "ja": "樹海の上層を無音で跳び回る黄金のヤマネコ。耳の房毛が三十メートル先の弓を引く音まで捉える。モットーは一撃必殺で、閃光のような奇襲で三秒以内に決着をつける。",
         "th": "ลิงซ์สีทองที่กระโจนไร้เสียงบนยอดไม้ หูพู่จับเสียงง้างธนูได้ไกลถึงสามสิบเมตร ยึดหลักปิดเกมไวไม่ยืดเยื้อ พุ่งวาบเดียวส่วนใหญ่รู้ผลภายในสามวินาที",
         "vi": "Linh miêu vàng nhảy không tiếng động trên tán rừng rậm, chùm lông tai bắt được cả tiếng kéo dây cung cách ba chục mét. Chuộng lối đánh gọn ghẽ dứt khoát, một cú vồ chớp nhoáng thường định đoạt trận đấu trong ba giây."
@@ -1593,7 +1593,7 @@
       "textByLocale": {
         "zh-Hant": "戴著閃亮金冠、雙腕套著音波拳環的搖滾自戀狂，出場非得自帶重低音 BGM 不可。雖然嘴上吹牛沒個停，但那記灌滿音浪的重拳砸下去，整座擂台地板都要裂開。",
         "en": "Golden crown, sonic gauntlets, and an ego big enough to fill a stadium — refuses to enter without booming bass tracks. Talks trash nonstop, yet one resonant haymaker cracks the arena tiles straight across.",
-        "ja": "金冠に音波拳環、そして重低音BGMを自前で鳴らしながら登場する超ド級のナルシスト猿王。ビッグマウスは止まらないが、音圧を乗せた一撃はリングの床ごとひび割らせる。",
+        "ja": "金冠に音波リング、そして重低音BGMを自前で鳴らしながら登場する超ド級のナルシスト猿王。ビッグマウスは止まらないが、音圧を乗せた一撃はリングの床までひび割れさせる。",
         "th": "สวมมงกุฎทอง ปลอกหมัดคลื่นเสียง และหลงตัวเองขั้นสุด เปิดตัวทีไรต้องมีเพลงเบสหนักประกอบ ปากโม้ไม่หยุดแต่หมัดคลื่นเสียงเต็มแรงทีเดียวทำพื้นสังเวียนร้าวเป็นทาง",
         "vi": "Đội vương miện vàng, đeo vòng tay sóng âm và độ tự luyến đủ lấp đầy cả sân vận động—xuất trận nhất định phải bật nhạc bass ầm ầm. Khoác lác không ngớt nhưng một cú đấm dội sóng âm đủ làm nứt toác sàn đấu."
       }
@@ -1605,7 +1605,7 @@
       "textByLocale": {
         "zh-Hant": "手持星輝長杖、展開潔白羽翼的大天使仙靈，光站在場上就能讓隊友負面狀態全清。慈悲歸慈悲，對惡意破壞規則的混帳降下的星光制裁可一點都不留情。",
         "en": "Wielding a starlit wand on snow-white wings, her sheer presence wipes status ailments off the whole squad. Gentle by nature, though cheaters get introduced to blinding starlight justice in record time.",
-        "ja": "星輝の杖と純白の翼を授かった大天使仙女。場にいるだけで味方の状態異常をすっと拭い去る。慈悲深い微笑みを浮かべる一方、ルールを破る悪党への星光制裁は容赦ゼロ。",
+        "ja": "星の輝きを宿す杖と純白の翼を授かった大天使の精霊。場にいるだけで味方の状態異常をすっと拭い去る。慈悲深い微笑みを浮かべる一方、ルールを破る悪党への星光の裁きは容赦ゼロ。",
         "th": "อัครทูตสวรรค์สาวปีกขาวถือคทาแสงดาว แค่ยืนในสนามก็ล้างสถานะผิดปกติให้ทั้งทีม เมตตาก็จริง แต่ถ้าเจอพวกโกงกติกา ลำแสงพิพากษาของเธอฟาดลงมาแบบไม่ไว้หน้าใคร",
         "vi": "Đại thiên sứ tiên nữ cánh trắng tay cầm trượng ánh sao, chỉ cần hiện diện trên sân là quét sạch trạng thái bất lợi cho cả đội. Hiền từ là thế, nhưng với bọn gian lận phá luật thì ánh sao trừng phạt giáng xuống chẳng chút nương tình."
       }
@@ -1628,7 +1628,7 @@
       "displayCode": "AW08",
       "textByLocale": {
         "zh-Hant": "整個人塞在改裝鐵桶裡、拎著大釘錘巡視廢料場的瘋狂工匠。別人眼裡的破銅爛鐵，到牠手裡五分鐘就能拼成會噴火的防衛砲台，邊敲邊狂笑的模樣超有辨識度。",
-        "en": "Crammed inside a reinforced steel drum swinging a spiked hammer through scrapyards like a maniacal inventor. Hands it busted junk and five minutes later it's laughing behind a flame-spitting turret.",
+        "en": "Crammed inside a reinforced steel drum, swinging a spiked hammer through the scrapyards like a maniacal inventor. Hand it some busted junk and five minutes later it's laughing behind a flame-spitting turret.",
         "ja": "改造ドラム缶に体を詰め込み、トゲ付きハンマーを振り回す廃材置き場の奇才。ガラクタを渡せば五分で火炎砲台に仕立て上げ、高笑いしながら防衛線を築き上げる。",
         "th": "ช่างประดิษฐ์สุดเพี้ยนที่ยัดตัวเองในถังเหล็กดัดแปลงพร้อมควงค้อนหนามตรวจลานเศษเหล็ก ของพังในสายตาคนอื่นถึงมือมันห้านาทีกลายเป็นป้อมพ่นไฟ พร้อมเสียงหัวเราะลั่นเป็นเอกลักษณ์",
         "vi": "Gã thợ chế tạo điên rồ chui gọn trong thùng sắt độ, vác búa gai đi tuần bãi phế liệu. Sắt vụn trong mắt người khác vào tay nó năm phút là biến thành tháp pháo phun lửa cùng tràng cười khoái trá không lẫn vào đâu được."
@@ -1664,7 +1664,7 @@
       "displayCode": "AW11",
       "textByLocale": {
         "zh-Hant": "身著流光銀甲、揮舞新月長鐮的女武者，攻勢凌厲得像一曲華麗的圓舞曲。夜戰裡幾乎看不清她的鐮影，等對手察覺寒意時，勝負多半已經分曉。",
-        "en": "Gleaming silver armor and a sweeping crescent scythe turn night duels into a lethal waltz. By the time rivals spot her blade gleaming in the dark, the scoreboard is usually already flashing finish.",
+        "en": "Gleaming silver armor and a sweeping crescent scythe turn night duels into a lethal waltz. By the time rivals spot her blade in the dark, the match is usually already over.",
         "ja": "銀甲をきらめかせ新月の大鎌を振るう月夜の女武者。華麗なワルツのように敵陣を切り裂き、相手が刃の冷たさに気づいたころにはすでに勝負がついている。",
         "th": "นักรบหญิงเกราะเงินเรืองรองควงเคียวจันทร์เสี้ยว พลิกศึกกลางคืนให้กลายเป็นระบำสุดอันตราย กว่าคู่ต่อสู้จะรู้สึกถึงไอเย็นจากคมเคียว สกอร์บอร์ดก็มักขึ้นคำว่าจบเกมแล้ว",
         "vi": "Nữ chiến binh giáp bạc ánh trăng múa lưỡi hái khuyết sắc lẹm biến trận đấu đêm thành vũ điệu chết người. Tới lúc đối thủ cảm nhận được hơi lạnh từ lưỡi hái thì bảng điểm thường đã sáng chữ kết thúc rồi."
@@ -1689,7 +1689,7 @@
       "textByLocale": {
         "zh-Hant": "盤根錯節的古老樹王，光是樹冠遮陰就能蓋住半個廣場。據說牠記著這片網格開服以來的每一場大戰，心情好時會對靜下心傾聽的馴獸師吐露幾句稀世秘聞。",
         "en": "An ancient gnarled tree king whose canopy shades half a city square. Rumor says it remembers every major clash since the grid first booted, occasionally sharing rare secrets with tamers who pause to listen.",
-        "ja": "枝ぶりが広場半分を覆う千年の樹王。グリッド誕生以来のあらゆる大戦を記憶していると言われ、気まぐれに耳を傾けるテイマーへ古の秘話をそっと囁くことがある。",
+        "ja": "枝ぶりが広場半分を覆う千年の樹王。グリッド誕生以来のあらゆる大戦を記憶していると言われ、機嫌のいい日には、静かに耳を傾けるテイマーへ古の秘話をそっと囁いてくれる。",
         "th": "ราชันย์พฤกษาพันปีที่ร่มเงาแผ่คลุมได้ครึ่งลานกว้าง เล่ากันว่ามันจำทุกศึกใหญ่ตั้งแต่กริดถือกำเนิดได้หมด วันไหนอารมณ์ดีอาจกระซิบความลับหายากให้เทมเมอร์ที่ตั้งใจฟัง",
         "vi": "Cổ thụ vương rễ chằng chịt tán rộng che mát nửa quảng trường. Nghe đồn nó nhớ từng đại chiến từ ngày mạng lưới khai sinh, hôm nào vui tính sẽ thì thầm vài bí mật hiếm có cho Tamer biết lắng nghe."
       }
@@ -1846,7 +1846,7 @@
         "zh-Hant": "圓滾滾一顆超重合金球，滾動起來根本是活體攻城槌。自尊心極強又特別罩小弟，密集砲火裡總是第一個團成鐵球衝出去替隊友撞開缺口。",
         "en": "A super-dense alloy sphere that rolls through crossfire like a living wrecking ball. Fiercely proud and protective of smaller teammates, always curling up first to smash an escape corridor open.",
         "ja": "超重量の合金球ボディで、転がり始めれば生きた攻城兵器そのもの。プライドが高く後輩思いで、激しい砲火の中でも真っ先に鉄球となって仲間への突破口をこじ開ける。",
-        "th": "ลูกกลมโลหะผสมน้ำหนักมหาศาล พอเริ่มกลิ้งก็เหมือนเครื่องกระทุ้งกำแพงมีชีวิต รักศักดิ์ศรีและปกป้องรุ่นน้องสุด ๆ ท่ามกลางห่ากระสุนจะขดตัวพุ่งชนเปิดทางหนีให้เพื่อนก่อนใคร",
+        "th": "ลูกกลมโลหะผสมน้ำหนักมหาศาล พอเริ่มกลิ้งก็เหมือนเครื่องกระทุ้งกำแพงมีชีวิต รักศักดิ์ศรีและปกป้องรุ่นน้องสุด ๆ ท่ามกลางห่ากระสุนจะขดตัวพุ่งชนเปิดช่องให้เพื่อนบุกก่อนใคร",
         "vi": "Quả cầu hợp kim siêu nặng hễ lăn lên là hóa thành máy phá thành sống. Tự tôn cao và cực kỳ che chở đàn em, giữa mưa đạn luôn là kẻ đầu tiên cuộn tròn húc mở đường sống cho đồng đội."
       }
     },
@@ -1868,7 +1868,7 @@
       "displayCode": "AW28",
       "textByLocale": {
         "zh-Hant": "兜帽低壓、雙槍在指間轉得飛快的冷酷射手，號稱從不浪費第二發子彈。執行懸賞向來公事公辦，唯獨對拚命護住搭檔的菜鳥，偶爾會故意把準星偏開半寸。",
-        "en": "Hood pulled low and twin pistols spinning like blur rings, famed for never wasting a second shot. Strictly business on every contract — yet against rookies shielding their partners, its aim mysteriously drifts half an inch wide.",
+        "en": "Hood pulled low, twin pistols spinning into a blur, famed for never wasting a second shot. Strictly business on every contract — yet against rookies shielding their partners, its aim mysteriously drifts half an inch wide.",
         "ja": "フードを目深にかぶり、二丁拳銃を指先で鮮やかに操る冷徹なガンマン。二発目の弾丸はいらないと豪語するが、相棒をかばう新米相手にはなぜか狙いが半寸ほど逸れることがある。",
         "th": "มือปืนเยือกเย็นใต้ผ้าคลุมที่ควงปืนคู่ได้ไวจนตาพร่า ขึ้นชื่อว่าไม่เคยเปลืองกระสุนนัดที่สอง ทำงานตามใบสั่งตรงไปตรงมา ยกเว้นเวลาเจอมือใหม่ที่เอาตัวบังคู่หู มักแกล้งยิงเฉียดไปครึ่งนิ้ว",
         "vi": "Kéo thấp mũ trùm xoay cặp súng lục nhanh như chong chóng, nổi tiếng chẳng bao giờ tốn viên đạn thứ hai. Làm việc theo hợp đồng lạnh lùng chuẩn xác—trừ lúc gặp tân binh liều mình che cho bạn đồng hành, nòng súng bỗng lệch đi nửa tấc."
@@ -1918,7 +1918,7 @@
         "zh-Hant": "戴著單眼光鏡、操控浮游光束陣的異星訪客，看什麼都要先掃描建檔。嘴巴上說人類和拍檔的默契完全不合邏輯，偏偏筆記本裡記滿了各種逆轉勝的熱血案例。",
         "en": "A mono-visor visitor commanding floating beam arrays, scanning and logging every oddity it meets. Claims tamer-partner bonds defy logic — while secretly filling notebooks with miraculous comeback replays.",
         "ja": "単眼バイザーで浮遊ビーム陣を操る異星の訪問者。見るものすべてをスキャンしてデータ化し、絆など非論理的だと口では言いながら、手帳には熱血逆転劇の記録がぎっしり。",
-        "th": "ผู้มาเยือนต่างแดนตาเดียวที่ควบคุมป้อมลำแสงลอยฟ้า เจออะไรก็สแกนเก็บข้อมูลหมด ปากบอกว่าสายสัมพันธ์ระหว่างคนกับคู่หูไร้เหตุผล แต่ในสมุดบันทึกกลับจดแมตช์พลิกชนะสุดเดือดไว้เต็มเล่ม",
+        "th": "ผู้มาเยือนจากต่างดาวที่สวมเลนส์ข้างเดียวและควบคุมป้อมลำแสงลอยฟ้า เจออะไรก็สแกนเก็บข้อมูลหมด ปากบอกว่าสายสัมพันธ์ระหว่างคนกับคู่หูไร้เหตุผล แต่ในสมุดบันทึกกลับจดแมตช์พลิกชนะสุดเดือดไว้เต็มเล่ม",
         "vi": "Vị khách ngoài hành tinh mang kính một mắt điều khiển dàn tia sáng lơ lửng, gặp gì cũng quét lưu hồ sơ. Miệng chê sự ăn ý giữa Tamer và bạn đồng hành phi logic, nhưng sổ tay lại chép kín những pha lội ngược dòng rực lửa."
       }
     },
@@ -1929,7 +1929,7 @@
       "textByLocale": {
         "zh-Hant": "右手審判長槍、背後六片光羽張開的聖潔裁判官，眼裡容不下一丁點作弊與不公。據說在虛空開啟審判之門時，連囂張慣了的裂隙霸主都得退避三舍。",
         "en": "Bearing a radiant lance on six bright wings, this austere magistrate tolerates zero cheating or crooked plays. When its heavenly gate swings open, even swaggering Rift lords step back fast.",
-        "ja": "審判の槍と六枚の光翼を広げ、不正や卑怯を一切許さぬ最高位の聖なる審判官。虚空に天国の門が開かれるとき、どれほど不遜な裂け目の覇者も思わず一歩後ずさるという。",
+        "ja": "審判の槍と六枚の光翼を広げ、不正や卑怯を一切許さぬ最高位の聖なる審判官。虚空に審判の門が開かれるとき、どれほど不遜な裂け目の覇者も思わず一歩後ずさるという。",
         "th": "ตุลาการศักดิ์สิทธิ์ถือหอกพิพากษาพร้อมปีกแสงหกแฉก ไม่ยอมรับการโกงหรือความอยุติธรรมแม้แต่นิดเดียว ว่ากันว่าเมื่อประตูสวรรค์เปิดกลางห้วงมิติ แม้แต่จ้าวรอยแยกยังต้องถอยกรูด",
         "vi": "Vị phán quan tối cao tay cầm thương phán xét, lưng xòe sáu cánh ánh sáng, không dung thứ chút gian lận hay bất công nào. Tương truyền khi cánh cổng thiên giới mở ra giữa hư không, ngay cả bá chủ khe nứt kiêu ngạo cũng phải lùi bước."
       }
@@ -2063,7 +2063,7 @@
         "en": "A pitch-black three-legged ancient bird linked by myth to the sun's core, piercing straight through tangled illusions. Never wastes words — whichever treacherous road its black wing points toward is almost always the way out.",
         "ja": "太陽の精魂と結ばれたと伝えられる漆黒の三本足古鳥。迷いの幻をひと目で見抜く瞳を持ち、言葉少なに黒い翼で指し示す道は、どれほど険しく見えても十中八九唯一の活路。",
         "th": "นกโบราณสามขาสีดำสนิทที่ตำนานว่าเชื่อมโยงกับดวงตะวัน ดวงตาคมมองทะลุค่ายกลลวงตาได้ในพริบตา พูดน้อยแต่ทิศที่ปีกดำชี้ไป ต่อให้ดูอันตรายแค่ไหนเก้าในสิบครั้งคือทางรอดเดียว",
-        "vi": "Thần điểu cổ ba chân đen tuyền tương truyền gắn với tinh phách mặt trời, đôi mắt nhìn xuyên mọi mê trận ảo ảnh. Chẳng thích nói nhiều, hướng đôi cánh đen chỉ tới dù trông hiểm trở mấy thì chín phần mười vẫn là lối sống duy nhất."
+        "vi": "Thần điểu cổ ba chân đen tuyền tương truyền chung nguồn gốc với mặt trời, đôi mắt nhìn xuyên mọi mê trận ảo ảnh. Chẳng thích nói nhiều, nhưng hướng đôi cánh đen chỉ tới dù trông hiểm trở mấy thì mười lần hết chín lần vẫn là đường sống duy nhất."
       }
     },
     {
@@ -2099,7 +2099,7 @@
         "en": "Born inside a blooming lily, one flutter of its four leaf-wings sprouts fresh green shoots across scorched turf. Bright and giggly off-duty — and a total nightmare for rivals when she tops off her whole team's HP in one cast.",
         "ja": "大輪の百合から生まれた花の精霊。四枚の葉翼をひと振りすれば、焦げた戦場にすら若芽が芽吹く。天真爛漫な笑顔のまま味方全員のHPを全快させ、敵チームの心をへし折る。",
         "th": "ภูตดอกไม้ที่ถือกำเนิดจากเกสรลิลลี กระพือปีกใบไม้สี่แฉกทีเดียวก็ปลุกหน่ออ่อนขึ้นกลางสนามไหม้เกรียมได้ นิสัยร่าเริงยิ้มง่าย แต่สกิลฮีลเลือดเต็มทั้งทีมในพริบตาทำเอาฝั่งตรงข้ามท้อจนอยากกดยอมแพ้",
-        "vi": "Tiên hoa sinh ra từ nhụy bách hợp nở rộ, chỉ khẽ vỗ bốn cánh lá đã làm mặt sân cháy đen mọc chồi xanh. Off-duty thì hồn nhiên hay cười, nhưng vào đấu đội chiêu hồi đầy máu cả tổ của nàng khiến phe địch tuyệt vọng muốn đầu hàng."
+        "vi": "Tiên hoa sinh ra từ nhụy bách hợp nở rộ, chỉ khẽ vỗ bốn cánh lá đã làm mặt sân cháy đen mọc chồi xanh. Bình thường hồn nhiên hay cười, nhưng vào đấu đội, chiêu hồi đầy máu cả đội trong chớp mắt của nàng khiến phe địch tuyệt vọng chỉ muốn đầu hàng."
       }
     },
     {
@@ -2121,7 +2121,7 @@
       "textByLocale": {
         "zh-Hant": "雙腿踢力能把花崗岩踹成碎粉的直立狼武者，對武道克制有著近乎嚴苛的堅持。場上永遠留三分餘力防備突發狀況，是隊伍裡最穩重的近戰中堅。",
         "en": "An upright wolf martial artist whose leg strikes shatter solid granite into gravel. Obsessed with disciplined restraint, always holding back a reserve counter in case the battle swings wild.",
-        "ja": "花崗岩を砂利に変える強烈な蹴り技を極めた直立狼武者。力の本質は節制にありと説き、どれほど優勢でも必ず不測の事態に備えて三割の余力を残す、チーム最頼の近接要員。",
+        "ja": "花崗岩を砂利に変える強烈な蹴り技を極めた直立狼武者。力の本質は節制にありと説き、どれほど優勢でも必ず不測の事態に備えて三割の余力を残す、チームで最も頼れる接近戦の要。",
         "th": "หมาป่าจอมยุทธ์ยืนสองขาที่ลูกเตะบดหินแกรนิตเป็นผงได้ ยึดมั่นในวินัยการยับยั้งชั่งใจอย่างเคร่งครัด ลงสนามจะออมแรงไว้สามส่วนเผื่อเหตุไม่คาดฝันเสมอ เป็นแกนหลักระยะประชิดที่ไว้ใจได้ที่สุด",
         "vi": "Võ sĩ sói đứng thẳng sở hữu cước lực đá nát đá hoa cương thành bột mịn. Khắc cốt ghi tâm đạo lý tiết chế sức mạnh, trên sân luôn chừa ba phần dự phòng cho tình huống bất ngờ—trụ cột cận chiến đáng tin nhất đội."
       }
@@ -2242,7 +2242,7 @@
         "zh-Hant": "兼有雄獅巨力與猛禽銳眼的遺跡守衛，一聲高頻長嘯連高階干擾咒都能震得粉碎。守在古代石柱之巔數百年，連風沙磨平了石像，牠也沒忘過最初的約定。",
         "en": "Merging lion muscle with eagle pride, its high-frequency shriek shatters complex hexes into dust. Has stood sentinel atop ruined stone pillars for centuries without forgetting a single word of its ancient oath.",
         "ja": "獅子の豪腕と猛禽の誇りを併せ持つ古代遺跡の番人。超高周波の咆哮で複雑な呪縛を一気に粉砕する。石柱が風化してもなお、太古に交わした盟約の言葉を忘れずに守り続ける。",
-        "th": "ผู้พิทักษ์โบราณสถานที่รวมพลังสิงห์กับความหยิ่งของเหยี่ยวไว้ด้วยกัน เสียงคำรามความถี่สูงเขย่าคำสาปชั้นสูงแตกเป็นเสี่ยง เฝ้าเสาหินเก่ามานับร้อยปีโดยไม่เคยลืมคำสัญญาแรกเริ่ม",
+        "th": "ผู้พิทักษ์โบราณสถานที่รวมพลังสิงห์กับดวงตาคมกริบของเหยี่ยวไว้ด้วยกัน เสียงคำรามความถี่สูงเขย่าคำสาปชั้นสูงแตกเป็นเสี่ยง เฝ้าเสาหินเก่ามานับร้อยปีโดยไม่เคยลืมคำสัญญาแรกเริ่ม",
         "vi": "Vệ thần phế tích kết hợp sức mạnh sư tử với khí phách mãnh cầm, tiếng gào tần số cao đánh tan mọi lời nguyền rắc rối. Canh giữ đỉnh cột đá cổ hàng trăm năm mà chưa từng quên lời thề thuở ban đầu."
       }
     },
@@ -2276,8 +2276,8 @@
       "displayCode": "UL11",
       "textByLocale": {
         "zh-Hant": "周身燃燒著恆星級光熱的至尊龍皇，光是拍翼掀起的熱浪就足以把整片沙地燒成琉璃。面對試圖讓世界沉入永夜的黑暗威脅，牠就是最直接、最無解的焚天回答。",
-        "en": "A supreme radiant dragon radiating star-core heat whose wingbeats vitrify desert sand into glass. Against any shadow trying to plunge the world into endless night, it delivers one blinding, final answer.",
-        "ja": "恒星並みの光熱を宿す至尊の光竜。一羽ばたきの熱波だけで砂地がガラスへと変わる。世界を永夜へ沈めようとする闇に対し、一点の曇りもない灼熱の答えを叩きつける。",
+        "en": "A supreme dragon burning with star-core heat whose wingbeats alone turn desert sand to glass. Against any shadow trying to plunge the world into endless night, it delivers one blinding, final answer.",
+        "ja": "恒星並みの光熱を宿す最高位の光竜。一羽ばたきの熱波だけで砂地がガラスへと変わる。世界を終わらない夜へ沈めようとする闇に、一点の曇りもない灼熱の答えを叩きつける。",
         "th": "ราชันย์มังกรแสงผู้แผ่ความร้อนระดับดาวฤกษ์ แค่ลมจากปีกก็หลอมทรายทั้งลานเป็นแก้วได้ สำหรับความมืดที่คิดจะกลืนโลกเข้าสู่รัตติกาลนิรันดร์ มันคือคำตอบอันแผดเผาที่ไร้ทางต้าน",
         "vi": "Chí tôn quang long mang sức nóng cấp hằng tinh, chỉ gió cánh vỗ cũng nung cát sa mạc thành thủy tinh. Trước mọi bóng tối định nhấn chìm thế giới vào đêm trường, nó là lời đáp thiêu rụi rực rỡ không thể cản phá."
       }
@@ -2337,7 +2337,7 @@
       "textByLocale": {
         "zh-Hant": "頭戴新月戰盔、手執冰結月牙長杖的靜夜主宰，滑行在星光下悄無聲息。她灑落的寒霜從不為炫耀破壞，只為在無休止的紛爭裡，替疲憊的人凍出一片安靜夜空。",
         "en": "Crowned with a crescent helm and gliding silently on starbeams with her frost moon-halberd. Her chill never strikes for cruelty's sake — only to freeze out a quiet pocket of night where tired souls can rest.",
-        "ja": "三日月の兜を戴き、氷の月牙杖を携えて星夜を滑るように進む月の女神。彼女が降らせる冷気は破壊のためではなく、争いに疲れた魂が安らかに眠れる静かな夜を守るためのもの。",
+        "ja": "三日月の兜を戴き、氷の三日月杖を携えて星夜を滑るように進む月の女神。彼女が降らせる冷気は破壊のためではなく、争いに疲れた魂が安らかに眠れる静かな夜を守るためのもの。",
         "th": "เทพีจันทราสวมหมวกเสี้ยวจันทร์ที่ล่องลอยไร้เสียงใต้แสงดาวพร้อมง้าวเสี้ยวจันทร์น้ำแข็ง ความหนาวเย็นของเธอไม่ได้มีไว้โอ้อวดทำลาย แต่เพื่อแช่แข็งพื้นที่ราตรีอันสงบให้ดวงใจที่เหนื่อยล้าได้พักพิง",
         "vi": "Nữ thần đêm trăng đội mũ chiến lưỡi liềm, lướt đi không tiếng động dưới ánh sao cùng thanh kích băng trăng khuyết. Hơi lạnh nàng rắc xuống không nhằm khoe uy tàn phá, mà để đóng băng một khoảng đêm tĩnh lặng cho tâm hồn mệt mỏi nghỉ ngơi."
       }
@@ -2399,7 +2399,7 @@
         "en": "Red-gold heavy armor paired with twin blazing Ruin Blades — the word \"retreat\" never made it into its vocabulary. Leave even a hairline crack for a comeback and its fiery slashes carve straight into dawn.",
         "ja": "両腕に灼熱の「破滅戦刃」を構えた赤金重鎧の竜戦士。その辞書に退却の二文字はない。どれほど絶望的な劣勢でも、わずかな隙間へ炎の刃をねじ込んで夜明けを切り開く。",
         "th": "นักรบมังกรเกราะแดงทองผู้ติดใบมีดเพลิง 'ดาบทำลายล้าง' สองแขน ในพจนานุกรมของมันไม่เคยมีคำว่าถอย ขอแค่มีช่องพลิกเกมเพียงเส้นผมเดียว ดาบเพลิงของมันจะผ่าความมืดเปิดทางสู่รุ่งอรุณทันที",
-        "vi": "Chiến binh rồng giáp đỏ vàng trang bị cặp quang nhận 'Phá Diệt Chiến Nhận' rực cháy—trong từ điển của nó chưa từng có hai chữ 'rút lui'. Chỉ cần chiến trường còn khe hở lật kèo nhỏ bằng sợi tóc, cặp lưỡi lửa ấy sẽ chém thẳng mở ra bình minh."
+        "vi": "Chiến binh rồng giáp đỏ vàng trang bị cặp lưỡi sáng 'Chiến Đao Hủy Diệt' rực cháy—trong từ điển của nó chưa từng có hai chữ 'rút lui'. Chỉ cần chiến trường còn khe hở lật kèo nhỏ bằng sợi tóc, cặp lưỡi lửa ấy sẽ chém thẳng mở ra bình minh."
       }
     },
     {
@@ -2444,7 +2444,7 @@
       "displayCode": "UL25",
       "textByLocale": {
         "zh-Hant": "身披漆黑重甲的孤獨龍戰士，不入心輝、不歸黑鐵，連陣營徽章都不屑掛在胸口。牠只在硝煙裡尋找一個問題的答案：走到極致的力量，究竟該用來守護誰？",
-        "en": "A lone knight in pitch-black alloy — neither Lumen nor Black Iron, refusing to wear any faction crest on its chest. Walks through battle smoke searching for one answer: who deserves the shelter of ultimate strength?",
+        "en": "A lone dragon warrior in pitch-black armor — neither Lumen nor Black Iron, refusing to wear any faction crest on its chest. It walks through battle smoke searching for one answer: who is ultimate strength meant to protect?",
         "ja": "漆黒の合金鎧に身を包む孤高の竜戦士。心輝にも黒鉄にも属さず、胸に紋章を飾ることを嫌う。硝煙のただ中を一人歩きながら、「極めた力を誰のために振るうか」を問い続けている。",
         "th": "อัศวินมังกรเกราะดำเดียวดาย ไม่สังกัดลูเมน ไม่ขึ้นกับเหล็กดำ และไม่คิดจะติดตราฝ่ายไหนบนอก เดินฝ่าควันปืนเพียงลำพังเพื่อตามหาคำตอบเดียวว่า พลังสูงสุดนั้นควรมีไว้ปกป้องใคร",
         "vi": "Hiệp sĩ rồng cô độc khoác giáp hợp kim đen tuyền—chẳng vào Tâm Huy, không theo Hắc Thiết, cũng chẳng buồn gắn huy hiệu phe nào lên ngực. Bước đi trong khói súng tìm một câu trả lời: sức mạnh đỉnh cao rốt cuộc nên bảo vệ ai?"
@@ -2517,7 +2517,7 @@
       "textByLocale": {
         "zh-Hant": "身覆超合金流線鎧甲、手握月牙利爪的銀狼爵士，快到月光都只來得及映出牠的殘影。講究極致騎士風度，贏了對手還會優雅鞠躬致意，是賽場上的人氣紳士。",
         "en": "Sleek super-alloy armor and crescent claws blur past so fast moonlight barely catches its afterimage. Devoted to pure chivalry, bowing gracefully to defeated rivals — the undisputed gentleman of the arena.",
-        "ja": "超合金の流線甲冑と月牙クローを操る銀狼の貴公子。月明かりに残像しか映させない超スピードを誇る。騎士道の美学を貫き、勝った相手へ優雅に一礼するアリーナ屈指の紳士。",
+        "ja": "超合金の流線甲冑と三日月のクローを操る銀狼の貴公子。月明かりに残像しか映させない超スピードを誇る。騎士道の美学を貫き、勝った相手へ優雅に一礼するアリーナ屈指の紳士。",
         "th": "อัศวินหมาป่าเงินในเกราะซูเปอร์อัลลอยเพรียวลมและกรงเล็บจันทร์เสี้ยว เร็วจนแสงจันทร์จับได้แค่เงาติดตา ยึดมั่นในวิถีอัศวิน ชนะแล้วยังโค้งคำนับคู่แข่งอย่างสง่างาม เป็นสุภาพบุรุษขวัญใจสนาม",
         "vi": "Quý công tước sói bạc bọc giáp siêu hợp kim khí động học cùng cặp vuốt trăng khuyết, nhanh đến mức ánh trăng chỉ kịp in lại tàn ảnh. Giữ trọn phong độ hiệp sĩ, thắng trận xong còn cúi chào đối thủ—quý ông được yêu thích nhất đấu trường."
       }
@@ -2564,7 +2564,7 @@
       "displayCode": "UL35",
       "textByLocale": {
         "zh-Hant": "塗著消光黑甲在夜色中收割敵陣的隱形機甲狼，雷達螢幕上幾乎抓不到牠的反射波。習慣獨自處理最髒最累的突襲任務，卻總把最明亮的站位留給身旁的搭檔。",
-        "en": "Matte-black stealth cyber-wolf reaping targets behind enemy lines while slipping clean past radar sweeps. Voluntarily takes the grit and shadows of midnight ops so its partner gets to shine center stage.",
+        "en": "Matte-black stealth cyber-wolf reaping targets behind enemy lines while slipping clean past radar sweeps. It takes on the dirtiest midnight jobs alone so its partner gets to shine center stage.",
         "ja": "つや消しの黒甲でレーダー網をすり抜ける夜戦ステルス機甲狼。泥臭い潜入や奇襲を黙って一手に引き受け、一番まぶしい主役のポジションはいつも隣の相棒へ譲っている。",
         "th": "หมาป่าจักรกลล่องหนสีดำด้านที่เก็บกวาดแนวหลังศัตรูโดยเรดาร์จับแทบไม่ติด ชินกับการรับภารกิจโหดหินในเงามืดเพียงลำพัง แล้วยกจุดยืนอันสว่างไสวกลางเวทีไว้ให้คู่หูข้างกาย",
         "vi": "Sói cơ giáp tàng hình phủ giáp đen mờ chuyên thu hoạch mục tiêu sau phòng tuyến mà radar gần như bó tay. Quen tự nhận những nhiệm vụ đột kích vất vả trong bóng tối để nhường vị trí tỏa sáng rực rỡ nhất cho bạn đồng hành."

@@ -59,7 +59,7 @@ const COPY = withHans({
   sections: {
    world: ['A World Is Born', [
     'Countless photos, messages, and unspoken wishes sink deep into the wires.',
-    'Braided with awakening AI, grass-bound trams and lava-side fridges sprout a new world beyond the signal.']],
+    'Those fragments tangled with waking AI, and beyond the signal a new world sprouted: trams in the meadows, fridges by the lava.']],
    birth: ['Digital Life Awakens', [
     'In drifting tides of data, a feeling answered again and again condenses into the first beating heart core.',
     'Fur, scales, and blinking eyes form around it. Digital life wakes up.']],
@@ -68,13 +68,13 @@ const COPY = withHans({
     'Not every rift creature is a foe. The real threat is runaway Noise erasing the world tile by tile.']],
    phone: ['A Call to Your Phone', [
     'A stubborn distress signal slips between worlds, skims past millions of screens, and lands in your hand.',
-    'An ordinary day breaks as your phone lights up with an unsigned invitation.']],
+    'It\'s an ordinary day. Then your phone lights up: an unsigned invitation is waiting for you.']],
    encounter: ['Choosing Each Other', [
-    'The link clicks shut, revealing a meadow beyond the wires. A small creature tilts its head at you.',
+    'The link clicks into place, and a meadow opens up beyond the wires. A small creature tilts its head at you.',
     'Before you speak, it reaches out first. Not a system match, but a mutual choice.']],
    arena: ['The Partner Tournament', [
     'Held every four years, the Partner Tournament is the stage every tamer and partner dreams of.',
-    'This year carries heavier stakes: Lumen, Black Iron, and Rift voices gather to find who can protect their home.']],
+    'This year the stakes are higher. Lumen, Black Iron and the Rift are all here, all searching for someone who can protect the world.']],
    gate: ['Into the Arena', [
     'Lumen trusts empathy, Black Iron trusts discipline, and the Rift seeks a place to belong. Three beliefs, one arena.',
     'Victory takes daily care and trust, not just power. Earning a place here is your first promise.']],
@@ -84,13 +84,13 @@ const COPY = withHans({
   },
   guideSection: 'Link',
   dialogue: {
-   greeting: 'Link live! Hey, I\'m Ai-chan, your official guide from today on!',
+   greeting: 'We\'re connected! Hi hi, I\'m Ai-chan, and from now on I\'m your very own guide!',
    surprise: 'W-wait… did that cat just talk?!',
-   offer: 'Startled you? Is this look easier to chat with?',
+   offer: 'Did I scare you? How about this look — easier to talk to?',
    ready: 'Awesome! Ready for the tour now?'
   },
   chooseLine: 'Both forms are 100% the real me! Which look should tag along? You can swap anytime in Settings.',
-  choose: {catgirl: 'Keep the cat girl look!', cat: 'The kitten is too cute'},
+  choose: {catgirl: 'Keep the cat girl look!', cat: 'The kitten\'s cuter!'},
   previous: 'Previous', replay: 'Replay', resumed: 'Picked up right where you left off.',
   backdropFailed: 'The backdrop video hit a snag, but you can read the story without missing a beat.',
   guideAppearance: 'Ai-chan Appearance', guideAppearanceHint: 'Kitten or cat girl, she\'s the same Ai-chan. Switch anytime.',
@@ -109,14 +109,14 @@ const COPY = withHans({
     'けれど悔しさや悪意も底に澱み、空間をノイズの裂け目へと引き裂いた。',
     '裂け目の命がすべて敵ではない。本当に危険なのは、世界を白紙に塗りつぶす暴走ノイズだ。']],
    phone: ['スマホ接続', [
-    '譲らぬ救難信号が二つの世界を抜け、無数の画面を越えてあなたの手のひらに止まった。',
+    'あきらめない救難信号が二つの世界を抜け、無数の画面を越えてあなたの手のひらに止まった。',
     '何気ない一日、スマホが静かに光る。差出人不明の招待状が待っていた。']],
    encounter: ['お互いを選ぶ瞬間', [
-    '接続がつながり、信号の向こうの草原が広がる。小さな命が首をかしげてあなたを見つめた。',
+    '回線がつながり、信号の向こうに草原が広がる。小さな命が首をかしげてあなたを見つめた。',
     '声をかけるより先に、その子が手を伸ばす。システムの割り当てじゃない、ふたりの選択だ。']],
    arena: ['パートナートーナメント', [
     '四年に一度開かれる「パートナートーナメント」は、テイマーとパートナーが夢見る大舞台。',
-    '今年はさらに重い。心輝、黒鉄、裂け目の三勢力が集い、世界を守れる相棒を探している。']],
+    'だが今年は、いつもとは意味が違う。心輝、黒鉄、裂隙の三勢力が集い、世界を守れる者を探している。']],
    gate: ['舞台へ踏み出す', [
     '理解を信じる心輝、規律を重んじる黒鉄、居場所を求める裂け目。三つの信念が同じ舞台で交わる。',
     '試されるのは技だけじゃない、日々の世話と絆だ。出場資格をつかむのが最初の約束。']],
@@ -171,7 +171,7 @@ const COPY = withHans({
    greeting: 'เชื่อมต่อสำเร็จแล้ว! สวัสดีจ้า ฉันชื่อไอจัง ไกด์ประจำตัวของคุณเอง!',
    surprise: 'ดะ เดี๋ยวก่อน... แมวพูดได้เหรอเนี่ย?!',
    offer: 'ตกใจเหรอ? เปลี่ยนเป็นร่างนี้แล้วคุยง่ายขึ้นไหมนะ?',
-   ready: 'เยี่ยมเลย! งั้นตั้งใจฟังฉันพาชมต่อเลยนะ?'
+   ready: 'ฮิฮิ งั้นทีนี้ตั้งใจตามฉันมาได้แล้วเนอะ?'
   },
   chooseLine: 'ทั้งสองร่างคือตัวฉันแท้ ๆ เลย! อยากให้ฉันอยู่ข้าง ๆ ในร่างไหนดี? เปลี่ยนได้ตลอดในเมนูตั้งค่านะ',
   choose: {catgirl: 'ใช้ร่างสาวน้อยหูแมวเลย!', cat: 'ร่างลูกแมวน่ารักกว่า'},
@@ -187,8 +187,8 @@ const COPY = withHans({
     'Vô số ảnh chụp, tin nhắn và nỗi lòng chưa kịp gửi chìm sâu xuống đường truyền mạng.',
     'Hòa cùng AI đang thức tỉnh, tàu điện giữa đồng cỏ và tủ lạnh cạnh dung nham dựng nên một thế giới mới.']],
    birth: ['Sinh mệnh điện tử thức tỉnh', [
-    'Giữa thủy triều dữ liệu, nỗi lòng được hồi âm nhiều lần đã ngưng kết thành lõi tâm biết đập đầu tiên.',
-    'Lông, vảy và đôi mắt dần hình thành quanh lõi tâm. Sinh mệnh điện tử thức tỉnh.']],
+    'Giữa thủy triều dữ liệu yếu ớt, những nỗi lòng được hồi đáp hết lần này đến lần khác đã ngưng tụ thành trái tim dữ liệu đầu tiên biết đập.',
+    'Lông, vảy và đôi mắt dần hình thành quanh trái tim ấy. Sinh mệnh điện tử biết vui biết giận đã thức tỉnh.']],
    rift: ['Khe nứt mất kiểm soát', [
     'Nhưng ấm ức và ác ý cũng dồn ứ nơi đáy sâu, xé toạc không gian thành khe nứt nhiễu sóng.',
     'Không phải sinh mệnh khe nứt nào cũng là kẻ thù. Mối họa thật sự là làn sóng nhiễu đang xóa trắng thế giới từng ô một.']],
@@ -203,7 +203,7 @@ const COPY = withHans({
     'Năm nay trọng trách nặng nề hơn: Tâm Huy, Hắc Thiết và Khe Nứt cùng hội tụ để tìm người bảo vệ thế giới.']],
    gate: ['Bước lên đấu trường', [
     'Tâm Huy tin vào thấu hiểu, Hắc Thiết tin kỷ luật, còn Khe Nứt chỉ mong được đón nhận. Ba niềm tin cùng lên một sàn đấu.',
-    'Không chỉ so chiêu thức, mà còn ở sự chăm sóc mỗi ngày. Giành tư cách dự giải là lời hẹn đầu tiên của hai bạn.']],
+    'Không chỉ so chiêu thức, mà còn so cả sự chăm sóc mỗi ngày và độ ăn ý. Giành tư cách dự giải là lời hẹn đầu tiên của hai bạn.']],
    invitation: ['Lá thư mời của riêng hai bạn', [
     'Lá thư mời nằm gọn trên tay bạn. Bạn đồng hành bên cạnh tò mò ghé lại ngửi khẽ, mắt sáng long lanh.',
     'Phía trước còn nhiều ẩn số và khe nứt chưa yên, nhưng nó vẫn sát cánh bên bạn. Xuất phát thôi!']]

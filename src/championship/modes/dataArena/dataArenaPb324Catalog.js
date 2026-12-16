@@ -6,7 +6,8 @@
 // distinct timing, body-motion, procedural pixel-particle VFX, and hit-feel
 // profiles -- 100% original identifiers, names, descriptions, and runtime rules.
 
-import { PB324_ELEMENT_ZH, PB324_MOVE_ZH, PB324_DESC_ZH } from "../../text/dataArenaPb324Text.js";
+import { PB324_ELEMENT_ZH, PB324_MOVE_ZH, PB324_DESC_ZH, PB324_MOVE_NAMES_I18N, PB324_DESC_I18N } from "../../text/dataArenaPb324Text.js";
+import { TAXONOMY_COPY } from "../../text/taxonomyText.js";
 import { isChinese } from "../../text/locale.js";
 import { showHant } from "../../text/zhHans.js";
 import bodyTraits from "../../../data/championship/data-arena-relay-body-traits.v1.json" with { type: "json" };
@@ -915,14 +916,13 @@ export const PB_MOVE_TUNING = Object.freeze({
 export function pb324MoveName(id, locale = "zh-Hant") {
   const m = PB324_BY_ID[id];
   if (!m) return null;
-  return isChinese(locale) ? showHant(m.nameZh, locale) : m.nameEn;
+  return isChinese(locale) ? showHant(m.nameZh, locale) : PB324_MOVE_NAMES_I18N[locale]?.[id] ?? PB324_MOVE_NAMES_I18N.en[id] ?? m.nameEn;
 }
 
 export function pb324MoveDesc(id, locale = "zh-Hant") {
   const m = PB324_BY_ID[id];
   if (!m) return null;
-  const elMeta = PB324_ELEMENT_META[m.element];
-  return isChinese(locale)
-    ? showHant(`[${elMeta.zh}] ${m.descZh}`, locale)
-    : `[${elMeta.en}] ${m.nameEn} (${m.archetype})`;
+  if (isChinese(locale)) return showHant(`[${PB324_ELEMENT_META[m.element].zh}] ${m.descZh}`, locale);
+  const element = TAXONOMY_COPY[locale]?.[`element.${m.element}`] ?? PB324_ELEMENT_META[m.element].en;
+  return `[${element}] ${PB324_DESC_I18N[m.descZh]?.[locale] ?? PB324_DESC_I18N[m.descZh]?.en ?? pb324MoveName(id, locale)}`;
 }

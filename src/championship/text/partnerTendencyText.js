@@ -22,27 +22,27 @@ export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
     'arena.pickIndividual': '同種多隻・選擇出戰個體'
   },
   en: {
-    title: 'Battle tendency drill',
+    title: 'Battle habit training',
     current: 'Current: {label}',
     sourceDrill: 'Ranch drill',
-    sourceCage: 'Cage habit',
-    none: 'Default',
+    sourceCage: 'Facility habit',
+    none: 'Balanced (default)',
     'kind.ENDURANCE': 'Endurance drill',
     'kind.SKILL': 'Skill drill',
     'tag.ENDURANCE': 'Endurance',
     'tag.SKILL': 'Skill',
     clear: 'Reset',
     'desc.ENDURANCE': 'Favors basic attacks and conserves TP for multi-bout runs; trade-off: slower early pressure and fewer quick KOs.',
-    'desc.SKILL': 'Casts eligible skills earlier to seize tempo; trade-off: spends TP faster, risking dry TP in later bouts.',
-    'desc.NONE': 'No training preset set; uses default policy (never alters stats, nature or moves).',
+    'desc.SKILL': 'Uses skills earlier to seize the tempo; trade-off: burns TP faster, so it may run low in later bouts.',
+    'desc.NONE': 'No tendency set yet. It will fight in the default balanced style. (Stats, personality and moves never change.)',
     sparCta: 'Test this partner in Sparring',
-    'arena.pickIndividual': 'Same species · Pick individual'
+    'arena.pickIndividual': 'Same species · Choose which one'
   },
   ja: {
-    title: 'バトル傾向トレーニング',
+    title: 'バトル傾向の練習',
     current: '現在：{label}',
     sourceDrill: '牧場練習',
-    sourceCage: 'ケージ習慣',
+    sourceCage: '施設習慣',
     none: '標準',
     'kind.ENDURANCE': '持久練習',
     'kind.SKILL': '技練習',
@@ -52,23 +52,23 @@ export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
     'desc.ENDURANCE': '通常攻撃寄りでTPを温存し連戦向き。代償：序盤の圧力が弱く速攻撃破を逃しやすい。',
     'desc.SKILL': '条件を満たした技を早めに発動。代償：TP消費が速く、後の連戦に響きやすい。',
     'desc.NONE': '傾向未設定（標準方針を使用。能力・性格・技は変わりません）。',
-    sparCta: 'この個体でスパー検証',
-    'arena.pickIndividual': '同種複数・出撃個体を選択'
+    sparCta: 'この子で練習試合をしてみる',
+    'arena.pickIndividual': '同じ種類が何匹かいます。出撃する1匹を選んでね'
   },
   th: {
-    title: 'ฝึกแนวโน้มการต่อสู้',
+    title: 'ฝึกสไตล์การต่อสู้',
     current: 'ปัจจุบัน: {label}',
     sourceDrill: 'ฝึกในฟาร์ม',
-    sourceCage: 'นิสัยจากกรง',
+    sourceCage: 'นิสัยจากสิ่งปลูกสร้าง',
     none: 'ค่าเริ่มต้น',
     'kind.ENDURANCE': 'ฝึกความอึด',
     'kind.SKILL': 'ฝึกใช้ท่า',
     'tag.ENDURANCE': 'อึด',
-    'tag.SKILL': 'สายท่า',
+    'tag.SKILL': 'ใช้ท่า',
     clear: 'ล้างค่า',
     'desc.ENDURANCE': 'เน้นตีปกติและประหยัด TP เหมาะกับสู้ต่อเนื่อง ข้อเสีย: กดดันช่วงต้นช้ากว่า',
     'desc.SKILL': 'ออกท่าที่มีเงื่อนไขครบเร็วขึ้น ข้อเสีย: ใช้ TP หมดไว อาจกระทบแมตช์ถัดไป',
-    'desc.NONE': 'ยังไม่ได้ตั้งแนวโน้ม ใช้แผนเริ่มต้น (ไม่เปลี่ยนค่าพลัง นิสัย หรือท่า)',
+    'desc.NONE': 'ยังไม่ได้ตั้งสไตล์การสู้ จะใช้แผนสมดุลเริ่มต้น (ไม่เปลี่ยนค่าพลัง นิสัย หรือท่า)',
     sparCta: 'พาตัวนี้ไปซ้อมทดสอบ',
     'arena.pickIndividual': 'สายพันธุ์เดียวกัน · เลือกตัวลงสู้'
   },
@@ -76,7 +76,7 @@ export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
     title: 'Luyện xu hướng chiến đấu',
     current: 'Hiện tại: {label}',
     sourceDrill: 'Tập tại trang trại',
-    sourceCage: 'Thói quen chuồng',
+    sourceCage: 'Thói quen công trình',
     none: 'Mặc định',
     'kind.ENDURANCE': 'Luyện bền bỉ',
     'kind.SKILL': 'Luyện tung chiêu',
@@ -86,8 +86,8 @@ export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
     'desc.ENDURANCE': 'Ưu tiên đánh thường và giữ TP cho chuỗi trận; đánh đổi: áp lực đầu trận yếu hơn.',
     'desc.SKILL': 'Tung kỹ năng đủ điều kiện sớm hơn; đánh đổi: tốn TP nhanh, dễ hụt ở trận sau.',
     'desc.NONE': 'Chưa đặt xu hướng; dùng mặc định (không đổi chỉ số, tính cách hay chiêu).',
-    sparCta: 'Đưa cá thể này đi đấu tập',
-    'arena.pickIndividual': 'Cùng loài · Chọn cá thể ra trận'
+    sparCta: 'Đưa bạn này đi đấu tập thử',
+    'arena.pickIndividual': 'Cùng loài · Chọn bạn ra trận'
   }
 }));
 

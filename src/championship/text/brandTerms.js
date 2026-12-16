@@ -40,7 +40,7 @@ export const PENDING_TERMS_REGISTRY = Object.freeze({
       "zh-Hant": ["拍檔", "怪獸", "生物"],
       "en": ["Partner", "Monster", "Creature"],
       "ja": ["パートナー", "モンスター", "クリーチャー"],
-      "th": ["พาร์ตเนอร์", "มอนสเตอร์", "สิ่งมีชีวิต"],
+      "th": ["คู่หู", "มอนสเตอร์", "สิ่งมีชีวิต"],
       "vi": ["Bạn đồng hành", "Quái thú", "Sinh vật"]
     }),
     note: "'拍檔' and '怪獸' are candidate terms only, not final decisions."
@@ -49,10 +49,10 @@ export const PENDING_TERMS_REGISTRY = Object.freeze({
     status: "PENDING_CONFIRMATION",
     candidates: withHans({
       "zh-Hant": ["培育蛋", "神秘蛋", "蛋"],
-      "en": ["Creature Egg", "Mystery Egg", "Egg"],
+      "en": ["Egg", "Mystery Egg", "Egg"],
       "ja": ["育成タマゴ", "タマゴ"],
       "th": ["ไข่ฟัก", "ไข่"],
-      "vi": ["Trứng ấp", "Trứng"]
+      "vi": ["Trứng ấp", "Trứng bí ẩn"]
     }),
     note: "Replaces legacy '數碼蛋 / Digi-Egg / デジタマ'."
   },
