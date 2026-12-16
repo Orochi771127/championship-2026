@@ -5,7 +5,7 @@ import {loadPublicRenderDescriptor,validatePublicRenderDescriptor} from './publi
 // loaded art. Cells keep their own size and anchor at 4 raster px per native px.
 //
 // Battle text popups (bank 1 text sequences) come in localized sets selected by the
-// GAME SETTING locale, never the browser language: Chinese -> zh-Hant, Japanese -> ja,
+// GAME SETTING locale, never the browser language: Chinese -> zh-Hant or zh-Hans, Japanese -> ja,
 // every other language -> en. Only the active set's atlas is loaded; a settings change
 // swaps the set in place and the previous atlas is released after the scene has drawn.
 import profiles from '../../data/championship/battleEffectProfiles.json' with {type:'json'};
@@ -65,6 +65,15 @@ export async function loadOriginalSharedVfxDescriptor({href = globalThis.locatio
 }
 
 export const ORIGINAL_SHARED_TEXT_SETS = Object.freeze(['zh-Hant', 'ja', 'en']);
+// Simplified Chinese is the zh-Hant set with another picture: same cells, frames and origins, six labels
+// redrawn (scripts/build-shared-vfx-text-zh-hans.py). It stays out of the published descriptor, which is
+// locked to its three sets.
+export const ORIGINAL_SHARED_TEXT_HANS_IMAGE = Object.freeze({
+  src: 'assets/production/vfx/battle-text-zh-hans-r1/text-zh-Hans.png',
+  sha256: 'de83109bed1b9da94bafe8082f84382336ee8d055f4a8c32c774950ee1bec98e'
+});
+const textSetOf = (text, name) => (name === 'zh-Hans'
+  ? {...text.sets['zh-Hant'], image: {...text.sets['zh-Hant'].image, ...ORIGINAL_SHARED_TEXT_HANS_IMAGE}} : text.sets[name]);
 const DENSITY = 4;
 const loopback = hostname => ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
 const sha256 = value => /^[a-f0-9]{64}$/.test(value);
@@ -72,6 +81,7 @@ const sha256 = value => /^[a-f0-9]{64}$/.test(value);
 /** Game-setting locale -> text set. */
 export function originalTextSetFor(locale) {
   const tag = String(locale ?? '').toLowerCase();
+  if (tag === 'zh-hans') return 'zh-Hans';
   if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-Hant';
   if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
   return 'en';
@@ -222,7 +232,7 @@ export async function loadOriginalSharedVfxReview({PIXI, baseArt, href = globalT
   let textActive = null, textRequested = null, textActivations = 0, unsubscribe = null;
   const textRetiring = new Map(), textPending = new Map();
   async function loadTextSet(name) {
-    const set = text.sets[name], atlas = await PIXI.Assets.load(set.image.src);
+    const set = textSetOf(text, name), atlas = await PIXI.Assets.load(set.image.src);
     if (atlas.width !== set.image.width || atlas.height !== set.image.height) {
       await PIXI.Assets.unload(set.image.src);
       throw new Error(`ORIGINAL_SHARED_TEXT_IMAGE_DIMENSIONS:${name}`);

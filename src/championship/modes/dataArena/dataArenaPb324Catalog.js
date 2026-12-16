@@ -7,6 +7,8 @@
 // profiles -- 100% original identifiers, names, descriptions, and runtime rules.
 
 import { PB324_ELEMENT_ZH, PB324_MOVE_ZH, PB324_DESC_ZH } from "../../text/dataArenaPb324Text.js";
+import { isChinese } from "../../text/locale.js";
+import { showHant } from "../../text/zhHans.js";
 import bodyTraits from "../../../data/championship/data-arena-relay-body-traits.v1.json" with { type: "json" };
 
 export const PB324_ELEMENTS = Object.freeze([
@@ -913,14 +915,14 @@ export const PB_MOVE_TUNING = Object.freeze({
 export function pb324MoveName(id, locale = "zh-Hant") {
   const m = PB324_BY_ID[id];
   if (!m) return null;
-  return locale === "zh-Hant" ? m.nameZh : m.nameEn;
+  return isChinese(locale) ? showHant(m.nameZh, locale) : m.nameEn;
 }
 
 export function pb324MoveDesc(id, locale = "zh-Hant") {
   const m = PB324_BY_ID[id];
   if (!m) return null;
   const elMeta = PB324_ELEMENT_META[m.element];
-  return locale === "zh-Hant"
-    ? `[${elMeta.zh}] ${m.descZh}`
+  return isChinese(locale)
+    ? showHant(`[${elMeta.zh}] ${m.descZh}`, locale)
     : `[${elMeta.en}] ${m.nameEn} (${m.archetype})`;
 }

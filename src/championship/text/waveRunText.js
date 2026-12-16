@@ -2,6 +2,7 @@
 // numbers first and a few short keys (in-game copy short: ≤24 characters a line, no sentences).
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
 const LOCALES = ['zh-Hant', 'en', 'ja', 'th', 'vi'];
 const UI = {
@@ -36,8 +37,8 @@ const UI = {
   'team': ['出戰 {n}', 'Team {n}', '出撃 {n}', 'ทีม {n}', 'Đội {n}'],
   'resume': ['接著打 第 {n} 波', 'Resume wave {n}', '第 {n} 波から再開', 'ต่อคลื่น {n}', 'Tiếp đợt {n}']
 };
-export const WAVE_RUN_COPY = deepFreeze(Object.fromEntries(LOCALES.map((locale, i) => [locale,
-  Object.fromEntries(Object.entries(UI).map(([key, row]) => [key, row[i]]))])));
+export const WAVE_RUN_COPY = withHans(deepFreeze(Object.fromEntries(LOCALES.map((locale, i) => [locale,
+  Object.fromEntries(Object.entries(UI).map(([key, row]) => [key, row[i]]))]))));
 
 export function waveRunText(key, params = null, locale = getLocale()) {
   const table = WAVE_RUN_COPY[locale] ?? WAVE_RUN_COPY['zh-Hant'];

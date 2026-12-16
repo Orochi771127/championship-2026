@@ -28,6 +28,7 @@ import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTe
 import { deepFreeze } from "../contracts/championshipContracts.js";
 import { SPECIES_NAMES_ZH, SPECIAL_SPECIES_NAMES_ZH, HELP_ZH, TITLE_EVENTS_ZH, SHOP_NAMES_ZH, SHOP_DESCRIPTIONS_ZH } from "./catalogs.zhHant.js";
 import { getLocale, isEnglish } from "./locale.js";
+import { showHant, withHans } from "./zhHans.js";
 import {
   BATTLE_FACE_LABELS_EN, BATTLE_FACE_TAGLINES_EN, BATTLE_MENU_LABELS_EN, BATTLE_PRISM_LABELS_EN, CAGE_EFFECT_LABELS_EN, CAGE_NAMES_EN, DIGI_EGG_EN,
   FAMILY_LABELS_EN, GATE_NAMES_EN, GENERATIONS_EN, PERSONALITIES_EN, RESIST_LABELS_EN, ROSTER_FAMILIES_EN,
@@ -67,21 +68,21 @@ const SPECIAL_SKILLS = Object.freeze(['無','挑釁','治癒 α','治癒 β','�
   '淨化','全體淨化','強化攻擊','全體強化攻擊','防護','全體防護','加速','全體加速','感知','全體感知',
   '耐火','全體耐火','耐水','全體耐水','耐雷','全體耐雷','耐光','全體耐光','耐暗','全體耐暗','復活 α','復活 β','勇氣']);
 
-const GENERATIONS_BY_LOCALE = {
+const GENERATIONS_BY_LOCALE = withHans({
   "zh-Hant": GENERATIONS, "en": GENERATIONS_EN, "ja": GENERATIONS_JA, "th": GENERATIONS_TH, "vi": GENERATIONS_VI
-};
-const PERSONALITIES_BY_LOCALE = {
+});
+const PERSONALITIES_BY_LOCALE = withHans({
   "zh-Hant": PERSONALITIES, "en": PERSONALITIES_EN, "ja": PERSONALITIES_JA, "th": PERSONALITIES_TH, "vi": PERSONALITIES_VI
-};
-const ROSTER_FAMILIES_BY_LOCALE = {
+});
+const ROSTER_FAMILIES_BY_LOCALE = withHans({
   "zh-Hant": ROSTER_FAMILIES, "en": ROSTER_FAMILIES_EN, "ja": ROSTER_FAMILIES_JA, "th": ROSTER_FAMILIES_TH, "vi": ROSTER_FAMILIES_VI
-};
-const TAMER_RANK_NAMES_BY_LOCALE = {
+});
+const TAMER_RANK_NAMES_BY_LOCALE = withHans({
   "zh-Hant": TAMER_RANK_NAMES, "en": TAMER_RANK_NAMES_EN, "ja": TAMER_RANK_NAMES_JA, "th": TAMER_RANK_NAMES_TH, "vi": TAMER_RANK_NAMES_VI
-};
-const SPECIAL_SKILLS_BY_LOCALE = {
+});
+const SPECIAL_SKILLS_BY_LOCALE = withHans({
   "zh-Hant": SPECIAL_SKILLS, "en": SPECIAL_SKILLS_EN, "ja": SPECIAL_SKILLS_JA, "th": SPECIAL_SKILLS_TH, "vi": SPECIAL_SKILLS_VI
-};
+});
 
 const localized = (tables, key) => {
   const loc = getLocale();
@@ -226,51 +227,51 @@ function lookup(table, key, fallback) {
   return value === undefined || value === null ? fallback : value;
 }
 
-const BATTLE_MENU_LABELS_BY_LOCALE = {
+const BATTLE_MENU_LABELS_BY_LOCALE = withHans({
   "zh-Hant": BATTLE_MENU_LABELS, "en": BATTLE_MENU_LABELS_EN, "ja": BATTLE_MENU_LABELS_JA, "th": BATTLE_MENU_LABELS_TH, "vi": BATTLE_MENU_LABELS_VI
-};
-const BATTLE_FACE_TAGLINES_BY_LOCALE = {
+});
+const BATTLE_FACE_TAGLINES_BY_LOCALE = withHans({
   "zh-Hant": BATTLE_FACE_TAGLINES, "en": BATTLE_FACE_TAGLINES_EN, "ja": BATTLE_FACE_TAGLINES_JA, "th": BATTLE_FACE_TAGLINES_TH, "vi": BATTLE_FACE_TAGLINES_VI
-};
-const BATTLE_PRISM_LABELS_BY_LOCALE = {
+});
+const BATTLE_PRISM_LABELS_BY_LOCALE = withHans({
   "zh-Hant": BATTLE_PRISM_LABELS, "en": BATTLE_PRISM_LABELS_EN, "ja": BATTLE_PRISM_LABELS_JA, "th": BATTLE_PRISM_LABELS_TH, "vi": BATTLE_PRISM_LABELS_VI
-};
-const BATTLE_FACE_LABELS_BY_LOCALE = {
+});
+const BATTLE_FACE_LABELS_BY_LOCALE = withHans({
   "zh-Hant": BATTLE_FACE_LABELS, "en": BATTLE_FACE_LABELS_EN, "ja": BATTLE_FACE_LABELS_JA, "th": BATTLE_FACE_LABELS_TH, "vi": BATTLE_FACE_LABELS_VI
-};
-const CAGE_NAMES_BY_LOCALE = {
+});
+const CAGE_NAMES_BY_LOCALE = withHans({
   "zh-Hant": CAGE_NAMES, "en": CAGE_NAMES_EN, "ja": CAGE_NAMES_JA, "th": CAGE_NAMES_TH, "vi": CAGE_NAMES_VI
-};
-const GATE_NAMES_BY_LOCALE = {
+});
+const GATE_NAMES_BY_LOCALE = withHans({
   "zh-Hant": GATE_NAMES, "en": GATE_NAMES_EN, "ja": GATE_NAMES_JA, "th": GATE_NAMES_TH, "vi": GATE_NAMES_VI
-};
-const UNKNOWN_BY_LOCALE = {
+});
+const UNKNOWN_BY_LOCALE = withHans({
   "zh-Hant": "未確認生物", "en": UNKNOWN_PARTNER_EN, "ja": UNKNOWN_PARTNER_JA, "th": UNKNOWN_PARTNER_TH, "vi": UNKNOWN_PARTNER_VI
-};
-const EGG_BY_LOCALE = {
+});
+const EGG_BY_LOCALE = withHans({
   "zh-Hant": "培育蛋", "en": DIGI_EGG_EN, "ja": DIGI_EGG_JA, "th": DIGI_EGG_TH, "vi": DIGI_EGG_VI
-};
-const SHOP_NAMES_BY_LOCALE = {
+});
+const SHOP_NAMES_BY_LOCALE = withHans({
   "zh-Hant": SHOP_NAMES_ZH, "en": SHOP_NAMES_EN, "ja": SHOP_NAMES_JA, "th": SHOP_NAMES_TH, "vi": SHOP_NAMES_VI
-};
-const SHOP_DESCRIPTIONS_BY_LOCALE = {
+});
+const SHOP_DESCRIPTIONS_BY_LOCALE = withHans({
   "zh-Hant": SHOP_DESCRIPTIONS_ZH, "en": SHOP_DESCRIPTIONS_EN, "ja": SHOP_DESCRIPTIONS_JA, "th": SHOP_DESCRIPTIONS_TH, "vi": SHOP_DESCRIPTIONS_VI
-};
-const HELP_BY_LOCALE = {
+});
+const HELP_BY_LOCALE = withHans({
   "zh-Hant": HELP_ZH, "en": HELP_EN, "ja": HELP_JA, "th": HELP_TH, "vi": HELP_VI
-};
-const TITLE_EVENTS_BY_LOCALE = {
+});
+const TITLE_EVENTS_BY_LOCALE = withHans({
   "zh-Hant": TITLE_EVENTS_ZH, "en": TITLE_EVENTS_EN, "ja": TITLE_EVENTS_JA, "th": TITLE_EVENTS_TH, "vi": TITLE_EVENTS_VI
-};
-const CAGE_EFFECT_LABELS_BY_LOCALE = {
+});
+const CAGE_EFFECT_LABELS_BY_LOCALE = withHans({
   "zh-Hant": CAGE_EFFECT_LABELS, "en": CAGE_EFFECT_LABELS_EN, "ja": CAGE_EFFECT_LABELS_JA, "th": CAGE_EFFECT_LABELS_TH, "vi": CAGE_EFFECT_LABELS_VI
-};
-const FAMILY_LABELS_BY_LOCALE = {
+});
+const FAMILY_LABELS_BY_LOCALE = withHans({
   "zh-Hant": FAMILY_LABELS, "en": FAMILY_LABELS_EN, "ja": FAMILY_LABELS_JA, "th": FAMILY_LABELS_TH, "vi": FAMILY_LABELS_VI
-};
-const RESIST_LABELS_BY_LOCALE = {
+});
+const RESIST_LABELS_BY_LOCALE = withHans({
   "zh-Hant": RESIST_LABELS, "en": RESIST_LABELS_EN, "ja": RESIST_LABELS_JA, "th": RESIST_LABELS_TH, "vi": RESIST_LABELS_VI
-};
+});
 
 /** The battle menu's copy in the display language (a fresh object per call). */
 export function battleMenuLabels() {
@@ -316,19 +317,20 @@ export function gateName(recordIndex, japanese) {
 
 /**
  * Only catalog identity is localized here; never pass a player's nickname.
- * Species names have no approved translation, so they keep approved characters;
- * eggs and unknown fallback are ordinary localized words.
+ * Species names have no approved translation, so they keep approved characters
+ * (in Simplified for a zh-Hans reader); eggs and unknown fallback are ordinary
+ * localized words.
  */
 export function speciesName(recordIndex, fallback = undefined) {
-  const extension=getProductExtension(recordIndex);if(extension)return extension.displayNameByLocale?.[getLocale()]??extension.displayNameZh;
+  const extension=getProductExtension(recordIndex);if(extension)return extension.displayNameByLocale?.[getLocale()]??showHant(extension.displayNameZh);
   // Original characters (231+) keep their approved Dex name in every locale, like the native species.
-  const original=getDatabaseIllustration(recordIndex);if(original)return original.displayName;
+  const original=getDatabaseIllustration(recordIndex);if(original)return showHant(original.displayName);
   const loc = getLocale();
   const egg = EGG_BY_LOCALE[loc] ?? "培育蛋";
   const unknown = fallback === undefined ? (UNKNOWN_BY_LOCALE[loc] ?? "未確認生物") : fallback;
   if (Number.isInteger(recordIndex) && recordIndex >= 0 && recordIndex < 8) return egg;
-  if (SPECIAL_SPECIES_NAMES_ZH?.[recordIndex]) return SPECIAL_SPECIES_NAMES_ZH[recordIndex];
-  return lookup(SPECIES_NAMES_ZH, recordIndex, unknown);
+  const approved = SPECIAL_SPECIES_NAMES_ZH?.[recordIndex] ?? SPECIES_NAMES_ZH[recordIndex];
+  return approved ? showHant(approved) : unknown;
 }
 
 export function speciesNameForId(speciesId, fallback = undefined) {
@@ -358,12 +360,12 @@ export function shopItemName(recordIndex, fallback = null) {
 // Owner 2026-11-03 (DIAMOND_ECONOMY_20261102 follow-up): the Bits zoo (115) and ranch (116) no longer
 // feed or clean by themselves, so their shop copy drops the original's auto-care line in every language.
 const SHOP_DESCRIPTION_OVERRIDES = Object.freeze({
-  115: Object.freeze({ 'zh-Hant': '熱鬧的草原生態棲地，空間稍微擁擠。建議容納 4 隻拍檔。（可加掛自動化模組）',
+  115: withHans({ 'zh-Hant': '熱鬧的草原生態棲地，空間稍微擁擠。建議容納 4 隻拍檔。（可加掛自動化模組）',
     en: 'A lively grassland habitat, a little cramped. Suggested for 4 partners. (Takes automation attachments.)',
     ja: 'にぎやかな草原の生息地。少し手狭。推奨収容数 4。（自動化モジュールを取り付け可能）',
     th: 'ที่อยู่ทุ่งหญ้าคึกคัก ค่อนข้างแคบ แนะนำ 4 ตัว (ติดโมดูลอัตโนมัติได้)',
     vi: 'Môi trường đồng cỏ nhộn nhịp, hơi chật. Khuyến nghị 4 bạn đồng hành. (Gắn được mô-đun tự động.)' }),
-  116: Object.freeze({ 'zh-Hant': '空間寬廣舒適的大型草原棲地。建議容納 8 隻拍檔。（可加掛自動化模組）',
+  116: withHans({ 'zh-Hant': '空間寬廣舒適的大型草原棲地。建議容納 8 隻拍檔。（可加掛自動化模組）',
     en: 'A large, roomy and comfortable grassland habitat. Suggested for 8 partners. (Takes automation attachments.)',
     ja: '広々として快適な大きな草原の生息地。推奨収容数 8。（自動化モジュールを取り付け可能）',
     th: 'ที่อยู่ทุ่งหญ้าขนาดใหญ่ กว้างขวางสบาย แนะนำ 8 ตัว (ติดโมดูลอัตโนมัติได้)',
@@ -390,12 +392,19 @@ export const STARTER_NAMES_ZH = deepFreeze({
 });
 
 export function starterName(name) {
-  return STARTER_NAMES_ZH[name] ?? name;
+  return Object.hasOwn(STARTER_NAMES_ZH, name) ? showHant(STARTER_NAMES_ZH[name]) : name;
 }
+
+let speciesNamesZh = null;
+/** A partner that still carries a species' own name follows the language; a name the player typed never does. */
+const ownSpeciesName = (name) => {
+  speciesNamesZh ??= new Set([...Object.values(SPECIES_NAMES_ZH), ...Object.values(SPECIAL_SPECIES_NAMES_ZH)]);
+  return speciesNamesZh.has(name) ? showHant(name) : name;
+};
 
 export function raisingDisplayName(instance) {
   const name = instance.displayName ?? speciesNameForId(instance.speciesId);
-  return instance.source?.kind === "STARTER" ? starterName(name) : name;
+  return instance.source?.kind === "STARTER" ? starterName(name) : ownSpeciesName(name);
 }
 
 export function helpText(entryIndex, field, fallback) {
@@ -425,7 +434,7 @@ export function cageEffectLabel(kind, target) {
     if (loc === "ja") return faction ? `${fam}陣営の名声上昇` : `${fam}ポイント上昇`;
     if (loc === "th") return faction ? `เพิ่มชื่อเสียงฝ่าย${fam}` : `เพิ่มแต้ม${fam}`;
     if (loc === "vi") return faction ? `Tăng danh vọng phe ${fam}` : `Tăng điểm ${fam}`;
-    return faction ? `${fam}陣營聲望上升` : `${fam}點數上升`;
+    return showHant(faction ? `${fam}陣營聲望上升` : `${fam}點數上升`);
   }
   if (kind === "RESIST_UP") {
     return RESIST_LABELS_BY_LOCALE[loc]?.[target] ?? RESIST_LABELS[target] ?? null;

@@ -53,7 +53,8 @@ body[data-landscape-entry] #cm-title .cm-title__install { position:fixed; }
 #cm-title .cm-title__settings { top:max(12px,env(safe-area-inset-top)); right:16px; min-width:44px; min-height:44px; width:44px; height:44px; z-index:6; color:#075e65; border:1px solid rgba(255,255,255,.9); background:#fff4d2; box-shadow:0 3px 0 #bbad75,0 5px 12px #12343e25; }
 #cm-title .cm-title__logo { z-index:2; position:absolute; top:max(10%,calc(env(safe-area-inset-top,0px) + 52px)); left:8%; width:84%; animation:cm-title-arrive .85s cubic-bezier(.2,.8,.2,1) both; }
 #cm-title .cm-title__logo-art { display:none; width:100%; height:auto; image-rendering:auto; filter:drop-shadow(0 6px 0 #184d5940) drop-shadow(0 9px 14px #184d5930); }
-:root:lang(zh) #cm-title .cm-title__film .cm-title__logo-art[data-title-locale="zh-Hant"] { display:block; }
+:root:lang(zh-Hant) #cm-title .cm-title__film .cm-title__logo-art[data-title-locale="zh-Hant"],
+:root:lang(zh-Hans) #cm-title .cm-title__film .cm-title__logo-art[data-title-locale="zh-Hans"] { display:block; }
 #cm-title > .cm-title__panel .cm-title__logo { aspect-ratio:2; }
 :root:not(:lang(zh)) #cm-title > .cm-title__panel .cm-title__logo { left:calc(50% - min(42%,42cqw)); width:min(84%,84cqw); }
 #cm-title > .cm-title__panel .cm-title__logo-art { display:none; height:100%; object-fit:contain; }

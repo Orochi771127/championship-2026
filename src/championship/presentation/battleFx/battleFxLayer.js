@@ -19,6 +19,7 @@ import {paintStarHealth} from '../starBattleLook.js';
 // owns no clock (the scene hands it the one Pixi ticker's elapsed time) and
 // writes nothing the simulation reads. Textures are generated at mount.
 import {battleOpeningText} from '../../text/battleOpeningText.js';
+import {canvasFonts} from '../../text/zhHans.js';
 import {BATTLE_FX_PALETTES, battleFxFamilyForm, battleFxFamilyPalette} from './battleFxRecipes.js';
 import {createElementVfxLayer} from '../vfx/elementVfxLayer.js';
 import {pixelateCanvas} from '../vfx/pixelateCanvas.js';
@@ -489,7 +490,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   }
 
   function makeText(content, {size, fill = 0xffffff, stroke = 0x101418, weight = '900', letterSpacing = 1}) {
-    return new PIXI.Text({text: content, style: {fontFamily: '"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif', fontSize: size,
+    return new PIXI.Text({text: content, style: {fontFamily: canvasFonts('"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif'), fontSize: size,
       fontWeight: weight, fill, letterSpacing, stroke: {color: stroke, width: Math.max(3, size * 0.16), join: 'round'},
       dropShadow: {color: 0x000000, alpha: 0.45, distance: Math.max(1, size * 0.06), blur: 0, angle: Math.PI / 2}}});
   }

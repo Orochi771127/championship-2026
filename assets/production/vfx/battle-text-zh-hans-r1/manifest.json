@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "BATTLE_TEXT_ZH_HANS_20261217",
+  "locale": "zh-Hans",
+  "scope": "The battle pop-up labels in Simplified Chinese: vfx/original-shared-review-v1/text-zh-Hant.png with six labels redrawn (cells 44, 45, 46, 51, 52, 142) and the rest copied pixel for pixel. Same cells, frames and origins.",
+  "rightsStatus": "ORIGINAL_CREATED",
+  "generator": "scripts/build-shared-vfx-text-zh-hans.py",
+  "fonts": [
+    "Noto Sans TC (SIL OFL 1.1)",
+    "Noto Sans CJK SC (SIL OFL 1.1)"
+  ],
+  "files": [
+    {
+      "path": "assets/production/vfx/battle-text-zh-hans-r1/text-zh-Hans.png",
+      "bytes": 102153,
+      "width": 256,
+      "height": 1024,
+      "sha256": "de83109bed1b9da94bafe8082f84382336ee8d055f4a8c32c774950ee1bec98e"
+    }
+  ]
+}

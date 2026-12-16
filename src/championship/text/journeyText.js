@@ -3,8 +3,9 @@
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
 import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from './growthStageTerms.js';
+import {withHans} from './zhHans.js';
 
-export const JOURNEY_COPY = deepFreeze({
+export const JOURNEY_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'story.title': '故事章節・雜訊裂縫', 'story.hint': '回到牧場，在拍檔身邊上演章節劇情。', 'story.open': '翻開故事地圖',
     'zone.1': '綠野林間',
@@ -305,7 +306,7 @@ export const JOURNEY_COPY = deepFreeze({
     'reason.WORKSHOP_NOT_AVAILABLE': 'Hiện không đổi được', 'reason.SAVE_FAILED': 'Lưu thất bại, không đổi',
     'result.clear': 'Đã qua tầng {floor}', 'result.fail': 'Chưa qua tầng {floor}', 'result.next': 'Thừa thắng: tầng {floor}', 'result.retry': 'Thử lại tầng {floor}'
   }
-});
+}));
 
 export function journeyText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(JOURNEY_COPY, locale) ? locale : 'zh-Hant';

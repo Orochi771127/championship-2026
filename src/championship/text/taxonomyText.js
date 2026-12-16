@@ -2,8 +2,9 @@
 // habitat match and the element chart. Faction names replace the attribute names in display only.
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const TAXONOMY_COPY = deepFreeze({
+export const TAXONOMY_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'faction.LUMEN': '心輝', 'faction.IRON': '黑鐵', 'faction.RIFT': '裂隙', 'faction.NONE': '未定',
     'race.DRAGON': '龍族', 'race.BEAST': '獸族', 'race.AVIAN': '羽翼族', 'race.SYLVAN': '森羅族', 'race.AQUATIC': '海淵族', 'race.MECHANOID': '機巧族', 'race.ASTRAL': '星靈族', 'race.NETHER': '幽冥族', 'race.NONE': '幼生',
@@ -84,7 +85,7 @@ export const TAXONOMY_COPY = deepFreeze({
     'resonance.title': 'Cộng hưởng phe', 'resonance.none': 'Kích hoạt khi có 2 cùng phe, hoặc đủ cả 3 phe.',
     'habitat.badge': 'Môi trường hợp ({race})', 'habitat.desc': 'Tăng trưởng huấn luyện +20%, nhặt đồ khi dạo +25%, tâm trạng tốt hơn.', 'habitat.common': 'Khu chăm sóc chung'
   }
-});
+}));
 export function taxonomyText(key, values = {}, locale = getLocale()) {
   const table = Object.hasOwn(TAXONOMY_COPY, locale) ? TAXONOMY_COPY[locale] : TAXONOMY_COPY['zh-Hant'];
   const text = Object.hasOwn(table, key) ? table[key] : '';

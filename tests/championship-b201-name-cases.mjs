@@ -1,3 +1,4 @@
+import {showHant} from '../src/championship/text/zhHans.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,9 +20,9 @@ test('explicit display catalog maps B201 to species020 and B102 to species009',(
 
 test('approved proper names propagate in all five locales without invented translations',()=>{
   try {for(const locale of LOCALES){setLocale(locale);
-    assert.equal(speciesName(20),'天線豆');assert.equal(speciesNameForId('species-020'),'天線豆');
-    assert.equal(speciesNameForId('championship:creature:species-020'),'天線豆');
-    assert.equal(speciesName(9),'叮噹豆');
+    assert.equal(speciesName(20),showHant('天線豆'));assert.equal(speciesNameForId('species-020'),showHant('天線豆'));
+    assert.equal(speciesNameForId('championship:creature:species-020'),showHant('天線豆'));
+    assert.equal(speciesName(9),showHant('叮噹豆'));
   }}finally{setLocale('zh-Hant');}
   assert.equal(Object.entries(SPECIES_NAMES_ZH).filter(([,name])=>name==='叮噹豆').length,1);
 });

@@ -3,7 +3,7 @@
 // node on the chart, which story chapter (if any) it plays, the device-scope
 // preference that remembers it was watched, and its copy in the five locales.
 // Nodes without a chapter are reserved coordinates for chapters not written
-// yet; they show on the chart but never play. No imports, never a save field.
+// yet; they show on the chart but never play. The only import derives the Simplified copy; never a save field.
 //
 // Node schema:
 //   id          stable node id
@@ -18,8 +18,10 @@
 //   titleKey, summaryKey, sigilKey   keys into STORY_RIFT_MAP_COPY
 //   theme       the chart tint around the node: 'sea' | 'ranch' | 'track' | 'oasis' | 'core' | 'void'
 
+import { withHans } from "../text/zhHans.js";
+
 export const STORY_RIFT_MAP_SCHEMA_VERSION = 1;
-export const STORY_RIFT_MAP_LOCALES = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+export const STORY_RIFT_MAP_LOCALES = Object.freeze(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
 
 const freezeDeep = value => {
   if (Array.isArray(value)) { for (const item of value) freezeDeep(item); return Object.freeze(value); }
@@ -55,7 +57,7 @@ export const STORY_RIFT_MAP_NODES = freezeDeep([
   { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "chapter", number: 14, x: 70, y: 5.0, seenKey: null, theme: "ranch" }
 ]);
 
-export const STORY_RIFT_MAP_COPY = freezeDeep({
+export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
   "zh-Hant": {
     "MAP_KICKER": "裂縫觀測",
     "MAP_TITLE": "裂縫觀測星圖",
@@ -316,7 +318,7 @@ export const STORY_RIFT_MAP_COPY = freezeDeep({
     "MAP_UNLOCK_PREV": "Hoàn thành chương trước để mở khóa.",
     "MAP_SIDE_BRANCH": "Truyện phụ mở sau khi hoàn thành chương {n}."
   }
-});
+}));
 
 /** Copy for a chart key in a locale, falling back to zh-Hant, with {n}/{seen}/{total} filled. */
 export function storyRiftMapText(key, locale = "zh-Hant", params = {}) {

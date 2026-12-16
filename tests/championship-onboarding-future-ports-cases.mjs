@@ -92,7 +92,7 @@ test('tamer card codes are readable, stable per guest and tamer, and friends nee
 });
 
 test('onboarding copy is complete in all five languages, and every suggested name passes the opening name rule',()=>{
-  assert.deepEqual([...ONBOARDING_TEXT_LOCALES].sort(),['en','ja','th','vi','zh-Hant']);
+  assert.deepEqual([...ONBOARDING_TEXT_LOCALES].sort(),['en','ja','th','vi','zh-Hans','zh-Hant']);
   const keys=Object.keys(onboardingText('zh-Hant')).sort();
   for(const locale of ONBOARDING_TEXT_LOCALES){
     const copy=onboardingText(locale);

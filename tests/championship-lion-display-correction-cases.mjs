@@ -138,7 +138,8 @@ test('212 unrelated profiles retain exact content with the approved 077/078 copy
   const exclude=new Set([273,274,285,286,287,288]);
   // The playable originals' names (Owner 2026-11-03) are merged in from their own contract by four added lines.
   // UNIFIED_MOVES_20261118: the Data Arena moves' names are looked up by lines that name productArenaMoveNames / ARENA_MOVE_NAMES.
-  const merged=/productOriginalMoveNames|Playable original characters' moves|product-species-originals\.r1\.json|productArenaMoveNames|ARENA_MOVE_NAMES/;
+  // zh-Hans (2026-12-17) is two added lines that name showHant.
+  const merged=/showHant|productOriginalMoveNames|Playable original characters' moves|product-species-originals\.r1\.json|productArenaMoveNames|ARENA_MOVE_NAMES/;
   const unrelated=text=>text.split(/\r?\n/).filter(line=>!exclude.has(Number(/^\s*(\d+):/.exec(line)?.[1]))&&!merged.test(line)).join('\n');
   assert.equal(hash(unrelated(currentText)),baseline.unaffectedMoveNamesSha256);
   for(const id of exclude)assert.equal(BATTLE_MOVE_NAMES[id].length,5);

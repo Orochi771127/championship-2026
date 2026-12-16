@@ -1,3 +1,4 @@
+import {toHans} from '../src/championship/text/zhHans.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,7 +46,7 @@ test('complete catalog has one categorized Chinese/English record per actual cue
  assert.deepEqual(musicChoicesForScene('result'),[]);
 });
 test('all Chinese locales show Chinese and en/ja/th/vi show only English for every track',()=>{
- for(const t of SCENE_MUSIC_TRACKS){for(const locale of ['zh-Hant','zh-TW','zh-Hans'])assert.equal(musicTrackTitle(t.id,locale),t.titles.zh);for(const locale of ['en','ja','th','vi'])assert.equal(musicTrackTitle(t.id,locale),t.titles.en);}assert.equal(musicTrackTitle('missing','en'),'');
+ for(const t of SCENE_MUSIC_TRACKS){for(const locale of ['zh-Hant','zh-TW'])assert.equal(musicTrackTitle(t.id,locale),t.titles.zh);assert.equal(musicTrackTitle(t.id,'zh-Hans'),toHans(t.titles.zh));for(const locale of ['en','ja','th','vi'])assert.equal(musicTrackTitle(t.id,locale),t.titles.en);}assert.equal(musicTrackTitle('missing','en'),'');
 });
 test('canonical title registration covers all 27 bilingual records, not stray literals or other files',()=>{
  const file='src/championship/presentation/sceneMusicCatalog.js',checked=inspectSceneMusicLocaleCopy(SCENE_MUSIC_TRACKS);
@@ -63,7 +64,7 @@ test('every missing or blank Chinese/English music title remains a canonical loc
  for(const track of SCENE_MUSIC_TRACKS)for(const language of ['zh','en'])for(const value of [undefined,' ',42]){
   const broken=structuredClone(SCENE_MUSIC_TRACKS),titles=broken.find(entry=>entry.id===track.id).titles;
   if(value===undefined)delete titles[language];else titles[language]=value;
-  const expected=(language==='zh'?['zh-Hant']:['en','ja','th','vi']).map(locale=>`${locale}:SCOPED_COPY[${file}:${track.id}]`);
+  const expected=(language==='zh'?['zh-Hant','zh-Hans']:['en','ja','th','vi']).map(locale=>`${locale}:SCOPED_COPY[${file}:${track.id}]`);
   assert.deepEqual(inspectSceneMusicLocaleCopy(broken).gaps,expected);
  }
 });

@@ -55,9 +55,10 @@ test("the script carries the required opening phrases, the comment echoes and th
   assert.ok(c1.beats.some(beat => beat.type === "rift" && beat.state === "open") && c1.beats.some(beat => beat.type === "emote" && beat.glyph === "!"));
 });
 
-test("the data module is pure: no imports, no URLs, nothing but frozen data and lookups", () => {
+test("the data module is pure: no URLs, nothing but frozen data and lookups", () => {
   const text = fs.readFileSync("src/championship/data/storyRiftChapters.js", "utf8");
-  assert.doesNotMatch(text, /^\s*import\s/m);
+  // Its one import derives the Simplified copy from the Traditional one.
+  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { withHans } from "../text/zhHans.js";']);
   assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
 });
 

@@ -3,8 +3,9 @@
 // Shared item, gate, growth-stage, personality and family names stay in zhHant.js.
 import { getLocale } from './locale.js';
 import { deepFreeze } from '../contracts/championshipContracts.js';
+import {withHans} from './zhHans.js';
 
-export const MEDAL_DETAIL_TEXT = deepFreeze({
+export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
   'zh-Hant': {
     teamSize: '出戰名額', participation: '出賽資格', arena: '指定賽場', entryFee: '報名費', victoryPrize: '奪冠獎金', functions: '奪冠解鎖',
     slots: '最多 {count} 隻拍檔', unrestricted: '無額外隊員限制',
@@ -95,7 +96,7 @@ export const MEDAL_DETAIL_TEXT = deepFreeze({
     attributes: { 1: 'Tâm Huy', 2: 'Khe Nứt', 3: 'Hắc Thiết' },
     arenas: { 2: 'Núi lửa', 3: 'Nước', 4: 'Băng tuyết', 5: 'Sa mạc', 8: 'Đấu trường' }
   }
-});
+}));
 
 export function medalDetailText(key, params = {}) {
   const table = MEDAL_DETAIL_TEXT[getLocale()] ?? MEDAL_DETAIL_TEXT['zh-Hant'];

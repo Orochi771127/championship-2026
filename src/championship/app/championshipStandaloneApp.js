@@ -3109,10 +3109,10 @@ export function createChampionshipStandaloneApp({
     getDataArenaProgress() {
       // Current membership only: a starter that disappeared or was released keeps
       // its save record but is no longer a raising instance, so it earns no bonus.
-      const held = (session ? listRaisingInstances(instanceSources()) : []).map(({ speciesId, instanceId, displayName }) => ({
+      const held = (session ? listRaisingInstances(instanceSources()) : []).map(({ speciesId, instanceId, displayName, source }) => ({
         speciesId,
         instanceId,
-        displayName: displayName ?? null,
+        displayName: displayName ? raisingDisplayName({ displayName, speciesId, source }) : null,
         trainingTendency: trainingTendencies[instanceId]?.kind ?? null,
         tactic: effectiveBattleTactic(instanceId)
       }))

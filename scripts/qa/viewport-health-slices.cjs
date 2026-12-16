@@ -28,7 +28,7 @@ const RANCH_GROUPS = Object.freeze({
 // either one on screen means the player can reach them (a 2026-12-07 audit found 62 false UNREACHABLE).
 const QUICK = ['hunt', 'battle', 'shop', 'database'].map(id => ({ selector: `.cm-toolbar__quick-entry[data-quick-id="${id}"], .cm-toolbar__quick-toggle[aria-expanded="false"]` }));
 const MENUS = ['MANAGEMENT', 'SYSTEM'].map(id => ({ selector: `button.cm-toolbar__cell[data-menu-id="${id}"]` }));
-const EXIT_TEXT = /^(?:[<‹←＜]\s*)?(?:返回|關閉|離開|完成|確定|好|取消|×|✕|✖|╳|X)/;
+const EXIT_TEXT = /^(?:[<‹←＜]\s*)?(?:返回|關閉|关闭|離開|离开|完成|確定|确定|好|取消|×|✕|✖|╳|X)/;
 
 function ranchSpec(extra = {}) {
   return {

@@ -1,13 +1,14 @@
 // The display language, and the number / date / plural rules that go with it.
 //
-// UI locales: zh-Hant (default source) and en. The ja preference selects
-// Japanese battle text only; other UI remains in its zh-Hant source. The language is a PRODUCT_AUTHORED presentation choice:
+// UI locales: zh-Hant (the default, and the language every string is written
+// in), zh-Hans (derived from zh-Hant by zhHans.js, never written by hand), en,
+// ja, th and vi. The language is a PRODUCT_AUTHORED presentation choice:
 // it never changes a data id, an enum, a save field or a player-typed name.
 // Switching it notifies subscribers so long-lived chrome can relabel itself;
 // screens mounted afterwards simply render in the new language.
 
 export const DEFAULT_LOCALE = "zh-Hant";
-export const LOCALES = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+export const LOCALES = Object.freeze(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
 
 let current = DEFAULT_LOCALE;
 const listeners = new Set();
@@ -18,6 +19,11 @@ export function getLocale() {
 
 export function isEnglish() {
   return current === "en";
+}
+
+/** Either Chinese: text that exists in Chinese and English only picks by this. */
+export function isChinese(locale = current) {
+  return locale === "zh-Hant" || locale === "zh-Hans";
 }
 
 /** Returns true when the locale changed. An unknown locale is refused. */
@@ -59,7 +65,7 @@ export function formatDateTime(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false };
-  const localeTag = current === "en" ? "en-GB" : current === "ja" ? "ja-JP" : current === "th" ? "th-TH-u-ca-gregory" : current === "vi" ? "vi-VN" : "zh-Hant-TW";
+  const localeTag = current === "en" ? "en-GB" : current === "ja" ? "ja-JP" : current === "th" ? "th-TH-u-ca-gregory" : current === "vi" ? "vi-VN" : current === "zh-Hans" ? "zh-Hans-CN" : "zh-Hant-TW";
   const format = cached("datetime", current, options, () => new Intl.DateTimeFormat(localeTag, { ...options, calendar: "gregory" }));
   return format ? format.format(date) : date.toISOString();
 }
@@ -74,7 +80,7 @@ export function pluralCategory(count) {
 /** Join a list the way the language does: 「A、B、C」 or "A, B and C". */
 export function formatList(items) {
   const list = (items ?? []).filter((item) => item !== null && item !== undefined && item !== "").map(String);
-  if (current === "zh-Hant" || current === "ja") return list.join("、");
+  if (isChinese() || current === "ja") return list.join("、");
   const localeTag = current === "th" ? "th" : current === "vi" ? "vi" : "en";
   const format = cached("list", current, null, () => new Intl.ListFormat(localeTag, { style: "long", type: "conjunction" }));
   return format ? format.format(list) : list.join(", ");

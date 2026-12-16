@@ -4,8 +4,9 @@
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
 import { battleStyleText } from './battleStyleText.js';
+import {withHans} from './zhHans.js';
 
-export const TACTIC_RECORD_COPY = deepFreeze({
+export const TACTIC_RECORD_COPY = withHans(deepFreeze({
   'zh-Hant': {
     tpLeft: 'TP 剩 {n}/{max}',
     'practice.rule': 'HP 每場回滿・TP 延續',
@@ -101,7 +102,7 @@ export const TACTIC_RECORD_COPY = deepFreeze({
     'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'Lần đầu {plan}: {skill} chiêu, hạ {foe}',
     'practice.memory.fastWin': '{plan}: hạ {foe} trong {seconds}s', 'practice.memory.comeback': '{plan}: thắng {foe} với {pct}% HP'
   }
-});
+}));
 
 /** The rival label for a practice bout kind (productTacticPractice). */
 export const tacticPracticeFoeKey = (kind) => ({ NORMAL_RIVAL: 'practice.foe.1', SKILL_RIVAL: 'practice.foe.2', SECOND_RIVAL: 'practice.foe.SECOND_RIVAL', TEAM: 'practice.foe.3' })[kind] ?? 'practice.foe.SECOND_RIVAL';

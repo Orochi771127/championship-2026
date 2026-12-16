@@ -1,5 +1,6 @@
 import {getLocale} from './locale.js';
-export const PRODUCT_FORM_TEXT=Object.freeze({
+import {withHans} from './zhHans.js';
+export const PRODUCT_FORM_TEXT=withHans({
  'zh-Hant':Object.freeze({choose:'選擇進化型態',notReady:'此型態尚未完成接入。'}),
  en:Object.freeze({choose:'Choose evolution form',notReady:'This form is not ready for play yet.'}),
  ja:Object.freeze({choose:'進化形態を選択',notReady:'この形態はまだプレイできません。'}),

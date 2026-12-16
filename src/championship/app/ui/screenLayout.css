@@ -1215,7 +1215,7 @@
 /* Narrow canvases: the keys run down the right edge so the counter keeps the top. */
 @media (max-width: 600px) {
   .cm-hexworld__keys { flex-direction: column; top: 10px; right: 10px; }
-  .cm-hexworld__keys > button { min-width: 44px; min-height: 40px; padding: 0 6px; font-size: calc(13px * var(--text-scale, 1)); }
+  .cm-hexworld__keys > button { min-width: 44px; max-width: 48px; min-height: 40px; padding: 0 2px; line-height: 1.15; white-space: normal; font-size: calc(13px * var(--text-scale, 1)); }
 }
 .cm-hexworld__toast {
   position: absolute; top: 8px; left: 50%; z-index: 4; margin: 0; padding: 6px 14px;
@@ -1354,7 +1354,7 @@
   :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray, .cm-cage-facilities) { flex-wrap: wrap; width: auto; }
   :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility) { flex-basis: 136px; min-height: 100px; }
   .cm-hexworld__keys { flex-direction: column; top: 10px; right: 10px; }
-  .cm-hexworld__keys > button { min-width: 44px; min-height: 40px; padding: 0 6px; font-size: calc(13px * var(--text-scale, 1)); }
+  .cm-hexworld__keys > button { min-width: 44px; max-width: 48px; min-height: 40px; padding: 0 2px; line-height: 1.15; white-space: normal; font-size: calc(13px * var(--text-scale, 1)); }
 }
 :root[data-motion="reduced"] :is(.cm-hexworld__cell, .cm-hexworld__bridge, .cm-hexworld__rim--synergy, .cm-hexworld__exit--synergy, .cm-hexworld__toast, .cm-vs2-action--primary) { animation: none !important; }
 

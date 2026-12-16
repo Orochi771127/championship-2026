@@ -36,6 +36,7 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
+import { showHant } from '../text/zhHans.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
@@ -957,7 +958,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         item.type = "button";
         item.dataset.state = row.state;
         item.dataset.displayCode = row.displayCode;
-        const visibleName = row.kind === 'EGG' ? eggs.get(row.speciesIndex).formalName : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
+        const visibleName = row.kind === 'EGG' ? showHant(eggs.get(row.speciesIndex).formalName) : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
         item.setAttribute("aria-label", `${row.displayCode} · ${row.numberingStageIndex !== null ? generationName(row.numberingStageIndex) : databaseIllustrationText('label')} · ${visibleName}`);
         const name = element("div", "cm-vs2-shop__name");
         name.append(element("strong", "", (row.kind !== 'EGG' && !row.viewable && row.state !== 'REGISTERED') ? '????' : visibleName));
@@ -1008,7 +1009,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
     portraitAbort = new AbortController();
     detail.replaceChildren();
     const egg = selected.kind === 'EGG' ? eggs.get(selected.speciesIndex) : null;
-    const title = element("h2", "cm-vs2-database__detail-title", egg ? egg.formalName : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
+    const title = element("h2", "cm-vs2-database__detail-title", egg ? showHant(egg.formalName) : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
     title.tabIndex = -1;
     const meta = element(
       "p",

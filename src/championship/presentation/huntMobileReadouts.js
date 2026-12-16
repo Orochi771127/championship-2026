@@ -7,6 +7,7 @@ import threeFallbackManifest from '../../../assets/production/public-runtime/hun
 import { validateRuntimeMapArtBundle } from './runtimeMapArtBundle.js';
 import {nativeHuntAnalyzedFields,nativeHuntRadarMask,productHuntRadarMatches} from '../hunt/loadout/nativeHuntPluginRules.js';
 import {SPECIES_NAMES_ZH} from '../text/catalogs.zhHant.js';
+import {showHant} from '../text/zhHans.js';
 
 const threeFallbackArt = validateRuntimeMapArtBundle(threeFallbackManifest);
 const acceptedArt = validateRuntimeMapArtBundle(acceptedManifest);
@@ -32,7 +33,7 @@ export function huntTargetReadout(runtime, capabilities) {
     hpEvidence: hpAllowed ? target.hpEvidence : 'PLUGIN_GATED',
     generation: '???', family: '???', alignment: '???', personality: '???', capacity: '???',
     ...nativeHuntAnalyzedFields(target,capabilities?.analyzerFields),
-    name:capabilities?.analyzerFields?.length?SPECIES_NAMES_ZH[target.speciesIndex]??'野生夥伴':'???'
+    name:capabilities?.analyzerFields?.length?showHant(SPECIES_NAMES_ZH[target.speciesIndex]??'野生夥伴'):'???'
   };
 }
 
