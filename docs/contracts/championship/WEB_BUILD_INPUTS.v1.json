@@ -13162,6 +13162,8 @@
     "src/championship/app/ui/firstStepUnlock.js",
     "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
     "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
+    "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
+    "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
     "src/championship/app/ui/fonts/OFL.txt",
     "src/championship/app/ui/highlight.css",
     "src/championship/app/ui/huntGateCurtain.js",
@@ -62825,7 +62827,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "0500d04cb33679f3420593724b4cf1380618268254b1ef641f08835c28f06f26"
+        "sha256": "d667d7aee223704645add039e84209a8ff817d49a8b6a12e8dea5cda0f00e942"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -63384,6 +63386,14 @@
         "sha256": "9843b747260d15ad8329cbddf34137b9edf0f4d96d00a8d9d4b61320340c8105"
       },
       {
+        "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
+        "sha256": "c01600fa4df9147a4fb612d03339fec564dff7c6b1fe9573ebaf5692bf539850"
+      },
+      {
+        "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
+        "sha256": "fc8efa12c818fc611e64a6d96cb33d2a243987307ac21c0ee6e7be26ec87cf19"
+      },
+      {
         "path": "src/championship/app/ui/fonts/OFL.txt",
         "sha256": "d84b652ca46586043946969a33c1dbf5a43028440825ae744a325965bec4c8fb"
       },
@@ -63449,7 +63459,7 @@
       },
       {
         "path": "src/championship/app/ui/settings.css",
-        "sha256": "4955a57be10e9e2547bfa79a44a76739dd3c903ede31b8fd4e349bf731ad7000"
+        "sha256": "1ec48a3037db3f2710372bc6545ecf516e45371cd244aea18d9ed85b0f31f6ff"
       },
       {
         "path": "src/championship/app/ui/social.css",
@@ -63477,7 +63487,7 @@
       },
       {
         "path": "src/championship/app/ui/tokens.css",
-        "sha256": "ae751cb4052cbc681ca4edd1b88637499c0a7e58a4c246e83fd8686fa623426b"
+        "sha256": "896abb1ff0097ae7057f9f17dc01eae1cb13ad472c0934a8fbf6e147ada79f9b"
       },
       {
         "path": "src/championship/app/uiDialog.js",
@@ -65925,7 +65935,7 @@
       },
       {
         "path": "src/championship/text/zhHans.js",
-        "sha256": "c3f6c88ee6e874795328d596f247d6a374bdb4606852aa0fb6422b76210085e9"
+        "sha256": "5abf62d99a93863c142c478e5730acfdd37c7b65cdf7838e046908e2bff8d099"
       },
       {
         "path": "src/championship/text/zhHans.terms.js",
