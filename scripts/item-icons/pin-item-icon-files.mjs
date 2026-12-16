@@ -44,6 +44,7 @@ const CHANGED_SOURCES = Object.freeze([
   // HUNT_PLACED_DEPTH_20261214 / HUNT_HELD_PICKUP_20261214: trap art sorted with the partners, hand takes the held one
   'src/championship/presentation/huntFeedbackArt.js',
   'src/championship/presentation/vs2/createHuntFieldPixiPresentation.js',
+  'src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs',
   'src/championship/hunt/capture/nativeHuntFieldControls.js',
   'src/championship/worldMap/worldEventHud.js',
   'src/championship/worldMap/worldHud.js',
@@ -57,10 +58,11 @@ const CHANGED_SOURCES = Object.freeze([
 // contacts. A published JSON file must name its fields. The flat vectors they replace leave the lists.
 const RANCH_FOOD = 'assets/production/items/ranch-food-r1/manifest.json';
 const RANCH_FOOD_JSON = Object.freeze({
-  'src/data/championship/ranch-food-cells.v1.json': ['schemaVersion', 'cells', 'src', 'sha256', 'role', 'pose', 'nativeWidth', 'nativeHeight', 'nativeAnchorX', 'nativeAnchorY'],
+  'src/data/championship/ranch-food-cells.v1.json': ['schemaVersion', 'cells', 'scenery', 'src', 'sha256', 'role', 'pose', 'nativeWidth', 'nativeHeight', 'nativeAnchorX', 'nativeAnchorY'],
   'src/data/championship/raising-care-ground.v1.json': ['schemaVersion', 'rows']
 });
-const RANCH_FOOD_FILES = Object.freeze([...Object.keys(RANCH_FOOD_JSON), 'src/championship/presentation/intRh2/raisingCareGround.js']);
+const RANCH_FOOD_FILES = Object.freeze([...Object.keys(RANCH_FOOD_JSON), 'src/championship/presentation/intRh2/raisingCareGround.js',
+  'src/championship/presentation/intRh2/ranchCareMotion.js']);
 const REJECTED_VECTOR_FOOD = /^assets\/production\/raising-care-r1\/(?:feast|cake)-\d\.svg$/;
 
 const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
@@ -73,7 +75,7 @@ const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.string
 
 export function itemIconFiles() {
   const pictures = [...MANIFESTS.flatMap(file => read(file).files.map(row => row.path)),
-    ...read(RANCH_FOOD).cells.map(cell => cell.src), ...RANCH_FOOD_FILES];
+    ...read(RANCH_FOOD).cells.map(cell => cell.src), ...read(RANCH_FOOD).scenery.map(cell => cell.src), ...RANCH_FOOD_FILES];
   return Object.freeze({ pictures: Object.freeze([...new Set(pictures)]), sources: CHANGED_SOURCES });
 }
 

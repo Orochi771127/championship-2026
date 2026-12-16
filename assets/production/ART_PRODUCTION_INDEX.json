@@ -623,7 +623,7 @@
     {
       "assetId": "art:items:icon-style:r1",
       "manifestPath": "assets/production/items/icon-style-r1/manifest.json",
-      "manifestSha256": "7008f8d2149d1ed24f404378f31b636c4884bd345d82f594248ca9e5db5aea5e",
+      "manifestSha256": "e60d2bfd434b5ceae0935cfc40d5cdd961eb269fd2dbd2da5ee3f25640eaa755",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -637,7 +637,7 @@
     {
       "assetId": "art:items:ranch-food:r1",
       "manifestPath": "assets/production/items/ranch-food-r1/manifest.json",
-      "manifestSha256": "e41352d97406040c7d26307008e72fd868b52f1d9246a675d20d3333b5546fce",
+      "manifestSha256": "5c4bb80d6ad3a944a2ac679391e8660d32434e66f6267c40141b8299864f305f",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
       "shippingStatus": "NOT_SHIPPING_READY",
@@ -645,8 +645,8 @@
       "assistantReviewed": true,
       "runtimeEligible": true,
       "shippingReady": false,
-      "scope": "12 ranch floor pictures of the celebration platter and birthday cake in the Owner's care-item style, RANCH_FOOD_GROUNDED_20261215; presentation only, no gameplay or commercial-rights claim",
-      "count": 12
+      "scope": "Field food portions, spoilage and dropping poses only. Retain original daily care UI.",
+      "count": 50
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",

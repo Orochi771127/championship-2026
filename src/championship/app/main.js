@@ -452,10 +452,11 @@ function readRaisingLayoutSample() {
 function readRaisingClearBand() {
   const doc=globalThis.document,height=globalThis.window?.innerHeight??0,mid=height/2;
   const box=selector=>{const r=doc?.querySelector?.(selector)?.getBoundingClientRect?.();return r&&r.width>0&&r.height>0?r:null;};
+  const companion=box('.int-rh2-companion');
   let top=0,bottom=height;
-  for(const selector of ['.int-rh2-companion','.cm-tutorial-guidance']){const r=box(selector);if(r&&r.top<mid)top=Math.max(top,r.bottom);}
+  for(const r of [companion,box('.cm-tutorial-guidance')])if(r&&r.top<mid)top=Math.max(top,r.bottom);
   const dock=box('.cm-toolbar');if(dock&&dock.top>mid)bottom=Math.min(bottom,dock.top);
-  return {top,bottom};
+  return {top,bottom,companion};
 }
 
 const titleScreen = document.getElementById("cm-title");

@@ -28,3 +28,26 @@ function facingTurnShown(state, now) {
   const k = (1 + Math.cos(Math.PI * Math.max(0, t))) / 2;   // 1 -> 0, eased
   return state.sign + (state.from - state.sign) * k;
 }
+
+// A sidestep or the ranch's footpoint separation can reverse the proposed
+// step. Follow the final world position, never camera motion or a wrap.
+// Keep subpixel noise from restarting a turn. Repeated reads of one frame
+// must agree, including the sync pass and the sprite update on the same tick.
+export function ranchTravelFlip(track, frame) {
+  const nativeFlip = Boolean(frame?.flipBits & 1);
+  if (frame?.actorAuthority !== 'NORMAL_RAISING' || (frame.state !== 2 && frame.state !== 3)
+      || ![2, 3, 12].includes(frame.sequenceId) || !frame.positionQ12) {
+    track.x = null;
+    return nativeFlip;
+  }
+  const x = frame.positionQ12[0];
+  const delta = x - track.x;
+  if (track.x == null || Math.abs(delta) > 8 * 4096) {
+    track.flip = nativeFlip;
+    track.x = x;
+  } else if (Math.abs(delta) >= 512) {
+    track.flip = delta > 0;
+    track.x = x;
+  }
+  return track.flip;
+}

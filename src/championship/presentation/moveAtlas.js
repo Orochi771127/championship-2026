@@ -28,7 +28,9 @@ export function createMoveAtlas({ PIXI, ground, front, reducedMotion, records, m
             duration += f.durationMs;
             return { texture, ax: f.pivot.x / f.w, ay: f.pivot.y / f.h, end: duration };
           });
-          clips.set(phase.key, { frames, duration, span:phase.span });
+          const first = phase.frames[0];
+          clips.set(phase.key, { frames, duration, span:phase.span, width:first?.w,
+            height:first?.h, pivot:first?.pivot });
         }
         sheets.set(key, { bitmap, source, textures, clips, used: frame });
       } catch (error) {
@@ -45,7 +47,7 @@ export function createMoveAtlas({ PIXI, ground, front, reducedMotion, records, m
     sprite.texture = f.texture;
     sprite.anchor.set(f.ax, f.ay);
   }
-  function place(id, key, phase, x, y, angle, scale, age, onGround, transient = false, stretchX = 1) {
+  function place(id, key, phase, x, y, angle, scale, age, onGround, transient = false, stretchX = 1, alpha = 1) {
     const sheet = sheets.get(key);
     const clip = sheet?.clips.get(phase);
     if (!clip) return false;
@@ -61,6 +63,7 @@ export function createMoveAtlas({ PIXI, ground, front, reducedMotion, records, m
     actor.frame = frame;
     actor.sprite.position.set(x, y);
     actor.sprite.rotation = angle;
+    actor.sprite.alpha = alpha;
     const unit = onGround ? scale / groundRadii.get(key + '/' + phase) : scale;
     actor.sprite.scale.set(unit * stretchX, unit);
     // Warning progress follows the live countdown; travelling art loops on its own instance clock.
@@ -92,6 +95,9 @@ export function createMoveAtlas({ PIXI, ground, front, reducedMotion, records, m
     request,
     supports: key => records.has(key),
     ready: (key, phase) => sheets.get(key)?.clips.has(phase) ?? false,
+    frameWidth: (key, phase) => sheets.get(key)?.clips.get(phase)?.width,
+    frameHeight: (key, phase) => sheets.get(key)?.clips.get(phase)?.height,
+    pivot: (key, phase) => sheets.get(key)?.clips.get(phase)?.pivot,
     span: (key, phase) => sheets.get(key)?.clips.get(phase)?.span,
     duration: (key, phase) => sheets.get(key)?.clips.get(phase)?.duration ?? 0,
     beginFrame() { frame++; },

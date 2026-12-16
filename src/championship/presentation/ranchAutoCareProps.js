@@ -149,10 +149,12 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
     if (p.Brush_R) p.Brush_R.rotation.y = -m.brush;
     // Power-down: the lid sinks, the halo dims and the robot folds away.
     const retire = m.retire == null ? 0 : Math.min(1, m.retire);
-    const squash = m.mode === 'SWEEP' ? 1 + .05 * Math.sin(time * 40) : 1;
+    // Retiring snapshots keep the last work state. Stop working while the lid folds.
+    const sweeping = m.retire == null && m.mode === 'SWEEP';
+    const squash = sweeping ? 1 + .05 * Math.sin(time * 40) : 1;
     item.model.scale.set(squash * (1 - retire * .35), (1 - retire * .7), squash * (1 - retire * .35));
     item.shadow.scale.setScalar(1.45 * (1 - retire * .4));
-    const alert = m.alert > 0;
+    const alert = m.retire == null && m.alert > 0;
     emissive(p.Halo, GREEN, (alert ? 6 + 4 * Math.sin(time * 30) : 3.4 + .8 * Math.sin(time * 3)) * (1 - retire));
     emissive(p.Sensor, alert ? GREEN : CYAN, (alert ? (Math.sin(time * 26) > 0 ? 7 : 1.5) : 3.2) * (1 - retire));
     emissive(p.Light_Tail, null, (Math.sin(time * 9) > .2 ? 4 : .6) * (1 - retire));
@@ -170,7 +172,6 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
       const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48), new THREE.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = .03; item.root.add(ring); return ring;
     })();
-    const sweeping = m.mode === 'SWEEP';
     item.whirl.material.opacity = sweeping ? .7 + .2 * Math.sin(time * 30) : 0;
     item.whirl.starMaterial.opacity = sweeping ? .95 : 0;
     item.whirl.children[0].rotation.z = time * 16; item.whirl.children[1].rotation.z = -time * 22;
@@ -192,20 +193,21 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
     const p = item.parts, retire = f.retire == null ? 0 : Math.min(1, f.retire);
     if (p.Turret) p.Turret.rotation.y = yawFor(f.x, f.y, f.yaw);
     // Charge: a springy squash while aiming, a stretch as it fires, then settle.
+    const phase = f.retire == null ? f.phase : 'OFF';
     let sy = 1;
-    if (f.phase === 'AIM') sy = 1 - .12 * Math.sin(Math.min(1, f.t / .2) * Math.PI / 2);
-    else if (f.phase === 'THROW') sy = 1 + .1 * Math.exp(-f.t * 9) * Math.cos(f.t * 30);
+    if (phase === 'AIM') sy = 1 - .12 * Math.sin(Math.min(1, f.t / .2) * Math.PI / 2);
+    else if (phase === 'THROW') sy = 1 + .1 * Math.exp(-f.t * 9) * Math.cos(f.t * 30);
     const base = p.Base ?? item.model;
     base.scale.set(1 / Math.sqrt(sy) * (1 - retire * .3), sy * (1 - retire * .6), 1 / Math.sqrt(sy) * (1 - retire * .3));
     item.shadow.scale.setScalar(1.35);
     emissive(p.BaseRing, null, (f.noMeat ? (Math.sin(time * 6) > 0 ? 3 : .4) : 3.2 + .6 * Math.sin(time * 2.4)) * (1 - retire));
-    const flash = f.phase === 'AIM' ? f.t / .2 : f.phase === 'THROW' ? Math.max(0, 1 - f.t / .15) : 0;
-    emissive(p.Muzzle, null, 2 + 9 * flash);
+    const flash = phase === 'AIM' ? f.t / .2 : phase === 'THROW' ? Math.max(0, 1 - f.t / .15) : 0;
+    emissive(p.Muzzle, null, (2 + 9 * flash) * (1 - retire));
     if (p.Meat_Store) p.Meat_Store.visible = !f.noMeat;
     // The thrown meat and its golden dotted trail.
     const meat = p.Meat;
     if (meat) {
-      const flying = f.phase === 'THROW' && f.from && f.to;
+      const flying = phase === 'THROW' && f.from && f.to;
       meat.visible = Boolean(flying);
       if (flying) {
         const arc = meatArc(f.from, f.to, f.t / .55), h = groundHeight(arc.x, arc.y) ?? 0;
@@ -216,6 +218,13 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
       }
       syncTrail(f, flying);
     }
+  }
+
+  function releaseTrail(key, trail) {
+    scene.remove(trail.line);
+    trail.line.geometry.dispose();
+    trail.line.material.dispose();
+    trails.delete(key);
   }
 
   function syncTrail(f, flying) {
@@ -234,13 +243,17 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
     }
     if (!trail) return;
     trail.seen = true;
+    trail.line.visible = true;
     if (flying) {
       // The trail draws behind the meat as it flies.
       trail.line.geometry.setDrawRange(0, Math.max(2, Math.ceil(trail.total * Math.min(1, f.t / .55))));
       trail.fade = 1;
-    } else trail.fade -= .06;
+    } else {
+      // Fade on the tower's cooldown clock, not the number of rendered frames.
+      trail.fade = f.retire == null && f.phase === 'COOLDOWN' ? Math.max(0, 1 - f.t / .28) : 0;
+    }
     trail.line.material.opacity = Math.max(0, .95 * trail.fade);
-    if (trail.fade <= 0) { scene.remove(trail.line); trail.line.geometry.dispose(); trail.line.material.dispose(); trails.delete(f.key); }
+    if (trail.fade <= 0) releaseTrail(f.key, trail);
   }
 
   /** Draw one frame: `frame` from the app's auto-care world (native px). */
@@ -256,13 +269,16 @@ export function createRanchAutoCareProps(scene, { load = null, groundHeight = ()
       if (!item.seen && !visible) continue;
       if (!item.seen) { scene.remove(item.root); live.delete(key); }
     }
-    for (const [key, trail] of trails) if (!trail.seen && !visible) trail.line.visible = false;
+    for (const [key, trail] of trails) {
+      if (!visible) trail.line.visible = false;
+      else if (!trail.seen) releaseTrail(key, trail);
+    }
   }
 
   function dispose() {
     disposed = true;
     for (const item of live.values()) scene.remove(item.root);
-    for (const trail of trails.values()) { scene.remove(trail.line); trail.line.geometry.dispose(); trail.line.material.dispose(); }
+    for (const [key, trail] of trails) releaseTrail(key, trail);
     live.clear(); trails.clear();
     shadowTexture.dispose(); shadowMaterial.dispose(); shadowGeometry.dispose();
   }

@@ -280,14 +280,24 @@ test('app: the robot patrols and sweeps the droppings in its cluster (+50 bits e
   try {
     assert.equal(app.gachaDeployCore('auto:clean-core', cageId).ok, true);
     const bitsBefore = app.getShopFrame().bits;
-    const path = [];
+    const path = [], progress = [];
     for (let i = 0; i < 60 * 60; i++) {
       app.advanceNaturalClock({ frames: 1 });
       const bot = app.getAutoCareFrame().cleaners[0];
       if (i % 30 === 0 && bot) path.push([bot.x, bot.y]);
+      const pulled = app.getRaisingWasteFrame().filter(item => item.sweep);
+      assert.ok(pulled.length <= 1,'one cleaner may pull only its own target');
+      if (pulled.length) {
+        const { sweep } = pulled[0];
+        assert.equal(bot.mode,'SWEEP');
+        assert.deepEqual([sweep.x,sweep.y],[bot.x,bot.y]);
+        assert.ok(sweep.progress >= 0 && sweep.progress <= 1);
+        progress.push(sweep.progress);
+      }
     }
     const moved = path.some(([x, y]) => Math.hypot(x - path[0][0], y - path[0][1]) > 24);
     assert.ok(moved, 'the robot moves about');
+    assert.ok(new Set(progress).size > 3, 'the suction reaches multiple distinct frames before removal');
     const events = app.getAutomationEvents();
     const cleans = events.filter((e) => e.kind === 'CLEAN');
     assert.ok(events.some((e) => e.kind === 'LOCK'), 'it locked on to a dropping');
@@ -312,4 +322,52 @@ test('the banner and the floor stickers are gone; the machines are 3D props in t
     assert.equal(bytes.subarray(0, 4).toString('latin1'), 'glTF', glb);
   }
   assert.ok(fs.existsSync(new URL('../scripts/blender/build_auto_care_3d_props.py', import.meta.url)));
+});
+
+test('auto-care work stops on power-down and a hidden or removed tower leaves no trail',async()=>{
+  const {Scene}=await import('../node_modules/three/build/three.module.js');
+  const {createRanchAutoCareProps}=await import('../src/championship/presentation/ranchAutoCareProps.js');
+  const scene=new Scene();
+  const prior=globalThis.document;
+  const ctx={createRadialGradient:()=>({addColorStop(){}}),fillRect(){}};
+  let props;
+  try{
+    globalThis.document={createElement:()=>({getContext:()=>ctx})};
+    props=createRanchAutoCareProps(scene);
+  }finally{
+    if(prior===undefined)delete globalThis.document;
+    else globalThis.document=prior;
+  }
+  try{
+    const cleaner={key:'c',x:80,y:120,heading:0,alert:.6,mode:'SWEEP',brush:0};
+    const feeder={key:'f',x:150,y:130,yaw:0,from:[150,130],to:[194,134],phase:'THROW',t:.25};
+    const frame={feeders:[feeder],cleaners:[cleaner]};
+    const line=()=>scene.children.find(o=>o.isLine);
+    props.sync(frame);
+    const meat=scene.getObjectByName('Meat');
+    assert.ok(meat.visible&&line()?.visible);
+    const whirl=scene.children.flatMap(x=>x.children).find(o=>o.starMaterial);
+    assert.ok(whirl.starMaterial.opacity>0);
+    props.sync(frame,{visible:false});
+    assert.equal(line().visible,false);
+    props.sync(frame);
+    assert.equal(line().visible,true);
+    let released=0;
+    line().geometry.addEventListener('dispose',()=>released++);
+    line().material.addEventListener('dispose',()=>released++);
+    props.sync({cleaners:[{...cleaner,retire:0}],feeders:[{...feeder,retire:0}]});
+    assert.equal(meat.visible,false);
+    assert.equal(whirl.starMaterial.opacity,0);
+    assert.equal(line(),undefined);
+    assert.equal(released,2);
+    for(let i=0;i<20;i++){
+      props.sync({feeders:[feeder]});
+      assert.ok(line());
+      props.sync({feeders:[{...feeder,phase:'COOLDOWN',t:.14}]});
+      assert.ok(Math.abs(line().material.opacity-.475)<.001);
+      props.sync({feeders:[]});
+      assert.equal(scene.children.length,0);
+    }
+    assert.equal(released,2);
+  }finally{props.dispose();}
 });

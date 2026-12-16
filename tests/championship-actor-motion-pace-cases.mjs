@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {FACING_TURN_MS,stepFacingTurn} from '../src/championship/presentation/grounding/facingTurn.js';
+import {FACING_TURN_MS,stepFacingTurn,ranchTravelFlip} from '../src/championship/presentation/grounding/facingTurn.js';
 import {HUNT_RUN_RATE,HUNT_STRIDE_SPEED,huntClipRate} from '../src/championship/presentation/reviewedCharacterAnimation.js';
 
 const source=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -64,4 +64,24 @@ test('hunt run dust lies in the 3D map, so props in front cover it',()=>{
   assert.match(three,/if\(dust\?\.graphic&&Array\.isArray\(dust\.puffs\)\)\{hide\(dust\.graphic\);syncDust\(dust\.puffs,records\);\}/);
   assert.match(three,/depthTest:true,depthWrite:false/);
   assert.match(three,/cleanup\('dust',/);
+});
+
+test('ranch locomotion follows resolved footpoints after another resident pushes the walker back',()=>{
+  const track={};
+  const walk=(x,flipBits=1,state=2,sequenceId=2)=>Object.freeze({
+    actorAuthority:'NORMAL_RAISING',positionQ12:[x*4096,0,0],flipBits,state,sequenceId
+  });
+  assert.equal(ranchTravelFlip(track,walk(100)),true);
+  const back=walk(99.75);
+  assert.equal(ranchTravelFlip(track,back),false);
+  assert.equal(ranchTravelFlip(track,back),false);
+  assert.equal(back.flipBits,1);
+  assert.equal(ranchTravelFlip(track,walk(99.80)),false);
+  assert.equal(ranchTravelFlip(track,walk(99.90,0,3,3)),true);
+  assert.equal(ranchTravelFlip(track,walk(99.50,1,2,12)),false);
+  assert.equal(ranchTravelFlip(track,walk(1770,0)),false,'horizontal wrap uses native direction');
+  assert.equal(ranchTravelFlip(track,walk(1769,1,6,11)),true,'carry uses its own facing');
+  assert.equal(ranchTravelFlip(track,walk(1768,1)),true,'restart after carry');
+  assert.equal(ranchTravelFlip(track,walk(1767,1,11,30)),true,'training keeps its pose');
+  assert.equal(ranchTravelFlip(track,{...walk(1766,1),actorAuthority:'TUTORIAL_SPECIAL_19_STATE'}),true);
 });

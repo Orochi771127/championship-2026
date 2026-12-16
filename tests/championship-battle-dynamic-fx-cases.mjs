@@ -457,3 +457,238 @@ test('a real battle records which revive skill a downed partner spent: beta gets
   assert.ok(revives.some(e => e.moveId === 29 && Math.abs(e.hp - Math.floor(e.max * 0.3)) <= 1), JSON.stringify(revives));
   assert.ok(revives.some(e => e.moveId === 28 && Math.abs(e.hp - Math.floor(e.max * 0.05)) <= 1), JSON.stringify(revives));
 });
+
+test('normal battle only replaces matching, visible fists and rays, with fallbacks for missing parts', async t => {
+  const {createAutoMoveAtlas} = await import('../src/championship/presentation/battleFx/autoMoveAtlas.js');
+  const {createBattleEffectSprites} = await import('../src/championship/presentation/battleEffectSprites.js');
+  const saved = {document:globalThis.document, fetch:globalThis.fetch, createImageBitmap:globalThis.createImageBitmap, Image:globalThis.Image};
+  t.after(() => {
+    for (const [key,value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  globalThis.document = {baseURI:'https://battle.test/'};
+  globalThis.createImageBitmap = async () => ({close(){}});
+  globalThis.fetch = async url => {
+    const path = new URL(url).pathname.slice(1);
+    const json = path.endsWith('.json');
+    return {ok:true, headers:{get:()=>json?'application/json':'image/png'}, blob:async()=>null,
+      json:async()=>JSON.parse(fs.readFileSync(path,'utf8'))};
+  };
+  const live = new Set();
+  const layer = {addChild:s=>live.add(s), removeChild:s=>live.delete(s)};
+  class Texture {
+    static from() { return new Texture(); }
+    source = {};
+    destroy(){}
+  }
+  class Sprite {
+    position = {set:(x,y)=>Object.assign(this,{x,y})};
+    pivot = {set(){}};
+    anchor = {set(){}};
+    scale = {set:(x,y)=>Object.assign(this,{sx:x,sy:y})};
+    destroy(){ live.delete(this); }
+  }
+  const PIXI = {Texture, Rectangle:class {}, ImageSource:Texture, Sprite};
+  const atlas = createAutoMoveAtlas({PIXI, front:layer, ground:layer});
+  const bodies = new Map([[0,{x:120,top:20,width:60,height:80}], [3,{x:20,top:20,width:60,height:80}]]);
+  const point = [20*4096,60*4096,0];
+  const actor = (id,moveId,selector,extra={}) => ({id,point,origin:{actionId:7,slot:0,moveId,selector,...extra}});
+  const contact = (id,moveId,actorId=null) => ({type:'MOVE_CONTACT',contact:{actionId:7,id,moveId,actorId,slot:0,
+    targetSlot:3,casterPoint:[120*4096,60*4096,0],targetPoint:point,sourcePoint:point}});
+  const frame = (actors,events=[]) => atlas.update({nativeLifecycle:{effectActors:actors}}, {x:0,y:0}, 1, 50, events, bodies);
+  const punches = [actor(1,71,0x5101),actor(2,71,0x5101,{slot:1}),actor(3,71,0x5101,{actionId:8}),actor(4,71,0x5102)];
+  const rays = [actor(5,227,0x9602,{contactProbe:true}),actor(6,227,0x9601),actor(7,227,0x9604),actor(8,227,0x9604,{slot:1})];
+  frame([...punches,...rays],[contact(1,71),contact(2,227,5)]);
+  assert.deepEqual(atlas.diagnostics().flightIds, []);
+  assert.deepEqual(atlas.diagnostics().contactIds, []);
+  frame([], [71,227,580].map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+  await new Promise(resolve=>setImmediate(resolve));
+  frame(punches,[contact(3,71)]);
+  assert.deepEqual(atlas.diagnostics().flightIds,[1]);
+  assert.ok(atlas.ownsContact(3));
+  const fist = [...live].find(s=>s.label==='auto-move/71/contact');
+  assert.ok(fist.sx<0 && Math.abs(fist.sx)*86 <= 108);
+  frame(rays,[contact(4,227,5)]);
+  assert.deepEqual(atlas.diagnostics().flightIds,[5,6,7]);
+  assert.equal(atlas.impact({moveId:227}, {}, {}),'MOON');
+  const finishers = new Map([[94,'WIND'],[167,'WIND'],[274,'FIRE'],[128,'ICE'],[170,'SUN'],
+    [176,'FIRE'],[201,'WATER'],[203,'WATER'],[208,'EARTH']]);
+  const controls = [61,103,144,148,192,206,229,232,268,295,297];
+  for (const [moveId,element] of finishers) {
+    assert.equal(atlas.hasBeamFinisher(moveId),true);
+    assert.equal(atlas.impact({moveId},{},{}),element,'an unloaded finisher uses a local elemental burst');
+  }
+  frame([actor(9,580,0x5101)]);
+  assert.equal(atlas.ownsActor(9),false);
+  frame([actor(9,580,0x5101)],[contact(5,580)]);
+  assert.ok(atlas.ownsContact(5));
+  assert.equal(atlas.ownsActor(9),false,'the uppercut keeps its independent lead-in');
+  atlas.dispose();
+  assert.equal(live.size,0);
+
+  const sprites = createBattleEffectSprites({PIXI,parent:layer,art:{getCell:()=>({frame:[0,0,20,20],origin:[0,0],pixelsPerNativePixel:1})}});
+  sprites.update(punches,{x:0,y:0},1);
+  sprites.retireOwned(id=>id===1);
+  assert.deepEqual(sprites.getDiagnostics().sprites.map(s=>s.id),[2,3,4]);
+  sprites.dispose();
+  assert.equal(live.size,0);
+
+  // Exercise the real packed clip manifests in the decoder-ready path.
+  globalThis.Image = class { async decode(){} };
+  const moves = [171,254,256,324,551,580];
+  for (const reducedMotion of [false,true]) {
+    const player = createAutoMoveAtlas({PIXI,front:layer,ground:layer,reducedMotion});
+    const advance = (events=[],held=false) =>
+      player.update({nativeLifecycle:{effectActors:[]}}, {x:0,y:0},1,50,events,bodies,held);
+    const launch = keys => advance(keys.map(moveId=>({type:'LAUNCH',moveId,slot:0})));
+    const beamActors = [actor(81,609,0x0c02,{contactProbe:true}),actor(82,609,0x0c01),
+      actor(83,609,0x0c04),actor(84,609,0x0c04,{slot:1}),actor(85,609,0x0c01,{actionId:8}),
+      actor(86,609,0x0c03),actor(87,609,0x0c04,{contactProbe:true})];
+    const shoot = events => player.update({nativeLifecycle:{effectActors:beamActors}},
+      {x:0,y:0},4,50,events,bodies);
+    shoot([contact(610,609,81)]);
+    assert.deepEqual(player.diagnostics().flightIds,[],'use the native sequence if the sheet is missing');
+    assert.equal(player.ownsContact(610),false);
+    launch([609]);
+    await new Promise(resolve=>setImmediate(resolve));
+    shoot([contact(611,609,81)]);
+    assert.deepEqual(player.diagnostics().flightIds,[81,87,82,83],'retain both probes and only replace sibling rays from this cast');
+    assert.ok(player.ownsContact(611));
+    const flare = [...live].find(s=>s.label==='auto-move/609/contact');
+    assert.ok(flare.x>20 && flare.x<60 && flare.sx<0,'impact meets the near side, facing left');
+    const pose = () => [flare.x,flare.y,flare.sx,flare.alpha,flare.texture];
+    const firstPose = pose();
+    for(let i=0;i<5;i++) advance([],true);
+    assert.deepEqual(pose(),firstPose);
+    for(let i=0;i<10;i++) advance();
+    assert.equal(live.size,0);
+    const discActors = [actor(91,159,0x5101),actor(92,159,0x5101,{actionId:9}),
+      actor(93,159,0x5101,{slot:1}),actor(94,159,0x5101,{contactProbe:true}),actor(95,159,0x5102)];
+    const step = (actors,events=[],held=false) => player.update(
+      {animationFrame:42,nativeLifecycle:{effectActors:actors}}, {x:0,y:0},4,50,events,bodies,held);
+    step(discActors,[contact(700,159)]);
+    assert.deepEqual(player.diagnostics().flightIds,[]);
+    assert.equal(player.ownsContact(700),false);
+    launch([159,525,143,605,240,183,465,305,535,604,38,408]);
+    await new Promise(resolve=>setImmediate(resolve));
+    step(discActors);
+    assert.deepEqual(player.diagnostics().flightIds,[],'keep the lead-in until the stroke is visible');
+    step(discActors,[contact(701,159)]);
+    assert.deepEqual(player.diagnostics().flightIds,[91]);
+    const stroke = [...live].find(s=>s.label==='auto-move/159/contact');
+    assert.ok(stroke.x<120 && stroke.x>20 && stroke.sx<0 && stroke.sy*102<=80*1.71);
+    player.impact({moveId:159,slot:3,attackerSlot:0,contactId:701},{x:39,y:60},bodies.get(3));
+    const frozen = [stroke.x,stroke.y,stroke.alpha,stroke.texture];
+    for(let i=0;i<3;i++) step(discActors,[],true);
+    assert.deepEqual([stroke.x,stroke.y,stroke.alpha,stroke.texture],frozen);
+    for(let i=0;i<11;i++) step([]);
+    const spell = contact(702,525);
+    step([],[spell,contact(703,525),contact(704,143),contact(705,605)]);
+    assert.ok([702,703,704,705].every(player.ownsContact));
+    const effects = id=>[...live].filter(s=>s.label?.startsWith('auto-move/'+id+'/'));
+    assert.equal(effects(525).length,1,'multi-hit curse animation has one attached layer');
+    const groundX = effects(143)[0].x;
+    const hitX = effects(605)[0].x;
+    bodies.get(3).x=60;
+    step([]);
+    assert.equal(effects(525)[0].x,60);
+    assert.equal(effects(143)[0].x,groundX);
+    assert.equal(effects(605)[0].x,hitX);
+    bodies.get(3).x=20;
+    for(let i=0;i<21;i++) step([]);
+    const fan = [1,2,3].map(id=>({...actor(id,240,0x3502,{contactProbe:true}),sin:0,cos:1}));
+    step([...fan,actor(4,183,0x6d01),actor(5,465,0x8b01,{contactProbe:true}),actor(6,183,0x6d03)],[contact(706,240,1)]);
+    assert.deepEqual(player.diagnostics().flightIds,[1,2,3,4,5]);
+    assert.equal(effects(240).filter(s=>s.label.endsWith('/travel') && s.sx*72<=60).length,3);
+    assert.ok(player.ownsContact(706));
+    for(let i=0;i<12;i++) step([]);
+    assert.ok([...live].every(s=>!s.visible));
+    const eye = actor(11,305,0x7f01,{contactProbe:true});
+    eye.point = [30*4096,50*4096,0];
+    step([eye,actor(12,305,0x7f02,{contactProbe:true}),actor(13,305,0x7f02,{actionId:8})]);
+    assert.deepEqual(player.diagnostics().flightIds,[11,12],'do not link beams across actions');
+    step([],[contact(710,535)]);
+    assert.ok(player.ownsContact(710));
+    assert.equal(effects(535).length,0,'water tail uses the PB arc and scale');
+    for(let i=0;i<10;i++) step([]);
+    step([],[contact(711,604)]);
+    assert.equal(effects(604).length,1,'the light tentacle keeps its own sheet');
+    for(let i=0;i<10;i++) step([]);
+    const start = {...actor(17,38,0x5101),alpha:31,scaleX:4096,scaleY:4096};
+    step([{...start,scaleX:0}]);
+    assert.equal(player.ownsActor(17),false,'the hidden wind-up stays hidden');
+    step([start,actor(18,38,0x5101,{slot:1}),actor(19,38,0x5101)]);
+    assert.deepEqual(player.diagnostics().flightIds,[17],'use an elemental cue only for the visible wind-up');
+    step([actor(19,604,0x5101)],[contact(712,38)]);
+    assert.deepEqual(player.diagnostics().flightIds,[17],'retire the frozen lead-in, excluding other slots and recycled IDs');
+    step([actor(21,408,0x8101),actor(22,408,0x8102,{contactProbe:true}),actor(23,408,0x8103)]);
+    assert.deepEqual(player.diagnostics().flightIds,[21,22]);
+    for(let i=0;i<10;i++) step([]);
+    launch(moves);
+    await new Promise(resolve=>setImmediate(resolve));
+    const stats = () => player.diagnostics().pb;
+    assert.equal(stats().pending,0);
+    for (const moveId of moves) {
+      const c = contact(moveId,moveId);
+      advance([c]);
+      assert.equal(stats().strokes,1);
+      assert.ok(player.ownsContact(moveId));
+      const sprite = [...live].find(s=>s.visible);
+      assert.ok(sprite.sx<0 && sprite.x<120 && sprite.x>20);
+      player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},{x:30,y:60},bodies.get(3));
+      for(let i=0;i<8;i++) advance([],true);
+      assert.equal(stats().impacts,1);
+      for(let i=0;i<9;i++) advance();
+      assert.equal(stats().strokes+stats().impacts,0);
+      assert.ok([...live].every(s=>!s.visible));
+    }
+    const target = {...bodies.get(3),groundY:100};
+    const hit = {x:34,y:60,groundY:100};
+    launch([...finishers.keys()]);
+    await new Promise(resolve=>setImmediate(resolve));
+    for (let i=0;i<100;i++) {
+      const moveId = [...finishers.keys()][i%finishers.size];
+      const before = stats().draws;
+      const probe = actor(30,moveId,1,{contactProbe:true});
+      player.update({nativeLifecycle:{effectActors:[probe]}},{x:0,y:0},1,50,[contact(moveId,moveId,30)],bodies);
+      assert.ok(player.ownsActor(30));
+      assert.equal(stats().draws,before,'a contact probe alone cannot create a hit');
+      assert.equal(player.impact({moveId,slot:3,attackerSlot:0,contactId:moveId},hit,target),undefined);
+      assert.ok(stats().draws>before);
+      const pose = () => [...live].filter(s=>s.visible).map(s=>[s.x,s.y,s.sx,s.sy,s.alpha]);
+      const first = pose();
+      for(let j=0;j<3;j++) advance([],true);
+      assert.deepEqual(pose(),first,'the finisher holds its contact pose through the same hit-stop');
+      for(let j=0;j<3;j++) advance();
+      assert.equal(stats().impacts,reducedMotion?0:1);
+      for(let j=0;j<10;j++) advance();
+      assert.equal(stats().impacts,0);
+      assert.equal(pose().length,0);
+      assert.ok(live.size<=6,'repeated finishers reuse the same sprite pool');
+    }
+    assert.deepEqual(stats().misses,[]);
+    for (const moveId of [170,176,208]) {
+      const pair = [actor(31,moveId,1,{contactProbe:true}),actor(32,moveId,2,{contactProbe:true})];
+      const sweep = events=>player.update({nativeLifecycle:{effectActors:pair}},{x:0,y:0},1,50,events,bodies);
+      sweep([contact(50,moveId,32)]);
+      assert.equal(player.diagnostics().actors.length,2);
+      const start = player.diagnostics().actors[1].y;
+      pair[1].point = [20*4096,140*4096,0];
+      sweep([]);
+      assert.notEqual(player.diagnostics().actors[1].y,start,'the second ray can still sweep after its contact');
+      advance();
+    }
+    launch(controls);
+    await new Promise(resolve=>setImmediate(resolve));
+    const draws = stats().draws;
+    for (const moveId of controls) {
+      assert.equal(player.hasBeamFinisher(moveId),false);
+      advance([contact(moveId,moveId)]);
+      assert.equal(stats().draws,draws,'unrelated beams retain their original choreography');
+    }
+    player.dispose();
+    assert.equal(live.size,0);
+  }
+});

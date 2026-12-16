@@ -43,3 +43,29 @@ test('no selected JavaScript source retains a literal import URL to the three pr
     }
   }
 });
+
+test('neutral character replacements validate after publication and reject changed poses', async () => {
+  const {validatePublicCharacterRender} = await import('../src/championship/presentation/publicCharacterRoster.js');
+  const {createHash} = await import('node:crypto');
+  const profile = read('scripts/public-identity/publish-profile.json');
+  const replacements = read('scripts/public-identity/delivery-profile.json').assets;
+  const actors = read('src/data/championship/public-character-catalog.v1.json').characters;
+  let checked = 0;
+  for (const change of replacements.filter(item => item.scope === 'character')) {
+    const config = actors.find(c => c.runtimePath === change.path);
+    if (!config) continue; // HUD descriptors are separate from character motion.
+    const bytes = fs.readFileSync(path.join(root, 'scripts/public-identity/assets', change.file));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), profile.digestRemap[config.runtimeSha256]);
+    const runtime = JSON.parse(bytes);
+    const pair = profile.renderHashes[config.entityId];
+    assert.ok(pair, 'missing neutral motion and geometry for ' + config.speciesId);
+    const projected = {...config, motionSha256: pair[0], geometrySha256: pair[1]};
+    await validatePublicCharacterRender(runtime, projected);
+    const altered = structuredClone(runtime);
+    altered.sides.main.animations.find(a => a.frames.length).frames[0].ticks++;
+    await assert.rejects(validatePublicCharacterRender(altered, projected), /PUBLIC_CHARACTER_NATIVE_MOTION/);
+    await assert.rejects(validatePublicCharacterRender({...runtime, geometry: {}}, projected), /PUBLIC_CHARACTER_NATIVE_GEOMETRY/);
+    checked++;
+  }
+  assert.ok(checked > 0);
+});

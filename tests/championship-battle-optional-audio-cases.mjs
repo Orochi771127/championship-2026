@@ -151,3 +151,13 @@ test('missing/rejected core art and missing/rejected required VFX show errors, n
     assert.equal(f.context.root.dataset.fieldFallback,'true');assert.equal(f.audioSignal,undefined);
   }
 });
+
+test('a missing shared sample leaves the remaining normal battle slots available',async()=>{
+  const missing=manifest.sounds[0].soundId;
+  const f=audioFixture({shared:true,fetchSound:async sound=>({ok:sound.soundId!==missing,status:404,arrayBuffer:async()=>sound})});
+  const audio=await f.start();
+  assert.equal(audio.getDiagnostics().loaded,53);
+  assert.deepEqual(audio.getDiagnostics().missing,[missing]);
+  await audio.dispose();
+  assert.equal(f.contexts[0].closeCount,0);
+});

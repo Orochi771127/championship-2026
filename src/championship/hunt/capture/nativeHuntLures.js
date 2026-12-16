@@ -62,7 +62,12 @@ export function createNativeHuntLures(host,{consume,request}) {
           decoy.blinkPeriod=20;decoy.blinkTimer=0;
         }else decoy.positionQ12=next;
       } else if(decoy.state===3) {
-        if(decoy.timer>0)decoy.timer--;
+        if(decoy.timer>0){
+          decoy.timer--;
+          // Sequence 2 has its own clock. Carrying over the impact age
+          // skips the closing frames before the first blink.
+          if(decoy.timer===0)decoy.visualTicks=0;
+        }
         else if(++decoy.blinkTimer%decoy.blinkPeriod===0){
           decoy.blinkTimer=0;decoy.blinkPeriod-=2;
           if(decoy.blinkPeriod===0)decoy.state=0;

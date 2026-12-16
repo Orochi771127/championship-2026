@@ -26,7 +26,7 @@ import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScen
 import { preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
-import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
 import { selectDataArenaMusic } from "../presentation/originalMusicCatalog.js";
 import { createPixiAssetScope, loadPixiCharacterRuntimeBundle } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { arenaText as t } from "../text/dataArenaText.js";
@@ -1455,6 +1455,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     scene?.handleEvents(events);
     // Each zone emits its damage events immediately before its own ZONE_BURST.
     let meteorImpact = null;
+    const relayAudio = gameMode === "RELAY" && events.length ? relayAudioFrame(events) : null;
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
@@ -1496,7 +1497,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           if (event.status === 'SLEEP') audio?.play('sleep');
           else if (event.status === 'POISON') audio?.play('poison');
           else if (event.status === 'PARALYZE') audio?.play('paralyze');
-          else if (event.status === 'ROOT') audio?.play('freezeSnap');
+          else if (event.status === 'ROOT' || event.status === 'FREEZE') audio?.play('freezeSnap', { pan: panOf(event.x) });
+          else if (event.status === 'BURN' && !event.refresh) audio?.play('burn', { pan: panOf(event.x) });
+          else if (event.status === 'SLOW' && !event.refresh) audio?.play('slow', { pan: panOf(event.x) });
           break;
         case 'COUNTER_UP': audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'metal' }); break;
         case 'COUNTER_RIPOSTE': audio?.playImpact({ amount: 34, clash: false }); audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'metal', phase: 'hit' }); break;
@@ -1583,7 +1586,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
           if (gameMode === "RELAY") {
-            meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 16, guarded: Boolean(event.guarded) }) ?? meteorImpact;
+            const moveId = event.contact?.moveId ?? null;
+            const spec = moveId ? moveAudioSpec(moveId, "rival") : null;
+            meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 16, guarded: Boolean(event.guarded),
+              moveId, archetype: spec?.archetype, element: spec?.element ?? null, pan: panOf(event.x), effectiveness: relayAudio?.modifiers.get(event) }) ?? meteorImpact;
           }
           else audio?.play("hurt");
           flashVignette();
@@ -1656,6 +1662,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
+          if (event.reason !== "BUSY") audio?.play("refused");
           const slot = Number.isInteger(event.slot) ? event.slot : "ult";
           if (event.reason === "ENERGY") { buttonFlag(slot, t("btn.noTp"), { shake: true }); flashTp(); }
           else if (event.reason === "COOLDOWN") buttonFlag(slot, t("btn.cooling"), { shake: true });
@@ -1711,17 +1718,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const mId = event.contact?.moveId ?? null;
           const spec = mId ? moveAudioSpec(mId, "player") : null;
           meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 14, guarded: Boolean(event.guarded),
-            combo: audioComboCount, element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
+            combo: audioComboCount, archetype: spec?.archetype, effectiveness: relayAudio?.modifiers.get(event), element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
           break;
         }
         case "SKILL_HIT": {
+          if (event.contact && relayAudio?.contacts.has(event.contact)) break;
           const spec = event.moveId ? moveAudioSpec(event.moveId, "player") : null;
-          audio?.playImpact({ amount: event.amount ?? 12, element: spec?.element ?? null, moveId: event.moveId ?? null, pan: panOf(event.x) });
+          audio?.playImpact({ amount: event.amount ?? 12, archetype: spec?.archetype, element: spec?.element ?? null, moveId: event.moveId ?? null, pan: panOf(event.x) });
           break;
         }
-        case "EFFECTIVE":
-          if (gameMode === "RELAY") audio?.playImpact({ amount: event.mult > 1 ? 26 : 8, effectiveness: event.mult > 1 ? "super" : "resist", element: event.element ?? null, pan: panOf(event.x) });
-          break;
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
         case "OFFER": showLevelUp(event.options); break;
         case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else showResult(); break;
@@ -2393,13 +2398,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     summary.append(note, best, goal);
     let openChips = null; // `${partnerId}:${slot}` of the skill slot showing its choices
     let fillSeat = 0;     // relay list taps fill the first seat, then the second
-    let previewMoveId = null;
     let previewSlow = false;
     let previewStop = null;
     const stopMovePreview = () => { if (previewStop) { previewStop(); previewStop = null; } };
     signal.addEventListener("abort", stopMovePreview, { once: true });
 
-    function buildMovePreviewBox(moveId, partnerIdForMove) {
+    function buildMovePreviewBox(moveId, partnerIdForMove, closePreview) {
       stopMovePreview();
       const box = el("div", "da-vfx-preview");
       const headRow = el("div", "da-vfx-preview__head");
@@ -2411,7 +2415,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const replayBtn = button("da-chip-btn da-vfx-preview__replay", t("relay.previewReplay"), () => { acc = 0; }, signal);
       const slowBtn = button("da-chip-btn da-vfx-preview__slow", t("relay.previewSlow"), () => { previewSlow = !previewSlow; slowBtn.classList.toggle("is-active", previewSlow); }, signal);
       slowBtn.classList.toggle("is-active", previewSlow);
-      const closeBtn = button("da-chip-btn da-vfx-preview__close", t("relay.previewClose"), () => { previewMoveId = null; stopMovePreview(); refresh(); }, signal);
+      const closeBtn = button("da-chip-btn da-vfx-preview__close", t("relay.previewClose"), closePreview, signal);
       headRow.append(title, replayBtn, slowBtn, closeBtn);
       const canvas = document.createElement("canvas");
       canvas.className = "da-vfx-preview__canvas";
@@ -2919,8 +2923,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const footLine = el("div", "da-skill__foot");
           const pv = button("da-skill__preview", t("relay.preview"), (ev) => {
             ev.stopPropagation();
-            previewMoveId = previewMoveId === moveId ? null : moveId;
-            refresh();
+            togglePreview(pv, moveId);
           }, signal);
           footLine.append(cost(move), pv);
           choice.append(headLine, el("span", "da-skill__effect", moveEffect(moveId)), footLine,
@@ -2928,8 +2931,26 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           choices.appendChild(choice);
         }
         wrap.appendChild(choices);
-        if (previewMoveId && RELAY_LOADOUTS[id]?.includes(previewMoveId)) {
-          wrap.appendChild(buildMovePreviewBox(previewMoveId, id));
+        // Keep both scroll containers and the original skill button mounted.
+        // Rebuilding the dock here loses the player's place in long lists.
+        let preview = null;
+        function closePreview() {
+          if (!preview) return;
+          const {box, trigger, scrollTop} = preview;
+          preview = null;
+          stopMovePreview();
+          box.remove();
+          body.scrollTop = scrollTop;
+          trigger.focus({preventScroll: true});
+        }
+        function togglePreview(trigger, moveId) {
+          if (preview?.trigger === trigger) return closePreview();
+          if (preview) { stopMovePreview(); preview.box.remove(); }
+          const box = buildMovePreviewBox(moveId, id, closePreview);
+          preview = {box, trigger, scrollTop: body.scrollTop};
+          wrap.appendChild(box);
+          box.querySelector(".da-vfx-preview__replay").focus({preventScroll: true});
+          centerMovePreview(body, box);
         }
       }
       return wrap;
@@ -3626,4 +3647,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   showSelect();
   return Object.freeze({ close, get state() { return root.dataset.state; } });
+}
+
+// The picker reserves scroll padding for navigation. On a short phone that
+// would shift the canvas under the header. Centre within the visible body.
+export function centerMovePreview(body, box) {
+  const target = box.offsetHeight <= body.clientHeight ? box : box.querySelector("canvas");
+  const {top, height} = target.getBoundingClientRect();
+  body.scrollTop += top - body.getBoundingClientRect().top - body.clientTop + (height - body.clientHeight) / 2;
 }

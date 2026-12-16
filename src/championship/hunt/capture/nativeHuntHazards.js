@@ -46,11 +46,18 @@ export function createNativeHuntHazards(host,{consume,request}){
   function cleanup(h){
     if([...h.large,...h.small,...h.particles].every(p=>!p||!p.started||p.remaining===0))h.state=0;
   }
+  // Sequence 1 owns its full visual duration. The following effect can
+  // start before its last cel, without extending any simulation state.
+  function startTransition(h){
+    h.state=4;
+    h.visualTicks=0;
+    h.transitionLength=ticks(h.kind,h.item.nativeItemIndex,1);
+  }
   function step(h){
     h.visualTicks++;
     if(h.state===2){h.state=3;reset(h.kind);}
     else if(h.kind==='BOMB'){
-      if(h.state===3){if(advance('BOMB')>240){h.state=4;reset('BOMB');}}
+      if(h.state===3){if(advance('BOMB')>240){startTransition(h);reset('BOMB');}}
       else if(h.state===4){if(advance('BOMB')>5){h.state=5;reset('BOMB');if(h.item.nativeItemIndex===3)counters.BOMB=5;else h.large[0].started=true;}}
       else if(h.state===5){if(advance('BOMB')>5){reset('BOMB');h.state=h.item.nativeItemIndex===3?8:6;if(h.state===6)pulse(h,0x35);}}
       else if(h.state===6)burst(h);
@@ -83,7 +90,7 @@ export function createNativeHuntHazards(host,{consume,request}){
       for(const h of pools.MINE){
         if(h?.state!==3)continue;
         const b=nativeToolAnimation('MINE',h.item.nativeItemIndex),[x,y]=px(p),[hx,hy]=px(h.positionQ12);
-        if(x>hx-(b.width>>1)&&x<hx+(b.width>>1)&&y>hy-(b.height>>1)&&y<hy+(b.height>>1)){h.state=4;return true;}
+        if(x>hx-(b.width>>1)&&x<hx+(b.width>>1)&&y>hy-(b.height>>1)&&y<hy+(b.height>>1)){startTransition(h);return true;}
       }
       return false;
     },
@@ -105,7 +112,7 @@ export function createNativeHuntHazards(host,{consume,request}){
       const objects=[];
       for(const kind of ['BOMB','MINE'])for(const h of pools[kind]){
         if(!h||h.state===0)continue;
-        if(h.state<=4)objects.push({kind,x:h.positionQ12[0]/2048,y:h.positionQ12[1]/2048,itemIndex:h.item.nativeItemIndex,state:h.state,visualTicks:h.visualTicks});
+        if(h.state<=4||h.visualTicks<h.transitionLength)objects.push({kind,x:h.positionQ12[0]/2048,y:h.positionQ12[1]/2048,itemIndex:h.item.nativeItemIndex,state:h.state,visualTicks:h.visualTicks});
         for(const p of [...h.large,...h.small,...h.particles])if(p?.started&&p.remaining>0)objects.push({kind:'TOOL_BURST',
           sourceKind:kind,itemIndex:h.item.nativeItemIndex,sequence:p.sequence,x:p.positionQ12[0]/2048,y:p.positionQ12[1]/2048,remaining:p.remaining});
       }

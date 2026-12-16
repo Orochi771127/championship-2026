@@ -1,3 +1,4 @@
+import { placeTrainingLabel } from '../presentation/intRh2/ranchPixelIndicators.js';
 import { createTransientHint, consumeRaisingHintDuration } from './transientHint.js';
 import {getLocale} from '../text/locale.js';
 import {mountRanchDiscoveryJournal} from './ranchDiscoveryJournal.js';
@@ -438,13 +439,42 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   const trainingName=kind=>kind<3?taxonomyText('label.reputation',{faction:taxonomyText(trainingTaxonomy[kind])}):kind<11?taxonomyText(trainingTaxonomy[kind]):uiText(trainingNames[kind]);
   const trainingNames=['','','','','','','','','','','','耐熱','耐寒','耐雷','耐暗','耐光','HP','TP','攻擊','防禦','智力','速度','飽足','HP','壓力','親密','友情','疲勞'];
   const trainingNodes=new Map();
-  function renderTrainingLabels(labels){
-    const live=new Set();for(const label of labels){live.add(label.id);let text=trainingNodes.get(label.id);
-      if(!text){text=node('span','int-rh2-training-label');trainingLayer.append(text);trainingNodes.set(label.id,text);}
-      const c=label.command;text.textContent=`${trainingName(c.kind)} ${c.outcome==='MAX'?'MAX':c.outcome==='MIN'?'MIN':c.delta>0?'＋'+c.delta:String(c.delta)}`;
-      text.dataset.positive=String(c.delta>=0);text.style.left=`${label.x}px`;text.style.top=`${label.y}px`;text.style.opacity=String(label.alpha);text.style.fontSize=`${Math.max(12,12*label.scale)}px`;
+  function renderTrainingLabels(labels,space){
+    const live=new Set(),rows=[];
+    for(const label of labels){
+      const body=space?.bodies.get(label.creatureId);
+      // A resident outside the camera must not pin a number to its edge.
+      if(space&&!body)continue;
+      live.add(label.id);
+      let entry=trainingNodes.get(label.id);
+      if(!entry){
+        const text=node('span','int-rh2-training-label');
+        trainingLayer.append(text);entry={text};trainingNodes.set(label.id,entry);
+      }
+      const {text}=entry,c=label.command;
+      const value=`${trainingName(c.kind)} ${c.outcome==='MAX'?'MAX':c.outcome==='MIN'?'MIN':c.delta>0?'＋'+c.delta:String(c.delta)}`;
+      const size=Math.min(labels.length>2?18:22,Math.max(12,12*label.scale));
+      if(entry.value!==value||entry.size!==size){
+        text.textContent=value;text.dataset.positive=String(c.delta>=0);
+        text.style.fontSize=`${size}px`;entry.value=value;entry.size=size;entry.width=null;
+      }
+      rows.push({entry,label,body});
     }
-    for(const [id,n] of trainingNodes)if(!live.has(id)){n.remove();trainingNodes.delete(id);}
+    for(const [id,entry] of trainingNodes)if(!live.has(id)){entry.text.remove();trainingNodes.delete(id);}
+    // Measure localized text only on a changed label, after all DOM writes.
+    for(const {entry} of rows)if(entry.width===null){
+      entry.width=entry.text.offsetWidth;entry.height=entry.text.offsetHeight;
+    }
+    for(const {entry,label,body} of rows){
+      let {x,y}=label;
+      if(body){
+        const box=placeTrainingLabel(label,body,entry,space,entry.last);
+        entry.last=box;space.occupied.push(box);
+        x=box.x+box.width/2;y=box.y+box.height-3;
+      }
+      const style=entry.text.style;
+      style.left=`${x}px`;style.top=`${y}px`;style.opacity=String(label.alpha);
+    }
   }
   // AUTO_CARE_3D_20261103 (Owner 2026-11-03: no banner over the partners): a small translucent countdown over each
   // running 3D machine (drawn icons, never emoji or pictures). A tap opens its time left and a battery (+1 hour).
@@ -1068,7 +1098,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
       retranslate(root);
       lastRevision = -1;
       lastGlanceKey = null;
-      for (const text of trainingNodes.values()) text.remove();
+      for (const {text} of trainingNodes.values()) text.remove();
       trainingNodes.clear();
       render(presentation.getFrame());
     },

@@ -77,3 +77,16 @@ test('lazy Relay face crops have dimensions before the image is decoded', () => 
     assert.ok(top < 1 && top + hero.height * k > 0, 'vertical crop ' + speciesIndex);
   }
 });
+
+test('move previews centre on the visible panel, keeping the canvas in view on short phones', async () => {
+  const {centerMovePreview} = await import('../src/championship/app/dataArenaScreen.js');
+  for (const [height, preview, art, y] of [[598, 287, 139, 87], [171, 142, 114, 14], [160, 265, 132, 73]]) {
+    const body = {clientHeight: height, clientTop: 2, scrollTop: 117, getBoundingClientRect: () => ({top: 135})};
+    const box = {offsetHeight: preview, getBoundingClientRect: () => ({top: 805, height: preview}),
+      querySelector: () => ({getBoundingClientRect: () => ({top: 805 + y, height: art})})};
+    centerMovePreview(body, box);
+    const top = 805 - (body.scrollTop - 117) - 137;
+    assert.ok(top + y >= 0 && top + y + art <= height);
+    if (preview <= height) assert.equal(top, (height - preview) / 2);
+  }
+});
