@@ -53,7 +53,7 @@ async function levelApp(talents, {crystals = 0} = {}) {
 const rankGates = rank => CHAMPIONSHIP_GATES.filter(g => g.unlockKind === 1 && g.unlockParameter === rank).map(g => g.gateId);
 const gateState = (app, gateId) => app.getGates().find(g => g.gateId === gateId)?.state;
 
-test('app: at title rank 0 a tamer of Lv.10 opens the rank 1 and 2 gates, and nothing the titles own', async () => {
+test('app: with no title won a tamer of Lv.10 IS rank 2 everywhere (TAMER_RANK_UNIFIED_20261216)', async () => {
   const low = await levelApp(tamer(4));
   try {
     assert.equal(low.getTamerRank(), 0);
@@ -66,11 +66,14 @@ test('app: at title rank 0 a tamer of Lv.10 opens the rank 1 and 2 gates, and no
     for (const gateId of rankGates(3)) {
       assert.equal(gateState(app, gateId), 'LOCKED', gateId);
       const admission = app.getGateAdmission(gateId);
-      assert.deepEqual([admission.reason, admission.unlockParameter, admission.unlockLevel], ['GATE_LOCKED', 3, 15]);
+      assert.deepEqual([admission.reason, admission.unlockParameter, admission.unlockLevel, admission.unlockRankName], ['GATE_LOCKED', 3, 15, '白階']);
     }
-    assert.equal(app.getTamerRank(), 0, 'the title rank is not touched');
-    assert.equal(app.getTitleProgress().rank, 0);
-    assert.equal(app.getSyncCap(), (await import('../src/championship/contracts/productSyncLevel.js')).syncCapForRank(0));
+    // One rank: the card, the title entry tiers, the caps and the hand all read 2; the title counter stays the save's own.
+    assert.equal(app.getTamerRank(), 2);
+    assert.equal(app.getTitleRank(), 0, 'the original title counter is not touched');
+    assert.equal(app.getTitleProgress().rank, 2);
+    assert.equal(app.getSyncCap(), (await import('../src/championship/contracts/productSyncLevel.js')).syncCapForRank(2));
+    app.save();
     assert.deepEqual(app.getTamerTalentFrame().unlock, {rank: 2, titleRank: 0, levelRank: 2, nextRank: 3, nextLevel: 15});
   } finally { await app.dispose(); }
 });
@@ -87,41 +90,105 @@ test('app: crystals that raise the tamer to Lv.5 open the rank 1 shop rows and g
     assert.deepEqual([fed.ok, fed.gain.after.level], [true, 5]);
     assert.equal(unlocked(), rankOne.length);
     for (const gateId of rankGates(1)) assert.equal(gateState(app, gateId), 'AVAILABLE', gateId);
-    assert.equal(app.getTamerRank(), 0);
+    assert.equal(app.getTamerRank(), 1, 'Lv.5 is rank 1, the one rank every screen shows');
+    assert.equal(app.getTitleRank(), 0);
   } finally { await app.dispose(); }
 });
 
-test('the lock copy names both roads in five languages, and stays short', () => {
+test('the lock copy names the one rank and its level in five languages, and stays short', () => {
   try {
     for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) {
       setLocale(locale);
-      const gate = uiText('階級 {rank} 或馴獸師 Lv.{level} 開放。', {rank: 3, level: 15});
+      const gate = uiText('「{rank}」（馴獸師 Lv.{level}）開放。', {rank: 3, level: 15});
       assert.match(gate, /3/); assert.match(gate, /Lv\.15/, locale);
       assert.match(shopUnlockText({kind: 'TAMER_RANK_THRESHOLD', parameter: 2}), /Lv\.10/, locale);
       assert.match(shopUnlockText({kind: 'TAMER_RANK_THRESHOLD', parameter: 2}, {short: true}), /Lv\.10/, locale);
       assert.match(talentText('unlock', {level: 15, rank: 'R'}, locale), /Lv\.15.*R|R.*Lv\.15/, locale);
-      assert.ok(uiText('狩獵場、商店：馴獸師每 5 級也算 1 階').length > 0);
+      assert.ok(uiText('馴獸師每 5 級升 1 階，贏頭銜可提前升階').length > 0);
     }
     setLocale('zh-Hant');
-    for (const line of [uiText('階級 {rank} 或馴獸師 Lv.{level} 開放。', {rank: 9, level: 45}), uiText('狩獵場、商店：馴獸師每 5 級也算 1 階'),
+    for (const line of [uiText('「{rank}」（馴獸師 Lv.{level}）開放。', {rank: 9, level: 45}), uiText('馴獸師每 5 級升 1 階，贏頭銜可提前升階'),
       shopUnlockText({kind: 'TAMER_RANK_THRESHOLD', parameter: 9}), talentText('unlock', {level: 45, rank: '大師'}, 'zh-Hant')]) {
       assert.ok([...line].length <= 24, `${line} is ${[...line].length} characters`);
     }
   } finally { setLocale('zh-Hant'); }
 });
 
-test('only the shop, the hunt tools and the gates read the level; the screens say so', () => {
+test('every reader takes the one rank; only the title result routine and the save touch the title counter', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js');
   assert.match(app, /return \{ tamerRank: unlockRank\(\), battleBadges:/);
-  assert.match(app, /return tutorialBaseline \? tamerRankValue : Math\.max\(tamerRankValue, tamerLevelRank\(tamerTalents\?\.level \?\? 1\)\);/);
+  assert.match(app, /const unlockRank = tamerRank;/);
+  assert.match(app, /return tutorialBaseline \? tamerRankValue : tamerUnifiedRank\(tamerRankValue, tamerTalents\?\.level \?\? 1\);/);
   assert.doesNotMatch(source('src/championship/app/vs2Screens.js'), /productTamerTalents/, 'the gate screen reads the level from its admission');
   assert.match(app, /function publishScreens\(\) \{\s+syncUnlockRank\(\);/);
   assert.match(app, /function publishRaising\(\) \{\s+syncUnlockRank\(\);/);
-  assert.match(app, /getSyncCap\(\)\{return syncCapForRank\(tamerRankValue\);\}/);
-  assert.match(app, /burstTierForRank\(tamerRankValue\)/);
-  assert.match(app, /slotCountForTamerRank\(tamerRankValue\)/);
+  assert.match(app, /getSyncCap\(\)\{return syncCapForRank\(tamerRank\(\)\);\}/);
+  assert.match(app, /burstTierForRank\(tamerRank\(\)\)/);
+  assert.match(app, /slotCountForTamerRank\(tamerRank\(\)\)/);
+  // What is left of the title counter: its declaration, the rule above, load, reset, the save, the two title results, the QA setter.
+  const left = app.split('\n').filter(line => line.includes('tamerRankValue') && !/^\s*(\*|\/\/)/.test(line));
+  assert.ok(left.every(line => /let tamerRankValue|tamerUnifiedRank\(tamerRankValue|tamerRank:tamerRankValue|normalizeTamerRank|beforeRank|resolveNativeTitleResult|tamerRankValue=r\.rank|tamerRankValue = 0|titleRank:tamerRankValue|return tamerRankValue|tamerRankValue !== previousRank|previousRank = tamerRankValue/.test(line)), left.join('\n'));
   assert.match(source('src/championship/app/tamerInfoScreen.js'), /cm-rank-unlocks__note/);
   assert.match(source('src/championship/app/tamerTalentPanel.js'), /cm-talents__unlock/);
   assert.match(source('src/championship/app/styles.css'), /\.cm-talents__unlock \{/);
   assert.match(source('src/championship/app/styles.css'), /\.cm-rank-unlocks__note \{/);
+});
+
+test('TAMER_RANK_UNIFIED_20261216: the rule is the higher of level rank and title rank, 0..9', async () => {
+  const {tamerUnifiedRank} = await import('../src/championship/contracts/productTamerTalents.js');
+  assert.deepEqual([[0, 1], [0, 4], [0, 5], [0, 14], [0, 15], [3, 7], [1, 50], [9, 1], [12, 1], [-1, 9], [undefined, undefined]]
+    .map(([title, level]) => tamerUnifiedRank(title, level)), [0, 0, 1, 2, 3, 3, 9, 9, 12, 1, 0]);
+});
+
+test('TAMER_RANK_UNIFIED_20261216: Lv.14 with no title is 紅階 on every reader; a title win can only lift it', async () => {
+  const app = await levelApp(tamer(14));
+  try {
+    const {skillCardHandSize} = await import('../src/championship/contracts/productTamerSkillCards.js');
+    const {tamerTalentPoints} = await import('../src/championship/contracts/productTamerTalents.js');
+    assert.equal(app.getTamerRank(), 2);
+    assert.deepEqual(app.getTamerTalentFrame().unlock, {rank: 2, titleRank: 0, levelRank: 2, nextRank: 3, nextLevel: 15});
+    assert.equal(app.getTamerTalentFrame().points, tamerTalentPoints({level: 14, rank: 2, registered: app.getRegisteredSpecies?.().length ?? 0}));
+    assert.equal(skillCardHandSize(1, app.getTamerRank()), 1);
+    // The QA setter writes the title counter: below the level rank nothing moves, above it the one rank follows.
+    app.setTamerRank(1);
+    assert.deepEqual([app.getTitleRank(), app.getTamerRank()], [1, 2]);
+    app.setTamerRank(4);
+    assert.deepEqual([app.getTitleRank(), app.getTamerRank(), app.getTitleProgress().rank], [4, 4, 4]);
+    assert.deepEqual(app.getTamerTalentFrame().unlock, {rank: 4, titleRank: 4, levelRank: 2, nextRank: 5, nextLevel: 25});
+  } finally { await app.dispose(); }
+});
+
+test('TAMER_RANK_UNIFIED_20261216: the ladder lists each rank with its level, title matches and badge goods', async () => {
+  const {RANK_UNLOCKS} = await import('../src/championship/app/rankUnlocks.js');
+  assert.deepEqual(RANK_UNLOCKS.map(row => row.level), [0, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
+  assert.deepEqual(RANK_UNLOCKS.map(row => row.titles), [11, 0, 14, 0, 14, 0, 14, 0, 8, 0]);
+  assert.equal(RANK_UNLOCKS.reduce((sum, row) => sum + row.titles, 0), 61);
+  // Every badge-gated shop row and gate hangs on a rung: 38 shop rows + 3 gates.
+  assert.equal(RANK_UNLOCKS.reduce((sum, row) => sum + row.badgeGoods, 0), 41);
+  assert.deepEqual(RANK_UNLOCKS.filter(row => row.cards).map(row => [row.rank, row.cards]), [[3, 2], [6, 3]]);
+  const info = source('src/championship/app/tamerInfoScreen.js');
+  assert.match(info, /cm-rank-unlocks__level/);
+  assert.match(info, /uiText\("\{level\} 級", \{ level: row\.level \}\)/);
+  assert.match(info, /uiText\("徽章商品 \{n\} 項", \{ n: row\.badgeGoods \}\)/);
+  assert.match(source('src/championship/app/journeyScreen.js'), /cm-journey__pour-rank/);
+  try {
+    for (const locale of ['en', 'ja', 'th', 'vi']) {
+      setLocale(locale);
+      for (const key of ['徽章商品 {n} 項', '技能卡手牌 {n} 張', '馴獸師每 5 級升 1 階，贏頭銜可提前升階', '{rank}（Lv.{level}）開放', '尚未開放：升到「{rank}」（馴獸師 Lv.{level}）。'])
+        assert.notEqual(uiText(key, {n: 3, rank: 'R', level: 5}), key.replace('{n}', '3').replace('{rank}', 'R').replace('{level}', '5'), `${locale}: ${key}`);
+    }
+  } finally { setLocale('zh-Hant'); }
+});
+
+test('TAMER_RANK_UNIFIED_20261216: the arena ladder keeps its own words, never a tamer rank name', async () => {
+  const {tamerRankName} = await import('../src/championship/text/zhHant.js');
+  const arena = source('src/championship/text/dataArenaText.js');
+  for (const locale of ['zh-Hant', 'en']) {
+    setLocale(locale);
+    const names = Array.from({length: 10}, (_, rank) => tamerRankName(rank));
+    for (const id of ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'MASTER', 'CHAMPION'])
+      for (const match of arena.matchAll(new RegExp(`"rank\\.${id}": "([^"]+)"`, 'g')))
+        assert.ok(!names.some(name => match[1].startsWith(name)), `${id}: ${match[1]}`);
+  }
+  setLocale('zh-Hant');
 });

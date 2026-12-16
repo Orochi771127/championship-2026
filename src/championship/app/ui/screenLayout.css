@@ -124,6 +124,7 @@
 .cm-vs2-shop__lock {
   justify-self: stretch; display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; padding: 3px 8px;
   border-radius: 10px; background: #2b2540; color: #fff; font-size: var(--fs-label, 12px); font-weight: 800; line-height: 1.35;
+  text-wrap: balance; /* two even lines: 「白階（Lv.15）／開放」, never a lone last character */
 }
 .cm-vs2-shop__lock::before {
   content: ""; flex: 0 0 12px; width: 12px; height: 14px;

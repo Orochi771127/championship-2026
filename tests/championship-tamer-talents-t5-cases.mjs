@@ -115,12 +115,15 @@ test('app: a keystone is taken through the tree in one save and rides the comman
     assert.equal(saved().progression.tamerTalents.keystones.commander, 'commander.triColor');
     assert.equal(app.learnTamerTalent('commander.pureFaction').reason, 'TALENT_KEYSTONE_TAKEN');
     assert.deepEqual([app.getBattleCommander(2).triColor, app.getBattleCommander(2).pureFaction], [true, false], 'Free Battle counts the whole line');
-    assert.equal(app.getBattleCommander(1).triColor, false, 'rank 0 counts six commander points: no keystone in a title match');
+    // TAMER_RANK_UNIFIED_20261216: Lv.50 is rank 9 with or without titles, so a title match counts the whole line.
+    assert.equal(app.getTamerRank(), 9);
+    assert.equal(app.getBattleCommander(1).triColor, true, 'rank 9 counts the whole commander line in a title match');
     const hunter = app.learnTamerTalent('trader.bountyHunter');
     assert.equal(hunter.ok, true, `${hunter.reason} with ${app.getTamerTalentFrame().free} points free`);
     assert.equal(app.learnTamerTalent('trader.peddler').reason, 'TALENT_KEYSTONE_TAKEN', 'a line takes one of its two');
   } finally { await app.dispose(); }
   assert.equal(hasKeystone(commanderCappedTalents(maxed(lineNodes('commander'), {commander: 'commander.triColor'}), 9), 'commander.triColor'), true, 'rank 9 counts the whole line');
+  assert.equal(hasKeystone(commanderCappedTalents(maxed(lineNodes('commander'), {commander: 'commander.triColor'}), 0), 'commander.triColor'), false, 'rank 0 counts six commander points: no keystone in a title match');
 });
 
 test('賞金獵人 is read where the beacon share of a won match is worked out, and the panel prints what a keystone does', () => {
