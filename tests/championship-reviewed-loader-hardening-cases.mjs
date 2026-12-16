@@ -101,13 +101,13 @@ test('reviewedCharacterLoader uses retryingFetch by default for transient mobile
   assert.match(src, /fetchImpl\s*=\s*defaultFetch/);
 });
 
-test('B215 gentle drop continues past native tick seven, holds the landing and resets on pickup', async () => {
+test('B215 follows the actor clock for a gentle drop and looping sleep past the native hold', async () => {
   const PIXI = {
     Rectangle: class {}, Texture: class { constructor(o){Object.assign(this,o);} destroy(){} },
     Assets: { async load(){return {source:{pixelWidth:4096,pixelHeight:4096,resolution:1}};}, async unload(){} }
   };
   const baseline = {
-    runtime:{sides:{main:{animations:[5,11].map(id=>({id,playbackMode:id===5?1:2,frames:[{ticks:7}]}))}}},
+    runtime:{sides:{main:{animations:[5,11,13].map(id=>({id,playbackMode:id===11?2:1,frames:[{ticks:id===13?37:7}]}))}}},
     createActor:()=>({sprite:{anchor:{x:0,y:0,set(){}}}, nativeFramePresenter:{apply:frame=>frame}}),
     dispose(){}
   };
@@ -127,5 +127,15 @@ test('B215 gentle drop continues past native tick seven, holds the landing and r
     assert.equal(presenter.apply(frame(1,490)).assetId,'pose_129');
     assert.equal(presenter.apply(frame(14,490)).assetId,'pose_131');
     assert.equal(bundle.createActor({reducedMotion:true}).nativeFramePresenter.apply(frame(18)).assetId,'pose_129');
+    const sleeping=(t,offset=700,state=4)=>({actorAuthority:'NORMAL_RAISING',state,sequenceId:13,frameIndex:0,
+      elapsedQ12:(t<37?t:0)*4096,active:Number(t<37),nativeFrame:offset+t});
+    const sleepPresenter=bundle.createActor().nativeFramePresenter;
+    const sleepPose=t=>sleepPresenter.apply(sleeping(t)).assetId;
+    assert.deepEqual([0,16,31,37,37,46,62,79,96,110,123].map(sleepPose),
+      ['pose_117','pose_118','pose_119','pose_119','pose_119','pose_120','pose_117','pose_118','pose_119','pose_120','pose_117']);
+    assert.equal(sleepPresenter.apply(sleeping(156,700,25)).assetId,'pose_119','morning continues the same sleep');
+    sleepPresenter.apply({...frame(1,900),state:6,sequenceId:11});
+    assert.equal(sleepPresenter.apply(sleeping(0,990)).assetId,'pose_117');
+    assert.equal(bundle.createActor({reducedMotion:true}).nativeFramePresenter.apply(sleeping(21)).assetId,'pose_117');
   }finally{await bundle.dispose();}
 });

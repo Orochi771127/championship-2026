@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {placeRanchIndicator,placeTrainingLabel} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
+import {placeRanchIndicator,placeTrainingLabel,EMOTE_ICONS,drawRanchPixels} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
   canStrollFind,canGreet,canTapAffection,recordTap,strollLogName} from '../src/championship/raising/ranchPartnerLife.js';
@@ -315,4 +315,21 @@ test('An unobstructed training value follows its own rise and leaves room for th
   assert.equal(start.y+start.height,308);
   assert.equal(later.y+later.height,275);
   assert.ok(later.width>102&&later.height>25);
+});
+
+test('a remaining condition can sit beside the treatment result on a small ranch screen',()=>{
+  const area={left:2,top:62,right:373,bottom:735};
+  const body={x:64,y:285,width:40,height:28};
+  const result=placeRanchIndicator({x:65,y:230,width:36,height:36},[body],area);
+  const other=placeRanchIndicator({x:63,y:236,width:40,height:40},[body,result],area);
+  assert.ok(result.x+result.width<=other.x || other.x+other.width<=result.x ||
+    result.y+result.height<=other.y || other.y+other.height<=result.y);
+  assert.ok(other.x>=area.left&&other.x+other.width<=area.right);
+});
+
+test('sleep glyph uses bright strokes with a dark edge on both kinds of ranch floor',()=>{
+  const colors=new Set();
+  const graphics={rect(){return this;},fill(color){colors.add(color);return this;}};
+  drawRanchPixels(graphics,EMOTE_ICONS.sleepZ,1);
+  assert.ok(colors.has(0xffffff)&&colors.has(0x2a1e3f));
 });
