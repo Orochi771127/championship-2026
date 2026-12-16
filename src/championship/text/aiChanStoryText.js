@@ -118,7 +118,7 @@ const COPY = withHans({
     '四年に一度開かれる「パートナートーナメント」は、テイマーとパートナーが夢見る大舞台。',
     'だが今年は、いつもとは意味が違う。心輝、黒鉄、裂隙の三勢力が集い、世界を守れる者を探している。']],
    gate: ['舞台へ踏み出す', [
-    '理解を信じる心輝、規律を重んじる黒鉄、居場所を求める裂け目。三つの信念が同じ舞台で交わる。',
+    '理解を信じる心輝、規律を重んじる黒鉄、居場所を求める裂隙。三つの信念が同じ舞台で交わる。',
     '試されるのは技だけじゃない、日々の世話と絆だ。出場資格をつかむのが最初の約束。']],
    invitation: ['ふたりだけの招待状', [
     '招待状が手元に届く。隣のパートナーが興味津々で顔を寄せ、瞳を輝かせた。',
@@ -187,8 +187,8 @@ const COPY = withHans({
     'Vô số ảnh chụp, tin nhắn và nỗi lòng chưa kịp gửi chìm sâu xuống đường truyền mạng.',
     'Hòa cùng AI đang thức tỉnh, tàu điện giữa đồng cỏ và tủ lạnh cạnh dung nham dựng nên một thế giới mới.']],
    birth: ['Sinh mệnh điện tử thức tỉnh', [
-    'Giữa thủy triều dữ liệu yếu ớt, những nỗi lòng được hồi đáp hết lần này đến lần khác đã ngưng tụ thành trái tim dữ liệu đầu tiên biết đập.',
-    'Lông, vảy và đôi mắt dần hình thành quanh trái tim ấy. Sinh mệnh điện tử biết vui biết giận đã thức tỉnh.']],
+    'Giữa thủy triều dữ liệu yếu ớt, những nỗi lòng được hồi đáp hết lần này đến lần khác đã ngưng tụ thành lõi tim đầu tiên biết đập.',
+    'Lông, vảy và đôi mắt dần hình thành quanh lõi tim ấy. Sinh mệnh điện tử biết vui biết giận đã thức tỉnh.']],
    rift: ['Khe nứt mất kiểm soát', [
     'Nhưng ấm ức và ác ý cũng dồn ứ nơi đáy sâu, xé toạc không gian thành khe nứt nhiễu sóng.',
     'Không phải sinh mệnh khe nứt nào cũng là kẻ thù. Mối họa thật sự là làn sóng nhiễu đang xóa trắng thế giới từng ô một.']],

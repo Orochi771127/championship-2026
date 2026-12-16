@@ -132,7 +132,7 @@ test("English keeps player names and approved proper nouns, and never shows a ke
   inEnglish(t);
   assert.equal(uiText("{name}，查看詳細資料", { name: "小蛋" }), "小蛋, see details", "a player's name is inserted as typed");
   assert.equal(speciesName(34), "Flameplate Dragon");
-  assert.equal(speciesName(3), "Creature Egg");
+  assert.equal(speciesName(3), "Egg");
   assert.equal(starterName("デジデジ"), "Dijidiji");
   const before = listMissingTranslations().length;
   assert.equal(uiText(SPECIES_NAMES_ZH[40]), "Furcoat Dragon", "a zh-Hant partner name handed to the text layer is translated");
@@ -163,7 +163,7 @@ test("English catalogs: names, help, events, shop, mail, tutorial", (t) => {
 test("Japanese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   inJapanese(t);
   assert.equal(uiText("SAVE"), "セーブ");
-  assert.equal(uiText("1,250 Bits"), "1,250 Bits");
+  assert.equal(uiText("1,250 Bits"), "1,250 ビット");
   assert.equal(gateName(0), "ダイナ大草原");
   assert.equal(cageName(18), "温泉");
   assert.equal(generationName(6), "覚醒体・二段");
@@ -178,7 +178,7 @@ test("Japanese: design keys, catalogs, shop, tutorial, and battle", (t) => {
 test("Thai: design keys, catalogs, shop, tutorial, and Gregorian calendar dates", (t) => {
   inThai(t);
   assert.equal(uiText("SAVE"), "บันทึก");
-  assert.equal(uiText("1,250 Bits"), "1,250 Bits");
+  assert.equal(uiText("1,250 Bits"), "1,250 บิต");
   assert.equal(gateName(0), "ทุ่งหญ้าไดนา");
   assert.equal(cageName(18), "น้ำพุร้อน");
   assert.equal(generationName(6), "ร่างตื่นพลัง ขั้น 2");
@@ -204,7 +204,7 @@ test("Vietnamese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   assert.equal(shopItemName(0), "Thức ăn");
   assert.equal(battleMenuLabels().chooseMatch, "Chọn trận đấu");
   assert.equal(raisingMessageSender(4), "Chủ cửa hàng");
-  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Dùng dây thừng khoanh vùng");
+  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Vẽ dây vòng quanh nó");
   assert.equal(speciesName(3), "Trứng");
 });
 
