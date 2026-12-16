@@ -95,7 +95,7 @@ test('the playtest lifts the rank ceiling; a full cage is named on the partner c
   const app = source('src/championship/app/championshipStandaloneApp.js');
   // The public entry keeps the product economy on whatever the playtest flag says.
   assert.match(source('src/championship/app/main.js'), /playtestPolicy: FRIENDS_PLAYTEST_POLICY,\r?\n.*\r?\n\s*productEconomy: true,/);
-  assert.match(app, /rank:playtestPolicy\?\.enabled===true\?9:Math\.min\(9,tamerRankValue\)/);
+  assert.match(app, /rank:playtestPolicy\?\.enabled===true\?9:Math\.min\(9,tamerRank\(\)\)/);
   assert.match(app, /crowded:Boolean\(actor\.capacityBlocked\)/);
   const actor = source('src/championship/raising/nativeRaisingActor.js');
   assert.equal(actor.split('actor.capacityBlocked=Boolean(selection.capacityBlocked);').length - 1, 2, 'both evolution checks record it');

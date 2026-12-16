@@ -133,6 +133,8 @@
 .cm-journey__pour-unlock { display: inline-flex; align-items: center; gap: 5px; justify-self: start; padding: 1px 9px 1px 4px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-ink-2);
   color: var(--ax-yellow); font-size: var(--fs-label, 12px); font-weight: 900; }
 .cm-journey__pour-unlock > span { color: var(--ax-white); }
+/* TAMER_RANK_UNIFIED_20261216: the current rank, the same word the tamer card shows. */
+.cm-journey__pour-rank { margin-left: 8px; padding: 1px 9px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-yellow); color: var(--ax-ink); font-size: var(--fs-label, 12px); font-weight: 900; vertical-align: 1px; }
 .cm-journey__pour-side { display: grid; justify-items: end; gap: 6px; }
 .cm-journey__pour-purse { display: inline-flex; align-items: center; gap: 4px; color: var(--cm-journey-cyan-text); font-weight: 900; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) {

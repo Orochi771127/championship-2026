@@ -43,7 +43,7 @@ import {arenaPartnerProfile} from '../contracts/productArenaProfile.js';
 import {rollPartnerGrade,applyGradeHeadStart,fusionLineMultiplier,FUSION_MAX_FODDER,FUSION_WARN_LEVEL,fusionInheritance} from '../contracts/productLineFusion.js';
 import {applyPartnerStatRules,partnerTrainingPoints,trainingBattleProfile,trainedBattleStats} from '../contracts/productPartnerStats.js';
 import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentValue,grantTamerExp,tamerCaptureExp,tamerBattleExp,tamerDailyExp,TAMER_EXP,
-  learnTalent,talentRefusal,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
+  learnTalent,talentRefusal,tamerUnifiedRank,chooseKeystone,keystoneRefusal,hasKeystone,KEYSTONE_RULES,talentChance,feedTamerCrystals,tamerExpToMax,tamerLevelRank,tamerLevelForRank,TAMER_LEVEL_RANK_MAX,respecTalents,talentRespecCost,talentSpent,talentSpentInLine,talentOpen,commanderCappedTalents,
   TALENT_NODES,TALENT_KEYSTONES,TALENT_LINES,TALENT_TREE_POINTS,TALENT_TIER_GATE,TALENT_KEYSTONE_GATE,TALENT_KEYSTONE_COST,tamerExpRequired,TAMER_LEVEL_MAX,
   feedTamerOverdrive,tamerOverdriveToMax,tamerOverdriveRequired,TAMER_OVERDRIVE_MAX,TALENT_PRESET_SLOTS,talentPresetLock,talentPresetRefusal,
   switchTalentPreset,talentPresetBuild,talentBuildLine,activeTalentPreset}
@@ -72,7 +72,7 @@ import {actorInConnectedRanchRegion} from '../raising/ranchExplorationWalk.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOODS,PARTNER_MOOD_TIERS,STROLL_REWARDS,PARTNER_MOOD_MOMENT_MS,partnerMoodScore,partnerMoodForTier,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindChance,rollStrollFind,strollIntervalFrames,strollDayKey,appendStrollEntry,canStrollFind,canGreet,canTapAffection,recordTap,strollLogName,strollPairKey,renameStrollLogPartners,
   pendingStrollEntries,claimStrollEntries,greetingGapFrames} from '../raising/ranchPartnerLife.js';
-import {localizeSpeciesCodes,raisingDisplayName,speciesNameForId} from '../text/zhHant.js';
+import {localizeSpeciesCodes,raisingDisplayName,speciesNameForId,tamerRankName} from '../text/zhHant.js';
 import {holdNativeRaisingActorForGreeting} from '../raising/nativeRaisingActor.js';
 import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement.js';
 import { panHuntPresentationCamera } from "../hunt/huntPresentationBinding.js";
@@ -419,7 +419,7 @@ export function createChampionshipStandaloneApp({
   function loadCageEditor(snapshot) {
     ranchLoadRepair = null;
     const open = value => {
-      const editor = createCageEditRuntime({ snapshot: value, publicTestGrid: productLand, initialTamerRank: tamerRankValue });
+      const editor = createCageEditRuntime({ snapshot: value, publicTestGrid: productLand, initialTamerRank: tamerRank() });
       editor.getFrame(...cageEditArgs());
       return editor;
     };
@@ -444,7 +444,7 @@ export function createChampionshipStandaloneApp({
         } catch { /* fall through to the starting ranch */ }
       }
       ranchLoadRepair = Object.freeze({ code, removed: Array.isArray(snapshot?.placements) ? snapshot.placements.length : 0, reset: true });
-      return createCageEditRuntime({ initializeOriginal: true, publicTestGrid: productLand, initialTamerRank: tamerRankValue });
+      return createCageEditRuntime({ initializeOriginal: true, publicTestGrid: productLand, initialTamerRank: tamerRank() });
     }
   }
   const productLand = productEconomy === true || playtestPolicy?.enabled === true;
@@ -616,18 +616,19 @@ export function createChampionshipStandaloneApp({
     return Array.isArray(stock)?{cageOwned:stock,gachaCages:Object.fromEntries(royal)}:{...stock,gachaCages:Object.fromEntries(royal)};
   }
 
-  function tamerRank() {
-    return tamerRankValue;
-  }
-
   /**
-   * ROADMAP_R1B_20261118: the rank the shop, the hunt tools and the gates open at -- the rank the titles gave or
-   * the one the tamer's level stands for (5 levels a rank), whichever is higher. Nothing else reads it.
+   * TAMER_RANK_UNIFIED_20261216 (Owner: 「那些階級可以整合在一起嗎…直接變成一套系統」): the game has ONE tamer rank.
+   * It is the rank the tamer's level stands for (5 levels a rank) or the one the title matches gave, whichever is
+   * higher, and every reader takes it from here: the shop, the hunt gates and tools, the title entry tiers, the
+   * growth licence, the ranch capacity and slots, the Sync and commander caps, the talent points, the card hand,
+   * the arena rivals and the rank diamonds. `tamerRankValue` is only the original title counter (PlayerData
+   * +0xAE8): the title result routine reads and writes it, the save keeps it, nothing shows it.
    */
-  function unlockRank() {
+  function tamerRank() {
     // Reads the tamer's level without creating the talent record: a save from before talents stays as it was.
-    return tutorialBaseline ? tamerRankValue : Math.max(tamerRankValue, tamerLevelRank(tamerTalents?.level ?? 1));
+    return tutorialBaseline ? tamerRankValue : tamerUnifiedRank(tamerRankValue, tamerTalents?.level ?? 1);
   }
+  const unlockRank = tamerRank;
   /** Tamer EXP is paid in many places; before anything is shown the shop and the hunt bag learn a rank it opened. */
   function syncUnlockRank() {
     if (shop && huntInventory && huntInventory.getProgressionContext().tamerRank !== unlockRank()) applyProgression();
@@ -1084,7 +1085,7 @@ export function createChampionshipStandaloneApp({
   }
 
   function initializeNativeRaisingHome({tutorialBoundary=false,restoreLayoutPositions=false}={}) {
-    raisingGround=createNativeRaisingGround({...cageEdit.toSave(),unlockedCount:slotCountForTamerRank(tamerRankValue)});
+    raisingGround=createNativeRaisingGround({...cageEdit.toSave(),unlockedCount:slotCountForTamerRank(tamerRank())});
     raisingFoods=[];raisingWaste=[];raisingDayTransition=null;raisingDayConfirmation=false;raisingLifecycleMessage=null;raisingDirtySignals.clear();raisingPoolSlots={...raising?.nativeHome?.poolSlots};
     if(!raisingGround)return;
     for(const f of raising.nativeHome?.foods??[]) {
@@ -1234,7 +1235,7 @@ export function createChampionshipStandaloneApp({
         const result=stepNativeRaisingActor(actor,raisingNativeProfile(id),{ageDelta,rng:{next:nextGameplayRandom},
           feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values(),ranchAvoidance:productLand}:null,
           // The playtest lifts the rank's evolution ceiling and cage capacity (Owner 2026-11-04).
-          lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRankValue),minute:before.clockMinutes+minutes,season:before.season,
+          lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRank()),minute:before.clockMinutes+minutes,season:before.season,
             training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:landBonusG,
             hungerScale:realtime?realtimeHungerScale:null, // 成熟期 and later get hungry twice as fast (Owner 2026-12-11)
             // ROADMAP_R2_20261118: evolution also asks for the partner's Sync Level; the playtest lifts it like the licence.
@@ -1412,11 +1413,11 @@ export function createChampionshipStandaloneApp({
       entryMode: 0,
       scheduleSlotA: snapshot.season,
       scheduleSlotB: snapshot.dayOfSeason,
-      progressCounter: tamerRankValue,
+      progressCounter: tamerRank(),
       // WEEKLY_SEASON_20261110: on the real-time clock the open list is the weekly schedule's current slot
       // (time/weeklyTitleSchedule.js); battleRuntime.listMatches takes it instead of the native filter.
       ...(realtime ? { weeklyRecords: selectWeeklyEligibleMatches({ season: snapshot.season, dayOfSeason: snapshot.dayOfSeason,
-        minute: snapshot.clockMinutes, progressCounter: tamerRankValue }) } : {})
+        minute: snapshot.clockMinutes, progressCounter: tamerRank() }) } : {})
     });
   }
 
@@ -1509,11 +1510,11 @@ export function createChampionshipStandaloneApp({
     return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel),moodTier??'normal',moodCap),supplyIds);
   }
   /** The commander line as one battle counts it: all of it in open battles, the first 6 + 3 x rank points in title matches and tournaments. */
-  function commanderTalentsFor(sync){return sync?.capped?commanderCappedTalents(talentState(),tamerRankValue):talentState();}
+  function commanderTalentsFor(sync){return sync?.capped?commanderCappedTalents(talentState(),tamerRank()):talentState();}
   function syncBattleLevel(instanceId,sync){
     if(!sync)return 1;
     const lv=syncLevelOf(instanceId).level;
-    return sync.capped?Math.min(lv,syncCapForRank(tamerRankValue)):lv;
+    return sync.capped?Math.min(lv,syncCapForRank(tamerRank())):lv;
   }
   // ---- Supplements (SUPPLEMENTS_20261118): bought with Bits, kept in the bag, never a gachapon prize ----
   function suppliesState(){return tamerSupplies??(tamerSupplies=createTamerSupplies());}
@@ -1564,13 +1565,13 @@ export function createChampionshipStandaloneApp({
   /** Points to spend: worked out, never stored. The friends playtest opens the whole tree. */
   function talentPointsNow(){
     return playtestPolicy?.enabled===true?TALENT_TREE_POINTS
-      :tamerTalentPoints({level:talentState().level,rank:tamerRankValue,registered:registeredSpeciesValue.length,overdrive:talentState().overdriveLevel??0});
+      :tamerTalentPoints({level:talentState().level,rank:tamerRank(),registered:registeredSpeciesValue.length,overdrive:talentState().overdriveLevel??0});
   }
   /** A talent's summed effect, 0 with nothing learned. Password, link and online battles never read it. */
   function talent(key,state=tamerTalents){return state?talentValue(state,key):0;}
   /** What a battle of `kind` reads: title matches and championships count only the first 6 + 3 x rank commander points. */
   function battleTalents(kind){
-    return kind==='TITLE'||kind==='CHAMPIONSHIP'?commanderCappedTalents(talentState(),tamerRankValue):talentState();
+    return kind==='TITLE'||kind==='CHAMPIONSHIP'?commanderCappedTalents(talentState(),tamerRank()):talentState();
   }
   /** Tamer EXP on a candidate state; the caller saves it with whatever earned it. */
   function withTamerExp(state,amount){
@@ -2204,7 +2205,7 @@ export function createChampionshipStandaloneApp({
     const story=claimed.filter(key=>key.startsWith('story:')).map(key=>key.slice(6))
       .map(id=>Object.freeze({key:diamondRewardKey.story(id),kind:'STORY',value:id,amount:DIAMOND_REWARDS.storyChapter}))
       .filter(entry=>entry.key.length<=60&&!claimed.includes(entry.key));
-    return Object.freeze([...story,...dueDiamondMilestones({claimed,rank:tamerRankValue,registeredCount:registeredSpeciesValue.length})]);
+    return Object.freeze([...story,...dueDiamondMilestones({claimed,rank:tamerRank(),registeredCount:registeredSpeciesValue.length})]);
   }
   /** Real seconds a core clock of `seconds` lasts: the talent 自動化 stretches it (every clock shown goes through here). */
   function coreClock(seconds){return Math.round((seconds??0)*(100+talent('coreTimePercent'))/100);}
@@ -2248,7 +2249,7 @@ export function createChampionshipStandaloneApp({
   }
   function ranchCapacityG(){
     if(Number.isSafeInteger(ranchCapacityOverrideG))return ranchCapacityOverrideG;
-    const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRankValue|0));
+    const rank=playtestPolicy?.enabled===true?9:Math.min(9,Math.max(0,tamerRank()|0));
     const base=PRODUCT_RAISING_LIFECYCLE_RULES.ranks[rank].capacity;
     return (productLand ? productRanchRankG(rank,base) : base)+ranchLandBonusG();
   }
@@ -2486,14 +2487,14 @@ export function createChampionshipStandaloneApp({
   }
   /** Unlocked forms (alternates included) whose tier the tamer rank allows: what a match may see it burst into. */
   function partnerBurstForms(instanceId){
-    const maxTier=burstTierForRank(tamerRankValue);
+    const maxTier=burstTierForRank(tamerRank());
     return burstUnlocksOf(burstState(),instanceId).filter(form=>(burstFormTier(form)??9)<=maxTier);
   }
   /** The form this partner bursts into in battle now (tamer rank gates the tier), or null. */
   function partnerBurstPlan(instanceId){
     const profile=partnerProfile(instanceId);if(!profile)return null;
     const state=burstState();
-    return burstPlanFor(profile.fields['000'],burstUnlocksOf(state,instanceId),{maxTier:burstTierForRank(tamerRankValue),preferred:preferredBurstForm(state,instanceId)});
+    return burstPlanFor(profile.fields['000'],burstUnlocksOf(state,instanceId),{maxTier:burstTierForRank(tamerRank()),preferred:preferredBurstForm(state,instanceId)});
   }
 
   // GOAL_CHAIN_20261211: what the goals read from the live game. Counted goals read the slice itself.
@@ -2998,9 +2999,11 @@ export function createChampionshipStandaloneApp({
           :resolveNativeTitleResult({rank:tamerRankValue,category:result.receipt.mode,matchIndex:result.receipt.matchIndex,
             won:battleBadgesValue,...nativeTitles,rounds:[result.receipt.won?1:0]});
         if(r){
+        // TAMER_RANK_UNIFIED_20261216: the promotion letter goes out only when the one rank the player sees rose.
+        const shownRank=tamerRank();
         battleBadgesValue=[...r.won];tamerRankValue=r.rank;
         nativeTitles=normalizeNativeTitleProgress({...nativeTitles,registered:r.registered,championship:r.championship,feeWaiver:r.feeWaiver});
-        if(r.rankNotice!==null)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
+        if(r.rankNotice!==null&&tamerRank()>shownRank)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
         }
       }
       // Cyber Gachapon: a won settled match drops tickets, and an armed bounty
@@ -3173,7 +3176,7 @@ export function createChampionshipStandaloneApp({
       onlineBindReward = null;
       saveId = newSaveId(); saveIdStored = false;
       openShopAndHunt({newSave:true});
-      cageEdit = createCageEditRuntime({ initializeOriginal: true, publicTestGrid: productLand, initialTamerRank: tamerRankValue });
+      cageEdit = createCageEditRuntime({ initializeOriginal: true, publicTestGrid: productLand, initialTamerRank: tamerRank() });
       rebuildFreeBattleMenu();
       initializeNativeRaisingHome();
       selectedDatabaseSpeciesIndex = null;
@@ -3299,7 +3302,7 @@ export function createChampionshipStandaloneApp({
     getRaisingLifecycleFrame(){
       const evolving=[...raisingActors].find(([,actor])=>actor.evolution);
       return Object.freeze({confirmation:raisingDayConfirmation,day:raisingDayTransition?Object.freeze({...raisingDayTransition,
-        calendar:(realtime?projectWeeklyRaisingCalendar:projectNativeRaisingCalendar)({...requireSession().getRaisingHomeSnapshot(),progressCounter:tamerRankValue,
+        calendar:(realtime?projectWeeklyRaisingCalendar:projectNativeRaisingCalendar)({...requireSession().getRaisingHomeSnapshot(),progressCounter:tamerRank(),
           won:battleBadgesValue,registered:nativeTitles.registered,championship:nativeTitles.championship})}):null,
         evolution:evolving?Object.freeze({instanceId:evolving[0],...projectNativeRaisingActor(evolving[1]).evolution}):null,
         mailbox:nativeMessages,message:raisingLifecycleMessage});
@@ -3717,7 +3720,7 @@ export function createChampionshipStandaloneApp({
 
     getBattleSchedule() { return battleSchedule(); },
 
-    getTitleProgress(){return Object.freeze({...nativeTitles,rank:tamerRankValue,won:Object.freeze([...battleBadgesValue])});},
+    getTitleProgress(){return Object.freeze({...nativeTitles,rank:tamerRank(),won:Object.freeze([...battleBadgesValue])});},
     getRaisingMailbox(){return nativeMessages;},
     getOpeningState(){return nativeOpening;},
 
@@ -3972,7 +3975,7 @@ export function createChampionshipStandaloneApp({
     },
     toggleTitleRegistration(recordIndex){
       if(screens.current()!==CHAMPIONSHIP_SCREENS.SCHEDULE||battleTransactionActive)return false;
-      const next=toggleNativeTitleRegistration(nativeTitles,{recordIndex,rank:tamerRankValue,won:battleBadgesValue});
+      const next=toggleNativeTitleRegistration(nativeTitles,{recordIndex,rank:tamerRank(),won:battleBadgesValue});
       if(!next)return false;nativeTitles=next;interactionCount++;savePort.markDirty();return true;
     },
     toggleChampionshipRegistration(){
@@ -4313,7 +4316,8 @@ export function createChampionshipStandaloneApp({
       // GOAL_CHAIN_20261211: a field the rank already allows still waits for the goal that opens the second field.
       const held=gate&&gate.unlockKind!==0&&admission.canConfigure?firstStepLockOf('HUNT_MAP_2'):null;
       if(held)return Object.freeze({...admission,canConfigure:false,canEnter:false,reason:'GATE_LOCKED',firstStepLock:held});
-      return gate?.unlockKind===1?Object.freeze({...admission,unlockLevel:tamerLevelForRank(gate.unlockParameter)}):admission;
+      // TAMER_RANK_UNIFIED_20261216: the lock names the one rank and the level that reaches it.
+      return gate?.unlockKind===1?Object.freeze({...admission,unlockLevel:tamerLevelForRank(gate.unlockParameter),unlockRankName:tamerRankName(gate.unlockParameter)??null}):admission;
     },
 
     getSelectedGateId() {
@@ -4512,7 +4516,12 @@ export function createChampionshipStandaloneApp({
       return result;
     },
 
+    /** The one tamer rank (TAMER_RANK_UNIFIED_20261216): level or titles, whichever is higher. */
     getTamerRank() {
+      return tamerRank();
+    },
+    /** The original title counter alone (PlayerData +0xAE8). Tools and tests read it; no screen shows it. */
+    getTitleRank() {
       return tamerRankValue;
     },
     getBattleBadges() { return Object.freeze([...battleBadgesValue]); },
@@ -4867,7 +4876,7 @@ export function createChampionshipStandaloneApp({
         editor.rejectTestRowPurchase(purchase.reason,...cageEditArgs());publishScreens();
         return Object.freeze({...this.getCageEditFrame(),ok:false,reason:purchase.reason});
       }
-      const candidateEditor = createCageEditRuntime({snapshot:editor.toSave(),publicTestGrid:true,initialTamerRank:tamerRankValue});
+      const candidateEditor = createCageEditRuntime({snapshot:editor.toSave(),publicTestGrid:true,initialTamerRank:tamerRank()});
       candidateEditor.applyTestRowPurchase(row,...cageEditArgs());
       storeNativeRaisingPositions();storeNativeRaisingHome();
       const status = savePort.save({...liveSaveRequest(revision+1),friendsPlaytest:purchase.state,cageEdit:candidateEditor.toSave()});
@@ -4935,7 +4944,7 @@ export function createChampionshipStandaloneApp({
         publishRaising();
       }
       if (JSON.stringify(editor.toSave()) !== before) {
-        const nextGround=createNativeRaisingGround({...editor.toSave(),unlockedCount:slotCountForTamerRank(tamerRankValue)});
+        const nextGround=createNativeRaisingGround({...editor.toSave(),unlockedCount:slotCountForTamerRank(tamerRank())});
         // Owner 2026-10-27: partners beside a newly opened passage go and look.
         const opened=raisingGround?.navigation&&nextGround?.navigation
           ?nextGround.navigation.connections.filter(c=>!raisingGround.navigation.connections.some(o=>o.id===c.id)):[];
@@ -5451,7 +5460,7 @@ export function createChampionshipStandaloneApp({
       if(!session||tutorialBaseline)return null;
       // GOAL_CHAIN_20261211: no hand until the goal that opens the skill cards is claimed.
       if(firstStepLockOf('SKILL_CARDS'))return null;
-      const size=skillCardHandSize(mode,tamerRankValue);
+      const size=skillCardHandSize(mode,tamerRank());
       if(size<=0)return null;
       const hand=drawSkillHand(ownedSkillCards(talentState()),size,gachaRandom);
       return hand.length?hand:null;
@@ -5479,7 +5488,7 @@ export function createChampionshipStandaloneApp({
       return {ok:true,learned:learnedArenaMoveOf(syncLevels,instanceId)};
     },
     /** The cap a title match or championship applies at the current tamer rank. */
-    getSyncCap(){return syncCapForRank(tamerRankValue);},
+    getSyncCap(){return syncCapForRank(tamerRank());},
     getSyncCrystals(){return normalizeSyncLevels(syncLevels).crystals;},
     getLastSyncGains(){return lastSyncGains;},
     /** Data Arena partner power from Sync Level, by instance. */
@@ -6048,7 +6057,7 @@ export function createChampionshipStandaloneApp({
           return Object.freeze({slot,active:slot===activeTalentPreset(state),lock:talentPresetLock(state,slot),
             spent:talentSpent({...state,...build}),line:talentBuildLine(state,build),refusal:talentPresetRefusal(state,slot,points)});
         }))}),
-        // R1b: the rank the shop and the gates open at, and the next level that opens one more (null at the top).
+        // The one tamer rank and the next level that lifts it (null at the top). `titleRank` is the original title counter.
         unlock:(()=>{const rank=unlockRank(),next=rank<TAMER_LEVEL_RANK_MAX?rank+1:null;
           return Object.freeze({rank,titleRank:tamerRankValue,levelRank:tamerLevelRank(state.level),nextRank:next,nextLevel:next===null?null:tamerLevelForRank(next)});})(),
         lines:Object.freeze(TALENT_LINES.map(line=>Object.freeze({line,spent:talentSpentInLine(state,line),keystoneGate:TALENT_KEYSTONE_GATE,
@@ -6833,10 +6842,11 @@ export function createChampionshipStandaloneApp({
       const before=nativeTitles,beforeRank=tamerRankValue,beforeBadges=battleBadgesValue,beforeMessages=nativeMessages;
       const r=resolveNativeTitleResult({rank:tamerRankValue,category:0,matchIndex:run.category,
         won:battleBadgesValue,...nativeTitles,rounds:run.flags});
+      const shownRank=tamerRank();
       battleBadgesValue=[...r.won];tamerRankValue=r.rank;
       nativeTitles=normalizeNativeTitleProgress({...nativeTitles,registered:r.registered,
         championship:r.championship,feeWaiver:r.feeWaiver});
-      if(r.rankNotice!==null)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
+      if(r.rankNotice!==null&&tamerRank()>shownRank)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.rankNotice);
       if(r.championshipNotice)nativeMessages=enqueueNativeRaisingMessage(nativeMessages,r.championshipNotice);
       // creditBits throws on an invalid amount and otherwise reports the wallet;
       // the descriptor prize is always a valid amount, so a throw here is a bug
@@ -6862,7 +6872,7 @@ export function createChampionshipStandaloneApp({
       if(payable){const grant=grantGachaTickets(gachaState(),2+Math.floor(gachaRandom()*3));cyberGacha=grant.state;championTickets=grant.granted;}
       savePort.markDirty();
       return Object.freeze({ok:true,payable,prize:payable?run.prize:0,talentBits,bits:wallet,gachaTickets:championTickets,
-        flags:Object.freeze([...run.flags]),rank:tamerRankValue,
+        flags:Object.freeze([...run.flags]),rank:tamerRank(),
         championship:nativeTitles.championship});
     },
 

@@ -1,5 +1,40 @@
 # Championship Owner Direction
 
+<!-- record-id: TAMER_RANK_UNIFIED_20261216 -->
+## 2026-12-16 — One tamer rank for the whole game
+
+The Owner sent two phone screenshots of one save: the Journey's 馴獸師 tab read 「Lv.14 … 🔒 Lv.15 白階」 while 馴獸師資料 read 「階級 綠階」. Owner: 「征途裡面的這個什麼紅階白階，跟可以買東西還有在訓獸師資料裡的這個階級是不一樣的，那些階級可以整合在一起嗎？包括開放買東西的那些階級。請幫我盤點所有階級系統然後把他們整合在一起，所以你還要盤點徽章跟商店還有征途，直接變成一套系統，我交給你去規劃還有做出這個遊戲系統」.
+
+Inventory (read from the code on 2026-12-16, main `d44b28a7c`):
+
+| What | Where it came from | What read it |
+|---|---|---|
+| Title rank 0–9 (綠階 … 大師, save word `tamerRank`) | won title matches only | the 階級 on the tamer card, the growth licence (成熟期 from rank 1), ranch capacity G and slots, title entry tiers (rank ÷ 2), the Sync and commander caps in title matches, +2 talent points a rank, the card hand in title matches (2 at rank 3, 3 at rank 6), arena rival strength, first-time rank diamonds |
+| Level rank 0–9 (the SAME ten names; `ROADMAP_R1B_20261118`) | tamer level ÷ 5 | 65 shop rows, 12 hunt gates, the hunt tools; shown in the Journey as 「Lv.15 白階」 |
+| Badges (61 titles) | a won title | 38 shop rows and 3 hunt gates, one badge each |
+| Tamer level 1–50 and 超載 0–20 | crystals | talent points, 結晶工坊 (Lv.50), talent builds |
+| First-goal chain (9 goals) | a new player's first hours | which modes are open at all |
+| Data Arena ladder (六段, by RP) | arena wins and losses | shown in the arena only; its six names were tamer rank names 4–9 with 階 added |
+
+The screenshots show the first two rows disagreeing: Lv.14 is level rank 2 (紅階, next 白階 at Lv.15) and the same save had won no title, so its title rank was 0 (綠階). That save could buy 紅階 goods yet could not grow a partner past 成長期, because the licence read the other rank and a new player's title matches open last and by the real clock.
+
+`OWNER_DECISION` (planning and build handed to Claude):
+
+- **There is one tamer rank.** It is the rank the tamer's level stands for (5 levels a rank: Lv.5 藍階 … Lv.45 大師) or the one the title matches gave, whichever is higher. It never falls. `tamerUnifiedRank(titleRank, level)` in `productTamerTalents.js` is the rule; the app's `tamerRank()` is the only reader.
+- **Everything a rank opens or caps reads it:** shop rows, hunt gates and tools (as before), and now also the 階級 on the tamer card and the share card, the growth licence, ranch capacity G and slots, title entry tiers and the weekly title list, the Sync cap and the commander cap in title matches, the +2 talent points a rank, the card hand, arena rival strength, the rank diamonds, and the rank in the save-conflict cards.
+- **The original title counter stays as it is** (PlayerData +0xAE8, `resolveNativeTitleResult`, the 600 CPU vectors): the title result routine reads and writes it, the save keeps it, no screen shows it. A title win that lifts it above the level rank lifts the one rank; the promotion letter goes out only when the rank the player sees rose. The championship still opens through the title rule (title counter 4), as in the original.
+- **Badges hang on the same ladder.** 階級解鎖一覽 lists each rank with its level, what it opens, the title matches it opens and how many goods those matches' badges open (7 / 13 / 12 / 8 / 1 at ranks 0 / 2 / 4 / 6 / 8: all 38 shop rows and 3 gates). A locked badge good keeps its line 贏得「…」開放.
+- **Lock copy names one condition**, in five languages: 「紅階（Lv.10）開放」, not 「階級 2／Lv.10」 or 「階級「紅階」或馴獸師 Lv.10」. The Journey's tamer card shows the current rank beside 馴獸師; the padlock chip is the next rank.
+- **The Data Arena ladder is a win/loss rating, not an unlock rank, so it stays its own thing with its own words:** 見習・正式・精銳・王牌・傳說・殿堂 (Rookie, Regular, Elite, Ace, Legend, Hall of Fame). The first-goal chain and the tamer level are unchanged.
+
+What changes for a player (no save field changes; an old save simply reads its higher rank):
+
+- A tamer who levels without title matches now also gets, at the same levels the shop already opened: 成熟期 growth from Lv.5; ranch capacity 136 → 144 → 152 → 160 → 220 → 232 → 248 → 264 → 276 G (rank 0 → 8, before land bonuses); title tiers at Lv.10 / 20 / 30 / 40; the Sync cap in title matches at 10 + 5 a rank; 2 talent points at each of Lv.5 … Lv.45 (18 in all, the same total a full title career gave); a 2-card hand at Lv.15 and 3 at Lv.30 in title matches; the 300–500 first-time diamonds of each rank (3,600 in all, unchanged, each paid once).
+- Crystals to reach each rank by level: 548 / 3,078 / 8,149 / 16,114 / 27,245 / 41,767 / 59,875 / 81,743 / 107,528.
+- The tutorial keeps the title counter alone, and the friends playtest keeps its own lifts.
+
+Code: `src/championship/contracts/productTamerTalents.js`, `src/championship/app/championshipStandaloneApp.js`, `src/championship/app/rankUnlocks.js`, `src/championship/app/tamerInfoScreen.js`, `src/championship/app/journeyScreen.js`, `src/championship/app/huntToolFamilyCards.js`, `src/championship/app/vs2Screens.js`, `src/championship/online/cloudSaveEnvelope.js`, `src/championship/text/uiText.{en,ja,th,vi}.js`, `src/championship/text/tamerTalentText.js`, `src/championship/text/dataArenaText.js`, `src/championship/app/styles.css`, `src/championship/app/ui/journey.css`, `src/championship/app/ui/screenLayout.css` (the lock line wraps in two even lines), `championship.html` (style cache tags). Tests: `tests/championship-tamer-level-unlocks-cases.mjs` (the rule; Lv.14 with no title is rank 2 on every reader; the title counter only lifts; the ladder's levels, 61 titles and 41 badge goods; arena words never a tamer rank name), `tests/championship-tamer-emblems-cases.mjs`, `tests/championship-hud-gate-stability-cases.mjs`, `tests/championship-rank-launch-readiness-cases.mjs`, `tests/championship-locked-shop-dex-shadow-cases.mjs`, `tests/championship-tamer-talents-t3-cases.mjs` and `-t5-cases.mjs` (the commander cap reads the one rank: a tamer below Lv.5 with no title is capped, a Lv.50 tamer is not). Browser check at 375×812 on a Lv.14 save with no title: the tamer card reads 紅階 and 成熟期, the Journey reads 紅階 with 「Lv.15 白階」 next, shop locks read 「白階（Lv.15）開放」, 0 console errors.
+
 <!-- record-id: JOURNAL_TIMED_FINDS_RETIRED_20261215 -->
 ## 2026-12-15 — The discovery journal holds only what partners find strolling and meeting
 

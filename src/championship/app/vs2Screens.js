@@ -125,7 +125,7 @@ function gateAdmissionMessage(admission) {
   // GOAL_CHAIN_20261211: the rank would let this field open; a new player's goal still holds it.
   if (admission?.reason === "GATE_LOCKED" && admission.firstStepLock) return goalLockLine(admission.firstStepLock);
   if (admission?.reason === "GATE_LOCKED") return admission.unlockKind === 1
-    ? uiText("階級 {rank}／Lv.{level}", { rank: admission.unlockParameter, level: admission.unlockLevel }) // short: it sits beside the padlock sticker
+    ? uiText("{rank}（Lv.{level}）", { rank: admission.unlockRankName ?? admission.unlockParameter, level: admission.unlockLevel }) // short: it sits beside the padlock sticker
     : "取得對應比賽勝利後開放。";
   if (admission?.reason === "INSUFFICIENT_FUNDS") {
     return uiText("持有金額不足，入場需要 {bits} 位元幣。", { bits: admission.chargeBits });
