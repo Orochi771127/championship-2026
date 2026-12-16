@@ -11,6 +11,7 @@ import { TACTICAL_ART_IDS } from "../src/championship/modes/dataArena/dataArenaT
 import { createArenaRandom } from "../src/championship/modes/dataArena/dataArenaUpgrades.js";
 import { burstFormsFor } from "../src/championship/contracts/productBurstEvolution.js";
 import { arenaServerOf } from "../src/championship/online/onlineServiceConfig.js";
+import { ARENA_ROOM_LINK, createArenaRoomLink } from "../src/championship/online/arenaRoomLink.js";
 
 const near = (a, b, slack = 2) => a.every((value, i) => Math.abs(value - b[i]) <= slack);
 const same = (duel, label) => {
@@ -174,4 +175,96 @@ test("the room: ready starts both, a fall is final after a moment, two falls are
 test("only our own server is ever called", () => {
   assert.equal(arenaServerOf("https://live.cyberpartnergame.com/"), "https://live.cyberpartnergame.com");
   for (const bad of ["", null, "http://live.cyberpartnergame.com", "https://cyberpartnergame.com.evil.test", "https://evilcyberpartnergame.com", "wss://live.cyberpartnergame.com"]) assert.equal(arenaServerOf(bad), "");
+});
+
+// ---- code review of 2026-12-17 ----
+test("a start that went into a dead line still starts the match, and a new rival or team needs a new ready", async () => {
+  const duel = await arenaDuel({ seed: 4 }); await duel.meet();
+  const [a, b] = duel.sides;
+  a.link.ready(true); await duel.advance(300);
+  // A's line dies without a word; B readies, and the room's "start" for A goes nowhere.
+  for (const socket of a.Socket.open) socket.mute();
+  b.link.ready(true); await duel.advance(400);
+  assert.deepEqual([a.link.state.playing, b.link.state.playing], [false, true]);
+  // A's link notices the silence, comes back with its token, and the welcome tells it what it missed.
+  await duel.advance(ARENA_ROOM_LINK.deadMs + 3000);
+  assert.deepEqual([a.link.state.playing, a.link.state.match, a.link.state.seed], [true, 1, b.link.state.seed]);
+  assert.ok(await duel.play() < 60 * 320);
+  assert.deepEqual(duel.sides.map(me => me.result.winner).sort(), ["me", "peer"]); same(duel, "one match after all");
+  // Back in the room: A readies, then B shows another team. A's ready was for the old one.
+  a.link.ready(true); await duel.advance(300);
+  assert.equal(b.link.state.peer.ready, true);
+  b.link.hello({ ...b.hello, name: "p1b" }); await duel.advance(300);
+  assert.deepEqual([a.link.state.ready, b.link.state.peer.ready], [false, false]);
+  b.link.ready(true); await duel.advance(300);
+  assert.equal(a.link.state.playing, false, "no match A did not agree to");
+});
+
+test("a give-up said before the fight is on is not kept for later", async () => {
+  const duel = await arenaDuel({ seed: 8 }); await duel.meet();
+  const [a, b] = duel.sides;
+  a.link.ready(true); b.link.ready(true); await duel.advance(70);
+  assert.equal(a.link.state.phase, "LOADING");
+  assert.equal(a.link.claim({ reason: "GIVE_UP" }), false);
+  await duel.play(240);
+  assert.equal(a.link.state.phase, "PLAY");
+  for (const socket of [...a.Socket.open]) socket.cut(); // the line drops and comes back: nothing old is said again
+  for (let i = 0; i < 60 * 4; i++) await duel.frame();
+  assert.deepEqual([a.result, b.result, a.link.state.phase], [null, null, "PLAY"]);
+  assert.equal(a.link.claim({ reason: "GIVE_UP" }), true); await duel.advance(300);
+  assert.deepEqual(duel.sides.map(me => me.result.winner), ["peer", "me"]);
+});
+
+test("frames asked for again go out in bounded lots, whoever asks and however often", () => {
+  let clock = 5000, socket = null; const out = [];
+  const link = createArenaRoomLink({ server: "https://live.cyberpartnergame.com", now: () => clock, setTimer: () => 0, clearTimer: () => {},
+    WebSocketImpl: class { readyState = 1; constructor() { socket = this; } send(text) { out.push(text); } close() {} } });
+  void link.join("123456");
+  const hear = msg => socket.onmessage({ data: JSON.stringify(msg) });
+  hear({ k: "welcome", seat: 0, code: "123456", token: "t", phase: "LOBBY", match: 0, seed: 0, last: null, peer: { hello: null, ready: false, online: true } });
+  hear(["R", 0]);
+  assert.deepEqual(out, [], "no fight, nothing to send again");
+  hear({ k: "start", match: 1, seed: 7 }); hear({ k: "go", match: 1 });
+  for (let i = 0; i < 400; i++) link.sendFrame(i / 60, [["s", i]]);
+  out.length = 0;
+  for (let i = 0; i < 50; i++) hear(["R", 0]);
+  assert.equal(out.length, ARENA_ROOM_LINK.resendFrames, "one lot, not fifty times everything");
+  assert.equal(JSON.parse(out[0])[0], 1);
+  clock += ARENA_ROOM_LINK.resendMs; out.length = 0;
+  hear(["R", 100]);
+  assert.deepEqual([out.length, JSON.parse(out[0])[0]], [ARENA_ROOM_LINK.resendFrames, 101]);
+  // What it said it has is not kept: asking from the start again gets what is left, not the whole match.
+  clock += ARENA_ROOM_LINK.resendMs; out.length = 0;
+  hear(["R", 0]);
+  assert.equal(JSON.parse(out[0])[0], 101);
+  for (const junk of [["R", -5], ["R", "x"], ["R", 1.5], ["R"], ["R", 1e9]]) { clock += ARENA_ROOM_LINK.resendMs; hear(junk); }
+  link.leave();
+});
+
+test("a pile of events from the other device has a limit, and the last blow shows when the room calls a knock-out", () => {
+  const line = createArenaTimeline();
+  assert.equal(line.receive([1.0, ["n", 1]], 1.05), true);
+  assert.equal(line.receive([1e9, ["n", 2]], 1.1), false, "a time far ahead would hold everything behind it");
+  assert.equal(line.receive([1.1, ...Array.from({ length: 65 }, () => ["n", 3])], 1.15), false, "no step makes that many events");
+  assert.equal(line.due(2).length, 1);
+  for (let i = 0; i < 400; i++) line.receive([20 + i / 100, ...Array.from({ length: 10 }, () => ["n", i])], 2);
+  assert.ok(line.waiting <= 2010, `kept ${line.waiting}`);
+
+  const base = { mode: "RELAY", moveSystem: "v2", relayRules: "pb", relayFilms: true, relayManualBurst: true, controlMode: "AUTO", partnerId: DUEL_TEAMS[0][0], relayReserveId: DUEL_TEAMS[0][1], relayThirdId: DUEL_TEAMS[0][2], relayArenaId: "field_bm02_01" };
+  const build = () => createDataArenaSimulation({ ...base, seed: 9, relayPlayerSide: "left", relayRemote: { team: readArenaLoadout(arenaLoadout({ teamIds: DUEL_TEAMS[1] })), host: true } });
+  // The verdict arrived before the loser's last report: the winner's card still shows three down.
+  let sim = build(); for (let i = 0; i < 120; i++) sim.step({});
+  assert.equal(sim.remote.end("player", "KO", { allDown: true }), true);
+  assert.deepEqual(sim.getState().relay.rivals.map(rival => rival.hp > 0), [false, false, false]);
+  assert.equal(sim.getState().tournament.winner, "player");
+  // A give-up or a call on time leaves the other three as they stood.
+  sim = build(); for (let i = 0; i < 120; i++) sim.step({});
+  sim.remote.end("player", "KO");
+  assert.ok(sim.getState().relay.rivals.some(rival => rival.hp > 0));
+  // Reports heard and not played yet are played before the end, also while a film is on; a second end changes nothing.
+  sim = build(); for (let i = 0; i < 120; i++) sim.step({});
+  sim.remote.apply([["b", 0], ["zz"], ["w", 1, 0, 0], ["w", 2, 0, 0]]);
+  assert.equal(sim.remote.end("rival", "KO", { allDown: true }), true);
+  assert.equal(sim.remote.end("player", "KO", { allDown: true }), false);
+  assert.equal(sim.getState().tournament.winner, "rival");
 });

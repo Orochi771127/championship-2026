@@ -2,11 +2,18 @@
 // (arenaRoomLink.js). The screen calls `tick` every drawn frame and `before`/`after` around every fight step.
 import { createArenaTimeline } from "../modes/dataArena/dataArenaRemote.js";
 
-export const ARENA_SYNC = Object.freeze({ quietMs: 700, pulseMs: 200 });
+export const ARENA_SYNC = Object.freeze({ quietMs: 700, pulseMs: 200, stallMs: 1500 });
 
-export function createArenaMatchSync({ link, sim, now = () => Date.now() }) {
+export function createArenaMatchSync({ link, sim, now = () => Date.now(),
+  every = (run, ms) => { const id = globalThis.setInterval(run, ms); id?.unref?.(); return id; }, stop = id => globalThis.clearInterval(id) }) {
   const line = createArenaTimeline();
-  let over = false, spokeAt = 0;
+  let over = false, spokeAt = 0, tickedAt = now(), stalled = false;
+  // No picture for a while with the line still up (a frozen tab, a system dialog): the room is told, so the other
+  // player gets the same countdown as for a dropped line instead of waiting with no end.
+  const watch = every(() => {
+    if (over || stalled || link.state.phase !== "PLAY" || now() - tickedAt < ARENA_SYNC.stallMs) return;
+    stalled = true; link.away(true);
+  }, 500);
   const filming = () => Boolean(sim.getState().relay?.performance);
   /** Why the fight stands still, or null: the other player is loading, gone for a moment, or the line is quiet. */
   function waitingFor() {
@@ -22,7 +29,11 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now() }) {
     waitingFor,
     get over() { return over; },
     get lag() { return line.offset; },
-    tick() { if (!over && now() - spokeAt > ARENA_SYNC.pulseMs) { spokeAt = now(); link.pulse(); } },
+    tick() {
+      tickedAt = now();
+      if (stalled) { stalled = false; if (!over && !globalThis.document?.hidden) link.away(false); }
+      if (!over && now() - spokeAt > ARENA_SYNC.pulseMs) { spokeAt = now(); link.pulse(); }
+    },
     before() { if (!over && !filming()) sim.remote.apply(line.due(sim.getState().time)); },
     after() {
       const told = sim.remote.drain();
@@ -35,10 +46,10 @@ export function createArenaMatchSync({ link, sim, now = () => Date.now() }) {
     end({ winner, reason }) {
       if (over) return;
       // What was heard but not played yet still counts: the last blow shows on both screens.
-      if (!filming()) sim.remote.apply(line.due(Infinity));
+      sim.remote.apply(line.due(Infinity));
       over = true;
-      sim.remote.end(winner === "me" ? "player" : winner === "peer" ? "rival" : "draw", reason === "TIME" ? "TIME" : "KO");
+      sim.remote.end(winner === "me" ? "player" : winner === "peer" ? "rival" : "draw", reason === "TIME" ? "TIME" : "KO", { allDown: reason === "KO" });
     },
-    dispose() { over = true; offFrame(); }
+    dispose() { over = true; offFrame(); stop(watch); }
   });
 }

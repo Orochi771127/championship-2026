@@ -29,7 +29,11 @@ export async function arenaDuel({ seed = 5, teams = DUEL_TEAMS, lagMs = 60, cont
       if (type === "start") {
         const seat = link.state.seat, team = readArenaLoadout(link.state.peer.hello.team);
         me.sim = createDataArenaSimulation({ ...base, seed: link.state.seed + seat, relayArenaId: MAP(seed), relayPlayerSide: seat ? "right" : "left", relayRemote: { team, host: seat === 0 } });
-        me.sync = createArenaMatchSync({ link, sim: me.sim, now }); me.result = null;
+        me.sync?.dispose();
+        // The stall watch runs on the made-up clock too.
+        me.sync = createArenaMatchSync({ link, sim: me.sim, now, stop: handle => cancel(handle.entry),
+          every: (run, ms) => { const handle = {}; const again = () => { handle.entry = schedule(ms, () => { run(); again(); }); }; again(); return handle; } });
+        me.result = null;
         link.loaded();
       }
       if (type === "result") { me.result = result; me.sync.end(result); }

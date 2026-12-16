@@ -6737,6 +6737,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (!fighting || player.hp <= 0 || rival.homeRun || !moveId || ![b, c].every(Number.isFinite)) return;
         let move = null; try { move = moveFor(moveId, ultimate); } catch { return; }
         if (!move) return;
+        // A power move opens a film that stops this clock: never two on top of each other (no fighter casts that fast).
+        if (ultimate) { if (state.time - (remote.filmAt ?? -9) < 0.6) return; remote.filmAt = state.time; }
         if (rival.cast) interruptAction(rival, 'REPLACED', false, true);
         rival.lunge = null; rival.dashTimer = 0;
         standRemoteAt(rival, f, g);
@@ -6781,6 +6783,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         incoming.net.movedAt = state.time;
         if (rival.hp <= 0) fieldNextRival(a);
         else {
+          // A swap is a film as well: some fight time has to pass between two of them.
+          if (state.time - (remote.swapAt ?? -9) < 0.4) return;
+          remote.swapAt = state.time;
           const leaving = rival.burst;
           if (leaving) leaving.requested = false;
           if (leaving && (leaving.phase === 'BURST' || leaving.phase === 'WEAK')) { leaving.phase = 'SPENT'; revertArenaForm(rival, leaving); rival.burstSpeciesId = null; emit({ type: 'BURST_END', side: 'rival', form: leaving.form, x: rival.x, y: rival.y }); }
@@ -6789,7 +6794,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         incoming.net.hp = incoming.hp; incoming.cast = incoming.lunge = incoming.action = null; incoming.dashTimer = 0; incoming.recovery = 0;
         return;
       }
-      case 'b': { const own = rival?.burst; if (fighting && own && own.phase !== 'BURST') { own.phase = 'READY'; own.requested = true; own.overLimit = Boolean(a); } return; }
+      // A burst that was used up cannot be called again.
+      case 'b': { const own = rival?.burst; if (fighting && own && (own.phase === 'CHARGING' || own.phase === 'READY')) { own.phase = 'READY'; own.requested = true; own.overLimit = Boolean(a); } return; }
       case 'e': { const own = rival?.burst; if (own?.phase === 'BURST') { own.until = state.time; own.netEnd = a === 'EXHAUSTED' ? 'EXHAUSTED' : 'WEAK'; } return; }
       case 'O': {
         if (remote.host || !Number.isInteger(a) || state.energyOrbs.length >= 4) return;
@@ -7346,7 +7352,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       apply(list) { for (const event of list) if (Array.isArray(event)) remote.waiting.push(event); },
       drain() { return remote.out.splice(0, remote.out.length); },
       takeClaim() { const claim = remote.claim ?? null; remote.claim = null; return claim; },
-      end(winner, reason) { if (state.mode !== 'PLAY' || state.tournament.status === 'KO') return false; state.relay.performance = null; saveRelayPlayer(); endRelay(winner, reason); return true; }
+      end(winner, reason, { allDown = false } = {}) {
+        if (state.mode !== 'PLAY' || state.tournament.status === 'KO') return false;
+        // What was heard and not played yet still counts, films skipped: the last blow shows on both screens.
+        for (let pass = 0; pass < 16 && remote.waiting.length; pass++) { state.relay.performance = null; playRemoteEvents(); }
+        remote.waiting.length = 0; state.relay.performance = null;
+        // Won by knock-out: all three of the other side are down, whether or not its last report arrived before the verdict.
+        if (allDown && winner !== 'rival') { state.rivals[0].hp = 0; for (const member of state.relay.rivals) member.hp = 0; }
+        saveRelayPlayer(); endRelay(winner, reason); return true;
+      }
     }) : null,
     setControlMode(nextMode) {
       const next = normalizeControlMode(nextMode);

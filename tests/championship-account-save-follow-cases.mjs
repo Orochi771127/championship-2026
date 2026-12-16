@@ -14,6 +14,8 @@ assert.equal(chooseAccountSave({ local: { sha256: "a", updatedAt: at(50) }, base
 assert.equal(chooseAccountSave({ local: { sha256: "a", updatedAt: at(3) }, baseline, cloud }), "CLOUD", "another device went on");
 assert.equal(chooseAccountSave({ local: { sha256: "a", updatedAt: at(11) }, baseline, cloud }), "ASK", "a long unsent stretch is never dropped silently");
 assert.equal(chooseAccountSave({ local: { sha256: "a", updatedAt: at(50) }, baseline: { ...baseline, supersededAt: at(2) }, cloud }), "CLOUD", "an old page idling after the switch is not progress");
+assert.equal(chooseAccountSave({ local: { sha256: "a", updatedAt: at(50) }, baseline: { serverRevision: 0, sentSha256: "a0", at: null }, cloud }), "OTHER_GAME", "a save sent but never confirmed is asked about, never replaced");
+assert.equal(chooseAccountSave({ local: { sha256: "a" }, baseline: { serverRevision: 0, sentSha256: "other", at: null }, cloud }), "UPLOAD", "the upload did arrive: this device is ahead");
 assert.equal(unsentPlayMs({ localUpdatedAt: at(10), baselineAt: at(0) }), UNSENT_PLAY_ASK_MS);
 assert.equal(unsentPlayMs({ localUpdatedAt: "bad", baselineAt: at(0) }), 0);
 console.log("PASS one account, one progress: which save a device goes on with");

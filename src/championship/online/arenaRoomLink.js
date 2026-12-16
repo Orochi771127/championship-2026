@@ -9,7 +9,9 @@
 
 export const ARENA_ROOM_LINK = Object.freeze({
   retryMs: Object.freeze([200, 500, 1000, 2000]), giveUpMs: 22000,
-  silentMs: 2500, deadMs: 6000, connectMs: 8000, keepFrames: 600
+  silentMs: 2500, deadMs: 6000, connectMs: 8000, keepFrames: 600,
+  // Frames asked for again: at most this many per answer and one answer per `resendMs`, whoever asks.
+  resendFrames: 100, resendMs: 250
 });
 
 export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind(globalThis), WebSocketImpl = globalThis.WebSocket,
@@ -17,11 +19,18 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
   const state = { phase: "IDLE", code: null, seat: null, peer: null, match: 0, seed: 0, ready: false, playing: false, result: null, reason: null, peerHeardAt: 0 };
   const listeners = new Set(), frameListeners = new Set();
   let socket = null, token = null, hello = null, retry = null, watch = null, downSince = null, tries = 0, heardAt = 0, joining = null;
-  let sent = [], nextFrame = 1, heardFrame = 0, askedAt = 0, loadedMatch = 0, claimed = null, wentOn = false;
+  let sent = [], nextFrame = 1, heardFrame = 0, askedAt = 0, loadedMatch = 0, claimed = null, wentOn = false, resentAt = 0;
   const emit = (type, detail = {}) => { for (const listener of [...listeners]) listener({ type, ...detail }, state); };
   const tell = msg => { if (socket?.readyState === 1) { socket.send(JSON.stringify(msg)); return true; } return false; };
 
-  function forgetMatch() { sent = []; nextFrame = 1; heardFrame = 0; askedAt = 0; loadedMatch = 0; claimed = null; wentOn = false; }
+  function forgetMatch() { sent = []; nextFrame = 1; heardFrame = 0; askedAt = 0; loadedMatch = 0; claimed = null; wentOn = false; resentAt = 0; }
+  /** The room says a match is on that this device has not begun: begin it. */
+  function begin(match, seed) {
+    forgetMatch();
+    Object.assign(state, { phase: "LOADING", playing: true, ready: false, match, seed: seed >>> 0, result: null });
+    if (state.peer) Object.assign(state.peer, { away: false, ready: false });
+    emit("start");
+  }
   const askAgain = () => { askedAt = now(); tell(["R", heardFrame]); };
   function settle(result) {
     if (!state.playing) return;
@@ -44,13 +53,16 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
           state.phase = "ROOM"; settle(msg.last?.match === state.match ? msg.last : { winner: 1 - msg.seat, reason: "LOST" });
         } else state.phase = state.playing ? msg.phase === "PLAY" ? "PLAY" : "LOADING" : "ROOM";
         if (!state.playing) state.ready = false;
-        if (hello && !state.playing) tell({ k: "hello", hello });
+        // The match started while this line was down (its "start" went into the dead line): the welcome carries what it said.
+        const missed = !state.playing && msg.phase === "LOADING" && Number.isInteger(msg.match) && msg.match > 0 && Number.isFinite(msg.seed);
+        if (hello && !state.playing && !missed) tell({ k: "hello", hello });
         // What was said into the dead line is said again.
         if (state.phase === "LOADING" && loadedMatch === state.match) tell({ k: "loaded", match: state.match });
         if (state.phase === "PLAY") { started = !wentOn; askAgain(); if (claimed) tell(claimed); }
         joining?.({ ok: true }); joining = null;
         emit(back ? "back" : "room");
         if (started) { wentOn = true; state.peerHeardAt = now(); emit("go"); }
+        if (missed) begin(msg.match, msg.seed);
         return;
       }
       case "refused": shut("CLOSED", msg.reason); return;
@@ -59,6 +71,9 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
         else {
           const peer = state.peer ??= { hello: null, ready: false, online: true, away: false };
           if (msg.is === "here" || msg.is === "back") peer.online = true;
+          if (msg.is === "back" && !state.playing) peer.ready = false;
+          // Somebody else, or another team: this side's "ready" was for the one before (the room cleared it too).
+          if ((msg.is === "here" || msg.is === "hello") && !state.playing) state.ready = false;
           if (msg.is === "here") Object.assign(peer, { hello: null, ready: false });
           if (msg.is === "back" && state.phase === "PLAY") { peer.away = false; askAgain(); }
           if (msg.is === "lost") { peer.online = false; peer.ready = false; }
@@ -68,14 +83,13 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
         }
         emit("peer", { is: msg.is });
         return;
-      case "start":
-        forgetMatch();
-        Object.assign(state, { phase: "LOADING", playing: true, ready: false, match: msg.match, seed: msg.seed >>> 0, result: null });
-        if (state.peer) state.peer.away = false;
-        emit("start");
-        return;
+      case "start": begin(msg.match, msg.seed); return;
       case "go": if (state.playing && msg.match === state.match) { Object.assign(state, { phase: "PLAY", peerHeardAt: now() }); wentOn = true; emit("go"); } return;
-      case "result": if (msg.match === state.match) settle(msg); return;
+      case "result":
+        if (msg.match === state.match && state.playing) { settle(msg); return; }
+        // A match this device never began was called: the room cleared both "ready", so this side does too.
+        if (!state.playing) { state.ready = false; if (state.peer) state.peer.ready = false; emit("peer", { is: "ready" }); }
+        return;
       default:
     }
   }
@@ -83,8 +97,13 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
     state.peerHeardAt = now();
     if (frame[0] === "P") return;
     if (frame[0] === "R") {
+      // What it has heard needs no keeping; the rest goes out again, a bounded lot at a time (it asks again for more).
       const from = Number(frame[1]) || 0;
-      for (const entry of sent) if (entry.n > from && socket?.readyState === 1) socket.send(entry.text);
+      if (!state.playing || !Number.isInteger(from) || from < 0) return;
+      while (sent.length && sent[0].n <= from) sent.shift();
+      if (now() - resentAt < ARENA_ROOM_LINK.resendMs) return;
+      resentAt = now();
+      for (const entry of sent.slice(0, ARENA_ROOM_LINK.resendFrames)) if (socket?.readyState === 1) socket.send(entry.text);
       return;
     }
     const n = frame[0];
@@ -154,12 +173,16 @@ export function createArenaRoomLink({ server, fetchImpl = globalThis.fetch?.bind
     join: code => /^\d{6}$/.test(code) ? enter(code) : Promise.resolve({ ok: false, reason: "NO_ROOM" }),
     /** Who is playing and with which three. Sent again whenever the team changes. */
     hello(value) { hello = value; state.ready = false; tell({ k: "hello", hello }); },
-    ready(on) { if (tell({ k: "ready", on })) state.ready = on; },
+    ready(on) { if (!state.playing && tell({ k: "ready", on })) state.ready = on; },
     loaded() { loadedMatch = state.match; tell({ k: "loaded", match: state.match }); },
     away: on => tell({ k: "away", on }),
     claim({ reason, winner = null }) {
+      // Only a fight that is on can be called: said while the other one still loads, it would be ignored by the room
+      // and then said again by itself at the next reconnect.
+      if (!state.playing || !wentOn) return false;
       claimed = { k: "claim", match: state.match, reason, ...(reason === "TIME" ? { winner: winner === "draw" ? "draw" : winner === "player" ? state.seat : 1 - state.seat } : {}) };
       tell(claimed);
+      return true;
     },
     /** This step's events; kept until the match ends so a dropped line can ask for them again. */
     sendFrame(simTime, events) {

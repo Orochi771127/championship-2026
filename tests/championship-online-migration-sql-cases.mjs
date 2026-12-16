@@ -133,3 +133,39 @@ test("2026-12-16: the numeric tamer code migration matches the client rule and k
   assert.equal(formatTamerCode("482916035"), "482 916 035"); assert.equal(formatTamerCode(null), null);
   for (const [high, low] of [[0, 0], [0xffffffff, 0xffffffff], [-1, -1], [123456789, 987654321]]) assert.ok(isTamerCode(tamerCodeFromWords(high, low)));
 });
+
+test("2026-12-17: the hardening migration closes what the code review found and deletes no player data", () => {
+  const hard = fs.readFileSync("supabase/migrations/004_online_hardening.sql", "utf8");
+  // The gift stays shut on the server while its switch is off.
+  assert.match(hard, /revoke execute on function public\.claim_bind_reward\(text\) from public, anon, authenticated;/);
+  // Saves and friendships are written through the functions only.
+  assert.match(hard, /revoke insert, update, delete on public\.tamer_cloud_saves from authenticated;/);
+  assert.match(hard, /revoke insert on public\.friendships from authenticated;/);
+  assert.match(hard, /revoke truncate, references, trigger on public\.tamer_profiles, public\.tamer_cloud_saves, public\.friendships, public\.pvp_matches, public\.bind_reward_claims\s+from public, anon, authenticated;/);
+  // The guess counters live where no client and no "delete my data" reaches them.
+  assert.match(hard, /alter table public\.player_throttles enable row level security;/);
+  assert.match(hard, /revoke all on public\.player_throttles from public, anon, authenticated;/);
+  assert.doesNotMatch(hard, /create policy/);
+  for (const name of ["championship_throttled(text, int)", "championship_throttle_miss(text)"]) assert.ok(hard.includes(`revoke all on function public.${name} from public, anon, authenticated;`), name);
+  const fn = name => new RegExp(`create or replace function public\\.${name}\\([\\s\\S]*?\\$\\$;`).exec(hard)?.[0] ?? assert.fail(name);
+  for (const name of ["championship_throttled", "championship_throttle_miss", "create_pvp_room", "join_pvp_room", "set_pvp_ready", "report_pvp_result", "redeem_transfer_code"]) {
+    assert.match(fn(name), /security definer/); assert.match(fn(name), /set search_path = ''/);
+  }
+  for (const name of ["create_pvp_room", "join_pvp_room", "set_pvp_ready", "report_pvp_result", "redeem_transfer_code"]) assert.match(fn(name), /if v_uid is null then raise exception 'AUTH_REQUIRED'/, name);
+  // Rooms: six digits, dead ones are removed, a number is not held by an expired room, and guesses are limited.
+  assert.match(fn("create_pvp_room"), /lpad\(floor\(random\(\) \* 1000000\)::bigint::text, 6, '0'\)/);
+  assert.match(fn("create_pvp_room"), /delete from public\.pvp_matches\s+where status in \('finished', 'disputed', 'expired', 'cancelled'\)/);
+  assert.match(fn("create_pvp_room"), /created_at > now\(\) - interval '1 hour'\) >= 30/);
+  assert.match(fn("join_pvp_room"), /championship_throttled\('room_join', 10\)/); assert.match(fn("join_pvp_room"), /championship_throttle_miss\('room_join'\)/);
+  // A finished room is never called back, and a result is never rewritten.
+  assert.match(fn("set_pvp_ready"), /if v_row\.status not in \('joined', 'ready'\) then return/);
+  assert.match(fn("report_pvp_result"), /if v_row\.status <> 'playing' then return/); assert.match(fn("report_pvp_result"), /coalesce\(v_row\.host_result, p_result\)/);
+  // Redeeming hands the save over and writes nobody's cloud copy.
+  assert.doesNotMatch(fn("redeem_transfer_code"), /insert into public\.tamer_cloud_saves/); assert.doesNotMatch(fn("redeem_transfer_code"), /'serverRevision'/);
+  assert.match(fn("redeem_transfer_code"), /championship_throttled\('transfer_redeem', 5\)/);
+  // All or nothing.
+  assert.match(hard, /^begin;$/m); assert.ok(hard.trimEnd().endsWith("commit;"));
+  // Only dead rooms are ever deleted.
+  assert.doesNotMatch(hard, /drop table|^\s*truncate\b|delete from public\.(tamer_|friendships|bind_)/im);
+  for (const found of hard.match(/delete from public\.pvp_matches[\s\S]*?;/g)) assert.match(found, /status in \('finished', ?'disputed', ?'expired', ?'cancelled'\)/);
+});

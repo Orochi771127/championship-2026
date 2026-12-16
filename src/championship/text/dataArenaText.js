@@ -1439,6 +1439,6 @@ export function arenaText(key, params = null) {
   const chinese = DATA_ARENA_TEXT[isChinese(locale) ? locale : "zh-Hant"];
   const table = isChinese(locale) ? chinese : EN;
   let text = table[key] ?? chinese[key] ?? key;
-  if (params) for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, String(value));
+  if (params) for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, () => String(value));
   return text;
 }

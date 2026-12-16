@@ -46,10 +46,12 @@ export function arenaRoomSocket(server, { schedule = (ms, run) => setTimeout(run
       schedule(delay(), () => {
         if (this.readyState === 3) return;
         this.readyState = 1;
-        this.line = server.connect(url.replace(/^ws/, "http"), text => schedule(delay(), () => { if (this.readyState === 1) this.onmessage?.({ data: text }); }), () => schedule(delay() + 1, () => this.cut()));
+        this.line = server.connect(url.replace(/^ws/, "http"), text => schedule(delay(), () => { if (this.readyState === 1 && !this.muted) this.onmessage?.({ data: text }); }), () => schedule(delay() + 1, () => this.cut()));
       });
     }
-    send(text) { if (this.readyState === 1) schedule(delay(), () => this.line?.send(text)); }
+    send(text) { if (this.readyState === 1 && !this.muted) schedule(delay(), () => this.line?.send(text)); }
+    /** The line dies without a word: nothing arrives either way, and neither end is told. */
+    mute() { this.muted = true; }
     // What was sent before the close still arrives, as on a real line.
     close() { if (this.readyState === 3) return; this.readyState = 3; open.delete(this); schedule(delay(), () => this.line?.close()); }
     /** The line breaks without either side asking. */

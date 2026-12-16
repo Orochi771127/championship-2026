@@ -97,7 +97,7 @@ export function readSnapshot(event) {
  * offset carries its time to ours: the largest lag seen lately plus a little. It goes up at once when something arrives
  * late and comes down slowly, so moves keep their rhythm on an uneven line.
  */
-export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5 } = {}) {
+export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadSeconds = 30, frameEvents = 64, waitingEvents = 2000 } = {}) {
   const waiting = [], lags = [];
   let offset = null, at = 0;
   return Object.freeze({
@@ -107,6 +107,9 @@ export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5 } = {})
     receive(frame, now, { still = false } = {}) {
       if (!Array.isArray(frame) || !Number.isFinite(frame[0])) return false;
       const sent = frame[0], lag = now - sent;
+      // Never from an honest device: a time far ahead of ours (it would hold everything behind it), a frame with more
+      // events than a step can make, or a pile that is not being played.
+      if (lag < -aheadSeconds || frame.length - 1 > frameEvents || waiting.length > waitingEvents) return false;
       if (!still) {
         lags.push({ now, lag });
         while (lags.length > 1 && now - lags[0].now > windowSeconds) lags.shift();

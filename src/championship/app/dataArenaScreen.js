@@ -3557,8 +3557,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   // ------------------------------------------------------------------ online 3v3 by room number (ONLINE_ARENA_3V3_20261217)
   const roomsOpen = Boolean(online?.server) && !campaign && relayTrial;
-  const myRoomName = String(online?.tamerName || t("room.you")).slice(0, 16);
-  let roomLink = null, onlineMatch = null, roomPanel = null, paintRoomKey = null, onlineWaitSince = 0;
+  // Shown here as "you" when the player has no name yet; the other device is sent no name and shows its own word for a rival.
+  const myTamerName = String(online?.tamerName ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 16), myRoomName = myTamerName || t("room.you");
+  let roomLink = null, onlineMatch = null, roomPanel = null, paintRoomKey = null, onlineWaitSince = 0, onlineWaitKind = null;
   const onlineNotice = el("p", "da-online-wait"); onlineNotice.hidden = true; onlineNotice.setAttribute("role", "status");
   root.appendChild(onlineNotice);
   const inRoom = () => ["ROOM", "LOST"].includes(roomLink?.state.phase);
@@ -3572,7 +3573,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   const myHello = () => {
     const team = relayTeamIds(partnerId, relayReserveId, relayThirdId);
-    return { v: ARENA_NET_VERSION, name: myRoomName, team: arenaLoadout({ teamIds: team, relayLoadouts, partnerPower, relayProfiles: relayProfilesOf(), tacticalArt: tacticalArtPref,
+    return { v: ARENA_NET_VERSION, name: myTamerName, team: arenaLoadout({ teamIds: team, relayLoadouts, partnerPower, relayProfiles: relayProfilesOf(), tacticalArt: tacticalArtPref,
       relayBurstPlans: Object.fromEntries(team.map(id => [id, relayBurstPlanOf(id)]).filter(([, plan]) => plan)) }) };
   };
   function hearRoom({ type, result: called, wasPlaying }) {
@@ -3617,7 +3618,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   function paintOnlineWait(wait) {
     const now = performance.now();
-    if (!wait || root.dataset.state !== "PLAY") { onlineWaitSince = 0; if (!onlineNotice.hidden) onlineNotice.hidden = true; return; }
+    if (!wait || root.dataset.state !== "PLAY") { onlineWaitSince = 0; onlineWaitKind = null; if (!onlineNotice.hidden) onlineNotice.hidden = true; return; }
+    // Another reason is another wait: its countdown starts from the top.
+    if (wait !== onlineWaitKind) { onlineWaitKind = wait; if (!onlineNotice.hidden) onlineWaitSince = now; }
     onlineWaitSince ||= now;
     if (now - onlineWaitSince < 350) return; // a hiccup is not worth a word
     const text = t(`online.wait.${wait}`, { n: Math.max(0, Math.ceil(20 - (now - onlineWaitSince) / 1000)) });
@@ -3631,7 +3634,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const panel = el("div", "da-panel da-panel--pause");
     const resume = button("da-btn da-btn--primary", t("pause.resume"), hideOverlay, signal); resume.dataset.autofocus = "1";
     const row = el("div", "da-actions da-actions--column");
-    row.append(resume, button("da-btn da-btn--quiet", t("online.giveUp"), () => { hideOverlay(); roomLink.claim({ reason: "GIVE_UP" }); }, signal));
+    // While the other one still loads there is no fight to give up: the way out is to leave the room.
+    const loading = roomLink.state.phase === "LOADING";
+    row.append(resume, button("da-btn da-btn--quiet", t(loading ? "room.leave" : "online.giveUp"), () => { hideOverlay(); if (roomLink.state.phase === "LOADING") leaveRoom(); else roomLink.claim({ reason: "GIVE_UP" }); }, signal));
     panel.append(el("h2", "da-title", t("online.menu")), el("p", "da-note", t("online.menuNote")), row);
     showOverlay(panel);
   }
