@@ -59657,11 +59657,11 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "5f27fa03e1fe78e674d5acff1f92e3ad9a0f4cc8f3eea35d45ce3a34fbfe85f1"
+        "sha256": "b8dcff9fc5378052a007cd026e1028f851bec9f240c0ad641f59487bd7f78174"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
-        "sha256": "fe909b410e8ac9a701f13556b3df059a12082e66508ac143f5cd18898a660d7b"
+        "sha256": "775807e3a8c3c3094d9917a07b20f8e0cc96c3a4eab57cb1e4debc177e6bd506"
       },
       {
         "path": "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
@@ -59933,7 +59933,7 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "5c427914932d65972b7955d0556f3c5629a366b90f802563ed18487d5d980398"
+        "sha256": "1855c7fa00be94fd98c75deeab45e5dfdd55dcef5728f9a5d2dacfa47d2b37a7"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",
@@ -60417,7 +60417,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingHomeState.js",
-        "sha256": "75a41b012fc63008c767565f8310e903430ea38b3a4bc8d71454bf5d60eebf89"
+        "sha256": "b629b124cab7f773fc89cc5387b59911e204693ea06f4a99c6c27cce95c396b0"
       },
       {
         "path": "src/championship/raising/nativeRaisingLifecycle.js",
