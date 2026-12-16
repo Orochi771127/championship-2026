@@ -99,9 +99,12 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       emit({ phase: "creating", role: "host" });
       invite = await game.createInvite(instanceIds, { transportVersion: 2 });
       if (!invite?.ok) return fail(invite?.reason ?? "INVITE_FAILED", { message: invite?.message ?? null });
+      if (disposed) return state;
       const room = await adapter.createRoom(invite.inviteCode, codeLength, "room");
       if (!room?.ok) return fail(room?.reason ?? "ROOM_CREATE_FAILED", { message: room?.message ?? null });
+      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
+      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
       emit({ phase: "waiting", matchId: room.matchId, roomCode: room.roomCode, seed: room.seed ?? null, hostId: room.hostId ?? self?.userId ?? null, simulated: Boolean(room.simulated) });
       unsubscribe = watch(room.matchId);
       return state;
@@ -112,17 +115,21 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       emit({ phase: "creating", role: "guest" });
       const room = await adapter.joinRoom(String(roomCode ?? "").trim());
       if (!room?.ok) return fail(room?.reason ?? "ROOM_JOIN_FAILED", { message: room?.message ?? null });
+      const gone = () => { if (!disposed) return false; void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return true; };
+      if (gone()) return state;
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
       emit({ phase: "joined", matchId: room.matchId, roomCode: room.roomCode, seed: room.seed ?? null, opponent: room.host ?? null, hostId: room.host?.userId ?? room.hostId ?? null, guestId: room.guestId ?? self?.userId ?? null, simulated: Boolean(room.simulated) });
       const result = await game.prepareGuest(room.inviteCode, instanceIds);
       if (!result?.ok) { await adapter.cancelRoom(room.matchId); return fail(result?.reason ?? "GUEST_PREPARE_FAILED", { message: result?.message ?? null }); }
       prepared = result;
+      if (gone()) return state;
       const sent = await adapter.submitReply(room.matchId, result.replyCode);
       if (!sent?.ok) return fail(sent?.reason ?? "REPLY_FAILED");
+      if (gone()) return state;
       emit({ phase: "ready", prepared });
       unsubscribe = watch(room.matchId);
       const ready = await adapter.setReady(room.matchId);
-      if (ready?.status === "playing") startCountdown();
+      if (ready?.status === "playing" && !disposed) startCountdown();
       return state;
     },
     async report(result) { return reportOnce(result); },
@@ -135,6 +142,12 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       return reportOnce({ winnerId, winningTeam, outcome: verdict ?? (winningTeam === null ? "DRAW" : "SETTLED"), reason });
     },
     async cancel() { if (state.matchId && !started) await adapter.cancelRoom(state.matchId); cleanup(); emit({ phase: "cancelled" }); },
-    dispose() { disposed = true; cleanup(); listeners.clear(); }
+    /** Leaving the lobby: a room that never started is given back, so its number and the host's room count are free again. */
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (state.matchId && !started && !["finished", "failed", "cancelled"].includes(state.phase)) void Promise.resolve(adapter.cancelRoom(state.matchId)).catch(() => {});
+      cleanup(); listeners.clear();
+    }
   });
 }

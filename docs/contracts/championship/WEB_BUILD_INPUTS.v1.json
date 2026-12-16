@@ -42,6 +42,7 @@
     "src/championship/app/championshipStandaloneMessages.js",
     "src/championship/app/championshipStandaloneSave.js",
     "src/championship/app/arenaRecordPort.js",
+    "src/championship/app/arenaRoomPanel.js",
     "src/championship/app/championshipStatusBar.js",
     "src/championship/app/championshipStorageGuard.js",
     "src/championship/app/championshipToolbar.js",
@@ -350,6 +351,7 @@
     "src/championship/modes/dataArena/dataArenaRelayMaps.js",
     "src/championship/modes/dataArena/dataArenaRelayRoster.js",
     "src/championship/modes/dataArena/dataArenaReplay.js",
+    "src/championship/modes/dataArena/dataArenaRemote.js",
     "src/championship/modes/dataArena/dataArenaSave.js",
     "src/championship/modes/dataArena/dataArenaSimulation.js",
     "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -363,6 +365,8 @@
     "src/championship/online/cloudSaveEnvelope.js",
     "src/championship/online/localSimulationMode.js",
     "src/championship/online/onlineServiceConfig.js",
+    "src/championship/online/arenaMatchSync.js",
+    "src/championship/online/arenaRoomLink.js",
     "src/championship/online/pvpRoomSession.js",
     "src/championship/online/supabaseLoader.js",
     "src/championship/online/supabaseMode.js",
@@ -11810,6 +11814,7 @@
     "src/championship/app/championshipStandaloneMessages.js",
     "src/championship/app/championshipStandaloneSave.js",
     "src/championship/app/arenaRecordPort.js",
+    "src/championship/app/arenaRoomPanel.js",
     "src/championship/app/championshipStatusBar.js",
     "src/championship/app/championshipStorageGuard.js",
     "src/championship/app/championshipToolbar.js",
@@ -12151,6 +12156,7 @@
     "src/championship/modes/dataArena/dataArenaRelayMaps.js",
     "src/championship/modes/dataArena/dataArenaRelayRoster.js",
     "src/championship/modes/dataArena/dataArenaReplay.js",
+    "src/championship/modes/dataArena/dataArenaRemote.js",
     "src/championship/modes/dataArena/dataArenaSave.js",
     "src/championship/modes/dataArena/dataArenaSimulation.js",
     "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -12164,6 +12170,8 @@
     "src/championship/online/cloudSaveEnvelope.js",
     "src/championship/online/localSimulationMode.js",
     "src/championship/online/onlineServiceConfig.js",
+    "src/championship/online/arenaMatchSync.js",
+    "src/championship/online/arenaRoomLink.js",
     "src/championship/online/pvpRoomSession.js",
     "src/championship/online/supabaseLoader.js",
     "src/championship/online/supabaseMode.js",
@@ -57982,6 +57990,10 @@
         "sha256": "be48d857bf9679ad8d9878762851a9c5ef0c937bbb617220365c504d201136be"
       },
       {
+        "path": "src/championship/app/arenaRoomPanel.js",
+        "sha256": "41d5ec052ece6cad8d4d1a8c46c913c04ab63066bfb579460a0ce4562ea6aa92"
+      },
+      {
         "path": "src/championship/app/championshipStatusBar.js",
         "sha256": "91fdb36093a00bbb39be97325671aa66b649877966e8d9e89b5949556fe38dfd"
       },
@@ -58015,11 +58027,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "fb6c4ce4d8cf22f61e9aca9952d86b397909488e2329f3b2604ddc7d864703c8"
+        "sha256": "9dc5b4d0e4412108a6be96dc89eb60a5527d2b4b35e839ea941968b8518244fa"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "a62658d8c15b975a1734e545e3d070b0778b47f2218a0a78e702b4fabb0e2255"
+        "sha256": "3e3e86e98caf78183dce12bb9da9674a6029a43b36a99aa099b639c74d531d0a"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
@@ -58119,7 +58131,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "bb023fe367236b8b7a3ebbedfd2dd67c8026dde70a3f6d94a01de7950e6236e6"
+        "sha256": "79b2377fc8009cc45e3185b909fa1ab41fb0f687764f1f175f8ae7b679f9cc1d"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -58163,7 +58175,7 @@
       },
       {
         "path": "src/championship/app/onlineAccountPanel.js",
-        "sha256": "e1a36f131fb7b6ff98d9f76f0fec6f5e014ad380e7f097d9f741bfc2d2abe961"
+        "sha256": "de6e0d35aa539bd445f7409cbc923f7b113843b0b64a7c973d2be427b69cea6e"
       },
       {
         "path": "src/championship/app/onlineBattleLobby.js",
@@ -59346,12 +59358,16 @@
         "sha256": "11e220c17d2e8c8fd3d0774649bd9090fc00c1a1fac2d2d6e339b2fa26f64ba8"
       },
       {
+        "path": "src/championship/modes/dataArena/dataArenaRemote.js",
+        "sha256": "1078d51411c1705c5caa3268dfbffa50bf5e33cb987fd3d27da1a255fdcabb1f"
+      },
+      {
         "path": "src/championship/modes/dataArena/dataArenaSave.js",
         "sha256": "ad3434a5af6130e54ced07437577a195a2ea9a751464b219c9640c3032160aa7"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "7bce8bc5cef40a12850670b8be3b8f6ecb858d67395c50bf0df7bb9ca6dbab1a"
+        "sha256": "4b23970e752c4a94a7cd40e13ca927663c565836e58c9614b193739533af9556"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -59371,11 +59387,11 @@
       },
       {
         "path": "src/championship/online/championshipCloudService.js",
-        "sha256": "6c2c58706c609c3c798fbce6ada6f04a4304a22de941957708fb0c9a2257ce18"
+        "sha256": "2d964038198eb95777764b8ab11ee9fd3fda6a70fe848e9811762d46f2a8c71d"
       },
       {
         "path": "src/championship/online/accountSaveFollow.js",
-        "sha256": "e49d63d48acba164c664c70e6f2ad0200ff2cd8c0e3c5930710163f0560f920c"
+        "sha256": "bc5cdcfed4e59f22bca52994b01db91990bee4e859309e85e099d9a757dca3b8"
       },
       {
         "path": "src/championship/online/cloudAutoBackup.js",
@@ -59395,11 +59411,19 @@
       },
       {
         "path": "src/championship/online/onlineServiceConfig.js",
-        "sha256": "6a2359e1d33e41129022f1e13de0c1c927fdf5adeda7e09660cc965377512e4b"
+        "sha256": "2910cfb11e79945d3cff7c33f26a6994d0056d3995983f45277063c824561266"
+      },
+      {
+        "path": "src/championship/online/arenaMatchSync.js",
+        "sha256": "377769aa2ad228deef48f4da7f2730b33407676fe88bd1628e78835a37b66d20"
+      },
+      {
+        "path": "src/championship/online/arenaRoomLink.js",
+        "sha256": "62af7ddd0665abefe456f524623e89ca3948b12455461d1b635035257d9764e7"
       },
       {
         "path": "src/championship/online/pvpRoomSession.js",
-        "sha256": "9c6443075f50b4b9a05d22383b6ade1bb65173725767419bf3057c51ebbed44d"
+        "sha256": "df9e05d8a4ca4a096fdd14f633bee1ddfb75d03a6f43c4f145e6fe5e54a48a04"
       },
       {
         "path": "src/championship/online/supabaseLoader.js",
@@ -59407,7 +59431,7 @@
       },
       {
         "path": "src/championship/online/supabaseMode.js",
-        "sha256": "7763a1f662e9678171c98b9bf8fbde566b13fae76372457c2b3218a5a49c74e9"
+        "sha256": "3390e5076fc9366468f61cb0db16db0a2b1ef54c647fd0ddd37dc5de360f7f01"
       },
       {
         "path": "src/championship/presentation/acceptedDatabasePortraits.js",
@@ -60647,7 +60671,7 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "1c6c002e18f1774f795ab853adff63a74372717d0de5b08ca8768c5279984e39"
+        "sha256": "3294ecc9737012ca5f63a522ed8b05e10a5d7313823a82c896267b10ba3e8171"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -60707,7 +60731,7 @@
       },
       {
         "path": "src/championship/text/onlineText.js",
-        "sha256": "29404f456a7d4fca8acd94296680bfdee15ab2ba4fe76268ed00b7c8402e6c33"
+        "sha256": "988c2140542cfa4a2f5fcbe39f190997fd7058d3774bf83b9cda1557524aa237"
       },
       {
         "path": "src/championship/text/openEvolutionText.js",
@@ -61087,7 +61111,7 @@
       },
       {
         "path": "src/data/championship/online-service.v1.json",
-        "sha256": "637e60e79810c47c7bdc747dedfb623271c4bd2665994f89acb21e8aa97c92f7"
+        "sha256": "495ff6c1cb4bb81b2e99566f7978e012c228210b658b10c4f4d476fed200b6b3"
       },
       {
         "path": "src/data/championship/product-arena-move-names.v1.json",

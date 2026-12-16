@@ -48,6 +48,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     global: { headers: { "x-championship-client": "web" } }
   });
   let identity = null;
+  // Room channels subscribeMatch holds open, by topic: a nudge must not close them.
+  const liveTopics = new Map();
 
   async function rpc(name, args = {}) {
     try {
@@ -160,7 +162,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     async cancelRoom(matchId) { const out = await rpc("cancel_pvp_room", { p_match_id: matchId }); await this.announce(matchId); return out; },
     /** Tells the other side to re-read the match row. */
     async announce(matchId) {
-      try { const channel = client.channel(`pvp:${matchId}`, { config: { private: true } }); await channel.httpSend?.("state", { at: Date.now() }); client.removeChannel(channel); } catch { /* polling covers it */ }
+      // `client.channel(topic)` hands back the channel subscribeMatch already joined: removing that one would end presence and broadcasts for the room.
+      try { const topic = `pvp:${matchId}`, channel = client.channel(topic, { config: { private: true } }); await channel.httpSend?.("state", { at: Date.now() }); if (!liveTopics.has(topic)) client.removeChannel(channel); } catch { /* polling covers it */ }
     },
     /**
      * Room updates: a Broadcast nudge re-reads the row (a slow poll covers a lost
@@ -174,6 +177,7 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       let channel = null;
       try {
         channel = client.channel(`pvp:${matchId}`, { config: { private: true, broadcast: { self: false }, ...(presence ? { presence: { key: presence.role ?? "player" } } : {}) } });
+        liveTopics.set(`pvp:${matchId}`, (liveTopics.get(`pvp:${matchId}`) ?? 0) + 1);
         channel.on("broadcast", { event: "state" }, () => { void refresh(); });
         if (presence && typeof onPresence === "function") channel.on("presence", { event: "sync" }, () => {
           if (disposed) return;
@@ -186,7 +190,13 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       } catch { channel = null; }
       const poll = setIntervalFn(refresh, POLL_MS);
       void refresh();
-      return () => { disposed = true; clearIntervalFn(poll); if (channel) client.removeChannel(channel); };
+      return () => {
+        if (disposed) return;
+        disposed = true; clearIntervalFn(poll);
+        if (!channel) return;
+        const topic = `pvp:${matchId}`, left = (liveTopics.get(topic) ?? 1) - 1;
+        if (left > 0) liveTopics.set(topic, left); else { liveTopics.delete(topic); client.removeChannel(channel); }
+      };
     },
     async deleteMyData() { return rpc("delete_my_online_data"); },
     dispose() { try { client.removeAllChannels?.(); } catch { /* fine */ } }

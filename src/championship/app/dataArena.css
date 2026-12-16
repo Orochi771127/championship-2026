@@ -2088,3 +2088,46 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* Simplified Chinese: the font lists above name Traditional faces; take the page's own (ui/tokens.css). */
 :root:lang(zh-Hans) :is(.da-root, .da-panel--select),
 :root:lang(zh-Hans) .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) { font-family: var(--font-ui); }
+
+/* Online 3v3 by room number (ONLINE_ARENA_3V3_20261217) */
+.da-panel--room { width:min(640px, 100%); text-align:center; }
+.da-panel--room:where(:not([hidden])) { display:grid; gap:12px; }
+.da-panel--room :is(.da-title, .da-note) { margin:0; }
+.da-panel--room .da-actions { margin-top:2px; }
+.da-panel--room .da-btn { min-height:48px; }
+.da-room__copy { min-width:72px; padding-inline:14px; }
+.da-room__outside:where(:not([hidden])) { display:grid; gap:10px; justify-items:center; }
+.da-room__outside > .da-btn { width:min(320px, 100%); font-size:calc(19px * var(--text-scale-hud, 1)); }
+.da-room__or { margin:0; font-weight:700; opacity:.85; }
+.da-room__typed { display:flex; gap:8px; width:min(320px, 100%); }
+.da-room__typed .da-btn { flex:0 0 auto; }
+.da-room__input { flex:1 1 0; min-width:0; min-height:48px; padding:0 10px; border:3px solid var(--ax-ink, #14141f); border-radius:14px; background:#fffdf6; color:#14141f;
+  font-family:inherit; font-size:calc(24px * var(--text-scale-hud, 1)); font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:.14em; text-align:center; }
+.da-room__input::placeholder { color:#14141f; opacity:.28; }
+.da-room__input:focus-visible { outline:3px solid var(--ax-yellow, #ffd23f); outline-offset:2px; }
+.da-room__inside:where(:not([hidden])) { display:grid; gap:12px; }
+.da-room__coderow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; }
+.da-room__label { font-weight:800; }
+.da-room__code { font-size:calc(40px * var(--text-scale-hud, 1)); line-height:1; font-weight:900; letter-spacing:.1em; font-variant-numeric:tabular-nums; color:var(--ax-ink, #14141f); user-select:text; -webkit-user-select:text; }
+.da-room__versus { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:8px; align-items:stretch; }
+.da-room__vs { align-self:center; font-size:calc(20px * var(--text-scale-hud, 1)); font-weight:900; font-style:italic; }
+.da-room__card:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; align-content:start; justify-items:center; }
+.da-room__card { padding:10px 6px; border:3px solid var(--ax-ink, #14141f); border-radius:14px; background:#fffdf6; color:#14141f; }
+.da-room__card[data-ready="true"] { background:#c9f7d4; }
+.da-room__name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:900; }
+.da-room__faces { display:flex; justify-content:center; gap:4px; width:100%; min-height:52px; }
+.da-room__face { position:relative; flex:0 1 64px; min-width:0; aspect-ratio:1; display:grid; place-items:end center; overflow:hidden; border-radius:10px; background:rgba(20, 20, 31, .08); }
+.da-room__face .da-partner__art { width:100%; height:100%; object-fit:contain; }
+.da-room__face[data-down="1"] { filter:grayscale(1) brightness(.6); opacity:.6; }
+.da-room__mark { font-weight:800; font-size:calc(14px * var(--text-scale-hud, 1)); }
+.da-room__status { margin:0; font-weight:800; }
+.da-room__status[data-tone="warn"] { color:#b3261e; }
+.da-panel--online .da-room__versus { margin:10px 0; }
+.da-online-wait:where(:not([hidden])) { position:absolute; z-index:4; left:50%; top:calc(50% - 24px); transform:translateX(-50%); margin:0; padding:10px 18px; border:3px solid var(--ax-ink, #14141f); border-radius:14px;
+  background:rgba(20, 20, 31, .88); color:#fff; font-weight:900; font-size:calc(18px * var(--text-scale-hud, 1)); white-space:nowrap; pointer-events:none; font-variant-numeric:tabular-nums; }
+@media (orientation:landscape) and (max-height:480px) {
+  .da-panel--room { gap:8px; }
+  .da-panel--room > .da-note { display:none; }
+  .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
+  .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
+}

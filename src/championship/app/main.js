@@ -4522,13 +4522,18 @@ async function followAccountSave({ claim = false } = {}) {
     if (choice === 'remote') action = 'CLOUD';
     else if (choice === 'local') { const kept = await service.backupNow(localSaveText(), { force: true }); return kept?.ok ? 'UPLOAD' : 'OFFLINE'; }
     // A signed-in device always plays the account's progress, so "not now" keeps this device's game and leaves the account.
-    else { if (action === 'OTHER_GAME') { try { await service.signOut(); } catch { /* still this device's game */ } } return 'LATER'; }
+    // Put off with play that never reached the cloud: backups stand still, so this page is not sent back to the same question.
+    else { if (action === 'OTHER_GAME') { try { await service.signOut(); } catch { /* still this device's game */ } } else service.holdForChoice(found.cloud); return 'LATER'; }
   }
   if (action === 'CLOUD') {
     const adopted = await app.adoptExternalSaveAtTitle(found.cloud.payload);
     if (!adopted.ok) {
       console.warn(`CHAMPIONSHIP_ACCOUNT_SAVE: ${adopted.reason}`);
-      showGameToast(adopted.reason === 'OTHER_TAB' ? uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。') : onlineText('restoreFailed', { reason: onlineReasonText(adopted.reason) }), 6000);
+      // The account's copy could not be opened here (for one, it was saved by a newer version): this device's older
+      // game must not start a backup that ends in "played elsewhere" and a reload, over and over.
+      service.holdForChoice(found.cloud);
+      showGameToast(adopted.reason === 'OTHER_TAB' ? uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。')
+        : adopted.reason === 'SAVE_SCHEMA_VERSION_UNSUPPORTED' ? onlineText('accountNewer') : onlineText('restoreFailed', { reason: onlineReasonText(adopted.reason) }), 9000);
       return 'FAILED';
     }
     service.adoptCloudBaseline(found.cloud);
@@ -4582,17 +4587,23 @@ function mountTitleAccountKey() {
   titleActions.append(titleSignIn.element); refreshTitleAccountKey();
 }
 /** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
+let titleAccountTries = 0;
 async function settleTitleSignIn() {
-  if (!pendingOnlineAuthReturn) return;
+  // Also a signed-in device with no game to continue (the first try timed out, or the save was cleared): New Game
+  // must never be the only key while the account's progress may be waiting in the cloud.
+  const empty = onlineConfig.configured && onlineService().state.account?.linked === true && !app.canContinue().loadable;
+  if (!pendingOnlineAuthReturn && !empty) return;
   newGameButton.disabled = continueButton.disabled = true;
   titleSignIn?.setDisabled(true);
   showGameToast(onlineText('accountLoading'), 9000);
-  try { await finishAuthReturn(); await openAccountSave(); }
+  let outcome = null;
+  try { await finishAuthReturn(); outcome = await openAccountSave(); }
   finally {
     if (!titleScreen.hidden) { newGameButton.disabled = false; refreshContinue(); }
     titleSignIn?.setDisabled(false);
     refreshTitleAccountKey();
   }
+  if (outcome === 'OFFLINE' && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
 function startProviderBind(provider) {
@@ -5067,6 +5078,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       onSyncResult: (match) => { const granted = app.grantArenaSync?.(match) ?? null; autosave?.request('data-arena-sync'); return granted; },
       syncPanelFor: (record) => syncGainPanelFor(record),
       campaign, onCampaignResult,
+      // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
+      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '' } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
       sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },

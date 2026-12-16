@@ -245,7 +245,11 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     if (!out?.ok) { say(onlineText("restoreFailed", { reason: onlineReasonText(out?.reason) }), "error"); return; }
     const remote = summarizeSaveText(out.payload ?? "");
     const choice = await choose({ local: localSummary(), remote: remote.valid ? remote : out.summary ?? null, remoteMeta: { updatedAt: out.updatedAt }, remoteKind: "incoming" });
-    if (choice === "remote") await useRemote(out.payload, out); else say(onlineText("arbiterKeptLater"));
+    if (choice !== "remote") { say(onlineText("arbiterKeptLater")); return; }
+    // The server only hands the save over (004): this account's cloud copy changes now, because the player chose it.
+    const sent = await service.backupNow(out.payload, { force: true });
+    if (!sent?.ok) { say(onlineText("backupFailed", { reason: onlineReasonText(sent?.reason) }), "error"); return; }
+    await useRemote(out.payload, null);
   }) }));
   signOut.addEventListener("click", () => run(null, async () => { await service.signOut(); }));
 

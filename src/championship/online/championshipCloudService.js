@@ -116,6 +116,11 @@ export function createChampionshipCloudService({
     const baseline = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
     return baseline?.serverRevision > 0 && baseline.userId === state.account.userId && saveId && baseline.saveId === saveId ? baseline : null;
   }
+  /** True when this account was sent this very save and no answer ever confirmed it. */
+  function unconfirmedFirstUpload(saveText) {
+    const note = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = note ? saveIdOfText(saveText) : null;
+    return Boolean(note && !(note.serverRevision > 0) && note.sentSha256 && note.userId === state.account.userId && saveId && note.saveId === saveId);
+  }
   /** Another device went on with this account: play stored here after this moment is the old page idling, not progress. */
   function noteSuperseded() {
     const baseline = readEntry(CLOUD_BASELINE_ENTRY);
@@ -253,10 +258,20 @@ export function createChampionshipCloudService({
       if (!state.online) return Object.freeze({ ok: false, reason: "NETWORK" });
       if (state.syncState === "CHOICE") return Object.freeze({ ok: false, reason: "CHOICE_OPEN" });
       const baseline = matchedBaseline(saveText);
-      if (!baseline) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
-      if (await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
+      // A first upload of this save that never arrived is tried again. It is sent without a known revision, so
+      // the server takes it only while the account still has no copy; otherwise it answers CONFLICT and the player chooses.
+      if (!baseline && !unconfirmedFirstUpload(saveText)) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
+      if (baseline && await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
       try { return await this.backupNow(saveText); }
       catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
+    },
+    /**
+     * The player put the choice off, or the account's copy cannot be opened here: automatic backups stand
+     * still for this page (they answer CHOICE_OPEN) and the account page shows the choice.
+     */
+    holdForChoice(cloud) {
+      if (!cloud || state.account?.linked !== true) return;
+      emit({ syncState: "CHOICE", conflict: Object.freeze({ ok: false, reason: "CONFLICT", serverRevision: cloud.serverRevision ?? null, contentSha256: cloud.contentSha256 ?? null, updatedAt: cloud.updatedAt ?? null }) });
     },
     /** When the cloud last took a copy of this save ({ at, serverRevision }), or null when it never did. */
     lastBackupOf(saveText) { const found = matchedBaseline(saveText); return found ? Object.freeze({ at: found.at, serverRevision: found.serverRevision }) : null; },

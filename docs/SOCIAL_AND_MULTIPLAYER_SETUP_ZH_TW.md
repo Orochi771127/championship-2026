@@ -60,6 +60,7 @@
 2. 打開 [`supabase/migrations/001_championship_online.sql`](../supabase/migrations/001_championship_online.sql)，**整份複製**貼上 → 按 **Run**。
 3. 看到 `Success. No rows returned` 就完成。這份 SQL 可以重複執行；以前跑過 10-28 版的專案，直接再跑一次就會升級。
 4. 再開一個新查詢，把 [`supabase/migrations/003_numeric_tamer_code.sql`](../supabase/migrations/003_numeric_tamer_code.sql) 整份貼上 → **Run**，好友碼就變成 9 位數字。重跑 001 之後要再跑一次 003。
+5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固（2026-12-17 審查）：房號固定 6 碼、亂猜房號與引繼碼有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入、首次綁定禮包在開放前伺服器端也關著。順序是 001 → 003 → 004；重跑 001 或 003 之後都要再跑一次 004。
 
 它一次建立：
 
@@ -122,7 +123,7 @@
 - **Site URL**：`https://orochi771127.github.io/championship-2026/`
 - **Redirect URLs** 加入：
   - `https://orochi771127.github.io/championship-2026/**`（結尾的 `**` 一定要有：遊戲會帶著 `?cm_link=google` 這種參數回來，用來知道是哪個登入方式）
-  - 本機測試再加：`http://127.0.0.1:8732/**`
+  - 只在自己另開的測試專案才加本機網址（例如 `http://127.0.0.1:8761/**`）；**正式專案不要加任何 `127.0.0.1` 網址**，有的話請刪掉。
 
 ## 8. 把兩個值貼回遊戲（約 30 秒）
 
@@ -157,6 +158,17 @@
 - **可以防作弊嗎？** RLS 只保證玩家改不了「別人的」資料。遊戲仍在玩家裝置上計算，對戰勝負由雙方各自回報，不一致會標成 `disputed`。這不是反作弊系統。
 - **把 key 推上 GitHub 安全嗎？** publishable／anon key 本來就是給瀏覽器用的公開金鑰，安全靠 RLS。`sb_secret_` 永遠不能進 repo。
 - **匿名遊客會累積嗎？** 會。可在 Dashboard 的 Authentication → Users 清理；SQL 最後一段附了開 pg_cron 時自動清過期房間的排程。
+
+## 3v3 房號對戰的伺服器（ONLINE_ARENA_3V3_20261217）
+
+- 數據競技場的 3v3 可以開房間：兩邊輸入同一個 6 位數房號，就進同一場即時對戰。不用登入。友誼賽，不計排位與獎勵。
+- 伺服器程式在 `server/arena-room`（Cloudflare Worker，加上每個房間一個 Durable Object），網址 `https://live.cyberpartnergame.com`，走免費方案；一天約 300 場，超過只會連不上，不會收費。
+- 遊戲端的開關：`online-service.v1.json` 的 `arenaServerUrl`。留空時，畫面上沒有「房號對戰」這顆鍵。只接受 `cyberpartnergame.com` 底下的網址。
+- 改了伺服器（`roomCore.mjs`、`roomObject.mjs`）要重新部署：在 `server/arena-room` 執行 `wrangler deploy`。允許的遊戲網址寫在 `wrangler.jsonc` 的 `ALLOWED_ORIGINS`，正式伺服器只允許遊戲自己的網址；本機試跑用 `wrangler dev --var ALLOWED_ORIGINS:http://127.0.0.1:8761`。
+- 防濫用（2026-12-17 審查）：被拒絕的連線不會讓伺服器醒著；每條線的控制訊息 10 秒最多 24 則、對戰訊息每秒 60 則；對戰中 8 秒沒聲音視為斷線；同一場離開累計最多 60 秒；一場最長 8 分鐘；沒人動的房間 1 小時後關閉。建議在 Cloudflare 後台再為 `live.cyberpartnergame.com` 加一條「每個 IP 每 10 秒 20 次請求」的速率限制規則（免費方案可用一條）。
+- 兩邊的遊戲版本要能互打：改到招式、數值或傳送格式而新舊不能同場時，把 `dataArenaRemote.js` 的 `ARENA_NET_VERSION` 加 1，畫面會請雙方重新整理。
+- 各裝置自己算自己的三隻，對手的三隻照對方回報行動；打中與否由被打的那一邊決定。斷線 20 秒內回來，同一場繼續；超過就算輸。
+- 檢查：`node --test tests/championship-online-arena-3v3-cases.mjs`（兩台裝置、含斷線與亂資料）與 `tests/championship-online-arena-browser.cjs`（兩個真的瀏覽器；設 `CHAMPIONSHIP_ARENA_SERVER` 會連真伺服器）。
 
 ## 這份設定會改動遊戲的什麼
 
