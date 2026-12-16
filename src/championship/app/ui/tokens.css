@@ -47,24 +47,21 @@
   font-display: swap;
 }
 
-/* The same files for Latin letters, digits and signs alone (:lang(zh-Hans) below): the subset
-   has no Simplified characters, and a line half in this face and half in the system's reads
-   as broken. The files are shared, so nothing more is downloaded. */
+/* Simplified Chinese (Owner 2026-12-17): the same face with the characters of the Simplified text and
+   the Mainland's punctuation. Only :lang(zh-Hans) below names it, so no other reader downloads it. */
 @font-face {
-  font-family: "Cyber Partner Rounded Latin";
-  src: url("./fonts/CyberPartnerRounded-Bold.woff2") format("woff2");
+  font-family: "Cyber Partner Rounded SC";
+  src: url("./fonts/CyberPartnerRoundedSC-Bold.woff2") format("woff2");
   font-weight: 100 799;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+20-7E, U+A0-FF, U+2190-21FF, U+2500-27BF;
 }
 @font-face {
-  font-family: "Cyber Partner Rounded Latin";
-  src: url("./fonts/CyberPartnerRounded-Heavy.woff2") format("woff2");
+  font-family: "Cyber Partner Rounded SC";
+  src: url("./fonts/CyberPartnerRoundedSC-Heavy.woff2") format("woff2");
   font-weight: 800 1000;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+20-7E, U+A0-FF, U+2190-21FF, U+2500-27BF;
 }
 
 :root, [data-palette="night"] {
@@ -1010,9 +1007,9 @@
 :root[data-text-scale="115"] { --text-scale: 1.15; --text-scale-hud: 1.075; }
 :root[data-text-scale="130"] { --text-scale: 1.3; --text-scale-hud: 1.15; }
 
-/* Simplified Chinese: the rounded face for letters and digits, each system's Simplified face for the rest. */
+/* Simplified Chinese: its own rounded face, then the usual one for a name typed in Traditional. */
 :root:lang(zh-Hans) {
-  --font-ui: "Cyber Partner Rounded Latin", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-ui: "Cyber Partner Rounded SC", "Cyber Partner Rounded", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
 }
 
 /* English: the rounded face, then a Latin face; CJK faces stay as the fallback. */

@@ -123,8 +123,8 @@ export const showHant = (text, locale = getLocale()) => (locale === HANS_LOCALE 
 export const hantLang = (locale = getLocale()) => (locale === HANS_LOCALE ? HANS_LOCALE : HANT_LOCALE);
 
 /**
- * A font list for text painted on a canvas, which CSS cannot reach: a Simplified reader gets the faces
- * of --font-ui's :lang(zh-Hans) rule first, because the usual ones hold only some of the characters.
+ * A font list for text painted on a canvas, which CSS cannot reach. A Simplified reader gets the
+ * Simplified edition of each face in it: the rounded one where the list has it, and the system's.
  */
 export const canvasFonts = (stack, locale = getLocale()) => (locale === HANS_LOCALE
-  ? `"Cyber Partner Rounded Latin","PingFang SC","Noto Sans SC","Microsoft YaHei",${stack}` : stack);
+  ? `${stack.includes('"Cyber Partner Rounded"') ? '"Cyber Partner Rounded SC",' : ""}"PingFang SC","Noto Sans SC","Microsoft YaHei",${stack}` : stack);
