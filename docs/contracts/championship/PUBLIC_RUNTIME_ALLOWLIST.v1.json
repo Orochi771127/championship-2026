@@ -158816,7 +158816,7 @@
     },
     {
       "path": "src/championship/presentation/ranchGroundContact.js",
-      "sha256": "9326422d5c41bd33cf15f3b51ad6ee3a7a553133ed7094a3a1f7c8244de042e9"
+      "sha256": "928bab16f343bc093989d28868e58621932add373dee956c3bab074db2080666"
     },
     {
       "path": "src/championship/presentation/ranchGroundShadows.js",
@@ -158848,7 +158848,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "af587b9ceb2b8dd80186ac1732a99f49a65d67baccfd43419107a23742d9e4cf"
+      "sha256": "a35e18e79ec9d11b302d57af7de2e9742b8631a6e8a02ce21e635c19c35da019"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",

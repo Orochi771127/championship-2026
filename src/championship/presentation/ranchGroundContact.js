@@ -213,10 +213,10 @@ function hashId(id){
   return h>>>0;
 }
 
-// At the power plant the high-voltage equipment spans walkable ground.
+// In the gym and power plant tall equipment spans walkable ground.
 // Cut away only raised foreground fragments across the projected body.
 // The same material and uniform storage serve all placements and wraps.
-export function createPowerPlantCutaway(THREE,view){
+export function createRanchEquipmentCutaway(THREE,view){
   const limit=16,centres=[],radii=[],count={value:0},point=new THREE.Vector3();
   const hooked=new WeakSet();
   function install(object){
@@ -231,21 +231,21 @@ export function createPowerPlantCutaway(THREE,view){
         const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
         material.onBeforeCompile=function(shader,renderer){
           compile.call(this,shader,renderer);
-          Object.assign(shader.uniforms,{uPlantCount:count,uPlantCentre:{value:centres},
-            uPlantRadius:{value:radii},uPlantSlope:{value:view.sin/view.cos}});
-          shader.vertexShader='varying vec4 vPlantPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
-            '#include <project_vertex>\n vPlantPoint = vec4(mvPosition.xyz, (modelMatrix * vec4(transformed, 1.0)).y);');
-          shader.fragmentShader=`varying vec4 vPlantPoint;
-uniform int uPlantCount;
-uniform vec4 uPlantCentre[${limit}];
-uniform vec2 uPlantRadius[${limit}];
-uniform float uPlantSlope;
+          Object.assign(shader.uniforms,{uEquipmentCount:count,uEquipmentCentre:{value:centres},
+            uEquipmentRadius:{value:radii},uEquipmentSlope:{value:view.sin/view.cos}});
+          shader.vertexShader='varying vec4 vEquipmentPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
+            '#include <project_vertex>\n vEquipmentPoint = vec4(mvPosition.xyz, (modelMatrix * vec4(transformed, 1.0)).y);');
+          shader.fragmentShader=`varying vec4 vEquipmentPoint;
+uniform int uEquipmentCount;
+uniform vec4 uEquipmentCentre[${limit}];
+uniform vec2 uEquipmentRadius[${limit}];
+uniform float uEquipmentSlope;
 `+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
   for (int i = 0; i < ${limit}; ++i) {
-    if (i >= uPlantCount) break;
-    vec3 delta = vPlantPoint.xyz - uPlantCentre[i].xyz;
-    if (vPlantPoint.w <= uPlantCentre[i].w + 0.08 || delta.z <= delta.y * uPlantSlope) continue;
-    vec2 p = delta.xy * uPlantRadius[i];
+    if (i >= uEquipmentCount) break;
+    vec3 delta = vEquipmentPoint.xyz - uEquipmentCentre[i].xyz;
+    if (vEquipmentPoint.w <= uEquipmentCentre[i].w + 0.08 || delta.z <= delta.y * uEquipmentSlope) continue;
+    vec2 p = delta.xy * uEquipmentRadius[i];
     float d = dot(p,p);
     if (d >= 1.0) continue;
     vec2 cell = mod(floor(gl_FragCoord.xy), 2.0);
@@ -253,7 +253,7 @@ uniform float uPlantSlope;
     if (d < 0.64 + 0.36 * threshold) discard;
   }`);
         };
-        material.customProgramCacheKey=()=>key+'|plant-foreground-v1';
+        material.customProgramCacheKey=()=>key+'|equipment-foreground-v1';
         material.needsUpdate=true;
       }
     });

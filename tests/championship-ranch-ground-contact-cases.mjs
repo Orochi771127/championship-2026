@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import {RANCH_GROUND_CONTACT,cageGroundGrid,createPowerPlantCutaway,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
+import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
   from '../src/championship/presentation/ranchGroundContact.js';
 import {attachRanchActorLight,createRanchActorLightState} from '../src/championship/presentation/ranchActorLight.js';
 import {getRaisingFootprintShadow} from '../src/championship/presentation/intRh2/raisingFootprintShadow.js';
@@ -139,8 +139,8 @@ test('the ranch scene reads the ground under every partner',()=>{
   assert.match(scene,/groundTouch\.dispose\(\);/);
 });
 
-test('power plant cutaway shares one material and clears after partners leave the frame',()=>{
-  const view=ranchViewProjection(40),cutaway=createPowerPlantCutaway(THREE,view);
+test('ranch equipment cutaway shares one material and clears after partners leave the frame',()=>{
+  const view=ranchViewProjection(40),cutaway=createRanchEquipmentCutaway(THREE,view);
   const material=new THREE.MeshBasicMaterial(),mesh=new THREE.Mesh(new THREE.BoxGeometry(),material);
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,600);
   camera.position.z=10;camera.updateMatrixWorld();
@@ -156,22 +156,22 @@ test('power plant cutaway shares one material and clears after partners leave th
     const shader={...THREE.ShaderLib.basic,uniforms:{}};
     material.onBeforeCompile(shader,null);
     assert.equal(prior,1);
-    assert.match(shader.vertexShader,/vPlantPoint =/);
+    assert.match(shader.vertexShader,/vEquipmentPoint =/);
     assert.match(shader.fragmentShader,/delta.z <= delta.y/);
-    assert.match(material.customProgramCacheKey(),/plant-foreground-v1/);
-    const {uPlantCount,uPlantCentre,uPlantRadius}=shader.uniforms;
+    assert.match(material.customProgramCacheKey(),/equipment-foreground-v1/);
+    const {uEquipmentCount,uEquipmentCentre,uEquipmentRadius}=shader.uniforms;
     cutaway.begin();
     cutaway.include({...item,seen:false},camera,375,812);
     cutaway.include({...item,screenQuad:{...item.screenQuad,x:400}},camera,375,812);
-    assert.equal(uPlantCount.value,0);
+    assert.equal(uEquipmentCount.value,0);
     cutaway.include(item,camera,375,812);
-    assert.equal(uPlantCount.value,1);
-    assert.deepEqual(uPlantCentre.value[0].toArray(),[1,2,-7,.32]);
-    assert.ok(uPlantRadius.value[0].toArray().every(n=>n>0&&Number.isFinite(n)));
+    assert.equal(uEquipmentCount.value,1);
+    assert.deepEqual(uEquipmentCentre.value[0].toArray(),[1,2,-7,.32]);
+    assert.ok(uEquipmentRadius.value[0].toArray().every(n=>n>0&&Number.isFinite(n)));
     for(let i=0;i<40;i++)cutaway.include(item,camera,375,812);
-    assert.equal(uPlantCount.value,uPlantCentre.value.length);
+    assert.equal(uEquipmentCount.value,uEquipmentCentre.value.length);
     cutaway.begin();
-    assert.equal(uPlantCount.value,0);
+    assert.equal(uEquipmentCount.value,0);
     assert.deepEqual(mesh.position.toArray(),[1,2,3]);
   }finally{mesh.geometry.dispose();material.dispose();}
 });
