@@ -36,6 +36,7 @@ import { normalizeTamerTalents } from '../contracts/productTamerTalents.js';
 import { normalizeTamerSupplies } from '../contracts/productSupplements.js';
 import {normalizeWaveRun} from '../contracts/productWaveRun.js';
 import {normalizeWorldSurvival} from '../contracts/productWorldSurvival.js';
+import {normalizeArenaRecord,normalizeEvolutionPins} from '../contracts/productArenaRecord.js';
 import {normalizeFirstSteps} from '../contracts/productFirstSteps.js';
 import { normalizeJourney } from '../contracts/productJourney.js';
 import { RANCH_DECKS_LAYOUT, normalizeRanchExpansion } from "../cage/ranchExpansion.js";
@@ -68,7 +69,7 @@ const ALLOWED_TOP_LEVEL_KEYS_V4 = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V3, "
 const ALLOWED_TOP_LEVEL_KEYS = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V4, "huntHistory"]);
 
 const ALLOWED_CREATURE_KEYS = Object.freeze(["creatureId", "speciesId", "displayName", "nativeProfile"]);
-const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps"]);
+const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps", "arenaRecord", "evolutionPins"]);
 // toolTiers / ropeWear: hunt tool families (HUNT_TOOL_TIERS_20261103); a save without them is migrated by the shop.
 const ALLOWED_SHOP_KEYS = Object.freeze(["bits", "visibility", "quantities", "cageOwned", "cageQuantities", "toolTiers", "ropeWear"]);
 // `expansion` exists only beside layoutVersion NATIVE_DECKS_V1 (2026-10-05):
@@ -484,6 +485,9 @@ export function createChampionshipModernSave({
       // WAVE_RUN_20261118: a story or challenge run between waves (a finished run is never saved).
       ...(progression.waveRun!==undefined&&normalizeWaveRun(progression.waveRun)?{waveRun:normalizeWaveRun(progression.waveRun)}:{}),
       ...(progression.worldSurvival!==undefined&&normalizeWorldSurvival(progression.worldSurvival)?{worldSurvival:normalizeWorldSurvival(progression.worldSurvival)}:{}),
+      // 2026-12-17: the 3v3 rank, moves and team, and each partner's evolution goal, follow the account with the save.
+      ...(normalizeArenaRecord(progression.arenaRecord)?{arenaRecord:normalizeArenaRecord(progression.arenaRecord)}:{}),
+      ...(normalizeEvolutionPins(progression.evolutionPins)?{evolutionPins:normalizeEvolutionPins(progression.evolutionPins)}:{}),
       // FIRST_STEPS_20261211: only a new game carries the goal line; a save without it has every goal behind it.
       ...(progression.firstSteps!==undefined&&normalizeFirstSteps(progression.firstSteps)?{firstSteps:normalizeFirstSteps(progression.firstSteps)}:{}),
       ...(progression.nativeTitles!==undefined?{nativeTitles:normalizeNativeTitleProgress(progression.nativeTitles)}:{}),

@@ -8,10 +8,9 @@ import { createBattleImpactAudio } from "../src/championship/presentation/battle
 import { waveSyncBonusPercent } from "../src/championship/contracts/productWaveRun.js";
 import {
   buildPartnerEvolutionCompass,
-  buildPartnerIdentityCard,
-  getPinnedEvolutionBranch,
-  togglePinnedEvolutionBranch
+  buildPartnerIdentityCard
 } from "../src/championship/app/partnerEvolutionCompass.js";
+import { pinnedEvolutionBranch, toggleEvolutionPin } from "../src/championship/contracts/productArenaRecord.js";
 import { createFullQaSaveText } from "../scripts/lib/championshipFullQaSave.mjs";
 import { parseCharacterAssetManifest } from "../scripts/lib/external-character-assets.mjs";
 import { createCharacterAssetResolver } from "../src/championship/presentation/characterAssetDelivery.js";
@@ -735,14 +734,12 @@ test("buildPartnerIdentityCard distinguishes two raised individuals of the same 
   assert.equal(speedster.winPercent, 40);
 });
 
-test("evolution pin storage toggles, elevates pinned branch in compass, and auto-clears after species evolution", () => {
-  const mem = new Map();
-  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
-  assert.equal(getPinnedEvolutionBranch(storage, "p-1", 25), null);
-  assert.equal(togglePinnedEvolutionBranch(storage, "p-1", 25, 1), 1);
-  assert.equal(getPinnedEvolutionBranch(storage, "p-1", 25), 1);
+test("evolution pin toggles, elevates pinned branch in compass, and auto-clears after species evolution", () => {
+  assert.equal(pinnedEvolutionBranch(null, "p-1", 25), null);
+  const pins = toggleEvolutionPin(null, "p-1", 25, 1);
+  assert.equal(pinnedEvolutionBranch(pins, "p-1", 25), 1);
   // If the partner evolves from species 25 -> 53, the old pin auto-invalidates!
-  assert.equal(getPinnedEvolutionBranch(storage, "p-1", 53), null);
+  assert.equal(pinnedEvolutionBranch(pins, "p-1", 53), null);
 
   const ind = createNativeHuntIndividual({ species: nativeHuntSpeciesByIndex(25), rng: { next: () => 11 } });
   const profile = nativeIndividualProfile(ind);
@@ -754,8 +751,7 @@ test("evolution pin storage toggles, elevates pinned branch in compass, and auto
   assert.equal(compass.pinnedGoal.targetName, null);
 
   // Toggling the same branch again unpins cleanly
-  assert.equal(togglePinnedEvolutionBranch(storage, "p-1", 25, 1), null);
-  assert.equal(getPinnedEvolutionBranch(storage, "p-1", 25), null);
+  assert.equal(toggleEvolutionPin(pins, "p-1", 25, 1), null);
 });
 
 test("split local manifest + external webp character assets resolve to the exact published host with zero 404 splits", () => {

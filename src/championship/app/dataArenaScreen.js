@@ -202,14 +202,15 @@ function ensureStylesheet() {
  * Open the arena. `ensureStage(host, signal)` returns the shared Championship
  * Pixi stage attached to `host`; `audioBus`/`music` are the product's.
  */
-export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, reducedMotion = false,
+export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, recordPort = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
   burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
   const { signal } = lifetime;
-  let port = null;
-  try { port = storage ? createChampionshipDataArenaPort({ storage }) : null; } catch { port = null; }
+  // The game hands in a port that keeps the player's part in the save (app/arenaRecordPort.js); QA pages may pass a bare storage.
+  let port = recordPort;
+  if (!port) try { port = storage ? createChampionshipDataArenaPort({ storage }) : null; } catch { port = null; }
   const records = createDataArenaRecordStore({ port });
   const cast = dataArenaCast(href, {includeRelay:true});
   const coarse = globalThis.matchMedia?.("(pointer: coarse)")?.matches ?? false;

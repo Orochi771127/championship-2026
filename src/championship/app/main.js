@@ -59,7 +59,6 @@ import {mountBattleResultCharacters} from '../presentation/battleResultCharacter
 import {nativeBattleWinPercent} from '../battle/nativeTitleProgression.js';
 import { mountBattleAudioPresentation } from '../presentation/battleAudioPresentation.js';
 import { createBattleImpactAudio } from '../presentation/battleFx/battleImpactAudio.js';
-import { getPinnedEvolutionBranch, togglePinnedEvolutionBranch } from './partnerEvolutionCompass.js';
 // The battle menu box. Its four faces are ROM_VERIFIED from launcher13.nsbmd;
 // the geometry is original-created, exactly as the Gate world sphere is.
 import { battleMenuLabels, speciesName, raisingDisplayName, starterName, titleEventText, tamerRankName } from "../text/zhHant.js";
@@ -163,8 +162,10 @@ import {
   createChampionshipFriendsSwitchPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
-  createChampionshipOnlineSessionPort
+  createChampionshipOnlineSessionPort,
+  createChampionshipDataArenaPort
 } from './ChampionshipPersistentSavePort.js';
+import { createArenaRecordPort, dropDeviceArenaProgress } from './arenaRecordPort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
@@ -3229,10 +3230,9 @@ async function mountCurrentScreen() {
         return result.ok ? { ...result, entries: projectRoster() } : result;
       },
       onToggleEvolutionPin(instanceId, speciesIndex, branchIndex) {
-        if (typeof togglePinnedEvolutionBranch === 'function') {
-          togglePinnedEvolutionBranch(globalThis.localStorage, instanceId, speciesIndex, branchIndex);
-        }
-        return { ok: true, entries: projectRoster() };
+        const result = app.toggleEvolutionPin(instanceId, speciesIndex, branchIndex);
+        if (result.ok) autosave?.request('evolution-goal');
+        return { ok: result.ok, entries: projectRoster() };
       },
       onSetTrainingTendency(instanceId, kind) {
         const result = kind ? app.setPartnerTrainingTendency(instanceId, kind, { source: 'RANCH_DRILL' }) : app.clearPartnerTrainingTendency(instanceId);
@@ -3805,9 +3805,7 @@ function projectRoster() {
       burst: app.getPartnerBurst?.(instanceId) ?? null,
       awakening: app.getPartnerAwakening?.(instanceId) ?? null,
       evolutionCompass: app.getPartnerEvolutionCompass?.(instanceId, {
-        pinnedBranchIndex: typeof getPinnedEvolutionBranch === 'function'
-          ? getPinnedEvolutionBranch(globalThis.localStorage, instanceId, profile?.speciesIndex ?? null)
-          : null
+        pinnedBranchIndex: app.getEvolutionPin?.(instanceId, profile?.speciesIndex ?? null) ?? null
       }) ?? null,
       identityCard: app.getPartnerIdentityCard?.(instanceId) ?? null,
       trainingTendency: app.getPartnerTrainingTendency?.(instanceId) ?? null,
@@ -4534,6 +4532,7 @@ async function followAccountSave({ claim = false } = {}) {
       return 'FAILED';
     }
     service.adoptCloudBaseline(found.cloud);
+    dropDeviceArenaProgress(arenaDevicePort());
     // PL-011: the adopted save never resumes into the old session's screen.
     sessionCheckpoint?.clear();
     recoveryDiagnostics.record('CLOUD_RESTORE', { revision: adopted.revision });
@@ -4816,6 +4815,7 @@ async function startNewGame(names={}) {
     await app.newGame(names);
     // PL-011: a checkpoint left by the replaced game must not resume into the new one.
     sessionCheckpoint?.clear();
+    dropDeviceArenaProgress(arenaDevicePort());
     // newGame clears the previous save before the first write, so until the
     // page is next hidden there would be no save at all. Write the new game
     // once now, through the same port, so Continue always has something.
@@ -5005,6 +5005,8 @@ async function enterWorldMap() {
   }
 }
 
+/** The arena's device key: its screen settings, and whatever an older build kept there. */
+function arenaDevicePort() { try { return createChampionshipDataArenaPort({ storage: window.localStorage }); } catch { return null; } }
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
@@ -5027,15 +5029,15 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     if (home?.() && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) app.leaveScreen();
     else if (reopen) queueMicrotask(() => void openJourney(reopen));
   };
-  let storage = null;
-  try { storage = window.localStorage; } catch { storage = null; }
+  const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
+    setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
   // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed.
   const arenaParams = new URLSearchParams(location.search);
   const seedParam = arenaParams.get("arenaSeed") ?? "";
   try {
     const session = await openDataArena({
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
-      audioBus: settings.audio, music, storage,
+      audioBus: settings.audio, music, recordPort,
       reducedMotion: prefersReducedMotion(),
       resolutionCap: currentQuality().pixiResolutionCap,
       qa: arenaParams.get("arenaQa") === "1",
