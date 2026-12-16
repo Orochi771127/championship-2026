@@ -240,7 +240,7 @@ export const SHOP_DESCRIPTIONS_VI = Object.freeze([
   "Phòng khí độc. Giúp tăng danh vọng phe Khe Nứt. Khuyến nghị 4 cá thể.",
   "Trạm xá nhỏ. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 2 cá thể.",
   "Trạm xá. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 4 cá thể.",
-  "Suối nước nóng. Hồi HP và giảm căng thẳng. Khuyến nghị 8 cá thể.",
+  "Suối nước nóng. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 8 cá thể.",
   "Vườn thú. Giúp tăng điểm Thú tộc. Khuyến nghị 4 cá thể.",
   "Trang trại. Giúp tăng điểm Thú tộc. Khuyến nghị 8 cá thể.",
   "Võ đài. Giúp tăng số trận đấu. Khuyến nghị 6 cá thể."

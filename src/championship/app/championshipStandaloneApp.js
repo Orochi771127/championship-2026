@@ -2174,7 +2174,7 @@ export function createChampionshipStandaloneApp({
       actor.recoveryTicks=((actor.recoveryTicks??0)+1)%240;
       for(const e of effects)if(actor.recoveryTicks%e.interval===0){
         next=applyNativeRaisingCondition(next,{...realtimeRecoveryEffect(e,next.fields['058'],actor.cageDefinitionIndex),satietyMaximum});
-        // Owner 2026-12-16: the infirmary cages restore TP with each HP step, never above the maximum.
+        // Owner 2026-12-16: the infirmary cages and the hot spring restore TP with each HP step, never above the maximum.
         const tp=realtimeRecoveryTp(e,next.fields['05c'],actor.cageDefinitionIndex);
         if(tp>0&&(next.fields['054']>>>0)<(next.fields['05c']>>>0)){
           next=structuredClone(next);next.fields['054']=Math.min(next.fields['05c']>>>0,(next.fields['054']>>>0)+tp);

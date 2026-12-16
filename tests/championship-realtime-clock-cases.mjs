@@ -230,8 +230,8 @@ test('night disturbance with the hand: one press counts once, its release is no 
 });
 
 // OWNER_APPROVED_ADAPTATION 2026-11-03: recovery cages heal on real time, not on the partner's age clock.
-// Owner 2026-12-16: the two infirmary cages heal 1.6 times as fast and restore TP at the same share.
-test('recovery cages on real time: full HP in about 6 / 4 / 4 minutes at any maximum HP, infirmary TP in the same time', () => {
+// Owner 2026-12-16: the two infirmary cages heal 1.6 times as fast; they and the hot spring restore TP at the same share.
+test('recovery cages on real time: full HP in about 6 / 4 / 4 minutes at any maximum HP, TP in the same time', () => {
   const hpOf = definition => nativeCageConditionEffects(definition).find(e => e.kind === 1);
   const fullSeconds = (definition, maxHp) => Math.ceil(maxHp / realtimeRecoveryEffect(hpOf(definition), maxHp, definition).delta) * hpOf(definition).interval;
   const tpSeconds = (definition, maxTp) => Math.ceil(maxTp / realtimeRecoveryTp(hpOf(definition), maxTp, definition)) * hpOf(definition).interval;
@@ -245,8 +245,10 @@ test('recovery cages on real time: full HP in about 6 / 4 / 4 minutes at any max
   for (const maxTp of [40, 255, 999]) {
     assert.ok(tpSeconds(15, maxTp) <= 376, `mini infirmary TP ${maxTp}: ${tpSeconds(15, maxTp)} s`);
     assert.ok(tpSeconds(28, maxTp) <= 250, `infirmary TP ${maxTp}: ${tpSeconds(28, maxTp)} s`);
+    assert.ok(tpSeconds(18, maxTp) <= 240, `hot spring TP ${maxTp}: ${tpSeconds(18, maxTp)} s`);
   }
-  assert.equal(realtimeRecoveryTp(hpOf(18), 255, 18), 0, 'the hot spring restores no TP');
+  assert.equal(realtimeRecoveryTp(hpOf(18), 2400, 18), 20, 'the hot spring restores TP at its own unboosted share');
+  assert.equal(realtimeRecoveryTp(hpOf(15), 255, 16), 0, 'a cage that is not a recovery cage restores no TP');
   assert.equal(realtimeRecoveryTp(hpOf(15), 0, 15), 0, 'no TP bar, nothing to restore');
   const stress = nativeCageConditionEffects(15).find(e => e.kind === 2);
   assert.deepEqual(realtimeRecoveryEffect(stress, 1600, 15), stress, 'stress keeps its native step');

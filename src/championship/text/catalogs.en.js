@@ -161,7 +161,7 @@ export const SHOP_DESCRIPTIONS_EN = Object.freeze([
   "Sealed chamber swirling with raw Rift mist. Raises Rift faction rep. | Suggested: 4 partners",
   "Cozy recovery nook. Recovers HP and TP, eases stress. | Suggested: 2 partners",
   "Full ranch infirmary. Recovers HP and TP, melts away stress. | Suggested: 4 partners",
-  "Steaming open-air hot spring. Recovers HP and melts stress away! | Suggested: 8 partners",
+  "Steaming open-air hot spring. Recovers HP and TP, melts stress away! | Suggested: 8 partners",
   "Lively animal park — a bit snug, big on wild spirit. Raises Beast points. | Suggested: 4 partners",
   "Wide-open, breezy pasture built for big herds. Raises Beast points. | Suggested: 8 partners",
   "Nonstop sparring ring for racking up battle experience! Raises Battle Count. | Suggested: 6 partners"

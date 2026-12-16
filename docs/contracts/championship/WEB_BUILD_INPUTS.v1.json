@@ -57937,7 +57937,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "69347e27b404b597e6e1399dca29e66ed7aacf1912f082c4836535f784819e65"
+        "sha256": "e19d619aba3c55c2bec2d5706018b6342bb7437404bc847212d470c0abef2f2c"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -60561,23 +60561,23 @@
       },
       {
         "path": "src/championship/text/catalogs.en.js",
-        "sha256": "0cf3ad3d54860fb0b31b50b170ca3d04362598a04725acd4cd7f00b57d456f21"
+        "sha256": "cd3ed502245f91b863159925d4d89391ae0621e097275e2c436179f8e1ade131"
       },
       {
         "path": "src/championship/text/catalogs.ja.js",
-        "sha256": "624cb27b2567147761836fdbedb950f222ae155f46b8a888f401a1bb061a3872"
+        "sha256": "26fcfe56869244cca8c70967e52498995486f3623838b62573ed54014801c4e8"
       },
       {
         "path": "src/championship/text/catalogs.th.js",
-        "sha256": "9584a2526c38434185fd8b5e1d13f86e9e31407b05644a4f4924b0b8c8afe659"
+        "sha256": "50abe547c9db1f3c9050887b440326d9d54eb2a0eed7ce523490cd274a2eeb2a"
       },
       {
         "path": "src/championship/text/catalogs.vi.js",
-        "sha256": "3befdb61a478f0671539421623b4c886ba5479f592834d7773270e64a1ecf00d"
+        "sha256": "62654d343ccf5b2a7a62beec0085c092c62d5380bf804c607ad075eb0074aac5"
       },
       {
         "path": "src/championship/text/catalogs.zhHant.js",
-        "sha256": "0cf9a085d3e19c5e7db2d89689664ef3ff6897faa21410e5795e3cbe9d6c0a23"
+        "sha256": "99eec2be25b0f02a7ab6fc823ed6065f1aa5f0e756865b566806e932593a7615"
       },
       {
         "path": "src/championship/text/cyberDungeonText.js",
@@ -60785,7 +60785,7 @@
       },
       {
         "path": "src/championship/time/realtimeClock.js",
-        "sha256": "cba3055f71ad292bd62f7e5d3ef30d20b39d8958a5eee5cbdfccbec12947e782"
+        "sha256": "0f6fb5aa7e2566aa52557fb7944ba37b771c92e415679b4fa6c4d26a5a06e9fb"
       },
       {
         "path": "src/championship/time/weeklyTitleSchedule.js",

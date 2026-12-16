@@ -95,19 +95,22 @@ export function offlineGrowthSeconds(lastMs, nowMs) {
 // Owner 2026-12-16 (「每個保健室育成籠 改成也會回TP」「保健室回復量 HP也再提高一些」): the two infirmary cages
 // (mini infirmary 15, infirmary 28) heal 1.6 times as fast -- full HP in about six and about four minutes -- and
 // each of their HP steps restores the same share of the maximum TP, so TP fills in the same time. The hot spring
-// keeps its four minutes and restores no TP. The native command table and the overnight settlement are untouched.
+// keeps its four minutes of HP and, by the Owner's follow-up the same day (「溫泉也改成會回TP」), restores TP in
+// those four minutes too. The native command table and the overnight settlement are untouched.
 export const REALTIME_RECOVERY_CAGES = Object.freeze([15, 18, 28]);
 export const REALTIME_RECOVERY_TICKS_PER_SECOND = 1;
 export const REALTIME_INFIRMARY_CAGES = Object.freeze([15, 28]);
 export const REALTIME_INFIRMARY_HP_BOOST = 1.6;
+/** Every real-time recovery cage restores TP with its HP step: the two infirmaries and the hot spring. */
+export const REALTIME_TP_RECOVERY_CAGES = Object.freeze([15, 18, 28]);
 const recoveryBoost = (effect, cage) => effect.delta > 0 && REALTIME_INFIRMARY_CAGES.includes(cage) ? REALTIME_INFIRMARY_HP_BOOST : 1;
 export function realtimeRecoveryEffect(effect, maxHp, cage = null) {
   if (effect.kind !== 1 || effect.delta === 0) return effect;
   return {...effect, delta: Math.sign(effect.delta) * Math.max(1, Math.ceil((maxHp >>> 0) * Math.abs(effect.delta) * recoveryBoost(effect, cage) / 2400))};
 }
-/** TP (054, up to 05c) an infirmary cage restores with one HP step; 0 for every other cage and effect. */
+/** TP (054, up to 05c) a recovery cage restores with one HP step; 0 for every other cage and effect. */
 export function realtimeRecoveryTp(effect, maxTp, cage) {
-  if (effect.kind !== 1 || !(effect.delta > 0) || !REALTIME_INFIRMARY_CAGES.includes(cage) || !((maxTp >>> 0) > 0)) return 0;
+  if (effect.kind !== 1 || !(effect.delta > 0) || !REALTIME_TP_RECOVERY_CAGES.includes(cage) || !((maxTp >>> 0) > 0)) return 0;
   return Math.max(1, Math.ceil((maxTp >>> 0) * effect.delta * recoveryBoost(effect, cage) / 2400));
 }
 
