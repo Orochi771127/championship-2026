@@ -45,9 +45,14 @@ export function refuseOnlineUrlReason(url) {
 }
 
 /**
- * Resolves the effective configuration. `configured` is true only when both
- * the URL and a browser-safe key are present; otherwise `reason` says why and
- * the service stays in local simulation.
+ * Resolves the effective configuration. `configured` is true only when the URL
+ * and a browser-safe key are present AND `accountFeaturesEnabled` is true;
+ * otherwise `reason` says why and the service stays in local simulation. The
+ * switch has the same name and meaning as in the playtest telemetry work, so
+ * filling the project's public values alone never opens accounts.
+ *
+ * `emailSignIn` needs an own mail sender in Supabase Auth (the built-in one
+ * only mails the project's team); `bindRewardEnabled` pays the first-bind gift.
  */
 export function resolveOnlineServiceConfig({ file = fileConfig, runtime = globalThis[ONLINE_RUNTIME_CONFIG_KEY] ?? null } = {}) {
   const source = runtime && typeof runtime === "object" ? { ...file, ...runtime, supabaseUrl: runtime.url ?? runtime.supabaseUrl ?? file?.supabaseUrl, supabaseAnonKey: runtime.anonKey ?? runtime.supabaseAnonKey ?? file?.supabaseAnonKey } : { ...file };
@@ -57,14 +62,22 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
   const keyReason = refuseOnlineKeyReason(anonKey);
   const roomCodeLength = Number.isInteger(source.roomCodeLength) ? Math.min(6, Math.max(4, source.roomCodeLength)) : 4;
   // Owner 2026-10-29: the OAuth providers switched on in Supabase Auth (googleSignIn is the older Google-only flag).
-  const oauthProviders = [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
+  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
+  const credentialsValid = urlReason === null && keyReason === null;
+  const accountConfigured = credentialsValid && accountFeaturesEnabled;
+  const oauthProviders = !accountFeaturesEnabled ? [] : [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
     .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider));
   return Object.freeze({
     schemaVersion: ONLINE_CONFIG_SCHEMA_VERSION,
-    configured: urlReason === null && keyReason === null,
-    reason: urlReason ?? keyReason ?? null,
-    url: urlReason === null ? url : "",
-    anonKey: urlReason === null && keyReason === null ? anonKey : "",
+    accountFeaturesEnabled,
+    configured: accountConfigured,
+    reason: urlReason ?? keyReason ?? (accountFeaturesEnabled ? null : "ACCOUNT_FEATURES_DISABLED"),
+    url: accountConfigured ? url : "",
+    anonKey: accountConfigured ? anonKey : "",
+    emailSignIn: accountConfigured && source.emailSignIn === true,
+    bindReward: accountConfigured && source.bindRewardEnabled === true,
+    // QA only (page config, never the shipped file): play the account screens against the local simulation.
+    rehearsal: !accountConfigured && runtime?.rehearsal === true,
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,

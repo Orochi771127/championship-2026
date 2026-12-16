@@ -6,6 +6,7 @@
 // password battle through the injected onSpar hook. Nothing here touches the
 // save or the battle runtime; it only reads cards from championshipCloudService.
 
+import { formatTamerCode, normalizeTamerCode } from "../contracts/tamerCode.js";
 import { onlineText, onlineReasonText } from "../text/onlineText.js";
 import { formatDateTime } from "../text/locale.js";
 
@@ -25,7 +26,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   const defense = button("setDefense", "cm-online__button--ghost");
   card.append(codeLabel, codeRow, defense);
   const add = el("form", "cm-online__form cm-online__form--inline");
-  const input = el("input", "cm-online__input"); input.placeholder = onlineText("friendCodePlaceholder"); input.autocomplete = "off"; input.autocapitalize = "characters"; input.setAttribute("aria-label", onlineText("friendCodePlaceholder")); input.maxLength = 12;
+  const input = el("input", "cm-online__input"); input.placeholder = onlineText("friendCodePlaceholder"); input.autocomplete = "off"; input.inputMode = "numeric"; input.setAttribute("aria-label", onlineText("friendCodePlaceholder")); input.maxLength = 16;
   const addButton = el("button", "cm-online__button cm-online__button--primary", onlineText("addFriend")); addButton.type = "submit";
   add.append(input, addButton);
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
@@ -43,8 +44,8 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   function friendCard(friend) {
     const item = el("li", "cm-online__friend"); item.dataset.friendshipId = friend.friendshipId ?? ""; item.dataset.userId = friend.userId ?? "";
     const main = el("div", "cm-online__friend-main");
-    const name = el("p", "cm-online__friend-name", friend.tamerName || friend.tamerCode); if (friend.simulated) { const tag = el("span", "cm-online__tag", onlineText("simulatedTag")); name.append(" ", tag); }
-    const meta = el("p", "cm-online__friend-meta", `${friend.tamerCode} · ${onlineText("rank")} ${friend.rankTitle || onlineText("unknown")}${friend.acePartner?.name ? ` · ${onlineText("ace")} ${friend.acePartner.name}` : ""}`);
+    const name = el("p", "cm-online__friend-name", friend.tamerName || formatTamerCode(friend.tamerCode)); if (friend.simulated) { const tag = el("span", "cm-online__tag", onlineText("simulatedTag")); name.append(" ", tag); }
+    const meta = el("p", "cm-online__friend-meta", `${formatTamerCode(friend.tamerCode)} · ${onlineText("rank")} ${friend.rankTitle || onlineText("unknown")}${friend.acePartner?.name ? ` · ${onlineText("ace")} ${friend.acePartner.name}` : ""}`);
     const seen = el("p", "cm-online__friend-seen", friend.lastSeenAt ? onlineText("lastSeen", { at: formatDateTime(friend.lastSeenAt) }) : "");
     main.append(name, meta, seen);
     const side = el("div", "cm-online__friend-side");
@@ -73,16 +74,16 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   async function act(task) { if (busy) return; setBusy(true); try { await task(); await refresh(); } catch (error) { say(onlineReasonText(error?.reason ?? error?.message), "error"); } finally { setBusy(false); } }
   async function refresh() {
     const identity = await service.getIdentitySummary();
-    codeValue.textContent = identity.tamerCode ?? onlineText("unknown"); dialog.dataset.tamerCode = identity.tamerCode ?? "";
+    codeValue.textContent = formatTamerCode(identity.tamerCode) ?? onlineText("unknown"); dialog.dataset.tamerCode = identity.tamerCode ?? "";
     modeTag.hidden = !identity.simulated; modeTag.textContent = onlineText("simulatedTag");
     const list = await service.listFriends();
     const pending = list.filter(f => f.status === "pending"), accepted = list.filter(f => f.status === "accepted");
     requests.replaceChildren(...pending.map(friendCard)); requestsHead.hidden = requests.hidden = pending.length === 0;
     friends.replaceChildren(...(accepted.length ? accepted.map(friendCard) : [el("li", "cm-online__empty", onlineText("noFriends"))]));
   }
-  add.addEventListener("submit", event => { event.preventDefault(); const code = input.value.trim().toUpperCase(); if (!code) return; act(async () => {
+  add.addEventListener("submit", event => { event.preventDefault(); if (!input.value.trim()) return; const code = normalizeTamerCode(input.value); if (!code) { say(onlineReasonText("INVALID"), "error"); return; } act(async () => {
     const out = await service.addFriend(code);
-    say(out?.ok ? onlineText("requestSent", { code }) : onlineText("requestFailed", { reason: onlineReasonText(out?.reason) }), out?.ok ? "ok" : "error");
+    say(out?.ok ? onlineText("requestSent", { code: formatTamerCode(code) }) : onlineText("requestFailed", { reason: onlineReasonText(out?.reason) }), out?.ok ? "ok" : "error");
     if (out?.ok) input.value = "";
   }); });
   copy.addEventListener("click", async () => { try { await clipboard?.writeText?.(codeValue.textContent); say(onlineText("copied")); } catch { /* clipboard blocked */ } });

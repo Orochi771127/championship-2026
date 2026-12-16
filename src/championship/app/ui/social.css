@@ -47,7 +47,12 @@
 .cm-passport > *, .cm-passport-strip > * { min-width: 0; }
 .cm-passport :is(.cm-online__note, .cm-online__hint, .cm-online__status) { overflow-wrap: anywhere; }
 .cm-passport { gap: 12px; }
-:is(.cm-passport, .cm-passport-strip, .cm-online--lobby) .cm-online__code { color: #ffd27a; font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Roboto Mono", "Noto Sans Mono", monospace; font-weight: 800; }
+:is(.cm-passport, .cm-passport-strip, .cm-online--lobby) .cm-online__code { color: #ffd27a; }
+/* The passport stays dark in every theme, so its result line keeps light words. */
+:root .cm-passport .cm-online__status[data-tone="error"] { background: rgba(255, 92, 92, 0.22); color: #ffc9c6; }
+:root .cm-passport .cm-online__note { background: rgba(255, 196, 64, 0.16); color: #ffe0a0; }
+:root .cm-passport .cm-online__id { color: #c4d6d1; }
+:root .cm-passport .cm-online__status[data-tone="ok"] { background: rgba(60, 220, 140, 0.18); color: #a8f5cd; }
 .cm-passport__card { position: relative; overflow: hidden; padding: 14px; border: 2px solid rgba(255, 215, 106, 0.5); border-radius: 14px;
   background: radial-gradient(120% 80% at 0% 0%, rgba(86, 227, 194, 0.2), transparent 60%), linear-gradient(135deg, rgba(30, 22, 64, 0.96), rgba(10, 16, 34, 0.96)); }
 .cm-passport__card::before { content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -56,6 +61,8 @@
 .cm-passport__title { margin: 0; color: #ffd76a; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.12em; }
 .cm-passport__linked { margin: 0; color: #ffe9a8; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; }
 .cm-passport__linked[hidden] { display: none; }
+/* Accounts not open, or a login not switched on (2026-12-16): the part is gone, whatever layout its class asks for. */
+:root body :is(.cm-passport, .cm-passport-strip) :is(.cm-passport__providers, .cm-passport__provider, .cm-passport__transfer, .cm-passport__cloud, .cm-passport__standalone, .cm-online__mode, .cm-online__sync)[hidden] { display: none; }
 .cm-online__badge[data-kind="linked"] { border-color: rgba(255, 210, 122, 0.85); background: rgba(255, 196, 64, 0.16); color: #ffe08a; }
 .cm-passport__providers { display: grid; gap: 10px; }
 .cm-passport__provider { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 54px; padding: 6px 14px 6px 8px;

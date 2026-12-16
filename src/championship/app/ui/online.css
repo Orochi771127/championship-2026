@@ -8,7 +8,7 @@
 .cm-online__badge { margin: 0; width: max-content; padding: 4px 12px; border-radius: 999px; border: 2px solid rgba(82, 217, 139, 0.6); background: rgba(82, 217, 139, 0.12); color: #8ff0b9; font-weight: 900; font-size: calc(13px * var(--text-scale, 1)); }
 .cm-online__badge[data-kind="linked"] { border-color: rgba(107, 183, 255, 0.6); background: rgba(107, 183, 255, 0.12); color: #a9d4ff; }
 .cm-online__id { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; color: var(--c-text-2); }
-.cm-online__code { color: var(--c-gold-strong); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: calc(17px * var(--text-scale, 1)); letter-spacing: 0.08em; }
+.cm-online__code { color: var(--c-text-1); font-family: inherit; font-variant-numeric: tabular-nums; font-weight: 900; font-size: calc(19px * var(--text-scale, 1)); letter-spacing: 0.04em; white-space: nowrap; }
 .cm-online__mode, .cm-online__sync { margin: 0; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: #d7e6e2; }
 .cm-online__mode::before, .cm-online__sync::before { content: "●"; margin-right: 6px; color: var(--c-text-3); }
 .cm-online__mode[data-mode="SUPABASE"]::before { color: var(--c-success); }
