@@ -531,7 +531,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     }
   }):null;
   if(noticeObserver){
-    for(const el of [fieldHost,glance,hint,root.ownerDocument.querySelector('.cm-status-bar__matches')]){
+    for(const el of [fieldHost,glance,hint,root.ownerDocument.querySelector?.('.cm-status-bar__matches')]){
       if(el)noticeObserver.observe(el,{box:'border-box'});
     }
   }
