@@ -3,6 +3,7 @@
 import catalog from '../../data/championship/database-illustrations.r1.json' with {type:'json'};
 import {deepFreeze} from '../contracts/championshipContracts.js';
 import {getLocale} from '../text/locale.js';
+import {localeEntry,withHans} from '../text/zhHans.js';
 import {isPlayableProductOriginal,listProductOriginals,PRODUCT_ORIGINAL_SPECIES} from '../contracts/productOriginalSpecies.js';
 import nativeSpecies from '../../data/championship/catalogs/creature-species.r1.json' with {type:'json'};
 
@@ -39,7 +40,7 @@ export function databaseIllustrationForms(speciesIndex){
 }
 export function getDatabaseIllustrationStory(speciesIndex, locale = getLocale()) {
   const entry = getDatabaseIllustration(speciesIndex);
-  return entry?.profileByLocale?.[locale] ?? null;
+  return localeEntry(entry?.profileByLocale,locale) ?? null;
 }
 // A playable original (Owner 2026-11-03) is a regular registrable Dex entry; only art-only identities are rows here.
 // Owner 2026-11-20 (方案 A): unplayable planned originals follow regular unowned silhouette masking unless fullView is enabled.
@@ -48,13 +49,13 @@ export function databaseIllustrationRow(speciesIndex,{fullView=false}={}){
   return entry?deepFreeze({...entry,kind:'ILLUSTRATION',state:'NOT_TRACKED',viewable:Boolean(fullView),
     source:null,instanceCount:0,instances:[],evolutionRoutes:[]}):null;
 }
-export const DATABASE_ILLUSTRATION_COPY=deepFreeze({
+export const DATABASE_ILLUSTRATION_COPY=withHans(deepFreeze({
   'zh-Hant':{label:'預定角色',status:'動作圖製作中，暫未開放取得；以下為預定資料。'},
   en:{label:'Planned partner',status:'Motion art in progress; not obtainable yet. The data below is planned.'},
   ja:{label:'予定キャラクター',status:'モーション制作中のため未解放です。以下は予定データです。'},
   th:{label:'คู่หูที่วางแผนไว้',status:'กำลังทำภาพเคลื่อนไหว ยังรับไม่ได้ ข้อมูลด้านล่างเป็นข้อมูลที่วางแผนไว้'},
   vi:{label:'Bạn đồng hành dự kiến',status:'Đang làm hoạt ảnh, chưa thể nhận. Dữ liệu bên dưới là dự kiến.'}
-});
+}));
 export function databaseIllustrationText(key,locale=getLocale()){
   const copy=Object.hasOwn(DATABASE_ILLUSTRATION_COPY,locale)?DATABASE_ILLUSTRATION_COPY[locale]:DATABASE_ILLUSTRATION_COPY['zh-Hant'];
   return Object.hasOwn(copy,key)?copy[key]:'';

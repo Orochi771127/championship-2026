@@ -70,7 +70,7 @@ const DEFINITIONS = {
   raisingMusic: { category: "sound", scope: "account", type: "enum", values: ["default", ...musicChoicesForScene("raising").map(track => track.id)], default: "default" },
   battleMusic: { category: "sound", scope: "account", type: "enum", values: ["default", ...musicChoicesForScene("battle").map(track => track.id)], default: "default" },
   // Language
-  locale: { category: "language", scope: "account", type: "enum", values: ["zh-Hant", "en", "ja", "th", "vi"], default: "zh-Hant" },
+  locale: { category: "language", scope: "account", type: "enum", values: ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"], default: "zh-Hant" },
   // Controls and accessibility
   // Presentation-only first-use guidance. No visible settings control; reset
   // accessibility/all preferences also restores the longer first reading.

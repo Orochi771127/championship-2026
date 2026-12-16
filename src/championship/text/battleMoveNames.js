@@ -8,6 +8,7 @@
 // [zh-Hant, en, ja, th, vi]. The 30 learnable special skills (records 1..30)
 // keep their own approved names in zhHant.js.
 import { getLocale } from "./locale.js";
+import { showHant } from "./zhHans.js";
 import { productOriginalMoveNames } from "../contracts/productOriginalSpecies.js";
 import { productArenaMoveNames } from "../contracts/productArenaMoves.js";
 
@@ -590,6 +591,7 @@ for (const entry of Object.values(BATTLE_MOVE_NAMES)) Object.freeze(entry);
 const ARENA_MOVE_NAMES = productArenaMoveNames();
 export function battleMoveName(moveId) {
   const entry = BATTLE_MOVE_NAMES[moveId];
+  if (getLocale() === "zh-Hans") return showHant((entry ?? ARENA_MOVE_NAMES[moveId])?.[0] ?? null); // no column of its own: column 0 in Simplified
   if (!entry && ARENA_MOVE_NAMES[moveId]) return ARENA_MOVE_NAMES[moveId][LOCALE_COLUMN[getLocale()] ?? 0] ?? ARENA_MOVE_NAMES[moveId][0];
   if (!entry) return null;
   return entry[LOCALE_COLUMN[getLocale()] ?? 0] ?? entry[0];

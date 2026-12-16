@@ -420,7 +420,7 @@ function cleanValue(spec, value) {
 const COMMON_SPECS = Object.freeze({
   analytics_schema: oneOf([ANALYTICS_SCHEMA]),
   app_build: shape(/^(?:main-[A-Za-z0-9_-]{1,32}\.js|source)$/, 48),
-  locale: oneOf(["zh-Hant", "en", "ja", "th", "vi"]),
+  locale: oneOf(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]),
   display_mode: oneOf(["browser", "standalone"]),
   device_class: oneOf(["mobile", "tablet", "desktop"]),
   traffic_type: oneOf(["internal"]),

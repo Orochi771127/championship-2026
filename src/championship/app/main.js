@@ -2183,7 +2183,7 @@ async function openJourney(prefill = null) {
       const index = juicySpeciesIndex(entry?.speciesId);
       const mood = entry?.instanceId ? app.getPartnerMoodBadge?.(entry.instanceId) ?? null : null;
       const speciesLabel = index === null ? '' : speciesName(index);
-      return { name: entry?.displayName || speciesLabel, speciesLabel, portrait: index === null ? null : { species: index },
+      return { name: entry?.displayName ? raisingDisplayName(entry) : speciesLabel, speciesLabel, portrait: index === null ? null : { species: index },
         styleChip: battleStyleChip(entry?.battleStyle), mood };
     };
     root.inert = true;
@@ -4022,7 +4022,7 @@ function storyPartner(frame) {
     ?? frame?.residents.find(r => (speciesIndexOf(r.speciesId) ?? 0) >= 8) ?? frame?.residents[0] ?? null;
   if (!resident) return null;
   const speciesIndex = speciesIndexOf(resident.speciesId);
-  return { resident, name: resident.displayName ?? (speciesIndex !== null ? speciesName(speciesIndex) : ''), portrait: speciesIndex !== null ? { species: speciesIndex } : null };
+  return { resident, name: resident.displayName ? raisingDisplayName(resident) : (speciesIndex !== null ? speciesName(speciesIndex) : ''), portrait: speciesIndex !== null ? { species: speciesIndex } : null };
 }
 async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = 'menu' } = {}) {
   if (storyRun) return storyRun;
@@ -5138,7 +5138,7 @@ async function enterWorldMap() {
       soak: (() => { try { return new URLSearchParams(location.search).get("worldSoak") === "1"; } catch { return false; } })(),
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
       candidates: () => app.getRaisingInstances().map(entry => ({ instanceId: entry.instanceId, speciesId: speciesKey(entry.speciesId),
-        name: entry.displayName || (juicySpeciesIndex(entry.speciesId) === null ? speciesKey(entry.speciesId) : speciesName(juicySpeciesIndex(entry.speciesId))) })),
+        name: (entry.displayName && raisingDisplayName(entry)) || (juicySpeciesIndex(entry.speciesId) === null ? speciesKey(entry.speciesId) : speciesName(juicySpeciesIndex(entry.speciesId))) })),
       profileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // Sync Level and mood, counted once each (the core-loop contract); a learned burst form, or none.
       powerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),

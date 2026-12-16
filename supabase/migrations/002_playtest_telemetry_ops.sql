@@ -23,7 +23,7 @@ create table if not exists public.playtest_events (
   taipei_day date not null,
   traffic_class text not null check (traffic_class in ('public_player', 'friends_playtest', 'internal')),
   player_origin text null check (player_origin is null or player_origin in ('new_after_consent', 'existing_save')),
-  locale text not null default 'zh-Hant' check (locale in ('zh-Hant', 'en', 'ja', 'th', 'vi')),
+  locale text not null default 'zh-Hant' check (locale in ('zh-Hant', 'zh-Hans', 'en', 'ja', 'th', 'vi')),
   display_mode text not null default 'browser' check (display_mode in ('browser', 'standalone')),
   device_class text not null default 'mobile' check (device_class in ('mobile', 'tablet', 'desktop')),
   params jsonb not null default '{}'::jsonb,
@@ -42,7 +42,7 @@ create table if not exists public.playtest_feedback (
   app_version text not null default 'source' check (char_length(app_version) between 1 and 48),
   taipei_day date not null default ((now() at time zone 'Asia/Taipei')::date),
   traffic_class text not null default 'public_player' check (traffic_class in ('public_player', 'friends_playtest', 'internal')),
-  locale text not null default 'zh-Hant' check (locale in ('zh-Hant', 'en', 'ja', 'th', 'vi')),
+  locale text not null default 'zh-Hant' check (locale in ('zh-Hant', 'zh-Hans', 'en', 'ja', 'th', 'vi')),
   rating smallint not null check (rating between 1 and 5),
   category text not null check (category in ('fun', 'ui', 'bug', 'difficulty', 'other')),
   stage_context text not null default 'settings' check (char_length(stage_context) between 1 and 40),
@@ -142,7 +142,7 @@ begin
         or not public.playtest_event_name_allowed(v_name)
         or v_traffic not in ('public_player', 'friends_playtest', 'internal')
         or (v_origin is not null and v_origin not in ('new_after_consent', 'existing_save'))
-        or v_locale not in ('zh-Hant', 'en', 'ja', 'th', 'vi')
+        or v_locale not in ('zh-Hant', 'zh-Hans', 'en', 'ja', 'th', 'vi')
         or v_display not in ('browser', 'standalone')
         or v_device not in ('mobile', 'tablet', 'desktop')
         or octet_length(v_params::text) > 2048 then
@@ -223,7 +223,7 @@ begin
   if v_rating < 1 or v_rating > 5
     or v_category not in ('fun', 'ui', 'bug', 'difficulty', 'other')
     or v_traffic not in ('public_player', 'friends_playtest', 'internal')
-    or v_locale not in ('zh-Hant', 'en', 'ja', 'th', 'vi')
+    or v_locale not in ('zh-Hant', 'zh-Hans', 'en', 'ja', 'th', 'vi')
     or (v_anon_id is not null and v_anon_id !~ '^[a-f0-9]{32}$') then
     raise exception 'INVALID_FEEDBACK_FIELDS';
   end if;

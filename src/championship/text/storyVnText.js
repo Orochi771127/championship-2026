@@ -3,7 +3,8 @@
 // Pure data + resolver; registered as a scoped dictionary in
 // scripts/check-locale-coverage.mjs. Placeholders: {tamer}, {partner}, {n}, {total}, {have}, {need}, {name}.
 
-export const STORY_VN_LOCALES = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+import {withHans} from './zhHans.js';
+export const STORY_VN_LOCALES = Object.freeze(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
 
 const freezeDeep = value => {
   if (Array.isArray(value)) { for (const item of value) freezeDeep(item); return Object.freeze(value); }
@@ -11,7 +12,7 @@ const freezeDeep = value => {
   return value;
 };
 
-export const STORY_VN_COPY = freezeDeep({
+export const STORY_VN_COPY = withHans(freezeDeep({
   "zh-Hant": {
     "AIN_10": "下回預告：八強夜戰對上星輝隊的昴！但她拍檔眼神怪怪的，耳邊總有人喊牠「冠軍」……",
     "AIN_11": "下回預告：維克多終於攤牌！決賽前夜，空蕩蕩的五萬人看台中央……",
@@ -3687,7 +3688,7 @@ export const STORY_VN_COPY = freezeDeep({
     "WARNING_SUB_EVAC": "Tạm dừng khẩn cấp · Đang sơ tán",
     "WARNING_SUB_OVERWRITE": "Bắt đầu ghi đè toàn khu"
   }
-});
+}));
 
 export function storyVnText(key, locale = "zh-Hant", params = {}) {
   const table = STORY_VN_COPY[locale] ?? STORY_VN_COPY["zh-Hant"];

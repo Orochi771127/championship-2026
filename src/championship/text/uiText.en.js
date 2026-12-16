@@ -1278,6 +1278,7 @@ export const TEXT_EN = Object.freeze({
   "無": "None",
   "？？？": "???",
   "繁體中文": "繁體中文",
+  "简体中文": "简体中文",
   "頭銜賽": "Title matches",
   "chip|頭銜賽": "Titles",
 
@@ -1916,7 +1917,9 @@ export const TEXT_EN = Object.freeze({
   "健身房": "Gym",
   "保健室": "Infirmary",
   "牧場世界配置": "Ranch world layout",
-  "全覽": "Show all",
+  "生態": "Habitat",
+  "威力": "Power",
+  "全覽": "All",
   "縮小": "Zoom out",
   "放大": "Zoom in",
   "顯示全部設施": "Show every facility",

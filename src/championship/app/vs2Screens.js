@@ -372,7 +372,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         button.append(
           aperture,
           element("span", "cm-vs2-gate__ordinal", String(gate.ordinal).padStart(2, "0")),
-          element("span", "cm-vs2-gate__name", gate.displayName),
+          element("span", "cm-vs2-gate__name", uiText(gate.displayName)),
           element("span", "cm-vs2-gate__fee")
         );
         button.addEventListener("click", () => source.intents.selectGate(gate.gateId));
@@ -410,7 +410,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         previewImage.hidden = !thumbnail;
         if (thumbnail) {
           if (previewImage.getAttribute('src') !== thumbnail.src) previewImage.src = thumbnail.src;
-          previewImage.alt = uiText("{gate}・日間場地預覽", { gate: gate.displayName });
+          previewImage.alt = uiText("{gate}・日間場地預覽", { gate: uiText(gate.displayName) });
         } else previewImage.removeAttribute('src');
         const habitat = gate.habitat;
         if (habitat?.sampleSpecies?.length) {
@@ -762,7 +762,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   const hudSignal = element("span", "cm-vs2-hud__signal");
   hudSignal.setAttribute("aria-hidden", "true");
   const hudCopy = element("div", "cm-vs2-hud__copy");
-  const gateName = element("strong", "cm-vs2-hud__gate", block.hud.gateName ?? "");
+  const gateName = element("strong", "cm-vs2-hud__gate", uiText(block.hud.gateName ?? ""));
   const companion = element("span", "cm-vs2-hud__companion", block.hud.companionName ?? "");
   // The cartridges this hunt started with ride the gate row, the partner the
   // rare lure called rides the clock row, so the HUD keeps its two lines.
@@ -835,7 +835,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // Owner 2026-10-27: the loading screen is a compact dashboard -- where, how
   // long, a partner walking the bar -- not a stack of panels.
   const loadingTitle = element('p', 'cm-vs2-field__loading-title');
-  const loadingGate = element('strong', 'cm-vs2-field__loading-gate', block.hud.gateName ?? '');
+  const loadingGate = element('strong', 'cm-vs2-field__loading-gate', uiText(block.hud.gateName ?? ''));
   const loadingLimit = element('span', 'cm-vs2-field__loading-limit');
   loadingTitle.append(loadingGate, loadingLimit);
   const walkLane = element('span', 'cm-vs2-field__walk-lane');

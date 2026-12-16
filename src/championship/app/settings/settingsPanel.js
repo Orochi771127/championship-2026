@@ -16,6 +16,7 @@
 // preference store; save and account facts are read from the save port.
 
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
+import { hantLang } from "../../text/zhHans.js";
 import {
   PREFERENCE_CATEGORIES,
   PREFERENCE_DEFINITIONS,
@@ -59,12 +60,14 @@ const QUALITY_CHOICES = Object.freeze([
   { value: "balanced", name: "平衡", desc: "目前的標準畫質。" },
   { value: "high", name: "高品質", desc: "較高解析度與較多高光碎片，耗電較多。" }
 ]);
+// literal: a language is listed under its own name, whatever language is on.
 const LOCALE_CHOICES = Object.freeze([
-  { value: "zh-Hant", name: "繁體中文", desc: "", lang: "zh-Hant" },
-  { value: "en", name: "English", desc: "", lang: "en" },
-  { value: "ja", name: "日本語", desc: "", lang: "ja" },
-  { value: "th", name: "ไทย", desc: "", lang: "th" },
-  { value: "vi", name: "Tiếng Việt", desc: "", lang: "vi" }
+  { value: "zh-Hant", name: "繁體中文", desc: "", lang: "zh-Hant", literal: true },
+  { value: "zh-Hans", name: "简体中文", desc: "", lang: "zh-Hans", literal: true },
+  { value: "en", name: "English", desc: "", lang: "en", literal: true },
+  { value: "ja", name: "日本語", desc: "", lang: "ja", literal: true },
+  { value: "th", name: "ไทย", desc: "", lang: "th", literal: true },
+  { value: "vi", name: "Tiếng Việt", desc: "", lang: "vi", literal: true }
 ]);
 const MOTION_CHOICES = Object.freeze([
   { value: "system", name: "跟隨系統", desc: "依裝置的「減少動態效果」設定。" },
@@ -203,7 +206,7 @@ export function createSettingsPanel({
 
   function musicChoices(scene) {
     return [{ value: "default", name: "MUSIC_SCENE_DEFAULT", desc: "MUSIC_SCENE_DEFAULT_HINT" },
-      ...musicChoicesForScene(scene).map(track => ({ value: track.id, name: musicTrackTitle(track.id, store.get().locale), literal: true, lang: store.get().locale.startsWith("zh") ? "zh-Hant" : "en" }))];
+      ...musicChoicesForScene(scene).map(track => ({ value: track.id, name: musicTrackTitle(track.id, store.get().locale), literal: true, lang: store.get().locale.startsWith("zh") ? hantLang(store.get().locale) : "en" }))];
   }
 
   function systemBackgroundPreview(choice) {

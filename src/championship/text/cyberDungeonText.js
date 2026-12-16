@@ -1,8 +1,9 @@
 // Five-locale copy for the 3-Pillar Battle Hub and Cyber Dungeon Roguelike Phase 1 (2026-11-21).
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const CYBER_DUNGEON_COPY = deepFreeze({
+export const CYBER_DUNGEON_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'pillar.heading': '三大核心對戰模式',
     'pillar.auto.title': '冠軍錦標賽',
@@ -378,7 +379,7 @@ export const CYBER_DUNGEON_COPY = deepFreeze({
     'chip.BOSS_BREAKER.name': 'Phá Giáp Trùm',
     'chip.BOSS_BREAKER.desc': '+120 Tinh thể thưởng khi hạ Trùm phòng 5'
   }
-});
+}));
 
 export function cyberDungeonText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(CYBER_DUNGEON_COPY, locale) ? locale : 'zh-Hant';

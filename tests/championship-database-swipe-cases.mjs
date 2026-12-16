@@ -44,7 +44,7 @@ function makeFixture({locked = false, viewable = false, selected = null, wide = 
     databaseStoryHeading:()=>'Story', databaseVerifiedData:()=>null, databaseVerifiedHeading:()=>'Data',
     databaseIllustrationText:key=>key, speciesName:(id,name)=>name ?? `name-${id}`, generationName:id=>`stage-${id}`,
     setLabel(){}, setText(){}, uiText:(text)=>String(text), isDesktopBrowseLayout:()=>wide,
-    originalDatabaseIcon:()=>null, openingEggChoices:()=>entries.filter(e=>e.kind==='EGG').map(e=>({...e,formalName:`egg-${e.speciesIndex}`,src:'egg.webp'})),
+    originalDatabaseIcon:()=>null, showHant:text=>text, openingEggChoices:()=>entries.filter(e=>e.kind==='EGG').map(e=>({...e,formalName:`egg-${e.speciesIndex}`,src:'egg.webp'})),
     openingEggText:()=>({nameNote:''}),
     loadAcceptedDatabasePortrait(id,{signal}) { calls.art.push(id); return new Promise((resolve,reject)=>pending.push({id,signal,resolve,reject})); },
     PRODUCT_GIVEN_NAME_MAX_LENGTH:24, VS2_UI_AUTHORITY:'FIXTURE', VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'},

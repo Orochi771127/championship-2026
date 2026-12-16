@@ -106,7 +106,7 @@ test('covered cells come from the remake, every other cell from the loaded art, 
 
 test('text popups follow the game-setting locale: Chinese, Japanese, everything else English', () => {
   assert.deepEqual(ORIGINAL_SHARED_TEXT_SETS, ['zh-Hant', 'ja', 'en']);
-  for (const [locale, set] of [['zh-Hant', 'zh-Hant'], ['zh', 'zh-Hant'], ['zh-CN', 'zh-Hant'], ['ja', 'ja'], ['ja-JP', 'ja'],
+  for (const [locale, set] of [['zh-Hant', 'zh-Hant'], ['zh', 'zh-Hant'], ['zh-CN', 'zh-Hant'], ['zh-Hans', 'zh-Hans'], ['ja', 'ja'], ['ja-JP', 'ja'],
     ['en', 'en'], ['th', 'en'], ['vi', 'en'], ['ko', 'en'], ['', 'en'], [undefined, 'en'], ['jav', 'en']]) assert.equal(originalTextSetFor(locale), set, String(locale));
 });
 

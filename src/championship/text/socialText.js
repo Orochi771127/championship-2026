@@ -2,8 +2,9 @@
 // the tamer brag card (canvas labels, preview, share and invite text).
 // Display-only; registered as a scoped dictionary in scripts/check-locale-coverage.mjs.
 import { getLocale } from "./locale.js";
+import { withHans } from "./zhHans.js";
 
-export const SOCIAL_COPY = Object.freeze({
+export const SOCIAL_COPY = withHans({
   "zh-Hant": Object.freeze({
     dockTitle: "🌐 拍檔社群連結塢", dockHint: "加入官方社群：找對手、交換好友碼、搶先看消息。",
     discord: "Discord 官方社群", discordSub: "即時聊天・揪團對戰", facebook: "Facebook 粉絲專頁／社團", facebookSub: "活動公告・玩家社團",

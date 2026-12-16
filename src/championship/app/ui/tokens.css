@@ -47,6 +47,26 @@
   font-display: swap;
 }
 
+/* The same files for Latin letters, digits and signs alone (:lang(zh-Hans) below): the subset
+   has no Simplified characters, and a line half in this face and half in the system's reads
+   as broken. The files are shared, so nothing more is downloaded. */
+@font-face {
+  font-family: "Cyber Partner Rounded Latin";
+  src: url("./fonts/CyberPartnerRounded-Bold.woff2") format("woff2");
+  font-weight: 100 799;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2190-21FF, U+2500-27BF;
+}
+@font-face {
+  font-family: "Cyber Partner Rounded Latin";
+  src: url("./fonts/CyberPartnerRounded-Heavy.woff2") format("woff2");
+  font-weight: 800 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2190-21FF, U+2500-27BF;
+}
+
 :root, [data-palette="night"] {
   color-scheme: dark;
 
@@ -943,6 +963,13 @@
   --label-fixed: "固定";
   --label-down: "倒下";
 }
+:root:lang(zh-Hans) {
+  --label-not-open: "（尚未开放）";
+  --label-today: " 今天";
+  --label-eligible: "可参加";
+  --label-fixed: "固定";
+  --label-down: "倒下";
+}
 :root:lang(en) {
   --label-not-open: " (not available yet)";
   --label-today: " · Today";
@@ -982,6 +1009,11 @@
 
 :root[data-text-scale="115"] { --text-scale: 1.15; --text-scale-hud: 1.075; }
 :root[data-text-scale="130"] { --text-scale: 1.3; --text-scale-hud: 1.15; }
+
+/* Simplified Chinese: the rounded face for letters and digits, each system's Simplified face for the rest. */
+:root:lang(zh-Hans) {
+  --font-ui: "Cyber Partner Rounded Latin", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+}
 
 /* English: the rounded face, then a Latin face; CJK faces stay as the fallback. */
 :root:lang(en) {
