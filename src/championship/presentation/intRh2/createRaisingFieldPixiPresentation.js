@@ -597,6 +597,8 @@ export async function mountRaisingFieldPixiPresentation({
 
   const fieldSound = kind => app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
 
+  fieldSound('ranch-prime');
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
@@ -613,7 +615,7 @@ export async function mountRaisingFieldPixiPresentation({
           cleanFeedback={point:gone ?? point,elapsed:0,cleaned,wastePose:gone ? carePose() : null};
         } else {
           const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
-          if (placed?.ok) fieldSound('feed');
+          if (placed?.ok) fieldSound(completed.tool === 'protein' ? 'protein' : 'feed');
         }}
       }
       // Owner 2026-09-16: the readout now floats over the habitat, so tapping
@@ -644,7 +646,8 @@ export async function mountRaisingFieldPixiPresentation({
     if(!completed.moved&&event.type!=='pointercancel'&&event.type!=='pointerupoutside'
       &&['medicine','woundMedicine'].includes(completed.tool)) {
       const treatment = source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
-      if (treatment?.applied) fieldSound('treatment');
+      if (treatment?.applied) fieldSound(treatment.success === false ? 'care-failed'
+        : completed.tool === 'woundMedicine' ? 'bandage' : 'treatment');
     }
     // OVL18 0210C4FC: release before ten native frames selects request 7E.
     // A cancelled pointer never becomes a tool action.
@@ -1334,13 +1337,13 @@ export async function mountRaisingFieldPixiPresentation({
     fieldArt?.update(ticker.deltaMS);
     careElapsed+=Math.min(100,Math.max(0,ticker.deltaMS));
     careFx.clear();
-    drawFood();
-    drawWaste();
-    drawCareTool(ticker.deltaMS);
-    evolutionGlow.clear();
     const lifecycle=source.getLifecycleFrame?.()?.evolution;
     const activeFrame=lifecycle?source.getActorFrame?.(lifecycle.instanceId)?.evolution:null;
     const covered=!!activeFrame&&activeFrame.phase>=1;
+    drawFood(covered);
+    drawWaste();
+    drawCareTool(ticker.deltaMS);
+    evolutionGlow.clear();
     evolutionBackdrop.clear();evolutionWriting.visible=covered&&activeFrame.target>=0&&activeFrame.phase>=2;
     if(covered){
       evolutionBackdrop.rect(0,0,app.screen.width,app.screen.height).fill(evolutionWriting.visible?0x08163f:0x000000);
@@ -1365,6 +1368,15 @@ export async function mountRaisingFieldPixiPresentation({
       const native=actorFrameFor(creatureId);
       if (!covered && native?.state === 8 && !entry.stroking) fieldSound('stroke');
       entry.stroking = native?.state === 8;
+      if (native) {
+        const sleeping = native.state === 4 && native.speciesIndex >= 8;
+        if (!covered && sleeping && entry.sleeping === false) fieldSound('sleep');
+        entry.sleeping = sleeping;
+        const working = native.training?.phase === 0 && native.training.lanes.some(lane =>
+          lane.stage >= 2 && lane.command && lane.command.outcome !== 'BLOCKED');
+        if (!covered && working && entry.working === false) fieldSound('training');
+        entry.working = working;
+      }
       drawNativeFeedback(entry,native,covered,'feedback');
       // On failure the condition persists. Its bubble can cover the entire
       // result glyph, so yield that space until the native reaction ends.
@@ -1888,7 +1900,7 @@ export async function mountRaisingFieldPixiPresentation({
     entry.visitGlyph.y = -(entry.nativeSizing?.height ?? 28) - 20 + bob;
   }
 
-  function drawFood() {
+  function drawFood(covered) {
     if(!careArt.size)return;
     const foods=source.getFoodFrame?.()??[],live=new Set(foods.map(f=>f.slot));
     for(const [slot,g] of foodGraphics)if(!live.has(slot)){g.destroy({children:true});foodGraphics.delete(slot);}
@@ -1911,7 +1923,10 @@ export async function mountRaisingFieldPixiPresentation({
       const bite=!spoiled && !food.heightQ12 && !g.lastLift &&
         kind===g.lastKind && food.remaining<g.lastRemaining;
       if(landed||bite){g.pressAt=careElapsed;g.pressAmount=landed ? .115 : .062;}
-      if(bite)g.biteAt=careElapsed;
+      if (bite) {
+        g.biteAt = careElapsed;
+        if (!covered) fieldSound(kind === 1 ? 'crunch' : 'bite');
+      }
       if(spoiled || food.heightQ12 || kind!==g.lastKind || food.remaining>g.lastRemaining)g.biteAt=null;
       g.lastLift=food.heightQ12;g.lastKind=kind;g.lastRemaining=food.remaining;
       const t=(careElapsed-(g.pressAt??-1000))/260;

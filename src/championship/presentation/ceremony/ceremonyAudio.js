@@ -139,7 +139,8 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
     primeGameSfxGroup(group, output);
     let restoreMusic = null;
     const handle = playGameSfxSample(group, name, output, {
-      gain: Math.min(1, gain * 1.45),
+      // The portrait strip shares its attack with the ultimate and launch.
+      gain: Math.min(1, gain * (group === "ceremony" && name === "cutin" ? 0.70 : 1.45)),
       onStop: () => { if (typeof restoreMusic === "function") { const fn = restoreMusic; restoreMusic = null; fn(); } }
     });
     if (handle) {

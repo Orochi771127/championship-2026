@@ -6,6 +6,7 @@
 // Zero ROM samples, zero external audio assets, zero extra AudioContexts: plugs directly
 // into the shared product SFX bus (`settings.audio.output('sfx')`).
 
+import { statusAilmentLook } from "./battleStatusAilmentFx.js";
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 
@@ -14,14 +15,23 @@ function normalizeTurnMoveId(moveId) {
   return moveId ?? null;
 }
 
-function statusCueFor(status) {
-  const s = String(status ?? "").toUpperCase();
-  if (/SLEEP|SLP|HYPNO|4/.test(s)) return "sleep";
-  if (/FREEZE|FRZ|ROOT|ICE|3/.test(s)) return "freezeSnap";
-  if (/PARA|PAR|STUN|SHOCK|2/.test(s)) return "paralyze";
-  if (/POISON|PSN|TOX|VENOM|1/.test(s)) return "poison";
-  if (/BURN|BRN|FIRE|5/.test(s)) return "burn";
-  return "slow";
+const STATUS_SOUNDS = Object.freeze({
+  stunned: "paralyze", charmed: "support", frozen: "freezeSnap", rage: "roar",
+  confused: "refused", slowed: "slow", poisoned: "poison", bleeding: "claw",
+  sleep: "sleep", electrified: "shockArc", petrified: "crack", cursed: "shatter", burning: "burn"
+});
+
+export function statusCueFor(status) {
+  if (typeof status === "number") return STATUS_SOUNDS[statusAilmentLook(status)] ?? null;
+  const name = String(status ?? "").toLowerCase();
+  if (/^\d+$/.test(name)) return statusCueFor(Number(name));
+  if (Object.hasOwn(STATUS_SOUNDS, name)) return STATUS_SOUNDS[name];
+  if (/^(slp|hypno)$/.test(name)) return "sleep";
+  if (/^(freeze|frz|root|ice)$/.test(name)) return "freezeSnap";
+  if (/^(paralyze|para|par|stun|shock)$/.test(name)) return "paralyze";
+  if (/^(poison|psn|tox|venom)$/.test(name)) return "poison";
+  if (/^(burn|brn|fire)$/.test(name)) return "burn";
+  return name === "slow" ? "slow" : null;
 }
 
 export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = {}) {
@@ -42,11 +52,13 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
 
   function playHit({ tier = "light", critical = false, combo = 1, element = null, moveId = null, effectiveness = "neutral", guarded = false, pan = 0 } = {}) {
     const normId = normalizeTurnMoveId(moveId);
+    const spec = normId != null ? resolveMoveSpecV2(normId) : null;
     return engine.playImpact({
+      archetype: spec?.v2Archetype,
       tier: critical ? "crit" : tier,
       critical: Boolean(critical),
       combo,
-      element,
+      element: element ?? spec?.paletteKey ?? null,
       moveId: normId,
       effectiveness,
       guarded: Boolean(guarded),
@@ -55,7 +67,8 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
   }
 
   function playStatus({ status = null, pan = 0 } = {}) {
-    return engine.playCue(statusCueFor(status), { pan });
+    const cue = statusCueFor(status);
+    return cue ? engine.playCue(cue, { pan }) : false;
   }
 
   function playKo({ pan = 0 } = {}) {
