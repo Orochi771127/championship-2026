@@ -954,12 +954,12 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         }
         continue;
       }
-      if (event.type === 'STATUS') {
+      if (event.type === 'STATUS' || event.type === 'STATUS_SOUND') {
         if (event.tauntId && ctx.autoMoveAtlas?.ownsTaunt(event.tauntId)) continue;
         const info = slot(event.slot);
         if (info) {
-          impactAudio?.playStatus?.({ status: event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
-          spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 0.7, tint: BATTLE_FX_PALETTES.dark.main, life: 420});
+          impactAudio?.playStatus?.({ status: event.code ?? event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
+          if (event.type === 'STATUS') spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 0.7, tint: BATTLE_FX_PALETTES.dark.main, life: 420});
         }
         continue;
       }

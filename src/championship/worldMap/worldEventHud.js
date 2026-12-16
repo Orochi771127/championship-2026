@@ -31,7 +31,7 @@ export const WORLD_WARE_VIEW = Object.freeze({
   'boon:choice': { art: LOOT('blessing-pick'), name: () => T('祝福三選一') }
 });
 const CUES = Object.freeze({
-  EVENT_NEAR: 'toggle', SHRINE_PAID: 'damage', CURSE: 'damage', TRIAL_START: 'open', TRIAL_WAVE: 'snap', TRIAL_OUTSIDE: 'denied',
+  EVENT_NEAR: 'toggle', SHRINE_PAID: 'world-hurt', CURSE: 'world-curse', TRIAL_START: 'open', TRIAL_WAVE: 'snap', TRIAL_OUTSIDE: 'denied',
   TRIAL_BACK: 'snap', BOUGHT: 'purchase', SHOP_OPEN: 'open', SHOP_CLOSE: 'close', EVENT_REFUSED: 'denied'
 });
 

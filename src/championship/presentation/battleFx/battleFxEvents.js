@@ -142,6 +142,13 @@ export function createBattleFxEventTracker() {
           const before = previous[slot];
           if (!combatant?.present || !before?.present) return;
           const hpBefore = before.hp?.current ?? 0, hpAfter = combatant.hp?.current ?? 0, maxHp = Math.max(1, combatant.hp?.maximum ?? 1);
+          // Native hit procs update the slot directly without a STATUS_APPLIED
+          // receipt. Only the transition is audible, never a duration refresh.
+          const code = combatant.status?.code ?? 0;
+          if (code && code !== before.status && hpAfter > 0 &&
+              !events.some(e => e.type === 'STATUS' && e.slot === slot && e.code === code)) {
+            events.push(Object.freeze({type: 'STATUS_SOUND', frame, slot, code}));
+          }
           if (hpAfter < hpBefore) {
             const meta = hitMetaBySlot.get(combatant.slot ?? slot);
             const contacts = freshContacts.filter(c => c.targetSlot === slot);

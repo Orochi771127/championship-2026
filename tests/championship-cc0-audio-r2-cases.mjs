@@ -18,6 +18,11 @@ import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAu
 import { createDataArenaAudio, meteorHasImpact, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createCombatMoveAudioEngine } from "../src/championship/presentation/combatMoveAudioEngine.js";
 
+import { createBattleFxEventTracker } from "../src/championship/presentation/battleFx/battleFxEvents.js";
+import { statusCueFor } from "../src/championship/presentation/battleFx/battleImpactAudio.js";
+import { relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { createAudioBus } from "../src/championship/presentation/audioBus.js";
+
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -468,5 +473,127 @@ test("Arena chains shorten early hits and preserve the confirmed final sample", 
         assert.ok(Math.abs(source.stoppedAt - source.startedAt - (final ? finish : early)) < 1e-6);
       } finally { engine.dispose(); }
     }
+  }
+});
+
+test("damage and skill notifications share one contact, with a modifier per side and step", () => {
+  const hit = {type:"RIVAL_HIT", contact:{moveId:"pb-006"}, t:2};
+  const incoming = {type:"PLAYER_HIT", contact:{moveId:"pb-035"}, t:2};
+  const skill = {type:"SKILL_HIT", contact:hit.contact, t:2};
+  const frame = relayAudioFrame([hit, {type:"EFFECTIVE", target:"rival", t:2, mult:2}, skill, incoming,
+    {type:"EFFECTIVE", target:"player", t:2, mult:0.5}]);
+  assert.equal(frame.contacts.has(skill.contact), true);
+  assert.equal(frame.contacts.has({...skill.contact}), false);
+  assert.equal(frame.modifiers.get(hit), "super");
+  assert.equal(frame.modifiers.get(incoming), "resist");
+  assert.equal(relayAudioFrame([incoming, {type:"EFFECTIVE",target:"player",t:3,mult:2}]).modifiers.size,0);
+});
+
+test("native status changes have one sound on entry, no refresh or double receipt", () => {
+  const tracker = createBattleFxEventTracker();
+  const step = (code, history=[]) => tracker.consume({combatants:[{slot:0, present:true, hp:{current:60,maximum:100},status:{code}}],
+    nativeLifecycle:{reactions:{history}}}).filter(e=>e.type.startsWith("STATUS"));
+  step(0);
+  for (const code of [7,9,10,14]) {
+    assert.deepEqual(step(code).map(e=>e.code),[code]);
+    assert.deepEqual(step(code),[]);
+  }
+  assert.deepEqual(step(1,[{slot:0,type:"STATUS_APPLIED",code:1,frame:9}]).map(e=>e.type),["STATUS"]);
+  assert.deepEqual(step(0),[]);
+  assert.deepEqual([7,9,10,14].map(statusCueFor),["poison","sleep","shockArc","burn"]);
+  for (let i=1;i<=14;i++) assert.ok(statusCueFor(i));
+  assert.equal(statusCueFor(0),null);
+});
+
+test("failed samples back off, then retry on demand without replaying a stale request", async () => {
+  const {output,events} = makeMockAudioContext();
+  let requests=0, ms=0;
+  const bank=createGameSfxSampleBank({ now:()=>ms,baseUrl:()=>"http://localhost/",
+    fetchImpl:()=>async()=>({ok:++requests>1,arrayBuffer:async()=>new ArrayBuffer(1)})});
+  assert.equal(await bank.primeSample("ui","tap",output),null);
+  ms=1200;
+  assert.equal(await bank.primeSample("ui","tap",output),null);
+  assert.equal(requests,1);
+  ms=2100;
+  assert.ok(await bank.primeSample("ui","tap",output));
+  assert.equal(requests,2);
+  assert.equal(events.bufferSources.length,0);
+});
+
+test("silent SFX cannot duck the music bus", () => {
+  const {context,events} = makeMockAudioContext();
+  const bus=createAudioBus({AudioContextClass:class {constructor(){return context}},eventTarget:null,levels:{sfxVolume:0}});
+  bus.output("music");
+  assert.equal(bus.output("sfx").duckMusic({seconds:1}),null);
+  assert.equal(events.ramps.length,0);
+});
+
+test("cached rare capsule rattles on both visual cycles and ratchet tails stay short", () => {
+  const {context,output,events}=makeMockAudioContext(),sound=new ArcadeSound(()=>output);
+  setGameSfxBuffer(context,"ui","gachaRattle",{duration:0.38});
+  setGameSfxBuffer(context,"ui","gachaRatchet",{duration:0.28});
+  sound.play("gachaRattle",2);
+  assert.deepEqual(events.bufferSources.map(x=>x.startedAt),[2,2.38]);
+  assert.deepEqual(events.bufferSources.map(x => x.destination.gain.value), [0.25, 0.25]);
+  sound.play("gachaRatchet",0.15);
+  assert.ok(Math.abs(events.bufferSources.at(-1).stoppedAt-2.204)<1e-5);
+});
+
+test("ten-card pulls and battle cut-ins leave headroom for music without lowering other cues", () => {
+  const { context, output, events } = makeMockAudioContext();
+  const sound = new ArcadeSound(() => output);
+  for (const key of ["gachaCard", "gachaDrop", "tap"]) setGameSfxBuffer(context, "ui", key, { duration: 0.3 });
+  for (const key of ["cutin", "evolve"]) setGameSfxBuffer(context, "ceremony", key, { duration: 0.6 });
+  for (let i = 0; i < 10; i++) {
+    sound.play("gachaCard", "SR");
+    context.currentTime += 0.055;
+  }
+  sound.play("gachaDrop", { gain: 0.5 });
+  sound.play("tap");
+  playCeremonyCue("cutin", output);
+  playCeremonyCue("evolve", output);
+  const gains = events.bufferSources.map(source => source.destination.gain.value);
+  assert.deepEqual(gains, [...Array(10).fill(0.18), 0.175, 0.64, 0.35, 0.725]);
+});
+
+test("field foley has nineteen separate, hash-pinned mono recordings and three different cocoon stages", () => {
+  const manifest = readJson("assets/production/original-field-sfx-r1/manifest.json");
+  const routes = GAME_SFX_SAMPLE_PATHS;
+  const knownPacks = new Set(manifest.sourcePacks.filter(pack=>pack.license==="CC0-1.0").map(pack=>pack.pack));
+  assert.equal(manifest.sounds.length, 19);
+  assert.equal(new Set(manifest.sounds.map(s=>s.sha256)).size, 19);
+  for (const e of manifest.sounds) {
+    const bytes=fs.readFileSync(e.src);
+    assert.equal(sha256(bytes), e.sha256);
+    assert.deepEqual(parseWavHeader(bytes),{ channels:1, sampleRate:24000, bitsPerSample:16, sampleFrames:e.sampleFrames });
+    assert.equal(routes.ranch[e.id] ?? routes.hunt[e.id] ?? routes.ceremony[e.id], e.src);
+    assert.ok(e.sources.every(s=>knownPacks.has(s.pack) && /^[a-f0-9]{64}$/.test(s.sha256)));
+  }
+  assert.equal(new Set(["cocoonCrack","cocoonSpread","cocoonShatter"].map(k=>routes.ceremony[k])).size,3);
+});
+
+test("short projectiles wind up without the beam motor, a beam fades it by the release", () => {
+  for (const [archetype, count] of [["HOMING_ORB",0],["MULTI_DASH",0],["STREAM_BEAM",1]]) {
+    const m=makeMockAudioContext(), motor={duration:.72};
+    setGameSfxBuffer(m.context,"arena","beam_charge",motor);
+    const engine=createDataArenaAudio({bus:{output:()=>m.output}});
+    assert.ok(engine.playWindup({archetype,element:"fire",duration:.2}));
+    const sources=m.events.bufferSources.filter(s=>s.buffer===motor);
+    assert.equal(sources.length,count);
+    if(count) assert.ok(Math.abs(sources[0].stoppedAt-sources[0].startedAt-.225)<1e-6);
+    engine.dispose();
+  }
+});
+
+test("the same element has different impact tails by contact, chain profiles win", () => {
+  for(const [archetype,id,seconds] of [["MULTI_DASH","pb-193",.23],["STREAM_BEAM","pb-061",.125],
+    ["HOMING_ORB","pb-035",.40],["LEAP_SLAM",null,.24]]) {
+    const m=makeMockAudioContext(), fire={duration:.62};
+    setGameSfxBuffer(m.context,"arena","FIRE",fire);
+    const engine=createDataArenaAudio({bus:{output:()=>m.output}});
+    assert.ok(engine.playImpact({archetype,element:"fire",moveId:id,amount:15}));
+    const src=m.events.bufferSources.find(s=>s.buffer===fire);
+    assert.ok(Math.abs(src.stoppedAt-src.startedAt-seconds)<1e-6);
+    engine.dispose();
   }
 });
