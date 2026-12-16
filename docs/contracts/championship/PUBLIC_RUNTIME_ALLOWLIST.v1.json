@@ -156439,7 +156439,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "e954734f3b3c04f6a29de7bd371c6c00ed4c0cbc5a59f2cef09e709ef1b62024"
+      "sha256": "79dfe1445c8473678630227782edef4c887002a6dc2dfce99184930c954c2910"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -156868,7 +156868,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "193a28a2f67c8f6f6ca3db40d1beb308cc43d4c9a123aaac339e03148c2db2c7"
+      "sha256": "74c850868ccac549cc352e162f73e4148528b4c9d0f56f52777804d7da258183"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -157000,7 +157000,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "b00af5c489d3c99e840e07bb097f375116fead7bfafa599dde8fda16dc4aac3b"
+      "sha256": "bccfca953f9c5bd5abb4f10e14a7becd68856d4a8ea713e68878953c573cc7b5"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -157016,7 +157016,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "11c1ecb41b954b52bca96b07f493645fb4c2dc7e38134b0be89bef35d8720135"
+      "sha256": "7d936cb27230ca691b17ef78e1d2737768d556b05497917f4c0afbc7098b8573"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157248,7 +157248,7 @@
     },
     {
       "path": "src/championship/app/ui/ceremony.css",
-      "sha256": "bb7f63898a83154eef59bb019106d0db10cf151bad72403377276c4d76cb54c8"
+      "sha256": "a981ded0f3551bab92ceca0e6f91dc3a8ab956f84649f6cd6c709c26742dcfe9"
     },
     {
       "path": "src/championship/app/ui/firstHint.js",
@@ -157396,7 +157396,7 @@
     },
     {
       "path": "src/championship/app/vs5Screens.js",
-      "sha256": "743bbc0a13eef0f190ae338ffb499271147dd8c081caaae0cfa4721ec8403add"
+      "sha256": "87b54058daebaa7f280883bb89a598efc30e929955eff02e6cbfd2f32088290a"
     },
     {
       "path": "src/championship/app/vs5Styles.css",
@@ -158400,15 +158400,15 @@
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
-      "sha256": "01a227303480ae01587d45bad53d9159a284bc0e1ce4676a662ebda7dcb7c418"
+      "sha256": "da719783e9fe7611a842014fd1375f5a280bbc906101fdaf0c41763e115e5450"
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
-      "sha256": "cbd9c3bec802969ae7ea1b51504a8f7cbab195755d28efa6bb0616a8eaa1c412"
+      "sha256": "e7b24f2fae8f936857af5b0166f03101274d9bffecbfea17a24cefe2691243d1"
     },
     {
       "path": "src/championship/presentation/ceremony/ceremonyScenes.js",
-      "sha256": "556d5e02144538dc5da6c966665dd36a1d205c0aaa40a3b943194047a7ce812c"
+      "sha256": "252b67f07433c7f3ed90a1115cf2daf157f7782ae4603d8cb53e989d0f55d79b"
     },
     {
       "path": "src/championship/presentation/championshipPixiStage.js",
@@ -159564,7 +159564,7 @@
     },
     {
       "path": "src/championship/text/journeyText.js",
-      "sha256": "03b098f9859dc71f401b3375ce231ed27eb4088cdd6e0956f63f5d6657304b95"
+      "sha256": "25a01f9033f961fecedc99df49be6c691cd4393bf5b16a01ba93ccf752145ded"
     },
     {
       "path": "src/championship/text/juicyShowcaseText.js",
@@ -159684,11 +159684,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "175fa0a693218c6776c09b4632e133aa2a95966f53f785aebc2438bdabfe82e4"
+      "sha256": "caeffb1d220eaed8f10de3c2534b6d8f7be1b8fbd5faa2779cb35293947aca34"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "8ec9b7d9171b4f7865a11c8168cf3457c4bc779bb49c106d8000538c3ed54576"
+      "sha256": "67a1f5c6bcc46977aa60d1291ffddb8f7b0ece21997c074462a92228c0de2f57"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -159696,11 +159696,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "ad647a3d8f214adb06e32a4d7165e00a5498fc84f9d5c1fdb71d2b7e4ccb1a9c"
+      "sha256": "7241261af2472a071a6286e6a5bafb2c037e9354d44a6f98a7f99518bcc1ffcd"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "138c481a7980afe653fc5ddaf480d5ea2821b777791e9610ae0c4d65b68536a6"
+      "sha256": "281a0434ec1db6493855c44c1ec81bb9b949ed7245bf9468b55613e181ceed3f"
     },
     {
       "path": "src/championship/text/waveRunText.js",

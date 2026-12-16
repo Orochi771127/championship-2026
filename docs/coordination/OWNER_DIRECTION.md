@@ -1,5 +1,19 @@
 # Championship Owner Direction
 
+<!-- record-id: RANK_UP_CEREMONY_20261216 -->
+## 2026-12-16 — Rank-up ceremony wherever the rank rises
+
+After `TAMER_RANK_UNIFIED_20261216` the one tamer rank rises by level as well as by titles, so it can rise anywhere tamer EXP is paid (a battle won or lost, a hunt, a fusion, care on the ranch, a journey star, a tower clear), but only the Journey's pour announced it (a small toast). Claude asked whether to add a ceremony for the other places; Owner: 「好，補上」.
+
+`OWNER_DECISION` (build handed to Claude):
+
+- **One ceremony, the same everywhere** (`rank-up`, a "moment" like the title medal): a gold star flares, the tamer's level badge lands on it, the plate reads 馴獸師升階 and the new rank's name, a ten-rung ladder lights the rung just reached, and a chip counts what the rank opens (「狩獵場 +2・商品 +15」). Its own cue (`rankup`: four steps up, the top note held); the music steps back as it does for a medal. A tap ends it; it ends by itself after 2.6 s (1.6 s on saver, a short fade under reduced motion).
+- **The art is the game's own:** the tamer emblem set's level badge and star (`assets/production/ui/tamer-emblems-r1`), the ceremony layer's rays, ring, sparks and plate. No new picture.
+- **Where it plays:** on the battle result's 升階 page (which now names the ranks, 「紅階 → 白階」, instead of 「階級 2 → 3」); in the Journey when a pour opens a rank (replacing the toast); for every other rise, on the next calm screen (ranch, battle menu, gate select, tamer card, shop, partner list, medals, Dex, schedule), never over a battle, a hunt, a result or a story scene, and after any ceremony the same action started (a star, an evolution).
+- **Shown once.** The app compares the rank with the rank last shown (`getPendingRankUp` / `markRankShown`), so no payer has to report a rise and none can be missed or played twice. It is not saved: a load starts from the rank it finds. Two rungs in one rise (a title win over a low level) light both rungs and add up what they open.
+
+Checked on 2026-12-16 at 375×812 with a Lv.14 save one EXP short of Lv.15: food placed on the ranch, a Journey pour and a won free battle each played it once (白階, Lv.15 in the badge, rungs 0–3 lit, 「狩獵場 +2・商品 +15」), nothing replayed on the next screens, 0 console errors; landscape 844×390 and 667×375, 320×568, reduced motion, English and Thai words all sit inside the plate.
+
 <!-- record-id: TAMER_RANK_UNIFIED_20261216 -->
 ## 2026-12-16 — One tamer rank for the whole game
 

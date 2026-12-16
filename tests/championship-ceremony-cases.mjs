@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { playCeremony, playReveal, ceremonyEnvironment, CEREMONY_TIMING, configureCeremonyAudio } from "../src/championship/presentation/ceremony/ceremonyRunner.js";
 import { CEREMONY_CUES, playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
-import { buildGateEntry, buildCapture, buildMedal, buildEvolve, buildVersus } from "../src/championship/presentation/ceremony/ceremonyScenes.js";
+import { buildGateEntry, buildCapture, buildMedal, buildEvolve, buildVersus, buildRankUp } from "../src/championship/presentation/ceremony/ceremonyScenes.js";
 
 // ---- A small DOM: enough for the runner and the builders -----------------
 class Node {
@@ -246,6 +246,70 @@ test("builders lay out words and existing art only", () => {
   const evolveArt = nodes.find((n) => n.className === "cm-cer-evolve__art");
   assert.equal(evolveArt.style.width, "64px", "whole-number scale keeps the pixel grid");
   assert.equal(nodes.filter((n) => n.className === "cm-cer-versus__name").length, 4, "at most three names a side");
+});
+
+test("RANK_UP_CEREMONY_20261216: the rank-up scene shows the badge, the rank, the ladder rung reached and what it opens", () => {
+  const read = (path) => fs.readFileSync(path, "utf8");
+  const doc = fakeDocument();
+  const stage = doc.createElement("div");
+  buildRankUp(stage, ceremonyEnvironment(doc), { kicker: "K", title: "白階", chip: "C", hint: "H", rank: 3, from: 2, rungs: 10, level: 15 });
+  const nodes = stage.all(), of = (name) => nodes.filter((n) => n.className === name);
+  assert.equal(of("cm-cer-title")[0].textContent, "白階");
+  assert.equal(of("cm-cer-card-chip")[0].textContent, "C");
+  assert.equal(of("cm-cer-hint").length, 1);
+  const rungs = of("cm-cer-rank__rung");
+  assert.equal(rungs.length, 10, "one rung per rank");
+  assert.deepEqual(rungs.map((n) => n.dataset.on), ["true", "true", "true", "true", "false", "false", "false", "false", "false", "false"]);
+  assert.deepEqual(rungs.map((n, i) => (n.dataset.fresh ? i : null)).filter((i) => i !== null), [3], "only the rung just reached pops");
+  assert.equal(of("cm-ceremony__spark").length, 16);
+  // The art is the tamer emblem set's own: the level badge (with the level, as the Journey writes it) on the star.
+  assert.equal(of("cm-cer-rank__burst")[0].src, "assets/production/ui/tamer-emblems-r1/star-burst_96.webp");
+  assert.equal(of("cm-tamer-badge")[0].dataset.level, "15");
+  assert.equal(nodes.find((n) => n.dataset.emblem === "tamer-level-badge").src, "assets/production/ui/tamer-emblems-r1/tamer-level-badge_96.webp");
+  // Two rungs at once (a title win over a low level): both pop, one after the other; no chip when nothing opens.
+  const jump = doc.createElement("div");
+  buildRankUp(jump, ceremonyEnvironment(fakeDocument({ quality: "saver" })), { kicker: "K", title: "T", chip: "", rank: 4, from: 2, rungs: 10 });
+  const fresh = jump.all().filter((n) => n.dataset.fresh);
+  assert.deepEqual(fresh.map((n) => n.style.props["--i"]), ["0", "1"]);
+  assert.equal(jump.all().filter((n) => n.className === "cm-cer-card-chip").length, 0);
+  assert.equal(jump.all().filter((n) => n.className === "cm-ceremony__spark").length, 0, "saver draws no particles");
+  assert.equal(jump.all().filter((n) => n.className === "cm-tamer-badge").length, 0, "no level known: the plain badge");
+  // It is a moment with its own cue, and the music steps back for it as it does for a medal.
+  assert.equal(CEREMONY_TIMING["rank-up"].tier, "moment");
+  assert.ok(CEREMONY_CUES.rankup.length > 0);
+  const audio = read("src/championship/presentation/ceremony/ceremonyAudio.js");
+  assert.match(audio, /\['medal', 'evolve', 'versus', 'rankup'\]\.includes\(name\)/);
+  const css = read("src/championship/app/ui/ceremony.css");
+  for (const rule of ['.cm-ceremony[data-kind="rank-up"] {', ".cm-cer-rank__burst {", ".cm-cer-rank__badge {", '.cm-cer-rank__rung[data-fresh="true"] {'])
+    assert.ok(css.includes(rule), rule);
+});
+
+test("RANK_UP_CEREMONY_20261216: one ceremony for every rank rise - the result page, the Journey and the next calm screen", () => {
+  const read = (path) => fs.readFileSync(path, "utf8");
+  const main = read("src/championship/app/main.js"), result = read("src/championship/app/vs5Screens.js"), journey = read("src/championship/app/journeyScreen.js");
+  // main.js owns it: it takes the rise from the app, marks it shown, and plays the rank-up kind with its cue.
+  assert.match(main, /const pending = app\?\.getPendingRankUp\?\.\(\) \?\? null;\s+if \(!pending \|\| rankUpRun\) return null;\s+app\.markRankShown\(\);/);
+  assert.match(main, /playCeremony\(\{ host: host \?\? stage, kind: 'rank-up', cue: 'rankup',/);
+  assert.match(main, /rank: pending\.after, from: pending\.before, rungs: RANK_UNLOCKS\.length, level: pending\.level/);
+  // The battle result plays it on its 升階 page, which names the ranks; the Journey plays it when a pour opens a rank.
+  assert.match(main, /rankUp: \(\{ host \}\) => presentRankUp\(\{ host \}\),/);
+  assert.match(result, /if \(panels\[index\]\.id === 'RANK'\) presentRank\(\);/);
+  assert.match(result, /rankCeremony = ceremonies\?\.rankUp\?\.\(\{ host: root \}\) \?\? null;/);
+  assert.match(result, /progression\.rankBeforeName\?\?progression\.rankBefore\} → \$\{progression\.rankAfterName\?\?progression\.rankAfter\}/);
+  assert.doesNotMatch(result, /階級 \{before\}/, "never a bare rank number");
+  assert.match(main, /announceRank: \(\) => \{ presentRankUp\(\); \},/);
+  assert.match(journey, /function announceUnlock\(\) \{ host\.announceRank\?\.\(\); \}/);
+  assert.doesNotMatch(journey, /buildCapture|kind: "capture"/, "the Journey has no second rank toast");
+  // Every other rise waits for a calm screen: never over a battle, a hunt, a result or a story scene, and after
+  // any ceremony the same action started.
+  assert.match(main, /if \(!RANK_UP_CALM_SCREENS\.has\(app\.getScreen\(\)\) \|\| vnRun\) return;/);
+  assert.match(main, /if \(document\.querySelector\('\.cm-ceremony'\)\) \{ offerRankUp\(2800\); return; \}/);
+  const calm = main.match(/const RANK_UP_CALM_SCREENS = new Set\(\[([\s\S]*?)\]\);/)[1];
+  for (const busy of ["BATTLE_FIELD", "BATTLE_RESULT", "HUNT_FIELD", "HUNT_RESULT", "CHAMPIONSHIP,"]) assert.ok(!calm.includes(busy), busy);
+  for (const screen of ["RAISING_HOME", "BATTLE_SELECT", "PARTNER_LIST"]) assert.ok(calm.includes(screen), screen);
+  assert.match(main, /void mountCurrentScreen\(\);\s+offerRankUp\(\);/);
+  assert.match(main, /unsubscribeRankUp = app\.subscribeRankUp\?\.\(\(\) => offerRankUp\(\)\) \?\? null;/, "care EXP changes no screen: the app says so");
+  assert.match(main, /closeStoryMap\(\);\s+clearRankUp\(\);/, "nothing stays behind on the way to the title");
 });
 
 test("cues are synthesized: no file, no fetch, silent without a running context", () => {

@@ -461,6 +461,10 @@ export function createChampionshipStandaloneApp({
   // Original PlayerData +0xAE8. Title matches write it; until battle exists this
   // is a PRODUCT_AUTHORED seam (setTamerRank), same shape as creditBits.
   let tamerRankValue = 0;
+  // RANK_UP_CEREMONY_20261216: the one rank the player has been shown. Not saved: a load starts from the rank
+  // it finds, so only a rise earned in this sitting is presented.
+  let rankShown = null;
+  const rankListeners = new Set();
   let battleBadgesValue = [];
   let nativeTitles=emptyNativeTitleProgress();
   // The tournament in progress, or null. Carried through save so a round
@@ -1584,7 +1588,12 @@ export function createChampionshipStandaloneApp({
     const day=daily?tamerDailyExp(talentState(),journeyLocalDay(),daily):{state:talentState(),amount:0};
     const paid=withTamerExp(day.state,amount+day.amount);
     if(!paid.gain)return;
+    // (the rank as it stood counts as shown if no screen has read it yet, so this EXP's own rise is never lost)
+    if(rankShown===null)rankShown=tamerRank();
     tamerTalents=paid.state;lastTamerGain=paid.gain;savePort.markDirty();
+    // RANK_UP_CEREMONY_20261216: this EXP changes no screen, so a rank it raises is announced to the observers here.
+    // They only ask for the ceremony later (a timer); none may change the app from inside this call.
+    if(tamerRank()>rankShown)for(const listener of [...rankListeners]){try{listener();}catch(error){console.warn('Rank observer failed',error);}}
   }
   /** Pay one settled battle's Sync EXP to the partners that fought it. */
   function grantBattleSync(instanceIds,{kind,won,attemptId=null,cardPercent=0,waveBonusPercent=0}){
@@ -2856,7 +2865,7 @@ export function createChampionshipStandaloneApp({
     raising = repairStrollLogNames(candidate.production);
     burstEvolution = normalizeBurstEvolution(saved.progression.burstEvolution ?? null);
     syncLevels = saved.progression.syncLevels===undefined?null:normalizeSyncLevels(saved.progression.syncLevels);lastSyncGains=null;
-    tamerTalents = saved.progression.tamerTalents===undefined?null:normalizeTamerTalents(saved.progression.tamerTalents);lastTamerGain=null;
+    tamerTalents = saved.progression.tamerTalents===undefined?null:normalizeTamerTalents(saved.progression.tamerTalents);lastTamerGain=null;rankShown=null;
     tamerSupplies = saved.progression.tamerSupplies===undefined?null:normalizeTamerSupplies(saved.progression.tamerSupplies);
     // WAVE_RUN_20261118: a run saved mid-wave resumes before that wave (the fight is fought again; its drops were
     // never dropped, so nothing is paid twice); a run saved between waves resumes there.
@@ -3156,7 +3165,7 @@ export function createChampionshipStandaloneApp({
       creature = Object.freeze({ ...startingIdentity, displayName:nativeProfile.name, nativeProfile });
       revision = 0;
       interactionCount = 0;
-      tamerRankValue = 0;
+      tamerRankValue = 0;rankShown = null;
       battleBadgesValue = [];
       nativeTitles=createNativeTitleProgress();
       championshipRun=null;
@@ -4529,6 +4538,27 @@ export function createChampionshipStandaloneApp({
     /** The original title counter alone (PlayerData +0xAE8). Tools and tests read it; no screen shows it. */
     getTitleRank() {
       return tamerRankValue;
+    },
+    /**
+     * RANK_UP_CEREMONY_20261216: the rise of the one rank that no screen has presented yet, or null. Whatever raised
+     * it (battle, hunt, fusion or care EXP, a title, a pour) is found here by comparing with the rank last shown, so
+     * no payer has to report it. The first read after a load, a new game or the tutorial only takes the rank as shown.
+     */
+    getPendingRankUp() {
+      if (!session || tutorialBaseline) { rankShown = null; return null; }
+      const now = tamerRank();
+      if (rankShown === null || now < rankShown) rankShown = now;
+      return now > rankShown ? Object.freeze({ before: rankShown, after: now, level: talentState().level }) : null;
+    },
+    /** Told when EXP paid outside any screen change (care, a journey star, a tower clear) raises the rank. */
+    subscribeRankUp(listener) {
+      if (typeof listener !== "function") throw new TypeError("A rank observer must be a function");
+      rankListeners.add(listener);
+      return () => rankListeners.delete(listener);
+    },
+    /** The screen that presented the rank rise says so; the next rise is counted from here. */
+    markRankShown() {
+      if (session && !tutorialBaseline) rankShown = tamerRank();
     },
     getBattleBadges() { return Object.freeze([...battleBadgesValue]); },
 
