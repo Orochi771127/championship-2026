@@ -192,7 +192,7 @@ export const BATTLE_FACE_LABELS = deepFreeze({
 export const BATTLE_FACE_TAGLINES = deepFreeze({
   HUB_JOURNEY: "主線・同步之塔・馴獸師",
   HUB_TOURNAMENT: "頭銜賽・冠軍賽",
-  HUB_LINK: "房間同步・防守隊挑戰",
+  HUB_LINK: "輸入房號・和朋友對戰",
   HUB_WORLD: "野外生存・撤離",
   WORLD_MAP: "野外生存・撤離",
   JOURNEY: "主線・同步之塔・馴獸師",

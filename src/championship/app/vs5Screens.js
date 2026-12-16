@@ -402,6 +402,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if(id==='WORLD_MAP'){onOpenWorldMap?.();return;}
     if(id==='PRACTICE_BATTLE'&&getPracticeSelection){modeRequest++;await choosePractice();return;}
     if(id==='PASSWORD_BATTLE'&&getPasswordSelection){modeRequest++;await choosePassword();return;}
+    if(id==='LINK_BATTLE'&&onlineLobby?.roomOnly){modeRequest++;chooseRoom();return;}
     if(id==='LINK_BATTLE'&&getLinkSelection){modeRequest++;await chooseLink();return;}
     if(!['TITLE_MATCH','FREE_BATTLE'].includes(id)||!getModeMatches)return;
     const request=++modeRequest;
@@ -421,7 +422,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     section.append(stage);
     const mounted = mountCube({
       host: stage,
-      available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
+      available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection&&!onlineLobby?.roomOnly?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
       onSelect:id=>{void selectMode(id);}
     });
     if (mounted && typeof mounted.then === "function") {
@@ -687,7 +688,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     refresh();if(maker)partyPanel.append(maker);setPanelFooter(back,confirm);
     // Room-code connection (Owner 2026-10-28): the room carries the existing link
     // invite / reply codes and starts the same deterministic LINK_BATTLE.
-    if(onlineLobby?.room){
+    if(onlineLobby?.room&&!onlineLobby.roomOnly){
       const manualBox=element('details','cm-vs5-manual-exchange');
       if(prefill?.codes)manualBox.open=true;
       manualBox.append(element('summary','cm-vs5-manual-exchange__summary','PVP_ADVANCED_MANUAL'),...Array.from(partyPanel.childNodes));
@@ -705,6 +706,22 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       inputs[0].value=prefill.codes[0]??'';inputs[1].value=prefill.codes[1]??'';passwordRevision++;refresh();
       if(prefill.autoStart&&!confirm.disabled){prefill=null;confirm.click();}
     }
+  }
+
+  /** Playing a friend (Owner 2026-12-16): open a room or type its number. No codes to copy, nothing else on the page. */
+  function chooseRoom(){
+    const request=++partyRequest;selectedMode='LINK_BATTLE';section.dataset.battleMode='ROOM';
+    list.hidden=true;partyPanel.hidden=false;dropLobby();partyPanel.replaceChildren();entryNotice.hidden=true;
+    for(const node of matchOnlyNodes)node.hidden=true;
+    const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(!entering)void selectMode('TITLE_MATCH');});
+    setPanelFooter(back);
+    lobbyMount=onlineLobby.room(partyPanel,{start:async prepared=>{
+      if(entering||!prepared?.ok||cubeDisposed||request!==partyRequest)return;
+      entering=true;back.disabled=true;entryNotice.hidden=true;
+      try{showRefusal(await onEnter(-1,prepared,'LINK_BATTLE'),{});}
+      catch{if(!cubeDisposed)showRefusal({ok:false,message:'通訊對戰載入失敗，請再試一次。'},{});}
+      finally{entering=false;if(!cubeDisposed)back.disabled=false;}
+    }});
   }
 
   async function chooseLink(){

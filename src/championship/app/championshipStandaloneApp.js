@@ -7708,6 +7708,15 @@ export function createChampionshipStandaloneApp({
       try { restoreCandidate(save); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_NOT_LOADABLE: ${error.message}` }); }
       return savePort.adoptExternalText(text);
     },
+    /** The same write from the title, where no save is open: holds the one-tab lock only while writing. */
+    async adoptExternalSaveAtTitle(text) {
+      if (session) return this.adoptExternalSaveText(text);
+      if (!await savePort.acquireSession()) return Object.freeze({ ok: false, reason: 'OTHER_TAB' });
+      try {
+        try { savePort.read({ adopt: true }); } catch { /* an unreadable local save is being replaced */ }
+        return this.adoptExternalSaveText(text);
+      } finally { await savePort.releaseSession(); }
+    },
 
     /** Owner 2026-10-29: this save's paid first-bind gift, or null. */
     getOnlineBindReward() { return onlineBindReward; },

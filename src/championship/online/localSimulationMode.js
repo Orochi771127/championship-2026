@@ -6,10 +6,11 @@
 // touches storage or the network, and its "rivals" are mirrors built from the
 // player's own partners by the hooks the service injects.
 
+import { ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { normalizeTamerCode, tamerCodeFromWords } from "../contracts/tamerCode.js";
 
 export const LOCAL_SIMULATION_MODE = "LOCAL_SIMULATION";
-export const SIMULATED_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "discord"]);
+export const SIMULATED_OAUTH_PROVIDERS = ONLINE_OAUTH_PROVIDERS;
 // Owner 2026-10-29: the same 6-character, 15-minute, single-use code shape as the cloud.
 export const TRANSFER_CODE_TTL_MS = 15 * 60 * 1000;
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

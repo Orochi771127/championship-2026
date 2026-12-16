@@ -5,10 +5,15 @@
 // directly. Room updates arrive over a private Broadcast channel
 // (`pvp:<matchId>`) with a slow poll as the fallback.
 
+import { ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
+
 export const SUPABASE_MODE = "SUPABASE";
 export const ONLINE_SESSION_STORAGE_KEY = "championship-online";
 // Owner 2026-10-29: the OAuth providers a guest pass can be linked to (Supabase manual linking).
-export const OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "discord"]);
+export const OAUTH_PROVIDERS = ONLINE_OAUTH_PROVIDERS;
+// LINE is not built into Supabase Auth: it is a custom provider there, and its id carries the prefix.
+const supabaseProviderId = provider => provider === "line" ? "custom:line" : provider;
+const providerOfIdentity = id => id === "custom:line" ? "line" : id;
 const POLL_MS = 3000;
 
 /**
@@ -52,7 +57,7 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     } catch (error) { return failure(error); }
   }
   function userToIdentity(user, profile) {
-    const providers = Array.isArray(user?.identities) ? user.identities.map(i => i.provider).filter(p => p && p !== "anonymous") : [];
+    const providers = Array.isArray(user?.identities) ? user.identities.map(i => providerOfIdentity(i.provider)).filter(p => p && p !== "anonymous") : [];
     return Object.freeze({
       userId: user?.id ?? profile?.userId ?? null, tamerCode: profile?.tamerCode ?? null, tamerName: profile?.tamerName ?? "", rankTitle: profile?.rankTitle ?? "",
       acePartner: profile?.acePartner ?? {}, isAnonymous: user?.is_anonymous === true || (!user?.email && providers.length === 0),
@@ -101,13 +106,13 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     /** Guest → Google / Facebook / Discord. The uid is kept; the browser leaves for the provider and comes back here. */
     async bindProvider(provider, { redirectTo = oauthReturnUrl(win, provider) } = {}) {
       if (!OAUTH_PROVIDERS.includes(provider)) return Object.freeze({ ok: false, reason: "PROVIDER_UNSUPPORTED" });
-      const { error } = await client.auth.linkIdentity({ provider, options: { redirectTo } });
+      const { error } = await client.auth.linkIdentity({ provider: supabaseProviderId(provider), options: { redirectTo } });
       return error ? failure(error) : Object.freeze({ ok: true, redirect: true, provider });
     },
     /** A provider account that already owns a tamer: sign in to it (this device's save stays until the player chooses). */
     async signInWithProvider(provider, { redirectTo = oauthReturnUrl(win, provider) } = {}) {
       if (!OAUTH_PROVIDERS.includes(provider)) return Object.freeze({ ok: false, reason: "PROVIDER_UNSUPPORTED" });
-      const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo } });
+      const { error } = await client.auth.signInWithOAuth({ provider: supabaseProviderId(provider), options: { redirectTo } });
       return error ? failure(error) : Object.freeze({ ok: true, redirect: true, provider });
     },
     async bindGoogle(options = {}) { return this.bindProvider("google", options); },

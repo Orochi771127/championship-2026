@@ -87,7 +87,7 @@ async function namedQaSave() {
       dock: [...document.querySelectorAll(".cm-toolbar__community .cm-social-key")].map(k => `${k.dataset.socialId}:${k.dataset.state}:${k.tagName}`),
       overflow: document.documentElement.scrollWidth > innerWidth
     }));
-    note("menu passport strip + dock", info.providers.join() === "google,facebook,discord" && info.dock.length === 4 && !info.overflow, JSON.stringify(info));
+    note("menu passport strip + dock", info.providers.join() === "google,facebook,line,discord" && info.dock.length === 4 && !info.overflow, JSON.stringify(info));
     await shot(page, "01a-menu-passport-dock.png");
     // Bind Google in the local simulation: consent rehearsal, then the gift preview.
     await page.locator('.cm-passport-strip .cm-passport__provider[data-provider="google"]').click();

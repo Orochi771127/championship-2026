@@ -42,6 +42,7 @@
 .cm-online__form--inline > .cm-online__input { min-width: 0; width: 100%; }
 :root body .cm-online__input.cm-online__input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--c-line-3); background: var(--c-ground); color: var(--c-text-1); font-size: calc(16px * var(--text-scale, 1)); font-weight: 700; }
 .cm-online__input::placeholder { color: var(--c-text-3); }
+.cm-online__input--code::placeholder { font-family: var(--font-ui, system-ui, sans-serif); letter-spacing: 0; }
 :root body .cm-online__input.cm-online__input--code { width: 7.5em; font-family: ui-monospace, monospace; letter-spacing: 0.2em; text-align: center; }
 .cm-online__roomcode { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(5, 7, 6, 0.8); border: 2px dashed var(--c-gold); color: var(--c-gold-strong); font-family: ui-monospace, monospace; font-size: calc(24px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.3em; text-align: center; }
 .cm-online__tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--c-line-3); color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; vertical-align: middle; }

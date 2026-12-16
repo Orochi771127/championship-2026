@@ -88,7 +88,7 @@ export const BATTLE_MENU_LABELS_EN = Object.freeze({
 export const BATTLE_FACE_TAGLINES_EN = Object.freeze({
   HUB_JOURNEY: "Main line, Sync Tower & Tamer",
   HUB_TOURNAMENT: "Title matches and cups",
-  HUB_LINK: "Room Auto-Battle & Defense Teams",
+  HUB_LINK: "Room number, battle a friend",
   HUB_WORLD: "Wilds · Survive & Extract",
   WORLD_MAP: "Wilds · Survive & Extract",
   JOURNEY: "Main line, Tower & Tamer",
