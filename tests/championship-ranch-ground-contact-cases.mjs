@@ -5,11 +5,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
+import {RANCH_GROUND_CONTACT,cageGroundGrid,createPowerPlantCutaway,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
   from '../src/championship/presentation/ranchGroundContact.js';
 import {attachRanchActorLight,createRanchActorLightState} from '../src/championship/presentation/ranchActorLight.js';
 import {getRaisingFootprintShadow} from '../src/championship/presentation/intRh2/raisingFootprintShadow.js';
-import {ranchViewProjection} from '../src/championship/presentation/ranchThreeCoordinates.js';
+import {ranchViewProjection,ranchWorldToNative} from '../src/championship/presentation/ranchThreeCoordinates.js';
 
 const source=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -75,6 +75,41 @@ test('water rings, grass blades and prints; nothing off the ground; all released
   assert.equal(scene.children.length,0);
 }));
 
+test('each partner alternates sand and snow prints after fading and at the live limit',()=>withCanvas(()=>{
+  const scene=new THREE.Scene(),right=new THREE.Vector3(Math.SQRT1_2,0,-Math.SQRT1_2);
+  const contact=createRanchGroundContact({THREE,scene,right,facing:new THREE.Quaternion(),view:ranchViewProjection(40)});
+  const {printStepPx,printLifeMs,printMax}=RANCH_GROUND_CONTACT;
+  const step=(id,kind,index,now)=>{
+    contact.begin();
+    contact.update(id,{kind,foot:{x:100+index*printStepPx,y:80},groundHeight:0,bodyWidth:24,now});
+    contact.end();
+  };
+  const side=()=>{
+    const mesh=scene.children.at(-1);
+    const {x,y,z}=mesh.geometry.boundingSphere.center;
+    return Math.sign(ranchWorldToNative({x,y,z}).y-80);
+  };
+  try{
+    step('a','sand',0,0);
+    step('a','sand',1,100);
+    const first=side();
+    assert.notEqual(first,0);
+    step('a','sand',1,100+printLifeMs);
+    assert.equal(contact.diagnostics().prints,0);
+    step('a','sand',2,200+printLifeMs);
+    assert.equal(side(),-first);
+    step('b','snow',0,200+printLifeMs);
+    for(let i=1;i<=printMax+4;i++){
+      step('b','snow',i,200+printLifeMs+100*i);
+      assert.equal(side(),i%2?first:-first,'snow step '+i);
+    }
+    assert.equal(contact.diagnostics().prints,printMax+1);
+    step('a','sand',3,300+printLifeMs+100*(printMax+4));
+    assert.equal(side(),first);
+  }finally{contact.dispose();}
+  assert.equal(scene.children.length,0);
+}));
+
 test('below the waterline the body takes the sea colour, with a foam edge',()=>{
   const state=createRanchActorLightState(THREE);
   assert.deepEqual([state.uRanchWater.value.x,state.uRanchWater.value.y],[0,0],'dry by default');
@@ -102,4 +137,41 @@ test('the ranch scene reads the ground under every partner',()=>{
   assert.match(scene,/syncGroundContact\(id,entry,spriteItem,pixelScale,effectiveDeltaMS\);/);
   assert.match(scene,/groundTouch\.end\(new Set\(actors\.keys\(\)\)\);/);
   assert.match(scene,/groundTouch\.dispose\(\);/);
+});
+
+test('power plant cutaway shares one material and clears after partners leave the frame',()=>{
+  const view=ranchViewProjection(40),cutaway=createPowerPlantCutaway(THREE,view);
+  const material=new THREE.MeshBasicMaterial(),mesh=new THREE.Mesh(new THREE.BoxGeometry(),material);
+  const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,600);
+  camera.position.z=10;camera.updateMatrixWorld();
+  mesh.position.set(1,2,3);
+  const item={seen:true,screenQuad:{x:4,y:5,width:44,height:52},foot:{groundHeight:.32},mesh};
+  let prior=0;
+  material.onBeforeCompile=()=>{prior++;};
+  try{
+    cutaway.install(mesh);
+    const hook=material.onBeforeCompile;
+    cutaway.install(mesh);
+    assert.equal(material.onBeforeCompile,hook);
+    const shader={...THREE.ShaderLib.basic,uniforms:{}};
+    material.onBeforeCompile(shader,null);
+    assert.equal(prior,1);
+    assert.match(shader.vertexShader,/vPlantPoint =/);
+    assert.match(shader.fragmentShader,/delta.z <= delta.y/);
+    assert.match(material.customProgramCacheKey(),/plant-foreground-v1/);
+    const {uPlantCount,uPlantCentre,uPlantRadius}=shader.uniforms;
+    cutaway.begin();
+    cutaway.include({...item,seen:false},camera,375,812);
+    cutaway.include({...item,screenQuad:{...item.screenQuad,x:400}},camera,375,812);
+    assert.equal(uPlantCount.value,0);
+    cutaway.include(item,camera,375,812);
+    assert.equal(uPlantCount.value,1);
+    assert.deepEqual(uPlantCentre.value[0].toArray(),[1,2,-7,.32]);
+    assert.ok(uPlantRadius.value[0].toArray().every(n=>n>0&&Number.isFinite(n)));
+    for(let i=0;i<40;i++)cutaway.include(item,camera,375,812);
+    assert.equal(uPlantCount.value,uPlantCentre.value.length);
+    cutaway.begin();
+    assert.equal(uPlantCount.value,0);
+    assert.deepEqual(mesh.position.toArray(),[1,2,3]);
+  }finally{mesh.geometry.dispose();material.dispose();}
 });

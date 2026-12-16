@@ -333,3 +333,26 @@ test('sleep glyph uses bright strokes with a dark edge on both kinds of ranch fl
   drawRanchPixels(graphics,EMOTE_ICONS.sleepZ,1);
   assert.ok(colors.has(0xffffff)&&colors.has(0x2a1e3f));
 });
+
+test('factory training can clear the last row when the usual band is full',()=>{
+  const area={left:2,top:62,right:373,bottom:749};
+  // Four residents at the conveyor and the seven values already placed.
+  const occupied=[[208,332,34,39],[192,337,37,44],[89,372,53,54],[39,362,43,46],
+    [178,287,95,28],[178,257,95,28],[95,317,95,28],[163,383,95,28],
+    [68,287,95,28],[9,332,84,28],[13,257,95,28]]
+    .map(([x,y,width,height])=>({x,y,width,height}));
+  const body=occupied[3],size={width:87,height:22},label={y:359};
+  const placed=placeTrainingLabel(label,body,size,{area,occupied});
+  assert.ok(placed.y>=area.top&&placed.dy>=-126&&Math.abs(placed.dx)<=96);
+  for(const b of occupied)assert.ok(placed.x+placed.width<=b.x||b.x+b.width<=placed.x||
+    placed.y+placed.height<=b.y||b.y+b.height<=placed.y);
+  // When the upper band fills first there is still a free row just below.
+  const dense=[[209,341,34,39],[174,330,37,44],[90,373,54,54],[40,362,43,47],
+    [179,287,95,28],[179,257,95,28],[82,287,95,28],[77,317,95,28],
+    [70,257,95,28],[146,382,84,28],[14,227,95,28]]
+    .map(([x,y,width,height])=>({x,y,width,height}));
+  const next=placeTrainingLabel({y:365},dense[3],size,{area,occupied:dense},placed);
+  assert.ok(next.y>=427&&next.dy<=126&&Math.abs(next.dx)<=96);
+  const clear=placeTrainingLabel(label,body,size,{area,occupied:[body]},placed);
+  assert.equal(clear.dy,0);
+});
