@@ -169,8 +169,8 @@ import {
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
 import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
-import { resolveOnlineServiceConfig } from '../online/onlineServiceConfig.js';
-import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow } from './onlineAccountPanel.js';
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from '../online/onlineServiceConfig.js';
+import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
 import { createFriendsDrawer } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
 import { createAuthAndCloudSyncPort, createSocialFriendPort } from './futureSystemsPort.js';
@@ -4450,7 +4450,7 @@ async function recoverBindReward() {
 function readOnlineAuthReturn(locationLike = location) {
   const params = new URLSearchParams(locationLike.search);
   const hash = new URLSearchParams(String(locationLike.hash ?? '').replace(/^#/, ''));
-  const provider = ['google', 'facebook', 'discord'].includes(params.get('cm_link')) ? params.get('cm_link') : null;
+  const provider = ONLINE_OAUTH_PROVIDERS.includes(params.get('cm_link')) ? params.get('cm_link') : null;
   const errorCode = params.get('error_code') ?? hash.get('error_code');
   const error = params.get('error') ?? hash.get('error');
   if (errorCode || error) return Object.freeze({ kind: 'error', provider, errorCode: errorCode ?? error, description: params.get('error_description') ?? hash.get('error_description') ?? '' });
@@ -4473,6 +4473,10 @@ async function handleOnlineAuthReturn(returned) {
     for (const key of ['code', 'state', 'error', 'error_code', 'error_description', 'cm_link']) clean.searchParams.delete(key);
     history.replaceState(history.state, '', `${clean.pathname}${clean.search}`);
     if (returned.kind === 'error') {
+      // A signed-in player added a login that belongs to someone's other account: say so, never switch accounts for them.
+      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`) && service.state.account?.linked === true) {
+        showGameToast(onlineText('providerFailed', { reason: onlineReasonText('IDENTITY_ALREADY_EXISTS') }), 6000); return;
+      }
       // This Google account already has a tamer: sign in to it. The player chose the account a moment ago; asking again says nothing new.
       if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`)) {
         const out = await service.signInWithProvider(returned.provider ?? 'google');
@@ -4563,40 +4567,31 @@ async function checkPlayedElsewhere() {
   catch { /* no connection: the next backup finds out */ }
 }
 /** The title's own sign-in key, so a new device reaches the account's progress without starting a game first. */
-let titleAccountButton = null;
-function refreshTitleAccountKey() {
-  if (titleAccountButton) titleAccountButton.hidden = onlineService().state.account?.linked === true;
-}
+let titleSignIn = null;
+function refreshTitleAccountKey() { titleSignIn?.setHidden(onlineService().state.account?.linked === true); }
 function mountTitleAccountKey() {
-  if (!onlineConfig.configured || !onlineConfig.oauthProviders.includes('google')) return;
-  titleAccountButton = document.createElement('button'); titleAccountButton.type = 'button'; titleAccountButton.id = 'cm-title-account'; titleAccountButton.className = 'cm-button cm-title__account';
-  // Owner 2026-12-17: the word Google wears its own colours (letter by letter, so the key also needs one plain name).
-  const label = () => {
-    const [before, after = ''] = onlineText('titleSignIn', { provider: '\n' }).split('\n'), brand = document.createElement('span');
-    brand.className = 'cm-title__google';
-    for (const letter of ONLINE_PROVIDER_NAMES.google) { const part = document.createElement('span'); part.textContent = letter; brand.append(part); }
-    const line = document.createElement('span'); line.append(before, brand, after);
-    titleAccountButton.replaceChildren(line);
-    titleAccountButton.setAttribute('aria-label', onlineText('titleSignIn', { provider: ONLINE_PROVIDER_NAMES.google }));
-  };
-  label(); onLocaleChange(label);
-  titleAccountButton.addEventListener('click', async () => {
-    titleAccountButton.disabled = true;
-    try { const out = await onlineService().signInWithProvider('google'); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
-    catch (error) { titleAccountButton.disabled = false; showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
-  });
-  titleActions.append(titleAccountButton); refreshTitleAccountKey();
+  if (!onlineConfig.configured) return;
+  titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, onProvider: async provider => {
+    titleSignIn.setDisabled(true);
+    try { const out = await onlineService().signInWithProvider(provider); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
+    catch (error) { titleSignIn.setDisabled(false); showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
+  } });
+  if (!titleSignIn) return;
+  onLocaleChange(titleSignIn.paint);
+  // A page the browser kept from before the sign-in comes back usable.
+  window.addEventListener('pageshow', event => { if (event.persisted) titleSignIn.setDisabled(false); });
+  titleActions.append(titleSignIn.element); refreshTitleAccountKey();
 }
 /** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
 async function settleTitleSignIn() {
   if (!pendingOnlineAuthReturn) return;
   newGameButton.disabled = continueButton.disabled = true;
-  if (titleAccountButton) titleAccountButton.disabled = true;
+  titleSignIn?.setDisabled(true);
   showGameToast(onlineText('accountLoading'), 9000);
   try { await finishAuthReturn(); await openAccountSave(); }
   finally {
     if (!titleScreen.hidden) { newGameButton.disabled = false; refreshContinue(); }
-    if (titleAccountButton) titleAccountButton.disabled = false;
+    titleSignIn?.setDisabled(false);
     refreshTitleAccountKey();
   }
 }

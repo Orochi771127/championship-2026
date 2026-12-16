@@ -403,7 +403,7 @@ export const ONLINE_COPY = Object.freeze({
 });
 
 /** Brand names of the sign-in providers; the same in every locale. */
-export const ONLINE_PROVIDER_NAMES = Object.freeze({ google: "Google", facebook: "Facebook", discord: "Discord", email: "Email" });
+export const ONLINE_PROVIDER_NAMES = Object.freeze({ google: "Google", facebook: "Facebook", line: "LINE", discord: "Discord", email: "Email" });
 
 export function onlineText(key, params = {}, locale = getLocale()) {
   const table = ONLINE_COPY[locale] ?? ONLINE_COPY["zh-Hant"];

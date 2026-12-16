@@ -316,14 +316,15 @@ function fakeLibrary(log) {
     removeChannel() {}, realtime: { async setAuth() {} } }; } };
 }
 
-test("the cloud adapter links Google / Facebook / Discord through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
+test("the cloud adapter links every offered login through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
   const log = [];
   const win = { location: { origin: "https://example.test", pathname: "/championship-2026/" }, addEventListener() {}, removeEventListener() {} };
   assert.equal(oauthReturnUrl(win, "discord"), "https://example.test/championship-2026/?cm_link=discord");
   const adapter = createSupabaseAdapter({ library: fakeLibrary(log), url: "u", anonKey: "k", win, setIntervalFn: () => 0, clearIntervalFn() {} });
   await adapter.ensureIdentity({});
-  for (const provider of ["google", "facebook", "discord"]) assert.equal((await adapter.bindProvider(provider)).redirect, true);
-  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), ["google", "facebook", "discord"].map(p => [p, `https://example.test/championship-2026/?cm_link=${p}`]));
+  const offered = ["google", "facebook", "line", "discord"];
+  for (const provider of offered) assert.equal((await adapter.bindProvider(provider)).redirect, true);
+  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), offered.map(p => [p === "line" ? "custom:line" : p, `https://example.test/championship-2026/?cm_link=${p}`]));
   assert.equal((await adapter.bindProvider("myspace")).reason, "PROVIDER_UNSUPPORTED");
   assert.equal((await adapter.signInWithProvider("discord")).redirect, true); assert.ok(log.some(e => e[0] === "oauth" && e[1] === "discord"));
   const claim = await adapter.claimBindReward("f".repeat(64));
@@ -374,14 +375,14 @@ test("opening the System menu never issues a guest pass: the strip only reads a 
   assert.match(main, /const issuedTamerCode = \(\) => \{ try \{ return typeof createChampionshipGuestIdentityPort\(\{ storage: window\.localStorage \}\)\.read\(\)\.text === 'string' \? localTamerCode\(\) : null;/);
 });
 
-test("the passport panel shows the three provider keys and puts the in-app routes first in a Home Screen app", async () => {
+test("the passport panel shows the provider keys and puts the in-app routes first in a Home Screen app", async () => {
   const doc = fakeDocument();
   const service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
   const panel = createOnlineAccountPanel({ service, doc, standalone: true });
   const host = doc.createElement("div"); panel.mount(host);
   await service.getIdentitySummary(); panel.refresh();
   const keys = panel.element.querySelectorAll(".cm-passport__provider").map(key => key.dataset.provider);
-  assert.deepEqual(keys, ["google", "facebook", "discord"]);
+  assert.deepEqual(keys, ["google", "facebook", "line", "discord"]);
   const order = panel.element.children.map(child => child.className.split(" ").find(name => name.startsWith("cm-passport__")) ?? child.className.split(" ")[0]);
   assert.ok(order.indexOf("cm-passport__standalone") < order.indexOf("cm-passport__providers"), "standalone: 6-character code and email come before OAuth");
   assert.equal(panel.element.querySelector(".cm-passport__standalone").hidden, false);

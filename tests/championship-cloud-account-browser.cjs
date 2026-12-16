@@ -156,7 +156,7 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
   const laptop = await device(browser, "laptop", null);
   await step("a new device signs in from the title", laptop.shot, async () => {
     await laptop.page.locator("#cm-login").click(); await laptop.page.locator("#cm-title-account").waitFor({ timeout: 10000 }); await sleep(500); await laptop.shot("title-signin");
-    await laptop.page.locator("#cm-title-account").click();
+    await laptop.page.locator("#cm-title-account button").first().click();
     await laptop.page.waitForURL(url => url.searchParams.has("code") || url.searchParams.has("cm_link"), { timeout: 20000 }).catch(() => {});
     await until(async () => saveId(await stored(laptop.page).catch(() => null)) === PHONE_GAME);
     note("signing in on a new device brings the account's progress", saveId(await stored(laptop.page)) === PHONE_GAME && !(await dialog(laptop.page).count()));

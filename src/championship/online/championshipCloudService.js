@@ -13,7 +13,7 @@
 // The revision counts only for the same account, the same save (flags.saveId)
 // and a save that did not go backwards; anything else is the player's choice.
 
-import { resolveOnlineServiceConfig } from "./onlineServiceConfig.js";
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
 import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
 import { chooseAccountSave } from "./accountSaveFollow.js";
@@ -320,7 +320,7 @@ export function createChampionshipCloudService({
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {
       return Object.freeze({
-        bindAccount: async ({ provider }) => ["google", "facebook", "discord"].includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
+        bindAccount: async ({ provider }) => ONLINE_OAUTH_PROVIDERS.includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
         mergeGuestSave: async ({ save }) => this.backupNow(typeof save === "string" ? save : JSON.stringify(save))
       });
     },

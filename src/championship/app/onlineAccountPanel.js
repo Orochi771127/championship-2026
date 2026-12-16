@@ -18,12 +18,18 @@ import { summarizeSaveText, sha256Hex } from "../online/cloudSaveEnvelope.js";
 import { chooseSaveSide as chooseSaveSideDialog } from "./saveConflictArbiter.js";
 
 const SYNC_KEY = Object.freeze({ LOCAL_ONLY: "syncLocalOnly", SYNCING: "syncSyncing", SYNCED: "syncSynced", OFFLINE: "syncOffline", FAILED: "syncFailed", CHOICE: "syncChoice" });
-// The three provider keys. Glyphs are plain text, not brand artwork.
+// The provider keys, Owner 2026-12-17 with LINE. Letters are plain text; LINE's speech bubble is drawn in ui/social.css.
 export const PASSPORT_PROVIDERS = Object.freeze([
   Object.freeze({ id: "google", glyph: "G" }),
   Object.freeze({ id: "facebook", glyph: "f" }),
+  Object.freeze({ id: "line", glyph: "" }),
   Object.freeze({ id: "discord", glyph: "" })
 ]);
+function providerGlyph(doc, provider) {
+  const glyph = doc.createElement("span"); glyph.className = "cm-passport__provider-glyph"; glyph.textContent = provider.glyph; glyph.setAttribute("aria-hidden", "true");
+  if (provider.id === "discord") glyph.append(menuExtraGlyph(doc, "gamepad"));
+  return glyph;
+}
 const providerName = provider => ONLINE_PROVIDER_NAMES[provider] ?? provider;
 
 /**
@@ -60,9 +66,7 @@ function makeHelpers(doc) {
   const button = (key, extra = "", text = onlineText(key)) => { const b = el("button", `cm-online__button ${extra}`.trim(), text); b.type = "button"; b.dataset.onlineAction = key; return b; };
   const providerKey = (provider, extra = "") => {
     const key = el("button", `cm-passport__provider cm-arcade-key ${extra}`.trim()); key.type = "button"; key.dataset.provider = provider.id; key.dataset.onlineAction = `bind-${provider.id}`;
-    const glyph = el("span", "cm-passport__provider-glyph", provider.glyph); glyph.setAttribute("aria-hidden", "true");
-    if (provider.id === "discord") glyph.append(menuExtraGlyph(doc, "gamepad"));
-    key.append(glyph, el("span", "cm-passport__provider-label"));
+    key.append(providerGlyph(doc, provider), el("span", "cm-passport__provider-label"));
     return key;
   };
   return { el, button, providerKey };
@@ -99,7 +103,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   const mode = el("p", "cm-online__mode"); const sync = el("p", "cm-online__sync");
   head.append(title, badge, linkedLine, idLine, mode, sync);
   const localNote = el("p", "cm-online__note", onlineText("localNote")); localNote.hidden = true;
-  // Google / Facebook / Discord.
+  // One key per provider that is switched on.
   const providerRow = el("div", "cm-passport__providers");
   const providerKeys = PASSPORT_PROVIDERS.map(provider => { const key = providerKey(provider); providerRow.append(key); return key; });
   // iPhone Home Screen app: OAuth leaves for Safari, so the in-app routes come first.
@@ -266,6 +270,31 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     say,
     dispose() { unsubscribe?.(); unsubscribe = null; root.remove(); }
   });
+}
+
+/**
+ * The title's sign-in keys: one row under the game keys, every login the same size (Owner 2026-12-17).
+ * The word Google wears its own colours, letter by letter, so every key also has one plain name.
+ */
+export function createTitleSignInKeys({ providers = [], onProvider, doc = globalThis.document } = {}) {
+  const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id));
+  if (!shown.length) return null;
+  const element = doc.createElement("div"); element.id = "cm-title-account"; element.className = "cm-title__accounts";
+  const keys = shown.map(provider => {
+    const key = doc.createElement("button"); key.type = "button"; key.className = "cm-title__account"; key.dataset.provider = provider.id;
+    key.addEventListener("click", () => onProvider?.(provider.id)); element.append(key); return key;
+  });
+  function paint() {
+    shown.forEach((provider, index) => {
+      const name = providerName(provider.id), key = keys[index], label = doc.createElement("span");
+      key.setAttribute("aria-label", onlineText("titleSignIn", { provider: name }));
+      if (provider.id === "google") { label.className = "cm-title__google"; for (const letter of name) { const part = doc.createElement("span"); part.textContent = letter; label.append(part); } }
+      else label.textContent = name;
+      key.replaceChildren(providerGlyph(doc, provider), label);
+    });
+  }
+  paint();
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; } });
 }
 
 /**
