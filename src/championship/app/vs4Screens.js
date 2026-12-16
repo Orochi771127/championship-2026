@@ -14,7 +14,7 @@ import {databaseHeroPortrait, databaseHeroSilhouette} from '../presentation/data
 import {databaseBodyStats, formatBodyHeight, formatDataWeight} from '../database/databaseBodyStats.js';
 import {databaseStory, databaseStoryHeading, databaseVerifiedData, databaseVerifiedHeading} from '../database/databaseStories.js';
 import {originalDatabaseIcon} from "../presentation/completedOriginalUi20261007.js";
-import { fixedNameText, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
+import { fixedNameText, raisingDisplayName, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
 import { recommendedCages } from "../raising/productTrainingPolicy.js";
 import {databaseDisplayRows, getDatabaseDisplayEntry} from '../database/databaseDisplayCatalog.js';
 import {databaseIllustrationText,databaseIllustrationLinks} from '../database/databaseIllustrations.js';
@@ -1173,7 +1173,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       nameInput.type = "text";
       nameInput.className = "cm-vs2-result__name-input";
       nameInput.maxLength = PRODUCT_GIVEN_NAME_MAX_LENGTH;
-      nameInput.value = instance.displayName ?? "";
+      nameInput.value = instance.displayName ? raisingDisplayName(instance) : "";
       nameInput.setAttribute("aria-label", uiText("Given name"));
       nameInput.autocomplete = "off";
       nameInput.spellcheck = false;

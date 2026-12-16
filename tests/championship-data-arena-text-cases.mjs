@@ -37,3 +37,10 @@ test("a move has one name in the arena and in auto battle", () => {
     assert.equal(DATA_ARENA_TEXT[locale][`move.${id}`].split(/\s*[｜|]\s*/)[0], row[index], `${locale} ${id}`);
   });
 });
+
+test("the Sync EXP panel shows a partner by the name used everywhere else, not the stored Chinese one", () => {
+  const main = fs.readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  const panel = main.slice(main.indexOf("function syncGainPanelFor("), main.indexOf("function battleResultBrag("));
+  assert.match(panel, /raisingDisplayName\(entry\)/);
+  assert.doesNotMatch(panel, /return entry\?\.displayName \|\|/);
+});
