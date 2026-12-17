@@ -162615,7 +162615,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "d0eaacee2e754b62e3b8a70b5ebcee5ed02e2233858d7d7ca531fdcbfb59bd0d"
+      "sha256": "7d92e00bd1fc8bf612b640cb86e7444db91c74dddd47c1c1728f3ec7e38d970e"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -163100,11 +163100,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "9dc5b4d0e4412108a6be96dc89eb60a5527d2b4b35e839ea941968b8518244fa"
+      "sha256": "17d03dac955806f8383eb900f439bea995cf54e03cfe22da372f0d381ec4f38b"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "b88b86d7ed1245b376bcae7ab7f3c6eae38a1216109c7387f54f3da585239af9"
+      "sha256": "49e5271f9b171473a5d908b55d227c6270f3de47e0211f0a8e026c45ed6bc704"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -163188,7 +163188,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "b00af5c489d3c99e840e07bb097f375116fead7bfafa599dde8fda16dc4aac3b"
+      "sha256": "6f3d3c455939366734fc533c9a61c64ba5dd4e9251ca1bdd6f6d92c3bdb437e4"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -163204,7 +163204,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "517a50f991efb99524392e60b2cadc02e365ecb14e00aa3a5cb6f8b8238c7bf4"
+      "sha256": "2dd71617770a62e0e0161b7e7148e37b546b63ab9173cc303d8d1c076c314b06"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -163288,7 +163288,7 @@
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
-      "sha256": "e910d0a7c7dcd1a803a8037383e291ff0df4c7c10033e7658b4aad164c1376ee"
+      "sha256": "d15c8699006e1148f2e9d5bce0e1822ba47a1b7b0c3eaa555b57c54e7b04f7fa"
     },
     {
       "path": "src/championship/app/phase1ProductCreatures.js",
@@ -163332,7 +163332,7 @@
     },
     {
       "path": "src/championship/app/ranchBackpack.js",
-      "sha256": "cff9c76b268853d76a641a615a0431b9c0432c9ea67aa048adef798911197855"
+      "sha256": "4c2007fcf3ddc54eba2275154dc4192dedf35995056cc9dffa3f4f5700ff0728"
     },
     {
       "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -163416,7 +163416,7 @@
     },
     {
       "path": "src/championship/app/tamerInfoScreen.js",
-      "sha256": "cbc9ef94a7f3363328189ca508e562a90a2a338054985e5d43d4a17929a261d3"
+      "sha256": "54c2e53a494ff84fb4a120b71a4b1e5f1766aebb984e7466e163a034fdbfd732"
     },
     {
       "path": "src/championship/app/tamerTalentPanel.js",
@@ -163592,7 +163592,7 @@
     },
     {
       "path": "src/championship/app/vs2Screens.js",
-      "sha256": "79ca745bb719176a168fd37e12efa5532fb2af88e4de46b2edf1ad0714e6a8ac"
+      "sha256": "88b3b147607e78608695b96eacf079ce6c65aea3dac2af8f2e934bb170f5e476"
     },
     {
       "path": "src/championship/app/vs2Styles.css",
@@ -163604,7 +163604,7 @@
     },
     {
       "path": "src/championship/app/vs4Screens.js",
-      "sha256": "0f27357c8b78b60840324c8bd4040a5cbcd21dee9fb663ac8af612cdf3d5e906"
+      "sha256": "86209a29118f270b72e3cfaac3e89e5be18330b6239ebd893ed28cd363cb00f6"
     },
     {
       "path": "src/championship/app/vs5Screens.js",
@@ -165860,7 +165860,11 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "3294ecc9737012ca5f63a522ed8b05e10a5d7313823a82c896267b10ba3e8171"
+      "sha256": "96dc2b56094554f9a3ed8b5b68f26c6cc975d181deaba0c96cbe79b9e0c44879"
+    },
+    {
+      "path": "src/championship/text/dataArenaTextI18n.js",
+      "sha256": "f7b836ee7a08f2201bdc92656a559936a0d9b76a755d1270ef5138cc444a9cc4"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -165904,7 +165908,7 @@
     },
     {
       "path": "src/championship/text/locale.js",
-      "sha256": "63c170a51500e12dcc79dc53f8c310c1ebc5cf7b27cca58f1bac8da59c0080f9"
+      "sha256": "d2f97ee636f1580c705fc0d864fb318853ac5472d3c7e0744d05a0516145c36e"
     },
     {
       "path": "src/championship/text/medalDetailText.js",
@@ -167801,7 +167805,7 @@
     },
     {
       "path": "src/data/championship/product-arena-moves.v1.json",
-      "sha256": "6f56cc58444a754318d656f2f90f61953b65ef69986c2025eeff6388f6d34532",
+      "sha256": "5181138320be8ba9440642d190567ea17e414b913e769d9e93a63a91dba4d2de",
       "jsonFields": [
         "actionCost",
         "authority",

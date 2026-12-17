@@ -4834,7 +4834,7 @@ function bragWinnerFrom(participants) {
 function syncGainPanelFor(record) {
   const nameOf = (id) => {
     const entry = app.resolveRaisingInstance(id), index = juicySpeciesIndex(entry?.speciesId);
-    return entry?.displayName || (index === null ? id : speciesName(index));
+    return entry?.displayName ? raisingDisplayName(entry) : (index === null ? id : speciesName(index));
   };
   const portraitOf = (id) => {
     const index = juicySpeciesIndex(app.resolveRaisingInstance(id)?.speciesId);

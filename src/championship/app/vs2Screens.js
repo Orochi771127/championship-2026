@@ -1,3 +1,4 @@
+import { formatList } from "../text/locale.js";
 import { uiText } from "../text/uiText.js";
 import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
@@ -417,7 +418,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
           previewHabitat.hidden = false;
           previewHabitat.replaceChildren();
           const labelText = habitat.fusionMatches.length > 0
-            ? uiText("GATE_FUSION_TARGETS", { partners: habitat.partnerTargets.slice(0, 3).join("、") })
+            ? uiText("GATE_FUSION_TARGETS", { partners: formatList(habitat.partnerTargets.slice(0, 3)) })
             : uiText("GATE_WILD_HABITAT", { count: habitat.totalSpecies });
           const heading = element("span", "cm-vs2-preview__habitat-label", labelText);
           heading.dataset.fusion = String(habitat.fusionMatches.length > 0);
@@ -426,7 +427,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
             const chip = element("span", "cm-vs2-preview__chip", sp.displayName);
             if (sp.isFusionMatch) {
               chip.dataset.fusion = "true";
-              chip.title = uiText("GATE_FUSION_TARGETS", { partners: sp.forPartners.join("、") });
+              chip.title = uiText("GATE_FUSION_TARGETS", { partners: formatList(sp.forPartners) });
             }
             chips.append(chip);
           }

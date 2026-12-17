@@ -85,3 +85,8 @@ export function formatList(items) {
   const format = cached("list", current, null, () => new Intl.ListFormat(localeTag, { style: "long", type: "conjunction" }));
   return format ? format.format(list) : list.join(", ");
 }
+
+/** "label: value" with the colon the language uses: 「畫質：高」 or "Quality: High". */
+export function formatPair(label, value) {
+  return `${label}${isChinese() || current === "ja" ? "：" : ": "}${value}`;
+}

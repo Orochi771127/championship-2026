@@ -6,6 +6,7 @@
 // injected host, and every action goes back through it -- this view never
 // grants, saves or starts anything itself.
 
+import { formatPair } from "../text/locale.js";
 import { journeyText as t } from "../text/journeyText.js";
 import { syncText } from "../text/syncLevelText.js";
 import { uiText } from "../text/uiText.js";
@@ -269,7 +270,7 @@ export function createJourneyScreen(host) {
     if (active.length > 0) {
       bar.textContent = active.map((id) => `${uiText("CHALLENGE_TEAM_RESONANCE", { label: taxonomyText(`resonance.${id}`) })} · ${taxonomyText(`resonance.${id}.desc`)}`).join(" ／ ");
     } else {
-      bar.textContent = `${taxonomyText("resonance.title")}：${taxonomyText("resonance.none")}`;
+      bar.textContent = formatPair(taxonomyText("resonance.title"), taxonomyText("resonance.none"));
     }
     return bar;
   }

@@ -64,7 +64,7 @@ import { createArenaRoomPanel } from "./arenaRoomPanel.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
-import { getLocale } from "../text/locale.js";
+import { getLocale, formatList, formatPair } from "../text/locale.js";
 import { moveVfxChoreography } from "../presentation/vfx/moveVfxChoreography.js";
 import { moveVfxSignature } from "../presentation/vfx/moveVfxSignatures.js";
 import { loadMoveVfxPieceSprites, paintBakedPieceFrames } from "../presentation/vfx/moveVfxSetPieces.js";
@@ -2817,7 +2817,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tile.dataset.seat = seat;
       tile.dataset.partner = id ?? "";
       tile.setAttribute("aria-pressed", String(fillSeat === index));
-      tile.setAttribute("aria-label", `${t(`seat.${seat}`)}${id ? `：${partnerName(id)}` : ""}`);
+      tile.setAttribute("aria-label", id ? formatPair(t(`seat.${seat}`), partnerName(id)) : t(`seat.${seat}`));
       const label = el("span", "da-seat__label", t(`seat.badge.${seat}`));
       if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
       const art = el("span", "da-seat__art");
@@ -2871,7 +2871,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (harborLike(gameMode) && relayPartner(id)?.canSwim) tags.appendChild(el("span", "da-entry da-entry--swim", t("harbor.swim")));
       const seatIdx = seat === "third" ? 2 : seat === "reserve" ? 1 : 0;
       const change = button("da-seat__change", t("seat.change"), () => openDrawer(seatIdx), signal);
-      change.setAttribute("aria-label", `${t("seat.change")}：${t(`seat.${seat}`)}`);
+      change.setAttribute("aria-label", formatPair(t("seat.change"), t(`seat.${seat}`)));
       // Badges, the matchup and the skill chips run the card's full width under the portrait row.
       card.append(art, body, change, tags);
       const matchup = taxonomy ? elementMatchup(taxonomy.element) : null;
@@ -3265,7 +3265,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
       }
       note.hidden = gameMode === "RELAY";
-      note.textContent = gameMode === "RELAY" ? t("relay.team", { names: team.map(partnerName).join("、") }) : gameMode === "TOURNAMENT" ? t("select.rivals", { names: cast.rivals.map((r) => r.name).join("、") }) : t("select.mate", { name: cast.mate.name });
+      note.textContent = gameMode === "RELAY" ? t("relay.team", { names: formatList(team.map(partnerName)) }) : gameMode === "TOURNAMENT" ? t("select.rivals", { names: formatList(cast.rivals.map((r) => r.name)) }) : t("select.mate", { name: cast.mate.name });
       const entry = records.get().modes[gameMode] ?? { bestScore: 0, wins: 0, runs: 0 };
       best.textContent = t(gameMode === "TOURNAMENT" ? "select.best.T" : "select.best", { score: entry.bestScore.toLocaleString(), wins: entry.wins, runs: entry.runs });
       goal.textContent = t(entry.runs === 0 ? `goal.first.${gameMode}` : entry.wins === 0 ? `goal.win.${gameMode}` : 'goal.best', {score:entry.bestScore.toLocaleString()});
@@ -3393,13 +3393,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     panel.appendChild(el("h2", "da-title", t("pause.heading")));
     const resume = button("da-btn da-btn--primary", t("pause.resume"), () => togglePause(false), signal);
     resume.dataset.autofocus = "1";
-    const shakeToggle = button("da-btn da-toggle", `${t("pause.shake")}：${t(shake ? "pause.on" : "pause.off")}`, () => {
+    const shakeToggle = button("da-btn da-toggle", formatPair(t("pause.shake"), t(shake ? "pause.on" : "pause.off")), () => {
       if (reducedMotion) return;
       shake = !shake; records.setSettings({ shake }); scene?.setShake(shake);
-      shakeToggle.textContent = `${t("pause.shake")}：${t(shake ? "pause.on" : "pause.off")}`;
+      shakeToggle.textContent = formatPair(t("pause.shake"), t(shake ? "pause.on" : "pause.off"));
     }, signal);
     shakeToggle.disabled = reducedMotion;
-    const qualityToggle = button("da-btn da-toggle", `${t("pause.quality")}：${t(`pause.quality.${quality}`)}`, async () => {
+    const qualityToggle = button("da-btn da-toggle", formatPair(t("pause.quality"), t(`pause.quality.${quality}`)), async () => {
       if(qualityReloading||signal.aborted)return;
       qualityReloading=true;
       const controls=[...panel.querySelectorAll('button:not(.da-btn--quiet)')].map(control=>[control,control.disabled]);
@@ -3422,18 +3422,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       catch(error){if(!signal.aborted)console.warn("DATA_ARENA_INTERACTION_ART_FALLBACK",error?.message);}
       if(signal.aborted){await interactionArt?.dispose();interactionArt=null;return;}
       mountScene();
-      qualityToggle.textContent = `${t("pause.quality")}：${t(`pause.quality.${quality}`)}`;
+      qualityToggle.textContent = formatPair(t("pause.quality"), t(`pause.quality.${quality}`));
       }finally{
         qualityReloading=false;
         if(!signal.aborted)for(const[control,disabled]of controls)control.disabled=disabled;
       }
     }, signal);
-    const touchLayoutToggle = button("da-btn da-toggle", `${t("pause.touchLayout")}：${t(`pause.touchLayout.${touchLayout}`)}`, () => {
+    const touchLayoutToggle = button("da-btn da-toggle", formatPair(t("pause.touchLayout"), t(`pause.touchLayout.${touchLayout}`)), () => {
       const idx = DATA_ARENA_TOUCH_LAYOUTS.indexOf(touchLayout);
       touchLayout = DATA_ARENA_TOUCH_LAYOUTS[(idx + 1) % DATA_ARENA_TOUCH_LAYOUTS.length];
       root.dataset.touchLayout = touchLayout;
       records.setSettings({ touchLayout });
-      touchLayoutToggle.textContent = `${t("pause.touchLayout")}：${t(`pause.touchLayout.${touchLayout}`)}`;
+      touchLayoutToggle.textContent = formatPair(t("pause.touchLayout"), t(`pause.touchLayout.${touchLayout}`));
     }, signal);
     const row = el("div", "da-actions da-actions--column");
     row.append(resume, shakeToggle, qualityToggle, touchLayoutToggle,
