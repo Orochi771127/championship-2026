@@ -75,6 +75,11 @@ test('raising feedback retains the same 48 selected reaction/treatment/star cell
  const data=byRole.get('raising-feedback').value,calls=[],PIXI=pixi(new Map(data.cells.map(row=>[row.src,row])));
  const art=await loadRegisteredRaisingFeedbackArt({PIXI,baseUrl,fetchImpl:transport(calls)});
  assert.equal(PIXI.loads.length,48);assert.equal(art.getCell(144).src,data.cells.find(row=>row.cell===144).src);assert.equal(art.getCell(100),null);
+ // RANCH_REACTIONS_20261217: every picture is this game's own, at four times the native size, never the reference bank.
+ const own=read('assets/production/items/ranch-reactions-r1/manifest.json'),lists=JSON.stringify([input.publicPlaytest.files,read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json').files]);
+ assert.deepEqual(data.cells.map(({cell,src,origin})=>({cell,src,origin})),own.cells.map(({cell,src,origin})=>({cell,src,origin})));
+ for(const row of data.cells){assert.equal(art.getCell(row.cell).pixelsPerNativePixel,4);assert.match(row.src,/^assets\/production\/items\/ranch-reactions-r1\/cell-\d{3}\.webp$/);}
+ assert.doesNotMatch(lists,/raising-feedback-v1\/cell-/);
  await art.dispose();assert.equal(PIXI.unloads.length,48);assert.equal(calls.length,1);
 });
 
