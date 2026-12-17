@@ -36,7 +36,8 @@ test("formal source catalog matches all original individual/speed inputs and ord
   for (const expected of poolCpu.speciesInputs) {
     const source = nativeHuntSpeciesByIndex(expected.speciesIndex);
     const { movementBase, ...individual } = source;
-    assert.deepEqual(individual, expected);
+    // Names are the product's own; the numbers are the original's.
+    assert.deepEqual({ ...individual, baseName: null }, { ...expected, baseName: null });
     assert.equal(movementBase, actorCpu.speciesInputs.find(s => s.speciesIndex === expected.speciesIndex).movementBase);
     assert.ok(Object.isFrozen(source.ancestors));
   }
@@ -67,7 +68,8 @@ test("generated source species replace research inputs without changing actual n
     const actual = generateNativeHuntIndividualPool({ baseCount: v.baseCount,
       candidates: expandNativeHuntCandidates(v.candidateInput), speciesByIndex: nativeHuntSpeciesByIndex,
       released: v.released, rng });
-    assert.deepEqual(actual.records, v.records, v.case);
+    const unnamed = records => JSON.parse(JSON.stringify(records, (key, value) => key === "name" ? undefined : value));
+    assert.deepEqual(unnamed(actual.records), unnamed(v.records), v.case);
     assert.deepEqual(rng.snapshot(), v.rngAfter, v.case);
   }
 });

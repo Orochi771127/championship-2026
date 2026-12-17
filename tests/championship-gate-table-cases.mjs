@@ -25,13 +25,11 @@ test("the index-to-biome mapping is read from the table, not inferred", () => {
   const tutorial = gateTable.records[gateTable.tutorialRecordIndex];
   assert.equal(tutorial.biomeNodeName, "Grass");
   assert.equal(tutorial.entranceFeeBits, 0);
-  assert.equal(tutorial.displayName, "チュートリアル");
 });
 
 test("record 0 is the free starting gate the footage also shows at zero", () => {
   const first = gateTable.records[0];
   assert.equal(first.biomeNodeName, "Grass");
-  assert.equal(first.displayName, "ダイナそうげん");
   assert.equal(first.entranceFeeBits, 0);
 });
 
