@@ -5,6 +5,7 @@ import { titleEventText, raisingDisplayName, speciesName } from "../text/zhHant.
 import { uiText, retranslate } from "../text/uiText.js";
 import {tutorialBattleText} from '../text/interactiveTutorialBattleText.js';
 import { arenaText } from '../text/dataArenaText.js';
+import { onlineText } from '../text/onlineText.js';
 import { battleStyleText } from '../text/battleStyleText.js';
 import { battleGlyph, STATUS_GLYPHS } from './battleGlyphs.js';
 // VS5-P — Championship Modern presentation for the Battle menu, the match and
@@ -74,6 +75,9 @@ export const VS5_VERDICT_LABELS = Object.freeze({
 function formatBits(value) {
   return uiText("{n}", { n: value });
 }
+
+// 連線對戰's two keys (Owner 2026-12-17): Codex's pictures, assets/production/ui/online-ways-r1 (art:ui:online-ways:r1).
+const ONLINE_WAY_ART_BASE = 'assets/production/ui/online-ways-r1/';
 
 function element(tag, className, text, localize = true) {
   const node = document.createElement(tag);
@@ -402,6 +406,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if(id==='WORLD_MAP'){onOpenWorldMap?.();return;}
     if(id==='PRACTICE_BATTLE'&&getPracticeSelection){modeRequest++;await choosePractice();return;}
     if(id==='PASSWORD_BATTLE'&&getPasswordSelection){modeRequest++;await choosePassword();return;}
+    // Owner 2026-12-17: one door for playing a friend; behind it the auto battle and the 3v3 arena.
+    if(id==='LINK_BATTLE'&&onlineWays()){modeRequest++;chooseOnline();return;}
     if(id==='LINK_BATTLE'&&onlineLobby?.roomOnly){modeRequest++;chooseRoom();return;}
     if(id==='LINK_BATTLE'&&getLinkSelection){modeRequest++;await chooseLink();return;}
     if(!['TITLE_MATCH','FREE_BATTLE'].includes(id)||!getModeMatches)return;
@@ -708,18 +714,48 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     }
   }
 
+  /** Both ways of playing a friend exist here: the room lobby of the auto battle and the arena's room server. */
+  const onlineWays=()=>Boolean(onlineLobby?.arena&&typeof onOpenDataArena==='function'&&(onlineLobby.roomOnly||getLinkSelection));
+  /** 連線對戰 (Owner 2026-12-17): two cards, 自走棋對戰 and 3v3 競技場; each goes on to its own room number. */
+  function chooseOnline(){
+    ++partyRequest;selectedMode='LINK_BATTLE';section.dataset.battleMode='ROOM';
+    list.hidden=true;partyPanel.hidden=false;dropLobby();partyPanel.replaceChildren();entryNotice.hidden=true;
+    for(const node of matchOnlyNodes)node.hidden=true;
+    const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(!entering)void selectMode('TITLE_MATCH');});
+    setPanelFooter(back);
+    const panel=element('section','cm-online cm-online--link');panel.dataset.onlinePanel='link';
+    const ways=element('div','cm-online__ways');
+    const way=(kind,onClick)=>{
+      const key=element('button','cm-online__way cm-arcade-key');key.type='button';key.dataset.onlineWay=kind;
+      const art=element('img','cm-online__way-art');Object.assign(art,{src:`${ONLINE_WAY_ART_BASE}${kind}.webp`,alt:'',decoding:'async',width:512,height:384,draggable:false});
+      const words=element('span','cm-online__way-words');
+      words.append(element('span','cm-online__way-title',onlineText(kind==='auto'?'linkAuto':'linkArena'),false),element('span','cm-online__way-sub',onlineText(kind==='auto'?'linkAutoSub':'linkArenaSub'),false));
+      key.append(art,words);
+      key.addEventListener('click',()=>{if(entering||cubeDisposed)return;key.dispatchEvent?.(new CustomEvent('cm-fx',{bubbles:true,detail:{kind:'open'}}));onClick(key);});
+      ways.append(key);return key;
+    };
+    way('auto',()=>{if(onlineLobby.roomOnly)chooseRoom();else void chooseLink();});
+    // The arena's door keeps its padlock here too, and a goal that holds the arena answers the press itself.
+    const arenaWay=way('arena',key=>{void onOpenDataArena(key,{room:true});});
+    markModeLock?.(arenaWay,'ARENA');
+    panel.append(element('h3','cm-online__title',onlineText('linkTitle'),false),element('p','cm-online__hint',onlineText('linkHint'),false),ways);
+    partyPanel.append(panel);
+    queueMicrotask(()=>{if(panel.isConnected)ways.firstElementChild?.focus({preventScroll:true});});
+  }
+
   /** Playing a friend (Owner 2026-12-16): open a room or type its number. No codes to copy, nothing else on the page. */
   function chooseRoom(){
     const request=++partyRequest;selectedMode='LINK_BATTLE';section.dataset.battleMode='ROOM';
     list.hidden=true;partyPanel.hidden=false;dropLobby();partyPanel.replaceChildren();entryNotice.hidden=true;
     for(const node of matchOnlyNodes)node.hidden=true;
-    const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(!entering)void selectMode('TITLE_MATCH');});
+    const viaDoor=onlineWays();
+    const back=viaDoor?actionButton(onlineText('linkBack')):actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;if(viaDoor)chooseOnline();else void selectMode('TITLE_MATCH');});
     setPanelFooter(back);
     lobbyMount=onlineLobby.room(partyPanel,{start:async prepared=>{
       if(entering||!prepared?.ok||cubeDisposed||request!==partyRequest)return;
       entering=true;back.disabled=true;entryNotice.hidden=true;
       try{showRefusal(await onEnter(-1,prepared,'LINK_BATTLE'),{});}
-      catch{if(!cubeDisposed)showRefusal({ok:false,message:'通訊對戰載入失敗，請再試一次。'},{});}
+      catch{if(!cubeDisposed)showRefusal({ok:false,message:onlineText('roomLoadFailed')},{});}
       finally{entering=false;if(!cubeDisposed)back.disabled=false;}
     }});
   }

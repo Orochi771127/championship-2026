@@ -8,9 +8,9 @@ import { DATA_ARENA_JA, DATA_ARENA_TH, DATA_ARENA_VI } from "./dataArenaTextI18n
 
 const ZH = {
   // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217).
-  "room.key": "房號對戰",
+  "room.key": "3v3 房號對戰",
   "room.backIn": "回房間 {code}",
-  "room.title": "房號對戰",
+  "room.title": "3v3 競技場",
   "room.sub": "輸入同一個號碼，進同一場。友誼賽，不計排位。",
   "room.open": "開房間",
   "room.or": "或輸入朋友的房號",
@@ -726,9 +726,9 @@ const ZH = {
 
 const EN = {
   // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217).
-  "room.key": "Room battle",
+  "room.key": "3v3 room battle",
   "room.backIn": "Back to room {code}",
-  "room.title": "Room battle",
+  "room.title": "3v3 Arena",
   "room.sub": "Same number, same match. Friendly, no rank.",
   "room.open": "Open a room",
   "room.or": "or type a friend's number",

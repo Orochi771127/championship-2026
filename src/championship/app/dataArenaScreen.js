@@ -208,7 +208,8 @@ function ensureStylesheet() {
 export async function openDataArena({ ensureStage, audioBus = null, music = null, storage = null, recordPort = null, reducedMotion = false,
   resolutionCap = 2, onExit = () => {}, onVictory = null, href = globalThis.location?.href, qa = false, seed = null, progress = null,
   burstPlanOf = null, gradeOf = null, starOf = null, sponsor = null, syncPowerOf = null, arenaSpeedOf = null, arenaProfileOf = null, rivalRaisingOf = null, personalityOf = null, tamerRankOf = null, aiDifficultyParam = null, onSyncResult = null, syncPanelFor = null, campaign = null, onCampaignResult = null,
-  // Online 3v3 (ONLINE_ARENA_3V3_20261217): { server, tamerName } when a room server is set, else null.
+  // Online 3v3 (ONLINE_ARENA_3V3_20261217): { server, tamerName, enterRoom } when a room server is set, else null.
+  // enterRoom: opened from 連線對戰, so team select leads with the room key.
   online = null }) {
   await ensureStylesheet();
   const lifetime = new AbortController();
@@ -3285,8 +3286,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Owner 2026-12-01 (「AI觀戰拿掉」): the lobby no longer offers the AI-vs-AI spectate match; the in-match Auto key
     // stays. The spectator engine is kept but unreachable from the lobby.
     const roomKey = roomsOpen ? button("da-btn da-btn--room", "", () => { commitSquadChoice(); showRoom(); }, signal) : null;
+    // 連線對戰 → 3v3 競技場 (Owner 2026-12-17): the player came to play a friend, so the room key is the main key.
+    const roomFirst = Boolean(roomKey && online?.enterRoom);
+    if (roomFirst) { roomKey.classList.add("da-btn--primary"); start.classList.remove("da-btn--primary"); delete start.dataset.autofocus; roomKey.dataset.autofocus = "1"; }
     if (roomKey) { roomKey.dataset.room = "enter"; paintRoomKey = () => { roomKey.hidden = gameMode !== "RELAY"; roomKey.disabled = start.disabled; roomKey.textContent = inRoom() ? t("room.backIn", { code: roomLink.state.code }) : t("room.key"); }; }
-    actions.append(start, ...(roomKey ? [roomKey] : []), button("da-btn", t("select.back"), () => close(), signal));
+    actions.append(...(roomFirst ? [roomKey, start] : [start, ...(roomKey ? [roomKey] : [])]), button("da-btn", t("select.back"), () => close(), signal));
     // The head and the action bar stay put; only the body scrolls, with room
     // under its last card so the bar never covers it.
     const body = el("div", "da-panel__body");

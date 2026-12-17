@@ -170,6 +170,36 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
     await laptop.shot("lost-network"); cloud.down = false;
     note("without a connection the page says it failed", Boolean(status) && row().serverRevision === before, String(status));
   });
+  // 4b. 連線對戰 is one door (Owner 2026-12-17): with a room server set it shows 自走棋對戰 and 3v3 競技場.
+  const door = await device(browser, "door", await qaSave({ name: "阿光", saveId: "sv1-44444444444444444444444444444444" }),
+    { url: HOST, anonKey: "sb_publishable_fake", accountFeaturesEnabled: true, oauthProviders: ["google"], arenaServerUrl: "https://live.cyberpartnergame.com" });
+  await door.page.context().route("https://live.cyberpartnergame.com/**", route => route.abort());
+  await step("one door for online battles", door.shot, async () => {
+    const page = door.page;
+    await openMenu(page); await page.locator('[data-entry-id="battle"]').first().click(); await page.waitForSelector(".cm-vs5-cube__face", { state: "attached", timeout: 20000 }); await sleep(1500);
+    for (let turn = 0; turn < 8; turn++) { if (await page.locator(".cm-vs5-prism__caption").getAttribute("data-face-id").catch(() => null) === "HUB_LINK") break; await page.locator(".cm-vs5-prism__turn--next").click(); await sleep(700); }
+    const face = await page.locator(".cm-vs5-prism__caption").innerText().catch(() => "");
+    await page.locator(".cm-vs5-prism__caption button, .cm-vs5-prism__enter").first().click(); await page.locator('[data-online-panel="link"]').waitFor({ timeout: 10000 }); await sleep(700); await door.shot("online-door");
+    const cards = await page.evaluate(() => [...document.querySelectorAll("[data-online-way]")].map(key => { const r = key.getBoundingClientRect(), title = key.querySelector(".cm-online__way-title"), sub = key.querySelector(".cm-online__way-sub");
+      return { way: key.dataset.onlineWay, title: title.innerText, sub: sub.innerText, w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= 0 && r.right <= innerWidth, cut: title.scrollWidth > title.clientWidth + 1 || sub.scrollWidth > sub.clientWidth + 1, art: (art => art.complete && art.naturalWidth === 512 && art.getBoundingClientRect().width >= 96)(key.querySelector("img.cm-online__way-art")) }; }));
+    note("the battle menu's pillar reads 連線對戰 and opens the door itself", /連線對戰/.test(face), face.replace(/\s+/g, " "));
+    note("連線對戰 shows 自走棋對戰 and 3v3 競技場", cards.length === 2 && cards[0].title === "自走棋對戰" && cards[1].title === "3v3 競技場" && !(await page.locator('[data-online-panel="room"]').count()), JSON.stringify(cards));
+    note("both cards fit a 375 screen and are easy to press", cards.every(card => card.inside && !card.cut && card.art && card.h >= 88 && card.w >= 120) && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), JSON.stringify(cards.map(card => [card.w, card.h])));
+    await page.locator('[data-online-way="auto"]').click(); await page.locator('[data-online-panel="room"]').waitFor({ timeout: 10000 }); await sleep(500); await door.shot("online-auto");
+    const lobby = await page.locator('[data-online-panel="room"] .cm-online__title').innerText();
+    note("自走棋對戰 opens its room lobby under that name", lobby === "自走棋對戰" && !(await page.locator('[data-online-panel="link"]').count()), lobby);
+    await page.locator(".cm-vs5-action:visible", { hasText: "返回連線對戰" }).click(); await page.locator('[data-online-panel="link"]').waitFor({ timeout: 10000 }); await sleep(300);
+    note("the lobby goes back to the door", !(await page.locator('[data-online-panel="room"]').count()));
+    await page.locator('[data-online-way="arena"]').click(); await page.waitForSelector(".da-panel--select", { timeout: 60000 }); await sleep(900); await door.shot("online-arena");
+    const keys = await page.evaluate(() => { const key = document.querySelector('.da-panel--select [data-room="enter"]'); const row = key?.parentElement; return key ? { text: key.innerText.trim(), first: row.firstElementChild === key, primary: key.classList.contains("da-btn--primary"), others: row.querySelectorAll(".da-btn--primary").length, shown: !key.hidden && key.getBoundingClientRect().height >= 40,
+      lines: [...row.querySelectorAll(".da-btn")].map(item => { const range = document.createRange(); range.selectNodeContents(item); return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size; }) } : null; });
+    note("3v3 競技場 opens team select with the room key first", Boolean(keys) && keys.text === "3v3 房號對戰" && keys.first && keys.primary && keys.others === 1 && keys.shown, JSON.stringify(keys));
+    note("the three keys keep their names whole on a 375 screen", Boolean(keys) && keys.lines.length === 3 && keys.lines[0] <= 2 && keys.lines[1] === 1 && keys.lines[2] === 1, JSON.stringify(keys?.lines));
+    await page.locator(".da-panel--select .da-actions .da-btn").last().click(); await page.locator('[data-online-panel="link"]:visible').waitFor({ timeout: 20000 }); await sleep(500);
+    note("leaving the arena returns to the door", await page.locator("[data-online-way]:visible").count() === 2);
+  });
+  await door.page.context().close();
+
   // 5. Review 2026-12-17: the session ended and the next sign-in is somebody else's account: the device asks first.
   await step("another account on a linked device", laptop.shot, async () => {
     const own = cloud.google, rows = JSON.stringify(cloud.row), SESSION = "championshipModernSave:onlineSession:v1";

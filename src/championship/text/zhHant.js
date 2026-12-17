@@ -176,7 +176,7 @@ export const GATE_NAMES = deepFreeze({
 export const BATTLE_FACE_LABELS = deepFreeze({
   HUB_JOURNEY: "征途",
   HUB_TOURNAMENT: "錦標賽",
-  HUB_LINK: "連線",
+  HUB_LINK: "連線對戰",
   HUB_WORLD: "大地圖",
   WORLD_MAP: "大地圖",
   JOURNEY: "遠征",
