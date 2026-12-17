@@ -1034,7 +1034,7 @@ export const TEXT_EN = Object.freeze({
   "已放入背包與育成工具": "Added to your bag and care tools",
   "（到探索手帳收下）": "(collect it in the journal)",
   "使用晶片／進化金屬催化": "Evolve with chips / evolution metals",
-  "土地階級 {tier} · 已用 {used} / {total} 格": "Land tier {tier} · {used} / {total} hexes used",
+  "土地階級 {tier} · 已用 {used} / {total} 格": "Tier {tier} · {used}/{total} hexes",
   "擴充土地 +{n}格（{price} 鑽石）": "Expand land +{n} hexes ({price} diamonds)",
   "故事章節首通": "Story chapter first clear",
   "故事章節首通、錦標賽階級晉升、圖鑑登錄滿 10／25／50／100 隻，各領一次 200～500 鑽石。": "Each story chapter's first clear, each tournament rank-up and Database milestones of 10/25/50/100 pay 200–500 diamonds once.",

@@ -1343,6 +1343,8 @@
   scroll-snap-align: start;
 }
 :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility)[hidden] { display: none; }
+/* The fixed room's tag stays in the card's one column: column 2 squeezed its name to one letter per line. */
+:root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] .cm-cage-facility:disabled::after { grid-column: 1; }
 :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility) .cm-facility-thumb {
   position: absolute; top: 6px; right: 34px; width: 40px; height: 22px; object-fit: cover; border-radius: 4px;
 }

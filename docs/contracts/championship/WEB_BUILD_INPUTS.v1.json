@@ -8875,54 +8875,6 @@
     "assets/production/hunt/three-fallback-20261023/hm18-day.webp",
     "assets/production/hunt/three-fallback-20261023/hm18-night.webp",
     "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-000.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-001.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-002.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-003.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-004.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-005.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-006.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-007.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-008.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-009.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-010.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-011.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-012.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-013.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-014.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-015.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-016.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-017.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-018.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-019.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-020.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-021.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-022.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-023.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-024.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-025.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-026.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-027.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-028.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-029.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-030.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-031.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-032.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-033.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-034.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-035.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-036.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-144.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-145.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-146.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-147.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-148.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-149.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-150.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-151.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-152.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-153.png",
-    "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-154.png",
     "assets/production/items/auto-care-3d-r1/auto_cleaner_bot.glb",
     "assets/production/items/auto-care-3d-r1/auto_feeder_tower.glb",
     "assets/production/items/digital-metals-r1/attract_light_160.webp",
@@ -13919,7 +13871,55 @@
     "assets/production/items/ranch-food-r1/cake-rot-7.webp",
     "src/championship/presentation/intRh2/ranchCareMotion.js",
     "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-compact.webp",
-    "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-large.webp"
+    "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-large.webp",
+    "assets/production/items/ranch-reactions-r1/cell-000.webp",
+    "assets/production/items/ranch-reactions-r1/cell-001.webp",
+    "assets/production/items/ranch-reactions-r1/cell-002.webp",
+    "assets/production/items/ranch-reactions-r1/cell-003.webp",
+    "assets/production/items/ranch-reactions-r1/cell-004.webp",
+    "assets/production/items/ranch-reactions-r1/cell-005.webp",
+    "assets/production/items/ranch-reactions-r1/cell-006.webp",
+    "assets/production/items/ranch-reactions-r1/cell-007.webp",
+    "assets/production/items/ranch-reactions-r1/cell-008.webp",
+    "assets/production/items/ranch-reactions-r1/cell-009.webp",
+    "assets/production/items/ranch-reactions-r1/cell-010.webp",
+    "assets/production/items/ranch-reactions-r1/cell-011.webp",
+    "assets/production/items/ranch-reactions-r1/cell-012.webp",
+    "assets/production/items/ranch-reactions-r1/cell-013.webp",
+    "assets/production/items/ranch-reactions-r1/cell-014.webp",
+    "assets/production/items/ranch-reactions-r1/cell-015.webp",
+    "assets/production/items/ranch-reactions-r1/cell-016.webp",
+    "assets/production/items/ranch-reactions-r1/cell-017.webp",
+    "assets/production/items/ranch-reactions-r1/cell-018.webp",
+    "assets/production/items/ranch-reactions-r1/cell-019.webp",
+    "assets/production/items/ranch-reactions-r1/cell-020.webp",
+    "assets/production/items/ranch-reactions-r1/cell-021.webp",
+    "assets/production/items/ranch-reactions-r1/cell-022.webp",
+    "assets/production/items/ranch-reactions-r1/cell-023.webp",
+    "assets/production/items/ranch-reactions-r1/cell-024.webp",
+    "assets/production/items/ranch-reactions-r1/cell-025.webp",
+    "assets/production/items/ranch-reactions-r1/cell-026.webp",
+    "assets/production/items/ranch-reactions-r1/cell-027.webp",
+    "assets/production/items/ranch-reactions-r1/cell-028.webp",
+    "assets/production/items/ranch-reactions-r1/cell-029.webp",
+    "assets/production/items/ranch-reactions-r1/cell-030.webp",
+    "assets/production/items/ranch-reactions-r1/cell-031.webp",
+    "assets/production/items/ranch-reactions-r1/cell-032.webp",
+    "assets/production/items/ranch-reactions-r1/cell-033.webp",
+    "assets/production/items/ranch-reactions-r1/cell-034.webp",
+    "assets/production/items/ranch-reactions-r1/cell-035.webp",
+    "assets/production/items/ranch-reactions-r1/cell-036.webp",
+    "assets/production/items/ranch-reactions-r1/cell-144.webp",
+    "assets/production/items/ranch-reactions-r1/cell-145.webp",
+    "assets/production/items/ranch-reactions-r1/cell-146.webp",
+    "assets/production/items/ranch-reactions-r1/cell-147.webp",
+    "assets/production/items/ranch-reactions-r1/cell-148.webp",
+    "assets/production/items/ranch-reactions-r1/cell-149.webp",
+    "assets/production/items/ranch-reactions-r1/cell-150.webp",
+    "assets/production/items/ranch-reactions-r1/cell-151.webp",
+    "assets/production/items/ranch-reactions-r1/cell-152.webp",
+    "assets/production/items/ranch-reactions-r1/cell-153.webp",
+    "assets/production/items/ranch-reactions-r1/cell-154.webp"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -46234,198 +46234,6 @@
         "sha256": "d24cebb99d921eb5288aa654d1ae91d46e6f4a3e186cc69c7aef8443d635098b"
       },
       {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-000.png",
-        "sha256": "f11895b091145a7aa652d3d77cd50ccbd58617751965c2a5118cd8257825586c"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-001.png",
-        "sha256": "69522d2860ad55efdc33790940e13b00b684faa556d96c2201ebeb1b45e3ff44"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-002.png",
-        "sha256": "5e41ca92f3b6e760f77ad3efa98ef7a7e5d79098c612c840b5a1bfa7942ffdff"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-003.png",
-        "sha256": "90920107aed9309feeb80b2a72e36b50eec160d59e80c33e43d190838e8d56ad"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-004.png",
-        "sha256": "a70abb8a47eb74d87f91a56c620487d918041b1e770c29960b90c5c510ad9130"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-005.png",
-        "sha256": "07d717d1c6f7623cc742fe97f4b5cd6b3868c78a91c0bc6343ae5f41ab97204c"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-006.png",
-        "sha256": "4e13f0190f190a3eeea6eafbd3f2a3106c22f870e3fff035929ef7b3ba6e62db"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-007.png",
-        "sha256": "a0aff83c2f0a2ccb07be053deae7e753e10d78f3e3365c772768681414c5d65d"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-008.png",
-        "sha256": "5b6f42939802c671acc165b140d0886b5c694cad787c05147faef121ffbf190d"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-009.png",
-        "sha256": "a0efd9010dc3ed68b44b0b98b6b10e15e6591d51e76e29fdee76c8c20201872f"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-010.png",
-        "sha256": "7fcea3a72943bcd5094e25a2f7fc04d6f12989af8e0b1668e11b03c0ddfaaea2"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-011.png",
-        "sha256": "ae34d7a038efc5d13809a63ae2e1f03fb22347424b77103d74a5f43234b6a05d"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-012.png",
-        "sha256": "c29951a0ff0426e3e2400cb1194e8e2a5369037dde0d45424c5ae71d2df020da"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-013.png",
-        "sha256": "aafd8d6c73ffedd007f175175682799d890eaade4e7055aa2b9927af72724bcc"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-014.png",
-        "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-015.png",
-        "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-016.png",
-        "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-017.png",
-        "sha256": "8934fbbd47da9630891e87104cedac23f359a98cacb66145cea923982e26d764"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-018.png",
-        "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-019.png",
-        "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-020.png",
-        "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-021.png",
-        "sha256": "ea66ba240c8fe586002317ff7961e7e549f1f6f19cec8b39490751c301200088"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-022.png",
-        "sha256": "5ae738b80112e5ada3254500e41df8cd0f2208abeef1083402ea04db47336863"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-023.png",
-        "sha256": "e7f3235b06c98eb20a064e45412c7b70a23b62b1e2d4df352656d1c2ddcb22e1"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-024.png",
-        "sha256": "e41cdd67523b84e04cfbdacfb0e4a7dab4d6c14af18f19b7fba82f75c5438feb"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-025.png",
-        "sha256": "b9114b8944fc63859e3ecc7750738681868370fb2bd9224e190a8fffe48744dd"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-026.png",
-        "sha256": "945d587ef9c3510974b23d48ff7165f5127bb6ecab08dbbe4668d804e89b7ca6"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-027.png",
-        "sha256": "a5db2a80575523dfb3495bb9fb7a33e10b9be090bd8f9dbf820b9fc5f0b3b37d"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-028.png",
-        "sha256": "ad64dcf125c82ef323c293055fdd90e430fd8aa1c47e528ca066bdf14a747509"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-029.png",
-        "sha256": "945d587ef9c3510974b23d48ff7165f5127bb6ecab08dbbe4668d804e89b7ca6"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-030.png",
-        "sha256": "b93a76223c4323c8a274196975e1935653e1b555c3d93227a15ba3ad996b744a"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-031.png",
-        "sha256": "2256acacfa18a6ac05289317ff3a85c29dad93d4f6dfa3c5e7bf0d4d9e4471cd"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-032.png",
-        "sha256": "f47154e46655baeb298d6a0cd8e9d5813e95db64953302ec1c09718b8526c998"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-033.png",
-        "sha256": "352908df83ffdfd41faa5f20b6c274732c6ae2b14a7b43127e952522469e138c"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-034.png",
-        "sha256": "9c719b1349e82a94aa2fbac12ba4e72d5dd048f2fc8cd300ae8e6f789b76910c"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-035.png",
-        "sha256": "2e9ac30d93ed00a1d1433fb64b78ebdc345d9ae00bd302531b516706dd38feb6"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-036.png",
-        "sha256": "6e464c6fd46ce45457a7ece4d17691359a52cdac100e170fe54cd23e6153cc47"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-144.png",
-        "sha256": "88eac362a00cdced788857b97cb5c9b6921fdf585e201e2ac973d451546f34fc"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-145.png",
-        "sha256": "b3bfc331f92b24d037a47aa90ab405dcfc286ce22da91d581fbfd622777830de"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-146.png",
-        "sha256": "4a13204df27a191c721ee265a3fddd47717dc9abed9956f5ab6f2f94454bdecd"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-147.png",
-        "sha256": "544e297cad9be425d5f432edf10383ea665eecd1d3e7ca9c75f9236d06609210"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-148.png",
-        "sha256": "17a72575bb74d697e06f798010104f933f76aabc44bb35985d75c877dcd38953"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-149.png",
-        "sha256": "15a2f6731352730a3344430f6471c791c387c78f84987679e0b3ba7a425ffaab"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-150.png",
-        "sha256": "bfa3fbeca693f5c4ead18375939359c02c32f7edc65e92edc3715d28322ce04b"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-151.png",
-        "sha256": "d589b958b31f5bd78d303e32fc5a1575a8ad78cbfe01da97b2fc437239121984"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-152.png",
-        "sha256": "de2b5780440a0cf8e4e45b5f72a92c54628efaa2a01f1d6fa58f89f85afc33b5"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-153.png",
-        "sha256": "b14dfa02dd6fe1f6abb3080871515e4a51109b443244282dd4ba1333588c41a5"
-      },
-      {
-        "path": "assets/production/internal-faithful-baseline/raising-feedback-v1/cell-154.png",
-        "sha256": "85a1f16f330fc08564bef192f2f596594055ff8ed8a7b7dfefd8a6d8f784ac11"
-      },
-      {
         "path": "assets/production/items/auto-care-3d-r1/auto_cleaner_bot.glb",
         "sha256": "263ab20d10c0a0b81b9e089bd89515031d00b17031b14489469152194681bdde"
       },
@@ -48055,7 +47863,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "8e20d261e6f8bbc3712fb592b1313e43300e697eaa277c247f8b38ca31f61bd5"
+        "sha256": "83adcb31a06e9cbde2928f6174a601753561b0f66fae30eaa856dd2994a9f3d5"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -48291,7 +48099,7 @@
       },
       {
         "path": "assets/production/public-runtime/raising-feedback.render.v1.json",
-        "sha256": "0117557917ec500cc9a8c7f8c5167b5c79cc25059dec8df07cba7d8e4891a23a"
+        "sha256": "e79054165ca6a79198fd9abbe1498005418720c12eb6b9f8b67071b9aafd1f60"
       },
       {
         "path": "assets/production/public-runtime/shared-vfx.render.v1.json",
@@ -58395,19 +58203,19 @@
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-        "sha256": "8d6cca92a74ac609241c1d1c0810c74347614806c1a0df0507b269ae85f2d36d"
+        "sha256": "b07c7c2434f41ca826521a235724a37ccf2f933b3f7af37a15189dcaec4c8aab"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-        "sha256": "9b7076a469bf521bf2cb50d90d6c29b2217a5d3839c2af302094bb9c818b8aef"
+        "sha256": "0a4cf088c2a458917c8afd0237a503e5b4d73df3eba8ea671883c18483d4bb1d"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-        "sha256": "01efda6db4a03e00c5f29b745b06643e62813846b361cc60468eca071a0243b2"
+        "sha256": "e109cb4a7a3c5a360ebcf5a00077ee25d8825c06c96f801b6bd187990c49813c"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-        "sha256": "3bdfaaff57067abe3c80888ab4ea2f8109d652d95bb6ff2527d79a499133f31c"
+        "sha256": "24d7798080b6855879ddcf86d54bcf4b78da052ff78274fabeb64eae7d9eca09"
       },
       {
         "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -58471,7 +58279,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "2a4cbbde63194858b3f536d0f7822b9b47063dd32f5dacedc524bead996adeb9"
+        "sha256": "a52bac4122fb48b4d6285d5003a99f5b6eb0ddaaf63c7797025cc0e388c34f84"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -59751,7 +59559,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "6cbe6fc6c1b2fa6de4e5664c76bbb8a7dff62cac2c82a9ce3b00cc26b935ea4e"
+        "sha256": "65b39670140a99c756ef2d7d2aaed6bf7dbb734dfd5d8e06fd4ac6e5d3e0b0aa"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -60683,7 +60491,7 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "c233c0d2d1147e0727388354f5a5f5f01b386872c1e5b69a6e4bccb22b9767b1"
+        "sha256": "423498156a0b402455bc55744ef34914754bb2a3ef722676bd7ff074cb95edb6"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
@@ -60719,7 +60527,7 @@
       },
       {
         "path": "src/championship/text/interactiveTutorialPreviewText.js",
-        "sha256": "937c85e62ee520c63c03b386b4da3b50cb84f4840d71d8e899bf684a0f153e75"
+        "sha256": "e51abb3122975945161489f5a66de0c0c1b083b6e2cfe0e9f0cae11eee9b8815"
       },
       {
         "path": "src/championship/text/journeyText.js",
@@ -60727,7 +60535,7 @@
       },
       {
         "path": "src/championship/text/juicyShowcaseText.js",
-        "sha256": "078c05a2c37e36eed29e0d3b5632509acc4c0d5619fc5935b6a28d9606c438ae"
+        "sha256": "c2709eaf4f51b210c682deb70bfe1b62c496e73bdf1c19ae7ca7bbf8673924f5"
       },
       {
         "path": "src/championship/text/locale.js",
@@ -60843,11 +60651,11 @@
       },
       {
         "path": "src/championship/text/tutorialMessages.zhHant.js",
-        "sha256": "e4754894eaaeed07e3f76b51785b26e589a7d558c43b82961209a2296146b301"
+        "sha256": "3f0dacbd5cf58fd0077c9eaba5796a83009ba710f861e858353083ed2f44ee6a"
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "87dd6b108cd97de176dd61b9fe866fe20f3c8bec6b6fa33b0a83b718d85e7c71"
+        "sha256": "8e1450effda833a9c06e07839f9393aa2bf0726fdc2a69185df737def53563b8"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
@@ -60855,7 +60663,7 @@
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "4ca3e373a699d5f2c60681df32d2f9df81cb3cc1b257b41ed7c9431e95657306"
+        "sha256": "5daa048a10b5c4df9f3e8d45e7be2303d1986e146119bbcd842fb440bf6b552d"
       },
       {
         "path": "src/championship/text/uiText.th.js",
@@ -66412,6 +66220,198 @@
       {
         "path": "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-large.webp",
         "sha256": "ca0bc7ea9db88fa51412035c35d0fbec3c3c832cc4fb5b0c357b4c201a97c330"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-000.webp",
+        "sha256": "00294e4ae3707c4351c714523e0e21f2fc6ac9923a2da4ebd089a8f0c4cac7a4"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-001.webp",
+        "sha256": "5a485a6936501842936e79768399a6934b93c59015ef8708e37b252058e7b05d"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-002.webp",
+        "sha256": "d18aba82bfe26d724cdf69b250f256683b0ef0c35346dc31c87d05017ad0a2b1"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-003.webp",
+        "sha256": "daaca404322cddfa7642c0fe18a50dc1afadda2e3f9d7ec4a0265dee41e4d981"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-004.webp",
+        "sha256": "d1724f2a216f0d5377a03e41c2577af1411b9d35f43b2524c70c860400658991"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-005.webp",
+        "sha256": "4efec85f1315f5db81ef84a7afd498bb5d3c138d208e2b9fae6b74ef4d6ea185"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-006.webp",
+        "sha256": "a22a46587ef90f9506689a4c29a3dd1a4f6becd9258dd03520557856e76da98a"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-007.webp",
+        "sha256": "8ee66096142ed566780dcde52fe8a408a5c35e0ee9d9c3352f47e5077d78458d"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-008.webp",
+        "sha256": "0500922f068f3f6ec18d12761e1bc6ff6635c1f27d58582dd2dbd20bf6b28de3"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-009.webp",
+        "sha256": "4055c08e11759083ec67ef0a2d0c185f0eadae5804f1088b01fa2747a977725e"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-010.webp",
+        "sha256": "c5519bbf5e8726fbde78053d27922548531ecc8642c69842542946ae1bc49669"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-011.webp",
+        "sha256": "243596f12eac70f81e63481fb58f43c3d5d0f9cc59e31df269909a28a6513fee"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-012.webp",
+        "sha256": "1deddcd72b55c0ba09b6b57232abe4ad4adbc439dea510b35ef059ba2001b156"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-013.webp",
+        "sha256": "595e5413569de37d860cd4d04ffd6017086e2a98d62c215e655e62e5bcc060c0"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-014.webp",
+        "sha256": "bdac1c4e7a4be88c9cc37476f482fa6e862eb76236723e176304e4abd8d83017"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-015.webp",
+        "sha256": "97d96b378690f86d163dbca76716056bc77f55359c614b46eaf1d1cb9a9d701c"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-016.webp",
+        "sha256": "f432e920b8607267f427fac008d71730d989eebf5929eba87b3e0c9e79abde41"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-017.webp",
+        "sha256": "e54e765725d52c8fbfefaca92f3d8d8a53bbd41e7da7d221c123fef7e3117363"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-018.webp",
+        "sha256": "e2ae373ee24041d7a0212fce42838be066bf8d432f0cf6e82b613a7c722a2c6e"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-019.webp",
+        "sha256": "d0a7472a27cb14771323f653b9b93b731d89fc5b675a03554e90c17f3c23aff3"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-020.webp",
+        "sha256": "2a3e528ef7be84dc0aaa4a359f5d8a2f78a0fe8a7fa681f17abd65b41855ad3c"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-021.webp",
+        "sha256": "c960138f2c99a28e5cd1fcfdf9a2b22086dc52f21914126e56d23a6ba3c9eed1"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-022.webp",
+        "sha256": "33dad53876f5edf0e2d0e46ce3ac9d40df9be83ba095d4bc90400392234b5284"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-023.webp",
+        "sha256": "23161da29646ff8ae783792a7d08ba0d4f27be9659c9063e5bb7d2390a7437f3"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-024.webp",
+        "sha256": "4d980b6aa7367d0c9ea45596adbd8a6eeb02e9ac42d8286d063f4c4c6d1a5efe"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-025.webp",
+        "sha256": "071d54a5c903e8b855df61cd5a5ef7cffb5f6621a0a86151d81f88a5974b8a31"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-026.webp",
+        "sha256": "0bf6de805dec821dd2a15714665fb2b1ab66254a81194bb226eb81a875b3f8ce"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-027.webp",
+        "sha256": "13e83008abbc05172f4cc6443326277f41669e24e3dc60b41124f01f3169d50c"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-028.webp",
+        "sha256": "e701afb91b60fbf0b8591e86768438d18bfee1a54c23db49c0adff45bab1f8ff"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-029.webp",
+        "sha256": "484d7f77059ea1b0797c5d69f795471f1cfba161cf0c39bc038015347b38bc4f"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-030.webp",
+        "sha256": "ca953732463a544758aa0bd01dc12fedc3e62ceb3045e8083020dbf71e6bf1ca"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-031.webp",
+        "sha256": "ec1d01b8ccbe943d36ddf901c0cf6189dc020a0f243d7f25d87a9aa85c3ae555"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-032.webp",
+        "sha256": "cc99315d1b999a7019690015803fe833651c73b0cd9ac3b2b52786133f111665"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-033.webp",
+        "sha256": "393edd509de87702e89f3abd1f251ab476a2ba6d530bbebfd8fdf70ac8eacc3b"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-034.webp",
+        "sha256": "1b1659eb03115be8e23727a34836c4deb48402700facb7e3237b905d41ca67eb"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-035.webp",
+        "sha256": "9f172d39c2c1253aadef8f186e61cf75f4264ca342ea6f8eec0548b5d4b2e2ff"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-036.webp",
+        "sha256": "ab8a8f1061ca0831a0459dcaa05850f52e873dd249a53baa19c75af2ac8d019c"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-144.webp",
+        "sha256": "14e8e32dd905657f5501ffa3b0f8be1edce62ed6fc6354d019da74bd2b6e963e"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-145.webp",
+        "sha256": "0be765db0b7fa199dfc1578ca36eeba8248a3e753e7473b1d4b4f8f467ea0c20"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-146.webp",
+        "sha256": "9d4ba404ff703bbc727efad2e49f30ca797b1b001f4326a9b1b94865270ead17"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-147.webp",
+        "sha256": "4993420766873e31b55b10a6fae0af00b95e6f5f1206d7180cb849f9452c375f"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-148.webp",
+        "sha256": "3b05f124c59cfc892e7d652b1292d10da225cea98fa9744d3af88fd52993b95a"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-149.webp",
+        "sha256": "a59512e3f09c177ce2c7660ae89a6ec24d2da098aafb443a19127482766a8b5b"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-150.webp",
+        "sha256": "1f39a1c7de398aced78f568a056168633d817b6682ebb5e145138ac3e37d1950"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-151.webp",
+        "sha256": "4f13e520306520e9c7f29c6e7106dde863829db3ea47135edab7c146ddd359d0"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-152.webp",
+        "sha256": "75b5656d8dc6e6993a6a0a674f4284b882d9964be17dd5ab438a8a8e8823088a"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-153.webp",
+        "sha256": "7c36a23c2ead25dc4637a356e1a27758f4ac324e7fb195fad38574cb1a086d18"
+      },
+      {
+        "path": "assets/production/items/ranch-reactions-r1/cell-154.webp",
+        "sha256": "a7df7a592f493a337fe8236caa86ffe7968feeabb9f57bc129dc35ad1ac75fa7"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

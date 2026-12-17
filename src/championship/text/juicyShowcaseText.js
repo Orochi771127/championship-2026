@@ -51,7 +51,7 @@ const TABLES = withHans({
   }),
   en: Object.freeze({
     "view.portrait": "Portrait",
-    "view.motion": "In-game animation",
+    "view.motion": "In-game",
     "view.label": "Switch between portrait and in-game animation",
     "turn": "Turn",
     "action": "Action",
@@ -92,8 +92,8 @@ const TABLES = withHans({
     "cutin.special": "Special"
   }),
   ja: Object.freeze({
-    "view.portrait": "高精細イラスト",
-    "view.motion": "ゲーム内モーション",
+    "view.portrait": "イラスト",
+    "view.motion": "動き",
     "view.label": "イラストとゲーム内モーションの切り替え",
     "turn": "向きを変える",
     "action": "アクション",
@@ -134,8 +134,8 @@ const TABLES = withHans({
     "cutin.special": "必殺技"
   }),
   th: Object.freeze({
-    "view.portrait": "ภาพประกอบ HD",
-    "view.motion": "ท่าทางในเกม",
+    "view.portrait": "ภาพ HD",
+    "view.motion": "ท่าทาง",
     "view.label": "สลับภาพประกอบกับท่าทางในเกม",
     "turn": "เปลี่ยนทิศ",
     "action": "ท่าทาง",
@@ -176,8 +176,8 @@ const TABLES = withHans({
     "cutin.special": "ท่าไม้ตาย"
   }),
   vi: Object.freeze({
-    "view.portrait": "Ảnh minh họa",
-    "view.motion": "Chuyển động trong game",
+    "view.portrait": "Ảnh",
+    "view.motion": "Động tác",
     "view.label": "Chuyển giữa ảnh minh họa và chuyển động trong game",
     "turn": "Xoay hướng",
     "action": "Động tác",
