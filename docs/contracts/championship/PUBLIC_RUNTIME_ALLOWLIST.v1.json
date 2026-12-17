@@ -159572,11 +159572,11 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "96dc2b56094554f9a3ed8b5b68f26c6cc975d181deaba0c96cbe79b9e0c44879"
+      "sha256": "1b21bc5a74875def3e57c76429631ab066785457817281bd4b749cf8a504d866"
     },
     {
       "path": "src/championship/text/dataArenaTextI18n.js",
-      "sha256": "f7b836ee7a08f2201bdc92656a559936a0d9b76a755d1270ef5138cc444a9cc4"
+      "sha256": "188f2355594bbf8a7cfba80208dcb4d12a5d38fbf5ebba485116555b2b86c7be"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
