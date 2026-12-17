@@ -14,7 +14,7 @@ import {taxonomyText} from '../text/taxonomyText.js';
 
 export const DATABASE_ORIGINAL_PROFILES = deepFreeze(catalog);
 const bySpecies = new Map(catalog.entries.map(entry=>[entry.speciesIndex,entry]));
-const headings = withHans({'zh-Hant':'角色故事',en:'Profile',ja:'プロフィール',th:'เรื่องราว',vi:'Câu chuyện'});
+const headings = withHans({'zh-Hant':'角色故事',en:'Profile',ja:'キャラクターストーリー',th:'เรื่องราว',vi:'Câu chuyện'});
 
 // Presentation-only; never reads or changes registration, saves or instances.
 // Missing content stays absent. No cross-language or unrelated-species fallback.
@@ -45,17 +45,17 @@ const FIELD_LABELS = withHans({
 const FAMILIES_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['無','獸族','機巧族','森羅族','羽翼族','龍族','海淵族','星靈族','幽冥族']),
   en: Object.freeze(['None','Beast','Mechanoid','Sylvan','Avian','Dragon','Aquatic','Astral','Nether']),
-  ja: Object.freeze(['無','獣族','機巧族','森羅族','羽翼族','竜族','海淵族','星霊族','幽冥族']),
-  th: Object.freeze(['ไม่มี','สัตว์ป่า','เครื่องจักร','แมลงและพืช','นก','มังกร','สัตว์น้ำ','ศักดิ์สิทธิ์','ความมืด']),
+  ja: Object.freeze(['なし','獣族','機巧族','森羅族','羽翼族','竜族','海淵族','星霊族','幽冥族']),
+  th: Object.freeze(['ไม่มี','เผ่าสัตว์ป่า','เผ่าจักรกล','เผ่าพงไพร','เผ่าปีก','เผ่ามังกร','เผ่าห้วงน้ำ','เผ่าดวงดาว','เผ่ายมโลก']),
   vi: Object.freeze(['Không','Tộc Thú','Tộc Máy','Tộc Rừng','Tộc Cánh','Tộc Rồng','Tộc Biển Sâu','Tộc Sao','Tộc U Minh'])
 });
 
 const ATTRIBUTES_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['無', '心輝', '裂隙', '黑鐵', '未定']),
   en: Object.freeze(['None', 'Lumen', 'Rift', 'Black Iron', 'Unaligned']),
-  ja: Object.freeze(['無', '心輝', '裂隙', '黒鉄', '未定']),
-  th: Object.freeze(['ไม่มี', 'ลูเมน', 'รอยแยก', 'เหล็กดำ', 'ไม่สังกัด']),
-  vi: Object.freeze(['Không', 'Tâm Huy', 'Khe Nứt', 'Hắc Thiết', 'Chưa định'])
+  ja: Object.freeze(['なし', '心輝', '裂隙', '黒鉄', '未定']),
+  th: Object.freeze(['ไม่มี', 'ลูเมน', 'รอยแยก', 'เหล็กดำ', 'ยังไม่กำหนด']),
+  vi: Object.freeze(['Không', 'Tâm Huy', 'Khe Nứt', 'Hắc Thiết', 'Chưa xác định'])
 });
 
 const MOVE_KINDS_BY_LOCALE = withHans({

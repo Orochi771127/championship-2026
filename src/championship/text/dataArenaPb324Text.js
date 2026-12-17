@@ -26,7 +26,7 @@ export const PB324_DESC_ZH = Object.freeze({
 // en / ja / th / vi names per move id; descriptions keyed by the zh-Hant line they translate.
 export const PB324_MOVE_NAMES_I18N = Object.freeze({
   en: Object.freeze({
-    "pb-001": "Boulder Dash", "pb-002": "Whirlwind Drop", "pb-003": "Wind Blade Rush", "pb-004": "Cyclone Cannon", "pb-005": "Lightspeed Boost", "pb-006": "Wind Blade Shot",
+    "pb-001": "Boulder Rush", "pb-002": "Whirlwind Drop", "pb-003": "Wind Blade Rush", "pb-004": "Cyclone Cannon", "pb-005": "Lightspeed Boost", "pb-006": "Wind Blade Shot",
     "pb-007": "Wingbeat Blades", "pb-008": "Calm Focus", "pb-009": "Rough Stone Shot", "pb-010": "Water Blade Rush", "pb-011": "Torrent Rush", "pb-012": "Water Tail Swing",
     "pb-013": "Spirit Shot", "pb-014": "Aurora Guard", "pb-015": "Shed Armor", "pb-016": "Avalanche Drop", "pb-017": "Light Shield Boost", "pb-018": "Belly Beat Charge",
     "pb-019": "Shadow Bite", "pb-020": "Blast Flame", "pb-021": "Blazing Heel", "pb-022": "Blizzard Vortex", "pb-023": "Steel Body Press", "pb-024": "Iron Weight Drop",
@@ -43,11 +43,11 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-085": "Self-Blast Impact", "pb-086": "Psychic Lift", "pb-087": "Hyperspeed Combo", "pb-088": "Grit Combo", "pb-089": "First Slap", "pb-090": "Guardbreak Feint",
     "pb-091": "Fire Dance Shot", "pb-092": "Wrathful Dark Orb", "pb-093": "Giant Fireball", "pb-094": "Blazing Fang", "pb-095": "Flame Knuckle", "pb-096": "Raging Fire Vortex",
     "pb-097": "Opening Strike", "pb-098": "Stoked Charge", "pb-099": "Firewheel Ram", "pb-100": "Roaring Flame Jet", "pb-101": "Selfburn Tackle", "pb-102": "Steel Light Cannon",
-    "pb-103": "Somersault Turn", "pb-104": "Floral Scent Boost", "pb-105": "Skyhigh Dive", "pb-106": "Flying Body Press", "pb-107": "Focused Light Shot", "pb-108": "Concentration Boost",
+    "pb-103": "Somersault Turn", "pb-104": "Floral Scent Boost", "pb-105": "Sky-High Dive", "pb-106": "Flying Body Press", "pb-107": "Focused Light Shot", "pb-108": "Concentration Boost",
     "pb-109": "Wound-Up Fist", "pb-110": "Lure Halo", "pb-111": "Palm Burst", "pb-112": "Deceiving Backstab", "pb-113": "Freezing Beam", "pb-114": "Piercing Gaze",
     "pb-115": "Wild Vine Barrage", "pb-116": "Rapid Peck", "pb-117": "Leaf Blade Combo", "pb-118": "Foretold Crush", "pb-119": "Gear Grinder Shot", "pb-120": "Vine Drain Light",
     "pb-121": "Mighty Steel Strike", "pb-122": "Meadow Slide", "pb-123": "Toxic Trash Toss", "pb-124": "Spinning Top Ram", "pb-125": "Hail Recovery", "pb-126": "Iron Arm Hammer",
-    "pb-127": "Rockhead Ram", "pb-128": "Crown Headbutt", "pb-129": "Prayer of Healing", "pb-130": "Hot Body Slam", "pb-131": "Scorching Wave", "pb-132": "Heavy Body Drop",
+    "pb-127": "Rockhead Ram", "pb-128": "Crown Headbutt", "pb-129": "Restorative Prayer", "pb-130": "Hot Body Slam", "pb-131": "Scorching Wave", "pb-132": "Heavy Body Drop",
     "pb-133": "Haunting Ambush", "pb-134": "Brute Stomp", "pb-135": "Leaping Knee", "pb-136": "Steel Horn Rush", "pb-137": "Storm Vortex", "pb-138": "Water Cannon Blast",
     "pb-139": "Pressure Jet", "pb-140": "Wild Gale Cannon", "pb-141": "Booming Voice", "pb-142": "Hypnotic Dark Swirl", "pb-143": "Frost Light Beam", "pb-144": "Frozen Fang Combo",
     "pb-145": "Frost Knuckle", "pb-146": "Ice Crystal Ray", "pb-147": "Ice Top Spin", "pb-148": "Falling Icicles", "pb-149": "Frigid Gust", "pb-150": "Rooted Recovery",
@@ -56,7 +56,7 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-163": "Ghostly Lick", "pb-164": "Light Wall Field", "pb-165": "Splash Tackle", "pb-166": "Lock-On Ring", "pb-167": "Low Sweep Kick", "pb-168": "Pouncing Strike",
     "pb-169": "Radiant Purge Shot", "pb-170": "Swift Fist", "pb-171": "Homing Leaf", "pb-172": "Maglev Field", "pb-173": "Rumbling Burrow", "pb-174": "Great Horn Ram",
     "pb-175": "Metal Recoil", "pb-176": "Steel Claw Tear", "pb-177": "Grating Metal Noise", "pb-178": "Shooting Star Fist", "pb-179": "Random Steel Shot", "pb-180": "Mirror Guard",
-    "pb-181": "Mirror Scatter", "pb-182": "Moonlight Cannon", "pb-183": "Moonglow Boost", "pb-184": "Sunrise Recovery", "pb-185": "Mud Shot", "pb-186": "Mud Slurry Shot",
+    "pb-181": "Mirror Scatter", "pb-182": "Moonlight Cannon", "pb-183": "Moonglow Boost", "pb-184": "Sunrise Recovery", "pb-185": "Mudball Shot", "pb-186": "Mud Slurry Shot",
     "pb-187": "Muddy Surge", "pb-188": "Mystic Fireball", "pb-189": "Scheming Boost", "pb-190": "Dark Night Shockwave", "pb-191": "Shadow Grab Throw", "pb-192": "Night Backstab",
     "pb-193": "Berserk Rampage", "pb-194": "Overheat Fireball", "pb-195": "Shared Agony", "pb-196": "Gold Coin Tackle", "pb-197": "Payback Combo", "pb-198": "Final Song Array",
     "pb-199": "Petal Whirl Slam", "pb-200": "Wild Bloom Beam", "pb-201": "Phantom Shade Dive", "pb-202": "Venom Needle Spray", "pb-203": "Thunderbolt Combo Fist", "pb-204": "Playful Brawl",
@@ -68,7 +68,7 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-235": "Megalith Breaker", "pb-236": "Rolling Tackle", "pb-237": "Folded Wing Rest", "pb-238": "Sacred Flame Impact", "pb-239": "Holy Blade Cut", "pb-240": "Sandstorm Recovery",
     "pb-241": "Hot Water Jet", "pb-242": "Seed Blast", "pb-243": "Over-Shoulder Throw", "pb-244": "Self-Destruct Blast", "pb-245": "Dark Shadow Shot", "pb-246": "Phantom Claw",
     "pb-247": "Phantom Heavy Fist", "pb-248": "Lurking Shade Raid", "pb-249": "Absolute Frost Shot", "pb-250": "Shellbreak Boost", "pb-251": "Gear Boost", "pb-252": "Homing Volt",
-    "pb-253": "Silver Dust Wind", "pb-254": "Lullaby Song", "pb-255": "Ironhead Charge", "pb-256": "Horizon Dive", "pb-257": "Sky Uppercut", "pb-258": "Slacker Halo",
+    "pb-253": "Silver Dust Wind", "pb-254": "Lullaby Song", "pb-255": "Ironhead Charge", "pb-256": "Horizon Dive", "pb-257": "Soaring Uppercut", "pb-258": "Slacker Halo",
     "pb-259": "Thrashing Tackle", "pb-260": "Sharp Claw Cut", "pb-261": "Hypnotic Pollen", "pb-262": "Sleeptalk Swirl", "pb-263": "Toxic Sludge Shot", "pb-264": "Toxic Sludge Wave",
     "pb-265": "Sniper Water Arrow", "pb-266": "Sunlight Cannon", "pb-267": "Sonic Wave", "pb-268": "Spark Tackle", "pb-269": "Ground Spike Array", "pb-270": "Spiked Shield",
     "pb-271": "Soulbreak Strike", "pb-272": "Exhale Shot", "pb-273": "Rhythm Boost", "pb-274": "Spore Vortex", "pb-275": "Floating Rock Array", "pb-276": "Steel Light Beam",
@@ -92,14 +92,14 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-037": "密着乱打", "pb-038": "惑わしの闇光", "pb-039": "星光強化", "pb-040": "反撃の構え", "pb-041": "カニ鋏クラッシュ", "pb-042": "十字手刀",
     "pb-043": "毒爪十字斬り", "pb-044": "闇牙クラッシュ", "pb-045": "装甲砕きの爪", "pb-046": "鋼爪投げ", "pb-047": "怨念強化", "pb-048": "風刃斬り",
     "pb-049": "暗黒ウェーブ", "pb-050": "闇夜の渦", "pb-051": "まばゆい光弾", "pb-052": "羽ばたきの涼風", "pb-053": "冥縛の渦", "pb-054": "地中奇襲",
-    "pb-055": "放電ウェーブ", "pb-056": "目眩ましパンチ", "pb-057": "両足連続蹴り", "pb-058": "分身強化", "pb-059": "命がけタックル", "pb-060": "火の流星雨",
+    "pb-055": "放電ウェーブ", "pb-056": "スタンパンチ", "pb-057": "両足連続蹴り", "pb-058": "分身強化", "pb-059": "命がけタックル", "pb-060": "火の流星雨",
     "pb-061": "火の息吹", "pb-062": "燃爪コンボ", "pb-063": "炎舞強化", "pb-064": "双火ダーツ", "pb-065": "烈火大砲", "pb-066": "灼熱ビーム",
     "pb-067": "怒りの炎弾", "pb-068": "烈火突撃", "pb-069": "吸収パンチ", "pb-070": "光の口づけ", "pb-071": "夢喰い連弾", "pb-072": "錐もみ突き",
     "pb-073": "ドリルヘッド", "pb-074": "太鼓インパクト", "pb-075": "双翼コンボ", "pb-076": "全力パンチ", "pb-077": "地力ウェーブ", "pb-078": "大地震撃",
     "pb-079": "重弾コンボ", "pb-080": "稲妻弾", "pb-081": "アンコールの光輪", "pb-082": "意地の突き", "pb-083": "自然エネルギー砲", "pb-084": "火山噴火",
     "pb-085": "自爆インパクト", "pb-086": "念動力", "pb-087": "極速コンボ", "pb-088": "根性連打", "pb-089": "先手の一撃", "pb-090": "フェイント崩し",
     "pb-091": "火の舞い弾", "pb-092": "怒りの闇弾", "pb-093": "巨大火球", "pb-094": "炎の噛みつき", "pb-095": "火炎ナックル", "pb-096": "烈火の渦",
-    "pb-097": "先制突撃", "pb-098": "蓄火ダッシュ", "pb-099": "火の輪タックル", "pb-100": "烈火噴射", "pb-101": "焼身タックル", "pb-102": "鋼光砲",
+    "pb-097": "先制突撃", "pb-098": "蓄火ダッシュ", "pb-099": "火の輪タックル", "pb-100": "烈火噴射", "pb-101": "炎身タックル", "pb-102": "鋼光砲",
     "pb-103": "宙返りターン", "pb-104": "花の香り強化", "pb-105": "天空急降下", "pb-106": "空中プレス", "pb-107": "集気光弾", "pb-108": "集中強化",
     "pb-109": "溜めパンチ", "pb-110": "引き寄せの光輪", "pb-111": "発勁掌", "pb-112": "騙し討ち", "pb-113": "凍結ビーム", "pb-114": "凝視ビーム",
     "pb-115": "狂い蔓乱射", "pb-116": "連続つつき", "pb-117": "葉刃コンボ", "pb-118": "予知クラッシュ", "pb-119": "歯車ショット", "pb-120": "蔓の吸収光",
@@ -110,7 +110,7 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-145": "氷結ナックル", "pb-146": "氷晶レイ", "pb-147": "氷のコマ", "pb-148": "氷柱落とし", "pb-149": "寒風の息", "pb-150": "根張り回復",
     "pb-151": "鋼壁強化", "pb-152": "鋼の頭突き", "pb-153": "鋼尾スイング", "pb-154": "手刀割り", "pb-155": "王盾の構え", "pb-156": "叩き落とし撃",
     "pb-157": "土下座斬り", "pb-158": "溶岩の雨", "pb-159": "葉刃連斬", "pb-160": "木の葉旋風", "pb-161": "吸血虫落とし", "pb-162": "寄生の芽",
-    "pb-163": "幽霊のひと舐め", "pb-164": "光壁フィールド", "pb-165": "水撃タックル", "pb-166": "ロックオンサークル", "pb-167": "下段払い", "pb-168": "飛びかかり",
+    "pb-163": "幽霊のひと舐め", "pb-164": "光壁フィールド", "pb-165": "水撃タックル", "pb-166": "ロックオンサークル", "pb-167": "下段蹴り", "pb-168": "飛びかかり",
     "pb-169": "輝く浄化弾", "pb-170": "疾風拳", "pb-171": "追尾する葉", "pb-172": "磁気浮上フィールド", "pb-173": "地鳴り潜行", "pb-174": "巨角激突",
     "pb-175": "金属の反動", "pb-176": "鋼爪裂き", "pb-177": "耳障りな金属音", "pb-178": "流星拳", "pb-179": "気まぐれ鋼弾", "pb-180": "鏡の守り",
     "pb-181": "鏡像拡散弾", "pb-182": "月光砲", "pb-183": "月華強化", "pb-184": "朝日の癒し", "pb-185": "泥弾", "pb-186": "泥漿ショット",
@@ -143,57 +143,57 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-001": "พุ่งทะลวงศิลา", "pb-002": "กระโดดพายุหมุน", "pb-003": "ฟันต่อเนื่องคมลม", "pb-004": "ปืนใหญ่ไซโคลน", "pb-005": "เสริมพลังความเร็วแสง", "pb-006": "กระสุนคมลม",
     "pb-007": "คมลมจากปีก", "pb-008": "สงบจิตเสริมพลัง", "pb-009": "กระสุนหินดิบ", "pb-010": "พุ่งฟันคมน้ำ", "pb-011": "พุ่งกระแสน้ำ", "pb-012": "ฟาดหางวารี",
     "pb-013": "กระสุนพลังปราณ", "pb-014": "เกราะแสงเหนือ", "pb-015": "ถอดเกราะเร่งความเร็ว", "pb-016": "หิมะถล่ม", "pb-017": "เสริมโล่แสง", "pb-018": "ตีกลองพุงสะสมพลัง",
-    "pb-019": "กัดเงามืด", "pb-020": "เพลิงระเบิด", "pb-021": "เตะหนักเท้าเพลิง", "pb-022": "น้ำวนพายุหิมะ", "pb-023": "กระแทกร่างเหล็ก", "pb-024": "ทับร่างเหล็ก",
+    "pb-019": "เงามืดขย้ำ", "pb-020": "เพลิงระเบิด", "pb-021": "เตะหนักเท้าเพลิง", "pb-022": "วังวนพายุหิมะ", "pb-023": "ร่างเหล็กพุ่งกระแทก", "pb-024": "ทับด้วยร่างเหล็ก",
     "pb-025": "กระบองกระดูกรัว", "pb-026": "คลื่นกระแทกเหนือเสียง", "pb-027": "เด้งตัวดิ่งพสุธา", "pb-028": "ดิ่งทิ้งตัว", "pb-029": "สันมือผ่าโล่", "pb-030": "คลื่นเสียงแมลง",
     "pb-031": "ฝึกกายเสริมพลัง", "pb-032": "หมัดกระสุนเหล็ก", "pb-033": "ยิงเมล็ดรัว", "pb-034": "ทำสมาธิเสริมพลัง", "pb-035": "ลูกไฟเกล็ดกังวาน", "pb-036": "ปลุกวิญญาณนักรบ",
-    "pb-037": "รัวหมัดประชิดตัว", "pb-038": "แสงมืดลวงตา", "pb-039": "เสริมพลังแสงดาว", "pb-040": "ตั้งท่าสวนกลับ", "pb-041": "ทุบก้ามปู", "pb-042": "สันมือไขว้",
+    "pb-037": "รัวหมัดประชิดตัว", "pb-038": "แสงมืดลวงตา", "pb-039": "เสริมพลังแสงดาว", "pb-040": "ตั้งท่าสวนกลับ", "pb-041": "ก้ามปูทุบหนัก", "pb-042": "สันมือไขว้",
     "pb-043": "กรงเล็บพิษไขว้", "pb-044": "เขี้ยวมืดขย้ำ", "pb-045": "กรงเล็บผ่าเกราะ", "pb-046": "กรงเล็บเหล็กทุ่ม", "pb-047": "เสริมพลังคำสาป", "pb-048": "ฟันคมลม",
-    "pb-049": "คลื่นทมิฬ", "pb-050": "น้ำวนรัตติกาล", "pb-051": "กระสุนแสงพราว", "pb-052": "ลมสดชื่นจากปีก", "pb-053": "น้ำวนพันธนาการยมโลก", "pb-054": "มุดดินจู่โจม",
+    "pb-049": "คลื่นทมิฬ", "pb-050": "วังวนรัตติกาล", "pb-051": "กระสุนแสงพราว", "pb-052": "ลมสดชื่นจากปีก", "pb-053": "วังวนพันธนาการยมโลก", "pb-054": "มุดดินจู่โจม",
     "pb-055": "คลื่นปล่อยประจุ", "pb-056": "หมัดมึนงง", "pb-057": "เตะคู่ต่อเนื่อง", "pb-058": "เสริมพลังแยกร่าง", "pb-059": "ชนสุดชีวิต", "pb-060": "ฝนดาวตกเพลิง",
     "pb-061": "พ่นลมหายใจไฟ", "pb-062": "กรงเล็บเพลิงรัว", "pb-063": "ระบำเพลิงเสริมพลัง", "pb-064": "ลูกดอกไฟคู่", "pb-065": "ปืนใหญ่เพลิงโลกันตร์", "pb-066": "ลำแสงแผดเผา",
     "pb-067": "ลูกไฟพิโรธ", "pb-068": "เพลิงคลั่งพุ่งชน", "pb-069": "หมัดดูดพลัง", "pb-070": "จุมพิตแสงดูดพลัง", "pb-071": "ยิงรัวกัดกินฝัน", "pb-072": "จะงอยสว่านแทง",
     "pb-073": "พุ่งหัวสว่าน", "pb-074": "กระแทกจังหวะกลอง", "pb-075": "ปีกคู่ฟาดรัว", "pb-076": "หมัดสุดแรง", "pb-077": "คลื่นพลังปฐพี", "pb-078": "สั่นสะเทือนผืนดิน",
     "pb-079": "กระสุนหนักรัว", "pb-080": "ลูกแก้วสายฟ้า", "pb-081": "วงแหวนอังกอร์", "pb-082": "แทงสุดใจ", "pb-083": "ปืนใหญ่พลังธรรมชาติ", "pb-084": "ภูเขาไฟปะทุ",
     "pb-085": "กระแทกพลีชีพ", "pb-086": "พลังจิตยกร่าง", "pb-087": "คอมโบเร็วสุดขีด", "pb-088": "กัดฟันรัวหมัด", "pb-089": "ตบชิงจังหวะ", "pb-090": "หลอกล่อทลายการ์ด",
-    "pb-091": "กระสุนระบำไฟ", "pb-092": "ลูกแก้วมืดพิโรธ", "pb-093": "ลูกไฟยักษ์", "pb-094": "กัดเขี้ยวเพลิง", "pb-095": "หมัดเพลิง", "pb-096": "น้ำวนเพลิงคลั่ง",
+    "pb-091": "กระสุนระบำไฟ", "pb-092": "ลูกแก้วมืดพิโรธ", "pb-093": "ลูกไฟยักษ์", "pb-094": "เขี้ยวเพลิงขย้ำ", "pb-095": "หมัดเพลิง", "pb-096": "วังวนเพลิงคลั่ง",
     "pb-097": "จู่โจมเปิดฉาก", "pb-098": "สะสมไฟแล้วพุ่ง", "pb-099": "กงล้อไฟพุ่งชน", "pb-100": "พ่นเพลิงคำราม", "pb-101": "เผาตัวพุ่งชน", "pb-102": "ปืนใหญ่แสงเหล็ก",
     "pb-103": "พลิกตัวกลับหลัง", "pb-104": "กลิ่นดอกไม้เสริมพลัง", "pb-105": "เหินฟ้าดิ่งลง", "pb-106": "โถมตัวกลางอากาศ", "pb-107": "กระสุนแสงรวมปราณ", "pb-108": "รวมสมาธิเสริมพลัง",
     "pb-109": "หมัดสะสมแรง", "pb-110": "วงแหวนดึงดูด", "pb-111": "ฝ่ามือปล่อยพลัง", "pb-112": "แทงหลังลวงตา", "pb-113": "ลำแสงแช่แข็ง", "pb-114": "ลำแสงจ้องมอง",
-    "pb-115": "เถาวัลย์คลั่งยิงรัว", "pb-116": "จิกรัว", "pb-117": "ใบมีดพฤกษาฟันรัว", "pb-118": "ทุบพลังจิตล่วงรู้", "pb-119": "ยิงเฟืองบด", "pb-120": "แสงเถาดูดพลัง",
-    "pb-121": "ฟาดเหล็กกล้า", "pb-122": "ไถลผ่านทุ่งหญ้า", "pb-123": "ทุ่มขยะพิษ", "pb-124": "ลูกข่างพุ่งชน", "pb-125": "ฟื้นพลังลูกเห็บ", "pb-126": "ค้อนแขนเหล็ก",
-    "pb-127": "พุ่งหัวหิน", "pb-128": "โขกหัวพุ่งชน", "pb-129": "อธิษฐานเยียวยา", "pb-130": "ทับด้วยร่างร้อน", "pb-131": "คลื่นความร้อน", "pb-132": "ทิ้งน้ำหนักทับ",
-    "pb-133": "ผีสิงซุ่มโจมตี", "pb-134": "กระทืบจอมพลัง", "pb-135": "เข่าลอยหนักหน่วง", "pb-136": "พุ่งเขาเหล็ก", "pb-137": "น้ำวนพายุคลั่ง", "pb-138": "ปืนใหญ่วารี",
-    "pb-139": "ลำน้ำแรงดันสูง", "pb-140": "ปืนใหญ่พายุแสง", "pb-141": "คลื่นเสียงกึกก้อง", "pb-142": "น้ำวนมืดสะกดจิต", "pb-143": "ลำแสงน้ำแข็งเยือก", "pb-144": "เขี้ยวน้ำแข็งกัดรัว",
+    "pb-115": "เถาวัลย์คลั่งยิงรัว", "pb-116": "จิกรัว", "pb-117": "ใบมีดพฤกษาฟันรัว", "pb-118": "พลังจิตล่วงรู้ทุบ", "pb-119": "ยิงเฟืองบด", "pb-120": "แสงเถาดูดพลัง",
+    "pb-121": "เหล็กกล้าฟาดหนัก", "pb-122": "ไถลผ่านทุ่งหญ้า", "pb-123": "ทุ่มขยะพิษ", "pb-124": "ลูกข่างพุ่งชน", "pb-125": "ฟื้นพลังลูกเห็บ", "pb-126": "ค้อนแขนเหล็ก",
+    "pb-127": "หัวศิลาพุ่งกระแทก", "pb-128": "โขกหัวพุ่งชน", "pb-129": "อธิษฐานเยียวยา", "pb-130": "ทับด้วยร่างร้อน", "pb-131": "คลื่นความร้อน", "pb-132": "ทิ้งน้ำหนักทับ",
+    "pb-133": "ผีสิงซุ่มโจมตี", "pb-134": "กระทืบพลังมหาศาล", "pb-135": "เข่าลอยหนักหน่วง", "pb-136": "พุ่งเขาเหล็ก", "pb-137": "วังวนพายุคลั่ง", "pb-138": "ปืนใหญ่วารี",
+    "pb-139": "ลำน้ำแรงดันสูง", "pb-140": "ปืนใหญ่พายุแสง", "pb-141": "คลื่นเสียงกึกก้อง", "pb-142": "วังวนมืดสะกดจิต", "pb-143": "ลำแสงน้ำแข็งเยือก", "pb-144": "เขี้ยวน้ำแข็งกัดรัว",
     "pb-145": "หมัดน้ำแข็ง", "pb-146": "รังสีผลึกน้ำแข็ง", "pb-147": "ลูกข่างน้ำแข็ง", "pb-148": "แท่งน้ำแข็งร่วง", "pb-149": "ลมหนาวพัด", "pb-150": "หยั่งรากฟื้นพลัง",
     "pb-151": "เสริมกำแพงเหล็ก", "pb-152": "โขกหัวเหล็ก", "pb-153": "ฟาดหางเหล็ก", "pb-154": "สันมือผ่า", "pb-155": "ตั้งท่าโล่ราชัน", "pb-156": "ปัดกระแทกร่วง",
     "pb-157": "ก้มหัวฟัน", "pb-158": "ลาวาพ่นหล่น", "pb-159": "ใบไม้คมฟันต่อเนื่อง", "pb-160": "พายุใบไม้", "pb-161": "แมลงดูดเลือดร่วงหล่น", "pb-162": "หน่อปรสิต",
-    "pb-163": "ผีแลบลิ้นเลีย", "pb-164": "อาณาเขตกำแพงแสง", "pb-165": "พุ่งชนสายน้ำ", "pb-166": "วงแสงล็อกเป้า", "pb-167": "เตะกวาดล่าง", "pb-168": "กระโจนตะครุบ",
-    "pb-169": "กระสุนแสงชำระล้าง", "pb-170": "หมัดไว", "pb-171": "ใบไม้เวทตามเป้า", "pb-172": "อาณาเขตแม่เหล็กลอย", "pb-173": "มุดดินสะเทือน", "pb-174": "พุ่งชนเขายักษ์",
+    "pb-163": "ผีแลบลิ้นเลีย", "pb-164": "อาณาเขตกำแพงแสง", "pb-165": "สายน้ำพุ่งชน", "pb-166": "วงแสงล็อกเป้า", "pb-167": "เตะกวาดล่าง", "pb-168": "กระโจนตะครุบ",
+    "pb-169": "กระสุนแสงชำระล้าง", "pb-170": "หมัดไว", "pb-171": "ใบไม้เวทตามเป้า", "pb-172": "อาณาเขตแม่เหล็กลอย", "pb-173": "มุดดินสะเทือน", "pb-174": "เขายักษ์พุ่งชน",
     "pb-175": "แรงสะท้อนโลหะ", "pb-176": "กรงเล็บเหล็กฉีก", "pb-177": "เสียงโลหะบาดหู", "pb-178": "หมัดดาวตก", "pb-179": "กระสุนเหล็กสุ่มทิศ", "pb-180": "เกราะกระจกเงา",
     "pb-181": "ภาพสะท้อนกระจาย", "pb-182": "ปืนใหญ่แสงจันทร์", "pb-183": "เสริมพลังแสงนวลจันทร์", "pb-184": "ฟื้นพลังอรุณรุ่ง", "pb-185": "กระสุนโคลน", "pb-186": "ยิงโคลนเหลว",
     "pb-187": "คลื่นโคลนยักษ์", "pb-188": "ลูกไฟลึกลับ", "pb-189": "วางแผนร้ายเสริมพลัง", "pb-190": "คลื่นกระแทกราตรี", "pb-191": "เงามืดจับทุ่ม", "pb-192": "แทงหลังยามราตรี",
     "pb-193": "อาละวาดพุ่งชน", "pb-194": "ลูกไฟร้อนเกินพิกัด", "pb-195": "แบ่งปันความเจ็บปวด", "pb-196": "เหรียญทองพุ่งชน", "pb-197": "รัวหมัดแก้แค้น", "pb-198": "ค่ายกลบทเพลงอวสาน",
     "pb-199": "ม้วนกลีบดอกไม้ทุ่ม", "pb-200": "ลำแสงบุปผาคลั่ง", "pb-201": "เงาผีดำดิ่งจู่โจม", "pb-202": "เข็มพิษยิงรัว", "pb-203": "หมัดสายฟ้ารัว", "pb-204": "หยอกล้อทุบมั่ว",
-    "pb-205": "เขี้ยวพิษกัด", "pb-206": "น้ำวนแก๊สพิษ", "pb-207": "หนามพิษแทง", "pb-208": "ลูกบอลเกสร", "pb-209": "กระแทกวิญญาณป่วน", "pb-210": "อัญมณีกระจาย",
+    "pb-205": "เขี้ยวพิษกัด", "pb-206": "วังวนแก๊สพิษ", "pb-207": "หนามพิษแทง", "pb-208": "ลูกบอลเกสร", "pb-209": "วิญญาณป่วนกระแทก", "pb-210": "อัญมณีกระจาย",
     "pb-211": "พลังผู้พิทักษ์", "pb-212": "พลังจิตจับทุ่ม", "pb-213": "เขี้ยวพลังจิต", "pb-214": "ฟันดาบพลังจิต", "pb-215": "คลื่นจิตทุบ", "pb-216": "พลังจิตรุนแรงทุบ",
     "pb-217": "ไล่ล่าซุ่มจู่โจม", "pb-218": "พุ่งความเร็วแสง", "pb-219": "ร่ายรำเสริมพลัง", "pb-220": "ทุ่มพลังกระทิง", "pb-221": "ขอฝนเสริมพลัง", "pb-222": "หมุนตัวพายุ",
-    "pb-223": "รังสีใบไม้ปลิว", "pb-224": "น้ำวนใบมีดหมุน", "pb-225": "ฟื้นฟูตัวเอง", "pb-226": "กำแพงแสงสะท้อน", "pb-227": "ชำระล้างฟื้นพลัง", "pb-228": "หลับฟื้นพลัง",
+    "pb-223": "รังสีใบไม้ปลิว", "pb-224": "วังวนใบมีดวายุ", "pb-225": "ฟื้นฟูตัวเอง", "pb-226": "กำแพงแสงสะท้อน", "pb-227": "ชำระล้างฟื้นพลัง", "pb-228": "หลับฟื้นพลัง",
     "pb-229": "รัวหมัดล้างแค้น", "pb-230": "รัวหมัดสวนกลับ", "pb-231": "ปีนผาจู่โจม", "pb-232": "หินร่วงจู่โจม", "pb-233": "หมัดทุบหิน", "pb-234": "พุ่งผนึกศิลา",
     "pb-235": "ทลายหินยักษ์", "pb-236": "กลิ้งพุ่งชน", "pb-237": "หุบปีกพักฟื้น", "pb-238": "เพลิงศักดิ์สิทธิ์กระแทก", "pb-239": "ฟันดาบศักดิ์สิทธิ์", "pb-240": "ฟื้นพลังพายุทราย",
     "pb-241": "พ่นน้ำร้อนลวก", "pb-242": "เมล็ดระเบิดโจมตี", "pb-243": "ทุ่มข้ามไหล่", "pb-244": "ระเบิดทำลายตัวเอง", "pb-245": "กระสุนเงามืด", "pb-246": "กรงเล็บเงาผี",
     "pb-247": "หมัดหนักเงาผี", "pb-248": "เงาซ่อนจู่โจม", "pb-249": "กระสุนน้ำแข็งสุดขั้ว", "pb-250": "กะเทาะเปลือกเสริมพลัง", "pb-251": "เฟืองเสริมพลัง", "pb-252": "กระสุนไฟฟ้าตามเป้า",
     "pb-253": "ลมปีกผงเงิน", "pb-254": "เสียงเพลงกล่อมหลับ", "pb-255": "หัวเหล็กพุ่งกระแทก", "pb-256": "ดิ่งจากขอบฟ้า", "pb-257": "อัปเปอร์คัตทะยานฟ้า", "pb-258": "วงแหวนขี้เกียจ",
-    "pb-259": "ฟาดตัวพุ่งชน", "pb-260": "กรงเล็บคมฟัน", "pb-261": "เกสรสะกดจิต", "pb-262": "น้ำวนแสงละเมอ", "pb-263": "กระสุนโคลนพิษ", "pb-264": "คลื่นโคลนพิษ",
+    "pb-259": "ฟาดตัวพุ่งชน", "pb-260": "กรงเล็บคมฟัน", "pb-261": "เกสรสะกดจิต", "pb-262": "วังวนแสงละเมอ", "pb-263": "กระสุนโคลนพิษ", "pb-264": "คลื่นโคลนพิษ",
     "pb-265": "ธนูน้ำซุ่มยิง", "pb-266": "ปืนใหญ่แสงตะวัน", "pb-267": "คลื่นความเร็วเสียง", "pb-268": "ประกายไฟฟ้าพุ่งชน", "pb-269": "ค่ายกลหนามดิน", "pb-270": "โล่หนามแหลม",
-    "pb-271": "ทลายวิญญาณ", "pb-272": "กระสุนลมหายใจ", "pb-273": "เสริมพลังเริงร่า", "pb-274": "น้ำวนสปอร์", "pb-275": "ค่ายกลหินลอย", "pb-276": "ลำแสงเหล็กกล้า",
+    "pb-271": "ทลายวิญญาณ", "pb-272": "กระสุนลมหายใจ", "pb-273": "เสริมพลังเริงร่า", "pb-274": "วังวนสปอร์", "pb-275": "ค่ายกลหินลอย", "pb-276": "ลำแสงเหล็กกล้า",
     "pb-277": "ปีกเหล็กโฉบฟัน", "pb-278": "หินแหลมจู่โจม", "pb-279": "จอมพลังพุ่งชน", "pb-280": "ตัวแทนฟื้นพลัง", "pb-281": "ชิงแทงหลัง", "pb-282": "ฟ้าใสเสริมพลัง",
-    "pb-283": "หมัดจอมพลังรัว", "pb-284": "น้ำวนคลื่นเสียง", "pb-285": "คลื่นยักษ์ซัดผลัก", "pb-286": "กระสุนแสงดาวตามเป้า", "pb-287": "ระบำดาบเสริมพลัง", "pb-288": "สังเคราะห์แสงฟื้นพลัง",
-    "pb-289": "พุ่งชนตรง ๆ", "pb-290": "ลมส่งเสริมพลัง", "pb-291": "ทุ่มทั้งตัวพุ่งชน", "pb-292": "น้ำวนมืดยั่วยุ", "pb-293": "ปืนใหญ่เทคโนโลยี", "pb-294": "ล็อกคอรัวหมัด",
-    "pb-295": "อาณาเขตฟ้าผ่า", "pb-296": "ลำแสงกรงสายฟ้า", "pb-297": "กัดเขี้ยวสายฟ้า", "pb-298": "หมัดสายฟ้า", "pb-299": "ตาข่ายไฟฟ้าอัมพาต", "pb-300": "ลำแสงสายฟ้าฟาด",
-    "pb-301": "เตะฟ้าคำราม", "pb-302": "น้ำวนพิษร้ายแรง", "pb-303": "ค่ายกลหนามพิษ", "pb-304": "กระจายสามชั้น", "pb-305": "เตะหมุนน้ำแข็งสามตลบ", "pb-306": "หันกลับจู่โจม",
+    "pb-283": "หมัดจอมพลังรัว", "pb-284": "วังวนคลื่นเสียง", "pb-285": "คลื่นยักษ์ซัดผลัก", "pb-286": "กระสุนแสงดาวตามเป้า", "pb-287": "ระบำดาบเสริมพลัง", "pb-288": "สังเคราะห์แสงฟื้นพลัง",
+    "pb-289": "พุ่งชนตรง ๆ", "pb-290": "ลมส่งเสริมพลัง", "pb-291": "ทุ่มทั้งตัวพุ่งชน", "pb-292": "วังวนมืดยั่วยุ", "pb-293": "ปืนใหญ่เทคโนโลยี", "pb-294": "ล็อกคอรัวหมัด",
+    "pb-295": "อาณาเขตฟ้าผ่า", "pb-296": "ลำแสงกรงสายฟ้า", "pb-297": "เขี้ยวสายฟ้าขย้ำ", "pb-298": "หมัดสายฟ้า", "pb-299": "ตาข่ายไฟฟ้าอัมพาต", "pb-300": "ลำแสงสายฟ้าฟาด",
+    "pb-301": "เตะฟ้าคำราม", "pb-302": "วังวนพิษร้ายแรง", "pb-303": "ค่ายกลหนามพิษ", "pb-304": "กระจายสามสาย", "pb-305": "เตะหมุนน้ำแข็งสามตลบ", "pb-306": "หันกลับจู่โจม",
     "pb-307": "หวดแส้เถาวัลย์", "pb-308": "สายฟ้าพุ่งชน", "pb-309": "ยิงปืนฉีดน้ำ", "pb-310": "เสาน้ำแห่งคำสาบาน", "pb-311": "กระสุนระลอกน้ำ", "pb-312": "กระแสน้ำจับทุ่ม",
-    "pb-313": "เสาน้ำจากฟ้า", "pb-314": "กระแทกทวนน้ำ", "pb-315": "ยอดคลื่นพุ่งชน", "pb-316": "น้ำวนยักษ์", "pb-317": "ลำแสงไฟฟ้าคลั่ง", "pb-318": "น้ำวนไฟผี",
-    "pb-319": "กระพือปีกโฉบลง", "pb-320": "วงแหวนอธิษฐาน", "pb-321": "ค้อนไม้ซุงยักษ์", "pb-322": "กรรไกรตัดไขว้", "pb-323": "น้ำวนแสงหาวนอน", "pb-324": "โขกหัวพลังจิต",
+    "pb-313": "เสาน้ำจากฟ้า", "pb-314": "กระแทกทวนน้ำ", "pb-315": "ยอดคลื่นพุ่งชน", "pb-316": "น้ำวนยักษ์", "pb-317": "ลำแสงไฟฟ้าคลั่ง", "pb-318": "วังวนไฟผี",
+    "pb-319": "กระพือปีกโฉบลง", "pb-320": "วงแหวนอธิษฐาน", "pb-321": "ค้อนไม้ซุงยักษ์", "pb-322": "กรรไกรตัดไขว้", "pb-323": "วังวนแสงหาวนอน", "pb-324": "โขกหัวพลังจิต",
     "pb-325": "ยิงน้ำแข็งหมดแม็ก", "pb-326": "ยิงไฟหมดแม็ก"
   }),
   vi: Object.freeze({
@@ -231,9 +231,9 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-187": "Sóng Bùn Lớn", "pb-188": "Cầu Lửa Thần Bí", "pb-189": "Âm Mưu Cường Hóa", "pb-190": "Sóng Xung Kích Đêm Tối", "pb-191": "Bóng Tối Quật Ngã", "pb-192": "Đêm Tối Trảm Lưng",
     "pb-193": "Cuồng Nộ Loạn Xung", "pb-194": "Cầu Lửa Quá Nhiệt", "pb-195": "San Sẻ Nỗi Đau", "pb-196": "Húc Phá Tiền Vàng", "pb-197": "Liên Đả Trả Đũa", "pb-198": "Trận Ca Chung Cuộc",
     "pb-199": "Cuốn Cánh Hoa Quật Ngã", "pb-200": "Tia Cuồng Hoa", "pb-201": "U Ảnh Tiềm Kích", "pb-202": "Liên Xạ Kim Độc", "pb-203": "Liên Quyền Lôi Điện", "pb-204": "Đùa Nghịch Loạn Đả",
-    "pb-205": "Cú Cắn Nanh Độc", "pb-206": "Vòng Xoáy Khí Độc", "pb-207": "Cú Đâm Gai Độc", "pb-208": "Cầu Phấn Hoa", "pb-209": "Xung Kích Yêu Tinh", "pb-210": "Tán Xạ Bảo Thạch",
+    "pb-205": "Cú Cắn Nanh Độc", "pb-206": "Vòng Xoáy Khí Độc", "pb-207": "Cú Đâm Gai Độc", "pb-208": "Cầu Phấn Hoa", "pb-209": "Xung Kích Ma Quậy Phá", "pb-210": "Tán Xạ Bảo Thạch",
     "pb-211": "Cường Hóa Hộ Vệ", "pb-212": "Niệm Lực Quật Ngã", "pb-213": "Nanh Niệm Lực", "pb-214": "Trảm Niệm Đao", "pb-215": "Niệm Ba Giáng Đòn", "pb-216": "Cường Niệm Giáng Đòn",
-    "pb-217": "Truy Kích Đột Nhập", "pb-218": "Đột Kích Tốc Độ Ánh Sáng", "pb-219": "Vũ Điệu Uyển Chuyển", "pb-220": "Trâu Rừng Quật Mạnh", "pb-221": "Cầu Mưa Cường Hóa", "pb-222": "Xoay Vòng Lốc Xoáy",
+    "pb-217": "Truy Đuổi Đánh Úp", "pb-218": "Đột Kích Tốc Độ Ánh Sáng", "pb-219": "Vũ Điệu Uyển Chuyển", "pb-220": "Trâu Rừng Quật Mạnh", "pb-221": "Cầu Mưa Cường Hóa", "pb-222": "Xoay Vòng Lốc Xoáy",
     "pb-223": "Tia Lá Bay", "pb-224": "Vòng Xoáy Đao Quay", "pb-225": "Tự Hồi Phục", "pb-226": "Tường Sáng Phản Xạ", "pb-227": "Thanh Tẩy Hồi Phục", "pb-228": "Ngủ Say Hồi Phục",
     "pb-229": "Liên Đả Báo Thù", "pb-230": "Liên Đả Phản Kích", "pb-231": "Leo Vách Đột Kích", "pb-232": "Đá Rơi Đột Kích", "pb-233": "Quyền Toái Nham", "pb-234": "Phong Nham Đột Tiến",
     "pb-235": "Phá Cự Nham", "pb-236": "Lăn Tròn Húc Phá", "pb-237": "Thu Cánh Hồi Phục", "pb-238": "Xung Kích Thánh Hỏa", "pb-239": "Trảm Thánh Kiếm", "pb-240": "Bão Cát Hồi Phục",
@@ -244,7 +244,7 @@ export const PB324_MOVE_NAMES_I18N = Object.freeze({
     "pb-265": "Thủy Tiễn Bắn Tỉa", "pb-266": "Đại Pháo Ánh Dương", "pb-267": "Sóng Âm Tốc", "pb-268": "Húc Tia Lửa Điện", "pb-269": "Trận Gai Đất", "pb-270": "Khiên Gai Nhọn",
     "pb-271": "Đòn Phá Hồn", "pb-272": "Đạn Hơi Thở", "pb-273": "Nhịp Điệu Cường Hóa", "pb-274": "Vòng Xoáy Bào Tử", "pb-275": "Trận Đá Nổi", "pb-276": "Tia Sáng Thép",
     "pb-277": "Cánh Thép Lướt Chém", "pb-278": "Đá Nhọn Đột Kích", "pb-279": "Quái Lực Húc Phá", "pb-280": "Thế Thân Hồi Phục", "pb-281": "Đánh Lén Đi Trước", "pb-282": "Trời Quang Cường Hóa",
-    "pb-283": "Liên Quyền Man Lực", "pb-284": "Vòng Xoáy Sóng Âm", "pb-285": "Sóng Lớn Đẩy Lùi", "pb-286": "Đạn Ánh Sao Truy Đuổi", "pb-287": "Vũ Điệu Lưỡi Đao", "pb-288": "Quang Hợp Hồi Phục",
+    "pb-283": "Liên Quyền Man Lực", "pb-284": "Vòng Xoáy Sóng Âm", "pb-285": "Sóng Lớn Xông Tới", "pb-286": "Đạn Ánh Sao Truy Đuổi", "pb-287": "Vũ Điệu Lưỡi Đao", "pb-288": "Quang Hợp Hồi Phục",
     "pb-289": "Cú Húc", "pb-290": "Thuận Gió Cường Hóa", "pb-291": "Toàn Thân Lao Mạnh", "pb-292": "Xoáy Tối Khiêu Khích", "pb-293": "Pháo Công Nghệ", "pb-294": "Khóa Họng Liên Kích",
     "pb-295": "Lĩnh Vực Sét Đánh", "pb-296": "Tia Lồng Sét", "pb-297": "Cú Cắn Nanh Sét", "pb-298": "Nắm Đấm Sét", "pb-299": "Lưới Điện Tê Liệt", "pb-300": "Tia Lôi Kích",
     "pb-301": "Cú Đá Sấm Vang", "pb-302": "Vòng Xoáy Kịch Độc", "pb-303": "Trận Gai Độc", "pb-304": "Tam Trùng Tán Xạ", "pb-305": "Ba Vòng Đá Băng", "pb-306": "Quay Người Đột Kích",
@@ -263,10 +263,10 @@ export const PB324_DESC_I18N = Object.freeze({
     vi: "Lao thẳng xuyên qua mục tiêu, để lại tàn ảnh."
   }),
   "高躍滯空後重砸落地，引發範圍震波。": Object.freeze({
-    en: "Leaps high, then slams down with an area shockwave.",
-    ja: "高く跳び上がって落下し、周囲に衝撃波を起こす。",
-    th: "กระโดดสูงแล้วทุบลงพื้น เกิดคลื่นกระแทกรอบตัว",
-    vi: "Nhảy cao rồi nện xuống, tạo sóng xung kích quanh mình."
+    en: "Leaps high, hangs in the air, then slams down, sending out a shockwave.",
+    ja: "高く跳び上がって空中で一瞬静止し、勢いよく着地して周囲に衝撃波を起こす。",
+    th: "กระโดดสูงค้างกลางอากาศชั่วครู่ แล้วกระแทกพื้นอย่างแรงจนเกิดคลื่นกระแทกรอบตัว",
+    vi: "Nhảy lên cao, lơ lửng trong chốc lát rồi nện mạnh xuống đất, tạo sóng xung kích xung quanh."
   }),
   "高速貼身展開多段連擊並附帶微頓幀。": Object.freeze({
     en: "Closes in fast and lands a flurry of hits.",
@@ -283,12 +283,12 @@ export const PB324_DESC_I18N = Object.freeze({
   "原地展開能量光環，強化自身戰力（每次上場限 2 次）。": Object.freeze({
     en: "Raises an aura that powers up the user (2 uses per entry).",
     ja: "オーラを広げて自分を強化する（登場ごとに2回まで）。",
-    th: "แผ่ออร่าเสริมพลังตัวเอง (ใช้ได้ 2 ครั้งต่อการลงสนาม)",
+    th: "อยู่กับที่แล้วแผ่ออร่าเสริมพลังตัวเอง (ลงสนามแต่ละครั้งใช้ได้ไม่เกิน 2 ครั้ง)",
     vi: "Tỏa hào quang cường hóa bản thân (2 lần mỗi lượt ra sân)."
   }),
   "發射帶導引修正的高密度元素能量彈。": Object.freeze({
     en: "Fires a dense elemental shot that homes in on the target.",
-    ja: "相手を追尾する高密度のエネルギー弾を放つ。",
+    ja: "相手を追尾する高密度の属性エネルギー弾を放つ。",
     th: "ยิงกระสุนพลังธาตุเข้มข้นที่ติดตามเป้าหมาย",
     vi: "Bắn đạn nguyên tố đậm đặc tự bám theo mục tiêu."
   }),
@@ -299,82 +299,82 @@ export const PB324_DESC_I18N = Object.freeze({
     vi: "Bắn loạt đạn nhanh hình quạt về phía mục tiêu."
   }),
   "鎖定區域召喚高空墜擊，命中引發劇烈震盪。": Object.freeze({
-    en: "Calls a strike from the sky onto an area with a violent impact.",
-    ja: "狙った場所に上空から落とし、激しい衝撃を与える。",
-    th: "เรียกการโจมตีจากฟ้าลงบนพื้นที่เป้าหมาย กระแทกอย่างรุนแรง",
-    vi: "Gọi đòn từ trên trời giáng xuống một vùng, gây chấn động mạnh."
+    en: "Locks onto an area and calls down a strike that shakes the ground on impact.",
+    ja: "狙った場所に上空から攻撃を落とし、激しい衝撃を与える。",
+    th: "ล็อกพื้นที่แล้วเรียกการโจมตีจากฟากฟ้า เมื่อโจมตีโดนจะเกิดแรงสั่นสะเทือนรุนแรง",
+    vi: "Khóa vùng mục tiêu rồi gọi đòn đánh từ trên cao giáng xuống, gây chấn động mạnh khi trúng đích."
   }),
   "高速突進後一口咬住目標，留下殘影。": Object.freeze({
-    en: "Dashes in and clamps its jaws on the target.",
-    ja: "素早く突進し、相手にがぶりと噛みつく。",
-    th: "พุ่งเข้าไปแล้วงับเป้าหมายเต็มแรง",
-    vi: "Lao tới và cắn chặt lấy mục tiêu."
+    en: "Dashes in and bites down on the target, leaving afterimages in its wake.",
+    ja: "残像を残しながら素早く突進し、相手にがぶりと噛みつく。",
+    th: "พุ่งเข้าหาเป้าหมายด้วยความเร็วสูงแล้วงับทันที ทิ้งภาพติดตาไว้",
+    vi: "Lao vút tới và cắn chặt mục tiêu, để lại tàn ảnh."
   }),
   "蓄力重劈，直接擊碎對手防禦與護盾壁。": Object.freeze({
     en: "A charged heavy blow that shatters guards and shields.",
     ja: "力を溜めた一撃で、相手の防御とシールドを砕く。",
-    th: "ฟาดหนักสะสมแรง ทลายการป้องกันและโล่ของคู่ต่อสู้",
-    vi: "Đòn nặng tụ lực, đập tan phòng thủ và khiên của đối thủ."
+    th: "สะสมแรงแล้วฟาดหนัก ทลายการป้องกันและโล่ของคู่ต่อสู้",
+    vi: "Tụ lực rồi chém mạnh từ trên xuống, phá tan thế phòng thủ và khiên của đối thủ."
   }),
   "生成旋轉元素領域，持續牽引並壓制敵人。": Object.freeze({
-    en: "Creates a spinning field that pulls in and pins down foes.",
-    ja: "回転するフィールドを作り、敵を引き寄せて抑え込む。",
-    th: "สร้างอาณาเขตหมุนวนที่ดูดและกดดันศัตรูต่อเนื่อง",
-    vi: "Tạo vùng xoáy liên tục hút và áp chế kẻ địch."
+    en: "Creates a swirling elemental field that continuously pulls foes in and pins them down.",
+    ja: "属性の力が渦巻くフィールドを作り、敵を引き寄せ続けて抑え込む。",
+    th: "สร้างอาณาเขตธาตุหมุนวนที่ดึงศัตรูเข้ามาและกดดันอย่างต่อเนื่อง",
+    vi: "Tạo vùng xoáy nguyên tố liên tục hút và áp chế kẻ địch."
   }),
   "震擊地面釋放 360° 擴散衝擊波與地裂。": Object.freeze({
-    en: "Strikes the ground and sends a shockwave out in every direction.",
+    en: "Slams the ground, cracking it open and sending a shockwave in all directions.",
     ja: "地面を打ち、全方向に衝撃波と地割れを広げる。",
     th: "ทุบพื้นปล่อยคลื่นกระแทกและรอยแยกรอบทิศ 360°",
-    vi: "Đập đất, phát sóng xung kích và vết nứt khắp 360°."
+    vi: "Nện mạnh xuống đất, tạo các khe nứt và sóng xung kích lan rộng 360°."
   }),
   "飛上高空無敵移動後俯衝落下奇襲。": Object.freeze({
-    en: "Flies up out of reach, then dives down for a surprise hit.",
-    ja: "無敵のまま上空へ飛び、急降下で奇襲する。",
-    th: "บินขึ้นฟ้าแบบอมตะ แล้วดิ่งลงจู่โจม",
-    vi: "Bay vút lên cao ở trạng thái bất tử rồi bổ nhào đánh úp."
+    en: "Soars high and moves while invincible, then dives down for a surprise attack.",
+    ja: "上空に飛び上がり、無敵状態で移動してから急降下して奇襲する。",
+    th: "บินขึ้นสูงแล้วเคลื่อนที่กลางอากาศในสถานะอมตะ ก่อนดิ่งลงจู่โจม",
+    vi: "Bay lên cao, di chuyển trong trạng thái miễn nhiễm sát thương rồi bổ nhào đánh úp."
   }),
   "張開元素護盾或反擊架勢，擋下攻擊並反制。": Object.freeze({
-    en: "Takes a shield or counter stance, blocking hits and striking back.",
-    ja: "盾や反撃の構えをとり、攻撃を受け止めて反撃する。",
-    th: "กางโล่หรือตั้งท่าสวนกลับ รับการโจมตีแล้วโต้คืน",
-    vi: "Dựng khiên hoặc vào thế phản đòn, chặn đòn rồi đánh trả."
+    en: "Raises an elemental shield or takes a counter stance to block attacks and strike back.",
+    ja: "属性シールドを張るか反撃の構えを取り、攻撃を防いで反撃する。",
+    th: "กางโล่ธาตุหรือตั้งท่าสวนกลับ รับการโจมตีแล้วโต้กลับ",
+    vi: "Dựng khiên nguyên tố hoặc vào thế phản đòn, chặn đòn rồi đánh trả."
   }),
   "近身擒拿挑空後重摔砸地，貫穿防禦。": Object.freeze({
-    en: "Grabs the target and slams it down, ignoring its guard.",
-    ja: "相手をつかんで投げ落とし、防御を貫く。",
-    th: "จับเป้าหมายยกขึ้นแล้วทุ่มลงพื้น ทะลุการป้องกัน",
+    en: "Grabs the target up close, launches it into the air, then slams it down, ignoring its guard.",
+    ja: "近くの相手をつかんで打ち上げ、地面に叩きつける。相手の防御を貫通する。",
+    th: "เข้าประชิด จับศัตรูเหวี่ยงขึ้นกลางอากาศแล้วทุ่มลงพื้นอย่างแรง ทะลุการป้องกัน",
     vi: "Tóm mục tiêu nhấc bổng rồi quật xuống, xuyên qua phòng thủ."
   }),
   "推進寬幅元素巨浪，將敵人強力擊退。": Object.freeze({
-    en: "Pushes out a wide wave that drives foes back hard.",
-    ja: "幅広い大波を押し出し、敵を大きく吹き飛ばす。",
-    th: "ซัดคลื่นยักษ์แนวกว้าง ผลักศัตรูถอยอย่างแรง",
-    vi: "Đẩy ra con sóng lớn, hất lùi kẻ địch thật mạnh."
+    en: "Unleashes a wide elemental wave that knocks foes far back.",
+    ja: "属性の力を帯びた幅広い大波を放ち、敵を大きく吹き飛ばす。",
+    th: "ซัดคลื่นพลังธาตุขนาดยักษ์เป็นแนวกว้าง ผลักศัตรูให้ถอยไปอย่างแรง",
+    vi: "Tung sóng nguyên tố khổng lồ trên diện rộng, hất mạnh kẻ địch về phía sau."
   }),
   "沿地面連續爆出立體尖柱或佈設場地陷阱。": Object.freeze({
     en: "Raises spikes along the ground or leaves traps on the field.",
-    ja: "地面に次々とトゲを突き出すか、罠を仕掛ける。",
-    th: "ผุดหนามแหลมตามพื้นต่อเนื่องหรือวางกับดักในสนาม",
-    vi: "Mọc gai liên tiếp trên mặt đất hoặc đặt bẫy trên sân."
+    ja: "地面から次々と鋭い柱を突き出すか、フィールドに罠を仕掛ける。",
+    th: "ทำให้เสาแหลมผุดขึ้นจากพื้นต่อเนื่องกัน หรือวางกับดักในสนาม",
+    vi: "Khiến các cột nhọn liên tiếp trồi lên từ mặt đất hoặc đặt bẫy trên sân."
   }),
   "潛入地底無敵移動後破土挑空奇襲。": Object.freeze({
-    en: "Burrows out of reach, then bursts up and launches the target.",
+    en: "Moves underground while invincible, then bursts out to launch the target into the air.",
     ja: "無敵のまま地中を進み、飛び出して相手を打ち上げる。",
-    th: "มุดดินเคลื่อนที่แบบอมตะ แล้วพุ่งขึ้นเสยเป้าหมายลอย",
-    vi: "Lặn xuống đất ở trạng thái bất tử rồi trồi lên hất tung mục tiêu."
+    th: "เคลื่อนที่ใต้ดินในสถานะอมตะ แล้วพุ่งขึ้นจากใต้ดินเสยศัตรูให้ลอยขึ้น",
+    vi: "Chui xuống đất, di chuyển trong trạng thái miễn nhiễm sát thương rồi bất ngờ trồi lên hất tung mục tiêu."
   }),
   "遠距鎖定將敵浮空定身後猛力砸落。": Object.freeze({
-    en: "Locks on from afar, lifts the target and smashes it down.",
+    en: "Locks on from afar, holds the target helpless in midair, then slams it down.",
     ja: "遠くから相手を浮かせて動きを止め、叩き落とす。",
-    th: "ล็อกเป้าจากระยะไกล ยกลอยตรึงไว้แล้วทุบลงอย่างแรง",
-    vi: "Khóa mục tiêu từ xa, nhấc lơ lửng rồi nện mạnh xuống."
+    th: "ล็อกเป้าจากระยะไกล ตรึงศัตรูไว้กลางอากาศแล้วทุ่มลงพื้นอย่างแรง",
+    vi: "Khóa mục tiêu từ xa, giữ mục tiêu bất động trên không rồi quật mạnh xuống đất."
   }),
   "短暫無敵閃現至敵後發動高暴擊背斬。": Object.freeze({
-    en: "Blinks behind the foe and strikes its back with a high critical chance.",
-    ja: "一瞬無敵になって背後に回り、会心率の高い一撃を放つ。",
-    th: "วาร์ปไปด้านหลังแบบอมตะชั่วครู่ แล้วฟันหลังด้วยโอกาสคริติคอลสูง",
-    vi: "Bất tử chốc lát, lướt ra sau lưng địch và chém với tỉ lệ chí mạng cao."
+    en: "Briefly turns invincible and blinks behind the foe for a slash with a high crit chance.",
+    ja: "一瞬無敵になって相手の背後に瞬間移動し、クリティカル率の高い斬撃を放つ。",
+    th: "เป็นอมตะชั่วครู่แล้ววาร์ปไปฟันศัตรูจากด้านหลัง มีโอกาสติดคริติคอลสูง",
+    vi: "Miễn nhiễm sát thương trong chốc lát, dịch chuyển tức thời ra sau lưng địch rồi tung nhát chém có tỉ lệ chí mạng cao."
   }),
   "匯聚能量回復 30% 生命並淨化異常（每場限 2 次）。": Object.freeze({
     en: "Restores 30% HP and cures status effects (2 uses per match).",
@@ -389,15 +389,15 @@ export const PB324_DESC_I18N = Object.freeze({
     vi: "Áp sát thật nhanh và cắn liên tiếp."
   }),
   "向四周齊射四波冰彈，在落點炸出冰柱。": Object.freeze({
-    en: "Fires four waves of ice shots all around; each bursts into icicles.",
+    en: "Fires four waves of ice shots in all directions. Ice pillars erupt where they land.",
     ja: "全方向に氷弾を4回放ち、着弾点に氷柱を立てる。",
     th: "ยิงกระสุนน้ำแข็งรอบตัว 4 ระลอก ระเบิดเป็นแท่งน้ำแข็งตรงจุดตก",
-    vi: "Bắn bốn loạt đạn băng khắp xung quanh, nổ thành cột băng nơi rơi xuống."
+    vi: "Bắn bốn loạt đạn băng ra mọi hướng. Đạn phát nổ khi chạm đất, tạo thành các cột băng."
   }),
   "向四周齊射四波火彈，逐枚落地爆開並留下焦痕。": Object.freeze({
     en: "Fires four waves of fire shots all around; each explodes and scorches the ground.",
     ja: "全方向に火炎弾を4回放ち、着弾ごとに爆発して焦げ跡を残す。",
-    th: "ยิงกระสุนไฟรอบตัว 4 ระลอก แต่ละลูกระเบิดและทิ้งรอยไหม้",
-    vi: "Bắn bốn loạt đạn lửa khắp xung quanh, từng viên nổ và để lại vết cháy."
+    th: "ยิงกระสุนไฟรอบตัว 4 ระลอก กระสุนแต่ละลูกจะระเบิดเมื่อตกถึงพื้นและทิ้งรอยไหม้ไว้",
+    vi: "Bắn bốn loạt đạn lửa ra mọi hướng. Từng viên nổ tung khi chạm đất, để lại vết cháy."
   })
 });

@@ -119,8 +119,8 @@ test("English: design keys, zh-Hant sources, patterns, plurals and contexts", (t
   assert.equal(uiText("Spring — Day 3"), "Spring · Day 3");
   assert.equal(uiText("返回牧場"), "Back to ranch");
   assert.equal(uiText("{bits} 位元幣", { bits: 1250 }), "1,250 Bits");
-  assert.equal(uiText("今日有 {count} 場頭銜賽，開啟對戰選單", { count: 1 }), "1 title match today. Open the Battle menu");
-  assert.equal(uiText("今日有 {count} 場頭銜賽，開啟對戰選單", { count: 4 }), "4 title matches today. Open the Battle menu");
+  assert.equal(uiText("今日有 {count} 場頭銜賽，開啟對戰選單", { count: 1 }), "1 Title Match today. Open the Battle menu");
+  assert.equal(uiText("今日有 {count} 場頭銜賽，開啟對戰選單", { count: 4 }), "4 Title Matches today. Open the Battle menu");
   assert.equal(uiText("關閉"), "Close");
   assert.equal(uiText("關閉", { context: "state" }), "Off");
   assert.equal(uiText("資料", { context: "menu" }), "Reference");
@@ -184,7 +184,7 @@ test("Thai: design keys, catalogs, shop, tutorial, and Gregorian calendar dates"
   assert.equal(generationName(6), "ร่างตื่นพลัง ขั้น 2");
   assert.equal(tamerRankName(9), "มาสเตอร์");
   assert.equal(shopItemName(0), "อาหาร");
-  assert.equal(battleMenuLabels().chooseMatch, "เลือกการแข่งขัน");
+  assert.equal(battleMenuLabels().chooseMatch, "เลือกการต่อสู้");
   assert.equal(raisingMessageSender(4), "ผู้จัดการร้านค้า");
   assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "ใช้เชือกล้อม");
   assert.equal(speciesName(3), "ไข่");
@@ -204,7 +204,7 @@ test("Vietnamese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   assert.equal(shopItemName(0), "Thức ăn");
   assert.equal(battleMenuLabels().chooseMatch, "Chọn trận đấu");
   assert.equal(raisingMessageSender(4), "Chủ cửa hàng");
-  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Vẽ dây vòng quanh nó");
+  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Vòng dây quanh nó");
   assert.equal(speciesName(3), "Trứng");
 });
 
@@ -362,4 +362,20 @@ test('title-event references use renamed proper names in every locale without re
   assert.equal(generationName(2), '幼年期Ⅱ');
   assert.equal(uiText('幼年期 I'), '幼年期 I');
   assert.equal(uiText('幼年期 II'), '幼年期 II');
+});
+
+// 2026-12-17: a bulk Japanese edit twice replaced the Traditional Chinese word that was spelled the same.
+test("the Traditional Chinese tables hold no Japanese kana and no Japanese-only characters", async () => {
+  const files = ["aiChanStoryText", "battleStyleText", "cyberDungeonText", "journeyText", "medalDetailText", "onboardingText", "onlineText", "openEvolutionText",
+    "partnerTendencyText", "skillCardText", "socialText", "storyVnText", "syncLevelText", "tacticRecordText", "taxonomyText", "waveRunText"];
+  const japanese = /[ぁ-んァ-ヴ]|[体竜獣戦変対気挙拡団囲壊栄営覚観関帰軽剣験広済雑児実渋縦焼乗浄]/;
+  let seen = 0;
+  for (const file of files) {
+    for (const [name, value] of Object.entries(await import(`../src/championship/text/${file}.js`))) {
+      const table = value?.["zh-Hant"];
+      if (!table || typeof table !== "object") continue;
+      for (const [key, text] of Object.entries(table)) if (typeof text === "string") { seen += 1; assert.doesNotMatch(text, japanese, `${file} ${name} ${key}`); }
+    }
+  }
+  assert.ok(seen > 900, `checked ${seen} lines`);
 });

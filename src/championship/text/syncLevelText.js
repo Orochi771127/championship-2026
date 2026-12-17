@@ -19,42 +19,42 @@ export const SYNC_LEVEL_COPY = withHans(deepFreeze({
   en: {
     'panel.kicker': 'Core Sync', 'panel.title': 'Sync EXP', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
-    'stat.vital': 'HP · TP +{value}%', 'overflow': 'Extra EXP turned into {value} EXP Crystals', 'capped': 'Lv.{level} max · fuse the same species to star up',
-    'breakthrough': 'Core Breakthrough!', 'cap': 'Sync cap this match: Lv.{level}', 'crown': 'Legend crown',
+    'stat.vital': 'HP · TP +{value}%', 'overflow': 'Max level! Extra EXP became {value} EXP Crystals', 'capped': 'Lv.{level} cap · Fuse the same species to raise stars',
+    'breakthrough': 'Core Breakthrough!', 'cap': 'Sync cap this match: Lv.{level}', 'crown': 'Golden Legend Crown',
     'STRIKE': 'Attack potential up · Data Arena power +2%', 'GUARD': 'Defense potential up · Data Arena power +2%',
     'TEMPO': 'Speed and secondary stat potential up · Data Arena power +2%', 'SIGNATURE': 'Attack potential up again · Data Arena power +2%',
-    'CROWN': 'All 4 stats\' potential up · gold crown · extra EXP becomes crystals',
+    'CROWN': 'All 4 stats\' potential up · Gold crown unlocked · Extra EXP becomes crystals',
     'STRIKE.title': 'Lv.10 Strike breakthrough', 'GUARD.title': 'Lv.20 Guard breakthrough', 'TEMPO.title': 'Lv.30 Tempo breakthrough', 'SIGNATURE.title': 'Lv.40 Special Move breakthrough', 'CROWN.title': 'Lv.50 Peak Resonance'
   },
   ja: {
     'panel.kicker': 'コアシンクロ', 'panel.title': 'シンクロ経験値', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
-    'stat.vital': 'HP・TP +{value}%', 'overflow': 'あふれた経験値が高純度経験結晶 +{value} になりました', 'capped': 'Lv.{level} 上限・同種融合で星アップ',
+    'stat.vital': 'HP・TP +{value}%', 'overflow': 'レベル上限であふれた経験値が、経験結晶 +{value} になりました', 'capped': 'Lv.{level} 上限・同種融合で星アップ',
     'breakthrough': 'コア突破', 'cap': 'この試合のシンクロ上限 Lv.{level}', 'crown': '伝説の金冠',
     'STRIKE': '攻撃の伸び +1段階・データアリーナ戦力 +2%', 'GUARD': '防御の伸び +1段階・データアリーナ戦力 +2%',
     'TEMPO': '素早さとサブ能力の伸び +1段階・データアリーナ戦力 +2%', 'SIGNATURE': '攻撃の伸び さらに +1段階・データアリーナ戦力 +2%',
-    'CROWN': '全能力の伸び +1段階・金冠を解放・あふれた経験値は結晶に',
+    'CROWN': '4能力すべての伸び +1段階・金冠を解放・あふれた経験値は結晶に',
     'STRIKE.title': 'Lv.10 攻勢突破', 'GUARD.title': 'Lv.20 守勢突破', 'TEMPO.title': 'Lv.30 テンポ突破', 'SIGNATURE.title': 'Lv.40 必殺突破', 'CROWN.title': 'Lv.50 頂点共鳴'
   },
   th: {
     'panel.kicker': 'ซิงก์แกนหัวใจ', 'panel.title': 'EXP ซิงก์', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
-    'stat.vital': 'HP・TP +{value}%', 'overflow': 'EXP ส่วนเกินกลายเป็นคริสตัล EXP บริสุทธิ์ +{value}', 'capped': 'ถึงขีด Lv.{level} · หลอมรวมพันธุ์เดียวกันเพื่อเพิ่มดาว',
+    'stat.vital': 'HP · TP +{value}%', 'overflow': 'เลเวลเต็ม: EXP ส่วนเกินเป็นคริสตัล EXP +{value}', 'capped': 'เลเวลสูงสุด Lv.{level} · หลอมรวมพันธุ์เดียวกันเพื่อเพิ่มดาว',
     'breakthrough': 'แกนหัวใจทะลุขีดจำกัด!', 'cap': 'เพดานซิงก์ของแมตช์นี้ Lv.{level}', 'crown': 'มงกุฎทองตำนาน',
-    'STRIKE': 'ศักยภาพโจมตี +1 ขั้น · พลังใน ดาต้าอารีนา +2%', 'GUARD': 'ศักยภาพป้องกัน +1 ขั้น · พลังใน ดาต้าอารีนา +2%',
-    'TEMPO': 'ศักยภาพความเร็วและค่ารอง +1 ขั้น · พลังใน ดาต้าอารีนา +2%', 'SIGNATURE': 'ศักยภาพโจมตี +1 ขั้นอีกครั้ง · พลังใน ดาต้าอารีนา +2%',
-    'CROWN': 'ศักยภาพทั้งสี่ด้าน +1 ขั้น · มงกุฎทอง · EXP ส่วนเกินกลายเป็นคริสตัล',
-    'STRIKE.title': 'Lv.10 ทะลุขีดจำกัด: โจมตี', 'GUARD.title': 'Lv.20 ทะลุขีดจำกัด: ป้องกัน', 'TEMPO.title': 'Lv.30 ทะลุขีดจำกัด: ความเร็ว', 'SIGNATURE.title': 'Lv.40 ทะลุขีดจำกัด: ท่าไม้ตาย', 'CROWN.title': 'Lv.50 จุดสูงสุด'
+    'STRIKE': 'ศักยภาพโจมตี +1 ขั้น · พลังในดาต้าอารีนา +2%', 'GUARD': 'ศักยภาพป้องกัน +1 ขั้น · พลังในดาต้าอารีนา +2%',
+    'TEMPO': 'ศักยภาพความเร็วและค่ารอง +1 ขั้น · พลังในดาต้าอารีนา +2%', 'SIGNATURE': 'ศักยภาพโจมตี +1 ขั้นอีกครั้ง · พลังในดาต้าอารีนา +2%',
+    'CROWN': 'ศักยภาพทั้ง 4 ด้าน +1 ขั้น · ปลดล็อกมงกุฎทอง · EXP ส่วนเกินเปลี่ยนเป็นคริสตัล',
+    'STRIKE.title': 'Lv.10 ทะลุขีดจำกัด: โจมตี', 'GUARD.title': 'Lv.20 ทะลุขีดจำกัด: ป้องกัน', 'TEMPO.title': 'Lv.30 ทะลุขีดจำกัด: ความเร็ว', 'SIGNATURE.title': 'Lv.40 ทะลุขีดจำกัด: ท่าไม้ตาย', 'CROWN.title': 'Lv.50 เรโซแนนซ์สูงสุด'
   },
   vi: {
     'panel.kicker': 'Đồng bộ lõi tim', 'panel.title': 'EXP đồng bộ', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
-    'stat.vital': 'HP・TP +{value}%', 'overflow': 'EXP dư đã đổi thành +{value} tinh thể EXP', 'capped': 'Giới hạn Lv.{level} · dung hợp cùng loài để lên sao',
-    'breakthrough': 'Đột phá lõi tim!', 'cap': 'Giới hạn đồng bộ trận này Lv.{level}', 'crown': 'Vương miện huyền thoại',
+    'stat.vital': 'HP・TP +{value}%', 'overflow': 'Đã tối đa cấp: EXP dư đổi thành +{value} tinh thể EXP', 'capped': 'Giới hạn Lv.{level} · dung hợp cùng loài để lên sao',
+    'breakthrough': 'Đột phá lõi tim!', 'cap': 'Giới hạn đồng bộ trận này Lv.{level}', 'crown': 'Vương miện vàng huyền thoại',
     'STRIKE': 'Tiềm năng tấn công +1 bậc · lực chiến Đấu trường Dữ liệu +2%', 'GUARD': 'Tiềm năng phòng thủ +1 bậc · lực chiến Đấu trường Dữ liệu +2%',
     'TEMPO': 'Tiềm năng tốc độ và chỉ số phụ +1 bậc · lực chiến Đấu trường Dữ liệu +2%', 'SIGNATURE': 'Tiềm năng tấn công +1 bậc nữa · lực chiến Đấu trường Dữ liệu +2%',
     'CROWN': 'Cả 4 tiềm năng +1 bậc · mở vương miện vàng · EXP dư đổi thành tinh thể',
-    'STRIKE.title': 'Lv.10 Đột phá tấn công', 'GUARD.title': 'Lv.20 Đột phá phòng thủ', 'TEMPO.title': 'Lv.30 Đột phá nhịp độ', 'SIGNATURE.title': 'Lv.40 Đột phá tuyệt chiêu', 'CROWN.title': 'Lv.50 Đỉnh cao'
+    'STRIKE.title': 'Lv.10 Đột phá tấn công', 'GUARD.title': 'Lv.20 Đột phá phòng thủ', 'TEMPO.title': 'Lv.30 Đột phá nhịp độ', 'SIGNATURE.title': 'Lv.40 Đột phá tuyệt chiêu', 'CROWN.title': 'Lv.50 Cộng hưởng đỉnh cao'
   }
 }));
 
