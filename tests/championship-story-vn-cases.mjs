@@ -63,7 +63,7 @@ test("every key a chapter reads exists in all five locales, with the tamer and p
     for (const locale of STORY_VN_LOCALES) assert.equal(holes(STORY_VN_COPY[locale][key]), holes(STORY_VN_COPY["zh-Hant"][key]), `${locale}:${key}`);
   }
   assert.equal(storyVnText("V1_NAVI_INVITE", "en", { tamer: "Ann" }).startsWith("Ann,"), true);
-  assert.equal(storyVnText("VN_REWARD_TICKETS", "ja", { n: 6 }), "ガチャチケット ×6");
+  assert.equal(storyVnText("VN_REWARD_TICKETS", "ja", { n: 6 }), "サイバーガチャチケット ×6");
   const coverage = read("scripts/check-locale-coverage.mjs");
   assert.match(coverage, /inspectScopedLocaleCopy\('src\/championship\/text\/storyVnText\.js', STORY_VN_COPY\)/);
 });

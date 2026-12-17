@@ -52,7 +52,7 @@ export function databaseIllustrationRow(speciesIndex,{fullView=false}={}){
 export const DATABASE_ILLUSTRATION_COPY=withHans(deepFreeze({
   'zh-Hant':{label:'預定角色',status:'動作圖製作中，暫未開放取得；以下為預定資料。'},
   en:{label:'Upcoming partner',status:'Animations are still in the works, so you can\'t get this one yet. Details may change.'},
-  ja:{label:'予定キャラクター',status:'モーション制作中のため未解放です。以下は予定データです。'},
+  ja:{label:'実装予定のキャラクター',status:'モーションを制作中のため、現在は入手できません。以下は開発中のデータです。'},
   th:{label:'คู่หูที่กำลังจะมา',status:'กำลังทำภาพเคลื่อนไหว ยังไม่เปิดให้รับ ข้อมูลด้านล่างเป็นข้อมูลเบื้องต้น'},
   vi:{label:'Bạn đồng hành dự kiến',status:'Đang làm hoạt ảnh, chưa thể nhận. Dữ liệu bên dưới là dự kiến.'}
 }));

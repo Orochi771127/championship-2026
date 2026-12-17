@@ -82,7 +82,7 @@ export const BATTLE_MENU_LABELS_EN = Object.freeze({
   menu: "Battle menu", kicker: "Battle", chooseMatch: "Choose a match",
   faceNotice: "Swipe to turn the prism; tap a face to see its modes.",
   availableMatches: "Available matches", noMatch: "No matches are open right now.",
-  match: "Match", noPayout: "No prize", returnHome: "Back to ranch", conference: "Multi-round events"
+  match: "Match", noPayout: "No prize money", returnHome: "Back to ranch", conference: "Multi-round events"
 });
 
 export const BATTLE_FACE_TAGLINES_EN = Object.freeze({
@@ -91,13 +91,13 @@ export const BATTLE_FACE_TAGLINES_EN = Object.freeze({
   HUB_LINK: "Enter a room code, battle a friend",
   HUB_WORLD: "Wilds · Survive & Extract",
   WORLD_MAP: "Wilds · Survive & Extract",
-  JOURNEY: "Campaign, Tower & Tamer",
+  JOURNEY: "Campaign, Sync Tower & Tamer",
   CHAMPIONSHIP: "Multi-round cups for medals",
   TITLE_MATCH: "Scheduled matches for titles",
   FREE_BATTLE: "Pick any rival and fight",
-  LINK_BATTLE: "Auto-battle a friend in a shared room",
-  PASSWORD_BATTLE: "Take on other teams run by AI",
-  PRACTICE_BATTLE: "Spar between your own partners"
+  LINK_BATTLE: "Live auto-battle in a two-player room",
+  PASSWORD_BATTLE: "Challenge AI-run defense teams",
+  PRACTICE_BATTLE: "Your own partners spar with each other"
 });
 
 export const BATTLE_PRISM_LABELS_EN = Object.freeze({
