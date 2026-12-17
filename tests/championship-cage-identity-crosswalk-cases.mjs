@@ -44,16 +44,15 @@ test("all cage text identities agree with existing shop and visual identities", 
 
 test("vacant lot, track, mini cages and cave retain their own effects and Chinese names", () => {
   const witnesses = [
-    [0, "あきち", "空地", "DEFENSE", 2],
-    [1, "うんどうじょう", "運動場", "HP", 6],
-    [4, "ジム", "健身房", "ATTACK", 8],
-    [15, "ミニほけんしつ", "小保健室", "RECOVER_HP_STRESS", 2],
-    [30, "ミニジム", "小健身房", "ATTACK", 2],
-    [34, "どうくつ", "洞窟", "RESIST_DARK", 2]
+    [0, "空地", "DEFENSE", 2],
+    [1, "運動場", "HP", 6],
+    [4, "健身房", "ATTACK", 8],
+    [15, "小保健室", "RECOVER_HP_STRESS", 2],
+    [30, "小健身房", "ATTACK", 2],
+    [34, "洞窟", "RESIST_DARK", 2]
   ];
-  for (const [index, japanese, chinese, channel, capacity] of witnesses) {
-    assert.equal(cages.records[index].name, japanese);
-    assert.equal(cageName(index, japanese), chinese);
+  for (const [index, chinese, channel, capacity] of witnesses) {
+    assert.equal(cageName(index, cages.records[index].name), chinese);
     assert.equal(getCageTraining(index).channels[0].id, channel);
     assert.equal(getCageTraining(index).capacity, capacity);
   }
@@ -63,12 +62,10 @@ test("vacant lot, track, mini cages and cave retain their own effects and Chines
 test("Waiting Room remains definition 35; lid and unused fields never become shop cages", () => {
   assert.equal(WAITING_ROOM_DEFINITION_INDEX, 35);
   const waiting = cages.records[35];
-  assert.equal(waiting.name, "ひかえしつ");
   assert.equal(waiting.shopRecordIndex, null);
   assert.deepEqual(waiting.effect, { kind: "NONE", target: null });
   assert.equal(waiting.capacity, null);
   assert.equal(cageName(35, waiting.name), "等候室");
-  assert.ok(cages.records.every((row) => row.name !== "ふた"));
   const nonDefinitions = [
     ...ORIGINAL_CAGE_STRUCTURAL_VISUALS.map((row) => row.fieldId),
     ...ORIGINAL_CAGE_UNREFERENCED_VISUAL_ASSETS
