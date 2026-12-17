@@ -49,7 +49,7 @@ export const SYNC_LEVEL_COPY = withHans(deepFreeze({
   vi: {
     'panel.kicker': 'Đồng bộ lõi tim', 'panel.title': 'EXP đồng bộ', 'level': 'Lv.{level}', 'level.max': 'Lv.MAX',
     'exp.gain': '+{exp} EXP', 'exp.next': '{exp} / {next}', 'levelUp': 'LEVEL UP!', 'levelUp.range': 'Lv.{before} → Lv.{after}',
-    'stat.vital': 'HP・TP +{value}%', 'overflow': 'Đã tối đa cấp: EXP dư đổi thành +{value} tinh thể EXP', 'capped': 'Giới hạn Lv.{level} · dung hợp cùng loài để lên sao',
+    'stat.vital': 'HP · TP +{value}%', 'overflow': 'Đã tối đa cấp: EXP dư đổi thành +{value} tinh thể EXP', 'capped': 'Giới hạn Lv.{level} · dung hợp cùng loài để lên sao',
     'breakthrough': 'Đột phá lõi tim!', 'cap': 'Giới hạn đồng bộ trận này Lv.{level}', 'crown': 'Vương miện vàng huyền thoại',
     'STRIKE': 'Tiềm năng tấn công +1 bậc · lực chiến Đấu trường Dữ liệu +2%', 'GUARD': 'Tiềm năng phòng thủ +1 bậc · lực chiến Đấu trường Dữ liệu +2%',
     'TEMPO': 'Tiềm năng tốc độ và chỉ số phụ +1 bậc · lực chiến Đấu trường Dữ liệu +2%', 'SIGNATURE': 'Tiềm năng tấn công +1 bậc nữa · lực chiến Đấu trường Dữ liệu +2%',

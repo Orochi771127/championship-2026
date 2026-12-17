@@ -156960,7 +156960,7 @@
     },
     {
       "path": "src/championship/app/ranchBackpack.js",
-      "sha256": "4c2007fcf3ddc54eba2275154dc4192dedf35995056cc9dffa3f4f5700ff0728"
+      "sha256": "9c7e57ffb6f1ca42df0ce507ef1e53fa4932422a90cba3723cdf4ea780d29dcc"
     },
     {
       "path": "src/championship/app/ranchDiscoveryJournal.js",
@@ -157672,7 +157672,7 @@
     },
     {
       "path": "src/championship/data/storyRiftChapters.js",
-      "sha256": "98706a4547d6bb17e6ec8f6345573e0f6daca4e0b7924864a1617468134a49c6"
+      "sha256": "1f69b67d147cf311584411f4f1bd65cedb190131acc937bead708ce7a99f8b33"
     },
     {
       "path": "src/championship/data/storyRiftMap.js",
@@ -159340,7 +159340,7 @@
     },
     {
       "path": "src/championship/text/battleMoveNames.js",
-      "sha256": "553f215b52ca72128c0449e7fac62b8e993cb1553b40235790e00801ab59898d"
+      "sha256": "364a443c7e2e540c37c6c4420afdd025a3c1732b3e16c2102fd21f86b170620c"
     },
     {
       "path": "src/championship/text/battleOpeningText.js",
@@ -159348,7 +159348,7 @@
     },
     {
       "path": "src/championship/text/battleStyleText.js",
-      "sha256": "0afd1e94c12f0babddaa0c78ed31b37834216004c253377ef29ca2c3091a7d59"
+      "sha256": "872a04c8763639ba0c1efb4a88b95980564796a9599ac761b011ead062cc12bd"
     },
     {
       "path": "src/championship/text/battleTransportText.js",
@@ -159372,7 +159372,7 @@
     },
     {
       "path": "src/championship/text/catalogs.vi.js",
-      "sha256": "ed89e3db13554e8499ad8b96b3c8481c1969ebaa3c22a4ff8604b52e5c6960d4"
+      "sha256": "cf8cc8002cd5709fabacd95e8163bd0975e831019c98ea42175fb30b03f618a8"
     },
     {
       "path": "src/championship/text/catalogs.zhHant.js",
@@ -159384,15 +159384,15 @@
     },
     {
       "path": "src/championship/text/dataArenaPb324Text.js",
-      "sha256": "3aacc7bf1bf48a19cb5320ce483912f28ec6310745650041fced54faf2a4835f"
+      "sha256": "761115f973e55c3b0e778475f2068708089f8e51352deccf818e588c51a73ac2"
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "423498156a0b402455bc55744ef34914754bb2a3ef722676bd7ff074cb95edb6"
+      "sha256": "12b37522eed16d6a2f426837a64c0a66803158bee2ed0fbd52bdfcb71b345936"
     },
     {
       "path": "src/championship/text/dataArenaTextI18n.js",
-      "sha256": "e690f84252d908bd31859ed5c28c001081d0981a114bf6d960b0f3be501116e5"
+      "sha256": "a21c3d9e21caf1b9619a41dae0297c07d3c5785652788b987eff23ce75af1789"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -159412,7 +159412,7 @@
     },
     {
       "path": "src/championship/text/gameText.vi.js",
-      "sha256": "393e14e9210ba2b476e7a48c1120cf2d1eeb67eb1e9502425166e02729f0c449"
+      "sha256": "d5a2d327a028b739471008cca82263b9ca5647eabdafd4d0904bd31115c5453e"
     },
     {
       "path": "src/championship/text/growthStageTerms.js",
@@ -159428,7 +159428,7 @@
     },
     {
       "path": "src/championship/text/journeyText.js",
-      "sha256": "76bce1de4dde53f983cb008fb8068c6dff3aea7ce98843695cb4c19f9eadd5c6"
+      "sha256": "e67af6ad9b0c769e3f38225935fbc13972fe3f48e7dcd08272ef8e4e12c05c9f"
     },
     {
       "path": "src/championship/text/juicyShowcaseText.js",
@@ -159448,11 +159448,11 @@
     },
     {
       "path": "src/championship/text/onboardingText.js",
-      "sha256": "db9eaa065c4702c22bb7fd6cd1f1d6807a725849b32ece0028538f8629bb0e51"
+      "sha256": "3f55b87c9b1aefe658461fac5e39a12bb6ed5d6a0d64a0a17a8d31f9131268d4"
     },
     {
       "path": "src/championship/text/onlineText.js",
-      "sha256": "50f89ff945c225053ff3f16301f2ad72b795c340d49f2000b60a1bf8bb178f3a"
+      "sha256": "098d7141fca8cef91cebb4beaabf63550caaed65f87e35d59aa4cdf8a5e89dec"
     },
     {
       "path": "src/championship/text/openEvolutionText.js",
@@ -159492,7 +159492,7 @@
     },
     {
       "path": "src/championship/text/raisingMessages.vi.js",
-      "sha256": "d5c0dc63cbc9179b9b873dffd34c74568ac37b259db3d3954ead562f803dfd63"
+      "sha256": "674754d6535693a1bda349b5ea94a37263bd13a95522cae43cef6f3514b3b80a"
     },
     {
       "path": "src/championship/text/raisingMessages.zhHant.js",
@@ -159512,11 +159512,11 @@
     },
     {
       "path": "src/championship/text/storyVnText.js",
-      "sha256": "7dc955d475b50e32adca058778a8eabb2c678140b5ca883d73e88327be08658e"
+      "sha256": "7bc51eeaac93f7f92fe04ddd3b6dbf3cc99cb151670962781b4969788097aab0"
     },
     {
       "path": "src/championship/text/syncLevelText.js",
-      "sha256": "ea740a67ac298eb49fd09af1deb08f207f0a4a3e7c6cbe1c2e383f6fd37a88b2"
+      "sha256": "511b28d997c11ff1aa76793c40b0157e71ac75d14a4a5df9c5f7c735437b4b80"
     },
     {
       "path": "src/championship/text/tacticRecordText.js",
@@ -159524,7 +159524,7 @@
     },
     {
       "path": "src/championship/text/tamerTalentText.js",
-      "sha256": "f2c66838e6287783529f22e9b8dc433727280eaabb832fa1f3300dc3507ac19a"
+      "sha256": "d69f5f7e1de80f7e535d1f042c3729aa108b2f2262ea942dad142fbee5ba0223"
     },
     {
       "path": "src/championship/text/taxonomyText.js",
@@ -159544,7 +159544,7 @@
     },
     {
       "path": "src/championship/text/tutorialMessages.vi.js",
-      "sha256": "c673a16e7cc92132ae196bbe87cd2ca57c3fc2a3804b9e2c5234c351fcc3bc0f"
+      "sha256": "206c5c43967ec8fd65d5749106229dec2f516fc5109ba841849769dd7b8c1973"
     },
     {
       "path": "src/championship/text/tutorialMessages.zhHant.js",
@@ -159552,7 +159552,7 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "8e1450effda833a9c06e07839f9393aa2bf0726fdc2a69185df737def53563b8"
+      "sha256": "54cd36c41b37fd238ae1e772de6652c21d8826707873a4875e1078afff3d4b97"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
@@ -159564,11 +159564,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "baf17296529ed3569d456fed3983ab694f93cb9f48c32c8f395f0ba6d1327b1f"
+      "sha256": "dc30e05fc046b0a7903b80b73bd782ef82dccc7a05c099aeabe34f6803716e62"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "3ad55652c553453666d8ba79af1272631c782f20bdb1c5218176b01798de8eab"
+      "sha256": "cb875add1579772037d004e4d768069dc2939169d160061fca93db92c7fd1ffd"
     },
     {
       "path": "src/championship/text/waveRunText.js",

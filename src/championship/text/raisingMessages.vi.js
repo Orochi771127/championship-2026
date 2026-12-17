@@ -81,7 +81,7 @@ export const SEASONS = Object.freeze([
   "Mùa thu bạn đồng hành ăn rất khỏe, hãy nhớ dự trữ đầy đủ thức ăn nhé.",
   "Mùa đông ít trận đấu, tranh thủ tích trữ trang bị và thuốc để bứt phá vào mùa xuân nhé.",
   "Xuân về rồi! Muốn thu phục các bạn tộc Thú và tộc Cánh thì đi săn lúc này là chuẩn nhất.",
-  "Nắng hè gay gắt, phần lớn sinh vật hoang dã trốn vào bóng râm cả rồi, riêng tộc Rừng lại rất dễ tìm!",
+  "Nắng hè gay gắt, phần lớn bạn đồng hành hoang dã trốn vào bóng râm cả rồi, riêng tộc Rừng lại rất dễ tìm!",
   "Ngoài tâm điểm là giải vô địch, mùa thu còn có cả loạt trận tranh danh hiệu cho bạn tha hồ săn cúp!",
   "Bí kíp cần truyền đều đã truyền hết rồi. Phần còn lại, hãy tự viết nên huyền thoại của mình!"
 ]);

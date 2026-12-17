@@ -89,7 +89,7 @@ const ROWS = {
   'trader.appraisal': ['鑑價', 'Appraisal', '鑑定', 'ตีราคา', 'Định giá'],
   'trader.magnet': ['磁吸', 'Magnet', 'マグネット', 'แม่เหล็ก', 'Nam châm'],
   'trader.bountyHunter': ['賞金獵人', 'Bounty Hunter', '賞金稼ぎ', 'นักล่าเงินรางวัล', 'Thợ săn tiền thưởng'],
-  'trader.peddler': ['行商', 'Peddler', '行商', 'พ่อค้าเร่', 'Bán rong'],
+  'trader.peddler': ['行商', 'Peddler', '行商', 'พ่อค้าเร่', 'Lái buôn'],
   // What an effect key counts, for "+8 G 記憶卡".
   'key.memoryG': ['{value} G 記憶卡', '{value} G memory card', 'メモリーカード {value} G', 'การ์ดความจำ {value} G', 'Thẻ nhớ {value} G'],
   'key.huntSeconds': ['{value} 秒狩獵', '{value} s hunt time', 'ハント {value} 秒', 'ล่า {value} วิ', 'Săn {value} giây'],
@@ -135,7 +135,7 @@ const ROWS = {
   'ks.breeder.inherit': ['融合：素材較強的能力 +1', 'Fusion: +1 to any stat where the material is stronger', '融合：素材の方が高い能力 +1', 'หลอมรวม: ค่าพลังที่วัตถุดิบสูงกว่า +1', 'Dung hợp: chỉ số mạnh hơn của nguyên liệu +1'],
   // Batch B (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208): the four nodes and four keystones wired in this batch.
   'key.ropeWearPercent': ['{value}% 繩索耗損', '{value}% rope wear', 'ロープ消耗 {value}%', 'เชือกสึกหรอ {value}%', 'Hao mòn dây {value}%'],
-  'key.tamerSpeedPercent': ['{value}% 大地圖步速', '{value}% world-map walk speed', 'ワールド移動速度 {value}%', 'ความเร็วในการเดินบนแผนที่โลก {value}%', 'Tốc độ đi trên Bản đồ lớn {value}%'],
+  'key.tamerSpeedPercent': ['{value}% 大地圖步速', '{value}% world-map walk speed', 'ワールド移動速度 {value}%', 'ความเร็วในการเดินบนแผนที่โลก {value}%', 'Tốc độ đi trên Bản đồ thế giới {value}%'],
   'key.paralysisPercent': ['{value}% 麻痺時間', '{value}% paralysis time', '麻痺時間 {value}%', 'เวลาอัมพาต {value}%', 'Thời gian tê liệt {value}%'],
   'key.openingAwakening': ['{value}% 開場爆裂量表', '{value}% opening burst gauge', '開幕バーストゲージ {value}%', 'เกจเบิร์สต์เปิดศึก {value}%', 'Thanh bùng nổ mở trận {value}%'],
   'ks.hunter.keenEye': ['狩獵時 UR・S・A 腳下發光', 'UR, S and A partners glow at their feet on hunts', 'ハントで UR・S・A の足元が光る', 'UR/S/A เรืองแสงใต้เท้าตอนล่า', 'Khi săn, mục tiêu UR, S, A phát sáng dưới chân'],

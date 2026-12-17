@@ -10,6 +10,6 @@
     "src/championship/app/championshipStandaloneSave.js": "7b0e177ba7d313bbadd5133ea8e68fad337f1179dfac2cf44e11fd1bcc195614"
   },
   "unaffectedProfilesSha256": "5a738189de7012b9a412fab497d97664f902045caa8e3f2a6e0022aa86e10b14",
-  "unaffectedMoveNamesSha256": "2258a2885c12c0469e968703b4b8902e132a21a1f083f39bbc027e29c478217e",
+  "unaffectedMoveNamesSha256": "1c8484b4536c7c12028937e650f6b51506bce542845e91d8a3241e802f195ac4",
   "integrationBaselineCommit": "1051ec50bdde152de36f6c5b091dde0fd1a9dacf"
 }

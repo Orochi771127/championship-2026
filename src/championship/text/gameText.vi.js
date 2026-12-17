@@ -6,7 +6,7 @@ export const PERSONALITIES_VI = Object.freeze(["Thẳng thắn", "Bướng bỉn
 export const ROSTER_FAMILIES_VI = Object.freeze(["Không", "Tộc Thú", "Tộc Máy", "Tộc Rừng", "Tộc Cánh", "Tộc Rồng", "Tộc Biển Sâu", "Tộc Sao", "Tộc U Minh"]);
 export const TAMER_RANK_NAMES_VI = Object.freeze(["Xanh lá", "Xanh dương", "Đỏ", "Trắng", "Đồng", "Bạc", "Vàng", "Bạch kim", "Quán quân", "Bậc thầy"]);
 export const SPECIAL_SKILLS_VI = Object.freeze(["Không", "Khiêu khích", "Hồi phục α", "Hồi phục β", "Hồi phục γ", "Hồi phục toàn đội α", "Hồi phục toàn đội β", "Hồi phục toàn đội γ",
-  "Thanh tẩy", "Thanh tẩy toàn đội", "Tăng tấn công", "Tăng tấn công toàn đội", "Phòng thủ", "Phòng thủ toàn đội", "Tăng tốc", "Tăng tốc toàn đội", "Cảm nhận", "Cảm nhận toàn đội",
+  "Thanh tẩy", "Thanh tẩy toàn đội", "Tăng tấn công", "Tăng tấn công toàn đội", "Phòng thủ", "Phòng thủ toàn đội", "Tăng tốc", "Tăng tốc toàn đội", "Nhạy bén", "Nhạy bén toàn đội",
   "Kháng lửa", "Kháng lửa toàn đội", "Kháng nước", "Kháng nước toàn đội", "Kháng sét", "Kháng sét toàn đội", "Kháng quang", "Kháng quang toàn đội", "Kháng ám", "Kháng ám toàn đội", "Hồi sinh α", "Hồi sinh β", "Dũng cảm"]);
 
 export const MODE_LABELS_VI = Object.freeze({ RAISING: "Nuôi dưỡng", BATTLE: "Chiến đấu", HUNT: "Săn bắt", SHOP: "Cửa hàng" });
@@ -25,7 +25,7 @@ export const CAGE_NAMES_VI = Object.freeze({
   16: "Bệnh viện", 17: "Vườn hoa", 18: "Suối nước nóng", 19: "Sa mạc",
   20: "Cánh đồng băng", 21: "Nhà máy điện", 22: "Phòng khí độc", 23: "Ngôi chùa",
   24: "Vườn thú", 25: "Trang trại", 26: "Võ đài", 27: "Sân vận động nhỏ",
-  28: "Phòng y tế", 29: "Vườn nhỏ", 30: "Phòng gym nhỏ", 31: "Núi lửa nhỏ",
+  28: "Phòng y tế", 29: "Vườn hoa nhỏ", 30: "Phòng gym nhỏ", 31: "Núi lửa nhỏ",
   32: "Núi nhỏ", 33: "Bãi biển nhỏ", 34: "Hang động", 35: "Phòng chờ",
   36: "Trang trại Hoàng gia Tự động", 37: "Vườn thú Vũ trụ Tự động"
 });
@@ -54,8 +54,8 @@ export const BATTLE_FACE_LABELS_VI = Object.freeze({
   HUB_JOURNEY: "Hành trình",
   HUB_TOURNAMENT: "Giải đấu",
   HUB_LINK: "Đấu trực tuyến",
-  HUB_WORLD: "Bản đồ lớn",
-  WORLD_MAP: "Bản đồ lớn",
+  HUB_WORLD: "Bản đồ thế giới",
+  WORLD_MAP: "Bản đồ thế giới",
   JOURNEY: "Hành trình",
   CHAMPIONSHIP: "Giải vô địch",
   TITLE_MATCH: "Trận tranh danh hiệu",
