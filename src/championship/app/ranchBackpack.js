@@ -306,7 +306,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
         const off = el(doc, 'button', 'cm-backpack__use', uiText('SUPPLY_UNEQUIP'));
         off.type = 'button'; off.dataset.unequipSupply = item.id; off.dataset.partner = instanceId;
         off.disabled = !whole;
-        off.addEventListener('click', () => say(intents.unequipSupply?.(item.id, instanceId), `${uiText(item.id)} ${uiText('SUPPLY_UNEQUIP')}`));
+        off.addEventListener('click', () => say(intents.unequipSupply?.(item.id, instanceId), `${uiText(item.id)} ${uiText('已卸下')}`));
         line.append(carried, off);
       }
       if (state.tonic === item.id) {

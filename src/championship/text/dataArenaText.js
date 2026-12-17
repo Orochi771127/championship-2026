@@ -1238,7 +1238,7 @@ const EN = {
   "result.roundWon": "won",
   "result.roundLost": "lost",
   "up.energyLoop": "Energy Loop | energy regen +25%",
-  "up.coolingChip": "Cooling Chip | skill cooldowns −12%",
+  "up.coolingChip": "Cooldown Chip | skill cooldowns −12%",
   "up.skillAmp": "Skill Amp | skill damage +20%",
   "up.relayBarrage": "Flame Barrage | skill damage +25%",
   "up.relayRapid": "Rapid Fire | move cooldowns −20%",

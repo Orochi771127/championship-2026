@@ -78,7 +78,7 @@ const COPY=withHans({
   guideName:'Ai-chan',guideNext:'Tiếp',guideSkip:'Bỏ qua hướng dẫn',guideAction:'Chạm vào vị trí được làm sáng',
   tamerCode:'Mã bạn bè',guestPass:'Thẻ khách',
   lessons:['Ấp trứng','Cho ăn','Luyện tập','Săn bắt'],
-  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh'},
+  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh quang'},
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']
  }

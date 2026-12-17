@@ -95,7 +95,7 @@ export const ONLINE_COPY = withHans({
     titleSignIn: "Sign in with {provider}", signedInAs: "Signed in with {provider}.", accountLoading: "Loading your account's progress…", accountLoaded: "Your account's latest progress is loaded.", accountNewer: "Your account's progress is from a newer version. Reload the page to update the game.", accountUnreachable: "Can't reach the cloud. Using this device's progress for now.",
     otherAccountTitle: "A different account", otherAccountBody: "This device was using the {before} account. Switch to the one you just signed in with?", otherAccountBodyPlain: "This device was using another account. Switch to the one you just signed in with?", otherAccountUse: "Use this account", otherAccountBack: "Switch back", otherAccountBackDone: "Signed out. Sign in the way you did before.",
     elsewhereTitle: "Playing on another device", elsewhereBody: "This account is in use on another device. If you continue here, we'll load your latest save first.", elsewhereHere: "Continue here", newGameReplacesAccount: "A new game replaces your account's progress. This can't be undone.",
-    reasonANONYMOUS_SIGNIN_FAILED: "Can't reach the server. Please try again later.", reasonCANCELLED: "Cancelled",
+    reasonANONYMOUS_SIGNIN_FAILED: "Can't reach the server. Please try again later.", reasonCANCELLED: "Canceled",
     saveWhereGuest: "This save is on this device only. Link an account under Data & account for automatic cloud backup.",
     saveWhereUnsynced: "This save is not in the cloud yet. Press Back Up to Cloud under Data & account.",
     saveWhereCloud: "Also backed up to the cloud ({at}).",
